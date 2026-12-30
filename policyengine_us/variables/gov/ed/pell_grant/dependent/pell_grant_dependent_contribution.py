@@ -25,7 +25,8 @@ class pell_grant_dependent_contribution(Variable):
             # Each worksheet line is a whole dollar before a rate applies.
             income = np.floor(income + 0.5)
             allowances = np.floor(allowances + 0.5)
-            assets = np.floor(assets + 0.5)
+            # Formula A lines 46 and 47 exclude negative assets.
+            assets = max_(0, np.floor(assets + 0.5))
         income_contribution = (income - allowances) * p.dependent.income_assessment_rate
         asset_contribution = assets * p.dependent.asset_assessment_rate * ~simplified
         if p.uses_sai:
@@ -36,8 +37,7 @@ class pell_grant_dependent_contribution(Variable):
         income_contribution = max_(
             income_contribution, p.dependent.min_income_contribution
         )
-        if not p.uses_sai:
-            # EFC line 51 adds the whole-dollar results of lines 44 and 50.
-            income_contribution = np.floor(income_contribution + 0.5)
-            asset_contribution = np.floor(asset_contribution + 0.5)
+        # EFC line 51 adds the whole-dollar results of lines 44 and 50.
+        income_contribution = np.floor(income_contribution + 0.5)
+        asset_contribution = np.floor(asset_contribution + 0.5)
         return income_contribution + asset_contribution

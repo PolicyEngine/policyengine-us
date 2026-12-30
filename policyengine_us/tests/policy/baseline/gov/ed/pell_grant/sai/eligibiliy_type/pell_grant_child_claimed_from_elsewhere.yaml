@@ -1107,7 +1107,7 @@
     people:
       student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 3.5, pell_grant: 740}
 
-# Before the SAI limits, ($20,000 - $15,000) x 9/9 = $5,000.
+# EFC 15,000 exceeds the 2023-24 limit of 6,656, so the award is zero.
 - name: The 2023 EFC exceeds attendance costs less the maximum grant
   period: 2023
   input:
@@ -1133,7 +1133,7 @@
       other_home: {members: [other], state_name: CA}
   output:
     people:
-      student: {pell_grant: 5000}
+      student: {pell_grant: 0}
 
 # 20 USC 1070a(b)(1)(A), (C). For a sibling, $26,355 < $30,000 <= $41,415.
 

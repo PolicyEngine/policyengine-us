@@ -71,10 +71,14 @@ class pell_grant_head_contribution(Variable):
             # in college (1087pp(a)(2)). Formula C also counts the dependents
             # in college (1087qq(a)(3)). B and C count the student being
             # assessed even without the college input.
-            in_college = person("is_tax_unit_head_or_spouse", period) & person(
-                "is_full_time_college_student", period
+            in_college = person("is_full_time_college_student", period) | person(
+                "is_part_time_college_student", period
             )
-            spouse = person.tax_unit.sum(in_college) - in_college
+            filing_student = person("is_tax_unit_head_or_spouse", period) & in_college
+            # Joint filers can also share a marital unit. Count a spouse once.
+            spouse = (person.tax_unit.sum(filing_student) > filing_student) | (
+                person.marital_unit.sum(in_college) > in_college
+            )
             number_in_college = select(
                 [
                     formula == formula.possible_values.A,

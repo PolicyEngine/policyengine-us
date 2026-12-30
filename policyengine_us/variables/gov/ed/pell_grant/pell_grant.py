@@ -48,19 +48,32 @@ class pell_grant(Variable):
         else:
             months_in_school = person("pell_grant_months_in_school", period)
             # Direct inputs and reforms can supply a fractional EFC.
-            efc = np.floor(person("pell_grant_efc", period) + 0.5)
-            # 20 U.S.C. 1070a(b)(2)-(4) (2018). Approximate the payment
-            # schedules using their minimum and EFC ceiling, without binning
-            # costs and EFCs at the midpoints of the table rows and columns.
-            remaining_cost = coa - efc
-            eligible = (efc <= p.efc.max_eligible) & (remaining_cost >= p.amount.min)
-            scheduled = max_(p.amount.max - efc, p.amount.min)
-            amount = where(eligible, min_(scheduled, remaining_cost), 0)
+            efc = max_(0, np.floor(person("pell_grant_efc", period) + 0.5))
+            cost = np.floor(coa)
+            width = p.amount.schedule_band_width
+            # Full-time payment schedule (34 CFR 690.62). Cost rows start
+            # at multiples of the width and stop before the maximum.
+            row_start = np.floor(cost / width) * width
+            row_end = min_(row_start + width, p.amount.max)
+            row = where(
+                cost >= p.amount.max, p.amount.max, np.floor((row_start + row_end) / 2)
+            )
+            # Zero has its own column. The last positive column includes
+            # the EFC ceiling and can be narrower than the others.
+            low = np.floor((efc - 1) / width) * width + 1
+            high = min_(low + width - 1, p.efc.max_eligible)
+            column = where(efc == 0, 0, np.floor((low + high) / 2))
+            scheduled = where(efc <= p.efc.max_eligible, row - column, 0)
+            # 20 U.S.C. 1070a(b)(3)-(4) limits the academic year's award
+            # to remaining cost before testing the published minimum.
+            remaining_cost = cost - efc
+            annual = min_(scheduled, remaining_cost)
+            amount = where(annual >= p.amount.min, annual, 0)
             prorated = amount * (months_in_school / p.months_in_school_year)
             # Costs and EFC cover the full year, so the limit applies before
             # proration. It applies again after it because more than nine
             # months would otherwise exceed the remaining cost.
-            uncapped = min_(prorated, remaining_cost)
+            return max_(0, min_(min_(prorated, remaining_cost), p.amount.max))
 
         max_amount = min_(coa, p.amount.max)
-        return max_(0, min_(max_amount, uncapped))
+        return min_(max_amount, uncapped)

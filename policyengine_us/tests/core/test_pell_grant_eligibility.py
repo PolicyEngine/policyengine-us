@@ -79,3 +79,32 @@ def test_inherited_efc_inputs_override_opposite_head_contributions():
     sim.set_input("pell_grant_efc", 2022, [6_206.499, 6_206.500])
     branch = sim.get_branch("supplied")
     assert branch.calculate("pell_grant", 2022).tolist() == [692, 0]
+
+
+def test_one_simulation_across_efc_and_sai_award_years():
+    years = range(2015, 2028)
+    student = {
+        "cost_of_attending_college": dict.fromkeys(years, 20_000),
+        "pell_grant_months_in_school": dict.fromkeys(years, 9),
+        "pell_grant_efc": dict.fromkeys(years, 0),
+        "pell_grant_sai": dict.fromkeys(years, 0),
+        "pell_grant_eligibility_type": dict.fromkeys(years, "MAXIMUM"),
+    }
+    sim = Simulation(situation={"people": {"student": student}})
+    awards = np.array([sim.calculate("pell_grant", year)[0] for year in years])
+    assert np.isfinite(awards).all()
+    assert awards.tolist() == [
+        5_775,
+        5_815,
+        5_920,
+        6_095,
+        6_195,
+        6_345,
+        6_495,
+        6_895,
+        7_395,
+        7_395,
+        7_395,
+        7_395,
+        7_395,
+    ]

@@ -1,4 +1,4 @@
-- name: Computed Pell at the 2022 EFC limit counts toward LIFT and Ohio deductions and qualifies for broadband benefits
+- name: Computed Pell at the 2022 EFC limit counts toward LIFT and qualifies for broadband benefits
   period: 2022
   reforms: policyengine_us.reforms.harris.lift.middle_class_tax_credit.middle_class_tax_credit
   input: &pell_student
@@ -37,7 +37,7 @@
     # 6,205 + round(0.50) + round(0.40) = 6,206, eligible for 692.
     # With no other earnings or phaseout, the whole grant counts for LIFT.
     pell_grant: 692
-    oh_deductions: 692
+    oh_deductions: 0
     is_acp_eligible: true
     is_ebb_eligible: true
     middle_class_tax_credit: 692

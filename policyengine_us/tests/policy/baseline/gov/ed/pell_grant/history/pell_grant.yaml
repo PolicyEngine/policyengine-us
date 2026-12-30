@@ -3,8 +3,9 @@
 # rather than the separate 2015-2016 eligible-career-pathway schedule.
 # Each annual model label Y represents award year Y-Y+1, beginning July 1 of Y.
 # The first nine cases use a zero EFC and costs above the maximum Scheduled Award.
-# For positive EFCs, the model estimates the award under 20 USC 1070a(b)(2)-(4)
-# using the published limits, without the payment tables' EFC and cost midpoints.
+# The full-time schedule uses cost and EFC band midpoints. Under 20 USC
+# 1070a(b)(3)-(4), cap the annual amount at remaining cost before testing
+# the published minimum and prorating for months of attendance.
 
 # Source: GEN-15-02, regular 2015-2016 maximum Scheduled Award.
 - name: Case 1, a regular full-time student reaches the AY 2015-2016 cap under model label 2015.
@@ -127,8 +128,7 @@
     pell_grant_dependent_allowances: 7_040
     pell_grant_countable_assets: 1
   output:
-    # 1 x 20% rounds to 0. The 6,895 - 6,206 = 689 estimate
-    # rises to the 692 minimum Scheduled Award (GEN-22-04).
+    # 1 x 20% rounds to 0. The last column gives 6,895 - 6,203 = 692.
     pell_grant_efc: 6_206
     pell_grant: 692
 
@@ -341,8 +341,8 @@
     <<: *dependent_student
     pell_grant_efc: 6_180.40
   output:
-    # The supplied EFC rounds down to 6,180, so the award is 6,895 - 6,180.
-    pell_grant: 715
+    # EFC 6,180 falls in the 6,101–6,200 column. 6,895 - 6,150 = 745.
+    pell_grant: 745
 
 - name: Case 27, high attendance costs do not erase the EFC reduction.
   period: 2022
@@ -351,8 +351,8 @@
     pell_grant_months_in_school: 9
     pell_grant_efc: 3_000
   output:
-    # 20 USC 1070a(b)(2)(A), 6,895 - 3,000 = 3,895.
-    pell_grant: 3_895
+    # 6,895 - 2,950 = 3,945.
+    pell_grant: 3_945
 
 - name: Case 28, a 2022 award between the 2022 and 2023 minimums.
   period: 2022
@@ -361,8 +361,8 @@
     pell_grant_months_in_school: 9
     pell_grant_efc: 6_180
   output:
-    # 6,895 - 6,180 = 715 exceeds 692 and fits within 720 of remaining cost.
-    pell_grant: 715
+    # 6,895 - 6,150 = 745, capped at 6,900 - 6,180 = 720.
+    pell_grant: 720
 
 - name: Case 29, the cost remaining at the EFC limit covers the 2022 minimum.
   period: 2022
@@ -423,7 +423,8 @@
   output:
     # 10,021 x 22% = 2,204.62 rounds to 2,205. Half rounds up to 1,103.
     pell_grant_efc: 1_103
-    pell_grant: 5_792
+    # 6,895 - 1,150 = 5,745.
+    pell_grant: 5_745
 
 - name: Case 33, a negative parent amount cannot offset a student contribution.
   period: 2022
@@ -492,10 +493,9 @@
     pell_grant: [0, 0, 0]
 
 # In each pair, the first EFC is at the published ceiling and the second
-# is one dollar over. Maximum minus EFC falls below the minimum at each
-# ceiling, so the simplified estimate uses the year's minimum Scheduled Award.
+# is one dollar over. Subtract the last column midpoint from the maximum.
 
-- name: Case 36, 2015 EFC limit and minimum award under GEN-15-02.
+- name: Case 36, 2015 last eligible column under GEN-15-02.
   period: 2015
   input:
     people:
@@ -507,9 +507,10 @@
         <<: *full_year
         pell_grant_efc: 5_199
   output:
-    pell_grant: [588, 0]
+    # 5,775 - 5,149 = 626.
+    pell_grant: [626, 0]
 
-- name: Case 37, 2016 EFC limit and minimum award under GEN-16-01.
+- name: Case 37, 2016 last eligible column under GEN-16-01.
   period: 2016
   input:
     people:
@@ -520,9 +521,10 @@
         <<: *full_year
         pell_grant_efc: 5_235
   output:
-    pell_grant: [590, 0]
+    # 5,815 - 5,217 = 598.
+    pell_grant: [598, 0]
 
-- name: Case 38, 2017 EFC limit and minimum award under GEN-16-19.
+- name: Case 38, 2017 last eligible column under GEN-16-19.
   period: 2017
   input:
     people:
@@ -533,9 +535,10 @@
         <<: *full_year
         pell_grant_efc: 5_329
   output:
-    pell_grant: [596, 0]
+    # 5,920 - 5,314 = 606.
+    pell_grant: [606, 0]
 
-- name: Case 39, 2018 EFC limit and minimum award under GEN-18-04.
+- name: Case 39, 2018 last eligible column under GEN-18-04.
   period: 2018
   input:
     people:
@@ -546,9 +549,10 @@
         <<: *full_year
         pell_grant_efc: 5_487
   output:
-    pell_grant: [650, 0]
+    # 6,095 - 5,443 = 652.
+    pell_grant: [652, 0]
 
-- name: Case 40, 2019 EFC limit and minimum award under GEN-19-01.
+- name: Case 40, 2019 last eligible column under GEN-19-01.
   period: 2019
   input:
     people:
@@ -559,9 +563,10 @@
         <<: *full_year
         pell_grant_efc: 5_577
   output:
-    pell_grant: [650, 0]
+    # 6,195 - 5,538 = 657.
+    pell_grant: [657, 0]
 
-- name: Case 41, 2020 EFC limit and minimum award under GEN-20-01.
+- name: Case 41, 2020 last eligible column under GEN-20-01.
   period: 2020
   input:
     people:
@@ -574,7 +579,7 @@
   output:
     pell_grant: [639, 0]
 
-- name: Case 42, 2021 EFC limit and minimum award under GEN-21-01.
+- name: Case 42, 2021 last eligible column under GEN-21-01.
   period: 2021
   input:
     people:
@@ -585,7 +590,8 @@
         <<: *full_year
         pell_grant_efc: 5_847
   output:
-    pell_grant: [650, 0]
+    # 6,495 - 5,823 = 672.
+    pell_grant: [672, 0]
 
 - name: Case 43, the 2023 EFC limit leaves exactly the minimum in remaining costs.
   period: 2023
@@ -595,8 +601,7 @@
     pell_grant_formula: B
     pell_grant_head_contribution: 6_656.40
   output:
-    # GEN-23-02 gives a 6,656 ceiling and 750 minimum. Under the simplified
-    # cost cap, 7,406 - 6,656 covers exactly that minimum.
+    # 20 USC 1070a(b)(3) caps the 767 cell at 7,406 - 6,656 = 750.
     pell_grant_efc: 6_656
     pell_grant: 750
 
@@ -844,7 +849,7 @@
     pell_grant_efc: 6_656
   output:
     # 7,395 - 6,656 = 739 of remaining cost, below the 750 minimum.
-    # The published schedule pays 767 here. Issue 12945 tracks its bands.
+    # 20 USC 1070a(b)(3) limits the 767 cell to that remaining cost.
     pell_grant: 0
 
 - name: Case 58, Formula B counts a spouse in college.
@@ -868,15 +873,15 @@
         pell_grant_head_assets: 0
   output:
     # 20 USC 1087pp(a)(2): (35,000 - 25,000) x 50% = 5,000, halved.
-    # 6,895 - 2,500 = 4,395.
+    # 6,895 - 2,450 = 4,445.
     pell_grant_formula: [B, B]
     people:
       person1:
         pell_grant_efc: 2_500
-        pell_grant: 4_395
+        pell_grant: 4_445
       person2:
         pell_grant_efc: 2_500
-        pell_grant: 4_395
+        pell_grant: 4_445
 
 - name: Case 59, Formula B counts only the student when the spouse is not in college.
   period: 2022
@@ -893,12 +898,12 @@
         pell_grant_primary_income: 35_000
         pell_grant_head_assets: 0
   output:
-    # (35,000 - 25,000) x 50% = 5,000. 6,895 - 5,000 = 1,895.
+    # (35,000 - 25,000) x 50% = 5,000. 6,895 - 4,950 = 1,945.
     pell_grant_formula: [B, B]
     people:
       person1:
         pell_grant_efc: 5_000
-        pell_grant: 1_895
+        pell_grant: 1_945
 
 - name: Case 60, Formula C counts the student-parent and a spouse in college.
   period: 2022
@@ -923,15 +928,15 @@
         pell_grant_head_assets: 0
   output:
     # 20 USC 1087qq(a)(3): 3,850 + 25% x (20,000 - 17,500) = 4,475.
-    # Half is 2,237.50, which rounds to 2,238. 6,895 - 2,238 = 4,657.
+    # Half is 2,237.50, which rounds to 2,238. 6,895 - 2,250 = 4,645.
     pell_grant_formula: [C, C, A]
     people:
       person1:
         pell_grant_efc: 2_238
-        pell_grant: 4_657
+        pell_grant: 4_645
       person2:
         pell_grant_efc: 2_238
-        pell_grant: 4_657
+        pell_grant: 4_645
 
 - name: Case 61, Formula C counts only the student-parent when nobody else is in college.
   period: 2022
@@ -950,12 +955,12 @@
         pell_grant_primary_income: 70_000
         pell_grant_head_assets: 0
   output:
-    # 3,850 + 25% x (20,000 - 17,500) = 4,475. 6,895 - 4,475 = 2,420.
+    # 3,850 + 25% x (20,000 - 17,500) = 4,475. 6,895 - 4,450 = 2,445.
     pell_grant_formula: [C, C, A]
     people:
       person1:
         pell_grant_efc: 4_475
-        pell_grant: 2_420
+        pell_grant: 2_445
 
 - name: Case 62, Formula C counts the student-parent and a dependent in college, and Formula A leaves the parent out.
   period: 2022
@@ -979,9 +984,244 @@
   output:
     # 3,850 + 25% x (20,000 - 17,500) = 4,475 for both.
     # 20 USC 1087qq(a)(3) counts the parent and the child for the parent. Half
-    # is 2,237.50, which rounds to 2,238. 6,895 - 2,238 = 4,657.
+    # is 2,237.50, which rounds to 2,238. 6,895 - 2,250 = 4,645.
     # 20 USC 1087oo(b)(3) leaves the parent out for the child.
-    # 6,895 - 4,475 = 2,420.
+    # 6,895 - 4,450 = 2,445.
     pell_grant_formula: [C, A]
     pell_grant_efc: [2_238, 4_475]
-    pell_grant: [4_657, 2_420]
+    pell_grant: [4_645, 2_445]
+
+- name: Case 63, 2022-23 Federal Student Aid Handbook volume 3 chapters 7 and 3.
+  period: 2022
+  input:
+    people:
+      packaging: {<<: *full_year, cost_of_attending_college: 8_500, pell_grant_efc: 2_050}
+      first_column: {<<: *full_year, cost_of_attending_college: 10_000, pell_grant_efc: 100}
+      second_column: {<<: *full_year, cost_of_attending_college: 30_000, pell_grant_efc: 116}
+  output:
+    pell_grant: [4_845, 6_845, 6_745]
+
+- name: Case 64, the next 2022 EFC column starts at 101.
+  period: 2022
+  input:
+    people:
+      left: {<<: *full_year, pell_grant_efc: 100}
+      right: {<<: *full_year, pell_grant_efc: 101}
+  output:
+    pell_grant: [6_845, 6_745]
+
+- name: Case 65, the last 2023 column ends at 6656.
+  period: 2023
+  input:
+    people:
+      left: {<<: *full_year, pell_grant_efc: 6_656}
+      right: {<<: *full_year, pell_grant_efc: 6_657}
+  output:
+    pell_grant: [767, 0]
+
+- name: Case 66, 2023 cost rows including the short final row and maximum.
+  period: 2023
+  input:
+    people:
+      a: &zero_efc {<<: *full_year, pell_grant_efc: 0, cost_of_attending_college: 5_099}
+      b: {<<: *zero_efc, cost_of_attending_college: 5_100}
+      c: {<<: *zero_efc, cost_of_attending_college: 7_299}
+      d: {<<: *zero_efc, cost_of_attending_college: 7_394}
+      e: {<<: *zero_efc, cost_of_attending_college: 7_395}
+  output:
+    pell_grant: [5_050, 5_100, 7_250, 7_347, 7_395]
+
+- name: Case 67, both the cell and the remaining cost must reach 750 in 2023.
+  period: 2023
+  input:
+    people:
+      a: {<<: *full_year, cost_of_attending_college: 7_299, pell_grant_efc: 6_501}
+      b: {<<: *full_year, cost_of_attending_college: 4_000, pell_grant_efc: 3_300}
+      c: {<<: *full_year, cost_of_attending_college: 7_422, pell_grant_efc: 6_656}
+      d: {<<: *full_year, cost_of_attending_college: 7_423, pell_grant_efc: 6_656}
+      e: {<<: *full_year, cost_of_attending_college: 3_749, pell_grant_efc: 3_000}
+      f: {<<: *full_year, cost_of_attending_college: 3_750, pell_grant_efc: 3_000}
+  output:
+    pell_grant: [0, 0, 766, 767, 0, 750]
+
+- name: Case 68, prorate the 3945 annual amount using the full nine-month EFC.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &six_months {<<: *full_year, pell_grant_efc: 3_000, pell_grant_months_in_school: 6}
+      b: {<<: *six_months, pell_grant_months_in_school: 9}
+      c: {<<: *six_months, pell_grant_months_in_school: 10}
+      d: {<<: *six_months, pell_grant_months_in_school: 12}
+  output:
+    pell_grant: [2_630, 3_945, 4_383.33, 5_260]
+
+# Formula A assesses half of 12,000 less each year's line 39 allowance.
+- name: Case 69, 2015 dependent income above 6310.
+  period: 2015
+  input: &annual_ipa
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_dependent_available_income: 12_000
+    pell_grant_dependent_other_allowances: 0
+    pell_grant_head_available_income: 0
+    pell_grant_head_assets: 0
+    pell_grant_countable_assets: 0
+    pell_grant_simplified_formula_applies: false
+  output: {pell_grant_dependent_contribution: 2_845}
+
+- name: Case 70, 2016 dependent income above 6400.
+  period: 2016
+  input: *annual_ipa
+  output: {pell_grant_dependent_contribution: 2_800}
+
+- name: Case 71, 2017 dependent income above 6420.
+  period: 2017
+  input: *annual_ipa
+  output: {pell_grant_dependent_contribution: 2_790}
+
+- name: Case 72, 2018 dependent income above 6570.
+  period: 2018
+  input: *annual_ipa
+  output: {pell_grant_dependent_contribution: 2_715}
+
+- name: Case 73, 2019 dependent income above 6660.
+  period: 2019
+  input: *annual_ipa
+  output: {pell_grant_dependent_contribution: 2_670}
+
+- name: Case 74, 2020 dependent income above 6840.
+  period: 2020
+  input: *annual_ipa
+  output: {pell_grant_dependent_contribution: 2_580}
+
+- name: Case 75, 2021 dependent income above 6970.
+  period: 2021
+  input: *annual_ipa
+  output: {pell_grant_dependent_contribution: 2_515}
+
+- name: Case 76, 2022 dependent income above 7040.
+  period: 2022
+  input: *annual_ipa
+  output: {pell_grant_dependent_contribution: 2_480}
+
+- name: Case 77, 2023 dependent income above 7600.
+  period: 2023
+  input: *annual_ipa
+  output: {pell_grant_dependent_contribution: 2_200}
+
+- name: Case 78, negative student assets cannot reduce the income contribution.
+  period: 2023
+  input: {<<: *annual_ipa, pell_grant_countable_assets: -1_000}
+  output: {pell_grant_dependent_contribution: 2_200}
+
+- name: Case 79, a half-time spouse counts once on a joint return.
+  period: 2022
+  input:
+    people:
+      student: *couple_student
+      spouse: {<<: *couple_student, age: 29, is_full_time_college_student: false, is_part_time_college_student: true}
+    tax_units:
+      joint: &joint_return {members: [student, spouse], pell_grant_primary_income: 35_000, pell_grant_head_assets: 0}
+    marital_units:
+      couple: {members: [student, spouse]}
+  output:
+    pell_grant_efc: [2_500, 2_500]
+    pell_grant: [4_445, 4_445]
+
+- name: Case 80, spouses on separate returns both attend college.
+  period: 2022
+  input:
+    people:
+      student: *couple_student
+      spouse: {<<: *couple_student, age: 29}
+    tax_units: &two_returns
+      first: {<<: *joint_return, members: [student]}
+      second: {<<: *joint_return, members: [spouse]}
+    marital_units:
+      couple: {members: [student, spouse]}
+  output:
+    pell_grant_efc: [2_500, 2_500]
+    pell_grant: [4_445, 4_445]
+
+- name: Case 81, only one spouse on separate returns attends college.
+  period: 2022
+  input:
+    people:
+      student: *couple_student
+      spouse: &nonstudent {<<: *couple_student, age: 29, is_full_time_college_student: false, pell_grant_months_in_school: 0}
+    tax_units: *two_returns
+    marital_units:
+      couple: {members: [student, spouse]}
+  output:
+    people:
+      student: {pell_grant_efc: 5_000, pell_grant: 1_945}
+
+- name: Case 82, a dependent attending half time counts for both formulas in case 62.
+  period: 2022
+  input:
+    people:
+      parent: {<<: *parent_and_child, is_tax_unit_head: true}
+      child: {<<: *parent_and_child, age: 19, is_tax_unit_dependent: true, is_full_time_college_student: false, is_part_time_college_student: true}
+    tax_units:
+      family: {members: [parent, child], pell_grant_primary_income: 70_000, pell_grant_head_assets: 0}
+    marital_units:
+      adult: {members: [parent]}
+      dependent: {members: [child]}
+  output:
+    pell_grant_formula: [C, A]
+    pell_grant_efc: [2_238, 4_475]
+    pell_grant: [4_645, 2_445]
+
+- name: Case 83, one family's spouse in college does not affect another family.
+  period: 2022
+  input:
+    people:
+      a: *couple_student
+      b: {<<: *couple_student, age: 29}
+      c: *couple_student
+      d: *nonstudent
+    tax_units:
+      both: &both_students {<<: *joint_return, members: [a, b]}
+      one: &one_student {<<: *joint_return, members: [c, d]}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+  output:
+    pell_grant: [4_445, 4_445, 1_945, 0]
+
+- name: Case 84, reverse the order of the unrelated couples.
+  period: 2022
+  input:
+    people:
+      c: *couple_student
+      d: *nonstudent
+      a: *couple_student
+      b: {<<: *couple_student, age: 29}
+    tax_units:
+      one: *one_student
+      both: *both_students
+    marital_units:
+      first: {members: [c, d]}
+      second: {members: [a, b]}
+    households:
+      first: {members: [c, d]}
+      second: {members: [a, b]}
+  output:
+    pell_grant: [1_945, 0, 4_445, 4_445]
+
+- name: Case 85, the tax year option leaves the 2023 EFC schedule unchanged.
+  period: 2023
+  input:
+    people:
+      a: {<<: *full_year, pell_grant_efc: 3_000}
+      b: {<<: *full_year, pell_grant_efc: 3_000}
+    tax_units:
+      first: {members: [a], pell_grant_uses_second_preceding_tax_year: true}
+      second: {members: [b], pell_grant_uses_second_preceding_tax_year: false}
+  output:
+    pell_grant: [4_445, 4_445]
