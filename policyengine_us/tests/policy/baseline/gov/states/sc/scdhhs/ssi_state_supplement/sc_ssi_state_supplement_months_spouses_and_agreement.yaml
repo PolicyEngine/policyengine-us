@@ -1145,3 +1145,290 @@
     # $479.98, not $480. The spouse keeps 2 x $105 + 10 x $85.
     sc_ssi_state_supplement: [9_720, 9_720]
     sc_ssi_state_supplement_pna: [1_260, 1_060]
+
+# ($420 pension - $20 exclusion) / 2 = $200 a month per spouse.
+# Section 103.10 counts interest and dividends even when SSI excludes them.
+# Twelve months at $105 give $1,260, and twelve at $85 give $1,020.
+- name: A spouse with interest keeps the higher allowance alongside a federal half
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 5_040
+        ssi_countable_income: 2_400
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_400
+        taxable_interest_income: 120
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      home: {members: [pensioner, spouse], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_260]
+
+- name: A spouse with only the federal half keeps the lower allowance
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 5_040
+        ssi_countable_income: 2_400
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_400
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      home: {members: [pensioner, spouse], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_020]
+
+- name: Zero interest leaves the spouse with only the federal half
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 5_040
+        ssi_countable_income: 2_400
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_400
+        taxable_interest_income: 0
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      home: {members: [pensioner, spouse], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_020]
+
+- name: One cent of annual interest distinguishes own income from a federal half
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 5_040
+        ssi_countable_income: 2_400
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_400
+        taxable_interest_income: 0.01
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      home: {members: [pensioner, spouse], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_260]
+
+- name: Dividends count for the spouse reporting monthly pension halves
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 4_320
+        # ($360 - $20) / 2 = $170 each month.
+        ssi_countable_income_monthly: &halves
+          2026-01: 170
+          2026-02: 170
+          2026-03: 170
+          2026-04: 170
+          2026-05: 170
+          2026-06: 170
+          2026-07: 170
+          2026-08: 170
+          2026-09: 170
+          2026-10: 170
+          2026-11: 170
+          2026-12: 170
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income_monthly: *halves
+        non_qualified_dividend_income: 84
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      home: {members: [pensioner, spouse], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_260]
+
+- name: Interest paid to the pensioner leaves the other spouse at the lower allowance
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 5_040
+        ssi_countable_income: 2_400
+        taxable_interest_income: 120
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_400
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      home: {members: [pensioner, spouse], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_020]
+
+- name: Interest counts alongside a federal half from January 2023
+  period: 2023-01
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: {2023: 6_000}
+        ssi_countable_income: {2023: 2_880}
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: {2023: 2_880}
+        taxable_interest_income: {2023: 120}
+    tax_units:
+      couple: {members: [pensioner, spouse]}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+    spm_units:
+      couple: {members: [pensioner, spouse]}
+    households:
+      home: {members: [pensioner, spouse], state_code: SC}
+  output:
+    # ($500 - $20) / 2 = $240. Each resident has a source of income.
+    sc_ssi_state_supplement_pna: [99, 99]
+
+- name: Interest in the first couple leaves the second couple's allowances unchanged
+  period: 2026
+  input:
+    people:
+      pensioner_1: &pensioner
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 5_040
+        ssi_countable_income: 2_400
+      spouse_1:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_400
+        taxable_interest_income: 120
+      pensioner_2: *pensioner
+      spouse_2:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_400
+    tax_units:
+      couple_1: {members: [pensioner_1, spouse_1]}
+      couple_2: {members: [pensioner_2, spouse_2]}
+    marital_units:
+      couple_1: {members: [pensioner_1, spouse_1]}
+      couple_2: {members: [pensioner_2, spouse_2]}
+    spm_units:
+      couple_1: {members: [pensioner_1, spouse_1]}
+      couple_2: {members: [pensioner_2, spouse_2]}
+    households:
+      home_1: {members: [pensioner_1, spouse_1], state_code: SC}
+      home_2: {members: [pensioner_2, spouse_2], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [9_720, 9_720, 9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_260, 1_260, 1_020]
+
+- name: Interest in the second couple leaves the first couple's allowances unchanged
+  period: 2026
+  input:
+    people:
+      pensioner_1: &first_pensioner
+        age: 72
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 5_040
+        ssi_countable_income: 2_400
+      spouse_1:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_400
+      pensioner_2: *first_pensioner
+      spouse_2:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_countable_income: 2_400
+        taxable_interest_income: 120
+    tax_units:
+      couple_1: {members: [pensioner_1, spouse_1]}
+      couple_2: {members: [pensioner_2, spouse_2]}
+    marital_units:
+      couple_1: {members: [pensioner_1, spouse_1]}
+      couple_2: {members: [pensioner_2, spouse_2]}
+    spm_units:
+      couple_1: {members: [pensioner_1, spouse_1]}
+      couple_2: {members: [pensioner_2, spouse_2]}
+    households:
+      home_1: {members: [pensioner_1, spouse_1], state_code: SC}
+      home_2: {members: [pensioner_2, spouse_2], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [9_720, 9_720, 9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_020, 1_260, 1_260]

@@ -87,5 +87,10 @@ class sc_ssi_state_supplement_pna(Variable):
 
         earned, unearned = oss_monthly_income(person, period, parameters)
         share = _spouse_only_share(person, period, parameters, earned, unearned)
-        has_other_income = (earned > 0) | (unearned > 0) | (countable & ~share)
+        # SSI excludes interest and dividends, but section 103.10 counts
+        # them as the resident's own income even with a matching half.
+        cash = person("ssi_gross_unearned_income", period.this_year) > person(
+            "ssi_unearned_income", period.this_year
+        )
+        has_other_income = (earned > 0) | (unearned > 0) | (countable & (cash | ~share))
         return where(has_other_income, p.other_income, p.ssi_only)
