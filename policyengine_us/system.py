@@ -331,6 +331,21 @@ def _install_ltci_multidim_hook():
                 _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
                 sim._ltss_init_done = True
+                # Core notes the original person rows, including axis targets,
+                # before filling missing pay with zero in every chart cell.
+                for name in (
+                    "ut_ccap_employment_pay",
+                    "ut_ccap_self_employment_profit",
+                ):
+                    entries = getattr(self, "input_rows", {}).get(name)
+                    if entries:
+                        sim.get_holder(name)._ut_ccap_rows = {
+                            (sim.branch_name, key): (
+                                self.entity_counts["people"],
+                                frozenset(rows),
+                            )
+                            for key, (_, rows) in entries.items()
+                        }
                 if isinstance(raw_input, dict):
                     try:
                         import copy
@@ -1387,6 +1402,13 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
             if start is None or start.year == 2021:
                 return value
 
+    def members(group):
+        # Match _membership without turning implicit singletons into supplied ones.
+        names = group.get("members", [])
+        return (
+            [str(name) for name in names] if isinstance(names, list) else [str(names)]
+        )
+
     people = situation.get("people", {})
     units = situation["tax_units"]
     changed = {}
@@ -1396,15 +1418,24 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
         singles = {
             ("supplied", key)
             for key, group in situation["marital_units"].items()
-            if len(group.get("members", [])) == 1
+            if len(members(group)) == 1
         }
         married = {
             name
-            for family in situation.get("families", {}).values()
-            if _is_true(entered(family, "is_married"))
-            for name in family["members"]
+            for plural, flag in (
+                ("families", "is_married"),
+                ("spm_units", "spm_unit_is_married"),
+            )
+            for group in situation.get(plural, {}).values()
+            if _is_true(entered(group, flag))
+            for name in members(group)
         }
-        for key, unit in units.items():
+    except (_LeaveToCore, KeyError, TypeError, AttributeError):
+        # Leave malformed groups to Core's situation validation.
+        return situation
+
+    for key, unit in units.items():
+        try:
             if entered(unit, "filing_status") is not None or any(
                 _is_true(entered(unit, field))
                 for field in (
@@ -1415,7 +1446,7 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
             ):
                 continue
             adults = []
-            for name in unit["members"]:
+            for name in members(unit):
                 row = people[name]
                 child = entered(row, "is_child")
                 if child is None:
@@ -1441,9 +1472,9 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
                 ):
                     continue
                 changed[key] = {**unit, "mt_rebate_unmarried_filer": {"2021": True}}
-    except (_LeaveToCore, KeyError, TypeError, AttributeError):
-        # Leave malformed groups to Core's situation validation.
-        return situation
+        except (_LeaveToCore, KeyError, TypeError, AttributeError):
+            # Incomplete evidence on one return must not affect another.
+            continue
     if not changed:
         return situation
     return {**situation, "tax_units": {**units, **changed}}
