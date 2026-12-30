@@ -662,3 +662,12 @@
         state_code: TX
   output:
     msp_asset_eligible: [false, false, false]
+
+- name: Case 28, the resource test still calculates before the 1989 standard.
+  period: 1988
+  input:
+    state_code: TX
+    ssi_countable_resources: 20_000
+  output:
+    msp_asset_eligible:
+      1988-12: false
