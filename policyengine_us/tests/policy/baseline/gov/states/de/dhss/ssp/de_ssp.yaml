@@ -300,3 +300,14 @@
     # The claimant's $140 individual payment is the smaller award.
     ssi: [0, 0]
     de_ssp: [140, 0]
+
+- name: Case 15, Delaware pays the residential rate before the April 1996 regulation edition.
+  period: 1996-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 70
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+  output:
+    # The 1996 Delaware chart in SI PHI01415.008 pays $140, above the $1 minimum.
+    de_ssp: 140

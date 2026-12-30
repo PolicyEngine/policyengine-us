@@ -1,7 +1,8 @@
 description: The Social Security Administration pays at least this monthly amount to each recipient of a positive federally administered optional state supplement.
 values:
-  # The April 1, 1996 edition has the current words, last amended in 1985.
-  1996-04-01: 1
+  # The April 1, 1996 edition has the current words. Its last amendment was
+  # 50 FR 48579, November 26, 1985.
+  1985-11-26: 1
 
 metadata:
   unit: currency-USD
