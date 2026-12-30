@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ktap.income.ky_ktap_attributed_income import (
+    attributed_income,
+)
 
 
 class ky_ktap_countable_unearned_income(Variable):
@@ -17,5 +20,5 @@ class ky_ktap_countable_unearned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         gross = spm_unit("ky_ktap_gross_unearned_income", period)
-        attributed = spm_unit("ky_ktap_attributed_income", period)
+        attributed = attributed_income(spm_unit, period, parameters)
         return max_(np.floor(gross + 0.5), 0) + np.floor(attributed + 0.5)
