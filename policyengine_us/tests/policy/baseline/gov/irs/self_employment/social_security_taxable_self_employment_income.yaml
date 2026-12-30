@@ -45,3 +45,21 @@
   output:
     social_security_taxable_self_employment_income: 0
     self_employment_social_security_tax: 0
+
+- name: Schedule SE additional wages exhaust each spouse's cap independently.
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 170_000, taxable_self_employment_income: 18_470, schedule_se_additional_social_security_wages: 6_099}
+      spouse: {age: 40, employment_income: 170_000, taxable_self_employment_income: 18_470, schedule_se_additional_social_security_wages: 6_100}
+      above: {age: 45, employment_income: 170_000, taxable_self_employment_income: 18_470, schedule_se_additional_social_security_wages: 6_101}
+      capped: {age: 50, employment_income: 180_000, taxable_self_employment_income: 18_470, schedule_se_additional_social_security_wages: 1}
+      other: {age: 35, employment_income: 170_000, taxable_self_employment_income: 18_470}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+      second: {members: [above]}
+      third: {members: [capped]}
+      fourth: {members: [other]}
+  output:
+    # Schedule SE lines 8-10 leave max(0, $176,100 - wages - additional wages).
+    social_security_taxable_self_employment_income: [1, 0, 0, 0, 6_100]
