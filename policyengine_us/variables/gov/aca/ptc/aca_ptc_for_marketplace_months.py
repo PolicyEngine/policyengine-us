@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
+    uses_coverage_month_credit,
+)
 
 
 class aca_ptc_for_marketplace_months(Variable):
@@ -36,9 +39,17 @@ class aca_ptc_for_marketplace_months(Variable):
         income = max_(0, tax_unit("aca_magi", period))
         rate = tax_unit("aca_required_contribution_percentage", period)
         contribution = income * rate / MONTHS_IN_YEAR
+        by_month = period.start.year >= 2027 and uses_coverage_month_credit(
+            tax_unit, period
+        )
         credit = np.zeros(tax_unit.count)
         for month, on_plan in covered.items():
             if (matches & on_plan).any():
                 benchmark = tax_unit("aca_ptc_slcsp", month)
-                credit += where(on_plan, max_(0, benchmark - contribution), 0)
+                available = max_(0, benchmark - contribution)
+                if np.any(by_month):
+                    # Each month's award already stops at that month's premium.
+                    award = tax_unit("aca_ptc_before_filing_gate_by_month", month)
+                    available = where(by_month, award, available)
+                credit += where(on_plan, available, 0)
         return where(matches, credit, prorated)
