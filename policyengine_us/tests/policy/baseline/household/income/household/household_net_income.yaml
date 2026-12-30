@@ -382,10 +382,16 @@
     household_benefits: 111
     household_net_income: 12_111
 
+# California's $19 a month is for phone service.
 - name: California counts the state-specific Lifeline award once.
   period: 2025
   input:
     <<: *wy_lifeline
+    spm_units:
+      unit:
+        <<: *lifeline_unit
+        broadband_cost: 0
+        phone_cost: 400
     households:
       home:
         <<: *lifeline_home
