@@ -3,6 +3,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     group_member_indices,
     household_member_indices,
+    linked_child_count,
 )
 
 # A modelling choice, not a rule of the manual: from this many years between two adults
@@ -28,7 +29,7 @@ def parent_roles(person, period, parameters):
         parent[index[child & (index >= 0) & (unit[index] == unit)]] = True
         parent_unknown = parent_unknown & (index < 0)
 
-    # Otherwise the oldest eligible filer counts as the parent,
+    # By default the oldest eligible filer counts as the parent,
     # unless an entry marks them as someone else. An adult on SSI, whom the unit
     # leaves out, can be the parent too.
     not_parent = person("is_parent_or_grandparent_of_filer_or_spouse", period) | person(
@@ -37,7 +38,17 @@ def parent_roles(person, period, parameters):
     with_child = person.tax_unit.any(parent_unknown)
     nobody_with_child = ~person.spm_unit.any(adult & with_child)
     candidate = adult & ~not_parent & (with_child | nobody_with_child)
-    # The filers of the child's return come before an adult they claim.
+    # Counts cover the household, including grown children. Use a remaining
+    # count only if the unlinked children are in this unit and just one
+    # eligible adult has such a count. Otherwise retain the filer preference.
+    remaining = person("own_children_in_household", period) - linked_child_count(
+        person, period
+    )
+    local = (person.household.min(where(parent_unknown, unit, np.inf)) == unit) & (
+        person.household.max(where(parent_unknown, unit, -np.inf)) == unit
+    )
+    counted = candidate & local & (remaining > 0)
+    candidate = where(person.spm_unit.sum(counted) == 1, counted, candidate)
     filer = candidate & person("is_tax_unit_head_or_spouse", period)
     candidate = where(person.spm_unit.any(filer), filer, candidate)
     oldest = person.get_rank(spm_unit, -age, candidate) == 0
@@ -139,7 +150,9 @@ class ca_tanf_has_other_adult(Variable):
         "in the unit. Family links and explicit nonspouse entries can disprove "
         "a marriage inferred from ages. With incomplete or ambiguous evidence, "
         "keep the existing membership and parent estimates. If these count an "
-        "extra adult, the grant keeps January's maximum all year."
+        "extra adult, the grant keeps January's maximum all year. Without ids, a "
+        "unique unused own-child count in the unit takes precedence over filing "
+        "status."
     )
     definition_period = YEAR
     defined_for = StateCode.CA

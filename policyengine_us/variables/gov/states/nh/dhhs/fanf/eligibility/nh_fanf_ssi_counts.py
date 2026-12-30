@@ -73,7 +73,21 @@ class nh_fanf_ssi_counts(Variable):
         # exclude a minor's SSI when an older relative can support them.
         older_relative = home.max(age) >= age + 12
         minor_parent = ~older_relative & (linked | ((own > 0) & younger_child))
+        # RSA 167:79 II includes resident stepparents. Only entered
+        # parent evidence can extend to the other adult in a marriage.
+        evidenced = adult & ~child & (linked | counted)
+        marriage = person.marital_unit
+        unit = home.reference_entity.members_entity_id
+        household = person.household.reference_entity.members_entity_id
+        resident_spouse = (
+            spouse
+            & marriage.any(evidenced)
+            & (marriage.min(unit) == marriage.max(unit))
+            & (marriage.min(household) == marriage.max(household))
+        )
         adult_parent = where(
-            children > 0, linked | counted | inferred, person("is_pregnant", year)
+            children > 0,
+            linked | counted | resident_spouse | inferred,
+            person("is_pregnant", year),
         )
         return ~child & where(adult, adult_parent, minor_parent)
