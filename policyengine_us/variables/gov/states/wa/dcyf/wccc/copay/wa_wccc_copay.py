@@ -21,8 +21,11 @@ class wa_wccc_prior_assessed_copay(Variable):
     documentation = (
         "Enter the monthly fee already in effect before the raise for the same "
         "unexpired authorization, including zero. Leave blank or enter -1 if "
-        "unknown. This ceiling preserves lower fees and waivers. From October "
-        "2026 also indicate whether the pre-October authorization still applies."
+        "unknown. This ceiling applies from September 2026 and preserves lower "
+        "fees and waivers. A monthly entry covers only that month. Enter the "
+        "amount for each month or once for the year. From October 2026, also "
+        "indicate whether the pre-October authorization still applies. The "
+        "ceiling does not cover authorizations starting in October 2026 or later."
     )
     reference = "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0085"
 
