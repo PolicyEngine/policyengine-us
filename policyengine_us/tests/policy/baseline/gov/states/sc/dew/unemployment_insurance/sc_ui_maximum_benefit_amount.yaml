@@ -41,3 +41,41 @@
     sc_ui_base_period_wages: 16_000
   output:
     sc_ui_maximum_benefit_amount: 4_000
+
+# Wages carried to a later year can hold a fraction of a cent. They count as their
+# nearest cent, as in the eligibility tests: $4,454.996 as $4,455.00, / 3 = $1,485, and
+# $4,454.994 as $4,454.99, / 3 = $1,484.997, rounded down to $1,484. 20 * $76 = $1,520.
+- name: Base period wages with a fraction of a cent at the $4,455 minimum
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [2_000, 2_000]
+    sc_ui_base_period_wages: [4_454.996, 4_454.994]
+  output:
+    sc_ui_monetarily_eligible: [true, false]
+    sc_ui_maximum_benefit_amount: [1_485, 1_484]
+
+# $20,981.994 counts as $20,981.99, / 3 = $6,993.997, rounded down to $6,993. In single
+# precision, 100 times it is 2,098,199.5, which rounds up to $20,982.00, / 3 = $6,994.
+# 20 * $350 = $7,000.
+- name: Base period wages with a fraction of a cent that single precision rounds up
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 13_000
+    sc_ui_base_period_wages: 20_981.994
+  output:
+    sc_ui_monetarily_eligible: true
+    sc_ui_maximum_benefit_amount: 6_993
+
+# $2,889.92 and $4,334.87 of 2026 wages grow to about these amounts. $4,469.995 is stored
+# just above itself and counts as $4,470.00, / 3 = $1,490. 20 * $114 = $2,280.
+- name: 2026 base period wages carried to 2027 that reach a whole-dollar maximum
+  period: 2027
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 2_980.0037
+    sc_ui_base_period_wages: 4_469.995
+  output:
+    sc_ui_monetarily_eligible: true
+    sc_ui_maximum_benefit_amount: 1_490

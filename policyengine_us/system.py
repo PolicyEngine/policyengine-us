@@ -331,6 +331,21 @@ def _install_ltci_multidim_hook():
                 _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
                 sim._ltss_init_done = True
+                # Core notes the original person rows, including axis targets,
+                # before filling missing pay with zero in every chart cell.
+                for name in (
+                    "ut_ccap_employment_pay",
+                    "ut_ccap_self_employment_profit",
+                ):
+                    entries = getattr(self, "input_rows", {}).get(name)
+                    if entries:
+                        sim.get_holder(name)._ut_ccap_rows = {
+                            (sim.branch_name, key): (
+                                self.entity_counts["people"],
+                                frozenset(rows),
+                            )
+                            for key, (_, rows) in entries.items()
+                        }
                 if isinstance(raw_input, dict):
                     try:
                         import copy

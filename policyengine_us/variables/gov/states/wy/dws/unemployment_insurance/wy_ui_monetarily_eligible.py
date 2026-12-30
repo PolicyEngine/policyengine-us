@@ -37,8 +37,13 @@ class wy_ui_monetarily_eligible(Variable):
             person("wy_ui_base_period_wages", period),
             person("wy_ui_high_quarter_wages", period),
         )
-        base_period_wages = max_(person("wy_ui_base_period_wages", period), 0)
-        high_quarter_wages = max_(person("wy_ui_high_quarter_wages", period), 0)
+        # Compare whole cents: float32 dollars can land on the wrong side of a limit.
+        base_period_cents = whole_cents(
+            max_(person("wy_ui_base_period_wages", period), 0)
+        )
+        high_quarter_cents = whole_cents(
+            max_(person("wy_ui_high_quarter_wages", period), 0)
+        )
 
         # W.S. 27-3-402(c): "A monetary determination at the beginning of a
         # benefit year shall specify if the claimant earned wages in amounts
@@ -48,7 +53,7 @@ class wy_ui_monetarily_eligible(Variable):
         # begins.
         def meets_wage_floor_on(q):
             eligibility = q.gov.states.wy.dws.unemployment_insurance.eligibility
-            return base_period_wages >= eligibility.min_base_period_wages
+            return base_period_cents >= eligibility.min_base_period_wages * 100
 
         meets_wage_floor = read_at_benefit_year_start(
             person, period, parameters, meets_wage_floor_on
@@ -56,18 +61,19 @@ class wy_ui_monetarily_eligible(Variable):
         # Base period wages of 1.4 times high quarter wages cannot come from a
         # single quarter, so this test also covers the DWS two-quarter rule.
         meets_high_quarter_test = reaches_multiple(
-            whole_cents(base_period_wages),
+            base_period_cents,
             p.high_quarter_multiplier,
-            whole_cents(high_quarter_wages),
+            high_quarter_cents,
         )
         received_prior_benefits = person(
             "wy_ui_received_benefits_in_prior_benefit_year", period
         )
-        requalification_wages = person("wy_ui_wages_since_prior_benefit_year", period)
-        weekly_benefit_amount = person("wy_ui_weekly_benefit_amount", period)
-        meets_requalification_test = (~received_prior_benefits) | (
-            requalification_wages
-            >= weekly_benefit_amount * p.requalification_wba_multiplier
+        requalification_cents = whole_cents(
+            person("wy_ui_wages_since_prior_benefit_year", period)
+        )
+        wba_cents = whole_cents(person("wy_ui_weekly_benefit_amount", period))
+        meets_requalification_test = (~received_prior_benefits) | reaches_multiple(
+            requalification_cents, p.requalification_wba_multiplier, wba_cents
         )
         return (
             wage_record_fits

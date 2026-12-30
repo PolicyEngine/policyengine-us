@@ -4524,6 +4524,162 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12121
   state: ruled
   note: The code follows § 51-107(h), the reading DOES's published threshold reflects, and the weekly benefit file cites (h) at the rounding line. The eligibility file caps high-quarter wages for the 1.5 × test at 26 × the maximum weekly benefit ($11,544 at the $444 maximum), the amount needed for the maximum when rounding down. Reading the 2016 re-enactment of (b)(1) as controlling over the older (h) would round up instead. The code computes benefits from 2017, the first calendar year after the maximum weekly benefit parameter starts on October 1, 2016.
+- id: us-dc:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2017
+    type: calendar
+  question: When a claimant with an earlier D.C. unemployment benefit year has not received ten times that year's weekly benefit amount for covered work since it began, does the new claim fail outright, or does it only lose the wages received between the end of the earlier base period and the start of that year?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+  - kind: statute
+    citation: D.C. Code § 51-101(6) and (8), base period and benefit year
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-101
+  - kind: guidance
+    citation: DOES, Claimant's Rights and Responsibilities, January 2020, Wage Requirements, PDF page 4
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=4
+  - kind: guidance
+    citation: DOES, older claimant booklet (cover title 2011), PDF page 6
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/UI%20Book_1.pdf#page=6
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2), as the D.C. Court of Appeals read it in 980 A.2d 1066 (D.C. 2009), No. 07-AA-156
+    url: https://caselaw.findlaw.com/court/dc-court-of-appeals/1263185.html
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2), as the D.C. Court of Appeals described it in 726 A.2d 678 (D.C. 1999), No. 97-AA-964
+    url: https://caselaw.findlaw.com/court/dc-court-of-appeals/1404374.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), D.C. row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: The claim only loses those wages. "Wages received by an individual in the period intervening between the end of his last base period and the beginning of his last benefit year shall not be available for benefit purposes in a subsequent benefit year unless he has, subsequent to the commencement of such last benefit year, performed services for which he received wages for employment as defined in this subchapter, in an amount equal to at least 10 times the weekly benefit amount for which he qualifies in such last benefit year." The subject of the sentence is the wages. If the wages left still meet the wage tests of § 51-107(c)(1), the claim is a "valid claim" under § 51-101(8) and is paid on them.
+    other: 'The claim fails outright. The January 2020 booklet says: "The following additional wage requirements must be met in cases where you are filing back-to-back initial claims", and then "Between the date you filed your first claim and the date you filed your second claim, you must have been paid wages equal to at least ten (10) times the weekly benefit amount of the first claim you filed." The older booklet says the same, but with "requirement" in the singular. The court decisions upheld refusals of a second year of benefits and also speak of a requirement for that year.'
+  example: 'A claimant filed a D.C. claim on Monday, February 3, 2025 that set up a benefit year from Sunday, February 2, with a weekly benefit amount of $444, and files again on Monday, February 9, 2026. All pay is for covered D.C. work done in the quarter in which it was received: $9,000 in October to December 2024, $1,000 in January 2025 before February 2, $2,200 in April to June 2025, $2,000 in July to September 2025, and nothing else up to the new filing. The base period is October 2024 to September 2025. The claimant has received $4,200 for work since February 2, 2025, below 10 × $444 = $4,440. The claimant is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $10,000 received before February 2, 2025 is lost. The $4,200 left, in two quarters, is at least 1.5 × $2,200 = $3,300. $2,200 / 26, rounded down, is $84, so the claimant gets 9 × $84 = $756. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
+  state: unreviewed
+  note: The statute's words name the wages that are lost, and the statute-first rule would prefer them to the booklets, which say that their statements "do not have the effect of law or regulation". The entry stays unreviewed because the 2009 decision speaks both ways and its reasoning went further. It says that wages "cannot be included in the calculation" unless services were performed, and also that the claimant "did not satisfy the statutory requirements to qualify for a second benefit year". That claimant had been paid in the first year, had done no work since, and had $81,844.40 of severance from the job lost before it. The opinion describes the hearing judge's ruling as about "the severance pay respondent received during his first benefit year", and also says that he did not "receive wages after his first benefit year began". Pay received after that year began is not among the wages that the sentence takes away. So if the severance was wages, the court's reasoning went further than the sentence's own words. The 1999 decision was about whether the agency was bound by not telling the claimant of the rule. She conceded that she had not met it. Neither decision says what happens to a claimant with some covered pay below ten times. The federal table lists 10 for D.C. under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR". Its column for insured work is blank for D.C., though the statute has asked for covered work since September 24, 1993 (D.C. Law 10-15 § 104(b)(2)). Case 33 of dc_ui_meets_requalifying_test.yaml is the example. With $240 more in July to September 2025 the claimant meets the test, keeps every wage and gets 9 × $346 = $3,114. Both decisions were read on FindLaw.
+- id: us-dc:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2017
+    type: calendar
+  question: Can a claimant who was paid in an earlier D.C. unemployment benefit year, has done no covered work since that year began, and still has enough base-period wages from late pay for older work, be paid in a new benefit year?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2), as the D.C. Court of Appeals read it in 980 A.2d 1066 (D.C. 2009), No. 07-AA-156
+    url: https://caselaw.findlaw.com/court/dc-court-of-appeals/1263185.html
+  - kind: statute
+    citation: 26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: regulation
+    citation: 7 DCMR 321.8(a), vacation and sick-leave pay that employers report as wages
+    url: https://dcregs.dc.gov/Common/DCMR/RuleList.aspx?ChapterNum=7-3
+  - kind: guidance
+    citation: U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: D.C.'s sentence does not say. It asks for covered work since the earlier year began only as the price of keeping the wages received between the end of the earlier base period and the start of that year. Pay received later for older work is not among those wages, and the sentence does not say whether a claim can rest on it alone. 26 U.S.C. 3304(a)(7) makes approval of the state's law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.
+    other: 'No. The D.C. Court of Appeals refused a claimant who had been paid and had done no work since the first year began, because "he did not return to new covered employment and earn ten times his weekly benefit amount from that new employment". The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year."'
+  example: 'A worker files a D.C. claim on Monday, February 3, 2025 that sets up a benefit year from Sunday, February 2, with a weekly benefit amount of $300, and is paid benefits in it. The worker files again on Monday, February 9, 2026 and has done no work of any kind since the earlier year began. Commissions for covered D.C. work done before it were received as follows: $5,000 in October to December 2024, $6,000 on February 14, 2025 and $4,000 in April 2025. The base period is October 2024 to September 2025. The worker has received nothing for work since February 2, 2025, below 10 × $300 = $3,000, so the $5,000 is lost. The $10,000 left, in two quarters, is at least 1.5 × $6,000 = $9,000, and $6,000 / 26, rounded down, is $230. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. If D.C.''s sentence is read alone, the worker gets 9 × $230 = $2,070, below the $5,980 maximum. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of covered pay is enough, for work from the Sunday that began the earlier year, received by the day of the new filing. The cent is the model''s own bar. The 2009 decision speaks of ten times the weekly benefit amount, so it supports refusing a claimant with no work since and gives no support for paying one with some pay below ten times. The code reads covered pay only, because that is the work D.C.''s sentence names; federal law leaves the kind and amount of work to the state. Work means services performed. 7 DCMR 321.8 has employers report vacation and sick-leave pay as wages, which bears on the base period and the ten times, not on whether the claimant worked. The Department''s letter says: "Disability benefit payments, vacation pay, separation pay or back pay may not be used to satisfy the ''work'' requirement because, although such pay may be considered remuneration, it is not payable for services performed". One input feeds the ten times and this condition, so the notes on dc_ui tell a paid claimant who has performed no services for pay since the earlier year began to enter zero, even if vacation pay, severance, back pay or a late commission came in. That claimant gets nothing, which is the model''s choice. No D.C. source that we opened says whether leave pay shows work. For a claimant who has done some work since, the notes count vacation and sick-leave pay toward the ten times. A claimant whose earlier year paid nothing is not asked. The court''s reasoning does not depend on payment, so extending the condition to that claimant would be defensible; it is not settled. The Department''s letter gives an expiration date of March 31, 1994, and its page on this rule still cites it. Case 7 of dc_ui_meets_requalifying_test.yaml has this worker: an earlier year that paid nothing gives $2,070, a paid one gives nothing, and a cent of covered pay since gives $2,070. The decision was read on FindLaw.'
+- id: us-dc:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2017
+    type: calendar
+  question: Do the ten times the earlier weekly benefit amount that D.C. looks for in a later unemployment benefit year count from the Sunday that began the earlier year or from the day the earlier claim was filed?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+  - kind: statute
+    citation: D.C. Code § 51-101(6) and (8), base period and benefit year
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-101
+  - kind: guidance
+    citation: DOES, Claimant's Rights and Responsibilities, January 2020, Wage Requirements, PDF page 4
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=4
+  - kind: guidance
+    citation: DOES, older claimant booklet (cover title 2011), PDF page 6
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/UI%20Book_1.pdf#page=6
+  readings:
+    statute: From the Sunday. The claimant must have performed the services "subsequent to the commencement of such last benefit year", and § 51-101(8) starts a benefit year on "the first day of the first week with respect to which the individual first files a valid claim for benefits", up to six days before the filing.
+    other: From the filing. Both booklets count wages "[b]etween the date you filed your first claim and the date you filed your second claim".
+  example: 'A worker files a D.C. claim on Friday, February 7, 2025 that sets up a benefit year from Sunday, February 2, with a weekly benefit amount of $300, and files again on Monday, February 9, 2026. All pay is for covered D.C. work done in the quarter in which it was received: $6,000 in October to December 2024; $200 for February 3 to 6, 2025, received by February 6; $1,500 in April to June 2025; $1,400 in July to September 2025; and nothing else up to the new filing. The base period is October 2024 to September 2025, with $9,100 in four quarters. The test asks for 10 × $300 = $3,000. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. From the Sunday, $3,100 counts, so the worker keeps every wage and gets 9 × $230 = $2,070. From the filing, $2,900 counts and the worker falls short. Without the $6,000, the highest quarter of $1,500 gives $57 a week, or 9 × $57 = $513. If falling short ends the claim, as the booklets put it, the worker gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
+  state: ruled
+  note: The statute-first rule settles this. The wages are an input, and the notes on dc_ui tell users to count from the Sunday. Case 32 of dc_ui_meets_requalifying_test.yaml is the example. The two booklets stop counting at the day of the second filing. The statute gives no last day; stopping there too is the model's choice.
+- id: us-dc:gac-higher-resource-limit-fy2027
+  program: gac
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does the DC SNAP manual raise the GAC disability limit a year before the federal adjustment?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4–217.05(a)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)
+  - kind: regulation
+    citation: 29 DCMR § 5815.1, page 1
+    url: https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=29-5815
+  - kind: regulation
+    citation: 7 CFR § 273.8(b)
+    url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.8#p-273.8(b)
+  - kind: guidance
+    citation: USDA SNAP FY 2026 Cost-of-Living Adjustments, PDF page 7
+    url: https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf#page=7
+  - kind: guidance
+    citation: USDA SNAP FY 2027 Cost-of-Living Adjustments, PDF page 7
+    url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf#page=7
+  - kind: plan
+    citation: DC TANF State Plan effective October 1, 2026, PDF page 40
+    url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=40
+  - kind: manual
+    citation: DC ESA SNAP Policy Manual, Table 25.3.g, printed page 359 (PDF page 376)
+    url: https://dhs.dc.gov/sites/default/files/2026-09/ESA%20SNAP%20Policy%20Manual_FY2026-9.24.26%20%281%29.pdf#page=376
+  readings:
+    statute: The District statute and regulation adopt the federal SNAP limit.
+      USDA sets the higher limit at $4,500 through September 2026 and $4,750 starting in October 2026.
+    other: The District SNAP manual gives a
+      $4,750 limit with an October 1, 2025 effective date in Table 25.3.g.
+  example: A disabled GAC child with $4,750 in own savings and zero income
+    exceeds the September 2026 federal limit and receives $0. The manual would pay $504.
+    In October 2026 the federal limit permits the $504 grant.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_resources_eligible.py
+    prs: []
+  state: ruled
 - id: us-dc:tanf-resource-limit-equality
   program: tanf
   years:
@@ -5327,6 +5483,152 @@ candidates:
     equals the per-person rule. The $1 may be a rounding effect, since each web amount is the earlier standard times
     1.2, rounded down, and $69 times 1.2 is $82.80. An earlier version of
     https://github.com/PolicyEngine/policyengine-us/pull/11425 proposed the web table's amount. Excerpts of both documents are in source_conflicts/sources/us-de/.
+- id: us-de:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2020
+    type: calendar
+  question: When a claimant with an earlier Delaware unemployment benefit year has not been paid 10 times the new weekly benefit amount in new employment since filing the earlier claim, does the new claim fail outright, or does it only lose the wages paid between the end of the earlier base period and that filing?
+  sources:
+  - kind: statute
+    citation: 19 Del. C. § 3315(6)a. and b., base-period wages required, and earlier wages in a later benefit year
+    url: https://delcode.delaware.gov/title19/c033/sc02/index.html
+  - kind: statute
+    citation: 19 Del. C. § 3313(o) and (t), maximum benefit and weekly benefit amount
+    url: https://delcode.delaware.gov/title19/c033/sc02/index.html
+  - kind: statute
+    citation: 53 Del. Laws c. 158, § 5, approved August 9, 1961, which added the rule
+    url: https://legis.delaware.gov/SessionLaws/Chapter?id=30134
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, UI Claimant Handbook (April 2020), benefits after the benefit year ends, PDF page 17
+    url: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17
+  - kind: guidance
+    citation: The same handbook, on its own legal force, PDF page 6
+    url: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=6
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, Claimant FAQs, "How long can I continue to collect benefits?"
+    url: https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), Delaware row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: The claim only loses those wages. "Wages paid to an individual prior to the date on which the individual filed a valid claim for benefits, but not paid until after the base period for such claim, may be considered as wages in a subsequent base period, relating to a new benefit year, only if" the claimant has since "become newly employed" and "been paid wages in such new employment equal to not less than 10 times the individual's new weekly benefit amount". Wages paid on or after that filing stay. If the wages left are at least $720 and 36 times the lower weekly benefit amount they give, or within $180 of that, the claimant still has a claim, paid on those wages.
+    other: 'The claim fails outright. The handbook says: "Benefits cannot be paid in a second benefit year unless you have had new employment and earned at least ten times your new weekly benefit amount since the beginning of your preceding benefit year and otherwise fully qualify for a claim." The FAQs also describe a plain test of 10 times, without the earlier wages. The federal table lists 10 for Delaware under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR", and is silent on what happens to a claimant who falls short.'
+  example: 'A claimant filed a Delaware claim on Wednesday, February 5, 2025 that set up a benefit year on the regular base period, October 2023 to September 2024, and files again on Tuesday, February 10, 2026. The new base period is October 2024 to September 2025. All pay is from covered Delaware jobs: $13,000 in October to December 2024, $5,000 in January 2025, $5,060 of severance on February 14, 2025, and $1,000 in July 2025 from a job that began that month and ended with it. Nothing else was paid after September 2024. The two highest quarters are $13,000 and $10,060, so the weekly benefit amount is held to $450. The claimant has been paid $1,000 in new employment, below 10 × $450 = $4,500, and that is also work since the earlier year began. The claimant is then out of work for 10 weeks with no earnings. Under the statute the $18,000 is taken away. The $6,060 left gives $6,060 / 46 = $131 a week and is at least 36 × $131 = $4,716, so the claimant gets 10 × $131 = $1,310, below the $3,030 maximum. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_unreduced_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_maximum_benefit_amount.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
+  state: ruled
+  note: 'The statute-first rule settles this: the words name the wages that are lost, and the handbook and FAQs are guidance. The handbook says that it "should not be considered to have the force of law". "Ruled" covers only that question. We found no regulation, court decision or board decision that adopts the handbook''s version, and we do not know what the Division does with a claimant who has enough other wages. The statute does not settle a second question, whether the 10 times uses the weekly amount before or after the wages come out. The code tests against the amount with all wages in. The example does not turn on it: $1,000 is also below 10 × $131 = $1,310. Case 35 of de_ui_meets_requalifying_test.yaml is the example. The years start with the handbook we read; the code applies the rule from 2004, the model''s first year.'
+- id: us-de:ui-requalifying-new-employment
+  program: unemployment-insurance
+  years:
+    from: 2020
+    type: calendar
+  question: Does pay from a part-time job that never stopped count toward the 10 times the new weekly benefit amount that Delaware looks for in a later unemployment benefit year?
+  sources:
+  - kind: statute
+    citation: 19 Del. C. § 3315(6)b.
+    url: https://delcode.delaware.gov/title19/c033/sc02/index.html
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, UI Claimant Handbook (April 2020), benefits after the benefit year ends, PDF page 17
+    url: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, Claimant FAQs, "How long can I continue to collect benefits?"
+    url: https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/
+  readings:
+    statute: It does not count. The claimant must have "become newly employed" after the date of the earlier filing, and only wages paid "in such new employment" count. A claimant who already held the job on that date did not become newly employed in it. The handbook also asks for "new employment".
+    other: 'It counts, if the FAQs'' answer is read as the whole rule: "If you have been employed during the current benefit year and earned at least 10 times the weekly benefit amount for which you would be eligible during the new benefit year." It does not mention a new job.'
+  example: 'A claimant filed a Delaware claim on Wednesday, February 5, 2025 that set up a benefit year on the regular base period, October 2023 to September 2024, and files again on Tuesday, February 10, 2026. A full-time and a part-time job, both covered, together paid $13,000 in October to December 2024 and $5,000 from January 1 to February 4, 2025, when the full-time job ended. The part-time job pays $200 every Friday until it ends on February 6, 2026: $1,600 from February 7 to the end of March 2025, $2,600 in each of the next two quarters and $3,800 after September, $10,600 in all. There is no other work after September 2024. The base period, October 2024 to September 2025, holds $24,800, with $13,000 and $6,600 in the two highest quarters, so the weekly benefit amount is $19,600 / 46 = $426 and the test is $4,260. The claimant is then out of work for 10 weeks with no earnings. If the part-time pay counts, the claimant gets 10 × $426 = $4,260. If it does not, the $18,000 is taken away. The $6,800 left, with $2,600 in each of the two highest quarters, gives $113 a week, or $1,130.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
+  state: unreviewed
+  note: The wages are an input, and de_ui tells users to leave out a job that never stopped. That is the better reading of the statute's words, not an express rule. The law does not settle a return to the old employer after the job had ended, which the model counts, or a recall from a layoff that never ended the job, which it does not. Case 36 of de_ui_meets_requalifying_test.yaml enters the example both ways.
+- id: us-de:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2020
+    type: calendar
+  question: Do the wages that Delaware looks for in a later unemployment benefit year, 10 times the new weekly benefit amount, count from the day after the earlier claim was filed or from the start of the earlier benefit year?
+  sources:
+  - kind: statute
+    citation: 19 Del. C. § 3315(6)b.
+    url: https://delcode.delaware.gov/title19/c033/sc02/index.html
+  - kind: statute
+    citation: 19 Del. C. § 3302(5), benefit year
+    url: https://delcode.delaware.gov/title19/c033/sc01/index.html
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, UI Claimant Handbook (April 2020), benefits after the benefit year ends, PDF page 17
+    url: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, Claimant FAQs, "How long can I continue to collect benefits?"
+    url: https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), Delaware row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: 'From the day after the filing. The claimant must have been newly employed and paid "subsequent to the date on which the individual filed such earlier valid claim". Section 3302(5) starts the benefit year on "the first day of the first week with respect to which the individual first files a valid claim", which can be six days before the filing. The federal table agrees: it lists 10 for Delaware under "Subsequent to Date of Last Valid Claim".'
+    other: From the start of the benefit year. The handbook asks for work "since the beginning of your preceding benefit year", and the FAQs for work "during the current benefit year".
+  example: 'A worker files a Delaware claim on Friday, February 7, 2025 that sets up a benefit year, which began on Sunday, February 2, on the regular base period, October 2023 to September 2024, and files again on Tuesday, February 10, 2026. All pay is from covered Delaware jobs: $6,000 in October to December 2024; $2,600 in January 2025; $600 on February 6, 2025 for a job that ran from February 3 to 6; and $1,500 in July to September 2025 from another new job. Nothing else was paid after September 2024. The base period is October 2024 to September 2025. The two highest quarters are $6,000 and $3,200, so the weekly benefit amount is $9,200 / 46 = $200 and the test is $2,000. The worker is then out of work for 10 weeks with no earnings. From the day after the filing, $1,500 counts and the worker falls short. The $9,200 paid before February 7 is taken away, and the $1,500 left gives $32 a week, or $320, below the $750 maximum. From the start of the benefit year, $2,100 counts and the worker gets 10 × $200 = $2,000.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
+  state: unreviewed
+  note: The wages are an input. The notes on de_ui tell users to count from the day after the filing, as the statute says; the handbook and FAQs are guidance and may only be summarizing. No one has reviewed the choice. Regulation 1202 makes a claim "effective as of the Sunday immediately preceding the date of filing" (19 DE Admin. Code 1202 § 6.1.1), and we do not know which date the Division uses. Case 37 of de_ui_meets_requalifying_test.yaml enters the example both ways.
+- id: us-de:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2004
+    type: calendar
+  question: Can a claimant who was paid in an earlier Delaware unemployment benefit year, has done no work since that year began, and still has enough base-period wages from severance paid after the earlier filing, be paid in a new benefit year?
+  sources:
+  - kind: statute
+    citation: 19 Del. C. § 3315, opening words and (6)a. and b.
+    url: https://delcode.delaware.gov/title19/c033/sc02/index.html
+  - kind: statute
+    citation: 19 Del. C. §§ 3302(27), wages, and 3305, conformity to the Social Security Act
+    url: https://delcode.delaware.gov/title19/c033/sc01/index.html
+  - kind: statute
+    citation: 26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, UI Claimant Handbook (April 2020), benefits after the benefit year ends, PDF page 17
+    url: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17
+  readings:
+    statute: Delaware's law does not ask for the work. Section 3315(6)b. takes away only wages paid between the end of the earlier base period and the earlier filing. We found nothing in §§ 3313 to 3329 that refuses a claimant whose claim rests on other wages. 26 U.S.C. 3304(a)(7) makes approval of the state's law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." So severance for a job that ended before is not enough, and nothing is paid. The handbook''s test of 10 times would also refuse this claimant.'
+  example: 'A worker files a Delaware claim on Wednesday, February 5, 2025 that sets up a benefit year, which began on Sunday, February 2, on the regular base period, October 2023 to September 2024, and is paid benefits in it. The worker files again on Tuesday, February 10, 2026 and has done no work of any kind since February 2, 2025. The old job, covered by Delaware''s law, paid $9,000 in October to December 2024 and $9,200 of severance on February 14, 2025. The base period is October 2024 to September 2025. The two quarters give $18,200 / 46 = $395 a week. Nothing was paid in new employment, below 10 × $395 = $3,950, so the $9,000 is lost. The severance was paid after the filing and stays: $9,200 / 46 = $200 a week, and $9,200 is at least 36 × $200 = $7,200. The worker is then out of work for 10 weeks with no earnings. If Delaware''s clause is read alone, the worker gets 10 × $200 = $2,000, below the $4,600 maximum. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
+  state: unreviewed
+  note: The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, covered or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. Delaware sets them only as the price of using the earlier wages, so asking for 10 times as a condition for every paid claimant, as the handbook does, would refuse claims that the statute pays. Section 3305 says that the chapter conforms to the Social Security Act; it states a purpose and refuses no one. The program letter gives an expiration date of March 31, 1994, and the Department's page on this rule still cites it. Case 8 of de_ui_meets_requalifying_test.yaml is the example, for a year that paid benefits and for one that did not.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
   program: liheap
   years:
@@ -36885,6 +37187,105 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11760
   state: ruled
   note: Federal statute-first rule applies. The 2026 CPI-indexed federal maximum MMMNA ($4,066.50) governs from January 1, 2026.
+- id: us-sd:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: 'When a claimant with an earlier South Dakota unemployment benefit year has not earned four times the new weekly benefit amount in insured work since that year was set up, does the new claim fail outright, or does it only lose the wages earned with base period employers between the end of the earlier base period and the earlier filing?'
+  sources:
+  - kind: statute
+    citation: 'SDCL § 61-6-36'
+    url: https://sdlegislature.gov/api/Statutes/61-6-36.html
+  - kind: statute
+    citation: 'SDCL § 61-6-58(1), who has exhausted regular benefits, for extended benefits'
+    url: https://sdlegislature.gov/api/Statutes/61-6-58.html
+  - kind: statute
+    citation: 'SDCL §§ 61-6-2, 61-6-4 and 61-6-8, weekly benefit amount, minimum wages and maximum benefit'
+    url: https://sdlegislature.gov/api/Statutes/61-6-4.html
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-9 (chapter PDF page 9), South Dakota row'
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=9
+  - kind: manual
+    citation: 'South Dakota Department of Labor and Regulation, Reemployment Assistance Claimant Handbook, revised January 2026, glossary (PDF page 22)'
+    url: https://dlr.sd.gov/ra/publications/ra-claimant-handbook.pdf#page=22
+  readings:
+    statute: 'The claim only loses those wages. They "are not available for benefit purposes in a subsequent benefit year unless, in addition thereto, the individual has earned wages in insured employment, since the establishment of the individual''s previous benefit year, in an amount equivalent to at least four times the individual''s current weekly benefit amount". Wages earned after the earlier filing stay. If the wages left meet the $728 and 20-times tests with the lower weekly benefit amount they give, the claimant still has a claim, paid on those wages. A claimant who was paid in the earlier year must also have worked since it began, as the model reads federal law (us-sd:ui-requalifying-work-since-paid-year).'
+    other: 'The claim fails outright. No South Dakota source we opened says so of every claimant who falls short. The section on extended benefits speaks of a claimant this way: "having established a new benefit year that includes the week, the individual is precluded from receiving regular benefits by reason of the provision in § 61-6-36", which can describe one whose wages left do not qualify. The federal table lists 4 for South Dakota under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR" and is silent on what happens to a claimant who falls short.'
+  example: 'A claimant filed a South Dakota claim on Monday, March 24, 2025 that set up a benefit year, which began on Sunday, March 23, with a base period of October 2023 to September 2024. All work is covered South Dakota work, paid in the quarter in which it is done, for one employer, who also paid the claimant in that base period: $10,400 in October to December 2024, $9,600 from January 1 to March 24, 2025, $780 in April to June 2025, $620 in July to September 2025, and nothing after. The claimant files again on Monday, March 23, 2026. The new base period is October 2024 to September 2025. High-quarter wages of $10,400 give a weekly benefit amount of $400. The claimant has earned $1,400 since the earlier filing, below 4 × $400 = $1,600. The claimant is then out of work for 20 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $20,000 is taken away. The $780 left as the highest quarter is at least $728 and gives $30 a week, and the $620 beside it is at least 20 × $30 = $600. So 19 × $30 = $570 stops at the maximum of $1,400 / 3, rounded down to $466. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_maximum_benefit_amount.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
+  state: ruled
+  note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that every claimant who falls short is refused. "Ruled" covers only that question. The code works out the weekly benefit amount, the $728 and 20-times tests and the maximum benefit from the wages left, which users enter. The statute does not settle a second question, whether the "current weekly benefit amount" is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages come out first, the test in the example is 4 × $30 = $120, the claimant meets it, keeps all the wages and gets $400 a week, up to $7,133. The handbook says: "After a Benefit Year ends, you are eligible to file a new claim." If page 22 is read as the whole rule, no wages are lost and the example also pays $7,133. We found no page of the department that states the rule and no decision that applies it. The second claimant of Case 3 of sd_ui_meets_requalifying_test.yaml is the example.'
+- id: us-sd:ui-requalifying-base-period-employers
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: 'Section 61-6-36 takes wages earned "with base period employers" away from a South Dakota claimant who falls short in a later unemployment benefit year. Are those the employers in the earlier claim''s base period or in the new claim''s?'
+  sources:
+  - kind: statute
+    citation: 'SDCL § 61-6-36'
+    url: https://sdlegislature.gov/api/Statutes/61-6-36.html
+  - kind: regulation
+    citation: 'ARSD 47:06:04:05, which uses "base period employer" for the claim being filed'
+    url: https://sdlegislature.gov/api/Rules/47:06:04:05.html
+  readings:
+    statute: 'The earlier claim''s, as the model reads it. "The base period" later in the same sentence is the earlier one, because its end begins the time in which wages are lost, and that time ends when the earlier claim was filed. If the new claim''s employers were meant, the words would leave nobody out: any employer whose pay from that time is in the new base period is by that fact one of the new claim''s base period employers. The section does not say which it means.'
+    other: 'The new claim''s, so wages from any employer in that time are lost. The section''s last sentence says that its purpose is "to prevent any individual from receiving benefits in more than one benefit year as the result of one separation from work". On the first reading, a claimant hired after the earlier base period ended can use the job whose loss led to the first claim for a second one. A state rule on concurrent employment uses "base period employer" for employers in the base period of the claim being filed.'
+  example: 'A claimant filed a South Dakota claim on Monday, March 24, 2025 that set up a benefit year, which began on Sunday, March 23, with a base period of October 2023 to September 2024. Employer A paid the claimant in that base period and employer B did not. All work is covered South Dakota work, paid in the quarter in which it is done: A paid $10,400 and B $800 in October to December 2024, A paid $7,000 and B $2,600 from January 1 to March 24, 2025, and the claimant earned $780 in April to June 2025, $620 in July to September 2025 and nothing after. The claimant files again on Monday, March 23, 2026. The new base period is October 2024 to September 2025. High-quarter wages of $11,200 give a weekly benefit amount of $430, and $1,400 earned since the earlier filing is below 4 × $430 = $1,720. The claimant is then out of work for 11 weeks with no earnings, one of them the unpaid waiting week. If only A''s $17,400 is lost, $800, $2,600, $780 and $620 are left. $2,600 gives $100 a week, the other $2,200 is at least 20 × $100 = $2,000, and the claimant gets 10 × $100 = $1,000, below the $1,600 maximum. If B''s $3,400 is lost too, $780 and $620 are left. $780 gives $30, $620 is at least $600, and the claimant gets 10 × $30 = $300, below the $466 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
+  state: unreviewed
+  note: 'Not settled. The wages left are an input, and the notes on sd_ui tell users to take out only pay from employers who also paid the claimant in the earlier claim''s base period. They also say what to enter on the other reading. We found no decision and no page of the department on the point. The second claimant of Case 11 of sd_ui_meets_requalifying_test.yaml is the example.'
+- id: us-sd:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: 'Can a claimant who was paid in an earlier South Dakota unemployment benefit year, has done no work since that year began, and still has enough base-period wages that § 61-6-36 does not take away, be paid in a new benefit year?'
+  sources:
+  - kind: statute
+    citation: 'SDCL § 61-6-36'
+    url: https://sdlegislature.gov/api/Statutes/61-6-36.html
+  - kind: statute
+    citation: 'SDCL § 61-6-58(1), which says that § 61-6-36 meets the requirement of 26 U.S.C. 3304(a)(7)'
+    url: https://sdlegislature.gov/api/Statutes/61-6-58.html
+  - kind: statute
+    citation: '26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)'
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General'
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3'
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: 'The operative words do not say. They take away only wages earned with base period employers up to the earlier filing, and do not say whether a paid claimant whose claim rests on other wages must have worked since. But the section''s last sentence says that its purpose is "to prevent any individual from receiving benefits in more than one benefit year as the result of one separation from work", and § 61-6-58(1) says that the section "meets the requirement of section 3304 (a)(7) of the Federal Unemployment Tax Act". That section makes approval of the state''s law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.'
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." So nothing is paid.'
+  example: 'A worker was laid off by employer A in September 2024 and hired by employer B on October 1, 2024. B paid $10,400 in October to December 2024 and $9,600 from January 1 to March 21, 2025, all for covered South Dakota work paid in the quarter in which it was done, and laid the worker off on Friday, March 21, the last day of any work. The worker filed a South Dakota claim on Monday, March 24, 2025 that set up a benefit year, which began on Sunday, March 23, and was paid benefits in it. Its base period, October 2023 to September 2024, holds wages from A and none from B. The worker has done no work of any kind from that Sunday on, the day of the earlier filing included, and files again on Monday, March 23, 2026. The new base period is October 2024 to September 2025. High-quarter wages of $10,400 give a weekly benefit amount of $400. The worker has earned nothing since the earlier filing, below 4 × $400 = $1,600, so wages earned from the earlier claim''s base period employers up to that filing are lost, but there are none. The $9,600 outside the highest quarter is at least 20 × $400 = $8,000. The worker is then out of work for 11 weeks with no earnings, one of them the unpaid waiting week. If the section''s operative words are read alone, the worker gets 10 × $400 = $4,000, below the $6,666 maximum. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. South Dakota sets them only in the four-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. No section we found asks for the work outright or says that the whole title must be read to conform to federal law; § 61-6-64 says so for extended benefits only. The example rests on reading "base period employers" as the earlier claim''s (us-sd:ui-requalifying-base-period-employers). On the other reading B''s wages are lost too, and the worker gets nothing either way. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The ninth and seventeenth claimants of Case 13 of sd_ui_meets_requalifying_test.yaml are the example. The first has the same wages and an earlier year that paid nothing, and gets $4,000.'
 - id: us-ms:medicaid-ltss-onset-month-csra-cap
   program: medicaid-ltss
   years:
@@ -42564,6 +42965,111 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test at any date."
+- id: us-nd:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: 'When a claimant with an earlier North Dakota unemployment benefit year has not earned ten times the new weekly benefit amount since filing the earlier claim, does the new claim fail outright, or does it only lose the wages earned between the end of the earlier base period and that filing?'
+  sources:
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-04(1) and (2), weekly benefit amount, qualifying wages and the wages of a later benefit year (PDF pages 7 and 8)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=8
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-05, weeks of benefits by the ratio of base-period to highest-quarter wages (PDF page 9)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=9
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2021, Table 3-4, printed page 3-8 (chapter PDF page 8), North Dakota row'
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8
+  - kind: guidance
+    citation: 'Job Service North Dakota, Glossary of Unemployment Insurance Terms, Double-Dip Claim'
+    url: https://www.jobsnd.com/unemployment-individuals/glossary-unemployment-insurance-terms
+  readings:
+    statute: 'The claim only loses those wages. The wage credits "earned during the period commencing with the end of the prior base period and ending on the date on which the individual filed a valid claim are not available for benefit purposes in a subsequent benefit year unless" the claimant has "subsequently earned wages for insured work in an amount equal to at least ten times the individual''s current weekly benefit amount". Wages earned after that filing stay. If the wages left are in at least two quarters, are at least 1.5 times the highest of them and give at least $43 a week, the claimant still has a claim, paid on those wages. A claimant who was paid in the earlier year must also have worked since it began, as the model reads federal law (us-nd:ui-requalifying-work-since-paid-year).'
+    other: 'The claim fails outright. No source we opened says it. The federal table lists 10 for North Dakota under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR" and is silent on what happens to a claimant who falls short. The state''s glossary defines a double-dip claim as a second benefit year "established without earning 10 times the weekly benefit amount", so it treats such a year as established, and does not mention the lost wages.'
+  example: 'A claimant filed a valid North Dakota claim on Tuesday, February 4, 2025 that set up a benefit year, and files again on Monday, February 2, 2026. All work is insured North Dakota work, paid in the quarter in which it is done: $15,000 in October to December 2024, $7,500 in January 2025, $1,500 in April to June 2025, $1,500 in July to September 2025, and nothing else. The base period is October 2024 to September 2025. The two highest quarters and half the third are $23,250, and 1/65 of that gives a weekly benefit amount of $357. The $25,500 is at least 1.5 × $15,000 = $22,500. The claimant has earned $3,000 since February 4, 2025, below 10 × $357 = $3,570. That is also work since the earlier year began. The claimant is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $22,500 earned by February 4, 2025 is taken away. The $3,000 left, in two quarters, gives $46 a week and is at least 1.5 × $1,500 = $2,250, so the claimant gets 9 × $46 = $414, below the maximum of 12 × $46 = $552. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_max_weeks.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13002
+  state: ruled
+  note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that the whole claim fails. "Ruled" covers only that question. The code works out the weekly benefit amount, the three wage tests, the weeks and the maximum benefit from the wages left, which users enter. The statute does not settle whether the "current weekly benefit amount" in the test is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages came out first, the test in the example would be 10 × $46 = $460, the claimant would meet it, keep all the wages and get 9 × $357 = $3,213. The fourth claimant of Case 3 of nd_ui_meets_requalifying_test.yaml is the example. The clause is about a different ten times from the cap on wages from a family firm in the next sentence of § 52-06-04(2).'
+- id: us-nd:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: 'Do the wages that North Dakota looks for in a later unemployment benefit year, ten times the new weekly benefit amount, count from the day after the earlier claim was filed or from the separation from the job lost before it?'
+  sources:
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-04(1) and (2), weekly benefit amount, qualifying wages and the wages of a later benefit year (PDF pages 7 and 8)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=8
+  - kind: statute
+    citation: 'N.D.C.C. § 52-01-01(3) and (6), base period and benefit year (PDF page 1)'
+    url: https://ndlegis.gov/cencode/t52c01.pdf#page=1
+  - kind: guidance
+    citation: 'Job Service North Dakota, Glossary of Unemployment Insurance Terms, Double-Dip Claim'
+    url: https://www.jobsnd.com/unemployment-individuals/glossary-unemployment-insurance-terms
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2021, Table 3-4, printed page 3-8 (chapter PDF page 8), North Dakota row'
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8
+  readings:
+    statute: 'From the day after the filing. The earlier wages are those earned up to "the date on which the individual filed a valid claim", and the claimant must have "subsequently earned" the ten times. The federal table agrees: it lists North Dakota in the column "Subsequent to Date of Last Valid Claim".'
+    other: 'From the separation. The state''s glossary defines a double-dip claim as "[a] second benefit year established without earning 10 times the weekly benefit amount of the second benefit year following the separation from employment within the first claim."'
+  example: 'A worker is laid off from the main job on Friday, February 14, 2025, keeps an insured part-time job, and files a valid North Dakota claim on Tuesday, March 11, 2025 that sets up a benefit year. The worker files again on Monday, March 9, 2026. The base period is October 2024 to September 2025. All work is insured North Dakota work, paid in the quarter in which it is done: $15,000 in October to December 2024; $6,900 from January 1 to February 14, 2025; $600 from the part-time job from February 15 to March 11, 2025; $1,500 in April to June 2025; $1,500 in July to September 2025; and nothing else. Quarters of $15,000, $7,500, $1,500 and $1,500 give a weekly benefit amount of $357, and the test asks for 10 × $357 = $3,570. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. From the day after the filing, $3,000 counts and the worker falls short. The $22,500 earned by March 11, 2025 is lost, and the $3,000 left pays 9 × $46 = $414. From the separation, $3,600 counts and the worker gets 9 × $357 = $3,213.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13002
+  state: ruled
+  note: 'The wages are an input. The notes on nd_ui tell users to count work from the day after the filing. Case 26 of nd_ui_meets_requalifying_test.yaml is this example. Under the statute the $600 is itself among the wages that can be lost. The two readings give the same result for a worker with no insured pay between the layoff and the filing.'
+- id: us-nd:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: 'Can a claimant who was paid in an earlier North Dakota unemployment benefit year, has done no work since that year began, and still has enough base-period wages from late pay for older work, be paid in a new benefit year?'
+  sources:
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-04(1) and (2), weekly benefit amount, qualifying wages and the wages of a later benefit year (PDF pages 7 and 8)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=8
+  - kind: statute
+    citation: 'N.D.C.C. § 52-01-01(31), wages, with back pay and pay at irregular intervals (PDF page 12)'
+    url: https://ndlegis.gov/cencode/t52c01.pdf#page=12
+  - kind: statute
+    citation: 'N.D.C.C. § 52-07.1-03(3)(c), on who has exhausted regular benefits for extended benefits (PDF page 1)'
+    url: https://ndlegis.gov/api/cencode/t52c07-1.pdf#page=1
+  - kind: statute
+    citation: '26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)'
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General'
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3'
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: 'North Dakota''s clause does not say. It takes away only wages earned between the end of the earlier base period and the earlier filing, unless the claimant has since earned ten times the new weekly benefit amount. It does not say whether a paid claimant whose claim rests on other wages must have worked since. Section 52-07.1-03(3)(c), on extended benefits, describes "a state law provision which requires that an individual who has received benefits during a benefit year must have had work since the beginning of such year in order to qualify for benefits in the individual''s next benefit year", but imposes none. 26 U.S.C. 3304(a)(7) makes approval of the state''s law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.'
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." It adds that "[r]emuneration received after the beginning of a benefit year for service performed prior to that year may not be used to meet the requalifying requirement." So late pay for older work is not enough, and nothing is paid.'
+  example: 'A worker files a valid North Dakota claim on Tuesday, February 4, 2025 that sets up a benefit year, which begins on Sunday, February 2, and is paid benefits in it. The worker files again on Monday, February 2, 2026. The base period is October 2024 to September 2025. The worker has done no work of any kind since September 2024. Commissions for that insured North Dakota work were paid in October 2024, $15,000, and in January 2025, $7,500. 1/65 of the $22,500 gives a weekly benefit amount of $346. The worker has earned nothing since February 4, 2025, below 10 × $346 = $3,460, so the wages earned from October 1, 2024 to February 4, 2025 are lost, but there are none. The $22,500, in two quarters, is exactly 1.5 × $15,000. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. If North Dakota''s clause is read alone, the worker gets 9 × $346 = $3,114, below the maximum of 12 × $346 = $4,152. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13002
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be insured, to state law. North Dakota sets them only in the ten-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. The Department says that back pay, vacation pay, separation pay and disability pay are not work. No section we read, in N.D.C.C. chapters 52-01 to 52-07.1, states the work condition, and none says that the whole law must be read to conform to federal law. We did not read chapters 52-08 onward. The example counts the commissions as earned when the work was done, which the statute does not settle. If they were earned when paid, both would be lost and the worker would get nothing under either reading. The example also leaves the commissions in the quarters in which they were paid. N.D.C.C. § 52-01-01(31) says that, to decide insured status, pay at irregular intervals "must be allocated to weeks or quarters in accordance with regulations", and we found none. If the commissions were allocated to the quarters worked, none would count in this base period when the state decides whether the wages are enough, and the worker would get nothing under either reading. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The first claimant of Case 17 of nd_ui_meets_requalifying_test.yaml is the example, marked three ways: $3,114 for a year that paid nothing and $0 for one that paid.'
 - id: us-co:pension-subtraction-under-55-cap
   program: income-tax
   years:
