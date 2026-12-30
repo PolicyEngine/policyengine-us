@@ -9,9 +9,6 @@ SPM units where they do (ia_cca_minor_parent_is_known).
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
-)
 from policyengine_us.variables.gov.states.ia.hhs.cca.ia_cca_provider_type import (
     IACCAProviderType,
 )
@@ -29,7 +26,9 @@ def parent_rows(person, period):
     """
     rows = co_resident_parent_indices(person, period)
     named, second = np.maximum(*rows), np.minimum(*rows)
-    spouse = np.where(named >= 0, _ssi_spouse_index(person, period)[named], -1)
+    spouse = np.where(
+        named >= 0, person("ssi_co_resident_spouse_index", period)[named], -1
+    )
     return named, np.where(second >= 0, second, spouse)
 
 
@@ -75,7 +74,7 @@ def is_minor(person, period, parameters):
 
 def is_of_age(person, period, parameters):
     """Whether each person is of full age. Marriage ends minority (Iowa Code 599.1)."""
-    is_married = _ssi_spouse_index(person, period.this_year) >= 0
+    is_married = person("ssi_co_resident_spouse_index", period.this_year) >= 0
     return is_married | ~is_minor(person, period, parameters)
 
 
@@ -297,7 +296,7 @@ def is_in_adults_family(person, period, parameters):
     has_minors_child = of_age & (child_count(person, year, minors_child) > 0)
     adult = of_age & ~has_minors_child
     adults_child = is_child_of(person, year, adult)
-    spouse = _ssi_spouse_index(person, year)
+    spouse = person("ssi_co_resident_spouse_index", year)
     belongs = (
         ~has_minors_child
         | adults_child
@@ -343,7 +342,7 @@ def adults_yearly_income(spm_unit, period, parameters):
     person = spm_unit.members
     in_family = is_in_adults_family(person, period, parameters)
     is_single_child = is_child_of(person, year, in_family) & (
-        _ssi_spouse_index(person, year) < 0
+        person("ssi_co_resident_spouse_index", year) < 0
     )
     counts_earnings = is_of_age(person, period, parameters) & ~(
         is_single_child & is_young(person, period, parameters)

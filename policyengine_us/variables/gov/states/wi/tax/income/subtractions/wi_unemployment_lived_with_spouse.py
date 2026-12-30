@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
-)
 
 
 class wi_unemployment_lived_with_spouse(Variable):
@@ -44,7 +41,7 @@ class wi_unemployment_lived_with_spouse(Variable):
         lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
         shared_home_before_separating = separated & ~lived_apart
         # Spouses can share a household and marital unit across tax units.
-        has_resident_spouse = _ssi_spouse_index(person, period) >= 0
+        has_resident_spouse = person("ssi_co_resident_spouse_index", period) >= 0
         lived_together = (
             tax_unit("cohabitating_spouses", period)
             | tax_unit.any(filer & has_resident_spouse)

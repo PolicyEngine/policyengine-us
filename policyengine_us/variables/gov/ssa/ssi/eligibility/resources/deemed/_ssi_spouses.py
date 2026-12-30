@@ -63,15 +63,16 @@ def _ssi_established_spouse_indices(person, period, first, second):
         )
         spouse = np.where(shown, member, spouse)
         candidates += shown
-    # POMS SI 01310.140 B.1.b and SI 00835.060 B.7 treat spouses
-    # without a residence as individuals for both deeming and payment.
-    housed = ~household("is_homeless", period)
-    return np.where(housed & (candidates == 1), spouse, -1)
+    return np.where(candidates == 1, spouse, -1)
 
 
 def _ssi_spouse_index(person, period):
-    """Use the cached yearly spouse row, excluding monthly separations."""
-    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    """The spouse's row for SSI: none without a residence or in a month apart."""
+    year = period.this_year
+    spouse = person("ssi_co_resident_spouse_index", year)
+    # POMS SI 01310.140 B.1.b and SI 00835.060 B.7 treat spouses
+    # without a residence as individuals for both deeming and payment.
+    spouse = where(person.household("is_homeless", year), -1, spouse)
     if period.unit == MONTH:
         spouse = where(_ssi_spouses_separated(person, period), -1, spouse)
     return spouse
@@ -265,7 +266,6 @@ def _ssi_established_marriage(person, period, *, co_resident=False):
             )
             if co_resident:
                 shown &= household[safe] == household
-                shown &= ~person.household("is_homeless", period)
             candidates += shown
         married |= candidates == 1
     return married
