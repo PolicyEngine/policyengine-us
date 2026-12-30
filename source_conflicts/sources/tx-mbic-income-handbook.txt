@@ -1,0 +1,51 @@
+Source: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/n-6300-eligibility-income-budgeting
+Extraction: HTML text of N-6300 through N-6350, whitespace normalized.
+
+Revision 22-3; Effective September 1, 2022
+Eligibility income budgeting for Medicaid Buy-In for Children (MBIC) is different from other MEPD programs.
+The family gross income (earned and unearned) must not exceed 300% of the FPL .
+Due to substantial income exclusions, the income limit used for the eligibility determination is equal to or less than 150% FPL for the family size. The income limit for each case may be different depending on the family size.
+Related Policy
+Budget Reference Chart, Appendix XXXI
+N-6310 Income Treatment
+Revision 11-3; Effective September 1, 2011
+Treat earned and unearned income the same in MBIC budgeting. Do not deduct:
+the $20-general exclusion, or
+the earned income exclusion of $65 plus one-half of the remaining income.
+N-6320 MBIC Income Exclusion
+Revision 11-3; Effective September 1, 2011
+The MBIC income exclusion is $85 plus one-half of the remaining income and is deducted at the end of the budget calculation.
+N-6330 Ineligible Sibling Exclusion
+Revision 26-2; Effective June 1, 2026
+Allow an exclusion from an ineligible sibling's income before counting the ineligible sibling's income in the eligibility budget. Allow this exclusion for each ineligible sibling in the family unit. The base exclusion amount changes each year and is equal to two times 150%  FPL for a family of one plus $85.
+Effective March 1, 2026, the ineligible sibling's exclusion amount is $4,075. Deduct this amount from the ineligible sibling's total income and count any remaining income in the budget. If the ineligible sibling's income is less than the total exclusion, disregard all the ineligible sibling's income in the budget.
+Related Policy
+Examples of Budgeting Steps, N-6351
+N-6340 Determining the Budget Group
+Revision 15-4; Effective December 1, 2015
+The budget group is determined by identifying the members of the family unit whose income is countable in the eligibility budget. The number of people in the family unit and in the budget group may be different.
+Do not count any of the income of a family unit member that:
+has needs-based income, such as veteran's pension or Supplemental Security Income (SSI); or
+is a Medicaid-eligible person, such as another MBIC applicant/recipient in the household.
+For a stepparent's income to count, the stepparent must:
+be the current spouse of a natural or adoptive parent, and
+live in the same household as the MBIC applicant or recipient  and  the natural or adoptive parent.
+If a stepparent's income is not considered because these criteria are not met, do not consider a stepsibling's income either.
+Reminders:
+If school or job training attendance has not been verified for an ineligible sibling between ages 18 and 22, that sibling is not part of the family unit and, therefore, is not included in the budget group.
+Consider absences due to active military assignments as temporary and include that individual in the budget group.
+N-6350 Budgeting Steps
+Revision 22-3; Effective September 1, 2022
+Income related budget steps:
+Determine the family unit members.
+Determine the appropriate FPL based on the family size. The FPL that corresponds to the total number of family unit members is the income limit for the family.  Example:  For a family unit of five, the income limit is 150% of the FPL for a family of five.
+Determine the budget group members.
+Determine the monthly gross countable earned and unearned income, if any, of the MBIC applicant or recipient.
+Determine the combined monthly gross countable earned and unearned income of the applicant or recipient's parents.
+For each ineligible sibling, determine any monthly gross countable income that exceeds the ineligible sibling's exclusion amount. If the exclusion amount is greater than the ineligible sibling's income, disregard all of that ineligible sibling's income.
+Total the income amounts determined in steps 4-6.
+Subtract $85 from the total in step 7.
+Divide the amount in step 8 by two.
+The remainder is countable income. Compare this to the income limit determined in step 2.
+Related Policy
+Budget Reference Chart, Appendix XXXI

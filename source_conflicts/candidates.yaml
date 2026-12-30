@@ -31068,6 +31068,30 @@ candidates:
   note: 'PolicyEngine follows S10: New Hampshire''s value is unlimited from 2014, and the New Hampshire household in Case
     12 of medicaid_household_pregnancies.yaml pins it. The plan page and the manual section on household composition support
     the same choice. Appendix A of the same memo and its worked scenarios count the fetus for the other members.'
+- id: us-tx:medicaid-child-buy-in-income-exclusion
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does the 300 percent gross income summary in the Texas handbook impose a second ceiling after the detailed MBIC budgeting steps?
+  sources:
+  - kind: regulation
+    citation: 1 TAC §361.111(a) and (c)(3), Income
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-111
+  - kind: manual
+    citation: Texas HHSC MEPD Handbook N-6300, N-6320 and N-6350
+    url: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/n-6300-eligibility-income-budgeting
+  readings:
+    statute: The administrative rule and N-6350 deduct $85 and divide the remaining budget by two before testing against 150 percent of poverty.
+    other: The introductory summary of N-6300 says gross earned and unearned income must not exceed 300 percent of poverty.
+  example: In June 2026, a one-person budget of $4,075 exceeds $3,990 but yields $1,995 after exclusions, exactly the countable limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/child_buy_in/medicaid_child_buy_in_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/child_buy_in/medicaid_child_buy_in_eligible.py
+    prs: []
+  state: unreviewed
 - id: us-tx:medicaid-pregnant-member-family-size-2014-2016
   program: medicaid
   years:
