@@ -25,15 +25,22 @@ def _only_early_pregnancies(spm_unit, period, parameters):
         # Such a copy doesn't show how far the pregnancy is.
         copied = (entries[current] > 0) & (entries[current] == entries[current - 1])
         early = early & ~copied
-    # The same age test as in is_person_demographic_tanf_eligible.
     limits = p.hhs.tanf.cash.eligibility.age_limit
-    child = members("age", year) < where(
+    limit = where(
         members("is_in_secondary_school", period),
         limits.student,
         limits.non_student,
     )
+    # The same age test as in is_person_demographic_tanf_eligible.
+    child = members("age", year) < limit
+    # A child counts until the birthday, as in the formula from July 2015 on.
+    still_child = members("age_in_month", period) < limit
     counted = members("is_person_demographic_tanf_eligible", period)
-    return spm_unit.any(counted) & ~spm_unit.any(counted & (child | ~early))
+    return (
+        spm_unit.any(counted)
+        & ~spm_unit.any(counted & (child | ~early))
+        & ~spm_unit.any(still_child)
+    )
 
 
 class ne_adc_eligible(Variable):
