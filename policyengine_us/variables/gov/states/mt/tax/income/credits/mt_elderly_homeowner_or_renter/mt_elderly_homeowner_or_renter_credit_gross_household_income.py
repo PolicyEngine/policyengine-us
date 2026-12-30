@@ -121,7 +121,11 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
             & ~care_benefits_are_open(person, period, parameters)
         )
         own = dependent_amounts_without_line_1e(person, period, parameters)
-        gross = income_cents(own["dependent_gross_income"])
+        # Schedule E stays net for this credit (MCA 15-30-2337). The sum by
+        # source in dependent_gross_cents never adds the expenses back.
+        gross = income_cents(own["dependent_gross_income"]) - income_cents(
+            person("dependent_gross_income_expense_add_back", period)
+        )
         if settled.any():
             for name in (
                 "dependent_traditional_ira_deduction",

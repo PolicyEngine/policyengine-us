@@ -533,3 +533,152 @@
     il_pfae_secondary_priority_factor_count: [1, 1, 1, 1]
     il_pi: [0, 0, 0, 0]
     il_pfae: [0, 0, 0, 0]
+
+- name: Grandmother rules herself out as a parent of the older child
+  period: 2026
+  input:
+    people:
+      head: {age: 25, person_id: 1, is_tax_unit_head: true, employment_income: 23_000, own_children_in_household: 1}
+      spouse: {age: 35, person_id: 2, is_tax_unit_spouse: true, own_children_in_household: 2}
+      child17: {age: 17, person_id: 3}
+      child3: {age: 3, person_id: 4}
+      grandmother: {age: 60, person_id: 5, is_tax_unit_head: true, own_children_in_household: 0}
+    households:
+      home: {members: [head, spouse, child17, child3, grandmother], state_code: IL}
+    spm_units:
+      family: {members: [head, spouse, child17, child3, grandmother], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, spouse, child17, child3], filing_status: JOINT}
+      separate_return: {members: [grandmother], filing_status: SINGLE}
+  output:
+    # 25 - 17 = 8. Only the spouse can cover both children and 35 - 17 = 18.
+    il_isbe_was_teen_parent_at_first_birth: true
+    il_pfae_secondary_priority_factor_count: [2, 2, 2, 2, 2]
+    il_pfae: [0, 0, 0, 8_500, 0]
+    il_pfa: [0, 0, 0, 3_900, 0]
+
+- name: A reported first birth at 32 overrides the spouse's inferred age
+  period: 2026
+  input:
+    people:
+      head: {age: 25, person_id: 1, is_tax_unit_head: true, employment_income: 23_000, own_children_in_household: 1}
+      spouse: {age: 35, person_id: 2, is_tax_unit_spouse: true, own_children_in_household: 2, il_isbe_reported_age_at_first_birth: 32}
+      child17: {age: 17, person_id: 3}
+      child3: {age: 3, person_id: 4}
+      grandmother: {age: 60, person_id: 5, is_tax_unit_head: true, own_children_in_household: 0}
+    households:
+      home: {members: [head, spouse, child17, child3, grandmother], state_code: IL}
+    spm_units:
+      family: {members: [head, spouse, child17, child3, grandmother], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, spouse, child17, child3], filing_status: JOINT}
+      separate_return: {members: [grandmother], filing_status: SINGLE}
+  output:
+    # Only the income factor remains.
+    il_isbe_was_teen_parent_at_first_birth: false
+    il_pfae_secondary_priority_factor_count: [1, 1, 1, 1, 1]
+    il_pfae: [0, 0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0, 0]
+
+- name: The reported first birth at 24 confirms the child naming 99 is not needed for the estimate
+  period: 2026
+  input:
+    people:
+      head: {age: 28, person_id: 1, is_tax_unit_head: true, employment_income: 24_000, own_children_in_household: 2, il_isbe_reported_age_at_first_birth: 24}
+      child4: {age: 4, person_id: 2, parent_1_id: 1}
+      child17: {age: 17, person_id: 3, parent_1_id: 1}
+      child13: {age: 13, person_id: 4, parent_1_id: 99}
+    households:
+      home: {members: [head, child4, child17, child13], state_code: IL}
+    spm_units:
+      family: {members: [head, child4, child17, child13], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, child4, child17, child13], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # Both links count, but the 11-year gap cannot establish a birth.
+    il_isbe_was_teen_parent_at_first_birth: false
+    il_pfae: [0, 0, 0, 0]
+
+- name: A first birth reported at 18 with two younger children linked
+  period: 2026
+  input:
+    people:
+      head: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income: 23_000, own_children_in_household: 2, il_isbe_reported_age_at_first_birth: 18}
+      child1: {age: 1, person_id: 2, parent_1_id: 1}
+      child4: {age: 4, person_id: 3, parent_1_id: 1}
+      child17: {age: 17, person_id: 4}
+    households:
+      home: {members: [head, child1, child4, child17], state_code: IL}
+    spm_units:
+      family: {members: [head, child1, child4, child17], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, child1, child4, child17], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # 55 PI points and two preschool factors give $13,379 + $8,500.
+    il_isbe_was_teen_parent_at_first_birth: true
+    il_pi: [0, 13_379, 0, 0]
+    il_pfae: [0, 0, 8_500, 0]
+
+- name: A first birth reported at 31 with two younger children linked
+  period: 2026
+  input:
+    people:
+      head: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income: 23_000, own_children_in_household: 2, il_isbe_reported_age_at_first_birth: 31}
+      child1: {age: 1, person_id: 2, parent_1_id: 1}
+      child4: {age: 4, person_id: 3, parent_1_id: 1}
+      child17: {age: 17, person_id: 4}
+    households:
+      home: {members: [head, child1, child4, child17], state_code: IL}
+    spm_units:
+      family: {members: [head, child1, child4, child17], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, child1, child4, child17], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # First birth at 31 leaves 45 PI points and one preschool factor.
+    il_isbe_was_teen_parent_at_first_birth: false
+    il_pi: [0, 0, 0, 0]
+    il_pfae: [0, 0, 0, 0]
+
+- name: Two links exhaust the count without an interview alone
+  period: 2026
+  input:
+    people:
+      head: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income: 23_000, own_children_in_household: 2}
+      child1: {age: 1, person_id: 2, parent_1_id: 1}
+      child4: {age: 4, person_id: 3, parent_1_id: 1}
+      child17: {age: 17, person_id: 4}
+    households:
+      home: {members: [head, child1, child4, child17], state_code: IL}
+    spm_units:
+      family: {members: [head, child1, child4, child17], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, child1, child4, child17], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # First birth at 31 leaves 45 PI points and one preschool factor.
+    il_isbe_was_teen_parent_at_first_birth: false
+    il_pi: [0, 0, 0, 0]
+    il_pfae: [0, 0, 0, 0]
+
+- name: Two links exhaust the count without an interview beside another household
+  period: 2026
+  input:
+    people:
+      head: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income: 23_000, own_children_in_household: 2}
+      child1: {age: 1, person_id: 2, parent_1_id: 1}
+      child4: {age: 4, person_id: 3, parent_1_id: 1}
+      child17: {age: 17, person_id: 4}
+      other: {age: 40, person_id: 9, is_parent: false}
+    households:
+      home: {members: [head, child1, child4, child17], state_code: IL}
+      separate: {members: [other], state_code: IL}
+    spm_units:
+      family: {members: [head, child1, child4, child17], il_tanf: 0}
+      separate_unit: {members: [other], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, child1, child4, child17], filing_status: HEAD_OF_HOUSEHOLD}
+      separate_return: {members: [other], filing_status: SINGLE}
+  output:
+    # First birth at 31 leaves 45 PI points and one preschool factor.
+    il_isbe_was_teen_parent_at_first_birth: [false, false]
+    il_pi: [0, 0, 0, 0, 0]
+    il_pfae: [0, 0, 0, 0, 0]

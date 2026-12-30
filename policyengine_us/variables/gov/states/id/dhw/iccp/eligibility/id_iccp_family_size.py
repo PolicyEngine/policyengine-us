@@ -52,9 +52,8 @@ def iccp_family_member(person, period, parameters):
     named = counts > 0
     adult = ~child & ~dependent & ~named
     protected = person.tax_unit.any(child | named) | person.marital_unit.any(named)
-    extra_children = person("own_children_in_household", year) > linked_child_count(
-        person, year
-    )
+    linked = linked_child_count(person, year)
+    extra_children = person("own_children_in_household", year) > linked
     outside = (
         adult & all_linked & (all_complete | grandparent) & ~protected & ~extra_children
     )
@@ -73,10 +72,33 @@ def iccp_family_member(person, period, parameters):
     relative = np.zeros(person.count, dtype=bool)
     for parent, local in links:
         relative |= local & grandparent[parent]
-    outside |= adult & all_linked & relative & ~protected & ~extra_children
-    spouse = person.marital_unit.any(outside) | (
-        filer & person.tax_unit.any(outside & filer)
+
+    # Sections 104.01-03 include the other parent and that parent's
+    # spouse. Only assign an open slot when one child can explain the
+    # report. A link to either spouse already accounts for that child.
+    def couple(mask):
+        return person.marital_unit.any(mask) | (
+            filer & person.tax_unit.any(filer & mask)
+        )
+
+    reports_child = extra_children | ((linked == 0) & person("is_parent", year))
+    possible_parent = (
+        included
+        & adult
+        & reports_child
+        & (children == 1)
+        & all_linked
+        & ~all_complete
+        & ~couple(named)
     )
+    identified = (
+        couple(relative)
+        & couple(possible_parent)
+        & (person.spm_unit.sum(possible_parent) == 1)
+    )
+    outside |= adult & all_linked & relative & ~protected & ~extra_children
+    outside &= ~identified
+    spouse = couple(outside)
     excluded = adult & (sibling | outside | spouse)
 
     # A tax return can span households or SPM units.
@@ -95,7 +117,7 @@ def iccp_family_member(person, period, parameters):
 
     # For the sibling test alone, one eligible 18-year-old with no IDs
     # can be tied to the younger children's parent by that parent's return.
-    blank = child & on_return & (age == 18) & (one == 0) & (two == 0)
+    blank = child & (on_return | ~filer) & (age == 18) & (one == 0) & (two == 0)
     if blank.any():
         candidate = (
             filer
@@ -131,7 +153,7 @@ def iccp_family_member(person, period, parameters):
     # Apply the new exclusions together or keep the original family for
     # this SPM unit if any remaining adult's relationship is unresolved.
     proposed = included & ~excluded
-    settled = child | family_parent | on_local_return(family_parent)
+    settled = child | family_parent | identified | on_local_return(family_parent)
     for parent, local in links:
         settled |= local & family_parent[parent]
     unresolved = person.spm_unit.any(proposed & ~settled)
