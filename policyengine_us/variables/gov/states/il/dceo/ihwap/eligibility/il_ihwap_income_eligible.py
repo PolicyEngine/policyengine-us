@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    individual_gross_income,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -16,7 +19,9 @@ class il_ihwap_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.il.dceo.ihwap.eligibility
         p_hhs = parameters(period).gov.hhs
-        income = add(spm_unit, period, ["irs_gross_income"])
+        income = spm_unit.sum(
+            individual_gross_income(spm_unit.members, period, parameters)
+        )
 
         # IL IHWAP Program Year N uses FPL from year N-1 and SMI from (N-1)-10-01
         prior_year = str(period.start.year - 1)

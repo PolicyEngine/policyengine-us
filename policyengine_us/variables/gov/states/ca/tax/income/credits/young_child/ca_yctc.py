@@ -51,6 +51,7 @@ class ca_yctc(Variable):
         # only the filers' limited amount. Their Schedule D line 16 already
         # includes distributions and leaves out dependents' own returns.
         limited_capital_gains = tax_unit("filer_loss_limited_net_capital_gains", period)
+        unlimited_capital_gains = filer_schedule_d_lines(tax_unit, period).line_16
         # Only the filers’ Schedule D limit changes on a recalculated return.
         federal = tax_unit("filing_status", period)
         separate = federal.possible_values.SEPARATE
@@ -60,7 +61,7 @@ class ca_yctc(Variable):
             & (tax_unit("ca_federal_agi_adjustment", period) != 0)
         )
         limits = parameters(period).gov.irs.ald.loss.capital.max
-        gain = filer_schedule_d_lines(tax_unit, period).line_16
+        gain = unlimited_capital_gains
         difference = max_(-limits.SEPARATE, gain) - max_(-limits[federal], gain)
         limited_capital_gains = limited_capital_gains + where(
             recalculated, difference, 0

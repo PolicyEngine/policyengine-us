@@ -515,3 +515,120 @@
     pre_subsidy_electricity_expense: [500, 500]
   output:
     in_eap: [650, 325]
+
+- name: Case 17, PY2023 kerosene at the inclusive one-person annual limit.
+  # Section 8.3 annual column, $53,515 x 0.52 truncated to $27,827.
+  # (4 + 2 + 12) x $25 + $150 = $600 through the last eligible cent.
+  period: 2023
+  input:
+    state_code: [IN, IN, IN, IN, IN]
+    age: [40, 40, 40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    employment_income: [27_826.99, 27_827, 27_827.01, 27_828, 27_828.01]
+    in_eap_dwelling_type: [SINGLE_FAMILY, SINGLE_FAMILY, SINGLE_FAMILY, SINGLE_FAMILY, SINGLE_FAMILY]
+    heating_type: [KEROSENE, KEROSENE, KEROSENE, KEROSENE, KEROSENE]
+    fuel_oil_expense: [1_000, 1_000, 1_000, 1_000, 1_000]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 1_000, 1_000, 1_000]
+  output:
+    in_eap_eligible: [true, true, false, false, false]
+    in_eap: [600, 600, 0, 0, 0]
+
+- name: Case 18, PY2023 only the first kerosene home reports three months of income.
+  # Section 6 annualizes $6,956.75 x 4 = $27,827. The second keeps its wages.
+  period: 2023
+  input:
+    state_code: [IN, IN]
+    age: [40, 40]
+    immigration_status: [CITIZEN, CITIZEN]
+    employment_income: [27_828, 27_828]
+    in_eap_income_last_three_months: [6_956.75, -1]
+    in_eap_dwelling_type: [SINGLE_FAMILY, SINGLE_FAMILY]
+    heating_type: [KEROSENE, KEROSENE]
+    fuel_oil_expense: [1_000, 1_000]
+    pre_subsidy_electricity_expense: [1_000, 1_000]
+  output:
+    in_eap_income: [27_827, 27_828]
+    in_eap_eligible: [true, false]
+    in_eap: [600, 0]
+
+- name: Case 19, PY2023 natural gas at the inclusive three-person annual limit.
+  # Section 8.3 annual column, $53,515 x 0.84 truncated to $44,952.
+  # (4 + 2 + 3) x $25 + $150 = $375 at or below the limit.
+  period: 2023
+  input:
+    people:
+      parent1: {age: 40, immigration_status: CITIZEN, employment_income: 44_951.99}
+      younger1: {age: 8, immigration_status: CITIZEN}
+      older1: {age: 10, immigration_status: CITIZEN}
+      parent2: {age: 40, immigration_status: CITIZEN, employment_income: 44_952}
+      younger2: {age: 8, immigration_status: CITIZEN}
+      older2: {age: 10, immigration_status: CITIZEN}
+      parent3: {age: 40, immigration_status: CITIZEN, employment_income: 44_952.01}
+      younger3: {age: 8, immigration_status: CITIZEN}
+      older3: {age: 10, immigration_status: CITIZEN}
+      parent4: {age: 40, immigration_status: CITIZEN, employment_income: 44_953}
+      younger4: {age: 8, immigration_status: CITIZEN}
+      older4: {age: 10, immigration_status: CITIZEN}
+    spm_units:
+      unit1:
+        members: [parent1, younger1, older1]
+        in_eap_dwelling_type: SINGLE_FAMILY
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit2:
+        members: [parent2, younger2, older2]
+        in_eap_dwelling_type: SINGLE_FAMILY
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit3:
+        members: [parent3, younger3, older3]
+        in_eap_dwelling_type: SINGLE_FAMILY
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit4:
+        members: [parent4, younger4, older4]
+        in_eap_dwelling_type: SINGLE_FAMILY
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home1: {members: [parent1, younger1, older1], state_code: IN}
+      home2: {members: [parent2, younger2, older2], state_code: IN}
+      home3: {members: [parent3, younger3, older3], state_code: IN}
+      home4: {members: [parent4, younger4, older4], state_code: IN}
+  output:
+    in_eap_eligible: [true, true, false, false]
+    in_eap: [375, 375, 0, 0]
+
+- name: Case 20, PY2022 kerosene above $27,012 receives no award.
+  period: 2022
+  input:
+    state_code: IN
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 27_828
+    in_eap_dwelling_type: SINGLE_FAMILY
+    heating_type: KEROSENE
+    fuel_oil_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap_eligible: false
+    in_eap: 0
+
+- name: Case 21, PY2024 kerosene below $29,755 qualifies only for electricity.
+  period: 2024
+  input:
+    state_code: IN
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 27_828
+    in_eap_dwelling_type: SINGLE_FAMILY
+    heating_type: KEROSENE
+    fuel_oil_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap_eligible: true
+    in_eap: 150
