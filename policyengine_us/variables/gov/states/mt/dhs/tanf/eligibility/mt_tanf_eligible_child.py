@@ -1,9 +1,30 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
 )
+
+
+def own_college_status(person, year):
+    """Each person's own latest entry of full-time college through this year.
+
+    An entry holds for later years too. But another family's entry for a later
+    year leaves false there for everybody without one.
+    """
+    name = "is_full_time_college_student"
+    status = person(name, year)
+    simulation = person.simulation
+    holder = simulation.get_holder(name)
+    entered = holder.get_input_periods(simulation.branch_name)
+    for entry in sorted(entered, key=lambda entry: entry.start):
+        if entry.start <= year.start:
+            value = holder.get_array(entry, simulation.branch_name)
+            status = where(reported(person, name, entry), value, status)
+    return status
 
 
 class mt_tanf_full_time_equivalent_training(Variable):
@@ -81,7 +102,7 @@ class mt_tanf_eligible_child(Variable):
         # Full-time college study is not training equivalent to high school.
         supplied = has_input_for_period(
             person.simulation, "is_full_time_student", year
-        ) & ~person("is_full_time_college_student", year)
+        ) & ~own_college_status(person, year)
         full_time_training = person("mt_tanf_full_time_equivalent_training", period) | (
             full_time_secondary
             & ~in_k12

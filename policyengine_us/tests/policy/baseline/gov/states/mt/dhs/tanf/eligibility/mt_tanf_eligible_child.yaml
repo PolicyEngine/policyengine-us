@@ -338,3 +338,69 @@
     # 5: the child of 4 alone counts, 12 x ($575 - $900 / 12).
     # 6: training in all twelve months, 12 x $575. 7: no college entry.
     mt_tanf: [0, 0, 575, 0, 6_000, 6_900, 6_900]
+
+- name: Case 17, a college entry for an earlier year holds until the student enters another.
+  period: 2026
+  input:
+    people:
+      parent: &no_income {person_id: 1, age: 41, alimony_income: 0}
+      student: &earlier_college {<<: *trainee, person_id: 2, parent_1_id: 1, is_full_time_college_student: {2025: true}}
+    households:
+      household: {members: [parent, student], state_code: MT}
+  output:
+    # ARM 37.78.103(35): college isn't an equivalent program. $0 of 12 x $575.
+    mt_tanf: 0
+
+- name: Case 18, another family's later college entry leaves the earlier one in place.
+  period: 2026
+  input:
+    people:
+      parent1: {<<: *no_income}
+      student1: {<<: *earlier_college}
+      parent2: {<<: *no_income}
+      student2: &left_college {<<: *trainee, person_id: 2, parent_1_id: 1, is_full_time_college_student: {2025: true, 2026: false}}
+      parent3: {<<: *no_income}
+      student3: &october {<<: *earlier_college, mt_tanf_full_time_equivalent_training: {2026-10: true}}
+      other: &other_student {person_id: 1, age: 30, is_full_time_college_student: {2026: true}}
+    tax_units: &four_homes
+      first: {members: [parent1, student1]}
+      second: {members: [parent2, student2]}
+      third: {members: [parent3, student3]}
+      fourth: {members: [other]}
+    spm_units: *four_homes
+    households:
+      first: {members: [parent1, student1], state_code: MT}
+      second: {members: [parent2, student2], state_code: MT}
+      third: {members: [parent3, student3], state_code: MT}
+      fourth: {members: [other], state_code: MT}
+  output:
+    # 1: still in college, $0 as in Case 17. 2: the student's own false for
+    # 2026 ends college, so the training counts, 12 x $575 = $6,900.
+    # 3: October alone is confirmed, $575. 4: no child.
+    mt_tanf: [0, 6_900, 575, 0]
+
+- name: Case 19, the other family's later college entry comes first.
+  period: 2026
+  input:
+    people:
+      other: {<<: *other_student}
+      parent1: {<<: *no_income}
+      student1: {<<: *october}
+      parent2: {<<: *no_income}
+      student2: {<<: *left_college}
+      parent3: {<<: *no_income}
+      student3: {<<: *earlier_college}
+    tax_units: &four_homes_reversed
+      first: {members: [other]}
+      second: {members: [parent1, student1]}
+      third: {members: [parent2, student2]}
+      fourth: {members: [parent3, student3]}
+    spm_units: *four_homes_reversed
+    households:
+      first: {members: [other], state_code: MT}
+      second: {members: [parent1, student1], state_code: MT}
+      third: {members: [parent2, student2], state_code: MT}
+      fourth: {members: [parent3, student3], state_code: MT}
+  output:
+    # The homes of Case 18 in the opposite order.
+    mt_tanf: [0, 575, 6_900, 0]
