@@ -1,0 +1,409 @@
+- name: SSI children leave only their lawful caretakers in the grant
+  period: 2026
+  input:
+    people:
+      p: &parent {person_id: 1, age: 40, tax_unit_role_input: HEAD}
+      c: &child {person_id: 2, age: 10, tax_unit_role_input: DEPENDENT, ssi: 7_200}
+      p2: {<<: *parent, person_id: 3}
+      c2: {<<: *child, person_id: 4}
+      s2: {<<: *child, person_id: 5, age: 6}
+      p3: {<<: *parent, person_id: 6}
+      c3: {<<: *child, person_id: 7}
+      s3: {person_id: 8, age: 6, tax_unit_role_input: DEPENDENT}
+      p4: {<<: *parent, person_id: 9}
+      w4: &spouse {person_id: 10, age: 38, tax_unit_role_input: SPOUSE}
+      c4: {<<: *child, person_id: 11}
+      p5: {<<: *parent, person_id: 12}
+      w5: {<<: *spouse, person_id: 13, immigration_status: UNDOCUMENTED}
+      c5: {<<: *child, person_id: 14}
+      p6: {<<: *parent, person_id: 15, immigration_status: UNDOCUMENTED}
+      c6: {<<: *child, person_id: 16}
+      g: {<<: *parent, person_id: 17, age: 60}
+      gc: {<<: *child, person_id: 18}
+    tax_units:
+      one: &one {members: [p, c]}
+      both: &both {members: [p2, c2, s2]}
+      mixed: &mixed {members: [p3, c3, s3]}
+      couple: &couple {members: [p4, w4, c4]}
+      barred_spouse: &bs {members: [p5, w5, c5]}
+      barred_parent: &bp {members: [p6, c6]}
+      grandmother: &gm {members: [g, gc]}
+    marital_units:
+      p: {members: [p]}
+      c: {members: [c]}
+      p2: {members: [p2]}
+      c2: {members: [c2]}
+      s2: {members: [s2]}
+      p3: {members: [p3]}
+      c3: {members: [c3]}
+      s3: {members: [s3]}
+      pair4: {members: [p4, w4]}
+      c4: {members: [c4]}
+      pair5: {members: [p5, w5]}
+      c5: {members: [c5]}
+      p6: {members: [p6]}
+      c6: {members: [c6]}
+      g: {members: [g]}
+      gc: {members: [gc]}
+    spm_units:
+      one: {<<: *one, is_tanf_enrolled: true}
+      both: {<<: *both, is_tanf_enrolled: true}
+      mixed: {<<: *mixed, is_tanf_enrolled: true}
+      couple: {<<: *couple, is_tanf_enrolled: true}
+      barred_spouse: {<<: *bs, is_tanf_enrolled: true}
+      barred_parent: {<<: *bp, is_tanf_enrolled: true}
+      grandmother: {<<: *gm, is_tanf_enrolled: true}
+    households:
+      one: {<<: *one, state_code: LA}
+      both: {<<: *both, state_code: LA}
+      mixed: {<<: *mixed, state_code: LA}
+      couple: {<<: *couple, state_code: LA}
+      barred_spouse: {<<: *bs, state_code: LA}
+      barred_parent: {<<: *bp, state_code: LA}
+      grandmother: {<<: *gm, state_code: LA}
+  output:
+    # C-122 excludes SSI children from size. One gets 12 x $244,
+    # two get 12 x $376. Section 1223 bars either undocumented adult.
+    la_fitap_flat_grant:
+      "2026-01": [244, 244, 376, 376, 376, 244, 244]
+    la_fitap:
+      "2026-01": [244, 244, 376, 376, 0, 0, 244]
+      "2026": [2928, 2928, 4512, 4512, 0, 0, 2928]
+
+- name: A 17-year-old qualifies the parent
+  period: 2026
+  input: &single
+    people:
+      p: *parent
+      c: {<<: *child, age: 17}
+    tax_units: {one: *one}
+    marital_units: {p: {members: [p]}, c: {members: [c]}}
+    spm_units: {one: {<<: *one, is_tanf_enrolled: true}}
+    households: {one: {<<: *one, state_code: LA}}
+  # Under 18, so the parent gets 12 x $244.
+  output: &single_grant
+    la_fitap: {"2026-01": 244, "2026": 2928}
+
+- name: An 18-year-old outside school is an adult
+  period: 2026
+  input:
+    <<: *single
+    people: {p: *parent, c: {<<: *child, age: 18}}
+  # No qualifying child gives $0.
+  output: &zero
+    la_fitap: {"2026-01": 0, "2026": 0}
+
+- name: An 18-year-old secondary student qualifies the parent
+  period: 2026
+  input:
+    <<: *single
+    people: {p: *parent, c: {<<: *child, age: 18, is_in_secondary_school: true}}
+  # Student under 19 gives 12 x $244.
+  output: *single_grant
+
+- name: A 19-year-old student is an adult
+  period: 2026
+  input:
+    <<: *single
+    people: {p: *parent, c: {<<: *child, age: 19, is_in_secondary_school: true}}
+  # No qualifying child gives $0.
+  output: *zero
+
+- name: The parent has wages above the deductions
+  period: 2026
+  input:
+    <<: *single
+    people: {p: {<<: *parent, employment_income_before_lsr: 14_400}, c: *child}
+  # $244 - ($1,200 - $1,020) = $64.
+  output:
+    la_fitap: {"2026-01": 64}
+
+- name: The deficit equals the minimum payment
+  period: 2026
+  input:
+    <<: *single
+    people: {p: {<<: *parent, employment_income_before_lsr: 15_048}, c: *child}
+  # $244 - ($1,254 - $1,020) = $10.
+  output:
+    la_fitap: {"2026-01": 10}
+
+- name: A deficit below the minimum preserves eligibility
+  period: 2026
+  input:
+    <<: *single
+    people: {p: {<<: *parent, employment_income_before_lsr: 15_060}, c: *child}
+  # $244 - ($1,255 - $1,020) = $9, below the $10 minimum.
+  output:
+    la_fitap_eligible: {"2026-01": true}
+    la_fitap: {"2026-01": 0}
+
+- name: Child support belongs to the SSI recipient
+  period: 2026
+  input:
+    <<: *single
+    people: {p: *parent, c: {<<: *child, child_support_received: 1_200}}
+  # Excluded support leaves 12 x $244.
+  output: *single_grant
+
+- name: Child support belongs to the parent
+  period: 2026
+  input:
+    <<: *single
+    people: {p: {<<: *parent, child_support_received: 1_200}, c: *child}
+  # 12 x ($244 - $100) = $1,728.
+  output:
+    la_fitap: {"2026-01": 144, "2026": 1728}
+
+- name: The spouse of a mother on SSI has no parent link
+  period: 2026
+  input: &married
+    people:
+      p: &mother {<<: *parent, ssi: 7_200}
+      h: *spouse
+      c: *child
+    tax_units: {family: &family {members: [p, h, c]}}
+    marital_units: {pair: {members: [p, h]}, c: {members: [c]}}
+    spm_units: {family: {<<: *family, is_tanf_enrolled: true}}
+    households: {family: {<<: *family, state_code: LA}}
+  # No confirmed parent outside SSI gives $0.
+  output: *zero
+
+- name: Both spouses are named as parents
+  period: 2026
+  input:
+    <<: *married
+    people: {p: *mother, h: *spouse, c: &linked {<<: *child, parent_1_id: 1, parent_2_id: 10}}
+  # Only the husband remains, giving 12 x $244.
+  output: *single_grant
+
+- name: Only the mother on SSI is named
+  period: 2026
+  input:
+    <<: *married
+    people: {p: *mother, h: *spouse, c: &maternal {<<: *child, parent_1_id: 1}}
+  # No named parent outside SSI gives $0.
+  output: *zero
+
+- name: Both unmarried parents are named on separate returns
+  period: 2026
+  input: &separate
+    people: {p: *parent, h: &partner {<<: *spouse, tax_unit_role_input: HEAD}, c: *linked}
+    tax_units: {first: *one, second: {members: [h]}}
+    marital_units: {p: {members: [p]}, h: {members: [h]}, c: {members: [c]}}
+    spm_units: {family: {<<: *family, is_tanf_enrolled: true}}
+    households: {family: {<<: *family, state_code: LA}}
+  # Two named parents get 12 x $376.
+  output:
+    la_fitap: {"2026-01": 376, "2026": 4512}
+
+- name: The second filer has no parent link
+  period: 2026
+  input:
+    <<: *separate
+    people: {p: *parent, h: *partner, c: *maternal}
+  # The size includes an unconfirmed adult, so payment stays $0.
+  output: *zero
+
+- name: A grandmother on SSI lives with an unconfirmed parent
+  period: 2026
+  input:
+    <<: *separate
+    people: {p: *parent, h: &elder {<<: *partner, age: 68, ssi: 7_200}, c: *child}
+  # The adult on SSI might be the parent, so payment stays $0.
+  output: *zero
+
+- name: A grandmother on SSI lives with a named parent
+  period: 2026
+  input:
+    <<: *separate
+    people: {p: *parent, h: *elder, c: *maternal}
+  # One named parent outside SSI gets 12 x $244.
+  output: *single_grant
+
+- name: A grandmother claims the mother and child on SSI
+  period: 2026
+  input: &dependents
+    <<: *separate
+    tax_units: {family: *family}
+    people: {p: &grand {<<: *parent, age: 60}, h: &daughter {<<: *child, person_id: 10, age: 30}, c: *child}
+  # A resident mother bars the grandmother, giving $0.
+  output: *zero
+
+- name: A grandmother claims the named mother and child on SSI
+  period: 2026
+  input:
+    <<: *dependents
+    people: {p: *grand, h: *daughter, c: {<<: *child, parent_1_id: 10}}
+  # The only named parent receives SSI, giving $0.
+  output: *zero
+
+- name: A grown dependent lives with his mother and sibling on SSI
+  period: 2026
+  input:
+    <<: *dependents
+    people: {p: *mother, h: &son {age: 20, tax_unit_role_input: DEPENDENT, person_id: 10}, c: *child}
+  # The dependent cannot claim a caretaker grant, giving $0.
+  output: *zero
+
+- name: Both children identify their mother on SSI
+  period: 2026
+  input:
+    <<: *dependents
+    people: {p: *mother, h: &linked_son {<<: *son, parent_1_id: 1}, c: *maternal}
+  # No named parent outside SSI gives $0.
+  output: *zero
+
+- name: A grown dependent lives with a mother outside SSI
+  period: 2026
+  input:
+    <<: *dependents
+    people: {p: *parent, h: *son, c: *child}
+  # Size still counts the son, so $0 pending his exclusion (manual 12 x $244).
+  output: *zero
+
+- name: Both children identify their mother outside SSI
+  period: 2026
+  input:
+    <<: *dependents
+    people: {p: *parent, h: *linked_son, c: *maternal}
+  # Size still counts the son, so $0 pending his exclusion (manual 12 x $244).
+  output: *zero
+
+- name: A child on SSI in foster care cannot qualify the parent
+  period: 2026
+  input:
+    <<: *single
+    people: {p: *parent, c: {<<: *child, is_in_foster_care: true}}
+  # No eligible child gives $0.
+  output: *zero
+
+- name: Everyone receives SSI
+  period: 2026
+  input:
+    <<: *single
+    people: {p: *mother, c: *child}
+  # Zero included people gives $0.
+  output: *zero
+
+- name: SSI begins in July
+  period: 2026
+  input:
+    <<: *single
+    people: {p: *parent, c: {<<: *child, ssi: {2026-06: 0, 2026-07: 600}}}
+  # Two people get $376 in June, then one gets $244 in July.
+  output:
+    la_fitap: {"2026-06": 376, "2026-07": 244}
+
+- name: Caretaker certification starts in October 2017
+  period: 2017
+  input:
+    <<: *single
+    people: {p: *parent, c: *child}
+  # September stays $0, then the 2017 one-person grant is $122.
+  output:
+    la_fitap: {"2017-09": 0, "2017-10": 122}
+
+- name: Explicit defaults leave the filer as caretaker
+  period: 2026
+  input:
+    <<: *single
+    people:
+      p:
+        <<: *parent
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_in_foster_care: false
+        is_in_secondary_school: false
+      c:
+        <<: *child
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_in_foster_care: false
+        is_in_secondary_school: false
+  # Zero IDs mean unknown, leaving 12 x $244.
+  output: *single_grant
+
+- name: Wages reduce a two-person grant without SSI
+  period: 2026
+  input:
+    <<: *single
+    people:
+      p: &worker {<<: *parent, age: 30, employment_income_before_lsr: 14_400}
+      c: &young {person_id: 2, age: 5, tax_unit_role_input: DEPENDENT}
+  # $376 - ($1,200 - $1,020) = $196 per month.
+  output:
+    la_fitap: {"2026-01": 196, "2026": 2352}
+
+- name: Parent links and tax roles stay within each family
+  period: 2026
+  input:
+    people:
+      p: *parent
+      c: *child
+      m: {<<: *parent, person_id: 3}
+      k: {<<: *child, person_id: 4, parent_1_id: 3}
+      g: {<<: *elder, person_id: 5}
+      a: {<<: *parent, person_id: 6}
+      b: {<<: *child, person_id: 7}
+      s: {<<: *son, person_id: 8}
+      w: {<<: *worker, person_id: 9}
+      y: {<<: *young, person_id: 10}
+    marital_units: &singles
+      p: {members: [p]}
+      c: {members: [c]}
+      m: {members: [m]}
+      k: {members: [k]}
+      g: {members: [g]}
+      a: {members: [a]}
+      b: {members: [b]}
+      s: {members: [s]}
+      w: {members: [w]}
+      y: {members: [y]}
+    tax_units:
+      single: *one
+      named: &named {members: [m, k]}
+      elder: &alone {members: [g]}
+      grown: &grown {members: [a, b, s]}
+      wages: &wages {members: [w, y]}
+    spm_units:
+      single: &u1 {<<: *one, is_tanf_enrolled: true}
+      named: &u2 {members: [m, k, g], is_tanf_enrolled: true}
+      grown: &u3 {<<: *grown, is_tanf_enrolled: true}
+      wages: &u4 {<<: *wages, is_tanf_enrolled: true}
+    households:
+      single: &h1 {<<: *one, state_code: LA}
+      named: &h2 {members: [m, k, g], state_code: LA}
+      grown: &h3 {<<: *grown, state_code: LA}
+      wages: &h4 {<<: *wages, state_code: LA}
+  # Two single caretakers get $244 each, the grown son blocks payment,
+  # and wages leave $376 - $180 = $196. Multiply each by 12.
+  output:
+    la_fitap:
+      "2026-01": [244, 244, 0, 196]
+      "2026": [2928, 2928, 0, 2352]
+
+- name: Reversing families preserves each grant
+  period: 2026
+  input:
+    people:
+      w: {<<: *worker, person_id: 11}
+      y: {<<: *young, person_id: 12}
+      a: {<<: *parent, person_id: 13}
+      b: {<<: *child, person_id: 14}
+      s: {<<: *son, person_id: 15}
+      m: {<<: *parent, person_id: 16}
+      k: {<<: *child, person_id: 17, parent_1_id: 16}
+      g: {<<: *elder, person_id: 18}
+      p: {<<: *parent, person_id: 19}
+      c: {<<: *child, person_id: 20}
+    marital_units: *singles
+    tax_units: {wages: *wages, grown: *grown, named: *named, elder: *alone, single: *one}
+    spm_units: {wages: *u4, grown: *u3, named: *u2, single: *u1}
+    households: {wages: *h4, grown: *h3, named: *h2, single: *h1}
+  # 12 x ($376 - $180), $0 with the grown son, then 12 x $244 each.
+  output:
+    la_fitap:
+      "2026-01": [196, 0, 244, 244]
+      "2026": [2352, 0, 2928, 2928]

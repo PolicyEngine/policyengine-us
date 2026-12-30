@@ -1,0 +1,1 @@
+Since October 2017, Louisiana's cash aid program (FITAP) allows a parent or another caretaker relative to qualify alone when every child in the home receives SSI. In 2026, a parent without income receives $2,928 a year and a couple without income receives $4,512 instead of $0.

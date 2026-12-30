@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class la_fitap_eligible(Variable):
@@ -7,11 +10,16 @@ class la_fitap_eligible(Variable):
     label = "Louisiana FITAP eligible"
     documentation = (
         "Without current_pregnancy_month, pregnancy alone cannot qualify the family."
+        " If every child gets SSI, a parent or another caretaker relative can "
+        "qualify alone, with the children's parent IDs identifying the caretaker "
+        "when another adult lives in the home."
     )
     definition_period = MONTH
     reference = (
         "https://www.legis.la.gov/legis/Law.aspx?d=100599",
         "https://public.powerdms.com/LADCFS/documents/400544",
+        # C-122-FITAP, effective October 1, 2017.
+        "https://public.powerdms.com/LADCFS/documents/398424#page=2",
         # Printed pages 17 and 19–20.
         "https://www.doa.la.gov/media/oq1j3hys/67.docx",
     )
@@ -28,10 +36,10 @@ class la_fitap_eligible(Variable):
         is_student = person("is_in_secondary_school", period)
         age_limit = p.hhs.tanf.cash.eligibility.age_limit
         # LAC 67:III.1221(A) covers children under 18 and 18-year-old students.
-        included = ~person("la_fitap_ssi_recipient_excluded", period)
-        child_eligible = included & (
-            age < where(is_student, age_limit.student, age_limit.non_student)
-        )
+        on_ssi = person("la_fitap_ssi_recipient_excluded", period)
+        included = ~on_ssi
+        child = age < where(is_student, age_limit.student, age_limit.non_student)
+        child_eligible = included & child
 
         minimum_month = p.states.la.dcfs.fitap.eligibility.minimum_pregnancy_month
         pregnancy_eligible = (
@@ -40,7 +48,40 @@ class la_fitap_eligible(Variable):
             & included
         )
         demographic_eligible = spm_unit.any(child_eligible | pregnancy_eligible)
+        # FITAP manual C-122-FITAP, in force since October 1, 2017.
+        if (period.start.year, period.start.month) >= (2017, 10):
+            demographic_eligible = (
+                demographic_eligible
+                | _has_caretaker_of_ssi_children(spm_unit, period, child, on_ssi)
+            )
         return _is_fitap_eligible(spm_unit, period, demographic_eligible)
+
+
+def _has_caretaker_of_ssi_children(spm_unit, period, child, on_ssi):
+    """Every child gets SSI, and a caretaker relative can be certified alone.
+
+    A parent id settles who the caretaker is (stepparents have one too).
+    Without ids it's the filers who carry the child on their return.
+    """
+    person = spm_unit.members
+    year = period.this_year
+    lawful = person("is_citizen_or_legal_immigrant", year)
+    # The child would have to be eligible without SSI (sections 1203, 1223).
+    ssi_child = child & on_ssi & lawful & ~person("is_in_foster_care", period)
+    named = linked_child_count(person, year, ssi_child) > 0
+    has_named = person.spm_unit.any(named)
+    filer = person("is_tax_unit_head_or_spouse", year) & person.tax_unit.any(ssi_child)
+    caretaker = ~child & ~on_ssi & lawful & where(has_named, named, filer)
+    # The grant's size counts everybody without SSI, so each of them has to
+    # be a caretaker. Without ids an adult on SSI may be the child's parent.
+    # Then no other relative can be certified.
+    in_doubt = ~child & ~caretaker & (~on_ssi | ~has_named)
+    return (
+        spm_unit.any(ssi_child)
+        & spm_unit.any(caretaker)
+        & ~spm_unit.any(child & ~on_ssi)
+        & ~spm_unit.any(in_doubt)
+    )
 
 
 def _is_fitap_eligible(spm_unit, period, demographic_eligible):
