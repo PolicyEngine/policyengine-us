@@ -6,7 +6,7 @@ from policyengine_us.model_api import *
 # three reduction triggers fires for a legitimate ALF/AFCH/MHRTF
 # resident: MEDICAL_TREATMENT_FACILITY requires Medicaid paying >50%
 # (OSS exists because it is not); CHILD_IN_PARENTAL_HOUSEHOLD requires
-# under-18 (OSS requires aged/blind/disabled); ANOTHER_PERSONS_HOUSEHOLD
+# under-18 (OSS requires an adult); ANOTHER_PERSONS_HOUSEHOLD
 # requires free shelter and meals from a private household (OSS
 # residents pay the provider). FAC 65A-2 gates eligibility on facility
 # type, not on SSI code, so this formula does not cross-check against
@@ -29,7 +29,7 @@ class fl_oss_eligible(Variable):
     Maps the DCF ESS Program Policy Manual 0240.0118 OSS eligibility criteria
     to the inputs the model can represent:
 
-      1. Age 65+ or 18+ blind/disabled (Title XVI)  -> is_ssi_eligible
+      1. Age 65+ or 18+ blind/disabled (Title XVI)  -> adult and is_ssi_eligible
       2. Living in Florida with intent to remain     -> defined_for StateCode.FL
                                                         (state modeled; "intent
                                                         to remain" not an input)
@@ -54,6 +54,7 @@ class fl_oss_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.fl.dcf.oss
+        adult = person("age_in_month", period) >= p.min_age
         categorically_eligible = person("is_ssi_eligible", period)
         living_arrangement = person("fl_oss_living_arrangement", period)
         LA = living_arrangement.possible_values
@@ -71,10 +72,11 @@ class fl_oss_eligible(Variable):
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         # FAC 65A-2.033(2): income within OSS income standard (Group 2).
         income_standard = person("fl_oss_income_standard", period)
-        countable_income = person("ssi_countable_income_monthly", period)
+        countable_income = person("fl_oss_countable_income", period)
         income_within_standard = countable_income <= income_standard
         return (
-            categorically_eligible
+            adult
+            & categorically_eligible
             & in_facility
             & track_valid
             & (receives_ssi | income_within_standard)

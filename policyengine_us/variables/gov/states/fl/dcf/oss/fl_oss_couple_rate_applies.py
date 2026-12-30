@@ -23,11 +23,11 @@ class fl_oss_couple_rate_applies(Variable):
         # couple with mismatched or missing tracks has no valid
         # couple rate.
         joint_claim = person("ssi_claim_is_joint", period)
+        p = parameters(period).gov.states.fl.dcf.oss
+        adult = person("age_in_month", period) >= p.min_age
+        eligible_adult = adult & person("is_ssi_eligible", period)
         both_ssi_eligible = (
-            _ssi_couple_total(
-                person, period.this_year, person("is_ssi_eligible", period).astype(int)
-            )
-            == 2
+            _ssi_couple_total(person, period.this_year, eligible_adult.astype(int)) == 2
         )
         living_arrangement = person("fl_oss_living_arrangement", period)
         in_facility = living_arrangement != living_arrangement.possible_values.NONE

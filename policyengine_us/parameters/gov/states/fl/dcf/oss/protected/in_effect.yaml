@@ -1,13 +1,22 @@
 description: Florida uses this indicator to determine whether the Protected program track applies under the Optional State Supplementation program.
 values:
   2011-01-01: false
-  2023-01-01: true
+  # The 2013 and 2018 DCF tables bracket the 2017 model start.
+  2017-01-01: true
 
 metadata:
   unit: bool
   period: month
   label: Florida OSS Protected track in effect
   reference:
+    - title: FL DCF Appendix A-12, December 2013 and January 2014 Protected and Redesign standards
+      href: https://web.archive.org/web/20141021061828id_/http://www.dcf.state.fl.us/programs/access/docs/esspolicymanual/a_12.pdf
+    - title: FL DCF Appendix A-12, December 2018 and January 2019 standards
+      href: https://web.archive.org/web/20190726012357id_/https://www.myflfamilies.com/programs/access/docs/esspolicymanual/a_12.pdf
+    - title: FL DCF Appendix A-12, January 2019 and January 2020 standards
+      href: https://web.archive.org/web/20201031160431id_/https://www.myflfamilies.com/service-programs/access/docs/esspolicymanual/a_12.pdf
+    - title: FL DCF Appendix A-12, April 2021 and January 2022 standards
+      href: https://web.archive.org/web/20220206230542id_/https://www.myflfamilies.com/service-programs/access/docs/esspolicymanual/a_12.pdf
     - title: FL DCF Appendix A-12, Optional State Supplementation Payment Standards (effective 2024-07-01, shows Protected columns for Jan 2023, Jan 2024, Jul 2024)
       href: https://www.myflfamilies.com/sites/default/files/2024-06/Appendix%20A-12.pdf
     - title: FL DCF Appendix A-12, Optional State Supplementation Payment Standards (effective 2025-01-01)

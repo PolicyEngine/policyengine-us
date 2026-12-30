@@ -24,6 +24,7 @@
         # $1,045.40/month * 12 = $12,544.80/year.
         # Formula: countable_income ($1,045.40) <= income_standard ($1,045.40) → true.
         ssi_countable_income: {2025: 12_544.80}
+        fl_oss_countable_income: 1045.4
     households:
       household:
         members: [person1]
@@ -50,6 +51,7 @@
         # Formula: countable_income ($1,045.41) > income_standard ($1,045.40) → false.
         # Also uncapped_ssi < 0 → not SSI recipient. Both groups fail → ineligible.
         ssi_countable_income: {2025: 12_544.92}
+        fl_oss_countable_income: 1045.41
     households:
       household:
         members: [person1]
@@ -73,6 +75,7 @@
         # ($1,045.40 - $0.01)/month * 12 = $12,544.68/year.
         # Formula: countable_income ($1,045.39) <= income_standard ($1,045.40) → true.
         ssi_countable_income: {2025: 12_544.68}
+        fl_oss_countable_income: 1045.39
     households:
       household:
         members: [person1]
@@ -103,6 +106,7 @@
         # $1,151.40/month * 12 = $13,816.80/year.
         # Formula: max(0, $1,151.40 - $1,151.40) = $0.
         ssi_countable_income: {2025: 13_816.80}
+        fl_oss_countable_income: 1151.4
     households:
       household:
         members: [person1]
@@ -132,6 +136,7 @@
         # $967/month * 12 = $11,604/year.
         # Formula: min(max(0, $1,151.40 - $967), $184.40) = min($184.40, $184.40) = $184.40.
         ssi_countable_income: {2025: 11_604}
+        fl_oss_countable_income: 967
     households:
       household:
         members: [person1]
@@ -155,6 +160,7 @@
         # ($967 + $0.01)/month * 12 = $11,604.12/year.
         # Formula: min(max(0, $1,151.40 - $967.01), $184.40) = min($184.39, $184.40) = $184.39.
         ssi_countable_income: {2025: 11_604.12}
+        fl_oss_countable_income: 967.01
     households:
       household:
         members: [person1]
@@ -180,6 +186,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 11_604
         ssi_countable_income: {2025: 0}
+        fl_oss_countable_income: 0
     households:
       household:
         members: [person1]
@@ -203,6 +210,7 @@
         ssi_claim_is_joint: true
         uncapped_ssi: 10_000
         ssi_countable_income: {2025: 0}
+        fl_oss_countable_income: 0
       person2:
         fl_oss_community_care_type: AFCH
         fl_oss_program_track: REDESIGN
@@ -211,6 +219,7 @@
         ssi_claim_is_joint: true
         uncapped_ssi: 10_000
         ssi_countable_income: {2025: 0}
+        fl_oss_countable_income: 0
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -247,6 +256,7 @@
         uncapped_ssi: 12
         # $5,000/month * 12 = $60,000/year.
         ssi_countable_income: {2025: 60_000}
+        fl_oss_countable_income: 5000
     households:
       household:
         members: [person1]
@@ -275,6 +285,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 2_916
         ssi_countable_income: {2024: 8_400}
+        fl_oss_countable_income: 700
     households:
       household:
         members: [person1]
@@ -303,6 +314,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 2_004
         ssi_countable_income: {2025: 8_400}
+        fl_oss_countable_income: 700
     households:
       household:
         members: [person1]
@@ -319,12 +331,11 @@
     fl_oss: [184.40]
 
 # ──────────────────────────────────────────────────────────────
-# Protected track: params are 0 before 2024-07-01
-# Provider rate offset = $0, max OSS individual = $0, couple = $0.
-# This means Protected track effectively didn't exist before Jul 2024.
+# January 2022 Appendix A-12 lists both Protected rates.
+# https://web.archive.org/web/20220206230542id_/https://www.myflfamilies.com/service-programs/access/docs/esspolicymanual/a_12.pdf
 # ──────────────────────────────────────────────────────────────
 
-- name: Case 12, Protected track before Jan 2023, ineligible (track not in effect).
+- name: Case 12, Protected individual receives the January 2022 maximum.
   period: 2022-01
   absolute_error_margin: 0.01
   input:
@@ -337,17 +348,18 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 2_916
         ssi_countable_income: {2022: 8_400}
+        fl_oss_countable_income: 700
     households:
       household:
         members: [person1]
         state_code: FL
   output:
-    # Protected track not in effect before Jan 2023 (see 2024-06 Appendix A-12
-    # earliest shown column is Jan 2023).
-    fl_oss_eligible: [false]
-    fl_oss: [0]
+    # $1,026 + $54 - $700 exceeds the $239 maximum.
+    fl_oss_eligible: [true]
+    fl_oss_provider_rate: [1_026]
+    fl_oss: [239]
 
-- name: Case 13, Protected couple before Jan 2023, ineligible (track not in effect).
+- name: Case 13, Protected couple receives the January 2022 maximum.
   period: 2022-01
   absolute_error_margin: 0.01
   input:
@@ -360,6 +372,7 @@
         ssi_claim_is_joint: true
         uncapped_ssi: 2_000
         ssi_countable_income: {2022: 7_200}
+        fl_oss_countable_income: 600
       person2:
         fl_oss_community_care_type: MHRTF
         fl_oss_program_track: PROTECTED
@@ -368,6 +381,7 @@
         ssi_claim_is_joint: true
         uncapped_ssi: 2_000
         ssi_countable_income: {2022: 7_200}
+        fl_oss_countable_income: 600
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -379,9 +393,11 @@
         members: [person1, person2]
         state_code: FL
   output:
-    # Protected track not in effect before Jan 2023.
-    fl_oss_eligible: [false, false]
-    fl_oss: [0, 0]
+    # The provider rate is $2,052 and the couple cap is $478.
+    fl_oss_eligible: [true, true]
+    fl_oss_couple_rate_applies: [true, true]
+    fl_oss_provider_rate: [1_026, 1_026]
+    fl_oss: [239, 239]
 
 # ──────────────────────────────────────────────────────────────
 # Protected track post Jul 2024 → nonzero max OSS
@@ -400,6 +416,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 11_604
         ssi_countable_income: {2025: 0}
+        fl_oss_countable_income: 0
     households:
       household:
         members: [person1]
@@ -434,6 +451,7 @@
         # $1,152/month * 12 = $13,824/year.
         # countable_income ($1,152) <= income_standard ($1,152) → Group 2 eligible.
         ssi_countable_income: {2025: 13_824}
+        fl_oss_countable_income: 1152
     households:
       household:
         members: [person1]
@@ -461,6 +479,7 @@
         # countable_income ($1,152.01) > income_standard ($1,152) → Group 2 fails.
         # Also uncapped_ssi < 0 → not Group 1. Ineligible.
         ssi_countable_income: {2025: 13_824.12}
+        fl_oss_countable_income: 1152.01
     households:
       household:
         members: [person1]
@@ -486,6 +505,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 11_604
         ssi_countable_income: {2025: 0}
+        fl_oss_countable_income: 0
     households:
       household:
         members: [person1]
@@ -507,6 +527,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 11_604
         ssi_countable_income: {2025: 0}
+        fl_oss_countable_income: 0
     households:
       household:
         members: [person1]
@@ -532,6 +553,7 @@
         ssi_claim_is_joint: true
         uncapped_ssi: 10_000
         ssi_countable_income: {2025: 0}
+        fl_oss_countable_income: 0
       person2:
         fl_oss_community_care_type: MHRTF
         fl_oss_program_track: PROTECTED
@@ -540,6 +562,7 @@
         ssi_claim_is_joint: true
         uncapped_ssi: 10_000
         ssi_countable_income: {2025: 0}
+        fl_oss_countable_income: 0
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -584,6 +607,7 @@
         # Target income = total_needs - max = $1,102.90 - $193.40 = $909.50/month.
         # $909.50/month * 12 = $10,914/year.
         ssi_countable_income: {2025: 10_914}
+        fl_oss_countable_income: 909.5
       person2:
         fl_oss_community_care_type: AFCH
         fl_oss_program_track: REDESIGN
@@ -592,6 +616,7 @@
         ssi_claim_is_joint: true
         uncapped_ssi: 12
         ssi_countable_income: {2025: 10_914}
+        fl_oss_countable_income: 909.5
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -626,6 +651,7 @@
         uncapped_ssi: -100
         # $996.90/month * 12 = $11,962.80/year.
         ssi_countable_income: {2025: 11_962.80}
+        fl_oss_countable_income: 996.9
       person2:
         fl_oss_community_care_type: AFCH
         fl_oss_program_track: REDESIGN
@@ -634,6 +660,7 @@
         ssi_claim_is_joint: true
         uncapped_ssi: -100
         ssi_countable_income: {2025: 11_962.80}
+        fl_oss_countable_income: 996.9
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -652,10 +679,10 @@
     fl_oss: [106, 106]
 
 # ──────────────────────────────────────────────────────────────
-# 2011 historical Protected track (offset=0, max=0 before Jul 2024)
+# 2011 predates the modeled Protected rate series
 # ──────────────────────────────────────────────────────────────
 
-- name: Case 22, 2011 Protected track, ineligible (track not in effect).
+- name: Case 22, 2011 precedes the modeled Protected rates.
   period: 2011-01
   absolute_error_margin: 0.01
   input:
@@ -668,12 +695,13 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 2_088
         ssi_countable_income: {2011: 6_000}
+        fl_oss_countable_income: 500
     households:
       household:
         members: [person1]
         state_code: FL
   output:
-    # Protected track not in effect before Jul 2024.
+    # The 2011 SSA table does not give a separate Protected rate.
     fl_oss_eligible: [false]
     fl_oss: [0]
 
@@ -698,6 +726,7 @@
         # $1,050/month * 12 = $12,600/year.
         # Income standard = $1,045.40, but Group 1 (SSI recipient) so still eligible.
         ssi_countable_income: {2025: 12_600}
+        fl_oss_countable_income: 1050
     households:
       household:
         members: [person1]
@@ -729,6 +758,7 @@
         # But uncapped_ssi > 0 → SSI recipient → Group 1 eligible.
         uncapped_ssi: 12
         ssi_countable_income: {2025: 12_600}
+        fl_oss_countable_income: 1050
     households:
       household:
         members: [person1]
@@ -758,6 +788,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 0
         ssi_countable_income: {2025: 0}
+        fl_oss_countable_income: 0
     households:
       household:
         members: [person1]
@@ -782,6 +813,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 2_004
         ssi_countable_income: {2025: 9_600}
+        fl_oss_countable_income: 800
     households:
       household:
         members: [person1]
@@ -806,6 +838,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 2_004
         ssi_countable_income: {2025: 9_600}
+        fl_oss_countable_income: 800
     households:
       household:
         members: [person1]
@@ -832,6 +865,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 1_200
         ssi_countable_income: {2024: 0}
+        fl_oss_countable_income: 0
     households:
       household:
         members: [person1]

@@ -1,12 +1,21 @@
 description: Florida sets this amount as the offset added to the federal SSI benefit rate to determine the Protected provider rate under the Optional State Supplementation program.
 values:
-  2023-01-01: 185
+  # The 2013 and 2018 DCF tables bracket the 2017 model start.
+  2017-01-01: 185
 
 metadata:
   unit: currency-USD
   period: month
   label: Florida OSS Protected provider rate offset
   reference:
+    - title: FL DCF Appendix A-12, December 2013 and January 2014 Protected and Redesign standards
+      href: https://web.archive.org/web/20141021061828id_/http://www.dcf.state.fl.us/programs/access/docs/esspolicymanual/a_12.pdf
+    - title: FL DCF Appendix A-12, December 2018 and January 2019 standards
+      href: https://web.archive.org/web/20190726012357id_/https://www.myflfamilies.com/programs/access/docs/esspolicymanual/a_12.pdf
+    - title: FL DCF Appendix A-12, January 2019 and January 2020 standards
+      href: https://web.archive.org/web/20201031160431id_/https://www.myflfamilies.com/service-programs/access/docs/esspolicymanual/a_12.pdf
+    - title: FL DCF Appendix A-12, April 2021 and January 2022 standards
+      href: https://web.archive.org/web/20220206230542id_/https://www.myflfamilies.com/service-programs/access/docs/esspolicymanual/a_12.pdf
     - title: FL DCF Appendix A-12, Optional State Supplementation Payment Standards (effective 2024-07-01 — Protected provider rate $1,099 at Jan 2023, $1,128 at Jan 2024 / Jul 2024; SSI FBR $914 at Jan 2023, $943 at Jan 2024)
       href: https://www.myflfamilies.com/sites/default/files/2024-06/Appendix%20A-12.pdf
     - title: FL DCF Appendix A-12, Optional State Supplementation Payment Standards (effective 2025-01-01 — Protected provider rate $1,152 at Jan 2025; SSI FBR $967)

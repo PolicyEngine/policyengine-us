@@ -18,6 +18,7 @@
         uncapped_ssi: 2_004
         # Annual countable income = $800 * 12 = $9,600.
         ssi_countable_income: {2025: 9_600}
+        fl_oss_countable_income: 800
     households:
       household:
         members: [person1]
@@ -44,6 +45,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 2_004
         ssi_countable_income: {2025: 9_600}
+        fl_oss_countable_income: 800
     households:
       household:
         members: [person1]
@@ -74,6 +76,7 @@
         # Total needs Redesign (I) = $13,816.80/year.
         # $14,400 > $13,816.80, so benefit = 0.
         ssi_countable_income: {2025: 14_400}
+        fl_oss_countable_income: 1200
     households:
       household:
         members: [person1]
@@ -94,6 +97,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 11_604
         ssi_countable_income: {2025: 0}
+        fl_oss_countable_income: 0
     households:
       household:
         members: [person1]
@@ -127,6 +131,7 @@
         # Also uncapped_ssi < 0 so not Group 1.
         # Person is INELIGIBLE (income above income standard for Group 2).
         ssi_countable_income: {2025: 13_200}
+        fl_oss_countable_income: 1100
     households:
       household:
         members: [person1]
@@ -152,6 +157,7 @@
         # Income standard (Redesign, I) = $1,045.40/month = $12,544.80/year.
         # $12,000 < $12,544.80 → Group 2 eligible.
         ssi_countable_income: {2025: 12_000}
+        fl_oss_countable_income: 1000
     households:
       household:
         members: [person1]
@@ -178,6 +184,7 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 60_000_000
         ssi_countable_income: {2025: -60_000_000}
+        fl_oss_countable_income: -5_000_000
     households:
       household:
         members: [person1]
@@ -201,6 +208,7 @@
         uncapped_ssi: 1  # > 0 -> Group 1 (receives SSI)
         # $1,050/month countable income = $12,600/year.
         ssi_countable_income: {2025: 12_600}
+        fl_oss_countable_income: 1050
     households:
       household:
         members: [person1]
@@ -229,3 +237,183 @@
     # Florida OSS Redesign, SSA state assistance table 1.
     ssi: 735
     fl_oss: 78.4
+
+- name: Florida Protected standards for a full SSI recipient in 2017-01.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    age: 70
+    fl_oss_community_care_type: MHRTF
+    fl_oss_program_track: PROTECTED
+  output:
+    # Full federal SSI leaves the Appendix A-12 maximum.
+    fl_oss_eligible: true
+    fl_oss_provider_rate: 920
+    fl_oss_income_standard: 920
+    fl_oss: 239
+
+- name: Florida Protected standards for a full SSI recipient in 2018-12.
+  period: 2018-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: FL}
+    age: {2018: 70}
+    fl_oss_community_care_type: MHRTF
+    fl_oss_program_track: PROTECTED
+  output:
+    # Full federal SSI leaves the Appendix A-12 maximum.
+    fl_oss_eligible: true
+    fl_oss_provider_rate: 935
+    fl_oss_income_standard: 935
+    fl_oss: 239
+
+- name: Florida Redesign standards for a full SSI recipient in 2019-01.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    age: 70
+    fl_oss_community_care_type: AFCH
+    fl_oss_program_track: REDESIGN
+  output:
+    # Full federal SSI leaves the Appendix A-12 maximum.
+    fl_oss_eligible: true
+    fl_oss_provider_rate: 795.4
+    fl_oss_income_standard: 849.4
+    fl_oss: 78.4
+
+- name: Florida Protected standards for a full SSI recipient in 2020-01.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    age: 70
+    fl_oss_community_care_type: MHRTF
+    fl_oss_program_track: PROTECTED
+  output:
+    # Full federal SSI leaves the Appendix A-12 maximum.
+    fl_oss_eligible: true
+    fl_oss_provider_rate: 968
+    fl_oss_income_standard: 968
+    fl_oss: 239
+
+- name: Florida Redesign standards for a full SSI recipient in 2021-04.
+  period: 2021-04
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2021: FL}
+    age: {2021: 70}
+    fl_oss_community_care_type: MHRTF
+    fl_oss_program_track: REDESIGN
+  output:
+    # Full federal SSI leaves the Appendix A-12 maximum.
+    fl_oss_eligible: true
+    fl_oss_provider_rate: 818.4
+    fl_oss_income_standard: 872.4
+    fl_oss: 78.4
+
+- name: Florida Protected standards for a full SSI recipient in 2023-01.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    age: 70
+    fl_oss_community_care_type: MHRTF
+    fl_oss_program_track: PROTECTED
+  output:
+    # Full federal SSI leaves the Appendix A-12 maximum.
+    fl_oss_eligible: true
+    fl_oss_provider_rate: 1099
+    fl_oss_income_standard: 1099
+    fl_oss: 239
+
+- name: Florida Protected standards for a full SSI recipient in 2024-06.
+  period: 2024-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: FL}
+    age: {2024: 70}
+    fl_oss_community_care_type: MHRTF
+    fl_oss_program_track: PROTECTED
+  output:
+    # Full federal SSI leaves the Appendix A-12 maximum.
+    fl_oss_eligible: true
+    fl_oss_provider_rate: 1128
+    fl_oss_income_standard: 1128
+    fl_oss: 239
+
+- name: Florida Protected standards for a full SSI recipient in 2024-07.
+  period: 2024-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: FL}
+    age: {2024: 70}
+    fl_oss_community_care_type: MHRTF
+    fl_oss_program_track: PROTECTED
+  output:
+    # Full federal SSI leaves the Appendix A-12 maximum.
+    fl_oss_eligible: true
+    fl_oss_provider_rate: 1128
+    fl_oss_income_standard: 1128
+    fl_oss: 345
+
+- name: Florida Redesign standards for a full SSI recipient in 2025-01.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    age: 70
+    fl_oss_community_care_type: ALF
+    fl_oss_program_track: REDESIGN
+  output:
+    # Full federal SSI leaves the Appendix A-12 maximum.
+    fl_oss_eligible: true
+    fl_oss_provider_rate: 991.4
+    fl_oss_income_standard: 1045.4
+    fl_oss: 184.4
+
+- name: Florida Protected standards for a full SSI recipient in 2026-12.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: FL}
+    age: {2026: 70}
+    fl_oss_community_care_type: MHRTF
+    fl_oss_program_track: PROTECTED
+  output:
+    # Full federal SSI leaves the Appendix A-12 maximum.
+    fl_oss_eligible: true
+    fl_oss_provider_rate: 1179
+    fl_oss_income_standard: 1179
+    fl_oss: 345
+
+- name: Florida applies the adult minimum to a disabled resident aged 17.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    age: 17
+    fl_oss_community_care_type: MHRTF
+    fl_oss_program_track: REDESIGN
+    meets_ssi_disability_criteria: true
+  output:
+    # DCF ESS §0240.0118 requires age 18 even for SSI recipients.
+    ssi: 994
+    fl_oss_eligible: false
+    fl_oss: 0
+
+- name: Florida applies the adult minimum to a disabled resident aged 18.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    age: 18
+    fl_oss_community_care_type: MHRTF
+    fl_oss_program_track: REDESIGN
+    meets_ssi_disability_criteria: true
+  output:
+    # DCF ESS §0240.0118 requires age 18 even for SSI recipients.
+    ssi: 994
+    fl_oss_eligible: true
+    fl_oss: 184.4

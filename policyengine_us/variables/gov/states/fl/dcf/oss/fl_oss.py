@@ -29,7 +29,7 @@ class fl_oss(Variable):
     Here fl_oss_provider_rate is the recognized standard for cost of care (the
     provider rate in Appendix A-12) and p.pna is the personal needs allowance,
     so total_needs = provider_rate + PNA and the payment is total_needs -
-    ssi_countable_income, floored at $0 and capped by the Appendix A-12 Maximum
+    fl_oss_countable_income, floored at $0 and capped by the Appendix A-12 Maximum
     OSS Payment (fl_oss_max_oss). The benefit is paid "in dollars and cents"
     (2640.0131.03); it is not rounded.
 
@@ -53,7 +53,7 @@ class fl_oss(Variable):
         provider_rate = person("fl_oss_provider_rate", period)
         # total_needs = recognized cost of care + personal needs allowance.
         total_needs = provider_rate + p.pna
-        countable_income = person("ssi_countable_income_monthly", period)
+        countable_income = person("fl_oss_countable_income", period)
         max_oss = person("fl_oss_max_oss", period)
         # Deficit (2640.0131.04 Step 2), floored at $0 and capped by the
         # Appendix A-12 Maximum OSS Payment.
