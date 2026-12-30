@@ -3043,6 +3043,18 @@ programs:
     parameter_prefix: gov.states.ky.elc.unemployment_insurance
     verified_years: "2026"
 
+  - id: la_act_421_cmo
+    name: Louisiana Act 421-CMO
+    full_name: Louisiana Act 421 Children's Medicaid Option
+    category: Healthcare
+    agency: Louisiana Department of Health
+    status: partial
+    coverage: LA
+    variable: la_act_421_cmo_eligible
+    parameter_prefix: gov.states.la.hhs.medicaid.act_421_cmo
+    verified_years: "2026"
+    notes: Requires the child's verified institutional budget, annual level of care assessment, home safety and cost effectiveness findings.
+
   - id: la_ui
     name: Louisiana Unemployment Insurance
     full_name: Louisiana Unemployment Insurance

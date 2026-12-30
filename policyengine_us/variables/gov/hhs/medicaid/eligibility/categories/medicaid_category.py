@@ -18,6 +18,7 @@ class MedicaidCategory(Enum):
     MA_COMMONHEALTH_CHILD = "MassHealth CommonHealth child"
     CHILD_DISABILITY_BUY_IN = "Medicaid buy-in for children with disabilities"
     HEALTHIER_MISSISSIPPI_WAIVER = "Healthier Mississippi Waiver"
+    LA_ACT_421_CMO = "Louisiana Act 421 Children's Medicaid Option"
 
 
 class medicaid_category(Variable):
@@ -63,6 +64,9 @@ class medicaid_category(Variable):
             is_adult_for_medicaid=MedicaidCategory.ADULT,
             # 7. Optional aged/blind/disabled pathway (non-SSI)
             is_optional_senior_or_disabled_for_medicaid=MedicaidCategory.SENIOR_OR_DISABLED,
+            # Louisiana's Act 421 state-plan option provides full coverage
+            # without first requiring a spenddown or a buy-in premium.
+            la_act_421_cmo_eligible=MedicaidCategory.LA_ACT_421_CMO,
             # 8. Medically needy/spenddown pathways for people otherwise
             #    outside the mandatory or optional categorical pathways.
             is_medically_needy_for_medicaid=MedicaidCategory.MEDICALLY_NEEDY,

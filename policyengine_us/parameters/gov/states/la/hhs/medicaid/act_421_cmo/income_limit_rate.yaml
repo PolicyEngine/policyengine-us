@@ -1,0 +1,11 @@
+description: Louisiana limits monthly countable income for its Act 421 Children's Medicaid Option to this multiple of the individual SSI federal benefit rate.
+metadata:
+  unit: /1
+  label: Louisiana Act 421 Children's Medicaid Option income limit as a share of SSI
+  reference:
+    - title: La. Admin. Code tit. 50 §III-2331(C)(5), long-term care special income level
+      href: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-2331
+    - title: Louisiana Medicaid State Plan LA-23-0002, Individuals in Institutions Eligible under a Special Income Level, section D
+      href: https://www.medicaid.gov/medicaid/spa/downloads/LA-23-0002.pdf#page=34
+values:
+  2023-01-01: 3
