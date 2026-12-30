@@ -20,7 +20,9 @@ class ny_real_property_tax_credit_property_market_value(Variable):
         "the credit adds the claimant's and joint spouse's shares, using each "
         "filer's assessment for a missing or nonpositive share. "
         "Confirm ny_real_property_tax_credit_same_home_shares to include other "
-        "members' positive shares in that home. Without confirmation, only "
+        "members' positive shares in that home. They count only if the head "
+        "or joint spouse reports a positive share, assessment or real estate "
+        "taxes of their own on the return. Without confirmation, only "
         "filers' shares count. Supply the full total for mixed properties "
         "or shares held outside the return."
     )
@@ -41,7 +43,10 @@ class ny_real_property_tax_credit_same_home_shares(Variable):
         "When the full property total is missing, enter true only "
         "if all primary residence shares on this return are in the claimants' "
         "home. A shared address or dependent status alone does not establish "
-        "shared ownership. False leaves ownership unconfirmed."
+        "shared ownership. Other members' positive shares count only if the "
+        "head or joint spouse reports a positive share, assessment or real "
+        "estate taxes of their own on the return. False leaves ownership "
+        "unconfirmed."
     )
     reference = (
         "https://www.nysenate.gov/legislation/laws/TAX/606",  # (e)(7)(C)

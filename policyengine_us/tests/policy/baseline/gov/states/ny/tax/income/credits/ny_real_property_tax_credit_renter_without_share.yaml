@@ -1,0 +1,161 @@
+# IT-214-I (2024 and 2025), page 1: the $85,000 limit applies to property
+# the claimant owns. Rent of $5,401 exceeds the $450 monthly limit x 12.
+# $4,200 x 25% - $12,000 x 6% = $330. In 2025 this positive excess gives
+# $60 under age 65 or $200 at 65+. In 2024 half is $165, capped at $53
+# under 65 and below the senior cap.
+- name: Confirmed shares in 2025 distinguish renters from owners on each return
+  period: 2025
+  input:
+    people: &people
+      p1: &parent
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 12_000
+        rent: 4_200
+        primary_residence_value: 0
+        assessed_property_value: 0
+        real_estate_taxes: 0
+      c1: &child
+        age: 11
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        primary_residence_value: 90_000
+        assessed_property_value: 0
+        real_estate_taxes: 0
+      p2: {<<: *parent, age: 66}
+      c2: *child
+      p3: *parent
+      c3: {<<: *child, primary_residence_value: 85_000}
+      p4: *parent
+      c4: {<<: *child, primary_residence_value: 85_000.01}
+      p5: {<<: *parent, primary_residence_value: 5_000}
+      c5: *child
+      p6: {<<: *parent, assessed_property_value: 5_000}
+      c6: *child
+      p7: {<<: *parent, real_estate_taxes: 500}
+      c7: *child
+      # The model still totals taxes across the return. Keep zero here
+      # until dependent taxes can be excluded from the credit calculation.
+      p8: *parent
+      c8: {<<: *child, real_estate_taxes: 2_000}
+      p9: *parent
+      c9: *child
+      s9: &spouse
+        age: 45
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        primary_residence_value: 10_000
+        assessed_property_value: 0
+        real_estate_taxes: 0
+      p10: *parent
+      c10: *child
+      s10: {<<: *spouse, primary_residence_value: 0}
+      p11: {<<: *parent, primary_residence_value: 5_000}
+      c11: {<<: *child, primary_residence_value: 80_000}
+      p12: *parent
+      c12: *child
+      p13: *parent
+      c13: *child
+      p14: *parent
+      c14: *child
+      p15: {<<: *parent, rent: 5_401}
+      c15: *child
+    tax_units:
+      t1: &base
+        members: &m1 [p1, c1]
+        ny_real_property_tax_credit_same_home_shares: true
+        ny_real_property_tax_credit_property_market_value: -1
+      t2: &t2 {<<: *base, members: &m2 [p2, c2]}
+      t3: &t3 {<<: *base, members: &m3 [p3, c3]}
+      t4: &t4 {<<: *base, members: &m4 [p4, c4]}
+      t5: &t5 {<<: *base, members: &m5 [p5, c5]}
+      t6: &t6 {<<: *base, members: &m6 [p6, c6]}
+      t7: &t7 {<<: *base, members: &m7 [p7, c7]}
+      t8: &t8 {<<: *base, members: &m8 [p8, c8]}
+      t9: &t9 {<<: *base, members: &m9 [p9, s9, c9], filing_status: JOINT}
+      t10: &t10 {<<: *base, members: &m10 [p10, s10, c10], filing_status: JOINT}
+      t11: &t11 {<<: *base, members: &m11 [p11, c11]}
+      t12: &t12
+        <<: *base
+        members: &m12 [p12, c12]
+        ny_real_property_tax_credit_same_home_shares: false
+      t13: &t13
+        <<: *base
+        members: &m13 [p13, c13]
+        ny_real_property_tax_credit_property_market_value: 0
+      t14: &t14
+        <<: *base
+        members: &m14 [p14, c14]
+        ny_real_property_tax_credit_property_market_value: 90_000
+      t15: &t15 {<<: *base, members: &m15 [p15, c15]}
+    households: &households
+      h1: {members: *m1, state_code: NY}
+      h2: {members: *m2, state_code: NY}
+      h3: {members: *m3, state_code: NY}
+      h4: {members: *m4, state_code: NY}
+      h5: {members: *m5, state_code: NY}
+      h6: {members: *m6, state_code: NY}
+      h7: {members: *m7, state_code: NY}
+      h8: {members: *m8, state_code: NY}
+      h9: {members: *m9, state_code: NY}
+      h10: {members: *m10, state_code: NY}
+      h11: {members: *m11, state_code: NY}
+      h12: {members: *m12, state_code: NY}
+      h13: {members: *m13, state_code: NY}
+      h14: {members: *m14, state_code: NY}
+      h15: {members: *m15, state_code: NY}
+  output:
+    ny_real_property_tax_credit: [60.0000, 200.0000, 60.0000, 60.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 60.0000, 60.0000, 60.0000, 60.0000, 0.0000, 0.0000]
+
+- name: Confirmed shares in 2024 distinguish renters from owners on each return
+  period: 2024
+  input:
+    people: *people
+    tax_units:
+      t1: {<<: *base, ny_household_gross_income: 12_000}
+      t2: {<<: *t2, ny_household_gross_income: 12_000}
+      t3: {<<: *t3, ny_household_gross_income: 12_000}
+      t4: {<<: *t4, ny_household_gross_income: 12_000}
+      t5: {<<: *t5, ny_household_gross_income: 12_000}
+      t6: {<<: *t6, ny_household_gross_income: 12_000}
+      t7: {<<: *t7, ny_household_gross_income: 12_000}
+      t8: {<<: *t8, ny_household_gross_income: 12_000}
+      t9: {<<: *t9, ny_household_gross_income: 12_000}
+      t10: {<<: *t10, ny_household_gross_income: 12_000}
+      t11: {<<: *t11, ny_household_gross_income: 12_000}
+      t12: {<<: *t12, ny_household_gross_income: 12_000}
+      t13: {<<: *t13, ny_household_gross_income: 12_000}
+      t14: {<<: *t14, ny_household_gross_income: 12_000}
+      t15: {<<: *t15, ny_household_gross_income: 12_000}
+    households: *households
+  output:
+    ny_real_property_tax_credit: [53.0000, 165.0000, 53.0000, 53.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 53.0000, 53.0000, 53.0000, 53.0000, 0.0000, 0.0000]
+
+- name: A renter with no ownership entries qualifies alone in 2025
+  period: 2025
+  input:
+    people: &renters
+      p1: {age: 48, is_tax_unit_head: true, employment_income: 12_000, rent: 4_200}
+      c1:
+        age: 11
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        primary_residence_value: 90_000
+    tax_units:
+      t1: &renter {members: *m1, ny_real_property_tax_credit_same_home_shares: true}
+    households: &alone
+      h1: {members: *m1, state_code: NY}
+  output:
+    ny_real_property_tax_credit: 60.0000
+
+- name: A renter with no ownership entries qualifies alone in 2024
+  period: 2024
+  input:
+    people: *renters
+    tax_units:
+      t1: {<<: *renter, ny_household_gross_income: 12_000}
+    households: *alone
+  output:
+    ny_real_property_tax_credit: 53.0000

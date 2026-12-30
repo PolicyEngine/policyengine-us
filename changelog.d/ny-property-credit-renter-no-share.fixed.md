@@ -1,0 +1,1 @@
+New York renters who own no property no longer lose the real property tax credit because a dependent owns their home. For a 48-year-old parent earning $12,000 and paying $4,200 in annual rent, the credit rises from $0 to $53 for 2024 and from $0 to $60 for 2025.

@@ -123,7 +123,14 @@ class ny_real_property_tax_credit_potential(Variable):
         same_home = person.tax_unit(
             "ny_real_property_tax_credit_same_home_shares", period
         )
-        shares = where(property_claimant | same_home, home_values, 0)
+        # IT-214-I tests "all real property you owned". Another member's share
+        # counts only if something entered shows that a filer owns part of the
+        # home: a share, an assessment or real estate taxes on the return.
+        filer_owns = tax_unit.any((home_values > 0) & property_claimant) | (
+            tax_unit.any(assessed > 0) | (real_estate_tax > 0)
+        )
+        shared = same_home & tax_unit.project(filer_owns)
+        shares = where(property_claimant | shared, home_values, 0)
         amounts = where(shares > 0, shares, assessed)
         # Recover cents from each stored amount before summing in double precision.
         cents = np.round(amounts.astype(np.float64) * 100)
