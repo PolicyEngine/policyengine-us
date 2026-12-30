@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
+    fails_child_relationship_test,
+)
 
 
 class mt_dependent_exemptions_person(Variable):
@@ -41,10 +44,17 @@ class mt_dependent_exemptions_person(Variable):
             other_dependent = dependent & ~qualifying_child & (difference <= 0)
             # Former MCA 15-30-2116 requires a dependent child with a
             # physician-certified permanent disability of at least 50% of
-            # the whole body. No exact input exists, so use is_disabled.
-            disabled = person("is_disabled", period)
-
-            eligible_dependent = qualifying_child * (1 + disabled) + other_dependent
-            return eligible_dependent * p.amount
+            # the whole body. Certification does not waive the income test.
+            percentage = person("mt_certified_child_disability_percentage", period)
+            eligible = qualifying_child | other_dependent
+            certified = (
+                dependent
+                & eligible
+                & ~fails_child_relationship_test(person, period)
+                & (percentage >= p.disability_threshold)
+            )
+            proxy = qualifying_child & person("is_disabled", period)
+            additional = where(percentage < 0, proxy, certified)
+            return eligible * p.amount + additional * p.amount
 
         return 0
