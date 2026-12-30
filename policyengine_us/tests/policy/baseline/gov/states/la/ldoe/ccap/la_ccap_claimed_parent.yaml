@@ -396,10 +396,9 @@
     people:
       <<: *family
       parent:
-        <<: &ten_hours
-          <<: *parent
-          employment_income: {2026: 4_000}
-          weekly_hours_worked_before_lsr: {2026: 10}
+        <<: *parent
+        employment_income: {2026: 4_000}
+        weekly_hours_worked_before_lsr: {2026: 10}
         weekly_snap_work_program_hours: {2026: 10}
   output: *paid
 
@@ -408,7 +407,12 @@
   period: 2026-06
   input:
     <<: *home
-    people: {<<: *family, parent: *ten_hours}
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        employment_income: {2026: 4_000}
+        weekly_hours_worked_before_lsr: {2026: 10}
   output: *denied
 
 - name: Case 31, technical school.
