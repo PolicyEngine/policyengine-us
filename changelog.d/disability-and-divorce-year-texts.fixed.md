@@ -1,1 +1,1 @@
-The texts of `is_disabled`, `is_permanently_and_totally_disabled` and `divorce_year` now say which disability entry counts for a grown dependent and which year determines the federal tax treatment of alimony.
+The texts of `is_disabled`, `is_permanently_and_totally_disabled` and `divorce_year` now say what kind of disability each entry stands for and which year determines the federal tax treatment of alimony.
