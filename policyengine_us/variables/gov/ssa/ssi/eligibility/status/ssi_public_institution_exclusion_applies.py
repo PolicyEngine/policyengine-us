@@ -12,10 +12,19 @@ class ssi_public_institution_exclusion_applies(Variable):
     )
 
     def formula_1974_01_01(person, period, parameters):
+        # A custody month can be partial at either end of a stay. Treat
+        # all twelve reported months as a full calendar year in custody.
+        full_year = person("is_incarcerated", period.this_year, options=[ADD]) == 12
+        between_months = person("is_incarcerated", period.offset(-1, "month")) & person(
+            "is_incarcerated", period.offset(1, "month")
+        )
+        full_month = person("ssi_in_public_institution_full_month", period) | (
+            person("is_incarcerated", period) & (full_year | between_months)
+        )
         # 416.211(a)(1) applies subject to the medical facility exception in
         # (b) and to 416.212, which continues SSI for a temporary stay.
         return (
-            person("ssi_in_public_institution_full_month", period)
+            full_month
             & ~person("ssi_medical_facility_rate_applies", period)
             & ~person("ssi_temporary_institutionalization_applies", period)
         )
