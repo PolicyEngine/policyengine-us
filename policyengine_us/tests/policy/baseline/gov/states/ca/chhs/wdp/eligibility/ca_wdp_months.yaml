@@ -3554,3 +3554,236 @@
       balance_51: {ca_wdp_eligible: true}
       complete_schedule: {ca_wdp_eligible: false}
       two_gaps: {ca_wdp_eligible: true}
+
+- name: Reported January with an unrelated yearly zero first
+  period: 2026
+  input:
+    people:
+      zero: *zero
+      # (a) Main counts six. Enter February and March at $11,565 to settle
+      # both months. Only January and September through December then pass.
+      a: &gaps_a
+        age: 35
+        meets_ssi_disability_criteria: true
+        is_full_time_student: false
+        employment_income: 88691.25
+        ssi_earned_income: &gaps_pay
+          2026-01: 0.25
+          2026-04: 11565
+          2026-05: 11565
+          2026-06: 11565
+          2026-07: 11565
+          2026-08: 11565
+          2026-09: 1934
+          2026-10: 1934
+          2026-11: 1934
+          2026-12: 1934
+      # (b) Main counts six. Enter $12,000 in February through July
+      # to show that only January passes.
+      b: &gaps_b
+        <<: *gaps_a
+        employment_income: 132000.25
+        ssi_earned_income:
+          2026-01: 0.25
+          2026-08: 12000
+          2026-09: 12000
+          2026-10: 12000
+          2026-11: 12000
+          2026-12: 12000
+      # (c) Main counts six. Enter February through April to distinguish
+      # $6,900, $6,900, $1,200 (five pass) from three $5,000 payments (seven).
+      c: &gaps_c
+        <<: *gaps_a
+        employment_income: 76000.25
+        ssi_earned_income: &gaps_c_pay
+          2026-01: 0.25
+          2026-05: 11000
+          2026-06: 11000
+          2026-07: 11000
+          2026-08: 11000
+          2026-09: 11000
+          2026-10: 2000
+          2026-11: 2000
+          2026-12: 2000
+      # (d) Main counts six. Enter February and March to distinguish
+      # $9,000 and $1,000 (six pass) from two $5,000 payments (seven).
+      d: &gaps_d
+        <<: *gaps_a
+        employment_income: 75561.25
+      # (e) No balance. Both unpaid months after work starts count, 1 + 2 + 4 = 7.
+      e: &gaps_e
+        <<: *gaps_a
+        employment_income: 65561.25
+      # (f) At $0.50 left over, ($6,733.90 - $85) / 2 rounds to $3,324,
+      # below $3,325. Seven months pass here and one cent below the cutoff.
+      f: &gaps_f
+        <<: *gaps_a
+        employment_income: 72295.40
+        ssi_earned_income:
+          <<: *gaps_pay
+          2026-01: 6733.90
+      below: &gaps_below
+        <<: *gaps_f
+        employment_income: 72295.39
+      # (g) Main counts six. $6,734.41 gives $3,324.705, rounded to $3,325.
+      # Enter February and March to place the $0.51 and settle January.
+      g: &gaps_g
+        <<: *gaps_f
+        employment_income: 72295.41
+      # (h) Only February is missing. Its $11,000 leaves six passing months.
+      h: &gaps_h
+        <<: *gaps_a
+        employment_income: 75000.25
+        ssi_earned_income:
+          2026-01: 0.25
+          2026-03: 1800
+          2026-04: 1800
+          2026-05: 1800
+          2026-06: 1800
+          2026-07: 1800
+          2026-08: 11000
+          2026-09: 11000
+          2026-10: 11000
+          2026-11: 11000
+          2026-12: 11000
+    marital_units: &gaps_marriages
+      m_zero: {members: [zero]}
+      m_a: {members: [a]}
+      m_b: {members: [b]}
+      m_c: {members: [c]}
+      m_d: {members: [d]}
+      m_e: {members: [e]}
+      m_f: {members: [f]}
+      m_below: {members: [below]}
+      m_g: {members: [g]}
+      m_h: {members: [h]}
+    tax_units: &gaps_returns
+      t_zero: {members: [zero]}
+      t_a: {members: [a]}
+      t_b: {members: [b]}
+      t_c: {members: [c]}
+      t_d: {members: [d]}
+      t_e: {members: [e]}
+      t_f: {members: [f]}
+      t_below: {members: [below]}
+      t_g: {members: [g]}
+      t_h: {members: [h]}
+    households:
+      h_zero: {members: [zero], state_code: CA}
+      h_a: {members: [a], state_code: CA}
+      h_b: {members: [b], state_code: CA}
+      h_c: {members: [c], state_code: CA}
+      h_d: {members: [d], state_code: CA}
+      h_e: {members: [e], state_code: CA}
+      h_f: {members: [f], state_code: CA}
+      h_below: {members: [below], state_code: CA}
+      h_g: {members: [g], state_code: CA}
+      h_h: {members: [h], state_code: CA}
+  output: &gaps_results
+    people:
+      a: {ca_wdp_eligible: false}
+      b: {ca_wdp_eligible: false}
+      c: {ca_wdp_eligible: false}
+      d: {ca_wdp_eligible: false}
+      e: {ca_wdp_eligible: true}
+      f: {ca_wdp_eligible: true}
+      below: {ca_wdp_eligible: true}
+      g: {ca_wdp_eligible: false}
+      h: {ca_wdp_eligible: false}
+
+- name: Reported January with an unrelated yearly zero last
+  period: 2026
+  input:
+    people:
+      a: *gaps_a
+      b: *gaps_b
+      c: *gaps_c
+      d: *gaps_d
+      e: *gaps_e
+      f: *gaps_f
+      below: *gaps_below
+      g: *gaps_g
+      h: *gaps_h
+      zero: *zero
+    marital_units: *gaps_marriages
+    tax_units: *gaps_returns
+    households:
+      h_a: {members: [a], state_code: CA}
+      h_b: {members: [b], state_code: CA}
+      h_c: {members: [c], state_code: CA}
+      h_d: {members: [d], state_code: CA}
+      h_e: {members: [e], state_code: CA}
+      h_f: {members: [f], state_code: CA}
+      h_below: {members: [below], state_code: CA}
+      h_g: {members: [g], state_code: CA}
+      h_h: {members: [h], state_code: CA}
+      h_zero: {members: [zero], state_code: CA}
+  output: *gaps_results
+
+- name: Complete monthly entries settle the two and three month gaps beside a yearly zero
+  period: 2026
+  input:
+    people:
+      zero: *zero
+      a:
+        <<: *gaps_a
+        ssi_earned_income:
+          <<: *gaps_pay
+          2026-02: 11565
+          2026-03: 11565
+      split:
+        <<: *gaps_c
+        ssi_earned_income:
+          <<: *gaps_c_pay
+          2026-02: 6900
+          2026-03: 6900
+          2026-04: 1200
+      even:
+        <<: *gaps_c
+        ssi_earned_income:
+          <<: *gaps_c_pay
+          2026-02: 5000
+          2026-03: 5000
+          2026-04: 5000
+    marital_units:
+      m_zero: {members: [zero]}
+      m_a: {members: [a]}
+      m_split: {members: [split]}
+      m_even: {members: [even]}
+    tax_units:
+      t_zero: {members: [zero]}
+      t_a: {members: [a]}
+      t_split: {members: [split]}
+      t_even: {members: [even]}
+    households:
+      h_zero: {members: [zero], state_code: CA}
+      h_a: {members: [a], state_code: CA}
+      h_split: {members: [split], state_code: CA}
+      h_even: {members: [even], state_code: CA}
+  output:
+    people:
+      a: {ca_wdp_eligible: false}
+      split: {ca_wdp_eligible: false}
+      even: {ca_wdp_eligible: true}
+
+# Without a yearly SSI entry, main keeps the paid January and drops the
+# balance for both (a) and (h). Both still pass seven months in this case.
+- name: Paid January with one or two missing payments and no yearly SSI entry
+  period: 2026
+  input:
+    people:
+      a: *gaps_a
+      h: *gaps_h
+    marital_units:
+      m_a: {members: [a]}
+      m_h: {members: [h]}
+    tax_units:
+      t_a: {members: [a]}
+      t_h: {members: [h]}
+    households:
+      h_a: {members: [a], state_code: CA}
+      h_h: {members: [h], state_code: CA}
+  output:
+    people:
+      a: {ca_wdp_eligible: true}
+      h: {ca_wdp_eligible: true}

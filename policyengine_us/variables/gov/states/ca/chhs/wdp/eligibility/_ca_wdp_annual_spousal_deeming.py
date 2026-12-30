@@ -827,14 +827,14 @@ def _january_pay(person, period, months, stored, estimate):
         [[entry(row.get(name), month) for month in months] for row in people.values()],
         dtype=np.float64,
     )
-    reported = np.resize(entries[:, 0], person.count)
+    reported = np.round(np.resize(entries[:, 0], person.count), 2)
     missing = ~np.isfinite(entries[:, 1:])
     count = np.resize(missing.sum(axis=1), person.count)
-    # Several gaps cannot be distinguished. Keep the January estimate
-    # unless the worker reported actual January pay.
+    # With several gaps, keep the estimate if wages remain after January.
+    balance = np.round(estimate - reported, 2)
     entered = np.isfinite(reported)
-    use_report = entered & ((reported != 0) | (count <= 1))
-    january = where(use_report, np.round(reported, 2), fallback)
+    use_report = entered & ((count <= 1) | (balance <= 0.50))
+    january = where(use_report, reported, fallback)
     gap = where(
         entered & (stored == 0) & (count == 1),
         np.resize(missing.argmax(axis=1) + 1, person.count),
