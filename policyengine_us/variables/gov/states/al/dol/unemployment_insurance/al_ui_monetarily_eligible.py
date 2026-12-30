@@ -13,6 +13,9 @@ class al_ui_monetarily_eligible(Variable):
     base-period wages of at least 1.5 times a positive high quarter leave
     wages outside that quarter. Wages are compared in whole cents.
 
+    A claimant paid in a prior benefit year must also meet the subdivision's
+    requalifying test, in al_ui_meets_requalifying_test.
+
     The direct wage inputs must also be capable of describing a real
     four-quarter base period. This is an input-consistency check, not an
     additional statutory eligibility test. In cents, the high quarter H
@@ -56,5 +59,8 @@ class al_ui_monetarily_eligible(Variable):
         )
         has_weekly_benefit_amount = person("al_ui_weekly_benefit_amount", period) > 0
         return (
-            wage_record_is_consistent & meets_wage_multiple & has_weekly_benefit_amount
+            wage_record_is_consistent
+            & meets_wage_multiple
+            & has_weekly_benefit_amount
+            & person("al_ui_meets_requalifying_test", period)
         )

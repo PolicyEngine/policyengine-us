@@ -200,3 +200,84 @@ def test_senior_household_computes_without_reading_unmodeled_years(
     # year before the model begins. A value cached there would also be uprated
     # from an undefined parameter when a later year reads it.
     assert cached_periods_before_first_modeled_year(sim) == []
+
+
+@pytest.mark.parametrize("year", UNMODELED_LAG_YEARS)
+@pytest.mark.parametrize(
+    "calculated_first",
+    [None, "foreign_earned_income_exclusion", "section_911_excluded_income"],
+)
+def test_calculated_lag_year_exclusion_does_not_count(year, calculated_first):
+    # The exclusion is entered for 2012 only, so no income is provided for the
+    # lag year. Calculating the lag year carries the 2012 amount forward and
+    # stores it. That stored value is not an input.
+    lag_year = year - 2
+    sim = senior_household(
+        year,
+        30_000,
+        tax_unit_inputs={"foreign_earned_income_exclusion": {2012: 10_000}},
+    )
+    if calculated_first is not None:
+        assert sim.calculate(calculated_first, lag_year)[0] == pytest.approx(10_000)
+    assert sim.calculate("medicare_irmaa_magi_two_years_prior", year)[0] == 0
+
+
+@pytest.mark.parametrize("year", UNMODELED_LAG_YEARS)
+@pytest.mark.parametrize("calculated_first", [None, "section_911_excluded_income"])
+def test_entered_lag_year_exclusion_counts_in_any_order(year, calculated_first):
+    # 100,000 of AGI plus the entered 10,000 exclusion, which stands in for
+    # the section 911 amount.
+    lag_year = year - 2
+    sim = senior_household(
+        year,
+        30_000,
+        tax_unit_inputs={
+            "adjusted_gross_income": {lag_year: 100_000},
+            "foreign_earned_income_exclusion": {lag_year: 10_000},
+        },
+    )
+    if calculated_first is not None:
+        assert sim.calculate(calculated_first, lag_year)[0] == pytest.approx(10_000)
+    assert sim.calculate("medicare_irmaa_magi_two_years_prior", year)[
+        0
+    ] == pytest.approx(110_000)
+
+
+@pytest.mark.parametrize("year", UNMODELED_LAG_YEARS)
+def test_child_branch_reads_entered_lag_year_income_of_its_parents(year):
+    lag_year = year - 2
+    sim = senior_household(
+        year,
+        30_000,
+        tax_unit_inputs={"adjusted_gross_income": {lag_year: 100_000}},
+    )
+    child = sim.get_branch("child")
+    assert child.calculate("medicare_irmaa_magi_two_years_prior", year)[
+        0
+    ] == pytest.approx(100_000)
+    # The nearest branch that enters the income sets it.
+    parent = sim.get_branch("parent")
+    parent.set_input("adjusted_gross_income", lag_year, [200_000])
+    grandchild = parent.get_branch("grandchild")
+    assert grandchild.calculate("medicare_irmaa_magi_two_years_prior", year)[
+        0
+    ] == pytest.approx(200_000)
+
+
+@pytest.mark.parametrize("year", UNMODELED_LAG_YEARS)
+def test_neutralized_section_911_income_reads_as_zero(year):
+    # The neutralized variable reads as its default, zero, and does not fall
+    # through to the entered exclusion.
+    lag_year = year - 2
+    sim = senior_household(
+        year,
+        30_000,
+        tax_unit_inputs={
+            "adjusted_gross_income": {lag_year: 100_000},
+            "foreign_earned_income_exclusion": {lag_year: 10_000},
+        },
+    )
+    sim.tax_benefit_system.neutralize_variable("section_911_excluded_income")
+    assert sim.calculate("medicare_irmaa_magi_two_years_prior", year)[
+        0
+    ] == pytest.approx(100_000)

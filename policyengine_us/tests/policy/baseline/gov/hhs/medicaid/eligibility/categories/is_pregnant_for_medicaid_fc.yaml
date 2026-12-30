@@ -1,0 +1,81 @@
+- name: NY at 100 days postpartum with an established New York pregnancy determination
+    above current income limit
+  period: 2025
+  input:
+    age: 30
+    state_code: NY
+    is_pregnant: false
+    count_days_postpartum: 100
+    medicaid_income_level: 3.5
+    ny_medicaid_eligible_during_pregnancy: true
+  output:
+    is_pregnant_for_medicaid_fc: true
+    is_pregnant_for_medicaid: true
+- name: NY at 364 days postpartum with an established New York pregnancy determination
+    above current income limit
+  period: 2025
+  input:
+    age: 30
+    state_code: NY
+    is_pregnant: false
+    count_days_postpartum: 364
+    medicaid_income_level: 3.5
+    ny_medicaid_eligible_during_pregnancy: true
+  output:
+    is_pregnant_for_medicaid_fc: true
+    is_pregnant_for_medicaid: true
+# 42 USC 1396a(e)(16). At the January 2025 assessment, 365 days
+# points to January 2, 2024. The last protected day falls in January 2025.
+# At 366 days the pregnancy ended January 1, 2024 and coverage ended in December.
+- name: New York preserves the prior pregnancy determination through the last protected month after a leap year.
+  period: 2025
+  input:
+    age: [30, 30]
+    state_code: [NY, NY]
+    is_pregnant: [false, false]
+    count_days_postpartum: [365, 366]
+    medicaid_income_level: [3.5, 3.5]
+    ny_medicaid_eligible_during_pregnancy: [true, true]
+  output:
+    medicaid_postpartum_last_month: [1, 0]
+    is_pregnant_for_medicaid_fc: [true, false]
+    is_pregnant_for_medicaid: [true, false]
+- name: NY at 100 days postpartum without an established New York pregnancy determination
+    above current income limit
+  period: 2025
+  input:
+    age: 30
+    state_code: NY
+    is_pregnant: false
+    count_days_postpartum: 100
+    medicaid_income_level: 3.5
+    ny_medicaid_eligible_during_pregnancy: false
+  output:
+    is_pregnant_for_medicaid_fc: false
+    is_pregnant_for_medicaid: false
+- name: NJ at 100 days postpartum with an established New York pregnancy determination
+    above current income limit
+  period: 2025
+  input:
+    age: 30
+    state_code: NJ
+    is_pregnant: false
+    count_days_postpartum: 100
+    medicaid_income_level: 3.5
+    ny_medicaid_eligible_during_pregnancy: true
+  output:
+    is_pregnant_for_medicaid_fc: false
+    is_pregnant_for_medicaid: false
+- name: New York ends the prior pregnancy determination after twelve months in an ordinary year.
+  period: 2026
+  input:
+    age: [30, 30]
+    state_code: [NY, NY]
+    is_pregnant: [false, false]
+    count_days_postpartum: [364, 365]
+    medicaid_income_level: [3.5, 3.5]
+    ny_medicaid_eligible_during_pregnancy: [true, true]
+  output:
+    medicaid_postpartum_last_month: [1, 0]
+    is_pregnant_for_medicaid_fc: [true, false]
+    is_pregnant_for_medicaid: [true, false]

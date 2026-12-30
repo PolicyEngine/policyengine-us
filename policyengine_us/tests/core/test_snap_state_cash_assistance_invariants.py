@@ -1,5 +1,7 @@
 """Check how SNAP budgets state and local cash grants supplied as inputs."""
 
+import math
+
 import numpy as np
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -78,8 +80,9 @@ def test_snap_applies_member_income_share_to_person_grants(amount, size):
                 ca_capi_eligible={YEAR: capi_eligible},
             )
             paid = amount if state == "IL" or capi_eligible else 0
-            counted_share = (size - 1) / size if prorated else 1
-            expected.append(paid * counted_share)
+            counted = paid * (size - 1) / size if prorated else paid
+            # Illinois drops the cents of each amount; California keeps them.
+            expected.append(math.floor(counted) if state == "IL" else counted)
 
     sim = Simulation(situation=situation)
     np.testing.assert_allclose(

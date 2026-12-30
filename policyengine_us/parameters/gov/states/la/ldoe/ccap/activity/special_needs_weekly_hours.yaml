@@ -1,5 +1,8 @@
 description: Louisiana reduces the minimum weekly activity hours to this number for households that qualify for special needs child care under the Child Care Assistance Program.
 values:
+  # The January 2016 rule has no lower number for these households.
+  2016-01-20: 30
+  2016-12-20: 15
   2022-02-01: 15
 
 metadata:
@@ -7,6 +10,10 @@ metadata:
   period: year
   label: Louisiana CCAP special needs household minimum weekly activity hours
   reference:
+    - title: Louisiana Register Vol. 42 No. 1, LR 42:43 (January 20, 2016), LAC 28:CLXV.509.A.5.a.i, 30 hours per week minimum
+      href: https://www.doa.la.gov/media/exwpdmqs/1601.pdf#page=48
+    - title: Louisiana Register Vol. 42 No. 12, LR 42:2175 (December 20, 2016), LAC 28:CLXV.509.A.5.d, reduction to 15 hours per week
+      href: https://www.doa.la.gov/media/omuf5cvb/1612.pdf#page=62
     - title: LAC 28:CLXV.509.A.5.d (Bulletin 139), reduction to 15 hours per week
       href: https://www.doa.la.gov/media/043btqeh/28v165.docx
     - title: Louisiana CCDF State Plan FFY 2025-2027, Section 2.2.2.d

@@ -1,8 +1,19 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_monthly import (
+    current_medicaid_household_income,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.medicaid_family_medically_needy_budget_size import (
+    medicaid_family_medically_needy_budget_size,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._michigan_family import (
+    fiscal_total,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
+    budget_value,
     schedules,
     listed,
     family_total,
+    family_earnings,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
@@ -19,31 +30,30 @@ class medicaid_family_medically_needy_income(Variable):
         "For complex AFDC units and state-specific income exclusions supply "
         "verified countable income. The default estimates employment and other "
         "income with the SSI source lists, applying the family rules separately "
-        "from SSI eligibility."
+        "from SSI eligibility. For Pennsylvania applicants aged 18 to 20, "
+        "report actual parental contributions through existing support income "
+        "or supply the verified countable amount. "
+        "Iowa and Virginia use current support "
+        "received and kept. For arrears or payments passed through to "
+        "someone else, report verified countable income."
     )
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.831"
+    reference = (
+        "https://www.law.cornell.edu/cfr/text/42/435.831",
+        "https://app.leg.wa.gov/WAC/default.aspx?cite=182-509-0001",
+        "https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/404-5_Whose_Income_to_Count_for_Family_Related_Medically_Needy_Medicaid.htm",
+    )
 
     def formula(person, period, parameters):
         year = period.this_year
         state = person.household("state_code_str", year)
         magi = np.isin(state, ["DC", "IL", "KS", "KY", "LA", "ME", "VT", "WI"])
-        # Active Schedule F and K-1 earnings are separate from self-employment income.
-        earned = max_(
-            add(
-                person,
-                period,
-                [
-                    "ssi_earned_income",
-                    "farm_operations_income",
-                    "partnership_self_employment_net_earnings",
-                ],
-            ),
-            0,
-        )
+        earned = family_earnings(person, period)
         other = max_(person("ssi_gross_unearned_income", period), 0)
         support = max_(person("child_support_received", period), 0)
-        size = person("medicaid_family_medically_needy_budget_size", period)
-        age = person("monthly_age", period)
+        size = budget_value(
+            person, period, parameters, medicaid_family_medically_needy_budget_size
+        )
+        age = person("age_in_month", period)
         pregnant = person("is_pregnant", year)
         work = np.zeros(person.count)
         rate = np.zeros(person.count)
@@ -88,6 +98,10 @@ class medicaid_family_medically_needy_income(Variable):
             )
         )
         exclude_child = ((state == "NE") & child) | (student & exempt_student)
+        if (state == "PA").any():
+            # Supplement 8a § A(2)(B) and MA Handbook 361.21.
+            actual = person("pa_medicaid_family_medically_needy_work_expenses", period)
+            work = where(state == "PA", max_(work, actual), work)
         wages = where(exclude_child, 0, max_(earned - work, 0) * (1 - rate))
         values = family_total(person, period, parameters, wages + other)
         if (state == "MT").any():
@@ -99,9 +113,12 @@ class medicaid_family_medically_needy_income(Variable):
             # WAC 182-509-0001 applies the work allowance once per household.
             gross = family_total(person, period, parameters, earned)
             unearned = family_total(person, period, parameters, other)
-            values = where(
-                state == "WA", max_(gross - work, 0) * (1 - rate) + unearned, values
-            )
+            # WAC 182-509-0001(6)(a)(iii) also deducts ordered current
+            # and back support from earnings, after the work allowance.
+            paid = max_(person("child_support_expense", period), 0)
+            ordered = family_total(person, period, parameters, paid)
+            net_earned = max_((gross - work) * (1 - rate) - ordered, 0)
+            values = where(state == "WA", net_earned + unearned, values)
         if (state == "MN").any():
             p = parameters(
                 period
@@ -120,8 +137,32 @@ class medicaid_family_medically_needy_income(Variable):
                     where(exclude_child, 0, max_(earned - deduction, 0)) + other,
                 )
                 values = where(special & (size == n), net, values)
+        if (state == "VA").any():
+            # M0730.400. One allowance on current support per budget unit.
+            support = support + where(
+                state == "VA", max_(person("alimony_income", period), 0), 0
+            )
         received = family_total(person, period, parameters, support)
         values = values - min_(received, support_limit)
+        if np.isin(state, ["IA", "MI", "MN"]).any():
+            # Legally mandated child support paid outside the household.
+            # Report the current order in Michigan, which excludes arrears.
+            paid = max_(person("child_support_expense", period), 0)
+            divert = np.isin(state, ["IA", "MN"])
+            if divert.any():
+                # Iowa 441 IAC 75.8(6)(a)(8), 41.27(4)(b) and Minnesota
+                # EPM 2.2.3.6 include support paid by a responsible parent.
+                support_paid = family_total(person, period, parameters, paid)
+                values = where(divert, values - support_paid, values)
+            if (state == "MI").any():
+                # BEM 536 steps 5–9 deduct each recipient's allowance and
+                # each payer's current support before prorating the income.
+                net = max_(wages + other - min_(support, support_limit) - paid, 0)
+                values = where(
+                    state == "MI",
+                    fiscal_total(person, period, parameters, net, income=True),
+                    values,
+                )
         if (state == "HI").any():
             values = where(
                 state == "HI",
@@ -138,7 +179,7 @@ class medicaid_family_medically_needy_income(Variable):
             values = where(state == "RI", net, values)
         if magi.any():
             values = where(
-                magi, person("medicaid_household_income_monthly", period), values
+                magi, current_medicaid_household_income(person, period), values
             )
         return max_(
             0,

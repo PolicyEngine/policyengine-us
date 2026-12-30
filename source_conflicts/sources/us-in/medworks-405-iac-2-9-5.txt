@@ -1,0 +1,18 @@
+Source: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-5
+Section 5(a)-(b), extracted from the HTML text with Python, markup removed and whitespace normalized.
+
+Sec. 5. (a) In order for an individual to be eligible for Medicaid for employees with
+disabilities, the individual must be engaged in a substantial and reasonable work
+effort. This means that the person must be either employed or self-employed, with the
+intent of such work activity being ongoing. The individual's monthly earned income must
+exceed the sixty-five dollar ($65) earned income disregard described in section 2 of
+this rule. Employment must be verifiable by pay stubs or other verification from an
+employer documenting that the income is subject to income tax and FICA withholding.
+Self-employment must be verified by the individual's income tax return or, in the case
+of a new business for which a tax return has not yet been filed, the personal business
+records of the individual. (b) In order for a member of Medicaid for employees with
+disabilities to remain eligible when the definition of medically improved disability in
+section 7 of this rule is met, the member must be employed as defined in subsection (a)
+and must have monthly earnings as calculated under 405 IAC 2-5-1 that are equal to or
+greater than the federal minimum wage times forty (40), unless the provisions in
+subsection (c) are met.

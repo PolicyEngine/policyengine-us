@@ -49,3 +49,20 @@
       family: {members: [worker, child]}
   output:
     medicaid_worker_buy_in_fee: {2026-10: [50, 0]}
+
+- name: A verified North Carolina monthly waiver covers both the premium and the October review fee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: NC
+    meets_ssi_disability_criteria: true
+    employment_income: 72_000
+    nc_medicaid_worker_annual_review: {2026-10: true}
+    medicaid_worker_buy_in_premium_exempt: {2026-10: true}
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: true
+  output:
+    medicaid_worker_buy_in_premium: {2026-09: 196, 2026-10: 0, 2026-11: 196}
+    medicaid_worker_buy_in_fee: {2026-10: 0}
+    medicaid_premium: 2_156

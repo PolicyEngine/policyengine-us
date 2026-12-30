@@ -95,6 +95,8 @@ class _RecordingSystem:
 
 
 def _variables_updated_by(reform):
+    if reform is None:
+        return set()
     recorder = _RecordingSystem()
     reform.apply(recorder)
     return recorder.updated_variables

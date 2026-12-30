@@ -93,6 +93,8 @@ def create_ri_social_security_exemption() -> Reform:
             aged_ss_ratio = np.zeros_like(head_or_spouse_ss)
             mask = head_or_spouse_ss != 0
             aged_ss_ratio[mask] = aged_head_or_spouse_ss[mask] / head_or_spouse_ss[mask]
+            # A spouse's net repayments can push the share outside 0 to 1.
+            aged_ss_ratio = max_(0, min_(1, aged_ss_ratio))
 
             baseline_amount = head_or_spouse_taxable_ss * aged_ss_ratio
 

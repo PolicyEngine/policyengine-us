@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._income_disregards import (
+    medically_needy_disregards,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     spouses_split_by_facility,
 )
@@ -32,6 +35,10 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         "https://www.ecfr.gov/current/title-42/section-435.602",
         "https://www.ecfr.gov/current/title-20/section-416.1163",
         "https://uscode.house.gov/us/usc/t42/s1396r-5/",
+        "https://www.dhs.state.il.us/page.aspx?item=16387",
+        "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5020_70.doc",
+        "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5020_75.doc",
+        "https://www.revisor.mn.gov/statutes/cite/256B.056#stat.256B.056.1b",
     )
 
     def formula(person, period, parameters):
@@ -56,9 +63,25 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         spouse_unearned = person(
             "ssi_unearned_income_deemed_from_ineligible_spouse", period
         ) + spouse_unearned_income_ssi_excludes(person, period, unearned)
-        alone = _apply_ssi_exclusions(earned, unearned, parameters, period)
+        # Compare budgets under the same state rule. The ineligible
+        # spouse is not a second applicant (CT UPM 5020.70 C.3).
+        own_earned, own_unearned, general = medically_needy_disregards(
+            person, period, parameters, earned, unearned
+        )
+        both_earned, both_unearned, _ = medically_needy_disregards(
+            person,
+            period,
+            parameters,
+            earned,
+            unearned,
+            spouse_earned=spouse_earned,
+            spouse_unearned=spouse_unearned,
+        )
+        alone = _apply_ssi_exclusions(
+            own_earned, own_unearned, parameters, period, general_exclusion=general
+        )
         combined = _apply_ssi_exclusions(
-            earned + spouse_earned, unearned + spouse_unearned, parameters, period
+            both_earned, both_unearned, parameters, period, general_exclusion=general
         )
         split = spouses_split_by_facility(person, period)
         budgeted_together = budgets_together & person(

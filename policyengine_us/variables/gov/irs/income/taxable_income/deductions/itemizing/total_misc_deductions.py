@@ -9,4 +9,16 @@ class total_misc_deductions(Variable):
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/uscode/text/26/67#b"
 
-    adds = "gov.irs.deductions.itemized.misc.sources"
+    def formula(tax_unit, period, parameters):
+        p = parameters(period).gov.irs.deductions.itemized.misc
+        # A dependent's investment fees belong on the dependent's own return.
+        # The other two sources count every member's amount.
+        return tax_unit_non_dep_add(
+            tax_unit,
+            period,
+            p.sources,
+            include_dependents=[
+                "unreimbursed_business_employee_expenses",
+                "tax_preparation_fees",
+            ],
+        )

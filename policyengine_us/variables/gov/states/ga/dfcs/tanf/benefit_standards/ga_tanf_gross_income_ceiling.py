@@ -16,7 +16,7 @@ class ga_tanf_gross_income_ceiling(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ga.dfcs.tanf.financial_standards
 
-        size = spm_unit("spm_unit_size", period)
+        size = spm_unit("ga_tanf_assistance_unit_size", period)
         extra_members = max_(size - p.max_table_size, 0)
         rate = p.gross_income_ceiling_rate
         additional_need = p.standard_of_need.additional

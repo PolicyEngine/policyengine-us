@@ -59,3 +59,167 @@
     ny_medicaid_excess_income_claims_paid: {2026-01: 60, 2026-02: 50}
   output:
     ny_medicaid_excess_income_refund_or_credit: {2026-01: 20, 2026-02: 0}
+
+- name: Reconcile only the prior claims credit used for coverage, excluding ordinary paid bill credits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      part:
+        age: 20
+        employment_income: 23_892
+        ny_medicaid_excess_income_reconciliation_credit: {2026-01: 15}
+        ny_medicaid_excess_income_pay_in: {2026-02: 50}
+        ny_medicaid_excess_income_claims_paid: {2026-02: 20}
+      all:
+        age: 20
+        employment_income: 23_892
+        ny_medicaid_excess_income_reconciliation_credit: {2026-02: 80}
+        ny_medicaid_excess_income_claims_paid: {2026-02: 20}
+      bills:
+        age: 20
+        employment_income: 23_892
+        ny_medicaid_excess_income_paid_credit: {2026-02: 15}
+        ny_medicaid_excess_income_pay_in: {2026-02: 50}
+        ny_medicaid_excess_income_claims_paid: {2026-02: 20}
+    families:
+      part: {members: [part]}
+      all: {members: [all]}
+      bills: {members: [bills]}
+    marital_units:
+      part: {members: [part]}
+      all: {members: [all]}
+      bills: {members: [bills]}
+    tax_units:
+      part: {members: [part]}
+      all: {members: [all]}
+      bills: {members: [bills]}
+    households:
+      part: {members: [part], state_code: NY}
+      all: {members: [all], state_code: NY}
+      bills: {members: [bills], state_code: NY}
+  output:
+    ny_medicaid_excess_income_amount_due:
+      2026-02: [50, 0, 50]
+      2026-03: [65, 50, 65]
+    ny_medicaid_family_medically_needy_eligible: {2026-02: [true, true, true]}
+    ny_medicaid_excess_income_refund_or_credit:
+      2026-01: [0, 0, 0]
+      2026-02: [45, 45, 30]
+      2026-03: [0, 0, 0]
+
+- name: A prior credit funds part of one six-month prepayment and is reconciled once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 23_892
+    ny_medicaid_excess_income_budget_months: {2026-01: 6}
+    ny_medicaid_excess_income_reconciliation_credit: {2026-01: 15}
+    ny_medicaid_excess_income_pay_in: {2026-01: 375}
+    ny_medicaid_excess_income_claims_paid: {2026-01: 50, 2026-06: 300}
+  output:
+    ny_medicaid_excess_income_six_month_test: {2026-01: true}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-06: true, 2026-07: false}
+    ny_medicaid_excess_income_refund_or_credit: {2026-01: 40, 2026-06: 0}
+
+- name: An automatic full award does not absorb a separately reported unused deposit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 23_892
+    # Paid bill accepted retroactively after the district received the March deposit.
+    ny_medicaid_excess_income_paid_credit: {2026-01: 390}
+    ny_medicaid_excess_income_pay_in: {2026-03: 65}
+    ny_medicaid_excess_income_claims_paid: {2026-03: 0}
+  output:
+    ny_medicaid_excess_income_six_month_test: {2026-01: true, 2026-03: false}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-06: true, 2026-07: false}
+    ny_medicaid_excess_income_refund_or_credit: {2026-01: 0, 2026-03: 65}
+
+- name: Bills alone meet January liability so the prior district credit remains for February.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 23_892
+    ny_medicaid_excess_income_reconciliation_credit: {2026-01: 15}
+    medicaid_family_medically_needy_expenses: {2026-01: 65}
+    ny_medicaid_excess_income_pay_in: {2026-02: 50}
+    ny_medicaid_excess_income_claims_paid: {2026-02: 20}
+  output:
+    ny_medicaid_excess_income_amount_due: {2026-02: 50, 2026-03: 65}
+    ny_medicaid_excess_income_refund_or_credit: {2026-01: 0, 2026-02: 45}
+
+- name: A district credit closing a six-month shortfall at period end is settled once.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 23_892
+    ny_medicaid_excess_income_budget_months: {2026-01: 6}
+    ny_medicaid_excess_income_reconciliation_credit: {2026-03: 15}
+    ny_medicaid_excess_income_pay_in: {2026-06: 375}
+    ny_medicaid_excess_income_claims_paid: {2026-06: 350}
+  output:
+    ny_medicaid_excess_income_refund_or_credit: {2026-01: 40, 2026-06: 0}
+    ny_medicaid_excess_income_amount_due: {2026-07: 65}
+
+- name: An ordinary bill covering all six months preserves a later district credit until July.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      automatic:
+        age: 20
+        employment_income: 23_892
+        medicaid_family_medically_needy_expenses: {2026-01: 390}
+        ny_medicaid_excess_income_reconciliation_credit: {2026-02: 65}
+        ny_medicaid_excess_income_claims_paid: {2026-02: 65, 2026-07: 20}
+      elected:
+        age: 20
+        employment_income: 23_892
+        ny_medicaid_excess_income_budget_months: {2026-01: 6}
+        medicaid_family_medically_needy_expenses: {2026-01: 390}
+        ny_medicaid_excess_income_reconciliation_credit: {2026-02: 65}
+        ny_medicaid_excess_income_claims_paid: {2026-02: 65, 2026-07: 20}
+    families:
+      automatic: {members: [automatic]}
+      elected: {members: [elected]}
+    marital_units:
+      automatic: {members: [automatic]}
+      elected: {members: [elected]}
+    tax_units:
+      automatic: {members: [automatic]}
+      elected: {members: [elected]}
+    households:
+      automatic: {members: [automatic], state_code: NY}
+      elected: {members: [elected], state_code: NY}
+  output:
+    ny_medicaid_excess_income_six_month_test: {2026-01: [true, true]}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-06: [true, true], 2026-07: [false, false]}
+    ny_medicaid_excess_income_amount_due: {2026-07: [0, 0], 2026-08: [65, 65]}
+    ny_medicaid_family_medically_needy_eligible: {2026-07: [true, true]}
+    ny_medicaid_excess_income_refund_or_credit:
+      2026-01: [0, 0]
+      2026-02: [0, 0]
+      2026-07: [45, 45]
+
+- name: A pooled ordinary bill leaves only ten dollars to charge from the district balance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 23_892
+    ny_medicaid_excess_income_budget_months: {2026-01: 6}
+    medicaid_family_medically_needy_expenses: {2026-01: 380}
+    ny_medicaid_excess_income_reconciliation_credit: {2026-02: 65}
+    ny_medicaid_excess_income_claims_paid: {2026-02: 65}
+  output:
+    ny_medicaid_excess_income_six_month_test: {2026-01: true}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-06: true, 2026-07: false}
+    ny_medicaid_excess_income_amount_due: {2026-07: 10}

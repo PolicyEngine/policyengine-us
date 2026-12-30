@@ -13,6 +13,7 @@ class sd_ssp_care(Variable):
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:13",
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:15",
         "https://sdlegislature.gov/Rules/Administrative/67:46:05:30",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:05:42",
         "https://sdlegislature.gov/Rules/Administrative/67:46:06:03",
         "https://sdlegislature.gov/Rules/Administrative/67:46:06:09",
         "https://sdlegislature.gov/Rules/Administrative/67:46:06:10",
@@ -34,8 +35,10 @@ class sd_ssp_care(Variable):
             )
             > 1
         )
+        single_entry = person("sd_ssp_care_single_entry", period)
+        # ARSD 67:46:05:42(7) pools resources in the month one spouse enters care.
         resources = where(
-            joint_entry,
+            joint_entry | single_entry,
             state_couple_total(person, period.this_year, resources),
             resources,
         )
@@ -54,7 +57,10 @@ class sd_ssp_care(Variable):
             person("sd_ssp_care_certified", period)
             & person("is_ssi_aged_blind_disabled", period.this_year)
             & citizenship
-            & (resources <= limit)
+            & (
+                np.round(np.asarray(resources, dtype=np.float64) * 100)
+                <= np.round(np.asarray(limit, dtype=np.float64) * 100)
+            )
             & ~person("is_incarcerated", period)
             & pursues_ssi
         )
@@ -71,8 +77,7 @@ class sd_ssp_care(Variable):
         # is scaled to a full month.
         monthly_rate = cost * period.days / days
         # Care uses gross income, including SSI, before state-approved
-        # deductions. Federal SSI's $20/$65 exclusions are not applied, and
-        # ARSD 67:46:04:03 has no general interest or dividend exclusion.
+        # deductions. Federal SSI's $20/$65 exclusions are not applied.
         own_income = (
             max_(person("ssi_earned_income", period), 0)
             + max_(person("ssi_gross_unearned_income", period), 0)
@@ -82,12 +87,14 @@ class sd_ssp_care(Variable):
         # spouses enter care in the same month, their combined income is shared
         # equally in that month. The share is taken before each spouse's own
         # deductions (67:46:06:05 to 06:07), following the order of the rules.
-        # NOTE: the month only one spouse of a couple living together enters
-        # assisted living or adult foster care is not modeled. 67:46:04:10(7)
-        # and 67:46:05:42(7) count the couple's combined income and resources
-        # in that month; this formula uses the entering spouse's own.
-        shared_income = state_couple_total(person, period.this_year, own_income) / 2
-        income = where(joint_entry, shared_income, own_income)
+        # ARSD 67:46:04:10(7) counts the couple's combined income when
+        # only one spouse enters care.
+        combined_income = state_couple_total(person, period.this_year, own_income)
+        income = where(
+            joint_entry,
+            combined_income / 2,
+            where(single_entry, combined_income, own_income),
+        )
         net_income = max_(income - person("sd_ssp_care_income_deductions", period), 0)
         # 67:46:06:09: income is not applied in a partial month unless the
         # recipient died or transferred to another long-term care facility.
@@ -95,4 +102,10 @@ class sd_ssp_care(Variable):
             "sd_ssp_care_died_or_transferred", period
         )
         contribution = where(income_not_applied, 0, net_income)
-        return eligible * (net_income <= monthly_rate) * max_(cost - contribution, 0)
+        net_income_cents = np.round(np.asarray(net_income, dtype=np.float64) * 100)
+        monthly_rate_cents = np.round(np.asarray(monthly_rate, dtype=np.float64) * 100)
+        return (
+            eligible
+            * (net_income_cents <= monthly_rate_cents)
+            * max_(cost - contribution, 0)
+        )

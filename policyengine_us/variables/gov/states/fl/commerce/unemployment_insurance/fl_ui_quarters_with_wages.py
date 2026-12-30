@@ -2,10 +2,12 @@ from policyengine_us.model_api import *
 
 
 class fl_ui_quarters_with_wages(Variable):
-    """Number of calendar quarters in the base period in which the claimant
-    had wages paid for insured work. PolicyEngine cannot derive the number
-    of quarters with wages from annual data, so this is a direct input
-    rather than a computed value.
+    documentation = """
+    Number of calendar quarters in the base period in which the claimant
+    had wages paid for insured work. Leave out a quarter whose only wages an
+    earlier claim already used, as in fl_ui_base_period_wages. PolicyEngine
+    cannot derive the number of quarters with wages from annual data, so this
+    is a direct input rather than a computed value.
     """
 
     value_type = int

@@ -36,7 +36,7 @@ class is_snap_work_registration_exempt_non_age(Variable):
         ) & person("is_complying_with_tanf_work_requirements", period)
         # (iv) Responsible for care of dependent child under 6
         is_dependent = person("is_tax_unit_dependent", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_young_child = age < p.age_threshold.caring_dependent_child
         has_child_under_6 = person.spm_unit.any(is_dependent & is_young_child)
         # (iv) Responsible for care of incapacitated person

@@ -1,0 +1,10 @@
+description: Children must be below this age for the Medicaid home care option.
+metadata:
+  unit: year
+  period: year
+  label: Child home care Medicaid age limit
+  reference:
+  - title: 42 CFR 435.225
+    href: https://www.ecfr.gov/current/title-42/section-435.225
+values:
+  2026-01-01: 19

@@ -1,9 +1,5 @@
 # ak_ccap_child_age_eligible: Person, bool, MONTH
-# Age-only check (no immigration). Child must be under 13.
-# 7 AAC 41.060(a) caps the special-needs age limit at the same under-13
-# threshold as the general child eligibility, so disabled children use the
-# same age gate.
-# Manual Section 4070-2 Eligible Child.
+# Age-only check under 7 AAC 41.350(a)(1).
 
 - name: Case 1, child age 4 is age eligible.
   period: 2022-01
@@ -84,7 +80,6 @@
         members: [person1]
         state_code: AK
   output:
-    # Special-needs threshold is also 13 in current regulation
     ak_ccap_child_age_eligible: false
 
 - name: Case 7, adult is not age eligible.
@@ -112,3 +107,48 @@
         state_code: AK
   output:
     ak_ccap_child_age_eligible: true
+
+- name: November 2026 PASS II and III age limit for a new applicant.
+  period: 2026-11
+  input:
+    people:
+      child:
+        age: {2026: 14}
+        ak_ccap_has_developmental_disability: true
+    households:
+      household:
+        members: [child]
+        state_code: {2026: AK}
+  output:
+    ak_ccap_child_age_eligible: false
+
+- name: December 2026 uses the under-13 limit and the exception for minors with a qualifying developmental disability.
+  period: 2026-12
+  input:
+    people:
+      child_at_12:
+        age: {2026: 12}
+      child_at_13_with_qualifying_disability:
+        age: {2026: 13}
+        ak_ccap_has_developmental_disability: true
+      child_at_13_with_educator_documentation_only:
+        age: {2026: 13}
+        is_disabled: {2026: true}
+      child_at_17_with_qualifying_disability:
+        age: {2026: 17}
+        ak_ccap_has_developmental_disability: true
+      adult_at_18_with_qualifying_disability:
+        age: {2026: 18}
+        ak_ccap_has_developmental_disability: true
+    households:
+      household:
+        members:
+          - child_at_12
+          - child_at_13_with_qualifying_disability
+          - child_at_13_with_educator_documentation_only
+          - child_at_17_with_qualifying_disability
+          - adult_at_18_with_qualifying_disability
+        state_code: {2026: AK}
+  output:
+    # 7 AAC 41.350(a)(1), AS 47.25.095 and AS 25.20.010.
+    ak_ccap_child_age_eligible: [true, true, false, true, false]

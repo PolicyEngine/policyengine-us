@@ -1,0 +1,199 @@
+description: States provide the following verified state-plan Medicaid routes under the shared worker buy-in schedules for Medicare Part B assistance.
+metadata:
+  label: State-plan Medicaid worker group verified for Part B
+  unit: bool
+  period: year
+  breakdown:
+    - state_code
+  reference:
+    - title: "CMS manual for state payment of Medicare premiums, Chapter 1, section 1.6.3 #page 37"
+      href: https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=37
+    - title: "AR-26-0009 #page 40"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=40
+    - title: "AZ AHCCCS MA0402, legal authority"
+      href: https://epm.azahcccs.gov/epmplus/Policy/Chapter_400_AHCCCS_Medical_Assistance_Programs/MA0402.htm
+    - title: "CO-25-0022 #page 46"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CO-25-0022.pdf#page=46
+    - title: "GA DFCS §2149"
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2149/
+    - title: "HI-25-0016 #page 2"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/HI-25-0016.pdf#page=2
+    - title: "KS KEESM §2664"
+      href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+    - title: "MD EID expansion report #page 3"
+      href: https://health.maryland.gov/mmcp/Documents/JCRs/2024/EIDpremiumJCRfinal12-24.pdf#page=3
+    - title: "MI-25-0100 #page 4"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/MI-25-0100.pdf#page=4
+    - title: "NC MA-2180 #page 1"
+      href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2180-HCWD-ADA-Approval.pdf#page=1
+    - title: "OH-24-0014 #page 2"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/OH-24-0014.pdf#page=2
+    - title: "OR-24-0006 #page 8"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/OR-24-0006.pdf#page=8
+    - title: "SC SCDHHS Working Disabled"
+      href: https://www.scdhhs.gov/members/program-eligibility-and-income-limits
+    - title: "VA-24-0004 #page 2"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=2
+    - title: "WA WAC 182-511-1150"
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=182-511&full=true
+    - title: "WY EID M1003"
+      href: https://ecom.wyo.gov/m1000-aged-blind-or-disabled-program/m1003-employed-individuals-with-disabilities-eid
+    - title: "DE DSSM §17900 #page 10"
+      href: https://regulations.delaware.gov/api/AdminCode/title16/17000/086180de-8207-4668-98f2-e9f0407e3518#page=10
+    - title: "IN 405 IAC 2-9-1(a)"
+      href: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-1
+    - title: "AS 47.07.020(b)(12), HB 459 §1 #page 2"
+      href: https://www.akleg.gov/PDF/20/Bills/HB0459G.PDF#page=2
+    - title: "Iowa Code §249A.3(2)(a)(1)(a) #page 3"
+      href: https://www.legis.iowa.gov/docs/code/2026/249A.3.pdf#page=3
+    - title: "Utah Admin Code R414-303-3(1)"
+      href: https://regulations.justia.com/states/utah/health/title-r414/rule-r414-303/section-r414-303-3/
+    - title: "New Mexico Medicaid State Plan Attachment 2.2-A B.23 #page 53"
+      href: https://www.hca.nm.gov/sites/default/files/rf/Medical%20Assistance%20Division%20State%20Plan/Medical%20Assistance%20Division%20State%20Plan/2.0%20Coverage%20and%20Eligibility/Attachment%202.2-A%20%20Groups%20Covered%20and%20Agencies%20Responsible%20for%20Eligibility%20Determination#page=53
+    - title: "Nevada Comprehensive Care waiver, state plan optional groups #page 20"
+      href: https://www.medicaid.gov/Medicaid-CHIP-Program-Information/By-Topics/Waivers/1115/downloads/nv/nv-comprehensive-care-waiver-ca.pdf#page=20
+    - title: "New Jersey Comprehensive Waiver, WorkAbility state-plan group #page 29"
+      href: https://www.medicaid.gov/Medicaid-CHIP-Program-Information/By-Topics/Waivers/1115/downloads/nj/NJ-1115-request-ca.pdf#page=29
+# Evidence applies to the shared 2026 worker schedules. A false default
+# can also mean that the authority must be verified for the person.
+AL:
+  0000-01-01: false
+AK:
+  0000-01-01: false
+  2026-01-01: true
+AZ:
+  0000-01-01: false
+  2026-01-01: true
+AR:
+  0000-01-01: false
+  2026-01-01: true
+CA:
+  0000-01-01: false
+CO:
+  0000-01-01: false
+  2026-01-01: true
+CT:
+  0000-01-01: false
+DE:
+  0000-01-01: false
+  2026-01-01: true
+FL:
+  0000-01-01: false
+GA:
+  0000-01-01: false
+  2026-01-01: true
+HI:
+  0000-01-01: false
+  2026-01-01: true
+ID:
+  0000-01-01: false
+IL:
+  0000-01-01: false
+IN:
+  0000-01-01: false
+  2026-01-01: true
+IA:
+  0000-01-01: false
+  2026-01-01: true
+KS:
+  0000-01-01: false
+  2026-01-01: true
+KY:
+  0000-01-01: false
+LA:
+  0000-01-01: false
+ME:
+  0000-01-01: false
+MD:
+  0000-01-01: false
+  2026-01-01: true
+MA:
+  0000-01-01: false
+MI:
+  0000-01-01: false
+  2026-01-01: true
+MN:
+  0000-01-01: false
+MS:
+  0000-01-01: false
+MO:
+  0000-01-01: false
+MT:
+  0000-01-01: false
+NE:
+  0000-01-01: false
+NV:
+  0000-01-01: false
+  2026-01-01: true
+NH:
+  0000-01-01: false
+NJ:
+  0000-01-01: false
+  2026-01-01: true
+NM:
+  0000-01-01: false
+  2026-01-01: true
+NY:
+  0000-01-01: false
+NC:
+  0000-01-01: false
+  2026-01-01: true
+ND:
+  0000-01-01: false
+OH:
+  0000-01-01: false
+  2026-01-01: true
+OK:
+  0000-01-01: false
+OR:
+  0000-01-01: false
+  2026-01-01: true
+PA:
+  0000-01-01: false
+RI:
+  0000-01-01: false
+SC:
+  0000-01-01: false
+  2026-01-01: true
+SD:
+  0000-01-01: false
+TN:
+  0000-01-01: false
+TX:
+  0000-01-01: false
+UT:
+  0000-01-01: false
+  2026-01-01: true
+VT:
+  0000-01-01: false
+VA:
+  0000-01-01: false
+  2026-01-01: true
+WA:
+  0000-01-01: false
+  2026-01-01: true
+WV:
+  0000-01-01: false
+WI:
+  0000-01-01: false
+WY:
+  0000-01-01: false
+  2026-01-01: true
+DC:
+  0000-01-01: false
+GU:
+  0000-01-01: false
+MP:
+  0000-01-01: false
+PW:
+  0000-01-01: false
+PR:
+  0000-01-01: false
+VI:
+  0000-01-01: false
+AA:
+  0000-01-01: false
+AE:
+  0000-01-01: false
+AP:
+  0000-01-01: false

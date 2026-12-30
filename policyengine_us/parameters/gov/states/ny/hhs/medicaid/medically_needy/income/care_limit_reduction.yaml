@@ -1,0 +1,13 @@
+description: New York reduces the monthly dependent care limit by this amount when the payer works part time or for only part of the month under the Medicaid Excess Income Program.
+values:
+  1989-10-01: 0.01
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York Medicaid excess income part-time or partial-month care limit reduction
+  reference:
+    - title: 18 NYCRR § 360-4.6(a)(3)(iv)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
+    - title: "New York 91 ADM-8, sections IV.A.2 and VI.A, care limits and effective date #page 7,9"
+      href: https://otda.ny.gov/policy/directives/1991/ADM/91_ADM-08.pdf#page=7

@@ -7436,8 +7436,25 @@ def test_batch6_round47_regressions():
     ) == [False, True]
     del _br71, _s71_abd
 
+    del (
+        sim_r61_ky_mn,
+        sim_r61_del,
+        cl_r61_del,
+        _csim61,
+        _rsim61,
+        _saf61,
+        _sva61,
+        br_r62,
+        sim_r62_br,
+        sim_r62_he,
+        _snull62,
+    )
+    gc.collect()
+
+
+def test_batch6_caretaker_abolition():
     # (3) P2 #2 & #3: Direct Holder.set_input on is_child_of_medicaid_caretaker refreshes warmed KY eligibility,
-    #     AND August-effective caretaker abolition turns July=SPECIAL_INCOME/True -> August=UNMODELED/False.
+    #     The yearly caretaker flag stays active in August because it was active January 1.
     _sit_ky_r71 = {
         "people": {
             "parent": {
@@ -7515,18 +7532,19 @@ def test_batch6_round47_regressions():
     assert bool(
         _s71_ab.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-07")[0]
     )
+    assert _s71_ab.calculate("is_child_of_medicaid_caretaker", "2026-08")[1]
     assert (
         _s71_ab.calculate("medicaid_ltss_financial_pathway", "2026-08").decode_to_str()[
             0
         ]
-        == "UNMODELED"
+        == "SPECIAL_INCOME"
     )
-    assert not bool(
+    assert bool(
         _s71_ab.calculate("is_medicaid_ltss_financial_threshold_eligible", "2026-08")[0]
     )
     del _s71_ab
 
-    # Round-72 P2 #1: Explicit annual is_child_of_medicaid_caretaker=True still yields to August abolition.
+    # The same January 1 rule applies to an explicit annual caretaker flag.
     import copy as _cp72
 
     _sit_ky_r72_exp = _cp72.deepcopy(_sit_ky_r71)
@@ -7547,26 +7565,11 @@ def test_batch6_round47_regressions():
         _s72_ab_exp.calculate(
             "medicaid_ltss_financial_pathway", "2026-08"
         ).decode_to_str()[0]
-        == "UNMODELED"
+        == "SPECIAL_INCOME"
     )
-    assert not bool(
+    assert bool(
         _s72_ab_exp.calculate(
             "is_medicaid_ltss_financial_threshold_eligible", "2026-08"
         )[0]
     )
     del _s72_ab_exp
-
-    del (
-        sim_r61_ky_mn,
-        sim_r61_del,
-        cl_r61_del,
-        _csim61,
-        _rsim61,
-        _saf61,
-        _sva61,
-        br_r62,
-        sim_r62_br,
-        sim_r62_he,
-        _snull62,
-    )
-    gc.collect()

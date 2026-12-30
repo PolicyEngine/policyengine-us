@@ -1,0 +1,12 @@
+description: The US limits SNAP receipt for able-bodied adults without dependents who do not meet the work requirement to this many countable months in a 36-month period.
+values:
+  1996-11-22: 3
+metadata:
+  unit: month
+  period: month
+  label: SNAP ABAWD countable month limit
+  reference:
+    - title: 7 U.S.C. 2015(o)(2)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title7/pdf/USCODE-2024-title7-chap51-sec2015.pdf
+    - title: 7 CFR 273.24(b)
+      href: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-24.pdf

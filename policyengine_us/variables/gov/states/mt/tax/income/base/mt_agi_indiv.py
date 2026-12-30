@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.tax.income.subtractions.mt_subtractions import (
+    mt_subtractions_for_separate_return,
+)
 
 
 class mt_agi_indiv(Variable):
@@ -10,10 +13,7 @@ class mt_agi_indiv(Variable):
     reference = (
         # Filing separately: each column is its own return
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2023_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=12",
-        # Borrowed for dependents' income: parents filing separately report a
-        # child's income on the return of the parent with the greater
-        # taxable income
-        "https://www.law.cornell.edu/uscode/text/26/1#g_5_B",
+        # Form 8814 election (not modeled): otherwise a dependent reports their income on their own return.
         "https://www.irs.gov/instructions/i8814",
     )
     defined_for = "mt_married_filing_separately_on_same_return_eligible"
@@ -28,9 +28,9 @@ class mt_agi_indiv(Variable):
         # The partial pension, annuity, and IRA income exemption is not in the
         # subtractions list: on a separate return each spouse reduces it by
         # their own federal AGI, and a joint return reduces it once.
-        subtractions = person("mt_subtractions", period) + person(
-            "mt_pension_exemption_indiv", period
-        )
+        subtractions = mt_subtractions_for_separate_return(
+            person, period, parameters
+        ) + person("mt_pension_exemption_indiv", period)
         reduced_agi = max_(agi + additions - subtractions, 0)
         # Montana taxable social security benefits can be either addition or subtraction
         # if mt_taxable_social security - taxable_social_security > 0, then addition, else subtraction
@@ -46,8 +46,8 @@ class mt_agi_indiv(Variable):
             # 2024 and after: no longer apply the social security adjustment
             tax_unit_mt_agi = reduced_agi
 
-        # The dependents' income the model counts here goes on the return of
-        # the spouse with the greater income (a modelling convention; see the
-        # helper). The instructions' Line 5 exclusion of a child's income
-        # reported on federal Form 8814 is not modelled.
-        return move_dependent_amounts_to_filer(person, period, tax_unit_mt_agi)
+        # A tax unit dependent's income, and the Montana-taxable benefits the
+        # worksheet finds from it, are on the dependent's own return (Form 2
+        # uses the taxpayer's and spouse's income), as in mt_agi_joint.
+        is_dependent = person("is_tax_unit_dependent", period)
+        return ~is_dependent * tax_unit_mt_agi

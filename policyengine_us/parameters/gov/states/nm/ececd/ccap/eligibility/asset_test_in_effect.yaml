@@ -1,0 +1,19 @@
+description: New Mexico uses this indicator to apply the federal asset test to Child Care Assistance Program eligibility.
+# Under Universal Child Care, families above the federal asset limit receive state-funded care.
+values:
+  0000-01-01: true
+  2025-11-01: false
+
+metadata:
+  unit: bool
+  period: month
+  label: New Mexico CCAP asset test in effect
+  reference:
+    - title: 45 CFR 98.20(a)(2)(ii) (federal CCDF asset limit)
+      href: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20
+    - title: ECECD Universal Child Care (Families FAQ 10)
+      href: https://www.nmececd.org/universal/
+    - title: 8.9.3.10(D) and 8.9.3.11(C)(4) NMAC, as amended effective November 4, 2025 (pp. 9–10)
+      href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=9
+    - title: 8.9.3.10(C)(4) NMAC, effective September 9, 2026 (p. 9)
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=9

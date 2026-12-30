@@ -9,8 +9,8 @@
   output:
     # 16,930 - 12 x 20 = 16,690.
     ssi_countable_income: 16_690
-    # 16,930 + 56 - 12 x 20 = 16,746.
-    medicaid_medically_needy_ssi_countable_income_monthly: 16_746
+    # 16,930 + 56 - 12 x 562 = 10,242 (UPM 5030.15 A).
+    medicaid_medically_needy_ssi_countable_income_monthly: 10_242
 
 - name: Case 2, Pennsylvania follows SSI and leaves interest out.
   period: 2026
@@ -81,8 +81,8 @@
   output:
     # 16,930 - 12 x 20 = 16,690.
     ssi_countable_income: 16_690
-    # 16,930 + 56 - 12 x 20 = 16,746 (89 Ill. Adm. Code 120.330(a)).
-    medicaid_medically_needy_ssi_countable_income_monthly: 16_746
+    # 16,930 + 56 - 12 x 25 = 16,686 (89 Ill. Adm. Code 120.335(a)(1)).
+    medicaid_medically_needy_ssi_countable_income_monthly: 16_686
 
 - name: Case 7, a supplied monthly SSI countable income is used as given.
   period: 2026
@@ -106,8 +106,8 @@
     ssi_marital_unearned_income: 20_400
     state_code: CT
   output:
-    # 20,400 - 12 x 20 = 20,160.
-    medicaid_medically_needy_ssi_countable_income_monthly: 20_160
+    # 20,400 - 12 x 562 = 13,656.
+    medicaid_medically_needy_ssi_countable_income_monthly: 13_656
 
 # Cases 9 to 15 deem a parent's income to a child. The parent earns 3,000 a
 # month and receives 10 a month from interest and/or dividends. SSI leaves them out:
@@ -185,8 +185,9 @@
   output:
     ssi_countable_income: [2_541, 2_541, 0]
     # Separate AABD assistance units (89 Ill. Adm. Code 120.390(b)) each
-    # get the full 5 monthly increment: (463.50 / 2 + 5 - 20) x 12 = 2,601.
-    medicaid_medically_needy_ssi_countable_income_monthly: [2_601, 2_601, 0]
+    # get the full 5 monthly increment. Deemed income is not the child’s
+    # own income: (463.50 / 2 + 5) x 12 = 2,841.
+    medicaid_medically_needy_ssi_countable_income_monthly: [2_841, 2_841, 0]
 
 - name: Case 11, Connecticut counts a parent's interest for a blind child.
   period: 2026
@@ -217,9 +218,10 @@
     # (463.50 - 20) x 12 = 5,322.
     ssi_countable_income: [5_322, 0]
     # SSI's deeming steps with the parent's interest kept in, as UPM 5020.75 C
-    # and 5020.65 C.1 require: (468.50 - 20) x 12 = 5,382. The other
+    # and 5020.65 C.1 require. UPM 5045.10 D adds the amount deemed
+    # without another disregard: 468.50 x 12 = 5,622. The other
     # deductions in UPM 5020.65 C are not modeled.
-    medicaid_medically_needy_ssi_countable_income_monthly: [5_382, 0]
+    medicaid_medically_needy_ssi_countable_income_monthly: [5_622, 0]
 
 - name: Case 12, Connecticut leaves out a parent's interest for a disabled child who is not blind.
   period: 2026
@@ -248,8 +250,8 @@
         state_code: CT
   output:
     # UPM 5020.75 A.1.b deems a parent's income only to a blind child, so no
-    # state rule adds the interest: (463.50 - 20) x 12 = 5,322.
-    medicaid_medically_needy_ssi_countable_income_monthly: [5_322, 0]
+    # state rule adds the interest. UPM 5045.10 D: 463.50 x 12 = 5,562.
+    medicaid_medically_needy_ssi_countable_income_monthly: [5_562, 0]
 
 - name: Case 13, New Hampshire leaves out a parent's interest for a blind child and a disabled child.
   period: 2026
@@ -314,8 +316,8 @@
         members: [person1, person2]
         state_code: IL
   output:
-    # 6,000 - 12 x 20 = 5,760.
-    medicaid_medically_needy_ssi_countable_income_monthly: [5_760, 0]
+    # The child has no qualifying income of their own.
+    medicaid_medically_needy_ssi_countable_income_monthly: [6_000, 0]
 
 - name: Case 15, a supplied monthly SSI parent deemed amount is used as given.
   period: 2026
@@ -345,8 +347,8 @@
         members: [person1, person2]
         state_code: IL
   output:
-    # 6,000 - 12 x 20 = 5,760.
-    medicaid_medically_needy_ssi_countable_income_monthly: [5_760, 0]
+    # The child has no qualifying income of their own.
+    medicaid_medically_needy_ssi_countable_income_monthly: [6_000, 0]
 
 - name: Case 16, Connecticut gives a parent's interest to the blind child alone when a sibling is disabled and not blind.
   period: 2026
@@ -383,8 +385,8 @@
     ssi_countable_income: [2_541, 2_541, 0]
     # The interest adds 468.50 - 463.50 = 5 a month. UPM 5020.75 A.1.b deems
     # a parent's income only to the blind child, so the blind child takes all
-    # of it: (463.50 / 2 + 5 - 20) x 12 = 2,601. The sibling keeps 2,541.
-    medicaid_medically_needy_ssi_countable_income_monthly: [2_601, 2_541, 0]
+    # of it: (463.50 / 2 + 5) x 12 = 2,841. The sibling keeps 2,781.
+    medicaid_medically_needy_ssi_countable_income_monthly: [2_841, 2_781, 0]
 
 - name: Case 17, abolishing the monthly SSI parent deemed amount leaves no parent income in the budget.
   period: 2026
@@ -428,14 +430,14 @@
         parent_1_id: 1
         is_tax_unit_dependent: true
         is_blind: true
-        other_medical_expenses: 13_541
+        other_medical_expenses: 13_781
       person2:
         age: 12
         person_id: 3
         parent_1_id: 1
         is_tax_unit_dependent: true
         is_blind: true
-        other_medical_expenses: 13_541
+        other_medical_expenses: 13_781
       person3:
         age: 45
         person_id: 1
@@ -460,6 +462,56 @@
   output:
     ssi_countable_income: [23_541, 23_541, 0]
     # With the model's SSI deductions, the interest adds 30 to each unit.
-    # 23,571 - 13,541 = 10,030, above Connecticut's 10,020 model limit.
-    medicaid_medically_needy_ssi_countable_income_monthly: [23_571, 23_571, 0]
+    # UPM 5045.10 D adds all of the deemed income.
+    # 23,811 - 13,781 = 10,030, above Connecticut's 10,020 model limit.
+    medicaid_medically_needy_ssi_countable_income_monthly: [23_811, 23_811, 0]
     is_medically_needy_for_medicaid: [false, false, false]
+
+- name: Illinois and Connecticut cap each applicant's disregard before combining a couple's income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      il_first: {age: 70, social_security_retirement: 12_000}
+      il_second: {age: 68, social_security_retirement: 12_000}
+      il_earner: {age: 70, social_security_retirement: 24_000}
+      il_no_income: {age: 68}
+      ct_first: {age: 70, social_security_retirement: 30_000}
+      ct_second: {age: 68, social_security_retirement: 2_400}
+    tax_units:
+      two_incomes: {members: [il_first, il_second]}
+      one_income: {members: [il_earner, il_no_income]}
+      unequal_incomes: {members: [ct_first, ct_second]}
+    marital_units:
+      two_incomes: {members: [il_first, il_second]}
+      one_income: {members: [il_earner, il_no_income]}
+      unequal_incomes: {members: [ct_first, ct_second]}
+    households:
+      two_incomes: {members: [il_first, il_second], state_code: IL}
+      one_income: {members: [il_earner, il_no_income], state_code: IL}
+      unequal_incomes: {members: [ct_first, ct_second], state_code: CT}
+  output:
+    # IL PM 15-04-03-a gives two $300 annual exemptions or one.
+    # CT UPM 5030.15 A: ($30,000 - $6,744 + $2,400 - $2,400) / 2.
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      [11_700, 11_700, 11_850, 11_850, 11_628, 11_628]
+
+- name: Illinois excludes no alimony and applies the exemption only to qualifying wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alimony_only: {age: 70, alimony_income: 12_000}
+      mixed_income: {age: 70, alimony_income: 12_000, ssi_earned_income: 1_200}
+      ct_wages: {age: 70, ssi_earned_income: 1_200}
+    marital_units:
+      first: {members: [alimony_only]}
+      second: {members: [mixed_income]}
+      third: {members: [ct_wages]}
+    households:
+      first: {members: [alimony_only], state_code: IL}
+      second: {members: [mixed_income], state_code: IL}
+      third: {members: [ct_wages], state_code: CT}
+  output:
+    # IL: $1,000 + ($100 - $25 - $65) / 2. CT: ($100 - $65) / 2.
+    medicaid_medically_needy_ssi_countable_income_monthly: [12_000, 12_060, 210]

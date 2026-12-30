@@ -84,3 +84,57 @@
   output:
     eitc_eligible: true
     eitc: 4_213
+
+# Net earnings from self-employment of $400 or more require a return (26
+# U.S.C. 6017), made on Form 1040 (Treas. Reg. 1.6017-1(a)(2)), on which the
+# credit can be claimed. Neither filing propensity is set in these two cases,
+# and gross income is far under the $15,750 standard deduction.
+- name: A self-employed worker who must file under section 6017 receives the EITC
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person:
+        age: 40
+        self_employment_income: 5_000
+        meets_eitc_identification_requirements: true
+    tax_units:
+      tax_unit:
+        members: [person]
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [person]
+        state_code: TX
+  output:
+    # Self-employment tax: $5,000 x 0.9235 x 15.3% = $706.48; half is $353.24.
+    # Earned income and adjusted gross income: $5,000 - $353.24 = $4,646.76,
+    # under the $10,620 where the childless credit starts to phase out.
+    # Credit: $4,646.76 x 7.65% = $355.48, under the $649 maximum.
+    tax_unit_is_required_to_file: true
+    eitc: 355.48
+
+- name: A self-employed worker under the section 6017 floor who would not file gets no EITC
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person:
+        age: 40
+        self_employment_income: 433
+        meets_eitc_identification_requirements: true
+    tax_units:
+      tax_unit:
+        members: [person]
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [person]
+        state_code: TX
+  output:
+    # Net earnings: $433 x 0.9235 = $399.88, less than $400.
+    eitc_eligible: true
+    tax_unit_is_required_to_file: false
+    eitc: 0

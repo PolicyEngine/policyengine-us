@@ -1,0 +1,15 @@
+description: Georgia excludes the unborn child of an ineligible pregnant person who is not the head of household from the Temporary Assistance for Needy Families assistance unit if this is true.
+
+values:
+  1997-07-01: false
+  2025-02-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Georgia TANF exclusion of an ineligible non-head's unborn child
+  reference:
+    - title: "Georgia DFCS TANF Manual Transmittal 79, cover letter (February 12, 2025) #page 1-2"
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-79.pdf#page=1
+    - title: PAMMS TANF Policy Manual - Section 1205 Assistance Units
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/1205/

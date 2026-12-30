@@ -1,0 +1,80 @@
+description: Delaware limits monthly gross income to this amount by family size under the Temporary Assistance for Needy Families program.
+
+# DHSS publishes this table for October 2026 through September 2027, for one to ten
+# people. Zero means that no amount is entered here, so the model uses 185% of the
+# standard of need.
+brackets:
+  - threshold:
+      2002-10-01: 1
+    amount:
+      2002-10-01: 0
+      2026-10-01: 1_846
+      2027-10-01: 0
+  - threshold:
+      2002-10-01: 2
+    amount:
+      2002-10-01: 0
+      2026-10-01: 2_503
+      2027-10-01: 0
+  - threshold:
+      2002-10-01: 3
+    amount:
+      2002-10-01: 0
+      2026-10-01: 3_160
+      2027-10-01: 0
+  - threshold:
+      2002-10-01: 4
+    amount:
+      2002-10-01: 0
+      2026-10-01: 3_817
+      2027-10-01: 0
+  - threshold:
+      2002-10-01: 5
+    amount:
+      2002-10-01: 0
+      2026-10-01: 4_473
+      2027-10-01: 0
+  - threshold:
+      2002-10-01: 6
+    amount:
+      2002-10-01: 0
+      2026-10-01: 5_130
+      2027-10-01: 0
+  - threshold:
+      2002-10-01: 7
+    amount:
+      2002-10-01: 0
+      2026-10-01: 5_787
+      2027-10-01: 0
+  - threshold:
+      2002-10-01: 8
+    amount:
+      2002-10-01: 0
+      2026-10-01: 6_444
+      2027-10-01: 0
+  - threshold:
+      2002-10-01: 9
+    amount:
+      2002-10-01: 0
+      2026-10-01: 7_102
+      2027-10-01: 0
+  - threshold:
+      2002-10-01: 10
+    amount:
+      2002-10-01: 0
+      2026-10-01: 7_759
+      2027-10-01: 0
+  - threshold:
+      2002-10-01: 11
+    amount:
+      2002-10-01: 0
+
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
+  period: month
+  label: Delaware TANF published gross income limit
+  reference:
+    - title: Delaware DHSS TANF, Income Limits and Payment Amounts, October 2026 to September 2027
+      href: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/

@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class nv_ui_weekly_benefit_amount(Variable):
-    """Nevada UI weekly benefit amount: one twenty-fifth of high quarter
+    documentation = """
+    Nevada UI weekly benefit amount: one twenty-fifth of high quarter
     wages, not less than $16 and not more than the maximum weekly benefit
     amount (NRS 612.340(1)). NRS 612.200 defines the weekly benefit amount as
     the benefit for one week of total unemployment, and NRS 612.350(2)
@@ -17,8 +18,14 @@ class nv_ui_weekly_benefit_amount(Variable):
     next year's run. A 2026 run caps the weekly benefit amount at $631 (the
     maximum effective July 1, 2025), even for a benefit year beginning
     July 5, 2026, which the law pays up to $657; the July 2026 maximum of $657
-    applies from 2027 runs. The earliest maximum stored is the one effective
+    applies from 2027 runs. A benefit year that began January 1 to June 30,
+    2026 and continues into 2027 is also capped at $657 in the 2027 run, where
+    the law keeps $631. The earliest maximum stored is the one effective
     July 1, 2024, so periods before 2025 are unsupported.
+
+    Zero unless nv_ui_monetarily_eligible is true. For a claimant who fails
+    only the test for a later benefit year, the zero is how the model works,
+    not a sign that the state set no amount (see nv_ui).
     """
 
     value_type = float
@@ -31,6 +38,7 @@ class nv_ui_weekly_benefit_amount(Variable):
         "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec200",
         "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec340",
         "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec350",
+        "https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375",
     )
 
     def formula(person, period, parameters):

@@ -1,0 +1,24 @@
+description: South Dakota uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: South Dakota child home care Medicaid
+  reference:
+  - title: DSS Disabled Children’s Program
+    href: https://dss.sd.gov/economicassistance/medical_programs.aspx
+ssi_rate:
+  description: South Dakota uses this multiple of the individual SSI federal benefit rate as the monthly child income
+    standard.
+  metadata:
+    unit: /1
+    period: year
+    label: South Dakota child home care income rate
+  values:
+    2026-01-01: 3
+resource_limit:
+  description: South Dakota sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: South Dakota child home care resource limit
+  values:
+    2026-01-01: 2000

@@ -6,6 +6,7 @@ values:
   2022-01-01: 0.024
   2023-01-01: 0.021
   2024-01-01: 0.024
+  2027-01-01: 0.021
 
 metadata:
   period: year
@@ -32,3 +33,5 @@ metadata:
       href: https://web.archive.org/web/20260310124929/https://www.oregon.gov/employ/Businesses/Pages/Current-Tax-Rate.aspx
     - title: Oregon Employment Department, Unemployment Insurance tax and Paid Leave Oregon contribution rates hold steady for 2026 (November 18, 2025)
       href: https://www.oregon.gov/employ/NewsAndMedia/Documents/2025-11-18_Tax_Rate_2026_Press_Release.pdf#page=2
+    - title: Oregon Employment Department, Unemployment Insurance tax rates decreasing in 2027 (November 16, 2026)
+      href: https://www.oregon.gov/employ/NewsAndMedia/Documents/2026-11-16-Press-Release-UI-tax-rates-decreasing-in-2027.pdf#page=2

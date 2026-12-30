@@ -77,3 +77,14 @@ exempt_age:
     label: Washington family Medicaid spenddown exempt age
   values:
     2026-01-01: 19
+
+retroactive_months:
+  description: Washington allows this many months immediately before the month of application in a separate retroactive spenddown period.
+  metadata:
+    unit: month
+    label: Washington family Medicaid retroactive spenddown period limit
+    reference:
+      - title: WAC 182-519-0110(3) through (6)
+        href: https://app.leg.wa.gov/WAC/default.aspx?cite=182-519-0110
+  values:
+    2026-01-01: 3

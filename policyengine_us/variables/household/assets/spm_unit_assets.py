@@ -8,3 +8,6 @@ class spm_unit_assets(Variable):
     definition_period = YEAR
     unit = USD
     quantity_type = STOCK
+
+    # Single precision cannot distinguish the CCDF ceiling from one cent above it.
+    dtype = np.float64

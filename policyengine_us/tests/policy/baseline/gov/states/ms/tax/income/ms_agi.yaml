@@ -419,3 +419,45 @@
     # includes miscellaneous income; the dependent's income belongs on the
     # dependent's own return.
     ms_agi: [35_000, 0]
+
+- name: Alimony received under a 2018 divorce is Mississippi income
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        irs_employment_income: 50_000
+        alimony_income: 12_000
+        divorce_year: 2018
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: MS
+  output:
+    # Miss. Code Ann. § 27-7-15(2)(e) follows the federal rules, and Form
+    # 80-105 line 45 leaves out only agreements after December 31, 2018:
+    # 50,000 + 12,000.
+    ms_agi: 62_000
+
+- name: Alimony received under a 2019 divorce is not Mississippi income
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        irs_employment_income: 50_000
+        alimony_income: 12_000
+        divorce_year: 2019
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: MS
+  output:
+    # Federal income does not include it, so neither does Mississippi's.
+    ms_agi: 50_000

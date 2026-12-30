@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 def family_tier_child_condition(person, period, parameters):
     """The family-tier dependent-child test without the premium condition."""
     p = parameters(period).gov.aca
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     is_tax_dependent = person("is_tax_unit_dependent", period)
     under_child_only_age = age <= p.slcsp.max_child_age
     under_age_threshold = age < p.family_tier_dependent_child_age_threshold

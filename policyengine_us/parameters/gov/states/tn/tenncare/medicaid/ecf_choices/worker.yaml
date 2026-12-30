@@ -1,0 +1,52 @@
+description: Tennessee applies these standards to the ECF CHOICES Working Disabled demonstration group.
+metadata:
+  label: Tennessee ECF CHOICES Working Disabled standards
+  reference:
+    - title: Tenn. Comp. R. & Regs. 1200-13-20-.08(6)(d), ECF CHOICES Working Disabled Group
+      href: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08
+    - title: Tenn. Comp. R. & Regs. 1200-13-20-.06(3)(e)-(h), ABD disregards and household composition
+      href: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.06
+    - title: "TennCare III, expenditure authority 22, table 1a, STCs 20(h)(ii) and 29(b), and attachment H #page 16,37,46-47,50-51,194,196"
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/tn-tenncare-iii-1115-overlay-09252026.pdf#page=16
+
+in_effect:
+  description: Tennessee covers the ECF CHOICES Working Disabled Group under its approved TennCare III demonstration during this modeled period.
+  metadata:
+    unit: bool
+    label: Tennessee ECF CHOICES worker coverage in effect
+  values:
+    # First verified model year. The demonstration runs through December 2030.
+    2026-01-01: true
+    2031-01-01: false
+
+minimum_age:
+  description: Tennessee treats people this age or older as being of legal working age for ECF CHOICES.
+  metadata:
+    unit: year
+    label: Tennessee ECF CHOICES working age
+  values:
+    2026-01-01: 16
+
+parent_deeming_age_limit:
+  description: Tennessee considers parental income and resources for applicants younger than this age, subject to ECF CHOICES exceptions.
+  metadata:
+    unit: year
+    label: Tennessee ECF CHOICES parental deeming age limit
+  values:
+    2026-01-01: 18
+
+income_limit:
+  description: Tennessee limits the worker's countable income to this share of the individual federal poverty guideline.
+  metadata:
+    unit: /1
+    label: Tennessee ECF CHOICES worker income limit
+  values:
+    2026-01-01: 2.5
+
+resource_limit:
+  description: Tennessee limits the worker's countable resources to this amount after the applicable resource assessment.
+  metadata:
+    unit: currency-USD
+    label: Tennessee ECF CHOICES worker resource limit
+  values:
+    2026-01-01: 2_000

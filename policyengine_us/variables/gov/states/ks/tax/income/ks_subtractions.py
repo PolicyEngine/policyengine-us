@@ -29,13 +29,12 @@ class ks_subtractions(Variable):
         # K.S.A. § 79-32,117(c)(ii), (vii)–(ix) / Form K-40 Schedule S Line A13
         # Kansas exempts KPERS, Kansas police/firemen, Kansas judges, federal civil service,
         # military retirement pay, and military survivor benefits (10 U.S.C. 1450).
-        # Out-of-state public pensions are not exempt. PolicyEngine models this by subtracting
-        # taxable_public_pension_income as an in-state proxy, plus military retirement pay and survivors.
+        # Out-of-state public pensions are not exempt.
         public_and_military_pension = tax_unit_non_dep_add(
             tax_unit,
             period,
             [
-                "taxable_public_pension_income",
+                "taxable_in_state_and_federal_public_pension_income",
                 "military_retirement_income",
             ],
         )

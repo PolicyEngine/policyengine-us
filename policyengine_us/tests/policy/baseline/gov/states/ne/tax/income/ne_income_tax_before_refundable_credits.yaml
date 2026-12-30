@@ -27,3 +27,41 @@
     state_code: NE
   output:
     ne_income_tax_before_refundable_credits: 20
+
+# Neb. Rev. Stat. 77-2715(1) caps the Nebraska tax after nonrefundable credits
+# at the federal income tax liability before credits, which includes the
+# repayment of excess advance premium tax credit. Nebraska tax after credits is
+# 900 - 850 = 50 in the next three cases.
+- name: A federal repayment below the Nebraska tax raises the federal cap
+  period: 2025
+  input:
+    income_tax_before_surtax: 20
+    excess_advance_ptc_repayment: 20
+    ne_income_tax_before_credits: 900
+    ne_non_refundable_credits: 850
+    state_code: NE
+  output:
+    # min(50, 20 + 20)
+    ne_income_tax_before_refundable_credits: 40
+
+- name: A federal repayment above the Nebraska tax lifts the federal cap out of the way
+  period: 2025
+  input:
+    income_tax_before_surtax: 20
+    excess_advance_ptc_repayment: 100
+    ne_income_tax_before_credits: 900
+    ne_non_refundable_credits: 850
+    state_code: NE
+  output:
+    # min(50, 20 + 100)
+    ne_income_tax_before_refundable_credits: 50
+
+- name: Without a repayment the federal cap is the regular tax
+  period: 2025
+  input:
+    income_tax_before_surtax: 20
+    ne_income_tax_before_credits: 900
+    ne_non_refundable_credits: 850
+    state_code: NE
+  output:
+    ne_income_tax_before_refundable_credits: 20

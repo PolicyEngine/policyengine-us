@@ -9,8 +9,5 @@ class mt_income_tax(Variable):
     definition_period = YEAR
     defined_for = StateCode.MT
 
-    def formula(tax_unit, period, parameters):
-        filing_separately = tax_unit("mt_files_separately", period)
-        itax_indiv = add(tax_unit, period, ["mt_income_tax_indiv"])
-        itax_joint = tax_unit("mt_income_tax_joint", period)
-        return where(filing_separately, itax_indiv, itax_joint)
+    adds = ["mt_income_tax_before_refundable_credits_unit"]
+    subtracts = ["mt_refundable_credits"]

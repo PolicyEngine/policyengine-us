@@ -1,0 +1,11 @@
+description: Washington limits the high school equivalency route under Working Connections Child Care to parents at or below this age.
+values:
+  2018-07-01: 21
+
+metadata:
+  unit: year
+  period: year
+  label: Washington WCCC high school equivalency maximum age
+  reference:
+    - title: RCW 43.216.814(1)-(3)
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814

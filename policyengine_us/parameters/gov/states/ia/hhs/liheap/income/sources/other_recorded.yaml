@@ -1,4 +1,5 @@
 description: Iowa excludes households with these uncounted income sources from the fixed income factor under the Low Income Home Energy Assistance Program.
+# These sources stop mattering once fixed_income_countable_only.yaml is true.
 # Definitions, Fixed Income Household: "Only mark 'fixed income' when that is
 # the ONLY source(s) of income." Appendix C leaves these rows out of countable
 # income and adds that they are not fixed: Child Support, "Child support is

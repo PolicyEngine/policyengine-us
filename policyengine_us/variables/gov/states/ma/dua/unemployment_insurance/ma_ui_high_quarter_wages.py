@@ -2,7 +2,9 @@ from policyengine_us.model_api import *
 
 
 class ma_ui_high_quarter_wages(Variable):
-    """Qualifying wages in the highest-paid base-period quarter.
+    documentation = """
+    Qualifying wages in the highest-paid base-period quarter. Leave out the
+    wages that ma_ui_base_period_wages lists.
 
     This is a direct input PolicyEngine cannot derive from annual data.
     """

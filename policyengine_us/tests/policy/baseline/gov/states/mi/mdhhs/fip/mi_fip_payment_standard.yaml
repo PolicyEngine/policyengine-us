@@ -292,3 +292,295 @@
     # 2017 additional person = $80
     # Total = $905 + $80 = $985
     mi_fip_payment_standard: 985
+
+- name: Two certified children with an SSI parent across the rate change
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 67
+        ssi:
+          2024-11: 800
+          2024-12: 800
+      first_child:
+        age: 8
+      second_child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, first_child, second_child]
+    households:
+      home:
+        members: [parent, first_child, second_child]
+        state_code: MI
+  output:
+    # Three members minus the SSI parent leaves two certified children.
+    # The two-person ineligible-grantee rate rises from $274 (2017 plan p. 7)
+    # to $325 in December 2024 (RFT 210 p. 1).
+    mi_fip_payment_standard:
+      2024-11: 274
+      2024-12: 325
+    mi_fip_certified_group_size:
+      2024-11: 2
+      2024-12: 2
+
+- name: SSI child with a certified parent
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+        ssi: 800
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: MI
+  output:
+    # Two members minus the SSI child leaves one certified parent.
+    # RFT 210 p. 1 gives one eligible grantee $363.
+    mi_fip_payment_standard: 363
+    mi_fip_certified_group_size: 1
+
+- name: An 18-year-old high-school student with an SSI parent gets the child-only rate
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67, ssi: 800}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 210 p. 2 and RFT 210 p. 1: One certified child, $187 - $0 = $187.
+    mi_fip_certified_group_size: 1
+    mi_fip_payment_standard: 187
+    mi_fip_eligible: true
+    mi_fip: 187
+
+- name: A grantee disqualified by immigration status keeps the eligible-grantee rate
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: UNDOCUMENTED}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 515 p. 2 and RFT 210 p. 1: 2 people - 1 disqualified adult = 1,
+    # and a disqualified grantee uses the $363 eligible-grantee column.
+    mi_fip_certified_group_size: 1
+    mi_fip_payment_standard: 363
+    mi_fip: 363
+
+- name: Monthly SSI receipt changes certified size across the rate increase
+  period: 2024
+  input:
+    people:
+      parent: {age: 67, ssi: {2024-10: 800, 2024-11: 800, 2024-12: 800}}
+      c1: {age: 5}
+      c2: {age: 6}
+      c3: {age: 7}
+      c4: {age: 8}
+      c5: {age: 9}
+      c6: {age: 10}
+      c7: {age: 11}
+      c8: {age: 12, ssi: {2024-10: 800, 2024-11: 0, 2024-12: 0}}
+    spm_units:
+      family: {members: &family [parent, c1, c2, c3, c4, c5, c6, c7, c8]}
+    households:
+      home: {members: *family, state_code: MI}
+  output:
+    # October: 9 - 2 = 7, $905. November: 9 - 1 = 8, $905 + $80 = $985.
+    # December: 9 - 1 = 8, $1,072 + $95 = $1,167.
+    mi_fip_certified_group_size: {2024-10: 7, 2024-11: 8, 2024-12: 8}
+    mi_fip_payment_standard: {2024-10: 905, 2024-11: 985, 2024-12: 1167}
+
+- name: Sole parents attending high school at 18 are grantees
+  period: 2026-01
+  input:
+    people:
+      parent_a:
+        person_id: 1
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      child_a: {person_id: 2, parent_1_id: 1, age: 1}
+      parent_b:
+        person_id: 3
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        immigration_status: UNDOCUMENTED
+      child_b: {person_id: 4, parent_1_id: 3, age: 1}
+    spm_units:
+      family_a: {members: [parent_a, child_a]}
+      family_b: {members: [parent_b, child_b]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: MI}
+      home_b: {members: [parent_b, child_b], state_code: MI}
+  output:
+    # RFT 210 p. 1, eligible grantee: $478 for two and $363 for one. BEM 515
+    # p. 2 keeps that column for the grantee disqualified by immigration status.
+    mi_fip_certified_group_size: [2, 1]
+    mi_fip_payment_standard: [478, 363]
+    mi_fip_eligible: [true, true]
+    mi_fip: [478, 363]
+
+- name: A grown sibling is neither certified nor the grantee
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 67, ssi: 800}
+      minor: {person_id: 2, parent_1_id: 1, age: 16}
+      sibling:
+        person_id: 3
+        parent_1_id: 1
+        age: 19
+        employment_income_before_lsr: 12_000
+        bank_account_assets: 20_000
+    spm_units:
+      family: {members: [mother, minor, sibling]}
+    households:
+      home: {members: [mother, minor, sibling], state_code: MI}
+  output:
+    # BEM 210 pp. 5-8: only the minor is certified. The sibling's $1,000 a
+    # month and $20,000 are outside the group. RFT 210 p. 1: $187.
+    mi_fip_certified_group_size: 1
+    mi_fip_payment_standard: 187
+    mi_fip_countable_income_for_benefit: 0
+    mi_fip_resources_eligible: true
+    mi_fip: 187
+
+- name: A husband living with his mother stays in the group
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 50}
+      husband: {person_id: 2, parent_1_id: 1, age: 28, tanf_gross_earned_income: 3_000}
+      wife: {person_id: 3, age: 27}
+      child: {person_id: 4, parent_1_id: 3, age: 5}
+    marital_units:
+      m1: {members: [mother]}
+      m2: {members: [husband, wife]}
+      m3: {members: [child]}
+    spm_units:
+      family: {members: [mother, husband, wife, child]}
+    households:
+      home: {members: [mother, husband, wife, child], state_code: MI}
+  output:
+    # Four people. ($3,000 - $200) x 50% = $1,400, above the $707 standard.
+    mi_fip_certified_group_size: 4
+    mi_fip_payment_standard: 707
+    mi_fip_countable_income_for_benefit: 1_400
+    mi_fip: 0
+
+- name: A student parent whose spouse gets SSI is the grantee
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      spouse: {person_id: 2, age: 20, ssi: 800}
+      child: {person_id: 3, parent_1_id: 1, age: 1}
+    marital_units:
+      m1: {members: [parent, spouse]}
+      m2: {members: [child]}
+    spm_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: MI}
+  output:
+    # Parent and child are certified. RFT 210 p. 1, eligible grantee: $478.
+    mi_fip_certified_group_size: 2
+    mi_fip: 478
+
+- name: A minor parent living with their SSI mother is not the grantee
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 45, ssi: 800}
+      parent: {person_id: 2, parent_1_id: 1, age: 17}
+      child: {person_id: 3, parent_1_id: 2, age: 1}
+    spm_units:
+      family: {members: [mother, parent, child]}
+    households:
+      home: {members: [mother, parent, child], state_code: MI}
+  output:
+    # RFT 210 p. 1, ineligible grantee, two certified members: $325.
+    mi_fip_payment_standard: 325
+
+- name: A student parent of 18 living with their SSI mother is not the grantee
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 45, ssi: 800}
+      parent:
+        person_id: 2
+        parent_1_id: 1
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      child: {person_id: 3, parent_1_id: 2, age: 1}
+    spm_units:
+      family: {members: [mother, parent, child]}
+    households:
+      home: {members: [mother, parent, child], state_code: MI}
+  output:
+    # The mother cares for a dependent child. RFT 210 p. 1, ineligible
+    # grantee, two certified members: $325.
+    mi_fip_payment_standard: 325
+
+- name: A student parent whose unmarried partner gets SSI is the grantee
+  period: 2026-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      partner: {person_id: 2, age: 20, ssi: 800}
+      child: {person_id: 3, parent_1_id: 1, parent_2_id: 2, age: 1}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [partner]}
+      m3: {members: [child]}
+    spm_units:
+      family: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: MI}
+  output:
+    # Parent and child are certified. RFT 210 p. 1, eligible grantee: $478.
+    mi_fip_payment_standard: 478
+    mi_fip: 478
+
+- name: Two grown siblings are not a couple
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 1, age: 50}
+      minor: {person_id: 2, parent_1_id: 1, age: 16}
+      first: {person_id: 3, parent_1_id: 1, age: 27, tanf_gross_earned_income: 3_000}
+      second: {person_id: 4, parent_1_id: 1, age: 26}
+    tax_units:
+      t1: {members: [mother, minor]}
+      t2: {members: [first, second]}
+    spm_units:
+      family: {members: [mother, minor, first, second]}
+    households:
+      home: {members: [mother, minor, first, second], state_code: MI}
+  output:
+    # Mother and minor only, with no income: $478.
+    mi_fip_certified_group_size: 2
+    mi_fip: 478

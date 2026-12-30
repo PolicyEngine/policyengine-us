@@ -1,0 +1,27 @@
+description: Mississippi limits the net capital loss counted in adjusted gross income to this amount, based on filing status.
+# This amount is separate from the federal limit (gov.irs.ald.loss.capital.max),
+# so a reform of the federal limit does not change Mississippi income. Whether
+# a federal change would carry over to Mississippi is not settled.
+metadata:
+  propagate_metadata_to_children: true
+  label: Mississippi capital loss limit
+  breakdown:
+    - filing_status
+  unit: currency-USD
+  period: year
+  reference:
+    - title: "Mississippi Income Tax Instructions 2025 #page 10-11"
+      href: https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf#page=10
+    - title: 26 U.S. Code § 1211(b) - Limitation on capital losses
+      href: https://uscode.house.gov/us/usc/t26/s1211/#b
+
+SINGLE:
+  2021-01-01: 3_000
+JOINT:
+  2021-01-01: 3_000
+SEPARATE:
+  2021-01-01: 1_500
+HEAD_OF_HOUSEHOLD:
+  2021-01-01: 3_000
+SURVIVING_SPOUSE:
+  2021-01-01: 3_000

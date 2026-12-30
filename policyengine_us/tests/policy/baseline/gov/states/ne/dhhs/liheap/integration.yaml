@@ -29,6 +29,7 @@
     ne_liheap_income_eligible: true
     ne_liheap_eligible: true
     ne_liheap: 550
+
 - name: Case 2, unearned income does not receive the earned disregard.
   period: 2026
   input:
@@ -54,6 +55,7 @@
     ne_liheap_gross_income: 18_000
     ne_liheap_income_eligible: true
     ne_liheap: 400
+
 - name: Case 3, business losses do not offset wages in the documented net-income approximation.
   period: 2026
   input:
@@ -79,6 +81,7 @@
     ne_liheap_earned_income: 10_000
     ne_liheap_gross_income: 10_000
     ne_liheap: 700
+
 - name: Case 4, existing net business income is counted without another business deduction.
   period: 2026
   input:
@@ -103,6 +106,7 @@
     ne_liheap_earned_income: 18_000
     ne_liheap_gross_income: 18_000
     ne_liheap: 550
+
 - name: Case 5, student child earnings are excluded until age eighteen.
   period: 2026
   input:
@@ -137,6 +141,7 @@
     ne_liheap_gross_income: 10_000
     ne_liheap_fpg: 21_150
     ne_liheap: 700
+
 - name: Case 6, ineligible immigrant is excluded from size and their income is prorated.
   period: 2026
   input:
@@ -360,3 +365,310 @@
     # 18,000 - 0.2 * 18,000 = 14,400; 14,400 / 15,650 = 0.920: single-family
     # natural gas Tier 2.
     ne_liheap: 550
+
+# FY2027 Guidance Document: two-person gross income limit $32,460 (page 2) and natural gas
+# Tier 4 (130% to 150%) $280 (page 3).
+# https://dhhs.ne.gov/Guidance%20Docs/Low%20Income%20Home%20Energy%20Assistance%20Program%20%28LIHEAP%29%20Guidance%20Document.pdf#page=2
+# One spouse is on strike all year and the other draws a railroad annuity; the cents add up
+# to $32,459.99, $32,460.00 and $32,460.01.
+- name: Case 12, strike pay and a railroad annuity at the FY2027 two-person limit and a cent either side.
+  period: 2027
+  input:
+    people:
+      person1: {age: 58, ssi: 0, ne_aabd: 0, general_assistance: 0, strike_benefits: 10_200.33}
+      person2: {age: 63, ssi: 0, ne_aabd: 0, general_assistance: 0, railroad_benefits: 22_259.66}
+      person3: {age: 58, ssi: 0, ne_aabd: 0, general_assistance: 0, strike_benefits: 10_200.33}
+      person4: {age: 63, ssi: 0, ne_aabd: 0, general_assistance: 0, railroad_benefits: 22_259.67}
+      person5: {age: 58, ssi: 0, ne_aabd: 0, general_assistance: 0, strike_benefits: 10_200.33}
+      person6: {age: 63, ssi: 0, ne_aabd: 0, general_assistance: 0, railroad_benefits: 22_259.68}
+    spm_units:
+      spm_unit1: {members: [person1, person2], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit2: {members: [person3, person4], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit3: {members: [person5, person6], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      household1: {members: [person1, person2], state_code: NE}
+      household2: {members: [person3, person4], state_code: NE}
+      household3: {members: [person5, person6], state_code: NE}
+  output:
+    ne_liheap_income_eligible: [true, true, false]
+    ne_liheap: [280, 280, 0]
+
+# The 20% disregard applies to earned income (Guidance Document, page 3). The two-person
+# Tier 2 top is $21,640, so gross earned income of 21,640 / 0.8 = $27,050 is the most that
+# stays in Tier 2 ($550); one more cent leaves $21,640.008, Tier 3 ($400). One spouse is a
+# working partner and the other owns and runs an S corporation.
+- name: Case 13, partnership and S corporation income at the FY2027 Tier 2 top and a cent either side.
+  period: 2027
+  input:
+    people:
+      person1: {age: 44, ssi: 0, ne_aabd: 0, general_assistance: 0, partnership_income: 12_000.25}
+      person2: {age: 43, ssi: 0, ne_aabd: 0, general_assistance: 0, s_corp_income: 15_049.74}
+      person3: {age: 44, ssi: 0, ne_aabd: 0, general_assistance: 0, partnership_income: 12_000.25}
+      person4: {age: 43, ssi: 0, ne_aabd: 0, general_assistance: 0, s_corp_income: 15_049.75}
+      person5: {age: 44, ssi: 0, ne_aabd: 0, general_assistance: 0, partnership_income: 12_000.25}
+      person6: {age: 43, ssi: 0, ne_aabd: 0, general_assistance: 0, s_corp_income: 15_049.76}
+    spm_units:
+      spm_unit1: {members: [person1, person2], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit2: {members: [person3, person4], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit3: {members: [person5, person6], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      household1: {members: [person1, person2], state_code: NE}
+      household2: {members: [person3, person4], state_code: NE}
+      household3: {members: [person5, person6], state_code: NE}
+  output:
+    ne_liheap: [550, 550, 400]
+
+# One adult with $19,500 of partnership income; the 2026 guideline is $15,960. A working
+# partner has 19,500 * 0.8 = 15,600, or 97.7%, Tier 2 ($550). With $6,000 of it passive,
+# 19,500 - 0.2 * 13,500 = 16,800, or 105.3%, Tier 3 ($400).
+- name: Case 14, passive partnership income gets no earned income disregard.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [45, 45]
+    partnership_income: [19_500, 19_500]
+    passive_partnership_s_corp_income: [0, 6_000]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200]
+  output:
+    ne_liheap_gross_income: [19_500, 19_500]
+    ne_liheap: [550, 400]
+
+# 475 NAC 3-002.02(B)(xii). A charity paying $80 a month gives $240 per
+# quarter, below $300. The input cannot distinguish this from a public pilot.
+- name: Case 15, charitable guaranteed income leaves retirement income in tier four.
+  period: 2027
+  input:
+    state_code: NE
+    age: 73
+    social_security_retirement: 23_200
+    gi_cash_assistance: 960
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 900
+    has_cooling_expense: true
+  output:
+    ne_liheap_gross_income: 23_200
+    ne_liheap: 280
+    ne_liheap_cooling: 478
+
+# 475 NAC 3-002.04(B) and (C)(ii). The roomer nets $500 after $4,500
+# of costs. The boarder breaks even. Both payment incomes under the rule
+# are $16,100. Treating reported rent as unearned gives the same tier.
+- name: Case 18, gross roomer and boarder receipts do not reduce unrelated rent.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [73, 73]
+    roomer_income: [5_000, 0]
+    boarder_income: [0, 6_000]
+    rental_income: [16_200, 16_100]
+    self_employment_income: [0, 0]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [900, 900]
+    has_cooling_expense: [true, true]
+  output:
+    ne_liheap_earned_income: [0, 0]
+    ne_liheap_gross_income: [16_200, 16_100]
+    ne_liheap: [400, 400]
+    ne_liheap_cooling: [525, 525]
+
+# 475 NAC 3-002.04(B). $26,000 exceeds $23,940. Only active profit gets the disregard.
+- name: Case 20, a loss in either business leaves profit from the other intact.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [70, 70, 70]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    partnership_income: [26000, -12000, 19500]
+    s_corp_income: [-12000, 26000, -5000]
+    passive_partnership_s_corp_income: [0, 0, 6000]
+  output:
+    ne_liheap_earned_income: [26000, 26000, 13500]
+    ne_liheap_gross_income: [26000, 26000, 19500]
+    ne_liheap: [0, 0, 400]
+    ne_liheap_cooling: [0, 0, 525]
+
+# 475 NAC 3-002.06(A)-(B). A third of the excluded parents' wages counts for the child:
+# (10,000 + 61,820) / 3 = 23,940, exactly the FY2027 one-person limit. 23,940 x 0.8 =
+# 19,152, or 120% of 15,960, Tier 3 ($400). One more dollar of wages is over the limit.
+- name: Case 21, prorated wages exactly at the income limit.
+  period: 2027
+  input:
+    people:
+      parent_1: {age: 38, immigration_status: UNDOCUMENTED, employment_income: 10_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      parent_2: {age: 41, immigration_status: UNDOCUMENTED, employment_income: 61_820, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_1: {age: 9, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      parent_3: {age: 38, immigration_status: UNDOCUMENTED, employment_income: 10_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      parent_4: {age: 41, immigration_status: UNDOCUMENTED, employment_income: 61_821, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_2: {age: 9, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+    spm_units:
+      spm_unit1: {members: [parent_1, parent_2, child_1], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit2: {members: [parent_3, parent_4, child_2], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      household1: {members: [parent_1, parent_2, child_1], state_code: NE}
+      household2: {members: [parent_3, parent_4, child_2], state_code: NE}
+  output:
+    ne_liheap_income_eligible: [true, false]
+    ne_liheap: [400, 0]
+
+# Three kinds of income that add up to the FY2027 one-person limit to the cent:
+# 21,000.05 + 1,400.05 + 1,539.90 = 23,940.00, Tier 4 ($280 and $478).
+- name: Case 22, three incomes exactly at the income limit, a cent under and a cent over it.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [72, 72, 72]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    social_security_retirement: [21_000.05, 21_000.05, 21_000.05]
+    railroad_benefits: [1_400.05, 1_400.05, 1_400.05]
+    estate_income: [1_539.90, 1_539.89, 1_539.91]
+  output:
+    ne_liheap: [280, 280, 0]
+    ne_liheap_cooling: [478, 478, 0]
+
+# Five of six members are eligible. (52,000.01 + 9,000.01) x 5 / 6 + 7,186.65 = 58,020,
+# exactly 150% of 38,680. A cent more for the eligible parent is over the limit.
+- name: Case 23, two prorated incomes exactly at the income limit and a cent over it.
+  period: 2027
+  input:
+    people:
+      parent_1: {age: 42, immigration_status: UNDOCUMENTED, interest_income: 52_000.01, estate_income: 9_000.01, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      parent_2: {age: 41, immigration_status: CITIZEN, interest_income: 7_186.65, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_1: {age: 15, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_2: {age: 12, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_3: {age: 10, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_4: {age: 7, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      parent_3: {age: 42, immigration_status: UNDOCUMENTED, interest_income: 52_000.01, estate_income: 9_000.01, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      parent_4: {age: 41, immigration_status: CITIZEN, interest_income: 7_186.66, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_5: {age: 15, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_6: {age: 12, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_7: {age: 10, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      child_8: {age: 7, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+    spm_units:
+      spm_unit1: {members: [parent_1, parent_2, child_1, child_2, child_3, child_4], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      spm_unit2: {members: [parent_3, parent_4, child_5, child_6, child_7, child_8], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      household1: {members: [parent_1, parent_2, child_1, child_2, child_3, child_4], state_code: NE}
+      household2: {members: [parent_3, parent_4, child_5, child_6, child_7, child_8], state_code: NE}
+  output:
+    ne_liheap_income_eligible: [true, false]
+    ne_liheap: [280, 0]
+
+# Payment income at the 100% row to the cent: 8,000.25 x 0.8 + 9,559.80 = 15,960.00,
+# Tier 2 ($550 and $595). A cent more is Tier 3 ($400 and $525).
+- name: Case 24, wages and other income exactly at a payment row and a cent over it.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE]
+    age: [72, 72, 72, 72]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true, true]
+    ssi: [0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    employment_income: [8_000.25, 8_000.25, 8_000.25, 8_000.25]
+    railroad_benefits: [9_559.80, 9_559.81, 0, 0]
+    social_security_retirement: [0, 0, 9_559.80, 9_559.81]
+  output:
+    ne_liheap: [550, 400, 550, 400]
+    ne_liheap_cooling: [595, 525, 595, 525]
+
+# 33,000.06 + 5,000.17 + 100.08 + 2,879.69 = 40,980.00, exactly the FY2027 three-person limit.
+# A cent more of wages is over it.
+- name: Case 25, a pension, Social Security, interest and wages at the income limit and a cent over it.
+  period: 2027
+  input:
+    people:
+      at_1: {age: 72, immigration_status: CITIZEN, taxable_pension_income: 33_000.06, social_security_retirement: 5_000.17, interest_income: 100.08, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      at_2: {age: 42, immigration_status: CITIZEN, employment_income: 2_879.69, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      at_3: {age: 10, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      over_1: {age: 72, immigration_status: CITIZEN, taxable_pension_income: 33_000.06, social_security_retirement: 5_000.17, interest_income: 100.08, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      over_2: {age: 42, immigration_status: CITIZEN, employment_income: 2_879.70, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      over_3: {age: 10, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+    spm_units:
+      spm_unit1: {members: [at_1, at_2, at_3], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+      spm_unit2: {members: [over_1, over_2, over_3], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+    households:
+      household1: {members: [at_1, at_2, at_3], state_code: NE}
+      household2: {members: [over_1, over_2, over_3], state_code: NE}
+  output:
+    ne_liheap_income_eligible: [true, false]
+    ne_liheap: [280, 0]
+    ne_liheap_cooling: [478, 0]
+
+# Shares with a fraction of a cent. 43,690.77 x 3/4 = 32,768.0775 and 10,949.23 x 3/4 = 8,211.9225
+# make 40,980 exactly. (40,960.11 + 20,914.89) x 4/5 = 49,500, the four-person limit.
+- name: Case 26, prorated wages and interest exactly at the income limit.
+  period: 2027
+  input:
+    people:
+      four_1: {age: 42, immigration_status: UNDOCUMENTED, employment_income: 43_690.77, interest_income: 10_949.23, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      four_2: {age: 41, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      four_3: {age: 15, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      four_4: {age: 12, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      five_1: {age: 42, immigration_status: UNDOCUMENTED, employment_income: 40_960.11, interest_income: 20_914.89, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      five_2: {age: 41, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      five_3: {age: 15, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      five_4: {age: 12, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      five_5: {age: 10, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+    spm_units:
+      spm_unit1: {members: [four_1, four_2, four_3, four_4], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+      spm_unit2: {members: [five_1, five_2, five_3, five_4, five_5], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+    households:
+      household1: {members: [four_1, four_2, four_3, four_4], state_code: NE}
+      household2: {members: [five_1, five_2, five_3, five_4, five_5], state_code: NE}
+  output:
+    ne_liheap_income_eligible: [true, true]
+    ne_liheap: [400, 280]
+
+# 36,000.14 x 0.8 + 9,879.89 = 38,680.002, two tenths of a cent over the 100% row for five.
+# A cent less of Social Security is within the row.
+- name: Case 27, payment income a fraction of a cent over a payment row.
+  period: 2027
+  input:
+    people:
+      over_1: {age: 72, immigration_status: CITIZEN, social_security_retirement: 9_879.89, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      over_2: {age: 42, immigration_status: CITIZEN, employment_income: 36_000.14, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      over_3: {age: 15, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      over_4: {age: 12, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      over_5: {age: 10, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      within_1: {age: 72, immigration_status: CITIZEN, social_security_retirement: 9_879.88, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      within_2: {age: 42, immigration_status: CITIZEN, employment_income: 36_000.14, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      within_3: {age: 15, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      within_4: {age: 12, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      within_5: {age: 10, immigration_status: CITIZEN, ssi: 0, ne_aabd: 0, general_assistance: 0}
+    spm_units:
+      spm_unit1: {members: [over_1, over_2, over_3, over_4, over_5], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+      spm_unit2: {members: [within_1, within_2, within_3, within_4, within_5], heating_type: NATURAL_GAS, gas_expense: 1_200, has_cooling_expense: true, tanf: 0}
+    households:
+      household1: {members: [over_1, over_2, over_3, over_4, over_5], state_code: NE}
+      household2: {members: [within_1, within_2, within_3, within_4, within_5], state_code: NE}
+  output:
+    ne_liheap: [400, 550]
+    ne_liheap_cooling: [525, 595]

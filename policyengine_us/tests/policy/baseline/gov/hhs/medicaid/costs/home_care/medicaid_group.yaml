@@ -1,0 +1,9 @@
+- name: Home care under the institutional eligibility option belongs to the disability group.
+  period: 2026
+  input:
+    state_code: WI
+    age: 10
+    is_medicaid_eligible: true
+    medicaid_category: CHILD_HOME_CARE
+  output:
+    medicaid_group: AGED_DISABLED

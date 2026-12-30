@@ -27,6 +27,7 @@ class ma_charitable_deduction(Variable):
             period,
             parameters,
             tax_unit("positive_agi", period),
+            cash_50_variable="charitable_cash_donations_50_pct_after_state_credits",
             ceiling_all=p.all,
             non_50_pct_cash_add_back=p.non_50_pct_cash_add_back,
         )

@@ -41,3 +41,14 @@
   output:
     # person2's 100 is masked out; only person1's 300 counts
     ks_tanf_countable_unearned_income: 300
+
+- name: Unearned income counts until SSI starts
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    age: {2026: 30}
+    state_code: {2026: KS}
+    receives_ssi: {2026-12: true}
+    tanf_gross_unearned_income: {2026-01: 100, 2026-12: 100}
+  output:
+    ks_tanf_countable_unearned_income: {2026-01: 100, 2026-12: 0}

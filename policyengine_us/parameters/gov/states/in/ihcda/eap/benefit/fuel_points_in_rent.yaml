@@ -1,0 +1,14 @@
+description: Indiana awards fuel points when heat is included in rent if this is true under the Energy Assistance Program.
+values:
+  2019-10-01: false
+  2020-10-01: true
+  2021-10-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Indiana EAP fuel points in rent
+  reference:
+    - title: "Indiana PY2021 EAP Intake and Operations Manual, Sections 4.7, 8.5 and 8.11 #page 29,60,63"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf#page=29
+    - title: Indiana PY2022 EAP Intake and Operations Manual, Section 8.5
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=62

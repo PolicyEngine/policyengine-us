@@ -1,0 +1,13 @@
+description: These regions provide one SNAP allowance for electricity and gas together and one for sewer and trash together.
+values:
+  2010-01-01:
+    - HI
+metadata:
+  unit: list
+  period: year
+  label: Regions with shared SNAP individual utility allowances
+  reference:
+    - title: Hawaii Administrative Rules 17-676-73(a), (b), (i) and (l), pages 48-51
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2019/03/HAR-17-676-INCOME.pdf#page=48
+    - title: Hawaii DHS 1240 (December 2024), question 30
+      href: https://humanservices.hawaii.gov/bessd/files/2025/03/DHS-1240-App-for-Financial-SNAP-Assistance-REV-12-2024-031325.pdf#page=10

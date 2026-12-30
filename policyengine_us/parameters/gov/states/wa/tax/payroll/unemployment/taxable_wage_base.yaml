@@ -9,6 +9,7 @@ values:
   2024-01-01: 68_500
   2025-01-01: 72_800
   2026-01-01: 78_200
+  2027-01-01: 82_000
 
 metadata:
   period: year
@@ -35,3 +36,5 @@ metadata:
       href: https://esd.wa.gov/about-us/news-release/2024/washingtons-average-wage-increases-59-2023
     - title: Washington Employment Security Department, Washington's average wage increased to $95,160 in 2024 (taxable wage base for 2026)
       href: https://esd.wa.gov/about-us/news-release/2025/washingtons-average-wage-increased-95160-2024
+    - title: Washington Employment Security Department, New average annual wage estimates adjust unemployment insurance and paid leave benefits (June 10, 2026; taxable wage base for 2027)
+      href: https://esd.wa.gov/about-us/news-release/2026/new-average-annual-wage-estimates-adjust-unemployment-insurance-and-paid-leave-benefits

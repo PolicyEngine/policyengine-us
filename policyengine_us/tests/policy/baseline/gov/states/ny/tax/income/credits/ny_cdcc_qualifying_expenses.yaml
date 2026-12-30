@@ -232,3 +232,135 @@
     # New York: 4,000 gross wages - 3,500 loss = 500.
     # min(9,000 expenses, 6,000 two-person cap, 500 earned) = 500
     ny_cdcc_qualifying_expenses: 500
+
+- name: Case 13, single parent with business profit.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        self_employment_income: 2_000
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 4_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # min(4,000 care, 3,000 cap, 2,000 profit) = 2,000.
+    ny_cdcc_qualifying_expenses: 2_000
+
+- name: Case 14, single parent with wages only.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 2_000
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 4_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # min(4,000 care, 3,000 cap, 2,000 wages) = 2,000.
+    ny_cdcc_qualifying_expenses: 2_000
+
+- name: Case 15, joint return limited by the self-employed spouse.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 50_000
+      spouse:
+        age: 34
+        self_employment_income: 2_000
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, child]
+        tax_unit_childcare_expenses: 4_000
+    households:
+      household:
+        members: [parent, spouse, child]
+        state_code: NY
+  output:
+    # min(4,000 care, 3,000 cap, 50,000 wages, 2,000 profit) = 2,000.
+    ny_cdcc_qualifying_expenses: 2_000
+
+- name: Case 16, three families in one run, with profit, a partial loss and two self-employed spouses.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1:
+        age: 35
+        self_employment_income: 2_000
+      child_1:
+        age: 4
+      parent_2:
+        age: 35
+        employment_income: 4_000
+        self_employment_income: -3_000
+      child_2:
+        age: 4
+      parent_3:
+        age: 35
+        self_employment_income: 1_500
+      spouse_3:
+        age: 34
+        self_employment_income: 1_600
+      child_3:
+        age: 4
+    marital_units:
+      marital_unit_1:
+        members: [parent_1]
+      marital_unit_2:
+        members: [parent_2]
+      marital_unit_3:
+        members: [parent_3, spouse_3]
+      marital_unit_4:
+        members: [child_1]
+      marital_unit_5:
+        members: [child_2]
+      marital_unit_6:
+        members: [child_3]
+    tax_units:
+      tax_unit_1:
+        members: [parent_1, child_1]
+        tax_unit_childcare_expenses: 4_000
+      tax_unit_2:
+        members: [parent_2, child_2]
+        tax_unit_childcare_expenses: 4_000
+      tax_unit_3:
+        members: [parent_3, spouse_3, child_3]
+        tax_unit_childcare_expenses: 4_000
+    households:
+      household_1:
+        members: [parent_1, child_1]
+        state_code: NY
+      household_2:
+        members: [parent_2, child_2]
+        state_code: NY
+      household_3:
+        members: [parent_3, spouse_3, child_3]
+        state_code: NY
+  output:
+    # Federal: 2,000 * (1 - 0.9235 * 0.153 / 2) = 1,858.70;
+    # 4,000 - 3,000 = 1,000 with no tax on a loss;
+    # 1,500 * (1 - 0.9235 * 0.153 / 2) = 1,394.03.
+    min_head_spouse_earned: [1_858.70, 1_000, 1_394.03]
+    # New York takes no deduction: 2,000; 4,000 - 3,000; the lesser of
+    # 1,500 and 1,600.
+    ny_cdcc_qualifying_expenses: [2_000, 1_000, 1_500]

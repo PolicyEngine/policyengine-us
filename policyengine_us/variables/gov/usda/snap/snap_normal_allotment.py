@@ -6,7 +6,8 @@ class snap_normal_allotment(Variable):
     entity = SPMUnit
     definition_period = MONTH
     documentation = (
-        "Normal SNAP benefit amount, equal to net income minus food contribution"
+        "Regular SNAP benefit: the maximum allotment minus the expected food "
+        "contribution, or the minimum benefit if that is higher"
     )
     label = "SNAP normal allotment"
     reference = "https://uscode.house.gov/us/usc/t7/s2017/#a"

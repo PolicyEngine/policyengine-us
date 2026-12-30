@@ -1,9 +1,9 @@
-description: North Carolina uses this average weekly insured wage to determine the minimum total base-period wages under the Unemployment Insurance program.
+description: North Carolina uses this average weekly insured wage to determine the minimum total wages, in the base period and, for a later benefit year, since the earlier one began, under the Unemployment Insurance program.
 
 # Apply § 96-1(b)(2) to the state QCEW calendar-year totals, excluding
 # federal employment covered by a separate program. Use the preceding
 # calendar year at the August 1 computation date (§ 96-1(b)(7)).
-# DES does not publish the weekly figure, so these values estimate it.
+# No current figure from DES was found, so these values estimate it.
 # NC Commerce LEAD QCEW vintage (the values below):
 # 2024: $329,449,326,924 / 4,818,956 / 52 = $1,314.717.
 # 2025: $346,020,547,105 / 4,860,453 / 52 = $1,369.058.

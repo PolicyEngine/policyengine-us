@@ -15,3 +15,6 @@ class ms_ccpp_short_term_disability_payments(Variable):
     )
     defined_for = StateCode.MS
     reference = "https://www.sos.ms.gov/adminsearch/ACCode/00000340c.pdf#page=29"
+
+    # Preserve exact cents through both monthly and annual input proration.
+    dtype = np.float64

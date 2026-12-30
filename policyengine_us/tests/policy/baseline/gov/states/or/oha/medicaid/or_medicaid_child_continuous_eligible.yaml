@@ -1,0 +1,127 @@
+- name: Case 1, a four-year-old with confirmed Oregon child coverage retains it after an income increase.
+  period: 2026
+  input:
+    state_code: {2025: OR, 2026: OR}
+    age: {2025: 3, 2026: 4}
+    medicaid_category: {2025: YOUNG_CHILD}
+    medicaid_enrolled: {2025: true}
+    medicaid_household_income: 170_000
+    medicaid_household_size: 2
+    takes_up_medicaid_if_eligible: true
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    or_medicaid_child_continuous_eligible: {2026-12: true}
+    medicaid_category: YOUNG_CHILD
+    medicaid_enrolled: true
+    medicaid_coverage_months_if_enrolled: 12
+    medicaid_cost: 12_000
+
+- name: Case 2, a July 2024 certification protects an older child through June 2026.
+  period: 2026
+  input:
+    state_code: OR
+    age: 10
+    or_medicaid_child_certification_month: {2024: 7}
+    medicaid_household_income: 170_000
+    medicaid_household_size: 2
+    takes_up_medicaid_if_eligible: true
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    or_medicaid_child_continuous_eligible: {2026-06: true, 2026-07: false}
+    medicaid_category: OLDER_CHILD
+    medicaid_category_monthly: {2026-06: OLDER_CHILD, 2026-07: NONE}
+    medicaid_coverage_months_if_enrolled: 6
+    medicaid_cost: 6_000
+
+- name: Case 3, protection beyond 24 months includes the sixth birthday month.
+  period: 2026
+  input:
+    state_code: OR
+    age: 6
+    or_medicaid_child_sixth_birthday_month: 5
+    or_medicaid_child_certification_month: {2024: 1}
+  output:
+    or_medicaid_child_continuous_eligible: {2026-05: true, 2026-06: false}
+    or_medicaid_child_continuous_months: 5
+
+- name: Case 4, the two-year minimum extends past the sixth birthday.
+  period: 2026
+  input:
+    state_code: OR
+    age: 6
+    or_medicaid_child_sixth_birthday_month: 5
+    or_medicaid_child_certification_month: {2025: 1}
+  output:
+    or_medicaid_child_continuous_eligible: {2026-12: true}
+    or_medicaid_child_continuous_months: 12
+
+- name: Case 5, an early closure ends prior protection until a new approval.
+  period: 2026
+  input:
+    state_code: OR
+    age: 4
+    or_medicaid_child_certification_month: {2024: 1, 2026: 10}
+    or_medicaid_child_termination_month: 3
+  output:
+    or_medicaid_child_continuous_eligible: {2026-02: true, 2026-03: false, 2026-09: false, 2026-10: true}
+    or_medicaid_child_continuous_months: 5
+
+- name: Case 6, prior enrollment alone does not establish a new two-year period.
+  period: 2026
+  input:
+    state_code: {2025: OR, 2026: OR}
+    age: 9
+    medicaid_category: {2025: OLDER_CHILD}
+    medicaid_enrolled: {2025: true}
+    medicaid_household_income: 170_000
+    medicaid_household_size: 2
+  output:
+    or_medicaid_child_continuous_eligible: {2026-01: false}
+    medicaid_category: NONE
+    is_medicaid_eligible: false
+
+- name: Case 7, an intervening move out of Oregon ends the prior certification.
+  period: 2026
+  input:
+    state_code: {2024: OR, 2025: WA, 2026: OR}
+    age: 4
+    or_medicaid_child_certification_month: {2024: 7}
+  output:
+    or_medicaid_child_continuous_eligible: {2026-01: false}
+    or_medicaid_child_continuous_months: 0
+
+- name: Case 8, one worker offer does not erase an Oregon child's 12 protected months.
+  period: 2026
+  input:
+    state_code: {2025: OR, 2026: OR}
+    age: 18
+    is_ssi_disabled: true
+    is_ssi_recipient_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    medicaid_household_income: 200_000
+    medicaid_household_size: 2
+    medicaid_medically_needy_coverage_months: 0
+    or_medicaid_child_certification_month: {2025: 1}
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-06: true}
+    medicaid_worker_buy_in_earnings: {2026-06: 1_100}
+    medicaid_cost_if_enrolled: 12_000
+    takes_up_medicaid_if_eligible: true
+  output:
+    or_medicaid_child_continuous_eligible: {2026-01: true, 2026-12: true}
+    medicaid_category_monthly: {2026-01: OLDER_CHILD, 2026-06: OLDER_CHILD}
+    medicaid_coverage_months_if_enrolled: 12
+    medicaid_cost: 12_000
+
+- name: Case 9, an Oregon child can switch to a worker purchase after protection expires.
+  period: 2026
+  input:
+    state_code: OR
+    age: 18
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    or_medicaid_child_certification_month: {2024: 7}
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-07: true}
+    medicaid_medically_needy_coverage_months: 0
+  output:
+    or_medicaid_child_continuous_eligible: {2026-06: true, 2026-07: false}
+    medicaid_category_monthly: {2026-06: OLDER_CHILD, 2026-07: WORKING_DISABLED_BUY_IN, 2026-08: NONE}
+    medicaid_coverage_months_if_enrolled: 7

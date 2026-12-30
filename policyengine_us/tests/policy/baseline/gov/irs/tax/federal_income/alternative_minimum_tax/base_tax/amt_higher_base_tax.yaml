@@ -31,3 +31,24 @@
   output:
     # Line 3 = 280,000; 28% of the 40,900 above 239,100.
     amt_higher_base_tax: 11_452
+
+- name: The 2028 28% threshold is the 2027 IRS amount, indexed to the nearest $100
+  # 26 U.S.C. 55(d)(3). 252,500 x 186.74737 / 182.50067 = 258,375.6 -> 258,400.
+  period: 2028
+  input:
+    filing_status: SINGLE
+    amt_income_less_exemptions: 300_000
+  output:
+    # 28% x (300,000 - 258,400)
+    amt_higher_base_tax: 11_648
+
+- name: The 2036 28% threshold keeps nearest $100 rounding
+  # 252,500 x 218.69458 / 182.50067 = 302,576.3 -> 302,600.
+  period: 2036
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    amt_income_less_exemptions: 400_000
+  output:
+    # 28% x (400,000 - 302,600)
+    amt_higher_base_tax: 27_272

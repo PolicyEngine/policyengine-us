@@ -19,5 +19,4 @@ class ny_medicaid_excess_income_monthly_test(Variable):
     )
 
     def formula(person, period, parameters):
-        _, satisfied, _, _ = monthly_account(person, period, parameters)
-        return satisfied
+        return monthly_account(person, period, parameters).satisfied

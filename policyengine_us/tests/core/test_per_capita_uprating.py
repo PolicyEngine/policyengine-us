@@ -1851,11 +1851,10 @@ def test_a_core_tree_replacement_keeps_the_series_a_supplied_input_reads():
 
 def test_construction_and_a_reform_after_it_scan_no_variables(monkeypatch):
     """A reform's inputs are pointed at the per-capita series as they load,
-    so no household construction (which re-applies the structural reform)
-    and no reform applied after it on the shared tree reads every variable's
-    uprating: that scan costs about as much as the construction. A supplied
-    system is scanned once, since its inputs may have loaded where no hook
-    or no series was."""
+    so neither household construction nor a reform applied after it on the
+    shared tree reads every variable's uprating: that scan costs about as much
+    as the construction. A supplied system is scanned once, since its inputs
+    may have loaded where no hook or no series was."""
     tools_module = importlib.import_module("policyengine_us.tools.per_capita_uprating")
     system_module = importlib.import_module("policyengine_us.system")
     real = tools_module.total_uprated_inputs
@@ -4682,20 +4681,24 @@ def test_a_refused_borrower_leaves_its_lenders_parameter_views():
     policy = simulation.tax_benefit_system
     views = system._parameters_at_instant_cache
     assert policy._parameters_at_instant_cache is views
-    system.get_parameters_at_instant(instant("2026-01-01"))
+    # The view is the test's own: core may leave this cache empty on a read.
+    at = instant("1900-01-01")
+    views[at] = object()
     before = dict(views)
-    assert before
 
     class AssignsAnotherTree(Reform):
         def apply(self):
             self.parameters = foreign
 
-    with pytest.raises(ForeignParameterTreeError):
-        simulation.apply_reform(AssignsAnotherTree)
-    assert policy.__dict__["shared_parameters"] is foreign
-    assert policy._parameters_at_instant_cache is not views
-    assert system._parameters_at_instant_cache is views
-    assert views == before
+    try:
+        with pytest.raises(ForeignParameterTreeError):
+            simulation.apply_reform(AssignsAnotherTree)
+        assert policy.__dict__["shared_parameters"] is foreign
+        assert policy._parameters_at_instant_cache is not views
+        assert system._parameters_at_instant_cache is views
+        assert views == before
+    finally:
+        del views[at]
     gc.collect()
 
 

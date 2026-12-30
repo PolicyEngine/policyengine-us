@@ -1,10 +1,26 @@
 """Financial units and monthly tests for state Medicaid Buy-In programs."""
 
 import numpy as np
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_amounts import (
+    worker_value,
+)
 from policyengine_us.model_api import MONTHS_IN_YEAR
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
-from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
-    medicaid_established_spouse_indices,
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_monthly import (
+    current_medicaid_household_income,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_in_parent_household import (
+    household_spouse_indices,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_is_married,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_relatives import (
+    alaska_children,
+    worker_relative_count,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._iowa_family import (
+    iowa_family_members,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
@@ -31,20 +47,37 @@ def student_disregard(person, period, parameters, earned, states):
         period
     ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
     policies = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     applies = (
         ((states == "AZ") & (age < p.age_limit))
         | ((states == "DE") & (age < policies.DE.minor_age))
         | ((states == "UT") & (age < policies.UT.minor_age))
     ) & person("is_full_time_student", period.this_year)
+    west_virginia = states == "WV"
+    if west_virginia.any():
+        # M-WIN §26.6.4.B uses the SSI monthly and annual student limits.
+        year = period.this_year
+        applies |= (
+            west_virginia
+            & (age < p.age_limit)
+            & ~_ssi_is_married(person, year)
+            & ~person("is_household_head", year)
+            & person("wv_medicaid_worker_student", period)
+        )
     if not applies.any():
         return 0
-    prior = sum(
-        np.clip(
-            person("medicaid_worker_buy_in_earnings", period.offset(-i)), 0, p.amount
+    prior = 0
+    for i in range(1, period.start.month):
+        month = period.offset(-i)
+        use = np.clip(
+            worker_value(person, month, parameters, "medicaid_worker_buy_in_earnings"),
+            0,
+            p.amount,
         )
-        for i in range(1, period.start.month)
-    )
+        if west_virginia.any():
+            studying = person("wv_medicaid_worker_student", month)
+            use = np.where(west_virginia & ~studying, 0, use)
+        prior = prior + use
     remaining = np.clip(p.cap - prior, 0, p.amount)
     return np.where(applies, np.minimum(earned, remaining), 0)
 
@@ -57,8 +90,10 @@ def schedules(person, period, parameters):
             yield code, states == code, policies[code]
 
 
-def spouse_info(person, year):
-    spouse = medicaid_established_spouse_indices(person, year)
+def spouse_info(person, period):
+    spouse = household_spouse_indices(person, period.this_year)
+    # PA ends spousal deeming in the month after a care-home separation.
+    spouse = np.where(person("pa_ssp_spouse_is_individual", period), -1, spouse)
     return spouse, spouse >= 0
 
 
@@ -68,13 +103,16 @@ def spouse_value(values, spouse):
 
 def unit_size(person, period, state, married):
     size = np.ones(person.count, dtype=int)
+    if (state == "KS").any():
+        # KEESM 7430(4) uses the same plan as 2664.5 for the income screen.
+        plan = person("ks_medicaid_worker_premium_plan_size", period)
+        size = np.where(state == "KS", plan, size)
     couple = np.isin(
         state,
         [
             "DE",
             "FL",
             "ID",
-            "KS",
             "LA",
             "MD",
             "ME",
@@ -87,9 +125,117 @@ def unit_size(person, period, state, married):
             "VT",
         ],
     )
-    household = np.isin(state, ["AK", "GA", "IA", "ND", "NE", "SC", "UT", "WI"])
+    if (state == "IA").any():
+        size = np.where(
+            state == "IA", person("ia_medicaid_worker_family_size", period), size
+        )
+    if (state == "AK").any():
+        spouse, _ = spouse_info(person, period)
+        count = 1 + married
+        for _, included in alaska_children(person, period, spouse):
+            count += included
+        size = np.where(state == "AK", count, size)
+    if (state == "ND").any():
+        elected = person("nd_medicaid_worker_unit_size", period)
+        size = np.where(state == "ND", np.maximum(elected, 1 + married), size)
+    household = np.isin(state, ["GA", "NE", "SC", "UT", "WI"])
     return np.where(
         household, np.maximum(person.family.nb_persons(), 1), size + (couple & married)
+    )
+
+
+def kansas_wages(person, period, parameters, earned, married):
+    # KEESM 6410 exempts schoolchildren and qualifying disabled students.
+    # Monthly regular attendance can cover part-time college or training.
+    year = period.this_year
+    p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.KS
+    age = person("age_in_month", period)
+    school_child = (
+        (age < p.minor_age)
+        & ~married
+        & (person("is_in_k12_school", year) | person("is_in_secondary_school", year))
+    )
+    regular = person("medicaid_ltss_is_ssi_regularly_attending_student", period)
+    explicit = person(
+        "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker", period
+    )
+    attends = regular | (~explicit & person("is_full_time_student", year))
+    disabled = (
+        person("meets_ssi_disability_criteria", year)
+        | person("is_blind", year)
+        | (person("social_security_disability", period) > 0)
+    )
+    student = disabled & attends & (age < p.student_age_limit)
+    return np.where(school_child | student, 0, earned)
+
+
+def kansas_plan(person, period, parameters, married):
+    # KEESM 2664.1 and 4311. An unmarried minor ordinarily shares a
+    # plan with resident parents. LTC and HCBS recipients have separate plans.
+    year = period.this_year
+    p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.KS
+    minor = (person("age_in_month", period) < p.minor_age) & ~married
+    separate = person("receives_medicaid_long_term_care_services", year) | person(
+        "is_in_medicaid_facility", period
+    )
+    return minor & ~separate, ~separate
+
+
+def worker_income_size(person, period, parameters, states, spouse, married):
+    size = unit_size(person, period, states, married)
+    if (states == "VA").any():
+        # M0320.400 D. Only include an ABD spouse with evidence of
+        # coverage or a concurrent application. Renewals use one person.
+        year = period.this_year
+        aged = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        abd = (
+            (person("age_in_month", period) >= aged)
+            | person("meets_ssi_disability_criteria", year)
+            | person("is_blind", year)
+            | (person("social_security_disability", period) > 0)
+        )
+        ongoing = person("medicaid_worker_buy_in_continuing", period)
+        review = person("medicaid_community_engagement_review", period)
+        participating = (
+            person("receives_medicaid", year)
+            | ongoing
+            | (review == review.possible_values.APPLICATION)
+        )
+        couple = ~ongoing & married & (abd & participating)[spouse]
+        size = np.where(states == "VA", 1 + couple, size)
+    return size
+
+
+def delaware_spouse_budget(person, period, parameters, spouse, p):
+    # DSSM 17908 and 17910 substitute the MWD limits in 20 CFR 416.1163.
+    # Allocate to ineligible children first, from unearned income then wages.
+    applying = person("de_medicaid_worker_applying", period)
+    partner = spouse_value(applying, spouse) > 0
+    earned = np.maximum(
+        worker_value(person, period, parameters, "medicaid_worker_buy_in_earnings"), 0
+    )
+    other = np.maximum(
+        worker_value(
+            person, period, parameters, "medicaid_worker_buy_in_unearned_income"
+        ),
+        0,
+    )
+    children = person("is_ssi_ineligible_child", period) & ~applying
+    children &= ~person("ssi_receives_public_income_maintenance", period)
+    individual, couple = p.income_dollars
+    difference = couple - individual
+    allocations = person.family.sum(
+        children * np.maximum(difference - earned - other, 0)
+    )
+    wages = spouse_value(earned, spouse)
+    unearned = spouse_value(other, spouse)
+    net = np.maximum(wages - np.maximum(allocations - unearned, 0), 0)
+    remaining = np.maximum(unearned - allocations, 0)
+    deem = net + remaining > difference
+    return (
+        partner | deem,
+        np.where(partner, wages, np.where(deem, net, 0)),
+        np.where(~partner & deem, remaining, 0),
     )
 
 
@@ -99,12 +245,55 @@ def poverty(size, code, p, period, parameters):
     return fpg(size, group, period, parameters, year_lag=lag) / MONTHS_IN_YEAR
 
 
+def ohio_eligible_except_income(person, period, parameters, earned):
+    """Eligibility excluding income, shared with the annual earnings ledger."""
+    p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.OH
+    year = period.this_year
+    age = person("age_in_month", period)
+    disabled = (
+        person("meets_ssi_disability_criteria", year)
+        | person("is_blind", year)
+        | (person("social_security_disability", period) > 0)
+    )
+    approved = person("medicaid_worker_buy_in_work_extension_applies", period)
+    improved = person("medicaid_worker_buy_in_medically_improved", period)
+    hours = worker_value(person, period, parameters, "medicaid_worker_buy_in_hours")
+    wage = parameters(period).gov.dol.minimum_wage
+    work = (hours >= p.improved_hours) & (earned >= hours * wage)
+    group = np.where(
+        improved,
+        (age < p.senior_age) & (work | approved),
+        disabled & ((earned > 0) | approved),
+    )
+    assets = worker_value(
+        person, period, parameters, "medicaid_worker_buy_in_resources"
+    )
+    return group & (age >= p.min_age) & (assets <= p.resources[0])
+
+
+def wisconsin_guideline(person, size, period, parameters):
+    prior = person("wi_medicaid_worker_prior_fpl", period)
+    current = fpg(size, "CONTIGUOUS_US", period, parameters)
+    if prior.any():
+        old = fpg(size, "CONTIGUOUS_US", period, parameters, year_lag=1)
+        current = np.where(prior, old, current)
+    return current / MONTHS_IN_YEAR
+
+
+def wisconsin_cola(person, period, other):
+    # MEH §§26.4.2 and 26.5.1 apply the same exclusion only after
+    # Wisconsin has tested gross income for a premium.
+    prior = person("wi_medicaid_worker_prior_fpl", period)
+    cola = person("medicaid_worker_buy_in_social_security_cola", period)
+    return np.where(prior, np.clip(cola, 0, other), 0)
+
+
 def net_income(person, period, parameters, earned, unearned):
     blind = person("is_blind", period.this_year)
     irwe = person("medicaid_ltss_impairment_related_work_expenses", period)
     bwe = person("medicaid_ltss_blind_work_expenses", period)
     deduct_after = np.isin(
-        person.household("state_code_str", period.this_year), ["NM", "NV"]
+        person.household("state_code_str", period.this_year), ["NM", "NV", "OR"]
     )
     return _apply_ssi_exclusions_monthly(
         earned,
@@ -118,34 +307,126 @@ def net_income(person, period, parameters, earned, unearned):
     )
 
 
+def michigan_ftw_unearned_income(person, period, unearned):
+    # BEM 174 excludes unemployment compensation at entry and renewal.
+    return np.maximum(unearned - person("total_unemployment_compensation", period), 0)
+
+
+def kentucky_income(period, parameters, current, source, irregular):
+    """KY-25-0001 §B.2. Average actual receipts including zero months."""
+    if not irregular.any():
+        return current
+    p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.KY
+    months = p.irregular_income_months
+    receipts = sum(
+        np.maximum(source(period.offset(-i)), 0) for i in range(1, months + 1)
+    )
+    return np.where(irregular, receipts / months, current)
+
+
+def kentucky_unearned(person, period, parameters, other):
+    return kentucky_income(
+        period,
+        parameters,
+        other,
+        lambda month: worker_value(
+            person, month, parameters, "medicaid_worker_buy_in_unearned_income"
+        ),
+        person("ky_medicaid_worker_irregular_unearned_income", period),
+    )
+
+
 def countable(person, period, parameters):
     year = period.this_year
     state = person.household("state_code_str", year)
-    spouse, married = spouse_info(person, year)
-    earned = np.maximum(person("medicaid_worker_buy_in_earnings", period), 0)
-    other = np.maximum(person("medicaid_worker_buy_in_unearned_income", period), 0)
+    spouse, married = spouse_info(person, period)
+    earned = np.maximum(
+        worker_value(person, period, parameters, "medicaid_worker_buy_in_earnings"), 0
+    )
+    other = np.maximum(
+        worker_value(
+            person, period, parameters, "medicaid_worker_buy_in_unearned_income"
+        ),
+        0,
+    )
+    if (state == "KS").any():
+        earned = np.where(
+            state == "KS",
+            kansas_wages(person, period, parameters, earned, married),
+            earned,
+        )
     spouse_wages = spouse_value(earned, spouse)
     spouse_other = spouse_value(other, spouse)
     combine = (
-        (unit_size(person, period, state, married) > 1) & married & (state != "GA")
+        (
+            (worker_income_size(person, period, parameters, state, spouse, married) > 1)
+            | np.isin(state, ["WI", "UT"])
+        )
+        & married
+        & ~np.isin(state, ["GA", "VA"])
     )
     disregard = student_disregard(person, period, parameters, earned, state)
     wages = earned - disregard + np.where(combine, spouse_wages, 0)
     unearned = other + np.where(combine, spouse_other, 0)
+    if (state == "KS").any():
+        minor, included = kansas_plan(person, period, parameters, married)
+        minor = minor & (state == "KS")
+        # KEESM 6100, 6410 and 7241. Pool income before taking the plan's
+        # exclusions. Do not deem a stepparent through a spouse link.
+        parental = parent_amount(person, year, included * earned)
+        wages = wages + np.where(minor, parental, 0)
+        parental_other = parent_amount(person, year, included * other)
+        unearned = unearned + np.where(minor, parental_other, 0)
+    if (state == "AK").any():
+        for member, included in alaska_children(person, period, spouse):
+            wages = wages + np.where((state == "AK") & included, earned[member], 0)
+            unearned = unearned + np.where((state == "AK") & included, other[member], 0)
+    if (state == "IA").any():
+        # 441 IAC 75.6(6)"a"(3). Apply the SSI exclusions once to family
+        # totals. Premiums still use only the applicant's gross income.
+        ia_wages = np.zeros(person.count)
+        ia_other = np.zeros(person.count)
+        for member, included in iowa_family_members(person, period, parameters, spouse):
+            ia_wages += np.where(included, earned[member], 0)
+            ia_other += np.where(included, other[member], 0)
+        wages = np.where(state == "IA", ia_wages, wages)
+        unearned = np.where(state == "IA", ia_other, unearned)
+    if (state == "KY").any():
+        # The employment check still uses this month's actual earnings.
+        wages = kentucky_income(
+            period,
+            parameters,
+            wages,
+            lambda month: worker_value(
+                person, month, parameters, "medicaid_worker_buy_in_earnings"
+            ),
+            person("ky_medicaid_worker_irregular_earnings", period),
+        )
+        unearned = kentucky_unearned(person, period, parameters, unearned)
     if (state == "UT").any():
         ut = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.UT
-        minor = (state == "UT") & (person("monthly_age", period) < ut.minor_age)
+        minor = (state == "UT") & (person("age_in_month", period) < ut.minor_age)
         wages = wages + np.where(minor, parent_amount(person, year, earned), 0)
         unearned = unearned + np.where(minor, parent_amount(person, year, other), 0)
     unearned = np.where(np.isin(state, ["AZ", "OR", "NM"]), 0, unearned)
-    unearned = np.where(state == "DE", spouse_other, unearned)
+    if (state == "DE").any():
+        p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.DE
+        _, partner_wages, partner_other = delaware_spouse_budget(
+            person, period, parameters, spouse, p
+        )
+        parent_income = person("de_medicaid_worker_deemed_parent_income", period)
+        wages = np.where(state == "DE", earned - disregard + partner_wages, wages)
+        unearned = np.where(state == "DE", partner_other, unearned)
     if (state == "MI").any():
         unearned = np.where(
             state == "MI",
-            np.maximum(unearned - person("total_unemployment_compensation", period), 0),
+            michigan_ftw_unearned_income(person, period, unearned),
             unearned,
         )
     income = net_income(person, period, parameters, wages, unearned)
+    if (state == "DE").any():
+        # Parent income remains after the child's MWD unearned exclusion.
+        income = np.where(state == "DE", income + parent_income, income)
     for code, mask, p in schedules(person, period, parameters):
         if code in ("FL", "KY", "MN", "WA"):
             income = np.where(mask, wages + unearned, income)
@@ -165,9 +446,14 @@ def countable(person, period, parameters):
                 0,
             )
             additional = np.where(costs > p.medical_threshold, costs, 0)
-            income = np.where(
-                mask, adjusted + unearned - exclusions.general - additional, income
+            cola = wisconsin_cola(person, period, other)
+            special = person("wi_medicaid_worker_special_disregard", period)
+            deductions = (
+                exclusions.general
+                + additional
+                + np.minimum(cola + np.maximum(special, 0), other)
             )
+            income = np.where(mask, adjusted + unearned - deductions, income)
         elif code == "CT":
             income = np.where(
                 mask, person("medicaid_adjusted_gross_income_person", period), income
@@ -176,7 +462,9 @@ def countable(person, period, parameters):
             income = np.where(
                 mask,
                 np.floor(income)
-                - person("oh_medicaid_worker_earnings_exclusion", period),
+                - worker_value(
+                    person, period, parameters, "oh_medicaid_worker_earnings_exclusion"
+                ),
                 income,
             )
         elif code == "MO":
@@ -202,7 +490,7 @@ def countable(person, period, parameters):
             )
             income = np.where(mask, allocated, income)
         elif code == "RI":
-            senior = person("monthly_age", period) >= p.senior_age
+            senior = person("age_in_month", period) >= p.senior_age
             income = np.where(
                 mask & senior,
                 net_income(person, period, parameters, wages, 0 * unearned),
@@ -213,12 +501,14 @@ def countable(person, period, parameters):
     )
 
 
-def eligible(person, period, parameters):
+def eligible(person, period, parameters, candidates=None):
     year = period.this_year
     states = person.household("state_code_str", year)
     result = np.zeros(person.count, dtype=bool)
-    earned = np.maximum(person("medicaid_worker_buy_in_earnings", period), 0)
-    age = person("monthly_age", period)
+    earned = np.maximum(
+        worker_value(person, period, parameters, "medicaid_worker_buy_in_earnings"), 0
+    )
+    age = person("age_in_month", period)
     disabled = (
         person("meets_ssi_disability_criteria", year)
         | person("is_blind", year)
@@ -226,28 +516,46 @@ def eligible(person, period, parameters):
     )
     improved = person("medicaid_worker_buy_in_medically_improved", period)
     working = np.where(
-        np.isin(states, ["AZ", "MT", "UT"]),
-        person("medicaid_worker_buy_in_working", period),
+        np.isin(states, ["AZ", "IN", "MN", "MT", "UT", "VA", "WI"]),
+        worker_value(person, period, parameters, "medicaid_worker_buy_in_working"),
         earned > 0,
     )
-    extension = person("medicaid_worker_buy_in_work_extension", period) & np.isin(
-        states, ["KS", "MD", "MN", "NC", "NV", "OH", "RI", "WA"]
-    )
+    # NMAC 8.243.400.9(B) and .10(C)(2) provide an alternative
+    # attachment to the workforce while waiting for Medicare.
+    medigap = (states == "NM") & person("nm_medicaid_worker_medigap", period)
+    working = working | medigap
+    extension = person("medicaid_worker_buy_in_work_extension_applies", period)
     if (
         not (working | extension | (states == "MA")).any()
         or not (disabled | improved | (states == "MT")).any()
     ):
         return result
-    other = np.maximum(person("medicaid_worker_buy_in_unearned_income", period), 0)
-    spouse, married = spouse_info(person, year)
-    size = unit_size(person, period, states, married)
-    hours = person("medicaid_worker_buy_in_hours", period)
+    other = np.maximum(
+        worker_value(
+            person, period, parameters, "medicaid_worker_buy_in_unearned_income"
+        ),
+        0,
+    )
+    spouse, married = spouse_info(person, period)
+    size = worker_income_size(person, period, parameters, states, spouse, married)
+    hours = worker_value(person, period, parameters, "medicaid_worker_buy_in_hours")
+    relative_test = np.isin(states, ["UT", "WI"])
+    if relative_test.any():
+        size = np.where(
+            relative_test,
+            worker_relative_count(person, period, parameters, states, spouse),
+            size,
+        )
     wage = parameters(period).gov.dol.minimum_wage
     ssi = parameters(period).gov.ssa.ssi
     general = ssi.income.exclusions.general
     fbr = ssi.amount.individual
-    income = person("medicaid_worker_buy_in_countable_income", period)
-    own_assets = np.maximum(person("medicaid_worker_buy_in_resources", period), 0)
+    income = worker_value(
+        person, period, parameters, "medicaid_worker_buy_in_countable_income"
+    )
+    own_assets = np.maximum(
+        worker_value(person, period, parameters, "medicaid_worker_buy_in_resources"), 0
+    )
     if (states == "GA").any():
         account = person("ga_medicaid_worker_approved_account", period)
         exclusion = parameters(
@@ -284,12 +592,20 @@ def eligible(person, period, parameters):
         own_assets,
         shared,
     )
-    ongoing = person("medicaid_worker_buy_in_continuing", period)
+    # An approved Michigan interruption establishes prior FTW participation.
+    ongoing = person("medicaid_worker_buy_in_continuing", period) | (
+        (states == "MI") & extension
+    )
     for code, mask, p in schedules(person, period, parameters):
+        # Part B needs only the states with a qualifying worker group.
+        # Unrelated programs (e.g. Massachusetts CommonHealth) can depend
+        # on filing status, which can depend on net Part B payments.
+        if candidates is not None and not (candidates & mask).any():
+            continue
         qualifies = mask & disabled & (working | extension)
         # Some states require an earnings equivalent. Others separately
         # test hours actually worked and the hourly wage.
-        if code in ("AZ", "CT", "KS", "MO", "NC", "NE", "OH", "PA", "WA"):
+        if code in ("AZ", "CT", "KS", "MO", "NC", "NE", "PA", "WA"):
             if code in ("AZ", "CT", "NC"):
                 hours_required = (
                     p.improved_hours_at_min_wage
@@ -303,13 +619,30 @@ def eligible(person, period, parameters):
                     if code == "NE"
                     else hours >= p.improved_hours
                 )
-                minimum = p.minimum_wage if code == "WA" else wage
-                meets_work = enough_hours & (earned >= hours * minimum)
+                if code == "WA":
+                    # WAC 182-511-1200(3). A higher local hourly rate
+                    # depends on the job, not the applicant's address.
+                    local = person("wa_hwd_local_minimum_wage", period)
+                    minimum = np.maximum(p.minimum_wage, local)
+                    # A wage exactly at the floor passes, even with the
+                    # floating-point approximation of a rate in cents.
+                    required = np.round(hours * minimum, 2)
+                else:
+                    required = hours * wage
+                meets_work = enough_hours & (earned >= required)
             improved_test = meets_work | extension
-            if code in ("WA", "CT", "OH"):
-                limit = p.senior_age if code == "OH" else p.improved_age_limit
-                improved_test = improved_test & (age < limit)
+            if code in ("WA", "CT"):
+                improved_test = improved_test & (age < p.improved_age_limit)
             qualifies = np.where(improved, mask & improved_test, qualifies)
+        if code == "OH":
+            qualifies = mask & ohio_eligible_except_income(
+                person, period, parameters, earned
+            )
+        if code == "WV":
+            # M-WIN §§26.2.4 and 26.11.2. Require competitive pay for
+            # reported hours, except during an approved interruption.
+            qualifies = qualifies & ((earned >= hours * wage) | extension)
+            protected_income = person("wv_medicaid_worker_between_reviews", period)
         if code == "MT":
             qualifies = mask & (disabled | (age >= p.age_without_disability)) & working
         if code == "MA":
@@ -320,6 +653,14 @@ def eligible(person, period, parameters):
             qualifies = (
                 mask & disabled & ((earned > 0) | (spouse_value(earned, spouse) > 0))
             )
+        if code == "IN":
+            # 405 IAC 2-9-5(a)-(c). Both groups must exceed the earned
+            # income disregard. After medical improvement, the worker also
+            # needs the earnings equivalent of 40 minimum-wage hours.
+            basic_work = working & (earned > ssi.income.exclusions.earned)
+            improved_minimum = earned >= wage * p.minimum_wage_multiplier
+            meets_work = basic_work & (~improved | improved_minimum)
+            qualifies = mask & (disabled | improved) & (meets_work | extension)
         if "min_age" in p:
             qualifies = qualifies & (age >= p.min_age)
         if "max_age" in p and p.max_age is not None:
@@ -328,21 +669,36 @@ def eligible(person, period, parameters):
                 birthday = person("ks_medicaid_worker_turns_65_while_enrolled", period)
                 in_age = in_age | (birthday & (np.floor(age) == p.max_age + 1))
             qualifies = qualifies & in_age
+        if code == "UT":
+            # Utah Medicaid Policy Manual §314.A.2–3. Neither a low wage
+            # nor the MWI-specific resource budget proves ordinary coverage.
+            qualifies = qualifies & ~person(
+                "ut_medicaid_worker_regular_coverage", period
+            )
         if code in ("KS", "MD", "MT"):
             qualifies = qualifies & ~person("is_in_medicaid_facility", period)
+        if code == "MD":
+            # COMAR 10.09.41.03B(4)(b)(ii) also excludes inmates of
+            # public institutions, even if the applicant receives wages.
+            qualifies = qualifies & ~person("is_incarcerated", period)
         if not qualifies.any():
             continue
-        poverty_line = poverty(size, code, p, period, parameters)
-        if "resources" in p or code == "RI":
+        poverty_line = (
+            wisconsin_guideline(person, size, period, parameters)
+            if code == "WI"
+            else poverty(size, code, p, period, parameters)
+        )
+        if ("resources" in p and code != "OH") or code == "RI":
             one, two = p.senior_assets if code == "RI" else p.resources
             cap = np.where(married, two, one)
-            if code == "GA":
+            if code in ("GA", "ND"):
                 cap = np.where(
                     size > 1, two + p.assets_additional * np.maximum(size - 2, 0), one
                 )
             if code == "ND":
                 cap = (
-                    cap
+                    np.where(size > 1, two, one)
+                    + p.additional_member_assets * np.maximum(size - 2, 0)
                     + spouse_value(
                         person("medicaid_worker_buy_in_continuing", period), spouse
                     )
@@ -350,8 +706,12 @@ def eligible(person, period, parameters):
                 )
             tested = assets
             if code == "VA":
-                tested = np.where(ongoing, own_assets, assets)
+                deemed = person("va_medicaid_worker_deemed_parent_resources", period)
+                tested = np.where(ongoing, own_assets, assets + np.maximum(deemed, 0))
                 cap = np.where(ongoing, one, cap)
+            if code == "KY":
+                assessed = person("ky_medicaid_worker_application_resources", period)
+                tested = np.where(ongoing, np.minimum(tested, assessed), tested)
             if code == "MI":
                 cap = np.where(ongoing, p.continuing_resources, cap)
             meets_assets = (
@@ -370,13 +730,15 @@ def eligible(person, period, parameters):
             qualifies = qualifies & meets_assets
         if "income_fpl" in p:
             limit = poverty_line * p.income_fpl
-            if code in ("IN", "ND", "UT"):
+            if code in ("IN", "ND", "OH", "OR", "SC", "UT"):
                 limit = np.ceil(np.round(limit, 6))
             test = (
                 (income < limit)
                 if "strict_income" in p and p.strict_income
                 else (income <= limit)
             )
+            if code == "WV":
+                test = test | protected_income
             if code == "MO":
                 # The additional exclusion is limited to the worker's earnings.
                 gap = poverty_line * (p.pre_exclusion_fpl - p.income_fpl)
@@ -396,9 +758,10 @@ def eligible(person, period, parameters):
                 )
                 test = test | wjs
             if code == "MI":
+                unearned = michigan_ftw_unearned_income(person, period, other)
                 test = np.where(
                     ongoing,
-                    np.maximum(other - general, 0)
+                    np.maximum(unearned - general, 0)
                     <= poverty_line * p.ongoing_unearned_fpl,
                     test,
                 )
@@ -411,18 +774,36 @@ def eligible(person, period, parameters):
             standards = (
                 np.asarray(p.income_fbr) * fbr if code == "FL" else p.income_dollars
             )
-            cap = np.where(size > 1, standards[1], standards[0])
+            couple = size > 1
+            if code == "DE":
+                couple, _, _ = delaware_spouse_budget(
+                    person, period, parameters, spouse, p
+                )
+            cap = np.where(couple, standards[1], standards[0])
             test = (
                 income < cap
                 if "strict_income" in p and p.strict_income
                 else income <= cap
             )
             if code == "VA":
+                # M0320.400 D.1 and D.3. At entry, compare both ABD
+                # applicants' countable amounts to the couple standard.
+                # The worker's own test applies at renewal.
+                applicant = person("va_medicaid_worker_abd_applicant", period)
+                joint = (spouse_value(applicant, spouse) > 0) | (size > 1)
+                joint_income = income + spouse_value(income, spouse)
+                test = np.where(joint, joint_income <= standards[1], test)
                 renewal = (np.maximum(other - general, 0) <= cap) & (
                     np.maximum(income - np.maximum(other - general, 0), 0)
                     <= p.ongoing_earned_dollars
                 )
-                test = np.where(ongoing, renewal, test) & person(
+                # M0320.400 G. No retroactive MEDICAID WORKS. A verified
+                # prospective start on day one can qualify that same month.
+                month_start = np.datetime64(period.start.date)
+                ready = person("va_medicaid_worker_nonwork_conditions_date", period)
+                job_start = person("va_medicaid_worker_job_start_date", period)
+                entry = test & (month_start > ready) & (month_start >= job_start)
+                test = np.where(ongoing, renewal, entry) & person(
                     "va_medicaid_worker_win_account", period
                 )
             qualifies = qualifies & test
@@ -440,7 +821,7 @@ def eligible(person, period, parameters):
         if code == "MA":
             senior = age >= p.senior_age
             history = person("ma_commonhealth_consecutive_years", period)
-            working = (earned > 0) & (
+            ma_working = (earned > 0) & (
                 (hours >= p.hours)
                 | (
                     person("ma_medicaid_worker_prior_hours", period)
@@ -453,17 +834,15 @@ def eligible(person, period, parameters):
                 np.where(age >= p.adult_age, p.adult_fpl, p.young_adult_fpl),
             )
             n = person("medicaid_household_size", year)
-            household = person("medicaid_household_income_monthly", period)
+            household = current_medicaid_household_income(person, period)
             above_standard = (
                 household > poverty(n, code, p, period, parameters) * standard_rate
             )
             qualifies = (
                 qualifies
                 & above_standard
-                & (~senior | working | (history >= p.continuation_years))
+                & (~senior | ma_working | (history >= p.continuation_years))
             )
-        if code == "IN":
-            qualifies = qualifies & (earned >= wage * p.minimum_wage_multiplier)
         if code == "NC":
             # G.S. 108A-66.1(c)(4) requires more than the SSI earnings
             # disregard. With no reported hours, use verified wages.
@@ -476,7 +855,9 @@ def eligible(person, period, parameters):
         if code == "KS":
             costs = person("medicaid_ltss_impairment_related_work_expenses", period)
             blind_costs = person("medicaid_ltss_blind_work_expenses", period)
-            net = earned - np.maximum(costs, 0) - np.maximum(blind_costs, 0)
+            # KEESM 2664.3 allows exempt earnings only for the hourly test.
+            nonexempt = kansas_wages(person, period, parameters, earned, married)
+            net = nonexempt - np.maximum(costs, 0) - np.maximum(blind_costs, 0)
             enough = net > p.min_earned if p.strict_min_earned else net >= p.min_earned
             self_employed = person("is_self_employed", year) | (
                 person("self_employment_income", period) > 0
@@ -485,7 +866,9 @@ def eligible(person, period, parameters):
                 extension | (enough & (self_employed | (earned >= hours * wage)))
             )
         if code == "MN":
-            average = person("mn_medicaid_worker_average_earnings", period)
+            average = worker_value(
+                person, period, parameters, "mn_medicaid_worker_average_earnings"
+            )
             enough = (
                 average > p.min_earned
                 if p.strict_min_earned
@@ -493,10 +876,10 @@ def eligible(person, period, parameters):
             )
             qualifies = qualifies & (enough | extension)
         if code == "NM":
-            qualifies = qualifies & (
-                person("nm_medicaid_worker_quarter_earnings", period)
-                >= p.min_earned_quarter
+            quarter = worker_value(
+                person, period, parameters, "nm_medicaid_worker_quarter_earnings"
             )
+            qualifies = qualifies & (medigap | (quarter >= p.min_earned_quarter))
         if code == "NV":
             qualifies = qualifies & (earned < poverty_line * p.gross_earned_fpl)
         if code == "KY":
@@ -544,12 +927,20 @@ def eligible(person, period, parameters):
             )
         if code in ("AR", "WV", "SD", "WY", "KY", "GA"):
             factor = p.unearned_ssi_rate if code in ("SD", "WY") else p.unearned_fbr
-            net = np.maximum(other - general, 0)
-            qualifies = qualifies & (
+            source = (
+                kentucky_unearned(person, period, parameters, other)
+                if code == "KY"
+                else other
+            )
+            net = np.maximum(source - general, 0)
+            passes = (
                 (net < fbr * factor)
                 if "strict_unearned" in p and p.strict_unearned
                 else (net <= fbr * factor)
             )
+            if code == "WV":
+                passes = passes | protected_income
+            qualifies = qualifies & passes
         if code in ("ME", "NC", "SC"):
             unearned = other + spouse_value(other, spouse) if code == "ME" else other
             basis = (
@@ -565,7 +956,16 @@ def eligible(person, period, parameters):
             unearned = np.maximum(
                 other
                 - person("social_security_disability", period)
-                - person("veterans_benefits", period)
+                - np.clip(
+                    person("vt_medicaid_worker_converted_ssdi", period),
+                    0,
+                    np.maximum(person("social_security_retirement", period), 0),
+                )
+                - np.clip(
+                    person("vt_medicaid_worker_veterans_disability", period),
+                    0,
+                    np.maximum(person("veterans_benefits", period), 0),
+                )
                 - general,
                 0,
             )

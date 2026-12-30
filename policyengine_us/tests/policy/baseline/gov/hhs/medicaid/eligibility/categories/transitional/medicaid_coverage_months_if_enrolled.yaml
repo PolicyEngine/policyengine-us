@@ -1,0 +1,28 @@
+# 42 CFR 435.831. A spenddown in a month already covered by a family
+# extension cannot increase total covered months or annualized costs.
+- name: January spenddown overlaps the family extension while July adds a new month.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    age: [35, 35]
+    medicaid_category: [MEDICALLY_NEEDY, MEDICALLY_NEEDY]
+    medicaid_enrolled: [true, true]
+    medicaid_cost_if_enrolled: [12000, 12000]
+    medicaid_transitional_coverage_months: [6, 6]
+    ny_medicaid_family_medically_needy_eligible:
+      2026-01: [true, false]
+      2026-02: [false, false]
+      2026-03: [false, false]
+      2026-04: [false, false]
+      2026-05: [false, false]
+      2026-06: [false, false]
+      2026-07: [false, true]
+      2026-08: [false, false]
+      2026-09: [false, false]
+      2026-10: [false, false]
+      2026-11: [false, false]
+      2026-12: [false, false]
+  output:
+    medicaid_medically_needy_coverage_months: [0, 1]
+    medicaid_coverage_months_if_enrolled: [6, 7]
+    medicaid_cost: [6000, 7000]

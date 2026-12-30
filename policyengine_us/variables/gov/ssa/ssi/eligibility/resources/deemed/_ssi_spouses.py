@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     _parent_indices,
-    co_resident_parent_indices,
     group_member_indices,
     tax_unit_parent_indices,
 )
@@ -68,9 +67,32 @@ def _ssi_established_spouse_indices(person, period, first, second):
 
 
 def _ssi_spouse_index(person, period):
-    """The row of each person's co-resident spouse, or -1."""
-    first, second = co_resident_parent_indices(person, period)
-    return _ssi_established_spouse_indices(person, period, first, second)
+    """Use the cached yearly spouse row, excluding monthly separations."""
+    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    if period.unit == MONTH:
+        spouse = where(_ssi_spouses_separated(person, period), -1, spouse)
+    return spouse
+
+
+def _ssi_spouses_separated(person, period):
+    """Whether SSI treats the household's spouses as separate for the month.
+
+    Placement in Pennsylvania personal care separates them. So does a month
+    in which a public institution bars one of them from SSI: that spouse is
+    neither an eligible spouse nor a member of the other's household
+    (20 CFR 416.1801(c)).
+    """
+    barred = person("ssi_public_institution_exclusion_applies", period)
+    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    spouse_barred = (spouse >= 0) & barred[np.maximum(spouse, 0)]
+    return person("pa_ssp_personal_care_separation", period) | barred | spouse_barred
+
+
+def _ssi_monthly_joint_claim(person, period):
+    """Apply the month's separation status to the household's joint claim."""
+    return person("ssi_claim_is_joint", period) & ~_ssi_spouses_separated(
+        person, period
+    )
 
 
 def _ssi_eligible_apart_from_means(person, period):
@@ -99,7 +121,7 @@ def _ssi_resource_couple(person, period):
     """
     eligible = _ssi_eligible_apart_from_means(person, period)
     spouse = np.maximum(_ssi_spouse_index(person, period), 0)
-    return person("ssi_claim_is_joint", period) & eligible & eligible[spouse]
+    return _ssi_monthly_joint_claim(person, period) & eligible & eligible[spouse]
 
 
 def _ssi_couple_total(person, period, values):
@@ -113,6 +135,8 @@ def _ssi_couple_total(person, period, values):
     the same way.
     """
     values = np.asarray(values, dtype=float)
+    if not np.any(values):
+        return values
     spouse = _ssi_spouse_index(person, period)
     return values + where(spouse >= 0, values[np.maximum(spouse, 0)], 0)
 
@@ -131,8 +155,29 @@ def _ssi_couple_income(person, period, variable):
     """
     couple_computation = person("ssi_couple_computation_applies", period)
     income = person(variable, period)
+    if not np.any(income) or not np.any(couple_computation):
+        return income
     spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
     return income + where(couple_computation, income[spouse], 0)
+
+
+def _ssi_couple_larger(person, period, values):
+    """The larger of the two spouses' values, for an eligible couple.
+
+    In-kind support and maintenance has one value for an eligible couple
+    (20 CFR 416.1147(c)), so support entered for one spouse counts for both.
+    Other people keep their own value, and so does a couple in which one
+    spouse fails SSI's citizenship condition, although the couple computation
+    still covers that pair (issue 10481). ``period`` is the month.
+    """
+    couple_computation = person("ssi_couple_computation_applies", period)
+    if not np.any(values) or not np.any(couple_computation):
+        return values
+    year = period.this_year
+    spouse = np.maximum(_ssi_spouse_index(person, year), 0)
+    eligible = _ssi_eligible_apart_from_means(person, year)
+    eligible_couple = couple_computation & eligible & eligible[spouse]
+    return where(eligible_couple, np.maximum(values, values[spouse]), values)
 
 
 def _ssi_couple_budget_total(person, period, values):
@@ -153,8 +198,18 @@ def _ssi_couple_budget_total(person, period, values):
     )
 
 
-def _ssi_is_married(person, period):
-    """Marriage classification without a co-residence requirement.
+def _ssi_is_married(person, period, *, co_resident=False):
+    """Marriage classification, optionally limited to co-resident spouses.
+
+    The flags are person-level variables, so a simulation runs the test in
+    _ssi_established_marriage once a year however many formulas ask.
+    """
+    name = "is_ssi_married_and_co_resident" if co_resident else "is_ssi_married"
+    return person(name, period.this_year)
+
+
+def _ssi_established_marriage(person, period, *, co_resident=False):
+    """Test each person's marriage, optionally limited to co-resident spouses.
 
     Legal spouses can live apart (416.1806(a)(1)). A two-person marital
     unit establishes marriage, as does a tax unit's head/spouse pair, even
@@ -162,11 +217,11 @@ def _ssi_is_married(person, period):
     parent-link and default-marital-unit safeguards to both sources;
     ambiguous candidates do not establish marriage.
     """
-    period = period.this_year
     head_or_spouse = person("is_tax_unit_head_or_spouse", period)
     dependent = person("is_tax_unit_dependent", period)
     joint = head_or_spouse & person.tax_unit("tax_unit_married", period)
     tax_unit = person.tax_unit.reference_entity.members_entity_id
+    household = person.household.reference_entity.members_entity_id
     couple = person.marital_unit.nb_persons() == 2
     possible_default = person.marital_unit.count == 1
     own_index = np.arange(person.count)
@@ -201,6 +256,8 @@ def _ssi_is_married(person, period):
                 & ~names_applicant
                 & ~named_by_applicant
             )
+            if co_resident:
+                shown &= household[safe] == household
             candidates += shown
         married |= candidates == 1
     return married

@@ -6,6 +6,10 @@ metadata:
     href: https://hhs.iowa.gov/media/4016/download#page=200
   - title: 'Iowa 441 IAC 75.8, family-related medically needy #page 20,22-25'
     href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=20
+  - title: Iowa 441 IAC 75.8(2) through (6), family membership, resources and income
+    href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=21
+  - title: Iowa 441 IAC 41.27(4)(b), diversion for court-ordered support paid
+    href: https://www.legis.iowa.gov/docs/iac/chapter/441.41.pdf#page=22
 months:
   description: Iowa uses this number of months for a standard family spenddown budget.
   metadata:
@@ -55,3 +59,30 @@ earned_rate:
     label: Iowa family Medicaid spenddown earned rate
   values:
     2026-01-01: 0.2
+
+support_exclusion:
+  description: Iowa exempts up to this amount of current monthly support retained by the medically needy family.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Iowa medically needy current support exemption
+    reference:
+      - title: 441 IAC 75.8(6)(a)(9), incorporating FIP income exemptions
+        href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=24
+      - title: 441 IAC 41.27(6)(u), current or voluntary support
+        href: https://www.legis.iowa.gov/docs/iac/chapter/441.41.pdf#page=23
+  values:
+    2026-01-01: 50
+
+retroactive_months:
+  description: Iowa allows up to this many months immediately before application in a family Medicaid spenddown determination.
+  metadata:
+    unit: month
+    label: Iowa family Medicaid retroactive spenddown period limit
+    reference:
+      - title: Iowa 441 IAC 75.8(1), (6)(e) and (7)(e), retroactive certification period
+        href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=20
+      - title: Iowa 441 IAC 76.13(3), retroactive enrollment
+        href: https://www.legis.iowa.gov/docs/iac/chapter/441.76.pdf
+  values:
+    2026-01-01: 3

@@ -202,3 +202,16 @@
     # she fails.
     is_chip_eligible_child: [false, false]
     ms_hmw_other_coverage_ineligible: [false, true]
+
+- name: Case 9, deemed newborn above the infant and CHIP income limits fails.
+  period: 2026
+  input:
+    people:
+      deemed: {age: 0, medicaid_income_level: 5, mother_had_medicaid_at_birth: true}
+      not_deemed: {age: 0, medicaid_income_level: 5}
+    households:
+      household:
+        members: [deemed, not_deemed]
+        state_code: MS
+  output:
+    ms_hmw_other_coverage_ineligible: [false, true]

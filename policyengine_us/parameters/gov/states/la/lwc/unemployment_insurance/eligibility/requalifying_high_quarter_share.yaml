@@ -1,0 +1,17 @@
+description: Louisiana requires a claimant paid in an earlier benefit year to earn insured wages since that year began of at least this share (three-thirteenths, 3/13) of high-quarter wages, or a multiple of the new weekly benefit amount if that is less, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # Three-thirteenths (3/13) at double precision. A 1975 decision (307 So. 2d 679)
+  # already quotes this share. August 1, 2022 is where the program's other
+  # eligibility parameters start.
+  2022-08-01: 0.23076923076923078
+
+metadata:
+  unit: /1
+  period: year
+  label: Louisiana UI requalifying share of high-quarter wages
+  reference:
+    - title: Louisiana Revised Statutes § 23:1601(9)(a)(i)
+      href: https://www.legis.la.gov/Legis/LawPrint.aspx?d=83615
+    - title: 307 So. 2d 679 (La. App. 2 Cir. 1975)
+      href: https://static.case.law/so2d/307/cases/0679-01.json

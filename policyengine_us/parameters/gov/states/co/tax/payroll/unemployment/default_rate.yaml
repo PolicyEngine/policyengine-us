@@ -1,4 +1,4 @@
-description: Colorado assigns this combined premium rate, including any support and solvency surcharges, to each new employer outside the construction industry.
+description: Colorado sets this combined premium rate, including any support and solvency surcharges, for new employers outside the construction industry whose computed rate is not higher.
 values:
   # No solvency surcharge applied from 2018 to 2023.
   2018-01-01: 0.017
@@ -6,6 +6,9 @@ values:
   # 23-232 split from the former 1.70% rate, plus the 1.35% solvency
   # surcharge.
   2024-01-01: 0.0305
+  # The 1.53% beginning rate and 0.17% support surcharge. The solvency
+  # surcharge is not in effect for 2027.
+  2027-01-01: 0.017
 
 metadata:
   period: year
@@ -30,5 +33,5 @@ metadata:
       href: https://web.archive.org/web/20240621203054/https://cdle.colorado.gov/beginning-rates
     - title: Colorado Department of Labor and Employment, Introductory Rates (2025)
       href: https://web.archive.org/web/20250306064117/https://cdle.colorado.gov/employers/unemployment-insurance-premiums/introductory-rates
-    - title: Colorado Department of Labor and Employment, Introductory Rates (2026)
+    - title: Colorado Department of Labor and Employment, Introductory Rates (2026 and 2027)
       href: https://cdle.colorado.gov/ui/employers/requirements/premiums/introductory-rates

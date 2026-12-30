@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_monthly import (
+    current_medicaid_household_income,
+)
 
 
 class fl_medicaid_family_medically_needy_share_of_cost(Variable):
@@ -16,6 +19,6 @@ class fl_medicaid_family_medically_needy_share_of_cost(Variable):
 
     def formula_2014_01_01(person, period, parameters):
         # Rule 65A-1.707(2), (9) excludes the five-point MAGI disregard.
-        income = person("medicaid_household_income_monthly", period)
+        income = current_medicaid_household_income(person, period)
         limit = person("fl_medicaid_family_medically_needy_income_limit", period)
         return max_(income - limit, 0)

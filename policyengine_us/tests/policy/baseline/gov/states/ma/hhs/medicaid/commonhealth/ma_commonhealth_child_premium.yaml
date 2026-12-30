@@ -1,0 +1,219 @@
+- name: MassHealth uses the lowest child income tier through 300 percent and limits charges to three children.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 7
+        medicaid_income_level: 2
+        ma_commonhealth_child_eligible: true
+        medicaid_category: MA_COMMONHEALTH_CHILD
+        medicaid_enrolled: true
+      second:
+        age: 9
+        medicaid_income_level: 2.01
+        ma_commonhealth_child_eligible: true
+        medicaid_category: MA_COMMONHEALTH_CHILD
+        medicaid_enrolled: true
+      third:
+        age: 12
+        medicaid_income_level: 2.51
+        ma_commonhealth_child_eligible: true
+        medicaid_category: MA_COMMONHEALTH_CHILD
+        medicaid_enrolled: true
+      fourth:
+        age: 15
+        medicaid_income_level: 3
+        ma_commonhealth_child_eligible: true
+        medicaid_category: MA_COMMONHEALTH_CHILD
+        medicaid_enrolled: true
+    families:
+      family: {members: [first, second, third, fourth]}
+    households:
+      home: {members: [first, second, third, fourth], state_code: MA}
+  output:
+    # $39.60 family maximum divided equally among four children.
+    ma_commonhealth_child_premium: {2026-10: [9.9, 9.9, 9.9, 9.9]}
+    ma_commonhealth_child_medicaid_premium: 475.20
+
+- name: A child at 150 percent waives premiums for all children including a sibling above 300 percent.
+  period: 2026
+  input:
+    people:
+      low:
+        age: 8
+        medicaid_income_level: 1.5
+      high:
+        age: 18
+        medicaid_income_level: 3.2
+        ma_commonhealth_child_eligible: true
+        medicaid_category: MA_COMMONHEALTH_CHILD
+        medicaid_enrolled: true
+    families:
+      family: {members: [low, high]}
+    households:
+      home: {members: [low, high], state_code: MA}
+  output:
+    ma_commonhealth_child_premium: {2026-10: [0, 0]}
+
+- name: A child at 300 percent owes the full child rate after the determination month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 16
+    medicaid_income_level: 3
+    ma_commonhealth_child_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    medicaid_enrolled: true
+    ma_commonhealth_child_approval_month: 9
+    ma_medicaid_worker_supplemental_premium: {2026-10: true}
+    ma_commonhealth_premium_assistance: {2026-11: 12, 2026-12: 45}
+  output:
+    ma_commonhealth_child_premium: {2026-09: 0, 2026-10: 30.8, 2026-11: 18.8, 2026-12: 0}
+    medicaid_premium: 49.6
+
+- name: Above 300 percent a child uses the stepped schedule and assistance replaces the supplemental discount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 17
+    medicaid_income_level: 3.05
+    ma_commonhealth_child_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    medicaid_enrolled: true
+    ma_medicaid_worker_supplemental_premium: {2026-10: true, 2026-11: true}
+    ma_commonhealth_premium_assistance: {2026-11: 20}
+  output:
+    # October is 65% of $132. November offsets $20 against the full amount.
+    ma_commonhealth_child_premium: {2026-10: 85.8, 2026-11: 112, 2026-12: 132}
+
+- name: MassHealth waives a verified exempt month and collects nothing after the child declines enrollment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enrolled:
+        age: 7
+        medicaid_income_level: 2.51
+        ma_commonhealth_child_eligible: true
+        medicaid_category: MA_COMMONHEALTH_CHILD
+        medicaid_enrolled: true
+        ma_commonhealth_child_premium_exempt: {2026-02: true}
+      declines:
+        age: 9
+        medicaid_income_level: 3
+        ma_commonhealth_child_eligible: true
+        medicaid_category: MA_COMMONHEALTH_CHILD
+        medicaid_enrolled: false
+    families:
+      family: {members: [enrolled, declines]}
+    households:
+      home: {members: [enrolled, declines], state_code: MA}
+  output:
+    ma_commonhealth_child_premium:
+      2026-02: [0, 0]
+      2026-03: [30.8, 0]
+
+- name: A reported gap interrupts premium billing for a Massachusetts CommonHealth child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 16
+    medicaid_income_level: 3
+    ma_commonhealth_child_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    medicaid_enrolled: true
+    is_chip_eligible_child: false
+    ma_commonhealth_child_approval_month: 9
+    medicaid_category_monthly: {2026-11: NONE}
+  output:
+    ma_commonhealth_child_premium: {2026-10: 30.8, 2026-11: 0, 2026-12: 30.8}
+    ma_commonhealth_child_medicaid_premium: 61.6
+
+- name: MA 319.99% monthly CommonHealth bill
+  period: 2026
+  input:
+    state_code: MA
+    age: 10
+    medicaid_income_level: 3.1999
+    ma_commonhealth_child_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    medicaid_enrolled: true
+    is_chip_eligible_child: false
+  absolute_error_margin: 0.01
+  output:
+    ma_commonhealth_child_premium:
+      2026-06: 140.8
+- name: MA 320% monthly CommonHealth bill
+  period: 2026
+  input:
+    state_code: MA
+    age: 10
+    medicaid_income_level: 3.2
+    ma_commonhealth_child_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    medicaid_enrolled: true
+    is_chip_eligible_child: false
+  absolute_error_margin: 0.01
+  output:
+    ma_commonhealth_child_premium:
+      2026-06: 140.8
+- name: MA 320.01% monthly CommonHealth bill
+  period: 2026
+  input:
+    state_code: MA
+    age: 10
+    medicaid_income_level: 3.2001
+    ma_commonhealth_child_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    medicaid_enrolled: true
+    is_chip_eligible_child: false
+  absolute_error_margin: 0.01
+  output:
+    ma_commonhealth_child_premium:
+      2026-06: 149.6
+- name: MA 340% monthly CommonHealth bill
+  period: 2026
+  input:
+    state_code: MA
+    age: 10
+    medicaid_income_level: 3.4
+    ma_commonhealth_child_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    medicaid_enrolled: true
+    is_chip_eligible_child: false
+  absolute_error_margin: 0.01
+  output:
+    ma_commonhealth_child_premium:
+      2026-06: 158.4
+- name: MA 370% monthly CommonHealth bill
+  period: 2026
+  input:
+    state_code: MA
+    age: 10
+    medicaid_income_level: 3.7
+    ma_commonhealth_child_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    medicaid_enrolled: true
+    is_chip_eligible_child: false
+  absolute_error_margin: 0.01
+  output:
+    ma_commonhealth_child_premium:
+      2026-06: 184.8
+- name: MA 390% monthly CommonHealth bill
+  period: 2026
+  input:
+    state_code: MA
+    age: 10
+    medicaid_income_level: 3.9
+    ma_commonhealth_child_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    medicaid_enrolled: true
+    is_chip_eligible_child: false
+  absolute_error_margin: 0.01
+  output:
+    ma_commonhealth_child_premium:
+      2026-06: 202.4

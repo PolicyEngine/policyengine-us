@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.hhs.medicaid.mbi.income.tx_mbi_gross_earned_income import (
+    current_earnings,
+)
+from policyengine_us.variables.gov.states.tx.hhs.medicaid.mbi.income.tx_mbi_mandatory_payroll_deductions import (
+    current_withholding,
+)
 from policyengine_us.variables.gov.states.tx.hhs.medicaid.mbi._tx_mbi_fpg import (
     tx_mbi_monthly_fpg,
 )
@@ -31,13 +37,17 @@ class tx_mbi_premium(Variable):
             "medicaid_ltss_infrequent_or_irregular_unearned_income",
             ssi.income.exclusions.infrequent_or_irregular.unearned_quarterly_cap,
         )
-        countable = unearned - irregular - ssi.income.exclusions.general
+        support = person("ssi_child_support_exclusion", period)
+        set_aside = max_(person("tx_mbi_pass_unearned_income", period), 0)
+        countable = (
+            unearned - support - irregular - ssi.income.exclusions.general - set_aside
+        )
         unearned_premium = max_(countable - ssi.amount.individual, 0)
 
         # Step 2 uses net earnings. Eligibility's half exclusion does
         # not apply. HHSC publishes each upper endpoint rounded up.
-        wages = person("tx_mbi_gross_earned_income", period)
-        deductions = max_(person("tx_mbi_mandatory_payroll_deductions", period), 0)
+        wages = current_earnings(person, period)
+        deductions = max_(current_withholding(person, period), 0)
         net = max_(wages - deductions, 0)
         monthly_fpg = tx_mbi_monthly_fpg(period, parameters)
         scale = p.earned_premium.copy()

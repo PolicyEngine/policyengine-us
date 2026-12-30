@@ -1,0 +1,50 @@
+# STC 18 and IDAPA 16.03.05.785.08 both require income above 150% of FPL.
+# For two people in 2026 this is $21,640 * 1.5 = $32,460.
+- name: Arkansas and Idaho exempt families exactly at the income threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ar_parent: {age: 40}
+      ar_at: {age: 8, medicaid_category: CHILD_HOME_CARE, medicaid_child_home_care_premium_income: 32460}
+      ar_parent_2: {age: 40}
+      ar_above: {age: 8, medicaid_category: CHILD_HOME_CARE, medicaid_child_home_care_premium_income: 32461}
+      id_parent: {age: 40}
+      id_at:
+        age: 8
+        medicaid_category: CHILD_HOME_CARE
+        medicaid_child_home_care_premium_income: 32460
+        id_katie_beckett_family_premium: {2026-10: 25}
+      id_parent_2: {age: 40}
+      id_above:
+        age: 8
+        medicaid_category: CHILD_HOME_CARE
+        medicaid_child_home_care_premium_income: 32461
+        id_katie_beckett_family_premium: {2026-10: 25}
+    families:
+      a: {members: &a [ar_parent, ar_at]}
+      b: {members: &b [ar_parent_2, ar_above]}
+      c: {members: &c [id_parent, id_at]}
+      d: {members: &d [id_parent_2, id_above]}
+    households:
+      a: {members: *a, state_code: AR}
+      b: {members: *b, state_code: AR}
+      c: {members: *c, state_code: ID}
+      d: {members: *d, state_code: ID}
+  output:
+    medicaid_child_home_care_premium_required:
+      2026-10: [false, false, false, true, false, false, false, true]
+    medicaid_child_home_care_premium:
+      2026-10: [0, 0, 0, 27.05, 0, 0, 0, 25]
+
+- name: Arkansas caps the family charge at the monthly equivalent of the annual ceiling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AR
+    age: 11
+    medicaid_category: CHILD_HOME_CARE
+    medicaid_child_home_care_premium_income: 300000
+  output:
+    # The top rate would yield $8,250 a year. $5,500 / 12 = $458.33.
+    medicaid_child_home_care_premium: {2026-10: 458.33}

@@ -1,0 +1,193 @@
+Source: https://legis.la.gov/legis/ViewDocument.aspx?d=1480470#page=1
+Pages 1-3, fetched 2026-12-23, text extracted with pdftotext -layout (poppler). pdftotext drops strike-through and underline marks, so deleted and added words both appear.
+PDF SHA256: c22661f06f42ff6d12c8d12255c0079955cd8da49158858411512b45e1926643
+
+     2026 Regular Session                                                              ENROLLED
+                                       ACT No. 745
+     SENATE BILL NO. 194
+
+     BY SENATORS MIGUEZ AND HODGES
+
+
+
+
+ 1
+
+ 2   AN ACT
+
+ 3   To amend and reenact R.S. 46:233.4, relative to public assistance; to provide for referral of
+
+ 4          applicants for assistance who are not valid citizens or immigrants; to require
+
+ 5          notification to federal authorities; and to provide for related matters.
+
+ 6   Be it enacted by the Legislature of Louisiana:
+
+ 7          Section 1. R.S. 46:233.4 is hereby amended and reenacted to read as follows:
+
+ 8          §233.4. Verification of citizenship of applicants for public benefits
+
+ 9                  A. Except as prohibited by federal law, a state agency or political subdivision
+
+10          shall verify that each applicant who applies for federal, state, or local public benefit
+
+11          is a person who has been recognized as a citizen of the United States by birthright,
+
+12          naturalization, or any other method provided for under applicable federal law or, has
+
+13          satisfactory immigration status as a qualified alien as defined in 8 U.S.C. 1641(b) ,or
+
+14          receives coverage pursuant to 42 U.S.C. 1396b(v)(4).
+
+15                  B. For the purposes of Medicaid, Medicare, the Supplemental Nutrition
+
+16          Assistance Program (SNAP), and any health plan offered through the
+
+17          Affordable Care Act marketplace, the term "qualified alien" shall be limited to:
+
+18                  (1) An alien lawfully admitted for permanent residence as an immigrant,
+
+19          as defined in 8 U.S.C. 1101(a)(15) and 1101(a)(20), excluding alien visitors,
+
+20          tourists, diplomats, students, and other individuals admitted temporarily
+
+21          without intent to abandon a foreign residence.
+
+22                  (2) An alien granted the status of Cuban or Haitian entrant, as defined
+
+                                         Page 1 of 4
+            Coding: Words which are struck through are deletions from existing law;
+            words in boldface type and underscored are additions.
+     SB NO. 194                                                                      ENROLLED
+
+ 1         in Section 501(e) of the Refugee Education Assistance Act of 1980 (Pub. L.
+
+ 2         96-422).
+
+ 3                 (3) An individual lawfully residing in the United States pursuant to a
+
+ 4         Compact of Free Association, as referenced in 8 U.S.C. 1612(b)(2)(G).
+
+ 5                 B.C. For an applicant claiming United States citizenship or satisfactory
+
+ 6         immigration status under 8 U.S.C. 1641(b), the state agency or political subdivision
+
+ 7         shall make every reasonable effort to ascertain verification of the applicant's
+
+ 8         citizenship or immigration status.
+
+ 9                 D.(1) For any applicant seeking enrollment in Medicaid, the Louisiana
+
+10         Department of Health shall provide a single reasonable opportunity period, not
+
+11         to exceed the minimum period required under federal law, for verification of
+
+12         United States citizenship or satisfactory immigration status as a qualified alien,
+
+13         as defined in Subsection B of this Section, when such status cannot be verified
+
+14         through available data sources.
+
+15                 (2) Medicaid coverage may be provided provisionally during the
+
+16         reasonable opportunity period where required by federal law.
+
+17                 (3) Failure to submit acceptable documentation within the reasonable
+
+18         opportunity period required under federal law shall result in denial or
+
+19         termination of Medicaid eligibility, subject to required notice.
+
+20                 (4) No additional reasonable opportunity period shall be granted to any
+
+21         applicant who has previously been denied eligibility at any time due to a failure
+
+22         to verify citizenship or satisfactory immigration status.
+
+23                 (5) The department shall seek any state plan amendment or waiver from
+
+24         the Centers for Medicare and Medicaid Services necessary to carry out the
+
+25         provisions of this Section.
+
+26                 (6) The department has the discretion to provide emergency healthcare
+
+27         services.
+
+28                 C.E. Upon the termination of any reasonable opportunity period to verify
+
+29         citizenship status or receipt of a final verification that indicates that the applicant is
+
+30         not a United States citizen or lacks satisfactory immigration status and has entered
+
+
+                                        Page 2 of 4
+           Coding: Words which are struck through are deletions from existing law;
+           words in boldface type and underscored are additions.
+     SB NO. 194                                                                     ENROLLED
+
+ 1         the United States without inspection or admission or remained beyond the expiration
+
+ 2         of his authorized period of stay, the state agency or political subdivision shall:
+
+ 3                 (1) Refer the applicant's information, including unsatisfactory immigration
+
+ 4         status, to United States Immigration and Customs Enforcement.
+
+ 5                 (2) Provide a monthly report compiling the information pursuant to Paragraph
+
+ 6         (1) of this Subsection to the secretary of state for voter list maintenance purposes.
+
+ 7                 (3) Terminate any recurring federal, state, or local public benefits as defined
+
+ 8         in Subsection EH of this Section.
+
+ 9                 F. The entire income and financial resources of any individual rendered
+
+10         ineligible for participation in SNAP under 7 U.S.C. 2015(f) and Subsections A
+
+11         and B of this Section shall be considered available to the household and shall be
+
+12         included in determining the eligibility and benefit allotment of the household of
+
+13         which such individual is a member.
+
+14                 D.G. A state agency or political subdivision that administers federal or state
+
+15         public benefits shall report at the end of each fiscal year to the president of the
+
+16         Senate, speaker of the House of Representatives, governor, and David R. Poynter
+
+17         Legislative Research Library on the results of the citizenship verification
+
+18         requirements of this Section. The report shall include but not be limited to the
+
+19         number of individuals reported to United States Immigration and Customs
+
+20         Enforcement and the number of individuals who had public assistance terminated in
+
+21         accordance with this Section.
+
+22                 E.H. For the purposes of this Section, a federal, state, or local public benefit
+
+23         shall include any retirement, welfare, health, disability, public or assisted housing,
+
+24         food assistance, unemployment benefit, or any other similar benefit for which
+
+25         payments or assistance are provided to an individual, household, or family eligibility
+
+26         unit by an agency of the United States, this state, or a political subdivision of this
+
+27         state or by appropriated funds of the United States, this state, or a political
+
+28         subdivision of this state.
+
+29                 F.I. For purposes of any benefits paid by any public pension or retirement
+
+30         system, fund, or plan, the verification of a public employee's United States
+
+
+                                        Page 3 of 4
+           Coding: Words which are struck through are deletions from existing law;
+           words in boldface type and underscored are additions.
+

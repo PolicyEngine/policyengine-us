@@ -1,0 +1,12 @@
+description: Maine allows pregnancy-only TANF benefits this many days before the medically substantiated expected delivery date.
+values:
+  1997-06-12: 90
+metadata:
+  unit: day
+  period: month
+  label: Maine TANF maximum days until expected delivery
+  reference:
+    - title: 22 M.R.S. § 3762(3)(B)(5)
+      href: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+    - title: Maine Public Law 1997, Chapter 530, Part A, Section 16
+      href: https://legislature.maine.gov/ros/LOM/LOM118th/LOM525to557-06.htm

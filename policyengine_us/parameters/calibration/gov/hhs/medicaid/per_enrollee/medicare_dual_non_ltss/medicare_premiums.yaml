@@ -12,14 +12,23 @@ metadata:
   # Proxy scope: Exhibit 19 averages realized CMS-64/T-MSIS Medicaid Medicare
   # premium payments over all Aged FYE enrollees (including partial-benefit
   # MSP enrollees and the ~3.2% non-dual aged cohort; 96.8% of Aged enrollees
-  # in Exhibit 14 are Medicare duals). Applied uniformly to community non-LTSS
-  # full-benefit duals of all ages because statutory Medicare Part B premiums
+  # in Exhibit 14 are Medicare duals in FY 2023). Applied uniformly to community
+  # non-LTSS full-benefit duals of all ages because statutory Medicare Part B premiums
   # ($164.90/mo x 12 = $1,978.80 in CY 2023) do not vary by age (<65 vs 65+);
   # the realized $1,839 figure lies within 7% of the full-year statutory
   # Part B rate while reflecting actual partial-year buy-in participation.
-  # Projected backward (2013-2022) and forward (2024-2100) in
-  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth.
+  # FY 2024: MACPAC MACStats (Dec 2026), Exhibit 19, the same cell ($1,895),
+  # file page 64 (printed page 52), and Exhibit 14 (file page 51), sha256
+  # 2db25da7c34da597a6c43f0a88e5e67f00b20911e4032fb2a2a5392db30289a4. 95.4% of
+  # Aged enrollees are Medicare duals in FY 2024, and $1,895 lies within 10% of
+  # the full-year Part B rate ($174.70/mo x 12 = $2,096.40).
+  # Projected backward from FY 2023 (2013-2022) and forward from FY 2024
+  # (2025-2100) in uprating_extensions.py via unwinding-bridged CMS NHE
+  # medical-cost growth.
   - title: "EXHIBIT 19. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by Eligibility Group and Service Category, FY 2023 | MACPAC #page 51,64"
-    href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=64
+    href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=51
+  - title: "EXHIBIT 19. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by Eligibility Group and Service Category, FY 2024 | MACPAC #page 51,64"
+    href: https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=51
 values:
   2023-01-01: 1_839
+  2024-01-01: 1_895

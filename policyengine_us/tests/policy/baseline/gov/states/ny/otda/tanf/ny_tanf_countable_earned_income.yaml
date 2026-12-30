@@ -32,8 +32,8 @@
     ny_tanf_countable_earned_income: 350
 
 # Pre-reform tests (2022-01): Work expense first, then EID
-# Formula: max(gross - 90, 0) × (1 - 0.42)
-# Note: EID = 42% for 2022-01 (1997 value, before June 2022 update)
+# Formula: max(gross - 90, 0) × (1 - 0.55)
+# Note: EID = 55% for 2022-01 (21-ADM-02, from June 2021)
 
 - name: Case 4, pre-reform with moderate income.
   period: 2022-01
@@ -42,8 +42,8 @@
     tanf_gross_earned_income: 500
   output:
     # $500 - $90 = $410
-    # $410 × 0.58 = $237.80
-    ny_tanf_countable_earned_income: 237.8
+    # $410 × 0.45 = $184.50
+    ny_tanf_countable_earned_income: 184.5
 
 - name: Case 5, pre-reform with low income floors at zero.
   period: 2022-01
@@ -52,7 +52,7 @@
     tanf_gross_earned_income: 50
   output:
     # $50 - $90 = -$40 → floors at $0
-    # $0 × 0.58 = $0
+    # $0 × 0.45 = $0
     ny_tanf_countable_earned_income: 0
 
 - name: Case 6, pre-reform with higher income.
@@ -62,8 +62,8 @@
     tanf_gross_earned_income: 1_000
   output:
     # $1,000 - $90 = $910
-    # $910 × 0.58 = $527.80
-    ny_tanf_countable_earned_income: 527.8
+    # $910 × 0.45 = $409.50
+    ny_tanf_countable_earned_income: 409.5
 
 # Issue #8835: annual June-1 earned income disregard increases
 # (62% from 2023-06-01, 63% from 2024-06-01, 64% from 2025-06-01).
@@ -98,3 +98,18 @@
     # $1,000 × (1 - 0.64) = $360
     # $360 - $150 = $210
     ny_tanf_countable_earned_income: 210
+
+- name: The earned income disregard increases from 64 percent in May to 65 percent in June 2026.
+  period: 2026-06
+  input:
+    state_code:
+      2026: NY
+    tanf_gross_earned_income:
+      2026-05: 2_035
+      2026-06: 2_035
+  output:
+    # May: $2,035 × 36% - $150 = $582.60.
+    # June: $2,035 × 35% - $150 = $562.25.
+    ny_tanf_countable_earned_income:
+      2026-05: 582.60
+      2026-06: 562.25

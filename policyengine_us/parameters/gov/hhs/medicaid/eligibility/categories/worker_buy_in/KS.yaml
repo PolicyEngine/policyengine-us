@@ -10,6 +10,40 @@ metadata:
     href: https://www.kancare.ks.gov/home/showpublisheddocument/6682/639105564055700000#page=1
   - title: Kansas Working Healthy — khap.kdhe.ks.gov
     href: https://khap.kdhe.ks.gov/KEESM/Oct_2026_Output/5000/5000-Resources.htm
+  - title: Kansas KEESM 4311, Treatment of Assistance Plan
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/4000/4310-Assistance-Planning.htm
+  - title: Kansas KEESM 6100, Income of Parents
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/6000/6100-General-Guidelines.htm
+  - title: Kansas KEESM 6410, Exempt Income
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/6000/6400-Exempt-Income.htm
+  - title: Kansas KEESM 7241, Deductions from Income
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/7000/7200-Deductions-from-Income.htm
+  - title: Kansas KEESM 7430.4, Standards for Budgetary Requirements
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/7000/7400-Standards-for-Budgetary-Requirements.htm
+student_age_limit:
+  description: Kansas exempts all earnings of qualifying students meeting Social Security disability criteria below this age.
+  metadata:
+    unit: year
+    label: Kansas Working Healthy disabled student age limit
+  values:
+    2026-01-01: 22
+minor_age:
+  description: Kansas separates a Working Healthy applicant from parental assistance plans beginning at this age.
+  metadata:
+    unit: year
+    label: Kansas Working Healthy separate assistance plan age
+  values:
+    2026-01-01: 18
+premium_review_months:
+  description: Kansas schedules a Working Healthy desk review after this many months.
+  metadata:
+    unit: month
+    label: Kansas Working Healthy premium review interval
+    reference:
+      - title: Kansas KEESM 2664.5 and 2664.7
+        href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  values:
+    2026-01-01: 6
 min_age:
   description: Kansas allows a worker to join beginning at this age.
   metadata:
@@ -84,7 +118,7 @@ premium_amounts:
     - 138
     - 152
 premium_thresholds_couple:
-  description: Kansas uses these thresholds in ascending premium bands for couples.
+  description: Kansas uses these thresholds in ascending premium bands for plans with two or three members.
   metadata:
     unit: currency-USD
     label: Kansas Working Healthy premium thresholds couple
@@ -94,7 +128,7 @@ premium_thresholds_couple:
     - 4509
     - 4960
 premium_amounts_couple:
-  description: Kansas uses these amounts in ascending premium bands for couples.
+  description: Kansas uses these amounts in ascending premium bands for plans with two or three members.
   metadata:
     unit: currency-USD
     label: Kansas Working Healthy premium amounts couple
@@ -104,3 +138,23 @@ premium_amounts_couple:
     - 168
     - 186
     - 205
+work_extension_months:
+  description: Kansas permits this many months of approved worker Medicaid continuation in a qualifying spell.
+  metadata:
+    unit: month
+    label: Kansas Medicaid worker interruption limit
+    reference:
+      - title: "Kansas KEESM 2664.7"
+        href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  values:
+    2026-01-01: 4
+three_person_premium_floor:
+  description: Kansas charges three-person Working Healthy assistance plans above this share of the poverty guideline.
+  metadata:
+    label: Kansas Working Healthy three-person premium threshold
+    unit: /1
+    reference:
+      - title: Kansas KEESM 2664.5
+        href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  values:
+    2026-01-01: 1.78

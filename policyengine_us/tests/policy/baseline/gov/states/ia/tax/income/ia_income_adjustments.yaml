@@ -1,0 +1,26 @@
+- name: Iowa deducts IRA contributions and alimony as claimed on the federal return
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 60_000
+    traditional_ira_contributions: 10_000
+    alimony_expense: 3_600
+    divorce_year: 2020
+    state_code: IA
+  output:
+    # 2022 IA 1040 instructions, lines 16 and 20. The federal limit on the IRA
+    # is 6,000 in 2022, and alimony under a divorce after 2018 isn't deductible.
+    ia_income_adjustments: 6_000
+
+- name: Iowa deducts alimony under an earlier divorce
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 60_000
+    alimony_expense: 3_600
+    divorce_year: 2010
+    state_code: IA
+  output:
+    ia_income_adjustments: 3_600

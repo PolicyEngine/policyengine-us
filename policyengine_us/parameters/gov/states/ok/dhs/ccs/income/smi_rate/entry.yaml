@@ -1,0 +1,14 @@
+description: Oklahoma limits adjusted monthly income to this share of the state median income for new families under the Child Care Subsidy Program.
+# "Entry eligibility will be set at 55% of State Median Income."
+# PolicyEngine calculates the dollar limits from this share. When the state
+# prints an Appendix C-4 for February 2027, its dollar limits replace them.
+values:
+  2027-02-01: 0.55
+
+metadata:
+  unit: /1
+  period: month
+  label: Oklahoma Child Care Subsidy entry income limit as a share of state median income
+  reference:
+    - title: Oklahoma Human Services notice, September 25, 2026
+      href: https://oklahoma.gov/okdhs/newsroom/2026/september/comm252026.html

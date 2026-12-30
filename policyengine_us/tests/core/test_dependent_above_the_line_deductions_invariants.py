@@ -36,7 +36,7 @@ every tax unit:
 4. Each person's own deduction amounts are still computed for dependents
    (half of each person's self-employment tax, for example), so a
    dependent's own return can use them, and a dependent's Medicaid AGI is
-   their own gross income less their own person-level deductions.
+   their own income including allowable losses, less their own deductions.
 """
 
 import numpy as np
@@ -113,7 +113,6 @@ PERSON_OUTPUTS = [
     "self_employment_tax",
     "alimony_expense",
     "divorce_year",
-    "medicaid_irs_gross_income",
     "irs_gross_income",
 ]
 
@@ -390,9 +389,30 @@ def _check(units, year):
     )
     dependent = run["is_dependent"]
     own_person_deductions = person_total - run["student_loan_interest_ald"]
+    # These dependents have only wages, interest, unemployment and Schedule C
+    # income. Losses of at most $10,000 are fully deductible in both years.
+    # https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf#page=1
+    # https://www.irs.gov/pub/irs-prior/f461--2025.pdf#page=1
+    # https://www.govinfo.gov/content/pkg/PLAW-116publ136/pdf/PLAW-116publ136.pdf#page=76
+    children = [child for unit in units for child in unit["dependents"]]
+
+    def inputs(name):
+        return np.array([child[name] for child in children])
+
+    unemployment = inputs("unemployment_compensation")
+    if year == 2020:
+        # All draws are below $150,000 before unemployment compensation.
+        # https://www.irs.gov/pub/irs-prior/i1040gi--2020.pdf#page=88
+        unemployment = np.maximum(0, unemployment - 10_200)
+    own_income = (
+        inputs("employment_income")
+        + inputs("taxable_interest_income")
+        + inputs("self_employment_income")
+        + unemployment
+    )
     np.testing.assert_allclose(
         run["medicaid_adjusted_gross_income_person"][dependent],
-        (run["medicaid_irs_gross_income"] - own_person_deductions)[dependent],
+        own_income - own_person_deductions[dependent],
         atol=TOLERANCE,
     )
     assert (run["student_loan_interest_ald"][dependent] == 0).all()

@@ -12,6 +12,8 @@ class mn_amt_taxable_income(Variable):
         # 2026 Schedule M1MT, lines 1-20, and its line 4 and 18 instructions
         # PDF pages 1-2
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=1",
+        # 2017 Schedule M1MT, lines 9-13
+        "https://web.archive.org/web/20180417091248/http://www.revenue.state.mn.us/Forms_and_Instructions/m1mt_17.pdf#page=1",
         "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1mt_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1mt_22.pdf",
         # 2024 Schedule M1MT, line 12
@@ -48,15 +50,24 @@ class mn_amt_taxable_income(Variable):
             "mn_casualty_loss_deduction",
             # M1MT line 10 takes investment interest from M1SA line 13.
             "investment_interest_expense",
-            # M1MT line 14 takes unreimbursed employee expenses above 2% of
-            # AGI from M1SA line 23. The model has no M1SA line 20-23 amount
-            # yet, so the federal misc_deduction stands in. Its switch turns
-            # it off from 2018, and a reform that turns it back on also adds
-            # the tax preparation fees that line 23 leaves out.
             # Line 13 (impairment-related work expenses) has no input here.
-            "misc_deduction",
         ]
-        some_itm_deds = itemizing * add(tax_unit, period, SOME_DEDUCTIONS)
+        # Minnesota's minimum tax never deducts investment fees and similar
+        # expenses: the 2017 M1MT has no line for them (lines 9-13), and line
+        # 14 of later years takes employee expenses only.
+        if period.start.year >= 2019:
+            # M1MT line 14 takes unreimbursed employee expenses above 2% of
+            # AGI from M1SA line 23.
+            misc = tax_unit("mn_misc_deduction", period)
+        else:
+            # Take the fees out of the federal misc_deduction, which counts
+            # them above its 2% floor and is off from 2018.
+            federal_misc = tax_unit("misc_deduction", period)
+            investment_fees = tax_unit_non_dep_sum(
+                "other_limited_miscellaneous_deductions", tax_unit, period
+            )
+            misc = max_(0, federal_misc - investment_fees)
+        some_itm_deds = itemizing * (add(tax_unit, period, SOME_DEDUCTIONS) + misc)
         # 290.091, subd. 2(a)(6) and M1MT line 4. The 290.091 definition
         # starts from federal alternative minimum taxable income under the
         # Internal Revenue Code as amended through May 1, 2026 (290.01,

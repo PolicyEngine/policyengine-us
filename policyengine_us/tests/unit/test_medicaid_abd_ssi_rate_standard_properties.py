@@ -1,13 +1,13 @@
 """Properties of the Medicaid income standard for aged, blind, and disabled
 people who do not receive SSI, in states that set it at the SSI rate.
 
-Nine states set that standard at the SSI federal benefit rate, a monthly
+Ten states set that standard at the SSI federal benefit rate, a monthly
 dollar amount for an individual or a couple, not a share of the poverty
 guideline. They are flagged in the parameter
 `gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.limit.uses_ssi_federal_benefit_rate`.
-Eight of them have not elected the poverty-level group of 42 U.S.C. 1396a(m)
-(Montana's state plan marks the group of 42 CFR 435.210 instead); Louisiana
-has elected that group and pegs its level to the same rate. North Dakota, a
+Maryland and Montana elect the group under 42 CFR 435.210. Louisiana
+elects the poverty-level group under 42 U.S.C. 1396a(m) and sets its
+standard at the same rate. North Dakota, a
 section 209(b) state, sets the level for its categorically needy aged,
 blind, or disabled recipients at "that which establishes supplemental
 security income eligibility" (N.D.A.C. 75-02-02.1-40(1)(a)(2)), and the
@@ -22,13 +22,13 @@ categorically needy eligible".
 The states' rules differ on income exactly at the standard. Oregon's
 excludes it: an individual "must have adjusted income (see OAR
 461-001-0000) below the standard in this section" (OAR 461-155-0250(3)).
-The other eight include it. Oregon is flagged in
+The other nine include it. Oregon is flagged in
 `gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.limit.requires_income_below_limit`.
 
 The state sets and comparisons below are written from those rules, not
 read from the parameters, so the first three tests check the parameters
 against them. Each later test evaluates a grid of households in one
-vectorized simulation and checks, for every one of the nine states and
+vectorized simulation and checks, for every one of the ten states and
 every year from 2018 to 2026:
 
 - the limit equals twelve times the rate SSA published for that year, for an
@@ -80,19 +80,20 @@ STATES = [
 ]
 # States whose own rules set the standard at the SSI rate (cited in
 # uses_ssi_federal_benefit_rate.yaml).
-SSI_RATE_STATES = sorted(["CO", "IA", "LA", "MT", "ND", "OH", "OR", "WA", "WV"])
+SSI_RATE_STATES = sorted(["CO", "IA", "LA", "MD", "MT", "ND", "OH", "OR", "WA", "WV"])
 # States whose rules require income below the standard rather than at or
 # below it. Oregon: "must have adjusted income (see OAR 461-001-0000) below
 # the standard in this section" (OAR 461-155-0250(3); every version since
-# 1-01-14 says "below", in section (4) until April 2017). The other eight
+# 1-01-14 says "below", in section (4) until April 2017). The other nine
 # include the standard: Montana "equal to or less than these income
 # standards" (ABD 008); Louisiana "income equal to or less than the federal
 # benefit rate (FBR)" (LAC 50:III.2305(B)); Ohio "countable income ... which
 # does not exceed the income standard" (OAC 5160:1-3-02.4(B)(3));
 # Washington "at or below the SSI-related WAH CN medical monthly standard"
-# (WAC 182-512-0100(2)(a)); Colorado and Iowa cover people who meet SSI's
-# income requirements (10 CCR 2505-10 § 8.100.3.F.1.d; 441 IAC 75.1(17)),
-# and SSI covers income "at a rate of not more than" the benefit rate (42
+# (WAC 182-512-0100(2)(a)). Colorado, Iowa and Maryland cover people who
+# meet SSI's income requirements (10 CCR 2505-10 § 8.100.3.F.1.d, 441 IAC
+# 75.1(17), Maryland State Plan Attachment 2.2-A B.1, PDF p. 40).
+# SSI covers income "at a rate of not more than" the benefit rate (42
 # U.S.C. 1382(a)(1)(A) and (2)(A)): "If the CI is equal to or less than the
 # FBR ... the individual, based on income, is eligible" (POMS SI
 # 02005.001.C.3); West Virginia's group (IMM § 23.11.4, "under" the SSI
@@ -271,9 +272,8 @@ def test_no_medicaid_without_ssi_above_the_ssi_rate(year):
     ).gov.hhs.medicaid.eligibility.categories
     classification = categories.ssi_recipient.classification
     states = [state for state in SSI_RATE_STATES for _ in OFFSETS]
-    # States without a group for people who do not receive SSI give the
-    # pathway to nobody in this citizen grid. All seven states here have the
-    # group; the mask matters once North Dakota joins the grid (#10373).
+    # North Dakota alone among these ten states has no group for citizens
+    # who do not receive SSI.
     covers = np.array(
         [
             bool(categories.senior_or_disabled.covers_non_ssi_recipients[state])
@@ -401,7 +401,7 @@ def test_guideline_rounding_applies_without_limit_rounding(couple):
 # States whose rules cover aged, blind, or disabled people as categorically
 # needy only if they receive SSI (cited in covers_non_ssi_recipients.yaml).
 SSI_ONLY_STATES = sorted(
-    ["AL", "DE", "GA", "KS", "KY", "MD", "MS", "ND", "NM", "NV", "SD", "TN", "TX", "WY"]
+    ["AL", "DE", "GA", "KS", "KY", "MS", "ND", "NM", "NV", "SD", "TN", "TX", "WY"]
 )
 
 

@@ -1,0 +1,104 @@
+- name: A mother of 17 alone with her baby is a minor parent without a child count.
+  period: 2026-04
+  input:
+    people:
+      ages_only: {age: {2026: 17}, tanf_gross_earned_income: 1_000}
+      baby_1: {age: {2026: 0}}
+    households:
+      home: {members: [ages_only, baby_1], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_minor_parent: [true, false]
+    # ($1,000 - $270) * 50% = $365. Main pays the same: $536 - $365 = $171.
+    nd_tanf_countable_earned_income_person: [365, 0]
+    nd_tanf: 171
+
+- name: A mother of 17 entered as a mother is a minor parent.
+  period: 2026-04
+  input:
+    people:
+      mother: {age: {2026: 17}, is_mother: {2026: true}, tanf_gross_earned_income: 1_000}
+      baby: {age: {2026: 0}}
+    households:
+      home: {members: [mother, baby], state_code: {2026: ND}}
+  output:
+    nd_tanf_countable_earned_income_person: [365, 0]
+    nd_tanf: 171
+
+- name: A minor mother in a home with three generations is a minor parent.
+  period: 2026-04
+  input:
+    people:
+      grandmother: {age: {2026: 40}}
+      mother: {age: {2026: 17}, is_mother: {2026: true}, tanf_gross_earned_income: 1_000}
+      baby: {age: {2026: 0}}
+    households:
+      home: {members: [grandmother, mother, baby], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_minor_parent: [false, true, false]
+    # $962 - $365 = $597.
+    nd_tanf: 597
+
+- name: A student of 16 with a younger sister and a parent is not a minor parent.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      student: {age: {2026: 16}, tanf_gross_earned_income: 1_000}
+      sister: {age: {2026: 8}}
+    households:
+      home: {members: [parent, student, sister], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_minor_parent: [false, false, false]
+    nd_tanf: 962
+
+- name: A minor who heads their own tax unit with a child is a minor parent.
+  period: 2026-04
+  input:
+    people:
+      grandmother: {age: {2026: 40}, tax_unit_role_input: {2026: HEAD}}
+      mother: {age: {2026: 17}, tax_unit_role_input: {2026: HEAD}, tanf_gross_earned_income: 1_000}
+      baby: {age: {2026: 0}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units:
+      first: {members: [grandmother]}
+      second: {members: [mother, baby]}
+    spm_units:
+      unit: {members: [grandmother, mother, baby]}
+    households:
+      home: {members: [grandmother, mother, baby], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_minor_parent: [false, true, false]
+    # ($1,000 - $270) * 50% = $365.
+    nd_tanf_countable_earned_income_person: [0, 365, 0]
+
+- name: A mother of 17 who may live without an adult is the caretaker.
+  period: 2026-04
+  input:
+    people:
+      mother1: &mother
+        age: {2026: 17}
+        is_mother: {2026: true}
+        tanf_gross_earned_income: 1_000
+        child_support_expense: {2026: 1_200}
+        nd_tanf_minor_caretaker_may_live_apart: true
+      baby1: {age: {2026: 0}}
+      # No word on whether she may live without an adult.
+      mother2: {<<: *mother, nd_tanf_minor_caretaker_may_live_apart: false}
+      baby2: {age: {2026: 0}}
+    spm_units:
+      with_entry: {members: [mother1, baby1]}
+      without_entry: {members: [mother2, baby2]}
+    tax_units:
+      return_1: {members: [mother1, baby1]}
+      return_2: {members: [mother2, baby2]}
+    households:
+      home_1: {members: [mother1, baby1], state_code: {2026: ND}}
+      home_2: {members: [mother2, baby2], state_code: {2026: ND}}
+  output:
+    nd_tanf_is_minor_parent: [true, false, true, false]
+    # A minor who lives with her child and no parent of her own is the caretaker
+    # (N.D.A.C. 75-02-01.2-31(1)(b) and (7)), if she has good cause to live there
+    # (subsections 9 and 10): $739 for one caretaker and one child. She deducts the
+    # $100 of support that she pays: $739 - ($365 - $100) = $474.
+    # Without good cause she gets nothing. The entries leave that open in the second
+    # home, so the standard is $536 for two children: $536 - $365 = $171.
+    nd_tanf: [474, 171]

@@ -1,0 +1,32 @@
+# Minn. Stat. 290.0122, subd. 9, and 2026 Schedule M1SA line 26 list
+# Minnesota's miscellaneous deductions, and educator expenses are not among
+# them. https://www.revisor.mn.gov/statutes/cite/290.0122
+
+- name: Minnesota leaves the federal educator expense deduction out of itemized deductions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    interest_deduction: 10_000
+    itemized_educator_expense_deduction: 650
+    state_code: MN
+  output:
+    # AGI is below the limitation threshold, so the total is the 10,000 of
+    # interest alone.
+    itemized_deductions_less_salt: 10_650
+    mn_itemized_deductions: 10_000
+
+- name: The federal educator expense deduction stays out of Minnesota's limitation too
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    # Above the alternate reduction's income threshold.
+    adjusted_gross_income: 2_000_000
+    interest_deduction: 10_000
+    itemized_educator_expense_deduction: 650
+    state_code: MN
+  output:
+    # Subd. 2: 10,000 - 80% x 10,000 = 2,000.
+    mn_itemized_deductions: 2_000

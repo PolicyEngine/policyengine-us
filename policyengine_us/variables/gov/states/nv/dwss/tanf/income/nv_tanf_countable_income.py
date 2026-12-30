@@ -7,10 +7,22 @@ class nv_tanf_countable_income(Variable):
     label = "Nevada TANF countable income"
     unit = USD
     definition_period = MONTH
-    reference = "https://dss.nv.gov/TANF/TANF_FAQ-Eligibility_Criteria-Income-Consid-2/"
+    reference = (
+        # PDF pages 21, 23, 25-26
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=21",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-c_180.pdf#page=2",
+    )
     defined_for = StateCode.NV
 
-    adds = [
-        "nv_tanf_countable_earned_income",
-        "tanf_gross_unearned_income",
-    ]
+    def formula(spm_unit, period, parameters):
+        return add(
+            spm_unit,
+            period,
+            ["nv_tanf_countable_earned_income", "tanf_gross_unearned_income"],
+        )
+
+    def formula_2020_12_31(spm_unit, period, parameters):
+        care = spm_unit("nv_tanf_dependent_care_deduction", period)
+        earnings = spm_unit("nv_tanf_countable_earned_income", period)
+        unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        return max_(earnings - care, 0) + unearned

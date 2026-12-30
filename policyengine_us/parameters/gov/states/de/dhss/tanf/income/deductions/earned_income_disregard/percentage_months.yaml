@@ -1,0 +1,15 @@
+description: Delaware applies the percentage earned income disregard for this number of months under the Temporary Assistance for Needy Families program.
+
+# The sources don't say when this rule began. The date matches the disregard amounts.
+values:
+  2002-10-01: 4
+
+metadata:
+  unit: month
+  period: month
+  label: Delaware TANF percentage disregard months
+  reference:
+    - title: Delaware Social Services Manual, section 4004.2 - Earned Income Disregards in TANF
+      href: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=5
+    - title: WorkWORLD - Delaware earned income disregards in TANF and General Assistance
+      href: https://help.workworldapp.com/wwwebhelp/de_earned_income_disregards_tanf_and_ga.htm

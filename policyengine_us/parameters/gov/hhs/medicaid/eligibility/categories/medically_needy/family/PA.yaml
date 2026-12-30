@@ -2,6 +2,14 @@ description: Pennsylvania uses these financial rules for family medically needy 
 metadata:
   label: Pennsylvania family Medicaid spenddown
   reference:
+  - title: 42 CFR 435.602(a)(2)(iii), financial responsibility after separation
+    href: https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(iii)
+  - title: 55 Pa. Code § 181.285, income of parents and spouses living together
+    href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.285.html
+  - title: 55 Pa. Code § 178.151(a), family members living together
+    href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter178/s178.151.html
+  - title: 55 Pa. Code § 178.163, resources for children and families
+    href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter178/s178.163.html
   - title: Pennsylvania DHS medically needy only limits and 55 Pa. Code Chapter 181
     href: https://www.pa.gov/agencies/dhs/resources/aging-physical-disabilities/medicaid-older-people-and-people-with-disabilities.html
   - title: Pennsylvania DHS medically needy only limits and 55 Pa. Code Chapter 181
@@ -39,3 +47,26 @@ increment:
     label: Pennsylvania family Medicaid spenddown increment
   values:
     2026-01-01: 550
+parent_income_age_limit:
+  description: Pennsylvania stops deeming parental income on reaching this age for medically needy only assistance.
+  metadata:
+    unit: year
+    label: Pennsylvania medically needy parental income age limit
+  values:
+    2026-01-01: 18
+
+earned_exclusion:
+  description: Pennsylvania allows at least this much for each worker's monthly work and personal expenses in a TANF-related medically needy budget.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Pennsylvania medically needy minimum work expense deduction
+    reference:
+      - title: Pennsylvania Medicaid state plan, Supplement 8a to Attachment 2.6-A, A(2)(B), page 71
+        href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=71
+      - title: Pennsylvania Medical Assistance Eligibility Handbook 361.21 and 361.211
+        href: http://services.dpw.state.pa.us/oimpolicymanuals/ma/361_MNO_Deductions/361_2_Deductions_TANF_GA_Related.htm
+      - title: Social Security Act section 1902(r)(2)
+        href: https://www.law.cornell.edu/uscode/text/42/1396a#r_2
+  values:
+    2026-01-01: 120

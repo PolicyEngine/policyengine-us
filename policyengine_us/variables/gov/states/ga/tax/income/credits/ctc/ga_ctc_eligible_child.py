@@ -16,7 +16,7 @@ class ga_ctc_eligible_child(Variable):
         "https://dor.georgia.gov/qualifying-child-credit",
     )
 
-    def formula(person, period, parameters):
+    def formula_2026(person, period, parameters):
         p = parameters(period).gov.states.ga.tax.income.credits.ctc
         age = person("age", period)
         # Georgia lawmakers adopted IRC 24(c) in O.C.G.A. 48-7-29.27, without

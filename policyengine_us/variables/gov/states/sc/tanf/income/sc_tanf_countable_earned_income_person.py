@@ -14,13 +14,12 @@ class sc_tanf_countable_earned_income_person(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.sc.tanf.income.earned.disregard
         gross_earned_income = person("sc_tanf_gross_earned_income", period)
-        month = period.start.month
-
-        # First 4 months (Jan-Apr): 50% disregard
-        # Remaining 8 months (May-Dec): $100 flat disregard
-        # Use calendar months as a proxy. The actual policy refers to
-        # "first 4 months of employment" which cannot be tracked.
-        initial_period = month <= p.percentage.months
+        budgeted_months = person("sc_tanf_budgeted_earnings_months", period)
+        # When only some people supply counts, missing entries are zero.
+        budgeted_months = where(
+            budgeted_months > 0, budgeted_months, period.start.month
+        )
+        initial_period = budgeted_months <= p.percentage.months
         initial_countable = gross_earned_income * (1 - p.percentage.rate)
         ongoing_countable = max_(gross_earned_income - p.amount, 0)
 

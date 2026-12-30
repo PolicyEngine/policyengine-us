@@ -26,8 +26,8 @@ metadata:
       href: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=22
     - title: 907 KAR 20:005 Sections 1(1) and 9(3) - Medicaid technical eligibility requirements not related to a modified adjusted gross income standard or former foster care individuals
       href: https://apps.legislature.ky.gov/law/kar/titles/907/020/005/
-    - title: "Maryland Department of Health, Guide to Maryland Medical Assistance Coverage Groups (April 2025), S02 and S98 #page 12,14-15"
-      href: https://health.maryland.gov/mmcp/Coverage%20Groups/coverage-group-guide.pdf#page=12
+    - title: Maryland Medicaid State Plan, Attachment 2.2-A B.1 (TN 09-01), optional group under 42 CFR 435.210
+      href: https://health.maryland.gov/mmcp/Documents/State%20Plan/Current%20Section%202%20to%20Attachment%202.2A_5_23_2025.pdf#page=40
     - title: Miss. Code Ann. § 43-13-115(11), as reprinted in 2024 House Bill 464 (introduced)
       href: https://billstatus.ls.state.ms.us/documents/2024/pdf/HB/0400-0499/HB0464IN.pdf#page=5
     - title: Mississippi Division of Medicaid Eligibility Policy and Procedures Manual, Appendix A-4-c - Inactive Categories of Eligibility
@@ -98,7 +98,10 @@ LA:
 MA:
   2018-01-01: true
 MD:
-  2018-01-01: false
+  # Candidate: us-md:medicaid-ssi-related-non-cash-coverage
+  # Attachment 2.2-A B.1 elects coverage for aged, blind, and disabled
+  # applicants who meet the SSI financial requirements without receiving SSI.
+  2008-10-01: true
 ME:
   2018-01-01: true
 MI:

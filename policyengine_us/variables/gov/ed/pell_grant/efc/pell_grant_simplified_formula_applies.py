@@ -6,11 +6,18 @@ class pell_grant_simplified_formula_applies(Variable):
     entity = Person
     label = "Use Pell Grant simplified formula"
     definition_period = YEAR
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/20/1087ss#b_2",
+        "https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=4",
+    )
 
     def formula(person, period, parameters):
         tax_unit = person.tax_unit
         head_income = tax_unit("pell_grant_primary_income", period)
         p = parameters(period).gov.ed.pell_grant.efc.simplified
         income_eligible = head_income < p.income_limit
-        has_benefits = add(tax_unit, period, p.benefits) > 0
+        # 20 U.S.C. 1087ss(b), as it reads today, counts a benefit received "at
+        # any time during the previous 24-month period". This reads any month of
+        # one year. The 2022-23 guide gives the rule and income limit used here.
+        has_benefits = any_month(tax_unit, period, p.benefits)
         return income_eligible & has_benefits & p.applies

@@ -894,3 +894,720 @@
       2026-04: [265, 0]
       2026-05: [608.62, 0]
       2026-06: [875, 0]
+
+- name: Each worker retains their own earnings and fee when an unrelated worker reports different amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carolina:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 72_000
+        nc_medicaid_worker_annual_review: {2026-10: true}
+        medicaid_enrolled: true
+        medicaid_category: WORKING_DISABLED_BUY_IN
+      dakota:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 36_000
+        ssi_unearned_income: 6_000
+        medicaid_enrolled: true
+        medicaid_category: WORKING_DISABLED_BUY_IN
+      reporter:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        medicaid_worker_buy_in_earnings: {2026-10: 500}
+        medicaid_worker_buy_in_fee: {2026-10: 0}
+        medicaid_worker_buy_in_unearned_income: {2026-11: 0}
+        medicaid_worker_buy_in_countable_income: {2026-10: 0}
+        medicaid_enrolled: false
+        medicaid_category: WORKING_DISABLED_BUY_IN
+    households:
+      home1: {members: [carolina], state_code: NC}
+      home2: {members: [dakota], state_code: ND}
+      home3: {members: [reporter], state_code: NC}
+    tax_units:
+      unit1: {members: [carolina]}
+      unit2: {members: [dakota]}
+      unit3: {members: [reporter]}
+    families:
+      family1: {members: [carolina]}
+      family2: {members: [dakota]}
+      family3: {members: [reporter]}
+    marital_units:
+      first: {members: [carolina]}
+      second: {members: [dakota]}
+      third: {members: [reporter]}
+  output:
+    people:
+      carolina:
+        medicaid_worker_buy_in_eligible: {2026-10: true}
+        medicaid_worker_buy_in_premium: {2026-10: 196}
+        # With one explicit fee, Core pads other raw rows. Check the
+        # calculated $196 quote plus the $50 review fee on the invoice.
+        medicaid_worker_buy_in_fee_entered: {2026-10: false}
+        medicaid_working_disabled_buy_in_premium_person: {2026-10: 246}
+      dakota:
+        medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: true}
+        medicaid_worker_buy_in_premium: {2026-10: 175, 2026-11: 175}
+        medicaid_working_disabled_buy_in_premium_person: {2026-10: 175, 2026-11: 175}
+      reporter:
+        medicaid_worker_buy_in_fee_entered: {2026-10: true}
+        medicaid_worker_buy_in_fee: {2026-10: 0}
+        medicaid_worker_buy_in_premium: {2026-10: 0}
+    tax_units:
+      unit1: {medicaid_premium: 2_402}
+      unit2: {medicaid_premium: 2_100}
+      unit3: {medicaid_premium: 0}
+
+- name: A separate Indiana agency quote preserves the invoice for the actual purchasing spouses
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 26_400
+        meets_ssi_disability_criteria: true
+        medicaid_category: WORKING_DISABLED_BUY_IN
+        medicaid_enrolled: true
+        takes_up_medicaid_buy_in: {2026-09: true, 2026-10: true}
+      spouse:
+        age: 38
+        is_tax_unit_spouse: true
+        employment_income: 26_400
+        meets_ssi_disability_criteria: true
+        medicaid_category: WORKING_DISABLED_BUY_IN
+        medicaid_enrolled: true
+        takes_up_medicaid_buy_in: {2026-09: false, 2026-10: true}
+      reporter:
+        age: 42
+        is_tax_unit_head: true
+        employment_income: 36_000
+        meets_ssi_disability_criteria: true
+        medicaid_category: WORKING_DISABLED_BUY_IN
+        medicaid_enrolled: true
+        medicaid_worker_buy_in_premium: {2026-09: 25, 2026-10: 0}
+    marital_units:
+      pair: {members: [worker, spouse]}
+      single: {members: [reporter]}
+    tax_units:
+      joint: {members: [worker, spouse]}
+      other: {members: [reporter]}
+    households:
+      home: {members: [worker, spouse], state_code: IN}
+      second: {members: [reporter], state_code: IN}
+    families:
+      one: {members: [worker, spouse]}
+      two: {members: [reporter]}
+  output:
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-09: [161, 0, 25]
+      2026-10: [72.5, 72.5, 0]
+    tax_units:
+      joint: {medicaid_premium: 1_756}
+      other: {medicaid_premium: 1_095}
+
+- name: Nebraska charges the rounded premium at the floor of the two hundred percent band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: NE
+    meets_ssi_disability_criteria: true
+    employment_income: 66_000
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: true
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+    medicaid_worker_buy_in_countable_income: {2026-10: 2_707.5}
+    medicaid_worker_buy_in_premium: {2026-10: 40}
+    medicaid_premium: 480
+
+- name: Kansas uses the two-person premium for a 17-year-old worker living with one parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 17
+        is_in_k12_school: false
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        employment_income: 78_000
+        medicaid_worker_buy_in_hours: {2026-10: 160}
+      parent:
+        age: 45
+        person_id: 1
+    families:
+      family: {members: [worker, parent]}
+    households:
+      home: {members: [worker, parent], state_code: KS}
+    tax_units:
+      child: {members: [worker]}
+      adult: {members: [parent]}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-10: [3_207.5, 0]}
+    medicaid_worker_buy_in_eligible: {2026-10: [true, false]}
+    medicaid_worker_buy_in_premium: {2026-10: [0, 0]}
+
+- name: Kansas combines both resident parents' earnings before applying the Working Healthy deductions once
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 17
+        is_in_k12_school: false
+        parent_1_id: 1
+        parent_2_id: 2
+        meets_ssi_disability_criteria: true
+        employment_income: 78_000
+        medicaid_worker_buy_in_hours: {2026-10: 160}
+      first:
+        age: 45
+        person_id: 1
+        employment_income: 24_000
+      second:
+        age: 47
+        person_id: 2
+        employment_income: 36_000
+    families:
+      family: {members: [worker, first, second]}
+    households:
+      home: {members: [worker, first, second], state_code: KS}
+    tax_units:
+      child: {members: [worker]}
+      adults: {members: [first, second]}
+  output:
+    people:
+      worker:
+        medicaid_worker_buy_in_countable_income: {2026-10: 5_707.5}
+        medicaid_worker_buy_in_eligible: {2026-10: true}
+        medicaid_worker_buy_in_premium: {2026-10: 205}
+
+- name: Minnesota counts a linked resident parent in a separate family record but excludes the parent's earnings at age 20
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 20
+        parent_1_id: 1
+        employment_income: 48_000
+        meets_ssi_disability_criteria: true
+      parent:
+        age: 45
+        person_id: 1
+        employment_income: 36_000
+      unrelated:
+        age: 40
+    households:
+      home: {members: [worker, parent, unrelated], state_code: MN}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [parent]}
+      third: {members: [unrelated]}
+    families:
+      first: {members: [worker]}
+      second: {members: [parent]}
+      third: {members: [unrelated]}
+  output:
+    people:
+      worker:
+        medicaid_worker_buy_in_eligible: {2026-10: true}
+        medicaid_worker_buy_in_premium: {2026-10: 198}
+
+- name: Kansas exempt wages do not satisfy the minimum countable employment test for a school student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 17
+        is_in_k12_school: true
+        is_in_secondary_school: true
+        person_id: 1
+        parent_1_id: 2
+        meets_ssi_disability_criteria: true
+        employment_income: 12_000
+        medicaid_worker_buy_in_hours: {2026-10: 40}
+      parent:
+        age: 45
+        person_id: 2
+        employment_income: 108_000
+    families:
+      family: {members: [worker, parent]}
+    households:
+      home: {members: [worker, parent], state_code: KS}
+    tax_units:
+      child: {members: [worker]}
+      adult: {members: [parent]}
+  output:
+    people:
+      worker:
+        medicaid_worker_buy_in_countable_income: {2026-10: 4_457.5}
+        medicaid_worker_buy_in_eligible: {2026-10: false}
+        medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Minnesota counts a sibling living with a worker when both name the same nonresident parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 20
+        person_id: 1
+        parent_1_id: 99
+        employment_income: 48_000
+        meets_ssi_disability_criteria: true
+      sibling:
+        age: 19
+        person_id: 2
+        parent_2_id: 99
+      unrelated:
+        age: 40
+        person_id: 3
+    households:
+      home: {members: [worker, sibling, unrelated], state_code: MN}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [sibling]}
+      third: {members: [unrelated]}
+    families:
+      first: {members: [worker]}
+      second: {members: [sibling]}
+      third: {members: [unrelated]}
+  output:
+    people:
+      worker:
+        medicaid_worker_buy_in_eligible: {2026-10: true}
+        medicaid_worker_buy_in_premium: {2026-10: 198}
+
+- name: Oregon changes the participant fee schedule in March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 15_720
+  output:
+    # $1,310 reaches the $1,305 band in February but falls below $1,330 in March.
+    medicaid_worker_buy_in_premium: {2026-02: 100, 2026-03: 50}
+
+- name: Wyoming exempts the application month and the following month.
+  period: 2026
+  input:
+    state_code: WY
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 24000
+    medicaid_worker_buy_in_initial_month:
+      2026-06: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-06: 0
+      2026-07: 0
+      2026-08: 150
+
+- name: Colorado retroactive coverage waits for the month after determination.
+  period: 2026
+  input:
+    state_code: CO
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 48000
+    medicaid_worker_buy_in_determination_date: '2026-06-10'
+    medicaid_worker_buy_in_initial_month:
+      2026-04: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 90
+
+- name: Oregon applies the earlier participant fee through February.
+  period: 2026
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 15720
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-01: 100
+      2026-02: 100
+      2026-03: 50
+
+- name: Pennsylvania changes the premium tier when a worker and spouse count separately after a care-home move.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-02: 8_085, 2026-03: 8_085}
+        medicaid_worker_buy_in_hours: {2026-02: 160, 2026-03: 160}
+        pa_medicaid_worker_prior_months: {2026-02: 12, 2026-03: 12}
+      spouse:
+        age: 54
+        pa_ssp_care_home: {2026-02: PERSONAL_CARE, 2026-03: PERSONAL_CARE}
+    marital_units:
+      couple: {members: [worker, spouse]}
+    tax_units:
+      joint: {members: [worker, spouse], filing_status: JOINT}
+    households:
+      home: {members: [worker, spouse], state_code: PA}
+  output:
+    people:
+      worker:
+        # $4,000 lies below 250% for two but above it for one. Apply 5% then 7.5%.
+        medicaid_worker_buy_in_eligible: {2026-02: true, 2026-03: true}
+        medicaid_worker_buy_in_premium: {2026-02: 200, 2026-03: 300}
+
+- name: Massachusetts starts ordinary adult billing after determination.
+  period: 2026
+  input:
+    state_code: MA
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 30600
+    medicaid_household_income_monthly:
+      2026-06: 2550
+      2026-07: 2550
+    medicaid_worker_buy_in_initial_month:
+      2026-06: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-06: 0
+      2026-07: 38.5
+
+- name: A pregnant CommonHealth member has no premium.
+  period: 2026
+  input:
+    state_code: MA
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 30600
+    is_pregnant: true
+    medicaid_household_income_monthly:
+      2026-07: 2550
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-07: 0
+
+- name: Iowa holds the July amount at 3500 dollars until the September review.
+  period: 2026
+  input:
+    state_code: IA
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 42000
+    medicaid_worker_buy_in_initial_month:
+      2026-07: true
+    medicaid_worker_buy_in_continuing:
+      2026-08: true
+      2026-09: true
+    medicaid_worker_buy_in_review_month:
+      2026-09: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-07: 113
+      2026-08: 113
+      2026-09: 115
+
+- name: Iowa holds the July amount at 1980 dollars until the September review.
+  period: 2026
+  input:
+    state_code: IA
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 23760
+    medicaid_worker_buy_in_initial_month:
+      2026-07: true
+    medicaid_worker_buy_in_continuing:
+      2026-08: true
+      2026-09: true
+    medicaid_worker_buy_in_review_month:
+      2026-09: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-07: 43
+      2026-08: 43
+      2026-09: 0
+
+- name: A Kansas income increase waits until the desk review.
+  period: 2026
+  input:
+    state_code: KS
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    medicaid_worker_buy_in_earnings:
+      2026-04: 6300
+      2026-05: 6300
+      2026-06: 6900
+      2026-07: 6900
+    medicaid_worker_buy_in_initial_month:
+      2026-04: true
+    medicaid_worker_buy_in_countable_income:
+      2026-04: 3100
+      2026-05: 3100
+      2026-06: 3400
+      2026-07: 3400
+    medicaid_worker_buy_in_continuing:
+      2026-05: true
+      2026-06: true
+      2026-07: true
+    medicaid_worker_buy_in_review_month:
+      2026-07: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-04: 124
+      2026-05: 124
+      2026-06: 124
+      2026-07: 138
+
+- name: The Maine premium uses the annual projection until redetermination.
+  period: 2026
+  input:
+    state_code: ME
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    medicaid_worker_buy_in_earnings:
+      2026-04: 3000
+      2026-05: 4000
+      2026-06: 4000
+    medicaid_worker_buy_in_initial_month:
+      2026-04: true
+    medicaid_worker_buy_in_countable_income:
+      2026-04: 2500
+      2026-05: 2800
+      2026-06: 2800
+    medicaid_worker_buy_in_continuing:
+      2026-05: true
+      2026-06: true
+    medicaid_worker_buy_in_review_month:
+      2026-06: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-04: 10
+      2026-05: 10
+      2026-06: 20
+
+- name: West Virginia entry fee does not replace the recurring premium between reviews.
+  period: 2026
+  input:
+    state_code: WV
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    medicaid_worker_buy_in_earnings:
+      2026-04: 2000
+      2026-05: 2000
+      2026-06: 3000
+      2026-07: 3000
+    medicaid_worker_buy_in_initial_month:
+      2026-04: true
+    medicaid_worker_buy_in_continuing:
+      2026-05: true
+      2026-06: true
+      2026-07: true
+    medicaid_worker_buy_in_review_month:
+      2026-07: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-04: 0
+      2026-05: 66.5
+      2026-06: 66.5
+      2026-07: 101.5
+
+- name: Washington processes the June wage change for July billing.
+  period: 2026
+  input:
+    state_code: WA
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    medicaid_worker_buy_in_earnings:
+      2026-05: 2000
+      2026-06: 3000
+      2026-07: 3000
+    medicaid_worker_buy_in_initial_month:
+      2026-05: true
+    medicaid_worker_buy_in_continuing:
+      2026-06: true
+      2026-07: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-05: 48
+      2026-06: 48
+      2026-07: 73
+
+- name: Minnesota holds ordinary increases to review.
+  period: 2026
+  input:
+    state_code: MN
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    medicaid_worker_buy_in_earnings:
+      2026-04: 5000
+      2026-05: 5000
+      2026-06: 6000
+      2026-07: 6000
+    mn_medicaid_worker_average_earnings:
+      2026-04: 5000
+      2026-05: 5000
+      2026-06: 6000
+      2026-07: 6000
+    medicaid_worker_buy_in_initial_month:
+      2026-04: true
+    medicaid_worker_buy_in_continuing:
+      2026-05: true
+      2026-06: true
+      2026-07: true
+    medicaid_worker_buy_in_review_month:
+      2026-07: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-05: 375
+      2026-06: 375
+      2026-07: 450
+
+- name: Maine can carry the assessed December amount into a new calendar year.
+  period: 2026
+  input:
+    state_code: ME
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 60000
+    medicaid_worker_buy_in_prior_december_premium: 10
+    medicaid_worker_buy_in_continuing:
+      2026-01: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-01: 10
+
+- name: Kansas uses the two-person premium plan for a minor living with one parent.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 41
+        person_id: 1
+        is_tax_unit_head: true
+        ssi_unearned_income: 0
+      child:
+        age: 17
+        is_in_k12_school: false
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+        ssi_unearned_income: 0
+        employment_income: 82620
+    families:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: KS}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child]}
+  output:
+    # $3,400 exceeds the individual threshold but is below $4,058 for two.
+    ks_medicaid_worker_premium_plan_size: {2026-10: [1, 2]}
+    medicaid_worker_buy_in_eligible: {2026-10: [false, true]}
+    medicaid_worker_buy_in_premium: {2026-10: [0, 0]}
+
+- name: Kansas uses an agency premium only over the three-person exemption.
+  period: 2026
+  input:
+    state_code: KS
+    age: 17
+    is_in_k12_school: false
+    meets_ssi_disability_criteria: true
+    employment_income: 24000
+    ks_medicaid_worker_premium_plan_size: {2026-09: 3, 2026-10: 3}
+    medicaid_worker_buy_in_countable_income: {2026-09: 4000, 2026-10: 4100}
+    # Supplied awards, not estimated F-8 bracket values.
+    medicaid_worker_buy_in_agency_charge: {2026-09: 150, 2026-10: 150}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_premium: {2026-09: 0, 2026-10: 150}
+
+- name: Kansas lowers the premium one month after a reported decrease.
+  period: 2026
+  input:
+    state_code: KS
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    medicaid_worker_buy_in_earnings: {2026-04: 6885, 2026-05: 6285, 2026-06: 6285}
+    medicaid_worker_buy_in_initial_month: {2026-04: true}
+    medicaid_worker_buy_in_continuing: {2026-05: true, 2026-06: true}
+  output:
+    medicaid_worker_buy_in_premium: {2026-04: 138, 2026-05: 138, 2026-06: 124}
+
+- name: Minnesota lowers the premium one month after a reported decrease.
+  period: 2026
+  input:
+    state_code: MN
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    medicaid_worker_buy_in_earnings: {2026-04: 6000, 2026-05: 5000, 2026-06: 5000}
+    medicaid_worker_buy_in_initial_month: {2026-04: true}
+    medicaid_worker_buy_in_continuing: {2026-05: true, 2026-06: true}
+  output:
+    medicaid_worker_buy_in_premium: {2026-04: 450, 2026-05: 450, 2026-06: 375}
+
+- name: Minnesota includes the Social Security COLA in July and keeps an unrelated raise on hold.
+  period: 2026
+  input:
+    state_code: MN
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 18504
+    social_security_disability: 18504
+    medicaid_worker_buy_in_earnings: {2026-06: 5000, 2026-07: 6000, 2026-08: 6000}
+    medicaid_worker_buy_in_initial_month: {2026-06: true}
+    medicaid_worker_buy_in_continuing: {2026-07: true, 2026-08: true}
+  output:
+    # $1,542 / 1.028 = $1,500 prior benefit. Floor each premium component.
+    # June $487 + $7. July $490 + $7 until the next full review.
+    medicaid_worker_buy_in_unearned_income: {2026-06: 1500, 2026-07: 1542}
+    medicaid_worker_buy_in_premium: {2026-06: 494, 2026-07: 497, 2026-08: 497}
+
+- name: Iowa excludes the benefit increase until the eligibility and premium guidelines change.
+  period: 2026
+  input:
+    state_code: IA
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 11760
+    social_security_disability: 11760
+    employment_income: 12000
+    medicaid_worker_buy_in_social_security_cola: {2026-03: 27, 2026-04: 27, 2026-07: 27, 2026-08: 27}
+  output:
+    # March premium gross $1,953. April and July keep the same premium
+    # exclusion. August compares $1,980 with the new $1,995 threshold.
+    medicaid_worker_buy_in_unearned_income: {2026-03: 953, 2026-04: 980}
+    medicaid_worker_buy_in_premium: {2026-01: 0, 2026-03: 0, 2026-04: 0, 2026-07: 0, 2026-08: 0}

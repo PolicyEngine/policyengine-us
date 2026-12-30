@@ -451,7 +451,7 @@
     people:
       person1:
         # B = 4 x $41,666.67 = $166,666.68. Float32 stores B as $166,666.6875,
-        # read as $166,666.69. The helper allows the one-cent storage difference.
+        # exactly 4 x the stored H of $41,666.671875.
         # Ceiling($41,666.67 / 21) = $1,985, capped at $868. B >= $22,568 and
         # 4 >= 2. The 25 paid weeks yield 25 x $868 = $21,700.
         hi_ui_monetarily_eligible: true

@@ -18,7 +18,6 @@ class or_healthier_oregon_eligible(Variable):
         # Program must be in effect
         in_effect = p.in_effect
 
-        # Must have non-federally-eligible immigration status
         immigration_eligible = person(
             "or_healthier_oregon_immigration_status_eligible", period
         )
@@ -26,4 +25,9 @@ class or_healthier_oregon_eligible(Variable):
         # Must meet income requirements
         income_eligible = person("or_healthier_oregon_income_eligible", period)
 
-        return in_effect & immigration_eligible & income_eligible
+        # Oregon's Medicaid eligibility also includes state-funded coverage.
+        federal_medicaid = person("is_medicaid_eligible", period) & person(
+            "is_federal_medicaid_immigration_status_eligible", period
+        )
+        federal_coverage = federal_medicaid | person("is_chip_eligible", period)
+        return in_effect & immigration_eligible & income_eligible & ~federal_coverage

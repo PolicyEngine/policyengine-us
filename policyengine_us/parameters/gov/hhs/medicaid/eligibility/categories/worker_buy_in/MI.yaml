@@ -2,10 +2,19 @@ description: Michigan uses these standards for Freedom to Work.
 metadata:
   label: Michigan Freedom to Work
   reference:
-  - title: 'Michigan BEM 174 and 400 #page 191,648-649'
-    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Mobile/BEM/BEM%20Mobile.pdf#page=191
+  - title: 'Michigan BEM 174 and 400 #page 190-192,648-649'
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Mobile/BEM/BEM%20Mobile.pdf#page=190
+  - title: Michigan Public Act 518 of 2014, MCL 400.106a(4)(c)-(d)
+    href: https://legislature.mi.gov/documents/2013-2014/publicact/pdf/2014-PA-0518.pdf#page=2
   - title: Michigan Freedom to Work — www.michigan.gov
     href: https://www.michigan.gov/mdhhs/assistance-programs/medicaid/portalhome/beneficiaries/programs/freedom-to-work
+work_extension_months:
+  description: Michigan allows a Freedom to Work member to retain coverage during an approved break in employment for up to this many months.
+  metadata:
+    unit: month
+    label: Michigan Freedom to Work employment break limit
+  values:
+    2026-01-01: 24
 min_age:
   description: Michigan allows a worker to join beginning at this age.
   metadata:

@@ -196,3 +196,92 @@
         pa_ui_dependent_allowance: 8
         pa_ui_weekly_payable: 302
         pa_ui: 7_852
+
+- name: Two claimants with an earlier benefit year, one short of the requalifying wages
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 495
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+        weeks_unemployed: 11
+      person2:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 495
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_970
+        weeks_unemployed: 11
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: PA
+  output:
+    # Each needs 6 x 495 = 2,970. The new rate is $295 for both, paid at 295 x
+    # 0.968 = 285.56, down to 285. 11 weeks less the waiting week: 10 x 285 =
+    # 2,850.
+    pa_ui_meets_requalifying_test: [false, true]
+    pa_ui_monetarily_eligible: [false, true]
+    pa_ui_weekly_benefit_amount: [295, 295]
+    pa_ui: [0, 2_850]
+    total_unemployment_compensation: [0, 2_850]
+
+- name: A spouse who fails the requalifying test leaves the dependents' allowance to the other spouse
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 605
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+        weeks_unemployed: 11
+      person2:
+        age: 38
+        is_tax_unit_spouse: true
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        weeks_unemployed: 11
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+      person4:
+        age: 10
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [person1, person2]
+      child_unit1:
+        members: [person3]
+      child_unit2:
+        members: [person4]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: PA
+  output:
+    # The head needs 6 x 605 = 3,630 and has 3,000, so only the spouse has a new
+    # benefit year and takes the $5 + $3 = $8. (295 + 8) x 0.968 = 293.30, down
+    # to 293, and 10 x 293 = 2,930.
+    pa_ui_monetarily_eligible: [false, true, false, false]
+    pa_ui_dependent_allowance: [0, 8, 0, 0]
+    pa_ui_weekly_payable: [0, 293, 0, 0]
+    pa_ui: [0, 2_930, 0, 0]

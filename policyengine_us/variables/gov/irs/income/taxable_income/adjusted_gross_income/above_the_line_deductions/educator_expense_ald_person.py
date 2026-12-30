@@ -21,6 +21,8 @@ class educator_expense_ald_person(Variable):
     )
 
     def formula(person, period, parameters):
+        if not above_the_line(parameters, period, ["educator_expense_ald"]):
+            return 0
         expenses = max_(0, person("educator_expense", period))
         cap = parameters(period).gov.irs.ald.educator_expense.cap
         return min_(expenses, cap)

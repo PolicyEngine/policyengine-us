@@ -27,18 +27,20 @@ section 179 add-backs, uniformed services retirement and educator expenses):
 
 1. DC, Delaware and Ohio AGI, taxable income and tax before credits are the
    same as when the dependents have none of these items. DC units with a
-   disabled filer are left out: the (V) exclusion's limit on household
-   adjusted gross income counts every household member's income, so a
-   dependent's income can rightly end a filer's exclusion (the model tests
-   tax-unit AGI for now).
+   filer who qualifies for the (V) exclusion, by disability or by receiving
+   SSI, are left out: its limit on household adjusted gross income counts
+   every household member's income, so a dependent's income can rightly end
+   a filer's exclusion.
 2. A dependent's dc_income_subtractions and de_subtractions are zero, and
    their oh_deductions retain only their shares of the filer's medical
    deduction.
 3. Per-return amounts are counted once over the tax unit:
    - the Ohio unreimbursed medical deduction is the members' medical expenses
      over 7.5% of federal AGI;
-   - the DC disability exclusion is the filers' capped payments less federal
-     AGI over taxable Social Security plus $15,000.
+   - the DC disability exclusion is the capped payments of the filers who
+     retired on total disability, less federal AGI over taxable Social
+     Security plus $15,000. Every filer here is under 65, and every couple
+     files jointly.
 
 Dependents are 1 to 17, so they are qualifying children with no income test.
 Amounts are whole dollars of at most $200,000.
@@ -148,6 +150,7 @@ def tax_units(draw):
             # Low wages too, where the D-2440 exclusion applies.
             "employment_income": draw(amount(0, 200_000)),
             "is_permanently_and_totally_disabled": draw(st.booleans()),
+            "retired_on_total_disability": draw(st.booleans()),
             **draw(items()),
         }
         for _ in range(n_filers)
@@ -250,12 +253,13 @@ def check(units):
     dependent = people["is_tax_unit_dependent"].astype(bool)
 
     # 1. The same state AGI, taxable income and tax as without the
-    # dependents' own items, except DC units with a disabled filer, whose
-    # household income test counts the dependents' income.
+    # dependents' own items, except DC units with a filer who is disabled or
+    # gets SSI, whose household income test counts the dependents' income.
     disabled_filer = np.array(
         [
             any(
-                filer["is_permanently_and_totally_disabled"] for filer in unit["filers"]
+                filer["is_permanently_and_totally_disabled"] or filer["ssi"] > 0
+                for filer in unit["filers"]
             )
             for unit in units
         ]
@@ -333,8 +337,17 @@ def check(units):
 
     is_dc = states == "DC"
     d2440 = p.irs.income.disability_income_exclusion
-    capped = filer * np.minimum(
-        person_inputs(units, "total_disability_payments"), d2440.cap
+    retired = np.array(
+        [
+            person.get("retired_on_total_disability", False)
+            for unit in units
+            for person in unit["filers"] + unit["dependents"]
+        ]
+    )
+    capped = (
+        filer
+        * retired
+        * np.minimum(person_inputs(units, "total_disability_payments"), d2440.cap)
     )
     reduced = np.maximum(
         0,
@@ -373,6 +386,7 @@ def test_reported_examples():
         "age": 40,
         "employment_income": 60_000.0,
         "is_permanently_and_totally_disabled": False,
+        "retired_on_total_disability": True,
         **zero,
     }
     child = {

@@ -11,7 +11,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 1_250
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -36,7 +36,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 2_083.33
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -62,7 +62,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 3_750
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -88,7 +88,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 5_833.33
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -113,7 +113,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -135,7 +135,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 0
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -157,7 +157,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -182,7 +182,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -206,7 +206,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -231,7 +231,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -257,7 +257,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -283,7 +283,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -310,7 +310,7 @@
       spm_unit:
         members: [person1, person2]
         ct_c4k_countable_income: 2_500
-        hhs_smi: 99_180
+        ct_c4k_smi: 99_180
     households:
       household:
         members: [person1, person2]
@@ -334,7 +334,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        hhs_smi: 0
+        ct_c4k_smi: 0
     households:
       household:
         members: [person1, person2]
@@ -370,3 +370,2371 @@
     # Pre-2025 fee rate = 4%
     # Fee = 2,083.33 * 0.04 = 83.33
     ct_c4k_family_fee: 83.33
+
+- name: C5 October fee for a four-person family at $62,000
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {'2026': 35}
+        employment_income: {'2026': 62_000}
+      preschooler:
+        age: {'2026': 3}
+        is_tax_unit_dependent: {'2026': true}
+        childcare_hours_per_week: {'2026': 40}
+      teen1:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+      teen2:
+        age: {'2026': 14}
+        is_tax_unit_dependent: {'2026': true}
+    tax_units:
+      family:
+        members: [parent, preschooler, teen1, teen2]
+    spm_units:
+      family:
+        ct_c4k_family_fee_assessment_date: {"2026-10": "2026-10-01"}
+        members: [parent, preschooler, teen1, teen2]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: {'2026': 24_000}
+    households:
+      household:
+        members: [parent, preschooler, teen1, teen2]
+        state_code: {'2026': CT}
+        county_str: {'2026': NEW_LONDON_COUNTY_CT}
+  output:
+    # $62,000 / 12 = $5,166.67.
+    ct_c4k_countable_income: 5_166.67
+    # $62,000 is below $156,135 * 0.60 = $93,681.
+    ct_c4k_income_eligible: true
+    # $62,000 is above 40% of $153,091 in September and below
+    # 40% of $156,135 in October. The monthly fee falls from
+    # $62,000 / 12 * 0.05 = $258.33 to $62,000 / 12 * 0.03 = $155.
+    ct_c4k_family_fee:
+      '2026-09': 258.33
+      '2026-10': 155
+    # min($253 * 4.3, $24,000 / 12) - $155 = $932.90.
+    ct_c4k: 932.90
+
+- name: FY 2027 three-person family at the published 40 percent fee boundary
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2026": 35}, employment_income: {"2026": 52461.24}}
+      child1: {age: {"2026": 4}}
+      child2: {age: {"2026": 10}}
+    spm_units:
+      family: {members: [parent, child1, child2], ct_c4k_countable_income: {"2026-10": 4371.77}}
+    households:
+      home: {members: [parent, child1, child2], state_code: {"2026": CT}}
+  output:
+    # Floor $156,135 × 0.84 to $131,153. $131,153 / 12 rounds to $10,929.42.
+    # 40% rounds to $4,371.77, so $4,371.77 × 5% = $218.59.
+    ct_c4k_family_fee: 218.59
+
+- name: September fee carries into October and changes at November redetermination
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2024": 35}, employment_income: {"2024": 56000}, is_enrolled_in_ccdf: {"2024": true}}
+      child1:
+        age: {"2024": 4}
+        is_tax_unit_dependent: {"2024": true}
+        childcare_hours_per_week: {"2024": 40}
+        ct_c4k_provider_type: {"2024": CENTER}
+      # The program ends at 13, so it pays only for child1.
+      child2: {age: {"2024": 14}}
+      child3: {age: {"2024": 14}}
+    tax_units:
+      family: {members: [parent, child1, child2, child3]}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+        ct_tfa_eligible: {"2024-10": false}
+        spm_unit_pre_subsidy_childcare_expenses: {"2024": 12000}
+        ct_c4k_family_fee_assessment_date: {"2024-10": "2024-09-01", "2024-11": "2024-11-01"}
+    households:
+      home:
+        members: [parent, child1, child2, child3]
+        state_code: {"2024": CT}
+        county_str: {"2024": NEW_LONDON_COUNTY_CT}
+  output:
+    # $56,000 / 12 = $4,666.67. This exceeds 40% of the September SMI ($4,439.47).
+    # September's 8% fee is $373.33 and applies in October until redetermination.
+    # November uses the October standard. $4,666.67 < $4,861.77 (40%) and
+    # exceeds $3,646.33 (30%), so the new 6% fee is $280.
+    ct_c4k_family_fee: {"2024-09": 373.33, "2024-10": 373.33, "2024-11": 280}
+    # October: min($228 × 4.3, $12,000 / 12) − $373.33 = $607.07.
+    ct_c4k: 607.07
+
+- name: A new October assessment uses the October standard
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2024": 35}, employment_income: {"2024": 56000}}
+      child1: {age: {"2024": 4}}
+      child2: {age: {"2024": 10}}
+      child3: {age: {"2024": 12}}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+        ct_c4k_family_fee_assessment_date: {"2024-10": "2024-10-01"}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: {"2024": CT}}
+  output:
+    # $3,646.33 <= $56,000 / 12 < $4,861.77, so the fee is $56,000 / 12 × 6%.
+    ct_c4k_family_fee: 280
+
+- name: Five people with no assessment date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 106887.48, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      child0_4: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 3317.88
+
+- name: Five people assessed in March
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 106887.48, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      child0_4: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-03": "2026-03-01"
+          "2026-04": "2026-03-01"
+          "2026-05": "2026-03-01"
+          "2026-06": "2026-03-01"
+          "2026-07": "2026-03-01"
+          "2026-08": "2026-03-01"
+          "2026-09": "2026-03-01"
+          "2026-10": "2026-03-01"
+          "2026-11": "2026-03-01"
+          "2026-12": "2026-03-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 3317.88
+
+- name: Five people reassessed in October
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 106887.48, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      child0_4: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: {"2026-10": "2026-10-01", "2026-11": "2026-10-01", "2026-12": "2026-10-01"}
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 3852.31
+
+- name: Enrolled at $62,000 without a date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 62000, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 14}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 9954.8
+
+- name: Applicant at $62,000 without a date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 62000, "is_enrolled_in_ccdf": false}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 14}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 9954.8
+
+- name: October assessment at $62,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 62000, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 14}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        ct_c4k_family_fee_assessment_date: {"2026-10": "2026-10-01", "2026-11": "2026-10-01", "2026-12": "2026-10-01"}
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 10264.8
+
+- name: No date at $55,200
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 55200, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 6384
+
+- name: September assessment at $55,200
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 55200, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2024-09": "2024-09-01"
+          "2024-10": "2024-09-01"
+          "2024-11": "2024-09-01"
+          "2024-12": "2024-09-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 6384
+
+- name: October assessment at $55,200
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 55200, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: {"2024-10": "2024-10-01", "2024-11": "2024-10-01", "2024-12": "2024-10-01"}
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 6660
+
+- name: November assessment at $55,200
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 55200, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: {"2024-11": "2024-11-01", "2024-12": "2024-11-01"}
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 6568
+
+- name: July income drop without a date
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 62100, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_countable_income:
+          "2024-01": 6900
+          "2024-02": 6900
+          "2024-03": 6900
+          "2024-04": 6900
+          "2024-05": 6900
+          "2024-06": 6900
+          "2024-07": 3450
+          "2024-08": 3450
+          "2024-09": 3450
+          "2024-10": 3450
+          "2024-11": 3450
+          "2024-12": 3450
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 5418
+
+- name: July income drop with reassessment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 62100, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_countable_income:
+          "2024-01": 6900
+          "2024-02": 6900
+          "2024-03": 6900
+          "2024-04": 6900
+          "2024-05": 6900
+          "2024-06": 6900
+          "2024-07": 3450
+          "2024-08": 3450
+          "2024-09": 3450
+          "2024-10": 3450
+          "2024-11": 3450
+          "2024-12": 3450
+        ct_c4k_family_fee_assessment_date:
+          "2024-07": "2024-07-01"
+          "2024-08": "2024-07-01"
+          "2024-09": "2024-07-01"
+          "2024-10": "2024-07-01"
+          "2024-11": "2024-07-01"
+          "2024-12": "2024-07-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 5418
+
+- name: November renewal without prior wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": {"2026": 35, "2025": 34}, "employment_income": 82800, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 6660
+
+- name: November renewal with unchanged wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": {"2026": 35, "2025": 34}, "employment_income": {"2026": 82800, "2025": 82800}, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 6660
+
+- name: November renewal after lower wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": {"2026": 35, "2025": 34}, "employment_income": {"2026": 82800, "2025": 12000}, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 10110
+
+- name: Prior Social Security only
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": {"2026": 35, "2025": 34}, "employment_income": 82800, "is_enrolled_in_ccdf": true, "social_security": {"2025": 12000, "2026": 12000}}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 9694
+
+- name: November 2023 chart carried into 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": {"2024": 35, "2023": 34}, "employment_income": {"2024": 38400, "2023": 38400}, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2024-01": "2023-11-01"
+          "2024-02": "2023-11-01"
+          "2024-03": "2023-11-01"
+          "2024-04": "2023-11-01"
+          "2024-05": "2023-11-01"
+          "2024-06": "2023-11-01"
+          "2024-07": "2023-11-01"
+          "2024-08": "2023-11-01"
+          "2024-09": "2023-11-01"
+          "2024-10": "2023-11-01"
+          "2024-11": "2024-11-01"
+          "2024-12": "2024-11-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 9264
+
+- name: Annual wages at the continuing ceiling
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 88485.84, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    households:
+      home0: {"members": ["parent0", "child0_1"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 4605.99
+
+- name: October 2025 entrant without a date
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 61233.12, "is_enrolled_in_ccdf": false}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    households:
+      home0: {"members": ["parent0", "child0_1"], "state_code": {"2025": "CT", "2024": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 1934.59
+
+- name: October 2026 entrant without a date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 90224.64, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    households:
+      home0: {"members": ["parent0", "child0_1"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: 1121.07
+
+- name: Five people with no assessment date and five people reassessed in October
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 106887.48, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      child0_4: {"age": 14}
+      parent1: {"age": 35, "employment_income": 106887.48, "is_enrolled_in_ccdf": true}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+      child1_2: {"age": 10}
+      child1_3: {"age": 14}
+      child1_4: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]}
+      family1: {"members": ["parent1", "child1_1", "child1_2", "child1_3", "child1_4"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+      family1:
+        members: ["parent1", "child1_1", "child1_2", "child1_3", "child1_4"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: {"2026-10": "2026-10-01", "2026-11": "2026-10-01", "2026-12": "2026-10-01"}
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1", "child1_2", "child1_3", "child1_4"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [3317.88, 3852.31]
+
+- name: Five people assessed in March and enrolled at $62,000 without a date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 106887.48, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      child0_4: {"age": 14}
+      parent1: {"age": 35, "employment_income": 62000, "is_enrolled_in_ccdf": true}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+      child1_2: {"age": 14}
+      child1_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]}
+      family1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-03": "2026-03-01"
+          "2026-04": "2026-03-01"
+          "2026-05": "2026-03-01"
+          "2026-06": "2026-03-01"
+          "2026-07": "2026-03-01"
+          "2026-08": "2026-03-01"
+          "2026-09": "2026-03-01"
+          "2026-10": "2026-03-01"
+          "2026-11": "2026-03-01"
+          "2026-12": "2026-03-01"
+      family1:
+        members: ["parent1", "child1_1", "child1_2", "child1_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [3317.88, 9954.8]
+
+- name: Applicant at $62,000 without a date and october assessment at $62,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 62000, "is_enrolled_in_ccdf": false}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 14}
+      child0_3: {"age": 14}
+      parent1: {"age": 35, "employment_income": 62000, "is_enrolled_in_ccdf": true}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+      child1_2: {"age": 14}
+      child1_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+      family1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+      family1:
+        members: ["parent1", "child1_1", "child1_2", "child1_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        ct_c4k_family_fee_assessment_date: {"2026-10": "2026-10-01", "2026-11": "2026-10-01", "2026-12": "2026-10-01"}
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [9954.8, 10264.8]
+
+- name: No date at $55,200 and october assessment at $55,200
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 55200, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      parent1: {"age": 35, "employment_income": 55200, "is_enrolled_in_ccdf": true}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+      child1_2: {"age": 10}
+      child1_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+      family1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+      family1:
+        members: ["parent1", "child1_1", "child1_2", "child1_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: {"2024-10": "2024-10-01", "2024-11": "2024-10-01", "2024-12": "2024-10-01"}
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [6384, 6660]
+
+- name: September assessment at $55,200 and november assessment at $55,200
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 55200, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      parent1: {"age": 35, "employment_income": 55200, "is_enrolled_in_ccdf": true}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+      child1_2: {"age": 10}
+      child1_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+      family1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2024-09": "2024-09-01"
+          "2024-10": "2024-09-01"
+          "2024-11": "2024-09-01"
+          "2024-12": "2024-09-01"
+      family1:
+        members: ["parent1", "child1_1", "child1_2", "child1_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: {"2024-11": "2024-11-01", "2024-12": "2024-11-01"}
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [6384, 6568]
+
+- name: July income drop without a date and july income drop with reassessment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 62100, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      parent1: {"age": 35, "employment_income": 62100, "is_enrolled_in_ccdf": true}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+      child1_2: {"age": 10}
+      child1_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+      family1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_countable_income:
+          "2024-01": 6900
+          "2024-02": 6900
+          "2024-03": 6900
+          "2024-04": 6900
+          "2024-05": 6900
+          "2024-06": 6900
+          "2024-07": 3450
+          "2024-08": 3450
+          "2024-09": 3450
+          "2024-10": 3450
+          "2024-11": 3450
+          "2024-12": 3450
+      family1:
+        members: ["parent1", "child1_1", "child1_2", "child1_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_countable_income:
+          "2024-01": 6900
+          "2024-02": 6900
+          "2024-03": 6900
+          "2024-04": 6900
+          "2024-05": 6900
+          "2024-06": 6900
+          "2024-07": 3450
+          "2024-08": 3450
+          "2024-09": 3450
+          "2024-10": 3450
+          "2024-11": 3450
+          "2024-12": 3450
+        ct_c4k_family_fee_assessment_date:
+          "2024-07": "2024-07-01"
+          "2024-08": "2024-07-01"
+          "2024-09": "2024-07-01"
+          "2024-10": "2024-07-01"
+          "2024-11": "2024-07-01"
+          "2024-12": "2024-07-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [5418, 5418]
+
+- name: November renewal without prior wages and november renewal after lower wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": {"2026": 35, "2025": 34}, "employment_income": 82800, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      parent1: {"age": {"2026": 35, "2025": 34}, "employment_income": {"2026": 82800, "2025": 12000}, "is_enrolled_in_ccdf": true}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+      child1_2: {"age": 10}
+      child1_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+      family1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+      family1:
+        members: ["parent1", "child1_1", "child1_2", "child1_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [6660, 10110]
+
+- name: November renewal with unchanged wages and prior Social Security only
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": {"2026": 35, "2025": 34}, "employment_income": {"2026": 82800, "2025": 82800}, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      parent1: {"age": {"2026": 35, "2025": 34}, "employment_income": 82800, "is_enrolled_in_ccdf": true, "social_security": {"2025": 12000, "2026": 12000}}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+      child1_2: {"age": 10}
+      child1_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+      family1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+      family1:
+        members: ["parent1", "child1_1", "child1_2", "child1_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [6660, 9694]
+
+- name: November 2023 chart carried into 2024 and no date at $55,200
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": {"2024": 35, "2023": 34}, "employment_income": {"2024": 38400, "2023": 38400}, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      parent1: {"age": 35, "employment_income": 55200, "is_enrolled_in_ccdf": true}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+      child1_2: {"age": 10}
+      child1_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"]}
+      family1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2024-01": "2023-11-01"
+          "2024-02": "2023-11-01"
+          "2024-03": "2023-11-01"
+          "2024-04": "2023-11-01"
+          "2024-05": "2023-11-01"
+          "2024-06": "2023-11-01"
+          "2024-07": "2023-11-01"
+          "2024-08": "2023-11-01"
+          "2024-09": "2023-11-01"
+          "2024-10": "2023-11-01"
+          "2024-11": "2024-11-01"
+          "2024-12": "2024-11-01"
+      family1:
+        members: ["parent1", "child1_1", "child1_2", "child1_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"], "state_code": {"2024": "CT", "2023": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [9264, 6384]
+
+- name: Annual wages at the continuing ceiling and october 2026 entrant without a date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 88485.84, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      parent1: {"age": 35, "employment_income": 90224.64, "is_enrolled_in_ccdf": true}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1"]}
+      family1: {"members": ["parent1", "child1_1"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+      family1:
+        members: ["parent1", "child1_1"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    households:
+      home0: {"members": ["parent0", "child0_1"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [4605.99, 1121.07]
+
+- name: October 2025 entrants with and without a date
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 61233.12, "is_enrolled_in_ccdf": false}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      parent1: {"age": 35, "employment_income": 61233.12, "is_enrolled_in_ccdf": false}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1"]}
+      family1: {"members": ["parent1", "child1_1"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+      family1:
+        members: ["parent1", "child1_1"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: {"2025-10": "2025-10-01", "2025-11": "2025-10-01", "2025-12": "2025-10-01"}
+    households:
+      home0: {"members": ["parent0", "child0_1"], "state_code": {"2025": "CT", "2024": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1"], "state_code": {"2025": "CT", "2024": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [1934.59, 1934.59]
+
+- name: Explicit default dates throughout the year keep the earlier fees
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {"age": 35, "employment_income": 106887.48, "is_enrolled_in_ccdf": true}
+      child0_1: {"age": 4, "childcare_hours_per_week": 40}
+      child0_2: {"age": 10}
+      child0_3: {"age": 14}
+      child0_4: {"age": 14}
+      parent1: {"age": 35, "employment_income": 62000, "is_enrolled_in_ccdf": true}
+      child1_1: {"age": 4, "childcare_hours_per_week": 40}
+      child1_2: {"age": 14}
+      child1_3: {"age": 14}
+    tax_units:
+      family0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]}
+      family1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"]}
+    spm_units:
+      family0:
+        members: ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "9999-12-31"
+          "2026-02": "9999-12-31"
+          "2026-03": "9999-12-31"
+          "2026-04": "9999-12-31"
+          "2026-05": "9999-12-31"
+          "2026-06": "9999-12-31"
+          "2026-07": "9999-12-31"
+          "2026-08": "9999-12-31"
+          "2026-09": "9999-12-31"
+          "2026-10": "9999-12-31"
+          "2026-11": "9999-12-31"
+          "2026-12": "9999-12-31"
+      family1:
+        members: ["parent1", "child1_1", "child1_2", "child1_3"]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "9999-12-31"
+          "2026-02": "9999-12-31"
+          "2026-03": "9999-12-31"
+          "2026-04": "9999-12-31"
+          "2026-05": "9999-12-31"
+          "2026-06": "9999-12-31"
+          "2026-07": "9999-12-31"
+          "2026-08": "9999-12-31"
+          "2026-09": "9999-12-31"
+          "2026-10": "9999-12-31"
+          "2026-11": "9999-12-31"
+          "2026-12": "9999-12-31"
+    households:
+      home0: {"members": ["parent0", "child0_1", "child0_2", "child0_3", "child0_4"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+      home1: {"members": ["parent1", "child1_1", "child1_2", "child1_3"], "state_code": {"2026": "CT", "2025": "CT"}, "county_str": "NEW_LONDON_COUNTY_CT"}
+  output:
+    ct_c4k: [3317.88, 9954.8]
+
+- name: December renewal at the rounded September fee boundary and a future date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 51438.36}
+      child1: {age: 4, childcare_hours_per_week: 40}
+      teen1: {age: 14}
+      parent2: {age: 35, employment_income: 51438.36}
+      child2: {age: 4, childcare_hours_per_week: 40}
+      teen2: {age: 14}
+    tax_units:
+      first: {members: [parent1, child1, teen1]}
+      second: {members: [parent2, child2, teen2]}
+    spm_units:
+      first:
+        members: [parent1, child1, teen1]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 12144
+        ct_c4k_family_fee_assessment_date: {"2026-12": "2026-12-01"}
+      second:
+        members: [parent2, child2, teen2]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 12144
+        ct_c4k_family_fee_assessment_date: {"2026-12": "2027-01-01"}
+    households:
+      first: {members: [parent1, child1, teen1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      second: {members: [parent2, child2, teen2], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # $4,286.53 meets September's 40% step. A December renewal cuts
+    # the fee from 5% to 3% for one month, adding $85.73 to the year.
+    ct_c4k:
+      "2026-12": [883.40, 797.67]
+      "2026": [9657.81, 9572.08]
+
+- name: November renewal with CT only in 2026, with and without earlier wages, and complete records
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 82800, "2025": 82800}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+      parent1: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 82800}, is_enrolled_in_ccdf: true}
+      child1_1: {age: 4, childcare_hours_per_week: 40}
+      child1_2: {age: 14}
+      child1_3: {age: 14}
+      parent2: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 82800, "2025": 82800}, is_enrolled_in_ccdf: true}
+      child2_1: {age: 4, childcare_hours_per_week: 40}
+      child2_2: {age: 14}
+      child2_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+      family1: {members: [parent1, child1_1, child1_2, child1_3]}
+      family2: {members: [parent2, child2_1, child2_2, child2_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: &novAnov
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+      family1:
+        members: [parent1, child1_1, child1_2, child1_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *novAnov
+      family2:
+        members: [parent2, child2_1, child2_2, child2_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *novAnov
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home1: {members: [parent1, child1_1, child1_2, child1_3], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home2: {members: [parent2, child2_1, child2_2, child2_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Both charts put $6,900 in the 5% bracket. 12 × ($900 - $345) = $6,660.
+    ct_c4k: [6660, 6660, 6660]
+
+- name: June 2012 follows the undated rules alongside a valid November renewal
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 82800}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+      parent1: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 82800, "2025": 82800}, is_enrolled_in_ccdf: true}
+      child1_1: {age: 4, childcare_hours_per_week: 40}
+      child1_2: {age: 14}
+      child1_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+      family1: {members: [parent1, child1_1, child1_2, child1_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2012-06-01"
+          "2026-02": "2012-06-01"
+          "2026-03": "2012-06-01"
+          "2026-04": "2012-06-01"
+          "2026-05": "2012-06-01"
+          "2026-06": "2012-06-01"
+          "2026-07": "2012-06-01"
+          "2026-08": "2012-06-01"
+          "2026-09": "2012-06-01"
+          "2026-10": "2012-06-01"
+          "2026-11": "2012-06-01"
+          "2026-12": "2012-06-01"
+      family1:
+        members: [parent1, child1_1, child1_2, child1_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: &novBnov
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT, "2012": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home1: {members: [parent1, child1_1, child1_2, child1_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Both families owe 5% of $6,900 each month, leaving 12 × $555.
+    ct_c4k: [6660, 6660]
+
+- name: September renewal at $90,000 with a confirmed zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 90000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+        ct_c4k_zero_income_at_assessment:
+          "2026-01": true
+          "2026-02": true
+          "2026-03": true
+          "2026-04": true
+          "2026-05": true
+          "2026-06": true
+          "2026-07": true
+          "2026-08": true
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # 8 × $900 + 4 × ($900 - 5% × $7,500) = $9,300.
+    ct_c4k: 9300
+
+- name: September renewal at $90,000 with no confirmation
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 90000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # 8 × ($900 - 7% × $7,500) + 4 × $525 = $5,100.
+    ct_c4k: 5100
+
+- name: September renewal at $30,000 with a confirmed zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 30000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+        ct_c4k_zero_income_at_assessment:
+          "2026-01": true
+          "2026-02": true
+          "2026-03": true
+          "2026-04": true
+          "2026-05": true
+          "2026-06": true
+          "2026-07": true
+          "2026-08": true
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Zero before renewal and below 20% afterward, leaving 12 × $900.
+    ct_c4k: 10800
+
+- name: September renewal at $30,000 with false stored every month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 30000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+        ct_c4k_zero_income_at_assessment:
+          "2026-01": false
+          "2026-02": false
+          "2026-03": false
+          "2026-04": false
+          "2026-05": false
+          "2026-06": false
+          "2026-07": false
+          "2026-08": false
+          "2026-09": false
+          "2026-10": false
+          "2026-11": false
+          "2026-12": false
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # 8 × ($900 - 3% × $2,500) + 4 × $900 = $10,200.
+    ct_c4k: 10200
+
+- name: September renewals with confirmed zeros, omitted confirmation and stored defaults
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 90000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+      parent1: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 90000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child1_1: {age: 4, childcare_hours_per_week: 40}
+      child1_2: {age: 14}
+      child1_3: {age: 14}
+      parent2: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 30000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child2_1: {age: 4, childcare_hours_per_week: 40}
+      child2_2: {age: 14}
+      child2_3: {age: 14}
+      parent3: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 30000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child3_1: {age: 4, childcare_hours_per_week: 40}
+      child3_2: {age: 14}
+      child3_3: {age: 14}
+      parent4: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 90000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child4_1: {age: 4, childcare_hours_per_week: 40}
+      child4_2: {age: 14}
+      child4_3: {age: 14}
+      parent5: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 30000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child5_1: {age: 4, childcare_hours_per_week: 40}
+      child5_2: {age: 14}
+      child5_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+      family1: {members: [parent1, child1_1, child1_2, child1_3]}
+      family2: {members: [parent2, child2_1, child2_2, child2_3]}
+      family3: {members: [parent3, child3_1, child3_2, child3_3]}
+      family4: {members: [parent4, child4_1, child4_2, child4_3]}
+      family5: {members: [parent5, child5_1, child5_2, child5_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: &mixedsep
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+        ct_c4k_zero_income_at_assessment: &mixedtrue
+          "2026-01": true
+          "2026-02": true
+          "2026-03": true
+          "2026-04": true
+          "2026-05": true
+          "2026-06": true
+          "2026-07": true
+          "2026-08": true
+      family1:
+        members: [parent1, child1_1, child1_2, child1_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *mixedsep
+      family2:
+        members: [parent2, child2_1, child2_2, child2_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *mixedsep
+        ct_c4k_zero_income_at_assessment: *mixedtrue
+      family3:
+        members: [parent3, child3_1, child3_2, child3_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *mixedsep
+        ct_c4k_zero_income_at_assessment: &mixedfalse
+          "2026-01": false
+          "2026-02": false
+          "2026-03": false
+          "2026-04": false
+          "2026-05": false
+          "2026-06": false
+          "2026-07": false
+          "2026-08": false
+          "2026-09": false
+          "2026-10": false
+          "2026-11": false
+          "2026-12": false
+      family4:
+        members: [parent4, child4_1, child4_2, child4_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *mixedsep
+        ct_c4k_zero_income_at_assessment: *mixedfalse
+      family5:
+        members: [parent5, child5_1, child5_2, child5_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *mixedsep
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home1: {members: [parent1, child1_1, child1_2, child1_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home2: {members: [parent2, child2_1, child2_2, child2_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home3: {members: [parent3, child3_1, child3_2, child3_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home4: {members: [parent4, child4_1, child4_2, child4_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home5: {members: [parent5, child5_1, child5_2, child5_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Confirmation removes eight $525 or $75 fees. False and omitted give identical aid.
+    ct_c4k: [9300, 5100, 10800, 10200, 5100, 10200]
+
+- name: September countable income entered as zero for only one family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 90000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+      parent1: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 90000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child1_1: {age: 4, childcare_hours_per_week: 40}
+      child1_2: {age: 14}
+      child1_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+      family1: {members: [parent1, child1_1, child1_2, child1_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: &directsep
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+        ct_c4k_countable_income: {"2025-09": 0}
+      family1:
+        members: [parent1, child1_1, child1_2, child1_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *directsep
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home1: {members: [parent1, child1_1, child1_2, child1_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Only the first family keeps the extra 8 × $525 = $4,200.
+    ct_c4k: [9300, 5100]
+
+- name: September renewal at $90,000 with false stored every month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 90000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+        ct_c4k_zero_income_at_assessment:
+          "2026-01": false
+          "2026-02": false
+          "2026-03": false
+          "2026-04": false
+          "2026-05": false
+          "2026-06": false
+          "2026-07": false
+          "2026-08": false
+          "2026-09": false
+          "2026-10": false
+          "2026-11": false
+          "2026-12": false
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # 8 × ($900 - $525) + 4 × ($900 - $375) = $5,100.
+    ct_c4k: 5100
+
+- name: September renewal at $30,000 with no confirmation
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 30000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # 12 × $900 - 8 × $75 = $10,200.
+    ct_c4k: 10200
+
+- name: September renewal with a directly entered zero assessment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {"2026": 35, "2025": 34}, employment_income: {"2026": 90000, "2025": 0}, is_enrolled_in_ccdf: true}
+      child0_1: {age: 4, childcare_hours_per_week: 40}
+      child0_2: {age: 14}
+      child0_3: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0_1, child0_2, child0_3]}
+    spm_units:
+      family0:
+        members: [parent0, child0_1, child0_2, child0_3]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+        ct_c4k_countable_income: {"2025-09": 0}
+    households:
+      home0: {members: [parent0, child0_1, child0_2, child0_3], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # 8 × $900 + 4 × ($900 - $375) = $9,300.
+    ct_c4k: 9300
+
+- name: September renewal with earlier wages and state
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 12000}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Eight fees of $0 and four at 5% of $7,500 leave $9,300.
+    ct_c4k: 9300
+
+- name: September renewal with earlier wages and state alongside a direct zero and separate standard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 12000}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+      parent1:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 0}
+        is_enrolled_in_ccdf: true
+      child1: {age: 4, childcare_hours_per_week: 40}
+      teen1: {age: 14}
+      sibling1: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+      family1: {members: [parent1, child1, teen1, sibling1]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: &renew0
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+      family1:
+        members: [parent1, child1, teen1, sibling1]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *renew0
+        ct_c4k_countable_income: {"2025-09": 0}
+        ct_c4k_smi: {"2025-09": 145853}
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home1: {members: [parent1, child1, teen1, sibling1], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Eight fees of $0 and four at 5% of $7,500 leave $9,300.
+    # The other family pays $375 for 4 months after renewal.
+    ct_c4k: [9300, 9300]
+
+- name: November renewal with earlier wages and state
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 12000}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Ten fees of $0 and two at 5% of $7,500 leave $10,050.
+    ct_c4k: 10050
+
+- name: November renewal with earlier wages and state alongside a direct zero and separate standard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 12000}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+      parent1:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 0}
+        is_enrolled_in_ccdf: true
+      child1: {age: 4, childcare_hours_per_week: 40}
+      teen1: {age: 14}
+      sibling1: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+      family1: {members: [parent1, child1, teen1, sibling1]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: &renew1
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+      family1:
+        members: [parent1, child1, teen1, sibling1]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *renew1
+        ct_c4k_countable_income: {"2025-11": 0}
+        ct_c4k_smi: {"2025-11": 145853}
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home1: {members: [parent1, child1, teen1, sibling1], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Ten fees of $0 and two at 5% of $7,500 leave $10,050.
+    # The other family pays $375 for 2 months after renewal.
+    ct_c4k: [10050, 10050]
+
+- name: September renewal with earlier wages and no earlier state
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 12000}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Eight fees of $0 and four at 5% of $7,500 leave $9,300.
+    ct_c4k: 9300
+
+- name: September renewal with earlier wages and no earlier state alongside a direct zero and separate standard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 12000}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+      parent1:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 0}
+        is_enrolled_in_ccdf: true
+      child1: {age: 4, childcare_hours_per_week: 40}
+      teen1: {age: 14}
+      sibling1: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+      family1: {members: [parent1, child1, teen1, sibling1]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: &renew2
+          "2026-01": "2025-09-01"
+          "2026-02": "2025-09-01"
+          "2026-03": "2025-09-01"
+          "2026-04": "2025-09-01"
+          "2026-05": "2025-09-01"
+          "2026-06": "2025-09-01"
+          "2026-07": "2025-09-01"
+          "2026-08": "2025-09-01"
+          "2026-09": "2026-09-01"
+          "2026-10": "2026-09-01"
+          "2026-11": "2026-09-01"
+          "2026-12": "2026-09-01"
+      family1:
+        members: [parent1, child1, teen1, sibling1]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *renew2
+        ct_c4k_countable_income: {"2025-09": 0}
+        ct_c4k_smi: {"2025-09": 145853}
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home1: {members: [parent1, child1, teen1, sibling1], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Eight fees of $0 and four at 5% of $7,500 leave $9,300.
+    # The other family pays $375 for 4 months after renewal.
+    ct_c4k: [9300, 9300]
+
+- name: December renewal after workers' compensation alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 36000, "2025": 0}
+        workers_compensation: {"2026": 0, "2025": 36000}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-12-01"
+          "2026-02": "2025-12-01"
+          "2026-03": "2025-12-01"
+          "2026-04": "2025-12-01"
+          "2026-05": "2025-12-01"
+          "2026-06": "2025-12-01"
+          "2026-07": "2025-12-01"
+          "2026-08": "2025-12-01"
+          "2026-09": "2025-12-01"
+          "2026-10": "2025-12-01"
+          "2026-11": "2025-12-01"
+          "2026-12": "2026-12-01"
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # No earnings until renewal. $7,200 less 3% of $3,000 leaves $7,110.
+    ct_c4k: 7110
+
+- name: December renewal after workers' compensation alone alongside a direct zero and separate standard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 36000, "2025": 0}
+        workers_compensation: {"2026": 0, "2025": 36000}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+      parent1:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 0}
+        is_enrolled_in_ccdf: true
+      child1: {age: 4, childcare_hours_per_week: 40}
+      teen1: {age: 14}
+      sibling1: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+      family1: {members: [parent1, child1, teen1, sibling1]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        ct_c4k_family_fee_assessment_date: &renew3
+          "2026-01": "2025-12-01"
+          "2026-02": "2025-12-01"
+          "2026-03": "2025-12-01"
+          "2026-04": "2025-12-01"
+          "2026-05": "2025-12-01"
+          "2026-06": "2025-12-01"
+          "2026-07": "2025-12-01"
+          "2026-08": "2025-12-01"
+          "2026-09": "2025-12-01"
+          "2026-10": "2025-12-01"
+          "2026-11": "2025-12-01"
+          "2026-12": "2026-12-01"
+      family1:
+        members: [parent1, child1, teen1, sibling1]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *renew3
+        ct_c4k_countable_income: {"2025-12": 0}
+        ct_c4k_smi: {"2025-12": 145853}
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home1: {members: [parent1, child1, teen1, sibling1], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # No earnings until renewal. $7,200 less 3% of $3,000 leaves $7,110.
+    # The other family pays $375 for 1 month after renewal.
+    ct_c4k: [7110, 10425]
+
+- name: November renewal with five people at assessment and four now
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 32000, "2025": 32000}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        spm_unit_size: {"2025": 5, "2026": 4}
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # $32,000 is below 20% of $177,585. Two fees of $80 leave $10,640.
+    ct_c4k: 10640
+
+- name: November renewal with five people at assessment and four now alongside a direct zero and separate standard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 32000, "2025": 32000}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+      parent1:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 0}
+        is_enrolled_in_ccdf: true
+      child1: {age: 4, childcare_hours_per_week: 40}
+      teen1: {age: 14}
+      sibling1: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+      family1: {members: [parent1, child1, teen1, sibling1]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        spm_unit_size: {"2025": 5, "2026": 4}
+        ct_c4k_family_fee_assessment_date: &renew4
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+      family1:
+        members: [parent1, child1, teen1, sibling1]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        spm_unit_size: {"2025": 4, "2026": 4}
+        ct_c4k_family_fee_assessment_date: *renew4
+        ct_c4k_countable_income: {"2025-11": 0}
+        ct_c4k_smi: {"2025-11": 145853}
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home1: {members: [parent1, child1, teen1, sibling1], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # $32,000 is below 20% of $177,585. Two fees of $80 leave $10,640.
+    # The other family pays $375 for 2 months after renewal.
+    ct_c4k: [10640, 10050]
+
+- name: November renewal with steady wages and no prior-year entries
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: 35
+        employment_income: {"2026": 82800}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Twelve fees of 5% of $6,900 leave $6,660.
+    ct_c4k: 6660
+
+- name: November renewal with steady wages and no prior-year entries alongside a direct zero and separate standard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: 35
+        employment_income: {"2026": 82800}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+      parent1:
+        age: {"2026": 35, "2025": 34}
+        employment_income: {"2026": 90000, "2025": 0}
+        is_enrolled_in_ccdf: true
+      child1: {age: 4, childcare_hours_per_week: 40}
+      teen1: {age: 14}
+      sibling1: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+      family1: {members: [parent1, child1, teen1, sibling1]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: &renew5
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+      family1:
+        members: [parent1, child1, teen1, sibling1]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date: *renew5
+        ct_c4k_countable_income: {"2025-11": 0}
+        ct_c4k_smi: {"2025-11": 145853}
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+      home1: {members: [parent1, child1, teen1, sibling1], state_code: {"2026": CT, "2025": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Twelve fees of 5% of $6,900 leave $6,660.
+    # The other family pays $375 for 2 months after renewal.
+    ct_c4k: [6660, 10050]
+
+- name: November renewal after an unreported rise from $12,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: 35
+        employment_income: {"2026": 82800}
+        is_enrolled_in_ccdf: true
+      child0: {age: 4, childcare_hours_per_week: 40}
+      teen0: {age: 14}
+      sibling0: {age: 14}
+    tax_units:
+      family0: {members: [parent0, child0, teen0, sibling0]}
+    spm_units:
+      family0:
+        members: [parent0, child0, teen0, sibling0]
+        ct_tfa_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+        ct_c4k_family_fee_assessment_date:
+          "2026-01": "2025-11-01"
+          "2026-02": "2025-11-01"
+          "2026-03": "2025-11-01"
+          "2026-04": "2025-11-01"
+          "2026-05": "2025-11-01"
+          "2026-06": "2025-11-01"
+          "2026-07": "2025-11-01"
+          "2026-08": "2025-11-01"
+          "2026-09": "2025-11-01"
+          "2026-10": "2025-11-01"
+          "2026-11": "2026-11-01"
+          "2026-12": "2026-11-01"
+    households:
+      home0: {members: [parent0, child0, teen0, sibling0], state_code: {"2026": CT}, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Same entries as steady pay. Entering $12,000 adds 10 × $345 to aid.
+    ct_c4k: 6660

@@ -43,3 +43,13 @@ premium_unearned_disregard:
     label: Wyoming Employed Individuals with Disabilities premium unearned disregard
   values:
     2026-01-01: 50
+premium_delay_months:
+  description: Wyoming waives the EID premium for this many months starting with the application month.
+  metadata:
+    unit: month
+    label: Wyoming EID premium waiver at entry
+    reference:
+      - title: Wyoming Medicaid M1003, Determining Premium Payments 3A
+        href: https://ecom.wyo.gov/m1000-aged-blind-or-disabled-program/m1003-employed-individuals-with-disabilities-eid
+  values:
+    2026-01-01: 2

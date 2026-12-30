@@ -15,6 +15,7 @@ values:
     - ak_ssp
     - dc_ossp  # DC benefits
     - dc_gac
+    - dc_power
     - id_aabd  # Idaho benefits
     - vt_aabd  # Vermont benefits
     - ky_ssp  # Kentucky benefits
@@ -101,6 +102,7 @@ values:
     - ca_la_infant_supplement  # California.
     - co_denver_property_tax_relief  # Denver.
     - ma_eaedc  # Massachusetts.
+    - ny_safety_net_assistance_for_benefits
     - nj_property_tax_relief  # ANCHOR, Senior Freeze and Stay NJ.
     - state_property_tax_refunds  # Paid outside the income tax.
     - ny_drive_clean_rebate
@@ -118,6 +120,7 @@ values:
     - ak_ssp
     - dc_ossp
     - dc_gac
+    - dc_power
     - id_aabd
     - vt_aabd
     - ky_ssp
@@ -182,6 +185,7 @@ values:
     - ca_la_infant_supplement
     - co_denver_property_tax_relief
     - ma_eaedc
+    - ny_safety_net_assistance_for_benefits
     - nj_property_tax_relief
     - state_property_tax_refunds
     - ny_drive_clean_rebate
@@ -190,3 +194,6 @@ metadata:
   unit: list
   period: year
   label: SPM unit benefits
+  reference:
+    - title: New York Social Services Law § 159(1)(a)
+      href: https://www.nysenate.gov/legislation/laws/SOS/159

@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.head_start.is_head_start_categorically_eligible import (
     HEAD_START_ASSISTANCE_AMOUNTS,
     HEAD_START_REPORTED_ASSISTANCE,
+    head_start_fanf_eligible,
 )
 
 
@@ -36,15 +37,17 @@ class head_start_qualifying_months(Variable):
     default_value = MONTHS_IN_YEAR
     documentation = (
         "Twelve, unless the family qualifies for Head Start categorically and "
-        "only through assistance the model measures by month (SNAP, SSI, or "
+        "only through assistance the model measures by month (SNAP, SSI, withheld TANF, "
+        "New Hampshire FANF eligibility, or "
         "reported SNAP, TANF or SSI receipt). Then it counts the months from "
         "the family's first month of that assistance through December. A child "
         "whom a program determines eligible stays eligible while participating, "
         "so the months after the assistance stops still count. The model uses "
         "the first month of assistance as a proxy for the determination. "
         "Income, homelessness, foster care, TANF benefits (which the model "
-        "computes by year), and a supplied is_head_start_categorically_eligible "
-        "or one a reform changes, cover the whole year. The programs come from "
+        "computes by year), Kansas TANF whose payment is withheld, and a "
+        "supplied is_head_start_categorically_eligible or one a reform "
+        "changes, cover the whole year. The programs come from "
         "the lists that is_head_start_categorically_eligible reads. The formula "
         "reads SNAP and SSI in every month of the year, as the categorical "
         "eligibility does, and reported receipt in every month while it "
@@ -92,9 +95,19 @@ class head_start_qualifying_months(Variable):
         # covers the year.
         whole_year = (
             ~categorical
+            # CalWORKs receipt covers the year. Withheld FANF counts below
+            # from the first eligible month, even without take-up.
+            | (
+                (person.household("state_code", period) == StateCode.CA)
+                & person.spm_unit("is_tanf_recipient_paid_or_withheld", period)
+            )
+            # So does Arizona's aid that is too small to be paid.
+            | person.spm_unit("az_tanf_withheld_aid", period)
             | person("is_head_start_income_eligible", period)
             | person.household("is_homeless", period)
             | person("was_in_foster_care", period)
+            # Kansas TANF without cash covers the year, as TANF benefits do.
+            | any_month(person.spm_unit, period, ["ks_tanf_payment_withheld"])
         )
         # Programs the model measures by year cover the year, and so does
         # reported receipt that calculates in the year: Core reads it for
@@ -113,12 +126,13 @@ class head_start_qualifying_months(Variable):
         # Count from the first month with any monthly assistance.
         months = np.zeros(person.count, dtype=int)
         for index, month in enumerate(period.get_subperiods(MONTH)):
-            assisted = np.zeros(person.count, dtype=bool)
+            assisted = head_start_fanf_eligible(person, month, parameters)
+            assisted = assisted | person.spm_unit("tanf_grant_withheld", month)
             for program in monthly_programs:
                 assisted = assisted | (add(person.spm_unit, month, [program]) > 0)
             months = where((months == 0) & assisted, MONTHS_IN_YEAR - index, months)
         # Categorical eligibility needs a positive total across the programs
-        # or reported receipt in December, so the loop finds a first month for
+        # or a qualifying flag, so the loop finds a first month for
         # every family that qualifies through them. A family it finds none for
         # keeps the year.
         return where(whole_year | (months == 0), MONTHS_IN_YEAR, months)

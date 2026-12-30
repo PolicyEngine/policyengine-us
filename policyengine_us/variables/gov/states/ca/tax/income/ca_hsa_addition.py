@@ -18,4 +18,11 @@ class ca_hsa_addition(Variable):
         payroll_contributions = add(
             tax_unit, period, ["health_savings_account_payroll_contributions"]
         )
-        return payroll_contributions + tax_unit("health_savings_account_ald", period)
+        # California doesn't have either exclusion. It adds back the federal
+        # deduction only while there is one.
+        deduction = add(
+            tax_unit,
+            period,
+            above_the_line(parameters, period, ["health_savings_account_ald"]),
+        )
+        return payroll_contributions + deduction

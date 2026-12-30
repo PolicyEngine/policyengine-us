@@ -2,6 +2,12 @@ description: Georgia uses these financial rules for family medically needy Medic
 metadata:
   label: Georgia family Medicaid spenddown
   reference:
+  - title: Georgia Medicaid Appendix A2, family financial limits effective March 2025
+    href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2025-family-limits/
+  - title: Georgia Medicaid Policy Manual Section 2194, PeachCare for Kids
+    href: https://pamms.dhs.ga.gov/dfcs/medicaid/2194/
+  - title: Georgia Medicaid Policy Manual Section 2669, MAGI budgeting
+    href: https://pamms.dhs.ga.gov/dfcs/medicaid/2669/
   - title: Georgia Family Medicaid Appendix A2 and PAMMS 2196 and 2671
     href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
   - title: Georgia Family Medicaid Appendix A2 and PAMMS 2196 and 2671
@@ -66,3 +72,33 @@ support_exclusion:
     label: Georgia family Medicaid spenddown support exclusion
   values:
     2026-01-01: 50
+peachcare_limit:
+  description: Georgia screens children for PeachCare using these monthly ceilings by household size, including the five percentage point disregard.
+  metadata:
+    unit: currency-USD
+    label: Georgia PeachCare monthly income limit including disregard
+  values:
+    2025-03-01: [3289, 4443, 5594, 6751, 7905, 9059, 10216, 11370, 12524, 13679, 14833, 15987]
+    2026-03-01: [3351, 4545, 5737, 6929, 8124, 9315, 10508, 11702, 12894, 14086, 15278, 16470]
+peachcare_increment:
+  description: Georgia adds this amount for each household member beyond the published PeachCare table.
+  metadata:
+    unit: currency-USD
+    label: Georgia PeachCare additional person increment including disregard
+  values:
+    # The 2025 Plus 5% row prints $1,131, distinct from the base row.
+    2025-03-01: 1131
+    2026-03-01: 1192
+
+retroactive_months:
+  description: Georgia allows up to this many months immediately before application in a family Medicaid spenddown determination.
+  metadata:
+    unit: month
+    label: Georgia family Medicaid retroactive spenddown period limit
+    reference:
+      - title: Georgia PAMMS 2053, retroactive Medicaid
+        href: https://pamms.dhs.ga.gov/dfcs/medicaid/2053/
+      - title: Georgia PAMMS 2671, spenddown for a prior month
+        href: https://pamms.dhs.ga.gov/dfcs/medicaid/2671/
+  values:
+    2026-01-01: 3

@@ -81,6 +81,8 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                 v_obj, "is_deleted", False
             ):
                 return False
+            if v_obj.definition_period != target_period.unit:
+                return False
             try:
                 ab = parameters(target_period).gov.abolitions
                 if var_name in ab and bool(ab[var_name]):

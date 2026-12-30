@@ -8,7 +8,11 @@ class sd_cca_countable_income(Variable):
     label = "South Dakota CCA countable income"
     definition_period = MONTH
     defined_for = StateCode.SD
-    reference = "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=37"
+
+    reference = (
+        "https://sdlegislature.gov/api/Rules/Rule/67:47:01:05.01.html?all=true",
+        "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=37",
+    )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.sd.dss.cca.income

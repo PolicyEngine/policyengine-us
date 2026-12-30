@@ -70,3 +70,28 @@
         # $130 >= $123 WBA, so neither the $25 allowance nor a partial benefit
         # is payable.
         nm_ui_weekly_payable: 0
+
+- name: Partial benefit of exactly a whole dollar
+  period: 2026
+  input:
+    nm_ui_quarters_with_wages: 2
+    nm_ui_high_quarter_wages: 3_240
+    nm_ui_gross_weekly_earnings: 128.60
+    state_code: NM
+  output:
+    # WBA = 3,240 / 13 * .535 = 133.34, rounded down to 133. 128.60 - .2 * 133 = 102,
+    # and 133 - 102 = 31 exactly.
+    nm_ui_weekly_payable: 31
+
+# $119.99745... is read as $120.00, which is not below the $120 weekly benefit amount.
+- name: Earnings with a fraction of a cent that reach the weekly benefit amount
+  period: 2026
+  input:
+    state_code: NM
+    # 53.5% x $2,920 / 13 = $120.17, cut to $120.
+    nm_ui_high_quarter_wages: 2_920
+    nm_ui_quarters_with_wages: 2
+    nm_ui_gross_weekly_earnings: 119.99745178222656
+  output:
+    nm_ui_weekly_benefit_amount: 120
+    nm_ui_weekly_payable: 0

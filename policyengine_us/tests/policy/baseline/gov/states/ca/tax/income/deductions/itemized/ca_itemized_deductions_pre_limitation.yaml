@@ -490,3 +490,19 @@
     deductible_mortgage_insurance_premiums: 1_800
     interest_deduction: 11_800
     ca_itemized_deductions_pre_limitation: 10_000
+
+- name: California counts other limited expenses above two percent of federal AGI.
+  period: 2026
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 100_000
+    unreimbursed_business_employee_expenses: 900
+    tax_preparation_fees: 100
+    other_limited_miscellaneous_deductions: 1_600
+    real_estate_taxes: 10_000
+  output:
+    misc_deduction: 0
+    # Schedule CA Part II lines 19 to 25: 900 + 100 + 1,600 - 2% * 100,000.
+    ca_misc_deduction: 600
+    ca_itemized_deductions_pre_limitation: 10_600

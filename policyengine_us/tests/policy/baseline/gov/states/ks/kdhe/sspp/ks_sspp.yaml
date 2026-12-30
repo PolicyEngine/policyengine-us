@@ -111,3 +111,28 @@
   output:
     ks_sspp_eligible: true
     ks_sspp: 32
+
+- name: Case 8, full SSI during temporary confinement precludes Kansas SSPP.
+  period: 2026-10
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        medicaid_enrolled:
+          2026: true
+        ssi_lives_in_medical_treatment_facility:
+          2026-10: true
+        ssi_medicaid_pays_majority_of_care:
+          2026-10: true
+        ssi:
+          2026-10: 994
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: KS
+  output:
+    # $994 exceeds the $30 institutional SSI limit, so Kansas SSPP pays $0.
+    ks_sspp_eligible: false
+    ks_sspp: 0

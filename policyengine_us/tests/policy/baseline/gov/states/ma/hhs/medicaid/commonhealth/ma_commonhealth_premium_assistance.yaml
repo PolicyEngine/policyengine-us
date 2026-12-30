@@ -1,0 +1,14 @@
+- name: A CommonHealth adult receives an assistance offset instead of a supplemental rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 38
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: true, 2026-12: true}
+    medicaid_household_size: 1
+    medicaid_household_income_monthly: {2026-10: 2100, 2026-11: 2100, 2026-12: 2100}
+    ma_medicaid_worker_supplemental_premium: {2026-10: true, 2026-11: true, 2026-12: true}
+    ma_commonhealth_premium_assistance: {2026-10: 10, 2026-11: 25}
+  output:
+    # At 158% FPL the full rate is $16.50 and the supplemental rate is 60%.
+    medicaid_worker_buy_in_premium: {2026-10: 6.50, 2026-11: 0, 2026-12: 9.90}

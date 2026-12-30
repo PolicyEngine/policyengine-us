@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_amounts import (
+    worker_value,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_budget import (
     schedules,
     spouse_info,
@@ -26,9 +29,14 @@ class medicaid_worker_buy_in_fee(Variable):
                 fee = where(mask & first, p.enrollment_fee, fee)
             if code == "NC":
                 review = first | person("nc_medicaid_worker_annual_review", period)
-                _, married = spouse_info(person, period.this_year)
+                _, married = spouse_info(person, period)
                 n = unit_size(person, period, state, married)
-                income = person("medicaid_worker_buy_in_countable_income", period)
+                income = worker_value(
+                    person,
+                    period,
+                    parameters,
+                    "medicaid_worker_buy_in_countable_income",
+                )
                 limit = poverty(n, code, p, period, parameters) * p.annual_fee_over_fpl
                 due = income > np.ceil(np.round(limit, 6))
                 fee = where(mask & review & due, p.annual_fee, fee)

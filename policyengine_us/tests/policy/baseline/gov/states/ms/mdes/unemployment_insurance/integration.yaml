@@ -2,8 +2,9 @@
 # End-to-end households checking ms_ui with its intermediate variables.
 # Miss. Code Ann. §§ 71-5-503 (WBA = floor(HQW / 26), $30 minimum, $235
 # maximum), 71-5-505(1) ($40 earnings disregard, one-week waiting period),
-# 71-5-507 (MBA = floor(min(26 x WBA, BPW / 3))), 71-5-511(d)-(e) (waiting
-# week; BPW >= 40 x WBA, wages in 2 quarters, HQW >= $780).
+# 71-5-507 (MBA = floor(min(26 x WBA, BPW / 3))), 71-5-511(d)-(f) (waiting
+# week; BPW >= 40 x WBA, wages in 2 quarters, HQW >= $780; and, for a claimant
+# paid in an earlier benefit year, 8 x its weekly benefit amount in new wages).
 
 - name: Case 1, single adult at the maximum weekly benefit amount exhausts benefits.
   period: 2026
@@ -179,3 +180,114 @@
         # interstate claim against Mississippi.
         ms_ui_monetarily_eligible: false
         ms_ui: 0
+
+- name: Case 6, a couple each paid in an earlier benefit year, one short of the requalifying wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 41
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 235
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+      person2:
+        age: 39
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 235
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_880
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+  output:
+    # Both earlier benefit years began June 1, 2025, and both new claims begin
+    # June 7, 2026. The base period is 2025: $2,600 in January-March and $1,400
+    # in April-May, before the earlier years began. The wages since then were
+    # earned in January-May 2026. Both need 8 x $235 = $1,880.
+    people:
+      person1:
+        # WBA = floor($2,600 / 26) = $100.
+        ms_ui_weekly_benefit_amount: 100
+        # $1,500 < $1,880.
+        ms_ui_meets_requalifying_test: false
+        ms_ui_monetarily_eligible: false
+        ms_ui_maximum_benefit_amount: 0
+        ms_ui_weekly_payable: 0
+        ms_ui: 0
+      person2:
+        ms_ui_weekly_benefit_amount: 100
+        # $1,880 >= $1,880.
+        ms_ui_meets_requalifying_test: true
+        # BPW $4,000 >= 40 x $100 = $4,000; HQW >= $780; 2 quarters -> eligible.
+        ms_ui_monetarily_eligible: true
+        # MBA = floor(min(26 x $100 = $2,600, $4,000 / 3 = $1,333.33)) = $1,333.
+        ms_ui_maximum_benefit_amount: 1_333
+        ms_ui_weekly_payable: 100
+        # Paid weeks = 10 - 1 = 9; min($100 x 9 = $900, $1,333) = $900.
+        ms_ui: 900
+
+# Two repeat claims with the same entries and no start day.
+# The first began on January 4, 2026: after a
+# waiting week the law pays 7 x $200 = $1,400.
+# The second began on March 2, 2025. It was used up by September 6, 2025,
+# after 26 weeks x $200 = $5,200, so the law pays nothing in 2026. The model
+# does not read how much a claim has already paid (issue #12887), so it gives both $1,400.
+# 5,200 / 26 = $200. 26 x 200 = 5,200 = 15,600 / 3. 8 x $235 = $1,880 <= $5,000.
+- name: 8 weeks in 2026, a new repeat claim and a repeat claim used up in 2025
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [MS, MS]
+    ms_ui_high_quarter_wages: [5_200, 5_200]
+    ms_ui_base_period_wages: [15_600, 15_600]
+    ms_ui_quarters_with_wages: [3, 3]
+    weeks_unemployed: [8, 8]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [5_000, 5_000]
+  output:
+    ms_ui_meets_requalifying_test: [true, true]
+    ms_ui_weekly_benefit_amount: [200, 200]
+    ms_ui_maximum_benefit_amount: [5_200, 5_200]
+    ms_ui: [1_400, 1_400]
+
+# The same two claims with the start day entered. Persons 1 and 2 claim from March 2,
+# 2025, day -305 of 2026. That claim was used up by September 6, 2025, so the law pays
+# nothing in 2026. Person 1 leaves out the earlier weekly amount and gets nothing.
+# Person 2 enters it: 8 x $200 = $1,600 <= $5,000. The model gives each year a new
+# maximum (issue #12887), so person 2 gets $1,400. Person 3 claims from January 4, 2026,
+# day 4: after a waiting week the law pays 7 x $200 = $1,400.
+- name: 8 weeks in 2026, start day entered, claims from March 2025 and January 2026
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [MS, MS, MS]
+    ms_ui_high_quarter_wages: [5_200, 5_200, 5_200]
+    ms_ui_base_period_wages: [15_600, 15_600, 15_600]
+    ms_ui_quarters_with_wages: [3, 3, 3]
+    weeks_unemployed: [8, 8, 8]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [0, 200, 0]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [5_000, 5_000, 5_000]
+    unemployment_insurance_benefit_year_start_day: [-305, -305, 4]
+  output:
+    ms_ui_meets_requalifying_test: [false, true, true]
+    ms_ui_weekly_benefit_amount: [200, 200, 200]
+    ms_ui_maximum_benefit_amount: [0, 5_200, 5_200]
+    ms_ui: [0, 1_400, 1_400]

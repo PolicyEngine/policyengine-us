@@ -1,0 +1,101 @@
+Source: https://www.registerofohio.state.oh.us/pdfs/5101/1/23/5101$1-23-20_PH_OF_R_RU_20100504_1130.pdf#page=1
+Extraction: PDF pages 1-2 of the version of Ohio Administrative Code 5101:1-23-20 filed on May 4, 2010 to be rescinded (last amended January 1, 2009), text extracted with pdftotext version 24.02.0, layout order, on 2026-12-23.
+
+ACTION: Original                                                                                                     DATE: 05/04/2010 11:30 AM
+
+
+                                                                    TO BE RESCINDED
+
+ 5101:1-23-20                                Ohio works first (OWF): income and eligibility.
+
+
+
+ (A) Determining initial eligibility
+
+            (1) Except as provided in division (D)(4) of section 5107.10 of the Revised Code,
+                  to determine whether an assistance group is initially eligible to participate in
+                  OWF, a county department of job and family services (CDJFS) shall
+                  determine whether the assistance group's gross income exceeds fifty per cent
+                  of the federal poverty guidelines as set forth in division (D)(1)(a) of section
+                  5107.10 of the Revised Code.
+
+                        (a) For purposes of this paragraph, "gross earned income", as defined in
+                             paragraph (D) of this rule, shall be defined to exclude the actual verified
+                             dependent care costs of the assistance group for nonpublicly funded
+                             dependent care for a child or an incapacitated adult who is residing in
+                             the home. The amount that is excluded is the actual verified cost for
+                             each child or incapacitated adult.
+
+                        (b) The assistance group's gross earned income, as defined in paragraph
+                             (A)(1)(a) of this rule, shall be added to the assistance group's gross
+                             unearned income, as defined in paragraph (D)(2) of this rule.
+
+                        (c) The assistance group is ineligible to participate in OWF if the assistance
+                              group's gross income, as defined in division (A)(3) of section 5107.10
+                              of the Revised Code, exceeds fifty per cent of the federal poverty
+                              guidelines as set forth in division (D)(1)(a) of section 5107.10 of the
+                              Revised Code.
+
+            (2) If the assistance group's gross income does not exceed fifty per cent of the
+                  federal poverty guidelines as set forth in division (D)(1)(a) of section 5107.10
+                  of the Revised Code, the CDJFS shall determine whether the assistance
+                  group's countable income is less than the payment standard set forth in
+                  paragraph (I) of this rule.
+
+                        For purposes of this paragraph, "countable income" shall be defined as:
+
+                        (a) The assistance group's gross earned income, as defined in paragraph
+                             (D)(1) of this rule; minus,
+
+                        (b) The two-hundred-fifty dollar and one-half of the remainder disregards set
+                              forth in division (D)(3) of section 5107.10 of the Revised Code, if
+                              applicable; minus,
+
+
+ [ stylesheet: rule.xsl 2.14, authoring tool: i4i 2.0 Apr 9, 2003, (dv: 0, p: 65757, pa: 109419, ra: 234113, d: 288858)]      print date: 05/04/2010 09:02 PM
+
+5101:1-23-20                             TO BE RESCINDED                                  2
+
+
+
+           (c) The actual verified dependent care costs of the assistance group for
+                nonpublicly funded dependent care,; plus,
+
+           (d) The assistance group's gross unearned income as defined in paragraph
+                (D)(2) of this rule.
+
+                 The assistance group is ineligible to participate in OWF if the assistance
+                 group's countable income equals or exceeds the payment standard set
+                 forth in paragraph (I) of this rule.
+
+(B) Determining amount of cash assistance
+
+     Following a determination that an assistance group is eligible under paragraph (A)
+     of this rule, the amount of cash assistance the assistance group is eligible to receive
+     must be determined by:
+
+     (1) Deducting the two-hundred-fifty dollar and one-half of the remainder earned
+          income disregards, if applicable, as set forth in division (D)(3) of section
+          5107.10 of the Revised Code; and
+
+     (2) Deducting the actual verified dependent care costs of the assistance group for
+          nonpublicly funded dependent care,.
+
+     (3) Adding the assistance group's unearned income as defined in paragraph (D)(2)
+          of this rule, less any child support payments assigned in accordance with the
+          provisions set forth in paragraph (D)(2)(a)(iii) of this rule, to the assistance
+          group's gross earned income remaining after deducting the amounts set forth
+          in paragraphs (B)(1) and (B)(2) of this rule.
+
+     (4) Deducting the total derived in paragraph (B)(3) of this rule from the appropriate
+          payment standard for the assistance group size, as set forth in paragraph (I) of
+          this rule.
+
+     (5) If there is a deficit, the deficit is the amount of cash assistance the assistance
+           group is eligible to receive. If there is no deficit, the assistance group is
+           ineligible for a cash assistance payment.
+
+(C) Determining continued eligibility
+
+     (1) To determine whether an assistance group participating in OWF continues to be
+           eligible to participate, a CDJFS shall determine whether the assistance

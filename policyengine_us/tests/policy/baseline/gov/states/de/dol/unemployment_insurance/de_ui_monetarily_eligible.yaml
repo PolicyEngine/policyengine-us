@@ -440,8 +440,8 @@
         members: [person1]
         state_code: DE
   output:
-    # B = 4 x H = 166,666.68 in dollars. B is stored as 166,666.6875
-    # (read as 166,666.69), so the helper allows the one-cent difference.
+    # B = 4 x H = 166,666.68 in dollars. B is stored as 166,666.6875,
+    # exactly 4 x the stored H of 41,666.671875.
     # B >= 36 x 450 = 16,200 and >= 720 -> eligible.
     de_ui_monetarily_eligible: true
     # min(floor(83,333.34 / 46) = 1,811, 450) = 450.

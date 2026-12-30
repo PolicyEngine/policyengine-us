@@ -6,7 +6,7 @@ class vt_ccfap_state_rate(Variable):
     entity = Person
     unit = USD
     definition_period = MONTH
-    defined_for = "vt_ccfap_eligible_child"
+    defined_for = "vt_ccfap_payable_child"
     label = "Vermont CCFAP state reimbursement rate per child"
     reference = (
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-State-Rates.pdf",

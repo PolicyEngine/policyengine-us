@@ -129,3 +129,53 @@
         ma_ui_weekly_payable: 265
         ma_ui_maximum_benefit_amount: 8_950
         ma_ui: 8_950
+
+# Section 31. Each claimant was paid in an earlier benefit year at a $500 rate
+# and needs 3 × $500 = $1,500 of wages since it began, without counting the $25
+# allowance (3 × $525 = $1,575). The first has $1,499.99 and gets nothing. The
+# second has $1,500. $7,800 / 13 / 2 = $300, and 5 paid weeks × ($300 + $25) =
+# $1,625, below the credit of 36% × $9,300 = $3,348 plus allowances.
+- name: Two claimants paid in a prior benefit year, one short of the requalifying wages
+  period: 2026
+  input:
+    people:
+      claimant1:
+        age: 36
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_second_high_quarter_wages: 1_499.99
+        ma_ui_quarters_with_wages: 2
+        ma_ui_base_period_wages: 9_299.99
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_499.99
+      child1:
+        age: 7
+      claimant2:
+        age: 36
+        ma_ui_high_quarter_wages: 7_800
+        ma_ui_second_high_quarter_wages: 1_500
+        ma_ui_quarters_with_wages: 2
+        ma_ui_base_period_wages: 9_300
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 500
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+      child2:
+        age: 7
+    tax_units:
+      tax_unit1:
+        members: [claimant1, child1]
+      tax_unit2:
+        members: [claimant2, child2]
+    households:
+      household:
+        members: [claimant1, child1, claimant2, child2]
+        state_code: MA
+  output:
+    ma_ui_meets_requalifying_test: [false, true, true, true]
+    ma_ui_monetarily_eligible: [false, false, true, false]
+    ma_ui_dependent_allowance: [0, 0, 25, 0]
+    ma_ui_weekly_payable: [0, 0, 325, 0]
+    ma_ui: [0, 0, 1_625, 0]
+    modeled_state_unemployment_compensation: [0, 0, 1_625, 0]

@@ -10,6 +10,7 @@ class is_medicaid_eligible(Variable):
         "https://uscode.house.gov/us/usc/t42/s1396a/#a-10",
         "https://www.kff.org/racial-equity-and-health-policy/fact-sheet/key-facts-on-health-coverage-of-immigrants",
         "https://webserver.rilegislature.gov/Statutes/TITLE42/42-12.3/42-12.3-3.htm",
+        "https://www.nysenate.gov/legislation/laws/SOS/366",
     )
 
     def formula(person, period, parameters):
@@ -17,6 +18,12 @@ class is_medicaid_eligible(Variable):
         categorically_eligible = category != category.possible_values.NONE
         immigration_status_eligible = person(
             "is_medicaid_immigration_status_eligible", period
+        )
+        # 130 CMR 505.004(D)-(E) accepts a state finding of nonqualified
+        # PRUCOL for this route only. It does not establish federal match.
+        immigration_status_eligible = immigration_status_eligible | (
+            (category == category.possible_values.MA_COMMONHEALTH_CHILD)
+            & person("ma_commonhealth_child_nonqualified_prucol", period)
         )
         ca_ffyp_eligible = person("ca_ffyp_eligible", period)
         il_hbi_eligible = person("il_hbi_eligible", period)
@@ -54,10 +61,13 @@ class is_medicaid_eligible(Variable):
         return (
             (
                 federal_medicaid_eligible
-                & federal_work_requirement_eligible
-                & ar_work_requirement_eligible
+                & (
+                    (federal_work_requirement_eligible & ar_work_requirement_eligible)
+                    | (person("medicaid_transitional_coverage_fraction", period) >= 1)
+                )
             )
             | ca_ffyp_eligible
             | il_hbi_eligible
+            | person("ny_non_magi_daca_medicaid_eligible", period)
             | ri_postpartum_eligible
         )

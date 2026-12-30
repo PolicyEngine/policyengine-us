@@ -5,9 +5,8 @@ values:
   # allocate payments from accounts both spouses own "in any proportional
   # amount"; an equal division is required only on separate forms, absent a
   # written agreement (ARM 42.15.524(3)(c)). Readers:
-  # - mt_non_medical_itemized_deductions_indiv and
-  #   mt_itemized_deductions_for_federal_itemization_indiv split the
-  #   charitable deduction equally by this rate;
+  # - mt_non_medical_itemized_deductions_indiv splits the charitable
+  #   deduction equally by this rate;
   # - mt_dependent_medical_expense_head_share uses it as the tie-break and
   #   starting candidate for the tax-minimizing split of dependents' medical
   #   bills;

@@ -144,3 +144,17 @@
     # Age 64 does not meet SSI aged threshold (65+)
     # Not disabled or blind, so is_ssi_aged_blind_disabled = false
     sc_ssi_state_supplement_eligible: false
+
+- name: In-kind shelter support is excluded from the OSS income limit
+  period: 2026-01
+  input:
+    age: 70
+    is_in_residential_care_facility: true
+    state_code: SC
+    pension_income: 21_600
+    ssi: 0
+    ssi_receives_outside_shelter_support: true
+    ssi_shelter_support_value: 100
+  output:
+    # The pension counts as $21,600 / 12 - $20 = $1,780, below the $1,804 limit.
+    sc_ssi_state_supplement_eligible: true

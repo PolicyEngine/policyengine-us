@@ -284,7 +284,7 @@
       - 167
       - 392
       - 341
-      - 458
+      - 478  # Michigan two-person FIP floor
       - 2398.43
       - 525
       - 317
@@ -424,3 +424,152 @@
     medicaid_family_medically_needy_budget_size: {2026-10: 2}
   output:
     medicaid_family_medically_needy_income_limit: {2026-10: 167}
+
+- name: Rhode Island uses the parent rate for a linked custodian filing separately from the child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 72000}
+      child: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true, medicaid_tax_dependent_exception_non_custodial_parent: true,
+        medicaid_claiming_tax_unit_id: 11}
+      custodian:
+        age: 36
+        person_id: 3
+        is_tax_unit_head: true
+        employment_income_before_lsr: 72000
+        medicaid_cost_if_enrolled: 12000
+        medicaid_family_medically_needy_budget_size: {2026-01: 2, 2026-02: 2, 2026-03: 2, 2026-04: 2, 2026-05: 2,
+          2026-06: 2, 2026-07: 2, 2026-08: 2, 2026-09: 2, 2026-10: 2, 2026-11: 2, 2026-12: 2}
+    households:
+      one:
+        members: [claimant]
+        state_code: RI
+      two:
+        members: [custodian, child]
+        state_code: RI
+    tax_units:
+      one:
+        members: [claimant, child]
+        tax_unit_id: 11
+      two:
+        members: [custodian]
+        tax_unit_id: 22
+    spm_units:
+      one:
+        members: [claimant]
+      two:
+        members: [custodian, child]
+    families:
+      one:
+        members: [claimant]
+      two:
+        members: [custodian, child]
+    marital_units:
+      one:
+        members: [claimant]
+      child:
+        members: [child]
+      two:
+        members: [custodian]
+  output:
+    people:
+      custodian:
+        is_medically_needy_caretaker_for_medicaid: true
+        medicaid_family_medically_needy_income_limit: {2026-01: 2488.6}
+        medicaid_family_medically_needy_coverage_months: 0
+        medicaid: 0
+
+- name: Independently housed California spouses filing separately still form a two-adult maintenance unit
+  period: 2026
+  input:
+    people:
+      first:
+        age: 20
+        is_tax_unit_head: true
+        employment_income_before_lsr: 60000
+        medicaid_family_medically_needy_budget_size: {2026-04: 2}
+        medicaid_family_medically_needy_expenses: {2026-04: 3976}
+        medicaid_cost_if_enrolled: 12000
+      second:
+        age: 20
+        is_tax_unit_head: true
+        medicaid_family_medically_needy_budget_size: {2026-04: 2}
+    tax_units:
+      one:
+        members: [first]
+        cohabitating_spouses: true
+      two:
+        members: [second]
+        cohabitating_spouses: true
+    households:
+      home:
+        members: [first, second]
+        state_code: CA
+    families:
+      family:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+  output:
+    people:
+      first:
+        medicaid_family_medically_needy_income: {2026-04: 4910}
+        medicaid_family_medically_needy_income_limit: {2026-04: 934}
+        medicaid_family_medically_needy_coverage_months: 1
+        medicaid: 1000
+
+- name: New Hampshire includes the last three protected income levels before the July adjustment.
+  period: 2026
+  input:
+    state_code: NH
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-04: 10, 2026-05: 11, 2026-06: 12, 2026-07: 12}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-04: 2351, 2026-05: 2551, 2026-06: 2715, 2026-07: 2792}
+
+- name: California adds fourteen dollars for each person after the tenth member.
+  period: 2026
+  input:
+    state_code: CA
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-01: 10, 2026-02: 11, 2026-03: 12}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-01: 1959, 2026-02: 1973, 2026-03: 1987}
+
+- name: New Hampshire adds the marginal monthly FANF standard for each member above twelve.
+  period: 2026
+  input:
+    state_code: NH
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-04: 13, 2026-05: 12, 2026-06: 13, 2026-07: 14}
+  output:
+    # Section C uses TANF for larger households. Assume $5,680 × 60% / 12 = $284 per extra member.
+    medicaid_family_medically_needy_income_limit: {2026-04: 2999, 2026-05: 2715, 2026-06: 2999, 2026-07: 3360}
+
+- name: MI family Group 2 protected income in Area I should reach the current one-person FIP standard
+  period: 2026
+  input:
+    state_code: MI
+    county: ALGER_COUNTY_MI
+    age: 20
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_income: 4200
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-07: 363
+    medicaid_family_medically_needy_coverage_months: 12
+
+- name: MI Kent County shelter area V should be inferred for a family Group 2 applicant
+  period: 2026
+  input:
+    state_code: MI
+    county: KENT_COUNTY_MI
+    age: 20
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_income: 4500
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-07: 391
+    medicaid_family_medically_needy_coverage_months: 12

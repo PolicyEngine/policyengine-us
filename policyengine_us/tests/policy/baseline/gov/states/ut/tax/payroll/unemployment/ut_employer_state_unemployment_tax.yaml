@@ -123,3 +123,12 @@
     employment_income: 100_000
   output:
     ut_employer_state_unemployment_tax: 0
+
+- name: Utah 2027, taxable earnings stop at the $52,700 wage base.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: UT
+    employment_income: 100_000
+  output:
+    taxable_earnings_for_state_unemployment_tax: 52_700

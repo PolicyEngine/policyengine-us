@@ -1,7 +1,7 @@
 description: Indiana excludes this share of earned income when determining eligibility under the Temporary Assistance for Needy Families program.
 
 values:
-  1997-10-01: 0.3333
+  1997-10-01: 0.3333333333333333  # One-third
 
 metadata:
   unit: /1

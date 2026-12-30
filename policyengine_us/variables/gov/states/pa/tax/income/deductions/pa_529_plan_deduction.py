@@ -1,6 +1,34 @@
 from policyengine_us.model_api import *
 
 
+class pa_529_plan_deduction_person(Variable):
+    value_type = float
+    entity = Person
+    label = "Pennsylvania 529 deduction by contributor before the income limit"
+    unit = USD
+    definition_period = YEAR
+    reference = "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf#page=20"
+    defined_for = StateCode.PA
+
+    def formula(person, period, parameters):
+        # A return-level amount replaces the individual entries, even if
+        # the two totals match. It cannot be attributed to either spouse.
+        simulation = person.simulation
+        if has_input_for_period(
+            simulation, "investment_in_529_plan", period
+        ) or has_input_for_period(simulation, "pa_529_plan_deduction", period):
+            return 0
+
+        p = parameters(period).gov.states.pa.tax.income.deductions.plan_529
+        contributions = person("investment_in_529_plan_indv", period)
+        count = person("count_529_contribution_beneficiaries", period)
+        # A shared beneficiary may be counted once on either spouse or
+        # a dependent. Prefer the contributor's own count when supplied.
+        beneficiaries = where(count > 0, count, person.tax_unit.sum(count))
+        dependent = person("is_tax_unit_dependent", period)
+        return min_(contributions, p.cap * beneficiaries) * ~dependent
+
+
 class pa_529_plan_deduction(Variable):
     value_type = float
     entity = TaxUnit
@@ -14,12 +42,11 @@ class pa_529_plan_deduction(Variable):
     defined_for = StateCode.PA
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states.pa.tax.income.deductions.plan_529
-        contributions = tax_unit("investment_in_529_plan", period)
-        beneficiaries = add(
-            tax_unit,
-            period,
-            ["count_529_contribution_beneficiaries"],
-        )
-        cap = p.cap * beneficiaries
-        return min_(contributions, cap)
+        if has_input_for_period(tax_unit.simulation, "investment_in_529_plan", period):
+            p = parameters(period).gov.states.pa.tax.income.deductions.plan_529
+            count = tax_unit.members("count_529_contribution_beneficiaries", period)
+            cap = p.cap * tax_unit.sum(count)
+            return min_(tax_unit("investment_in_529_plan", period), cap)
+
+        # The per-contributor cap applies even when line 9 cannot be split.
+        return tax_unit_non_dep_add(tax_unit, period, ["pa_529_plan_deduction_person"])

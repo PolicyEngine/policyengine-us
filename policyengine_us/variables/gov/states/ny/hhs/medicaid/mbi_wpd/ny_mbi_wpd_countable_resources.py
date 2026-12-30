@@ -26,16 +26,19 @@ class ny_mbi_wpd_countable_resources(Variable):
     )
 
     def formula(person, period, parameters):
+        gov = parameters(period).gov
+        p = gov.states.ny.hhs.medicaid.mbi_wpd
         # Both spouses' resources count even when only one income counts.
         # The SSI resource input excludes retirement plans, the home and car.
         resources = person("ssi_countable_resources", period.this_year)
         combined = _ssi_couple_total(person, period.this_year, resources)
-        child = person("is_child", period.this_year) & ssi_related(person, period)
+        age = person("age_in_month", period)
+        child = (age < p.child_age_limit) & ssi_related(person, period)
         if not child.any():
             return combined
-        p = parameters(period).gov.ssa.ssi.eligibility.resources.limit
+        limits = gov.ssa.ssi.eligibility.resources.limit
         parents, count, pool = _ssi_parental_resource_pool(person, period, resources)
-        allowance = where(count > 1, p.couple, p.individual)
+        allowance = where(count > 1, limits.couple, limits.individual)
         children = np.bincount(pool, weights=child.astype(float))[pool]
         share = max_(parents - allowance, 0) / max_(children, 1)
         return combined + where(child, share, 0)

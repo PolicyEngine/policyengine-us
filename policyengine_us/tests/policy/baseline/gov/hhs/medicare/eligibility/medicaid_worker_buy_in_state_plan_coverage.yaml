@@ -1,0 +1,14 @@
+- name: Only verified state-plan routes default to true under the shared worker schedules.
+  period: 2026
+  input:
+    people:
+      nj_basic: {age: 52}
+      nj_extension: {age: 67}
+      fl_waiver: {age: 52}
+      nv_basic: {age: 52}
+    households:
+      nj: {members: [nj_basic, nj_extension], state_code: NJ}
+      fl: {members: [fl_waiver], state_code: FL}
+      nv: {members: [nv_basic], state_code: NV}
+  output:
+    medicaid_worker_buy_in_state_plan_coverage: {2026-10: [true, false, false, true]}

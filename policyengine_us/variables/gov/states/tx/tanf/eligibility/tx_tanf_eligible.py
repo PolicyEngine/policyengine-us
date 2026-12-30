@@ -14,14 +14,10 @@ class tx_tanf_eligible(Variable):
     defined_for = StateCode.TX
 
     def formula(spm_unit, period, parameters):
-        person = spm_unit.members
-
-        # Must have at least one eligible child in certified group
-        # (eligible child already includes immigration and SSI checks)
-        has_eligible_child = spm_unit.any(person("tx_tanf_eligible_child", period))
+        has_qualifying_child = spm_unit("tx_tanf_has_qualifying_child", period)
 
         # Financial eligibility
         income_eligible = spm_unit("tx_tanf_income_eligible", period)
         resources_eligible = spm_unit("tx_tanf_resources_eligible", period)
 
-        return has_eligible_child & income_eligible & resources_eligible
+        return has_qualifying_child & income_eligible & resources_eligible

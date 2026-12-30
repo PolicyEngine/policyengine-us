@@ -69,7 +69,7 @@ YEARS = [2022, 2024, 2026]
 MONOTONE = [
     "ia_exemption_credit",
     "ks_exemptions",
-    "ks_fstc",
+    "ks_fstc_potential",
     "la_dependents_exemption",
     "md_personal_exemptions_count",
     "md_total_personal_exemptions",
@@ -93,7 +93,7 @@ OUTPUTS = MONOTONE + [
 EXCEPTION_RESTORES = [
     "ia_exemption_credit",
     "ks_exemptions",
-    "ks_fstc",
+    "ks_fstc_potential",
     "la_dependents_exemption",
     "md_personal_exemptions_count",
     "md_aged_dependent_exemption",

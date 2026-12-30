@@ -9,6 +9,7 @@ values:
   2024-01-01: 43_000
   2025-01-01: 45_100
   2026-01-01: 47_300
+  2027-01-01: 49_600
 
 metadata:
   period: year
@@ -33,5 +34,7 @@ metadata:
       href: https://web.archive.org/web/20240102054754/https://uid.dli.mt.gov/_docs/contributions-bureau/Rate-Explanation.pdf#page=1
     - title: Montana Department of Labor and Industry, Unemployment Insurance Contribution Taxable Wage Base and Rates for 2025
       href: https://web.archive.org/web/20250102194427/https://uid.dli.mt.gov/_docs/contributions-bureau/rate-insert.pdf#page=1
-    - title: Montana Department of Labor and Industry, Unemployment Insurance Contribution Taxable Wage Base and Rates for 2026
+    - title: Montana Department of Labor and Industry, Employer Resources, Annual Taxable Wage Base (by year, including 2026)
+      href: https://uid.dli.mt.gov/employers/
+    - title: Montana Department of Labor and Industry, Unemployment Insurance Contribution Taxable Wage Base and Rates for 2027
       href: https://uid.dli.mt.gov/_docs/contributions-bureau/Rate-Explanation.pdf#page=1

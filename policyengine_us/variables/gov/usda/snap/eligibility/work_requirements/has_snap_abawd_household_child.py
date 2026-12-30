@@ -42,6 +42,6 @@ class has_snap_abawd_household_child(Variable):
         dep_threshold = where(
             hr1_in_effect & ~in_good_faith_window, p.dependent, p_pre.dependent
         )
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_household_child = age < dep_threshold
         return person.spm_unit.any(is_household_child)

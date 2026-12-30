@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class md_ui_election_judge_weekly_earnings(Variable):
-    """The portion of gross weekly earnings paid for service as an election
+    documentation = """
+    The portion of gross weekly earnings paid for service as an election
     judge for a Maryland local board of elections. Direct input that
     PolicyEngine cannot derive from annual data.
     """

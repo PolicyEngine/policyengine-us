@@ -247,3 +247,100 @@
     # Applicant: $18,000 + $8,000 - $13,000 - 6 x $20 = $12,880.
     # Spouse's full-year determination: $18,000 + $8,000 - 12 x $20 = $25,760.
     part_d_lis_countable_income: [12_880, 25_760]
+
+- name: One spouse's business loss cannot reduce the other's wages.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 70
+        employment_income: 82_980
+        part_d_lis_family_size: 3
+      spouse:
+        age: 67
+        self_employment_income: -10_000
+        part_d_lis_family_size: 3
+    marital_units:
+      couple:
+        members: [worker, spouse]
+  output:
+    # ($82,980 + $0 - 12 x ($20 + $65)) / 2 = $40,980.
+    # This equals the limit for three people, so neither is below it.
+    part_d_lis_countable_income: [40_980, 40_980]
+    part_d_lis_income_eligible: [false, false]
+
+- name: A married worker's business loss reduces their own wages.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 70
+        employment_income: 82_980
+        self_employment_income: -10_000
+        part_d_lis_family_size: 3
+      spouse:
+        age: 67
+        part_d_lis_family_size: 3
+    marital_units:
+      couple:
+        members: [worker, spouse]
+  output:
+    # ($82,980 - $10,000 - 12 x ($20 + $65)) / 2 = $35,980 < $40,980.
+    part_d_lis_countable_income: [35_980, 35_980]
+    part_d_lis_income_eligible: [true, true]
+
+- name: A couple with only a business loss has no countable income.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 70
+        self_employment_income: -10_000
+      spouse:
+        age: 67
+    marital_units:
+      couple:
+        members: [worker, spouse]
+  output:
+    # max(-$10,000, $0) + $0 = $0.
+    part_d_lis_countable_income: [0, 0]
+
+- name: A single worker's business loss reduces their own wages.
+  period: 2026
+  input:
+    employment_income: 82_980
+    self_employment_income: -10_000
+  output:
+    # ($82,980 - $10,000 - 12 x ($20 + $65)) / 2 = $35,980.
+    part_d_lis_countable_income: 35_980
+
+- name: A July applicant deducts earlier earnings from the couple's total.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        self_employment_income: -10_000
+        part_d_lis_application_month: 7
+        part_d_lis_pre_application_earned_income: 6_000
+      spouse:
+        age: 67
+        employment_income: 12_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+  output:
+    # July applicant: ($0 + $12,000 - $6,000 - 6 x ($20 + $65)) / 2 = $2,745.
+    # Full-year spouse: ($12,000 - 12 x ($20 + $65)) / 2 = $5,490.
+    part_d_lis_countable_income: [2_745, 5_490]
+
+- name: Earlier wages can exceed annual earnings after a July applicant's own loss.
+  period: 2026
+  input:
+    employment_income: 12_000
+    self_employment_income: -10_000
+    part_d_lis_application_month: 7
+    part_d_lis_pre_application_earned_income: 6_000
+  output:
+    # max($12,000 - $10,000 - $6,000, $0) = $0.
+    part_d_lis_countable_income: 0

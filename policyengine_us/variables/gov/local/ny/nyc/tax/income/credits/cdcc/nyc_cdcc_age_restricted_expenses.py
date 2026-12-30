@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    childcare_charge_allocation,
+)
 
 
 class nyc_cdcc_age_restricted_expenses(Variable):
@@ -10,8 +13,8 @@ class nyc_cdcc_age_restricted_expenses(Variable):
     defined_for = "in_nyc"
 
     def formula(tax_unit, period, parameters):
-        # For now define this as total childcare expenses times
-        # the share of children in the tax unit under the NYC CDCC age limit.
+        # IT-216 line 23 uses actual charges for children under four.
+        # Estimate by child count when the bill cannot be allocated.
 
         # Get the CDCC parameter tree.
         p = parameters(period).gov.local.ny.nyc.tax.income.credits.cdcc
@@ -33,4 +36,9 @@ class nyc_cdcc_age_restricted_expenses(Variable):
         qualifying_child_share = np.zeros_like(children)
         mask = children > 0
         qualifying_child_share[mask] = qualifying_children[mask] / children[mask]
-        return tax_unit_childcare_expenses * qualifying_child_share
+        estimated = tax_unit_childcare_expenses * qualifying_child_share
+        _, exact, _ = childcare_charge_allocation(tax_unit, period)
+        if np.any(exact):
+            charge = person("pre_subsidy_childcare_expenses", period)
+            return where(exact, tax_unit.sum(charge * qualifying_child), estimated)
+        return estimated

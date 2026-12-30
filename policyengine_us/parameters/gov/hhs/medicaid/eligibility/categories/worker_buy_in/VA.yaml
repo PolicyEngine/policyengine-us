@@ -2,7 +2,7 @@ description: Virginia uses these standards for MEDICAID WORKS.
 metadata:
   label: Virginia MEDICAID WORKS
   reference:
-  - title: 'Virginia M0320.400 before October'
+  - title: 'Virginia M0320.400 before October #page 77,79-80'
     href: https://www.dmas.virginia.gov/media/h4zmrctu/m03-4-1-26.pdf#page=77
   - title: 'Virginia DMAS M0320.400, transmittal 40 #page 66,102-106,108'
     href: https://www.dmas.virginia.gov/media/4xfhxvvq/chapter-m03-covered-groups-requirements-10-1-26.pdf#page=66
@@ -62,3 +62,11 @@ ongoing_unearned_fpl:
     label: Virginia MEDICAID WORKS ongoing unearned fpl
   values:
     2026-01-01: 1.38
+
+parent_resource_age:
+  description: Virginia considers parental resources at MEDICAID WORKS entry for applicants below this age.
+  metadata:
+    unit: year
+    label: Virginia MEDICAID WORKS parental resource age limit
+  values:
+    2026-01-01: 21

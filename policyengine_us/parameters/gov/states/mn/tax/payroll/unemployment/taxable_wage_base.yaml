@@ -18,6 +18,7 @@ values:
   2024-01-01: 42_000
   2025-01-01: 43_000
   2026-01-01: 44_000
+  2027-01-01: 46_000
 
 metadata:
   period: year
@@ -30,3 +31,5 @@ metadata:
       href: https://www.uimn.org/employers/wages-taxes/tax-rates/index.jsp#toggle-4
     - title: Laws of Minnesota 2021, chapter 2, section 3 (taxable wages for calendar year 2021)
       href: https://www.revisor.mn.gov/laws/2021/0/2/
+    - title: Unemployment Insurance Minnesota, Overview of 2027 UI tax rates
+      href: https://www.uimn.org/employers/employer-account/news-updates/overview-tax-rates.jsp

@@ -2,6 +2,18 @@ description: New Hampshire uses these financial rules for family medically needy
 metadata:
   label: New Hampshire family Medicaid spenddown
   reference:
+  - title: "New Hampshire SPA 25-0019, medically needy income levels and TANF extension for larger groups #page 7,9"
+    href: https://www.medicaid.gov/medicaid/spa/downloads/NH-25-0019.pdf#page=7
+  - title: New Hampshire SPA 25-0012, previous medically needy income levels
+    href: https://www.medicaid.gov/medicaid/spa/downloads/NH-25-0012.pdf#page=7
+  - title: New Hampshire RSA 167:77-g, TANF financial assistance by household size
+    href: https://gc.nh.gov/rsa/html/xii/167/167-77-g.htm
+  - title: New Hampshire He-W 858.04(b) and (c), protected income levels and July adjustments
+    href: https://gc.nh.gov/rules/adoptions/adoptions/Effective%20Adopted%20Rules%20as%20Filed%20-%20Awaiting%20Certification/14567%20%28NN%202026-35%29%20Protected%20Income%20Level%20He-W%20858.04%20eff%204-24-26.pdf#page=1
+  - title: New Hampshire He-W 878.01(g) through (k), one-month and six-month spenddown elections
+    href: https://www.gc.nh.gov/rules/state_agencies/he-w800.html
+  - title: Social Security Administration, 2026 cost-of-living adjustment
+    href: https://www.ssa.gov/news/en/press/releases/2025-10-24.html
   - title: New Hampshire Medical Assistance Manual Tables G and A and In and Out coverage
     href: https://dhhs.nh.gov/mamar_htm/html/601_table_g_medically_needy_medical_assistance_net_income_limits_and_percentages_of_poverty_guidelines_mam_a.htm
   - title: New Hampshire Medical Assistance Manual Tables G and A and In and Out coverage
@@ -33,6 +45,11 @@ standard:
     - 1845
     - 2057
     - 2175
+    - 2351
+    - 2551
+    - 2715
+    # Each listed July amount matches a 2.8 percent adjustment rounded up.
+    # He-W 858.04(c) specifies the adjustment but does not prescribe rounding.
     2026-07-01:
     - 966
     - 1124

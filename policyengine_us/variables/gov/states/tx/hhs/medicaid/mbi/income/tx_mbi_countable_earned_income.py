@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.hhs.medicaid.mbi.income.tx_mbi_gross_earned_income import (
+    current_earnings,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
@@ -11,7 +14,7 @@ def _earnings_before_student_exclusion(person, period, parameters):
     # M-6110 through M-6130. The approved plan incorporates the SSI
     # calendar-quarter cap in 20 CFR 416.1112(c)(2) for irregular earnings.
     p = parameters(period).gov.ssa.ssi.income.exclusions
-    gross = person("tx_mbi_gross_earned_income", period)
+    gross = current_earnings(person, period)
     credits = max_(person("tx_mbi_verified_tax_credits", period), 0)
     irregular = tx_mbi_infrequent_exclusion(
         person,
@@ -25,20 +28,36 @@ def _earnings_before_student_exclusion(person, period, parameters):
 def _student_exclusion(person, period, parameters, earnings):
     # M-6140 applies the student limit before the other SSI exclusions.
     # Earlier months can exhaust the calendar-year maximum.
-    student = person(
-        "is_ssi_blind_or_disabled_working_student_exclusion_eligible", period.this_year
-    ).astype(bool)
-    if not student.any():
-        return 0
     p = parameters(
         period
     ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
-    prior = sum(
-        min_(
-            _earnings_before_student_exclusion(person, period.offset(-i), parameters),
-            p.amount,
+
+    def eligible(month):
+        regular = person("medicaid_ltss_is_ssi_regularly_attending_student", month)
+        explicit = person(
+            "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker", month
         )
-        for i in range(1, period.start.month)
+        attending = regular | (
+            ~explicit & person("is_full_time_student", month.this_year)
+        )
+        return (
+            attending
+            & (person("age_in_month", month) < p.age_limit)
+            & tx_mbi_disability(person, month)
+        )
+
+    student = eligible(period)
+    if not student.any():
+        return 0
+    prior = sum(
+        where(
+            eligible(month),
+            min_(
+                _earnings_before_student_exclusion(person, month, parameters), p.amount
+            ),
+            0,
+        )
+        for month in period.this_year.get_subperiods(MONTH)[: period.start.month - 1]
     )
     return where(student, min_(earnings, min_(p.amount, max_(p.cap - prior, 0))), 0)
 
@@ -51,6 +70,8 @@ class tx_mbi_countable_earned_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.TX
     reference = (
+        "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/m-3200-disability",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500820510",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-111",
         "https://www.hhs.texas.gov/sites/default/files/documents/medicaid-chip-state-plan-attachments.pdf#page=181",
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/m-6100-income-eligibility-budget",
@@ -99,3 +120,11 @@ class tx_mbi_countable_earned_income(Variable):
             0,
         )
         return max_(countable - pass_income, 0)
+
+
+def tx_mbi_disability(person, period):
+    return (
+        person("meets_ssi_disability_criteria", period.this_year)
+        | person("is_blind", period.this_year)
+        | (person("social_security_disability", period) > 0)
+    )

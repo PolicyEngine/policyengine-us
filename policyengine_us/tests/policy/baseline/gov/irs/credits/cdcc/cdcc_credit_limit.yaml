@@ -5,3 +5,44 @@
     foreign_tax_credit: 300
   output:
     cdcc_credit_limit: 1_700
+
+# Form 2441 Credit Limit Worksheet, 2025: Form 1040 line 18 less Schedule 3
+# line 1. Line 18 includes Schedule 2 line 1a, the repayment of excess advance
+# premium tax credit.
+- name: A repayment is the only tax
+  period: 2025
+  input:
+    income_tax_before_surtax: 0
+    excess_advance_ptc_repayment: 100
+    foreign_tax_credit: 0
+  output:
+    # 0 + 100 - 0
+    cdcc_credit_limit: 100
+
+- name: A repayment adds to the regular tax before the foreign tax credit comes off
+  period: 2025
+  input:
+    income_tax_before_surtax: 2_000
+    excess_advance_ptc_repayment: 100
+    foreign_tax_credit: 300
+  output:
+    # 2,000 + 100 - 300
+    cdcc_credit_limit: 1_800
+
+- name: The foreign tax credit uses up the tax and the repayment
+  period: 2025
+  input:
+    income_tax_before_surtax: 200
+    excess_advance_ptc_repayment: 100
+    foreign_tax_credit: 300
+  output:
+    # 200 + 100 - 300
+    cdcc_credit_limit: 0
+
+- name: No repayment leaves the limit at the regular tax
+  period: 2025
+  input:
+    income_tax_before_surtax: 2_000
+    foreign_tax_credit: 300
+  output:
+    cdcc_credit_limit: 1_700

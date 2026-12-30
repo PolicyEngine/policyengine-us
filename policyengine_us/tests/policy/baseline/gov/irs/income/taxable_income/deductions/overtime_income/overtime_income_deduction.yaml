@@ -804,3 +804,49 @@
         state_code: TX
   output:
     overtime_income_deduction: 5000
+
+# 26 U.S.C. 225(d): the person who received the overtime needs a Social Security
+# number as section 24(h)(7) defines it: issued to a citizen or to a noncitizen
+# the law allows to work. Each filer is single with $5,000 of overtime premium.
+- name: Noncitizens' overtime is deductible when their status allows work.
+  period: 2025
+  input:
+    people:
+      permanent_resident:
+        age: 40
+        fsla_overtime_premium: 5_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      refugee:
+        age: 40
+        fsla_overtime_premium: 5_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: REFUGEE
+      # A T visa for a trafficking survivor's spouse doesn't allow work by
+      # itself: 8 CFR 274a.12(c)(25).
+      visa_without_work:
+        age: 40
+        fsla_overtime_premium: 5_000
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      status_not_given:
+        age: 40
+        fsla_overtime_premium: 5_000
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      permanent_resident_unit:
+        members: [permanent_resident]
+        adjusted_gross_income: 60_000
+      refugee_unit:
+        members: [refugee]
+        adjusted_gross_income: 60_000
+      visa_without_work_unit:
+        members: [visa_without_work]
+        adjusted_gross_income: 60_000
+      status_not_given_unit:
+        members: [status_not_given]
+        adjusted_gross_income: 60_000
+  output:
+    # All of the premium: under the $12,500 limit of 225(b)(1), with income below
+    # the $150,000 phase-out of 225(b)(2).
+    overtime_income_deduction: [5_000, 5_000, 0, 0]

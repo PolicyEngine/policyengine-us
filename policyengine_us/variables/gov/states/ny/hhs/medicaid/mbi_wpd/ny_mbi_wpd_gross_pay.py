@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.hhs.medicaid.mbi_wpd._ny_mbi_wpd_budget import (
+    default_gross_pay,
+)
 
 
 class ny_mbi_wpd_gross_pay(Variable):
@@ -16,7 +19,4 @@ class ny_mbi_wpd_gross_pay(Variable):
     def formula(person, period, parameters):
         # Report gross receipts directly when they differ from net business
         # earnings. Restore excluded payroll premiums only up to wages.
-        wages = max_(person("employment_income", period), 0)
-        pretax = max_(person("pre_tax_health_insurance_premiums", period), 0)
-        pay = person("ny_mbi_wpd_earned_income", period) + min_(wages, pretax)
-        return max_(pay, wages)
+        return default_gross_pay(person, period)

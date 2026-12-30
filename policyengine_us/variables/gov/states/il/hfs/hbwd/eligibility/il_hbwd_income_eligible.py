@@ -1,4 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.hfs.hbwd.income.il_hbwd_countable_income import (
+    dependent_child,
+)
+from policyengine_us.variables.gov.states.il.hfs._yearly_countable_income import (
+    HBWD_TABLE_START,
+    MONTH_TO_YEAR_CENTS,
+    hbwd_input_cents,
+    yearly_countable_income,
+)
 
 
 class il_hbwd_income_eligible(Variable):
@@ -14,10 +23,22 @@ class il_hbwd_income_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.hfs.hbwd.eligibility
-        # Income limit is 350% of FPL
-        fpg = person.spm_unit("spm_unit_fpg", period)
-        income_limit = fpg * p.income.limit
-        # Check household countable income against limit
-        # Per § 120.510(f), counts individual + spouse income
-        countable_income = person.spm_unit("il_hbwd_countable_income", period)
-        return countable_income <= income_limit
+        earned, other = yearly_countable_income(
+            person, period, parameters, senior=False
+        )
+        unit = person.spm_unit.reference_entity
+        child = dependent_child(person, period)
+        income = unit.sum(where(child, 0, earned) + other)
+        # A young applicant still counts their own wages under 120.510(f)(1).
+        own = where(child, earned, 0)
+        name = "il_hbwd_countable_income"
+        income = hbwd_input_cents(
+            unit, name, period, unit.project(income) + own, project=True
+        )
+        fpg = person.spm_unit("spm_unit_fpg", period.this_year).astype(float)
+        limit = fpg * p.income.limit
+        if period.start < HBWD_TABLE_START:
+            return income <= limit * 100
+        # PM 06-24-06 and WAG 15-04-03 examples 1-4 drop cents only
+        # from the final monthly budget, leaving the limit intact.
+        return np.floor(income / MONTH_TO_YEAR_CENTS) <= limit / 12

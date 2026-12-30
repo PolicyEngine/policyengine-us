@@ -12,8 +12,8 @@ class ca_adjusted_earnings(Variable):
         "Earned income subject to California tax: California wages, which "
         "count the payroll HSA contributions that federal W-2 box 1 wages "
         "leave out, plus disability pay reported as wages, strike benefits "
-        "(FTB 3506 line 4) and self-employment earnings, less the deductible "
-        "part of self-employment tax, floored at zero. Medicaid waiver "
+        "(FTB 3506 line 4) and self-employment earnings, less the federal "
+        "deduction allowed under IRC 164(f), floored at zero. Medicaid waiver "
         "payments excluded from income never count, whatever the earned "
         "income elections."
     )
@@ -47,8 +47,8 @@ class ca_adjusted_earnings(Variable):
         )
         # FTB 3506 line 4 counts wages together with net earnings from
         # self-employment, so a business loss offsets the California wages
-        # before the zero floor, as adjusted_earnings does for federal wages.
+        # before the zero floor. The federal IRC 164(f) deduction applies here too.
         return max_(
             0,
-            earnings_before_zero_floor(person, period, parameters, taxable_wages),
+            earnings_before_zero_floor(person, period, taxable_wages),
         )

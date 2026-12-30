@@ -1,0 +1,48 @@
+description: Colorado sets these standards for Buy-In for Children with Disabilities.
+metadata:
+  label: Colorado Buy-In for Children with Disabilities
+  reference:
+    - title: 10 CCR 2505-10 §§8.100.5.H and 8.100.6.Q
+      href: https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100
+income_limit:
+  description: Colorado limits countable family income to this multiple of the federal poverty guideline.
+  metadata:
+    label: Colorado Buy-In for Children with Disabilities income limit
+    unit: /1
+  values:
+    2026-01-01: 3
+work_age:
+  description: Colorado redirects employed children to the worker buy-in starting at this age.
+  metadata:
+    label: Colorado Buy-In for Children with Disabilities work age
+    unit: year
+  values:
+    2026-01-01: 16
+fpl_month:
+  description: Colorado adopts the new poverty guidelines in this month.
+  metadata:
+    label: Colorado Buy-In for Children with Disabilities fpl month
+    unit: month
+  values:
+    2026-01-01: 4
+premium_thresholds:
+  description: Colorado charges premiums above these family income levels in poverty guideline multiples.
+  metadata:
+    label: Colorado Buy-In for Children with Disabilities premium thresholds
+    unit: /1
+  values:
+    2026-01-01: [1.33, 1.85, 2.5]
+premium_amounts:
+  description: Colorado charges these monthly family premiums by income band.
+  metadata:
+    label: Colorado Buy-In for Children with Disabilities premium amounts
+    unit: currency-USD
+  values:
+    2026-01-01: [70, 90, 120]
+deeming_age:
+  description: Colorado treats children under this age as unemancipated when living with parents.
+  metadata:
+    label: Colorado child buy-in parental deeming age
+    unit: year
+  values:
+    2026-01-01: 18

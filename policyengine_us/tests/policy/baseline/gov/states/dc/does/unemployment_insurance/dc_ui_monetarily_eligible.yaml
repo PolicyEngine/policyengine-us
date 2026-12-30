@@ -32,3 +32,30 @@
   period: 2026
   input: {state_code: DC, dc_ui_high_quarter_wages: 1_400, dc_ui_second_high_quarter_wages: 700, dc_ui_base_period_wages: 2_100, dc_ui_quarters_with_wages: 2}
   output: {dc_ui_monetarily_eligible: true}
+
+# Exactly at the $70 tolerance with cents, and one cent beyond it. Dollars stored in
+# single precision refused the first.
+- name: Base-period wages with cents, at the tolerance and beyond it
+  period: 2026
+  input:
+    people:
+      person1:
+        dc_ui_high_quarter_wages: 2_000.26
+        dc_ui_base_period_wages: 2_930.39
+        dc_ui_quarters_with_wages: 2
+      person2:
+        dc_ui_high_quarter_wages: 2_000.26
+        dc_ui_base_period_wages: 2_930.38
+        dc_ui_quarters_with_wages: 2
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: DC
+  output:
+    # 1.5 x 2,000.26 = 3,000.39. 2,930.39 is 70 below it and 2,930.38 is 70.01 below.
+    dc_ui_monetarily_eligible: [true, false]

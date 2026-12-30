@@ -1,0 +1,15 @@
+description: Colorado pays licensed centers up to these daily rates for after-school care alone under the Child Care Assistance Program, by quality tier and county.
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: day
+  label: Colorado CCCAP licensed center after-school daily rate
+  reference:
+    - title: Adams County Rate Plan effective October 1, 2025, Center, After School, Tier 1 and Tier 2
+      href: https://drive.google.com/drive/folders/1YSLL5Sn32NyKbp8Z0063ldFbAhQwfHW_
+TIER_1_2:
+  ADAMS_COUNTY_CO:
+    # Zero keeps the regular rate in earlier periods when Core backdates
+    # the first value to the start of the model.
+    2024-10-01: 0
+    2025-10-01: 22.95

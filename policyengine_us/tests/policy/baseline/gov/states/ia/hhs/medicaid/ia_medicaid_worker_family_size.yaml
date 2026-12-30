@@ -1,0 +1,71 @@
+- name: Iowa counts parents and unmarried minor siblings only until a worker turns 18.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        medicaid_worker_buy_in_earnings: {2026-10: 11_900}
+      minor:
+        is_full_time_student: false
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-10: 185}
+      sibling:
+        age: 15
+        person_id: 3
+        parent_2_id: 1
+        medicaid_worker_buy_in_unearned_income: {2026-10: 100}
+      adult:
+        age: 18
+        person_id: 4
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-10: 185}
+    households:
+      home: {members: [parent, minor, sibling, adult], state_code: IA}
+    tax_units:
+      first: {members: [parent, minor, sibling]}
+      second: {members: [adult]}
+  output:
+    ia_medicaid_worker_family_size: {2026-10: [3, 3, 3, 1]}
+    # ($12,085 - $65) / 2 + $100 - $20 = $6,090. At 18 only
+    # the worker's own $185 remains, less $85 and divided by two.
+    medicaid_worker_buy_in_countable_income: {2026-10: [6090, 6090, 6090, 50]}
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false, false, true]}
+
+- name: Iowa counts a shared child once and includes a spouse's minor child.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 36
+        person_id: 1
+        is_tax_unit_head: true
+        medicaid_worker_buy_in_earnings: {2026-10: 1_085}
+      spouse:
+        age: 39
+        person_id: 2
+        is_tax_unit_spouse: true
+        medicaid_worker_buy_in_unearned_income: {2026-10: 200}
+      shared_child:
+        age: 9
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        medicaid_worker_buy_in_unearned_income: {2026-10: 10}
+      other_child:
+        age: 16
+        person_id: 4
+        parent_1_id: 2
+        medicaid_worker_buy_in_unearned_income: {2026-10: 30}
+    tax_units:
+      unit: {members: [worker, spouse, shared_child, other_child], filing_status: JOINT}
+    households:
+      home: {members: [worker, spouse, shared_child, other_child], state_code: IA}
+  output:
+    ia_medicaid_worker_family_size: {2026-10: [4, 4, 4, 3]}
+    # One earned deduction on $1,085 and one general deduction on $240.
+    medicaid_worker_buy_in_countable_income: {2026-10: [730, 730, 730, 220]}

@@ -6,6 +6,10 @@ values:
   # 2026: floor(600 * 1280 / 1230) = 624, below the statutory 50% ceiling.
   # ODJFS publishes $624 for 2026.
   2025-12-28: 624
+  # 2027: ODJFS publishes $648, which is floor(624 * 1330 / 1280), below the
+  # 50% ceiling. ORC 4141.30(B)(3) starts each year's amount on the Sunday
+  # of the calendar week that includes January 1, here December 27, 2026.
+  2026-12-27: 648
 
 metadata:
   unit: currency-USD
@@ -14,7 +18,7 @@ metadata:
   reference:
     - title: Ohio Revised Code 4141.30(B)(3), (5) and (E)
       href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
-    - title: ODJFS How UI Benefits are Calculated, 2026 maximum weekly benefit amounts
+    - title: ODJFS How UI Benefits are Calculated, 2027 maximum weekly benefit amounts (2026 amounts until December 2026)
       href: https://jfs.ohio.gov/unemployment-services/for-workers/resources/how-ui-benefits-are-calculated
     - title: Ohio BWC Compensation Rates, revised November 18, 2026
       href: https://dam.assets.ohio.gov/image/upload/info.bwc.ohio.gov/forms/comprates.pdf#page=1

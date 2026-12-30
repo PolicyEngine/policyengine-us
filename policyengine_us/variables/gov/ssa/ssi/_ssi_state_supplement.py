@@ -19,6 +19,23 @@ def federal_supplement_payment(payment, parameters, period):
     return where(rounded > 0, max_(rounded, minimum), 0)
 
 
+def supplement_medicaid_enrolled(person, period, candidate, state):
+    """Medicaid enrollment of a state supplement's candidates, false for others.
+
+    Pass the people for whom Medicaid enrollment decides the supplement: those
+    who meet its other conditions. Once the Medicaid community engagement
+    requirement applies, medicaid_enrolled_for_ssi_state_supplement calculates
+    Medicaid again in a private branch for everyone in the simulation, so read
+    it only when a candidate lives in the state. `state` names the variable that
+    the supplement's defined_for reads, so both pick the same people.
+    """
+    year = period.this_year
+    candidate = candidate & person.household(state, year)
+    if not np.any(candidate):
+        return candidate
+    return candidate & person("medicaid_enrolled_for_ssi_state_supplement", year)
+
+
 def ssi_state_supplement(
     person,
     period,

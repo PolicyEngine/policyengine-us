@@ -41,3 +41,98 @@
       2026-12: false
       2026: false
     commodity_supplemental_food_program_eligible: false
+
+# Kansas CSFP State Plan, PDF p. 4, and 7 CFR 247.9(b)(1) require the
+# applicant to participate in a qualifying program. 7 USC 2015(f) excludes
+# the undocumented applicant from SNAP. The two-person CSFP income limit
+# in March 2026 is $32,460, below this unit's $36,000 income.
+# https://www.dcf.ks.gov/services/ees/pages/usda-commodity-programs/csfp/csfp-income-guidelines.aspx
+- name: Case 3, reported and paid SNAP qualify only the participating member.
+  period: 2026
+  input:
+    people:
+      certified:
+        age: 68
+        ssi: 0
+        receives_ssi: false
+        msp: 0
+      excluded:
+        age: 66
+        immigration_status: UNDOCUMENTED
+        employment_income: 36_000
+        ssi: 0
+        receives_ssi: false
+        msp: 0
+    spm_units:
+      unit:
+        members: [certified, excluded]
+        snap:
+          2026-03: 0
+          2026-12: 24
+        receives_snap:
+          2026-03: true
+          2026-12: false
+        fdpir: 0
+    households:
+      home:
+        members: [certified, excluded]
+        state_code: KS
+        county_str: SEDGWICK_COUNTY_KS
+  output:
+    is_snap_excluded_member:
+      2026-03: [false, true]
+      2026-12: [false, true]
+    ks_dcf_csfp_snap_participant:
+      2026-03: [true, false]
+      2026-12: [true, false]
+    csfp_countable_income: 36_000
+    ks_dcf_csfp_categorically_eligible:
+      2026-03: [true, false]
+      2026-12: [true, false]
+    commodity_supplemental_food_program_eligible: [true, false]
+
+# Kansas CSFP State Plan, PDF p. 4, lists the Low Income Subsidy Program.
+# https://www.medicare.gov/basics/costs/help/drug-costs
+# Extra Help continues through December 31 following a midyear raise.
+# The single-person senior's $26,000 income exceeds the $23,940 CSFP limit.
+- name: Case 4, documented Extra Help qualifies a senior after a raise.
+  period: 2026
+  input:
+    age: 70
+    state_code: KS
+    county_str: SEDGWICK_COUNTY_KS
+    employment_income: 26_000
+    medicare_part_d_enrolled: true
+    receives_medicare_part_d_low_income_subsidy:
+      2026-10: true
+      2026-12: true
+    ssi: 0
+    receives_ssi: false
+    msp: 0
+    snap: 0
+    receives_snap: false
+    fdpir: 0
+  output:
+    csfp_countable_income: 26_000
+    ks_dcf_csfp_categorically_eligible:
+      2026-10: true
+      2026-12: true
+    commodity_supplemental_food_program_eligible: true
+
+- name: Case 5, Part D enrollment alone is not a qualifying certification.
+  period: 2026
+  input:
+    age: 70
+    state_code: KS
+    county_str: SEDGWICK_COUNTY_KS
+    employment_income: 26_000
+    medicare_part_d_enrolled: true
+    ssi: 0
+    receives_ssi: false
+    msp: 0
+    snap: 0
+    receives_snap: false
+    fdpir: 0
+  output:
+    ks_dcf_csfp_categorically_eligible: false
+    commodity_supplemental_food_program_eligible: false

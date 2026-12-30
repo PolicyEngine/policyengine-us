@@ -264,3 +264,131 @@
     adjusted_gross_income: 96_000
     above_the_line_deductions_person: [2_000, 2_000]
     medicaid_adjusted_gross_income_person: [58_000, 38_000]
+
+- name: Medicaid counts an Alaskan's 2026 dividend over the year and leaves out the one-time energy relief.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income: 27_000
+    tax_units:
+      tax_unit:
+        members: [adult]
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code: AK
+  output:
+    # The $1,200 for 2026 is a $1,000 dividend and $200 of energy relief.
+    ak_permanent_fund_dividend: 1_000
+    taxable_ak_energy_relief: 200
+    # Who must file a federal return depends on all of it.
+    medicaid_irs_gross_income: 28_200
+    # 42 CFR 435.603(e)(1) counts a lump sum only in the month received.
+    # $27,000 + $1,000 = $28,000.
+    medicaid_adjusted_gross_income_person: 28_000
+    is_medicaid_eligible: false
+
+- name: A 2024 Alaskan qualifies for Medicaid when the one-time energy relief stays out of income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income: 24_400
+    tax_units:
+      tax_unit:
+        members: [adult]
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code: AK
+  output:
+    ak_permanent_fund_dividend: 1_403.83
+    taxable_ak_energy_relief: 298.17
+    # Federal gross income counts both: $24,400 + $1,403.83 + $298.17.
+    irs_gross_income: 26_102
+    # $24,400 + $1,403.83. The limit is 138% of the $18,810 Alaska poverty
+    # guideline, rounded up to $2,164 a month, or $25,968 a year.
+    medicaid_adjusted_gross_income_person: 25_803.83
+    medicaid_household_income: 25_803.83
+    # $25,803.83 / $18,810. With the relief it would be 1.388.
+    chip_income_level: 1.372
+    is_medicaid_eligible: true
+
+- name: Leaving out energy relief decides Medicaid eligibility at the 2026 limits, in Alaska and after a move.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    # The test sets both payments, because a value for one person would zero the
+    # calculated payments of the others.
+    people:
+      at_limit:
+        age: 40
+        employment_income: 26_540
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+      above_limit:
+        age: 40
+        employment_income: 26_541
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+      moved_to_washington:
+        age: 40
+        employment_income: 20_900
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+    tax_units:
+      at_limit:
+        members: [at_limit]
+      above_limit:
+        members: [above_limit]
+      moved_to_washington:
+        members: [moved_to_washington]
+    spm_units:
+      at_limit:
+        members: [at_limit]
+      above_limit:
+        members: [above_limit]
+      moved_to_washington:
+        members: [moved_to_washington]
+    marital_units:
+      at_limit:
+        members: [at_limit]
+      above_limit:
+        members: [above_limit]
+      moved_to_washington:
+        members: [moved_to_washington]
+    families:
+      at_limit:
+        members: [at_limit]
+      above_limit:
+        members: [above_limit]
+      moved_to_washington:
+        members: [moved_to_washington]
+    households:
+      at_limit:
+        members: [at_limit]
+        state_code: AK
+      above_limit:
+        members: [above_limit]
+        state_code: AK
+      moved_to_washington:
+        members: [moved_to_washington]
+        state_code: WA
+  output:
+    taxable_ak_energy_relief: [200, 200, 200]
+    # Wages plus the $1,000 dividend. 138% of the poverty guideline, rounded up
+    # to a whole dollar a month, is $27,540 a year in Alaska ($19,950 guideline)
+    # and $22,032 in Washington ($15,960 guideline).
+    medicaid_household_income: [27_540, 27_541, 21_900]
+    is_medicaid_eligible: [true, false, true]

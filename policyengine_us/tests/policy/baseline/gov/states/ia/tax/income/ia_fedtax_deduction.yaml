@@ -151,3 +151,26 @@
     non_refundable_ctc: 500
     income_tax_before_refundable_credits: 28_357
     ia_fedtax_deduction: [28_357, 0, 0]
+
+# Line 28 also adds back the excess advance premium tax credit repayment
+# (Schedule 2, line 2): 6,000 - 400 = 5,600.
+- name: The excess advance premium tax credit repayment is added back
+  absolute_error_margin: 0.01
+  period: 2022
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+        ia_net_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        income_tax_before_refundable_credits: 6_000
+        excess_advance_ptc_repayment: 400
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    ia_fedtax_deduction: [5_600]

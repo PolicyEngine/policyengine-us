@@ -40,7 +40,7 @@ class ma_tafdc_partially_disregarded_earned_income(Variable):
         dependent_care_deduction = person.spm_unit(
             "ma_tafdc_dependent_care_deduction", period
         )
-        payer = person("ma_tafdc_dependent_care_payer", period.this_year)
+        payer = person("ma_tafdc_dependent_care_payer", period)
         payer_count = person.spm_unit.sum(payer)
         share = np.divide(
             payer.astype(float),

@@ -359,6 +359,31 @@
     amt_exemption: 17_500
     amt_income_less_exemptions: 42_500
 
+- name: An 18-year-old who earns more than half of estimated support keeps the full 2017 exemption
+  period: 2017
+  input:
+    people:
+      head:
+        age: 18
+        employment_income: 10_000
+        is_tax_unit_head: true
+    tax_units:
+      unit:
+        members: [head]
+        filing_status: SINGLE
+        amt_income: 60_000
+    households:
+      household:
+        members: [head]
+        state_code: TX
+  output:
+    # Nobody reports support, so the test uses the 2017 poverty guideline for
+    # one person, 12,060, plus 0 of tuition. Half is 6,030 < 10,000, so IRC
+    # 59(j) does not apply. The 2017 single exemption is 54,300, with the
+    # phase-out from 120,700. The cap would have been 10,000 + 7,500 = 17,500.
+    amt_kiddie_tax_applies: false
+    amt_exemption: 54_300
+
 - name: 2027 single filer below the phase-out keeps the full exemption
   period: 2027
   input:

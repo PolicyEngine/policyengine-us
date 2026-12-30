@@ -1,4 +1,4 @@
-description: California requires at least this amount in high quarter wages when qualifying under the alternative wage test of the Unemployment Insurance program.
+description: California requires at least this amount in high quarter wages when qualifying, or requalifying for a later benefit year, under the alternative wage test of the Unemployment Insurance program.
 
 values:
   1992-01-01: 900
@@ -10,5 +10,7 @@ metadata:
   reference:
     - title: California Unemployment Insurance Code § 1281(a)(2), as amended by AB 798 (2007)
       href: https://www.leginfo.ca.gov/pub/07-08/bill/asm/ab_0751-0800/ab_798_bill_20071005_chaptered.html
+    - title: California Unemployment Insurance Code § 1277(a)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=1277.
     - title: California Employer's Guide (DE 44 Rev. 52, 4-26)
       href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/DE44.pdf#page=92

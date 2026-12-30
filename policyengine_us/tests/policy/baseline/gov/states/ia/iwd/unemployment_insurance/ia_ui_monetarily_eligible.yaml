@@ -75,3 +75,68 @@
     state_code: IA
   output:
     ia_ui_monetarily_eligible: false
+- name: Requalifying wages do not replace the base-period test
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 10_000
+        ia_ui_second_high_quarter_wages: 1_070
+        ia_ui_base_period_wages: 12_499
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 5,000 >= 8 x 450 = 3,600, but 12,499 < 1.25 x 10,000 = 12,500.
+    ia_ui_meets_requalifying_test: true
+    ia_ui_monetarily_eligible: false
+- name: Base-period wages do not replace the requalifying test
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 1_200
+        ia_ui_base_period_wages: 5_800
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_599.99
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # 5,800 >= 1.25 x 4,600 = 5,750, but 3,599.99 < 8 x 450 = 3,600.
+    ia_ui_meets_requalifying_test: false
+    ia_ui_monetarily_eligible: false
+
+# An exact tie with cents, and one cent below it. Dollars stored in single precision
+# refused the tie.
+- name: Base-period wages with cents, exactly at the high-quarter multiple and below
+  period: 2026
+  input:
+    people:
+      person1:
+        ia_ui_high_quarter_wages: 4_280.12
+        ia_ui_second_high_quarter_wages: 1_070.03
+        ia_ui_base_period_wages: 5_350.15
+      person2:
+        ia_ui_high_quarter_wages: 4_280.12
+        ia_ui_second_high_quarter_wages: 1_070.02
+        ia_ui_base_period_wages: 5_350.14
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IA
+  output:
+    # 1.25 x 4,280.12 = 5,350.15. Both other-quarter amounts are above 1,070.
+    ia_ui_monetarily_eligible: [true, false]

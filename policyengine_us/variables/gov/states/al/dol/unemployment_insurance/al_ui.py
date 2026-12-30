@@ -2,13 +2,15 @@ from policyengine_us.model_api import *
 
 
 class al_ui(Variable):
-    """Annual Alabama regular Unemployment Insurance benefit under the Code of
+    documentation = """
+    Annual Alabama regular Unemployment Insurance benefit under the Code of
     Alabama 1975, Title 25, Chapter 4, Article 4. Implements the § 25-4-72(b)
     weekly benefit amount (one twenty-sixth of the average of the two highest
     base-period quarters, no amount at $44.50 or less before rounding,
     fractions of 50 cents or less dropped, $275 maximum), § 25-4-77(a)(6)
     monetary eligibility (base-period wages of at least one and one-half
-    times high-quarter wages, plus a weekly benefit amount), the § 25-4-73(a)
+    times high-quarter wages, plus a weekly benefit amount, and new insured
+    wages for a claimant paid in a prior benefit year), the § 25-4-73(a)
     weekly payment (wages above one third of the weekly benefit amount reduce
     it dollar for dollar), the § 25-4-73(c) unpaid waiting week, and the
     § 25-4-74(a) maximum benefit amount (the lesser of 14 to 20 times the
@@ -30,6 +32,22 @@ class al_ui(Variable):
     amount), including the waiting week. al_ui_gross_weekly_earnings holds one
     representative week's wages, applied to every claimed week. The wage
     inputs describe the regular base period of § 25-4-1.
+
+    Later benefit years: a claimant paid in a prior benefit year needs insured
+    wages, earned since that year began, of at least eight times its weekly
+    benefit amount (§ 25-4-77(a)(6)). Enter that history in
+    unemployment_insurance_received_in_prior_benefit_year,
+    unemployment_insurance_prior_weekly_benefit_amount and
+    unemployment_insurance_insured_wages_since_prior_benefit_year.
+    The defaults describe a first claim. A claimant marked as paid in a prior
+    benefit year whose prior weekly benefit amount is left at zero gets no
+    benefits. Insured work after the new claim is filed counts in Alabama,
+    because the bar lasts only "until" the wages are earned, so include those
+    wages in the third input. The model applies the test once, to the whole
+    claim: for a claimant who meets it only after filing, count in
+    weeks_unemployed only the weeks from then on. For example, a claimant with
+    a prior amount of $275 and $2,100 of these wages at filing who then earns
+    $100 more enters $2,200 and the weeks after reaching it.
 
     One claim a year: each year's inputs describe one claim whose benefit
     year the simulated calendar year covers. The claim starts from the full
@@ -58,20 +76,18 @@ class al_ui(Variable):
     nearest dollar without a tie rule; the model rounds an exact 50 cents up.
 
     Not modeled: an alternate or extended base period (§ 25-4-1 defines only
-    the regular base period); the § 25-4-77(a)(6) requalifying test for a
-    succeeding benefit year (insured wages of at least eight times the prior
-    weekly benefit amount, which needs prior-claim history); the § 25-4-76(c)
-    maritime-worker rule (a weekly benefit amount from average quarterly
-    earnings); non-monetary eligibility; § 25-4-78 disqualifications;
+    the regular base period); the § 25-4-76(c) maritime-worker rule (a weekly
+    benefit amount from average quarterly earnings); non-monetary eligibility; § 25-4-78 disqualifications;
     pension, severance, workers' compensation and other offsets; the five
     added weeks in approved training (§ 25-4-74(f)); Extended Benefits
     (§ 25-4-75), federal emergency programs and COVID-era waivers; work
     sharing; and interstate and combined-wage claims (the model pays only
     members of Alabama households, under Alabama's rules).
 
-    Microsimulation limitation: the wage, weekly-earnings and weeks inputs
-    default to zero and are not imputed, so the program is inert in dataset
-    runs and pays only when those inputs are supplied.
+    Microsimulation limitation: the wage, weekly-earnings and claim-history
+    inputs default to zero and are not imputed, so the program is inert in
+    dataset runs unless those inputs are supplied. weeks_unemployed alone pays
+    nothing.
     """
 
     value_type = float

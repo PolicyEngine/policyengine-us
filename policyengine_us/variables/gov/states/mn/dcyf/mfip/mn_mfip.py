@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.dcyf.mfip.income._child_support_paid import (
+    deduct_child_support_paid,
+)
 
 
 class mn_mfip(Variable):
@@ -18,6 +21,9 @@ class mn_mfip(Variable):
         family_wage_level = spm_unit("mn_mfip_family_wage_level", period)
         countable_earned = spm_unit("mn_mfip_countable_earned_income", period)
         countable_unearned = spm_unit("mn_mfip_countable_unearned_income", period)
+        countable_earned, countable_unearned = deduct_child_support_paid(
+            spm_unit, period, parameters, countable_earned, countable_unearned
+        )
         # Step 1: Subtract countable earned from FWL, floor at 0
         fwl_minus_earned = max_(family_wage_level - countable_earned, 0)
         # Step 2: Cap at full transitional standard

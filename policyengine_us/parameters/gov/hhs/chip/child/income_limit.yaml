@@ -1,4 +1,4 @@
-description: The US limits the Children's Health Insurance Program for children to families with income below this fraction of the poverty line. A value of -inf indicates the state does not operate a separate CHIP program for children; these states instead cover children through CHIP-funded Medicaid expansion (M-CHIP), reflected in the Medicaid child income limit parameters.
+description: The US limits the separate Children's Health Insurance Program for children to families with income at or below this fraction of the poverty line. A value of -inf indicates the state covers children through Medicaid expansion CHIP instead.
 metadata:
   unit: /1
   period: year
@@ -6,6 +6,8 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: CMS, Oregon CHIP State Plan Amendments OR-24-0141 and OR-24-0140
+      href: https://www.medicaid.gov/CHIP/Downloads/OR-24-0141andOR-24-0140.pdf#page=2
     - title: Separate Children's Health Insurance Program (CHIP) Income Eligibility Limits for Children, 2000-2025 | KFF State Health Facts
       href: https://www.kff.org/medicaid/state-indicator/separate-childrens-health-insurance-program-chip-income-eligibility-limits-for-children/?currentTimeframe=0&selectedDistributions=january-2018--january-2021--january-2025&sortModel=%7B%22colId%22:%22Location%22,%22sort%22:%22asc%22%7D
     - title: Medicaid, Children's Health Insurance Program, & Basic Health Program Eligibility Levels as of December 2023 | CMS
@@ -112,8 +114,10 @@ OH:
   2018-01-01: -.inf
 OK:
   2018-01-01: -.inf
+# CMS OR-24-0141 ends separate CHIP for children. FCEP has its own limit.
 OR:
   2018-01-01: 3.05
+  2024-01-01: -.inf
 PA:
   2018-01-01: 3.19
 RI:

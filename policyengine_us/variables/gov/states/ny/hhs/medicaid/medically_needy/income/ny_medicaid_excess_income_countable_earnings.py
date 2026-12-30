@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.hhs.medicaid.medically_needy.income.ny_medicaid_excess_income_earnings import (
+    current_earnings,
+)
 
 
 class ny_medicaid_excess_income_countable_earnings(Variable):
@@ -20,17 +23,18 @@ class ny_medicaid_excess_income_countable_earnings(Variable):
             period
         ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories.child.age_limit.NY
         year = period.this_year
-        earned = person("ny_medicaid_excess_income_earnings", period)
+        earned = current_earnings(person, period)
         student = person("is_full_time_student", year)
         attends = student | person("is_part_time_college_student", year)
         full_time = person("ny_medicaid_excess_income_works_full_time", period)
         # Count months with actual full-time earnings, including this month.
-        months = sum(
-            person("ny_medicaid_excess_income_works_full_time", month)
-            & (person("ny_medicaid_excess_income_earnings", month) > 0)
-            for month in year.get_subperiods(MONTH)[: period.start.month]
-        )
-        exempt = (person("monthly_age", period) < limit) & (
+        months = np.zeros(person.count, dtype=int)
+        for month in year.get_subperiods(MONTH)[: period.start.month]:
+            months = months + (
+                person("ny_medicaid_excess_income_works_full_time", month)
+                & (current_earnings(person, month) > 0)
+            )
+        exempt = (person("age_in_month", period) < limit) & (
             (attends & ~full_time) | (student & (months <= p.student_months))
         )
         after_work = max_(earned - p.work_expense, 0)

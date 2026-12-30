@@ -11,17 +11,19 @@ values:
     - basic_health_program
     - co_omnisalud
     - assigned_co_premium_assistance
-    - ct_covered_connecticut
+    - assigned_ct_covered_connecticut
     - assigned_ct_temporary_premium_assistance
-    - ma_connector_care
-    - md_premium_assistance
-    - nj_njhps
+    - assigned_ma_connector_care
+    - assigned_md_premium_assistance
+    - assigned_nj_njhps
     - assigned_nm_premium_assistance
     - assigned_nm_puente_health_premium_assistance
-    - or_healthier_oregon_cost
+    # medicaid_cost already counts Healthier Oregon's undocumented members, so
+    # this adds only the people whom medicaid_cost leaves out.
+    - or_healthier_oregon_cost_outside_medicaid
     - assigned_ri_rimap
-    - vt_premium_assistance
-    - wa_cascade_care_savings
+    - assigned_vt_premium_assistance
+    - assigned_wa_cascade_care_savings
 
 metadata:
   unit: list

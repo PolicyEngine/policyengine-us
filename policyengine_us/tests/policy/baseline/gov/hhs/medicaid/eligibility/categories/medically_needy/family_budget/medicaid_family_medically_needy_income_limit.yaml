@@ -1,0 +1,44 @@
+- name: VA 2026 family standard by reported county FAIRFAX_COUNTY_VA
+  period: 2026
+  input:
+    state_code: VA
+    county: FAIRFAX_COUNTY_VA
+    age: 10
+    medicaid_family_medically_needy_income: 5520
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_budget_start_month: 7
+  absolute_error_margin: 0.01
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-07: 631.265
+    medicaid_family_medically_needy_coverage_months: 6
+
+- name: VA 2026 family standard by reported county ALBEMARLE_COUNTY_VA
+  period: 2026
+  input:
+    state_code: VA
+    county: ALBEMARLE_COUNTY_VA
+    age: 10
+    medicaid_family_medically_needy_income: 5520
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_budget_start_month: 7
+  absolute_error_margin: 0.01
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-07: 485.5883
+    medicaid_family_medically_needy_coverage_months: 6
+
+- name: VA 2026 family standard by reported county HANOVER_COUNTY_VA
+  period: 2026
+  input:
+    state_code: VA
+    county: HANOVER_COUNTY_VA
+    age: 10
+    medicaid_family_medically_needy_income: 5520
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_budget_start_month: 7
+  absolute_error_margin: 0.01
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-07: 421.94
+    medicaid_family_medically_needy_coverage_months: 0

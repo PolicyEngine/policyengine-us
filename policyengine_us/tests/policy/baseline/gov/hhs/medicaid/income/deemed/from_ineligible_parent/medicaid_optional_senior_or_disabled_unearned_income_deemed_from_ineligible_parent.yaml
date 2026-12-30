@@ -749,6 +749,7 @@
         is_tax_unit_spouse: false
         is_tax_unit_dependent: false
         is_parent: true
+        is_medicaid_eligible: false
         ssi_unearned_income: 24000
       va_claimant:
         age: 10
@@ -1318,6 +1319,7 @@
         is_tax_unit_spouse: false
         is_tax_unit_dependent: false
         is_parent: true
+        is_medicaid_eligible: false
         ssi_unearned_income: 24000
       va_disabled_claimant:
         age: 10

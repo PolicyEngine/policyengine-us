@@ -6,7 +6,11 @@ class is_ca_cvrp_increased_rebate_eligible(Variable):
     entity = Person
     definition_period = YEAR
     label = "Eligible for CVRP increased rebate"
-    documentation = "Eligible for increased rebate for low- and middle-income participants in California's Clean Vehicle Rebate Project (CVRP)"
+    documentation = (
+        "Checks only income eligibility for the increased California Clean Vehicle "
+        "Rebate Project (CVRP) rebate, including categorical eligibility through "
+        "qualifying programs. This test ignores the program's closure."
+    )
     reference = "https://cleanvehiclerebate.org/en/eligibility-guidelines"
     defined_for = StateCode.CA
 
@@ -16,5 +20,7 @@ class is_ca_cvrp_increased_rebate_eligible(Variable):
         fpg_ratio = income / spm_unit("spm_unit_fpg", period)
         p = parameters(period).gov.states.ca.calepa.carb.cvrp.increased_rebate
         income_eligible = fpg_ratio <= p.fpl_limit
-        categorically_eligible = add(spm_unit, period, p.categorical_eligibility) > 0
+        # The guidelines ask which programs the applicant is in. The application month
+        # is not an input, so any month counts.
+        categorically_eligible = any_month(spm_unit, period, p.categorical_eligibility)
         return income_eligible | categorically_eligible

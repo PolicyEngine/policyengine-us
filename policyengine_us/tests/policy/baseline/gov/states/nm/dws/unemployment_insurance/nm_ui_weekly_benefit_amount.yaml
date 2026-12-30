@@ -49,3 +49,13 @@
   output:
     # 20,000 / 13 * .535 = 823.08; min(823.08, 624) = 624.
     nm_ui_weekly_benefit_amount: 624
+
+- name: An amount just below a whole dollar rounds down
+  period: 2026
+  input:
+    nm_ui_quarters_with_wages: 2
+    nm_ui_high_quarter_wages: 3_887.85
+    state_code: NM
+  output:
+    # 3,887.85 / 13 * .535 = 159.99998...; round down = 159.
+    nm_ui_weekly_benefit_amount: 159

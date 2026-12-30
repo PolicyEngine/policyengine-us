@@ -1,0 +1,12 @@
+description: Maryland excludes earnings of children under this age regardless of school attendance for the Child Care Scholarship program.
+values:
+  # Use the same modeled start as the CCS income source list.
+  2022-05-01: 15
+
+metadata:
+  unit: year
+  period: year
+  label: Maryland CCS unconditional child earnings exclusion age limit
+  reference:
+    - title: COMAR 13A.14.06.02B(28)(c)(xiii) - Child earnings
+      href: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.02

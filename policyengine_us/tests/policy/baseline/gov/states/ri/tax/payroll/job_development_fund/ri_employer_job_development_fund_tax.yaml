@@ -46,6 +46,18 @@
   output:
     ri_employer_job_development_fund_tax: 64.68
 
+- name: Rhode Island 2027 Job Development Fund assessment on the $32,000 and $33,500 wage bases.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [RI, RI]
+    employment_income: [100_000, 100_000]
+    # The second employer is at the highest experience rate, so pays on $33,500.
+    employer_state_unemployment_tax_rate_override: [0.01, 0.0919]
+  output:
+    # 0.21% x 32,000 = 67.20 and 0.21% x 33,500 = 70.35.
+    ri_employer_job_development_fund_tax: [67.20, 70.35]
+
 - name: The employer-total path includes the 2019 adjustment.
   period: 2019
   absolute_error_margin: 0.01

@@ -1,16 +1,17 @@
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
-    annual_input,
-)
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
-    _ssi_spouse_index,
+from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
+    _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
     medicaid_senior_or_disabled_marital_unearned_income,
 )
-from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
-    _apply_medicaid_optional_senior_or_disabled_exclusions,
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_income,
+    _ssi_couple_total,
+    _ssi_spouse_index,
 )
 
 
@@ -21,8 +22,9 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://uscode.house.gov/us/usc/t42/s1396a/#m",
+        "https://www.law.cornell.edu/uscode/text/42/1396a#m",
         "https://www.law.cornell.edu/cfr/text/42/435.601",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500820510",
         "https://www.kff.org/medicaid/medicaid-financial-eligibility-for-seniors-and-people-with-disabilities-findings-from-a-50-state-survey/",
         # Missouri MHABD budgeting order and rounding
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/",
@@ -34,8 +36,12 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         "https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/20-24.pdf#page=3",
         "https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/20-18.pdf#page=2",
         "https://www.law.cornell.edu/regulations/california/22-CCR-50555.2",
-        "https://uscode.house.gov/us/usc/t42/s1395r/#i",
+        "https://www.law.cornell.edu/uscode/text/42/1395r#i",
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
+        # One-third of a child's support payments: SSI, Minnesota, Virginia
+        "https://www.ecfr.gov/current/title-20/section-416.1124#p-416.1124(c)(11)",
+        "https://hcopub.dhs.state.mn.us/epm/2_3_3_3_2_2.htm",
+        "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=64",
     )
 
     def formula(person, period, parameters):
@@ -45,14 +51,10 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
 
-        pre_reduction_earned_income = person("ssi_marital_earned_income", period)
-        blind_disabled_working_student_income = person(
-            "ssi_blind_or_disabled_working_student_exclusion", period
+        exclusion = _ssi_couple_income(
+            person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
         )
-        earned_income = max_(
-            pre_reduction_earned_income - blind_disabled_working_student_income,
-            0,
-        )
+        earned_income = max_(0, person("ssi_marital_earned_income", period) - exclusion)
 
         # A couple's unearned income is combined as SSI combines it. It holds
         # the interest and dividends SSI excludes where the state counts them.

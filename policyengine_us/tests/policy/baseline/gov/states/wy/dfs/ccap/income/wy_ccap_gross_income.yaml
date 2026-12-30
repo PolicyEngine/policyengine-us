@@ -121,3 +121,41 @@
     # disregard + 500 unearned = 2_300.
     wy_ccap_gross_income: 2_500
     wy_ccap_countable_income: 2_300
+
+- name: Case 6, railroad retirement benefits count as income.
+  # Child care rules, chapter 1, Appendix B, list RR retirement as unearned and nonexempt.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    railroad_benefits: 12_000
+  output:
+    wy_ccap_gross_income: 1_000
+    wy_ccap_countable_income: 1_000
+
+- name: Case 7, Wyoming leaves a railroad lump sum out of monthly income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    # (24,000 - 12,000) / 12 = 1,000. The months of ineligibility a lump sum
+    # starts are not modeled.
+    wy_ccap_gross_income: 1_000
+    wy_ccap_countable_income: 1_000
+
+- name: Case 8, a railroad award before 2015 does not affect Wyoming eligibility in 2026.
+  # Looking up a limit for the award's year would fail: the poverty guidelines
+  # start in 2015.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2014: WY, 2026: WY}
+    railroad_benefits: {2014: 12_000, 2026: 0}
+    railroad_benefits_retroactive_lump_sum: {2014: 12_000}
+    railroad_benefits_lump_sum_received: {2014-12: 12_000}
+  output:
+    wy_ccap_countable_income: 0
+    wy_ccap_income_eligible: true

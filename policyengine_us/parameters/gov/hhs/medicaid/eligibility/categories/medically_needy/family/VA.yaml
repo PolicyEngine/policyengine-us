@@ -10,6 +10,8 @@ metadata:
     href: https://www.dmas.virginia.gov/media/w0wf2wm5/m06-10-1-24.pdf#page=9
   - title: Virginia DMAS eligibility manual M07 and M00 families and children
     href: https://www.dmas.virginia.gov/media/eqyfiboa/m13-10-1-24.pdf#page=23
+  - title: Virginia DMAS M00 locality groups and families and children medically needy chart, pages 1–3 and 10
+    href: https://www.dmas.virginia.gov/media/ff1bdyne/chapter-m00-appendix-income-charts-2026-07-01.pdf#page=12
 months:
   description: Virginia uses this number of months for a standard family spenddown budget.
   metadata:
@@ -123,3 +125,64 @@ student_age:
     label: VA student age
   values:
     2026-01-01: 19
+
+special_youth_age_limit:
+  description: Virginia covers specified classes of medically needy youth through the month they reach this age.
+  metadata:
+    unit: year
+    label: Virginia medically needy special youth age limit
+    reference:
+      - title: 12VAC30-30-30, item 5
+        href: https://law.lis.virginia.gov/admincode/title12/agency30/chapter30/section30/
+      - title: Virginia DMAS M0330.804(A) and (B), individuals under age 21
+        href: https://www.dmas.virginia.gov/media/4xfhxvvq/chapter-m03-covered-groups-requirements-10-1-26.pdf#page=199
+  values:
+    2015-01-01: 21
+
+child_continuous_age_limit:
+  description: Virginia protects medically needy children below this age after they meet a spenddown.
+  metadata:
+    unit: year
+    label: Virginia medically needy continuous child coverage age limit
+    reference:
+      - title: Virginia DMAS M1510.102(B)(3)(b), medically needy children
+        href: https://www.dmas.virginia.gov/media/ggujh54e/chapter-m15-entitlement-policy-procedures.pdf#page=17
+  values:
+    2024-01-01: 19
+
+child_continuous_months:
+  description: Virginia provides this many months of continuous eligibility to medically needy children.
+  metadata:
+    unit: month
+    label: Virginia medically needy child coverage period
+    reference:
+      - title: Virginia DMAS M0330.803(B)(5) and (C), continuous eligibility following spenddown
+        href: https://www.dmas.virginia.gov/media/4xfhxvvq/chapter-m03-covered-groups-requirements-10-1-26.pdf#page=198
+      - title: Virginia DMAS M1510.102(B)(3)(b), exception to the end of the budget period
+        href: https://www.dmas.virginia.gov/media/ggujh54e/chapter-m15-entitlement-policy-procedures.pdf#page=17
+  values:
+    2015-01-01: 0
+    2024-01-01: 12
+
+support_exclusion:
+  description: Virginia exempts up to this amount of current monthly support received by the family budget unit.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Virginia medically needy current support exclusion
+    reference:
+      - title: Virginia DMAS M07, F&C unearned income, item 22 and M0730.400
+        href: https://www.dmas.virginia.gov/media/xwseehc2/m07-7-1-25.pdf#page=56
+  values:
+    2026-01-01: 50
+
+retroactive_months:
+  description: Virginia allows up to this many months immediately before application in a family Medicaid spenddown determination.
+  metadata:
+    unit: month
+    label: Virginia family Medicaid retroactive spenddown period limit
+    reference:
+      - title: Virginia DMAS M1330.200, retroactive spenddown budget period
+        href: https://www.dmas.virginia.gov/media/eqyfiboa/m13-10-1-24.pdf
+  values:
+    2026-01-01: 3

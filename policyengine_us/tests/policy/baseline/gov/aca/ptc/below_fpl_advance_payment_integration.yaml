@@ -15,11 +15,14 @@
 #   $14,000 / $15,650 = 0.8945 -> 0.89
 #   $70,000 / $15,650 = 4.4728 -> 4.47
 #
-# Harris County, TX is rating area 10 (aca_rating_areas.csv). Its 2026
-# age-zero benchmark premium is $408 a month (gov.aca.state_rating_area_cost),
-# and Texas uses the default age curve, with a factor of 1.6706 at age 40
-# (gov.aca.age_curves.default). Annual benchmark for a 40-year-old:
-#   $408 x 1.6706 x 12 = $8,179.2576
+# Harris County, TX has a 2026 benchmark premium of $591.76 a month at age 40
+# (aca_county_slcsp.csv). Texas uses the default age curve, with a factor of
+# 1.6706 at age 40 (gov.aca.age_curves.default), so the premium for someone
+# with a factor of 1 is $591.76 / 1.6706 = $354.2200. Annual benchmark for a
+# 40-year-old:
+#   $591.76 x 12 = $7,101.12
+# Before 2026 the model uses the price for rating area 10, which holds Harris
+# County (Case 9).
 # The 2026 applicable percentage below 133 percent is 2.10 percent
 # (Rev. Proc. 2025-25 sec. 3.01; gov.aca.required_contribution_percentage).
 
@@ -55,12 +58,12 @@
     is_aca_ptc_eligible_before_premium: [true]
     is_aca_ptc_eligible: [true]
     slcsp_rating_area: 10
-    # $408 x 1.6706 x 12 = $8,179.2576
-    slcsp: 8_179.26
+    # $591.76 x 12 = $7,101.12
+    slcsp: 7_101.12
     # 0.89 falls in the 0 to 133 percent bracket: 2.10 percent flat.
     aca_required_contribution_percentage: 0.021
-    # (b)(7): $8,179.2576 - 2.10% x $14,000 = $8,179.2576 - $294 = $7,885.2576
-    aca_ptc: 7_885.26
+    # (b)(7): $7,101.12 - 2.10% x $14,000 = $7,101.12 - $294 = $6,807.12
+    aca_ptc: 6_807.12
 
 - name: Case 2, the same adult without advance payments stays in the coverage gap.
   period: 2026
@@ -341,7 +344,7 @@
 #   two people: $15,650 + $5,500 = $21,150
 # The default age curve is 1.0 below age 15 and 1.5974 at age 35
 # (gov.aca.age_curves.default), so a child's annual benchmark in Harris
-# County is $408 x 1.0 x 12 = $4,896.
+# County is $354.2200 x 1.0 x 12 = $4,250.64.
 
 - name: Case 10, Texas parents with advance payments get the credit for their own coverage, not their CHIP-eligible children's.
   period: 2026
@@ -385,16 +388,16 @@
     is_aca_marketplace_enrollee: [true, true, false, false]
     is_aca_coverage_family_member: [true, true, false, false]
     chip_enrolled: [false, false, true, true]
-    # Benchmark for the parents only: 2 x $408 x 1.6706 x 12 = $16,358.5152
-    aca_ptc_slcsp: 16_358.52
+    # Benchmark for the parents only: 2 x $591.76 x 12 = $14,202.24
+    aca_ptc_slcsp: 14_202.24
     # 1.86 falls in the 150 to 200 percent bracket, 4.19 to 6.60 percent
     # (Rev. Proc. 2025-25 sec. 3.01):
     #   4.19% + (1.86 - 1.50) / 0.50 x (6.60% - 4.19%) = 5.9252%,
     # rounded to the nearest 0.01 percent (26 CFR 1.36B-3(g)(1)): 5.93%.
     aca_required_contribution_percentage: 0.0593
-    # $16,358.5152 - 5.93% x $60,000 = $16,358.5152 - $3,558 = $12,800.5152
-    # Lifting the children's CHIP bar too would add 2 x $4,896 = $9,792.
-    aca_ptc: 12_800.52
+    # $14,202.24 - 5.93% x $60,000 = $14,202.24 - $3,558 = $10,644.24
+    # Lifting the children's CHIP bar too would add 2 x $4,250.64 = $8,501.28.
+    aca_ptc: 10_644.24
 
 - name: Case 11, a Texas parent below the poverty line with advance payments gets the credit, and the Medicaid-eligible child stays barred.
   period: 2026
@@ -431,11 +434,12 @@
     is_medicaid_eligible: [false, true]
     medicaid_enrolled: [false, true]
     is_aca_marketplace_enrollee: [true, false]
-    # Benchmark for the parent only: $408 x 1.5974 x 12 = $7,820.8704
-    aca_ptc_slcsp: 7_820.87
+    # Benchmark for the parent only: $591.76 / 1.6706 x 1.5974 x 12
+    # = $6,789.9731
+    aca_ptc_slcsp: 6_789.97
     # 0.85 falls in the 0 to 133 percent bracket: 2.10 percent flat.
     aca_required_contribution_percentage: 0.021
-    # (b)(7): $7,820.8704 - 2.10% x $18,000 = $7,820.8704 - $378 = $7,442.8704
-    # Lifting the child's Medicaid bar too would add $4,896. Without advance
+    # (b)(7): $6,789.9731 - 2.10% x $18,000 = $6,789.9731 - $378 = $6,411.9731
+    # Lifting the child's Medicaid bar too would add $4,250.64. Without advance
     # payments the parent is in the coverage gap and the credit is 0.
-    aca_ptc: 7_442.87
+    aca_ptc: 6_411.97

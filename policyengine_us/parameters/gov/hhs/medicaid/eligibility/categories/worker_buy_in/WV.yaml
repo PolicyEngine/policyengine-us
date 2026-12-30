@@ -2,6 +2,8 @@ description: West Virginia uses these standards for Medicaid Work Incentive Netw
 metadata:
   label: West Virginia Medicaid Work Incentive Network
   reference:
+  - title: West Virginia Income Maintenance Manual §§26.2.4, 26.6.4.B and 26.11.2, pages 2121–2122, 2137 and 2149
+    href: https://bfa.wv.gov/media/40020/download?inline#page=2121
   - title: West Virginia Medicaid Work Incentive Network — oig.wv.gov
     href: https://oig.wv.gov/media/39451/download?inline=#page=4
   - title: West Virginia Medicaid Work Incentive Network — bfa.wv.gov
@@ -107,3 +109,13 @@ premium_amounts:
     - 115.5
     - 122.5
     - 129.5
+work_extension_months:
+  description: West Virginia permits this many months of approved worker Medicaid continuation within the original certification period.
+  metadata:
+    unit: month
+    label: West Virginia Medicaid worker interruption limit
+    reference:
+      - title: "West Virginia Income Maintenance Manual 26.11.4"
+        href: https://bfa.wv.gov/media/40020/download?inline#page=2150
+  values:
+    2026-01-01: 12

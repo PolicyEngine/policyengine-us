@@ -123,3 +123,12 @@
     employment_income: 100_000
   output:
     ny_employer_state_unemployment_tax: 0
+
+- name: New York 2027, taxable earnings stop at the $18,600 wage base.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    employment_income: 100_000
+  output:
+    taxable_earnings_for_state_unemployment_tax: 18_600

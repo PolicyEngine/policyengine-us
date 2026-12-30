@@ -96,6 +96,73 @@
     has_qualifying_non_marketplace_health_coverage_at_interview: true
     is_aca_ptc_eligible: false
 
+- name: September spenddown before aging out in Texas
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 19
+    monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 19, 2026-11: 19, 2026-12: 19}
+    employment_income_before_lsr: 50_000
+    medicaid_household_income_monthly: {2026-09: 4_167, 2026-10: 0}
+    tx_medicaid_family_medically_needy_income: {2026-09: 4_167, 2026-10: 0}
+    medicaid_family_medically_needy_expenses: {2026-09: 4_300}
+    slcsp: 8_400
+    selected_marketplace_plan_premium_proxy: 8_400
+  output:
+    age_in_month: {2026-09: 18, 2026-10: 19}
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 1
+    tx_medicaid_family_medically_needy_eligible: {2026-09: true, 2026-10: true}
+    tx_medicaid_family_medically_needy_spend_down: {2026-10: 0}
+    medicaid_medically_needy_non_mec: true
+    used_aca_ptc: 3_420
+
+- name: Six months of Florida family coverage and one spenddown month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income_before_lsr: 31_725
+        medicaid_transitional_coverage_months: 6
+        medicaid_family_medically_needy_expenses: {2026-10: 3_000}
+        medicaid_cost_if_enrolled: 12_000
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child], slcsp: 12_000, selected_marketplace_plan_premium_proxy: 6_000}
+    households:
+      h: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      parent:
+        medicaid_medically_needy_non_mec: true
+        medicaid: 7_000
+        is_aca_marketplace_enrollee: true
+    aca_required_contribution_percentage: 0.0419
+    marketplace_share_of_year_outside_family_medicaid: 0.5
+    aca_ptc: 10_670.72
+    used_aca_ptc: 5_335.36
+
+- name: Florida medically needy non-MEC after an advance credit award
+  period: 2026
+  input:
+    state_code: FL
+    age: 20
+    employment_income_before_lsr: 36_000
+    aca_advance_ptc_paid_on_eligible_estimate: true
+    medicaid_family_medically_needy_expenses: {2026-06: 3_000}
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 1
+    medicaid_medically_needy_non_mec: true
+    is_aca_ptc_eligible: true
+    medicaid_enrolled: true
+    medicaid: 1_000
+
 - name: New York outpatient coverage after meeting the monthly excess does not establish MEC.
   period: 2026
   input:
@@ -147,3 +214,280 @@
   output:
     medicaid_medically_needy_coverage_months: [12, 12]
     medicaid_medically_needy_non_mec: [true, false]
+
+- name: A pregnant TennCare applicant counts a co-resident spouse filing separately before deciding MEC.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 30
+        person_id: 101
+        is_tax_unit_head: true
+        is_pregnant: true
+        current_pregnancies: 1
+        medicaid_family_medically_needy_expenses: {2026-04: 10_000}
+        medicaid_cost_if_enrolled: 12_000
+        takes_up_medicaid_if_eligible: true
+      spouse:
+        age: 32
+        person_id: 102
+        is_tax_unit_head: true
+        employment_income_before_lsr: 120_000
+      child:
+        age: 8
+        person_id: 103
+        parent_1_id: 101
+        parent_2_id: 102
+        is_tax_unit_dependent: true
+    households:
+      home: {members: [applicant, spouse, child], state_code: TN}
+    families:
+      family: {members: [applicant, spouse, child]}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+      minor: {members: [child]}
+    tax_units:
+      first: {members: [applicant, child], filing_status: SEPARATE, tax_unit_is_filer: true}
+      second: {members: [spouse], filing_status: SEPARATE, tax_unit_is_filer: true}
+  output:
+    people:
+      applicant:
+        medicaid_medically_needy_non_mec: true
+        is_aca_medicaid_mec_eligible: false
+        has_aca_medicaid_mec: false
+        medicaid_enrolled: true
+        medicaid: 9_000
+
+- name: A verified Tennessee continuation retains a direct December pregnancy determination.
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: TN, 2026: TN}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2025: 60_000, 2026: 50_000}
+    medicaid_family_medically_needy_budget_start_month: {2025: 12, 2026: 1}
+    medicaid_family_medically_needy_income: {2025-12: 200}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2025: true, 2026: true}
+    has_esi: false
+  output:
+    medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+    medicaid_family_medically_needy_coverage_months: {2025: 1, 2026: 1}
+    medicaid_medically_needy_non_mec: {2025: false, 2026: false}
+    is_aca_medicaid_mec_eligible: true
+    has_aca_medicaid_mec: true
+    is_aca_ptc_eligible: false
+
+- name: A verified Tennessee continuation retains a December pregnancy determination requiring spenddown.
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: TN, 2026: TN}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2025: 60_000, 2026: 50_000}
+    medicaid_family_medically_needy_budget_start_month: {2025: 12, 2026: 1}
+    medicaid_family_medically_needy_income: {2025-12: 5_000}
+    medicaid_family_medically_needy_expenses: {2025-12: 5_000}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2025: true, 2026: true}
+    has_esi: false
+  output:
+    medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+    medicaid_family_medically_needy_coverage_months: {2025: 1, 2026: 1}
+    medicaid_medically_needy_non_mec: {2025: true, 2026: true}
+    is_aca_medicaid_mec_eligible: false
+    has_aca_medicaid_mec: false
+    is_aca_ptc_eligible: true
+
+- name: A pregnancy continuation with no reported prior budget does not establish direct ACA coverage
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: TN, 2026: TN}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2026: 50_000}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2026: true}
+    has_esi: false
+  output:
+    medicaid_family_medically_needy_coverage_months: {2026: 1}
+    medicaid_medically_needy_non_mec: {2026: true}
+    is_aca_medicaid_mec_eligible: false
+
+- name: A verified Texas continuation retains a direct December pregnancy determination.
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: TX, 2026: TX}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2025: 60_000, 2026: 50_000}
+    tx_medicaid_family_medically_needy_income: {2025-12: 200}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2025: true, 2026: true}
+    has_esi: false
+  output:
+    medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+    medicaid_family_medically_needy_coverage_months: {2025: 1, 2026: 1}
+    medicaid_medically_needy_non_mec: {2025: false, 2026: false}
+    is_aca_medicaid_mec_eligible: true
+    has_aca_medicaid_mec: true
+    is_aca_ptc_eligible: false
+
+- name: A verified New York continuation retains a direct December pregnancy determination.
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: NY, 2026: NY}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2025: 60_000, 2026: 50_000}
+    ny_medicaid_family_medically_needy_income: {2025-12: 200}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2025: true, 2026: true}
+    has_esi: false
+  output:
+    medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+    medicaid_family_medically_needy_coverage_months: {2025: 1, 2026: 1}
+    medicaid_medically_needy_non_mec: {2025: false, 2026: false}
+    is_aca_medicaid_mec_eligible: true
+    has_aca_medicaid_mec: true
+    is_aca_ptc_eligible: false
+
+- name: An earlier income report does not establish a direct December pregnancy determination.
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: TN, 2026: TN}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2026: 50_000}
+    medicaid_family_medically_needy_budget_start_month: {2025: 12, 2026: 1}
+    medicaid_family_medically_needy_income: {2025-11: 5_000}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2025: true, 2026: true}
+    has_esi: false
+  output:
+    medicaid_family_medically_needy_coverage_months: {2026: 1}
+    medicaid_medically_needy_non_mec: {2026: true}
+    is_aca_medicaid_mec_eligible: false
+
+- name: A reported zero prior pregnancy budget is direct only for the person who supplied it
+  period: 2026
+  input:
+    people:
+      reported:
+        age: {2025: 31, 2026: 32}
+        is_pregnant: {2025: true, 2026: false}
+        current_pregnancies: {2025: 1, 2026: 0}
+        medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+        medicaid_family_medically_needy_budget_start_month: {2025: 12, 2026: 1}
+        medicaid_family_medically_needy_income: {2025-12: 0}
+        medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+      unknown:
+        age: {2025: 31, 2026: 32}
+        is_pregnant: {2025: true, 2026: false}
+        current_pregnancies: {2025: 1, 2026: 0}
+        medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+        medicaid_family_medically_needy_budget_start_month: {2025: 12, 2026: 1}
+        medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    households:
+      first: {members: [reported], state_code: {2025: TN, 2026: TN}}
+      second: {members: [unknown], state_code: {2025: TN, 2026: TN}}
+    tax_units:
+      first: {members: [reported]}
+      second: {members: [unknown]}
+    families:
+      first: {members: [reported]}
+      second: {members: [unknown]}
+    marital_units:
+      first: {members: [reported]}
+      second: {members: [unknown]}
+  output:
+    medicaid_family_medically_needy_income_entered: {2025-12: [true, false]}
+    medicaid_medically_needy_non_mec: {2026: [false, true]}
+
+- name: Pennsylvania care-home spouses have MEC only when the individual budget passes before bills.
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        taxable_private_pension_income: 4_800
+        bank_account_assets: 2_300
+        pa_ssp_care_home: PERSONAL_CARE
+      home:
+        age: 70
+        taxable_private_pension_income: 15_600
+      patient:
+        age: 70
+        taxable_private_pension_income: 21_000
+        other_medical_expenses: 18_000
+        pa_ssp_care_home: PERSONAL_CARE
+      spouse:
+        age: 70
+        taxable_private_pension_income: 12_000
+        pa_ssp_care_home: PERSONAL_CARE
+    marital_units:
+      m1: {members: [resident, home]}
+      m2: {members: [patient, spouse]}
+    tax_units:
+      t1: {members: [resident, home]}
+      t2: {members: [patient, spouse]}
+    households:
+      h1: {members: [resident, home], state_code: PA}
+      h2: {members: [patient, spouse], state_code: PA}
+  output:
+    # $380 is within the individual $425 standard without any bills.
+    # The patient reaches $230 only after subtracting $1,500 of monthly bills.
+    medicaid_category: [MEDICALLY_NEEDY, SENIOR_OR_DISABLED, MEDICALLY_NEEDY, SSI_RECIPIENT]
+    medicaid_medically_needy_non_mec: [false, false, true, false]
+
+- name: Iowa MKSN remains full Medicaid even if every month also qualifies under spenddown.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_enrolled: true
+    medicaid_medically_needy_coverage_months: 12
+    medicaid_child_buy_in_effective_month: 1
+  output:
+    medicaid_category_monthly: {2026-07: MEDICALLY_NEEDY}
+    medicaid_medically_needy_non_mec: false
+    has_aca_medicaid_mec: true
+    is_aca_medicaid_mec_eligible: true
+
+- name: A reported Iowa MKSN month establishes MEC alongside medically needy coverage.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_enrolled: true
+    medicaid_category_monthly: {2026-07: CHILD_DISABILITY_BUY_IN}
+  output:
+    medicaid_medically_needy_non_mec: false
+    has_aca_medicaid_mec: true
+
+- name: An explicitly uncovered month cannot convert an Iowa spenddown into MEC.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_enrolled: true
+    medicaid_category_monthly: {2026-07: CHILD_DISABILITY_BUY_IN}
+    medicaid_covered_in_month_if_enrolled: {2026-07: false}
+  output:
+    medicaid_medically_needy_non_mec: true
+    has_aca_medicaid_mec: false

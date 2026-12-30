@@ -1,0 +1,109 @@
+# RSMo 143.121.3(14)(a): from 2025, Missouri subtracts "one hundred percent of
+# all income reported as a capital gain for federal income tax purposes", to
+# the extent federal adjusted gross income includes it. A reform that takes
+# loss_ald off gov.irs.ald.deductions ends the deduction for capital losses, so
+# federal adjusted gross income includes each filer's gain in full.
+
+- name: Current law nets one spouse's capital loss against the other's gain.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 60_000
+        long_term_capital_gains: 10_000
+      spouse:
+        age: 45
+        employment_income: 30_000
+        long_term_capital_gains: -4_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MO
+  output:
+    # Federal AGI 60,000 + 30,000 + 10,000 - 4,000 = 96,000.
+    adjusted_gross_income: 96_000
+    mo_capital_gains_subtraction: 6_000  # 10,000 - 4,000
+    # Head 60,000 + 10,000 - 6,000 = 64,000. Spouse 30,000 - 4,000 = 26,000.
+    mo_adjusted_gross_income: [64_000, 26_000]
+
+- name: After a repeal the whole gain is in federal income and Missouri subtracts all of it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      head:
+        age: 45
+        employment_income: 60_000
+        long_term_capital_gains: 10_000
+      spouse:
+        age: 45
+        employment_income: 30_000
+        long_term_capital_gains: -4_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MO
+  output:
+    # 60,000 + 30,000 + 10,000 = 100,000. Subtracting 6,000 would leave 4,000
+    # of the gain taxed.
+    adjusted_gross_income: 100_000
+    mo_capital_gains_subtraction: 10_000
+    mo_capital_gains_subtraction_person: [10_000, 0]
+    # The wages.
+    mo_adjusted_gross_income: [60_000, 30_000]
+
+- name: After a repeal a smaller capital loss leaves the distributions whole.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    age: 45
+    state_code: MO
+    employment_income: 40_000
+    non_sch_d_capital_gains: 5_000
+    long_term_capital_gains: -3_000
+  output:
+    # Federal AGI 40,000 + 5,000 = 45,000. Netting would subtract 2,000.
+    mo_capital_gains_subtraction: 5_000
+    mo_capital_gains_subtraction_person: 5_000
+    mo_adjusted_gross_income: 40_000
+
+- name: After a repeal a larger capital loss leaves the distributions whole.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    age: 45
+    state_code: MO
+    employment_income: 40_000
+    non_sch_d_capital_gains: 3_000
+    long_term_capital_gains: -5_000
+  output:
+    # Federal AGI 40,000 + 3,000 = 43,000. Netting would subtract nothing.
+    mo_capital_gains_subtraction: 3_000
+    mo_capital_gains_subtraction_person: 3_000
+    mo_adjusted_gross_income: 40_000
+
+- name: Control, one person's short-term loss still nets against their own long-term gain.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    age: 45
+    state_code: MO
+    employment_income: 40_000
+    long_term_capital_gains: 5_000
+    short_term_capital_gains: -2_000
+  output:
+    # Gross income holds the net gain, 5,000 - 2,000 = 3,000.
+    mo_capital_gains_subtraction: 3_000
+    mo_adjusted_gross_income: 40_000

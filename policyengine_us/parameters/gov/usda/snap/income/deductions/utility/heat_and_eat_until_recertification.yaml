@@ -1,0 +1,33 @@
+description: These states keep the Standard Utility Allowance for energy assistance until the next recertification of a household without an elderly or disabled member under the Supplemental Nutrition Assistance Program.
+# Read only where standard_with_energy_assistance.yaml is true, so only Georgia and
+# Kentucky have been checked. The monthly entry has_snap_qualifying_energy_assistance says
+# how long the assistance counts for a household.
+values:
+  2010-01-01: []
+  # Since this date, the law asks for an elderly or disabled member
+  # (heat_and_eat_requires_elderly_disabled.yaml). The federal notice of August 29, 2025
+  # applies that to a new application at once, and to a household that was certified
+  # before at its next recertification. Georgia's manual asks for the member only from
+  # November 1, 2025 (MT-85); the model uses the law's date for Georgia too.
+  2025-07-04:
+    - GA
+    - KY
+  # Georgia (Chart 3105.1, MT-82) and Kentucky (MS 6600) certify these households for 12
+  # months at most. So June 2026 is the last month of a period that was certified before
+  # July 4, 2025.
+  2026-07-01: []
+metadata:
+  unit: list
+  period: month
+  label: SNAP states keeping the standard utility allowance for energy assistance until recertification
+  reference:
+    - title: USDA FNS, SNAP Implementation of the One Big Beautiful Bill Act of 2025 - Treatment of Energy Assistance Payments, August 29, 2025 (archived February 21, 2026)
+      href: https://web.archive.org/web/20260221193826/https://www.fns.usda.gov/snap/admin/energy-assistance-payments
+    - title: Georgia SNAP Manual Transmittal 85, effective November 1, 2025
+      href: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-85.pdf#page=3
+    - title: Georgia SNAP Policy Manual, section 3105, Chart 3105.1 (MT-82, April 2025)
+      href: https://gitlab.com/gadhs/pamms-sources/dfcs-snap/-/blob/c0e61133f6c82762d86739ab67d4bc254002bd57/modules/snap/pages/3105.adoc#L400
+    - title: Kentucky DCBS Operation Manual Volume II, MS 5500(B)(3) and (4) (archived August 31, 2025)
+      href: https://web.archive.org/web/20250831084023/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=213
+    - title: Kentucky DCBS Operation Manual Volume II, MS 6600 (archived August 31, 2025)
+      href: https://web.archive.org/web/20250831084023/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=276

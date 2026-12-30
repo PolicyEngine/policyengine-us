@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    is_parent_of_any,
+    has_parent_ids,
+    household_member_indices,
+    linked_child_count,
+    unlinked_parent,
 )
 
 
@@ -21,15 +24,23 @@ class ny_medicaid_excess_income_category(Variable):
         year = period.this_year
         mn = parameters(period).gov.hhs.medicaid.eligibility.categories.medically_needy
         p = parameters(period).gov.states.ny.hhs.medicaid.medically_needy
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         child = age < mn.categories.child.age_limit.NY
         psychiatric = (age < p.psychiatric_age_limit) & person(
             "ny_medicaid_excess_income_psychiatric_continuation", period
         )
         # The state permits a parent caring for a child under 21.
-        caretaker = is_parent_of_any(person, year, child) | person(
-            "is_medicaid_caretaker_of_dependent_child", year
-        )
+        # A tax unit can include a dependent living with a different parent.
+        caretaker = linked_child_count(person, year, child) > 0
+        unit = person.tax_unit.reference_entity.members_entity_id
+        unlinked = unlinked_parent(person, year)
+        identified = has_parent_ids(person, year)
+        proxy = person("is_medicaid_caretaker_of_dependent_child", year)
+        for member in household_member_indices(person):
+            resident = (member >= 0) & child[member] & (unit[member] == unit)
+            caretaker = caretaker | (
+                resident & (proxy | (unlinked & ~identified[member]))
+            )
         pregnant = person("is_pregnant", year)
         return (mn.limit.income.fpg_rate.NY > 0) & (
             child | pregnant | caretaker | psychiatric

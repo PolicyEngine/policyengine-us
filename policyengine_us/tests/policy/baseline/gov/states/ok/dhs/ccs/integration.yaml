@@ -313,3 +313,318 @@
   output:
     ok_ccs_eligible: false
     ok_ccs: 0
+
+- name: Case 12, the asset limit includes its boundary and exempts foster families.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at_limit: &working_parent
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 30_000}
+      child_at_limit: &preschooler
+        age: {2026: 3}
+        ok_ccs_provider_setting: CHILD_CARE_CENTER
+        ok_ccs_star_level: STAR_3
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 12}
+      parent_over_limit:
+        <<: *working_parent
+      child_over_limit:
+        <<: *preschooler
+      foster_parent:
+        <<: *working_parent
+      foster_child:
+        <<: *preschooler
+        is_in_foster_care: true
+    spm_units:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+        spm_unit_assets: {2026: 1_000_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+        spm_unit_assets: {2026: 1_000_001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      foster_family:
+        members: [foster_parent, foster_child]
+        spm_unit_assets: {2026: 1_000_001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    tax_units:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+      foster_family:
+        members: [foster_parent, foster_child]
+    households:
+      at_limit:
+        members: [parent_at_limit, child_at_limit]
+        state_code: {2026: OK}
+      over_limit:
+        members: [parent_over_limit, child_over_limit]
+        state_code: {2026: OK}
+      foster_family:
+        members: [foster_parent, foster_child]
+        state_code: {2026: OK}
+  output:
+    spm_units:
+      at_limit:
+        # $1,000,000 is within the limit. C-4 and C-4-B give a $169 copay
+        # at $2,500/month and a $31.50 daily rate.
+        # min($1,000, 12 * $31.50) - $169 = $209.
+        ok_ccs_eligible: true
+        ok_ccs: 209
+      over_limit:
+        # $1,000,001 > $1,000,000, so the benefit is $0.
+        ok_ccs_eligible: false
+        ok_ccs: 0
+      foster_family:
+        # The foster family remains eligible with $1,000,001 in assets and $0 copay.
+        # Full benefit is min($1,000, 12 * $31.50) - $0 = $378.
+        ok_ccs_eligible: true
+        ok_ccs_copay: 0
+        ok_ccs: 378
+
+- name: Case 13, the October 2026 income increase admits a family at the asset ceiling.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *working_parent, employment_income: {2026: 55_200}}
+      child: *preschooler
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_assets: {2026: 1_000_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2026: OK}}
+  output:
+    # Appendix C-4 p. 2 puts $55,200 / 12 = $4,600 in the $3,093-$4,649 band.
+    ok_ccs_income_eligible: {2026-09: false, 2026-10: true}
+    ok_ccs_copay: 223
+    # 12 * $31.50 - $223 = $155.
+    ok_ccs: 155
+
+- name: Case 14, the school-age pause blocks a new application for a ten-year-old.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *working_parent
+      child: {<<: *preschooler, age: {2026: 10}}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2026-01: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2026: OK}}
+  output:
+    # The January reopening covered ages 6-8 only. Even with $0 in assets,
+    # the family cannot receive 12 * $18.80 - $169 = $56.60 for this child.
+    ok_ccs_eligible_child: [false, false]
+    ok_ccs_eligible: {2026-01: false, 2026-02: false}
+    ok_ccs: 0
+
+- name: Case 15, a family that first applies in February 2027 is over the new limit.
+  period: 2027-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent_2027
+        age: {2027: 30}
+        weekly_hours_worked_before_lsr: {2027: 40}
+        employment_income: {2027: 55_200}  # $4,600/month.
+      child: &child_2027
+        age: {2027: 3}
+        ok_ccs_star_level: {2027-01: STAR_3, 2027-02: STAR_3}
+        childcare_hours_per_day: {2027: 8}
+        childcare_attending_days_per_month: {2027: 12}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2027: OK}}
+  output:
+    # The October 2026 limit for two is $4,649. From February, 55% of the
+    # median is $96,528 * 0.68 * 0.55 / 12 = $3,008.46.
+    ok_ccs_income_eligible: {2027-01: true, 2027-02: false}
+    # January: 12 * $31.50 = $378, less the $223 copayment.
+    ok_ccs: {2027-01: 155, 2027-02: 0}
+
+- name: Case 16, a renewing family between the two new limits stays eligible.
+  period: 2027-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *parent_2027, employment_income: {2027: 45_600}}  # $3,800/month.
+      child: *child_2027
+      new_parent: {<<: *parent_2027, employment_income: {2027: 45_600}}
+      new_child: *child_2027
+    spm_units:
+      renewing:
+        members: [parent, child]
+        ok_ccs_enrolled: {2027-02: true}
+        ok_ccs_certified_assets: {2027-02: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+      new:
+        members: [new_parent, new_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      renewing: {members: [parent, child], state_code: {2027: OK}}
+      new: {members: [new_parent, new_child], state_code: {2027: OK}}
+  output:
+    # $3,008 to enter < $3,800 <= $3,829 to renew.
+    ok_ccs_eligible: [true, false]
+    # The top copayment band for two starts at $3,093 and charges $223.
+    # 12 * $31.50 - $223 = $155.
+    ok_ccs: [155, 0]
+
+- name: Case 17, a raise in the middle of an approval does not end the subsidy.
+  period: 2027-05
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_2027
+      child:
+        <<: *child_2027
+        ok_ccs_star_level: {2027-02: STAR_3, 2027-05: STAR_3}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 2_900, 2027-05: 4_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2027: OK}}
+  output:
+    # $2,900 <= $3,008 to enter. $4,000 <= $4,649, 85% of the median, so the
+    # family stays eligible (45 CFR 98.21(a)(1)). It keeps the $210 copayment
+    # set at approval: 12 x $31.50 - $210 = $168.
+    ok_ccs: {2027-02: 168, 2027-05: 168}
+
+- name: Case 18, a family refused in February 2027 gets nothing in March.
+  period: 2027-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent_2027
+      child:
+        <<: *child_2027
+        ok_ccs_star_level: {2027-02: STAR_3, 2027-03: STAR_3}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2027-02: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2027: OK}}
+  output:
+    # $55,200 / 12 = $4,600 is over the $3,008 to enter, so no approval starts.
+    # The $4,649 limit within an approval would have paid $378 - $223 = $155.
+    ok_ccs: {2027-02: 0, 2027-03: 0}
+
+- name: Case 19, a family refused at renewal must meet the entry limit afterwards.
+  period: 2027-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      refused_parent: *parent_2027
+      refused_child: &child_feb_march
+        <<: *child_2027
+        ok_ccs_star_level: {2027-02: STAR_3, 2027-03: STAR_3}
+      renewed_parent: *parent_2027
+      renewed_child: *child_feb_march
+    spm_units:
+      refused:
+        members: [refused_parent, refused_child]
+        ok_ccs_enrolled: {2027-02: true}
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 4_000, 2027-03: 3_500}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+      renewed:
+        members: [renewed_parent, renewed_child]
+        ok_ccs_enrolled: {2027-02: true}
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 3_800, 2027-03: 3_500}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      refused: {members: [refused_parent, refused_child], state_code: {2027: OK}}
+      renewed: {members: [renewed_parent, renewed_child], state_code: {2027: OK}}
+  output:
+    # $4,000 is over the $3,829 to renew. The family is then a new applicant,
+    # and $3,500 is over the $3,008 to enter. The other family renews at
+    # $3,800 <= $3,829 and stays eligible: 12 * $31.50 - $223 = $155.
+    ok_ccs: {2027-02: [0, 155], 2027-03: [0, 155]}
+
+- name: Case 20, an application that fails a test other than income starts no approval.
+  period: 2027-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2027: 30}}
+      child: *child_feb_march
+      other_parent: {age: {2027: 30}}
+      other_child: *child_feb_march
+      asset_parent: {age: {2027: 30}}
+      asset_child: *child_feb_march
+    spm_units:
+      no_activity:
+        members: [parent, child]
+        ok_ccs_activity_eligible: {2027-02: false, 2027-03: true}
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 1_000, 2027-03: 4_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+      approved:
+        members: [other_parent, other_child]
+        ok_ccs_activity_eligible: {2027-02: true, 2027-03: true}
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_countable_income: {2027-02: 1_000, 2027-03: 4_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+      over_assets:
+        members: [asset_parent, asset_child]
+        ok_ccs_activity_eligible: {2027-02: true, 2027-03: true}
+        ok_ccs_certified_assets: {2027-02: 1_000_001}
+        ok_ccs_countable_income: {2027-02: 1_000, 2027-03: 4_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      no_activity: {members: [parent, child], state_code: {2027: OK}}
+      approved: {members: [other_parent, other_child], state_code: {2027: OK}}
+      over_assets: {members: [asset_parent, asset_child], state_code: {2027: OK}}
+  output:
+    # The first family fails the activity test in February, so $4,000 in March
+    # is tested against the $3,008 to enter. The second is approved: $1,000 has
+    # no copayment, and it keeps 12 * $31.50 = $378 at $4,000 <= $4,649. The
+    # third has assets over $1,000,000.
+    ok_ccs_income_eligible: {2027-03: [false, true, false]}
+    ok_ccs: {2027-02: [0, 378, 0], 2027-03: [0, 378, 0]}
+
+- name: Case 21, a parent out of work when applying gets nothing after starting work.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30, 2027: 31}
+        weekly_hours_worked_before_lsr: {2026: 0, 2027: 40}
+        employment_income: {2026: 0, 2027: 48_000}
+      child:
+        <<: *child_2027
+        age: {2026: 3, 2027: 3}
+        ok_ccs_star_level: {2027-02: STAR_3}
+    spm_units:
+      family:
+        members: [parent, child]
+        ok_ccs_certified_assets: {2026-12: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 12_000}
+    households:
+      family: {members: [parent, child], state_code: {2026: OK, 2027: OK}}
+  output:
+    # The December application fails the activity test. In February,
+    # $48,000 / 12 = $4,000 is over the $3,008 to enter.
+    ok_ccs_activity_eligible: {2026-12: false, 2027-02: true}
+    ok_ccs: {2027-02: 0}

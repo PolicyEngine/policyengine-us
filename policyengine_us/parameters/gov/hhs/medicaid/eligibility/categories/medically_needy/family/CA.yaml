@@ -2,6 +2,12 @@ description: California uses these financial rules for family medically needy Me
 metadata:
   label: California family Medicaid spenddown
   reference:
+  - title: California MC Information Notice 002 (9/93), monthly maintenance need and additional person amount
+    href: https://www.dhcs.ca.gov/ru/wp-content/uploads/2025/10/c93-83.pdf#page=2
+  - title: California Medi-Cal family budget units, 22 CCR 50373
+    href: https://www.law.cornell.edu/regulations/california/22-CCR-50373
+  - title: California Medi-Cal adult definition, 22 CCR 50014
+    href: https://www.law.cornell.edu/regulations/california/22-CCR-50014
   - title: California Medi-Cal maintenance need and family budget rules
     href: https://www.law.cornell.edu/regulations/california/22-CCR-50603
   - title: California Medi-Cal maintenance need and family budget rules

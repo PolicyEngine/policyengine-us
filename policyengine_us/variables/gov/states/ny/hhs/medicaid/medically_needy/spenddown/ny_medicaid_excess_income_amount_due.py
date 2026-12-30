@@ -21,5 +21,4 @@ class ny_medicaid_excess_income_amount_due(Variable):
     )
 
     def formula(person, period, parameters):
-        due, _, _, _ = monthly_account(person, period, parameters)
-        return due
+        return monthly_account(person, period, parameters).due

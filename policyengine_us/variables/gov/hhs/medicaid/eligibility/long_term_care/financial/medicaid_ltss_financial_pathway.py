@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
+from policyengine_us.variables.gov.hhs.medicare.eligibility.is_medicare_eligible import (
+    medicare_status_allowed,
+)
 
 
 class MedicaidLTSSFinancialPathway(Enum):
@@ -1565,7 +1568,7 @@ class medicaid_ltss_financial_pathway(Variable):
         # qualifying newborns individually.
         sd_unmodeled_entry_month_minor = (
             (state == states.SD)
-            & (person("monthly_age", period) < 21)
+            & (person("age_in_month", period) < 21)
             & (person.marital_unit.nb_persons() == 1)
             & person("medicaid_ltss_is_initial_eligibility_determination", period)
             & person("sd_medicaid_ltss_is_month_of_institutional_entry", period)
@@ -1981,7 +1984,17 @@ class medicaid_ltss_financial_pathway(Variable):
                     _ky_bn = getattr(_ky_sim, "branch_name", "default")
                     _ky_cm_v = _ky_cm_h.variable
                     _ky_cm_in = set(_ky_cm_h.get_input_periods(branch_name=_ky_bn))
-                    _ky_abol_node = getattr(parameters(period).gov, "abolitions", None)
+                    _ky_abol_period = (
+                        period
+                        if (
+                            period in _ky_cm_in
+                            or getattr(_ky_cm_v, "definition_period", None) != YEAR
+                        )
+                        else period.this_year
+                    )
+                    _ky_abol_node = getattr(
+                        parameters(_ky_abol_period).gov, "abolitions", None
+                    )
                     if _ky_abol_node is not None and bool(
                         getattr(
                             _ky_abol_node,
@@ -3540,7 +3553,9 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             mc_status = person("immigration_status", ri_yr_sp)
             mc_statuses = mc_status.possible_values
-            mc_allowed = np.isin(mc_status.decode_to_str(), mc_p.immigration_statuses)
+            mc_allowed = medicare_status_allowed(
+                person, ri_yr_sp, mc_status, mc_p.immigration_statuses
+            )
             mc_lpr = (mc_status == mc_statuses.LEGAL_PERMANENT_RESIDENT) & (
                 person("years_since_us_entry", ri_yr_sp)
                 >= mc_p.permanent_resident_years

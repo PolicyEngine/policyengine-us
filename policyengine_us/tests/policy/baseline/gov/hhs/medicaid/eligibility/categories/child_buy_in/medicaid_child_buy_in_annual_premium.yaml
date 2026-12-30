@@ -1,0 +1,107 @@
+- name: Case 1, two Texas recipients generate only one family premium.
+  period: 2026
+  input:
+    people:
+      first:
+        medicaid_enrolled: true
+        medicaid_category: CHILD_DISABILITY_BUY_IN
+        medicaid_child_buy_in_eligible: {2026-06: true}
+        medicaid_child_buy_in_premium: {2026-06: 90}
+      second:
+        medicaid_enrolled: true
+        medicaid_category: CHILD_DISABILITY_BUY_IN
+        medicaid_child_buy_in_eligible: {2026-06: true}
+        medicaid_child_buy_in_premium: {2026-06: 90}
+    tax_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: TX
+  output:
+    medicaid_child_buy_in_annual_premium: 90
+
+- name: Case 2, ordinary Medicaid takes priority over child buy-in premiums.
+  period: 2026
+  input:
+    state_code: LA
+    age: 8
+    is_older_child_for_medicaid: true
+    is_ssi_recipient_for_medicaid: false
+    medicaid_child_buy_in_eligible: {2026-07: true}
+    medicaid_child_buy_in_premium: {2026-07: 35}
+    medicaid_enrolled: true
+  output:
+    medicaid_category: OLDER_CHILD
+    medicaid_child_buy_in_annual_premium: 0
+
+- name: Case 3, an Iowa child with a verified June budget receives only that month.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    is_ssi_disabled: true
+    is_ssi_recipient_for_medicaid: false
+    is_older_child_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_medically_needy_for_medicaid: false
+    is_working_disabled_buy_in_for_medicaid: false
+    medicaid_child_buy_in_income: {2026-06: 3_000}
+  output:
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+    medicaid_category_monthly: {2026-06: CHILD_DISABILITY_BUY_IN, 2026-07: NONE}
+    medicaid_coverage_months_if_enrolled: 1
+    medicaid_group: AGED_DISABLED
+    is_medicaid_eligible: true
+
+- name: Case 4, Texas charges the lowest participating quote across tax returns.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+      first:
+        age: 10
+        medicaid_enrolled: true
+        medicaid_category: CHILD_DISABILITY_BUY_IN
+        medicaid_child_buy_in_eligible: {2026-06: true, 2026-07: true}
+        medicaid_child_buy_in_premium: {2026-06: 115, 2026-07: 0}
+      second:
+        age: 9
+        medicaid_enrolled: true
+        medicaid_category: CHILD_DISABILITY_BUY_IN
+        medicaid_child_buy_in_eligible: {2026-06: true, 2026-07: true}
+        medicaid_child_buy_in_premium: {2026-06: 230, 2026-07: 115}
+    tax_units:
+      one:
+        members: [parent, first]
+      two:
+        members: [second]
+    families:
+      family:
+        members: [parent, first, second]
+    households:
+      home:
+        members: [parent, first, second]
+        state_code: TX
+  output:
+    tax_units:
+      one:
+        # The participating zero quote waives July's bill.
+        medicaid_child_buy_in_annual_premium: 115
+      two:
+        medicaid_child_buy_in_annual_premium: 0
+
+- name: Case 5, a Texas premium quote is not paid for an uncovered month.
+  period: 2026
+  input:
+    state_code: TX
+    age: 10
+    medicaid_enrolled: true
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+    medicaid_child_buy_in_eligible: {2026-06: true}
+    medicaid_child_buy_in_premium: {2026-06: 180}
+    medicaid_covered_in_month_if_enrolled: {2026-06: false}
+  output:
+    medicaid_child_buy_in_annual_premium: 0

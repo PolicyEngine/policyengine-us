@@ -27,8 +27,8 @@ def supplied_annual_spousal_deeming_flag(person, period):
     supplied = annual_input(person, period, "is_ssi_spousal_deeming_applies")
     if supplied is None:
         return None
-    # An abolished flag arrives as a scalar zero, and readers negate and
-    # index the flag, so give each of them an array.
+    # For an abolished flag, Core returns the default array with one False
+    # per person. Readers negate and index the boolean array.
     return np.zeros(person.count, dtype=bool) | np.asarray(supplied, dtype=bool)
 
 

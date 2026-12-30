@@ -4,11 +4,13 @@ metadata:
   reference:
   - title: Oregon Employed Persons with Disabilities — www.oregon.gov
     href: https://www.oregon.gov/odhs/benefits/open/open-2024-01.pdf#page=495
-  - title: Oregon Employed Persons with Disabilities — secure.sos.state.or.us
+  - title: Oregon OAR 461-160-0780, adjusted income and work expense deduction order
     href: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=243201
   - title: Oregon Employed Persons with Disabilities — secure.sos.state.or.us
     href: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=339756
-  - title: Oregon Employed Persons with Disabilities — www.oregon.gov
+  - title: Oregon OSIPM-EPD participant fees effective March 2025
+    href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt25004.pdf#page=4
+  - title: Oregon OSIPM-EPD participant fees effective March 2026
     href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt26005.pdf#page=4
   - title: Oregon Employed Persons with Disabilities — secure.sos.state.or.us
     href: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=2286
@@ -48,7 +50,11 @@ premium_thresholds:
     unit: currency-USD
     label: Oregon Employed Persons with Disabilities premium thresholds
   values:
-    2026-01-01:
+    2025-03-01:
+    - 979
+    - 1305
+    - 3261
+    2026-03-01:
     - 998
     - 1330
     - 3325

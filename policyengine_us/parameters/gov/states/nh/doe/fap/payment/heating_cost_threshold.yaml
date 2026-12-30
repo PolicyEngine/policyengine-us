@@ -1,11 +1,17 @@
 description: New Hampshire uses these inclusive lower annual heating cost thresholds for benefit bands above the lowest band under the Fuel Assistance Program.
+# The PY25 matrix starts bands CC, BB and AA at $901, $1,201 and $1,501
+# ("$900 OR LESS", "$901 UP TO $1,200", "$1,201 UP TO $1,500", "$1,501 & UP").
 # The PY26 chart and the PY2027 manual both start band CC at $1,000.
 CC:
+  2024-10-01: 901
+  2025-10-01: 1_000
   2026-10-01: 1_000
 BB:
+  2024-10-01: 1_201
   2025-10-01: 1_500
   2026-10-01: 1_750
 AA:
+  2024-10-01: 1_501
   2025-10-01: 1_750
   2026-10-01: 3_500
 
@@ -20,6 +26,8 @@ metadata:
   period: year
   label: New Hampshire FAP heating cost band thresholds
   reference:
+    - title: 24-25 New Hampshire Fuel Assistance Program income guidelines and benefits, Annual Heating Costs
+      href: https://liheapch.acf.gov/docs/2025/benefits-matricies/NH_BenefitMatrix_2025.pdf#page=1
     - title: PY26 New Hampshire Fuel Assistance Program Benefits, Annual Heating Costs
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/NH_BenefitMatrix_2026.pdf#page=1
     - title: "PY2027 New Hampshire Fuel Assistance Program Procedures Manual, Benefit Determination, Heating Cost Tiers and Benefits #page 76-78"

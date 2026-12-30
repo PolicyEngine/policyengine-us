@@ -1,0 +1,34 @@
+- name: Iowa continues MEPD for the six approved months after a May job loss.
+  period: 2026
+  input:
+    state_code: IA
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-05: 500}
+    # Manual 8-F, Mrs. C returns the intent form and finds no new job.
+    medicaid_worker_buy_in_work_extension:
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-05: true
+      2026-06: true
+      2026-11: true
+      2026-12: false
+
+- name: Iowa medical leave requires an approved return plan and continued financial eligibility.
+  period: 2026
+  input:
+    state_code: IA
+    age: 46
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_continuing: {2026-09: true, 2026-10: true, 2026-11: true}
+    medicaid_worker_buy_in_work_extension: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_resources: {2026-09: 11_999, 2026-10: 12_000, 2026-11: 0}
+  output:
+    # October reaches the strict asset limit. November lacks an approved extension.
+    medicaid_worker_buy_in_eligible: {2026-09: true, 2026-10: false, 2026-11: false}

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.category.msp_category import (
     MSPCategory,
 )
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.msp_cost import (
+    _msp_cost_for_month,
+)
 
 
 class msp_federal_cost(Variable):
@@ -25,15 +28,15 @@ class msp_federal_cost(Variable):
     def formula(person, period, parameters):
         state = person.household("state_code", period)
 
-        federal_cost = 0
+        federal_cost = person.filled_array(0.0)
         for month in period.get_subperiods(MONTH):
+            monthly_cost = _msp_cost_for_month(person, month)
+            if not monthly_cost.any():
+                continue
             p = parameters(month).gov.hhs
             cost_share = p.medicaid.cost_share
             msp_fmap = cost_share.fmap[state] + cost_share.ffcra_fmap_increase
             category = person("msp_category", month)
-            monthly_cost = person("msp_benefit_value", month) + person(
-                "qmb_cost_sharing", month
-            )
             federal_share = select(
                 [
                     category == MSPCategory.QMB,
@@ -49,4 +52,4 @@ class msp_federal_cost(Variable):
             )
             federal_cost += monthly_cost * federal_share
 
-        return where(person("medicaid_enrolled", period), 0, federal_cost)
+        return federal_cost

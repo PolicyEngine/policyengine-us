@@ -17,9 +17,10 @@ class il_hbwd_employment_eligible(Variable):
         # under FICA or IMRF. We use earned income as a proxy for
         # employment with FICA contributions.
         #
-        # Not currently modeled:
-        # - § 120.510(l)(2)(A): Future employment exception (60 days)
-        # - § 120.510(l)(2)(B): Medical inability grace period (90 days)
-        # - § 120.510(l)(2)(C): Job loss grace period (30 days)
+        # Section 120.510(l)(2)(B)-(C) also permits continued coverage
+        # during an approved medical interruption or job-loss grace period.
+        # A prospective job under (A) remains a separate determination.
         earned_income = person("il_hbwd_gross_earned_income", period)
-        return earned_income > 0
+        return (earned_income > 0) | person(
+            "medicaid_worker_buy_in_work_extension_applies", period
+        )

@@ -96,3 +96,232 @@
     tx_medicaid_family_medically_needy_eligible:
       2026-03: [false, false]
     is_medically_needy_for_medicaid: [false, false]
+
+- name: Pregnant student aged 19 with no spenddown or bills whose parent claims her.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 42
+        person_id: 101
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 84_000
+      student:
+        age: 19
+        person_id: 102
+        parent_1_id: 101
+        tax_unit_role_input: DEPENDENT
+        is_pregnant: true
+        is_full_time_student: true
+        medicaid_cost_if_enrolled: 12_000
+    tax_units:
+      unit: {members: [mother, student], tax_unit_is_filer: true}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [student]}
+    households:
+      home: {members: [mother, student], state_code: TX}
+  output:
+    tx_medicaid_family_medically_needy_income: {2026-03: [7_000, 0]}
+    tx_medicaid_family_medically_needy_spend_down: {2026-03: [6_611.15, 0]}
+    tx_medicaid_family_medically_needy_eligible: {2026-03: [false, true]}
+    medicaid_medically_needy_coverage_months: [0, 12]
+    medicaid: [0, 12_000]
+
+- name: Child has an elderly co-resident parent in a different family group.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 39
+        person_id: 101
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 72_000
+        bank_account_assets: 2_500
+        medicaid_cost_if_enrolled: 0
+      father:
+        age: 60
+        person_id: 102
+        tax_unit_role_input: HEAD
+        medicaid_cost_if_enrolled: 0
+      child:
+        age: 10
+        person_id: 103
+        parent_1_id: 101
+        parent_2_id: 102
+        tax_unit_role_input: DEPENDENT
+        medicaid_family_medically_needy_expenses: {2026-04: 6_000}
+        medicaid_cost_if_enrolled: 12_000
+    families:
+      familyA: {members: [mother, child]}
+      familyB: {members: [father]}
+    tax_units:
+      a: {members: [mother, child], tax_unit_is_filer: true}
+      b: {members: [father], tax_unit_is_filer: false}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [father]}
+      c: {members: [child]}
+    households:
+      home: {members: [mother, father, child], state_code: TX}
+  output:
+    tx_medicaid_family_medically_needy_resources: {2026-04: [2_500, 0, 2_500]}
+    tx_medicaid_family_medically_needy_eligible: {2026-04: [false, true, true]}
+    medicaid: [0, 0, 1_000]
+
+- name: A Texas income or resource override must be local to the reporting family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 38
+        person_id: 101
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 72_000
+      child1:
+        age: 10
+        person_id: 102
+        parent_1_id: 101
+        tax_unit_role_input: DEPENDENT
+        medicaid_cost_if_enrolled: 12_000
+      parent2:
+        age: 38
+        person_id: 201
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 72_000
+      child2:
+        age: 10
+        person_id: 202
+        parent_1_id: 201
+        tax_unit_role_input: DEPENDENT
+        medicaid_cost_if_enrolled: 12_000
+        tx_medicaid_family_medically_needy_income:
+          2026-04: 6_000
+        tx_medicaid_family_medically_needy_resources:
+          2026-05: 0
+      parent3:
+        age: 38
+        person_id: 301
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 72_000
+        bank_account_assets: 2_500
+      child3:
+        age: 10
+        person_id: 302
+        parent_1_id: 301
+        tax_unit_role_input: DEPENDENT
+        medicaid_cost_if_enrolled: 12_000
+        medicaid_family_medically_needy_expenses:
+          2026-05: 6_000
+    families:
+      unit1:
+        members: [parent1, child1]
+      unit2:
+        members: [parent2, child2]
+      unit3:
+        members: [parent3, child3]
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        tax_unit_is_filer: true
+      unit2:
+        members: [parent2, child2]
+        tax_unit_is_filer: true
+      unit3:
+        members: [parent3, child3]
+        tax_unit_is_filer: true
+    marital_units:
+      parent1:
+        members: [parent1]
+      child1:
+        members: [child1]
+      parent2:
+        members: [parent2]
+      child2:
+        members: [child2]
+      parent3:
+        members: [parent3]
+      child3:
+        members: [child3]
+    households:
+      unit1:
+        members: [parent1, child1]
+        state_code: TX
+      unit2:
+        members: [parent2, child2]
+        state_code: TX
+      unit3:
+        members: [parent3, child3]
+        state_code: TX
+  output:
+    people:
+      child1:
+        tx_medicaid_family_medically_needy_spend_down:
+          2026-04: 5693.8
+        tx_medicaid_family_medically_needy_eligible:
+          2026-04: false
+        medicaid: 0
+      child3:
+        tx_medicaid_family_medically_needy_eligible:
+          2026-05: false
+        medicaid: 0
+
+- name: A co-resident grandmother in a separate family raises the resource cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: 60
+        person_id: 101
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 36000
+      mother:
+        age: 39
+        person_id: 102
+        parent_1_id: 101
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 72_000
+        bank_account_assets: 2_500
+      child:
+        age: 10
+        person_id: 103
+        parent_1_id: 102
+        tax_unit_role_input: DEPENDENT
+        medicaid_family_medically_needy_expenses:
+          2026-04: 6_000
+        medicaid_cost_if_enrolled: 12_000
+    families:
+      a:
+        members: [grandmother]
+      b:
+        members: [mother, child]
+    tax_units:
+      a:
+        members: [grandmother]
+        tax_unit_is_filer: true
+      b:
+        members: [mother, child]
+        tax_unit_is_filer: true
+    marital_units:
+      grandmother:
+        members: [grandmother]
+      mother:
+        members: [mother]
+      child:
+        members: [child]
+    households:
+      home:
+        members: [grandmother, mother, child]
+        state_code: TX
+  output:
+    people:
+      child:
+        tx_medicaid_family_medically_needy_resources:
+          2026-04: 2_500
+        tx_medicaid_family_medically_needy_eligible:
+          2026-04: true
+        medicaid: 1000

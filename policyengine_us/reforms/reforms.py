@@ -126,9 +126,6 @@ from .congress.afa import (
 from .reconciliation import (
     create_reconciled_ssn_for_llc_and_aoc_reform,
 )
-from .states.mi.surtax import (
-    create_mi_surtax_reform,
-)
 from .local.ny.mamdani_income_tax import (
     create_nyc_mamdani_income_tax_reform,
 )
@@ -299,9 +296,6 @@ from .refundable_credit_conversion import (
 
 from .states.ca.ab2591 import (
     create_ca_ab2591_reform,
-)
-from .states.ca.prop3 import (
-    create_ca_prop3_reform,
 )
 from .states.ga.sb520 import (
     create_ga_sb520_reform,
@@ -496,8 +490,6 @@ def create_structural_reforms_from_parameters(parameters, period):
     )
     ctc_additional_bracket = create_ctc_additional_bracket_reform(parameters, period)
     additional_tax_bracket = create_additional_tax_bracket_reform(parameters, period)
-    mi_surtax = create_mi_surtax_reform(parameters, period)
-
     nyc_mamdani_income_tax = create_nyc_mamdani_income_tax_reform(parameters, period)
 
     ut_refundable_eitc = create_ut_refundable_eitc_reform(parameters, period)
@@ -580,7 +572,6 @@ def create_structural_reforms_from_parameters(parameters, period):
         parameters, period
     )
     ca_ab2591 = create_ca_ab2591_reform(parameters, period)
-    ca_prop3 = create_ca_prop3_reform(parameters, period)
     ga_sb520 = create_ga_sb520_reform(parameters, period)
     hi_hb2306_cdcc = create_hi_hb2306_cdcc_reform(parameters, period)
     nc_eitc = create_nc_eitc_reform(parameters, period)
@@ -676,7 +667,6 @@ def create_structural_reforms_from_parameters(parameters, period):
         agi_surtax,
         reconciled_ssn_for_llc_and_aoc,
         ctc_additional_bracket,
-        mi_surtax,
         nyc_mamdani_income_tax,
         ut_refundable_eitc,
         ut_hb210,
@@ -739,7 +729,6 @@ def create_structural_reforms_from_parameters(parameters, period):
         tx_rebate,
         al_hb527_overtime_deduction,
         ca_ab2591,
-        ca_prop3,
         ga_sb520,
         hi_hb2306_cdcc,
         nc_eitc,
@@ -768,6 +757,8 @@ def create_structural_reforms_from_parameters(parameters, period):
         refundable_credit_conversion,
     ]
     reforms = tuple(filter(lambda x: x is not None, reforms))
+    if not reforms:
+        return None
 
     class combined_reform(Reform):
         def apply(self):

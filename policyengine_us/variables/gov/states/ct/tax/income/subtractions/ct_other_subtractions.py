@@ -13,7 +13,8 @@ class ct_other_subtractions(Variable):
         "Form CT-1040, Schedule 1, Line 49 (Other subtractions), entered as a positive amount. "
         "Do not include U.S. government interest, Social Security adjustments, "
         "military retirement pay, pension/annuity subtractions, state tax refunds, "
-        "CHET contributions, or qualifying funeral honor guard compensation from 2026, "
+        "CHET contributions, ABLE account contributions, or qualifying funeral "
+        "honor guard compensation from 2026, "
         "which PolicyEngine computes separately."
     )
     reference = "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=10"

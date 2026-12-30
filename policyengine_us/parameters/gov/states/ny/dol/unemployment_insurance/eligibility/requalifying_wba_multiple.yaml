@@ -1,0 +1,19 @@
+description: New York requires a claimant with an earlier valid original claim to have been paid at least this multiple of the weekly benefit rate, for work since that claim began, before filing another under the Unemployment Insurance program.
+
+values:
+  # N.Y. Labor Law § 527(6): "at least ten times the claimant's weekly benefit
+  # rate". L 2013, ch 57, Part O, § 2 raised the multiple from five to ten, and
+  # § 29(b) applies that to "all claims filed after January 1, 2014".
+  # The law does not say which claim's rate; the model uses the earlier claim's.
+  # January 1, 2026 starts the model's coverage.
+  2026-01-01: 10
+
+metadata:
+  unit: /1
+  period: year
+  label: New York UI requalifying wage multiple of the weekly benefit rate
+  reference:
+    - title: N.Y. Labor Law § 527(6)
+      href: https://www.nysenate.gov/legislation/laws/LAB/527
+    - title: "L 2013, ch 57 (S.2607-D), Part O, §§ 2 and 29(b) #page 61,77"
+      href: https://legislation.nysenate.gov/pdf/bills/2013/S2607D#page=61

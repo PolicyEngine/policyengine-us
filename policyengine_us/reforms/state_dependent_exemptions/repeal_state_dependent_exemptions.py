@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
 from policyengine_us.variables.gov.states.ca.tax.income.exemptions.ca_exemptions import (
+    ca_exemption_reduction,
     ca_personal_aged_blind_exemption_count,
 )
 
@@ -323,14 +324,10 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ca.tax.income.exemptions
-            agi = tax_unit("adjusted_gross_income", period)
-            filing_status = tax_unit("filing_status", period)
-            # calculating phase out amount per credit
-            over_agi_threshold = max_(0, agi - p.phase_out.start[filing_status])
-            increments = np.ceil(
-                over_agi_threshold / p.phase_out.increment[filing_status]
+            filing_status = tax_unit("ca_filing_status", period)
+            exemption_reduction = ca_exemption_reduction(
+                tax_unit, period, p, filing_status
             )
-            exemption_reduction = increments * p.phase_out.amount
             # Personal, blind and senior exemptions, as in the baseline
             # (none for a filer who can be claimed elsewhere)
             personal_aged_blind_exemption_count = (
@@ -565,38 +562,46 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             self.neutralize_variable("me_dependent_exemption_credit")
 
             # Capture the current formulas so earlier reforms still apply
-            # outside the repeal period. Core inherits their variable metadata.
+            # outside the repeal period. Core inherits their variable metadata,
+            # but not defined_for.
             class de_dependent_personal_credit_units(Variable):
+                defined_for = StateCode.DE
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("de_dependent_personal_credit_units")
                 )
 
             class mi_dependent_exemptions(Variable):
+                defined_for = StateCode.MI
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("mi_dependent_exemptions")
                 )
 
             class ma_part_b_dependent_exemption(Variable):
+                defined_for = StateCode.MA
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("ma_part_b_dependent_exemption")
                 )
 
             class in_additional_exemptions(Variable):
+                defined_for = StateCode.IN
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("in_additional_exemptions")
                 )
 
             class in_adoption_exemption(Variable):
+                defined_for = StateCode.IN
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("in_adoption_exemption")
                 )
 
             class ks_dependent_exemptions(Variable):
+                defined_for = StateCode.KS
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("ks_dependent_exemptions")
                 )
 
             class ks_unborn_child_exemptions(Variable):
+                defined_for = StateCode.KS
                 formula = keep_ks_stillbirth_exemptions_formula(
                     self.get_variable("ks_unborn_child_exemptions")
                 )

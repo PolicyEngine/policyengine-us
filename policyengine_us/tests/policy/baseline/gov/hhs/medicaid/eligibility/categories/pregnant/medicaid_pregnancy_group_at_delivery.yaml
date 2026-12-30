@@ -1,0 +1,149 @@
+# CMS SHO 21-007 pp. 2 and 18. Do not extend a different pregnancy or a CHIP award.
+- name: Arkansas protects an existing award after an income change within the initial period.
+  period: 2026
+  input:
+    people:
+      applicant_1:
+        age: 30
+        medicaid_pregnancy_group_at_delivery: true
+        is_pregnant: false
+        count_days_postpartum: 30
+        medicaid_income_level: 4.5
+      applicant_2:
+        age: 30
+        medicaid_pregnancy_group_at_delivery: false
+        is_pregnant: false
+        count_days_postpartum: 30
+        medicaid_income_level: 4.5
+      applicant_3:
+        age: 30
+        medicaid_pregnancy_group_at_delivery: true
+        is_pregnant: false
+        count_days_postpartum: 100
+        medicaid_income_level: 4.5
+      applicant_4:
+        age: 30
+        medicaid_pregnancy_group_at_delivery: true
+        is_pregnant: true
+        count_days_postpartum: 30
+        medicaid_income_level: 4.5
+    households:
+      home_1:
+        members:
+        - applicant_1
+        state_code: AR
+      home_2:
+        members:
+        - applicant_2
+        state_code: AR
+      home_3:
+        members:
+        - applicant_3
+        state_code: AR
+      home_4:
+        members:
+        - applicant_4
+        state_code: AR
+    tax_units:
+      unit_1:
+        members:
+        - applicant_1
+      unit_2:
+        members:
+        - applicant_2
+      unit_3:
+        members:
+        - applicant_3
+      unit_4:
+        members:
+        - applicant_4
+  output:
+    is_pregnant_for_medicaid:
+    - true
+    - false
+    - false
+    - false
+- name: A continuing California pregnancy-group enrollee keeps the extension across the year.
+  period: 2026
+  input:
+    people:
+      applicant_1:
+        medicaid_category:
+          2025: PREGNANT
+        medicaid_enrolled:
+          2025: true
+        is_pregnant: false
+        age: 30
+        count_days_postpartum: 100
+        medicaid_income_level: 4.5
+      applicant_2:
+        medicaid_category:
+          2025: ADULT
+        medicaid_enrolled:
+          2025: true
+        is_pregnant: false
+        age: 30
+        count_days_postpartum: 100
+        medicaid_income_level: 4.5
+      applicant_3:
+        medicaid_category:
+          2025: PREGNANT
+        medicaid_enrolled:
+          2025: false
+        is_pregnant: false
+        age: 30
+        count_days_postpartum: 100
+        medicaid_income_level: 4.5
+    households:
+      home_1:
+        members:
+        - applicant_1
+        state_code:
+          2025: CA
+          2026: CA
+      home_2:
+        members:
+        - applicant_2
+        state_code:
+          2025: CA
+          2026: CA
+      home_3:
+        members:
+        - applicant_3
+        state_code:
+          2025: CA
+          2026: CA
+    tax_units:
+      unit_1:
+        members:
+        - applicant_1
+      unit_2:
+        members:
+        - applicant_2
+      unit_3:
+        members:
+        - applicant_3
+  output:
+    medicaid_pregnancy_group_at_delivery:
+    - true
+    - false
+    - false
+    is_pregnant_for_medicaid:
+    - true
+    - false
+    - false
+- name: Do not transfer a previous state award on moving to Iowa.
+  period: 2026
+  input:
+    state_code:
+      2025: IL
+      2026: IA
+    medicaid_category:
+      2025: PREGNANT
+    medicaid_enrolled:
+      2025: true
+    count_days_postpartum: 30
+    medicaid_income_level: 4.5
+  output:
+    medicaid_pregnancy_group_at_delivery: false
+    is_pregnant_for_medicaid: false

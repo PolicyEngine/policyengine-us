@@ -1,0 +1,47 @@
+- name: Case 1, North Dakota offsets insurance against five percent of gross income.
+  period: 2026
+  input:
+    state_code: ND
+    age: 10
+    is_ssi_disabled: true
+    medicaid_child_buy_in_income: {2026-06: 3_000, 2026-07: 3_000}
+    medicaid_child_buy_in_gross_income: {2026-06: 4_000, 2026-07: 4_000}
+    medicaid_child_buy_in_insurance_offset: {2026-06: 55, 2026-07: 55}
+    medicaid_child_buy_in_premium_exempt: {2026-07: true}
+  output:
+    medicaid_child_buy_in_premium: {2026-06: 145, 2026-07: 0}
+
+- name: Case 2, Louisiana reduces premiums for other creditable coverage.
+  period: 2026
+  input:
+    state_code: LA
+    age: 10
+    is_ssi_disabled: true
+    medicaid_child_buy_in_gross_income: {2026-05: 2_660, 2026-06: 3_325, 2026-07: 3_326, 2026-08: 3_991}
+    medicaid_child_buy_in_insured: {2026-06: true}
+  output:
+    medicaid_child_buy_in_premium: {2026-05: 0, 2026-06: 12, 2026-07: 35, 2026-08: 0}
+
+- name: Case 3, Texas distinguishes full premiums, state-paid HIPP and other employer coverage.
+  period: 2026
+  input:
+    state_code: TX
+    age: 10
+    is_ssi_disabled: true
+    medicaid_child_buy_in_gross_income: {2026-05: 3_000, 2026-06: 3_000, 2026-07: 3_000}
+    medicaid_child_buy_in_insured: {2026-06: true, 2026-07: true}
+    medicaid_child_buy_in_hipp: {2026-06: true}
+  output:
+    medicaid_child_buy_in_premium: {2026-05: 180, 2026-06: 50, 2026-07: 0}
+
+- name: Case 4, Colorado waives premiums through determination and respects remaining cost sharing.
+  period: 2026
+  input:
+    state_code: CO
+    age: 10
+    is_ssi_disabled: true
+    medicaid_child_buy_in_determination_month: 5
+    medicaid_child_buy_in_income: {2026-05: 2_000, 2026-06: 2_000, 2026-07: 3_000, 2026-08: 3_500}
+    medicaid_child_buy_in_cost_share_remaining: {2026-08: 20}
+  output:
+    medicaid_child_buy_in_premium: {2026-05: 0, 2026-06: 70, 2026-07: 90, 2026-08: 20}

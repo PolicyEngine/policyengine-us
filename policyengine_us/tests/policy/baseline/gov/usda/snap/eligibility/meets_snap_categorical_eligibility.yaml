@@ -131,6 +131,31 @@
   output:
     meets_snap_categorical_eligibility: true
 
+- name: SNAP recognizes an authorized Pennsylvania TANF grant below the payment minimum.
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income_before_lsr: {2026: 12_156}, ssi: 0}
+      child: {age: {2026: 4}, ssi: 0}
+    spm_units:
+      enrolled:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        receives_tanf: false
+        is_tanf_non_cash_eligible: false
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: PA}
+        county: {2026: PHILADELPHIA_COUNTY_PA}
+  output:
+    # $12,156 / 12 / 2 - $200 = $306.50 in countable income.
+    # The $316 allowance leaves $9.50. Enrollment confers SNAP
+    # categorical eligibility even though the cash grant is withheld.
+    pa_tanf_eligible: true
+    pa_tanf: 0
+    meets_snap_categorical_eligibility: true
+
 # Removing broad-based categorical eligibility, as USDA's proposed rule
 # (91 FR 72454, November 10, 2026) would, leaves [ssi, tanf] in the list.
 # January 2026 uses FY2026 standards: the federal gross limit for three people
@@ -300,3 +325,260 @@
         state_code: TN
   output:
     meets_snap_categorical_eligibility: true
+
+- name: A Georgia work sanction bars categorical eligibility only for the head's unit
+  period: 2026-01
+  input:
+    people:
+      sanctioned_head:
+        age: 45
+        is_household_head: true
+        is_snap_work_registration_noncompliant: true
+      spouse: {age: 65, social_security_retirement: 32_400, pre_subsidy_rent: 18_000}
+      child: {age: 14}
+      sanctioned_spouse: {age: 45, is_snap_work_registration_noncompliant: true}
+      head:
+        age: 65
+        is_household_head: true
+        social_security_retirement: 32_400
+        pre_subsidy_rent: 18_000
+      other_child: {age: 14}
+    tax_units:
+      first: {members: [sanctioned_head, spouse, child]}
+      second: {members: [sanctioned_spouse, head, other_child]}
+    spm_units:
+      first: {members: [sanctioned_head, spouse, child], snap_assets: 6_000}
+      second: {members: [sanctioned_spouse, head, other_child], snap_assets: 6_000}
+    households:
+      first: {members: [sanctioned_head, spouse, child], state_code: GA}
+      second: {members: [sanctioned_spouse, head, other_child], state_code: GA}
+  output:
+    meets_snap_asset_test: [false, false]
+    meets_snap_categorical_eligibility: [false, true]
+    snap: [0, 24]
+
+# A member sanctioned under the general work requirements leaves the SNAP unit
+# while their income still counts in full. Each unit below has one sanctioned
+# adult without income and one adult earning $24,000 a year, so it has one
+# SNAP member and $2,000 of monthly gross income.
+# January 2026 uses the 2025 poverty guideline of $15,650 for one person.
+# Pennsylvania confers broad-based categorical eligibility up to 200% of it
+# ($2,608.33 a month, unrounded) with no asset or net income test. The federal
+# gross limit for one person is $1,696 (130% of the guideline, rounded up).
+- name: A Pennsylvania work sanction bars categorical eligibility only for the head's unit.
+  period: 2026-01
+  input:
+    people:
+      # First unit: the head is sanctioned. At 45, not disabled, not working,
+      # and with no child under six or incapacitated member in the unit, the
+      # head has no exemption from the general work requirements.
+      person1:
+        age: 45
+        is_household_head: true
+        is_snap_work_registration_noncompliant: true
+        employment_income_before_lsr: 0
+      # $24,000 / 52 = $461.54 a week, above 30 hours at the $7.25 federal
+      # minimum wage ($217.50), so the earner is exempt from work registration
+      # and from the time limit for adults without dependents.
+      person2:
+        age: 43
+        is_household_head: false
+        is_snap_work_registration_noncompliant: false
+        employment_income_before_lsr: 24_000
+      # Second unit: the same couple, but the earner is the head.
+      person3:
+        age: 45
+        is_household_head: false
+        is_snap_work_registration_noncompliant: true
+        employment_income_before_lsr: 0
+      person4:
+        age: 43
+        is_household_head: true
+        is_snap_work_registration_noncompliant: false
+        employment_income_before_lsr: 24_000
+    families:
+      family1: {members: [person1, person2]}
+      family2: {members: [person3, person4]}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3, person4]}
+    spm_units:
+      spm_unit1: {members: [person1, person2]}
+      spm_unit2: {members: [person3, person4]}
+    households:
+      household1: {members: [person1, person2], state_code: PA}
+      household2: {members: [person3, person4], state_code: PA}
+  output:
+    # Only the two sanctioned members fail the general work requirements.
+    meets_snap_general_work_requirements: [false, true, false, true]
+    # Each unit of two loses its sanctioned member.
+    snap_unit_size: [1, 1]
+    # $2,000 is within $2,608.33.
+    is_tanf_non_cash_eligible: [true, true]
+    # The first unit's head is its sanctioned member; the second unit's head
+    # is the earner.
+    meets_snap_categorical_eligibility: [false, true]
+    # $2,000 is above $1,696, so each unit depends on categorical eligibility.
+    meets_snap_gross_income_test: [false, false]
+    is_snap_eligible: [false, true]
+
+- name: A Kansas TANF family whose $9 payment is withheld stays categorically eligible
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_600}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # KEESM 2510(1): TANF withheld "because the benefit is less than $10" counts.
+    # 309 - 3,600 / 12 = 9.
+    ks_tanf: 0
+    tanf: {2026: 0}
+    is_tanf_non_cash_eligible: false
+    meets_snap_categorical_eligibility: true
+
+- name: A Kansas family that does not take up TANF is not categorically eligible
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_600}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: {2026: false}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    meets_snap_categorical_eligibility: false
+
+- name: An outsider must receive SSI for withheld Kansas TANF to cover everyone
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: true}}
+      child: {age: {2026: 7}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: true}}
+      other: {age: {2026: 35}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: false}}
+    spm_units:
+      family:
+        members: [parent, child, other]
+        tanf: {2026: 0}
+        receives_tanf: {2026-02: false}
+        is_tanf_non_cash_eligible: {2026-02: false}
+        ks_tanf_payment_withheld: {2026-02: true}
+    households:
+      home: {members: [parent, child, other], state_code: {2026: KS}}
+    axes:
+      - - name: ssi
+          index: 2
+          period: 2026-02
+          min: 0
+          max: 100
+          count: 2
+  output:
+    # 7 CFR 273.2(j)(2)(i) requires every member to receive assistance or SSI.
+    meets_snap_categorical_eligibility: [false, true]
+
+- name: Paid Kansas TANF covers the SNAP household only if the nonmember gets SSI
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: true}}
+      child: {age: {2026: 7}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: true}}
+      other: {age: {2026: 35}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: false}}
+    spm_units:
+      family:
+        members: [parent, child, other]
+        tanf: {2026: 1_200}
+        receives_tanf: {2026-02: false}
+        is_tanf_non_cash_eligible: {2026-02: false}
+        ks_tanf_payment_withheld: {2026-02: false}
+    households:
+      home: {members: [parent, child, other], state_code: {2026: KS}}
+    axes:
+      - - name: ssi
+          index: 2
+          period: 2026-02
+          min: 0
+          max: 100
+          count: 2
+  output:
+    # KEESM 2510(1) and 7 CFR 273.2(j)(2)(i) require coverage of every member.
+    meets_snap_categorical_eligibility: [false, true]
+
+- name: Reported Kansas TANF covers the SNAP household only if the nonmember gets SSI
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 30}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: true}}
+      child: {age: {2026: 7}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: true}}
+      other: {age: {2026: 35}, ks_tanf_is_monthly_assistance_unit_member: {2026-02: false}}
+    spm_units:
+      family:
+        members: [parent, child, other]
+        tanf: {2026: 0}
+        receives_tanf: {2026-02: true}
+        is_tanf_non_cash_eligible: {2026-02: false}
+        ks_tanf_payment_withheld: {2026-02: false}
+    households:
+      home: {members: [parent, child, other], state_code: {2026: KS}}
+    axes:
+      - - name: ssi
+          index: 2
+          period: 2026-02
+          min: 0
+          max: 100
+          count: 2
+  output:
+    # KEESM 2510(1) and 7 CFR 273.2(j)(2)(i) require coverage of every member.
+    meets_snap_categorical_eligibility: [false, true]
+
+- name: A parent excluded from SNAP does not block a paid or withheld Kansas grant
+  period: 2026-06
+  input:
+    people:
+      parent1:
+        age: {2026: 32}
+        immigration_status_str: {2026: UNDOCUMENTED}
+        is_tax_unit_head: {2026: true}
+      child11:
+        age: {2026: 8}
+        immigration_status_str: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+      parent2:
+        age: {2026: 32}
+        immigration_status_str: {2026: UNDOCUMENTED}
+        is_tax_unit_head: {2026: true}
+        employment_income_before_lsr: {2026: 1900}
+      child12:
+        age: {2026: 8}
+        immigration_status_str: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+    spm_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+    households:
+      family1: {members: [parent1, child11], state_code: {2026: KS}, county: {2026: ALLEN_COUNTY_KS}}
+      family2: {members: [parent2, child12], state_code: {2026: KS}, county: {2026: ALLEN_COUNTY_KS}}
+  output:
+    ks_tanf: [168, 0]
+    ks_tanf_payment_withheld: [false, true]
+    meets_snap_categorical_eligibility: [true, true]

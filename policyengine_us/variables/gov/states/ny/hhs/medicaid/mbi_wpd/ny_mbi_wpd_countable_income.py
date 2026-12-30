@@ -1,26 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.hhs.medicaid.mbi_wpd._ny_mbi_wpd_budget import (
+    budget_income,
+    work_expenses,
     net_income,
     spouse_income,
     ssi_related,
 )
-
-
-def _student_exclusion(person, period, parameters):
-    p = parameters(
-        period
-    ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
-    student = person("is_full_time_student", period.this_year) & (
-        person("age", period.this_year) < p.age_limit
-    )
-    if not student.any():
-        return np.zeros(person.count)
-    prior = sum(
-        np.clip(person("ny_mbi_wpd_earned_income", period.offset(-i)), 0, p.amount)
-        for i in range(1, period.start.month)
-    )
-    earned = person("ny_mbi_wpd_earned_income", period)
-    return where(student, min_(np.clip(earned, 0, p.amount), max_(p.cap - prior, 0)), 0)
 
 
 class ny_mbi_wpd_countable_income(Variable):
@@ -31,14 +16,20 @@ class ny_mbi_wpd_countable_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.NY
     reference = (
-        # PDF pages 130,135-138,145,154-159
-        "https://www.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=130",
+        # PDF pages 17,126,130,135-138,145,154-159
+        "https://www.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=17",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500820510",
         "https://healthweb-back.health.ny.gov/health_care/medicaid/program/buy_in/docs/working_people_with_disabilities.pdf#page=6",
     )
 
     def formula(person, period, parameters):
-        exclusions = parameters(period).gov.ssa.ssi.income.exclusions
-        couple, index, spouse_earned, spouse_unearned = spouse_income(person, period)
+        gov = parameters(period).gov
+        p = gov.states.ny.hhs.medicaid.mbi_wpd
+        exclusions = gov.ssa.ssi.income.exclusions
+        earned, unearned = budget_income(person, period, parameters)
+        couple, index, spouse_earned, spouse_unearned = spouse_income(
+            person, period, earned, unearned
+        )
         joint = couple & ssi_related(person, period)[index]
 
         def combine(values, include):
@@ -46,26 +37,13 @@ class ny_mbi_wpd_countable_income(Variable):
 
         # A single general and earned disregard apply to the combined
         # budget. Each SSI-related worker can have their own work expenses.
-        student = _student_exclusion(person, period, parameters)
-        earned = max_(person("ny_mbi_wpd_earned_income", period) - student, 0)
-        earned = earned + max_(spouse_earned - where(joint, student[index], 0), 0)
+        earned = earned + spouse_earned
         unearned = (
-            add(
-                person,
-                period,
-                ["ssi_unearned_income", "ny_mbi_wpd_income_from_parents"],
-            )
+            unearned
             + spouse_unearned
+            + person("ny_mbi_wpd_income_from_parents", period)
         )
-        blind = person("is_blind", period.this_year)
-        impairment_cost = where(
-            blind,
-            0,
-            max_(person("medicaid_ltss_impairment_related_work_expenses", period), 0),
-        )
-        blind_cost = where(
-            blind, max_(person("medicaid_ltss_blind_work_expenses", period), 0), 0
-        )
+        impairment_cost, blind_cost = work_expenses(person, period)
         budget = net_income(
             earned,
             unearned,
@@ -76,7 +54,7 @@ class ny_mbi_wpd_countable_income(Variable):
         premiums = person("medicaid_eligibility_health_insurance_premiums", period)
         approved = max_(person("ny_mbi_wpd_pass_income", period), 0)
         child_support = where(
-            person("is_child", period.this_year),
+            person("age_in_month", period) < p.child_age_limit,
             person("child_support_received", period) * exclusions.child_support_share,
             0,
         )

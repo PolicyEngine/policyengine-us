@@ -1607,7 +1607,7 @@
     is_medically_needy_for_medicaid: [true, false, false]
 
 # Threshold edge. Connecticut counts interest as unearned income (UPM 5050.21 A.1).
-# 20,400 - 240 - 10,140 = 10,020 would equal the limit of 12 x 835. The $48 of
+# 20,400 - 6,744 - 3,636 = 10,020 would equal the limit of 12 x 835. The $48 of
 # interest makes it 10,068, above the limit.
 - name: Case 55, interest puts a Connecticut senior over the medically needy income limit.
   period: 2026
@@ -1616,12 +1616,12 @@
     age: 70
     social_security_retirement: 20_400
     taxable_interest_income: 48
-    other_medical_expenses: 10_140
+    other_medical_expenses: 3_636
     takes_up_medicare_if_eligible: false
     state_code: CT
   output:
     medicaid_medically_needy_income_limit: 10_020
-    medicaid_medically_needy_ssi_countable_income_monthly: 20_208
+    medicaid_medically_needy_ssi_countable_income_monthly: 13_704
     is_medically_needy_for_medicaid: false
 
 # Case 53's couple, with $80 of interest on the spouse's savings. The SSI
@@ -1796,6 +1796,443 @@
     # countable income after medical expenses (2 x ($15,000 - $8,460)).
     is_medically_needy_for_medicaid: [true, true]
 
+- name: Virginia spenddown counts the parent of a married disabled 17-year-old.
+  period: 2025
+  input: &va_married_disabled_child
+    people:
+      mother: &va_spenddown_mother
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        employment_income_before_lsr: 72_000
+      daughter: &va_spenddown_daughter
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+      husband: &va_spenddown_husband {person_id: 3, age: 18}
+    tax_units:
+      family: {members: [mother, daughter, husband]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      couple: {members: [daughter, husband]}
+    households:
+      home: {members: [mother, daughter, husband], state_code: VA}
+  output:
+    # ($6,000 - $85) / 2 - $967 = $1,990.50 deemed. Less $20, count
+    # $1,970.50 per month, above the spenddown limit with no expenses.
+    is_medically_needy_for_medicaid: [false, false, false]
+
+- name: Virginia spenddown counts the parent of a married disabled 19-year-old.
+  period: 2025
+  input:
+    <<: *va_married_disabled_child
+    people:
+      mother: *va_spenddown_mother
+      daughter:
+        <<: *va_spenddown_daughter
+        age: 19
+      husband: *va_spenddown_husband
+  output:
+    # The same $1,970.50 per month still counts before age 21.
+    is_medically_needy_for_medicaid: [false, false, false]
+
+- name: Virginia spenddown uses a disabled child's supplied monthly SSI budgets.
+  period: 2025
+  input:
+    age: 19
+    is_ssi_disabled: true
+    is_adult_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    ssi_countable_income_monthly: 12_000
+    state_code: VA
+  output:
+    # $1,000 a month exceeds the $493 individual limit.
+    medicaid_medically_needy_ssi_countable_income_monthly: 12_000
+    is_medically_needy_for_medicaid: false
+
+- name: Virginia spenddown counts a 19-year-old's parental resources at the limit.
+  period: 2025
+  input: &va_child_resources
+    people:
+      mother: &va_resource_parent
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        va_medicaid_parent_eligible: false
+        ssi_countable_resources: 4_000
+      daughter: &va_resource_child
+        person_id: 2
+        parent_1_id: 1
+        age: 19
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        is_adult_for_medicaid: false
+        is_ssi_recipient_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_resources: 0
+    tax_units:
+      family: {members: [mother, daughter]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      daughter_unit: {members: [daughter]}
+    households:
+      home: {members: [mother, daughter], state_code: VA}
+  output:
+    # M0530.301: $4,000 - $2,000 leaves exactly the $2,000 resource limit.
+    is_medically_needy_for_medicaid: [false, true]
+
+- name: Virginia spenddown counts a 19-year-old's parental resources one dollar over the limit.
+  period: 2025
+  input:
+    <<: *va_child_resources
+    people:
+      mother:
+        <<: *va_resource_parent
+        ssi_countable_resources: 4_001
+      daughter: *va_resource_child
+  output:
+    # $4,001 - $2,000 = $2,001, above the $2,000 individual limit.
+    is_medically_needy_for_medicaid: [false, false]
+
+- name: Virginia spenddown excludes a stepparent's resources for a disabled minor.
+  period: 2025
+  input:
+    people:
+      mother: *va_resource_parent
+      daughter:
+        <<: *va_resource_child
+        age: 17
+        is_older_child_for_medicaid: false
+      stepfather:
+        person_id: 3
+        age: 45
+        is_tax_unit_spouse: true
+        ssi_countable_resources: 4_001
+    tax_units:
+      family: {members: [mother, daughter, stepfather]}
+    marital_units:
+      parents: {members: [mother, stepfather]}
+      daughter_unit: {members: [daughter]}
+    households:
+      home: {members: [mother, daughter, stepfather], state_code: VA}
+  output:
+    # Only the mother's resources count. $4,000 - $2,000 = $2,000.
+    is_medically_needy_for_medicaid: [false, true, false]
+
+- name: Virginia keeps a supplied zero in January and deems the parent's income in February.
+  period: 2025
+  input:
+    <<: *va_child_resources
+    people:
+      mother:
+        <<: *va_resource_parent
+        ssi_earned_income: 48_000
+      daughter:
+        <<: *va_resource_child
+        ssi_countable_income_monthly:
+          2025-01: 0
+  output:
+    # ($4,000 - $85) / 2 - $967 = $990.50. Count $970.50 after $20.
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2025-01: [0, 0]
+      2025-02: [0, 970.50]
+
+- name: Virginia redistributes parental resources after a disabled sibling fails the resource test.
+  period: 2025
+  input:
+    people:
+      mother:
+        <<: *va_resource_parent
+        ssi_countable_resources: 4_001
+      daughter: *va_resource_child
+      son:
+        <<: *va_resource_child
+        person_id: 3
+        age: 20
+        ssi_countable_resources: 1_000
+    tax_units:
+      family: {members: [mother, daughter, son]}
+    marital_units:
+      mother_unit: {members: [mother]}
+      daughter_unit: {members: [daughter]}
+      son_unit: {members: [son]}
+    households:
+      home: {members: [mother, daughter, son], state_code: VA}
+  output:
+    # M0530.301 B: ($4,001 - $2,000) / 2 + $1,000 = $2,000.50 for the son.
+    # The daughter then receives all $2,001 and also exceeds the limit.
+    is_medically_needy_for_medicaid: [false, false, false]
+
+- name: Virginia Medically Needy resource redistribution tests a married disabled child against the couple asset limit.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 45
+        ssi_resources_for_deeming: 6_600
+      married_child:
+        person_id: 2
+        parent_1_id: 1
+        age: 19
+        is_ssi_disabled: true
+        ssi_countable_resources: 0
+      spouse_of_child:
+        person_id: 3
+        age: 20
+        ssi_countable_resources: 0
+      unmarried_child:
+        person_id: 4
+        parent_1_id: 1
+        age: 15
+        is_ssi_disabled: true
+        ssi_countable_resources: 0
+    tax_units:
+      parent_unit: {members: [parent, unmarried_child]}
+      married_unit: {members: [married_child, spouse_of_child]}
+    marital_units:
+      parent_mu: {members: [parent]}
+      married_mu: {members: [married_child, spouse_of_child]}
+      unmarried_mu: {members: [unmarried_child]}
+    households:
+      home:
+        members: [parent, married_child, spouse_of_child, unmarried_child]
+        state_code: VA
+  output:
+    # Excess parental resources = $6,600 - $2,000 = $4,600.
+    # Pass 1 splits $2,300 each: unmarried_child fails ($2,300 > $2,000),
+    # married_child passes ($2,300 <= $3,000 couple limit).
+    # Pass 2 redistributes all $4,600 to married_child, who now fails ($4,600 > $3,000).
+    is_medically_needy_for_medicaid: [false, false, false, false]
+
+- name: Missouri Medically Needy spenddown excludes a stepparent's income under Missouri's parental deeming budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        ssi_unearned_income: 0
+      stepparent:
+        person_id: 2
+        age: 36
+        is_tax_unit_spouse: true
+        ssi_unearned_income: 5_000 * 12
+      child:
+        person_id: 3
+        parent_1_id: 1
+        age: 10
+        is_ssi_disabled: true
+    tax_units:
+      family: {members: [parent, stepparent, child]}
+    marital_units:
+      couple: {members: [parent, stepparent]}
+      child_unit: {members: [child]}
+    households:
+      home: {members: [parent, stepparent, child], state_code: MO}
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2026-01: [0, 0, 0]
+
+# 42 CFR 435.602(a)(2)(iii): "When a couple ceases to live together, the agency
+# must count only the income of the individual spouse". 55 Pa. Code Chapter 178,
+# Appendix A: "One person…$2,400".
+- name: Pennsylvania tests spouses split by a care home one by one for the medically needy group
+  period: 2026
+  input:
+    people:
+      # 400 - 20 = 380 <= 425. Savings above 2,000 end the supplement.
+      resident_1: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_300, pa_ssp_care_home: PERSONAL_CARE}
+      # The spouse at home keeps Medicaid: 1,300 - 20 = 1,280 <= 1,330.
+      home_1: {age: 70, taxable_private_pension_income: 15_600}
+      resident_2: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_000.01, pa_ssp_care_home: PERSONAL_CARE}
+      home_2: {age: 70, taxable_private_pension_income: 15_600}
+      resident_3: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_400.00, pa_ssp_care_home: PERSONAL_CARE}
+      home_3: {age: 70, taxable_private_pension_income: 15_600}
+      resident_4: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_400.01, pa_ssp_care_home: PERSONAL_CARE}
+      home_4: {age: 70, taxable_private_pension_income: 15_600}
+      # 1,750 - 20 - 1,500 = 230 <= 425. The other spouse: 980 < 1,633.30.
+      patient: {age: 70, taxable_private_pension_income: 21_000, other_medical_expenses: 18_000, pa_ssp_care_home: PERSONAL_CARE}
+      patient_spouse: {age: 70, taxable_private_pension_income: 12_000, pa_ssp_care_home: PERSONAL_CARE}
+      # The savings can also belong to the spouse at home: 380 <= 425.
+      resident_5: {age: 70, taxable_private_pension_income: 15_600, pa_ssp_care_home: PERSONAL_CARE}
+      home_5: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_300}
+    marital_units:
+      m1: {members: [resident_1, home_1]}
+      m2: {members: [resident_2, home_2]}
+      m3: {members: [resident_3, home_3]}
+      m4: {members: [resident_4, home_4]}
+      m5: {members: [patient, patient_spouse]}
+      m6: {members: [resident_5, home_5]}
+    tax_units:
+      t1: {members: [resident_1, home_1]}
+      t2: {members: [resident_2, home_2]}
+      t3: {members: [resident_3, home_3]}
+      t4: {members: [resident_4, home_4]}
+      t5: {members: [patient, patient_spouse]}
+      t6: {members: [resident_5, home_5]}
+    households:
+      h1: {members: [resident_1, home_1], state_code: PA}
+      h2: {members: [resident_2, home_2], state_code: PA}
+      h3: {members: [resident_3, home_3], state_code: PA}
+      h4: {members: [resident_4, home_4], state_code: PA}
+      h5: {members: [patient, patient_spouse], state_code: PA}
+      h6: {members: [resident_5, home_5], state_code: PA}
+  output:
+    is_medically_needy_for_medicaid:
+      [true, false, true, false, true, false, false, false, true, false, false, true]
+    medicaid_category:
+      [
+        MEDICALLY_NEEDY, SENIOR_OR_DISABLED,
+        MEDICALLY_NEEDY, SENIOR_OR_DISABLED,
+        MEDICALLY_NEEDY, SENIOR_OR_DISABLED,
+        NONE, SENIOR_OR_DISABLED,
+        MEDICALLY_NEEDY, SSI_RECIPIENT,
+        SSI_RECIPIENT, MEDICALLY_NEEDY,
+      ]
+
+# MA Handbook 361.51: a cost "may be for someone other than a member of the
+# applicant/recipient group. The CAO must use the expense only if a member is held
+# legally responsible for payment." Here the costs that each spouse owes are entered.
+- name: Pennsylvania deducts one spouse's medical costs from both incomes only while the couple counts together
+  period: 2026
+  input:
+    people:
+      # At home together: 900 + 1,400 - 20 - 3,000 is below 442.
+      husband: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, medicaid_medically_needy_medical_expenses: 36_000}
+      wife: {age: 70, taxable_private_pension_income: 16_800, medicaid_medically_needy_medical_expenses: 0}
+      # Split by a care home: 880 < 1,633.30, and 1,380 is above 1,330 and 425.
+      resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, medicaid_medically_needy_medical_expenses: 36_000, pa_ssp_care_home: PERSONAL_CARE}
+      at_home: {age: 70, taxable_private_pension_income: 16_800, medicaid_medically_needy_medical_expenses: 0}
+      # The spouse at home with costs of her own: 1,380 - 1,000 = 380 <= 425.
+      other_resident: {age: 70, taxable_private_pension_income: 10_800, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: PERSONAL_CARE}
+      other_at_home: {age: 70, taxable_private_pension_income: 16_800, other_medical_expenses: 12_000, medicaid_medically_needy_medical_expenses: 12_000}
+      # The spouse at home is held responsible for the resident's costs.
+      treated: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: PERSONAL_CARE}
+      responsible: {age: 70, taxable_private_pension_income: 16_800, medicaid_medically_needy_medical_expenses: 36_000}
+    marital_units:
+      m1: {members: [husband, wife]}
+      m2: {members: [resident, at_home]}
+      m3: {members: [other_resident, other_at_home]}
+      m4: {members: [treated, responsible]}
+    tax_units:
+      t1: {members: [husband, wife]}
+      t2: {members: [resident, at_home]}
+      t3: {members: [other_resident, other_at_home]}
+      t4: {members: [treated, responsible]}
+    households:
+      h1: {members: [husband, wife], state_code: PA}
+      h2: {members: [resident, at_home], state_code: PA}
+      h3: {members: [other_resident, other_at_home], state_code: PA}
+      h4: {members: [treated, responsible], state_code: PA}
+  output:
+    medicaid_category: [MEDICALLY_NEEDY, MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT, MEDICALLY_NEEDY]
+
+# The same families without that entry. Nothing says whether the spouse at home
+# is held responsible, so the couple's result stays where those costs decide.
+- name: Pennsylvania keeps the couple test where only the other spouse's medical costs decide
+  period: 2026
+  input:
+    people:
+      resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, pa_ssp_care_home: PERSONAL_CARE}
+      at_home: {age: 70, taxable_private_pension_income: 16_800}
+      # 880 + 1,380 - 1,800 = 460 is above the couple's 442.
+      low_costs_resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 21_600, pa_ssp_care_home: PERSONAL_CARE}
+      low_costs_at_home: {age: 70, taxable_private_pension_income: 16_800}
+      # Savings above 2,400 are too much for one person, whoever owes the costs.
+      savings_resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, pa_ssp_care_home: PERSONAL_CARE}
+      savings_at_home: {age: 70, taxable_private_pension_income: 16_800, bank_account_assets: 2_500}
+      # 1,680 - 1,250 = 430 is within the couple's 442 but above one person's 425.
+      income_resident: {age: 70, other_medical_expenses: 15_000, pa_ssp_care_home: PERSONAL_CARE}
+      income_at_home: {age: 70, taxable_private_pension_income: 20_400}
+    marital_units:
+      m1: {members: [resident, at_home]}
+      m2: {members: [low_costs_resident, low_costs_at_home]}
+      m3: {members: [savings_resident, savings_at_home]}
+      m4: {members: [income_resident, income_at_home]}
+    tax_units:
+      t1: {members: [resident, at_home]}
+      t2: {members: [low_costs_resident, low_costs_at_home]}
+      t3: {members: [savings_resident, savings_at_home]}
+      t4: {members: [income_resident, income_at_home]}
+    households:
+      h1: {members: [resident, at_home], state_code: PA}
+      h2: {members: [low_costs_resident, low_costs_at_home], state_code: PA}
+      h3: {members: [savings_resident, savings_at_home], state_code: PA}
+      h4: {members: [income_resident, income_at_home], state_code: PA}
+  output:
+    medicaid_category: [SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT, NONE, SSI_RECIPIENT, NONE]
+
+# Here the couple's supplement or Healthy Horizons limit takes the spouse who has no
+# costs, and the couple's medically needy limit doesn't. Nobody entered who owes them.
+- name: Pennsylvania keeps the couple's result in other groups where only the other spouse's medical costs decide
+  period: 2026
+  input:
+    people:
+      # Alone 1,780 - 1,400 = 380 <= 425 only if this spouse owes the costs. The
+      # couple: 2,080 is below the supplement's 1,491 + (1,347.40 + 33.30) / 2 = 2,181.35.
+      supplement_payer: {age: 70, taxable_private_pension_income: 21_600, pa_ssp_care_home: DOMICILIARY_CARE}
+      supplement_patient: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800}
+      # In a personal care home the supplement counts each spouse alone, so the couple
+      # has no result to keep: 1,780 > 1,633.30 and 1,780 + 280 - 1,400 = 660 > 442.
+      personal_care_payer: {age: 70, taxable_private_pension_income: 21_600, pa_ssp_care_home: PERSONAL_CARE}
+      personal_care_patient: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, pa_ssp_care_home: PERSONAL_CARE}
+      # Wages of 3,100 a month: (3,100 - 85) / 2 = 1,507.50. Gross wages are above
+      # the supplement group's 3 * 994 = 2,982. The couple is within 1,803.33.
+      horizons_payer: {age: 70, employment_income: 37_200}
+      horizons_patient: {age: 70, other_medical_expenses: 13_200, pa_ssp_care_home: PERSONAL_CARE}
+      # Wages of 3,800 are above both limits, so the couple has no result to keep.
+      # The Medicare Savings Programs count this spouse alone, (3,800 - 85) / 2 =
+      # 1,857.50, so the Part B premium of 202.90 is the spouse's own cost. Alone
+      # 1,857.50 - 202.90 - 1,300 = 354.60 <= 425 only if this spouse owes the
+      # other's costs. The couple: 2,037.50 - 202.90 - 1,300 = 534.60 > 442.
+      gross_payer: {age: 70, employment_income: 45_600}
+      gross_patient: {age: 70, taxable_private_pension_income: 2_400, other_medical_expenses: 15_600, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [supplement_payer, supplement_patient]}
+      m2: {members: [personal_care_payer, personal_care_patient]}
+      m3: {members: [horizons_payer, horizons_patient]}
+      m4: {members: [gross_payer, gross_patient]}
+    tax_units:
+      t1: {members: [supplement_payer, supplement_patient]}
+      t2: {members: [personal_care_payer, personal_care_patient]}
+      t3: {members: [horizons_payer, horizons_patient]}
+      t4: {members: [gross_payer, gross_patient]}
+    households:
+      h1: {members: [supplement_payer, supplement_patient], state_code: PA}
+      h2: {members: [personal_care_payer, personal_care_patient], state_code: PA}
+      h3: {members: [horizons_payer, horizons_patient], state_code: PA}
+      h4: {members: [gross_payer, gross_patient], state_code: PA}
+  output:
+    medicaid_category: [MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT]
+
+- name: Pennsylvania follows the entry of who owes the other spouse's medical costs
+  period: 2026
+  input:
+    people:
+      # The first family of the case above. Here only the patient owes the costs.
+      payer_1: {age: 70, taxable_private_pension_income: 21_600, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: DOMICILIARY_CARE}
+      patient_1: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, medicaid_medically_needy_medical_expenses: 16_800}
+      # The second family. The other spouse is held responsible: 1,780 - 1,400 = 380.
+      payer_2: {age: 70, taxable_private_pension_income: 21_600, medicaid_medically_needy_medical_expenses: 16_800, pa_ssp_care_home: PERSONAL_CARE}
+      patient_2: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [payer_1, patient_1]}
+      m2: {members: [payer_2, patient_2]}
+    tax_units:
+      t1: {members: [payer_1, patient_1]}
+      t2: {members: [payer_2, patient_2]}
+    households:
+      h1: {members: [payer_1, patient_1], state_code: PA}
+      h2: {members: [payer_2, patient_2], state_code: PA}
+  output:
+    medicaid_category: [NONE, SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT]
+
 # Florida Appendix A-7. The parent and child each have a two-person
 # filing unit. A single verified family bill can meet both shares in May.
 - name: Florida family qualifies in the month the share is met without an SSI disability.
@@ -1849,6 +2286,156 @@
     is_medically_needy_for_medicaid: false
     medicaid_medically_needy_coverage_months: 0
 
+- name: A Florida adult keeps annual age when only another household reports monthly age.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 30
+        employment_income_before_lsr: 72_000
+        medicaid_family_medically_needy_expenses: {2026-10: 7_000}
+        medicaid_cost_if_enrolled: 12_000
+      other:
+        age: 40
+        monthly_age: {2026-10: 40}
+        employment_income_before_lsr: 72_000
+    households:
+      one: {members: [adult], state_code: FL}
+      two: {members: [other], state_code: FL}
+    tax_units:
+      one: {members: [adult]}
+      two: {members: [other]}
+    spm_units:
+      one: {members: [adult]}
+      two: {members: [other]}
+    families:
+      one: {members: [adult]}
+      two: {members: [other]}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [other]}
+  output:
+    people:
+      adult:
+        age_in_month: {2026-10: 30}
+        medicaid_medically_needy_coverage_months: 0
+        medicaid_enrolled: false
+        medicaid: 0
+
+- name: An omitted Florida income uses annual MAGI when another household reports zero.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income_before_lsr: 72_000
+        medicaid_cost_if_enrolled: 12_000
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+      other:
+        age: 40
+        medicaid_household_income_monthly: {2026-10: 0}
+        employment_income_before_lsr: 72_000
+    households:
+      one: {members: [parent, child], state_code: FL}
+      two: {members: [other], state_code: FL}
+    tax_units:
+      one: {members: [parent, child]}
+      two: {members: [other]}
+    spm_units:
+      one: {members: [parent, child]}
+      two: {members: [other]}
+    families:
+      one: {members: [parent, child]}
+      two: {members: [other]}
+    marital_units:
+      one: {members: [parent]}
+      child: {members: [child]}
+      two: {members: [other]}
+  output:
+    people:
+      parent:
+        medicaid_household_income: 72_000
+        fl_medicaid_family_medically_needy_share_of_cost: {2026-10: 5_613}
+        medicaid_medically_needy_coverage_months: 0
+        medicaid_enrolled: false
+        medicaid: 0
+      other:
+        fl_medicaid_family_medically_needy_share_of_cost: {2026-10: 0}
+
+- name: Full-year transitional coverage takes priority over a single Florida spenddown bill.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income_before_lsr: 39_000
+        medicaid_cost_if_enrolled: 12_000
+        medicaid_transitional_coverage_months: 12
+        medicaid_family_medically_needy_expenses: {2026-10: 3_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      parent:
+        is_transitional_for_medicaid: true
+        medicaid_medically_needy_coverage_months: 0
+        medicaid_enrolled: true
+        medicaid: 12_000
+
+- name: Florida excludes a noncustodial tax claimant living apart from the child.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income_before_lsr: 72_000
+        medicaid_cost_if_enrolled: 12_000
+        medicaid_family_medically_needy_expenses: {2026-10: 7_000}
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        is_tax_unit_dependent: true
+        medicaid_tax_dependent_exception_non_custodial_parent: true
+        medicaid_claiming_tax_unit_id: 11
+      custodian:
+        age: 36
+        person_id: 3
+        is_tax_unit_head: true
+        employment_income_before_lsr: 45_000
+    households:
+      one: {members: [claimant], state_code: FL}
+      two: {members: [custodian, child], state_code: FL}
+    tax_units:
+      one: {members: [claimant, child], tax_unit_id: 11}
+      two: {members: [custodian], tax_unit_id: 22}
+    spm_units:
+      one: {members: [claimant]}
+      two: {members: [custodian, child]}
+    families:
+      one: {members: [claimant]}
+      two: {members: [custodian, child]}
+    marital_units:
+      one: {members: [claimant]}
+      child: {members: [child]}
+      two: {members: [custodian]}
+  output:
+    people:
+      claimant:
+        medicaid_medically_needy_coverage_months: 0
+        medicaid_enrolled: false
+        medicaid: 0
+
 # Texas Works Handbook A-1359.1. At $36,000 for two, this teenager is
 # over the ordinary Medicaid limit but within the child CHIP limit.
 - name: Texas screens CHIP before granting family spenddown to a child.
@@ -1895,3 +2482,51 @@
     other_medical_expenses: 25_000
   output:
     medicaid_medically_needy_coverage_months: 0
+
+- name: Illinois allows the full $25 each month at the individual spenddown boundary.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: IL
+    social_security_retirement: 18_000
+    medicaid_medically_needy_medical_expenses: 1_740
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+  output:
+    # $18,000 - 12 x $25 - $1,740 = $15,960.
+    medicaid_medically_needy_ssi_countable_income_monthly: 17_700
+    medicaid_medically_needy_income_limit: 15_960
+    is_medically_needy_for_medicaid: true
+
+- name: Minnesota allows no SSI general exclusion at or just above the spenddown limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      equal:
+        age: 70
+        social_security_retirement: 18_000
+        medicaid_medically_needy_medical_expenses: 2_040
+        is_optional_senior_or_disabled_for_medicaid: false
+        is_ssi_recipient_for_medicaid: false
+      above:
+        age: 70
+        social_security_retirement: 18_000
+        medicaid_medically_needy_medical_expenses: 2_039
+        is_optional_senior_or_disabled_for_medicaid: false
+        is_ssi_recipient_for_medicaid: false
+    tax_units:
+      first: {members: [equal]}
+      second: {members: [above]}
+    marital_units:
+      first: {members: [equal]}
+      second: {members: [above]}
+    households:
+      first: {members: [equal], state_code: MN}
+      second: {members: [above], state_code: MN}
+  output:
+    # Minn. Stat. 256B.056 subd. 1b includes the disregard in the standard.
+    medicaid_medically_needy_ssi_countable_income_monthly: [18_000, 18_000]
+    medicaid_medically_needy_income_limit: [15_960, 15_960]
+    is_medically_needy_for_medicaid: [true, false]

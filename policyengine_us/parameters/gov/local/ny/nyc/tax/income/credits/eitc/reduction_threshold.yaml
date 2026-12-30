@@ -5,6 +5,8 @@ metadata:
   amount_unit: currency-USD
   label: NYC EITC reduction threshold
   reference:
+    - title: 2021 Instructions for Form IT-215, Worksheet C (a flat rate with no reduction)
+      href: https://www.tax.ny.gov/pdf/2021/inc/it215i_2021.pdf#page=4
     - title: NYC EITC Worksheet and Table
       href: https://www.tax.ny.gov/forms/current-forms/it/it215i.htm#nyc-eic-table
     - title: NYC Tax Code
@@ -19,36 +21,45 @@ brackets:
   - threshold:
       2022-01-01: 0
     amount:
+      2020-01-01: 0
       2022-01-01: 0
   - threshold:
       2022-01-01: 5_000
     amount:
+      2020-01-01: 0
       2022-01-01: 4_999
   - threshold:
       2022-01-01: 7_500
     amount:
+      2020-01-01: 0
       2022-01-01: 0
   - threshold:
       2022-01-01: 15_000
     amount:
+      2020-01-01: 0
       2022-01-01: 14_999
   - threshold:
       2022-01-01: 17_500
     amount:
+      2020-01-01: 0
       2022-01-01: 0
   - threshold:
       2022-01-01: 20_000
     amount:
+      2020-01-01: 0
       2022-01-01: 19_999
   - threshold:
       2022-01-01: 22_500
     amount:
+      2020-01-01: 0
       2022-01-01: 0
   - threshold:
       2022-01-01: 40_000
     amount:
+      2020-01-01: 0
       2022-01-01: 39_999
   - threshold:
       2022-01-01: 42_500
     amount:
+      2020-01-01: 0
       2022-01-01: 0

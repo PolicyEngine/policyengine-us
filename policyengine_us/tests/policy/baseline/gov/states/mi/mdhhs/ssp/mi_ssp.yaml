@@ -127,3 +127,29 @@
     # $21 / 2 = $10.50 per spouse, plus $14 for the individual = $35.
     mi_ssp_person: [10.5, 10.5, 14]
     mi_ssp: 35
+
+- name: May domiciliary care couple with no income receives the full supplement.
+  period: 2026-05
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+      person2:
+        age:
+          2026: 70
+        mi_ssp_living_arrangement: DOMICILIARY_CARE
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: MI
+  output:
+    # Michigan RFT 248, p. 2 sets the 2026 couple supplement at $671.
+    # Zero countable income leaves $671 / 2 = $335.50 per spouse.
+    mi_ssp_person: [335.50, 335.50]
+    mi_ssp: 671

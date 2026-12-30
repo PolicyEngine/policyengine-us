@@ -1,0 +1,1 @@
+Count states' monthly Medicare Part D contributions for people with full Medicaid and Part D coverage from 2025. The payments increase state benefit costs and reduce federal benefit costs by the same amount.

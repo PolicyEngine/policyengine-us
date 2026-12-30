@@ -7,7 +7,7 @@ class de_tanf_gross_income(Variable):
     label = "Delaware TANF gross income"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008"
+    reference = "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=6"
     defined_for = StateCode.DE
 
-    adds = ["tanf_gross_earned_income", "tanf_gross_unearned_income"]
+    adds = ["de_tanf_gross_earned_income", "tanf_gross_unearned_income"]

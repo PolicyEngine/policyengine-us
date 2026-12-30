@@ -6,8 +6,10 @@ can include a child without making the child's income mandatory.
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
-    medicaid_established_spouse_indices,
     medicaid_step_parent_index,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_in_parent_household import (
+    household_spouse_indices,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -35,14 +37,22 @@ def income_limit(person, period, parameters, size):
 
 def family_budget(person, period, parameters):
     year = period.this_year
-    p = parameters(period).gov.states.ny.hhs.medicaid.medically_needy.income
+    ny = parameters(period).gov.states.ny.hhs.medicaid.medically_needy
+    p = ny.income
     medicaid = parameters(period).gov.hhs.medicaid.eligibility
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     child = age < medicaid.categories.medically_needy.categories.child.age_limit.NY
     pregnant = person("is_pregnant", year)
     first, second = co_resident_parent_indices(person, year)
-    spouse = medicaid_established_spouse_indices(person, year)
-    step = medicaid_step_parent_index(person, year)
+    spouse = household_spouse_indices(person, year)
+    certified = (
+        person("is_blind", year)
+        | person("meets_ssi_disability_criteria", year)
+        | (person("social_security_disability", period) > 0)
+    )
+    exclude_parents = certified & (age >= ny.parental_income_exclusion_age)
+    count_parents = child & ~pregnant & ~exclude_parents
+    step = medicaid_step_parent_index(person, year, spouse=spouse)
     supported = person("ny_medicaid_excess_income_stepparent_provides_support", period)
     linked = has_parent_ids(person, year)
     parent = unlinked_parent(person, year)
@@ -64,12 +74,16 @@ def family_budget(person, period, parameters):
             period,
             ["ssi_unearned_income", "interest_income", "dividend_income"],
         )
-        - support,
+        - support
+        - max_(person("ssi_rental_income", period), 0),
         0,
+    )
+    reduced_cap = person(
+        "ny_medicaid_excess_income_care_payer_part_time_or_partial_month", period
     )
     care = min_(
         max_(person("ny_medicaid_excess_income_care_expense", period), 0),
-        p.care_limit.calc(age),
+        p.care_limit.calc(age) - reduced_cap * p.care_limit_reduction,
     )
     premium = max_(person("medicaid_eligibility_health_insurance_premiums", period), 0)
     partnership = person("ny_medicaid_excess_income_partnership_policyholder", period)
@@ -90,7 +104,7 @@ def family_budget(person, period, parameters):
         inferred_parent = (
             ~linked & same_unit & (parent[member] | (dependent & filer[member]))
         )
-        required_parent = child & ~pregnant & (resident_parent | inferred_parent)
+        required_parent = count_parents & (resident_parent | inferred_parent)
         mandatory = valid & (required_parent | (member == spouse))
         own_child = (first[member] == row) | (second[member] == row)
         own_child = own_child | (

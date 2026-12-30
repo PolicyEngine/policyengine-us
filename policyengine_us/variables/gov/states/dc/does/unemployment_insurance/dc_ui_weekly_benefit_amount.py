@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class dc_ui_weekly_benefit_amount(Variable):
@@ -21,11 +22,13 @@ class dc_ui_weekly_benefit_amount(Variable):
         high_quarter_for_test = min_(
             high_quarter_wages, p.wba.max_amount * p.wba.divisor
         )
-        shortfall = max_(
-            p.eligibility.base_period_wages_multiplier * high_quarter_for_test
-            - base_period_wages,
-            0,
+        # In whole cents, so that wages exactly at the multiple have no shortfall.
+        required_cents = np.round(
+            p.eligibility.base_period_wages_multiplier
+            * whole_cents(high_quarter_for_test),
+            6,
         )
+        shortfall = max_(required_cents - whole_cents(base_period_wages), 0) / 100
         reduction = where(
             shortfall == 0,
             0,

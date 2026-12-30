@@ -512,8 +512,8 @@
         msp_eligible: false
         msp_category: 0  # NONE
         # SSI recipient -> Medicaid. 2026 TX AGED non-Medicare non-institutional
-        # anchor ($24,874.14 x 0.52 x 1.18889012 = $15,377.76).
-        medicaid: 15_377.76
+        # anchor ($25,915.19 x 0.52 x 1.12020279 = $15,095.74).
+        medicaid: 15_095.74
         is_medicaid_eligible: true
         chip: 0.0
         is_aca_ptc_eligible: false

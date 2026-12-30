@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
 class ctc_adult_individual_maximum(Variable):
@@ -21,7 +22,7 @@ class ctc_adult_individual_maximum(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.irs.credits.ctc
         is_adult = person("ctc_child_individual_maximum", period) == 0
-        dependent_has_tin = person("has_tin", period)
+        dependent_has_tin = has_taxpayer_number(person, period)
         filer_meets_tin_requirement = person.tax_unit(
             "filer_meets_ctc_identification_requirements", period
         )
@@ -31,8 +32,14 @@ class ctc_adult_individual_maximum(Variable):
         filer_is_dependent = person.tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
+        # A qualifying child can miss the child credit's age or SSN
+        # test and still qualify here. Only relatives face the income test.
+        claimable = person("is_irs_qualifying_child", period) | person(
+            "is_qualifying_relative_dependent", period
+        )
         return (
             is_adult
+            * claimable
             * dependent_has_tin
             * filer_meets_tin_requirement
             * ~filer_is_dependent

@@ -38,9 +38,11 @@ class employer_ss_tax_income_tax_revenue(Variable):
 
         # === Branch: Tax WITHOUT employer SS (neutralize source) ===
         # The branch is part of this simulation for the length of the block,
-        # with its own copy of the tax-benefit system; temporary_branch
-        # removes it afterwards, even when the calculation in it raises.
-        with sim.temporary_branch("without_employer_ss", clone_system=True) as branch:
+        # with its own copy of the tax-benefit system; it is removed and
+        # emptied afterwards, even when the calculation in it raises.
+        with released(
+            sim.temporary_branch("without_employer_ss", clone_system=True)
+        ) as branch:
             # Neutralize the source variable - reform formula will pick up 0 for SS
             branch.tax_benefit_system.neutralize_variable(
                 "employer_social_security_tax"

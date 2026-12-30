@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class az_ui_weekly_benefit_amount(Variable):
-    """Unreduced weekly award, capped and rounded to the nearest dollar.
+    documentation = """
+    Unreduced weekly award, capped and rounded to the nearest dollar.
 
     The minimum payable to an eligible claimant follows from the monetary
     eligibility tests. Section 23-779 sets no separate dollar floor.

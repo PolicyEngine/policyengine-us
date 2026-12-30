@@ -144,16 +144,24 @@
   output:
     snap_min_allotment: [25, 25, 0]
 
-- name: FY2027 minimum allotment keeps Maryland's supplement
+- name: FY2027 Maryland raises the federal minimum to $50 for a household with a member aged 60 or older
   period: 2026-10
   input:
     state_code:
       2026: [DC, NJ, MD, MD]
-    md_snap_elderly_present:
-      2026: [false, false, true, false]
+    age:
+      2026: [40, 40, 60, 59]
+    # Working keeps each person in the SNAP unit under the work rules.
+    weekly_hours_worked_before_lsr:
+      2026: [40, 40, 40, 40]
     snap_unit_size: [1, 1, 1, 1]
+    snap_expected_contribution: [900, 900, 900, 900]
   output:
-    snap_min_allotment: [25, 25, 40, 25]
+    # Every state keeps the $25 federal minimum; DC, New Jersey and Maryland
+    # top it up in snap_allotment_before_eligibility. Chapters 374 and 375 of
+    # 2024 set Maryland's age at 60 and its amount at $50 from October 1, 2024.
+    snap_min_allotment: [25, 25, 25, 25]
+    snap_allotment_before_eligibility: [30, 95, 50, 25]
 
 - name: FY2027 DC and New Jersey raise the federal minimum to their own
   period: 2026-10

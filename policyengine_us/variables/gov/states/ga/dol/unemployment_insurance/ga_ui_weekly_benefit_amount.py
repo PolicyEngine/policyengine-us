@@ -2,7 +2,13 @@ from policyengine_us.model_api import *
 
 
 class ga_ui_weekly_benefit_amount(Variable):
-    """Establish the weekly benefit amount and apply the base-period wage tests."""
+    documentation = """
+    The claim's weekly benefit amount, or zero if base-period wages fail the
+    tests of O.C.G.A. § 34-8-193(a) and (b). For a later claim this is the new
+    claim's amount, which the § 34-8-193(g) test multiplies by ten. It stays
+    positive for a claimant who fails only that test, though ga_ui then pays
+    nothing.
+    """
 
     value_type = float
     entity = Person

@@ -37,15 +37,23 @@ class mt_agi_before_disability_income_exclusion(Variable):
         additions = tax_unit.sum(person("mt_additions", period) * on_return)
         # Line 5: the Montana subtractions other than this exclusion,
         # including the partial pension, annuity, and IRA income exemption
-        # (taken here as on a joint return).
+        # and the joint 529 tuition subtraction election (former MCA
+        # 15-30-2110(11)(a), taken here as on a joint return).
         other_sources = [
             source
             for source in p.subtractions
             if source != "mt_disability_income_exclusion_person"
         ]
         other_subtractions = max_(add(person, period, other_sources), 0)
-        subtractions = tax_unit.sum(other_subtractions * on_return) + tax_unit(
-            "mt_pension_exemption_joint", period
-        )
+        subtractions = tax_unit.sum(other_subtractions * on_return)
+        if "mt_tuition_subtraction_person" in other_sources:
+            subtractions = (
+                subtractions
+                + tax_unit("mt_tuition_subtraction", period)
+                - tax_unit.sum(
+                    person("mt_tuition_subtraction_person", period) * on_return
+                )
+            )
+        subtractions = subtractions + tax_unit("mt_pension_exemption_joint", period)
         # Line 8 combines the spouses' amounts.
         return agi + additions - subtractions

@@ -1,0 +1,422 @@
+- name: A stepparent outside the grant shares income after deductions
+  # Iowa HHS Employees' Manual 4-E, page 102: two children, their parent and an
+  # able-bodied stepparent who earns $850. The group is three.
+  # $850 x 0.80 = $680, less the $365 need for one = $315. $315 x 0.42 = $132.30.
+  # $426 - $132.30 = $293.70, paid as $293. The manual also puts the $132.30, and
+  # not the $850, into the 185% test.
+  # In the second family the children's parent ids also name the stepparent, so
+  # the role is reported.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_tax_unit_head: true}
+      step: {age: 31, person_id: 2, is_tax_unit_spouse: true, employment_income_before_lsr: 10_200}
+      child_a: {age: 5, person_id: 3, parent_1_id: 1}
+      child_b: {age: 7, person_id: 4, parent_1_id: 1}
+      parent2: {age: 30, person_id: 5, is_tax_unit_head: true}
+      step2: {age: 31, person_id: 6, is_tax_unit_spouse: true, employment_income_before_lsr: 10_200, ia_fip_reported_caretaker_role: STEPPARENT}
+      child_c: {age: 5, person_id: 7, parent_1_id: 5, parent_2_id: 6}
+      child_d: {age: 7, person_id: 8, parent_1_id: 5, parent_2_id: 6}
+    tax_units:
+      one: {members: [parent, step, child_a, child_b]}
+      two: {members: [parent2, step2, child_c, child_d]}
+    spm_units:
+      one: {members: [parent, step, child_a, child_b], is_tanf_enrolled: true}
+      two: {members: [parent2, step2, child_c, child_d], is_tanf_enrolled: true}
+    households:
+      one: {members: [parent, step, child_a, child_b], state_code: IA}
+      two: {members: [parent2, step2, child_c, child_d], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [PARENT, STEPPARENT, NONE, NONE, PARENT, STEPPARENT, NONE, NONE]
+    ia_fip_eligible_group_size: [3, 3]
+    ia_fip_gross_income: [132.30, 132.30]
+    ia_fip_countable_income: [132.30, 132.30]
+    ia_fip: [293, 293]
+
+- name: A parent of one child and stepparent of another joins the grant
+  # The spouse is the common child's parent. All four are members.
+  # $850 x 0.80 x 0.42 = $285.60. $495 - $285.60 = $209.40, paid as $209.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_tax_unit_head: true}
+      spouse: {age: 31, person_id: 2, is_tax_unit_spouse: true, employment_income_before_lsr: 10_200}
+      child_a: {age: 5, person_id: 3, parent_1_id: 1}
+      child_b: {age: 3, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      one: {members: [parent, spouse, child_a, child_b]}
+    spm_units:
+      one: {members: [parent, spouse, child_a, child_b], is_tanf_enrolled: true}
+    households:
+      one: {members: [parent, spouse, child_a, child_b], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [PARENT, PARENT, NONE, NONE]
+    ia_fip_eligible_group_size: 4
+    ia_fip: 209
+
+- name: An adult whose only child is barred is not another child's caretaker
+  # Two tax units share one SPM unit. The first adult's child entered two years
+  # ago. The other parent and child make two, and the adult's $1,000 in monthly
+  # wages stays out of the budget. $361 - $0 = $361.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 30, employment_income_before_lsr: 12_000}
+      barred: {age: 5, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      parent: {age: 30}
+      child: {age: 5}
+    tax_units:
+      one: {members: [adult, barred]}
+      two: {members: [parent, child]}
+    spm_units:
+      all: {members: [adult, barred, parent, child]}
+    households:
+      home: {members: [adult, barred, parent, child], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [NONE, NONE, PARENT, NONE]
+    ia_fip_eligible_group_size: 2
+    ia_fip: 361
+
+- name: An applicant's stepparent gets no work disregard in the gross income test
+  # Manual 4-E, page 101: Mrs. M and her two children apply. Mr. M, a stepparent,
+  # earns $800. $800 x 0.80 = $640, less the $365 need for one = $275 in the 185%
+  # test and in the standard of need test ($849). In the payment standard test
+  # $275 x 0.42 = $115.50. $426 - $115.50 = $310.50, paid as $310.
+  # In the second family Mr. M has $300 a month in Social Security instead, less
+  # than his need, so nothing counts and the grant is $426.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_tax_unit_head: true}
+      step: {age: 31, person_id: 2, is_tax_unit_spouse: true, employment_income_before_lsr: 9_600}
+      child_a: {age: 5, person_id: 3, parent_1_id: 1}
+      child_b: {age: 7, person_id: 4, parent_1_id: 1}
+      parent2: {age: 30, person_id: 5, is_tax_unit_head: true}
+      step2: {age: 31, person_id: 6, is_tax_unit_spouse: true, social_security: 3_600}
+      child_c: {age: 5, person_id: 7, parent_1_id: 5}
+      child_d: {age: 7, person_id: 8, parent_1_id: 5}
+    tax_units:
+      one: {members: [parent, step, child_a, child_b]}
+      two: {members: [parent2, step2, child_c, child_d]}
+    spm_units:
+      one: {members: [parent, step, child_a, child_b]}
+      two: {members: [parent2, step2, child_c, child_d]}
+    households:
+      one: {members: [parent, step, child_a, child_b], state_code: IA}
+      two: {members: [parent2, step2, child_c, child_d], state_code: IA}
+  output:
+    ia_fip_gross_income: [275, 0]
+    ia_fip_net_income_eligible: [true, true]
+    ia_fip_countable_income: [115.50, 0]
+    ia_fip: [310, 426]
+
+- name: A minor parent on their own is presumed to be the baby's parent
+  # Rule 441-41.28(2)"b"(2) treats an unmarried parent under 19 who lives
+  # independently as an adult. Parent and baby make two: $361 - $0 = $361.
+  # The first tax unit has no adult and names no head. The second names one. The
+  # third parent is an 18-year-old secondary student.
+  period: 2026-01
+  input:
+    people:
+      minor: {age: 17}
+      baby: {age: 0}
+      minor2: {age: 17, is_tax_unit_head: true}
+      baby2: {age: 0}
+      student: {age: 18, is_in_secondary_school: true}
+      baby3: {age: 0}
+    tax_units:
+      one: {members: [minor, baby]}
+      two: {members: [minor2, baby2]}
+      three: {members: [student, baby3]}
+    spm_units:
+      one: {members: [minor, baby]}
+      two: {members: [minor2, baby2]}
+      three: {members: [student, baby3]}
+    households:
+      one: {members: [minor, baby], state_code: IA}
+      two: {members: [minor2, baby2], state_code: IA}
+      three: {members: [student, baby3], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [PARENT, NONE, PARENT, NONE, PARENT, NONE]
+    ia_fip_eligible_group_size: [2, 2, 2]
+    ia_fip: [361, 361, 361]
+
+- name: A minor married to the head of the tax unit is a presumed parent
+  # The 17-year-old, the 19-year-old spouse and their baby make three.
+  # $426 - $0 = $426.
+  period: 2026-01
+  input:
+    people:
+      minor: {age: 17}
+      spouse: {age: 19}
+      baby: {age: 0}
+    marital_units:
+      couple: {members: [minor, spouse]}
+      baby: {members: [baby]}
+    spm_units:
+      family: {members: [minor, spouse, baby]}
+    households:
+      home: {members: [minor, spouse, baby], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [PARENT, PARENT, NONE]
+    ia_fip_eligible_group_size: 3
+    ia_fip: 426
+
+- name: A stepparent's unit includes the stepparent's children outside the grant
+  # Manual 4-E, pages 102, 103 and 105. The couples of the first two examples
+  # apply only for the wife and her child, so the husband's role is reported.
+  # Mr. B: $1,000 x 0.80 = $800, less the $719 need for two = $81. x 0.42 = $34.02.
+  # Mrs. B: $500 x 0.80 x 0.42 = $168. $361 - $168 - $34.02 = $158.98, so $158.
+  # The 185% test takes $500 + $34.02 = $534.02.
+  # Mr. D: $500 x 0.80 + $350 VA pension - $719 = $31. $361 - $31 = $330.
+  # Third family: the couple's common child is barred. The stepfather's $500 is
+  # $219 short of $719. The mother's $248 - $219 = $29. $361 - $29 = $332.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mrs_b: {age: 35, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 6_000}
+      mr_b: {age: 36, person_id: 2, is_tax_unit_spouse: true, employment_income_before_lsr: 12_000, ia_fip_reported_caretaker_role: STEPPARENT}
+      her_child: {age: 5, person_id: 3, parent_1_id: 1}
+      his_child: {age: 7, person_id: 4, parent_1_id: 2}
+      mrs_d: {age: 35, person_id: 5, is_tax_unit_head: true}
+      mr_d: {age: 36, person_id: 6, is_tax_unit_spouse: true, employment_income_before_lsr: 6_000, veterans_benefits: 4_200, ia_fip_reported_caretaker_role: STEPPARENT}
+      her_child2: {age: 5, person_id: 7, parent_1_id: 5}
+      his_child2: {age: 7, person_id: 8, parent_1_id: 6}
+      mother: {age: 35, person_id: 9, is_tax_unit_head: true, social_security: 2_976}
+      stepfather: {age: 36, person_id: 10, is_tax_unit_spouse: true, social_security: 6_000}
+      child: {age: 7, person_id: 11, parent_1_id: 9}
+      common: {age: 3, person_id: 12, parent_1_id: 9, parent_2_id: 10, immigration_status: UNDOCUMENTED}
+    tax_units:
+      b: {members: [mrs_b, mr_b, her_child, his_child]}
+      d: {members: [mrs_d, mr_d, her_child2, his_child2]}
+      third: {members: [mother, stepfather, child, common]}
+    spm_units:
+      b: {members: [mrs_b, mr_b, her_child, his_child], is_tanf_enrolled: true}
+      d: {members: [mrs_d, mr_d, her_child2, his_child2], is_tanf_enrolled: true}
+      third: {members: [mother, stepfather, child, common], is_tanf_enrolled: true}
+    households:
+      b: {members: [mrs_b, mr_b, her_child, his_child], state_code: IA}
+      d: {members: [mrs_d, mr_d, her_child2, his_child2], state_code: IA}
+      third: {members: [mother, stepfather, child, common], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: [2, 2, 2]
+    ia_fip_gross_income: [534.02, 31, 248]
+    ia_fip_countable_income: [202.02, 31, 29]
+    ia_fip: [158, 330, 332]
+
+- name: A stepparent's dependent with enough income of their own adds no need
+  # Rule 441-41.27(8)"b"(5). Each stepfather earns $1,300 and has an 18-year-old
+  # of his own who is out of school. The mother and two children make three.
+  # First: $1,300 x 0.80 - $719 = $321. x 0.42 = $134.82. $426 - $134.82 = $291.18.
+  # Second: the 18-year-old earns $400, more than the $719 - $365 = $354 they would
+  # add. $1,040 - $365 = $675. x 0.42 = $283.50. $426 - $283.50 = $142.50.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 33, person_id: 1, is_tax_unit_head: true}
+      stepfather: {age: 40, person_id: 2, is_tax_unit_spouse: true, employment_income_before_lsr: 15_600}
+      child1: {age: 3, person_id: 3, parent_1_id: 1}
+      child2: {age: 4, person_id: 4, parent_1_id: 1}
+      his: {age: 18, person_id: 5, parent_1_id: 2}
+      mother2: {age: 33, person_id: 6, is_tax_unit_head: true}
+      stepfather2: {age: 40, person_id: 7, is_tax_unit_spouse: true, employment_income_before_lsr: 15_600}
+      child3: {age: 3, person_id: 8, parent_1_id: 6}
+      child4: {age: 4, person_id: 9, parent_1_id: 6}
+      his2: {age: 18, person_id: 10, parent_1_id: 7, employment_income_before_lsr: 4_800}
+    tax_units:
+      one: {members: [mother, stepfather, child1, child2, his]}
+      two: {members: [mother2, stepfather2, child3, child4, his2]}
+    spm_units:
+      one: {members: [mother, stepfather, child1, child2, his], is_tanf_enrolled: true}
+      two: {members: [mother2, stepfather2, child3, child4, his2], is_tanf_enrolled: true}
+    households:
+      one: {members: [mother, stepfather, child1, child2, his], state_code: IA}
+      two: {members: [mother2, stepfather2, child3, child4, his2], state_code: IA}
+  output:
+    ia_fip_eligible_group_size: [3, 3]
+    ia_fip_countable_income: [134.82, 283.50]
+    ia_fip: [291, 142]
+
+- name: Parent ids keep an adult daughter or a grandmother out of the stepparent role
+  # The tax unit pairs each of them with the parent as if they were a couple.
+  # First: the mother and the 10-year-old make two, and the 20-year-old's wages
+  # stay out. Second: the 20-year-old and the baby make two, and the grandmother's
+  # wages stay out. Each grant is $361 - $0 = $361.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 40, person_id: 1}
+      daughter: {age: 20, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 18_000}
+      child: {age: 10, person_id: 3, parent_1_id: 1}
+      grandmother: {age: 45, person_id: 4, employment_income_before_lsr: 36_000}
+      young_mother: {age: 20, person_id: 5, parent_1_id: 4}
+      baby: {age: 0, person_id: 6, parent_1_id: 5}
+    tax_units:
+      one: {members: [mother, daughter, child]}
+      two: {members: [grandmother, young_mother, baby]}
+    spm_units:
+      one: {members: [mother, daughter, child]}
+      two: {members: [grandmother, young_mother, baby]}
+    households:
+      one: {members: [mother, daughter, child], state_code: IA}
+      two: {members: [grandmother, young_mother, baby], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [PARENT, NONE, NONE, NONE, PARENT, NONE]
+    ia_fip_eligible_group_size: [2, 2]
+    ia_fip: [361, 361]
+
+- name: A spouse counts in their own home even with a separate tax return
+  # First home: a married couple who file separately, and a child without parent
+  # ids. Both are presumed parents, and the $5,000 a month exceeds the 185% limit
+  # for three of $849 x 1.85 = $1,570.65, so the grant is $0.
+  # Second: a married man lives with his sister and her child. His wife and her
+  # child live elsewhere, so he is no stepparent here. $361 - $0 = $361 in each.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1}
+      spouse: {age: 32, person_id: 2, employment_income_before_lsr: 60_000}
+      child: {age: 5, person_id: 3}
+      wife: {age: 30, person_id: 4}
+      her_child: {age: 5, person_id: 5, parent_1_id: 4}
+      husband: {age: 31, person_id: 6, employment_income_before_lsr: 18_000}
+      sister: {age: 33, person_id: 7}
+      niece: {age: 6, person_id: 8, parent_1_id: 7}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      couple2: {members: [wife, husband]}
+      her_child: {members: [her_child]}
+      sister: {members: [sister]}
+      niece: {members: [niece]}
+    tax_units:
+      parent: {members: [parent, child]}
+      spouse: {members: [spouse]}
+      wife: {members: [wife, her_child]}
+      husband: {members: [husband]}
+      sister: {members: [sister, niece]}
+    spm_units:
+      first: {members: [parent, spouse, child]}
+      wife: {members: [wife, her_child]}
+      sister: {members: [husband, sister, niece]}
+    households:
+      first: {members: [parent, spouse, child], state_code: IA}
+      wife: {members: [wife, her_child], state_code: IA}
+      sister: {members: [husband, sister, niece], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [PARENT, PARENT, NONE, PARENT, NONE, NONE, PARENT, NONE]
+    ia_fip_eligible_group_size: [3, 2, 2]
+    ia_fip: [0, 361, 361]
+
+- name: A mother is the parent when an absent father claims the children
+  # The children's tax unit has no adult in the home. No parent ids are entered.
+  # none: $426 for three people. some: $500 x 0.80 x 0.42 = $168, and
+  # $426 - $168 = $258. more: $5,000 is above 185% of the $849 standard of need.
+  period: 2026-01
+  input:
+    people:
+      mother1: {age: 35}
+      older1: {age: 12}
+      younger1: {age: 5}
+      mother2: {age: 35, employment_income_before_lsr: 6_000}
+      older2: {age: 12}
+      younger2: {age: 5}
+      mother3: {age: 35, employment_income_before_lsr: 60_000}
+      older3: {age: 12}
+      younger3: {age: 5}
+    marital_units:
+      m1: {members: [mother1]}
+      m2: {members: [older1]}
+      m3: {members: [younger1]}
+      m4: {members: [mother2]}
+      m5: {members: [older2]}
+      m6: {members: [younger2]}
+      m7: {members: [mother3]}
+      m8: {members: [older3]}
+      m9: {members: [younger3]}
+    tax_units:
+      mother1: {members: [mother1]}
+      father1: {members: [older1, younger1]}
+      mother2: {members: [mother2]}
+      father2: {members: [older2, younger2]}
+      mother3: {members: [mother3]}
+      father3: {members: [older3, younger3]}
+    spm_units:
+      none: {members: [mother1, older1, younger1]}
+      some: {members: [mother2, older2, younger2]}
+      more: {members: [mother3, older3, younger3]}
+    households:
+      none: {members: [mother1, older1, younger1], state_code: IA}
+      some: {members: [mother2, older2, younger2], state_code: IA}
+      more: {members: [mother3, older3, younger3], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [PARENT, NONE, NONE, PARENT, NONE, NONE, PARENT, NONE, NONE]
+    ia_fip_eligible_group_size: [3, 3, 3]
+    ia_fip: [426, 258, 0]
+
+- name: Spouses who live apart each keep the grant for their own child
+  # Each home has a parent and a child: $361.
+  period: 2026-01
+  input:
+    people:
+      wife: {age: 30}
+      her_child: {age: 5}
+      husband: {age: 31}
+      his_child: {age: 6}
+    marital_units:
+      couple: {members: [wife, husband]}
+      her_child: {members: [her_child]}
+      his_child: {members: [his_child]}
+    tax_units:
+      hers: {members: [wife, her_child]}
+      his: {members: [husband, his_child]}
+    spm_units:
+      hers: {members: [wife, her_child]}
+      his: {members: [husband, his_child]}
+    households:
+      hers: {members: [wife, her_child], state_code: IA}
+      his: {members: [husband, his_child], state_code: IA}
+  output:
+    ia_fip: [361, 361]
+
+- name: A mother's brother in her tax unit is not a stepparent
+  # The marital units show that nobody is married, so his wages don't count.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      brother: {age: 26, person_id: 3, employment_income_before_lsr: 18_000}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      brother: {members: [brother]}
+    tax_units:
+      home: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: IA}
+  output:
+    ia_fip_caretaker_role: [PARENT, NONE, NONE]
+    ia_fip: 361
+
+- name: A grandmother reported as an included relative keeps the grandchild in the group
+  # Three people: $426. The grandchild's ids name only a parent elsewhere.
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 50, person_id: 1, ia_fip_reported_caretaker_role: INCLUDED_RELATIVE}
+      her_child: {age: 15, person_id: 2, parent_1_id: 1}
+      grandchild: {age: 5, person_id: 3, parent_1_id: 99}
+    spm_units:
+      home: {members: [grandmother, her_child, grandchild]}
+    households:
+      home: {members: [grandmother, her_child, grandchild], state_code: IA}
+  output:
+    ia_fip: 426

@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_amounts import (
+    worker_value,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_budget import (
+    spouse_info,
+    spouse_value,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_premium import (
     quote as worker_quote,
 )
@@ -19,7 +26,8 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-117",
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
-        "https://medicaid.ms.gov/wp-content/uploads/2025/12/Title-23-Part-105-FCC-Budgeting-Chapters-Effective-12.01.25.pdf#page=12",
+        # PDF pages 33-35,42,53
+        "https://medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20400%20ABD%20and%20MAGI%20Eligibility%20Criteria%20and%20Budgeting.%20Revised%20July%202025.pdf#page=33",
     )
 
     def formula(person, period, parameters):
@@ -31,26 +39,46 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
                 "il_hbwd_premium",
                 "ms_wd_premium",
                 "tx_mbi_premium",
-                "medicaid_worker_buy_in_premium",
-                "medicaid_worker_buy_in_fee",
             ],
         )
+        premium = worker_value(
+            person, period, parameters, "medicaid_worker_buy_in_premium"
+        )
+        fee = worker_value(person, period, parameters, "medicaid_worker_buy_in_fee")
+        quote = quote + premium + fee
         state = person.household("state_code_str", period.this_year)
         joint = np.isin(state, ["IN", "ME", "UT", "MT", "MN"]) & person(
             "medicaid_worker_buy_in_eligible", period
         )
         if not (quote.any() or joint.any()):
             return quote
-        category = person("medicaid_category", period.this_year)
+        category = person("medicaid_category_monthly", period)
         enrolled = person("medicaid_enrolled", period.this_year)
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
-        purchased = person("takes_up_medicaid_buy_in", period)
+        purchased = person("medicaid_covered_in_month_if_enrolled", period)
         eligible = person("is_working_disabled_buy_in_for_medicaid_monthly", period)
         active = enrolled & buy_in & purchased & eligible
-        if (joint & active).any() and not has_input_for_period(
-            person.simulation, "medicaid_worker_buy_in_premium", period
+        entered = person("medicaid_worker_buy_in_premium_entered", period)
+        recalculate = joint & active & ~entered
+        if recalculate.any() and (
+            entered.any()
+            or not has_input_for_period(
+                person.simulation, "medicaid_worker_buy_in_premium", period
+            )
         ):
-            # A spouse declining the offer cannot select the couple invoice.
-            current = worker_quote(person, period, parameters, participants=active)
-            quote = where(joint, current, quote)
+            # Keep the agency assessment unless an eligible spouse included
+            # in that assessment declines coverage. Preserve reported premiums
+            # (including zero) and any separately assessed fees.
+            spouse, _ = spouse_info(person, period)
+            reprice = recalculate & (spouse_value(joint & ~active, spouse) > 0)
+            if reprice.any():
+                current = worker_quote(person, period, parameters, participants=active)
+                quote = where(reprice, current + fee, quote)
+        # Mississippi quotes one premium split across eligible spouses.
+        # Only those purchasing coverage share the actual bill.
+        in_ms = person.household("state_code", period.this_year) == StateCode.MS
+        if (active & in_ms).any():
+            invoice = person.marital_unit.sum(where(in_ms, quote, 0))
+            purchasers = person.marital_unit.sum(active & in_ms)
+            quote = where(in_ms, invoice / max_(purchasers, 1), quote)
         return where(active, quote, 0)

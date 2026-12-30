@@ -120,6 +120,8 @@
       person3:
         age: 2
         ctc_qualifying_child_ignoring_filer_identification: false
+        # Without a TIN, no section 24 credit of either kind.
+        has_tin: false
     tax_units:
       tax_unit:
         members:
@@ -739,3 +741,64 @@
     # 56,000 and 1,000 - (56,000 - 54,000) x 0.10 = 800. Both amounts are
     # before the nonrefundable liability limit.
     ut_ctc_potential: 1_000
+
+# Utah Code 59-10-1047(1)(e)(i) counts a child "with respect to whom the claimant
+# is allowed to claim a tax credit under Section 24". Section 24 gives $500 for
+# each dependent who isn't a qualifying child (IRC 24(h)(4)(A)), so an unrelated
+# dependent child of the right age counts in every year of the credit.
+- name: An unrelated two-year-old counts in 2024
+  period: 2024
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, employment_income: 40_000}
+      child: {age: 2, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [filer, child], ut_income_tax_before_non_refundable_credits: 1_000_000}}
+    households: {home: {members: [filer, child], state_code: UT}}
+  output:
+    ctc_qualifying_children: 0
+    # One child, and 40,000 is below the 43,000 phase-out start.
+    ut_ctc: 1_000
+
+- name: An unrelated five-year-old counts in 2025, in the phase-out range
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, employment_income: 47_000}
+      child: {age: 5, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [filer, child], ut_income_tax_before_non_refundable_credits: 1_000_000}}
+    households: {home: {members: [filer, child], state_code: UT}}
+  output:
+    ctc_qualifying_children: 0
+    # 1,000 - 10% of (47,000 - 43,000).
+    ut_ctc: 600
+
+- name: An own child and an unrelated newborn both count in 2026
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, employment_income: 40_000}
+      own: {age: 4, is_tax_unit_dependent: true}
+      other: {age: 0, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [filer, own, other], ut_income_tax_before_non_refundable_credits: 1_000_000}}
+    households: {home: {members: [filer, own, other], state_code: UT}}
+  output:
+    ctc_qualifying_children: 1
+    # Two children at 1,000, and 40,000 is below the 49,000 phase-out start.
+    ut_ctc: 2_000
+
+# IRC 24(h)(4)(C) treats a qualifying child without a Social Security number as
+# a dependent who gets the $500 credit, so the Utah credit counts that child. A
+# child without any taxpayer identification number gets no section 24 credit.
+- name: A child with an ITIN counts and a child without any TIN does not
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, employment_income: 40_000}
+      itin: {age: 4, is_tax_unit_dependent: true, ssn_card_type: OTHER_NON_CITIZEN}
+      no_tin: {age: 3, is_tax_unit_dependent: true, ssn_card_type: NONE, has_tin: false}
+    tax_units: {unit: {members: [filer, itin, no_tin], ut_income_tax_before_non_refundable_credits: 1_000_000}}
+    households: {home: {members: [filer, itin, no_tin], state_code: UT}}
+  output:
+    ctc_qualifying_children: 0
+    ut_ctc: 1_000

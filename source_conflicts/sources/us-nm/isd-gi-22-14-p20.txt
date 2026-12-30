@@ -1,0 +1,119 @@
+Source: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-14-FFY-2022-SNAP-Performance-Report-Fifth.pdf#page=20
+Pages 20-20, fetched 2026-12-08, text extracted with pdftotext (poppler), reading order.
+
+340
+
+Notice
+
+342
+
+Policy & Notice
+
+343
+
+Notice
+
+344
+
+Policy & Notice
+
+354
+
+Notice
+
+355
+
+Policy
+
+357
+
+Policy & Notice
+
+358
+
+Policy & Notice
+
+359
+
+Policy & Notice
+
+QC determined action was correct as review of ASPEN correspondence and ECF finds no
+evidence showing HH provided requested verification. However, QC determines notice is
+invalid as case comments state HH address. Mailing address in ASPEN did not include a unit
+number, resulting in notices sent to incorrect address.
+QC determines notice to HH had conflicting information as review of ASPEN shows closure
+action of 2/4/22 was effective for the month of February 2022 and notice to HH listed closure
+effective March 2022. Additionally, QC determines HH qualified under BBCE at time of
+certification and is therefore subject to minimum allotment of $20.00 as a 2 person HH. NMAC
+policy 8.139.420.8 states All members of SNAP HH must maintain CE status for the household
+to be considered CE. Categorically eligible one and two person households are entitled to the
+minimum food stamp benefit amount, except in an initial month if the prorated benefit is less
+than $10. QC determined action incorrect as HH qualified under BBCE for minimum allotment.
+QC determines action taken by agency and listed reason for closure was correct. However,
+QC found conflicting information listed on the notice and notice to be not accurate. QC
+determined effective month of closure listed on notice of April 2022 is incorrect. Review of
+ASPEN shows closure action on 2/24/22 was effective for the month of March 2022.
+QC determined agency did not anticipate EI earnings from employer. Check 1/13/22 $175.03
+& 1/6/22 $178.65 were not indicative & should have been excluded from calculation as HH
+pay rate increased from $11.35 and $11.50 to $12.00 per hour as reflective on checks 1/20/22
+and 1/27/22. Agency should have anticipated earnings utilizing checks 1/27/22 $133.80 &
+1/20/22 $121.20. QC determines although agency did not anticipate income correctly, HH
+would have remained over net income guidelines, however would have been eligible to
+receive the minimum allotment under BBCE. QC determined HH qualified under BBCE at time
+of certification and is therefore subject to minimum allotment of $20.00 as a 2 person HH.
+NMAC policy 8.139.420.8 states All members of a SNAP HH must maintain CE status for the
+household to be considered CE. Categorically eligible one and two person households are
+entitled to the minimum food stamp benefit amount, except in an initial month if the prorated
+benefit is less than $10. QC determined notice and action incorrect as HH qualified under
+BBCE for minimum allotment.
+QC determines notice to HH was invalid as it listed wrong denial reason. QC reviewed ECF
+and found HH provided loss of employment from employer on 2/4/22. QC finds that check
+1/7/22 was not provided, however, was not needed to determine eligibility for ongoing, as
+employment had ended in February and final consecutive income for February was provided.
+QC found that check 1/7/21 was left correctly coded as not verified and although projection
+period does not include check 1/7/21 in projection period, system read mandatory verification
+as not provided. QC found that although the employment record in system from does not
+reflect a loss of employment, a historical record was left as not verified in the system from
+when client initially reported to have stopped working. Both factors, based on system
+functionality, resulted in a denial of failure to provide. QC reviewed income provided and found
+HH was only over the net income guidelines for February and would have met eligibility for
+ongoing.
+QC determined the closure invalid as HH was not incarcerated at time of SNAP closure and
+action was taken prior to verifying incarceration of more than 30 days. QC reviewed facility
+details and prison match scan and finds client was released on 1/18/22. HH was incarcerated
+for 15 days (1/3/22 -1/18/22) and had left facility prior to mass update closure on 2/1/22. QC
+finds per prison match scan that system did not interface with a release date until 2/24/22,
+after SNAP closure.
+QC determined agency action to deny on net income guidelines was correct, however HH
+was incorrectly given a medical deduction, resulting in an incorrect calculation table on notice.
+QC determined HH was not eligible for the $135.10 Medicare Part B expense for recipient as
+client was receiving QMB at time of action and had been approved since December 2021. QC
+reviewed SOLQ and found recipient’s Part B Buy-In was effective 12/1/21 by the State of New
+Mexico. SOLQ reflects recipient has $0 deductions to his RSDI as his net monthly benefit of
+$967 matches his gross of $967. QC finds that although deduction was allowed, HH remained
+over the net income limit of $1,452 with a net income of $1,783 ($375 EI + $1660 UEI= $2035$75 EID= $1,960 - $177 STD= $1,783 AGI-$0 excess shelter).
+QC reviewed ECF and finds agency processed SNAP using income within 30 days of
+application, correctly anticipated income, and allowed correct deductions for HH. QC
+completed a CTS query and found no child support income results for HH. QC reviewed
+property tax expense and notes agency correctly excluded past due property tax expenses
+for 2020 and only allowed 2021 tax expense billed. However, QC determined HH qualified
+under BBCE at time of certification and is therefore subject to minimum allotment of $20 for 2
+person HH. NMAC policy 8.139.420.8 states All members of a SNAP HH must maintain CE
+status for the household to be considered CE. Categorically eligible one and two person
+households are entitled to the minimum SNAP benefit amount, except in an initial month if the
+prorated benefit is less than $10. QC determined notice and action incorrect as HH qualified
+under BBCE for minimum allotment..
+QC determined SNAP benefits were incorrectly terminated on gross income limits. No
+documentation was found in CR to support the amount of $3,000 listed on calculation table,
+resulting in an inaccurate notice. Review of ECF and correspondence history found no
+verification of wages were provided. QC also completed a WN query and earnings could not
+be verified. QC finds at Medicaid recertification in March of 2021, agency had entered and
+requested bi-weekly wages of $1,500 from for recipient and $0 wages from for recipient dated
+
+SNAP Performance Report –Fifth Edition
+FFY 2022 – October 1, 2021 – September 30, 2022
+Quality Control Findings
+
+18
+
+

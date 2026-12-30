@@ -109,3 +109,32 @@
   output:
     co_ccap_eligible: 
       2023-01: false
+
+- name: August authorization continues in September until the October review
+  period: 2026-10
+  input:
+    state_code: {"2026": CO}
+    co_ccap_eligible: {"2026-08": true}
+    co_ccap_entry_income_eligible: {"2026-09": true}
+    co_ccap_re_determination_income_eligible: {"2026-10": true}
+    co_ccap_eligible_children: {"2026-09": 1, "2026-10": 1}
+    co_ccap_is_in_entry_process: {"2026-10": false}
+    co_ccap_is_in_re_determination_process: {"2026-10": true}
+    spm_unit_assets: {"2026": 1000001}
+  output:
+    # August authorization carries into September. $1,000,001 exceeds
+    # the $1 million cap at the October review, so eligibility ends.
+    co_ccap_eligible: {"2026-09": true, "2026-10": false, "2026-11": false}
+
+- name: A reported redetermination replaces the previous decision and default entry.
+  period: 2026-10
+  input:
+    state_code: {"2026": CO}
+    co_ccap_eligible: {"2026-08": true}
+    co_ccap_is_in_re_determination_process: {"2026-10": true}
+    co_ccap_entry_eligible: {"2026-09": true, "2026-10": true, "2026-11": true}
+    co_ccap_re_determination_eligible: {"2026-10": false}
+  output:
+    # September keeps the approval. October denies the renewal. With no new
+    # application, November keeps the October decision.
+    co_ccap_eligible: {"2026-09": true, "2026-10": false, "2026-11": false}

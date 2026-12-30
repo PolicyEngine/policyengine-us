@@ -1,0 +1,100 @@
+description: Texas sets these standards for Medicaid Buy-In for Children.
+metadata:
+  label: Texas Medicaid Buy-In for Children
+  reference:
+    - title: 1 TAC §361.107
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-107
+    - title: 1 TAC §361.111, Income
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-111
+    - title: 1 TAC §361.115, Cost sharing
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-115
+    - title: Texas HHSC MEPD N-6300 through N-6351, eligibility income budgeting
+      href: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/n-6300-eligibility-income-budgeting
+    - title: Texas HHSC MEPD N-7410, charts for premium amounts
+      href: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/n-7400-premium-amounts
+    - title: Texas HHSC MEPD N-7300, premium due dates
+      href: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/n-7300-premium-due-dates
+income_limit:
+  description: Texas limits countable family income to this multiple of the federal poverty guideline.
+  metadata:
+    label: Texas Medicaid Buy-In for Children income limit
+    unit: /1
+  values:
+    2026-01-01: 1.5
+fpl_month:
+  description: Texas adopts the new poverty guidelines in this month.
+  metadata:
+    label: Texas Medicaid Buy-In for Children fpl month
+    unit: month
+  values:
+    2026-01-01: 3
+exclusion:
+  description: Texas deducts this amount from the combined monthly budget before applying the percentage exclusion.
+  metadata:
+    label: Texas Medicaid Buy-In for Children exclusion
+    unit: currency-USD
+  values:
+    2026-01-01: 85
+counted_share:
+  description: Texas counts this fraction of income remaining after the flat exclusion.
+  metadata:
+    label: Texas Medicaid Buy-In for Children counted share
+    unit: /1
+  values:
+    2026-01-01: 0.5
+sibling_age:
+  description: Texas counts siblings through the month they reach this age.
+  metadata:
+    label: Texas Medicaid Buy-In for Children sibling age
+    unit: year
+  values:
+    2026-01-01: 18
+student_age:
+  description: Texas counts siblings attending school or training through the month they reach this age.
+  metadata:
+    label: Texas Medicaid Buy-In for Children student age
+    unit: year
+  values:
+    2026-01-01: 22
+large_family:
+  description: Texas charges a higher family premium beginning at this family size.
+  metadata:
+    label: Texas Medicaid Buy-In for Children large family
+    unit: person
+  values:
+    2026-01-01: 3
+premium_thresholds:
+  description: Texas charges premiums above these gross family income levels in poverty guideline multiples.
+  metadata:
+    label: Texas Medicaid Buy-In for Children premium thresholds
+    unit: /1
+  values:
+    2026-01-01: [1.5, 2]
+premium_amounts:
+  description: Texas charges these monthly premiums to small families without employer insurance.
+  metadata:
+    label: Texas Medicaid Buy-In for Children premium amounts
+    unit: currency-USD
+  values:
+    2026-01-01: [90, 180]
+large_amounts:
+  description: Texas charges these monthly premiums to large families without employer insurance.
+  metadata:
+    label: Texas Medicaid Buy-In for Children large amounts
+    unit: currency-USD
+  values:
+    2026-01-01: [115, 230]
+hipp_amounts:
+  description: Texas charges these monthly premiums to small families receiving premium assistance.
+  metadata:
+    label: Texas Medicaid Buy-In for Children hipp amounts
+    unit: currency-USD
+  values:
+    2026-01-01: [25, 50]
+large_hipp_amounts:
+  description: Texas charges these monthly premiums to large families receiving premium assistance.
+  metadata:
+    label: Texas Medicaid Buy-In for Children large hipp amounts
+    unit: currency-USD
+  values:
+    2026-01-01: [35, 70]

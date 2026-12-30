@@ -1,0 +1,28 @@
+- name: January bill when income exceeds pre-March CHIP limit only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 38
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 44_400
+      child:
+        age: 10
+        tax_unit_role_input: DEPENDENT
+        medicaid_family_medically_needy_expenses: {2026-01: 4_000}
+        medicaid_cost_if_enrolled: 12_000
+    tax_units:
+      unit: {members: [parent, child], tax_unit_is_filer: true}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    tx_medicaid_family_medically_needy_eligible: {2026-01: [false, true]}
+    tx_medicaid_medically_needy_chip_eligible:
+      2026-01: [false, false]
+      2026-03: [false, true]
+    medicaid_medically_needy_coverage_months: [0, 1]
+    medicaid: [0, 1_000]

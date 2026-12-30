@@ -183,3 +183,26 @@ def test_adapter_uses_baseline_cola_and_public_formula_applies_each_factor_once(
         float(annual) * next_joint[0] * ratio[0] * 1.08 * 0.80, rel=1e-12
     )
     assert next_actual[0] / actual[0] == pytest.approx(1.048 / 1.038)
+
+
+def test_rows_outside_the_mask_take_no_part_in_the_inference(parameters):
+    # Fifty cents a year claimed at 62 infers a monthly PIA under a dime
+    # (0.5 / (12 x 0.70 x 1.028) = 0.058). Under the active reform the lever
+    # cannot form a ratio for the record.
+    tiny = ReportedRetiree(0.5)
+    with pytest.raises(ValueError, match="inferred baseline PIA must be positive"):
+        reported_pia_ratio_output(tiny, PERIOD, parameters, "retirement", "factor")
+    np.testing.assert_array_equal(
+        reported_pia_ratio_output(
+            tiny, PERIOD, parameters, "retirement", "factor", rows=np.array([False])
+        ),
+        [1.0],
+    )
+    # A mask that keeps every record changes nothing.
+    person = ReportedRetiree(Decimal(12) * Decimal(".70") * OLD_PIA * Decimal("1.028"))
+    np.testing.assert_array_equal(
+        reported_pia_ratio_output(
+            person, PERIOD, parameters, "retirement", "factor", rows=np.array([True])
+        ),
+        reported_pia_ratio_output(person, PERIOD, parameters, "retirement", "factor"),
+    )

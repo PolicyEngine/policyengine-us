@@ -1,0 +1,393 @@
+# IRC 1(g)(2)(A)(ii)(II): from age 18, the kiddie tax applies only if the
+# dependent's earned income "does not exceed one-half of the amount of the
+# individual's support". care_and_support_costs is 0 when nobody reports
+# support. The test then uses an estimate: the poverty guideline for one person
+# plus the dependent's own tuition.
+#
+# 2025 amounts for the tax due. The dependent's standard deduction is the
+# greater of 1,350 or earned income plus 450. The kiddie tax reaches unearned
+# income above 2 * 1,350 = 2,700. The parent files as head of household:
+# 110,000 - 23,625 = 86,375 of taxable income, in the 22% bracket (64,850 to
+# 103,350) with up to 16,975 more on top.
+- name: A student who earns more than half of estimated support is not covered
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        employment_income: 12_000
+        taxable_interest_income: 5_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # Support: 15,650 + 4,000 = 19,650; half is 9,825 < 12,000.
+    estimated_care_and_support_costs: [15_650, 19_650]
+    dependent_kiddie_tax_applies: [false, false]
+    dependent_net_unearned_income: [0, 0]
+    # 12,000 + 5,000 - (12,000 + 450) = 4,550, all at the student's own 10%.
+    dependent_taxable_income: [0, 4_550]
+    dependent_income_tax: [0, 455]
+
+- name: The kiddie tax stops one dollar above half of a student's estimated support
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      student_at_half:
+        age: 20
+        is_full_time_student: true
+        employment_income: 9_825
+        taxable_interest_income: 5_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_dependent: true
+      student_above_half:
+        age: 20
+        is_full_time_student: true
+        employment_income: 9_826
+        taxable_interest_income: 5_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student_at_half, student_above_half]
+    households:
+      household:
+        members: [parent, student_at_half, student_above_half]
+        state_code: TX
+  output:
+    # Half of 15,650 + 4,000 = 19,650 is 9,825. 9,825 <= 9,825 < 9,826.
+    dependent_kiddie_tax_applies: [false, true, false]
+    # 5,000 - 2,700 = 2,300 for the covered student only.
+    dependent_net_unearned_income: [0, 2_300, 0]
+    # Each has 5,000 - 450 = 4,550 of taxable income.
+    dependent_taxable_income: [0, 4_550, 4_550]
+    # Covered: (4,550 - 2,300) * 10% + 2,300 * 22% = 225 + 506 = 731.
+    # Not covered: 4,550 * 10% = 455.
+    dependent_income_tax: [0, 731, 455]
+
+- name: The kiddie tax stops one dollar above half of an 18-year-old's estimated support
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      worker_at_half:
+        age: 18
+        employment_income: 7_825
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+      worker_above_half:
+        age: 18
+        employment_income: 7_826
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, worker_at_half, worker_above_half]
+    households:
+      household:
+        members: [parent, worker_at_half, worker_above_half]
+        state_code: TX
+  output:
+    # Neither is a student or pays tuition: half of 15,650 is 7,825.
+    dependent_kiddie_tax_applies: [false, true, false]
+    # The same 4,550 of taxable income as the students above: 731 and 455.
+    dependent_income_tax: [0, 731, 455]
+
+- name: The 2026 support test uses the 2026 guideline
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      worker_at_half:
+        age: 18
+        employment_income: 7_980
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+      worker_above_half:
+        age: 18
+        employment_income: 7_981
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, worker_at_half, worker_above_half]
+    households:
+      household:
+        members: [parent, worker_at_half, worker_above_half]
+        state_code: TX
+  output:
+    # Half of 15,960 is 7,980. Unearned income of 5,000 is above 2 * 1,350.
+    dependent_kiddie_tax_applies: [false, true, false]
+
+- name: A student without earnings is still covered
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # 0 <= 7,825.
+    dependent_kiddie_tax_applies: [false, true]
+    dependent_net_unearned_income: [0, 2_300]
+    # Taxable income is 5,000 - 1,350 = 3,650.
+    # (3,650 - 2,300) * 10% + 2,300 * 22% = 135 + 506 = 641.
+    dependent_income_tax: [0, 641]
+
+- name: A 17-year-old is covered whatever they earn
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        employment_income: 12_000
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # IRC 1(g)(2)(A)(i): under 18, so no support test.
+    dependent_kiddie_tax_applies: [false, true]
+    dependent_income_tax: [0, 731]
+
+- name: The age limits stay 19 for a non-student and 24 for a full-time student
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      non_student_19:
+        age: 19
+        is_full_time_student: false
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+      student_23:
+        age: 23
+        is_full_time_student: true
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+      student_24:
+        age: 24
+        is_full_time_student: true
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, non_student_19, student_23, student_24]
+    households:
+      household:
+        members: [parent, non_student_19, student_23, student_24]
+        state_code: TX
+  output:
+    # IRC 152(c)(3)(A): under 19, or a student under 24.
+    dependent_kiddie_tax_applies: [false, false, true, false]
+
+- name: Reported support replaces the estimate
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      student_high_support:
+        age: 20
+        is_full_time_student: true
+        employment_income: 12_000
+        taxable_interest_income: 5_000
+        qualified_tuition_expenses: 4_000
+        care_and_support_costs: 24_000
+        is_tax_unit_dependent: true
+      student_low_support:
+        age: 20
+        is_full_time_student: true
+        employment_income: 9_000
+        taxable_interest_income: 5_000
+        qualified_tuition_expenses: 4_000
+        care_and_support_costs: 16_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student_high_support, student_low_support]
+    households:
+      household:
+        members: [parent, student_high_support, student_low_support]
+        state_code: TX
+  output:
+    # Half of the 19,650 estimate is 9,825, which would give the opposite
+    # answer for both. 12,000 <= 0.5 * 24,000 = 12,000, so covered.
+    # 9,000 > 0.5 * 16,000 = 8,000, so not covered.
+    dependent_kiddie_tax_applies: [false, true, false]
+
+- name: Only a student's own tuition counts toward their estimated support
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      student_without_tuition:
+        age: 20
+        is_full_time_student: true
+        employment_income: 9_000
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+      student_with_tuition:
+        age: 20
+        is_full_time_student: true
+        employment_income: 9_000
+        taxable_interest_income: 5_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student_without_tuition, student_with_tuition]
+    households:
+      household:
+        members: [parent, student_without_tuition, student_with_tuition]
+        state_code: TX
+  output:
+    # Without tuition, half of 15,650 is 7,825 < 9,000. With it, half of
+    # 19,650 is 9,825 >= 9,000.
+    dependent_kiddie_tax_applies: [false, false, true]
+
+- name: Strike benefits do not count as earnings in a dependent's support test
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      worker:
+        age: 18
+        employment_income: 7_000
+        taxable_strike_benefits: 5_000
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, worker]
+    households:
+      household:
+        members: [parent, worker]
+        state_code: TX
+  output:
+    # IRC 911(d)(2)(A) counts pay "for personal services actually rendered",
+    # so earned income is 7,000 <= 7,825. With the strike benefits it would be
+    # 12,000.
+    dependent_kiddie_tax_applies: [false, true]
+
+- name: Unearned income must exceed twice the dependent standard deduction floor
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 110_000
+        is_tax_unit_head: true
+      student_at_threshold:
+        age: 20
+        is_full_time_student: true
+        taxable_interest_income: 2_700
+        is_tax_unit_dependent: true
+      student_above_threshold:
+        age: 20
+        is_full_time_student: true
+        taxable_interest_income: 2_701
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student_at_threshold, student_above_threshold]
+    households:
+      household:
+        members: [parent, student_at_threshold, student_above_threshold]
+        state_code: TX
+  output:
+    # 2 * 1,350 = 2,700.
+    dependent_kiddie_tax_applies: [false, false, true]
+
+- name: A covered child's tax changes when an older sibling is no longer covered
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 87_475
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        employment_income: 12_000
+        taxable_interest_income: 5_000
+        qualified_tuition_expenses: 4_000
+        is_tax_unit_dependent: true
+      child:
+        age: 10
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student, child]
+    households:
+      household:
+        members: [parent, student, child]
+        state_code: TX
+  output:
+    # The student earns more than 9,825, half of 19,650, so only the child is
+    # covered.
+    dependent_kiddie_tax_applies: [false, false, true]
+    dependent_net_unearned_income: [0, 0, 2_300]
+    # IRC 1(g)(3) adds the net unearned income of covered children only to the
+    # parent's taxable income: 87,475 - 23,625 = 63,850, which is 1,000 below
+    # the 22% bracket. 1,000 * 12% + 1,300 * 22% = 406. The child's other
+    # income is 5,000 - 1,350 - 2,300 = 1,350, taxed at 10%: 135.
+    # 406 + 135 = 541. With the student's 2,300 added too, the child would owe
+    # (1,000 * 12% + 3,600 * 22%) / 2 + 135 = 456 + 135 = 591.
+    dependent_income_tax: [0, 455, 541]

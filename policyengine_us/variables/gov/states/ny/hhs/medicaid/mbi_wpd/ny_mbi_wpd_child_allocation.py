@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.hhs.medicaid.mbi_wpd._ny_mbi_wpd_budget import (
+    earnings,
     ssi_related,
 )
 
@@ -17,11 +18,11 @@ class ny_mbi_wpd_child_allocation(Variable):
     )
 
     def formula(person, period, parameters):
-        child = person("is_child", period.this_year) & ~ssi_related(person, period)
+        p = parameters(period).gov.states.ny.hhs.medicaid.mbi_wpd
+        age = person("age_in_month", period)
+        child = (age < p.child_age_limit) & ~ssi_related(person, period)
         amount = person("ny_mbi_wpd_allocation_standard", period)
-        income = add(
-            person, period, ["ny_mbi_wpd_earned_income", "ssi_unearned_income"]
-        )
+        income = earnings(person, period) + person("ssi_unearned_income", period)
         return where(
             child & ~person("receives_ssi", period),
             max_(amount - max_(income, 0), 0),

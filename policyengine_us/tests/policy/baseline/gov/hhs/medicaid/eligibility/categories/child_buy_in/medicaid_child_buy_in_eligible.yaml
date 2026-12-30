@@ -1,0 +1,77 @@
+- name: Case 1, Iowa accepts 300 percent of poverty without a resource or earnings test.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    is_ssi_disabled: true
+    bank_account_assets: 50_000
+    medicaid_child_buy_in_family_size: {2026-06: 2, 2026-07: 2}
+    medicaid_child_buy_in_income: {2026-06: 5_410, 2026-07: 5_411}
+  output:
+    medicaid_child_buy_in_eligible: {2026-05: false, 2026-06: true, 2026-07: false}
+    medicaid_child_buy_in_premium: {2026-06: 0}
+
+- name: Case 2, Iowa requires an available plan at exactly half employer financing.
+  period: 2026
+  input:
+    state_code: IA
+    age: 11
+    is_ssi_disabled: true
+    medicaid_child_buy_in_income: {2026-05: 2_000, 2026-06: 2_000, 2026-07: 2_000}
+    medicaid_child_buy_in_employer_share: {2026-05: 0.49, 2026-06: 0.5, 2026-07: 0.5}
+    medicaid_child_buy_in_insured: {2026-07: true}
+  output:
+    medicaid_child_buy_in_eligible: {2026-05: true, 2026-06: false, 2026-07: true}
+
+- name: Case 3, Colorado routes employed sixteen year olds out of the child group.
+  period: 2026
+  input:
+    state_code: CO
+    age: 16
+    is_ssi_disabled: true
+    medicaid_worker_buy_in_earnings: {2026-06: 0, 2026-07: 100}
+    medicaid_child_buy_in_income: {2026-06: 3_990, 2026-07: 3_990, 2026-08: 3_991}
+  output:
+    medicaid_child_buy_in_eligible: {2026-06: true, 2026-07: false, 2026-08: false}
+
+- name: Case 4, North Dakota accepts the birthday month but no later month.
+  period: 2026
+  input:
+    state_code: ND
+    age: 19
+    is_ssi_disabled: true
+    medicaid_child_buy_in_turns_19: {2026-06: true}
+    medicaid_child_buy_in_income: {2026-06: 3_325, 2026-07: 3_325}
+  output:
+    medicaid_child_buy_in_eligible: {2026-06: true, 2026-07: false}
+
+- name: Case 5, Texas applies the final 85 dollar exclusion then halves the balance.
+  period: 2026
+  input:
+    state_code: TX
+    age: 10
+    is_ssi_disabled: true
+    medicaid_child_buy_in_gross_income: {2026-06: 4_075, 2026-07: 4_076}
+  output:
+    medicaid_child_buy_in_income: {2026-06: 1_995, 2026-07: 1_995.5}
+    medicaid_child_buy_in_eligible: {2026-06: true, 2026-07: false}
+
+- name: Case 6, Louisiana requires an SSI disability finding regardless of income.
+  period: 2026
+  input:
+    state_code: LA
+    age: 10
+    is_ssi_disabled: false
+    medicaid_child_buy_in_gross_income: {2026-06: 2_000}
+  output:
+    medicaid_child_buy_in_eligible: {2026-06: false}
+
+- name: Case 7, a child in a state without this buy-in cannot enter the group.
+  period: 2026
+  input:
+    state_code: AL
+    age: 10
+    is_ssi_disabled: true
+    medicaid_child_buy_in_income: {2026-06: 0}
+  output:
+    medicaid_child_buy_in_eligible: {2026-06: false}

@@ -1,0 +1,37 @@
+- name: Maine waives the worker premium when the worker is responsible for Part B.
+  period: 2026
+  input:
+    state_code: ME
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 61_020
+    ssi_unearned_income: 0
+    medicare_part_b_enrolled: true
+    medicare_part_b_premium: 2_434.80
+    medicaid_enrolled: true
+    medicaid_category_monthly: {2026-10: WORKING_DISABLED_BUY_IN}
+    medicaid_covered_in_month_if_enrolled: {2026-10: true}
+  output:
+    me_medicaid_worker_pays_part_b: {2026-10: true}
+    medicaid_worker_buy_in_premium_basis: {2026-10: 10}
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+    medicaid_working_disabled_buy_in_premium_person: {2026-10: 0}
+
+- name: Maine waives temporary, retroactive and self-paid Part B months without changing the projection.
+  period: 2026
+  input:
+    state_code: ME
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 61_020
+    ssi_unearned_income: 0
+    medicare_part_b_enrolled: true
+    medicare_part_b_premium: 202.90
+    medicaid_worker_buy_in_initial_month: {2026-08: true}
+    medicaid_worker_buy_in_continuing: {2026-09: true, 2026-10: true}
+    me_medicaid_worker_temporary_or_retroactive: {2026-08: true}
+    me_medicaid_worker_pays_part_b: {2026-09: true}
+  output:
+    me_medicaid_worker_temporary_or_retroactive: {2026-08: true, 2026-09: false, 2026-10: false}
+    me_medicaid_worker_pays_part_b: {2026-09: true, 2026-10: false}
+    medicaid_worker_buy_in_premium: {2026-08: 0, 2026-09: 0, 2026-10: 10}

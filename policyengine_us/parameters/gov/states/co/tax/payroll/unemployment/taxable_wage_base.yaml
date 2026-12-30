@@ -8,6 +8,7 @@ values:
   2024-01-01: 23_800
   2025-01-01: 27_200
   2026-01-01: 30_600
+  2027-01-01: 32_100
 
 metadata:
   period: year
@@ -32,3 +33,5 @@ metadata:
       href: https://web.archive.org/web/20250306064207/https://cdle.colorado.gov/employers/unemployment-insurance-premiums/premium-rates
     - title: Colorado Department of Labor and Employment, Colorado Unemployment Insurance Trust Fund Status Report 2026
       href: https://lmico.app.box.com/v/ui-trust-fund-report-2026#page=1
+    - title: Colorado Department of Labor and Employment, Premium Rates (chargeable wage limits for 2023 to 2027)
+      href: https://cdle.colorado.gov/ui/employers/requirements/premiums/premium-rates

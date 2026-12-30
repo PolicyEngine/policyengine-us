@@ -282,9 +282,40 @@
   output:
     assigned_aca_ptc: 0
     nj_njhps: 600
+    assigned_nj_njhps: 600
     enrolls_in_aca_marketplace: true
     selected_marketplace_plan_premium_proxy: 10_000
     selected_marketplace_plan_actuarial_value: 0.7
+
+- name: Turning off takes_up_aca_if_eligible prevents enrollment despite an available state-only NJ subsidy.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 70_000
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: false
+        takes_up_unsubsidized_aca_marketplace: false
+        slcsp: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_njhps: 600  # 12 x 50 at 447% of the poverty line
+    assigned_nj_njhps: 0
+    enrolls_in_aca_marketplace: false
+    selected_marketplace_plan_premium_proxy: 0
 
 - name: 2014 supplied pays_aca_premium preserves monthly selected plan proxy without missing-parameter error.
   period: 2014-01

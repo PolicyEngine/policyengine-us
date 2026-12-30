@@ -1,0 +1,132 @@
+# IC 12-15-41-4(3) and 405 IAC 2-9-5(a). Test gross monthly earnings
+# before the general income exclusion. A final paycheck after work ends
+# cannot establish ongoing employment.
+- name: Indiana basic MEDWorks requires ongoing work and earnings over the earned income disregard.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-08: 64.99, 2026-09: 65, 2026-10: 65.01, 2026-11: 290}
+    medicaid_worker_buy_in_working: {2026-11: false}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-08: false, 2026-09: false, 2026-10: true, 2026-11: false}
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-10: true, 2026-11: false}
+
+# IC 12-15-41-5 and 405 IAC 2-9-7. The medical review team's MADI
+# determination includes previous basic coverage and a continuing impairment.
+- name: Indiana requires verified medical improvement and earnings of at least forty times the federal minimum wage.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_earnings: {2026-08: 290, 2026-09: 289.99, 2026-10: 290}
+  output:
+    # $7.25 x 40 = $290. The worker has no MADI finding in August.
+    medicaid_worker_buy_in_eligible: {2026-08: false, 2026-09: false, 2026-10: true}
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-10: true}
+
+# IC 12-15-41-6 and 405 IAC 2-9-5(b)-(g). The extension input denotes a
+# verified month within the approved 12-month period, including work attachment.
+- name: Indiana covers a medically improved worker on approved leave while retaining the financial tests.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true}
+    medicaid_worker_buy_in_work_extension: {2026-09: true, 2026-10: true, 2026-11: true}
+    medicaid_worker_buy_in_unearned_income: {2026-09: 4_675, 2026-10: 4_675.01, 2026-11: 4_675}
+    medicaid_worker_buy_in_resources: {2026-09: 2_000, 2026-11: 2_001}
+  output:
+    # $4,675 less $20 equals the 350% FPL limit. The $2,000 asset limit
+    # still applies. Gross income over $4,655 gives a $187 monthly quote.
+    medicaid_worker_buy_in_eligible: {2026-08: false, 2026-09: true, 2026-10: false, 2026-11: false}
+    medicaid_worker_buy_in_premium: {2026-09: 187}
+
+- name: Indiana retains basic MEDWorks and limits medically improved coverage to ages 16 through 64.
+  period: 2026
+  input:
+    people:
+      basic:
+        age: 45
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-10: 3_000}
+      young:
+        age: 16
+        medicaid_worker_buy_in_medically_improved: {2026-10: true}
+        medicaid_worker_buy_in_earnings: {2026-10: 3_000}
+      older:
+        age: 65
+        medicaid_worker_buy_in_medically_improved: {2026-10: true}
+        medicaid_worker_buy_in_earnings: {2026-10: 3_000}
+    households:
+      first: {members: [basic], state_code: IN}
+      second: {members: [young], state_code: IN}
+      third: {members: [older], state_code: IN}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: [true, true, false]}
+    medicaid_worker_buy_in_premium: {2026-10: [107, 107, 0]}
+
+# 405 IAC 2-9-5(a)-(c), 2-9-7 and 2-9-8(a). MEDWorks eligibility
+# follows ongoing employment or an approved interruption. A paycheck for
+# earlier work cannot establish current employment on its own.
+- name: Indiana counts only the medically improved worker's purchased months for premiums and Medicaid costs.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    employment_income_before_lsr: 36_000
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    medicaid_worker_buy_in_earnings: {2026-09: 3_000, 2026-10: 0, 2026-11: 3_000, 2026-12: 3_000}
+    medicaid_worker_buy_in_unearned_income: {2026-10: 2_400}
+    medicaid_worker_buy_in_working: {2026-10: false, 2026-11: false, 2026-12: true}
+    medicaid_worker_buy_in_work_extension: {2026-10: true}
+    takes_up_medicaid_buy_in: {2026-12: false}
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: true, 2026-10: true, 2026-11: false, 2026-12: true}
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    is_medicaid_eligible: true
+    medicaid_enrolled: true
+    medicaid_coverage_months_if_enrolled: 2
+    # FSSA 3010.20.20. $3,000 is in the $107 band, $2,400 in the $69 band.
+    medicaid_worker_buy_in_premium: {2026-09: 107, 2026-10: 69, 2026-11: 0, 2026-12: 107}
+    medicaid_working_disabled_buy_in_premium_person: {2026-09: 107, 2026-10: 69, 2026-11: 0, 2026-12: 0}
+    medicaid_premium: 176
+    medicaid: 2_000
+
+# IC 12-15-41-2, -4 and -5. The improved worker keeps an individual
+# income test. Both spouses' resources count toward the $3,000 couple limit.
+- name: Indiana assesses a medically improved worker and a basic worker in the same marriage.
+  period: 2026
+  input:
+    people:
+      improved:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: false
+        employment_income: 24_000
+        medicaid_worker_buy_in_resources: {2026-10: 2_000, 2026-11: 2_000}
+        medicaid_worker_buy_in_medically_improved: {2026-10: true, 2026-11: true}
+      basic:
+        age: 41
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 24_000
+        medicaid_worker_buy_in_resources: {2026-10: 1_000, 2026-11: 1_000.01}
+    marital_units:
+      pair: {members: [improved, basic]}
+    tax_units:
+      family: {members: [improved, basic]}
+    households:
+      home: {members: [improved, basic], state_code: IN}
+  output:
+    # ($2,000 - $20 - $65) / 2 = $957.50 for each spouse.
+    medicaid_worker_buy_in_countable_income: {2026-10: [957.5, 957.5]}
+    medicaid_worker_buy_in_eligible: {2026-10: [true, true], 2026-11: [false, false]}
+    # Combined $4,000 gross income yields one $145 invoice.
+    medicaid_worker_buy_in_premium: {2026-10: [72.5, 72.5], 2026-11: [0, 0]}

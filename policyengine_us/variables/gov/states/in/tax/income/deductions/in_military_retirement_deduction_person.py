@@ -1,0 +1,41 @@
+from policyengine_us.model_api import *
+
+
+class in_military_retirement_deduction_person(Variable):
+    value_type = float
+    entity = Person
+    label = "Indiana military retirement deduction per person"
+    unit = USD
+    definition_period = YEAR
+    reference = (
+        "http://iga.in.gov/legislative/laws/2021/ic/titles/006#6-3-2-4",
+        # 2025 IT-40 booklet, deduction 632
+        "https://forms.in.gov/Download.aspx?id=16915#page=22",
+        # 2026 IT-40 booklet, deduction 632
+        "https://forms.in.gov/Download.aspx?id=17336#page=21",
+        "https://www.in.gov/dor/files/ib27.pdf",
+    )
+    defined_for = StateCode.IN
+
+    def formula(person, period, parameters):
+        p = (
+            parameters(period)
+            .gov.states["in"]
+            .tax.income.deductions.military_retirement
+        )
+        # Dependents' income is not in federal AGI; they report it on their
+        # own return.
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        # IC 6-3-2-4(a)(2) covers the service member and surviving spouse.
+        if p.uniformed_services_eligible:
+            retirement_pay = person("military_retirement_pay", period)
+            survivor_pay = person("military_retirement_pay_survivors", period)
+        else:
+            # Before 2025 the deduction covers the armed forces only.
+            retirement_pay = person("armed_forces_retirement_pay", period)
+            survivor_pay = person("armed_forces_retirement_pay_survivors", period)
+        surviving_spouse = person("is_surviving_spouse", period)
+        military_retirement = retirement_pay + survivor_pay * surviving_spouse
+        excess = max_(0, military_retirement - p.base)
+        person_deduction = min_(military_retirement, p.base) + p.excess_rate * excess
+        return person_deduction * head_or_spouse

@@ -1,0 +1,70 @@
+- name: Wisconsin counts a filing sibling for group size but excludes their income from the other child's deductible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 44
+        person_id: 1
+        current_pregnancies: 1
+        is_pregnant: true
+        tax_unit_role_input: HEAD
+        medicaid_magi_person: 120_000
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+      sibling:
+        age: 17
+        person_id: 3
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        medicaid_person_is_required_to_file: true
+        medicaid_magi_person: 24_000
+    tax_units:
+      return: {members: [parent, child, sibling]}
+    households:
+      home: {state_code: WI, members: [parent, child, sibling]}
+  output:
+    medicaid_family_medically_needy_income:
+      2026-07: [12_000, 12_000, 12_000]
+    wi_medicaid_family_medically_needy_deductible_income:
+      2026-07: [10_000, 10_000, 12_000]
+
+- name: Wisconsin uses only the applicant’s own reported budget in a sibling household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        medicaid_family_medically_needy_income:
+          2026-07: 9_000
+        medicaid_household_income_monthly:
+          2026-08: 8_500
+        age: 44
+        person_id: 1
+        current_pregnancies: 1
+        is_pregnant: true
+        tax_unit_role_input: HEAD
+        medicaid_magi_person: 120_000
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+      sibling:
+        age: 17
+        person_id: 3
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        medicaid_person_is_required_to_file: true
+        medicaid_magi_person: 24_000
+    tax_units:
+      return: {members: [parent, child, sibling]}
+    households:
+      home: {state_code: WI, members: [parent, child, sibling]}
+  output:
+    wi_medicaid_family_medically_needy_deductible_income:
+      2026-07: [9_000, 10_000, 12_000]
+      2026-08: [8_500, 10_000, 12_000]

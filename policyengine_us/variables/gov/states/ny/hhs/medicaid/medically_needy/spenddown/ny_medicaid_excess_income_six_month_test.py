@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.hhs.medicaid.medically_needy._account import (
+    budget_months,
+    covers,
     inside_election,
     monthly_account,
 )
@@ -15,8 +17,8 @@ class ny_medicaid_excess_income_six_month_test(Variable):
         "https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.8",
         "https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=202",
         "https://healthweb-back.health.ny.gov/health_care/medicaid/excess_income.htm",
-        # PDF pages 7,12-13
-        "https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/adm/96adm15.pdf#page=7",
+        # PDF pages 5,7,12-13
+        "https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/adm/96adm15.pdf#page=5",
     )
 
     def formula(person, period, parameters):
@@ -36,15 +38,16 @@ class ny_medicaid_excess_income_six_month_test(Variable):
         reconciled = np.zeros(person.count)
         period_bills = np.zeros(person.count)
         deposits = np.zeros(person.count)
-        for offset in range(p.full_coverage_months):
-            month = period.offset(offset, "month")
-            excess = person("ny_medicaid_family_medically_needy_spend_down", month)
+        for month, excess, supplied in budget_months(
+            person, period, p.full_coverage_months
+        ):
             if elected.any():
                 # A claims credit carried across failed outpatient tests
                 # can reduce the six-month liability only once.
-                _, _, due, available = monthly_account(person, month, parameters)
-                if offset == 0:
-                    reconciled = available
+                account = monthly_account(person, month, parameters)
+                due = where(supplied, account.before_claims_credit, excess)
+                if month == period:
+                    reconciled = account.claims_balance
                 else:
                     reconciled = reconciled + max_(
                         person(
@@ -54,16 +57,6 @@ class ny_medicaid_excess_income_six_month_test(Variable):
                     )
             else:
                 due = excess
-            # With only the current calendar year supplied, project December's
-            # excess. Missing next-year data cannot erase a six-month liability.
-            if month.start.year == period.start.year:
-                last_excess = excess
-            else:
-                supplied = (
-                    person.household("state_code", month.this_year) == StateCode.NY
-                )
-                excess = where(supplied, excess, last_excess)
-                due = where(supplied, due, last_excess)
             liability = liability + excess
             after_credits = after_credits + due
             period_bills = period_bills + max_(
@@ -75,6 +68,6 @@ class ny_medicaid_excess_income_six_month_test(Variable):
         # Do not reuse a month of ordinary outpatient bills across overlapping windows.
         # Pool separate monthly submissions only for a declared six-month period.
         remaining = max_(after_credits - reconciled, 0)
-        met = (period_bills >= remaining) | (deposits >= remaining)
-        single_bill = bills + paid + unpaid >= liability
+        met = covers(period_bills, remaining) | covers(deposits, remaining)
+        single_bill = covers(bills + paid + unpaid, liability)
         return start & (liability > 0) & (single_bill | (elected & met))

@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class md_ui_gross_weekly_earnings(Variable):
-    """Gross wages payable for a week of partial unemployment, including
+    documentation = """
+    Gross wages payable for a week of partial unemployment, including
     any Maryland local election judge pay. Direct input that PolicyEngine
     cannot derive from annual data.
     """

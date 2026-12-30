@@ -9,6 +9,7 @@ values:
   2024-01-01: 31_400
   2025-01-01: 32_600
   2026-01-01: 34_200
+  2027-01-01: 35_600
 
 metadata:
   period: year
@@ -17,5 +18,5 @@ metadata:
   reference:
     - title: North Carolina Division of Employment Security, NCUI 685 instructions, revised December 2020 (taxable wage bases for 2016 to 2021), archived January 19, 2021
       href: https://web.archive.org/web/20210119222104/https://files.nc.gov/des/documents/Downloads/ncui685.pdf#page=2
-    - title: North Carolina Division of Employment Security, Tax Rate Information (beginning tax rate and taxable wage base, 2021 to 2026)
+    - title: North Carolina Division of Employment Security, Tax Rate Information (beginning tax rate and taxable wage base, 2022 to 2027)
       href: https://www.des.nc.gov/employers/tax-rate-information

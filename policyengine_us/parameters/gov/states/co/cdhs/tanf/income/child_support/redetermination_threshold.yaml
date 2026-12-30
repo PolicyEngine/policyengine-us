@@ -1,0 +1,12 @@
+description: At redetermination, Colorado counts consistent current child support toward TANF eligibility if its monthly average exceeds this amount.
+values:
+  2017-04-01: 500
+metadata:
+  unit: currency-USD
+  period: month
+  label: Colorado TANF child support redetermination threshold
+  reference:
+    - title: 9 CCR 2503-6, Section 3.605.3.E.3.b and rule history (PDF pp. 55, 133)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=7731#page=55
+    - title: 9 CCR 2503-6, Section 3.605.5.C.2 (July 2025, PDF p. 50)
+      href: https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=50

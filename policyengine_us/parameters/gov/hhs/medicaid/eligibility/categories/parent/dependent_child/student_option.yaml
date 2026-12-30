@@ -153,7 +153,8 @@ metadata:
 # so the formula requires is_full_time_student and excludes students who
 # are only in college. The dataset marks only college enrollment at 18,
 # so microsimulation applies the option only where a caller sets
-# is_full_time_student for a student who is not in college.
+# is_in_secondary_school, or is_full_time_student for a student who is
+# not in college.
 # Sourced: Alaska's S25 checks the student option (AK 14-004,
 # effective 01/01/2014; unchanged from AK-13-0027-MM1).
 AK:

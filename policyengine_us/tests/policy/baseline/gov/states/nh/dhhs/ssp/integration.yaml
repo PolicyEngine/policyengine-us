@@ -286,3 +286,115 @@
     nh_ssp_countable_income: [3_495.43, 1_001]
     # 1,008 - 1,001 = 7.
     nh_ssp: [0, 7]
+
+- name: A parent's child support payments come off before income is deemed to a blind child
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 38
+        person_id: 1
+        employment_income: 46_238.4
+        child_support_expense: 2_400
+      person2:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_blind: true
+    marital_units:
+      parent:
+        members: [person1]
+      child:
+        members: [person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NH
+  output:
+    people:
+      person2:
+        # 20 CFR 416.1161(a)(10): (3,853.20 - 200 - 85) * 0.5 - 994 = 790.10.
+        ssi_unearned_income_deemed_from_ineligible_parent: 790.1
+        # 994 - (790.10 - 20) = 223.90.
+        ssi: 223.9
+        # He-W 652.03(f)(2): the same 790.10. 790.10 + 223.90 - 13 = 1,001.
+        nh_ssp_countable_income: 1_001
+        # 1,008 - 1,001 = 7.
+        nh_ssp: 7
+
+- name: New Hampshire takes a parent's child support payments off earnings, not off a pension
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 38
+        person_id: 1
+        employment_income: 36_000
+        taxable_private_pension_income: 2_400
+        child_support_expense: 2_400
+      person2:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_blind: true
+    marital_units:
+      parent:
+        members: [person1]
+      child:
+        members: [person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NH
+  output:
+    # POMS SI 01320.145 C.3 takes the 200 off the pension of 200:
+    # (3,000 - 85) * 0.5 - 994 = 463.50.
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 463.5]
+    # He-W 652.03(f)(1)-(2): 200 - 20 = 180, and (3,000 - 200 - 65) * 0.5 =
+    # 1,367.50. 180 + 1,367.50 - 994 = 553.50.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent: [0, 553.5]
+
+- name: Case 11, an applicant above the work earnings limit receives no three-person grant.
+  period: 2026-08
+  input:
+    people:
+      applicant:
+        age:
+          2026: 40
+        meets_ssi_disability_criteria:
+          2026: true
+        is_permanently_and_totally_disabled:
+          2026: true
+        employment_income:
+          2026: 20_400
+        nh_ssp_has_essential_person: true
+      spouse:
+        age:
+          2026: 40
+      caregiver:
+        age:
+          2026: 40
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+      caregiver_unit:
+        members: [caregiver]
+    households:
+      home:
+        members: [applicant, spouse, caregiver]
+        state_code:
+          2026: NH
+  output:
+    # Each spouse counts themself, the other spouse, and the essential person.
+    nh_ssp_assistance_group_size: [3, 3, 1]
+    # $20,400 / 12 = $1,700 exceeds $1,690. No one qualifies for a grant.
+    nh_ssp_eligible: [false, false, false]
+    nh_ssp: [0, 0, 0]

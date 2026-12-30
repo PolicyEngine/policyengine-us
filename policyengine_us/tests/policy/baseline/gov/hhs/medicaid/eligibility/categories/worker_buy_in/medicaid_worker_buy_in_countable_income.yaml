@@ -27,10 +27,11 @@
     meets_ssi_disability_criteria: true
     employment_income: 128_820
   output:
-    # $5,325 before the exclusion. Ten months of $2,000 exhaust $20,000.
-    oh_medicaid_worker_earnings_exclusion: {2026-01: 2000, 2026-10: 2000, 2026-11: 0}
-    medicaid_worker_buy_in_countable_income: {2026-10: 3325, 2026-11: 5325}
-    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+    # $5,325 before the exclusion. Two draws of $2,064 and seven of
+    # $2,000 leave $1,872 in October.
+    oh_medicaid_worker_earnings_exclusion: {2026-01: 2064, 2026-02: 2064, 2026-03: 2000, 2026-09: 2000, 2026-10: 1872, 2026-11: 0}
+    medicaid_worker_buy_in_countable_income: {2026-02: 3261, 2026-03: 3325, 2026-09: 3325, 2026-10: 3453, 2026-11: 5325}
+    medicaid_worker_buy_in_eligible: {2026-02: true, 2026-09: true, 2026-10: false, 2026-11: false}
 
 - name: Arizona applies the student exclusion before regular disregards.
   period: 2026
@@ -97,3 +98,46 @@
     medicaid_worker_buy_in_health_premiums: {2026-10: 75}
   output:
     medicaid_worker_buy_in_countable_income: {2026-10: 1210}
+
+- name: Oregon deducts impairment work costs after halving net earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 82_620
+    medicaid_ltss_impairment_related_work_expenses: {2026-03: 100}
+  output:
+    # ($6,885 - $20 - $65) / 2 - $100 = $3,300, below $3,325.
+    medicaid_worker_buy_in_countable_income: {2026-03: 3_300, 2026-04: 3_400}
+    medicaid_worker_buy_in_eligible: {2026-03: true, 2026-04: false}
+
+- name: West Virginia counts only qualifying student months toward the annual SSI student exclusion.
+  period: 2026
+  input:
+    state_code: WV
+    age: 20
+    is_household_head: false
+    is_full_time_student: false
+    meets_ssi_disability_criteria: true
+    employment_income: 36000
+    wv_medicaid_worker_student: {2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    # Four months at $2,410 leave $90 of the $9,730 annual cap.
+    medicaid_worker_buy_in_countable_income: {2026-07: 1457.5, 2026-08: 252.5, 2026-12: 1412.5}
+
+- name: Kentucky averages irregular earnings and unearned receipts over the prior three months, including zeros.
+  period: 2026
+  input:
+    state_code: KY
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-04: 1500, 2026-05: 0, 2026-06: 3000, 2026-07: 4000, 2026-08: 0}
+    medicaid_worker_buy_in_unearned_income: {2026-04: 0, 2026-05: 0, 2026-06: 900, 2026-07: 1200, 2026-08: 0}
+    ky_medicaid_worker_irregular_earnings: {2026-07: true, 2026-08: true}
+    ky_medicaid_worker_irregular_unearned_income: {2026-07: true, 2026-08: true}
+  output:
+    # $1,500 average earnings and $300 unearned in July. No work in August.
+    medicaid_worker_buy_in_countable_income: {2026-07: 1800}
+    medicaid_worker_buy_in_eligible: {2026-07: true, 2026-08: false}

@@ -205,3 +205,27 @@
     ny_mbi_wpd_gross_pay: {2026-04: 724.60, 2026-05: 724.40, 2026-06: 725}
   output:
     ny_mbi_wpd_eligible: {2026-04: true, 2026-05: false, 2026-06: false}
+
+- name: A New York Medical Improvement enrollee without a survey flag gets the disabled cost for one month.
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    state_code: NY
+    age: 40
+    employment_income_before_lsr: 48_000
+    ny_mbi_wpd_medically_improved: {2026-03: true, 2026-04: true}
+    ny_mbi_wpd_hours_worked: {2026-03: 160, 2026-04: 39}
+    has_esi: false
+    medicare_enrolled: false
+    is_disabled: false
+    takes_up_medicaid_if_eligible: true
+  output:
+    ny_mbi_wpd_eligible: {2026-03: true, 2026-04: false}
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_non_ltss_cost_group: DISABLED
+    medicaid_cost_group: DISABLED
+    medicaid_working_disabled_buy_in_premium: 0
+    medicaid_coverage_months_if_enrolled: 1
+    # $42,922.92 times 0.89, uprated by 16,486 / 15,474 then 13,082 / 12,442.
+    medicaid_cost_if_enrolled: 42_793.31
+    medicaid: 3_566.11

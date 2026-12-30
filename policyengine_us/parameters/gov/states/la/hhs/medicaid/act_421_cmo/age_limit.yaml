@@ -1,0 +1,11 @@
+description: Louisiana limits its Act 421 Children's Medicaid Option to applicants below this age.
+metadata:
+  unit: year
+  label: Louisiana Act 421 Children's Medicaid Option age limit
+  reference:
+    - title: La. Admin. Code tit. 50 §III-2331(B) and (C)(1)
+      href: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-2331
+    - title: 42 USC §1396a(e)(3)
+      href: https://www.law.cornell.edu/uscode/text/42/1396a#e_3
+values:
+  2022-01-01: 19

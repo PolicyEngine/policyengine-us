@@ -6,7 +6,9 @@ class snap_min_allotment(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "SNAP minimum allotment"
-    documentation = "Minimum allotment for SNAP based on household size and state"
+    documentation = (
+        "Federal minimum allotment for one- and two-person SNAP units, by region"
+    )
     unit = USD
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title7/pdf/USCODE-2024-title7-chap51-sec2017.pdf#page=1",
@@ -31,18 +33,6 @@ class snap_min_allotment(Variable):
             np.round(min_allotment.rate * relevant_max_allotment)
             + min_allotment.published_adjustment[snap_region]
         )
-        min_allotment = eligible * federal_minimum
-
-        # Maryland provides a separate minimum for households with an older
-        # member. DC and New Jersey top up a positive federal benefit in
+        # Maryland, DC and New Jersey top up a federal benefit in
         # snap_allotment_before_eligibility.
-        state_code = spm_unit.household("state_code_str", period)
-
-        p_md = parameters(period).gov.states.md.usda.snap.min_allotment
-        if p_md.in_effect:
-            md_min_allotment = p_md.amount
-            in_md = state_code == "MD"
-            has_elderly = spm_unit("md_snap_elderly_present", period)
-            min_allotment = where(in_md & has_elderly, md_min_allotment, min_allotment)
-
-        return min_allotment
+        return eligible * federal_minimum

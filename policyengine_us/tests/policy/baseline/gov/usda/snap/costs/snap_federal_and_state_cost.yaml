@@ -1,0 +1,403 @@
+# 7 U.S.C. 2013(a)(2)(B), as amended by section 4102 of H.R. 11270 (signed
+# December 23, 2026): from fiscal year 2030, which starts October 1, 2029, a
+# state pays 0% of its benefits if its payment error rate is under 6%, 5% from
+# 6%, 10% from 8% and 15% from 10%, using the rate of the third fiscal year
+# before.
+# The rates that will count aren't published yet. So the cases from October
+# 2029 set their own, and all set the same ones, because the test runner keeps
+# a copy of the model for each different set.
+- name: States pay nothing in fiscal year 2028, the start date before the farm bill
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    snap: 3_600
+  output:
+    snap_federal_share: 1
+    snap_federal_cost: 3_600
+    snap_state_cost: 0
+
+- name: States pay nothing in September 2029, the last month before the state share
+  period: 2029-09
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2029: CA
+    snap: 300
+  output:
+    snap_federal_cost: 300
+    snap_state_cost: 0
+
+- name: The state share follows the error rate from October 2029, and a rate at a cut-off takes the higher tier
+  period: 2029-10
+  absolute_error_margin: 0.001
+  input:
+    gov.usda.snap.cost_share.payment_error_rate.AL: 0.0599
+    gov.usda.snap.cost_share.payment_error_rate.AK: 0.06
+    gov.usda.snap.cost_share.payment_error_rate.AZ: 0.0799
+    gov.usda.snap.cost_share.payment_error_rate.AR: 0.08
+    gov.usda.snap.cost_share.payment_error_rate.CO: 0.0999
+    gov.usda.snap.cost_share.payment_error_rate.CT: 0.10
+    gov.usda.snap.cost_share.payment_error_rate.CA: 0.1093
+    gov.usda.snap.cost_share.payment_error_rate.TX: 0.0934
+    gov.usda.snap.cost_share.payment_error_rate.WA: 0.0698
+    gov.usda.snap.cost_share.payment_error_rate.ID: 0.0385
+    gov.usda.snap.cost_share.payment_error_rate.NJ: 0.0686
+    people:
+      person_1: {}
+      person_2: {}
+      person_3: {}
+      person_4: {}
+      person_5: {}
+      person_6: {}
+      person_7: {}
+      person_8: {}
+      person_9: {}
+      person_10: {}
+    spm_units:
+      spm_unit_1: {members: [person_1], snap: 300}
+      spm_unit_2: {members: [person_2], snap: 300}
+      spm_unit_3: {members: [person_3], snap: 300}
+      spm_unit_4: {members: [person_4], snap: 300}
+      spm_unit_5: {members: [person_5], snap: 300}
+      spm_unit_6: {members: [person_6], snap: 300}
+      spm_unit_7: {members: [person_7], snap: 300}
+      spm_unit_8: {members: [person_8], snap: 300}
+      spm_unit_9: {members: [person_9], snap: 300}
+      spm_unit_10: {members: [person_10], snap: 300}
+    households:
+      household_1: {members: [person_1], state_code: {2029: AL}}
+      household_2: {members: [person_2], state_code: {2029: AK}}
+      household_3: {members: [person_3], state_code: {2029: AZ}}
+      household_4: {members: [person_4], state_code: {2029: AR}}
+      household_5: {members: [person_5], state_code: {2029: CO}}
+      household_6: {members: [person_6], state_code: {2029: CT}}
+      household_7: {members: [person_7], state_code: {2029: CA}}
+      household_8: {members: [person_8], state_code: {2029: TX}}
+      household_9: {members: [person_9], state_code: {2029: WA}}
+      household_10: {members: [person_10], state_code: {2029: ID}}
+  output:
+    # Rates of 5.99%, 6%, 7.99%, 8%, 9.99%, 10%, 10.93%, 9.34%, 6.98% and 3.85%.
+    snap_federal_share: [1, 0.95, 0.95, 0.9, 0.9, 0.85, 0.85, 0.9, 0.95, 1]
+    # $300 times 0%, 5%, 5%, 10%, 10%, 15%, 15%, 10%, 5% and 0%.
+    snap_state_cost: [0, 15, 15, 30, 30, 45, 45, 30, 15, 0]
+    snap_federal_cost: [300, 285, 285, 270, 270, 255, 255, 270, 285, 300]
+
+- name: The year 2029 has nine months without and three months with the state share
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.usda.snap.cost_share.payment_error_rate.AL: 0.0599
+    gov.usda.snap.cost_share.payment_error_rate.AK: 0.06
+    gov.usda.snap.cost_share.payment_error_rate.AZ: 0.0799
+    gov.usda.snap.cost_share.payment_error_rate.AR: 0.08
+    gov.usda.snap.cost_share.payment_error_rate.CO: 0.0999
+    gov.usda.snap.cost_share.payment_error_rate.CT: 0.10
+    gov.usda.snap.cost_share.payment_error_rate.CA: 0.1093
+    gov.usda.snap.cost_share.payment_error_rate.TX: 0.0934
+    gov.usda.snap.cost_share.payment_error_rate.WA: 0.0698
+    gov.usda.snap.cost_share.payment_error_rate.ID: 0.0385
+    gov.usda.snap.cost_share.payment_error_rate.NJ: 0.0686
+    state_code: CA
+    snap: 3_600
+  output:
+    # $300 a month. October to December: 3 x $300 x 15% = $135.
+    snap_state_cost: 135
+    snap_federal_cost: 3_465
+
+- name: A family's SNAP cost is split among its members and counted once in the totals
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    gov.usda.snap.cost_share.payment_error_rate.AL: 0.0599
+    gov.usda.snap.cost_share.payment_error_rate.AK: 0.06
+    gov.usda.snap.cost_share.payment_error_rate.AZ: 0.0799
+    gov.usda.snap.cost_share.payment_error_rate.AR: 0.08
+    gov.usda.snap.cost_share.payment_error_rate.CO: 0.0999
+    gov.usda.snap.cost_share.payment_error_rate.CT: 0.10
+    gov.usda.snap.cost_share.payment_error_rate.CA: 0.1093
+    gov.usda.snap.cost_share.payment_error_rate.TX: 0.0934
+    gov.usda.snap.cost_share.payment_error_rate.WA: 0.0698
+    gov.usda.snap.cost_share.payment_error_rate.ID: 0.0385
+    gov.usda.snap.cost_share.payment_error_rate.NJ: 0.0686
+    people:
+      person_1: {is_medicaid_eligible: false, is_chip_eligible: false}
+      person_2: {is_medicaid_eligible: false, is_chip_eligible: false}
+      person_3: {is_medicaid_eligible: false, is_chip_eligible: false}
+    spm_units:
+      spm_unit: {members: [person_1, person_2, person_3], snap: 3_600}
+    households:
+      household: {members: [person_1, person_2, person_3], state_code: TX}
+  output:
+    # Texas at 9.34%: $3,600 x 10% = $360 for the state, $3,240 federal.
+    snap_state_cost: 360
+    snap_federal_cost: 3_240
+    snap_state_cost_person: [120, 120, 120]
+    snap_federal_cost_person: [1_080, 1_080, 1_080]
+    state_benefit_cost: [120, 120, 120]
+    federal_benefit_cost: [1_080, 1_080, 1_080]
+
+- name: A household that doesn't take up SNAP costs nobody anything
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    gov.usda.snap.cost_share.payment_error_rate.AL: 0.0599
+    gov.usda.snap.cost_share.payment_error_rate.AK: 0.06
+    gov.usda.snap.cost_share.payment_error_rate.AZ: 0.0799
+    gov.usda.snap.cost_share.payment_error_rate.AR: 0.08
+    gov.usda.snap.cost_share.payment_error_rate.CO: 0.0999
+    gov.usda.snap.cost_share.payment_error_rate.CT: 0.10
+    gov.usda.snap.cost_share.payment_error_rate.CA: 0.1093
+    gov.usda.snap.cost_share.payment_error_rate.TX: 0.0934
+    gov.usda.snap.cost_share.payment_error_rate.WA: 0.0698
+    gov.usda.snap.cost_share.payment_error_rate.ID: 0.0385
+    gov.usda.snap.cost_share.payment_error_rate.NJ: 0.0686
+    state_code: TX
+    takes_up_snap_if_eligible: false
+  output:
+    snap: 0
+    snap_federal_cost: 0
+    snap_state_cost: 0
+
+- name: New Jersey pays its own top-up in full and 5% of the federal allotment
+  period: 2029-10
+  absolute_error_margin: 0.01
+  input:
+    gov.usda.snap.cost_share.payment_error_rate.AL: 0.0599
+    gov.usda.snap.cost_share.payment_error_rate.AK: 0.06
+    gov.usda.snap.cost_share.payment_error_rate.AZ: 0.0799
+    gov.usda.snap.cost_share.payment_error_rate.AR: 0.08
+    gov.usda.snap.cost_share.payment_error_rate.CO: 0.0999
+    gov.usda.snap.cost_share.payment_error_rate.CT: 0.10
+    gov.usda.snap.cost_share.payment_error_rate.CA: 0.1093
+    gov.usda.snap.cost_share.payment_error_rate.TX: 0.0934
+    gov.usda.snap.cost_share.payment_error_rate.WA: 0.0698
+    gov.usda.snap.cost_share.payment_error_rate.ID: 0.0385
+    gov.usda.snap.cost_share.payment_error_rate.NJ: 0.0686
+    state_code:
+      2029: NJ
+    snap_normal_allotment: 95
+    snap_allotment_before_eligibility: 95
+    snap_federal_allotment_before_eligibility: 49
+  output:
+    snap: 95
+    # $95 - $49 = $46.
+    snap_state_supplement: 46
+    # At 6.86%: $49 x 5% = $2.45. $2.45 + $46 = $48.45.
+    snap_state_cost: 48.45
+    snap_federal_cost: 46.55
+
+# The switch is on in every year here, so that published rates can show the
+# three-year lag. Kentucky's rates are 7.27% for fiscal year 2023, 9.11% for
+# 2024 and 4.70% for 2025.
+- name: The state share uses the error rate from three fiscal years earlier
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.usda.snap.cost_share.in_effect: true
+    state_code: KY
+    snap: 3_600
+  output:
+    # January to September is fiscal year 2026, on 2023's 7.27%: 9 x $15.
+    # October to December is fiscal year 2027, on 2024's 9.11%: 3 x $30.
+    snap_state_cost: 225
+    snap_federal_cost: 3_375
+
+- name: The last month of fiscal year 2027 still uses the fiscal year 2024 rate
+  period: 2027-09
+  absolute_error_margin: 0.01
+  input:
+    gov.usda.snap.cost_share.in_effect: true
+    state_code:
+      2027: KY
+    snap: 300
+  output:
+    # 9.11% is in the 10% tier.
+    snap_state_cost: 30
+
+- name: The first month of fiscal year 2028 uses the fiscal year 2025 rate
+  period: 2027-10
+  absolute_error_margin: 0.01
+  input:
+    gov.usda.snap.cost_share.in_effect: true
+    state_code:
+      2027: KY
+    snap: 300
+  output:
+    # 4.70% is under 6%.
+    snap_state_cost: 0
+
+- name: Guam and the Virgin Islands have a rate, and places without one stay federal
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    gov.usda.snap.cost_share.in_effect: true
+    people:
+      person_1: {}
+      person_2: {}
+      person_3: {}
+      person_4: {}
+      person_5: {}
+      person_6: {}
+      person_7: {}
+      person_8: {}
+    spm_units:
+      spm_unit_1: {members: [person_1], snap: 300}
+      spm_unit_2: {members: [person_2], snap: 300}
+      spm_unit_3: {members: [person_3], snap: 300}
+      spm_unit_4: {members: [person_4], snap: 300}
+      spm_unit_5: {members: [person_5], snap: 300}
+      spm_unit_6: {members: [person_6], snap: 300}
+      spm_unit_7: {members: [person_7], snap: 300}
+      spm_unit_8: {members: [person_8], snap: 300}
+    households:
+      household_1: {members: [person_1], state_code: {2026: GU}}
+      household_2: {members: [person_2], state_code: {2026: VI}}
+      household_3: {members: [person_3], state_code: {2026: PR}}
+      household_4: {members: [person_4], state_code: {2026: MP}}
+      household_5: {members: [person_5], state_code: {2026: PW}}
+      household_6: {members: [person_6], state_code: {2026: AA}}
+      household_7: {members: [person_7], state_code: {2026: AE}}
+      household_8: {members: [person_8], state_code: {2026: AP}}
+  output:
+    # Fiscal year 2027 uses 2024's rates: 9.72% in Guam and 3.54% in the
+    # Virgin Islands. The law's definition of a state leaves out the rest.
+    snap_federal_share: [0.9, 1, 1, 1, 1, 1, 1, 1]
+    snap_state_cost: [30, 0, 0, 0, 0, 0, 0, 0]
+
+- name: New Jersey, DC and Maryland pay their own top-ups before the state share starts
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_1: {}
+      person_2: {}
+      person_3: {}
+      person_4: {}
+    spm_units:
+      spm_unit_1: {members: [person_1], is_snap_eligible: true, snap_federal_allotment_before_eligibility: 49}
+      spm_unit_2: {members: [person_2], is_snap_eligible: true, snap_federal_allotment_before_eligibility: 11}
+      spm_unit_3: {members: [person_3], is_snap_eligible: true, snap_federal_allotment_before_eligibility: 23, md_snap_elderly_present: true}
+      spm_unit_4: {members: [person_4], is_snap_eligible: true, snap_federal_allotment_before_eligibility: 49}
+    households:
+      household_1: {members: [person_1], state_code: {2026: NJ}}
+      household_2: {members: [person_2], state_code: {2026: DC}}
+      household_3: {members: [person_3], state_code: {2026: MD}}
+      household_4: {members: [person_4], state_code: {2026: TX}}
+  output:
+    # New Jersey raises $49 to $95, DC $11 to $30 and Maryland $23 to $50.
+    snap: [95, 30, 50, 49]
+    snap_state_supplement: [46, 19, 27, 0]
+    snap_state_cost: [46, 19, 27, 0]
+    snap_federal_cost: [49, 11, 23, 49]
+
+- name: DC pays its temporary local benefit, and emergency allotments stay federal
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2024: DC
+    snap_normal_allotment: 10
+    snap_emergency_allotment: 20
+    dc_snap_temporary_local_benefit: 3
+  output:
+    snap: 33
+    snap_state_cost: 3
+    snap_federal_cost: 30
+
+- name: New Jersey pays no top-up to an eligible household that doesn't take up SNAP
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: NJ
+    is_snap_eligible: true
+    snap_federal_allotment_before_eligibility: 49
+    takes_up_snap_if_eligible:
+      2026: false
+  output:
+    # The top-up would be $95 - $49 = $46, but the household gets no SNAP.
+    snap: 0
+    snap_state_supplement: 0
+    snap_federal_cost: 0
+    snap_state_cost: 0
+
+- name: An amount entered for SNAP holds no state top-up
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_1: {}
+      person_2: {}
+      person_3: {}
+    spm_units:
+      spm_unit_1: {members: [person_1], is_snap_eligible: true, snap_federal_allotment_before_eligibility: 49, snap: 300}
+      spm_unit_2: {members: [person_2], is_snap_eligible: true, snap_federal_allotment_before_eligibility: 11, snap: 300}
+      spm_unit_3: {members: [person_3], is_snap_eligible: true, snap_federal_allotment_before_eligibility: 23, md_snap_elderly_present: true, snap: 300}
+    households:
+      household_1: {members: [person_1], state_code: {2026: NJ}}
+      household_2: {members: [person_2], state_code: {2026: DC}}
+      household_3: {members: [person_3], state_code: {2026: MD}}
+  output:
+    # The model would raise $49 to $95, $11 to $30 and $23 to $50. A benefit of
+    # $300 is above all three minimums, so no state added to it.
+    snap_state_supplement: [0, 0, 0]
+    snap_state_cost: [0, 0, 0]
+    snap_federal_cost: [300, 300, 300]
+
+- name: Entered SNAP in New Jersey and Puerto Rico in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      nj: {is_medicaid_eligible: false, is_chip_eligible: false}
+      pr: {is_medicaid_eligible: false, is_chip_eligible: false}
+    spm_units:
+      nj_unit: {members: [nj], snap: 3_600}
+      pr_unit: {members: [pr], snap: 3_600}
+    households:
+      nj_home: {members: [nj], state_code: NJ}
+      pr_home: {members: [pr], state_code: PR}
+  output:
+    # Before FY 2030 both amounts are federal: $3,600 / 12 = $300.
+    snap_federal_cost:
+      2026-12: [300, 300]
+    snap_state_cost:
+      2026-12: [0, 0]
+    federal_benefit_cost: [3_600, 3_600]
+    state_benefit_cost: [0, 0]
+
+- name: Entered SNAP in New Jersey and Puerto Rico in 2030
+  period: 2030
+  absolute_error_margin: 0.001
+  input:
+    gov.usda.snap.cost_share.payment_error_rate.AL: 0.0599
+    gov.usda.snap.cost_share.payment_error_rate.AK: 0.06
+    gov.usda.snap.cost_share.payment_error_rate.AZ: 0.0799
+    gov.usda.snap.cost_share.payment_error_rate.AR: 0.08
+    gov.usda.snap.cost_share.payment_error_rate.CO: 0.0999
+    gov.usda.snap.cost_share.payment_error_rate.CT: 0.10
+    gov.usda.snap.cost_share.payment_error_rate.CA: 0.1093
+    gov.usda.snap.cost_share.payment_error_rate.TX: 0.0934
+    gov.usda.snap.cost_share.payment_error_rate.WA: 0.0698
+    gov.usda.snap.cost_share.payment_error_rate.ID: 0.0385
+    gov.usda.snap.cost_share.payment_error_rate.NJ: 0.0686
+    people:
+      nj: {is_medicaid_eligible: false, is_chip_eligible: false}
+      pr: {is_medicaid_eligible: false, is_chip_eligible: false}
+    spm_units:
+      nj_unit: {members: [nj], snap: 3_600}
+      pr_unit: {members: [pr], snap: 3_600}
+    households:
+      nj_home: {members: [nj], state_code: NJ}
+      pr_home: {members: [pr], state_code: PR}
+  output:
+    # NJ at 6.86% pays $300 x 5% = $15 monthly, or $180 annually.
+    # Federal cost is ($300 - $15) x 12 = $3,420. PR has no listed
+    # rate, so the full $300 x 12 = $3,600 stays federal.
+    snap_federal_cost:
+      2030-12: [285, 300]
+    snap_state_cost:
+      2030-12: [15, 0]
+    federal_benefit_cost: [3_420, 3_600]
+    state_benefit_cost: [180, 0]

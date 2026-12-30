@@ -3,6 +3,8 @@ description: Louisiana provides this regular heating or cooling benefit by energ
 # "8 or More". The FY2026 plan's $200 minimum and $800 maximum (Sections 2.6
 # and 3.6) equal the lowest cell and the highest cell plus the $100 priority
 # supplement. The same matrix sets the heating and the cooling benefit.
+# The FY2027 plan keeps both amounts, and LHC's FFY 2027 plan changes summary
+# reports no changes to the matrix.
 # Energy burden band 1: 9.9% and less.
 1:
   1:
@@ -43,6 +45,10 @@ metadata:
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/LA_BenefitMatrix_Heat-Cool_2026.pdf
     - title: "Louisiana FY2026 LIHEAP State Plan, Sections 2.4-2.6 and 3.4-3.6 #page 10,12"
       href: https://liheapch.acf.gov/docs/2026/state-plans/LA_Plan_2026.pdf#page=10
+    - title: "Louisiana FY2027 LIHEAP State Plan, Sections 2.6 and 3.6 #page 10,12"
+      href: https://liheapch.acf.gov/docs/2027/state-plans/LA_Plan_2027.pdf#page=10
+    - title: Louisiana Housing Corporation, FFY 2027 LIHEAP Plan Changes (heating and cooling benefit matrix unchanged)
+      href: https://www.lhc.la.gov/hubfs/Document%20Libraries/Energy%20Assistance/FFY%202027%20LIHEAP%20Plan%20Changes%20-%20FINAL.pdf#page=1
     - title: Louisiana LIHEAP Service Delivery Guide, revised January 1, 2024, Section 4.2
       href: https://www.lhc.la.gov/hubfs/Document%20Libraries/Energy%20Assistance/Louisiana%20LIHEAP%20Service%20Delivery%20Guide%20-%20REVISED%20January%201_%202024.pdf#page=41
     - title: Louisiana LIHEAP Service Delivery Guide, effective April 1, 2026, Section 4.2
