@@ -428,7 +428,7 @@ FORMULA_READS = {
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
     "ca_la_infant_supplement": COUNTS,
-    "ca_state_supplement_person": OFFSET,
+    "ca_state_supplement_person": f"{OFFSET} and {RECEIPT}",
     "capital_gains_behavioral_response": CAPITAL_GAINS,
     "co_oap": OFFSET,
     "co_state_supplement": OFFSET,
@@ -445,7 +445,7 @@ FORMULA_READS = {
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
     "hi_oss": f"{OFFSET} and {RECEIPT}",
-    "ia_ssa_federal": INCOME_TEST,
+    "ia_ssa_federal": f"{INCOME_TEST} and {RECEIPT}",
     "id_tafi": (
         "checks only whether the household entered id_tafi_grant_standard "
         "itself and adds no income"
@@ -461,12 +461,12 @@ FORMULA_READS = {
     "mn_mfip": INCOME_TEST,
     "mn_msa_person": INCOME_TEST,
     "mo_ssp": OFFSET,
-    "mt_ssp": SPLITS,
+    "mt_ssp": f"{SPLITS} and {RECEIPT}",
     "nd_tanf": SUPPORT_PAID,
     "ne_aabd": f"{OFFSET}, {SPLITS}, {INCOME_TEST} and {RECEIPT}",
     "nh_ssp": SPLITS,
-    "nj_ssp": SPLITS,
-    "nv_oss": SPLITS,
+    "nj_ssp": f"{SPLITS} and {RECEIPT}",
+    "nv_oss": f"{SPLITS} and {RECEIPT}",
     "ny_safety_net_assistance_for_benefits": RECEIPT,
     "ny_ssp": RECEIPT,
     "oh_rss": INCOME_TEST,
@@ -481,7 +481,7 @@ FORMULA_READS = {
     "reduced_price_school_meals": REDUCED_PRICE_SCHOOL_MEAL_SHARE,
     "ri_ssp": RECEIPT,
     "sc_ssi_state_supplement": OFFSET,
-    "sd_ssp_care": OFFSET,
+    "sd_ssp_care": f"{OFFSET} and {RECEIPT}",
     "sd_ssp_independent": INCOME_TEST,
     "snap_emergency_allotment": TOP_UP,
     "social_security_dependents": SOCIAL_SECURITY_LEVERS_LESS_GPO,
@@ -490,10 +490,11 @@ FORMULA_READS = {
     "social_security_survivors": SOCIAL_SECURITY_LEVERS_LESS_GPO,
     "self_employment_income_behavioral_response": REMAINDER,
     "sstb_self_employment_income_behavioral_response": REMAINDER,
+    "ssi_if_takes_up": RECEIPT,
     "tn_ff": COUNTS,
     "ut_dws_ssp": SPLITS,
     "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
-    "vt_aabd_federal": SPLITS,
+    "vt_aabd_federal": f"{SPLITS} and {RECEIPT}",
     "wa_rca": f"{INCOME_TEST} and {RECEIPT}",
     "wa_sfa": f"{INCOME_TEST} and {RECEIPT}",
     "wa_tanf": f"{INCOME_TEST} and {RECEIPT}",
@@ -588,6 +589,12 @@ RULED_READS = {
         "sstb_self_employment_income_before_lsr",
         "total_unemployment_compensation",
     },
+    # The helper these supplements share reads entered SSI to tell an older claim
+    # from one based on age (_ssi_age_attainment.py).
+    "mt_ssp": {"ssi"},
+    "nj_ssp": {"ssi"},
+    "nv_oss": {"ssi"},
+    "vt_aabd_federal": {"ssi"},
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
@@ -711,6 +718,20 @@ READS_BY_COMPUTED_NAME = {
     "wa_rca",
     "wa_sfa",
     "wa_tanf",
+    # They look up entered SSI through monthly_input and payment_allocation, to
+    # tell an older claim from one based on age (_ssi_age_attainment.py).
+    "ca_state_supplement_person",
+    "ia_ssa_federal",
+    "mt_ssp",
+    "nj_ssp",
+    "nv_oss",
+    "ny_ssp",
+    "pa_ssp",
+    "ri_ssp",
+    "sd_ssp_care",
+    "ssi_if_takes_up",
+    "vt_aabd_ep",
+    "vt_aabd_federal",
 }
 # Helpers that combine a value across people without add or .sum: a
 # couple's total, a spouse's value or a filing unit's total. The scan counts a

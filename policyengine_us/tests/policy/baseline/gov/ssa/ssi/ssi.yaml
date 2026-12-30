@@ -840,3 +840,273 @@
     ssi: 11_928
     is_ssi_recipient_for_medicaid: true
     is_adult_for_medicaid_nfc: false
+
+- name: An SSI payment entered for January shows a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2026-01: 994}
+  output:
+    # A claim based on age is first paid in January 2027. January's payment rests on
+    # blindness or disability and goes on: 12 x $994 = $11,928.
+    ssi: 11_928
+
+- name: An SSI payment entered for the month of attainment shows a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    ssi: {2026-07: 994}
+  output:
+    # A claim based on age is first paid in August: 12 x $994 = $11,928.
+    ssi: 11_928
+
+- name: An SSI payment entered for the month after attainment fits a claim based on age.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    ssi: {2026-08: 994}
+  output:
+    # August through December, 5 x $994 = $4,970.
+    ssi: 4_970
+
+- name: A January payment of one dollar shows a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2026-01: 1}
+  output:
+    # The entered $1 and February through December, 11 x $994: $1 + $10,934 = $10,935.
+    ssi: 10_935
+
+- name: A January payment of zero does not show a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2026-01: 0}
+  output:
+    # Attains 65 on December 14. First payment is due in January 2027.
+    ssi: 0
+
+- name: An entered yearly SSI total does not show receipt before age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    ssi: 9_940
+  output:
+    # The total is the 10 x $994 = $9,940 due for March through December. Core stores
+    # a twelfth of it in every month, so January's $828.33 isn't a payment for January.
+    is_ssi_eligible:
+      2026-01: false
+      2026-02: true
+
+- name: A yearly SSI total beside a January payment in another household.
+  period: 2026
+  input:
+    people:
+      yearly:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+        ssi: {2026: 9_940}
+      monthly:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2026-01: 994}
+    marital_units:
+      first: {members: [yearly]}
+      second: {members: [monthly]}
+    households:
+      first: {members: [yearly]}
+      second: {members: [monthly]}
+  output:
+    # The total, 10 x $994 = $9,940, names no month. January's payment does.
+    is_ssi_eligible:
+      2026-01: [false, true]
+      2026-02: [true, true]
+
+- name: A January payment in one household leaves a new claim in a later household alone.
+  period: 2026
+  input:
+    people:
+      continuing:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2026-01: 994}
+      new:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+    marital_units:
+      first: {members: [continuing]}
+      second: {members: [new]}
+    households:
+      first: {members: [continuing]}
+      second: {members: [new]}
+  output:
+    # 12 x $994 = $11,928, and August through December, 5 x $994 = $4,970.
+    ssi: [11_928, 4_970]
+
+- name: A January payment in one household leaves a new claim in an earlier household alone.
+  period: 2026
+  input:
+    people:
+      new:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+      continuing:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2026-01: 994}
+    marital_units:
+      first: {members: [new]}
+      second: {members: [continuing]}
+    households:
+      first: {members: [new]}
+      second: {members: [continuing]}
+  output:
+    # August through December, 5 x $994 = $4,970, and 12 x $994 = $11,928.
+    ssi: [4_970, 11_928]
+
+- name: SSI reported for the December before shows a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 1
+    social_security_birth_day: 2
+    receives_ssi: {2025-12: true}
+  output:
+    # Attains 65 on January 1. A claim based on age is first paid in February, so
+    # December's receipt rests on an older claim: 12 x $994 = $11,928.
+    ssi: 11_928
+
+- name: SSI reported for the December before counts ahead of a household that reports January.
+  period: 2026
+  input:
+    people:
+      december:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        receives_ssi: {2025-12: true}
+      february:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        receives_ssi: {2026-02: true}
+      no_report:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+      january:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {2026-01: true}
+    marital_units:
+      first: {members: [december]}
+      second: {members: [february]}
+      third: {members: [no_report]}
+      fourth: {members: [january]}
+    households:
+      first: {members: [december]}
+      second: {members: [february]}
+      third: {members: [no_report]}
+      fourth: {members: [january]}
+  output:
+    # Receipt in December or January shows an older claim, 12 x $994 = $11,928. A
+    # claim based on age pays from February for a January 2 birthday, 11 x $994 = $10,934.
+    ssi: [11_928, 10_934, 10_934, 11_928]
+
+- name: SSI reported for the December before counts behind a household that reports January.
+  period: 2026
+  input:
+    people:
+      january:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {2026-01: true}
+      december:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        receives_ssi: {2025-12: true}
+    marital_units:
+      first: {members: [january]}
+      second: {members: [december]}
+    households:
+      first: {members: [january]}
+      second: {members: [december]}
+  output:
+    # Both receipts show an older claim, 12 x $994 = $11,928 each.
+    ssi: [11_928, 11_928]
+
+- name: An SSI payment entered for the December before shows a claim older than age 65.
+  period: 2026
+  input:
+    people:
+      paid:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        ssi: {2025-12: 967}
+      not_paid:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        ssi: {2025-12: 0}
+    marital_units:
+      first: {members: [paid]}
+      second: {members: [not_paid]}
+    households:
+      first: {members: [paid]}
+      second: {members: [not_paid]}
+  output:
+    # 12 x $994 = $11,928, and a claim based on age from February, 11 x $994 = $10,934.
+    ssi: [11_928, 10_934]
+
+- name: Reporting no SSI for the year gives the same as leaving it blank.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    receives_ssi: false
+  output:
+    # August through December, 5 x $994 = $4,970.
+    ssi: 4_970
+
+- name: The month test reads the December before the first year of the age limit.
+  period: 1975
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    is_blind: false
+    is_ssi_disabled: false
+    ssi_claim_is_joint: false
+    meets_ssi_resource_test: true
+    is_ssi_qualified_noncitizen: false
+    immigration_status: CITIZEN
+    ssi_in_public_institution_full_month: false
+  output:
+    # Attains 65 on July 14, 1975. Nobody entered SSI for December 1974.
+    is_ssi_eligible:
+      1975-06: false
+      1975-07: true

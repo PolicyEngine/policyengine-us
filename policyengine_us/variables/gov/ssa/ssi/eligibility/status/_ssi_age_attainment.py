@@ -2,6 +2,10 @@ import numpy as np
 
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_us.model_api import MONTH, where
+from policyengine_us.tools.part_d_lis_payment_inputs import payment_allocation
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
 
 # The first year of the model's SSI age limit.
 FIRST_AGE_LIMIT_YEAR = 1975
@@ -41,6 +45,19 @@ def _entered_status(person, year):
     return np.tile(entered, person.count // len(entered))
 
 
+def _ssi_reported(person, month):
+    """Whether SSI receipt or a payment for this very month was entered."""
+    reported = person("receives_ssi", month)
+    # Only an entry counts: calculating SSI would come back to this test.
+    payment = monthly_input(person, month, "ssi")
+    if payment is None:
+        return reported
+    paid = payment > 0
+    # A share of an entered yearly total doesn't show receipt in its month.
+    allocated = payment_allocation(person, month, "ssi")
+    return reported | (paid if allocated is None else paid & ~allocated)
+
+
 def ssi_age_attainment_month(person, period, parameters):
     """Return the attainment month, 0 for last December, or -1 if exempt."""
     year = period.this_year
@@ -67,10 +84,13 @@ def ssi_age_attainment_month(person, period, parameters):
     )
     if np.any(tested):
         # Reported SSI before an age claim can be paid shows an older claim.
+        # So does SSI for the December before: only a January 1 birthday can explain
+        # it by age, and that one is paid all year anyway.
+        tested &= ~_ssi_reported(person, year.first_month.offset(-1))
         for month in year.get_subperiods(MONTH):
             waits = parameters(month).gov.ssa.ssi.payment_starts_month_after_eligibility
             earlier = month.start.month < attained + waits
-            tested &= ~(earlier & person("receives_ssi", month))
+            tested &= ~(earlier & _ssi_reported(person, month))
     return where(tested, attained, -1)
 
 
