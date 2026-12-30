@@ -728,6 +728,37 @@
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [24_400, 10_400, 33_499.99, 1_500, 24_599.99, 10_400, 24_600, 10_400]
     mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 1_150, 0, 460, 0]
 
+- name: A family that enters self-employment tax itself stands between self-employed students
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: *own_24400
+      seller1: *seller
+      owner2: *own_33499_99
+      entry2: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, self_employment_income: 1_600, self_employment_tax: 200}
+      owner3: *own_24599_99
+      seller3: *even_seller
+      owner4: *own_24600
+      seller4: *even_seller
+    tax_units:
+      t1: {members: [owner1, seller1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, entry2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, seller3], income_tax_refundable_credits: 0}
+      t4: {members: [owner4, seller4], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, seller1], state_name: MT}
+      h2: {members: [owner2, entry2], state_name: MT}
+      h3: {members: [owner3, seller3], state_name: MT}
+      h4: {members: [owner4, seller4], state_name: MT}
+  output:
+    # Half of the tax is 6,000 x 0.9235 x 0.153 / 2 = 423.8865. The first student
+    # has 4,400 + 6,000 = 10,400, by law 4,800 + 6,000 - 423.8865 = 10,376.1135,
+    # and the household 34,800, by law 34,776.1135. The last two students have
+    # 4,400 + 6,000 = 10,400 too, by law 4,823.89 + 6,000 - 423.8865 = 10,400.0035.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [24_400, 10_400, 33_499.99, 1_500, 24_599.99, 10_400, 24_600, 10_400]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 1_150, 0, 460, 0]
+
 - name: A family that enters the educator deduction stands between students who are school aides
   period: 2025
   absolute_error_margin: 0.004

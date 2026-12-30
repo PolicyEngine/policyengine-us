@@ -27,6 +27,7 @@ CALCULATED_FOR_DEPENDENTS = (
     "traditional_ira_contributions",
     "roth_ira_contributions",
     "dependent_traditional_ira_deduction",
+    "self_employment_tax",
     "self_employment_tax_ald_person",
     "self_employed_health_insurance_ald_person",
     "self_employed_pension_contribution_ald_person",
