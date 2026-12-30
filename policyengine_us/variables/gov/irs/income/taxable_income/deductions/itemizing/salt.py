@@ -29,25 +29,37 @@ def payments_count_on_return(tax_unit, period):
     missing_spouse = dependent & pair & marriage.any(~dependent)
     unresolved = (filers == 0) | (joint & (filers <= 1)) | tax_unit.any(missing_spouse)
 
-    # Age or a younger marriage can displace the only earner. Return AGI
-    # doesn't identify that person. Check each filer's own income before
-    # aggregating so that one spouse's loss cannot cancel the other's pay.
+    eligible = ~dependent | tax_unit.project(unresolved)
+    if not has_input_for_period(tax_unit.simulation, "adjusted_gross_income", period):
+        return eligible
+
+    # A dependent's wages never enter the filers' AGI. When entered AGI
+    # matches the sole earner's pay and the inferred filers have no income,
+    # treat this as that earner's return and add only their payments.
     declared = supplied | tax_unit.any(
         entered
         | payment_role_entries(person, period, "is_tax_unit_head")
         | payment_role_entries(person, period, "is_tax_unit_spouse")
     )
     earned = person("earned_income", period)
-    missing_earner = ~declared & tax_unit.any(dependent & (earned > 0))
-    if missing_earner.any():
-        has_income = (
-            (earned != 0)
-            | (person("market_income", period) != 0)
-            | (person("social_security", period) != 0)
-            | (person("irs_gross_income", period) != 0)
-        )
-        unresolved |= missing_earner & ~tax_unit.any(~dependent & has_income)
-    return ~dependent | tax_unit.project(unresolved)
+    earner = dependent & (earned > 0)
+    candidate = ~declared & (tax_unit.sum(earner) == 1)
+    if not candidate.any():
+        return eligible
+
+    agi = tax_unit("adjusted_gross_income", period)
+    agi_cents = np.rint(agi.astype(np.float64) * 100)
+    pay_cents = np.rint(earned.astype(np.float64) * 100)
+    matches = earner & (pay_cents == tax_unit.project(agi_cents))
+    # Check each filer separately so spouses' income and losses cannot cancel.
+    filer_income = ~dependent & (
+        (earned != 0)
+        | (person("market_income", period) != 0)
+        | (person("social_security", period) != 0)
+    )
+    return eligible | (
+        matches & tax_unit.project(candidate & ~tax_unit.any(filer_income))
+    )
 
 
 def filer_real_estate_taxes(tax_unit, period):
