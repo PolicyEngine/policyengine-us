@@ -1,5 +1,5 @@
 An unrelated housemate's Social Security no longer counts on the filer's federal return when the housemate is entered with `is_related_to_head_or_spouse: false`. With $30,000 of wages and a housemate who gets $20,000, adjusted gross income in 2025 falls from $39,600 to $30,000 and federal tax from $2,623.50 to $1,471.50.
 
-The housemate's age no longer opens the earned income tax credit for a filer without children who is outside the age limits. With $8,000 of wages in 2025, a filer of 22 with a housemate of 30 gets $0 instead of $612.
+The age of a housemate entered that way no longer opens the earned income tax credit for a filer without children who is outside the age limits. With $8,000 of wages in 2025, a filer of 22 with a housemate of 30 gets $0 instead of $612.
 
 If the housemate owes tax on their own benefits, household programs can now miss that taxable share. In the 2025 Texas example with $14,000 of wages, a housemate's $14,000 pension and $40,000 of benefits, this can add $153 a year in Lifeline discounts. A spouse entered as unrelated without the spouse role can also lose benefits from the joint calculation. A missing relationship or an entered tax unit total can still leave the filer paying $1,152 too much in the first example.
