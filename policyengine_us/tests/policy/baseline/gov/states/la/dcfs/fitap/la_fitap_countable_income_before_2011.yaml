@@ -1,0 +1,61 @@
+# From January 2011, an adult can mark all support recorded on them as belonging
+# to an excluded SSI recipient (FITAP Manual B-620-8 and B-620-49). In earlier
+# months the mark changes nothing: $1,200 / 12 = $100 on the parent counts in
+# full, and support recorded on the excluded child doesn't count.
+- name: A mark on a parent's support changes nothing in December 2010
+  period: 2010
+  input:
+    people:
+      marked_parent: {age: 35, child_support_received: 1_200, la_fitap_support_for_excluded_recipient: true}
+      marked_older: {age: 8, ssi: 3_600}
+      marked_younger: {age: 5}
+      blank_parent: {age: 35, child_support_received: 1_200}
+      blank_older: {age: 8, ssi: 3_600}
+      blank_younger: {age: 5}
+      direct_parent: {age: 35}
+      direct_older: {age: 8, ssi: 3_600, child_support_received: 1_200}
+      direct_younger: {age: 5}
+    spm_units:
+      marked: {members: [marked_parent, marked_older, marked_younger]}
+      blank: {members: [blank_parent, blank_older, blank_younger]}
+      direct: {members: [direct_parent, direct_older, direct_younger]}
+    tax_units:
+      marked: {members: [marked_parent, marked_older, marked_younger]}
+      blank: {members: [blank_parent, blank_older, blank_younger]}
+      direct: {members: [direct_parent, direct_older, direct_younger]}
+    households:
+      marked: {members: [marked_parent, marked_older, marked_younger], state_code: LA}
+      blank: {members: [blank_parent, blank_older, blank_younger], state_code: LA}
+      direct: {members: [direct_parent, direct_older, direct_younger], state_code: LA}
+  output:
+    la_fitap_countable_income:
+      "2010-12": [100, 100, 0]
+
+- name: The same mark takes the support out of the count in January 2011
+  period: 2011
+  input:
+    people:
+      marked_parent: {age: 35, child_support_received: 1_200, la_fitap_support_for_excluded_recipient: true}
+      marked_older: {age: 8, ssi: 3_600}
+      marked_younger: {age: 5}
+      blank_parent: {age: 35, child_support_received: 1_200}
+      blank_older: {age: 8, ssi: 3_600}
+      blank_younger: {age: 5}
+      direct_parent: {age: 35}
+      direct_older: {age: 8, ssi: 3_600, child_support_received: 1_200}
+      direct_younger: {age: 5}
+    spm_units:
+      marked: {members: [marked_parent, marked_older, marked_younger]}
+      blank: {members: [blank_parent, blank_older, blank_younger]}
+      direct: {members: [direct_parent, direct_older, direct_younger]}
+    tax_units:
+      marked: {members: [marked_parent, marked_older, marked_younger]}
+      blank: {members: [blank_parent, blank_older, blank_younger]}
+      direct: {members: [direct_parent, direct_older, direct_younger]}
+    households:
+      marked: {members: [marked_parent, marked_older, marked_younger], state_code: LA}
+      blank: {members: [blank_parent, blank_older, blank_younger], state_code: LA}
+      direct: {members: [direct_parent, direct_older, direct_younger], state_code: LA}
+  output:
+    la_fitap_countable_income:
+      "2011-01": [0, 100, 0]
