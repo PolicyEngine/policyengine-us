@@ -112,3 +112,14 @@
     childcare_attending_days_per_month: 15
   output:
     wi_shares_time_category: FULL_TIME
+
+- name: Case 11, an average of 23 days a month is more than five care days a week.
+  period: 2026-01
+  input:
+    state_code: WI
+    age: 3
+    childcare_hours_per_day: 4
+    childcare_attending_days_per_month: 23
+  output:
+    # 23 x 12 / 52 = 5.31 days, so 21.2 hours a week, above the 20-hour limit.
+    wi_shares_time_category: FULL_TIME
