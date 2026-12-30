@@ -1,0 +1,308 @@
+# 7 CFR 273.24(a)(1) and (d)(1). With three months used, working
+# 80 hours in a month restores eligibility. On $700 unemployment pay,
+# July-December gives 3 x (298 - 148) + 3 x (306 - 145) = 933.
+- name: Kansas worker earns equal wages from January through June
+  period: 2026
+  input: &single
+    people:
+      adult: &worker
+        age: 35
+        employment_income: 4860
+        unemployment_compensation: 4200
+        weekly_hours_worked_before_lsr: 22
+        weeks_worked: 26
+        weeks_unemployed: 26
+        unemployment_compensation_start_month: 7
+        monthly_employment_income: &wages {2026-01: 810, 2026-02: 810, 2026-03: 810, 2026-04: 810, 2026-05: 810, 2026-06: 810, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        monthly_unemployment_compensation: &benefits {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 700, 2026-08: 700, 2026-09: 700, 2026-10: 700, 2026-11: 700, 2026-12: 700}
+    tax_units:
+      unit: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+    households:
+      unit: {members: [adult], state_code: KS}
+  output:
+    # 22 x 26 / 6 = 95.33 hours. 298 - ceil(.3 x (648 - 209)) = 166.
+    # Six wage months plus unemployment months give 6 x 166 + 933.
+    snap: {2026-01: 166, 2026: 1929}
+
+- name: Eighteen hours a week falls short
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult: {<<: *worker, weekly_hours_worked_before_lsr: 18}
+  output:
+    # 18 x 26 / 6 = 78 hours. Only unemployment months qualify.
+    snap: 933
+
+- name: Hours just below eighty do not round up to eighty
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult: {<<: *worker, weekly_hours_worked_before_lsr: 19.99, weeks_worked: 24}
+  output:
+    # 19.99 x 24 / 6 = 79.96 hours. Only unemployment months qualify.
+    snap: 933
+
+- name: Exactly eighty hours qualifies
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult: {<<: *worker, weekly_hours_worked_before_lsr: 20, weeks_worked: 24}
+  output:
+    # 20 x 24 / 6 = 80 hours. 6 x 166 + 933.
+    snap: 1929
+
+- name: Half pay in January gives half the hours
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult:
+        <<: *worker
+        employment_income: 4455
+        weeks_worked: 24
+        monthly_employment_income: {<<: *wages, 2026-01: 405}
+  output:
+    # 528 x 405 / 4455 = 48 hours. February-June get min(96, 95.33).
+    # 5 x 166 + 933.
+    snap: {2026-01: 0, 2026-02: 166, 2026: 1763}
+
+- name: A June bonus cannot increase hours beyond a full month
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult:
+        <<: *worker
+        employment_income: 4500
+        weekly_hours_worked_before_lsr: 15
+        monthly_employment_income: {<<: *wages, 2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 1500}
+  output:
+    # June gets min(390 / 3, 15 x 52 / 12) = 65. Only July-December qualify.
+    snap: 933
+
+- name: A part-year job and work program together meet the threshold
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult: {<<: *worker, weekly_hours_worked_before_lsr: 10, weekly_snap_work_program_hours: 10}
+  output:
+    # January has 10 x 26 / 6 + 10 x 52 / 12 = 86.67 hours, July only 43.33.
+    is_fulfilling_snap_abawd_work_requirement: {2026-01: true, 2026-07: false}
+
+- name: Business hours cannot be allocated using wages
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult: {<<: *worker, self_employment_income: 600}
+  output:
+    # Keep the annual average of 22 x 26 / 12 = 47.67 hours.
+    is_fulfilling_snap_abawd_work_requirement: {2026-01: false}
+
+- name: Working months preserve all three countable months
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult: {<<: *worker, snap_abawd_countable_months_used: 0}
+  output:
+    # All six months at 95.33 hours qualify. 6 x 166 + 933.
+    snap: 1929
+    is_snap_abawd_countable_month: {2026-01: false}
+
+- name: Missing weeks worked keeps usual weekly hours
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult:
+        age: 35
+        employment_income: 4860
+        unemployment_compensation: 4200
+        weekly_hours_worked_before_lsr: 22
+        weeks_unemployed: 26
+        unemployment_compensation_start_month: 7
+        monthly_employment_income: *wages
+        monthly_unemployment_compensation: *benefits
+  output:
+    # 22 x 52 / 12 = 95.33 every month. 6 x 166 + 933.
+    snap: 1929
+
+- name: Annual pay alone keeps averaged hours and pay
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult: &annual
+        age: 35
+        employment_income: 4860
+        unemployment_compensation: 4200
+        weekly_hours_worked_before_lsr: 22
+        weeks_worked: 26
+        weeks_unemployed: 26
+        unemployment_compensation_start_month: 7
+  output:
+    # 47.67 hours. On 405 wages and 350 unemployment, 3 x 158 + 3 x 168.
+    snap: 978
+
+- name: Annual defaults for both monthly series keep averaged hours and pay
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult: {<<: *annual, monthly_employment_income: -1, monthly_unemployment_compensation: -1}
+  output:
+    # 47.67 hours. On 405 wages and 350 unemployment, 3 x 158 + 3 x 168.
+    snap: 978
+
+- name: Two adults filing separately both qualify while working
+  period: 2026
+  input: &couple
+    people:
+      first: &steady {age: 35, employment_income: 12000, weekly_hours_worked_before_lsr: 25, weeks_worked: 52}
+      second: &seasonal
+        age: 34
+        employment_income: 4860
+        weekly_hours_worked_before_lsr: 22
+        weeks_worked: 26
+        monthly_employment_income: *wages
+    tax_units:
+      one: {members: [first]}
+      two: {members: [second]}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      unit: {members: [first, second], state_code: KS}
+  output:
+    # 546 - ceil(.3 x (1810 x .8 - 209)) = 174 for two.
+    # 6 x 174 + 3 x 120 + 3 x 131.
+    snap: 1797
+
+- name: Including the second adult puts the full wages over the gross limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      first: *steady
+      second:
+        <<: *seasonal
+        employment_income: 8280
+        monthly_employment_income: {<<: *wages, 2026-01: 1380, 2026-02: 1380, 2026-03: 1380, 2026-04: 1380, 2026-05: 1380, 2026-06: 1380}
+  output:
+    # 2380 exceeds 2292 for two. Only 3 x 120 + 3 x 131 remains.
+    snap: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026: 753}
+
+- name: A passing annual average still passes after wages stop
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      first: *steady
+      second:
+        <<: *seasonal
+        employment_income: 7560
+        weekly_hours_worked_before_lsr: 40
+        monthly_employment_income: {<<: *wages, 2026-01: 1260, 2026-02: 1260, 2026-03: 1260, 2026-04: 1260, 2026-05: 1260, 2026-06: 1260}
+  output:
+    # 25 x 52 / 12 and 40 x 26 / 12 both exceed 80 even in August.
+    is_fulfilling_snap_abawd_work_requirement: {2026-02: [true, true], 2026-08: [true, true]}
+
+- name: Monthly wages in the first household do not affect the second
+  period: 2026
+  input: &separate
+    people: {first: *worker, second: *annual}
+    tax_units:
+      one: {members: [first]}
+      two: {members: [second]}
+    spm_units:
+      one: {members: [first]}
+      two: {members: [second]}
+    households:
+      one: {members: [first], state_code: KS}
+      two: {members: [second], state_code: KS}
+  output:
+    # 6 x 166 + 933 beside 3 x 158 + 3 x 168.
+    snap: [1929, 978]
+
+- name: Monthly wages in the second household do not affect the first
+  period: 2026
+  input:
+    <<: *separate
+    people: {first: *annual, second: *worker}
+  output:
+    # 3 x 158 + 3 x 168 beside 6 x 166 + 933.
+    snap: [978, 1929]
+
+- name: Monthly pay places hours in 2019
+  period: 2019
+  input:
+    <<: *single
+    people:
+      adult:
+        <<: *annual
+        monthly_employment_income: {2019-01: 810, 2019-02: 810, 2019-03: 810, 2019-04: 810, 2019-05: 810, 2019-06: 810, 2019-07: 0, 2019-08: 0, 2019-09: 0, 2019-10: 0, 2019-11: 0, 2019-12: 0}
+        monthly_unemployment_compensation: {2019-01: 0, 2019-02: 0, 2019-03: 0, 2019-04: 0, 2019-05: 0, 2019-06: 0, 2019-07: 700, 2019-08: 700, 2019-09: 700, 2019-10: 700, 2019-11: 700, 2019-12: 700}
+  output:
+    # 22 x 26 / 6 = 95.33 in January and zero in July.
+    is_fulfilling_snap_abawd_work_requirement: {2019-01: true, 2019-07: false}
+
+- name: Before 2015 SNAP keeps annual averages
+  period: 2014
+  input:
+    <<: *single
+    people:
+      adult:
+        <<: *annual
+        monthly_employment_income: {2014-01: 810, 2014-02: 810, 2014-03: 810, 2014-04: 810, 2014-05: 810, 2014-06: 810, 2014-07: 0, 2014-08: 0, 2014-09: 0, 2014-10: 0, 2014-11: 0, 2014-12: 0}
+        monthly_unemployment_compensation: {2014-01: 0, 2014-02: 0, 2014-03: 0, 2014-04: 0, 2014-05: 0, 2014-06: 0, 2014-07: 700, 2014-08: 700, 2014-09: 700, 2014-10: 700, 2014-11: 700, 2014-12: 700}
+  output:
+    # 22 x 26 / 12 = 47.67 in January.
+    is_fulfilling_snap_abawd_work_requirement: {2014-01: false}
+
+- name: California counts February wages
+  period: 2026
+  input:
+    <<: *single
+    households: {unit: {members: [adult], state_code: CA}}
+  output: &working
+    # 22 x 26 / 6 = 95.33 hours, so the worker is included.
+    is_fulfilling_snap_abawd_work_requirement: {2026-02: true}
+    is_snap_excluded_member: {2026-02: false}
+
+- name: District of Columbia counts February wages
+  period: 2026
+  input:
+    <<: *single
+    households: {unit: {members: [adult], state_code: DC}}
+  # 22 x 26 / 6 = 95.33 hours, so the worker is included.
+  output: *working
+
+- name: Massachusetts counts February wages
+  period: 2026
+  input:
+    <<: *single
+    households: {unit: {members: [adult], state_code: MA}}
+  # 22 x 26 / 6 = 95.33 hours, so the worker is included.
+  output: *working
+
+- name: New York counts February wages
+  period: 2026
+  input:
+    <<: *single
+    households: {unit: {members: [adult], state_code: NY}}
+  # 22 x 26 / 6 = 95.33 hours, so the worker is included.
+  output: *working
+
+- name: Washington counts February wages
+  period: 2026
+  input:
+    <<: *single
+    households: {unit: {members: [adult], state_code: WA}}
+  # 22 x 26 / 6 = 95.33 hours, so the worker is included.
+  output: *working

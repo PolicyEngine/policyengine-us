@@ -51,8 +51,9 @@ class meets_snap_abawd_work_requirements(Variable):
         "The work test compares average weekly hours "
         "(worked plus work program) times 52 / 12 with 80 hours a month, the "
         "7 CFR 273.24(a)(1)(i) definition of 20 hours a week averaged "
-        "monthly; hours worked are averaged over the year, so the result "
-        "applies to every month (see snap_work_requirement_weekly_hours)."
+        "monthly. In addition to the annual average, workers without business "
+        "income can qualify on hours allocated by monthly wages when SNAP "
+        "counts those wages by month."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/7/273.24",

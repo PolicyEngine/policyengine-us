@@ -23,9 +23,9 @@ class snap_work_requirement_weekly_hours(Variable):
         "to false returns usual hours. Known limitations: averaging "
         "misclassifies people near the thresholds, for example 40 hours for "
         "26 weeks averages 20 hours a week and passes in every month although "
-        "only about six months had work; the averaged value applies to every "
-        "month of the year, and a monthly allocation of work is deferred to "
-        "PolicyEngine/policyengine-us#8967. Archived datasets that already "
+        "only about six months had work. When SNAP counts wages by month, "
+        "the ABAWD test also allows hours allocated by monthly wages for "
+        "workers without business income. Archived datasets that already "
         "stored annualized hours (usual hours x weeks worked / 52, as "
         "policyengine-us-data did before March 2026) would be deflated twice."
     )

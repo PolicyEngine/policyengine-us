@@ -1,0 +1,1 @@
+SNAP’s 80-hour work test now counts a part-year job in the months with wages when households enter wages by month and SNAP counts them that way. A Kansas adult working 22 hours a week from January through June gets $1,929 in 2026 in place of $933.
