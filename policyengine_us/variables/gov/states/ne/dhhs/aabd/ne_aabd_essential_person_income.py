@@ -9,8 +9,9 @@ class ne_aabd_essential_person_income(Variable):
     definition_period = MONTH
     label = "Nebraska AABD available monthly income of this essential person"
     documentation = (
-        "Report the approved person's available income after applicable "
-        "exclusions, including countable earnings. A negative value "
+        "On the approved helper, enter monthly income available after "
+        "exclusions, including countable earnings. Enter zero if none "
+        "is available and identify the client separately. A negative value "
         "uses modeled unearned income without a general disregard."
     )
     reference = (

@@ -364,9 +364,8 @@ from policyengine_us.tools.social_security.cola import (
 )
 from policyengine_us.tools.social_security.household import (
     attainment_month,
-    claiming_factor,
+    claiming_factor_at,
     full_retirement_age_months,
-    month_string,
 )
 from policyengine_us.tools.social_security.parameters import (
     bend_points_at,
@@ -888,9 +887,7 @@ def data_year_claiming_factor(eligibility_year, claim_months):
     entered, as the PIA-ratio lever reads annual survey amounts."""
     birth = _cohort_birth(eligibility_year)
     claim = attainment_month(birth, int(claim_months))
-    return claiming_factor(
-        birth, month_string(claim), month_string((claim // 12 + 1) * 12)
-    )
+    return claiming_factor_at(birth, claim, (claim // 12 + 1) * 12)
 
 
 def parameter_claiming_factor(fra_months, credit_rate, claim_months):

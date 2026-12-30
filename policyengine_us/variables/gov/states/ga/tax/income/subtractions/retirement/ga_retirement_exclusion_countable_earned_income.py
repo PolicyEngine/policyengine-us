@@ -30,21 +30,18 @@ class ga_retirement_exclusion_countable_earned_income(Variable):
         # income. Ga. Comp. R. & Regs. 560-7-4-.02(4)(b)1 counts partnership
         # income as earned only when it is subject to self-employment tax;
         # the rest is unearned (ga_retirement_exclusion_countable_partnership_income).
-        # The rule counts S corporation income as earned when the taxpayer or
-        # spouse materially participates (IRC 469); the rest is unearned
-        # (ga_retirement_exclusion_countable_s_corp_income). A combined
+        # S corporation income counts as earned unless neither spouse
+        # materially participated; that part is on Schedule 1 line 13
+        # (ga_retirement_exclusion_line_13_s_corp_income). A combined
         # partnership and S corporation amount entered without its parts
         # counts as S corporation income.
         partnership_s_corp_income = person("partnership_s_corp_income", period)
         partnership_income = person("partnership_income", period)
         s_corp_income = partnership_s_corp_income - partnership_income
-        unearned_s_corp_income = person(
-            "ga_retirement_exclusion_countable_s_corp_income", period
-        )
         earned_income = (
             person("earned_income", period)
             + person("partnership_self_employment_net_earnings", period)
             + s_corp_income
-            - unearned_s_corp_income
+            - person("ga_retirement_exclusion_line_13_s_corp_income", period)
         )
         return min_(p.earned_income, earned_income)
