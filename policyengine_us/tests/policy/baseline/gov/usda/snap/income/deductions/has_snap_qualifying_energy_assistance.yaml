@@ -373,9 +373,9 @@
     snap:
       2026: [1_737, 1_737]
 
-# From July 2026 the law asks every household for an elderly or disabled member, and the
-# model reads energy assistance only for Kentucky (standard_with_energy_assistance.yaml).
-- name: An entry replaces neither the condition on the members nor the list of states
+# Since July 2025 the law requires an elderly or disabled member, so both renters of 70 qualify.
+# Every state with a heating and cooling allowance reads the entry (standard_with_energy_assistance.yaml).
+- name: An entry doesn't replace the condition on the members, in Kentucky or in Ohio
   period: 2026-10
   input:
     age: {2026: [70, 40, 70]}
@@ -384,4 +384,4 @@
     heat_expense_included_in_rent: {2026: [true, true, true]}
     has_snap_qualifying_energy_assistance: {2026: [true, true, true]}
   output:
-    snap_utility_allowance_type: [SUA, NONE, NONE]
+    snap_utility_allowance_type: [SUA, NONE, SUA]
