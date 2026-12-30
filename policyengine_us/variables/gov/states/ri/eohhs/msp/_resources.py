@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    federal_medicaid_immigration_status_eligible,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed.ssi_resources_deemed_from_ineligible_parent import (
     _ssi_parental_resource_pool,
 )
@@ -49,8 +52,8 @@ def ri_msp_resource_test(person, period, parameters, deem_spouse):
             active = (
                 applicant
                 & person("is_medicare_eligible", period.this_year)
-                & person(
-                    "is_federal_medicaid_immigration_status_eligible", period.this_year
+                & federal_medicaid_immigration_status_eligible(
+                    person, period, parameters
                 )
                 & person("msp_income_eligible", period)
                 & (resources <= limits.individual)

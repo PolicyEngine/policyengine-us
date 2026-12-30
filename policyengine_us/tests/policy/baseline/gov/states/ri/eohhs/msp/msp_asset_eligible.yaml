@@ -250,3 +250,34 @@
       child:
         # The eligible child counts $8,000 in May and all $16,000 in June.
         msp_asset_eligible: {2026-05: true, 2026-06: false}
+
+- name: Rhode Island shares parental resources using the monthly MSP status test even with a separate annual Medicaid answer.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 101
+        bank_account_assets: 18_000
+      child:
+        age: 15
+        parent_1_id: 101
+        is_medicare_eligible: true
+        msp_countable_income: {2026-09: 1_900, 2026-10: 1_900}
+      sibling:
+        age: 14
+        parent_1_id: 101
+        is_medicare_eligible: true
+        immigration_status: ASYLEE
+        is_federal_medicaid_immigration_status_eligible: false
+        msp_countable_income: {2026-09: 1_900, 2026-10: 1_900}
+    households:
+      household: {members: [parent, child, sibling], state_code: RI}
+  output:
+    people:
+      sibling:
+        is_medicaid_lawfully_residing_option_eligible: true
+      child:
+        # The lawful-residence option protects the sibling through October.
+        # Both children keep a share of ($18,000 - $2,000) / 2 = $8,000.
+        msp_asset_eligible: {2026-09: true, 2026-10: true}
