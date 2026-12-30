@@ -1107,7 +1107,7 @@
   output:
     ca_ala_general_assistance: 0
 
-- name: Case 24, the age extension requires full-time study and an adult besides a spouse
+- name: Case 24, CalWORKs supports pupils alone, with a spouse or with a parent and no minor
   period: 2025
   input:
     people:
@@ -1202,11 +1202,10 @@
       married:
         members: [married_spouse, married_pupil]
   output:
-    # 45 CFR 260.30 and GA 9-5-0.111. Twelve months at $0, 2 x $336,
-    # $336 or the joint $548 rate.
-    ca_ala_general_assistance: [0, 8_064, 4_032, 6_576]
+    # GA 9-1-1.1. No younger child explains the annual aid. All 12 months pay $0.
+    ca_ala_general_assistance: [0, 0, 0, 0]
 
-- name: Case 25, a missing full-time answer beside an explicit part-time pupil
+- name: Case 25, both pupils are aided when neither home has a younger child
   period: 2025
   input:
     people:
@@ -1262,5 +1261,5 @@
       part_pupil:
         members: [part_pupil]
   output:
-    # Only the second pair keeps both $336 cases for twelve months.
-    ca_ala_general_assistance: [0, 8_064]
+    # GA 9-1-1.1. Both parents and pupils are supported, giving 12 x $0.
+    ca_ala_general_assistance: [0, 0]
