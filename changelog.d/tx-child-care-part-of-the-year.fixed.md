@@ -1,0 +1,1 @@
+The optional monthly entry `tx_ccs_care_in_month` tells Texas Child Care Services which months a family has care. The yearly bill and the parent's fee then count only in those months. A Dallas parent earning $30,000 with $2,000 of care from January through April 2027 gets $1,546.94 with the entry instead of $640.83.
