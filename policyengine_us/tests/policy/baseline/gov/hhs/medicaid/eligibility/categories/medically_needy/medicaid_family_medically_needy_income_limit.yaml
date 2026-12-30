@@ -519,3 +519,21 @@
         medicaid_family_medically_needy_income_limit: {2026-04: 934}
         medicaid_family_medically_needy_coverage_months: 1
         medicaid: 1000
+
+- name: New Hampshire includes the last three protected income levels before the July adjustment.
+  period: 2026
+  input:
+    state_code: NH
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-04: 10, 2026-05: 11, 2026-06: 12, 2026-07: 12}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-04: 2351, 2026-05: 2551, 2026-06: 2715, 2026-07: 2792}
+
+- name: California adds fourteen dollars for each person after the tenth member.
+  period: 2026
+  input:
+    state_code: CA
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-01: 10, 2026-02: 11, 2026-03: 12}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-01: 1959, 2026-02: 1973, 2026-03: 1987}

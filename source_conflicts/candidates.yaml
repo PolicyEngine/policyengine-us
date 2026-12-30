@@ -44559,8 +44559,8 @@ candidates:
     - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/support_disregard.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12596
-  state: ruled
-  note: Use the dated Medicaid budgeting instructions. OTDA raised this amount effective October 2008 and expressly
+  state: open
+  note: The model uses the Medicaid budgeting instructions. OTDA raised this amount effective October 2008 and expressly
     kept one household disregard when the cash assistance rule changed again. The later DOH budgeting steps
     agree. The older regulatory amount remains a textual discrepancy.
 - id: us-ny:medicaid-family-part-time-care-maximum
@@ -44568,8 +44568,7 @@ candidates:
   years:
     from: 2023
     type: calendar
-  question: Do New York's maximum monthly work-related care deductions apply inclusively to workers employed
-    for only part of the month?
+  question: Which care limits apply to a payer working part time or for only part of the month?
   sources:
   - kind: regulation
     citation: 18 NYCRR 360-4.6(a)(3)(iv)
@@ -44580,23 +44579,27 @@ candidates:
   - kind: regulation
     citation: 45 CFR 233.20(a)(11)(i)(D), part-time and partial-month care expenses
     url: https://www.law.cornell.edu/cfr/text/45/233.20#a_11_i_D
+  - kind: guidance
+    citation: New York 91 ADM-8, section IV.A.2, part-time and partial-month maximums
+    url: https://otda.ny.gov/policy/directives/1991/ADM/91_ADM-08.pdf#page=7
   readings:
-    statute: Section 360-4.6(a)(3)(iv) uses less-than wording for workers who work part time or part of the
-      month, without a proration or alternate maximum.
-    other: The department directs districts to verify either full-time or part-time employment and use actual
-      costs up to the same maximum.
-  example: An employed parent paying $200 for a one-year-old's care in a month of part-time employment receives
-    the full $200 deduction under the manual.
+    statute: Section 360-4.6(a)(3)(iv) requires less than the full caps for part-time or partial-month
+      work. Directive 91 ADM-8 specifies $199.99 under age two and $174.99 otherwise.
+    other: The budgeting guide lists general maximums of $200 and $175 and asks districts to verify
+      both full-time and part-time work. Applying the general maximums to all schedules gives a higher deduction.
+  example: A part-time worker paying $200 for an infant may deduct $199.99 under the specific directive,
+    compared with $200 under the general schedule.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/care_limit.yaml
+    - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/care_limit_reduction.yaml
+    - policyengine_us/variables/gov/states/ny/hhs/medicaid/medically_needy/_family_budget.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12596
-  state: ruled
-  note: The federal AFDC rule allows the full caps unless the state establishes smaller limits. The New York
-    text gives no smaller amounts or proration. Use the DOH budget instructions for both schedules, including
-    exact costs at the maximum. The different wording in 18 NYCRR remains recorded.
+  state: open
+  note: Federal rules permit lower limits. The model uses the specific New York limits in 91 ADM-8,
+    which the later guide cites. The general caps apply when the payer's monthly schedule is unknown.
 - id: us-ar:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -44615,12 +44618,12 @@ candidates:
     other: Manual O-710 lists ten household sizes before applying the increment.
   example: A five-person monthly standard changes from $383.33 in July to $391.66 in August.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/AR.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
-  state: ruled
+  state: open
   note: Use the printed manual through July and the new plan from its effective month. Apply the increment
     only beyond the last row of the applicable table.
 - id: us-dc:medicaid-family-financial-rules
@@ -44645,12 +44648,12 @@ candidates:
       care.
   example: With $100 monthly excess, bills of $150 in November and $50 in December cover November alone.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/DC.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
-  state: ruled
+  state: open
   note: The current District program page expressly separates community Medicaid from long-term care. Apply
     one month to community families.
 - id: us-ks:medicaid-family-financial-rules
@@ -44661,7 +44664,7 @@ candidates:
   question: How does the family budget treat income and resources?
   sources:
   - kind: plan
-    citation: 'Kansas approved plan KS-25-0019, family methodologies #page 27,32,39'
+    citation: 'Kansas approved plan KS-25-0019, family methodologies #page 27-29,32-34,39-41'
     url: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=27
   - kind: manual
     citation: Kansas Family Medical Assistance Manual 2350.02
@@ -44679,13 +44682,13 @@ candidates:
   example: KanCare FS-8 example 2 uses $3,000 monthly income and $1,989 for three people. The six-month liability
     is $6,066.
   pe_us:
-    follows: gap-fill
+    follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/KS.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/medicaid_family_medically_needy_income.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
-  state: ruled
+  state: open
   note: Use current Kansas family administration. Sections 5000 and 5120 apply household MAGI with filing rules
     for dependents. FS-8 confirms no family asset test. Keep the separate aged and disabled budget unchanged.
 - id: us-ky:medicaid-family-financial-rules
@@ -44709,13 +44712,13 @@ candidates:
     other: 907 KAR 20:020 lists $419 for four but expressly excludes MAGI standards from its scope.
   example: A retroactive family of four with $621 monthly income needs $100 for one elected month.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/KY.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_coverage.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
-  state: ruled
+  state: open
   note: Use the plan table as printed, including the first three sizes. Manual MS 2700 applies a MAGI spenddown
     only to the requested one to three retroactive months. The separate parent eligibility table is not a replacement
     for this schedule.
@@ -44733,7 +44736,7 @@ candidates:
     citation: 'Louisiana Medicaid Eligibility Manual Z-300, urban and rural schedules #page 1-2'
     url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-300.pdf#page=1
   - kind: manual
-    citation: LDH H-1010.2, March 2024 instruction to use Z-300
+    citation: LDH H-1010.2, instruction to use Z-300
     url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-1000.pdf#page=1
   - kind: manual
     citation: LDH Medicaid eligibility manual H-1021.4
@@ -44749,8 +44752,8 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_spenddown.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
-  state: ruled
-  note: Use East Baton Rouge, Jefferson, Orleans and St. Bernard. In March 2024, after LA-23-0002, H-1010.2
+  state: open
+  note: Use East Baton Rouge, Jefferson, Orleans and St. Bernard. H-1010.2
     explicitly directed workers to Z-300. Its second page assigns all remaining parishes to the rural table.
     Keep the plan terminology discrepancy visible.
 - id: us-ma:medicaid-family-financial-rules
@@ -44792,7 +44795,7 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_coverage.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
-  state: ruled
+  state: open
   note: The community screen stays inactive for this pathway. Sections 501.002 and 515.002 separate ordinary
     families from the aged and institutional rules. Tables 2 and 3 of the current demonstration separate ordinary
     family groups from deductible pathways for disability and institutional care. Do not infer a general community
@@ -44844,8 +44847,8 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/medicaid_family_medically_needy_income.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
-  state: ruled
-  note: Use the current agency amount once for family medical expenses. The 2.5% and 2.8% COLAs reproduce
+  state: open
+  note: The model provisionally applies the agency’s ABD amount once for family medical expenses. The 2.5% and 2.8% COLAs reproduce
     the last two increases to the nearest dollar. The earlier divergence from simple compounding and a
     separate 2026 family figure could not be verified. Keep the cash calculation separate.
 - id: us-ri:medicaid-family-financial-rules
@@ -44867,13 +44870,13 @@ candidates:
   example: A two-person filing unit uses 266 percent of poverty for a child and 258 percent for a pregnant
     applicant.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/RI.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_spenddown.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
-  state: ruled
+  state: open
   note: The regulation expressly distinguishes the MACC group standards from the income table used for elders
     and adults with disabilities. Use 138 percent for parents and caretakers. The five percentage points are
     already included.
@@ -44896,12 +44899,12 @@ candidates:
     other: The Table VII summary lists $682 for four.
   example: With income of $800 the monthly excess is $117.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/UT.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
-  state: ruled
+  state: open
   note: Use the promulgated rule for this exact table cell. A manual discrepancy does not change the rule.
 - id: us-ga:medicaid-worker-financial-rules
   program: medicaid
@@ -44931,7 +44934,7 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_budget.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12600
-  state: ruled
+  state: open
   note: The controlling plan specifies the personal income, resource and SSI tests without a separate cash-payment
     band. Keep the SSI disability requirement and do not add a minimum monthly award.
 - id: us-id:medicaid-worker-financial-rules
@@ -45044,6 +45047,6 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_budget.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12600
-  state: ruled
+  state: open
   note: Use the statutory definitions, including the minimum wage requirement for Workers with Job Success.
     The separate basic resource test includes equality.
