@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nv.dwss.tanf.nv_tanf_standard_unit_size import (
+    nv_tanf_has_other_adult_or_parent,
+)
 
 
 class nv_tanf_resources_eligible(Variable):
@@ -8,7 +11,8 @@ class nv_tanf_resources_eligible(Variable):
     documentation = (
         "Real property coverage begins in January 2021, the first full month "
         "of the plan effective December 31, 2020. Earlier months model cash "
-        "only because earlier property rules have not been verified."
+        "only because earlier property rules have not been verified. "
+        "From August 2025, the savings of an adult outside the case do not count."
     )
     definition_period = MONTH
     reference = (
@@ -24,6 +28,21 @@ class nv_tanf_resources_eligible(Variable):
         p = parameters(period).gov.states.nv.dwss.tanf.resource_limit
         year = period.this_year
         cash = spm_unit("spm_unit_cash_assets", year)
+        # A-520 sets the limit "per TANF assistance unit". An adult outside the
+        # case brings no savings into it. A sole caregiver stays, as in the size.
+        person = spm_unit.members
+        others = nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters)
+        outside = person("nv_tanf_exclude_outside_earnings", period) & spm_unit.project(
+            others
+        )
+        if outside.any():
+            own = add(
+                person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
+            )
+            # A total entered for the unit doesn't say whose savings they are.
+            explained = np.abs(spm_unit.sum(own) - cash) < 1
+            inside = spm_unit.sum(where(outside, 0, own))
+            cash = where(spm_unit.any(outside) & explained, inside, cash)
         unit_equity = spm_unit("nv_tanf_real_property_equity", period)
         # Household net balances cannot identify unavailable shares or
         # separate underwater parcels (A-513–514 and A-542).
