@@ -1,0 +1,242 @@
+# As in integration.yaml, January backcasts the March 2026 rates.
+# The bill of 11,000 / 12 is below the center rate of 221 * 52 / 12.
+- name: Practice profit exceeds the initial limit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &family
+    people: &people
+      parent: &high
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+        sstb_self_employment_income: 90_000
+      child: &child
+        age: 4
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: &unit
+        members: [parent, child]
+        ga_caps_priority_group_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 11_000
+    households:
+      home: &home
+        members: [parent, child]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output: &over
+    # 90,000 / 12 = 7,500. Annual profit exceeds both 30,121 and 64,006.
+    ga_caps_countable_income: 7500.0000
+    ga_caps_income_eligible: false
+    ga_caps: 0.0000
+
+- name: Practice profit exceeds the continuing limit.
+  period: 2026-01
+  input: &enrolled
+    <<: *family
+    spm_units:
+      unit: &continuing {<<: *unit, ga_caps_enrolled: true}
+  output: *over
+
+- name: Farm profit exceeds the initial limit.
+  period: 2026-01
+  input:
+    <<: *family
+    people: &farm_family
+      parent: &farmer
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+        farm_operations_income: 90_000
+      child: *child
+  output: *over
+
+- name: Farm profit exceeds the continuing limit.
+  period: 2026-01
+  input:
+    <<: *enrolled
+    people: *farm_family
+  output: *over
+
+- name: Practice profit at and one dollar above each annual limit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &limits
+    people:
+      a: {<<: *high, sstb_self_employment_income: 30_121}
+      b: *child
+      c: {<<: *high, sstb_self_employment_income: 30_122}
+      d: *child
+      e: {<<: *high, sstb_self_employment_income: 64_006}
+      f: *child
+      g: {<<: *high, sstb_self_employment_income: 64_007}
+      h: *child
+    tax_units:
+      one: &ab {members: [a, b]}
+      two: &cd {members: [c, d]}
+      three: &ef {members: [e, f]}
+      four: {members: [g, h]}
+    spm_units:
+      one: &first {<<: *unit, members: [a, b]}
+      two: {<<: *unit, members: [c, d]}
+      three: {<<: *continuing, members: [e, f]}
+      four: {<<: *continuing, members: [g, h]}
+    households:
+      one: &one {<<: *home, members: [a, b]}
+      two: &two {<<: *home, members: [c, d]}
+      three: &three {<<: *home, members: [e, f]}
+      four: {<<: *home, members: [g, h]}
+  output: &boundary
+    # [30,121, 30,122, 64,006, 64,007] / 12. Both limits are inclusive.
+    ga_caps_countable_income: [2510.0833, 2510.1667, 5333.8333, 5333.9167]
+    ga_caps_income_eligible: [true, false, true, false]
+
+- name: Farm profit at and one dollar above each annual limit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *limits
+    people:
+      a: {<<: *farmer, farm_operations_income: 30_121}
+      b: *child
+      c: {<<: *farmer, farm_operations_income: 30_122}
+      d: *child
+      e: {<<: *farmer, farm_operations_income: 64_006}
+      f: *child
+      g: {<<: *farmer, farm_operations_income: 64_007}
+      h: *child
+  output: *boundary
+
+- name: Enrolled parent with practice profit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *enrolled
+    people:
+      parent: &practice {<<: *high, sstb_self_employment_income: 36_000}
+      child: *child
+  output: &profit
+    # 36,000 / 12 = 3,000. Floor(36,000 * 7% / 52) = 48 weekly.
+    # Fee = 48 * 52 / 12 = 208. Aid = (11,000 - 48 * 52) / 12.
+    ga_caps_countable_income: 3000.0000
+    ga_caps_income_eligible: true
+    ga_caps_family_fee: 208.0000
+    ga_caps: 708.6667
+
+- name: Enrolled parent with equivalent ordinary business profit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *enrolled
+    people:
+      parent: {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, self_employment_income: 36_000}
+      child: *child
+  output: *profit
+
+- name: A farm loss cannot reduce wages.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      parent: {<<: *farmer, employment_income: 40_000, farm_operations_income: -20_000}
+      child: *child
+  output:
+    # (40,000 + max(-20,000, 0)) / 12.
+    ga_caps_countable_income: 3333.3333
+    ga_caps_income_eligible: false
+
+- name: Ordinary self-employment losses retain their existing treatment.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      parent: {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 40_000, self_employment_income: -20_000}
+      child: *child
+  output:
+    # (40,000 - 20,000) / 12.
+    ga_caps_countable_income: 1666.6667
+    ga_caps_income_eligible: true
+
+- name: A minor's farm profit is excluded.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent: &worker {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 24_000}
+      child: {age: 16, immigration_status: CITIZEN, farm_operations_income: 12_000}
+  output:
+    # Only adult wages count, 24,000 / 12.
+    ga_caps_countable_income: 2000.0000
+
+- name: Wages alone.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      parent: *worker
+      child: *child
+  output:
+    # Floor(24,000 * 7% / 52) = 32. Aid = (11,000 - 32 * 52) / 12.
+    ga_caps_countable_income: 2000.0000
+    ga_caps_family_fee: 138.6667
+    ga_caps: 778.0000
+
+- name: Practice and wage families assessed together.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &mixed
+    people:
+      a: *high
+      b: *child
+      c: *practice
+      d: *child
+      e: *worker
+      f: *child
+    tax_units:
+      one: *ab
+      two: *cd
+      three: *ef
+    spm_units:
+      one: *first
+      two: &second {<<: *continuing, members: [c, d]}
+      three: &third {<<: *unit, members: [e, f]}
+    households:
+      one: *one
+      two: *two
+      three: *three
+  output:
+    # Same individual results. At 90,000 the fee formula gives 121 * 52 / 12.
+    ga_caps_countable_income: [7500.0000, 3000.0000, 2000.0000]
+    ga_caps_income_eligible: [false, true, true]
+    ga_caps_family_fee: [524.3333, 208.0000, 138.6667]
+    ga_caps: [0.0000, 708.6667, 778.0000]
+
+- name: Wage and practice families assessed in reverse order.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    tax_units:
+      three: *ef
+      two: *cd
+      one: *ab
+    spm_units:
+      three: *third
+      two: *second
+      one: *first
+    households:
+      three: *three
+      two: *two
+      one: *one
+  output:
+    ga_caps_countable_income: [2000.0000, 3000.0000, 7500.0000]
+    ga_caps_income_eligible: [true, true, false]
+    ga_caps_family_fee: [138.6667, 208.0000, 524.3333]
+    ga_caps: [778.0000, 708.6667, 0.0000]

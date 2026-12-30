@@ -7,6 +7,7 @@ from policyengine_us.model_api import (
     StateCode,
     add,
     has_input_for_period,
+    max_,
 )
 
 
@@ -14,12 +15,13 @@ CENTS_PER_DOLLAR = 100
 
 
 def monthly_countable_income(spm_unit, period, parameters):
-    sources = parameters(
-        period
-    ).gov.states.ga.decal.caps.income.countable_income.sources
+    p = parameters(period).gov.states.ga.decal.caps.income.countable_income
     person = spm_unit.members
     is_adult = person("is_adult", period.this_year)
-    return spm_unit.sum(add(person, period, sources) * is_adult)
+    income = add(person, period, p.sources)
+    for source in p.business_sources:
+        income = income + max_(person(source, period), 0)
+    return spm_unit.sum(income * is_adult)
 
 
 def annual_countable_income_cents(spm_unit, period, parameters):
@@ -43,7 +45,8 @@ def annual_countable_income_cents(spm_unit, period, parameters):
     person = spm_unit.members
     is_adult = person("is_adult", period.this_year)
     person_cents = 0
-    for source in gov.states.ga.decal.caps.income.countable_income.sources:
+    p = gov.states.ga.decal.caps.income.countable_income
+    for source in [*p.sources, *p.business_sources]:
         source_variable = person.entity.get_variable(source)
         if (
             source_variable.definition_period == YEAR
@@ -55,5 +58,8 @@ def annual_countable_income_cents(spm_unit, period, parameters):
             # Monthly sources and period-specific overrides follow the assessment month.
             monthly_income = person(source, period).astype(np.float64)
             annual_income = monthly_income * MONTHS_IN_YEAR
-        person_cents = person_cents + np.rint(annual_income * CENTS_PER_DOLLAR)
+        cents = np.rint(annual_income * CENTS_PER_DOLLAR)
+        if source in p.business_sources:
+            cents = max_(cents, 0)
+        person_cents = person_cents + cents
     return spm_unit.sum(person_cents * is_adult)
