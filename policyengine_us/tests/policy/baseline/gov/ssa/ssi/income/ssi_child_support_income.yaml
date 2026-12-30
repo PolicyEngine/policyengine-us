@@ -521,3 +521,49 @@
   output:
     # Transfer $1,200 from the first holder's $3,600 and leave the second alone.
     ssi_child_support_income: [2_400, 2_400, 1_200]
+
+- name: Two shares use the full receipt to the cent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 40, child_support_received: 5_000.01}
+      first: {age: 10, child_support_for_beneficiary: 2_500.01}
+      second: {age: 8, child_support_for_beneficiary: 2_500}
+  output:
+    ssi_child_support_income: [0, 2_500.01, 2_500]
+
+- name: Two shares exceed the receipt by one cent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 40, child_support_received: 5_000.01}
+      first: {age: 10, child_support_for_beneficiary: 2_500.02}
+      second: {age: 8, child_support_for_beneficiary: 2_500}
+  output:
+    ssi_child_support_income: [5_000.01, 0, 0]
+
+- name: Two shares leave one cent with the parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 40, child_support_received: 5_000.01}
+      first: {age: 10, child_support_for_beneficiary: 2_500}
+      second: {age: 8, child_support_for_beneficiary: 2_500}
+  output:
+    ssi_child_support_income: [0.01, 2_500, 2_500]
+
+- name: The amount left after retaining one cent moves in full
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        child_support_received: 4_320
+        child_support_retained: 0.01
+      child: {age: 10, child_support_for_beneficiary: 4_319.99}
+  output:
+    ssi_child_support_income: [0.01, 4_319.99]

@@ -13,7 +13,7 @@ def allocate_support(person, period, support, eligible_holder=None):
     if not np.any(requested > 0):
         return support
     receipts = person("child_support_received", year).astype(np.float64)
-    retained = max_(person("child_support_retained", year), 0)
+    retained = max_(person("child_support_retained", year).astype(np.float64), 0)
     holder_id = person("child_support_holder_id", year)
     ids = person("person_id", year)
     first, second = co_resident_parent_indices(person, year)
@@ -42,7 +42,8 @@ def allocate_support(person, period, support, eligible_holder=None):
     # Reject all claims on an overdrawn holder, independently of row order.
     amount = where((matches == 1) & (requested > 0), requested, 0)
     total = np.bincount(holder, weights=amount, minlength=person.count)
-    valid = (receipts > 0) & (total <= receipts - retained)
+    # Stored shares and receipts can differ by a fraction of a cent.
+    valid = (receipts > 0) & (np.round(total, 2) <= np.round(receipts - retained, 2))
     if eligible_holder is not None:
         valid &= eligible_holder
         amount *= person("is_child", year)
@@ -51,7 +52,8 @@ def allocate_support(person, period, support, eligible_holder=None):
     )
     moved = support[holder] * fraction
     transferred = np.bincount(holder, weights=moved, minlength=person.count)
-    return (support - transferred + moved).astype(support.dtype)
+    remaining = support - min_(transferred, max_(support, 0))
+    return (remaining + moved).astype(support.dtype)
 
 
 class ssi_child_support_income(Variable):
