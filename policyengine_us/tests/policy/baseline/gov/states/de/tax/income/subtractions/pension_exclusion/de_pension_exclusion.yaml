@@ -133,6 +133,23 @@
   output:
     de_pension_exclusion: 10_000
 
+- name: A dependent's capital loss does not reduce the filer's eligible retirement income
+  period: 2024
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 63
+        taxable_pension_income: 10_000
+        long_term_capital_gains: 5_000
+      child:
+        age: 15
+        short_term_capital_gains: -10_000
+    household:
+      state_code: DE
+  output:
+    de_pension_exclusion_income: [15_000, 0]
+
 # 30 Del. C. 1106(b)(3)f.2, added by 84 Del. Laws c. 437 (approved September
 # 26, 2024): a United States military pension is "a pension received as a
 # result of an individual's service", so from 2024 a survivor's annuity takes

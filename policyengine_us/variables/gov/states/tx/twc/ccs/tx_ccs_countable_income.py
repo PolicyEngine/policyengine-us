@@ -25,29 +25,33 @@ class tx_ccs_countable_income(Variable):
     def formula_2020_01_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.tx.twc.ccs.income
         person = spm_unit.members
-        year = period.this_year
-
-        age = np.floor(person("age", year))
-        school = person("tx_ccs_school_attendance", period)
-        exclude_student_income = (
-            (age >= p.student_income_exclusion.minimum_age)
-            & (age <= p.student_income_exclusion.maximum_age)
-            & (school != TXCCSSchoolAttendance.NONE)
-            & is_household_child(person, year)
-        )
-        # We read the 2012 clarification as counting a teen parent's and
-        # co-parent's/spouse's income on their own application. Other
-        # dependent students in the family keep the exclusion.
-        teen_applicant = person("tx_ccs_teen_parent_applicant", period)
-        family_member = person("tx_ccs_family_member", period)
-        teen_parent_member = ccs_teen_family_parents(person, period)
-        count_member_income = where(
-            person.spm_unit.any(teen_applicant),
-            family_member & (teen_parent_member | ~exclude_student_income),
-            ~exclude_student_income,
-        )
+        count_member_income = ccs_counted_members(person, period, p)
         income = add(person, period, p.sources)
         return spm_unit.sum(where(count_member_income, income, 0))
+
+
+def ccs_counted_members(person, period, p):
+    year = period.this_year
+
+    age = np.floor(person("age", year))
+    school = person("tx_ccs_school_attendance", period)
+    exclude_student_income = (
+        (age >= p.student_income_exclusion.minimum_age)
+        & (age <= p.student_income_exclusion.maximum_age)
+        & (school != TXCCSSchoolAttendance.NONE)
+        & is_household_child(person, year)
+    )
+    # We read the 2012 clarification as counting a teen parent's and
+    # co-parent's/spouse's income on their own application. Other
+    # dependent students in the family keep the exclusion.
+    teen_applicant = person("tx_ccs_teen_parent_applicant", period)
+    family_member = person("tx_ccs_family_member", period)
+    teen_parent_member = ccs_teen_family_parents(person, period)
+    return where(
+        person.spm_unit.any(teen_applicant),
+        family_member & (teen_parent_member | ~exclude_student_income),
+        ~exclude_student_income,
+    )
 
 
 def is_household_child(person, year):
