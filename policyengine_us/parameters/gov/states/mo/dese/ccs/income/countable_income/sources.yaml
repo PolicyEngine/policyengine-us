@@ -38,9 +38,9 @@ values:
     # subsidy, LIHEAP, SNAP value, HUD allowances, tribal funds, restitution
     # payments, educational grants/loans, etc.) are excluded automatically.
     #
-    # Provisions we don't model at the moment:
-    # - Manual sec. 5.6.3(2) exclusion of a school-attending child's earnings —
-    #   we don't filter income sources by the age of the earner.
+    # From May 2026, mo_ccs_countable_income excludes employment, self-
+    # employment and farm earnings of children under 18 attending school
+    # before summing these sources (Manual sec. 5.6.3(2), page 8).
 
 metadata:
   unit: list
