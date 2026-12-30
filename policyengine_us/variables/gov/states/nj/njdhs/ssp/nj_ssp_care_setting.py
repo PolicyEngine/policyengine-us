@@ -19,7 +19,8 @@ class nj_ssp_care_setting(Variable):
     documentation = """
     Certified settings require inclusion in New Jersey's Congregate Care
     Directory. EXCLUDED includes publicly operated community residences,
-    emergency shelters and institutional children funded by private insurance.
+    emergency shelters and other excluded settings. The living arrangement
+    formula handles children whose private insurance triggers reduced SSI.
     Use the SSI claim and marital-unit inputs to represent separate individual
     claims after institutionalization; this input does not change federal SSI.
     """

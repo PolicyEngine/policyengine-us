@@ -263,6 +263,51 @@
     # POMS SI 01415.049 J.2.a, OS G total $40 less $30 federal SSI.
     nj_ssp: 10
 
+# POMS SI 01415.049 J.1 and J.2.a, SI NY01415.025 B and SI 00520.011 C.6.
+- name: New Jersey excludes a child whose private coverage triggers reduced SSI in 2017.
+  period: 2017-01
+  input:
+    state_code: NJ
+    age: 12
+    is_ssi_disabled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_private_insurance_helps_pay_majority_of_care: true
+  output:
+    # Federal code D and state code Z.
+    ssi: 30
+    nj_ssp_living_arrangement: NONE
+    nj_ssp: 0
+
+- name: New Jersey excludes a child whose combined coverage triggers reduced SSI in 2026.
+  period: 2026-01
+  input:
+    state_code: NJ
+    age: 17
+    is_ssi_disabled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_for_care: true
+    ssi_medicaid_pays_majority_of_care: false
+    ssi_private_insurance_helps_pay_majority_of_care: true
+  output:
+    ssi: 30
+    nj_ssp_living_arrangement: NONE
+    nj_ssp: 0
+
+- name: New Jersey pays code G when Medicaid alone covers most of a child's care.
+  period: 2026-01
+  input:
+    state_code: NJ
+    age: 17
+    is_ssi_disabled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_private_insurance_helps_pay_majority_of_care: true
+  output:
+    # POMS SI 00520.011 E.2 and SI 01415.058 J.2.a.
+    ssi: 30
+    nj_ssp_living_arrangement: MEDICAID_INSTITUTION
+    nj_ssp: 20
+
 - name: January 2019 Medicaid institution rate.
   period: 2019-01
   absolute_error_margin: 0.01

@@ -29,8 +29,10 @@ class nj_ssp_living_arrangement(Variable):
     possible_values = NJSSPLivingArrangement
     default_value = NJSSPLivingArrangement.NONE
     reference = (
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#j1",
         "https://secure.ssa.gov/poms.nsf/lnx/0501415058#j1",
         "https://secure.ssa.gov/poms.nsf/lnx/0501415025NY",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500520011#c6",
     )
     documentation = """
     A separately purchasing couple sharing an address with others, or a couple
@@ -42,6 +44,13 @@ class nj_ssp_living_arrangement(Variable):
         care = person("nj_ssp_care_setting", period)
         federal = person("ssi_federal_living_arrangement", period)
         medical = federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+        # Only children can get the federal $30 rate through private coverage.
+        # NJ assigns code Z unless Medicaid alone pays over half the cost.
+        private_coverage_child = (
+            medical
+            & person("ssi_private_insurance_helps_pay_majority_of_care", period)
+            & ~person("ssi_medicaid_pays_majority_of_care", period)
+        )
         other_medical = (
             person("ssi_lives_in_medical_treatment_facility", period) & ~medical
         )
@@ -56,7 +65,9 @@ class nj_ssp_living_arrangement(Variable):
         no_others = person.household.nb_persons() == 2
         return select(
             [
-                (care == NJSSPCareSetting.EXCLUDED) | other_medical,
+                (care == NJSSPCareSetting.EXCLUDED)
+                | other_medical
+                | private_coverage_child,
                 medical,
                 care == NJSSPCareSetting.CONGREGATE_CARE,
                 care == NJSSPCareSetting.RESIDENTIAL_HEALTH_CARE,
