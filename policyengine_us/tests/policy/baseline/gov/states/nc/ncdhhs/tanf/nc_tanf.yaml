@@ -86,3 +86,30 @@
   output:
     # ($472 - $422.02) / 2 = $24.99 fails, $25 qualifies, then $472 / 2.
     nc_tanf: {2026-01: 0, 2026-02: 25, 2026-03: 236}
+
+- name: Another family's February entry cannot complete January's partial wage record
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 4_800
+        tanf_gross_earned_income: {2026-01: 800}
+      child: {age: 7}
+      second:
+        age: 35
+        farm_rent_income: 1_200
+        employment_income: 800
+        tanf_gross_earned_income: {2026-02: 800}
+      sibling: {age: 8}
+    spm_units:
+      one: {members: [first, child]}
+      two: {members: [second, sibling]}
+    households:
+      one: {members: [first, child], state_code: NC}
+      two: {members: [second, sibling], state_code: NC}
+  output:
+    # $800 cannot account for $4,800. Keep 12 x ($472 - $290) / 2.
+    # The second family's $800 covers all wages. Count $100 farm rent
+    # every month, leaving 11 x ($472 - $72.50) / 2 and zero in February.
+    nc_tanf: {2026-02: [91, 0], 2026: [1_092, 2_197.25]}

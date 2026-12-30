@@ -26,11 +26,11 @@ class nc_tanf_countable_earned_income(Variable):
             period,
             p.income.earned,
             "tanf_gross_earned_income",
-            ("rental_income",),
+            ("rental_income", "farm_operations_income", "farm_rent_income"),
         )
         # State Plan Financial Rules 3: all income is counted except the
         # earnings of children and the income of SSI recipients.
-        is_child = person("age", period.this_year) < p.eligibility.age_limit
+        is_child = person("nc_tanf_qualifying_child", period)
         is_ssi_recipient = person("nc_tanf_ssi_recipient", period)
         # WF-114 section I counts no income of a non-parent adult caretaker or
         # of that person's spouse.

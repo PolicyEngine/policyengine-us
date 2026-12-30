@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class nc_demographic_tanf_eligible(Variable):
     value_type = bool
     entity = SPMUnit
-    definition_period = YEAR
+    definition_period = MONTH
     label = "North Carolina Demographic eligibility for TANF"
     documentation = "Whether any person in a family applying for the Temporary Assistance for Needy Families program meets demographic requirements."
     defined_for = StateCode.NC
@@ -15,9 +15,8 @@ class nc_demographic_tanf_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.nc.ncdhhs.tanf.eligibility
         person = spm_unit.members
-        is_child = person("age", period) < p.age_limit
+        is_child = person("nc_tanf_qualifying_child", period)
 
         household_size = spm_unit("nc_tanf_household_size", period)
         # 10A NCAC 71W .0404(a): children "must have one of the following

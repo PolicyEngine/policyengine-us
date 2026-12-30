@@ -13,7 +13,7 @@ class nc_tanf_countable_resources(Variable):
     entity = SPMUnit
     label = "North Carolina TANF countable resources"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
     quantity_type = STOCK
     reference = (
         "https://regulations.justia.com/states/north-carolina/title-10a/chapter-71/subchapter-w/section-0400/section-71w-0407",
@@ -40,24 +40,22 @@ class nc_tanf_countable_resources(Variable):
         # spm_unit_cash_assets keep the aggregate behavior.
         # .0407(b) does not list non-parent adults (for example a grandparent
         # caretaker in a child-only case, an adult sibling or an unmarried
-        # partner). Limitation: their resources count here, as their income does
-        # in the NC TANF income variables, unless they have no qualifying status
-        # and the entries show that they are no parent.
+        # partner). Keep counting the assets of possible parents.
         person = spm_unit.members
         excluded = person("nc_tanf_ssi_recipient", period)
         # WF-115 I.C counts excluded parents' assets. WF-111 determines
         # which children may be included in the payment.
-        if period.start >= (2017, 2, 1):
-            p = parameters(period).gov.states.nc.ncdhhs.tanf
-            is_child = person("age", period) < p.eligibility.age_limit
+        year = period.this_year
+        if year.start >= (2017, 2, 1):
+            is_child = person("nc_tanf_qualifying_child", period)
             qualified = person("nc_tanf_immigration_status_eligible", period)
             # WF-115 I.C.2 counts the savings of "any parent" left out for
             # immigration status, a minor parent included. A named parent's
             # own blank ids cannot make their children possible parents.
-            named_parent = is_parent_of_child_in_spm_unit(person, period, is_child)
+            named_parent = is_parent_of_child_in_spm_unit(person, year, is_child)
             minor_parent = named_parent | (
                 ~person.spm_unit.any(~is_child)
-                & may_be_unnamed_parent(person, period, is_child & ~named_parent)
+                & may_be_unnamed_parent(person, year, is_child & ~named_parent)
             )
             excluded = (
                 excluded
@@ -69,4 +67,4 @@ class nc_tanf_countable_resources(Variable):
         components = spm_unit.simulation.tax_benefit_system.get_variable(
             "spm_unit_cash_assets"
         ).adds
-        return cash_assets_without(spm_unit, period, excluded, components)
+        return cash_assets_without(spm_unit, year, excluded, components)

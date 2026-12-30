@@ -43,21 +43,29 @@ def monthly_income(person, period, sources, override, separate):
     annual = np.zeros(person.count, dtype=np.float64)
     extra = np.zeros_like(annual)
     for source in sources:
+        if source == "nc_tanf_countable_railroad_benefits":
+            # The student and parent tests can change during the year.
+            extra += person(source, period) * MONTHS_IN_YEAR * 100
+            continue
         cents = _cents(person(source, period.this_year))
         if source in separate:
             extra += cents
         else:
             annual += cents
-    average = annual / MONTHS_IN_YEAR
-    if has_input_for_period(person.simulation, override, period):
-        # Input presence is array-wide. Require evidence for each person
-        # before treating a zero month as the end of an earnings spell.
-        entered = np.zeros(person.count, dtype=bool)
-        for month in period.this_year.get_subperiods(MONTH):
-            if has_input_for_period(person.simulation, override, month):
-                entered |= person(override, month) != 0
-        average = where(entered, _cents(person(override, period)), average)
-    return (average + extra / MONTHS_IN_YEAR) / 100
+    # Input presence covers the whole array. Reconcile each person's pay,
+    # excluding farm and other NC-only sources, before treating blanks as
+    # zero. Otherwise a second family's entry can erase a month's pay.
+    reported = np.zeros_like(annual)
+    current = np.zeros_like(annual)
+    for month in period.this_year.get_subperiods(MONTH):
+        if has_input_for_period(person.simulation, override, month):
+            amount = _cents(person(override, month))
+            reported += amount
+            if month == period:
+                current = amount
+    matched = (annual == 0) | (np.rint(reported) == np.rint(annual))
+    common = where(matched, current, annual / MONTHS_IN_YEAR)
+    return (common + extra / MONTHS_IN_YEAR) / 100
 
 
 def support_budget(spm_unit, period, p):
@@ -65,7 +73,7 @@ def support_budget(spm_unit, period, p):
     # State Plan Financial Rules 3 and 4: no income of SSI recipients
     # is counted.
     is_ssi_recipient = person("nc_tanf_ssi_recipient", period)
-    is_child = person("age", period.this_year) < p.eligibility.age_limit
+    is_child = person("nc_tanf_qualifying_child", period)
     excluded = is_ssi_recipient
     # 10A NCAC 71W .0408(a), WF-114 and rule 4 of the 2016 state plan count
     # excluded parents' income but only the income of children included in
@@ -86,7 +94,7 @@ def support_budget(spm_unit, period, p):
         period,
         p.income.unearned,
         "tanf_gross_unearned_income",
-        ("workers_compensation", "nc_tanf_countable_railroad_benefits"),
+        ("workers_compensation",),
     )
     countable_unearned = spm_unit.sum(where(excluded, 0, gross_unearned))
     # WF-114 section XII: child support is unearned income of the

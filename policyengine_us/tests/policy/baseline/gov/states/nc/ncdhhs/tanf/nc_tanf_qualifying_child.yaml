@@ -1,0 +1,34 @@
+- name: High school eligibility includes June graduation and ends in July
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      student:
+        age: 18
+        is_in_secondary_school: true
+        nc_tanf_timely_graduation_month: 6
+        employment_income: 6_000
+    households:
+      home: {members: [parent, student], state_code: NC}
+  output:
+    # Student earnings are excluded through June. Six months at $472 / 2.
+    # In July there is no qualifying child and $500 x 72.5% counts.
+    nc_tanf_qualifying_child:
+      2026-06: [false, true]
+      2026-07: [false, false]
+    nc_tanf_countable_earned_income: {2026-06: 0, 2026-07: 362.5}
+    nc_tanf: {2026-06: 236, 2026-07: 0, 2026: 1_416}
+
+- name: School attendance alone cannot establish timely graduation at eighteen
+  period: 2026
+  input:
+    people:
+      younger: {age: 17}
+      unknown: {age: 18, is_in_secondary_school: true}
+      absent: {age: 18, nc_tanf_timely_graduation_month: 12}
+      older: {age: 19, is_in_secondary_school: true, nc_tanf_timely_graduation_month: 12}
+    households:
+      home: {members: [younger, unknown, absent, older], state_code: NC}
+  output:
+    # Only 17 is below 18. Neither 18-year-old meets both tests, and 19 is over age.
+    nc_tanf_qualifying_child: [true, false, false, false]

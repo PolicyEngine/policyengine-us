@@ -9,7 +9,8 @@ class nc_tanf_countable_railroad_benefits(Variable):
     entity = Person
     label = "North Carolina Work First countable railroad retirement benefits"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
+    dtype = np.float64
     defined_for = StateCode.NC
     reference = (
         # PDF pages 1-2, 15, 18, 48
@@ -21,20 +22,20 @@ class nc_tanf_countable_railroad_benefits(Variable):
         # income. A new case's counts only in its application month, which an
         # annual amount can't show, so it is left out too
         # (PolicyEngine/policyengine-us#11287).
-        recurring = person("railroad_benefits_excluding_lump_sums", period)
+        year = period.this_year
+        recurring = person("railroad_benefits_excluding_lump_sums", year)
         # WF-114 page 1 counts unearned income "actually received". It adds a
         # withheld Medicare premium back for Social Security and doesn't say
         # for railroad annuities, so the premium stays out.
-        withheld = person("railroad_benefits_medicare_premium_withheld", period)
+        withheld = person("railroad_benefits_medicare_premium_withheld", year)
         countable = max_(recurring - max_(withheld, 0), 0)
         # WF-114 section I counts the income of children and their parents,
         # "biological, adoptive, step", and not a non-parent caretaker's.
-        age_limit = parameters(period).gov.states.nc.ncdhhs.tanf.eligibility.age_limit
-        child = person("age", period) < age_limit
-        parent = is_parent_of_child_in_spm_unit(person, period, child)
+        child = person("nc_tanf_qualifying_child", period)
+        parent = is_parent_of_child_in_spm_unit(person, year, child)
         parent_or_spouse = person.marital_unit.any(parent)
         # A parent needs parent ids, is_parent or own_children_in_household. With
         # none of them, the inputs can't tell a parent from a caretaker, and the
         # adult's benefits stay out. A unit without a child is ineligible.
         counted = child | parent_or_spouse | ~person.spm_unit.any(child)
-        return where(counted, countable, 0)
+        return where(counted, countable.astype(np.float64), 0) / MONTHS_IN_YEAR

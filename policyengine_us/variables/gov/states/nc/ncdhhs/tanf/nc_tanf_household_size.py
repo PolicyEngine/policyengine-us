@@ -13,7 +13,7 @@ class nc_tanf_household_size(Variable):
         "https://policies.ncdhhs.gov/wp-content/uploads/wf111.pdf#page=1",
         "https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=2",
     )
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = StateCode.NC
 
     def formula(spm_unit, period, parameters):
@@ -30,4 +30,7 @@ class nc_tanf_household_size(Variable):
         # WF-114 sections I and III: a child-only payment excludes the
         # non-parent caretaker and their spouse.
         caretaker = person("nc_tanf_non_parent_caretaker", period)
+        # Preserve the annual immigration assessment in the transition year.
+        if period.this_year.start < (2017, 2, 1):
+            return spm_unit.sum(~receives_ssi & ~caretaker)
         return spm_unit.sum(~receives_ssi & qualified & ~caretaker)

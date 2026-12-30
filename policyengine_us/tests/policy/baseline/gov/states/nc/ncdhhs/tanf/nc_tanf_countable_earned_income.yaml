@@ -103,3 +103,47 @@
     # State Plan Financial Rules 3: the income of SSI recipients is not counted.
     # Only parent B's earnings count: 2_000 * (1 - 0.275) = 1_450
     nc_tanf_countable_earned_income: 1_450
+
+- name: Farm operations, farm rent, ordinary rent and wages each count once
+  period: 2026
+  input:
+    people:
+      farmer: {age: 35, farm_operations_income: 7_200}
+      a: {age: 7}
+      b: {age: 9}
+      owner: {age: 40, farm_rent_income: 7_200}
+      c: {age: 7}
+      d: {age: 9}
+      landlord: {age: 35, rental_income: 7_200}
+      e: {age: 7}
+      f: {age: 9}
+      worker: {age: 40, employment_income: 7_200}
+      g: {age: 7}
+      h: {age: 9}
+    spm_units:
+      first: {members: [farmer, a, b]}
+      second: {members: [owner, c, d]}
+      third: {members: [landlord, e, f]}
+      fourth: {members: [worker, g, h]}
+    households:
+      first: {members: [farmer, a, b], state_code: NC}
+      second: {members: [owner, c, d], state_code: NC}
+      third: {members: [landlord, e, f], state_code: NC}
+      fourth: {members: [worker, g, h], state_code: NC}
+  output:
+    # .0408(b)(1)-(4). $7,200 x 72.5% = $5,220. ($544 x 12 - $5,220) / 2.
+    nc_tanf_countable_earned_income: [5_220, 5_220, 5_220, 5_220]
+    nc_tanf: [654, 654, 654, 654]
+
+- name: Net farm loss with farm rental income and wages
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 4_800, farm_operations_income: -1_200, farm_rent_income: 2_400}
+      child: {age: 7}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($4,800 - $1,200 + $2,400) x 72.5% = $4,350. ($5,664 - $4,350) / 2.
+    nc_tanf_countable_earned_income: 4_350
+    nc_tanf: 657

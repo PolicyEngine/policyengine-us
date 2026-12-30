@@ -6,6 +6,9 @@ values:
     - self_employment_income
     - sstb_self_employment_income
     - rental_income
+    # Schedule F operations and Form 4835 rent are separate net amounts.
+    - farm_operations_income
+    - farm_rent_income
 metadata:
   unit: list
   period: year
@@ -15,5 +18,5 @@ metadata:
       href: https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=6
     - title: WORK FIRST | Income and Budgeting (Change No. 04-2023, January 1, 2024), rental income
       href: https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=15
-    - title: 10A NCAC 71W .0408(b)(4)
+    - title: 10A NCAC 71W .0408(b)(2), (4)
       href: https://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20w/10a%20ncac%2071w%20.0408.pdf#page=1
