@@ -1,0 +1,1 @@
+Washington's Working Connections Child Care now counts profit from a law, health, consulting or other specified service business. A mother in King County with $33,000 in wages, $27,000 in practice profit and a two-year-old child no longer receives $6,303 in 2026.
