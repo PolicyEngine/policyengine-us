@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.tax_unit_roles import payment_role_entries
+from policyengine_us.tools.tax_unit_roles import (
+    dependents_on_return,
+    payment_role_entries,
+)
 
 
 def payments_count_on_return(tax_unit, period):
@@ -7,26 +10,11 @@ def payments_count_on_return(tax_unit, period):
     # a filer: no identified filer, a missing joint filer, or a spouse
     # treated as a dependent in a two-person marriage on this return.
     person = tax_unit.members
-    dependent = person("is_tax_unit_dependent", period)
-    entered = payment_role_entries(person, period, "is_tax_unit_dependent")
-    marriage = person.marital_unit
-    unit_id = tax_unit.members_entity_id
-    pair = (marriage.nb_persons() == 2) & (
-        marriage.min(unit_id) == marriage.max(unit_id)
-    )
-    # Another family's dependent entry can replace the usual formula with
-    # false. Restore it only for Schedule A and only with identified filers.
-    head = person("is_tax_unit_head", period)
-    spouse = person("is_tax_unit_spouse", period)
-    couple = tax_unit.any(pair & head & marriage.any(spouse))
-    supplied = tax_unit("tax_unit_roles_supplied", period)
-    dependent = where(
-        ~entered & tax_unit.project(couple | supplied), ~head & ~spouse, dependent
-    )
+    dependent, pair, entered, supplied = dependents_on_return(person, period)
     filers = tax_unit.sum(~dependent)
     status = tax_unit("filing_status", period)
     joint = status == status.possible_values.JOINT
-    missing_spouse = dependent & pair & marriage.any(~dependent)
+    missing_spouse = dependent & pair & person.marital_unit.any(~dependent)
     unresolved = (filers == 0) | (joint & (filers <= 1)) | tax_unit.any(missing_spouse)
 
     eligible = ~dependent | tax_unit.project(unresolved)

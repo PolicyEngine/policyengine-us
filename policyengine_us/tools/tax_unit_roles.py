@@ -68,6 +68,28 @@ def payment_role_entries(person, period, variable):
     return np.tile(entered, person.count // len(entered))
 
 
+def dependents_on_return(person, period):
+    """Return dependency and the marriage and input masks used by Schedule A."""
+    tax_unit = person.tax_unit.reference_entity
+    dependent = person("is_tax_unit_dependent", period)
+    entered = payment_role_entries(person, period, "is_tax_unit_dependent")
+    marriage = person.marital_unit
+    unit_id = tax_unit.members_entity_id
+    pair = (marriage.nb_persons() == 2) & (
+        marriage.min(unit_id) == marriage.max(unit_id)
+    )
+    # Another family's entry can default missing answers to false. Restore
+    # inferred dependents only with identified filers, preserving direct answers.
+    head = person("is_tax_unit_head", period)
+    spouse = person("is_tax_unit_spouse", period)
+    couple = tax_unit.any(pair & head & marriage.any(spouse))
+    supplied = tax_unit("tax_unit_roles_supplied", period)
+    dependent = np.where(
+        ~entered & tax_unit.project(couple | supplied), ~head & ~spouse, dependent
+    )
+    return dependent, pair, entered, supplied
+
+
 def complete_missing_tax_unit_roles(situation, default_period=None):
     """Restore a lone head and minor dependents only in years with partial flags."""
     if not isinstance(situation, dict):
