@@ -1,4 +1,45 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def _has_idle_second_parent(spm_unit, period):
+    """Whether a child in care names a claimed parent without any activity.
+
+    wa_wccc_activity_eligible asks the filer and spouse of each return. Both
+    of the child's parent ids must name people of this family. A count of own
+    children names nobody, and one id alone shows no second parent.
+    """
+    person = spm_unit.members
+    year = period.this_year
+    units = spm_unit.members_entity_id
+    asked = person("is_tax_unit_head_or_spouse", year)
+    child = person("wa_wccc_eligible_child", period)
+    first, second = co_resident_parent_indices(person, year)
+    named = np.zeros(person.count, dtype=bool)
+    for own, other in ((first, second), (second, first)):
+        pair = child & (own >= 0) & (other >= 0)
+        pair = pair & (units[own] == units) & (units[other] == units)
+        pair = pair & asked[other]
+        named[own[pair]] = True
+    second_parent = named & ~asked & ~person("is_child", year)
+    # Any sign of work, study or a disability keeps the aid.
+    may_qualify = (
+        (person("employment_income", year) > 0)
+        | (person("self_employment_income", year) != 0)
+        | (person("sstb_self_employment_income", year) != 0)
+        | (person("weekly_hours_worked_before_lsr", year) > 0)
+        | person("is_full_time_student", year)
+        | person("is_full_time_college_student", year)
+        | person("is_part_time_college_student", year)
+        | person("is_in_k12_school", year)
+        | person("is_in_secondary_school", year)
+        | person("is_disabled", year)
+        | person("is_permanently_and_totally_disabled", year)
+        | person("wa_wccc_high_school_parent", period)
+    )
+    return spm_unit.any(second_parent & ~may_qualify)
 
 
 class wa_wccc_eligible(Variable):
@@ -9,6 +50,8 @@ class wa_wccc_eligible(Variable):
     defined_for = StateCode.WA
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0005",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0015",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0020",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0023",
     )
 
@@ -28,4 +71,10 @@ class wa_wccc_eligible(Variable):
         comparison = spm_unit("wa_wccc_income_limit_comparison", period)
         p = parameters(period).gov.states.wa.dcyf.wccc.eligibility.income
         hgp_path = is_hgp_eligible & p.homeless_smi_limit_applies & (comparison < 0)
+        # WAC 110-15-0020(2)(a), in effect since April 26, 2019. The model
+        # applies it to whole months. Homeless families stay as they are:
+        # WAC 110-15-0005(1)(c) names 110-15-0023 as another way in.
+        if (period.start.year, period.start.month) >= (2019, 5):
+            idle = _has_idle_second_parent(spm_unit, period) & ~is_hgp_eligible
+            activity_eligible = activity_eligible & ~idle
         return has_eligible_child & activity_eligible & (standard_path | hgp_path)
