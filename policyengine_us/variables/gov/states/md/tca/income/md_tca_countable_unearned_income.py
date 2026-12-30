@@ -43,7 +43,7 @@ def countable_unearned(spm_unit, period, parameters, on_ssi, outside):
     # own income. Attribute an SSI parent's receipts to the unit only
     # when no child at home is outside it.
     person = spm_unit.members
-    child = tca_child(person, period)
+    child = tca_child(person, period) & ~person("md_tca_excluded_adult_child", period)
     children = spm_unit.sum(child & ~outside)
     ambiguous = spm_unit.any(child & outside)
     own, adult_support, child_support = monthly_unearned(person, period, parameters)
@@ -96,5 +96,8 @@ def monthly_unearned(person, period, parameters):
                 reported |= person(gross, month) != 0
         total = where(reported, np.trunc(entered), total)
         support = where(reported, max_(0, min_(support, total)), support)
+    include = ~person("md_tca_excluded_adult_child", period)
+    total = where(include, total, 0)
+    support = where(include, support, 0)
     adult_support = support * ~child
     return total - adult_support, adult_support, support * child

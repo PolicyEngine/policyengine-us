@@ -36,7 +36,9 @@ def all_children_undocumented(spm_unit, period):
     # "There must be a child in the assistance unit unless the only child is" on
     # SSI or unborn (TCA Manual 302.2). An undocumented child can't be in it.
     person = spm_unit.members
-    child = person("is_person_demographic_tanf_eligible", period)
+    child = person("is_person_demographic_tanf_eligible", period) & ~person(
+        "md_tca_excluded_adult_child", period
+    )
     immigration_status = person("immigration_status", period.this_year)
     undocumented = immigration_status == immigration_status.possible_values.UNDOCUMENTED
     pregnant = person("is_pregnant", period.this_year)
@@ -46,14 +48,20 @@ def all_children_undocumented(spm_unit, period):
 def meets_requirements(spm_unit, period):
     # Must have at least one eligible child (uses federal demographic rules)
     has_children = spm_unit("is_demographic_tanf_eligible", period)
+    person = spm_unit.members
+    excluded = person("md_tca_excluded_adult_child", period)
+    qualifying = person("is_person_demographic_tanf_eligible", period)
+    has_children = has_children & (
+        ~spm_unit.any(excluded & qualifying) | spm_unit.any(~excluded & qualifying)
+    )
 
     # Must meet income eligibility
     income_eligible = spm_unit("md_tca_income_eligible", period)
 
     # Must meet immigration status eligibility (citizen or qualified alien)
     # Per COMAR 07.03.17.09 and 8 USC 1641
-    immigration_eligible = (
-        add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+    immigration_eligible = spm_unit.any(
+        ~excluded & person("is_citizen_or_legal_immigrant", period.this_year)
     )
 
     # Must meet child support cooperation requirements

@@ -26,7 +26,11 @@ class md_tca_gross_earned_income(Variable):
         # Expected graduation during the year the student turns 19 is unknown.
         parent = person("is_tax_unit_head_or_spouse", year)
         child = (person("is_child", year) | student_child) & ~parent
-        excluded = child | (person("ssi", period) > 0)
+        excluded = (
+            child
+            | (person("ssi", period) > 0)
+            | person("md_tca_excluded_adult_child", period)
+        )
         monthly = person("tanf_gross_earned_income", period)
         # Use the annual method for all pay. This approximates the monthly
         # divisor of 4.3. Restore cents lost to float32 before dropping them.

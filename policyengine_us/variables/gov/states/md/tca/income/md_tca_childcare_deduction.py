@@ -45,12 +45,17 @@ def capped_care_expenses(spm_unit, period, parameters, child_in_unit):
     )
     num_care_recipients = spm_unit.sum(child_in_unit | incapacitated_adult)
     monthly_hours = person("monthly_hours_worked", period.this_year)
-    max_monthly_hours = spm_unit.max(monthly_hours)
+    # An incapacitated adult can receive care at home even outside the unit.
+    # Only the unit's workers can raise the cap or claim expenses.
+    include = ~person("md_tca_excluded_adult_child", period)
+    max_monthly_hours = spm_unit.max(where(include, monthly_hours, 0))
     p = parameters(period).gov.states.md.tca.income.deductions
     # Maximum deduction per care recipient based on monthly work hours
     per_person_cap = p.childcare_expenses.cap.calc(max_monthly_hours)
     max_deduction = per_person_cap * num_care_recipients
     # Actual care expenses (capped at regulatory maximum).
     childcare_expenses = spm_unit("childcare_expenses", period)
-    adult_care_expenses = add(spm_unit, period, ["care_expenses"])
+    adult_care_expenses = spm_unit.sum(
+        where(include, person("care_expenses", period), 0)
+    )
     return min_(childcare_expenses + adult_care_expenses, max_deduction)

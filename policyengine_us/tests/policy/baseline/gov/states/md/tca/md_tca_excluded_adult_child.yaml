@@ -1,0 +1,92 @@
+- name: Case 1, a parent link in one household does not change another household.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1}
+      child: {age: 5, person_id: 2}
+      adult: {age: 22, person_id: 3, parent_1_id: 1, employment_income: 3_220}
+      other_parent: {age: 43, person_id: 4}
+      other_child: {age: 5, person_id: 5}
+      other_adult: {age: 22, person_id: 6, employment_income: 3_220}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+      other_family: {members: [other_parent, other_child]}
+      other_separate: {members: [other_adult]}
+    spm_units:
+      first: {members: [parent, child, adult]}
+      second: {members: [other_parent, other_child, other_adult]}
+    households:
+      first: {members: [parent, child, adult], state_code: MD}
+      second: {members: [other_parent, other_child, other_adult], state_code: MD}
+  output:
+    # Two members get $612. Without a link, $773 - floor($244 * 60%) = $627.
+    md_tca_assistance_unit_size: [2, 3]
+    md_tca_gross_earned_income: [0, 0, 0, 0, 0, 244]
+    md_tca: [612, 627]
+
+- name: Case 2, second parent slot reduces the applicant standard.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1, employment_income: 9_360}
+      child: {age: 5, person_id: 2}
+      adult: {age: 22, person_id: 3, parent_2_id: 1}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+    spm_units:
+      unit: {members: [parent, child, adult], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child, adult], state_code: MD}
+  output:
+    # $9,360 / 52 * 4 * 80% = $576, above the two-person $575 standard.
+    md_tca_countable_income: 576
+    md_tca_maximum_benefit: 575
+    md_tca: 0
+
+- name: Case 3, age, attendance, unresolved links and a young parent.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1}
+      minor: {age: 17, person_id: 2, parent_1_id: 1}
+      pupil: {age: 18, person_id: 3, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true}
+      leaver: {age: 18, person_id: 4, parent_1_id: 1, is_full_time_student: false}
+      older: {age: 19, person_id: 5, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true}
+      unknown: {age: 22, person_id: 6, parent_1_id: 0}
+      unresolved: {age: 23, person_id: 7, parent_2_id: 99}
+      young_parent: {age: 24, person_id: 8, parent_2_id: 1}
+      baby: {age: 1, person_id: 9, parent_1_id: 8}
+    households:
+      home:
+        members: [parent, minor, pupil, leaver, older, unknown, unresolved, young_parent, baby]
+        state_code: MD
+  output:
+    # Only the linked nonstudent at 18 and the student at 19 leave the unit.
+    md_tca_excluded_adult_child: [false, false, false, true, true, false, false, false, false]
+
+- name: Case 4, a grown child's unearned income and support payments are separate.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1, tanf_gross_unearned_income: 100}
+      child: {age: 5, person_id: 2}
+      adult:
+        age: 22
+        person_id: 3
+        parent_1_id: 1
+        tanf_gross_unearned_income: 200
+        child_support_expense: 50
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: MD}
+  output:
+    # Only the parent's $100 counts. The grown child's $50 cannot reduce it.
+    md_tca_countable_unearned_income: 100
+    md_tca_countable_income: 100
+    md_tca: 512
