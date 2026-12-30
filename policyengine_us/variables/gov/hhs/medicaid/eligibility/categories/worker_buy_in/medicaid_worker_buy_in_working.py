@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_amounts import (
+    worker_value,
+)
 
 
 class medicaid_worker_buy_in_working(Variable):
@@ -17,4 +20,7 @@ class medicaid_worker_buy_in_working(Variable):
     )
 
     def formula(person, period, parameters):
-        return person("medicaid_worker_buy_in_earnings", period) > 0
+        return (
+            worker_value(person, period, parameters, "medicaid_worker_buy_in_earnings")
+            > 0
+        )
