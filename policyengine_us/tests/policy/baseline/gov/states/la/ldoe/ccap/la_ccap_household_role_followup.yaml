@@ -768,14 +768,17 @@
     people:
       mother: &filer
         <<: &no_count
-          <<: *mother
+          person_id: {2026: 1}
+          employment_income: {2026: 24_000}
           age: {2026: 35}
           weekly_hours_worked_before_lsr: {2026: 30}
         own_children_in_household: {2026: 1}
       child: *four
       adult: &identified
         <<: &older
-          <<: *partner
+          person_id: {2026: 3}
+          is_tax_unit_dependent: {2026: true}
+          own_children_in_household: {2026: 1}
           age: {2026: 49}
         is_parent_of_filer_or_spouse: {2026: true}
   output:
