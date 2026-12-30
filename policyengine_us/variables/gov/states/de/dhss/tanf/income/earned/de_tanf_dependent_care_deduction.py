@@ -17,10 +17,12 @@ class de_tanf_dependent_care_deduction(Variable):
     )
     defined_for = StateCode.DE
     documentation = (
-        "The care of a person outside the assistance unit isn't deducted. Enter "
-        "pre_subsidy_childcare_expenses for each child to show whose care a cost "
-        "is for. Without that entry, the family's whole cost counts, up to the "
-        "maximum for the members."
+        "The care of a person outside the assistance unit isn't deducted if "
+        "pre_subsidy_childcare_expenses shows whose care a cost is for. Enter it "
+        "on the child who gets the care. When somebody is outside the unit, a "
+        "cost entered on a parent who needs no care isn't deducted. Without that "
+        "entry, the family's whole child care cost counts, up to the maximum for "
+        "the members."
     )
 
     def formula(spm_unit, period, parameters):
