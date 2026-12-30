@@ -364,6 +364,26 @@ job = "RestPython"
 invocation = "rest_python_shards.py run"
 
 [[rule]]
+id = "us.parameters.indiana-fssa-references"
+category = "parameters"
+statement = "Indiana's child care and residential care variables and parameters cite the official page that carries their rule."
+rationale = "policyengine_us/tests/code_health/test_indiana_fssa_references.py"
+scope = [
+  "policyengine_us/variables/gov/states/in/fssa/**/*.py",
+  "policyengine_us/parameters/gov/states/in/fssa/**/*.yaml",
+]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_us/tests/code_health/test_indiana_fssa_references.py"]
+[[rule.ci]]
+workflow = ".github/workflows/python-tests.yaml"
+job = "RestPython"
+invocation = "rest_python_shards.py run"
+
+[[rule]]
 id = "us.parameters.parameter-folder-labels"
 category = "parameters"
 statement = "Every agency, state, territory and locality folder of the parameter tree has a label, in the first line of its README or in its index.yaml."
@@ -1170,14 +1190,6 @@ path = "policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/fi
 finding = "policyengine_us.system.system"
 reason = "It asks whether the reform changed a variable's definition."
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
-
-[[include.exception]]
-rule = "core.formulas.formula-functions"
-path = "policyengine_us/variables/gov/states/in/fssa/ssp/in_ssp_rcap_eligible.py"
-function = "in_ssp_rcap_eligible.formula_2014_06_01"
-finding = "in_ssp_rcap_eligible.formula(person, period, parameters)"
-reason = "The formula from June 2014 adds the income and resource limits to the earlier formula's tests of age, disability, residence and SSI or Medicaid. It calls the earlier formula, so those tests are written once."
-until = "The tests that both formulas share move into a function of their own."
 
 [[include.exception]]
 rule = "core.formulas.current-law"
@@ -2166,6 +2178,14 @@ finding = "Simulation.apply_reform"
 reason = "It rebuilds the per-person growth series after a reform, and refuses a reform that sets one of them."
 until = "The per-person growth series are calculated parameters (https://github.com/PolicyEngine/policyengine-us/issues/13395)."
 
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/il/dhs/ccap/il_ccap_countable_income.py"
+function = "_entries"
+finding = "simulation._get_visible_branch_names"
+reason = "It finds which rows of an income were entered, also after an input was replaced on a branch, so that a family's own entry decides and a blank doesn't read as zero."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
 # Taxes on benefits, and calculating a dataset in parts.
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -2182,6 +2202,22 @@ function = "_HouseholdLocalCalculations._check_period_consistency"
 finding = "Simulation._check_period_consistency"
 reason = "It refuses a variable that adds up households, because each part of a dataset has only some of them."
 until = "The function checks a part's result after it is calculated (https://github.com/PolicyEngine/policyengine-us/issues/13396)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/mo/dss/ssp/mo_snc_countable_income.py"
+function = "annual_snc_income_cents"
+finding = "simulation._get_visible_branch_names"
+reason = "It finds the months for which somebody entered whether unemployment compensation was paid, also after an input was replaced on a branch, so that a blank month doesn't read as a month without pay."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/ut/dwf/ccap/eligibility/ut_ccap_activity_eligible.py"
+function = "_monthly_entry"
+finding = "holder._branch_storing"
+reason = "It finds the branch that holds a month's pay, also after an input was replaced on a branch, to see for which people that month was entered. So an entered zero counts as a month without pay, and a blank month doesn't."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
 
 # Earnings entered for the child and dependent care credit.
 [[include.exception]]
