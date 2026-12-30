@@ -2,6 +2,8 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    household_member_indices,
+    linked_child_count,
 )
 
 
@@ -24,13 +26,16 @@ def gross_cents(person, period, parameters, kind):
 
 
 def outside_needy_family(person, period, children):
-    """The household head's unmarried partner, beside a nonapplying relative.
+    """People beside a nonapplying relative who aren't in the needy family.
 
-    A.R.S. § 46-101(16) counts the dependent child, parents, nonparent
-    relatives and their spouses. A partner is left out only if every child
-    who applies stands on the return of another adult, who is then taken for
-    the relative. A child marked as unrelated to that adult keeps everybody
-    in, because the partner may be the relative.
+    A.R.S. § 46-101(16) and (17) count the dependent child, parents,
+    nonparent relatives and their spouses. The household head's unmarried
+    partner is left out only if every child who applies stands on the
+    return of another adult, who is then taken for the relative. A child
+    marked as unrelated to that adult keeps everybody in, because the
+    partner may be the relative. A partner who is a parent, brother or
+    sister of the applying child counts. The partner's own child goes with
+    the partner, unless the child's ids show another tie.
     """
     year = period.this_year
     partner = person("is_unmarried_partner_of_household_head", year)
@@ -41,10 +46,29 @@ def outside_needy_family(person, period, children):
         "is_related_to_head_or_spouse", year
     )
     unclear = person.spm_unit.any(children & ~with_relative)
+    first, second = co_resident_parent_indices(person, year)
     parent = np.zeros(person.count, dtype=bool)
-    for index in co_resident_parent_indices(person, year):
+    for index in (first, second):
         parent[index[children & (index >= 0)]] = True
-    return partner & ~parent & ~unclear
+    # An id of an absent parent identifies siblings too.
+    units = person.spm_unit.reference_entity.members_entity_id
+    own_ids = (person("parent_1_id", year), person("parent_2_id", year))
+    sibling = np.zeros(person.count, dtype=bool)
+    for other in household_member_indices(person):
+        applies = (other >= 0) & children[other] & (units[other] == units)
+        for mine in own_ids:
+            for theirs in own_ids:
+                sibling |= applies & (mine != 0) & (mine == theirs[other])
+    partner_out = partner & ~parent & ~sibling & ~unclear
+    # A count of own children that no id explains may stand for this child.
+    unexplained = person("own_children_in_household", year) > linked_child_count(
+        person, year
+    )
+    settled = ~person.spm_unit.any(unexplained & ~partner_out)
+    named = (first >= 0) | (second >= 0)
+    for index in (first, second):
+        named = named & ((index < 0) | (partner_out[index] & (units[index] == units)))
+    return partner_out | (named & settled & ~children & ~sibling)
 
 
 class az_tanf_income_eligible(Variable):
