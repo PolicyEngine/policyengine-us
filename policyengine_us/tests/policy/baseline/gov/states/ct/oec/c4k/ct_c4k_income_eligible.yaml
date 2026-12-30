@@ -452,3 +452,30 @@
   output:
     # $153,091 / 12 rounds to $12,757.58. 85% rounds to $10,843.94.
     ct_c4k_income_eligible: {"2026-01": true, "2026-02": false}
+
+- name: October 2023 initial and continuing limits for four people
+  period: 2023
+  input:
+    people:
+      new: {age: {"2023": 35}}
+      continuing: {age: {"2023": 35}, is_enrolled_in_ccdf: {"2023": true}}
+    spm_units:
+      a:
+        members: [new]
+        spm_unit_size: 4
+        ct_c4k_countable_income: {"2023-10": 6659.19, "2023-11": 6659.20, "2023-12": 6659.21}
+      b:
+        members: [continuing]
+        spm_unit_size: 4
+        ct_c4k_countable_income: {"2023-10": 7214.13, "2023-11": 7214.14, "2023-12": 7214.15}
+    households:
+      a: {members: [new], state_code: {"2023": CT}}
+      b: {members: [continuing], state_code: {"2023": CT}}
+  output:
+    ct_c4k_smi: {"2023-09": [127443, 127443], "2023-10": [133184, 133184]}
+    # $11,098.67 monthly × 60% gives an exclusive $6,659.20.
+    # Continuing families can earn up to 65%, rounded to $7,214.14.
+    ct_c4k_income_eligible:
+      "2023-10": [true, true]
+      "2023-11": [false, true]
+      "2023-12": [false, false]

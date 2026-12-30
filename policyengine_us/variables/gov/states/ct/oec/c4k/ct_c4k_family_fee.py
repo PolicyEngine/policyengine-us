@@ -30,7 +30,7 @@ class ct_c4k_family_fee(Variable):
         standard = spm_unit("ct_c4k_smi", period)
         return assessed_family_fee(spm_unit, period, standard, scale, legacy=True)
 
-    def formula_2024_10_01(spm_unit, period, parameters):
+    def formula_2023_10_01(spm_unit, period, parameters):
         # The fee scale applies in the payment month, including the January
         # 2025 change for all families. The assessment fixes income and SMI.
         scale = parameters(period).gov.states.ct.oec.c4k.family_fee.rate
@@ -115,9 +115,6 @@ def entered_zero(spm_unit, assessment):
 
 
 def assessment_smi(spm_unit, period, assessment, parameters):
-    # The October 2023 chart first appears in January 2024 in the model.
-    if date(2023, 10, 1) <= assessment.start.date < date(2024, 1, 1):
-        assessment = parse_period("2024-01")
     standard = spm_unit("ct_c4k_smi", assessment)
     if assessment.start.year == period.start.year or np.all(standard > 0):
         return standard
@@ -129,7 +126,7 @@ def assessment_smi(spm_unit, period, assessment, parameters):
         prior_size > 0, prior_size, spm_unit("spm_unit_size", period.this_year)
     )
     year = assessment.start.year
-    if assessment.start.date >= date(2024, 10, 1):
+    if assessment.start.date >= date(2023, 10, 1):
         start = year if assessment.start.month >= 10 else year - 1
         annual = smi(size, "CT", f"{start}-10-01", parameters)
         fallback = np.floor(np.nextafter(annual, np.inf))

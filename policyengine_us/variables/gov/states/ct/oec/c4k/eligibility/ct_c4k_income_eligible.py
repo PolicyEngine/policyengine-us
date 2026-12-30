@@ -30,7 +30,7 @@ class ct_c4k_income_eligible(Variable):
         )
         return countable_income < smi * smi_limit
 
-    def formula_2024_10_01(spm_unit, period, parameters):
+    def formula_2023_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.oec.c4k.income
         countable_income = spm_unit("ct_c4k_countable_income", period)
         annual_smi = spm_unit("ct_c4k_smi", period)

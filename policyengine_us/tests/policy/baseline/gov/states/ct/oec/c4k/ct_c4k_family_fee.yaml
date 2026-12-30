@@ -2738,3 +2738,20 @@
   output:
     # Same entries as steady pay. Entering $12,000 adds 10 × $345 to aid.
     ct_c4k: 6660
+
+- name: Fall 2023 fee follows each family's assessment month
+  period: 2023
+  input:
+    people:
+      parent: {age: {"2023": 36}, employment_income: {"2023": 64800}, is_enrolled_in_ccdf: {"2023": true}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {"2023": 4}
+        ct_c4k_family_fee_assessment_date: {"2023-10": "2023-09-01", "2023-12": "2023-12-01"}
+    households:
+      home: {members: [parent], state_code: {"2023": CT}}
+  output:
+    # September assessment and undated renewal use $5,400 × 10%.
+    # December reassessment is below half of $133,184, so $5,400 × 8%.
+    ct_c4k_family_fee: {"2023-10": 540, "2023-11": 540, "2023-12": 432}
