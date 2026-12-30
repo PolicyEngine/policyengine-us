@@ -2,14 +2,16 @@ from policyengine_us.model_api import *
 
 
 def share_outside_family_medicaid(tax_unit, period, enrollment):
-    """Prorate only when every enrollee has the same family coverage span."""
+    """Prorate only when every enrollee has the same Medicaid coverage span."""
     person = tax_unit.members
     part_year = person("medicaid_part_year_family_coverage", period)
-    if not part_year.any():
+    buy_in = person("medicaid_part_year_buy_in_fraction", period)
+    if not (part_year | (buy_in > 0)).any():
         return np.ones(tax_unit.count)
     fraction = where(
         part_year, person("medicaid_transitional_coverage_fraction", period), 0
     )
+    fraction = max_(fraction, buy_in)
     enrolled = person(enrollment, period)
     shortest = tax_unit.min(where(enrolled, fraction, 1))
     longest = tax_unit.max(where(enrolled, fraction, 0))
