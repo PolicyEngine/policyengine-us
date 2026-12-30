@@ -13,6 +13,8 @@ class la_fitap_eligible(Variable):
         " If every child gets SSI, a parent or another caretaker relative can "
         "qualify alone, with the children's parent IDs identifying the caretaker "
         "when another adult lives in the home."
+        " Set is_related_to_head_or_spouse to false for a child who isn't "
+        "related to the adults claiming the child."
     )
     definition_period = MONTH
     reference = (
@@ -58,10 +60,11 @@ class la_fitap_eligible(Variable):
 
 
 def _has_caretaker_of_ssi_children(spm_unit, period, child, on_ssi):
-    """Every child gets SSI, and a caretaker relative can be certified alone.
+    """Every child gets SSI and would be eligible without it, so a caretaker
+    relative can be certified alone.
 
     A parent id settles who the caretaker is (stepparents have one too).
-    Without ids it's the filers who carry the child on their return.
+    Without ids it's the filers who carry a child related to them on their return.
     """
     person = spm_unit.members
     year = period.this_year
@@ -70,7 +73,9 @@ def _has_caretaker_of_ssi_children(spm_unit, period, child, on_ssi):
     ssi_child = child & on_ssi & lawful & ~person("is_in_foster_care", period)
     named = linked_child_count(person, year, ssi_child) > 0
     has_named = person.spm_unit.any(named)
-    filer = person("is_tax_unit_head_or_spouse", year) & person.tax_unit.any(ssi_child)
+    # Without ids the filers have to be related to a child whom they claim.
+    related = ssi_child & person("is_related_to_head_or_spouse", year)
+    filer = person("is_tax_unit_head_or_spouse", year) & person.tax_unit.any(related)
     caretaker = ~child & ~on_ssi & lawful & where(has_named, named, filer)
     # The grant's size counts everybody without SSI, so each of them has to
     # be a caretaker. Without ids an adult on SSI may be the child's parent.
@@ -79,7 +84,8 @@ def _has_caretaker_of_ssi_children(spm_unit, period, child, on_ssi):
     return (
         spm_unit.any(ssi_child)
         & spm_unit.any(caretaker)
-        & ~spm_unit.any(child & ~on_ssi)
+        # C-122: each of them would be eligible without SSI.
+        & ~spm_unit.any(child & ~ssi_child)
         & ~spm_unit.any(in_doubt)
     )
 

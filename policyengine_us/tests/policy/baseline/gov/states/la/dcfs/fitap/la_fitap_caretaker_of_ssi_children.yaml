@@ -407,3 +407,142 @@
     la_fitap:
       "2026-01": [196, 0, 244, 244]
       "2026": [2352, 0, 2928, 2928]
+
+- name: C-122 excludes an unrelated filer
+  period: 2026
+  input: &unrelated_home
+    <<: *single
+    people: {p: *parent, c: &unrelated {<<: *child, is_related_to_head_or_spouse: false}}
+  # No caretaker relative gives $0 in every month.
+  output: *zero
+
+- name: C-122 excludes both unrelated spouses
+  period: 2026
+  input:
+    <<: *married
+    people: {p: *parent, h: *spouse, c: *unrelated}
+  # Neither spouse is a relative, so both get $0.
+  output: *zero
+
+- name: C-122 allows a grandmother with explicit relationship defaults
+  period: 2026
+  input:
+    <<: *single
+    people:
+      p: {<<: *parent, age: 60, is_related_to_head_or_spouse: true}
+      c: {<<: *child, is_related_to_head_or_spouse: true}
+  # One caretaker gets 12 x $244 = $2,928.
+  output: *single_grant
+
+- name: C-122 allows a grandmother raising a grandchild and his half brother
+  period: 2026
+  input: &siblings
+    people:
+      p: {<<: *parent, age: 60}
+      c: *child
+      s: {<<: *unrelated, age: 6, person_id: 3}
+    tax_units: {all: &trio {members: [p, c, s]}}
+    marital_units: {p: {members: [p]}, c: {members: [c]}, s: {members: [s]}}
+    spm_units: {all: {<<: *trio, is_tanf_enrolled: true}}
+    households: {all: {<<: *trio, state_code: LA}}
+  # C-121 includes half siblings. One relative gets 12 x $244 = $2,928.
+  output: *single_grant
+
+- name: C-122 follows the named mother when an unrelated man claims the child
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      p: *parent
+      h: {<<: *partner, ssi: 7_200}
+      c: {<<: *unrelated, parent_1_id: 1}
+    tax_units: {first: {members: [p]}, second: {members: [h, c]}}
+  # Only the named mother is outside SSI. She gets 12 x $244 = $2,928.
+  output: *single_grant
+
+- name: C-122 requires even the sibling in foster care to qualify without SSI
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      p: *parent
+      c: &foster {<<: *child, is_in_foster_care: true}
+      s: &younger {<<: *child, age: 6, person_id: 3}
+  # Section 1203 excludes the older child even without SSI, giving $0.
+  output: *zero
+
+- name: C-122 requires both siblings to meet immigration rules
+  period: 2026
+  input:
+    <<: *siblings
+    people: {p: *parent, c: {<<: *child, immigration_status: UNDOCUMENTED}, s: *younger}
+  # Section 1223 excludes the older child even without SSI, giving $0.
+  output: *zero
+
+- name: C-122 allows the parent once foster care ends
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      p: *parent
+      c: {<<: *child, is_in_foster_care: {2026-06: true, 2026-07: false}}
+      s: *younger
+  # Section 1203 blocks June. In July the one-person grant is $244.
+  output:
+    la_fitap: {"2026-06": 0.0000, "2026-07": 244.0000}
+
+- name: C-122 leaves unrelated filers unpaid when it takes effect
+  period: 2017
+  input: *unrelated_home
+  # No exception in September and no relative in October, so both pay $0.
+  output:
+    la_fitap: {"2017-09": 0.0000, "2017-10": 0.0000}
+
+- name: C-122 checks relationships and foster care separately for each family
+  period: 2026
+  input:
+    people:
+      p: *parent
+      c: *unrelated
+      a: {<<: *parent, person_id: 3}
+      b: {<<: *foster, person_id: 4}
+      s: {<<: *younger, person_id: 5}
+      m: {<<: *parent, person_id: 6}
+      k: {<<: *child, person_id: 7}
+    marital_units: &individuals
+      p: {members: [p]}
+      c: {members: [c]}
+      a: {members: [a]}
+      b: {members: [b]}
+      s: {members: [s]}
+      m: {members: [m]}
+      k: {members: [k]}
+    tax_units: {unrelated: *one, foster: *grown, parent: *named}
+    spm_units: {unrelated: *u1, foster: *u3, parent: &unit {<<: *named, is_tanf_enrolled: true}}
+    households: {unrelated: *h1, foster: *h3, parent: &home {<<: *named, state_code: LA}}
+  # No relative, then a foster child, then one parent at 12 x $244 = $2,928.
+  output:
+    la_fitap:
+      "2026-01": [0.0000, 0.0000, 244.0000]
+      "2026": [0.0000, 0.0000, 2928.0000]
+
+- name: C-122 preserves each family's grant in reverse order
+  period: 2026
+  input:
+    people:
+      m: {<<: *parent, person_id: 8}
+      k: {<<: *child, person_id: 9}
+      a: {<<: *parent, person_id: 10}
+      b: {<<: *foster, person_id: 11}
+      s: {<<: *younger, person_id: 12}
+      p: {<<: *parent, person_id: 13}
+      c: {<<: *unrelated, person_id: 14}
+    marital_units: *individuals
+    tax_units: {parent: *named, foster: *grown, unrelated: *one}
+    spm_units: {parent: *unit, foster: *u3, unrelated: *u1}
+    households: {parent: *home, foster: *h3, unrelated: *h1}
+  # One parent at 12 x $244 = $2,928, then $0 for foster care and no relative.
+  output:
+    la_fitap:
+      "2026-01": [244.0000, 0.0000, 0.0000]
+      "2026": [2928.0000, 0.0000, 0.0000]
