@@ -71,6 +71,16 @@ def tanf_cash_this_month(spm_unit, period, parameters):
     which months it covers, so it counts in every month.
     """
     receives = spm_unit("is_tanf_recipient_paid_or_withheld", period.this_year)
+    # An Arizona grant too small to be paid that only a child applied for covers no
+    # adult. 7 CFR 273.2(j)(2)(i)(A) asks that "all members" get cash assistance.
+    withheld = spm_unit("az_tanf_withheld_aid", period.this_year)
+    status = {"is_tanf_recipient_paid_or_withheld"}
+    if withheld.any() and not _payment_decides(
+        spm_unit, period.this_year, status, parameters
+    ):
+        unpaid = withheld & (spm_unit("tanf", period.this_year) <= 0)
+        child_only = spm_unit("az_tanf_child_only_application", period)
+        receives = receives & ~(unpaid & child_only)
     by_month = grant_is_known_by_month(spm_unit, period, parameters)
     if not by_month.any():
         return receives

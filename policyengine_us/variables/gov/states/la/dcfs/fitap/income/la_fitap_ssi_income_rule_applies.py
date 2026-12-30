@@ -18,6 +18,7 @@ class la_fitap_ssi_income_rule_applies(Variable):
         "or the adult may be a grown child. Parent IDs or a tax role other "
         "than head or spouse identify a possible grown child unless an own "
         "child count or a child's parent ID shows they have children."
+        " Support known to belong solely to an excluded recipient is unambiguous."
     )
     reference = (
         "https://www.doa.la.gov/media/gvbfvsfx/9912.pdf#page=80",
@@ -36,6 +37,9 @@ class la_fitap_ssi_income_rule_applies(Variable):
             linked_child_count(person, period) > 0
         )
         possible_grown_child = (has_parent | ~head_or_spouse) & ~has_children
+        for_excluded_recipient = person(
+            "la_fitap_support_for_excluded_recipient", period
+        )
         age = person("age", period)
         applies = spm_unit.filled_array(True, dtype=bool)
         for month in period.get_subperiods(MONTH):
@@ -52,7 +56,7 @@ class la_fitap_ssi_income_rule_applies(Variable):
             student = person("is_in_secondary_school", month)
             child = age < where(student, limit.student, limit.non_student)
             support = add(person, month, ["child_support_received"])
-            adult_support = excluded & ~child & (support > 0)
+            adult_support = excluded & ~child & (support > 0) & ~for_excluded_recipient
             ambiguous = spm_unit.any(child & ~excluded) & (
                 (spm_unit.any(child & excluded) & spm_unit.any(adult_support))
                 | spm_unit.any(adult_support & possible_grown_child)

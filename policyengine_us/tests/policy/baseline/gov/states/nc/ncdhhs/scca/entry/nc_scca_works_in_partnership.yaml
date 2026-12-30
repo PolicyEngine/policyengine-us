@@ -1,0 +1,25 @@
+- name: Partnership work begins in August 2024 and requires positive income
+  period: 2024
+  input:
+    state_code: [NC, NC, NC, NC, NC, NC]
+    partnership_income: [-0.01, 0, 0.01, 1, 1, 1]
+    partnership_self_employment_net_earnings: [1, 1, 1, -0.01, 0, 0.01]
+  output:
+    nc_scca_works_in_partnership:
+      2024-07: [false, false, false, false, false, false]
+      2024-08: [false, false, true, true, false, true]
+      2024-09: [false, false, true, true, false, true]
+
+- name: Receipts and continuation identify work only in the absence of another business
+  period: 2026-05
+  input:
+    state_code: {"2026": [NC, NC, NC, NC, NC, NC, NC, NC]}
+    partnership_income: {"2026": [1, 1, 1, 1, 1, 1, 1, 1]}
+    nc_scca_self_employment_gross_receipts: [-0.01, 0, 0.01, 0, 0, 1, 1, 1]
+    nc_scca_in_self_employment_startup: [false, false, false, true, false, false, false, false]
+    nc_scca_in_self_employment_seasonal_variation: [false, false, false, false, true, false, false, false]
+    farm_operations_income: {"2026": [0, 0, 0, 0, 0, -1, 0, 0]}
+    sstb_self_employment_income: {"2026": [0, 0, 0, 0, 0, 0, 1, 0]}
+    rental_income: {"2026": [0, 0, 0, 0, 0, 0, 0, 1]}
+  output:
+    nc_scca_works_in_partnership: [false, false, true, true, true, false, false, false]

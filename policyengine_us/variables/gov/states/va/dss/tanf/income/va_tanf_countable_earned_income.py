@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_grant_standard import (
+    standard_unit_size,
+)
 
 
 class va_tanf_countable_earned_income(Variable):
@@ -17,7 +20,7 @@ class va_tanf_countable_earned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         gross_earnings = spm_unit("va_tanf_earned_income_before_deductions", period)
-        unit_size = spm_unit("va_tanf_unit_size", period)
+        unit_size = standard_unit_size(spm_unit, period)
         p = parameters(period).gov.states.va.dss.tanf.income.deductions.earned
         # Step 1: Apply the standard deduction, which is the SNAP standard
         # deduction for the assistance unit size

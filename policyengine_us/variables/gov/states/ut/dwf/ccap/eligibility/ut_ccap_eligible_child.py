@@ -30,7 +30,10 @@ class ut_ccap_eligible_child(Variable):
         # entered charge of 0 is in free care. The hours of such a child don't
         # show which other child the family's bill is for.
         free_care = reports_charge & ~itemizes_childcare_charges(spm_unit, year)
-        lists_hours = spm_unit.any(eligible & (hours > 0) & ~free_care)
+        attends = person("is_child", year) & (hours > 0)
+        lists_hours = spm_unit.any(eligible & (hours > 0) & ~free_care) | (
+            spm_unit.any(eligible & free_care) & spm_unit.any(attends & ~free_care)
+        )
         p = parameters(period).gov.states.ut.dwf.ccap.rates.participation_hours
         # Without any schedule, zero hours can also mean missing information.
         need = where(

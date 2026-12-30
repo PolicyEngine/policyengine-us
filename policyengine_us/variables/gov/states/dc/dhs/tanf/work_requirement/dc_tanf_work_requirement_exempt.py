@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_unrelated_child,
+)
 
 
 class dc_tanf_work_requirement_exempt(Variable):
@@ -26,7 +29,16 @@ class dc_tanf_work_requirement_exempt(Variable):
         member = person("dc_tanf_is_assistance_unit_member", period)
         spouse_outside_unit = person.tax_unit.any(is_parent & ~member)
         only_parent = is_parent & member & spouse_outside_unit
-        single_parent_exempt = has_infant & ((~joint & is_head) | only_parent)
+        # Once the family is enrolled, that holds for its own infant, not an unrelated
+        # one. The Code asks an applicant for no hours of work (4-205.19b(a)(2)).
+        unrelated_child = dc_tanf_unrelated_child(person, period)
+        enrolled = person.spm_unit("is_tanf_enrolled", period)
+        has_own_infant = person.spm_unit.any(
+            (age < p.infant_age_threshold) & ~(unrelated_child & enrolled)
+        )
+        single_parent_exempt = (has_infant & ~joint & is_head) | (
+            has_own_infant & only_parent
+        )
         # (5) Person older than 60 can exempt
         elderly = age > p.elderly_age_threshold
         # (6) Individuals who are enrolled in post-secondary educational institutions

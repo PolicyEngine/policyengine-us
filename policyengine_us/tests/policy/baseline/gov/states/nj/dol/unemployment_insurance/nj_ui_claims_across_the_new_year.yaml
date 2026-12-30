@@ -1,0 +1,130 @@
+# 20 x $854 = $17,080.
+- name: A December 15, 2024 claim keeps its rate in 2025 with no prior payment.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: -17
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 17080
+
+# 26 x $731 = $19,006.
+- name: A December 26, 2021 claim keeps its rate in 2022.
+  period: 2022
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -6
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 19006
+
+# 26 x ($854 - ($400 - floor(20% x $854))) = 26 x $624 = $16,224.
+- name: A December 29, 2024 claim keeps its earnings disregard in 2025.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -3
+    unemployment_insurance_benefits_already_paid: 0
+    nj_ui_gross_weekly_earnings: 400
+  output:
+    nj_ui: 16224
+
+# 20 x $875 = $17,500.
+- name: A January 5, 2025 claim uses the new maximum.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: 5
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 17500
+
+# 1 x $636 = $636.
+- name: A December 21, 2014 claim pays one full week in 2014.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 1
+    unemployment_insurance_benefit_year_start_day: 355
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 636
+
+# 26 x $636 = $16,536.
+- name: A December 28, 2014 claim keeps its maximum in 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 16536
+
+# (26 - 20) x $854 = $5,124 after 20 x $854 = $17,080.
+- name: Sunday August 11 starts the first of twenty completed weeks.
+  period: 2025
+  input:
+    state_code: {2024: NJ, 2025: NJ}
+    nj_ui_base_weeks: {2024: 26, 2025: 26}
+    nj_ui_base_period_wages: {2024: 52000, 2025: 52000}
+    weeks_unemployed: {2024: 20, 2025: 20}
+    unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+  output:
+    nj_ui_benefits_already_paid: 17080
+    nj_ui: 5124
+
+# (26 - 20) x $854 = $5,124 after 20 x $854 = $17,080.
+- name: Thursday August 15 belongs to the week starting August 11.
+  period: 2025
+  input:
+    state_code: {2024: NJ, 2025: NJ}
+    nj_ui_base_weeks: {2024: 26, 2025: 26}
+    nj_ui_base_period_wages: {2024: 52000, 2025: 52000}
+    weeks_unemployed: {2024: 20, 2025: 20}
+    unemployment_insurance_benefit_year_start_day: {2024: 228, 2025: -139}
+  output:
+    nj_ui_benefits_already_paid: 17080
+    nj_ui: 5124
+
+# 20 x $854 = $17,080 and 20 x $875 = $17,500.
+- name: Unrelated claimants keep their own 2024 and 2025 maximums.
+  period: 2025
+  input:
+    people:
+      continuing:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52000
+        weeks_unemployed: 20
+        unemployment_insurance_benefit_year_start_day: -17
+        unemployment_insurance_benefits_already_paid: 0
+      new:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52000
+        weeks_unemployed: 20
+        unemployment_insurance_benefit_year_start_day: 5
+    households:
+      first:
+        members: [continuing]
+        state_code: NJ
+      second:
+        members: [new]
+        state_code: NJ
+  output:
+    nj_ui: [17080, 17500]

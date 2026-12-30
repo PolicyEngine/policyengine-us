@@ -1,0 +1,12 @@
+description: Denver uses this age to distinguish adults from minor children for property tax relief.
+values:
+  2023-01-01: 18
+metadata:
+  unit: year
+  period: year
+  label: Denver property tax relief adult age
+  reference:
+    - title: Denver Property Tax Relief Program Guidelines, dependent minor child, p. 2
+      href: https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=2
+    - title: Denver Property Tax Relief Program Guidelines, proof of income for adults, p. 3
+      href: https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=3

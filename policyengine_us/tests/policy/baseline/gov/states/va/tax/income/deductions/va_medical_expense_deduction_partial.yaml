@@ -1,0 +1,195 @@
+# Va. Code § 58.1-301(B)(6), Schedule A lines 1–4 and 26 USC § 213(a).
+- name: Virginia keeps entered expenses within a dollar of the federal estimate or higher
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, VA, VA, VA, VA, VA, VA, VA]
+    adjusted_gross_income: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    medical_expense_deduction: [8_000, 8_000, 8_000, 8_000, 8_000, 8_000, 8_000, 8_000]
+    other_medical_expenses: [0, 2_000, 15_498.99, 15_499, 15_499.99, 15_500, 15_500.01, 20_000]
+  output:
+    # 8,000 + 7.5% × 100,000 = 15,500 replaces only the first three entries.
+    # Subtract 10,000 from 15,500 for those three and from each remaining entry.
+    va_medical_expense_deduction: [5_500, 5_500, 5_500, 5_499, 5_499.99, 5_500, 5_500.01, 10_000]
+
+- name: Virginia floors the deduction at zero after reconstructing expenses
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, VA, VA]
+    adjusted_gross_income: [100_000, 100_000, 100_000]
+    other_medical_expenses: [500, 500, 500]
+    medical_expense_deduction: [2_499.99, 2_500, 2_500.01]
+  output:
+    # Add 7,500 to get 9,999.99, 10,000 and 10,000.01, then subtract 10,000.
+    va_medical_expense_deduction: [0, 0, 0.01]
+
+- name: Virginia 2024 itemizers report partial, full or no expenses
+  period: 2024
+  input:
+    state_code: [VA, VA, VA]
+    age: [42, 42, 42]
+    employment_income: [100_000, 100_000, 100_000]
+    charitable_cash_donations: [19_000, 19_000, 19_000]
+    state_withheld_income_tax: [3_000, 3_000, 3_000]
+    state_sales_tax: [0, 0, 0]
+    local_sales_tax: [0, 0, 0]
+    local_income_tax: [0, 0, 0]
+    medical_expense_deduction: [8_000, 8_000, 8_000]
+    other_medical_expenses: [2_000, 15_500, 0]
+  output:
+    # 8,000 + 7,500 - 10,000 = 5,500. Add 19,000 of gifts.
+    # The 3,000 of income tax cancels between lines 5a and 18.
+    va_medical_expense_deduction: [5_500, 5_500, 5_500]
+    va_itemized_deductions: [24_500, 24_500, 24_500]
+
+- name: Virginia 2025 itemizers report partial, full or no expenses
+  period: 2025
+  input:
+    state_code: [VA, VA, VA]
+    age: [42, 42, 42]
+    employment_income: [100_000, 100_000, 100_000]
+    charitable_cash_donations: [19_000, 19_000, 19_000]
+    state_withheld_income_tax: [3_000, 3_000, 3_000]
+    state_sales_tax: [0, 0, 0]
+    local_sales_tax: [0, 0, 0]
+    local_income_tax: [0, 0, 0]
+    medical_expense_deduction: [8_000, 8_000, 8_000]
+    other_medical_expenses: [2_000, 15_500, 0]
+  output:
+    # 8,000 + 7,500 - 10,000 = 5,500. Add 19,000 of gifts.
+    # The 3,000 of income tax cancels between lines 5a and 18.
+    va_medical_expense_deduction: [5_500, 5_500, 5_500]
+    va_itemized_deductions: [24_500, 24_500, 24_500]
+
+- name: Virginia uses the corrected federal deduction when 2,000 covers all expenses
+  period: 2025
+  input:
+    state_code: VA
+    age: 42
+    employment_income: 100_000
+    charitable_cash_donations: 19_000
+    state_withheld_income_tax: 3_000
+    state_sales_tax: 0
+    local_sales_tax: 0
+    local_income_tax: 0
+    other_medical_expenses: 2_000
+    medical_expense_deduction: 0
+  output:
+    # An erroneous 8,000 would give the first result above. With the correct
+    # zero, 2,000 is below 10,000, leaving only 19,000 of gifts.
+    va_itemized_deductions: 19_000
+
+- name: Virginia applies the conformity addition only to its own floor
+  period: 2025
+  input:
+    state_code: VA
+    age: 42
+    employment_income: 100_000
+    charitable_cash_donations: 19_000
+    state_withheld_income_tax: 3_000
+    other_medical_expenses: 2_000
+    medical_expense_deduction: 8_000
+    va_conformity_addition: 10_000
+  output:
+    # 8,000 + 7.5% × 100,000 - 10% × 110,000 = 4,500.
+    va_medical_expense_deduction: 4_500
+
+- name: Virginia limited worksheet preserves implied expenses and sales tax
+  period: 2026
+  input:
+    age: 35
+    state_code: VA
+    employment_income: 400_000
+    other_medical_expenses: 5_000
+    medical_expense_deduction: 30_000
+    real_estate_taxes: 24_000
+    state_withheld_income_tax: 5_000
+    local_income_tax: 0
+    state_sales_tax: 11_000
+    local_sales_tax: 0
+  output:
+    # 30,000 + 7.5% × 400,000 - 40,000 = 20,000.
+    va_medical_expense_deduction: 20_000
+    # 20,000 + 11,000 + 24,000 - 3% × (400,000 - 340,750).
+    va_itemized_deductions: 53_222.50
+
+- name: Virginia counts expenses alone
+  period: 2025
+  input:
+    state_code: VA
+    age: 42
+    employment_income: 100_000
+    other_medical_expenses: 15_000
+  output:
+    # 15,000 - 10% × 100,000 = 5,000.
+    va_medical_expense_deduction: 5_000
+
+- name: Another Virginia household entering a deduction leaves expenses alone intact
+  period: 2025
+  input:
+    people:
+      first: {age: 42, employment_income: 100_000, other_medical_expenses: 15_000}
+      second: {age: 42, employment_income: 100_000}
+    households:
+      one: {members: [first], state_code: VA}
+      two: {members: [second], state_code: VA}
+    tax_units:
+      expenses: {members: [first]}
+      deduction: {members: [second], medical_expense_deduction: 8_000}
+  output:
+    # Core defaults the missing input to zero. Each home subtracts 10,000
+    # from its own expenses, 15,000 and 8,000 + 7,500 respectively.
+    medical_expense_deduction: [0, 8_000]
+    va_medical_expense_deduction: [5_000, 5_500]
+
+- name: Virginia renter with wages and no medical expenses
+  period: 2025
+  input:
+    state_code: VA
+    age: 42
+    employment_income: 100_000
+    rent: 18_000
+  output:
+    # max(0 - 10% × 100,000, 0) = 0.
+    va_medical_expense_deduction: 0
+
+- name: Virginia preserves small federal medical deductions with omitted expenses
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, VA, VA, VA, VA]
+    age: [42, 42, 42, 42, 42]
+    real_estate_taxes: [20_000, 20_000, 20_000, 20_000, 20_000]
+    medical_expense_deduction: [0, 0.01, 0.99, 1, 1.01]
+  output:
+    # Both income floors are zero, so the federal amount carries through.
+    va_medical_expense_deduction: [0, 0.01, 0.99, 1, 1.01]
+
+- name: Virginia preserves small federal medical deductions with zero expenses
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, VA, VA, VA, VA]
+    age: [42, 42, 42, 42, 42]
+    real_estate_taxes: [20_000, 20_000, 20_000, 20_000, 20_000]
+    other_medical_expenses: [0, 0, 0, 0, 0]
+    medical_expense_deduction: [0, 0.01, 0.99, 1, 1.01]
+  output:
+    # Both income floors are zero, so the federal amount carries through.
+    va_medical_expense_deduction: [0, 0.01, 0.99, 1, 1.01]
+
+- name: Virginia applies state coverage and the rounding allowance per return
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, MD, VA]
+    age: [42, 42, 42]
+    employment_income: [100_000, 100_000, 100_000]
+    charitable_cash_donations: [19_000, 19_000, 19_000]
+    other_medical_expenses: [2_000, 2_000, 15_499]
+    medical_expense_deduction: [8_000, 8_000, 8_000]
+  output:
+    # VA uses 8,000 + 7,500 - 10,000. MD has no Virginia deduction.
+    # Exactly $1 below the estimate, VA keeps 15,499 - 10,000.
+    va_medical_expense_deduction: [5_500, 0, 5_499]
