@@ -9979,3 +9979,34 @@
     dc_ui_meets_requalifying_test: [false, true, false, true]
     dc_ui_weekly_benefit_amount: [84, 230, 84, 230]
     dc_ui: [252, 690, 252, 690]
+
+- name: Case 67, a claim that began before the first modeled year.
+  period: 2015
+  input:
+    people:
+      no_day_below:
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_249.99
+      no_day_at:
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_250
+      began_2014_below:
+        unemployment_insurance_benefit_year_start_day: -100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_249.99
+      began_2014_at:
+        unemployment_insurance_benefit_year_start_day: -100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_250
+    households:
+      household:
+        members:
+          - no_day_below
+          - no_day_at
+          - began_2014_below
+          - began_2014_at
+        state_code: DC
+  output:
+    # No earlier weekly amount is entered. The model's schedule starts at 425, which it
+    # also uses for the years before: 10 x 425 = 4,250 is enough.
+    dc_ui_meets_requalifying_test: [false, true, false, true]

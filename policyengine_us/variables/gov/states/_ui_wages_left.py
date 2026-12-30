@@ -43,7 +43,8 @@ def read_wages_left(person, period, total, *others):
     the state's own tests to check.
 
     In single precision, totals above $131,072 can be stored alike although they
-    differ by a cent or more.
+    differ by a cent or more. So can totals above $65,536 that carry into a year in
+    which incomes fell.
     """
     full_total = person(total, period)
     total_left = person(f"{total}_after_removal", period)

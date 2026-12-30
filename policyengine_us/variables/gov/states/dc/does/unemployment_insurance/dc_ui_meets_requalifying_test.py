@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_prior_weekly_amount import (
     meets_prior_amount_test,
 )
@@ -59,7 +60,7 @@ class dc_ui_meets_requalifying_test(Variable):
             meets_prior_amount_test(
                 wages, p.requalifying_wba_multiple, prior_wba, maximum, began
             )
-            for began in (year, year - 1)
+            for began in (year, max(year - 1, FIRST_MODELED_YEAR))
         )
         has_requalified = where(start_day < 0, began_last_year, began_this_year)
         return ~has_prior_benefit_year | has_requalified
