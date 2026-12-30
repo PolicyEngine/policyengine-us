@@ -1,3 +1,12 @@
+## [2.300.2] - 2026-12-30
+
+### Fixed
+
+- California SNAP now counts each month’s calculated CalWORKs payment instead of the annual average even when another adult lives in the unit. In a 2020 Los Angeles example, annual SNAP rises by $50, from $5,520 to $5,570, while cash aid stays at $8,802. SNAP still counts one twelfth of an entered annual total each month.
+- Corrected the D.C. Health Care Alliance insurance exclusion for applicants with other coverage. The age threshold was 21 on October 1, 2025 and fell to 19 on October 1, 2026. Annual calculations use January 1, so 2025 is unchanged, insured applicants aged 21 and over who qualify only through the Alliance are excluded in 2026, and the threshold is 19 in 2027. For an undocumented 35-year-old with employer coverage in 2026, estimated annual public cost falls from $2,239.17 to $0. The July 2027 comparison is unchanged at $0 with employer coverage ($2,350.09 before exclusion) and $10,682.21 without it. These estimates are public costs, not cash benefits. A direct purchase entry alone cannot establish whether a plan provides minimum essential coverage.
+- Corrected the Ohio child care notes to distinguish the April 2024 launch of the Child Care Choice Voucher Program from the November 2025 start of modeled monthly payments under Procedure Letter 36. The voucher and Publicly Funded Child Care share the same child eligibility test, which generally excludes children aged 13 and 14. Modeled payments are unchanged.
+
+
 ## [2.300.1] - 2026-12-30
 
 ### Fixed

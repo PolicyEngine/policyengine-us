@@ -1,1 +1,0 @@
-California SNAP now counts each month’s calculated CalWORKs payment instead of the annual average even when another adult lives in the unit. In a 2020 Los Angeles example, annual SNAP rises by $50, from $5,520 to $5,570, while cash aid stays at $8,802. SNAP still counts one twelfth of an entered annual total each month.
