@@ -172,3 +172,71 @@
   output:
     # The pay year is outside the temporary period.
     ks_ui_max_weeks: 16
+
+- name: June 2014 claims use the first available rate in 2015
+  period: 2015
+  input:
+    people:
+      unknown:
+        ks_ui_high_quarter_wages: 9600
+        ks_ui_base_period_wages: 28800
+        ks_ui_quarters_with_wages: 3
+        unemployment_insurance_benefit_year_start_day: -214
+        ks_ui_gross_weekly_earnings: 0
+        ks_ui_benefits_already_paid_reported: 1632
+        weeks_unemployed: 14
+      half:
+        ks_ui_high_quarter_wages: 9600
+        ks_ui_base_period_wages: 28800
+        ks_ui_quarters_with_wages: 3
+        unemployment_insurance_benefit_year_start_day: -214
+        ks_ui_gross_weekly_earnings: 0
+        ks_ui_benefits_already_paid_reported: 1632
+        ks_ui_weeks_already_paid_reported: 8
+        weeks_unemployed: 14
+      full:
+        ks_ui_high_quarter_wages: 9600
+        ks_ui_base_period_wages: 28800
+        ks_ui_quarters_with_wages: 3
+        unemployment_insurance_benefit_year_start_day: -214
+        ks_ui_gross_weekly_earnings: 0
+        ks_ui_benefits_already_paid_reported: 1632
+        ks_ui_weeks_already_paid_reported: 4
+        weeks_unemployed: 12
+    households:
+      h0: {members: [unknown], state_code: KS}
+      h1: {members: [half], state_code: KS}
+      h2: {members: [full], state_code: KS}
+  output:
+    # $1,632 uses at least four weeks. Eight half payments leave eight weeks.
+    ks_ui_max_weeks: [16, 16, 16]
+    ks_ui: [4896, 3264, 4896]
+
+- name: Starts one day before, on and one day after January 1 2015
+  period: 2016
+  input:
+    people:
+      before:
+        ks_ui_high_quarter_wages: 9600
+        ks_ui_base_period_wages: 28800
+        ks_ui_quarters_with_wages: 3
+        ks_ui_gross_weekly_earnings: 0
+        unemployment_insurance_benefit_year_start_day: -366
+      first:
+        ks_ui_high_quarter_wages: 9600
+        ks_ui_base_period_wages: 28800
+        ks_ui_quarters_with_wages: 3
+        ks_ui_gross_weekly_earnings: 0
+        unemployment_insurance_benefit_year_start_day: -365
+      after:
+        ks_ui_high_quarter_wages: 9600
+        ks_ui_base_period_wages: 28800
+        ks_ui_quarters_with_wages: 3
+        ks_ui_gross_weekly_earnings: 0
+        unemployment_insurance_benefit_year_start_day: -364
+    households:
+      h0: {members: [before], state_code: KS}
+      h1: {members: [first], state_code: KS}
+      h2: {members: [after], state_code: KS}
+  output:
+    ks_ui_max_weeks: [16, 16, 16]
