@@ -14,6 +14,6 @@
     households:
       h1: {members: [adult, child], state_code: {1998: DC}}
   output:
-    # D.C. Code 4-205.15(e)(1): a child in the General Assistance for Children
-    # unit isn't in the unit of the adult.
+    # D.C. Code § 4-205.05a(a) and § 4-205.15(a), (d): an unrelated child in the
+    # General Assistance for Children unit isn't in the unit of the adult.
     dc_tanf_is_assistance_unit_member: [true, false]

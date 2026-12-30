@@ -44,7 +44,8 @@ def dc_tanf_unrelated_dependent(person, period):
     # D.C. Code § 4-205.15(a), (d) excludes unrelated dependents even
     # when they do not qualify for General Assistance for Children.
     if period.start.year < FIRST_STUDENT_LIMIT_YEAR:
-        # The ages of a child can't be tested yet, so only an entry tells.
+        # The ages of a child can't be tested yet, so only an entry of this input
+        # or of dc_pap_eligible_child tells.
         return person("dc_gac_eligible_child", period)
     year = period.this_year
     claimed = person("is_tax_unit_dependent", period) & ~person(
