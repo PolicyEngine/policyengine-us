@@ -15,6 +15,8 @@ class medicaid_worker_buy_in_work_extension_applies(Variable):
         "Washington and West Virginia cannot extend past the current award."
     )
     reference = (
+        "https://www.revisor.mn.gov/statutes/2026/cite/256B.057#stat.256B.057.9",
+        "https://hcopub.dhs.state.mn.us/epm/2_3_5_1_3.htm",
         "https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/26/26.3.htm",
         "https://health.wyo.gov/wp-content/uploads/2024/04/DOH-Medicaid-Chapter-18.pdf#page=16",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
@@ -30,8 +32,13 @@ class medicaid_worker_buy_in_work_extension_applies(Variable):
         # The remaining states use the duration in their own schedules.
         # Illinois measures days. Wisconsin has several approved exceptions,
         # and Wyoming requires evidence of a temporary medical absence.
-        allowed = np.isin(states, ["IL", "WI", "WY", "MN"])
+        allowed = np.isin(states, ["IL", "WI", "WY"])
         start = person("medicaid_worker_buy_in_work_extension_start_date", period)
+        if (states == "MN").any():
+            spell = person("mn_medicaid_worker_interruption_start_date", period)
+            start = np.where(
+                (states == "MN") & (spell != np.datetime64(date.min)), spell, start
+            )
         reported = start != np.datetime64(date.min)
         current = np.datetime64(period.start.date, "M")
         elapsed = (current - start.astype("datetime64[M]")).astype(int)
@@ -39,6 +46,20 @@ class medicaid_worker_buy_in_work_extension_applies(Variable):
             if "work_extension_months" not in p:
                 continue
             within = ~reported | (elapsed < p.work_extension_months)
+            if code == "MN":
+                # § 256B.057 subd. 9(b) qualifies ongoing benefit recipients
+                # independently of the four-month unpaid extension in (c).
+                reason = person("mn_medicaid_worker_interruption_reason", period)
+                reasons = reason.possible_values
+                benefits = (reason == reasons.UNEMPLOYMENT_INSURANCE) | (
+                    reason == reasons.PAID_LEAVE
+                )
+                applied = person("mn_medicaid_worker_application_date", period)
+                after_application = current > applied.astype("datetime64[M]")
+                enrolled = ~person("medicaid_worker_buy_in_initial_month", period)
+                unpaid = person("medicaid_worker_buy_in_earnings", period) <= 0
+                ordinary = (reason == reasons.APPROVED_LEAVE) & unpaid & within
+                within = after_application & enrolled & (ordinary | benefits)
             if code == "MD":
                 # COMAR 10.09.41.07A(6) counts months used across spells.
                 # The current approval is the last of the twelve months.

@@ -475,3 +475,58 @@
       2026-07:
       - false
       - false
+
+- name: Minnesota limits ordinary leave to four months and recognizes qualifying benefits after that.
+  period: 2026
+  input:
+    people:
+      ordinary:
+        age: 41
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-06: true, 2026-07: true}
+        medicaid_worker_buy_in_work_extension_start_date: "2026-03-01"
+      unemployment:
+        age: 40
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-06: true, 2026-07: true}
+        medicaid_worker_buy_in_work_extension_start_date: "2025-12-01"
+        mn_medicaid_worker_interruption_reason: {2026-06: UNEMPLOYMENT_INSURANCE, 2026-07: NONQUALIFYING}
+      leave:
+        age: 44
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-06: true, 2026-07: true}
+        medicaid_worker_buy_in_work_extension_start_date: "2026-01-01"
+        mn_medicaid_worker_interruption_reason: {2026-06: PAID_LEAVE, 2026-07: PAID_LEAVE}
+      layoff:
+        age: 43
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-06: true, 2026-07: true}
+        # A June layoff on medical leave starts a new spell in July.
+        mn_medicaid_worker_interruption_start_date: {2026-06: "2026-03-01", 2026-07: "2026-07-01"}
+    households:
+      home: {members: [ordinary, unemployment, leave, layoff], state_code: MN}
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-06: [true, true, true, true]
+      2026-07: [false, false, true, true]
+    medicaid_worker_buy_in_eligible:
+      2026-06: [true, true, true, true]
+      2026-07: [false, false, true, true]
+
+- name: Minnesota rejects unpaid extensions at entry, during retroactive coverage and without approval.
+  period: 2026
+  input:
+    state_code: MN
+    mn_medicaid_worker_application_date: "2026-03-18"
+    medicaid_worker_buy_in_initial_month: {2026-04: true}
+    medicaid_worker_buy_in_work_extension: {2026-01: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+    mn_medicaid_worker_interruption_reason: {2026-05: NONQUALIFYING, 2026-07: PAID_LEAVE}
+    medicaid_worker_buy_in_earnings: {2026-06: 50}
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-01: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false

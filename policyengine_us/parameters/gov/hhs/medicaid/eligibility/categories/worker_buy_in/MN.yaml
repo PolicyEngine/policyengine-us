@@ -103,3 +103,15 @@ parent_income_age:
     label: MN parent income age
   values:
     2026-01-01: 18
+work_extension_months:
+  description: Minnesota permits this many consecutive months of MA-EPD coverage after verified medical leave or involuntary job loss.
+  metadata:
+    unit: month
+    label: Minnesota MA-EPD medical leave or job loss duration
+    reference:
+      - title: Minnesota Statutes § 256B.057, subdivision 9(b) and (c)
+        href: https://www.revisor.mn.gov/statutes/2026/cite/256B.057#stat.256B.057.9
+      - title: Minnesota DHS Eligibility Policy Manual § 2.3.5.1.3, Medical Leave or Job Loss Extension
+        href: https://hcopub.dhs.state.mn.us/epm/2_3_5_1_3.htm
+  values:
+    2026-01-01: 4

@@ -13,3 +13,21 @@
     monthly_hours_worked: 39
   output:
     ms_wd_work_eligible: false
+
+- name: Mississippi verifies paid hours in each month and falls back to the annual proxy in July.
+  period: 2026
+  input:
+    people:
+      regular:
+        hours_worked_last_week: 12
+        medicaid_worker_buy_in_hours: {2026-05: 39, 2026-06: 40}
+      variable:
+        hours_worked_last_week: 0
+        medicaid_worker_buy_in_hours: {2026-05: 39, 2026-06: 40}
+    households:
+      home: {members: [regular, variable], state_code: MS}
+  output:
+    ms_wd_work_eligible:
+      2026-05: [false, false]
+      2026-06: [true, true]
+      2026-07: [true, false]
