@@ -1,7 +1,7 @@
 """Family budgets under 42 CFR 435.831 and state elections."""
 
 import numpy as np
-from policyengine_us.model_api import MONTHS_IN_YEAR
+from policyengine_us.model_api import MONTHS_IN_YEAR, add
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_in_parent_household import (
     household_spouse_indices,
@@ -36,6 +36,35 @@ def budget_value(person, period, parameters, variable):
     if not entered.any() or entered.all():
         return values
     return np.where(entered, values, variable.formula(person, period, parameters))
+
+
+def family_earnings(person, period):
+    # Active Schedule F and K-1 earnings are separate from self-employment.
+    return np.maximum(
+        add(
+            person,
+            period,
+            [
+                "ssi_earned_income",
+                "farm_operations_income",
+                "partnership_self_employment_net_earnings",
+            ],
+        ),
+        0,
+    )
+
+
+def tn_excluded_spouse(person, period, parameters, spouse):
+    # TennCare 010.040 sections 4 and 5(d). Only a spouse outside the
+    # eligibility group is subject to the one-person deeming threshold.
+    mn = parameters(period).gov.hhs.medicaid.eligibility.categories.medically_needy
+    p = mn.family.TN
+    age = person("age_in_month", period)
+    outside = (spouse >= 0) & (age[spouse] >= mn.categories.child.age_limit.TN)
+    earned = np.maximum(family_earnings(person, period) - p.earned_exclusion, 0)
+    other = np.maximum(person("ssi_gross_unearned_income", period), 0)
+    support = np.clip(person("child_support_received", period), 0, p.support_exclusion)
+    return outside & ((earned + other - support)[spouse] <= p.standard[0])
 
 
 def family_total(person, period, parameters, values, *, resources=False):
@@ -83,9 +112,12 @@ def family_total(person, period, parameters, values, *, resources=False):
         fallback = fallback + np.where(claimant, values[member], 0)
     proxy = np.where(~has_proxy & dependent, fallback, proxy)
     parents = np.where(has_parent_ids(person, year), parents, proxy)
-    return (
-        values + np.where(spouse >= 0, values[spouse], 0) + np.where(child, parents, 0)
-    )
+    include = spouse >= 0
+    if not resources and (state == "TN").any():
+        include = include & ~(
+            (state == "TN") & tn_excluded_spouse(person, period, parameters, spouse)
+        )
+    return values + np.where(include, values[spouse], 0) + np.where(child, parents, 0)
 
 
 def listed(schedule, size, increment=0):
@@ -98,6 +130,13 @@ def standard(person, period, parameters, code, p, size):
     """Monthly equivalent. Keep full precision for six-month tables."""
     year = period.this_year
     ssi = parameters(period).gov.ssa.ssi.amount
+    if code == "TN":
+        # Change only the default income standard. A reported state unit
+        # and the separate resource calculation retain their own sizes.
+        spouse = household_spouse_indices(person, year)
+        excluded = tn_excluded_spouse(person, period, parameters, spouse)
+        entered = person("medicaid_family_medically_needy_budget_size_entered", period)
+        size = np.maximum(size - (excluded & ~entered), 1)
     if code == "KS":
         return np.where(
             size == 1,
