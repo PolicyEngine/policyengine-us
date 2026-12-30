@@ -1,0 +1,320 @@
+- name: Case 1, only SSI allocates for the worker's sibling.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: &home_a
+    people: &a_people
+      worker: &worker
+        age: {2026: 22}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 9}
+        social_security_disability: {2026: 20_400}
+        employment_income: {2026: 9_600}
+        monthly_hours_worked: {2026: 50}
+        is_disabled: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        is_medicaid_immigration_status_eligible: {2026: true}
+      spouse: &spouse
+        age: {2026: 22}
+        person_id: {2026: 2}
+        disability_benefits: {2026: 12_000}
+      minor: &minor
+        age: {2026: 15}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 9}
+    marital_units: &a_units
+      couple: {members: [worker, spouse]}
+      single: {members: [minor]}
+    tax_units:
+      return_a: {members: [worker, spouse, minor]}
+    households:
+      home: {members: [worker, spouse, minor], state_code: MS}
+  output:
+    # SSI allows $1,491 - $994 for a sibling. Chapter 400.11 allows $0.
+    ssi_spousal_deeming_child_allocations: [497.0000, 0, 0]
+    ms_wd_ineligible_child_allocations: [0, 0, 0]
+    # $1,700 + $1,000 - $50 > $21,640 x 1.35 / 12 = $2,434.50.
+    ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0]
+    ms_wd_unearned_income_eligible: [false, false, true]
+    ms_wd_eligible: [false, false, false]
+
+- name: Case 2, the worker's child qualifies for an allocation.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_a
+    people:
+      <<: *a_people
+      minor: {<<: *minor, parent_1_id: {2026: 1}}
+  # $1,700 + $1,000 - $497 - $50 = $2,153.
+  output: &one_child
+    ms_wd_countable_unearned_income: [2153.0000, 2153.0000, 0]
+    ms_wd_unearned_income_eligible: [true, true, true]
+
+- name: Case 3, the spouse's child qualifies for an allocation.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_a
+    people:
+      <<: *a_people
+      minor: {<<: *minor, parent_1_id: {2026: 2}}
+  # The stepchild also reduces $2,650 by $497.
+  output: *one_child
+
+- name: Case 4, the spouse adopted the worker's sibling.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_a
+    people:
+      <<: *a_people
+      minor: {<<: *minor, parent_2_id: {2026: 2}}
+  # One parent is the spouse, so $2,650 - $497 = $2,153.
+  output: *one_child
+
+- name: Case 5, half-brothers share only the second parent.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_a
+    people:
+      <<: *a_people
+      worker: {<<: *worker, parent_2_id: {2026: 8}}
+      minor: {age: {2026: 15}, person_id: {2026: 3}, parent_2_id: {2026: 8}}
+  output:
+    # Neither adult is the parent, so $1,700 + $1,000 - $50 = $2,650.
+    ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0]
+    ms_wd_unearned_income_eligible: [false, false, true]
+
+- name: Case 6, the couple meets the unearned limit exactly.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_a
+    people:
+      <<: *a_people
+      spouse: {<<: *spouse, disability_benefits: {2026: 9_414}}
+  output:
+    # $1,700 + $9,414 / 12 - $50 = $2,434.50.
+    ms_wd_countable_unearned_income: [2434.5000, 2434.5000, 0]
+    ms_wd_unearned_income_eligible: [true, true, true]
+
+- name: Case 7, the couple exceeds the unearned limit by one cent.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_a
+    people:
+      <<: *a_people
+      spouse: {<<: *spouse, disability_benefits: {2026: 9_414.12}}
+  output:
+    # $1,700 + $9,414.12 / 12 - $50 = $2,434.51.
+    ms_wd_countable_unearned_income: [2434.5100, 2434.5100, 0]
+    ms_wd_unearned_income_eligible: [false, false, true]
+
+- name: Case 8, without parent links the couple's return supplies the relationship.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_a
+    people:
+      <<: *a_people
+      worker: {<<: *worker, parent_1_id: {2026: 0}}
+      minor: {<<: *minor, parent_1_id: {2026: 0}}
+  # One presumed child reduces $2,650 by $497.
+  output: *one_child
+
+- name: Case 9, a sibling and a child give one allocation.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *a_people
+      child:
+        age: {2026: 5}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+    marital_units:
+      <<: *a_units
+      youngest: {members: [child]}
+    households:
+      home: {members: [worker, spouse, minor, child], state_code: MS}
+  output:
+    # Only the five-year-old counts, leaving $2,650 - $497.
+    ms_wd_countable_unearned_income: [2153.0000, 2153.0000, 0, 0]
+
+- name: Case 10, alimony defaults to court-ordered.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: &home_b
+    people: &b_people
+      worker: &earner
+        <<: *worker
+        social_security_disability: {2026: 0}
+        employment_income: {2026: 48_000}
+      spouse: &payer
+        age: {2026: 22}
+        person_id: {2026: 2}
+        employment_income: {2026: 24_000}
+        alimony_expense: {2026: 4_800}
+    marital_units:
+      couple: {members: [worker, spouse]}
+    households:
+      home: {members: [worker, spouse], state_code: MS}
+  output: &ordered
+    # ($4,000 + $2,000 - $400 - $50 - $65) / 2 = $2,742.50.
+    ms_wd_countable_earned_income: [2742.5000, 2742.5000]
+
+- name: Case 11, a court ordered the alimony.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_b
+    people:
+      <<: *b_people
+      spouse: {<<: *payer, alimony_is_court_ordered: {2026: true}}
+  # ($6,000 - $400 - $115) / 2 = $2,742.50.
+  output: *ordered
+
+- name: Case 12, the spouse pays alimony under a written agreement alone.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_b
+    people:
+      <<: *b_people
+      spouse: &agreement
+        <<: *payer
+        alimony_is_court_ordered: {2026: false}
+  output:
+    # ($6,000 - $115) / 2 = $2,942.50.
+    ms_wd_countable_earned_income: [2942.5000, 2942.5000]
+
+- name: Case 13, mandated child support remains deductible.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_b
+    people:
+      <<: *b_people
+      spouse:
+        <<: *agreement
+        alimony_expense: {2026: 0}
+        child_support_expense: {2026: 4_800}
+  # ($6,000 - $400 child support - $115) / 2 = $2,742.50.
+  output: *ordered
+
+- name: Case 14, countable earnings equal 250 percent of the guideline.
+  period: 2025-06
+  absolute_error_margin: 0.01
+  input: &home_c
+    people:
+      worker: &single
+        age: {2025: 40}
+        monthly_hours_worked: {2025: 50}
+        is_disabled: {2025: true}
+        meets_ssi_disability_criteria: {2025: true}
+        is_medicaid_immigration_status_eligible: {2025: true}
+        employment_income: {2025: 79_630}
+    marital_units:
+      single: {members: [worker]}
+    households:
+      home: {members: [worker], state_code: MS}
+  output:
+    # ($79,630 / 12 - $115) / 2 = $15,650 x 2.5 / 12.
+    ms_wd_countable_earned_income: 3260.4167
+    ms_wd_earned_income_eligible: true
+    # Floor of $3,260.42 x 5%.
+    ms_wd_premium: 163
+
+- name: Case 15, annual wages one dollar below the boundary.
+  period: 2025-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_c
+    people:
+      worker: {<<: *single, employment_income: {2025: 79_629}}
+  output:
+    # ($79,629 / 12 - $115) / 2 rounds to $3,260.38.
+    ms_wd_countable_earned_income: 3260.3750
+    ms_wd_earned_income_eligible: true
+
+- name: Case 16, annual wages one dollar above the boundary.
+  period: 2025-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_c
+    people:
+      worker: {<<: *single, employment_income: {2025: 79_631}}
+  output:
+    # ($79,631 / 12 - $115) / 2 rounds to $3,260.46.
+    ms_wd_countable_earned_income: 3260.4583
+    ms_wd_earned_income_eligible: false
+
+- name: Case 17, sibling then stepchild then agreement.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: &mixed
+    people:
+      <<: *a_people
+      adult: &adult {<<: *worker, person_id: {2026: 11}, parent_1_id: {2026: 19}}
+      parent: &parent {<<: *spouse, person_id: {2026: 12}}
+      stepchild: &stepchild {<<: *minor, person_id: {2026: 13}, parent_1_id: {2026: 12}}
+      earner: &other_earner {<<: *earner, person_id: {2026: 21}, parent_1_id: {2026: 29}}
+      payer: &other_payer {<<: *agreement, person_id: {2026: 22}}
+    marital_units:
+      <<: *a_units
+      parents: {members: [adult, parent]}
+      child: {members: [stepchild]}
+      earners: {members: [earner, payer]}
+    households:
+      first: {members: [worker, spouse, minor], state_code: MS}
+      second: {members: [adult, parent, stepchild], state_code: MS}
+      third: {members: [earner, payer], state_code: MS}
+  output:
+    # $2,650 less $497 only for the stepchild. Earnings are ($800 - $65) / 2
+    # where unearned income uses $50, and ($6,000 - $115) / 2 in the last home.
+    ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0, 2153.0000, 2153.0000, 0, 0, 0]
+    ms_wd_countable_earned_income: [367.5000, 367.5000, 0, 367.5000, 367.5000, 0, 2942.5000, 2942.5000]
+
+- name: Case 18, agreement then stepchild then sibling.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      earner: *other_earner
+      payer: *other_payer
+      adult: *adult
+      parent: *parent
+      stepchild: *stepchild
+      worker: *worker
+      spouse: *spouse
+      minor: *minor
+    households:
+      third: {members: [earner, payer], state_code: MS}
+      second: {members: [adult, parent, stepchild], state_code: MS}
+      first: {members: [worker, spouse, minor], state_code: MS}
+  output:
+    # ($6,000 - $115) / 2 first, then ($800 - $65) / 2 with $2,650 - $497 and $2,650.
+    ms_wd_countable_unearned_income: [0, 0, 2153.0000, 2153.0000, 0, 2650.0000, 2650.0000, 0]
+    ms_wd_countable_earned_income: [2942.5000, 2942.5000, 367.5000, 367.5000, 0, 367.5000, 367.5000, 0]
+
+- name: Case 19, one payer's agreement leaves another payer's default intact.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *b_people
+      earner: *other_earner
+      payer: *other_payer
+    marital_units:
+      first: {members: [worker, spouse]}
+      second: {members: [earner, payer]}
+    households:
+      first: {members: [worker, spouse], state_code: MS}
+      second: {members: [earner, payer], state_code: MS}
+  output:
+    # Only the default subtracts $400 before halving $6,000 - $115.
+    ms_wd_countable_earned_income: [2742.5000, 2742.5000, 2942.5000, 2942.5000]

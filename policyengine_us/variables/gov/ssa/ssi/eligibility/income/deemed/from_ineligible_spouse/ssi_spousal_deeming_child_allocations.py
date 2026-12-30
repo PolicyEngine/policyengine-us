@@ -56,7 +56,9 @@ class ssi_spousal_deeming_child_allocations(Variable):
         )
 
 
-def ssi_spousal_child_allocation_total(person, period, allocation, include_siblings=True):
+def ssi_spousal_child_allocation_total(
+    person, period, allocation, include_siblings=True
+):
     """Sum the children's monthly allocations from an ineligible spouse's income.
 
     Callers can supply allocations after applying their program's child
