@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
+    claimed_spouse_index,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
 )
@@ -31,6 +34,7 @@ class medicaid_family_medically_needy_budget_size(Variable):
             unit = person.tax_unit.reference_entity.members_entity_id
             counted = (
                 (unit == unit[spouse])
+                | (claimed_spouse_index(person, year) >= 0)
                 | person.tax_unit("cohabitating_spouses", year)
                 | household_has_parent_ids(person, year)
             )
