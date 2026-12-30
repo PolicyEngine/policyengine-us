@@ -25,14 +25,19 @@ class mn_msa_assistance_standard(Variable):
         )
         held = unsettled_amounts(period, parameters).assistance_standard
         category = person("mn_msa_payment_category", period)
-        # Preserve the existing prospective fallback when future household
-        # rates are unsettled. The 2026 table has all payment categories.
-        if period.start.year > 2026:
-            return where(unsettled, held.amount[category], p.amount[category])
-        # Only the living-alone fallback uses the held standard. A known
-        # facility placement takes precedence over an unsettled arrangement.
-        # The held table need not contain the current pre-1994 categories.
-        use_held = unsettled & (
-            category == MNMSALivingArrangement.INDIVIDUAL_LIVING_ALONE
-        )
-        return where(use_held, held.amount.INDIVIDUAL_LIVING_ALONE, p.amount[category])
+        # A known Medicaid placement has its own standard even if another
+        # person entered an arrangement. Keep the prospective fallback
+        # in unsettled_amounts for years after the last published schedules.
+        if period.start.year < 2024:
+            unsettled = unsettled & (
+                category != MNMSALivingArrangement.MEDICAID_FACILITY
+            )
+        # The held 2011 table lacks the protected couple rates. Index each
+        # table only for people whose standard comes from that table.
+        standard = np.empty(category.shape)
+        if np.any(unsettled):
+            standard[unsettled] = held.amount[category[unsettled]]
+        settled = ~unsettled
+        if np.any(settled):
+            standard[settled] = p.amount[category[settled]]
+        return standard

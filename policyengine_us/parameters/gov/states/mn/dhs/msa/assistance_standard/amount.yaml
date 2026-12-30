@@ -36,7 +36,7 @@ metadata:
       href: https://www.lrl.mn.gov/docs/2016/other/160351.pdf#page=57
     - title: MN House Research Department - Minnesota Family Assistance (December 2018), MSA Assistance Standards table for 2018
       href: https://www.lrl.mn.gov/docs/2018/other/181220.pdf#page=56
-    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (03/2019)
+    - title: "MN DHS Combined Manual 0020.21 - MSA Assistance Standards (03/2019) #page 14-15"
       href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
     - title: Minnesota DHS Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance, 2017 and 2018
       href: https://hcopub.dhs.state.mn.us/epmarchive/Appendix_F_Standards_and_Guidelines_Archive/appendix_far9.htm
@@ -79,6 +79,9 @@ metadata:
 # DHS's for 2019. DHS's shared amounts for 2019 are a cent off ($606.66 and
 # $835.34), and the model uses DHS's. No list was found for the other years.
 #
+# Under § 256D.44 subds. 1 and 3(e)-(f), each pair gets the same
+# January SSI adjustment. In 2019 the differences were $1,263 - $1,248
+# and $1,098.34 - $835.34.
 # The 2019 and 2024 DHS tables give grandfathered couples $15 above the
 # ordinary couple rate when alone and $263 above it when sharing. The
 # 2025 and 2026 tables confirm both differences. Apply these differences
