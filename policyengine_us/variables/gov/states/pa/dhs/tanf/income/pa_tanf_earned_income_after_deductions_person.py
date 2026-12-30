@@ -16,7 +16,7 @@ class pa_tanf_earned_income_after_deductions_person(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.pa.dhs.tanf.income
 
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("pa_tanf_gross_earned_income", period)
         disregard_eligible = person.spm_unit("pa_tanf_disregard_eligible", period)
 
         # Apply 50% earned income disregard
