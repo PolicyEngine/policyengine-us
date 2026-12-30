@@ -6,6 +6,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     has_parent_ids,
     household_member_indices,
+    linked_child_count,
 )
 
 
@@ -48,4 +49,17 @@ class ssi_has_ineligible_resident_parent(Variable):
                     unresolved_two & (two == member_id)
                 )
                 linked = linked & ~((member >= 0) & conflict)
-        return where(linked, resident, fallback)
+
+        # A single distinct ID leaves the other parent unknown. All-zero
+        # counts are also the default when nobody supplied a count.
+        one_parent_named = (one == 0) | (two == 0) | (one == two)
+        counts = person("own_children_in_household", period)
+        filled_in = person.household.any(counts > 0)
+        open_parent = ineligible & (
+            (counts > linked_child_count(person, period)) | ~filled_in
+        )
+        return where(
+            linked,
+            resident | (one_parent_named & person.tax_unit.any(open_parent)),
+            fallback,
+        )

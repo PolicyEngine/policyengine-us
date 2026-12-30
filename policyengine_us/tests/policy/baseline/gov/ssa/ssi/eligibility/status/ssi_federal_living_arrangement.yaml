@@ -192,7 +192,7 @@
   period: 2026
   input:
     people:
-      aunt: {age: 40, employment_income: 10_800, person_id: 1}
+      aunt: {age: 40, employment_income: 10_800, person_id: 1, own_children_in_household: 1}
       child: {age: 4, is_blind: true, person_id: 2, parent_1_id: 1}
       guest: {age: 10, is_blind: true, person_id: 3, parent_1_id: 99, mn_msa_is_displaced_by_disaster: true}
     marital_units:
@@ -215,7 +215,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 40, person_id: 1, is_blind: true}
+      parent: {age: 40, person_id: 1, is_blind: true, own_children_in_household: 1}
       spouse: {age: 41, person_id: 2}
       child: {age: 4, person_id: 3, is_blind: true, parent_2_id: 1}
       guest: {age: 10, person_id: 4, is_blind: true, parent_2_id: 99}
@@ -237,7 +237,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 40, person_id: 1}
+      parent: {age: 40, person_id: 1, own_children_in_household: 1}
       child: {age: 4, person_id: 2, parent_1_id: 1, is_blind: true}
       first: {age: 42, person_id: 7}
       second: {age: 45, person_id: 7}
@@ -259,3 +259,24 @@
   output:
     ssi_federal_living_arrangement:
       2026-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD]
+
+- name: Without a child count the aunt could be the second parent on the shared return
+  period: 2026
+  input:
+    people:
+      aunt: {age: 40, employment_income: 10_800, person_id: 1}
+      child: {age: 4, is_blind: true, person_id: 2, parent_1_id: 1}
+      guest: {age: 10, is_blind: true, person_id: 3, parent_1_id: 99, mn_msa_is_displaced_by_disaster: true}
+    marital_units:
+      aunt: {members: [aunt]}
+      child: {members: [child]}
+      guest: {members: [guest]}
+    tax_units:
+      unit: *shared
+    spm_units:
+      unit: *shared
+    households:
+      home: {<<: *shared, state_code: MN}
+  output:
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
