@@ -434,3 +434,139 @@
     households: {first: *other_house, second: *house}
   output:
     il_tanf: [9384, 7446]
+
+# PM 04-01-04 gives the child's parent priority over a grandparent.
+- name: Parent flag keeps the grandparent's retirement outside the case
+  period: 2026
+  input:
+    <<: *home
+    people: &retired_home
+      filer: &fifty_three {<<: *one_filer, age: 53}
+      partner: &retired_grandparent
+        <<: *one_partner
+        age: 63
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement_reported: 9312
+      child: &eight {<<: *unlinked, age: 8}
+  output:
+    il_tanf: 7446.0000  # 9 x 617 + 3 x 631, excluding the grandparent's income.
+
+- name: Parent flag identifies a grandparent ten years older than the filer
+  period: 2026
+  input:
+    <<: *home
+    people: &young_home
+      filer: &twenty_six {<<: *one_filer, age: 26}
+      partner: {<<: *one_partner, age: 36, is_parent_of_filer_or_spouse: true}
+      child: &six {<<: *unlinked, age: 6}
+  output:
+    il_tanf: 7446.0000  # Filer and child only: 9 x 617 + 3 x 631.
+
+- name: Parent flag leaves only the filer's wages in the two-person budget
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: {<<: *one_filer, age: 50, employment_income: 14256}
+      partner: {<<: *one_partner, age: 61, is_parent_of_filer_or_spouse: true}
+      child: {<<: *unlinked, age: 5}
+  output:
+    il_tanf: 3882.0000  # 7,446 - 12 x (1,188 x 25%).
+
+# Two parents, one retired, have the same entries as a filer claiming an
+# adoptive grandparent whose flag is blank. For the latter, parent_1_id: 1
+# on the child identifies the filer alone and gives 9 x 617 + 3 x 631 = 7,446.
+- name: Parent flag omitted for a retired second parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: *fifty_three
+      partner: {<<: *one_partner, age: 63, social_security_retirement_reported: 9312}
+      child: *eight
+  output:
+    il_tanf: 72.0000  # 9 x (777 - 776) + 3 x (797 - 776), with 9,312 / 12 = 776.
+
+- name: Parent flag set to false for everyone leaves both parents in the case
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: {<<: *twenty_six, is_parent_of_filer_or_spouse: false}
+      partner: {<<: *one_partner, age: 36, is_parent_of_filer_or_spouse: false}
+      child: {<<: *six, is_parent_of_filer_or_spouse: false}
+  output:
+    il_tanf: 9384.0000  # 9 x 777 + 3 x 797.
+
+- name: Parent flag at exactly twelve years between the adults
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: {<<: *one_filer, age: 51}
+      partner: {<<: *one_partner, age: 63, is_parent_of_filer_or_spouse: true}
+      child: *eight
+  output:
+    il_tanf: 7446.0000  # 9 x 617 + 3 x 631 for two people.
+
+- name: Parent flag when the child names only the filer
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *young_home
+      child: {<<: *six, parent_1_id: 1}
+  output:
+    il_tanf: 7446.0000  # 9 x 617 + 3 x 631 for the filer and child.
+
+- name: Parent flag keeps the filer's stepmother from displacing the partner
+  period: 2026
+  input:
+    people:
+      filer: {<<: *one_filer, age: 34}
+      partner: {<<: *one_partner, age: 32}
+      stepmother: {<<: *one_partner, person_id: 3, age: 43, is_parent_of_filer_or_spouse: true}
+      child: *four_unlinked
+    marital_units:
+      <<: *single
+      stepmother: {members: [stepmother]}
+    tax_units:
+      unit: &with_stepmother {members: [filer, partner, stepmother, child]}
+    spm_units:
+      unit: {<<: *with_stepmother, is_tanf_enrolled: *months}
+    households:
+      home: {<<: *with_stepmother, state_code: IL}
+  output:
+    il_tanf: 9384.0000  # Both parents and the child: 9 x 777 + 3 x 797.
+
+- name: Parent flag in the first home leaves two parents in the second
+  period: 2026
+  input:
+    people:
+      <<: *retired_home
+      other: &counting_filer {<<: *one_filer, person_id: 3}
+      friend: &counting_partner {<<: *one_partner, person_id: 4}
+      kid: *unlinked
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [7446.0000, 9384.0000]  # 9 x 617 + 3 x 631, 9 x 777 + 3 x 797.
+
+- name: Parent flag in the second home leaves two parents in the first
+  period: 2026
+  input:
+    people:
+      other: *counting_filer
+      friend: *counting_partner
+      kid: *unlinked
+      filer: *fifty_three
+      partner: *retired_grandparent
+      child: *eight
+    marital_units: *singles
+    tax_units: {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *unit}
+    households: {first: *other_house, second: *house}
+  output:
+    il_tanf: [9384.0000, 7446.0000]  # 9 x 777 + 3 x 797, 9 x 617 + 3 x 631.

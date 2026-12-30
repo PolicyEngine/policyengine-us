@@ -53,7 +53,12 @@ def _claimed_second_parent(person, period, child):
 
     # Counts identify a shared child only if both adults cover every
     # possible child at home and nobody in the SPM unit has a parent ID.
-    candidate = dependent & ~person.spm_unit.any(has_parent_ids(person, period))
+    # A parent of the filer or spouse is not the child's second parent.
+    candidate = (
+        dependent
+        & ~person("is_parent_of_filer_or_spouse", year)
+        & ~person.spm_unit.any(has_parent_ids(person, period))
+    )
     if not np.any(candidate):
         return linked
     age = person("age", period.this_year)
@@ -86,7 +91,9 @@ class il_tanf_adult_in_filing_unit(Variable):
         "when one claims the other on a tax return. Identify the second "
         "parent from the child's parent IDs. Use both adults' own-child "
         "counts and household ages only if nobody in the SPM unit has a "
-        "parent ID. A case can include at most two adults. Leave out a "
+        "parent ID, and never for a claimed adult entered as "
+        "is_parent_of_filer_or_spouse. A case can include at most two adults. "
+        "Leave out a "
         "claimed parent on SSI or with Social Security, railroad or veterans "
         "benefits that could be for their own disability. Social Security "
         "entered as retirement, survivors or dependents benefits does not "
