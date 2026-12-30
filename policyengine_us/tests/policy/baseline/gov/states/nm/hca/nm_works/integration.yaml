@@ -1121,3 +1121,225 @@
   output:
     # 8.102.500.8(A)(3). Only the last unit has unexplained savings.
     nm_works: [5268, 5268, 5268, 5268, 0]
+
+- name: Parent deduction A in 2025 with two named parents and a separate grandparent return
+  period: 2025
+  input: &home_a
+    people: &people_a
+      a: &first_parent
+        age: 36
+        person_id: 1
+        parent_1_id: 4
+        employment_income_before_lsr: 9000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      b: &second_parent
+        age: 34
+        person_id: 2
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+      c: &their_child
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+      d: &grandparent_a
+        age: 66
+        person_id: 4
+        social_security_retirement: 1368
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    marital_units: &marital_a
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units: &returns_a
+      abc: {members: [a, b, c]}
+      d: {members: [d]}
+    spm_units:
+      family: &unit_a {members: [a, b, c, d]}
+    households:
+      family: &house_a {members: [a, b, c, d], state_code: NM}
+  output:
+    # 8.102.520.12(C)(2) and 8.102.620.9(B)(4). 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
+
+- name: Parent deduction A in 2026 with the October payment increase
+  period: 2026
+  input: *home_a
+  output:
+    # 9 x ($549 - $262) + 3 x ($550 - $262).
+    nm_works: 3447.0000
+
+- name: Parent deduction A in 2024 with the July membership and rounding changes
+  period: 2024
+  input: *home_a
+  output:
+    # 6 x ($663 - $114 - $262.50) + 6 x ($549 - $262).
+    nm_works: 3441.0000
+
+- name: Parent deduction B with no grandparent income
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      d: {<<: *grandparent_a, social_security_retirement: 0}
+  output:
+    # 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
+
+- name: Parent deduction C with earnings for both parents
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      a: {<<: *first_parent, employment_income_before_lsr: 6000}
+      b: {<<: *second_parent, employment_income_before_lsr: 4800}
+  output:
+    # 12 x ($549 - ($500 - $225) / 2 - ($400 - $225) / 2).
+    nm_works: 3888.0000
+
+- name: Parent deduction D with earnings at the flat deduction
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      a: {<<: *first_parent, employment_income_before_lsr: 2700}
+  output:
+    # $225 monthly wages are fully deducted. 12 x $549.
+    nm_works: 6588.0000
+
+- name: Parent deduction E with one dollar of countable earnings
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      a: {<<: *first_parent, employment_income_before_lsr: 2724}
+  output:
+    # 12 x ($549 - ($227 - $225) / 2).
+    nm_works: 6576.0000
+
+- name: Parent deduction F with separate returns for the parents
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      b: {<<: *second_parent, is_tax_unit_head: true, is_tax_unit_dependent: false}
+    tax_units:
+      ac: {members: [a, c]}
+      b: {members: [b]}
+      d: {members: [d]}
+  output:
+    # Both parents file. 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
+
+- name: Parent deduction G when only one parent is named
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      c: {<<: *second_parent, age: 4, person_id: 3, parent_1_id: 1}
+  output:
+    # All four remain in the case. 12 x ($663 - $114 - $262).
+    nm_works: 3444.0000
+
+- name: Parent deduction H retains the single filer result without a grandparent
+  period: 2025
+  input:
+    people:
+      a:
+        age: 36
+        person_id: 1
+        employment_income_before_lsr: 9000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      b: *second_parent
+      c: *their_child
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    tax_units:
+      abc: {members: [a, b, c]}
+    spm_units:
+      family: {members: [a, b, c]}
+    households:
+      family: {members: [a, b, c], state_code: NM}
+  output:
+    # Known limitation. 12 x ($549 - floor(($750 - $125) / 2)) instead of $3,444.
+    nm_works: 2844.0000
+
+- name: Parent deduction for two named parents before a separate single parent family
+  period: 2025
+  input:
+    people:
+      <<: *people_a
+      e: &sole_parent {<<: *first_parent, age: 35, person_id: 11, parent_1_id: 12}
+      f: &sole_child {<<: *second_parent, age: 5, person_id: 13, parent_1_id: 11}
+      g: &sole_grandparent {<<: *grandparent_a, age: 70, person_id: 12, social_security_retirement: 0}
+    marital_units:
+      <<: *marital_a
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+    tax_units:
+      <<: *returns_a
+      ef: {members: [e, f]}
+      g: {members: [g]}
+    spm_units:
+      pair: *unit_a
+      sole: &unit_sole {members: [e, f, g]}
+    households:
+      pair: *house_a
+      sole: &house_sole {members: [e, f, g], state_code: NM}
+  output:
+    # 12 x ($549 - $262) and 12 x ($439 - floor(($750 - $125) / 2)).
+    nm_works: [3444.0000, 1524.0000]
+
+- name: Parent deduction for a single parent family before two named parents
+  period: 2025
+  input:
+    people:
+      e: *sole_parent
+      f: *sole_child
+      g: *sole_grandparent
+      a: *first_parent
+      b: *second_parent
+      c: *their_child
+      d: *grandparent_a
+    marital_units:
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      ef: {members: [e, f]}
+      g: {members: [g]}
+      abc: {members: [a, b, c]}
+      d: {members: [d]}
+    spm_units:
+      sole: *unit_sole
+      pair: *unit_a
+    households:
+      sole: *house_sole
+      pair: *house_a
+  output:
+    # 12 x ($439 - $312) and 12 x ($549 - $262).
+    nm_works: [1524.0000, 3444.0000]

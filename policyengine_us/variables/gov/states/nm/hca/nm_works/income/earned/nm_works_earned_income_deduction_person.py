@@ -29,16 +29,19 @@ class nm_works_earned_income_deduction_person(Variable):
         member = person("nm_works_benefit_group_member", period)
         filer = person("is_tax_unit_head_or_spouse", period.this_year)
         member_count = spm_unit.sum(member)
-        adult_count = spm_unit.sum(member & filer)
 
         # A qualifying pupil may also file. In a two-member case a link
         # to the other participant settles which filer is the parent.
         child = person("nm_works_dependent_child_eligible", period)
         first, second = co_resident_parent_indices(person, period.this_year)
         units = spm_unit.reference_entity.members_entity_id
-        linked = ((first >= 0) & member[first] & (units[first] == units)) | (
-            (second >= 0) & member[second] & (units[second] == units)
-        )
+        first_in_case = (first >= 0) & member[first] & (units[first] == units)
+        second_in_case = (second >= 0) & member[second] & (units[second] == units)
+        linked = first_in_case | second_in_case
+        # Filers outside the case don't count, unless a child in the case
+        # names two parents in it. One of them can be on the other's return.
+        two_parents = spm_unit.any(child & member & first_in_case & second_in_case)
+        adult_count = spm_unit.sum(filer & (member | two_parents))
         identified = child & member & (linked | only_child_at_home(person, period))
         single = (member_count == 2) & spm_unit.any(identified)
         pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
