@@ -7,6 +7,8 @@ class oh_personal_exemptions_eligible_person(Variable):
     label = "Eligible person for the Ohio Exemption Credit"
     definition_period = YEAR
     reference = (
+        "https://codes.ohio.gov/ohio-revised-code/section-5747.025",
+        "https://codes.ohio.gov/ohio-revised-code/section-5747.01",
         "https://tax.ohio.gov/static/forms/ohio_individual/individual/2021/pit-it1040-booklet.pdf#page=14",
     )
     defined_for = StateCode.OH
@@ -24,5 +26,5 @@ class oh_personal_exemptions_eligible_person(Variable):
         dependent_filer = person.tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        dependent = person("is_tax_unit_dependent", period) & ~dependent_filer
+        dependent = person("meets_irc_152_dependent_tests", period) & ~dependent_filer
         return (~dependent_on_another_return & head_or_spouse) | dependent

@@ -8,7 +8,10 @@ class va_personal_exemption_person(Variable):
     defined_for = StateCode.VA
     unit = USD
     definition_period = YEAR
-    reference = "https://law.lis.virginia.gov/vacodefull/title58.1/chapter3/article2/"
+    reference = (
+        "https://law.lis.virginia.gov/vacodefull/title58.1/chapter3/article2/",
+        "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/",
+    )
 
     def formula(person, period, parameters):
         # Va. Code 58.1-322.03(2)(a) allows $930 for "each personal exemption
@@ -20,7 +23,7 @@ class va_personal_exemption_person(Variable):
         # federal return").
         filer = person("is_tax_unit_head_or_spouse", period)
         claimed = person("claimable_as_dependent_on_another_return", period)
-        dependent = person("is_tax_unit_dependent", period)
+        dependent = person("meets_irc_152_dependent_tests", period)
         dependent_filer = person.tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
