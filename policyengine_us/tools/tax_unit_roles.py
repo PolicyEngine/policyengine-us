@@ -230,8 +230,34 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                         for name in members
                         if _has_pay(people[name], year, default_period)
                     )
+                # Two spouses fill both places of a filer, so a related minor with
+                # pay on their return can only be their dependent. For an unrelated
+                # one the income limit of 26 USC 152(d)(1)(B) decides, so the blank
+                # stays.
+                may_file = earners
+                if _couple_files(
+                    members,
+                    inputs,
+                    adults,
+                    married,
+                    _entered_statuses(situation, unit, year, default_period),
+                ):
+                    may_file = {
+                        name
+                        for name in earners
+                        if not _is_true(
+                            _value_in_year(
+                                people[name],
+                                "is_related_to_head_or_spouse",
+                                year,
+                                default_period,
+                                True,
+                                True,
+                            )
+                        )
+                    }
                 for name, variable in _missing_roles(
-                    members, inputs, adults, years, year, earners, married
+                    members, inputs, adults, years, year, may_file, married
                 ):
                     if variable == _DEPENDENT and _ruled_out(
                         people[name], year, default_period
@@ -313,16 +339,47 @@ def _has_pay(person, year, default_period, *, minor=False):
     return False
 
 
-def _files_jointly(situation, unit, year, default_period):
-    """Whether a joint return is entered for the tax unit in the year."""
+def _entered_statuses(situation, unit, year, default_period):
+    """The filing statuses entered for the tax unit in the year."""
     if unit is None or unit[0] != "supplied":
-        return False
+        return set()
     entries = situation["tax_units"][unit[1]]
-    return any(
-        _enum_name(value) == "JOINT"
+    return {
+        _enum_name(value)
         for start, value in _dated_values(entries, "filing_status", default_period)
         if start is None or start.year == year
+    }
+
+
+def _files_jointly(situation, unit, year, default_period):
+    """Whether a joint return is entered for the tax unit in the year."""
+    return "JOINT" in _entered_statuses(situation, unit, year, default_period)
+
+
+def _couple_files(members, inputs, adults, married, statuses):
+    """Whether entries name two spouses as the filers, so nobody else can be one.
+
+    An entered status other than JOINT says that they don't file together
+    (26 USC 6013(a)), and then the entries don't tell who files.
+    """
+    if statuses - {"JOINT"}:
+        return False
+    flagged = {
+        flag: {name for name in members if _is_true(inputs[name].get(flag))}
+        for flag in (_HEAD, _SPOUSE, _DEPENDENT)
+    }
+    heads, spouses, dependents = flagged.values()
+    by_flags = (
+        len(heads) == len(spouses) == 1
+        and heads != spouses
+        and not (heads | spouses) & dependents
     )
+    by_marital_unit = (
+        len(married) == 2
+        and all(adults[name] for name in married)
+        and not married & dependents
+    )
+    return by_flags or by_marital_unit
 
 
 def _ruled_out(person, year, default_period):

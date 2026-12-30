@@ -376,3 +376,65 @@ def test_unspecified_roles_leave_ended_pay_and_december_birthday_unchanged(
             False if self_supported else {"2027": True}
         )
         assert "is_tax_unit_dependent" not in result["birthday"]
+
+
+@pytest.mark.parametrize(
+    "pair, status, second, teen, axis, expected",
+    [
+        ("second", None, {}, {}, False, True),
+        ("second", "JOINT", {}, {}, False, True),
+        ("second", None, {}, {"employment_income": {"2024": 1000}}, False, True),
+        ("second", None, {}, {}, True, True),
+        (None, None, {"is_tax_unit_spouse": True}, {}, False, True),
+        (None, "JOINT", {}, {}, False, None),
+        ("second", "HEAD_OF_HOUSEHOLD", {}, {}, False, None),
+        ("second", None, {"is_tax_unit_dependent": True}, {}, False, None),
+        ("teen", None, {}, {}, False, None),
+        ("second", None, {}, {"age": 18}, False, None),
+        ("second", None, {}, {"is_related_to_head_or_spouse": False}, False, None),
+        ("second", None, {}, {"is_tax_unit_dependent": False}, False, False),
+        (None, None, None, {}, False, None),
+    ],
+)
+def test_working_teen_with_two_identified_filers(
+    pair, status, second, teen, axis, expected
+):
+    people = {"first": {"age": 45}}
+    if second is not None:
+        people["second"] = {"age": 43, **second}
+        if second.get("is_tax_unit_spouse"):
+            people["first"]["is_tax_unit_head"] = True
+    people["teen"] = {"age": 17, "employment_income": 1000, **teen}
+    people["younger"] = {"age": 8, "is_tax_unit_dependent": True}
+    unit = {"members": list(people)}
+    situation = {"people": people, "tax_units": {"family": unit}}
+    if status:
+        unit["filing_status"] = status
+    if pair or second is None:
+        spouses = ["first", pair] if pair else []
+        marriages = {
+            name: {"members": [name]} for name in people if name not in spouses
+        }
+        if spouses:
+            marriages["couple"] = {"members": spouses}
+        situation["marital_units"] = marriages
+    if axis:
+        situation["axes"] = [
+            [
+                {
+                    "name": "employment_income",
+                    "period": "2025",
+                    "index": 2,
+                    "min": 0,
+                    "max": 5000,
+                    "count": 2,
+                }
+            ]
+        ]
+    result = complete_missing_tax_unit_roles(situation, "2025")["people"]["teen"]
+    if expected is None:
+        assert "is_tax_unit_dependent" not in result
+    elif expected:
+        assert result["is_tax_unit_dependent"] == {"2025": True}
+    else:
+        assert result["is_tax_unit_dependent"] is False
