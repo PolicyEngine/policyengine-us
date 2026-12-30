@@ -41,7 +41,7 @@ def _family_pair(person, year, age, filer, dependent):
     together = tax("cohabitating_spouses", year)
     single = together & (tax.nb_persons() == 1)
     separate = single & (home.sum(single) == 2)
-    joint = together & (tax.nb_persons() == 2)
+    joint = together & (tax.nb_persons() == 2) & (home.sum(together) == 2)
     partner = where(joint, tax.sum(row), home.sum(row * single)) - row
     partner = np.where(joint | separate, partner, 0).astype(int)
     alone = group.nb_persons() == 1
@@ -80,13 +80,14 @@ def dependent_count(person, period, p):
     family, minor_pair = _family_pair(person, year, age, filer, dependent)
     # AS 23.20.350(g) and Benefit Policy Manual, Miscellaneous 120. The filing
     # status can't be read here: it depends on unemployment compensation.
-    married = (
+    otherwise_married = (
         (state_is_married(person, year) & ~family)
-        | minor_pair
         | person("is_separated", year)
         | (filer & tax_unit("tax_unit_married", year))
     )
-    child = (age < p.child_age_limit) & ~married
+    under_limit = age < p.child_age_limit
+    newly_married = under_limit & minor_pair & ~otherwise_married
+    child = under_limit & ~(otherwise_married | minor_pair)
     first, second = co_resident_parent_indices(person, period)
     at_home = (first >= 0) | (second >= 0)
     _, other_parents = parent_id_links(person, period, count_open_links=True)
@@ -107,9 +108,14 @@ def dependent_count(person, period, p):
     own = person("own_children_in_household", year)
     eligible = person.household.sum(child) - child.astype(int)
     ineligible = np.zeros(person.count, dtype=int)
+    ambiguous = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
-        ineligible += (member >= 0) & ~child[member] & (age[member] < age)
-    clear = (ineligible == 0) | (own >= eligible + ineligible)
+        excluded = (member >= 0) & ~child[member] & (age[member] < age)
+        ineligible += excluded
+        # Recognizing a minor's marriage cannot by itself invalidate a count.
+        # Still include that minor when checking whether the total covers everyone.
+        ambiguous |= excluded & ~newly_married[member]
+    clear = ~ambiguous | (own >= eligible + ineligible)
     use_total = (own > 0) & ~household_has_parent_ids(person, year) & clear
     claimant_count = where(
         use_total, max_(claimant_count, min_(own, eligible)), claimant_count
