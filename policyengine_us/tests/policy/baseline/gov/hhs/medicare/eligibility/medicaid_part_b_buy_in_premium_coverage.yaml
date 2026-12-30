@@ -240,6 +240,8 @@
       2026-10: true
     receives_ssi:
       2026-10: true
+      2026-11: false
+      2026-12: false
   output:
     medicaid_part_b_buy_in_premium_coverage: 202.9
 - name: AZ working disabled Part B payment with an explicit denial of enrollment
