@@ -9,12 +9,18 @@ class receives_permanent_government_disability_retirement(Variable):
         "Whether the person receives disability retirement benefits from a "
         "federal, state, local or military plan because of a disability "
         "considered permanent under section 221(i) of the Social Security Act. "
-        "With no answer, the model says yes for anyone with a benefit from such "
-        "a plan and is_permanently_and_totally_disabled. That flag asks for "
-        "total disability too and isn't Social Security's test. If you know the "
-        "answer, enter it here: no for temporary pay from a state plan, for "
-        "example, or yes for disability retired pay entered in "
-        "military_retirement_pay."
+        "For a state or local plan, answer in "
+        "receives_permanent_state_or_local_disability_retirement, which this "
+        "follows. For the other plans, with no answer the model says yes for "
+        "anyone with a benefit from the plan and "
+        "is_permanently_and_totally_disabled. That flag asks for total "
+        "disability too and isn't Social Security's test. If you know the "
+        "answer, enter it here: yes, for example, for a permanent disability "
+        "whose retired pay is entered in military_retirement_pay. Whoever "
+        "enters this variable for one person has to enter it for every person "
+        "in the run: once one person has an entry, everybody without one reads "
+        "as false instead of getting the calculated value (policyengine-core "
+        "issue 810)."
     )
     definition_period = YEAR
     reference = (
@@ -24,14 +30,16 @@ class receives_permanent_government_disability_retirement(Variable):
     )
 
     def formula(person, period, parameters):
+        state_or_local = person(
+            "receives_permanent_state_or_local_disability_retirement", period
+        )
         benefits = add(
             person,
             period,
             [
                 "disability_benefits_from_federal_plan",
-                "disability_benefits_from_state_or_local_plan",
                 "disability_benefits_from_military_plan",
             ],
         )
         permanent = person("is_permanently_and_totally_disabled", period)
-        return (benefits > 0) & permanent
+        return state_or_local | ((benefits > 0) & permanent)

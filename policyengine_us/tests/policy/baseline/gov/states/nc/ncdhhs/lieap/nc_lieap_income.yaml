@@ -441,14 +441,17 @@
     nc_lieap_income: [21_000, 21_000, 19_980, 21_000]
   absolute_error_margin: 0.01
 
-- name: Case 16, Social Security disability and a total veteran rating still bring the medical deduction.
-  # Two one-person households aged 50 with a $12,000 pension. The first also gets
+- name: Case 16, Social Security disability and a total veteran rating bring the medical deduction with a federal pension.
+  # Two one-person households aged 50 with a $12,000 federal disability pension
+  # for a permanent disability, which doesn't bring it alone. The first also gets
   # $6,000 of Social Security disability.
   period: 2026
   input:
     state_code: [NC, NC]
     age: [50, 50]
     disability_benefits: [12_000, 12_000]
+    disability_benefits_from_federal_plan: [12_000, 12_000]
+    is_permanently_and_totally_disabled: [true, true]
     social_security_disability: [6_000, 0]
     is_fully_disabled_service_connected_veteran: [false, true]
     ssi: [0, 0]
@@ -458,4 +461,46 @@
     # EP-300.09 B.4.a.i and ii (page 13): 12,000 + 6,000 - 1,020 = 16,980 and
     # 12,000 - 1,020 = 10,980.
     nc_lieap_income: [16_980, 10_980]
+  absolute_error_margin: 0.01
+
+- name: Case 17, a direct answer about state or local disability retirement decides the medical deduction.
+  # Two one-person households aged 50. The first gets temporary pay from a state
+  # plan while still employed, which isn't disability retirement. The second gets
+  # a permanent disability pension from a city, entered as a public pension.
+  period: 2026
+  input:
+    state_code: [NC, NC]
+    age: [50, 50]
+    disability_benefits: [21_000, 0]
+    disability_benefits_from_state_or_local_plan: [21_000, 0]
+    taxable_public_pension_income: [0, 21_000]
+    is_permanently_and_totally_disabled: [true, false]
+    receives_permanent_state_or_local_disability_retirement: [false, true]
+    ssi: [0, 0]
+    social_security: [0, 0]
+    tanf: [0, 0]
+    childcare_expenses: [0, 0]
+  output:
+    # SNAP follows the same answer.
+    is_usda_disabled: [false, true]
+    # EP-300.09 B.4.a.iv (page 13): 21,000 - 1,020 = 19,980 for the second only.
+    nc_lieap_income: [21_000, 19_980]
+  absolute_error_margin: 0.01
+
+- name: Case 18, a person entered as disabled under SNAP's definition keeps the medical deduction.
+  # The formula doesn't test for a railroad pension with Medicare (EP-300.09
+  # B.4.a.v, page 13). SNAP's definition covers it too (7 CFR 271.2, clause 10),
+  # so a household can enter SNAP's status.
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    disability_benefits: 21_000
+    is_usda_disabled: true
+    ssi: 0
+    social_security: 0
+    tanf: 0
+    childcare_expenses: 0
+  output:
+    nc_lieap_income: 19_980
   absolute_error_margin: 0.01

@@ -73,8 +73,8 @@ class nv_liheap(Variable):
         # disability retirement for a permanent disability. Railroad disability
         # counts with Medicare, interim assistance while SSI is pending, and
         # other employer benefits or workers' compensation when their criteria
-        # are at least as strict as Social Security's. No input shows these, so
-        # is_disabled stands in.
+        # are at least as strict as Social Security's. This formula doesn't test
+        # those three, so is_disabled stands in.
         p_targeted = p.payment.targeted
         person = spm_unit.members
         age = person("age", period)
