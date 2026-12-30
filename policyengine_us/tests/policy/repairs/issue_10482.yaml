@@ -1,0 +1,120 @@
+- name: CAPI applies the immigration test separately to unrelated applicants
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      undocumented:
+        age: 70
+        immigration_status: UNDOCUMENTED
+      deferred:
+        age: 70
+        immigration_status: DACA
+      temporary:
+        age: 70
+        immigration_status: TPS
+      below_limit:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+      at_limit:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 40
+      citizen:
+        age: 70
+        immigration_status: CITIZEN
+    marital_units: &individuals
+      one:
+        members: [undocumented]
+      two:
+        members: [deferred]
+      three:
+        members: [temporary]
+      four:
+        members: [below_limit]
+      five:
+        members: [at_limit]
+      six:
+        members: [citizen]
+    spm_units: *individuals
+    tax_units: *individuals
+    families: *individuals
+    households:
+      one:
+        members: [undocumented]
+        state_code: CA
+        living_arrangements_allow_for_food_preparation: true
+      two:
+        members: [deferred]
+        state_code: CA
+        living_arrangements_allow_for_food_preparation: true
+      three:
+        members: [temporary]
+        state_code: CA
+        living_arrangements_allow_for_food_preparation: true
+      four:
+        members: [below_limit]
+        state_code: CA
+        living_arrangements_allow_for_food_preparation: true
+      five:
+        members: [at_limit]
+        state_code: CA
+        living_arrangements_allow_for_food_preparation: true
+      six:
+        members: [citizen]
+        state_code: CA
+        living_arrangements_allow_for_food_preparation: true
+  output:
+    # MPP 49-020.11-.12 excludes undocumented status alone. Preserve the
+    # existing TPS treatment pending confirmation of the PRUCOL rule.
+    # SSI qualification at 40 quarters and citizenship each bar CAPI.
+    # With no income the individual standard is 12 x (967 + 239.94).
+    ca_capi_eligible_person: [false, true, true, true, false, false]
+    ca_capi: [0, 14_483.28, 14_483.28, 14_483.28, 0, 0]
+
+- name: Disability alone cannot qualify an undocumented child
+  period: 2025
+  input:
+    state_code: CA
+    age: 10
+    is_ssi_disabled: true
+    immigration_status: UNDOCUMENTED
+  output:
+    # No qualifying immigration status, so no payment before deeming.
+    ca_capi_eligible_person: false
+    ca_capi: 0
+
+- name: An undocumented spouse does not disqualify a permanent resident
+  period: 2025
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+      spouse:
+        age: 70
+        immigration_status: UNDOCUMENTED
+      unrelated:
+        age: 70
+        immigration_status: DACA
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+      single:
+        members: [unrelated]
+    families:
+      first:
+        members: [applicant, spouse]
+      second:
+        members: [unrelated]
+    households:
+      first:
+        members: [applicant, spouse]
+        state_code: CA
+      second:
+        members: [unrelated]
+        state_code: CA
+  output:
+    # Only the spouse fails MPP 49-020.11 in these two families.
+    ca_capi_eligible_person: [true, false, true]

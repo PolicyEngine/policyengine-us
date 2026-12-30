@@ -910,7 +910,7 @@
         parent_1_id: 1
         is_tax_unit_dependent: true
         is_ssi_disabled: true
-        immigration_status: UNDOCUMENTED
+        immigration_status: DACA
     tax_units:
       family:
         members: [parent, child]
@@ -956,7 +956,7 @@
         parent_1_id: 1
         is_tax_unit_dependent: true
         is_ssi_disabled: true
-        immigration_status: UNDOCUMENTED
+        immigration_status: DACA
     tax_units:
       family:
         members: [parent, ssi_child, capi_child]
@@ -998,14 +998,14 @@
         parent_1_id: 1
         is_tax_unit_dependent: true
         is_ssi_disabled: true
-        immigration_status: UNDOCUMENTED
+        immigration_status: DACA
       second_child:
         age: 12
         person_id: 3
         parent_1_id: 1
         is_tax_unit_dependent: true
         is_ssi_disabled: true
-        immigration_status: UNDOCUMENTED
+        immigration_status: DACA
     tax_units:
       family:
         members: [parent, first_child, second_child]

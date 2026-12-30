@@ -38,7 +38,7 @@
       person1:
         # Age 70 + undocumented: undocumented immigrants are not SSI-eligible
         # (ssi stays 0), so the failing branch here is the immigration-status
-        # gate. Such applicants are served by CAPI, not CAAP.
+        # gate. Undocumented status alone also fails MPP 49-020.11 for CAPI.
         age: 70
         immigration_status: UNDOCUMENTED
     households:

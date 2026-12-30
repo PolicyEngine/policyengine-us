@@ -5,7 +5,7 @@
     state_code: CA
     age: 10
     is_ssi_disabled: true
-    immigration_status: UNDOCUMENTED
+    immigration_status: DACA
     ssi_countable_income: 1_200
   output:
     # The supplied annual 1,200 gives 100 of monthly countable income.
@@ -18,7 +18,7 @@
     state_code: CA
     age: 10
     is_ssi_disabled: true
-    immigration_status: UNDOCUMENTED
+    immigration_status: DACA
     ssi_unearned_income_deemed_from_ineligible_parent: 1_200
   output:
     # The supplied 100 a month consumes the 20 general income exclusion.
@@ -40,7 +40,7 @@
         parent_1_id: 1
         is_tax_unit_dependent: true
         is_ssi_disabled: true
-        immigration_status: UNDOCUMENTED
+        immigration_status: DACA
         ssi_earned_income: 2_400
         is_full_time_student: false
     tax_units:
@@ -69,7 +69,7 @@
     state_code: CA
     age: 10
     is_ssi_disabled: true
-    immigration_status: UNDOCUMENTED
+    immigration_status: DACA
     ssi_unearned_income: 12_000
   output:
     ssi_countable_income: 0
