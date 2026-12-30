@@ -1,5 +1,13 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
+    group_member_indices,
+)
+
+# Assumption shared with Hawaii's hi_ccap_is_dependent_parent, not an RI rule.
+FILER_PARENT_AGE_GAP = 15
 
 
 def entered(population, name, period, annual_only=False):
@@ -61,14 +69,58 @@ def monthly_source_cents(population, name, period):
     return where(annual & (split == monthly), nearest, cents(monthly) * MONTHS_IN_YEAR)
 
 
-def financial_unit(spm_unit, year, p):
+def family_roles(spm_unit, year, p):
+    """Return parents, dependent children and units with resolved membership."""
     person = spm_unit.members
-    parent = person("is_tax_unit_head_or_spouse", year)
+    filer = person("is_tax_unit_head_or_spouse", year)
     dependent = person("is_tax_unit_dependent", year)
-    child = dependent & (person("age", year) <= p.child_age_limit)
+    age = person("age", year)
+    limit = p.income.countable_income.child_age_limit
+    child = dependent & (age <= limit)
+    adult = dependent & ~child
+    resolved = spm_unit.any(filer) & ~spm_unit.any(filer == dependent) & (limit > 0)
+    if limit == 0 or not adult.any():
+        return filer, child, resolved
+
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    both_known = (first != 0) & (second != 0) & (first != second)
+    parent1, parent2 = co_resident_parent_indices(person, year)
+    rows = np.arange(person.count)
+    named = np.zeros(person.count, dtype=bool)
+    possible = np.zeros(person.count, dtype=bool)
+    older_relative = person("is_parent_of_filer_or_spouse", year) | person(
+        "is_grandparent_of_filer_or_spouse", year
+    )
+    presumed_relative = ~person("is_full_time_student", year) & (
+        person("weekly_hours_worked", year) < p.activity_requirements.weekly_hours
+    )
+    for index in group_member_indices(person.spm_unit):
+        present = index >= 0
+        names_me = (parent1[index] == rows) | (parent2[index] == rows)
+        named |= present & child[index] & names_me
+        other_filer = present & filer[index]
+        older_relative |= other_filer & names_me
+        presumed_relative &= ~other_filer | (age >= age[index] + FILER_PARENT_AGE_GAP)
+        sibling = (
+            (first != 0) & ((first == first[index]) | (first == second[index]))
+        ) | ((second != 0) & ((second == first[index]) | (second == second[index])))
+        possible |= (
+            present
+            & child[index]
+            & ~both_known[index]
+            & ~sibling
+            & (age >= age[index] + PARENT_AGE_GAP)
+        )
+
+    # A direct link takes precedence over age and relationship assumptions.
+    unknown = adult & ~named & possible & ~older_relative & ~presumed_relative
+    return filer | (adult & named), child, resolved & ~spm_unit.any(unknown)
+
+
+def financial_unit(spm_unit, year, p):
+    parent, child, use_roles = family_roles(spm_unit, year, p)
     # Keep all members and earnings together when roles are incomplete.
-    resolved = spm_unit.any(parent) & ~spm_unit.any(parent == dependent)
-    use_roles = resolved & (p.child_age_limit > 0)
     size = where(
         use_roles, spm_unit.sum(parent | child), spm_unit("spm_unit_size", year)
     )
@@ -77,12 +129,12 @@ def financial_unit(spm_unit, year, p):
 
 
 def annual_income_cents(spm_unit, period, parameters):
-    p = parameters(period).gov.states.ri.dhs.ccap.income.countable_income
+    p = parameters(period).gov.states.ri.dhs.ccap
     person = spm_unit.members
     year = period.this_year
     member, child, size = financial_unit(spm_unit, year, p)
     total = np.zeros(person.count, dtype=np.float64)
-    for source in p.sources:
+    for source in p.income.countable_income.sources:
         if source == "ssi":
             # SSI varies by month. A yearly input is divided across the months.
             amount = monthly_source_cents(person, source, period)
@@ -120,8 +172,9 @@ def family_amounts(spm_unit, period, parameters):
 def qualifying_worker(spm_unit, period, p):
     person = spm_unit.members
     year = period.this_year
+    parent, _, _ = family_roles(spm_unit, year, p)
     return (p.income.fpl_rate.child_care_worker > 0) & spm_unit.any(
-        person("is_tax_unit_head_or_spouse", year)
+        parent
         & person("ri_ccap_works_in_child_care", period)
         & (person("weekly_hours_worked", year) >= p.activity_requirements.weekly_hours)
     )
@@ -131,6 +184,13 @@ class ri_ccap_countable_income(Variable):
     value_type = float
     entity = SPMUnit
     label = "Rhode Island CCAP countable income"
+    documentation = (
+        "Name a parent claimed as a dependent in the child's parent_1_id or "
+        "parent_2_id. Give everyone in the home a nonzero person_id and use "
+        "a different number for a parent who lives elsewhere. If the entries "
+        "leave open whether an adult dependent is a parent, the whole SPM "
+        "unit counts."
+    )
     definition_period = MONTH
     unit = USD
     defined_for = StateCode.RI

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ri.dhs.ccap.ri_ccap_countable_income import (
     family_amounts,
+    family_roles,
     qualifying_worker,
 )
 
@@ -28,8 +29,9 @@ class ri_ccap_income_eligible(Variable):
         limit = guideline * percent
         person = spm_unit.members
         year = period.this_year
+        parent, _, _ = family_roles(spm_unit, year, p)
         relies_on_study = spm_unit.any(
-            person("is_tax_unit_head_or_spouse", year)
+            parent
             & person("is_full_time_student", year)
             & (
                 person("weekly_hours_worked", year)
