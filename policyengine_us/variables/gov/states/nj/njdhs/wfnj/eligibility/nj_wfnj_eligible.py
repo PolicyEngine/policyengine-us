@@ -21,7 +21,10 @@ class nj_wfnj_eligible(Variable):
         # for whom the others can get the grant.
         person = spm_unit.members
         settled = person.spm_unit("nj_wfnj_family_settled", period)
-        left_out = person("nj_wfnj_part_time_student", period) & settled
+        # A pregnancy outside the unit cannot qualify the family either.
+        student = person("nj_wfnj_part_time_student", period)
+        other = person("nj_wfnj_other_adult", period)
+        left_out = (student | other) & settled
         meets = person("is_person_demographic_tanf_eligible", period)
         only_left_out = spm_unit.any(left_out) & ~spm_unit.any(meets & ~left_out)
         return (

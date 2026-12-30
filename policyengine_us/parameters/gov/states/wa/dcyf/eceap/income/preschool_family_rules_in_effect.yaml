@@ -1,0 +1,15 @@
+description: Washington applies the ECEAP family size, parental income and care rules to preschool applicants.
+
+values:
+  0000-01-01: false
+  2021-07-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Washington preschool ECEAP family rules in effect
+  reference:
+    - title: DCYF 2021-22 ECEAP Performance Standards, PAO-43 and PAO-44
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=44
+    - title: DCYF 2021-22 ECEAP Performance Standards, effective date
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=6

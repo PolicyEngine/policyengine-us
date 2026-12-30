@@ -3,8 +3,28 @@ values:
   # Military pay subtraction available since 2005
   # Military pension subtraction available since 2016
   # 529 contribution subtraction available since 2017
+  # Social Security subtraction available since 2017
   # Public pension subtraction available since 2023
-  2021-01-01:
+  2015-01-01:
+    - mn_charity_subtraction
+    - us_govt_interest
+    - mn_elderly_disabled_subtraction
+    - mn_k12_education_subtraction
+    - mn_active_duty_military_pay_subtraction
+    - salt_refund_income
+    - mn_subtractions_included_in_amt
+    - mn_other_subtractions
+  2016-01-01:
+    - mn_charity_subtraction
+    - us_govt_interest
+    - mn_elderly_disabled_subtraction
+    - mn_k12_education_subtraction
+    - mn_military_pension_subtraction
+    - mn_active_duty_military_pay_subtraction
+    - salt_refund_income
+    - mn_subtractions_included_in_amt
+    - mn_other_subtractions
+  2017-01-01:
     - mn_charity_subtraction
     - mn_social_security_subtraction
     - us_govt_interest
@@ -38,6 +58,12 @@ metadata:
   reference:
   - title: Minnesota Statutes 290.0132 INDIVIDUALS, ESTATES, AND TRUSTS; SUBTRACTIONS FROM FEDERAL TAXABLE INCOME OR FEDERAL ADJUSTED GROSS INCOME.
     href: https://www.revisor.mn.gov/statutes/cite/290.0132
+  - title: 2015 Minnesota Schedule M1M, Income Additions and Subtractions
+    href: https://web.archive.org/web/20161215065750/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_15.pdf#page=2
+  - title: 2016 Minnesota Schedule M1M, Income Additions and Subtractions, line 30
+    href: https://web.archive.org/web/20171025233202/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_16.pdf#page=2
+  - title: 2017 Minnesota Schedule M1M, Income Additions and Subtractions, lines 32, 39 and 40
+    href: https://web.archive.org/web/20180729072039/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_17.pdf#page=2
   - title: 2021 Minnesota Schedule M1M, Income Additions and Subtractions
     href: https://www.taxformfinder.org/forms/2021/2021-minnesota-form-m1m.pdf
   - title: 2022 Minnesota Schedule M1M, Income Additions and Subtractions

@@ -1,5 +1,6 @@
 """Construct missing household marital units without replacing supplied data."""
 
+import copy
 import numbers
 
 import numpy as np
@@ -164,6 +165,52 @@ def _explicitly_unmarried(pair, situation, families):
     return bool(supplied) and not any(_is_true(value) for value in supplied)
 
 
+def _fill_lived_apart(situation, default_period):
+    """Carry each unit's last answer across years supplied by other units."""
+    units = situation["marital_units"]
+    if not isinstance(units, dict):
+        return situation
+    key = "marital_unit_lived_apart"
+    histories = {}
+    years = set()
+    for name, unit in units.items():
+        if not isinstance(unit, dict) or key not in unit:
+            continue
+        values = unit[key]
+        if not isinstance(values, dict):
+            values = {str(default_period): values}
+        history = {}
+        for date, value in values.items():
+            try:
+                period = periods.period(date)
+            except (TypeError, ValueError):
+                # Leave invalid periods to Core's input validation.
+                continue
+            if period.unit == "year" and period.size == 1 and value is not None:
+                history[period.start.year] = value
+        if history:
+            histories[name] = values, history
+            years.update(history)
+
+    ordered_years = sorted(years)
+    changes = {}
+    for name, (values, history) in histories.items():
+        previous = None
+        missing = {}
+        for year in ordered_years:
+            if year in history:
+                previous = history[year]
+            elif (
+                previous is not None and str(year) not in values and year not in values
+            ):
+                missing[str(year)] = previous
+        if missing:
+            changes[name] = {**units[name], key: {**values, **missing}}
+    if not changes:
+        return situation
+    return {**situation, "marital_units": {**units, **changes}}
+
+
 def infer_missing_marital_units(situation, default_period=None, system=None):
     """Pair likely couples when a situation omits marital units.
 
@@ -226,7 +273,7 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     malformed input is left to its validation.
     """
     if situation.get("marital_units") is not None:
-        return situation
+        return _fill_lived_apart(situation, default_period)
     people = situation.get("people", {})
     # Leave malformed entity objects to the builder's standard validation.
     if not isinstance(people, dict) or any(
@@ -245,8 +292,55 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
         units = _infer_units(situation, people, default_period, system)
     except _LeaveToCore:
         return situation
-    situation["marital_units"] = units
-    return situation
+    return _fill_lived_apart({**situation, "marital_units": units}, default_period)
+
+
+def couples_by_household(simulation):
+    """Each person's spouse by row, or -1, and whether only ages suggest it.
+
+    One household's inputs can change the couple that
+    infer_missing_marital_units finds in another, because Core fills an input
+    for everybody once anyone supplies it. This looks at each household as if
+    it were calculated alone. Returns None for datasets and for a situation with
+    one household, whose marital units already show this.
+    """
+    from policyengine_us.tools.tax_unit_roles import complete_missing_tax_unit_roles
+
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    if not situation or len(situation.get("households") or {}) < 2:
+        return None
+    default_period = getattr(simulation, "_ltss_builder_default_period", None)
+    people = {str(name): person for name, person in situation["people"].items()}
+    row = {name: index for index, name in enumerate(people)}
+    partner = np.full(len(people), -1)
+    from_ages = np.zeros(len(people), dtype=bool)
+    homes = {}
+    for name, home in _membership(situation, "households", people).items():
+        homes.setdefault(home, []).append(name)
+    for members in homes.values():
+        alone = {"people": {name: copy.deepcopy(people[name]) for name in members}}
+        for plural in ("households", "tax_units", "families", "marital_units"):
+            groups = {}
+            for key, group in (situation.get(plural) or {}).items():
+                listed = np.atleast_1d(group.get("members", []))
+                kept = [str(name) for name in listed if str(name) in alone["people"]]
+                if kept:
+                    groups[key] = {**group, "members": kept}
+            if groups:
+                alone[plural] = groups
+        alone = complete_missing_tax_unit_roles(alone, default_period)
+        alone = infer_missing_marital_units(
+            alone, default_period, simulation.tax_benefit_system
+        )
+        for unit in (alone.get("marital_units") or {}).values():
+            if len(unit["members"]) == 2:
+                first, second = (row[name] for name in unit["members"])
+                partner[first], partner[second] = second, first
+                guessed = bool(unit.get("is_couple_inferred_from_ages"))
+                from_ages[first] = from_ages[second] = guessed
+    return partner, from_ages
 
 
 _MAX_PAIRING_POINTS = 256
@@ -843,6 +937,7 @@ _FALLBACK_INPUTS = (
     "is_full_time_student",
     "is_full_time_college_student",
     "is_in_k12_school",
+    "is_in_secondary_school",
     "is_permanently_and_totally_disabled",
 )
 
@@ -1068,9 +1163,12 @@ def _fallback_pair_in_year(
                 return False
             student = value(name, "is_full_time_student", None)
             if student is None:
-                # is_full_time_student's formula: college or K-12 enrolment.
-                student = _is_true(value(name, "is_full_time_college_student")) or (
-                    _is_true(value(name, "is_in_k12_school"))
+                # is_full_time_student's formula: college, K-12 or secondary
+                # school enrolment.
+                student = (
+                    _is_true(value(name, "is_full_time_college_student"))
+                    or _is_true(value(name, "is_in_k12_school"))
+                    or _is_true(value(name, "is_in_secondary_school"))
                 )
             limit = limits.student if _is_true(student) else limits.non_student
             return (

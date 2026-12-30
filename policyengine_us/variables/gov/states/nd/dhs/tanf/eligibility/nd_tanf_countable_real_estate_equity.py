@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class nd_tanf_countable_real_estate_equity(Variable):
@@ -17,7 +21,11 @@ class nd_tanf_countable_real_estate_equity(Variable):
         "tell the two apart there. When equity changes within a year, enter this "
         "variable for the months concerned. An entered amount replaces the formula for "
         "that month. If one unit in a run enters it for a month, units that do not "
-        "enter it read $0 for that month, so enter it for every unit."
+        "enter it read $0 for that month, so enter it for every unit. "
+        "A new annual report always decides. Without one in the run, an old "
+        "report carries over unless a single-return unit occupies the whole "
+        "home and household equity has fallen from a positive amount to zero. "
+        "If another unit reports this year, enter this unit's report again."
     )
     definition_period = MONTH
     unit = USD
@@ -40,5 +48,40 @@ class nd_tanf_countable_real_estate_equity(Variable):
             0,
         )
         is_whole_household = spm_unit.nb_persons() == spm_unit.household.nb_persons()
+        year = period.this_year
+        no_land = (reported_equity > 0) & (household_equity == 0) & is_whole_household
+        if np.any(no_land) and not has_input_for_period(
+            spm_unit.simulation, "nd_tanf_reported_real_estate_equity", year
+        ):
+            tax_id = spm_unit.members.tax_unit.reference_entity.members_entity_id
+            single_return = spm_unit.min(tax_id) == spm_unit.max(tax_id)
+            # A zero that the home itself entered after positive equity shows a
+            # sale. Missing equity cannot displace the unit's earlier report.
+            no_land &= newest_land_entry_is_zero(spm_unit, year)
+            for offset in range(1, year.start.year - FIRST_MODELED_YEAR + 1):
+                earlier = spm_unit.household(
+                    "household_other_real_estate_equity", year.offset(-offset)
+                )
+                reported_equity = where(
+                    no_land & single_return & (earlier > 0), 0, reported_equity
+                )
         presumed_equity = where(is_whole_household, household_equity, 0)
         return where(reported_equity >= 0, reported_equity, presumed_equity)
+
+
+def newest_land_entry_is_zero(spm_unit, year):
+    """Whether the home's own newest land entry up to this year is $0.
+
+    Once one home enters land for a year, the engine stores $0 for each home
+    without an entry for that year.
+    """
+    name = "household_other_real_estate_equity"
+    household = spm_unit.household.reference_entity
+    found = np.zeros(household.count, dtype=bool)
+    zero = np.zeros(household.count, dtype=bool)
+    for offset in range(year.start.year - FIRST_MODELED_YEAR + 1):
+        entry_year = year.offset(-offset)
+        newest = reported(household, name, entry_year) & ~found
+        zero |= newest & (household(name, entry_year) <= 0)
+        found |= newest
+    return spm_unit.value_from_first_person(household.project(zero))
