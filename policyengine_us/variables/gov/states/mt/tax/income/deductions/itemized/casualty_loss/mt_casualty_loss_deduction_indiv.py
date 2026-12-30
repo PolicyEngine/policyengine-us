@@ -12,8 +12,8 @@ class mt_casualty_loss_deduction_indiv(Variable):
     documentation = """
     PolicyEngine treats each spouse's reported loss amount as one casualty and applies one per-casualty reduction to that spouse's loss.
     Taxpayers apply separate reductions to distinct events, which the
-    available inputs cannot represent. The model has no input identifying
-    disaster losses and retains the federal casualty activation flag.
+    available inputs cannot represent. This formula does not read the input for
+    declared disasters and retains the federal casualty activation flag.
     """
     reference = (
         # MCA § 15-30-2131(1)(a) (2021)
@@ -41,9 +41,9 @@ class mt_casualty_loss_deduction_indiv(Variable):
         # From 2018 to 2023, Montana taxpayers may deduct only federally declared
         # disaster losses. The Department of Revenue states this at line 15 of
         # its Form 2 instructions: PDF page 29 for 2018, 34 for 2019, 31 for
-        # 2020, 34 for 2021, 35 for 2022 and 39 for 2023. The model cannot
-        # distinguish disaster losses, so it retains the federal activation
-        # flag. No personal casualty loss is deductible while
+        # 2020, 34 for 2021, 35 for 2022 and 39 for 2023. This formula does not
+        # read casualty_loss_from_declared_disaster, so it retains the federal
+        # activation flag. No personal casualty loss is deductible while
         # gov.irs.deductions.itemized.casualty.active is false (from 2018).
         p_casualty = parameters(period).gov.irs.deductions.itemized.casualty
         # Only the owner of the property claims the loss. A dependent's loss

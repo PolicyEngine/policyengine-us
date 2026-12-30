@@ -1,0 +1,12 @@
+description: Kentucky allows the federal casualty and theft loss deduction as an itemized deduction if this is true.
+values:
+  2000-01-01: true
+  # From 2018 Kentucky allows no section 165 loss other than wagering losses.
+  2018-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Kentucky casualty loss itemized deduction allowed
+  reference:
+    - title: KRS 141.019(2)(b)
+      href: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57914#page=3
