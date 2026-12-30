@@ -10,6 +10,16 @@ metadata:
     href: https://www.kancare.ks.gov/home/showpublisheddocument/6682/639105564055700000#page=1
   - title: Kansas Working Healthy — khap.kdhe.ks.gov
     href: https://khap.kdhe.ks.gov/KEESM/Oct_2026_Output/5000/5000-Resources.htm
+premium_review_months:
+  description: Kansas schedules a Working Healthy desk review after this many months.
+  metadata:
+    unit: month
+    label: Kansas Working Healthy premium review interval
+    reference:
+      - title: Kansas KEESM 2664.5 and 2664.7
+        href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  values:
+    2026-01-01: 6
 min_age:
   description: Kansas allows a worker to join beginning at this age.
   metadata:

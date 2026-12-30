@@ -119,7 +119,7 @@ def north_carolina(person, year, parameters, p, income, line, pair, charge):
     return np.where(agi > float(cutoff), full, charge)
 
 
-def quote(person, period, parameters, participants=None):
+def assessment(person, period, parameters, participants=None):
     can_join = person("medicaid_worker_buy_in_eligible", period)
     active = can_join if participants is None else participants & can_join
     if not active.any():
@@ -134,7 +134,6 @@ def quote(person, period, parameters, participants=None):
     income = person("medicaid_worker_buy_in_countable_income", period)
     insurance = np.maximum(person("medicaid_worker_buy_in_health_premiums", period), 0)
     due = np.zeros(person.count)
-    initial = person("medicaid_worker_buy_in_initial_month", period)
     for code, mask, p in schedules(person, period, parameters):
         if not (mask & can_join).any():
             continue
@@ -231,8 +230,6 @@ def quote(person, period, parameters, participants=None):
                         "medicaid_worker_buy_in_initial_month", period.offset(-offset)
                     )
                 charge = np.where(delayed, 0, charge)
-            if code in ("CO", "WV"):
-                charge = np.where(initial, 0, charge)
         elif code == "MA":
             family = person("medicaid_household_income_monthly", period)
             n = person("medicaid_household_size", year)
@@ -370,5 +367,109 @@ def quote(person, period, parameters, participants=None):
             both = spouse_value(active, spouse) > 0
             charge = np.where(both, charge / 2, charge)
         due = np.where(mask, charge, due)
-    exempt = person("medicaid_worker_buy_in_premium_exempt", period)
-    return np.where(can_join & ~exempt, np.maximum(np.round(due, 2), 0), 0)
+    return np.where(can_join, np.maximum(np.round(due, 2), 0), 0)
+
+
+def gross_income(person, month):
+    return person("medicaid_worker_buy_in_earnings", month) + person(
+        "medicaid_worker_buy_in_unearned_income", month
+    )
+
+
+def reviewed_charge(person, period, parameters, state, current, initial, active):
+    # Use separate assessments to avoid recursively computing prior bills.
+    # Stop at the first break or new determination for each person.
+    previous = person("medicaid_worker_buy_in_continuing", period)
+    review = person("medicaid_worker_buy_in_review_month", period)
+    held = np.isin(state, ["IA", "KS", "ME", "MN", "WV"])
+    lagged = np.isin(state, ["WA", "MA"])
+    follow = active & previous & ~initial & ((held & ~review) | lagged)
+    if not follow.any():
+        return current
+
+    history = []
+    for i in range(1, period.start.month):
+        month = period.offset(-i)
+        follow = follow & person("medicaid_worker_buy_in_eligible", month)
+        if not follow.any():
+            break
+        basis = person("medicaid_worker_buy_in_premium_basis", month)
+        history.append((month, follow, basis))
+        follow = (
+            follow
+            & held
+            & person("medicaid_worker_buy_in_continuing", month)
+            & ~person("medicaid_worker_buy_in_initial_month", month)
+            & ~person("medicaid_worker_buy_in_review_month", month)
+        )
+    # A December assessment can also be supplied for a January renewal.
+    if follow.any() and len(history) == period.start.month - 1:
+        month = period.offset(-period.start.month)
+        prior = person(
+            "medicaid_worker_buy_in_prior_december_premium", period.this_year
+        )
+        known = follow & (prior >= 0)
+        if known.any():
+            history.append((month, known, prior))
+
+    amount = current
+    elapsed = np.zeros(person.count, dtype=int)
+    for month, use, basis in reversed(history):
+        upcoming = month.offset(1)
+        next_basis = (
+            current
+            if upcoming == period
+            else person("medicaid_worker_buy_in_premium_basis", upcoming)
+        )
+        carried = np.where(elapsed == 0, basis, amount)
+        # Maine holds the projection fixed. Iowa does not reduce a premium
+        # solely because the federal poverty guideline changes.
+        fixed = state == "ME"
+        if (use & (state == "IA")).any():
+            fixed |= (state == "IA") & (
+                gross_income(person, upcoming) >= gross_income(person, month)
+            )
+        adjusted = np.where(fixed, carried, np.minimum(carried, next_basis))
+        elapsed += use
+        if (use & (state == "KS")).any():
+            ks = parameters(
+                period
+            ).gov.hhs.medicaid.eligibility.categories.worker_buy_in.KS
+            reset = (state == "KS") & (elapsed % ks.premium_review_months == 0)
+            adjusted = np.where(reset, next_basis, adjusted)
+        # Washington changes follow processing. Massachusetts delays increases.
+        adjusted = np.where(state == "WA", basis, adjusted)
+        amount = np.where(use, adjusted, amount)
+    return amount
+
+
+def quote(person, period, parameters, participants=None):
+    active = person("medicaid_worker_buy_in_eligible", period)
+    if participants is not None:
+        active = active & participants
+    if not active.any():
+        return 0
+    state = person.household("state_code_str", period.this_year)
+    initial = person("medicaid_worker_buy_in_initial_month", period)
+    amount = (
+        person("medicaid_worker_buy_in_premium_basis", period)
+        if participants is None
+        else assessment(person, period, parameters, participants)
+    )
+    amount = reviewed_charge(person, period, parameters, state, amount, initial, active)
+    waived = person("medicaid_worker_buy_in_premium_exempt", period)
+    waived = waived | ((state == "WV") & initial)
+    if np.isin(state, ["CO", "MA"]).any():
+        issued = person("medicaid_worker_buy_in_determination_date", period)
+        pending = np.datetime64(period.start.date, "M") <= issued.astype(
+            "datetime64[M]"
+        )
+        waived |= np.isin(state, ["CO", "MA"]) & (initial | pending)
+        waived |= (state == "MA") & person("is_pregnant", period.this_year)
+    if (state == "WY").any():
+        wy = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.WY
+        for i in range(wy.premium_delay_months):
+            waived |= (state == "WY") & person(
+                "medicaid_worker_buy_in_initial_month", period.offset(-i)
+            )
+    return np.where(active & ~waived, amount, 0)

@@ -13,7 +13,7 @@ class medicaid_worker_buy_in_premium(Variable):
     documentation = (
         "Use the individualized state determination when a separate medically "
         "improved worker, grace period, tribal waiver, health insurance "
-        "adjustment, cost cap or previous-month amount applies."
+        "adjustment or cost cap applies. Report continuing months and reviews to carry earlier assessments through the current award."
     )
     reference = "https://www.medicaid.gov/medicaid/long-term-services-supports/medicaid-employment-initiatives/ticket-work"
 
