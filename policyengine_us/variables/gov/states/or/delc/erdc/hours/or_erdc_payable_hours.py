@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from importlib import import_module
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
     reported,
 )
 
@@ -50,6 +52,24 @@ def applicable_minimum_wage(person, period):
     return where(known, latest, wage)
 
 
+def entered_in_month(person, name, period):
+    """Each person's own entry for this very month, else 0.
+
+    entered_values also returns a yearly entry for each month, and a yearly
+    entry says nothing about the months.
+    """
+    nothing = np.zeros(person.count)
+    if not has_input_for_period(person.simulation, name, period):
+        return nothing
+    month = entered_values(person, name, period)
+    year = entered_values(person, name, period.this_year)
+    if month is None or year is None:
+        return nothing
+    return np.array(
+        [0.0 if m is None or m == y else float(m) for m, y in zip(month, year)]
+    )
+
+
 def get_or_erdc_hours_bought(person, period, p):
     """Hours that a caretaker's earnings buy at the minimum wage, up to full time.
 
@@ -77,10 +97,26 @@ def get_or_erdc_hours_bought(person, period, p):
     if current_rule:
         pay, monthly = annual_earnings(person, period, earned_sources)
         earnings = max_(pay, 0) / 100
-        # A full schedule lets annual earnings cover a midyear increase.
-        complete = (rates[0] > 0) & ~monthly
+        # Annual wages can cover a midyear raise without raising January's test.
+        complete = (
+            (rates[0] > 0)
+            & ~monthly
+            & (person("employment_income", period.this_year) > 0)
+        )
         annual_minimum = np.rint(monthly_hours * rates.sum(axis=0)) / 100
-        minimum_earnings = where(complete, annual_minimum, minimum_earnings)
+        minimum_earnings = where(
+            complete, min_(annual_minimum, minimum_earnings), minimum_earnings
+        )
+        # Pay entered for this month is known, so no raise can hide in it. The
+        # month's minimum is cut to whole cents, because pay is.
+        entered = entered_in_month(person, "or_erdc_countable_earned_income", period)
+        month_minimum = np.floor(np.round(minimum_wage * monthly_hours * 100, 4))
+        earnings = where(
+            entered > 0, np.rint(entered * 100) * MONTHS_IN_YEAR / 100, earnings
+        )
+        minimum_earnings = where(
+            entered > 0, month_minimum * MONTHS_IN_YEAR / 100, minimum_earnings
+        )
     else:
         monthly_pay = max_(add(person, period, earned_sources), 0).astype(float)
         earnings = np.round(monthly_pay * MONTHS_IN_YEAR, 2)
@@ -117,7 +153,8 @@ class or_erdc_approved_payable_hours(Variable):
     label = "Oregon ERDC total payable hours specially approved for the child"
     documentation = (
         "Enter the Department's approved total above the standard maximum "
-        "for the month or year. Zero means no special approval."
+        "for the month or year. Zero means no special approval. "
+        "A zero for a month ends a yearly approval in that month."
     )
     defined_for = StateCode.OR
     reference = (
@@ -154,5 +191,10 @@ class or_erdc_payable_hours(Variable):
         if period.start >= (2024, 1, 1):
             # (9)-(10) change only the final ceiling for this child.
             approval = monthly_bill(person, period, "or_erdc_approved_payable_hours", 0)
+            entries = entered_values(person, "or_erdc_approved_payable_hours", period)
+            if entries is not None:
+                # entered_values reads the month first, then the year. Another
+                # child's entry for the month doesn't count here.
+                approval = where([entry == 0 for entry in entries], 0, approval)
             maximum = max_(maximum, approval)
         return min_(charged_hours, min_(limit, maximum))
