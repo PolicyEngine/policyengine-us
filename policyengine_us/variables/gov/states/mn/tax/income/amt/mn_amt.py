@@ -36,5 +36,8 @@ class mn_amt(Variable):
         # Schedule M1MT, line 28, takes the tax before those credits.
         basic_tax = tax_unit("mn_basic_tax", period)
         nonrefundable_credits = tax_unit("mn_non_refundable_credits", period)
-        regular_tax = max_(0, basic_tax - nonrefundable_credits)
-        return max_(0, amt_gross - regular_tax)
+        # The statute sets no floor at zero here. The credits come off the
+        # whole tax once more later, so a floor would let the total fall
+        # below the tentative minimum tax.
+        regular_tax = basic_tax - nonrefundable_credits
+        return where(amt_gross > 0, max_(0, amt_gross - regular_tax), 0)
