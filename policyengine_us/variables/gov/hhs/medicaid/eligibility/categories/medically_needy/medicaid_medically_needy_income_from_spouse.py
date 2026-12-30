@@ -10,7 +10,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     spouse_unearned_income_ssi_excludes,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_in_kind_support import (
+    change_in_ssi_deemed_income,
     medicaid_senior_or_disabled_in_kind_support,
+    monthly_change,
     own_income_with_in_kind_support,
 )
 
@@ -24,13 +26,14 @@ class medicaid_medically_needy_income_from_spouse(Variable):
     )
     unit = USD
     documentation = (
-        "Amount added to ssi_countable_income so that the medically needy test "
-        "counts a spouse's income by the state's method. A state that budgets a "
-        "couple together counts the spouse's income with no deeming threshold, "
-        "after SSI's allocations for ineligible children (20 CFR 416.1163(b)), in "
-        "place of SSI's deemed amount. A couple split by a facility counts no "
-        "spouse income, so the amount removes SSI's deemed amount and can be "
-        "negative. It is zero otherwise."
+        "Amount added to the year's sum of "
+        "medicaid_medically_needy_ssi_countable_income_monthly so that the "
+        "medically needy test counts a spouse's income by the state's method. A "
+        "state that budgets a couple together counts the spouse's income with no "
+        "deeming threshold, after SSI's allocations for ineligible children (20 "
+        "CFR 416.1163(b)), in place of SSI's deemed amount. A couple split by a "
+        "facility counts no spouse income, so the amount removes SSI's deemed "
+        "amount and can be negative. It is zero otherwise."
     )
     definition_period = YEAR
     reference = (
@@ -72,8 +75,7 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         # their difference adds no second general exclusion. The spouse's income
         # stays the year's average, as above. The applicant's is that month's own,
         # after any student exclusion. Only the change from the cash budgets is
-        # added, in double precision, so rounding can't move an amount that the
-        # support leaves alone.
+        # added, so an amount that the support leaves alone stays exactly the same.
         average_earned = spouse_earned.astype(float) / MONTHS_IN_YEAR
         average_unearned = spouse_unearned.astype(float) / MONTHS_IN_YEAR
 
@@ -107,19 +109,23 @@ class medicaid_medically_needy_income_from_spouse(Variable):
                 unearned.astype(float) / MONTHS_IN_YEAR,
                 month,
             )
-            change += where(support > 0, with_support - cash, 0)
-        added_by_spouse = (added_by_spouse + np.round(change, 6)).astype(
-            added_by_spouse.dtype
-        )
+            change += where(support > 0, monthly_change(with_support, cash), 0)
+        added_by_spouse = (added_by_spouse + change).astype(added_by_spouse.dtype)
         split = spouses_split_by_facility(person, period)
         budgeted_together = budgets_together & person(
             "is_ssi_aged_blind_disabled", period
         )
         counted = where(budgeted_together & ~split, added_by_spouse, 0)
-        # ssi_countable_income already holds SSI's deemed amount, which starts at
-        # SSI's threshold. Subtracting it leaves one method for the spouse's income
+        # The person's own medically needy income already holds SSI's deemed amount,
+        # which starts at SSI's threshold, under the state's rule on in-kind
+        # support. Subtracting it leaves one method for the spouse's income
         # on both sides of that threshold. In-kind support can still change there,
         # because its maximum value falls once SSI deems income (POMS SI 01320.150
         # B.1).
         deemed = person("ssi_income_deemed_from_ineligible_spouse", period)
+        deemed_change = sum(
+            change_in_ssi_deemed_income(person, month, parameters)
+            for month in period.get_subperiods(MONTH)
+        )
+        deemed = (deemed + deemed_change).astype(deemed.dtype)
         return where(budgeted_together | split, counted - deemed, 0)

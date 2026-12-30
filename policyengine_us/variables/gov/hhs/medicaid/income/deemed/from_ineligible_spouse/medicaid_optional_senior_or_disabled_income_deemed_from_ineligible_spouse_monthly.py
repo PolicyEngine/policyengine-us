@@ -17,6 +17,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_in_kind_support import (
     medicaid_senior_or_disabled_in_kind_support,
+    monthly_change,
     own_income_with_in_kind_support,
 )
 
@@ -134,8 +135,7 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
         deemed_amount = spouse_adds(individual_earned, individual_unearned)
         # In-kind support counts in both budgets, so their difference adds no
         # second general exclusion. Only the change from the cash budgets is added,
-        # in double precision, so rounding can't move an amount that the support
-        # leaves alone.
+        # so an amount that the support leaves alone stays exactly the same.
         support = medicaid_senior_or_disabled_in_kind_support(
             person, period, parameters
         )
@@ -143,12 +143,13 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
             earned_with, unearned_with = own_income_with_in_kind_support(
                 person, period, support
             )
-            change = spouse_adds(
-                earned_with.astype(float), unearned_with.astype(float)
-            ) - spouse_adds(
-                individual_earned.astype(float), individual_unearned.astype(float)
+            change = monthly_change(
+                spouse_adds(earned_with.astype(float), unearned_with.astype(float)),
+                spouse_adds(
+                    individual_earned.astype(float), individual_unearned.astype(float)
+                ),
             )
-            change = where(support > 0, np.round(change, 6), 0)
+            change = where(support > 0, change, 0)
             deemed_amount = (deemed_amount + change).astype(deemed_amount.dtype)
         return where(
             person("is_ssi_aged_blind_disabled", period),

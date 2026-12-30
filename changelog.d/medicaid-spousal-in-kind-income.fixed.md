@@ -1,1 +1,1 @@
-Apply the general income exclusion once in Medicaid budgets for a married aged, blind or disabled applicant with in-kind shelter support, and leave out ordinary third-party shelter help in the eleven states whose rules exclude it.
+Apply the general income exclusion once in Medicaid budgets for a married aged, blind or disabled applicant with in-kind shelter support, and leave out ordinary third-party shelter help in D.C. and the 26 states whose rules exclude it.

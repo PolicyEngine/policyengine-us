@@ -189,11 +189,12 @@
       small_pension: {members: [small_pension_applicant, small_pension_spouse], state_code: MA}
   output:
     # ($2,000 - $20) x 12 = $23,760, less $18,900 = $4,860, within the couple
-    # limit of $650 x 12 = $7,800. SSI's deemed amount for the supported
-    # applicant is $24,000, because the support uses SSI's $20 first.
+    # limit of $650 x 12 = $7,800. SSI's own deemed amount for the supported
+    # applicant is $24,000, because the support uses SSI's $20 first. Medicaid's
+    # leaves the support out, so the $20 comes off the pension.
     # Small pension: ($400 - $20) x 12 = $4,560.
-    medicaid_medically_needy_ssi_countable_income_monthly: [24_000, 0, 23_760, 0, 0, 0]
-    medicaid_medically_needy_income_from_spouse: [-240, 0, 0, 0, 4_560, 0]
+    medicaid_medically_needy_ssi_countable_income_monthly: [23_760, 0, 23_760, 0, 0, 0]
+    medicaid_medically_needy_income_from_spouse: [0, 0, 0, 0, 4_560, 0]
     meets_medicaid_medically_needy_limits: [true, false, true, false, true, false]
     # The small-pension applicant has Medicaid through SSI instead.
     is_medically_needy_for_medicaid: [true, false, true, false, false, false]
@@ -303,3 +304,76 @@
     # $10,287 + $932 + $1,200 - $240 + ($40,448 - $780) / 2 = $32,013, less $27,309 = $4,704.
     medicaid_medically_needy_income_from_spouse: [932, 0]
     meets_medicaid_medically_needy_limits: [true, false]
+
+# These states test the couple through SSI's deemed amount, which spends the $20 on the support.
+- name: A medically needy couple keeps the $20 where the state leaves the support out and uses SSI's deeming.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      dc_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      dc_spouse: {age: 50, taxable_pension_income: 24_000}
+      fl_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      fl_spouse: {age: 50, taxable_pension_income: 24_000}
+      ky_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ky_spouse: {age: 50, taxable_pension_income: 24_000}
+      me_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      me_spouse: {age: 50, taxable_pension_income: 24_000}
+      pa_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      pa_spouse: {age: 50, taxable_pension_income: 24_000}
+      va_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      va_spouse: {age: 50, taxable_pension_income: 24_000}
+      wa_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      wa_spouse: {age: 50, taxable_pension_income: 24_000}
+      wv_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      wv_spouse: {age: 50, taxable_pension_income: 24_000}
+    tax_units:
+      dc_couple: {members: [dc_applicant, dc_spouse]}
+      fl_couple: {members: [fl_applicant, fl_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      me_couple: {members: [me_applicant, me_spouse]}
+      pa_couple: {members: [pa_applicant, pa_spouse]}
+      va_couple: {members: [va_applicant, va_spouse]}
+      wa_couple: {members: [wa_applicant, wa_spouse]}
+      wv_couple: {members: [wv_applicant, wv_spouse]}
+    marital_units:
+      dc_couple: {members: [dc_applicant, dc_spouse]}
+      fl_couple: {members: [fl_applicant, fl_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      me_couple: {members: [me_applicant, me_spouse]}
+      pa_couple: {members: [pa_applicant, pa_spouse]}
+      va_couple: {members: [va_applicant, va_spouse]}
+      wa_couple: {members: [wa_applicant, wa_spouse]}
+      wv_couple: {members: [wv_applicant, wv_spouse]}
+    spm_units:
+      dc_couple: {members: [dc_applicant, dc_spouse]}
+      fl_couple: {members: [fl_applicant, fl_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      me_couple: {members: [me_applicant, me_spouse]}
+      pa_couple: {members: [pa_applicant, pa_spouse]}
+      va_couple: {members: [va_applicant, va_spouse]}
+      wa_couple: {members: [wa_applicant, wa_spouse]}
+      wv_couple: {members: [wv_applicant, wv_spouse]}
+    families:
+      dc_couple: {members: [dc_applicant, dc_spouse]}
+      fl_couple: {members: [fl_applicant, fl_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      me_couple: {members: [me_applicant, me_spouse]}
+      pa_couple: {members: [pa_applicant, pa_spouse]}
+      va_couple: {members: [va_applicant, va_spouse]}
+      wa_couple: {members: [wa_applicant, wa_spouse]}
+      wv_couple: {members: [wv_applicant, wv_spouse]}
+    households:
+      dc_couple: {members: [dc_applicant, dc_spouse], state_code: DC}
+      fl_couple: {members: [fl_applicant, fl_spouse], state_code: FL}
+      ky_couple: {members: [ky_applicant, ky_spouse], state_code: KY}
+      me_couple: {members: [me_applicant, me_spouse], state_code: ME}
+      pa_couple: {members: [pa_applicant, pa_spouse], state_code: PA}
+      va_couple: {members: [va_applicant, va_spouse], state_code: VA}
+      wa_couple: {members: [wa_applicant, wa_spouse], state_code: WA}
+      wv_couple: {members: [wv_applicant, wv_spouse], state_code: WV}
+  output:
+    # SSI's deemed amount is $2,000 a month. ($2,000 - $20) x 12 = $23,760.
+    ssi_income_deemed_from_ineligible_spouse: [24_000, 0, 24_000, 0, 24_000, 0, 24_000, 0, 24_000, 0, 24_000, 0, 24_000, 0, 24_000, 0]
+    medicaid_medically_needy_ssi_countable_income_monthly: [23_760, 0, 23_760, 0, 23_760, 0, 23_760, 0, 23_760, 0, 23_760, 0, 23_760, 0, 23_760, 0]
+    medicaid_medically_needy_income_from_spouse: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]

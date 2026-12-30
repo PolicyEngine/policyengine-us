@@ -18,10 +18,10 @@ YEAR = 2026
 INDIVIDUAL_FBR = 994
 COUPLE_FBR = 1_491
 TOLERANCE = 0.05
-# Nebraska and Texas count in-kind support; Massachusetts leaves it out.
-# Nebraska and Massachusetts budget a couple together in both pathways. Texas
-# uses SSI's deeming threshold and has no medically needy pathway here.
-STATES = ("NE", "MA", "TX")
+# Nebraska and Texas count in-kind support; Massachusetts and Florida leave it
+# out. Nebraska and Massachusetts budget a couple together in both pathways.
+# Texas and Florida use SSI's deeming threshold.
+STATES = ("NE", "MA", "TX", "FL")
 
 
 def _countable(earned, unearned):
@@ -109,8 +109,8 @@ def test_couple_budgets_apply_one_general_exclusion_each_month(incomes):
     ).T
     deemed = earned + unearned > COUPLE_FBR - INDIVIDUAL_FBR
     support = np.where(deemed, COUPLE_FBR / 6 + 10, INDIVIDUAL_FBR / 3 + 20)
-    support = np.where(state == "MA", 0, support)
-    includes_spouse = deemed | (state != "TX")
+    support = np.where(np.isin(state, ["MA", "FL"]), 0, support)
+    includes_spouse = deemed | np.isin(state, ["NE", "MA"])
     pooled_earned = own_earned + includes_spouse * earned
     pooled_unearned = own_unearned + includes_spouse * unearned
     expected = months * _countable(pooled_earned, pooled_unearned + support) + (
@@ -126,7 +126,6 @@ def test_couple_budgets_apply_one_general_exclusion_each_month(incomes):
         )
         + simulation.calculate("medicaid_medically_needy_income_from_spouse", YEAR)
     )[0::2]
-    # Texas keeps SSI's deemed amount in the medically needy sum too.
     for budget in (optional, medically_needy):
         np.testing.assert_allclose(budget, expected, atol=TOLERANCE)
 
@@ -134,18 +133,27 @@ def test_couple_budgets_apply_one_general_exclusion_each_month(incomes):
         assert np.all((budget[len(rows) :] >= base - TOLERANCE) | crosses)
 
 
-def test_states_without_in_kind_support_budget_couples_together():
-    # SSI's deemed amount takes the $20 from the support first. A medically needy
-    # state that leaves the support out must replace that amount with its own
-    # couple budget, or the couple loses the exclusion.
-    categories = system.parameters(
+def test_support_changes_nothing_in_states_that_leave_it_out():
+    counts = system.parameters(
         f"{YEAR}-01-01"
-    ).gov.hhs.medicaid.eligibility.categories
-    counts = categories.senior_or_disabled.income.counts_in_kind_support
-    medically_needy = categories.medically_needy
-    for state in counts:
-        if not counts[state] and (
-            medically_needy.categories.senior[state]
-            or medically_needy.categories.disabled[state]
-        ):
-            assert medically_needy.limit.income.budgets_couple_together[state], state
+    ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.counts_in_kind_support
+    states = [state for state in counts if len(state) == 2 and not counts[state]]
+    assert states
+    # Months of support, and the applicant's and spouse's wages and pensions. The
+    # spouse is below SSI's deeming threshold in the third.
+    incomes = [(0, 0, 0, 2_000), (100, 10, 2_000, 0), (0, 0, 0, 400), (0, 5, 900, 300)]
+    rows = [
+        (state, *income, months)
+        for months in (0, 12, 5)
+        for state in states
+        for income in incomes
+    ]
+    simulation = Simulation(situation=_situation(rows), tax_benefit_system=system)
+    for variable in (
+        "medicaid_optional_senior_or_disabled_countable_income",
+        "medicaid_medically_needy_ssi_countable_income_monthly",
+        "medicaid_medically_needy_income_from_spouse",
+    ):
+        without, *with_support = np.split(simulation.calculate(variable, YEAR)[0::2], 3)
+        for amount in with_support:
+            np.testing.assert_allclose(amount, without, atol=TOLERANCE)
