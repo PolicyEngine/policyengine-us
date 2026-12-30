@@ -206,3 +206,76 @@
   output:
     # min(taxable IRA withdrawal + $0 exempt interest, $65,000).
     ga_retirement_exclusion: [64_999.99, 65_000, 65_000]
+
+- name: Georgia subtracts Treasury interest only once in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 68
+    employment_income: 50_000
+    taxable_interest_income: 5_000
+    us_govt_interest_person: 5_000
+  output:
+    # ($55,000 - $5,000 bonds - $5,000 earned - $12,000) * 5.19%.
+    ga_retirement_exclusion: 5_000
+    ga_income_tax: 1_712.70
+
+- name: Georgia subtracts Treasury interest only once in 2026
+  period: 2026
+  input:
+    state_code: GA
+    age: 68
+    employment_income: 50_000
+    taxable_interest_income: 5_000
+    us_govt_interest_person: 5_000
+  output:
+    # ($55,000 - $5,000 bonds - $5,000 earned - $15,000) * 4.99%.
+    ga_retirement_exclusion: 5_000
+    ga_income_tax: 1_497
+
+- name: Ordinary interest, mixed bonds, education exclusion and retirement limits
+  period: 2025
+  input:
+    people:
+      ordinary: {age: 68, taxable_interest_income: 5000}
+      mixed: {age: 68, taxable_interest_income: 7000, us_govt_interest_person: 5000}
+      education: {age: 68, taxable_interest_income: 5000, us_govt_interest_person: 5000, us_bonds_for_higher_ed: 2000}
+      none: {age: 68}
+      capped: {age: 68, taxable_interest_income: 70000, us_govt_interest_person: 5000}
+      younger: {age: 40, taxable_interest_income: 5000, us_govt_interest_person: 5000}
+    tax_units:
+      first: {members: [ordinary]}
+      second: {members: [mixed]}
+      third: {members: [education]}
+      fourth: {members: [none]}
+      fifth: {members: [capped]}
+      sixth: {members: [younger]}
+    households:
+      first: {members: [ordinary], state_code: GA}
+      second: {members: [mixed], state_code: GA}
+      third: {members: [education], state_code: GA}
+      fourth: {members: [none], state_code: GA}
+      fifth: {members: [capped], state_code: GA}
+      sixth: {members: [younger], state_code: GA}
+  output:
+    # $7k - $5k mixed, $5k - ($5k - $2k) education, $65k cap, age 40 ineligible.
+    ga_retirement_exclusion_person: [5000, 2000, 2000, 0, 65000, 0]
+
+- name: Allocate only unassigned bonds between spouses on each return
+  period: 2025
+  input:
+    people:
+      older: {age: 68, taxable_interest_income: 6000}
+      younger: {age: 40, taxable_interest_income: 2000}
+      senior: {age: 68, taxable_interest_income: 6000}
+      spouse: {age: 40, taxable_interest_income: 2000, us_govt_interest_person: 2000}
+    tax_units:
+      first: {members: [older, younger], us_govt_interest: 4000}
+      second: {members: [senior, spouse], us_govt_interest: 2000}
+    households:
+      first: {members: [older, younger], state_code: GA}
+      second: {members: [senior, spouse], state_code: GA}
+  output:
+    # $6k - 6/8 of $4k vs $6k untouched when the younger spouse owns all bonds.
+    ga_retirement_exclusion: [3000, 6000]
