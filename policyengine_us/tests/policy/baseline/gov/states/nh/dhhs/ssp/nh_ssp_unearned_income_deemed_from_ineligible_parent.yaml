@@ -1377,3 +1377,278 @@
     # Only A establishes a January birthday. (3,853.20 - 85) / 2 - 994.
     ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 890.10, 0, 0]
     nh_ssp_unearned_income_deemed_from_ineligible_parent: [0, 890.10, 0, 0]
+
+- name: Both unmarried parents named on separate returns with yearly age 18
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &apart
+    people: &named
+      a: &earner
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 35_796
+      b: &resident
+        age: 38
+        person_id: 2
+        is_tax_unit_head: true
+        employment_income: 0
+      child: &november
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        monthly_age: &november_ages {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 18, 2026-12: 18}
+        is_tax_unit_dependent: true
+        is_blind: true
+        is_full_time_student: false
+    tax_units:
+      first: {members: [a, child]}
+      second: {members: [b]}
+    marital_units:
+      single_a: {members: [a]}
+      single_b: {members: [b]}
+      single_child: {members: [child]}
+    households:
+      home: {members: [a, b, child], state_code: NH}
+  output:
+    # Keep 12 x 994 and 2 x 27. By law both parents count, so NH owes 12 x 27 = 324.
+    ssi: [0, 0, 11_928]
+    nh_ssp: [0, 0, 54]
+
+- name: Unlinked second adult on another return could be a parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &unlinked
+    <<: *apart
+    people: &unknown_parents
+      a: {<<: *earner, own_children_in_household: 1}
+      b: *resident
+      child: {<<: *november, parent_1_id: 0, parent_2_id: 0}
+  output:
+    # Keep 12 x 994 and 2 x 27.
+    ssi: [0, 0, 11_928]
+    nh_ssp: [0, 0, 54]
+
+- name: A named absent parent rules out the other resident
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *apart
+    people:
+      <<: *named
+      child: {<<: *november, parent_2_id: 99}
+  output:
+    # (2,983 - 85) / 2 - 994 = 455. SSI = 11 x (994 - (455 - 20)) + 994.
+    # NH = 11 x (1,008 - (455 + 559 - 13)) + 27 = 11 x 7 + 27.
+    ssi: [0, 0, 7_143]
+    nh_ssp: [0, 0, 104]
+
+- name: Yearly age 17 still ends deeming after November on separate returns
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *apart
+    people:
+      <<: *named
+      child: {<<: *november, age: 17}
+  output:
+    # The one-parent budget still gives 11 x 559 + 994 and 11 x 7 + 27.
+    ssi: [0, 0, 7_143]
+    nh_ssp: [0, 0, 104]
+
+- name: Both named parents in the same tax unit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *apart
+    people:
+      <<: *named
+      b: {<<: *resident, is_tax_unit_head: false, is_tax_unit_spouse: true}
+    tax_units:
+      joint: {members: [a, b, child]}
+  output:
+    # (2,983 - 85) / 2 = 1,449 < 1,491. SSI = 12 x 994 and NH = 12 x 27.
+    ssi: [0, 0, 11_928]
+    nh_ssp: [0, 0, 324]
+
+- name: Married parents on separate returns share the couple allowance
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *apart
+    marital_units:
+      couple: {members: [a, b]}
+      single_child: {members: [child]}
+  output:
+    # 1,449 < 1,491. SSI = 12 x 994 and NH = 12 x 27.
+    ssi: [0, 0, 11_928]
+    nh_ssp: [0, 0, 324]
+
+- name: Only the first household names the other resident as a parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *named
+      c: {<<: *earner, person_id: 4}
+      d: {<<: *resident, person_id: 5}
+      other: {<<: *november, person_id: 6, parent_1_id: 4, parent_2_id: 99}
+    tax_units:
+      first: {members: [a, child]}
+      second: {members: [b]}
+      third: {members: [c, other]}
+      fourth: {members: [d]}
+    marital_units:
+      single_a: {members: [a]}
+      single_b: {members: [b]}
+      single_child: {members: [child]}
+      single_c: {members: [c]}
+      single_d: {members: [d]}
+      single_other: {members: [other]}
+    families:
+      one: {members: [a, b, child]}
+      two: {members: [c, d, other]}
+    spm_units:
+      one: {members: [a, b, child]}
+      two: {members: [c, d, other]}
+    households:
+      one: {members: [a, b, child], state_code: NH}
+      two: {members: [c, d, other], state_code: NH}
+  output:
+    # First gets 12 x 994 and 2 x 27. Second gets 11 x 559 + 994 and 11 x 7 + 27.
+    ssi: [0, 0, 11_928, 0, 0, 7_143]
+    nh_ssp: [0, 0, 54, 0, 0, 104]
+
+- name: A resident twelve years older could be a parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *unlinked
+    people:
+      <<: *unknown_parents
+      b: {<<: *resident, age: 30}
+  output:
+    # Keep 12 x 994 and 2 x 27.
+    ssi: [0, 0, 11_928]
+    nh_ssp: [0, 0, 54]
+
+- name: A resident eleven years older falls below the parent age gap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *unlinked
+    people:
+      <<: *unknown_parents
+      b: {<<: *resident, age: 29}
+  output:
+    # SSI = 11 x 559 + 994 and NH = 11 x 7 + 27.
+    ssi: [0, 0, 7_143]
+    nh_ssp: [0, 0, 104]
+
+- name: A resident thirteen years older could be a parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *unlinked
+    people:
+      <<: *unknown_parents
+      b: {<<: *resident, age: 31}
+  output:
+    # Keep 12 x 994 and 2 x 27.
+    ssi: [0, 0, 11_928]
+    nh_ssp: [0, 0, 54]
+
+- name: Missing May leaves June as the first month at 18
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &one_parent
+    people:
+      a: &single_parent {<<: *earner, employment_income: 42_012}
+      child: &june
+        <<: *november
+        age: 17
+        parent_2_id: 0
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    tax_units:
+      first: {members: [a, child]}
+    marital_units:
+      single_a: {members: [a]}
+      single_child: {members: [child]}
+    households:
+      home: {members: [a, child], state_code: NH}
+  output:
+    # (3,501 - 85) / 2 - 994 = 714. SSI = 994 - (714 - 20) = 300.
+    # SSI = 6 x 300 + 6 x 994 and NH = 6 x 7 + 6 x 27.
+    ssi: [0, 7_764]
+    nh_ssp: [0, 204]
+
+- name: Only December entered at 18 with yearly age 17
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_parent
+    people:
+      a: *single_parent
+      child: &december {<<: *june, monthly_age: {2026-12: 18}}
+  output:
+    # SSI = 12 x 300 and NH = 12 x 7.
+    ssi: [0, 3_600]
+    nh_ssp: [0, 84]
+
+- name: Only November and December entered at 18 with yearly age 17
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_parent
+    people:
+      a: *single_parent
+      child: {<<: *june, monthly_age: {2026-11: 18, 2026-12: 18}}
+  output:
+    # SSI = 11 x 300 + 994 and NH = 11 x 7 + 27.
+    ssi: [0, 4_294]
+    nh_ssp: [0, 104]
+
+- name: Another family entering November leaves a December birthday intact
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *single_parent
+      child: *december
+      b: {<<: *single_parent, person_id: 4}
+      other: {<<: *june, monthly_age: {<<: *november_ages}, person_id: 5, parent_1_id: 4}
+    tax_units:
+      first: {members: [a, child]}
+      second: {members: [b, other]}
+    marital_units:
+      single_a: {members: [a]}
+      single_child: {members: [child]}
+      single_b: {members: [b]}
+      single_other: {members: [other]}
+    families:
+      one: {members: [a, child]}
+      two: {members: [b, other]}
+    spm_units:
+      one: {members: [a, child]}
+      two: {members: [b, other]}
+    households:
+      one: {members: [a, child], state_code: NH}
+      two: {members: [b, other], state_code: NH}
+  output:
+    # First gets 12 x 300 and 12 x 7. Second gets 11 x 300 + 994 and 11 x 7 + 27.
+    ssi: [0, 3_600, 0, 4_294]
+    nh_ssp: [0, 84, 0, 104]
+
+- name: Only December entered at 18 with yearly age 18
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_parent
+    people:
+      a: *single_parent
+      child: {<<: *december, age: 18}
+  output:
+    # No evidence of a birthday this year. SSI = 12 x 994 and NH = 12 x 27.
+    ssi: [0, 11_928]
+    nh_ssp: [0, 324]
