@@ -8,6 +8,19 @@ class ri_property_tax_credit(Variable):
     unit = USD
     definition_period = YEAR
     reference = "http://webserver.rilin.state.ri.us/Statutes/TITLE44/44-33/44-33-9.htm"
+    defined_for = "ri_property_tax_credit_claimant"
+
+    def formula(tax_unit, period, parameters):
+        return tax_unit("ri_property_tax_credit_potential", period)
+
+
+class ri_property_tax_credit_potential(Variable):
+    value_type = float
+    entity = TaxUnit
+    label = "Rhode Island property tax credit before household claimant selection"
+    unit = USD
+    definition_period = YEAR
+    reference = "https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm"
     defined_for = "ri_property_tax_credit_eligible"
 
     def formula(tax_unit, period, parameters):
