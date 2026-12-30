@@ -13,13 +13,7 @@ class medicaid_cost(Variable):
     def formula(person, period, parameters):
         share = where(
             person("medicaid_part_year_family_coverage", period),
-            person("medicaid_transitional_coverage_fraction", period),
+            person("medicaid_part_year_coverage_fraction", period),
             1,
         )
-        category = person("medicaid_category", period)
-        ecf = category == category.possible_values.TN_ECF_CHOICES_WORKING_DISABLED
-        # Only months with verified HCBS receipt generate waiver costs.
-        if ecf.any():
-            months = person("tn_ecf_choices_worker_eligible_months", period)
-            share = where(ecf, months / MONTHS_IN_YEAR, share)
         return person("medicaid_cost_if_enrolled", period) * share

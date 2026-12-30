@@ -13,7 +13,5 @@ class tn_ecf_choices_worker_eligible_months(Variable):
     def formula_2026(person, period, parameters):
         if not person("receives_medicaid_long_term_care_services", period).any():
             return 0
-        return sum(
-            person("tn_ecf_choices_worker_eligible", month)
-            for month in period.get_subperiods(MONTH)
-        )
+        # ADD counts the months. A plain yearly read returns December alone.
+        return person("tn_ecf_choices_worker_eligible", period, options=[ADD])

@@ -10,8 +10,9 @@ class is_tn_ecf_choices_worker_for_medicaid(Variable):
     definition_period = YEAR
     defined_for = StateCode.TN
     documentation = (
-        "At least one qualifying service month establishes the annual waiver "
-        "category. Only those months count toward costs under this category."
+        "Qualifying service months give the yearly waiver category only when, "
+        "with any reported family Medicaid months, they fill the year. Fewer "
+        "months count through medicaid_part_year_coverage_fraction."
     )
     reference = (
         # PDF pages 50-51
@@ -19,4 +20,6 @@ class is_tn_ecf_choices_worker_for_medicaid(Variable):
     )
 
     def formula_2026(person, period, parameters):
-        return person("tn_ecf_choices_worker_eligible_months", period) > 0
+        months = person("tn_ecf_choices_worker_eligible_months", period)
+        covered = person("medicaid_part_year_coverage_fraction", period)
+        return (months > 0) & (covered == 1)

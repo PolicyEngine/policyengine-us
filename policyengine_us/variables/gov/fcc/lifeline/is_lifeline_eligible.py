@@ -35,6 +35,8 @@ class is_lifeline_eligible(Variable):
             person = spm_unit.members
             in_dc = person.household("state_code_str", period) == "DC"
             enrolled = medicaid_enrollment_for_wic_and_lifeline(person, period)
+            # Medicaid for some months counts, as any other program's month does.
+            enrolled = enrolled | person("medicaid_part_year_family_coverage", period)
             federal_status = person(
                 "is_federal_medicaid_immigration_status_eligible", period
             )

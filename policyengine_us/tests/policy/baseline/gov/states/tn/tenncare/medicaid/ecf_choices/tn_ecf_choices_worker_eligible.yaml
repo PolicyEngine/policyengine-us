@@ -21,11 +21,13 @@
     tn_ecf_choices_worker_ssi_income: {2026-09: 0}
     tn_ecf_choices_worker_eligible: {2026-08: false, 2026-09: true, 2026-10: true, 2026-11: false}
     tn_ecf_choices_worker_eligible_months: 2
-    medicaid_category: TN_ECF_CHOICES_WORKING_DISABLED
+    # Two months do not make a yearly category. They count as part-year coverage.
+    medicaid_category: NONE
     is_working_disabled_buy_in_for_medicaid: false
-    is_medicaid_eligible: true
-    medicaid_group: AGED_DISABLED
+    is_medicaid_eligible: false
+    medicaid_enrolled_for_any_month: true
     medicaid_cost_group: HCBS_LTSS
+    # $24,000 x 2/12.
     medicaid_cost: 4_000
 
 - name: Ordinary employment and disability do not establish a Tennessee waiver slot.
@@ -216,3 +218,195 @@
     # $1,200 less $400 and $20. Only the first test adds ($265 - $65) / 2.
     tn_ecf_choices_worker_ssi_income: {2026-06: 780}
     tn_ecf_choices_worker_countable_income: {2026-06: 880}
+
+# 26 U.S.C. 36B(b)(1) adds up the coverage months and (c)(2)(B)(i) leaves out
+# each month with Medicaid eligibility. $48,000 is 306% of the 2025 guideline
+# for one ($15,650), so the contribution is 0.0996 x $48,000 = $4,780.80 a
+# year, or $398.40 a month.
+- name: A worker on a Marketplace plan until November keeps those months of credit when the waiver starts in December.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TN
+    age: 62
+    meets_ssi_disability_criteria: true
+    employment_income: 48_000
+    receives_medicaid_long_term_care_services: true
+    medicaid_ltss_setting: {2026-12: HCBS}
+    tn_ecf_choices_worker_requirements_met: {2026-12: true}
+    medicaid_cost_if_enrolled: 24_000
+    broadband_cost: 720
+    slcsp:
+      2026-01: 1_000
+      2026-02: 1_000
+      2026-03: 1_000
+      2026-04: 1_000
+      2026-05: 1_000
+      2026-06: 1_000
+      2026-07: 1_000
+      2026-08: 1_000
+      2026-09: 1_000
+      2026-10: 1_000
+      2026-11: 1_000
+      2026-12: 0
+    monthly_selected_marketplace_plan_premium_proxy:
+      2026-01: 1_000
+      2026-02: 1_000
+      2026-03: 1_000
+      2026-04: 1_000
+      2026-05: 1_000
+      2026-06: 1_000
+      2026-07: 1_000
+      2026-08: 1_000
+      2026-09: 1_000
+      2026-10: 1_000
+      2026-11: 1_000
+      2026-12: 0
+  output:
+    # 11 x ($1,000 - $398.40).
+    used_aca_ptc: 6_617.6
+    # $24,000 x 1/12.
+    medicaid_cost: 2_000
+    # 47 CFR 54.409(a)(2) lists Medicaid. Any month counts: 12 x $9.25.
+    lifeline: 111
+
+- name: A worker without entered premiums gets eleven twelfths of the credit when the waiver starts in December.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TN
+    age: 35
+    meets_ssi_disability_criteria: true
+    employment_income: 48_000
+    receives_medicaid_long_term_care_services: true
+    medicaid_ltss_setting: {2026-12: HCBS}
+    tn_ecf_choices_worker_requirements_met: {2026-12: true}
+    slcsp: 7_200
+  output:
+    # $7,200 - $4,780.80 = $2,419.20, and $2,419.20 x 11/12 = $2,217.60.
+    aca_ptc: 2_419.2
+    used_aca_ptc: 2_217.6
+
+- name: The yearly waiver category needs all twelve months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      eleven_months:
+        age: 35
+        meets_ssi_disability_criteria: true
+        employment_income: 48_000
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting: {2026-01: HCBS}
+        tn_ecf_choices_worker_requirements_met:
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        medicaid_cost_if_enrolled: 24_000
+      twelve_months:
+        age: 35
+        meets_ssi_disability_criteria: true
+        employment_income: 48_000
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting: {2026-01: HCBS}
+        tn_ecf_choices_worker_requirements_met:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        medicaid_cost_if_enrolled: 24_000
+    families:
+      first: {members: [eleven_months]}
+      second: {members: [twelve_months]}
+    marital_units:
+      first: {members: [eleven_months]}
+      second: {members: [twelve_months]}
+    spm_units:
+      first: {members: [eleven_months]}
+      second: {members: [twelve_months]}
+    tax_units:
+      first: {members: [eleven_months]}
+      second: {members: [twelve_months]}
+    households:
+      first: {members: [eleven_months], state_code: TN}
+      second: {members: [twelve_months], state_code: TN}
+  output:
+    medicaid_category: [NONE, TN_ECF_CHOICES_WORKING_DISABLED]
+    is_medicaid_eligible: [false, true]
+    is_aca_marketplace_enrollee: [true, false]
+    medicaid_group: [NONE, AGED_DISABLED]
+    # $24,000 x 11/12.
+    medicaid_cost: [22_000, 24_000]
+
+- name: Waiver months after six months of family Medicaid fill the year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TN
+    age: 35
+    meets_ssi_disability_criteria: true
+    employment_income: 48_000
+    medicaid_transitional_coverage_months: 6
+    receives_medicaid_long_term_care_services: true
+    medicaid_ltss_setting: {2026-07: HCBS}
+    tn_ecf_choices_worker_requirements_met:
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+    medicaid_cost_if_enrolled: 24_000
+  output:
+    medicaid_category: TN_ECF_CHOICES_WORKING_DISABLED
+    medicaid_cost: 24_000
+
+# $72,000 is 340% of the 2025 guideline for two ($21,150), so the contribution
+# is 0.0996 x $72,000 = $7,171.20. The yearly credit can't leave out a month
+# that only one of the two enrollees has in Medicaid.
+- name: One spouse's waiver month leaves the couple's yearly credit whole.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 35
+        meets_ssi_disability_criteria: true
+        employment_income: 48_000
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting: {2026-12: HCBS}
+        tn_ecf_choices_worker_requirements_met: {2026-12: true}
+        tn_ecf_choices_worker_ssi_income: {2026-12: 0}
+        tn_ecf_choices_worker_resources: {2026-12: 500}
+        medicaid_cost_if_enrolled: 24_000
+      spouse:
+        age: 35
+        employment_income: 24_000
+    marital_units:
+      couple: {members: [worker, spouse]}
+    tax_units:
+      joint: {members: [worker, spouse], slcsp: 18_000}
+    households:
+      home: {members: [worker, spouse], state_code: TN}
+  output:
+    tn_ecf_choices_worker_eligible_months: [1, 0]
+    is_aca_marketplace_enrollee: [true, true]
+    # $18,000 - $7,171.20.
+    aca_ptc_for_marketplace_months: 10_828.8
+    medicaid_cost: [2_000, 0]

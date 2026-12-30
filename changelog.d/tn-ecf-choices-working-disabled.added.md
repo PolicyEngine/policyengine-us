@@ -1,1 +1,1 @@
-Model Tennessee's ECF CHOICES Working Disabled waiver group for workers with verified service eligibility and count the qualifying months in Medicaid costs.
+Model Tennessee's ECF CHOICES Working Disabled waiver group for workers with verified service eligibility. Count only the qualifying months in Medicaid costs, keep the Marketplace premium tax credit for the other months and count part-year Medicaid coverage for Lifeline.
