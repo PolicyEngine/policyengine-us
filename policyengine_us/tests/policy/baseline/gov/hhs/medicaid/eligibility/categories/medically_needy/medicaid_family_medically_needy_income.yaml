@@ -319,3 +319,45 @@
       applicant:
         medicaid_family_medically_needy_income: {2026-01: 500}
         medicaid_family_medically_needy_coverage_months: 5
+
+- name: A pregnant TennCare applicant counts a co-resident spouse filing separately when determining the April spenddown.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 30
+        person_id: 101
+        is_tax_unit_head: true
+        is_pregnant: true
+        current_pregnancies: 1
+        medicaid_family_medically_needy_expenses: {2026-04: 10_000}
+      spouse:
+        age: 32
+        person_id: 102
+        is_tax_unit_head: true
+        employment_income_before_lsr: 120_000
+      child:
+        age: 8
+        person_id: 103
+        parent_1_id: 101
+        parent_2_id: 102
+        is_tax_unit_dependent: true
+    households:
+      home: {members: [applicant, spouse, child], state_code: TN}
+    families:
+      family: {members: [applicant, spouse, child]}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+      minor: {members: [child]}
+    tax_units:
+      first: {members: [applicant, child], filing_status: SEPARATE, tax_unit_is_filer: true}
+      second: {members: [spouse], filing_status: SEPARATE, tax_unit_is_filer: true}
+  output:
+    people:
+      applicant:
+        medicaid_household_size: 4
+        medicaid_household_income: 120_000
+        medicaid_family_medically_needy_income: {2026-04: 9_910}
+        medicaid_family_medically_needy_income_limit: {2026-04: 325}
+        medicaid_family_medically_needy_coverage_months: 9
+        medicaid_category: MEDICALLY_NEEDY
