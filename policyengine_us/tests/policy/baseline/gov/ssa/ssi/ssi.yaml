@@ -898,7 +898,7 @@
     # Attains 65 on December 14. First payment is due in January 2027.
     ssi: 0
 
-- name: An entered yearly SSI total does not show receipt before age 65.
+- name: An entered yearly SSI total does not show a payment for January before age 65.
   period: 2026
   input:
     age: 65
