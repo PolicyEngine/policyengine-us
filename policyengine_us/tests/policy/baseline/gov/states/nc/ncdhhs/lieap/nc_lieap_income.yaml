@@ -583,3 +583,77 @@
     # EP-300.09 B.4.a.i (page 13): 21,000 - 85 * 12 = 19,980.
     nc_lieap_income: 19_980
   absolute_error_margin: 0.01
+
+- name: Case 22, one person's direct answer leaves everybody else's deduction as it is.
+  # Six one-person households. Only the first has a direct answer. The 65-year-old,
+  # the 60-year-old and the veteran with a total rating are on the manual's list
+  # (EP-300.09 B.4.a, page 13). The 59-year-old and the federal pensioner aren't.
+  period: 2026
+  input:
+    people:
+      answered: {age: 50, ssi: 0, taxable_private_pension_income: 21_000, nc_lieap_is_specified_person: true}
+      aged_65: {age: 65, ssi: 0, taxable_private_pension_income: 12_000}
+      aged_60: {age: 60, ssi: 0, taxable_private_pension_income: 24_000}
+      aged_59: {age: 59, ssi: 0, taxable_private_pension_income: 11_000}
+      veteran: {age: 50, ssi: 0, taxable_private_pension_income: 11_000, is_fully_disabled_service_connected_veteran: true}
+      federal: {age: 50, ssi: 0, disability_benefits: 11_000, disability_benefits_from_federal_plan: 11_000, is_permanently_and_totally_disabled: true}
+    spm_units:
+      answered: {members: [answered], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      aged_65: {members: [aged_65], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      aged_60: {members: [aged_60], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      aged_59: {members: [aged_59], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      veteran: {members: [veteran], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      federal: {members: [federal], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      answered: {members: [answered], state_code: NC}
+      aged_65: {members: [aged_65], state_code: NC}
+      aged_60: {members: [aged_60], state_code: NC}
+      aged_59: {members: [aged_59], state_code: NC}
+      veteran: {members: [veteran], state_code: NC}
+      federal: {members: [federal], state_code: NC}
+  output:
+    # The deduction is 85 * 12 = 1,020.
+    nc_lieap_income: [19_980, 10_980, 22_980, 11_000, 9_980, 11_000]
+    # Monthly income and the top of the lower band (EP-300.12 B, pages 19-20):
+    # $1,665 of a $1,695 limit, $300. $915 of $978 from age 60, $400. $1,915 of a
+    # $1,956 limit from age 60, $300. $916.67 of $848, $300. $831.67 of $848, $400.
+    # $916.67 of $848, $300.
+    nc_lieap: [300, 400, 300, 300, 400, 300]
+  absolute_error_margin: 0.01
+
+- name: Case 23, a direct no doesn't take the deduction from a person on the manual's list.
+  # Three one-person households: aged 65, a veteran with a total rating, and
+  # federal disability retirement, which the manual doesn't name.
+  period: 2026
+  input:
+    state_code: [NC, NC, NC]
+    age: [65, 50, 50]
+    nc_lieap_is_specified_person: [false, false, false]
+    is_fully_disabled_service_connected_veteran: [false, true, false]
+    taxable_private_pension_income: [12_000, 12_000, 0]
+    disability_benefits: [0, 0, 12_000]
+    disability_benefits_from_federal_plan: [0, 0, 12_000]
+    is_permanently_and_totally_disabled: [false, false, true]
+    ssi: [0, 0, 0]
+    tanf: [0, 0, 0]
+    childcare_expenses: [0, 0, 0]
+  output:
+    nc_lieap_income: [10_980, 10_980, 12_000]
+  absolute_error_margin: 0.01
+
+- name: Case 24, a veteran keeps the deduction beside a person entered as disabled under SNAP's definition.
+  # Two one-person households. Only the first has an entry of is_usda_disabled.
+  period: 2026
+  input:
+    people:
+      entered: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, is_usda_disabled: true}
+      veteran: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, is_fully_disabled_service_connected_veteran: true}
+    spm_units:
+      entered: {members: [entered], tanf: 0, childcare_expenses: 0}
+      veteran: {members: [veteran], tanf: 0, childcare_expenses: 0}
+    households:
+      entered: {members: [entered], state_code: NC}
+      veteran: {members: [veteran], state_code: NC}
+  output:
+    nc_lieap_income: [10_980, 10_980]
+  absolute_error_margin: 0.01

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nc.ncdhhs.lieap.nc_lieap_is_specified_person import (
+    nc_lieap_is_on_manual_list,
+)
 
 
 class nc_lieap_income(Variable):
@@ -35,7 +38,15 @@ class nc_lieap_income(Variable):
         # earnings. Cap the deduction at the earnings so that it cannot offset
         # unearned income.
         work_deduction = min_(table_deduction, monthly) * MONTHS_IN_YEAR
-        specified = person("nc_lieap_is_specified_person", period)
+        # Section 300.09 B.4.a (page 13) names people aged 60 or over and a list of
+        # benefits. Both are tested here too, because once somebody in the run has
+        # an entry of nc_lieap_is_specified_person, everybody without one reads as
+        # false (policyengine-core issue 810).
+        specified = (
+            person("nc_lieap_is_specified_person", period)
+            | (person("age", period) >= p.elderly_age)
+            | nc_lieap_is_on_manual_list(person, period, parameters)
+        )
         medical = specified * included * p.medical_deduction * MONTHS_IN_YEAR
         support = max_(person("child_support_expense", period), 0) * share
         care = max_(person("care_expenses", period), 0) * share
