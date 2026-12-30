@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
+    farm_and_partnership_profit,
+)
 from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import monthly_amount
 
 
@@ -10,6 +13,7 @@ class ia_fip_nonexempt_earned_income_person(Variable):
     definition_period = MONTH
     defined_for = StateCode.IA
     reference = (
+        "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=21",
         "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=25",
         "https://hhs.iowa.gov/media/3970/download#page=74",
     )
@@ -26,4 +30,8 @@ class ia_fip_nonexempt_earned_income_person(Variable):
         nonexempt = sum(
             max_(monthly_amount(person, source, period), 0) for source in sources
         )
+        # 441 IAC 41.27(9)"d" drops fractions of a cent from monthly income.
+        profit = farm_and_partnership_profit(person, period.this_year)
+        cents = np.rint(profit.astype(np.float64) * 100)
+        nonexempt = nonexempt + np.trunc(cents / MONTHS_IN_YEAR) / 100
         return where(exempt, 0, nonexempt)

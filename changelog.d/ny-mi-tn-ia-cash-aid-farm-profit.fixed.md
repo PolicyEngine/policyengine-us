@@ -1,0 +1,1 @@
+Cash aid in New York, Michigan, Tennessee and Iowa now counts farm profit as earnings, and all four except Michigan also count profit from working in a partnership as earnings. Tennessee also counts farm rent as unearned income, and across the four states a parent with two children and $48,000 a year in farm profit now receives $0 instead of $4,644 to $6,996 a year.
