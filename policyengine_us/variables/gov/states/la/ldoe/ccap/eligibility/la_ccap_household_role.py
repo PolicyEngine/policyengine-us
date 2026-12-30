@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.la.ldoe.ccap.eligibility._work_hours i
     has_unclear_hours,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
     linked_child_count,
@@ -48,8 +49,13 @@ class la_ccap_household_role(Variable):
         "own_children_in_household exceeds what ids and the parent's count can "
         "explain separately may be a partner, including a stepparent. This count "
         "alone does not identify a partner who shares a parent id with a head or "
-        "is married to someone else. A grown dependent identified as a partner "
-        "by a shared child count must meet the activity rule unless exempt. A shared "
+        "is married to someone else. Unless exempt, a dependent aged 18 or older "
+        "must meet the activity rule if the child in care names both the dependent "
+        "and the sole head on the same return, or if own_children_in_household "
+        "exceeds what parent IDs, other children and a grown child can explain. "
+        "This excludes the head's own child and anyone entered as "
+        "is_parent_of_filer_or_spouse. From 12 to under 15 years older than the "
+        "youngest unlinked adult, the count needs a partner entry too. A shared "
         "marital unit or is_household_spouse beside is_household_head can identify "
         "a stepparent at least 15 years older than the parent. A possible partner "
         "counts as in a home that the inputs do not settle, because the rule "
@@ -183,6 +189,7 @@ class la_ccap_household_role(Variable):
         unlinked = (parent_rows[0] < 0) & (parent_rows[1] < 0)
         age = person("age", year)
         youngest_grown = spm_unit.min(where(grown & unlinked, age, np.inf))
+        could_be_parent = age - youngest_grown >= PARENT_AGE_GAP
         may_have_grown_child = age - youngest_grown >= 15
         own = person("own_children_in_household", year)
         remaining = own - linked_child_count(person, year)
@@ -218,16 +225,16 @@ class la_ccap_household_role(Variable):
         )
         may_be_household_head = household_head | ~person.household.any(household_head)
         both_parents_home = (parent_rows[0] >= 0) & (parent_rows[1] >= 0)
-        may_be_partner = (
-            shares_child
-            | (linked & spm_unit.any(head & may_be_household_head))
+        shown_partner = (
+            (linked & spm_unit.any(head & may_be_household_head))
             | (may_be_household_head & spm_unit.any(head & linked))
             | (
                 ~spm_unit.any(reported_couple)
                 & (reports_spouse | spm_unit.any(head & reports_spouse))
             )
             | is_parent_of(both_parents_home & has_parent_in(head))
-        ) & ~(head | has_parent_in(head))
+        )
+        may_be_partner = (shares_child | shown_partner) & ~(head | has_parent_in(head))
         # Another adult is not the spouse if the inputs show a parent of the
         # filer, of the head or of the spouse, or that both parents of every
         # child in care are other people. That holds only if a parent can care
@@ -304,11 +311,24 @@ class la_ccap_household_role(Variable):
         named_parent = (
             parent & is_one_family(parent) & every_child_named & ~no_able_parent
         )
+        # A count alone cannot distinguish a partner from the filer's parent.
+        # A child in care can name both parents even when no count is left.
+        second_parent = (
+            is_parent_of(child & both_parents_home & has_parent_in(head))
+            & tax_unit.any(head)
+            & (spm_unit.sum(head) == 1)
+        )
+        dependent_partner = (
+            grown
+            & ~parent_of_filer
+            & may_be_partner
+            & (second_parent | (shares_child & (~could_be_parent | shown_partner)))
+        )
         return select(
             [
                 known & outside,
                 where(known, head, named_parent),
-                adult | (grown & shares_child & may_be_partner),
+                adult | dependent_partner,
             ],
             [
                 LaCCAPHouseholdRole.NON_MEMBER,
