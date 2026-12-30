@@ -100,6 +100,11 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
             deeming_applies | (budgets_together & has_ineligible_spouse)
         ) & ~spouses_split_by_facility(person, period)
 
+        # Match the applicant budget in the optional pathway. The spouse
+        # allocation above still uses the spouse's cash income alone.
+        individual_unearned = individual_unearned + person(
+            "ssi_in_kind_support_and_maintenance_monthly", period
+        )
         alone_countable = (
             _apply_medicaid_optional_senior_or_disabled_exclusions(
                 individual_earned * MONTHS_IN_YEAR,

@@ -63,6 +63,14 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         spouse_unearned = person(
             "ssi_unearned_income_deemed_from_ineligible_spouse", period
         ) + spouse_unearned_income_ssi_excludes(person, period, unearned)
+        # SSI counts the applicant's in-kind support in the starting
+        # budget. Include it in both comparisons so the couple cannot
+        # claim the general exclusion a second time. Keep state-specific
+        # disregards and Kansas's separate shelter rule out of this change.
+        uses_ssi_budget = ~np.isin(state, ["CT", "IL", "KS", "MN"])
+        unearned = unearned + where(
+            uses_ssi_budget, person("ssi_in_kind_support_and_maintenance", period), 0
+        )
         # Compare budgets under the same state rule. The ineligible
         # spouse is not a second applicant (CT UPM 5020.70 C.3).
         own_earned, own_unearned, general = medically_needy_disregards(

@@ -25,3 +25,136 @@
     # Below SSI's deeming threshold. Only IL PM 15-04-03-a permits a
     # nonapplicant's income to use the applicant's unused exemption.
     medicaid_medically_needy_income_from_spouse: [2_700, 0, 3_000, 0, 3_000, 0]
+
+- name: Massachusetts couple with a 24000 dollar pension and outside shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_head: true
+        takes_up_medicare_if_eligible: false
+        other_medical_expenses: 18900
+        ssi_receives_outside_shelter_support: true
+      spouse:
+        age: 50
+        is_tax_unit_spouse: true
+        taxable_pension_income: 24000
+        ssi_receives_outside_shelter_support: false
+    households:
+      hh:
+        members: &id001
+        - claimant
+        - spouse
+        state_code: MA
+    tax_units:
+      t:
+        members: *id001
+    spm_units:
+      s:
+        members: *id001
+    families:
+      f:
+        members: *id001
+    marital_units:
+      m:
+        members:
+        - claimant
+        - spouse
+  output:
+    medicaid_medically_needy_income_from_spouse:
+    - 0
+    - 0
+    is_medically_needy_for_medicaid:
+    - false
+    - false
+    medicaid_optional_senior_or_disabled_countable_income:
+    - 26862
+    - 0
+- name: Massachusetts couple with a 4800 dollar pension and outside shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_head: true
+        takes_up_medicare_if_eligible: false
+        other_medical_expenses: 18900
+        ssi_receives_outside_shelter_support: true
+      spouse:
+        age: 50
+        is_tax_unit_spouse: true
+        taxable_pension_income: 4800
+        ssi_receives_outside_shelter_support: false
+    households:
+      hh:
+        members: &id002
+        - claimant
+        - spouse
+        state_code: MA
+    tax_units:
+      t:
+        members: *id002
+    spm_units:
+      s:
+        members: *id002
+    families:
+      f:
+        members: *id002
+    marital_units:
+      m:
+        members:
+        - claimant
+        - spouse
+  output:
+    medicaid_medically_needy_income_from_spouse:
+    - 4800
+    - 0
+    is_medically_needy_for_medicaid:
+    - true
+    - false
+- name: Massachusetts couple with a 24000 dollar pension without shelter support
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_head: true
+        takes_up_medicare_if_eligible: false
+        other_medical_expenses: 18900
+        ssi_receives_outside_shelter_support: false
+      spouse:
+        age: 50
+        is_tax_unit_spouse: true
+        taxable_pension_income: 24000
+        ssi_receives_outside_shelter_support: false
+    households:
+      hh:
+        members: &id003
+        - claimant
+        - spouse
+        state_code: MA
+    tax_units:
+      t:
+        members: *id003
+    spm_units:
+      s:
+        members: *id003
+    families:
+      f:
+        members: *id003
+    marital_units:
+      m:
+        members:
+        - claimant
+        - spouse
+  output:
+    medicaid_medically_needy_income_from_spouse:
+    - 0
+    - 0
+    is_medically_needy_for_medicaid:
+    - true
+    - false
+    medicaid_optional_senior_or_disabled_countable_income:
+    - 23760
+    - 0
