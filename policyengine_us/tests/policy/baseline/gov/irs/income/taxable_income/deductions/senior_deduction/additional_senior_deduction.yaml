@@ -1,0 +1,52 @@
+- name: No senior deduction before 2025
+  period: 2024
+  input:
+    age: 65
+  output:
+    # Section 70103 applies only after 2024.
+    additional_senior_deduction: 0
+
+- name: Age and separate filing limits in the first year
+  period: 2025
+  input:
+    people:
+      younger:
+        age: 64
+      senior:
+        age: 65
+      separate:
+        age: 65
+    tax_units:
+      first:
+        members: [younger]
+        filing_status: SINGLE
+      second:
+        members: [senior]
+        filing_status: SINGLE
+        adjusted_gross_income: 75_000
+      third:
+        members: [separate]
+        filing_status: SEPARATE
+  output:
+    # Only the single senior qualifies. At $75,000 the reduction is zero.
+    additional_senior_deduction: [0, 6_000, 0]
+
+- name: Both deductions apply in the last year
+  period: 2028
+  input:
+    age: 67
+    tax_unit_qualified_passenger_vehicle_loan_interest: 5_000
+  output:
+    # One eligible senior and $5,000 of interest below the cap.
+    additional_senior_deduction: 6_000
+    auto_loan_interest_deduction: 5_000
+
+- name: Neither deduction survives the sunset
+  period: 2029
+  input:
+    age: 67
+    tax_unit_qualified_passenger_vehicle_loan_interest: 5_000
+  output:
+    # Both federal deductions end after 2028, even when requested directly.
+    additional_senior_deduction: 0
+    auto_loan_interest_deduction: 0
