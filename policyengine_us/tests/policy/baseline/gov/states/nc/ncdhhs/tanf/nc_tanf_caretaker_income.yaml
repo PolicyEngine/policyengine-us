@@ -1,0 +1,86 @@
+# WF-114 section I, chart, PDF page 3: "Do not count any of their income" for a
+# non-parent adult caretaker and that person's spouse, earned or unearned.
+# One child alone: ($362 x 12) / 2 = $2,172. Two children: ($472 x 12) / 2 = $2,832.
+- name: A grandparent's wages do not count
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, is_grandparent_raising_grandchild: true, employment_income: 18_000}
+      child: {age: 7}
+    households:
+      home: {members: [grandparent, child], state_code: NC}
+  output:
+    nc_tanf: 2_172
+
+- name: A grandparent's pension and Social Security do not count
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, is_grandparent_raising_grandchild: true, pension_income: 6_000, social_security_retirement: 9_600}
+      child: {age: 7}
+    households:
+      home: {members: [grandparent, child], state_code: NC}
+  output:
+    nc_tanf: 2_172
+
+- name: The income of a grandparent's spouse does not count
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, is_grandparent_raising_grandchild: true}
+      spouse: {age: 61, employment_income: 12_000, pension_income: 1_320}
+      child: {age: 7}
+    marital_units:
+      couple: {members: [grandparent, spouse]}
+      child: {members: [child]}
+    households:
+      home: {members: [grandparent, spouse, child], state_code: NC}
+  output:
+    nc_tanf: 2_172
+
+- name: Two grandchildren and a working grandparent
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, is_grandparent_raising_grandchild: true, employment_income: 18_000}
+      child: {age: 7}
+      sibling: {age: 9}
+    households:
+      home: {members: [grandparent, child, sibling], state_code: NC}
+  output:
+    nc_tanf: 2_832
+
+- name: The child's own income still counts
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, is_grandparent_raising_grandchild: true, pension_income: 6_000}
+      child: {age: 7, social_security_survivors: 1_200}
+    households:
+      home: {members: [grandparent, child], state_code: NC}
+  output:
+    # ($4,344 - $1,200) / 2
+    nc_tanf: 1_572
+
+- name: A parent's wages still count
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, own_children_in_household: 1, employment_income: 3_000}
+      child: {age: 7}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($5,664 - $3,000 x 72.5%) / 2
+    nc_tanf: 1_744.50
+
+- name: Nobody counts as a caretaker before the program's rules start
+  period: 1996
+  input:
+    people:
+      grandparent: {age: 60}
+      child: {age: 7}
+    households:
+      home: {members: [grandparent, child], state_code: NC}
+  output:
+    nc_tanf_household_size: 2
