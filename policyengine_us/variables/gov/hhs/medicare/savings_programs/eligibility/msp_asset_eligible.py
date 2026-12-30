@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.states.ri.eohhs.msp._resources import (
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_spouse_value,
+    msp_spouses_are_individuals,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
@@ -30,6 +31,7 @@ class msp_asset_eligible(Variable):
         "medicare-savings-program-income-and-asset-limits",
         "https://www.law.cornell.edu/uscode/text/42/1396a#r_2",
         "https://www.law.cornell.edu/cfr/text/20/416.1205",
+        "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(iii)",
     )
 
     def formula(person, period, parameters):
@@ -43,7 +45,11 @@ class msp_asset_eligible(Variable):
         # spouse's resources and the couple limit only for a person's own
         # spouse (20 CFR 416.1202, 416.1205), not for anyone who shares an SPM
         # unit with a married couple.
-        married = person.marital_unit.nb_persons() == 2
+        # Spouses whom a care home separates count their own resources alone.
+        spouse = _ssi_spouse_index(person, period.this_year)
+        married = (
+            person.marital_unit.nb_persons() == 2
+        ) & ~msp_spouses_are_individuals(person, period, spouse)
         countable_resources = where(
             married,
             person.marital_unit.sum(personal_resources),
@@ -53,11 +59,11 @@ class msp_asset_eligible(Variable):
             np.any(state_code == "IN")
             and parameters(period).gov.states["in"].fssa.msp.community_resource_budget
         ):
-            spouse = in_msp_spouse(person, period)
-            married = where(state_code == "IN", spouse >= 0, married)
+            in_spouse = in_msp_spouse(person, period)
+            married = where(state_code == "IN", in_spouse >= 0, married)
             countable_resources = where(
                 state_code == "IN",
-                personal_resources + msp_spouse_value(personal_resources, spouse),
+                personal_resources + msp_spouse_value(personal_resources, in_spouse),
                 countable_resources,
             )
         # States may set a higher limit than the federal one, never a lower one.
@@ -77,7 +83,6 @@ class msp_asset_eligible(Variable):
             )
         me = parameters(period).gov.states.me.dhhs.msp
         if np.any(state_code == "ME") and me.liquid_asset_limit.individual:
-            spouse = _ssi_spouse_index(person, period.this_year)
             limit = where(
                 spouse >= 0,
                 me.liquid_asset_limit.couple,

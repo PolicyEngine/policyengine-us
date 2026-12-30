@@ -44,7 +44,9 @@ class is_qi_eligible(Variable):
         income_eligible = qi & ~qmb & ~slmb
 
         # QI excludes those eligible for other Medicaid coverage
-        medicaid_eligible = person("is_medicaid_eligible", period.this_year)
+        medicaid_eligible = person("is_medicaid_eligible", period.this_year) & ~person(
+            "pa_spouse_without_medicaid_as_couple", period
+        )
 
         # Connecticut's historical ALMB group also admitted people below the
         # usual QI income floor when their resources ruled out QMB and SLMB.

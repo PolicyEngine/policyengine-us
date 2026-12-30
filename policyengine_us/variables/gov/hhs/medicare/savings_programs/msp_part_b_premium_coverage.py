@@ -34,12 +34,15 @@ def covered_premium(person, period, parameters, excludes_qi=False):
         waiver = person("ct_msp_qi_only_resource_waiver_applies", month)
         if np.any(waiver):
             asset_eligible = asset_eligible | (waiver & person("is_qi_eligible", month))
+        qi_is_closed = excludes_qi & ~person(
+            "pa_spouse_without_medicaid_as_couple", month
+        )
         eligible_for_coverage = (
             enrolled
             & person("msp_income_eligible", month)
             & asset_eligible
             & immigration_eligible
-            & ~(excludes_qi & in_qi_band)
+            & ~(qi_is_closed & in_qi_band)
         )
         monthly_coverage = monthly_coverage + where(
             eligible_for_coverage, monthly_standard_premium, 0
