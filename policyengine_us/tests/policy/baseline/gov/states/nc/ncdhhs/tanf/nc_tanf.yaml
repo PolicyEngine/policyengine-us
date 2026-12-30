@@ -1,0 +1,88 @@
+- name: June layoff and an unrelated family with steady annual wages
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12_000
+        tanf_gross_earned_income:
+          2026-01: 2_000
+          2026-02: 2_000
+          2026-03: 2_000
+          2026-04: 2_000
+          2026-05: 2_000
+          2026-06: 2_000
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 8}
+      worker: {age: 32, employment_income: 4_800}
+      dependent: {age: 7}
+    spm_units:
+      first: {members: [parent, child], nc_tanf_application_month: 7}
+      second: {members: [worker, dependent]}
+    households:
+      first: {members: [parent, child], state_code: NC}
+      second: {members: [worker, dependent], state_code: NC}
+  output:
+    # Six months at $472 / 2. The second family keeps
+    # twelve months at ($472 - $400 x 72.5%) / 2.
+    nc_tanf:
+      2026-06: [0, 91]
+      2026-07: [236, 91]
+      2026: [1_416, 1_092]
+
+- name: Eight hundred dollars a month through June exceeds need only until July
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 800
+          2026-02: 800
+          2026-03: 800
+          2026-04: 800
+          2026-05: 800
+          2026-06: 800
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 8}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $800 x 72.5% = $580 > $472. Six months pay $236 each.
+    nc_tanf: 1_416
+
+- name: Final pay in July after applying at the start of July
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: {2026-07: 2_000}}
+      child: {age: 8}
+    spm_units:
+      unit: {members: [parent, child], nc_tanf_application_month: 7}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # No June entitlement. July earnings exceed need. August to December pay 5 x $236.
+    nc_tanf: {2026-06: 0, 2026-07: 0, 2026-08: 236, 2026: 1_180}
+
+- name: Test the minimum separately in each month
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, tanf_gross_unearned_income: {2026-01: 422.02, 2026-02: 422}}
+      child: {age: 8}
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $422.02) / 2 = $24.99 fails, $25 qualifies, then $472 / 2.
+    nc_tanf: {2026-01: 0, 2026-02: 25, 2026-03: 236}

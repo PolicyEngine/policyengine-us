@@ -6,7 +6,8 @@ class nc_tanf(Variable):
     entity = SPMUnit
     label = "North Carolina TANF"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
+    dtype = np.float64
     defined_for = "nc_tanf_eligible"
 
     def formula(spm_unit, period, parameters):

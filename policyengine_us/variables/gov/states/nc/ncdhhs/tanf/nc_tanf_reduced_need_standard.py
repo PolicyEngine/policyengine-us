@@ -6,7 +6,8 @@ class nc_tanf_reduced_need_standard(Variable):
     entity = SPMUnit
     label = "North Carolina TANF reduced need standard"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
+    dtype = np.float64
     defined_for = StateCode.NC
 
     def formula(spm_unit, period, parameters):

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.income.nc_tanf_countable_gross_unearned_income import (
+    monthly_income,
+)
 
 
 class nc_tanf_countable_earned_income(Variable):
@@ -6,7 +9,8 @@ class nc_tanf_countable_earned_income(Variable):
     entity = SPMUnit
     label = "North Carolina TANF countable earned income"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
+    dtype = np.float64
     defined_for = StateCode.NC
     reference = (
         "https://www.ncdhhs.gov/efs-wf-06-2025a2/open#page=18",
@@ -17,10 +21,16 @@ class nc_tanf_countable_earned_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nc.ncdhhs.tanf
         person = spm_unit.members
-        gross_earned = add(person, period, p.income.earned)
+        gross_earned = monthly_income(
+            person,
+            period,
+            p.income.earned,
+            "tanf_gross_earned_income",
+            ("rental_income",),
+        )
         # State Plan Financial Rules 3: all income is counted except the
         # earnings of children and the income of SSI recipients.
-        is_child = person("age", period) < p.eligibility.age_limit
+        is_child = person("age", period.this_year) < p.eligibility.age_limit
         is_ssi_recipient = person("nc_tanf_ssi_recipient", period)
         # WF-114 section I counts no income of a non-parent adult caretaker or
         # of that person's spouse.

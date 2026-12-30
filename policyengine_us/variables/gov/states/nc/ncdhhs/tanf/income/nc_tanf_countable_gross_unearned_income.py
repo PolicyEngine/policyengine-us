@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
 )
@@ -9,7 +10,8 @@ class nc_tanf_countable_gross_unearned_income(Variable):
     entity = SPMUnit
     label = "North Carolina TANF countable gross unearned income"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
+    dtype = np.float64
     defined_for = StateCode.NC
     reference = (
         "https://www.ncdhhs.gov/efs-wf-06-2025a2/open#page=18",
@@ -22,8 +24,7 @@ class nc_tanf_countable_gross_unearned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nc.ncdhhs.tanf
-        income, _, _ = support_budget(spm_unit, period, p)
-        return income
+        return support_budget(spm_unit, period, p)
 
 
 def _cents(amount):
@@ -33,11 +34,30 @@ def _cents(amount):
     return where((cents / 100).astype(amount.dtype) == amount, cents, raw)
 
 
-def _income_cents(person, period, sources):
-    total = np.zeros(person.count, dtype=np.float64)
+def monthly_income(person, period, sources, override, separate):
+    """WF-114 VII. Spread annual amounts unless monthly pay is supplied.
+
+    A TANF gross schedule replaces the common sources only. Report NC-only
+    sources separately and leave child support to the routing test below.
+    """
+    annual = np.zeros(person.count, dtype=np.float64)
+    extra = np.zeros_like(annual)
     for source in sources:
-        total += _cents(person(source, period))
-    return total
+        cents = _cents(person(source, period.this_year))
+        if source in separate:
+            extra += cents
+        else:
+            annual += cents
+    average = annual / MONTHS_IN_YEAR
+    if has_input_for_period(person.simulation, override, period):
+        # Input presence is array-wide. Require evidence for each person
+        # before treating a zero month as the end of an earnings spell.
+        entered = np.zeros(person.count, dtype=bool)
+        for month in period.this_year.get_subperiods(MONTH):
+            if has_input_for_period(person.simulation, override, month):
+                entered |= person(override, month) != 0
+        average = where(entered, _cents(person(override, period)), average)
+    return (average + extra / MONTHS_IN_YEAR) / 100
 
 
 def support_budget(spm_unit, period, p):
@@ -45,13 +65,13 @@ def support_budget(spm_unit, period, p):
     # State Plan Financial Rules 3 and 4: no income of SSI recipients
     # is counted.
     is_ssi_recipient = person("nc_tanf_ssi_recipient", period)
-    is_child = person("age", period) < p.eligibility.age_limit
+    is_child = person("age", period.this_year) < p.eligibility.age_limit
     excluded = is_ssi_recipient
     # 10A NCAC 71W .0408(a), WF-114 and rule 4 of the 2016 state plan count
     # excluded parents' income but only the income of children included in
     # the assistance unit. The date is the one from which the size leaves
     # out members without a qualifying status.
-    if period.start >= (2017, 2, 1):
+    if period.this_year.start >= (2017, 2, 1):
         qualified = person("nc_tanf_immigration_status_eligible", period)
         excluded = excluded | (is_child & ~qualified)
     # WF-114 section I counts no income of a non-parent adult caretaker or
@@ -61,59 +81,28 @@ def support_budget(spm_unit, period, p):
         | person("nc_tanf_excluded_non_parent_adult", period)
         | person("nc_tanf_non_parent_caretaker", period)
     )
-    gross_unearned = add(person, period, p.income.unearned)
+    gross_unearned = monthly_income(
+        person,
+        period,
+        p.income.unearned,
+        "tanf_gross_unearned_income",
+        ("workers_compensation", "nc_tanf_countable_railroad_benefits"),
+    )
     countable_unearned = spm_unit.sum(where(excluded, 0, gross_unearned))
     # WF-114 section XII: child support is unearned income of the
     # dependent child. Support reported by an excluded parent or other
     # adult for an included child still counts.
-    child_support = person("child_support_received", period)
+    child_support = _cents(person("child_support_received", period.this_year)) / (
+        100 * MONTHS_IN_YEAR
+    )
     # Without an adult, support reported by an identified minor parent
     # is for the child. Keep the parent's own income excluded.
     minor_parent = ~person.spm_unit.any(~is_child) & is_parent_of_child_in_spm_unit(
-        person, period, is_child
+        person, period.this_year, is_child
     )
     support = where(excluded & is_child & ~minor_parent, 0, child_support)
     countable_child_support = spm_unit.sum(support)
     # .0408(e)(3) leaves out support that is routed through the state, so it
     # counts only for the months in which the unit isn't enrolled.
-    enrolled_months = np.zeros(spm_unit.count)
-    for month in period.get_subperiods(MONTH):
-        enrolled_months = enrolled_months + spm_unit("is_tanf_enrolled", month)
-    # Limit the loss to the payment for unenrolled months. If support
-    # leaves less than the minimum payment, those months pay nothing.
-    need = spm_unit("nc_tanf_need_standard", period)
-    earned = spm_unit("nc_tanf_countable_earned_income", period)
-    remaining = max_(need - earned - countable_unearned, 0)
-    rate = p.benefit.payment_percentage
-    minimum = p.eligibility.average_reduced_need_standard_threshold
-    # First full year after .0408's October 2021 readoption, covered by
-    # the 2022-25 State Plan, Financial Rule 8, and .0601(a).
-    if period.start >= (2022, 1, 1):
-        # Compare before rounding the grant. Rule 6 disregards a share of
-        # net earnings, including losses, after the person exclusions.
-        wages = _income_cents(person, period, p.income.earned)
-        earned_cents = spm_unit.sum(where(is_child | excluded, 0, wages))
-        other = _income_cents(person, period, p.income.unearned)
-        other_cents = spm_unit.sum(where(excluded, 0, other))
-        balance = (
-            need.astype(np.float64) * 100
-            - other_cents
-            - earned_cents * (1 - p.income.earned_income_exclusion_rate)
-        )
-        before_support = max_(balance, 0) * rate / (100 * MONTHS_IN_YEAR)
-        after_support = (
-            (max_(balance, 0) - spm_unit.sum(_cents(support)))
-            * rate
-            / (100 * MONTHS_IN_YEAR)
-        )
-        below_minimum = after_support < minimum
-    else:
-        before_support = remaining * rate / MONTHS_IN_YEAR
-        payment = (remaining - countable_child_support) * rate
-        below_minimum = payment < minimum * MONTHS_IN_YEAR
-    capped = (enrolled_months > 0) & (countable_child_support > 0) & below_minimum
-    share = (MONTHS_IN_YEAR - enrolled_months) / MONTHS_IN_YEAR
-    income = (
-        countable_unearned + where(capped, remaining, countable_child_support) * share
-    )
-    return income, capped, before_support
+    enrolled = spm_unit("is_tanf_enrolled", period)
+    return countable_unearned + where(enrolled, 0, countable_child_support)

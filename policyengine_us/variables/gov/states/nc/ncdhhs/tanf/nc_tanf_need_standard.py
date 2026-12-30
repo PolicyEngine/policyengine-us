@@ -6,7 +6,7 @@ class nc_tanf_need_standard(Variable):
     entity = SPMUnit
     label = "North Carolina TANF need standard"
     unit = USD
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = StateCode.NC
 
     def formula(spm_unit, period, parameters):
@@ -16,5 +16,4 @@ class nc_tanf_need_standard(Variable):
         additional_people = household_size - capped_household_size
         base = p.main[capped_household_size]
         additional_maximum_benefit = p.additional_person * additional_people
-        monthly_amount = base + additional_maximum_benefit
-        return monthly_amount * MONTHS_IN_YEAR
+        return base + additional_maximum_benefit

@@ -1,14 +1,11 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.income.nc_tanf_countable_gross_unearned_income import (
-    support_budget,
-)
 
 
 class nc_tanf_income_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "North Carolina TANF income eligible"
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = "nc_demographic_tanf_eligible"
     reference = (
         "https://www.ncdhhs.gov/efs-wf-06-2025a2/open#page=19",
@@ -24,11 +21,5 @@ class nc_tanf_income_eligible(Variable):
         # need standard) is $25 or more.
         payment = reduced_need_standard * p.benefit.payment_percentage
         minimum = p.eligibility.average_reduced_need_standard_threshold
-        if period.start < (2022, 1, 1):
-            return (household_size > 0) & (payment >= minimum * MONTHS_IN_YEAR)
-
-        # WF-114 p. 5: test the enrolled month's payment when support
-        # eliminates the other months, without averaging in those zeros.
-        _, capped, before_support = support_budget(spm_unit, period, p)
-        monthly = where(capped, before_support, payment / MONTHS_IN_YEAR)
-        return (household_size > 0) & (monthly >= minimum)
+        # Ignore only arithmetic noise from dividing annual cents by twelve.
+        return (household_size > 0) & (np.round(payment, 10) >= minimum)
