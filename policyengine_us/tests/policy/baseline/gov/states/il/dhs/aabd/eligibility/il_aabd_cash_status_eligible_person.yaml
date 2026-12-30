@@ -609,3 +609,61 @@
     # has $957.50 countable and still gets $822.15 - $720.95.
     il_aabd_cash_status_eligible_person: [false, false, true, false]
     il_aabd_person: [0, 0, 101.20, 0]
+
+- name: Individual shelter ceiling and a cent either side of payable SSI
+  period: 2024-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      capped: &worker
+        age: 30
+        immigration_status: CITIZEN
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        employment_income: 15_600
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+        ssi_receives_outside_shelter_support: true
+        il_aabd_countable_income: 410.15
+      capped_spouse: &spouse
+        age: 66
+        immigration_status: UNDOCUMENTED
+      below: &higher_wages
+        <<: *worker
+        employment_income: 16_800
+        ssi_shelter_support_value: 295.49
+      below_spouse: *spouse
+      equal:
+        <<: *higher_wages
+        ssi_shelter_support_value: 295.50
+      equal_spouse: *spouse
+      above:
+        <<: *higher_wages
+        ssi_shelter_support_value: 295.51
+      above_spouse: *spouse
+    marital_units:
+      capped: {members: [capped, capped_spouse]}
+      below: {members: [below, below_spouse]}
+      equal: {members: [equal, equal_spouse]}
+      above: {members: [above, above_spouse]}
+    tax_units:
+      capped: {members: [capped, capped_spouse]}
+      below: {members: [below, below_spouse]}
+      equal: {members: [equal, equal_spouse]}
+      above: {members: [above, above_spouse]}
+    spm_units:
+      capped: {members: [capped, capped_spouse]}
+      below: {members: [below, below_spouse]}
+      equal: {members: [equal, equal_spouse]}
+      above: {members: [above, above_spouse]}
+    households:
+      capped: {members: [capped, capped_spouse], state_code: IL, county_str: COOK_COUNTY_IL}
+      below: {members: [below, below_spouse], state_code: IL, county_str: COOK_COUNTY_IL}
+      equal: {members: [equal, equal_spouse], state_code: IL, county_str: COOK_COUNTY_IL}
+      above: {members: [above, above_spouse], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $943 / 3 + ($1,300 - $65) / 2 leaves $11.17 of SSI.
+    # $667.50 + actual shelter less $20 gives $942.99, $943 and $943.01.
+    # Only the last two can receive $822.15 - $410.15 = $412.
+    il_aabd_cash_status_eligible_person: [false, false, false, false, true, false, true, false]
+    il_aabd_person: [0, 0, 0, 0, 412, 0, 412, 0]
+    il_aabd: [0, 0, 412, 412]

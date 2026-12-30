@@ -345,3 +345,60 @@
     # 7_850 is not: 33_000 + 12_150 + 7_850 = 53_000. The entered totals give
     # 50_000 + 3_000 = 53_000, and the other return 30_000 + 7_500 = 37_500.
     me_sales_and_property_tax_fairness_credit_income: [53_000, 53_000, 37_500, 53_000, 53_000]
+
+- name: A dependent's tax-exempt interest is on the dependent's own return
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 82
+        social_security_retirement: 18_000
+        taxable_pension_income: 8_000
+        tax_exempt_interest_income: 500
+      child:
+        age: 10
+        tax_exempt_interest_income: 50_000
+    household:
+      state_code: ME
+  output:
+    me_sales_and_property_tax_fairness_credit_income: 26_500
+
+- name: Same household without the dependent's interest
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 82
+        social_security_retirement: 18_000
+        taxable_pension_income: 8_000
+        tax_exempt_interest_income: 500
+      child:
+        age: 10
+    household:
+      state_code: ME
+  output:
+    me_sales_and_property_tax_fairness_credit_income: 26_500
+
+- name: A child's survivor benefits stay off the filer's fairness credit income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 82
+        is_tax_unit_head: true
+        social_security_retirement: 18_000
+        taxable_pension_income: 8_000
+        tax_exempt_interest_income: 500
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        tax_exempt_interest_income: 50_000
+        social_security_survivors: 10_000
+    household:
+      state_code: ME
+  output:
+    # $8,000 of pension, $18,000 of Social Security and $500 of interest.
+    me_sales_and_property_tax_fairness_credit_income: 26_500
