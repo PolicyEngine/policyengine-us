@@ -33,7 +33,11 @@
     people:
       p: *parent
       a: *older
-      b: &disabled {age: {"2026": 8}, is_disabled: {"2026": true}}
+      b: &disabled
+        age: {"2026": 8}
+        is_disabled: {"2026": true}
+        # SSI uses its own disability determination before the earnings screen.
+        meets_ssi_disability_criteria: {"2026": true}
     marital_units:
       mp: {members: [p]}
       ma: {members: [a]}
@@ -129,7 +133,11 @@
   input:
     <<: *separate
     people:
-      p: {<<: *parent, is_disabled: {"2026": true}, social_security_disability: {"2026": 12000}}
+      p:
+        <<: *parent
+        is_disabled: {"2026": true}
+        meets_ssi_disability_criteria: {"2026": true}
+        social_security_disability: {"2026": 12000}
       a: *older
       b: *younger
   output:
@@ -142,7 +150,11 @@
   input:
     <<: *separate
     people:
-      p: {<<: *parent, is_disabled: {"2026": true}, social_security_disability: {"2026": 14400}}
+      p:
+        <<: *parent
+        is_disabled: {"2026": true}
+        meets_ssi_disability_criteria: {"2026": true}
+        social_security_disability: {"2026": 14400}
       a: *older
       b: *younger
   output:
