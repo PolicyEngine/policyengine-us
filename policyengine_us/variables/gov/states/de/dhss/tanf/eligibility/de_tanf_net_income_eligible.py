@@ -43,4 +43,13 @@ class de_tanf_net_income_eligible(Variable):
         standard_of_need = spm_unit("de_tanf_standard_of_need", period)
         recipient_eligible = np.round(standard_of_need - countable_income, 3) > 0
 
-        return where(is_recipient, recipient_eligible, applicant_eligible)
+        ordinary = where(is_recipient, recipient_eligible, applicant_eligible)
+        # DSSM 4010 tests both parents against three-person need and
+        # the mother alone against the one-person applicant limit.
+        couple = spm_unit("de_tanf_due_month_couple", period)
+        if not np.any(couple):
+            return ordinary
+        mother = spm_unit("de_tanf_mother_income", period)
+        both_pass = np.round(standard_of_need - applicant_net_income, 3) > 0
+        mother_passes = np.round(payment_standard - mother, 3) > 0
+        return where(couple, both_pass & mother_passes, ordinary)

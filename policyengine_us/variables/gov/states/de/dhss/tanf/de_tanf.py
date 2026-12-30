@@ -34,6 +34,13 @@ class de_tanf(Variable):
 
         grant = min_(remainder, payment_standard)
 
+        # DSSM 4010, example 3, subtracts her budgetable income directly
+        # from the one-person payment amount after both parents qualify.
+        couple = spm_unit("de_tanf_due_month_couple", period)
+        if np.any(couple):
+            mother = spm_unit("de_tanf_mother_income", period)
+            grant = where(couple, np.round(payment_standard - mother, 3), grant)
+
         # Per DSSM 4007, no grant below $10 is issued. The worked examples in
         # DSSM 4008.1.3 and 4008.2 drop the cents.
         return where(grant >= p.benefit.minimum_grant, np.floor(grant), 0)

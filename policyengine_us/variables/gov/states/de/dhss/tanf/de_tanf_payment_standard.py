@@ -15,7 +15,9 @@ class de_tanf_payment_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.de.dhss.tanf.payment_standard
-        unit_size = spm_unit("spm_unit_size", period)
+        # DSSM 4010 pays only the mother in the due month.
+        couple = spm_unit("de_tanf_due_month_couple", period)
+        unit_size = where(couple, 1, spm_unit("spm_unit_size", period))
         capped_unit_size = min_(unit_size, p.max_unit_size)
         base_amount = p.amount[capped_unit_size]
         # Add the per-person amount for each person beyond max_unit_size
