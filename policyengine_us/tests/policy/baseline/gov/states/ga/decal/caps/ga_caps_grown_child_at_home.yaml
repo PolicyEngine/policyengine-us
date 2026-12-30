@@ -1,0 +1,310 @@
+# CAPS/00-5 §5.4. For 2026, the annual bill is below the center cap.
+# January income is annual wages / 12. Fees round down each week.
+- name: An 18-year-old dependent is only 14 years older than the child.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &one
+    people: &people
+      parent: &parent
+        age: 42
+        employment_income: 18_000
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      adult: &adult
+        age: 18
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      child: &child
+        age: 4
+        immigration_status: CITIZEN
+        has_developmental_delay: true
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+        is_tax_unit_dependent: true
+    tax_units:
+      return: {members: [parent, adult, child]}
+    marital_units:
+      p: {members: [parent]}
+      a: {members: [adult]}
+      c: {members: [child]}
+    spm_units:
+      unit: &unit
+        members: [parent, adult, child]
+        spm_unit_pre_subsidy_childcare_expenses: 11_000
+    households:
+      home: &home
+        members: [parent, adult, child]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output: &low
+    # Two people, 18,000 / 12. 11,000 - 52 * floor(18,000 * .05 / 52).
+    ga_caps_family_size: {2026-01: 2}
+    ga_caps_countable_income: {2026-01: 1500.0000}
+    ga_child_care_subsidies: 10116.0000
+
+- name: A 19-year-old dependent could be the second parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one
+    people:
+      <<: *people
+      adult: {<<: *adult, age: 19}
+  output: &both
+    # Three, 42,000 / 12. Over 37,208 until March, then (11,000 - 52 * 56) * 10/12.
+    ga_caps_family_size: {2026-01: 3}
+    ga_caps_countable_income: {2026-01: 3500.0000}
+    ga_child_care_subsidies: 6740.0000
+
+- name: A shared parent identifies the 19-year-old as a sibling.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one
+    people:
+      parent: &identified {<<: *parent, person_id: 1}
+      adult: {<<: *adult, age: 19, person_id: 2, parent_1_id: 1}
+      child: &linked {<<: *child, person_id: 3, parent_1_id: 1}
+  # Two, 18,000 / 12 and 11,000 - 52 * 17.
+  output: *low
+
+- name: A 20-year-old sibling files separately.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &four
+    <<: *one
+    people:
+      parent: {<<: *identified, age: 45, employment_income: 24_000}
+      adult: {<<: *parent, age: 20, employment_income: 48_000, person_id: 2, parent_1_id: 1}
+      child: *linked
+    tax_units: &separate
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+  output: &middle
+    # Two, 24,000 / 12 and 11,000 - 52 * floor(24,000 * .07 / 52).
+    ga_caps_family_size: {2026-01: 2}
+    ga_caps_countable_income: {2026-01: 2000.0000}
+    ga_child_care_subsidies: 9336.0000
+
+- name: Without links the 20-year-old could be a parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *four
+    people:
+      parent: {<<: *parent, age: 45, employment_income: 24_000}
+      adult: {<<: *parent, age: 20, employment_income: 48_000}
+      child: *child
+  output:
+    # Three, 72,000 / 12. Above even the March limit of 46,510.
+    ga_caps_family_size: {2026-01: 3}
+    ga_caps_countable_income: {2026-01: 6000.0000}
+    ga_child_care_subsidies: 0.0000
+
+- name: A dependent without wages leaves a two-person family above poverty.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one
+    people: &unpaid
+      parent: {<<: *parent, employment_income: 24_000}
+      adult: {age: 18, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      child: *child
+  # Two, 24,000 / 12 and 11,000 - 52 * 32.
+  output: *middle
+
+# A grandmother claiming an 18-year-old mother and her child without IDs
+# supplies the same inputs. The age assumption treats them as siblings.
+- name: Excluding the unpaid dependent puts January and February over the limit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one
+    people:
+      <<: *unpaid
+      parent: {<<: *parent, employment_income: 32_000}
+  output:
+    # Two, 32,000 / 12. Between 30,121 and 37,651, so (11,000 - 52 * 43) * 10/12.
+    ga_caps_family_size: {2026-01: 2}
+    ga_caps_countable_income: {2026-01: 2666.6667}
+    ga_child_care_subsidies: 7303.3333
+
+- name: The child's mother identifies the other filer as her own mother.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *four
+    people:
+      parent: {<<: *parent, age: 30, person_id: 2, parent_1_id: 1}
+      adult: {<<: *identified, age: 50, employment_income: 20_000}
+      child: {<<: *linked, parent_1_id: 2}
+  # Two, 18,000 / 12 and 11,000 - 52 * 17.
+  output: *low
+
+- name: Unmarried adults on separate returns could share the child.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &nine
+    <<: *one
+    tax_units: *separate
+    people:
+      parent: &first {<<: *parent, age: 33}
+      adult: &second {<<: *parent, age: 35, employment_income: 24_000}
+      child: *child
+  # Three, 42,000 / 12 and (11,000 - 52 * 56) * 10/12.
+  output: *both
+
+- name: Both parents are named and live at home.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *nine
+    people: &couple
+      parent: {<<: *first, person_id: 1}
+      adult: {<<: *second, person_id: 2}
+      child: {<<: *linked, parent_2_id: 2}
+  # Three, 42,000 / 12 and (11,000 - 52 * 56) * 10/12.
+  output: *both
+
+- name: The second named parent lives elsewhere.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *nine
+    people:
+      <<: *couple
+      child: {<<: *linked, parent_2_id: 4}
+  # Two, 18,000 / 12 and 11,000 - 52 * 17.
+  output: *low
+
+- name: Spouses file separately.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *nine
+    marital_units:
+      spouses: {members: [parent, adult]}
+      c: {members: [child]}
+  # Three, 42,000 / 12 and (11,000 - 52 * 56) * 10/12.
+  output: *both
+
+- name: Section 5.4 takes effect in October 2016.
+  period: 2016
+  input: *one
+  output:
+    # All three before October, then three minus the 18-year-old.
+    ga_caps_family_size: {2016-09: 3, 2016-10: 2}
+
+- name: The 18-year-old could be the parent of a two-year-old brother.
+  period: 2026
+  input:
+    <<: *one
+    people:
+      <<: *people
+      brother: {age: 2, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, adult, child, brother]}
+    marital_units:
+      p: {members: [parent]}
+      a: {members: [adult]}
+      c: {members: [child]}
+      b: {members: [brother]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, adult, child, brother]}
+    households:
+      home: {<<: *home, members: [parent, adult, child, brother]}
+  output:
+    # 18 - 2 >= 15, so both adults and both children stay.
+    ga_caps_family_size: {2026-01: 4}
+
+- name: Homes 1, 4 and 9 share a calculation.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: *parent
+      a1: *adult
+      c1: *child
+      p4: &p4 {<<: *identified, age: 45, employment_income: 24_000}
+      a4: &a4 {<<: *parent, age: 20, employment_income: 48_000, person_id: 2, parent_1_id: 1}
+      c4: *linked
+      p9: *first
+      a9: *second
+      c9: *child
+    tax_units:
+      t1: &t1 {members: [p1, a1, c1]}
+      t4: &t4 {members: [p4, c4]}
+      s4: &s4 {members: [a4]}
+      t9: &t9 {members: [p9, c9]}
+      s9: &s9 {members: [a9]}
+    marital_units:
+      p1: {members: [p1]}
+      a1: {members: [a1]}
+      c1: {members: [c1]}
+      p4: {members: [p4]}
+      a4: {members: [a4]}
+      c4: {members: [c4]}
+      p9: {members: [p9]}
+      a9: {members: [a9]}
+      c9: {members: [c9]}
+    spm_units:
+      u1: &u1 {<<: *unit, members: [p1, a1, c1]}
+      u4: &u4 {<<: *unit, members: [p4, a4, c4]}
+      u9: &u9 {<<: *unit, members: [p9, a9, c9]}
+    households:
+      h1: &h1 {<<: *home, members: [p1, a1, c1]}
+      h4: &h4 {<<: *home, members: [p4, a4, c4]}
+      h9: &h9 {<<: *home, members: [p9, a9, c9]}
+  output:
+    # 18k, 24k and 42k / 12. Subtract 52 weeks at 17, 32 and 56
+    # from 11,000, then prorate only the third home by 10/12.
+    ga_caps_family_size: {2026-01: [2, 2, 3]}
+    ga_caps_countable_income: {2026-01: [1500.0000, 2000.0000, 3500.0000]}
+    ga_child_care_subsidies: [10116.0000, 9336.0000, 6740.0000]
+
+- name: Homes 9, 4 and 1 in reverse order.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p9: *first
+      a9: *second
+      c9: *child
+      p4: *p4
+      a4: *a4
+      c4: *linked
+      p1: *parent
+      a1: *adult
+      c1: *child
+    tax_units:
+      t9: *t9
+      s9: *s9
+      t4: *t4
+      s4: *s4
+      t1: *t1
+    marital_units:
+      p9: {members: [p9]}
+      a9: {members: [a9]}
+      c9: {members: [c9]}
+      p4: {members: [p4]}
+      a4: {members: [a4]}
+      c4: {members: [c4]}
+      p1: {members: [p1]}
+      a1: {members: [a1]}
+      c1: {members: [c1]}
+    spm_units:
+      u9: *u9
+      u4: *u4
+      u1: *u1
+    households:
+      h9: *h9
+      h4: *h4
+      h1: *h1
+  output:
+    # 42k, 24k and 18k / 12. Weekly fees 56, 32 and 17, first home for 10 months.
+    ga_caps_family_size: {2026-01: [3, 2, 2]}
+    ga_caps_countable_income: {2026-01: [3500.0000, 2000.0000, 1500.0000]}
+    ga_child_care_subsidies: [6740.0000, 9336.0000, 10116.0000]

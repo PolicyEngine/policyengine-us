@@ -9,15 +9,64 @@ from policyengine_us.model_api import (
     has_input_for_period,
     max_,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    group_member_indices,
+)
 
 
 CENTS_PER_DOLLAR = 100
+
+# Someone less than this many years older isn't taken for a child's parent, as in
+# is_parent_for_medicaid_nfc. An assumption about missing entries, not a rule.
+PARENT_AGE_GAP = 15
+
+
+def adults_outside_family(person, period):
+    """Adults whom the entries rule out as a parent in the CAPS family unit.
+
+    CAPS/00-5, 5.4: parents, their spouses and children of 17 or younger make
+    up the family unit. An adult who may be a second parent stays in it.
+    """
+    if period.start < (2016, 10, 1):
+        return np.zeros(person.count, dtype=bool)
+    year = period.this_year
+    spm_unit = person.spm_unit
+    minor = person("is_child", year) & ~person("is_in_foster_care", period)
+    parent = person("ga_caps_is_parent", period)
+    other_adult = (
+        person("is_adult", year)
+        & ~parent
+        & ~person.marital_unit.any(parent)
+        & spm_unit.any(parent)
+    )
+    first_id = person("parent_1_id", year)
+    second_id = person("parent_2_id", year)
+    first, second = co_resident_parent_indices(person, period)
+    own = np.arange(person.count)
+    age = person("age", year)
+    may_be_parent = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(spm_unit):
+        child = (member >= 0) & minor[member]
+        named = (first[member] == own) | (second[member] == own)
+        both_ids = (first_id[member] != 0) & (second_id[member] != 0)
+        # A parent at home whom the child's ids name.
+        known = np.maximum(first[member], second[member])
+        sibling = (first == known) | (second == known)
+        grandparent = (first[known] == own) | (second[known] == own)
+        related = (known >= 0) & (sibling | grandparent)
+        too_young = age - age[member] < PARENT_AGE_GAP
+        ruled_out = ~named & (too_young | both_ids | related)
+        may_be_parent |= child & ~ruled_out
+    return other_adult & ~may_be_parent
 
 
 def monthly_countable_income(spm_unit, period, parameters):
     p = parameters(period).gov.states.ga.decal.caps.income.countable_income
     person = spm_unit.members
-    is_adult = person("is_adult", period.this_year)
+    is_adult = person("is_adult", period.this_year) & ~adults_outside_family(
+        person, period
+    )
     income = add(person, period, p.sources)
     for source in p.business_sources:
         income = income + max_(person(source, period), 0)
@@ -43,7 +92,9 @@ def annual_countable_income_cents(spm_unit, period, parameters):
         return np.rint(monthly_income * (MONTHS_IN_YEAR * CENTS_PER_DOLLAR))
 
     person = spm_unit.members
-    is_adult = person("is_adult", period.this_year)
+    is_adult = person("is_adult", period.this_year) & ~adults_outside_family(
+        person, period
+    )
     person_cents = 0
     p = gov.states.ga.decal.caps.income.countable_income
     for source in [*p.sources, *p.business_sources]:
