@@ -7,6 +7,9 @@ from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_family_member import
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_school_attendance import (
     TXCCSSchoolAttendance,
 )
+from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_teen_parent_applicant import (
+    ccs_parent_indices,
+)
 
 
 class tx_ccs_work_requirement_eligible(Variable):
@@ -27,8 +30,13 @@ class tx_ccs_work_requirement_eligible(Variable):
         teen_applicant = person("tx_ccs_teen_parent_applicant", period)
         teen_family = person.spm_unit.any(teen_applicant)
         teen_family_parent = ccs_teen_family_parents(person, period)
+        first, second = ccs_parent_indices(person, year)
+        child = person("tx_ccs_eligible_child", period)
+        parents = np.concatenate((first[child], second[child]))
+        # Siblings can name the same parent. Count their hours only once.
+        linked = np.bincount(parents[parents >= 0], minlength=person.count) > 0
         is_parent = where(
-            teen_family, teen_family_parent, ccs_head_or_spouse(person, year)
+            teen_family, teen_family_parent, ccs_head_or_spouse(person, year) | linked
         )
         school = person("tx_ccs_school_attendance", period)
         # Monthly attendance overrides the annual student flag for a teen
