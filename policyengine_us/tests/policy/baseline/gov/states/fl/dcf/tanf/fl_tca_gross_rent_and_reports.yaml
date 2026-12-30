@@ -1,0 +1,234 @@
+- name: Couples report all gross rent in one or two months
+  period: 2026
+  input:
+    people:
+      a: {age: 30, pre_subsidy_rent: 1200}
+      spouse_a: {age: 32}
+      child_a: {age: 8}
+      sibling_a: {age: 6}
+      b: {age: 30, pre_subsidy_rent: 2400}
+      spouse_b: {age: 32}
+      child_b: {age: 8}
+      sibling_b: {age: 6}
+    tax_units:
+      a: {members: [a, spouse_a, child_a, sibling_a]}
+      b: {members: [b, spouse_b, child_b, sibling_b]}
+    spm_units:
+      a:
+        members: [a, spouse_a, child_a, sibling_a]
+        fl_tca_tenant_rent: {2026-01: 1200}
+      b:
+        members: [b, spouse_b, child_b, sibling_b]
+        fl_tca_tenant_rent: {2026-01: 1200, 2026-02: 1200}
+    households:
+      a: {members: [a, spouse_a, child_a, sibling_a], state_code: FL}
+      b: {members: [b, spouse_b, child_b, sibling_b], state_code: FL}
+  output:
+    fl_tca_payment_standard:
+      2026-02: [254, 364]
+      2026-03: [254, 254]
+    # 364 + 11 * 254 and 2 * 364 + 10 * 254.
+    fl_tca: [3158, 3268]
+
+- name: Free housing after June for a parent and two children
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pre_subsidy_rent: 6000}
+      child: {age: 8}
+      sibling: {age: 6}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        fl_tca_tenant_rent:
+          2026-01: 1000
+          2026-02: 1000
+          2026-03: 1000
+          2026-04: 1000
+          2026-05: 1000
+          2026-06: 1000
+    households:
+      home: {members: [parent, child, sibling], state_code: FL}
+  output:
+    fl_tca_payment_standard: {2026-06: 303, 2026-07: 198}
+    fl_tca: 3006  # 6 * 303 + 6 * 198
+
+- name: Eight reports leave no gross rent for September
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pre_subsidy_rent: 4000}
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        fl_tca_tenant_rent:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 500
+          2026-08: 500
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    fl_tca_payment_standard: {2026-08: 241, 2026-09: 158}
+    fl_tca: 2560  # 8 * 241 + 4 * 158
+
+- name: A January report exhausts only the first family's rent
+  period: 2026
+  input:
+    people:
+      a: {age: 30, pre_subsidy_rent: 1200}
+      child_a: {age: 8}
+      b: {age: 30, pre_subsidy_rent: 1200}
+      child_b: {age: 8}
+    tax_units:
+      a: {members: [a, child_a]}
+      b: {members: [b, child_b]}
+    spm_units:
+      a: {members: [a, child_a], fl_tca_tenant_rent: {2026-01: 1200}}
+      b: {members: [b, child_b]}
+    households:
+      a: {members: [a, child_a], state_code: FL}
+      b: {members: [b, child_b], state_code: FL}
+  output:
+    fl_tca_payment_standard: {2026-01: [241, 241], 2026-02: [158, 241]}
+    fl_tca: [1979, 2892]  # 241 + 11 * 158 and 12 * 241
+
+- name: A January report exhausts only the second family's rent
+  period: 2026
+  input:
+    people:
+      a: {age: 30, pre_subsidy_rent: 1200}
+      child_a: {age: 8}
+      b: {age: 30, pre_subsidy_rent: 1200}
+      child_b: {age: 8}
+    tax_units:
+      a: {members: [a, child_a]}
+      b: {members: [b, child_b]}
+    spm_units:
+      a: {members: [a, child_a]}
+      b: {members: [b, child_b], fl_tca_tenant_rent: {2026-01: 1200}}
+    households:
+      a: {members: [a, child_a], state_code: FL}
+      b: {members: [b, child_b], state_code: FL}
+  output:
+    fl_tca_payment_standard: {2026-01: [241, 241], 2026-02: [241, 158]}
+    fl_tca: [2892, 1979]
+
+- name: Gross rent remaining after January at the rounding and shelter thresholds
+  period: 2026
+  input:
+    people:
+      a: {age: 30, pre_subsidy_rent: 1300}
+      ca: {age: 8}
+      b: {age: 30, pre_subsidy_rent: 14400}
+      cb: {age: 8}
+      c: {age: 30, pre_subsidy_rent: 1750}
+      cc: {age: 8}
+      d: {age: 30, pre_subsidy_rent: 1750.11}
+      cd: {age: 8}
+      e: {age: 30, pre_subsidy_rent: 1200.01}
+      ce: {age: 8}
+      f: {age: 30, pre_subsidy_rent: 1200.02}
+      cf: {age: 8}
+    tax_units:
+      a: {members: [a, ca]}
+      b: {members: [b, cb]}
+      c: {members: [c, cc]}
+      d: {members: [d, cd]}
+      e: {members: [e, ce]}
+      f: {members: [f, cf]}
+    spm_units:
+      a: {members: [a, ca], fl_tca_tenant_rent: {2026-01: 1200}}
+      b: {members: [b, cb], fl_tca_tenant_rent: {2026-01: 1200}}
+      c: {members: [c, cc], fl_tca_tenant_rent: {2026-01: 1200}}
+      d: {members: [d, cd], fl_tca_tenant_rent: {2026-01: 1200}}
+      e: {members: [e, ce], fl_tca_tenant_rent: {2026-01: 1200}}
+      f: {members: [f, cf], fl_tca_tenant_rent: {2026-01: 1200}}
+    households:
+      a: {members: [a, ca], state_code: FL}
+      b: {members: [b, cb], state_code: FL}
+      c: {members: [c, cc], state_code: FL}
+      d: {members: [d, cd], state_code: FL}
+      e: {members: [e, ce], state_code: FL}
+      f: {members: [f, cf], state_code: FL}
+  output:
+    # $100/11, $1200, $50, $50.01, rounding residue, and positive rent.
+    fl_tca_payment_standard:
+      2026-01: [241, 241, 241, 241, 241, 241]
+      2026-02: [205, 241, 205, 241, 158, 205]
+    fl_tca: [2496, 2892, 2496, 2892, 1979, 2496]
+
+- name: A gross rent cap cannot raise rent or replace a lower subsidized amount
+  period: 2026
+  input:
+    people:
+      a: {age: 30, pre_subsidy_rent: 600}
+      ca: {age: 8}
+      b: {age: 30, pre_subsidy_rent: 14400}
+      cb: {age: 8}
+      c: {age: 30, pre_subsidy_rent: 1200}
+      cc: {age: 8}
+      d: {age: 30, pre_subsidy_rent: 1200}
+      cd: {age: 8}
+    tax_units:
+      a: {members: [a, ca]}
+      b: {members: [b, cb]}
+      c: {members: [c, cc]}
+      d: {members: [d, cd]}
+    spm_units:
+      a: {members: [a, ca], fl_tca_tenant_rent: {2026-01: 0}}
+      b:
+        members: [b, cb]
+        fl_tca_tenant_rent:
+          2026-01: 300
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+      c:
+        members: [c, cc]
+        fl_tca_tenant_rent: {2026-01: 320}
+        fl_tca_housing_subsidy: {2026-05: 50}
+      d: {members: [d, cd], fl_tca_tenant_rent: -1}
+    households:
+      a: {members: [a, ca], state_code: FL}
+      b: {members: [b, cb], state_code: FL}
+      c: {members: [c, cc], state_code: FL}
+      d: {members: [d, cd], state_code: FL}
+  output:
+    # A keeps $50 after January. C owes min($100 - $50, $880 / 11) in May.
+    fl_tca_payment_standard:
+      2026-01: [158, 241, 241, 241]
+      2026-05: [205, 241, 205, 241]
+      2026-07: [205, 241, 241, 241]
+    fl_tca: [2413, 2892, 2856, 2892]
+
+- name: Linked units combine the capped rent with the other unit's rent
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, pre_subsidy_rent: 1200}
+      child: {age: 8, person_id: 2, parent_1_id: 1, pre_subsidy_rent: 300}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      a: {members: [child]}
+      b: {members: [parent], fl_tca_tenant_rent: {2026-01: 1200, 2026-02: 0}}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # The child's $25 a month still counts after the parent's rent runs out.
+    fl_tca_payment_standard:
+      2026-01: [241, 0]
+      2026-03: [205, 0]
+    fl_tca: [2496, 0]
