@@ -8,7 +8,9 @@ class nv_tanf_demographic_eligible(Variable):
     documentation = (
         "Under A-322, pregnancy alone qualifies the unit only in months "
         "for which current_pregnancy_month is reported as six or more. "
-        "Without an entry for the month, pregnancy alone does not qualify."
+        "Without any entry, pregnancy alone does not qualify. Enter every "
+        "month, with zero after the birth: a month left blank can take over "
+        "the entry of the month before."
     )
     definition_period = MONTH
     reference = (

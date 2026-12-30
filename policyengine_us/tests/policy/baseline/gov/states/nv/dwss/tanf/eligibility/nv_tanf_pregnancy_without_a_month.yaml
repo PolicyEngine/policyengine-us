@@ -5,7 +5,7 @@
     age: 25
     is_pregnant: true
   output:
-    # A-322 gives 0 qualifying months x $254.
+    # No month of six or more is entered, so 0 months x $254.
     nv_tanf: 0
 
 - name: A June delivery with pregnancy months reported
