@@ -16,15 +16,13 @@ class wi_ssp_regular(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wi.dhs.ssp
         eligible = person("wi_ssp_eligible", period)
-        eligible_couple = (
-            _ssi_couple_total(person, period.this_year, eligible.astype(int)) == 2
-        )
+        eligible_couple = _ssi_couple_total(person, period, eligible.astype(int)) == 2
         # The one-eligible-spouse rate requires an SSI-ineligible spouse. A spouse
         # who is SSI-eligible but excluded from the state payment leaves the
         # recipient on the individual rate.
         ineligible_spouse = person("is_ssi_ineligible_spouse", period.this_year)
         has_ineligible_spouse = (
-            _ssi_couple_total(person, period.this_year, ineligible_spouse.astype(int))
+            _ssi_couple_total(person, period, ineligible_spouse.astype(int))
             - ineligible_spouse
         ) > 0
         arrangement = person("ssi_federal_living_arrangement", period)
