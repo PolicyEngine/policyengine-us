@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 
 
 class base_part_a_premium(Variable):
@@ -21,11 +24,21 @@ class base_part_a_premium(Variable):
         quarters_covered = person("medicare_quarters_of_coverage", period)
 
         premium_free_part_a = person("is_premium_free_part_a", period)
-        quarters_above_reduced_premium_threshold = (
+        # 42 U.S.C. 1395i-2(d)(4)(B): own quarters (i), or those of a husband or
+        # wife (ii). The entries don't show the year of marriage that (ii) asks
+        # for. The default of 40 stands for "not entered", so a spouse with 40
+        # quarters changes nothing here. A spouse with that many can also make
+        # Part A free, which this formula doesn't decide.
+        spouse = _ssi_spouse_index(person, period)
+        spouse_quarters = where(spouse >= 0, quarters_covered[np.maximum(spouse, 0)], 0)
+        spouse_reduces_premium = (
+            spouse_quarters >= p.reduced_premium_quarters_threshold
+        ) & (spouse_quarters < p.premium_free_quarters_threshold)
+        pays_reduced_premium = (
             quarters_covered >= p.reduced_premium_quarters_threshold
-        )
+        ) | spouse_reduces_premium
         premium_amount = where(
-            quarters_above_reduced_premium_threshold,
+            pays_reduced_premium,
             p.reduced_premium,
             p.full_premium,
         )
