@@ -1,0 +1,1 @@
+Marin County General Relief now treats eligible applicants separately when an ineligible unmarried housemate has high pay or savings that can be attributed to them. In 2026, an applicant with no income or assets living with a housemate on SSI who has $1,000 in the bank can receive $2,322 instead of $0.
