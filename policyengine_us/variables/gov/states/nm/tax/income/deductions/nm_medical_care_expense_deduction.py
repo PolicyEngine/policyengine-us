@@ -83,7 +83,7 @@ class nm_medical_care_expense_deduction(Variable):
         payer = "tax_unit_dependent_paid_other_medical_expenses"
         noninsurance = own_care
         if has_input_for_period(tax_unit.simulation, payer, period):
-            # An explicit zero identifies filer-paid care. Keep the own-care
+            # An entered zero is read as care that the filers paid. Keep the own-care
             # ceiling on returns with no payer information. The federal
             # subtotal is already net of dependent payments, so apply this
             # as a separate ceiling, never a subtraction from that subtotal.
