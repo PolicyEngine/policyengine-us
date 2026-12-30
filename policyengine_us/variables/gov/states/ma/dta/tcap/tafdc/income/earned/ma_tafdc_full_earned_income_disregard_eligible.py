@@ -49,4 +49,5 @@ class ma_tafdc_full_earned_income_disregard_eligible(Variable):
         income_limit = unit_fpg * p.fpg_limit
         # 106 CMR 704.281(A): income that "does not exceed" 200% of the poverty
         # level qualifies, so the boundary is inclusive.
-        return gross_income <= income_limit
+        months = person("ma_tafdc_full_disregard_months", period)
+        return (gross_income <= income_limit) & (months != 0)

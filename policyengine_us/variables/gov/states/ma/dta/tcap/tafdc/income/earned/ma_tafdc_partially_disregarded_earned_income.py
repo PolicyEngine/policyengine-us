@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deductions.ma_tafdc_dependent_care_payer import (
+    care_payers,
+)
 
 
 class ma_tafdc_partially_disregarded_earned_income(Variable):
@@ -40,7 +43,7 @@ class ma_tafdc_partially_disregarded_earned_income(Variable):
         dependent_care_deduction = person.spm_unit(
             "ma_tafdc_dependent_care_deduction", period
         )
-        payer = person("ma_tafdc_dependent_care_payer", period)
+        payer = care_payers(person, period)
         payer_count = person.spm_unit.sum(payer)
         share = np.divide(
             payer.astype(float),
