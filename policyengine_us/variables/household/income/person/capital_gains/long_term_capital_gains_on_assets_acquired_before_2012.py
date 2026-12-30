@@ -8,8 +8,9 @@ class long_term_capital_gains_on_assets_acquired_before_2012(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "Net gain included in long_term_capital_gains from assets acquired "
-        "before January 1, 2012, or on an unknown date. For a gift or an "
+        "Net gain or loss included in long_term_capital_gains from assets "
+        "acquired before January 1, 2012, or on an unknown date. Enter a "
+        "net loss as a negative amount. For a gift or an "
         "inheritance, use the date the giver or deceased person bought the "
         "asset. A blank means none for that year."
     )
