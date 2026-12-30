@@ -1,6 +1,7 @@
 from policyengine_core.periods import instant
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.sd.dss.tanf.income.sd_tanf_countable_unearned_income import (
+    exempt_interest,
     income_of_members_and_parents,
 )
 from policyengine_us.variables.gov.states.sd.dss.tanf.sd_tanf_is_assistance_unit_member import (
@@ -50,10 +51,8 @@ def payment_income(spm_unit, period, parameters):
     unearned = annual_cents(
         person, period, sources.unearned, "tanf_gross_unearned_income"
     )
-    interest = cents(person("interest_income", period.this_year))
-    non_trust = cents(person("sd_tanf_non_trust_interest", period)) * MONTHS_IN_YEAR
     unearned = unearned - cents(person("child_support_received", period.this_year))
-    unearned = unearned - min_(max_(interest, 0), max_(non_trust, 0))
+    unearned = unearned - cents(exempt_interest(person, period) * MONTHS_IN_YEAR)
     income = income_of_members_and_parents(
         spm_unit, period, earned_counted + unearned * 100
     )

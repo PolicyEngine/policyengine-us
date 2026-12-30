@@ -1,0 +1,14 @@
+description: Kansas requires this many weekly work hours for a caretaker with a DCF-approved education or training plan under the Child Care Assistance Program.
+values:
+  # Coverage starts with the May 2026 example. Earlier editions are unverified.
+  2026-05-01: 15
+
+metadata:
+  unit: hour
+  period: year
+  label: Kansas CCAP minimum weekly hours with approved study
+  reference:
+    - title: KEESM 2820 — Child Care for Employed Persons Also Attending Approved Education/Training
+      href: https://content.dcf.ks.gov/ees/keesm/Current/keesm2810.htm
+    - title: KEESM 2835 — Education and Training
+      href: https://content.dcf.ks.gov/ees/keesm/Current/keesm2835.htm

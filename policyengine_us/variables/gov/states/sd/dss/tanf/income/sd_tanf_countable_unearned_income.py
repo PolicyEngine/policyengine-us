@@ -9,6 +9,23 @@ def unearned_income_without_support(person, period):
     )
 
 
+def exempt_interest(person, period):
+    # Interest from sources other than a trust doesn't count.
+    interest = person("interest_income", period.this_year).astype(np.float64)
+    cap = max_(interest, 0) / MONTHS_IN_YEAR
+    kept = np.clip(person("sd_tanf_non_trust_interest", period), 0, cap)
+    # Interest income is spread evenly over the year. Allocate only the
+    # excess over each monthly cap, in proportion to unused capacity.
+    excess = np.zeros_like(cap)
+    room = np.zeros_like(cap)
+    for month in period.this_year.get_subperiods(MONTH):
+        entry = max_(person("sd_tanf_non_trust_interest", month), 0)
+        excess += max_(entry - cap, 0)
+        room += max_(cap - entry, 0)
+    share = np.divide(excess, room, out=np.zeros_like(cap), where=room > 0)
+    return kept + (cap - kept) * min_(share, 1)
+
+
 def income_of_members_and_parents(spm_unit, period, income):
     person = spm_unit.members
     member = person("sd_tanf_is_assistance_unit_member", period)
@@ -46,12 +63,10 @@ class sd_tanf_countable_unearned_income(Variable):
 
     def formula_2009_12_21(spm_unit, period, parameters):
         person = spm_unit.members
-        interest = add(person, period, ["interest_income"])
-        non_trust_interest = person("sd_tanf_non_trust_interest", period)
-        exempt_interest = min_(max_(non_trust_interest, 0), max_(interest, 0))
-        income = unearned_income_without_support(person, period) - exempt_interest
-        # Support passed through to the assistance unit counts whoever at home has
-        # the entry, for example a grandmother who receives it for the child.
+        income = unearned_income_without_support(person, period)
+        income = income - exempt_interest(person, period)
+        # Enter support on the child or someone in the same SPM unit.
+        # Only that unit counts the payment.
         support_received = person("sd_tanf_child_support_received", period)
         return income_of_members_and_parents(spm_unit, period, income) + spm_unit.sum(
             max_(support_received, 0)
