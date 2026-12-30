@@ -1652,3 +1652,87 @@
     lacks_required_health_coverage: true
   output:
     individual_shared_responsibility_payment: 0
+
+- name: A December exception affects only the first worker
+  # 2.5% x ($50,000 - $12,000) = $950. Eleven months cost $950 x 11/12 = $870.83.
+  period: 2018
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first: {age: 40, employment_income_before_lsr: 50000, lacks_required_health_coverage: {2018: true, 2018-12: false}}
+      second: {age: 40, employment_income_before_lsr: 50000, lacks_required_health_coverage: {2018: true}}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first]}
+      b: {members: [second]}
+  output:
+    individual_shared_responsibility_payment: [870.83, 950]
+
+- name: A December exception affects only the second worker
+  # $950 for the full year and $950 x 11/12 = $870.83 for January through November.
+  period: 2018
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first: {age: 40, employment_income_before_lsr: 50000, lacks_required_health_coverage: {2018: true}}
+      second: {age: 40, employment_income_before_lsr: 50000, lacks_required_health_coverage: {2018: true, 2018-12: false}}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first]}
+      b: {members: [second]}
+  output:
+    individual_shared_responsibility_payment: [950, 870.83]
+
+- name: Shorter coverage entries decide only the months they cover
+  # December text and June each leave $950 x 11/12 = $870.83.
+  # June through August leave $950 x 9/12 = $712.50. Null leaves $950.
+  # The cap gives 11 x $283 = $3,113 or 1 x $283 = $283.
+  # June through August and July through September tie in July and August.
+  # July through September count, so $950 x 3/12 = $237.50.
+  period: 2018
+  absolute_error_margin: 0.005
+  input:
+    people:
+      text: {age: 40, employment_income_before_lsr: 50000, lacks_required_health_coverage: {2018: true, 2018-12: "false"}}
+      june: {age: 40, employment_income_before_lsr: 50000, lacks_required_health_coverage: {2018: true, 2018-06: false}}
+      summer: {age: 40, employment_income_before_lsr: 50000, lacks_required_health_coverage: {2018: true, month:2018-06:3: false}}
+      missing: {age: 40, employment_income_before_lsr: 50000, lacks_required_health_coverage: {2018: true, 2018-12: null}}
+      capped: {age: 40, employment_income_before_lsr: 200000, lacks_required_health_coverage: {2018: true, 2018-12: false}}
+      january: {age: 40, employment_income_before_lsr: 200000, lacks_required_health_coverage: {2018: false, 2018-01: true}}
+      tied: {age: 40, employment_income_before_lsr: 50000, lacks_required_health_coverage: {month:2018-06:3: false, month:2018-07:3: true}}
+    tax_units:
+      a: {members: [text]}
+      b: {members: [june]}
+      c: {members: [summer]}
+      d: {members: [missing]}
+      e: {members: [capped]}
+      f: {members: [january]}
+      g: {members: [tied]}
+    households:
+      a: {members: [text]}
+      b: {members: [june]}
+      c: {members: [summer]}
+      d: {members: [missing]}
+      e: {members: [capped]}
+      f: {members: [january]}
+      g: {members: [tied]}
+  output:
+    individual_shared_responsibility_payment: [870.83, 870.83, 712.50, 950, 3113, 283, 237.50]
+
+- name: December coverage reduces the first liable year's payment
+  # 1% x ($30,000 - $10,150) x 11/12 = $181.96.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 40, employment_income_before_lsr: 30000, lacks_required_health_coverage: {2014: true, 2014-12: false}}
+    tax_units:
+      unit: {members: [worker]}
+    households:
+      home: {members: [worker]}
+  output:
+    individual_shared_responsibility_payment: 181.96

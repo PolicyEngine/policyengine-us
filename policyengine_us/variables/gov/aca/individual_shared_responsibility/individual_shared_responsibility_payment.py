@@ -28,10 +28,17 @@ def coverage_gaps(person, period, months):
             for start, value in row.items():
                 if isinstance(value, (str, bytes)):
                     value = boolean_from_text(value)
-                if value:
-                    spans.append(parse_period(start))
+                if value is not None:
+                    spans.append((parse_period(start), value))
+            # The shortest entries covering each month decide, with any true entry breaking a tie.
             for month, gap in zip(months, gaps):
-                gap[i] = any(span.contains(month) for span in spans)
+                covering = [
+                    (span.size_in_days, value)
+                    for span, value in spans
+                    if span.contains(month)
+                ]
+                shortest = min((days for days, _ in covering), default=None)
+                gap[i] = any(value for days, value in covering if days == shortest)
     return gaps
 
 
