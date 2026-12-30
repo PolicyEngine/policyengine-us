@@ -18,4 +18,7 @@ class in_tanf_initial_gross_income_standard(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["in"].fssa.tanf.eligibility
         fpg = spm_unit("in_tanf_fpg", period)
-        return np.ceil(fpg * p.initial.gross_income.fpg_rate)
+        # Before the gross screen took effect its rate is infinite. Avoid
+        # multiplying that rate by zero for a unit with no participants.
+        rate = where(fpg > 0, p.initial.gross_income.fpg_rate, 0)
+        return np.ceil(fpg * rate)

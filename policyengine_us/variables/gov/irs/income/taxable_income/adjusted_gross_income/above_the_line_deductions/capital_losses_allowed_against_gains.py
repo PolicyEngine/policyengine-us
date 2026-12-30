@@ -40,7 +40,7 @@ class capital_losses_allowed_against_gains(Variable):
         person = tax_unit.members
         # A tax-unit dependent's capital gains and losses belong on the
         # dependent's own return, as in irs_gross_income.
-        not_dependent = ~person("is_tax_unit_dependent", period)
+        on_return = on_federal_return(person, period)
         # The capital gains irs_gross_income counts: each filer's net gain
         # from sales and exchanges, and capital gain distributions reported
         # without Schedule D. Capital gain distributions are long-term capital
@@ -51,7 +51,7 @@ class capital_losses_allowed_against_gains(Variable):
         for source in ["capital_gains", "non_sch_d_capital_gains"]:
             if source in sources:
                 gains += max_(0, person(source, period))
-        gains_in_gross_income = tax_unit.sum(not_dependent * gains)
+        gains_in_gross_income = tax_unit.sum(on_return * gains)
         # Losses from sales and exchanges are deductible while their gains
         # are in gross income (a reform can drop capital_gains from it).
         if "capital_gains" not in sources:
