@@ -1,0 +1,14 @@
+description: Montana excludes these deductions from the itemized deduction limitation on a single or joint return.
+values:
+  2017-01-01:
+    - mt_medical_expense_deduction_joint
+    - mt_federal_income_tax_deduction_unit
+    - mt_casualty_loss_deduction_joint
+    - mt_wagering_losses_deduction
+metadata:
+  label: Montana joint exclusions in addition to filer investment interest
+  unit: list
+  period: year
+  reference:
+    - title: Montana 2017 Form 2 instructions, Worksheet VI-IDL line 2
+      href: https://revenuefiles.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2017_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=50

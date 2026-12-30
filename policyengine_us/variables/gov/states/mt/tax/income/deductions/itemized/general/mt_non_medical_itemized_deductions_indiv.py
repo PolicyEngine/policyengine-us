@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.tax.income.deductions.itemized.general._limitation import (
+    limited_deductions,
+)
 
 
 class mt_non_medical_itemized_deductions_indiv(Variable):
@@ -55,4 +58,9 @@ class mt_non_medical_itemized_deductions_indiv(Variable):
                 "mt_federal_income_tax_deduction_indiv",
             ],
         )
-        return head_or_spouse * (interest_ded + charitable_deduction + other_deductions)
+        # Both the medical allocation candidates and the final separate
+        # columns use this subtotal. Worksheet VI-IDL excludes medical costs.
+        total = interest_ded + charitable_deduction + other_deductions
+        return head_or_spouse * limited_deductions(
+            person, period, parameters, total, separate=True
+        )

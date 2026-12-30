@@ -24,6 +24,7 @@ class mt_itemized_deductions_indiv(Variable):
     defined_for = "mt_married_filing_separately_on_same_return_eligible"
 
     def formula(person, period, parameters):
+        # Worksheet VI-IDL has already reduced the nonmedical subtotal.
         # The medical deduction is kept apart because the split of a
         # dependent's medical bills is chosen by comparing the couple's tax
         # with every other itemized deduction held fixed
