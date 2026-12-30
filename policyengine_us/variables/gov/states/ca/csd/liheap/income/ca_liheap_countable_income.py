@@ -39,4 +39,14 @@ class ca_liheap_countable_income(Variable):
             person("medicare_part_a_premium", period),
         )
         deductions = support_paid + medical_premiums + spm_unit.sum(part_a_premium)
+        if period.start.year >= 2022:
+            # The other premiums are a part of the premiums without Part B. Add
+            # what stands only there, unless the person entered a total.
+            without_part_b = person(
+                "health_insurance_premiums_without_medicare_part_b", period
+            )
+            other = person("other_health_insurance_premiums", period)
+            unlisted = max_(other - max_(without_part_b, 0), 0)
+            no_total = person("health_insurance_premiums", period) == 0
+            deductions = deductions + spm_unit.sum(unlisted * no_total)
         return max_(gross - deductions, 0)
