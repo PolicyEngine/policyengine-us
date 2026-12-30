@@ -28,7 +28,10 @@ class hi_ccap_is_family_unit_member(Variable):
         "another adult filing alone stays in the family as a possible second "
         "parent. From September 2021 this presumption excludes adults who "
         "name a caretaker in the unit as their parent and adults whom a "
-        "caretaker names as a parent. Everyone counts in "
+        "caretaker names as a parent. An adult whom a caretaker names "
+        "stays if another adult is a dependent on the caretaker's return, "
+        "or if the named adult is entered as a grandparent raising a "
+        "grandchild. Everyone counts in "
         "homes without minors. To override the "
         "result, enter a value for each person in the home. A lone false "
         "or all false leaves the calculated family in place. To exclude an "
@@ -77,8 +80,8 @@ def calculated_family(person, period, parameters):
     possible_parent = filer & ~settled
     if period.start.year >= 2021:
         possible_parent &= ~names_parent_in_unit(person, period, caretaker)
-        # A caretaker's own parent is the child's grandparent.
-        possible_parent &= ~named_as_parent_in_unit(person, period, caretaker & ~child)
+        # A caretaker's own parent is most often the child's grandparent.
+        possible_parent &= ~named_as_parent_in_unit(person, period, caretaker, child)
     # A home without a child has no family unit to narrow.
     return child | caretaker | possible_parent | ~spm_unit.any(child)
 
@@ -92,15 +95,23 @@ def names_parent_in_unit(person, year, candidates):
     )
 
 
-def named_as_parent_in_unit(person, year, candidates):
-    """Whether one of the candidates in this SPM unit names each person."""
+def named_as_parent_in_unit(person, year, candidates, child):
+    """Adults whom a candidate in this SPM unit names as a parent.
+
+    A candidate whose tax unit has an adult besides the head and spouse
+    doesn't count, because that adult may be the child's other parent. The
+    result leaves out a grandparent who raises the grandchild and so is a
+    caretaker.
+    """
     unit = person.spm_unit.reference_entity.members_entity_id
+    dependent = ~child & ~person("is_tax_unit_head_or_spouse", year)
+    candidates = candidates & ~child & ~person.tax_unit.any(dependent)
     first, second = co_resident_parent_indices(person, year)
     named = np.zeros(person.count, dtype=bool)
     for parent in (first, second):
         local = candidates & (parent >= 0) & (unit[parent] == unit)
         named[parent[local]] = True
-    return named
+    return named & ~person("is_grandparent_raising_grandchild", year)
 
 
 def family_entered(person, year):

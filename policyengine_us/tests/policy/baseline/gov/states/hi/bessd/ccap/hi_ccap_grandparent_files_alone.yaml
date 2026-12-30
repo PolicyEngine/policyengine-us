@@ -334,3 +334,176 @@
   output:
     hi_child_care_subsidies: [4512, 0, 4512]
     hi_ccap_family_size: [2, 3, 2]
+
+# The idle dependent may be the father ($0) or another relative
+# (12 x ($600 - 7% x $3,200) = $4,512). Keep the possible parent.
+- name: Adult dependent with no parent entries for the child
+  period: 2026
+  input: &with_adult
+    people: &four
+      <<: *people
+      adult: {age: 28, person_id: 14, tax_unit_role_input: DEPENDENT}
+    tax_units: &four_returns
+      family: {members: [mother, child, adult]}
+      separate: {members: [grandmother]}
+    marital_units: &singles
+      m: {members: [mother]}
+      g: {members: [grandmother]}
+      c: {members: [child]}
+      a: {members: [adult]}
+    spm_units:
+      unit: &four_unit {<<: *unit, members: [mother, grandmother, child, adult]}
+    households:
+      household: &four_home {<<: *household, members: [mother, grandmother, child, adult]}
+  output:
+    hi_child_care_subsidies: 0.0000
+
+# The child identifies the idle father, who fails the activity test.
+- name: Child names the dependent as the second parent
+  period: 2026
+  input:
+    <<: *with_adult
+    people:
+      <<: *four
+      child: {<<: *child, parent_1_id: 11, parent_2_id: 14}
+  output:
+    hi_child_care_subsidies: 0.0000
+
+# Both parents are identified. The other relative is outside the unit.
+# 12 x ($600 - 7% x $3,200) = $4,512.
+- name: Child names the mother and an absent parent
+  period: 2026
+  input:
+    <<: *with_adult
+    people:
+      <<: *four
+      child: {<<: *child, parent_1_id: 11, parent_2_id: 99}
+  output:
+    hi_child_care_subsidies: 4512.0000
+
+# With a blank second slot and an adult dependent, the idle grandmother
+# within 15 years of the mother's age still fails the activity test.
+- name: Mother names a grandmother aged 39 with an adult dependent present
+  period: 2026
+  input:
+    <<: *with_adult
+    people:
+      <<: *four
+      grandmother: {<<: *grandmother, age: 39}
+      child: {<<: *child, parent_1_id: 11}
+  output:
+    hi_child_care_subsidies: 0.0000
+
+# The pupil names both parents. The idle mother's two children are
+# the claimant and his sister, so the mother must pass the activity test.
+- name: Son claims his sister and his own 18-year-old child
+  period: 2026
+  input: &with_pupil
+    people:
+      son: &son {<<: *mother, age: 34, person_id: 1, parent_1_id: 2,
+        employment_income_before_lsr: 39_600, own_children_in_household: 1}
+      parent: &parent {<<: *grandmother, age: 50, person_id: 2, own_children_in_household: 2}
+      sister: {<<: *child, person_id: 3, parent_1_id: 99}
+      pupil: {age: 18, person_id: 4, tax_unit_role_input: DEPENDENT,
+        is_in_k12_school: true, parent_1_id: 1, parent_2_id: 98}
+    tax_units:
+      family: {members: [son, sister, pupil]}
+      separate: {members: [parent]}
+    marital_units:
+      s: {members: [son]}
+      p: {members: [parent]}
+      d: {members: [sister]}
+      k: {members: [pupil]}
+    families:
+      family: {members: [son, parent, sister, pupil]}
+    spm_units:
+      unit: {<<: *unit, members: [son, parent, sister, pupil]}
+    households:
+      household: {<<: *household, members: [son, parent, sister, pupil]}
+  output:
+    hi_child_care_subsidies: 0.0000
+
+# The idle mother prevents payment before and after September.
+- name: Son claims his sister and his own 18-year-old child in 2021
+  period: 2021
+  input: *with_pupil
+  output:
+    hi_child_care_subsidies: 0.0000
+
+# HAR 17-798.3-2 and -9(b)(3). The grandmother raising the child
+# is responsible for care and has no qualifying activity.
+- name: Grandmother raises the child of two absent parents
+  period: 2026
+  input: &raising
+    <<: *home
+    people: &carers
+      mother: {<<: *son, own_children_in_household: 0}
+      grandmother: &carer {<<: *parent, own_children_in_household: 1,
+        is_grandparent_raising_grandchild: true}
+      child: {<<: *child, person_id: 3, parent_1_id: 98, parent_2_id: 99}
+  output:
+    hi_child_care_subsidies: 0.0000
+
+# Only the claimant is responsible. 12 x ($600 - 7% x $3,300) = $4,428.
+- name: Grandmother does not raise the child of two absent parents
+  period: 2026
+  input:
+    <<: *raising
+    people:
+      <<: *carers
+      grandmother: {<<: *carer, is_grandparent_raising_grandchild: false}
+  output:
+    hi_child_care_subsidies: 4428.0000
+
+# The possible idle parent blocks only the first home. The second gets 12 x $376.
+- name: Adult dependent before a family without one
+  period: 2026
+  input:
+    people:
+      <<: *four
+      m2: &linked {<<: *m2, parent_1_id: 22}
+      g2: *g2
+      c2: *c2
+    tax_units:
+      <<: *four_returns
+      family2: {members: [m2, c2]}
+      separate2: {members: [g2]}
+    marital_units:
+      <<: *singles
+      mm: {members: [m2]}
+      gg: {members: [g2]}
+      cc: {members: [c2]}
+    spm_units: {unit: *four_unit, unit2: *unit2}
+    households: {household: *four_home, home2: *home2}
+  output:
+    hi_child_care_subsidies: [0.0000, 4512.0000]
+
+# Reverse the homes. The first gets 12 x $376, the second fails activity.
+- name: Adult dependent after a family without one
+  period: 2026
+  input:
+    people:
+      m2: *linked
+      g2: *g2
+      c2: *c2
+      mother: *mother
+      grandmother: *grandmother
+      child: *child
+      adult: {age: 28, person_id: 14, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family2: {members: [m2, c2]}
+      separate2: {members: [g2]}
+      family: {members: [mother, child, adult]}
+      separate: {members: [grandmother]}
+    marital_units:
+      mm: {members: [m2]}
+      gg: {members: [g2]}
+      cc: {members: [c2]}
+      m: {members: [mother]}
+      g: {members: [grandmother]}
+      c: {members: [child]}
+      a: {members: [adult]}
+    spm_units: {unit2: *unit2, unit: *four_unit}
+    households: {home2: *home2, household: *four_home}
+  output:
+    hi_child_care_subsidies: [4512.0000, 0.0000]

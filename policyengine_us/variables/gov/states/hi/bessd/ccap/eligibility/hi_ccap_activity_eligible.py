@@ -68,7 +68,7 @@ def activity_caretakers(spm_unit, year, parameters):
         & ~entered
         & similar_age
         & ~names_parent_in_unit(person, year, caretakers)
-        & ~named_as_parent_in_unit(person, year, caretakers)
+        & ~named_as_parent_in_unit(person, year, caretakers, child)
     )
     return caretakers | (possible_parent & spm_unit.project(unsettled))
 
