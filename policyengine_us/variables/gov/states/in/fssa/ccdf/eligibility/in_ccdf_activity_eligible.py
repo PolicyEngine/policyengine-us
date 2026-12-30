@@ -1,4 +1,11 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
+
+# Indiana's package name is a Python keyword.
+family_roles = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.ccdf.eligibility.in_ccdf_is_outside_family"
+).family_roles
 
 
 class in_ccdf_activity_eligible(Variable):
@@ -16,7 +23,8 @@ class in_ccdf_activity_eligible(Variable):
         # need. There is no minimum number of working hours required.
         person = spm_unit.members
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        _, applicant = family_roles(person, period)
+        outside = person("in_ccdf_is_outside_family", period)
+        required = (is_head_or_spouse | applicant) & ~outside
         in_eligible_activity = person("in_ccdf_parent_in_eligible_activity", period)
-        has_head_or_spouse = spm_unit.sum(is_head_or_spouse) >= 1
-        all_covered = spm_unit.sum(is_head_or_spouse & ~in_eligible_activity) == 0
-        return has_head_or_spouse & all_covered
+        return spm_unit.any(required) & ~spm_unit.any(required & ~in_eligible_activity)

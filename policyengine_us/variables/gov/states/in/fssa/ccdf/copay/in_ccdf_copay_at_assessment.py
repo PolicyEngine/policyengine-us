@@ -49,7 +49,7 @@ class in_ccdf_copay_at_assessment(Variable):
     def formula_2026_04_05(spm_unit, period, parameters):
         p = parameters(period).gov.states["in"].fssa.ccdf.copay
         countable_income = max_(spm_unit("in_ccdf_countable_income", period), 0)
-        family_size = spm_unit("spm_unit_size", period.this_year)
+        family_size = spm_unit("in_ccdf_family_size", period)
         band_starts = np.asarray(p.monthly_band_starts, dtype=float)
         row = min_(max_(family_size, 1), len(band_starts)) - 1
         band = (countable_income[:, None] >= band_starts[row]).sum(axis=1) - 1

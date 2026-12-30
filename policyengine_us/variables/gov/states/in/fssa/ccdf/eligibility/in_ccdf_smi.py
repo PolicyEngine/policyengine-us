@@ -23,7 +23,7 @@ class in_ccdf_smi(Variable):
         # also selects the table.
         p = parameters(period).gov.states["in"].fssa.ccdf.income
         guideline_year = period.start.year - int(p.fpg_year_lag)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("in_ccdf_family_size", period)
         state = spm_unit.household("state_code_str", period.this_year)
         annual_smi = smi(size, state, f"{guideline_year - 1}-10-01", parameters)
         return annual_smi / MONTHS_IN_YEAR
