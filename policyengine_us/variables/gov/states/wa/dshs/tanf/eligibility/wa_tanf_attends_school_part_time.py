@@ -9,8 +9,11 @@ class wa_tanf_attends_school_part_time(Variable):
         "Enter true for a student of 18 to 20 in secondary school, or in training at "
         "the same level, whom the school doesn't count as a full-time student. "
         "Without this entry, an 18-year-old in secondary school counts as a child. "
-        "With it, the student and the student's income no longer count next to a "
-        "younger child. "
+        "With it, the student usually leaves the unit next to a younger child. "
+        "The student's wages still count for the gross limit. As described in "
+        "wa_tanf_assistance_unit_size, the student still counts next to support "
+        "paid, care costs before approval, or somebody else who may be outside "
+        "the unit. "
         "A false is_full_time_student doesn't change that: once it is entered for "
         "one person in a run, everybody without an entry reads false."
     )

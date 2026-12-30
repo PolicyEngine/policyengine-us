@@ -14,7 +14,10 @@ class mt_military_retirement_wage_income_adjustment(Variable):
         "nonpassive partnership and S corporation, and Schedule F income, "
         "each at least zero, to reach the return's Montana source wage "
         "income. Enter a negative amount for work done outside Montana or a "
-        "passive business or farm. Enter a positive amount for a Montana "
+        "passive business or farm. For part-year residents, Form WMRE lines "
+        "2 to 5 count only resident earnings. Also subtract pre-move earnings, "
+        "including work in Montana, without subtracting any earnings twice. "
+        "Enter a positive amount for a Montana "
         "rental business that is not passive, or to undo a loss from outside "
         "Montana. An entry applies only to its own tax year."
     )

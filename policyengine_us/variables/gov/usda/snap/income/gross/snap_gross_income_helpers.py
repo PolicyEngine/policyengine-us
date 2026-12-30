@@ -1,6 +1,7 @@
 from typing import NamedTuple
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.tanf.non_cash.tanf_non_cash_fpg import (
     tanf_non_cash_fpg_amounts,
 )
@@ -22,6 +23,7 @@ from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income import 
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income_person import (
     excludes_account_interest,
+    monthly_unemployment,
 )
 
 
@@ -117,7 +119,13 @@ def yearly_gross_test_income(spm_unit, period, parameters, share):
     p = parameters(period).gov.usda.snap.income
 
     def yearly(population, name):
+        if name == "total_unemployment_compensation":
+            return monthly_unemployment(population, period) * MONTHS_IN_YEAR
         amount = population(name, period).astype(np.float64)
+        if has_input_for_period(population.simulation, name, period):
+            return np.round(amount, 2) * MONTHS_IN_YEAR
+        if has_input_for_period(population.simulation, name, period.this_year):
+            return np.round(population(name, period.this_year).astype(np.float64), 2)
         rounded = np.round(amount * MONTHS_IN_YEAR, 2)
         # Recover the first annual cent that reproduces the stored monthly value.
         candidates = (rounded, rounded + 0.01, rounded - 0.01)
