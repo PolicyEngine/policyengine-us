@@ -1,0 +1,109 @@
+# 42 CFR 435.4, caretaker relative paragraphs (1) and (3).
+- name: Only the related foster child counts in Missouri, with no automatic sibling
+    inference.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 50
+        is_tax_unit_dependent: false
+        is_in_foster_care: false
+        medicaid_kinship_foster_child: false
+        is_tax_unit_head: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+        medicaid_kinship_foster_child: true
+      sibling:
+        age: 9
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+        medicaid_kinship_foster_child: false
+    tax_units:
+      unit:
+        members:
+        - caretaker
+        - child
+        - sibling
+    households:
+      home:
+        members:
+        - caretaker
+        - child
+        - sibling
+        state_code: MO
+  output:
+    is_child_of_medicaid_caretaker:
+    - false
+    - true
+    - false
+    is_parent_for_medicaid_nfc:
+    - true
+    - false
+    - false
+- name: A Missouri grandparent raising one dependent can qualify through a foster
+    grandchild.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_dependent: false
+        is_grandparent_raising_grandchild: true
+        is_in_foster_care: false
+      child:
+        age: 8
+        is_tax_unit_head: false
+        is_tax_unit_dependent: true
+        is_grandparent_raising_grandchild: false
+        is_in_foster_care: true
+    tax_units:
+      unit:
+        members:
+        - caretaker
+        - child
+    households:
+      home:
+        members:
+        - caretaker
+        - child
+        state_code: MO
+  output:
+    is_child_of_medicaid_caretaker:
+    - false
+    - true
+    is_parent_for_medicaid_nfc:
+    - true
+    - false
+- name: New Jersey counts a nonrelative foster caretaker under its state option.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 40
+        is_tax_unit_dependent: false
+        is_in_foster_care: false
+        medicaid_kinship_foster_child: false
+        is_tax_unit_head: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+        medicaid_kinship_foster_child: false
+    tax_units:
+      unit:
+        members:
+        - caretaker
+        - child
+    households:
+      home:
+        members:
+        - caretaker
+        - child
+        state_code: NJ
+  output:
+    is_child_of_medicaid_caretaker:
+    - false
+    - true
