@@ -1,4 +1,4 @@
-description: New York deducts work-related dependent care costs up to this monthly amount per dependent by age under the Medicaid Excess Income Program.
+description: New York deducts work-related dependent care costs up to this monthly amount per dependent by age for a payer working full time throughout the month under the Medicaid Excess Income Program.
 metadata:
   type: single_amount
   threshold_unit: year
