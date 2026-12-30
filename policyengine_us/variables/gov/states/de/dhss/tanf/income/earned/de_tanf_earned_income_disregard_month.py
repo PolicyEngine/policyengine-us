@@ -32,21 +32,28 @@ def _entry_masks(population, name, period):
         year = period.start.year
         annual.append(values.get(str(year), values.get(year)) is not None)
     # Axes repeat the original block of households in input order.
-    return np.resize(monthly, population.count), np.resize(annual, population.count)
+    return (
+        np.resize(monthly, population.count),
+        np.resize(annual, population.count),
+        bool(rows) or name in source,
+    )
 
 
 def received_tanf(spm_unit, period):
     enrolled = spm_unit("is_tanf_enrolled", period)
     reported = spm_unit("receives_tanf", period)
-    monthly, annual = _entry_masks(spm_unit, "is_tanf_enrolled", period)
+    monthly, annual, _ = _entry_masks(spm_unit, "is_tanf_enrolled", period)
     # Without row provenance a stored false may be another family's padding.
     return enrolled | (reported & ~(monthly | annual))
 
 
 def _record(person, month):
-    monthly, annual = _entry_masks(person, CYCLE, month)
+    monthly, annual, has_entries = _entry_masks(person, CYCLE, month)
     value = person(CYCLE, month)
-    return where(annual & ~monthly & (month.start.month != 1), 0, value)
+    if not has_entries:
+        return value
+    # Core gives monthly inputs priority over annual values in the same month.
+    return where(monthly | (annual & (month.start.month == 1)), value, 0)
 
 
 def advance_entered_month(person, month, value, parameters):
@@ -91,7 +98,8 @@ class de_tanf_earned_income_disregard_month(Variable):
         "5 to 12 allow only the flat disregard. Month 13 means exhausted. "
         "Uses recorded monthly TANF receipt since July 2010, wages and "
         "suspensions. A positive entry sets this earner's cycle month "
-        "(annual entries start in January). With receipt history, later "
+        "only for the month supplied. Annual entries apply in January only. "
+        "Without original inputs, stored values are used. With receipt history, later "
         "events advance the cycle across years. Without history an entry "
         "advances through December. Supply monthly wages for uneven pay. "
         "Without a record or receipt history, zero allows both disregards. "
