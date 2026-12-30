@@ -1,0 +1,14 @@
+description: Iowa caps the subtraction for attorney loan repayment assistance at this amount per tax year.
+values:
+  2026-01-01: 10_000
+metadata:
+  label: Iowa attorney loan repayment assistance subtraction cap
+  period: year
+  unit: currency-USD
+  reference:
+  - title: 2026 Iowa Acts, chapter 1192 (HF 2770), section 22
+    href: https://www.legis.iowa.gov/docs/acts/2026/CH1192.pdf#page=11
+  - title: Iowa Code 422.7(48) (2027)
+    href: https://www.legis.iowa.gov/docs/code/2027/422.7.pdf#page=13
+  - title: 2026 IA 1040 Expanded Instructions, Schedule 1, line 19, code qq
+    href: https://revenue.iowa.gov/media/4687/download?inline#page=75

@@ -221,3 +221,53 @@
     # Head: 20,000 x 0.33 = 6,600. Spouse: 15,000. Dependent left out.
     ia_capital_gains_deduction: [6_600, 15_000, 5_000]
     ia_subtractions_consolidated: 21_600
+
+- name: FirstHome Iowa and attorney loan repayment subtractions reach Iowa subtractions in 2026.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        ia_firsthome_iowa_contributions: 6_000
+        ia_firsthome_iowa_beneficiaries: 1
+      spouse:
+        age: 40
+        ia_firsthome_iowa_earnings: 200
+        ia_attorney_loan_repayment_assistance: 10_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        ia_firsthome_iowa_earnings: 300
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: IA
+  output:
+    # Head: min(6,000, 5,500) = 5,500. Spouse: 200 + min(10,000, 10,000)
+    # = 10,200. The dependent's 300 is on the dependent's own return.
+    # 5,500 + 10,200 = 15,700
+    ia_subtractions_consolidated: 15_700
+
+- name: FirstHome Iowa and attorney loan repayment subtractions do not apply before 2026.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        ia_firsthome_iowa_contributions: 6_000
+        ia_firsthome_iowa_beneficiaries: 1
+        ia_attorney_loan_repayment_assistance: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    ia_subtractions_consolidated: 0

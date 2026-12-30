@@ -1,0 +1,18 @@
+description: Iowa caps the FirstHome Iowa account contribution subtraction at this amount per beneficiary for each participant.
+values:
+  # 2026 Iowa Acts ch. 1115, sec. 43: the subtraction applies to
+  # contributions made on or after July 1, 2026. Iowa Code 12L.3(1) indexes
+  # the amount to the consumer price index after 2026; the 2027 value is not
+  # yet published.
+  2026-01-01: 5_500
+metadata:
+  label: Iowa FirstHome Iowa contribution subtraction cap per beneficiary
+  period: year
+  unit: currency-USD
+  reference:
+  - title: "2026 Iowa Acts, chapter 1115 (SF 2472), section 27, Iowa Code 12L.3(1) #page 6-7"
+    href: https://www.legis.iowa.gov/docs/acts/2026/CH1115.pdf#page=6
+  - title: Iowa Code 422.7(46)-(47) (2027)
+    href: https://www.legis.iowa.gov/docs/code/2027/422.7.pdf#page=13
+  - title: 2026 IA 1040 Expanded Instructions, Schedule 1, line 19, code j
+    href: https://revenue.iowa.gov/media/4687/download?inline#page=72

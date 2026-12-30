@@ -28,3 +28,18 @@
   output:
     # Schedule 1 line 16: 20,000 x 100% = 20,000. 50,000 - 20,000 = 30,000.
     ia_taxable_income_consolidated: 30_000
+
+- name: FirstHome Iowa and attorney loan repayment modifications change Iowa taxable income in 2026.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    taxable_income: 50_000
+    ia_firsthome_iowa_contributions: 5_500
+    ia_firsthome_iowa_beneficiaries: 1
+    ia_firsthome_iowa_nonqualified_withdrawals: 1_000
+    ia_attorney_loan_repayment_assistance: 4_000
+    state_code: IA
+  output:
+    # Additions: 1,000. Subtractions: 5,500 + 4,000 = 9,500.
+    # 50,000 + 1,000 - 9,500 = 41,500
+    ia_taxable_income_consolidated: 41_500

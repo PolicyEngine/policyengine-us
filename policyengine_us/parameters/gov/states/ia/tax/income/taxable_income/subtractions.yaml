@@ -24,6 +24,26 @@ values:
     - ia_disability_income_exclusion
     # Schedule 1, line 11, column B, and line 19
     - ia_other_subtractions
+  2026-01-01:
+    - us_govt_interest
+    - military_retirement_income
+    - taxable_social_security
+    - military_service_income
+    - ia_pension_exclusion
+    # Schedule 1, line 15
+    - ia_health_insurance_deduction
+    # Schedule 1, line 16
+    - ia_capital_gains_deduction
+    # Schedule 1, line 14
+    - ia_529_plan_subtraction
+    # Schedule 1 line 19b, code h (IA 2440)
+    - ia_disability_income_exclusion
+    # Schedule 1, line 19, code j (FirstHome Iowa part)
+    - ia_firsthome_iowa_subtraction
+    # Schedule 1, line 19, code qq, net of line 11, code bb
+    - ia_attorney_loan_repayment_subtraction
+    # Schedule 1, line 11, column B, and line 19
+    - ia_other_subtractions
 
 metadata:
   unit: list
@@ -40,3 +60,5 @@ metadata:
     href: https://revenue.iowa.gov/media/4152/download?inline#page=61
   - title: 2025 IA 1040 Expanded Instructions, Schedule 1, line 16
     href: https://revenue.iowa.gov/media/4435/download?inline=#page=74
+  - title: "2026 IA 1040 Expanded Instructions, Schedule 1, line 19, codes j and qq #page 72-75"
+    href: https://revenue.iowa.gov/media/4687/download?inline#page=72

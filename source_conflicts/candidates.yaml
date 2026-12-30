@@ -8000,7 +8000,7 @@ candidates:
   program: income-tax
   years:
     from: 2021
-    to: 2025
+    to: 2026
     type: tax
   question: Does a claimed filer's low-income exemption depend on the claimant's income, or on the instructions'
     $5,000 dependent test and Iowa-return claim?
@@ -8011,6 +8011,12 @@ candidates:
   - kind: instructions
     citation: 2022 IA 1040 instructions, p.37
     url: https://revenue.iowa.gov/media/2721/download?inline#page=37
+  - kind: instructions
+    citation: 2026 IA 1040 Expanded Instructions, p.10, filing status 1, item b
+    url: https://revenue.iowa.gov/media/4687/download?inline#page=10
+  - kind: worksheet
+    citation: 2026 Iowa Income Tax Reduction Worksheet (41-146)
+    url: https://revenue.iowa.gov/media/4649/download?inline#page=1
   readings:
     statute: A claimant below the statutory income limit does not trigger the dependent exclusion.
     other: The dependent test denies exemption when the filer's income reaches $5,000.
@@ -8028,7 +8034,43 @@ candidates:
   note: Ruled statute-first in October 2026; verify each year's text, because the supplied statutory URL is for
     2026. ia_is_tax_exempt, and ia_reduced_tax for the single-filer tax reduction, apply the subsection's test
     through ia_claimed_filer_income_disqualified, which reads an actual claim and the claiming person's net income
-    and filing status (inputs that default to no disqualification), with no Iowa-return restriction.
+    and filing status (inputs that default to no disqualification), with no Iowa-return restriction. Extended
+    to 2026 in December 2026. The 2026 IA 1040 Expanded Instructions (p.10, filing status 1, item b) again
+    deny the exemption to a filer claimed on another person's Iowa return whose income is $5,000 or more, and
+    the 2026 Income Tax Reduction Worksheet again limits itself to single filers not claimed on another
+    person's Iowa return. The model keeps the statute-first ruling.
+- id: us-ia:attorney-loan-repayment-federal-deduction-order
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: When attorney loan repayment assistance was also deducted as federal student loan interest, is the
+    $10,000 cap applied after removing the federally deducted part, or before it, with that part added back
+    separately?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.7(48)(a)-(b) (2026 Iowa Acts ch. 1192, sec. 22)
+    url: https://www.legis.iowa.gov/docs/code/2027/422.7.pdf#page=13
+  - kind: instructions
+    citation: 2026 IA 1040 Expanded Instructions, Schedule 1, line 19, code qq (p.75) and line 11, code bb (p.67)
+    url: https://revenue.iowa.gov/media/4687/download?inline#page=75
+  readings:
+    statute: Paragraph b recomputes the paragraph a subtraction "by not subtracting any amount of income resulting
+      from the loan repayment assistance" that was also deducted under IRC 221, so the $10,000 cap applies to the
+      assistance net of the federally deducted part.
+    other: The instructions subtract up to $10,000 of assistance on line 19, code qq and add back on line 11, code
+      bb "any loan repayment assistance deducted on the federal return", so the cap applies before the add-back.
+  example: An attorney with $12,000 of assistance in 2026, $2,500 of it deducted as federal student loan interest,
+    subtracts min($12,000 - $2,500, $10,000) = $9,500 under the statute and $10,000 - $2,500 = $7,500 under the
+    instructions. The readings agree whenever the assistance is $10,000 or less, the most Iowa Code 256.232(5)
+    pays in a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/subtractions/ia_attorney_loan_repayment_subtraction.py
+  state: unreviewed
+  note: The model reads the federally deducted part as the lesser of the assistance and the person's federal
+    student loan interest deduction, since its inputs do not show which interest the assistance paid.
 - id: us-ia:rcf-maximum-per-diem-rate
   program: ssi-state-supplement
   years:
