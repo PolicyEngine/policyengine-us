@@ -117,9 +117,9 @@
   period: 2026
   input:
     <<: *home
-    people: {<<: *family, daughter: {<<: *daughter, il_isbe_reported_age_at_first_birth: 20}}
+    people: {<<: *family, daughter: {<<: *daughter, age: 22, il_isbe_reported_age_at_first_birth: 20}}
   output:
-    # Reported 20 overrides 18 - 3 = 15, leaving 25 points.
+    # Reported 20 overrides 22 - 3 = 19, leaving 25 points.
     il_pfae: [0, 0, 0]
 
 - name: Both named parents live elsewhere
@@ -222,15 +222,15 @@
     # 1 of 1 establishes a birth at 15 for 50 points. 1 of 2 leaves 25.
     il_pfae: [0, 0, 8500, 0, 0, 0, 0]
 
-- name: A young mother's preschool sibling shares the unit factor
+- name: A young mother's preschool sibling gets no points for her first birth
   period: 2026
   input:
     <<: *crowded
     people: {<<: *relatives, daughter: *young}
   output:
-    # 15 - 3 = 12 qualifies and 15 - 5 = 10 excludes the sibling from
-    # the count. The model gives both children the unit's 25 + 25 points.
-    il_pfae: [0, 0, 8500, 8500]
+    # 15 - 3 = 12 gives her child 25 + 25 points. 15 - 5 = 10 rules her
+    # out as the sibling's parent, which leaves 25.
+    il_pfae: [0, 0, 8500, 0]
 
 - name: A stepchild without a reported birth age looks like an own child
   period: 2026
