@@ -1,0 +1,1 @@
+South Carolina’s $175 low-income energy supplement now uses each program year’s income test, up to 100% of the poverty guideline in 2023 and 70% of the income limit in 2024, instead of the 2026 threshold of 30% of the income limit. A single person earning $16,000 in 2024 who qualifies for both heating and cooling now receives $750 a year instead of $400.
