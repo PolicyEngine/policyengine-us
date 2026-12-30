@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class self_employment_income(Variable):
     value_type = float
     entity = Person
-    label = "self-employment income"
+    label = "Self-employment net profit or loss after business costs"
     unit = USD
     documentation = "Self-employment non-farm income."
     definition_period = YEAR
