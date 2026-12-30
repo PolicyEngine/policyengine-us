@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class ct_c4k_meets_activity_test(Variable):
@@ -12,17 +16,20 @@ class ct_c4k_meets_activity_test(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.oec.c4k.age_threshold
         person = spm_unit.members
-        # C4K activity test applies to the applicant/caretaker
-        # (tax-unit head or spouse) only. A working dependent (e.g., a
-        # teen with a summer job) does not satisfy the test for the
-        # family.
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        # A dependent can also be the parent of a child in care.
+        child = person("ct_c4k_eligible_child", period) & has_parent_ids(
+            person, period.this_year
+        )
+        parent = is_parent_of_child_in_spm_unit(person, period.this_year, child)
+        applicant = person("ct_c4k_member", period) & (
+            person("is_tax_unit_head_or_spouse", period.this_year) | parent
+        )
         # A loss in one business does not cancel work in another.
         working = person("employment_income", period) > 0
         working |= person("self_employment_income", period) > 0
         working |= person("sstb_self_employment_income", period) > 0
         working |= person("farm_operations_income", period) > 0
-        employed = spm_unit.any(is_head_or_spouse & working)
+        employed = spm_unit.any(applicant & working)
         in_tfa = spm_unit("ct_tfa_eligible", period)
         teen_parent_in_school = spm_unit.any(
             person("is_parent", period.this_year)

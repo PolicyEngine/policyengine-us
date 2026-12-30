@@ -121,10 +121,8 @@ def assessment_smi(spm_unit, period, assessment, parameters):
 
     # CT may only be recorded in the payment year. Rebuild just the missing
     # standards using the same program year and rounding as ct_c4k_smi.
-    prior_size = spm_unit("spm_unit_size", assessment.this_year)
-    size = where(
-        prior_size > 0, prior_size, spm_unit("spm_unit_size", period.this_year)
-    )
+    prior_size = spm_unit("ct_c4k_family_size", assessment)
+    size = where(prior_size > 0, prior_size, spm_unit("ct_c4k_family_size", period))
     year = assessment.start.year
     if assessment.start.date >= date(2023, 10, 1):
         start = year if assessment.start.month >= 10 else year - 1
@@ -161,8 +159,9 @@ def assessed_family_fee(
             annual_smi > 0, fee_rate, scale.calc(np.zeros_like(annual_smi))
         )
 
-    earned_income = add(
-        spm_unit,
+    person = spm_unit.members
+    earnings = add(
+        person,
         period,
         [
             "employment_income",
@@ -171,4 +170,5 @@ def assessed_family_fee(
             "farm_operations_income",
         ],
     )
+    earned_income = spm_unit.sum(person("ct_c4k_member", period) * earnings)
     return where(earned_income > 0, countable_income * fee_rate, 0)

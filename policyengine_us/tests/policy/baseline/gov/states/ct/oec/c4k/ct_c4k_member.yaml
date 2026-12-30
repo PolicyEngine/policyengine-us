@@ -1,0 +1,76 @@
+- name: Adult dependents leave the family unless they are parents or share cash assistance
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p: {age: 45, employment_income: 43_200}
+      c: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, ct_c4k_provider_type: CENTER}
+      adult: {age: 20, is_tax_unit_dependent: true, employment_income: 18_000, pension_income: 6_000, child_support_expense: 1_200}
+      q: {age: 45, employment_income: 43_200}
+      d: {age: 4, is_tax_unit_dependent: true}
+      teen: {age: 17, is_tax_unit_dependent: true, employment_income: 18_000, pension_income: 6_000}
+      r: {age: 45, employment_income: 43_200}
+      e: {age: 4, is_tax_unit_dependent: true}
+      older: {age: 18, is_tax_unit_dependent: true}
+      s: {age: 45, person_id: 101, pension_income: 43_200}
+      f: {age: 4, parent_1_id: 101, is_tax_unit_dependent: true}
+      filer: {age: 20, parent_1_id: 101, employment_income: 18_000}
+      t: {age: 45}
+      g: {age: 4, is_tax_unit_dependent: true, parent_1_id: 102, childcare_hours_per_week: 40}
+      parent: {age: 20, person_id: 102, is_tax_unit_dependent: true, employment_income: 18_000}
+      u: {age: 45}
+      h: {age: 4, is_tax_unit_dependent: true}
+      recipient: {age: 18, is_tax_unit_dependent: true, ct_tfa_member: true, employment_income: 12_000}
+    tax_units:
+      a: {members: [p, c, adult]}
+      b: {members: [q, d, teen]}
+      c: {members: [r, e, older]}
+      d: {members: [s, f]}
+      separate: {members: [filer]}
+      e: {members: [t, g, parent]}
+      f: {members: [u, h, recipient]}
+    spm_units:
+      a: {members: [p, c, adult], spm_unit_pre_subsidy_childcare_expenses: 24_000, ct_tfa_eligible: false}
+      b: {members: [q, d, teen], ct_tfa_eligible: false}
+      c: {members: [r, e, older], ct_tfa_eligible: false}
+      d: {members: [s, f, filer], ct_tfa_eligible: false}
+      e: {members: [t, g, parent], ct_tfa_eligible: false}
+      f: {members: [u, h, recipient], is_tanf_enrolled: true, ct_tfa_eligible: true}
+    households:
+      a: {members: [p, c, adult], state_code: CT, county_str: FAIRFIELD_COUNTY_CT}
+      b: {members: [q, d, teen], state_code: CT}
+      c: {members: [r, e, older], state_code: CT}
+      d: {members: [s, f, filer], state_code: CT}
+      e: {members: [t, g, parent], state_code: CT}
+      f: {members: [u, h, recipient], state_code: CT}
+  output:
+    # Exclude the adult in a, c and d. The minor's pension in b adds $500.
+    ct_c4k_family_size: [2, 3, 2, 2, 3, 3]
+    ct_c4k_countable_income: [3600, 4100, 3600, 3600, 1500, 1000]
+    # Only d relies on an excluded adult's work. The parent in e works.
+    ct_c4k_meets_activity_test: [true, true, true, false, true, true]
+    # 5% of $3,600 in a and c, 3% of $4,100 in b. Pension alone has no fee.
+    ct_c4k_family_fee: [180, 123, 180, 0, 0, 0]
+
+- name: A stated age of forty in one family does not supply a missing age in another
+  period: 2026
+  input:
+    people:
+      filer1: {age: 60}
+      child1: {age: 6, is_tax_unit_dependent: true}
+      adult1: {age: 40, is_tax_unit_dependent: true}
+      filer2: {age: 60}
+      child2: {age: 6, is_tax_unit_dependent: true}
+      unknown2: {is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [filer1, child1, adult1]}
+      b: {members: [filer2, child2, unknown2]}
+    spm_units:
+      a: {members: [filer1, child1, adult1]}
+      b: {members: [filer2, child2, unknown2]}
+    households:
+      a: {members: [filer1, child1, adult1], state_code: CT}
+      b: {members: [filer2, child2, unknown2], state_code: CT}
+  output:
+    # Only the first family has evidence of an adult dependent: 3 - 1 = 2.
+    ct_c4k_family_size: {"2026-01": [2, 3]}
