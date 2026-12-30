@@ -199,7 +199,8 @@
     is_medically_needy_for_medicaid: [true, false, true, false, false, false]
     medicaid_optional_senior_or_disabled_countable_income: [23_760, 0, 23_760, 0, 4_560, 0]
 
-# A supplied marital income replaces the applicant's own in every budget, a zero included.
+# In a month with support, a supplied marital income replaces the applicant's own in both
+# Medicaid budgets, a zero included.
 - name: Nebraska uses a supplied marital income in both couple budgets.
   period: 2026
   absolute_error_margin: 0.02
@@ -232,3 +233,51 @@
     medicaid_medically_needy_ssi_countable_income_monthly: [24_000, 0, 14_862, 0]
     medicaid_medically_needy_income_from_spouse: [-60, 0, -390, 0]
     medicaid_optional_senior_or_disabled_countable_income: [23_940, 0, 14_472, 0]
+
+# The applicant's own $100 a month already uses the $20, so support in one month adds only
+# itself, whatever the spouse's income is in that month.
+- name: Nebraska adds one month of support once when the spouse's income varies by month.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      # The spouse's income reaches the applicant as $4,200 in January and $1,800 a month after it.
+      applicant: {age: 70, takes_up_medicare_if_eligible: false, taxable_pension_income: 1_200, other_medical_expenses: 21_000, ssi_receives_outside_shelter_support: {2026-01: true, 2026-02: false}, ssi_unearned_income_deemed_from_ineligible_spouse_monthly: {2026-01: 4_200, 2026-02: 1_800, 2026-03: 1_800, 2026-04: 1_800, 2026-05: 1_800, 2026-06: 1_800, 2026-07: 1_800, 2026-08: 1_800, 2026-09: 1_800, 2026-10: 1_800, 2026-11: 1_800, 2026-12: 1_800}}
+      spouse:
+        age: 50
+    tax_units:
+      couple: {members: [applicant, spouse]}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    spm_units:
+      couple: {members: [applicant, spouse]}
+    families:
+      couple: {members: [applicant, spouse]}
+    households:
+      couple: {members: [applicant, spouse], state_code: NE}
+  output:
+    # $1,200 + $24,000 - $240 + $258.50 = $25,218.50, less $21,000 = $4,218.50,
+    # within $392 x 12 = $4,704.
+    medicaid_medically_needy_ssi_countable_income_monthly: [25_218.50, 0]
+    medicaid_medically_needy_income_from_spouse: [0, 0]
+    meets_medicaid_medically_needy_limits: [true, false]
+
+- name: Nebraska applicant without a spouse qualifies at the exact limit with shelter support.
+  period: 2026
+  input:
+    people:
+      single: {age: 70, takes_up_medicare_if_eligible: false, employment_income: 38_976, taxable_pension_income: 4_942, other_medical_expenses: 20_296, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 1_200}
+    tax_units:
+      alone: {members: [single]}
+    marital_units:
+      alone: {members: [single]}
+    spm_units:
+      alone: {members: [single]}
+    families:
+      alone: {members: [single]}
+    households:
+      alone: {members: [single], state_code: NE}
+  output:
+    # $4,942 + $1,200 - $240 + ($38,976 - $780) / 2 = $25,000, less $20,296 = $4,704.
+    medicaid_medically_needy_income_from_spouse: 0
+    meets_medicaid_medically_needy_limits: true

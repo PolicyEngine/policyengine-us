@@ -69,40 +69,34 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         )
         added_by_spouse = max_(combined - alone, 0)
         # In a month with in-kind support, the support counts in both budgets, so
-        # their difference adds no second general exclusion. That month's budget
-        # replaces a twelfth of the cash budget above.
+        # their difference adds no second general exclusion. The spouse's income
+        # stays the year's average, as above, so only the exclusion can change.
+        # Double precision keeps a spouse with no income at exactly zero.
+        average_earned = spouse_earned.astype(float) / MONTHS_IN_YEAR
+        average_unearned = spouse_unearned.astype(float) / MONTHS_IN_YEAR
+        has_spouse_income = (average_earned != 0) | (average_unearned != 0)
         cash_month = added_by_spouse / MONTHS_IN_YEAR
         for month in period.get_subperiods(MONTH):
             support = medicaid_senior_or_disabled_in_kind_support(
                 person, month, parameters
             )
-            if not np.any(support):
+            replaced = has_spouse_income & (support > 0)
+            if not np.any(replaced):
                 continue
             own_earned, own_unearned = own_income_with_in_kind_support(
                 person, month, support
             )
             month_alone = _apply_ssi_exclusions_monthly(
-                own_earned, own_unearned, parameters, month
+                own_earned.astype(float), own_unearned.astype(float), parameters, month
             )
             month_combined = _apply_ssi_exclusions_monthly(
-                own_earned
-                + person(
-                    "ssi_earned_income_deemed_from_ineligible_spouse_monthly", month
-                ),
-                own_unearned
-                + person(
-                    "ssi_unearned_income_deemed_from_ineligible_spouse_monthly", month
-                )
-                + spouse_unearned_income_ssi_excludes(
-                    person,
-                    month,
-                    person("medicaid_senior_or_disabled_unearned_income", month),
-                ),
+                own_earned.astype(float) + average_earned,
+                own_unearned.astype(float) + average_unearned,
                 parameters,
                 month,
             )
             added_by_spouse = where(
-                support > 0,
+                replaced,
                 added_by_spouse + max_(month_combined - month_alone, 0) - cash_month,
                 added_by_spouse,
             ).astype(added_by_spouse.dtype)
