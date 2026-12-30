@@ -1,0 +1,1 @@
+Cash aid in Hawaii, Kansas, New Mexico and New Hampshire now counts profit from a farm and from working in a partnership as earnings. In New Hampshire, a parent with two children and $12,000 a year in farm profit receives $10,392 in 2026 instead of $16,392.

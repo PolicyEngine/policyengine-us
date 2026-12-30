@@ -1,9 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
+    farm_and_partnership_profit,
+)
 from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
     full_time_student,
     in_k12_school,
 )
 from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
+    _whole_monthly_dollars,
     whole_dollar_income,
 )
 
@@ -52,4 +56,6 @@ class hi_tanf_gross_earned_income_person(Variable):
             "hi_tanf_deeming_spouse", period
         )
         earned = whole_dollar_income(person, period, parameters, "earned")
+        profit = farm_and_partnership_profit(person, year)
+        earned += _whole_monthly_dollars(profit.astype(np.float64) / MONTHS_IN_YEAR)
         return where(counted & ~exempt, earned, 0)

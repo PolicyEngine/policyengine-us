@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
+    farm_and_partnership_profit,
+)
 
 
 class nh_fanf_gross_earned_income(Variable):
@@ -25,4 +28,6 @@ class nh_fanf_gross_earned_income(Variable):
             & person("is_full_time_student", year)
             & in_school
         )
-        return where(exclude, 0, person("tanf_gross_earned_income", period))
+        profit = farm_and_partnership_profit(person, year)
+        earned = person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
+        return where(exclude, 0, earned)

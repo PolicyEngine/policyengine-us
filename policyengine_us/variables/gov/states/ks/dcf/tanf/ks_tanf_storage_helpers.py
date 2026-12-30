@@ -1,6 +1,9 @@
 import numpy as np
 
 from policyengine_us.model_api import MONTHS_IN_YEAR, has_input_for_period
+from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
+    farm_and_partnership_profit,
+)
 from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assistance_unit_member import (
     income_counts,
 )
@@ -26,6 +29,9 @@ def gross_cents(person, period, parameters, kind):
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources[kind]:
         total += annual_cents(person, source, period)
+    if kind == "earned":
+        profit = farm_and_partnership_profit(person, period.this_year)
+        total += np.rint(profit.astype(np.float64) * 100)
     return total
 
 
