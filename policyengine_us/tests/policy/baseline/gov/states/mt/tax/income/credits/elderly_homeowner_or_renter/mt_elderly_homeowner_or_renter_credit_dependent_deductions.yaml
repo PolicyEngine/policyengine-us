@@ -679,3 +679,80 @@
   output:
     # $920 less 4.5% of $10,999.99 or 4.8% of $11,000.
     mt_elderly_homeowner_or_renter_credit: [425.00045, 0, 392, 0]
+
+- name: A student's rental expenses don't move a household at the income limit
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      below: {<<: *pensioner, taxable_pension_income: 30_199.99}
+      student1: &landlord {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, rental_income: 4_800, expenses_deducted_from_business_and_rental_income: 2_500.22}
+      at: {<<: *pensioner, taxable_pension_income: 30_200}
+      student2: *landlord
+      above: {<<: *pensioner, taxable_pension_income: 30_200.01}
+      student3: *landlord
+    tax_units:
+      t1: {members: [below, student1], income_tax_refundable_credits: 0}
+      t2: {members: [at, student2], income_tax_refundable_credits: 0}
+      t3: {members: [above, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [below, student1], state_name: MT}
+      h2: {members: [at, student2], state_name: MT}
+      h3: {members: [above, student3], state_name: MT}
+  output:
+    # Rents of 7,300.22 less 2,500.22 of expenses count as 4,800.
+    dependent_gross_income: [0, 7_300.22, 0, 7_300.22, 0, 7_300.22]
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_199.99, 4_800, 30_200, 4_800, 30_200.01, 4_800]
+    # 34,999.99, 35,000 and 35,000.01. 3,400 - 5% x (35,000 - 12,600) = 2,280,
+    # capped at 1,150. From 35,000 on, 40% x 1,150 = 460.
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 460, 0, 460, 0]
+
+- name: One student's entered gross income comes before two families that enter none
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      entered: &entered_owner {<<: *pensioner, taxable_pension_income: 36_200}
+      student1: &entered_student {<<: *landlord, employment_income: 1_000, dependent_care_employer_benefits: 400, traditional_ira_contributions: 1_000, rental_income: 200, expenses_deducted_from_business_and_rental_income: 400, dependent_gross_income: 1_600}
+      at: &blank_at {<<: *pensioner, taxable_pension_income: 34_800}
+      student2: &blank_student {<<: *landlord, employment_income: 1_000, dependent_care_employer_benefits: 400, traditional_ira_contributions: 1_000, rental_income: 200, expenses_deducted_from_business_and_rental_income: 400}
+      below: &blank_below {<<: *pensioner, taxable_pension_income: 34_799.99}
+      student3: *blank_student
+    tax_units:
+      t1: {members: [entered, student1], income_tax_refundable_credits: 0}
+      t2: {members: [at, student2], income_tax_refundable_credits: 0}
+      t3: {members: [below, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [entered, student1], state_name: MT}
+      h2: {members: [at, student2], state_name: MT}
+      h3: {members: [below, student3], state_name: MT}
+  output:
+    # The entered total: 600 + 400 + (200 + 400) = 1,600, and 1,600 - 400 of
+    # expenses - 1,000 for the IRA = 200. Blank: 600 + 400 + 200 - 1,000 = 200.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_200, 200, 34_800, 200, 34_799.99, 200]
+    # 36,400, 35,000 and 34,999.99. 40% x 1,150 = 460 from 35,000 on.
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 460, 0, 1_150, 0]
+
+- name: One student's entered gross income comes after two families that enter none
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      below: *blank_below
+      student3: *blank_student
+      at: *blank_at
+      student2: *blank_student
+      entered: *entered_owner
+      student1: *entered_student
+    tax_units:
+      t3: {members: [below, student3], income_tax_refundable_credits: 0}
+      t2: {members: [at, student2], income_tax_refundable_credits: 0}
+      t1: {members: [entered, student1], income_tax_refundable_credits: 0}
+    households:
+      h3: {members: [below, student3], state_name: MT}
+      h2: {members: [at, student2], state_name: MT}
+      h1: {members: [entered, student1], state_name: MT}
+  output:
+    # The same three households: 34,999.99, 35,000 and 36,400.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_799.99, 200, 34_800, 200, 36_200, 200]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 460, 0, 460, 0]

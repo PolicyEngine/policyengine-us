@@ -17,8 +17,8 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     care_benefits_are_open,
     dependent_line_1e,
 )
-from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
-    supplied_amount,
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 
 
@@ -122,30 +122,29 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
             & ~care_benefits_are_open(person, period, parameters)
         )
         own = dependent_amounts_without_line_1e(person, period, parameters)
-        # Schedule E stays net for this credit (MCA 15-30-2337). The sum by
-        # source in dependent_gross_cents never adds the expenses back.
-        gross = income_cents(own["dependent_gross_income"]) - income_cents(
-            person("dependent_gross_income_expense_add_back", period)
-        )
         if settled.any():
             for name in (
                 "dependent_traditional_ira_deduction",
                 "dependent_taxable_social_security",
             ):
                 own[name] = where(settled, person(name, period), own[name])
-            # An entered total already includes line 1e.
-            if supplied_amount(person, "dependent_gross_income", period) is None:
-                gross = where(
-                    settled,
-                    dependent_gross_cents(
-                        person,
-                        period,
-                        parameters,
-                        line_1e,
-                        own["dependent_taxable_social_security"],
-                    ),
-                    gross,
-                )
+        # An entered total already includes line 1e and the expenses. One entry
+        # fills everybody else's total with zero, so ask person by person.
+        # Schedule E stays net for this credit (MCA 15-30-2337), so the sum by
+        # source, zero for a head or spouse, never adds the expenses back.
+        gross = where(
+            reported(person, "dependent_gross_income", period),
+            income_cents(own["dependent_gross_income"])
+            - income_cents(person("dependent_gross_income_expense_add_back", period)),
+            ~head_or_spouse
+            * dependent_gross_cents(
+                person,
+                period,
+                parameters,
+                line_1e,
+                own["dependent_taxable_social_security"],
+            ),
+        )
         own_deductions = 0
         for name in deduction_variables:
             amount = own[name] if name in own else person(name, period)
