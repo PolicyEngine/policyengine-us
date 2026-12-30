@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.tax.income.wa_capital_gains_tax import (
+    capital_gains_deductions,
+)
 from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
     filer_schedule_d_lines,
 )
@@ -27,13 +30,8 @@ class wa_millionaires_tax_base_income(Variable):
         )
 
         p = parameters(period).gov.states.wa.tax.income.capital_gains
-        charitable_contributions = add(tax_unit, period, ["total_charitable_donations"])
-        charitable_contributions_above_exemption = max_(
-            0, charitable_contributions - p.deductions.charitable.exemption
-        )
-        charitable_deduction = min_(
-            charitable_contributions_above_exemption,
-            p.deductions.charitable.cap,
+        _, charitable_deduction, _ = capital_gains_deductions(
+            tax_unit, period, lines.line_15, p
         )
         washington_capital_gains = max_(0, lines.line_15 - charitable_deduction)
         owes_washington_capital_gains_tax = tax_unit("wa_capital_gains_tax", period) > 0
