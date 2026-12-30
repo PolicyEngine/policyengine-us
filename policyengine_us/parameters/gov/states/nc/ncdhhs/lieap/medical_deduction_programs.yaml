@@ -20,7 +20,7 @@ values:
     - receives_permanent_state_or_local_disability_retirement
     # A railroad pension with Medicare (v), Federal Employees' Compensation Act
     # payments (vi) and Medicaid based on disability (vii) are not modeled. Enter
-    # nc_lieap_is_specified_person for a person with one of them.
+    # nc_lieap_has_other_listed_benefit for a person with one of them.
 metadata:
   unit: list
   period: year

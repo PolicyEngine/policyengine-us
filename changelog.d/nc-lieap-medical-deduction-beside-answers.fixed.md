@@ -1,1 +1,0 @@
-North Carolina's energy assistance gives its medical deduction to everybody aged 60 or over or with a benefit on the state's list, also when another person in the same calculation has a direct answer in `nc_lieap_is_specified_person` or `is_usda_disabled`.
