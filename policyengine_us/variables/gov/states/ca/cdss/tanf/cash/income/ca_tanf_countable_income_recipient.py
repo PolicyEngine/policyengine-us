@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income._countable import (
-    income_share,
-)
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_maximum_payment import (
     is_set_directly,
 )
@@ -19,6 +16,9 @@ def yearly_income(spm_unit, period, sources, total, *parts, pension=None):
     if any(is_set_directly(spm_unit, period, name) for name in (total, *parts)):
         return np.round(spm_unit(total, period).astype(float), 2)
     person = spm_unit.members
+    # Per MPP 44-133.21, the income of an SSI/SSP recipient, who is excluded
+    # from the AU (MPP 82-832.1(d)), is not counted.
+    is_member = person("ca_tanf_is_assistance_unit_member", period)
     amounts = sum(
         np.round(add(person, period, [source]).astype(float), 2) for source in sources
     )
@@ -29,7 +29,7 @@ def yearly_income(spm_unit, period, sources, total, *parts, pension=None):
         amounts = amounts + where(
             include, np.round(add(person, period, pension).astype(float), 2), 0
         )
-    return np.round(spm_unit.sum(amounts * income_share(person, period)), 2)
+    return np.round(spm_unit.sum(amounts * is_member), 2)
 
 
 def recipient_income(spm_unit, period, p, earned):

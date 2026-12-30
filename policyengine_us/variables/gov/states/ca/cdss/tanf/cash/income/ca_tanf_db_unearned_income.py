@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income._countable import (
-    income_share,
-)
 
 
 class ca_tanf_db_unearned_income(Variable):
@@ -18,6 +15,9 @@ class ca_tanf_db_unearned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ca.cdss.tanf.cash.income.sources
+        # Per MPP 44-133.21, the income of an SSI/SSP recipient, who is
+        # excluded from the AU (MPP 82-832.1(d)), is not counted.
         person = spm_unit.members
+        is_member = person("ca_tanf_is_assistance_unit_member", period)
         income = add(person, period, p.db_unearned)
-        return spm_unit.sum(income * income_share(person, period))
+        return spm_unit.sum(income * is_member)
