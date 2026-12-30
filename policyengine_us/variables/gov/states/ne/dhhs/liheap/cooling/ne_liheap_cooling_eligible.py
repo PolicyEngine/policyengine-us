@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
+    monthly_qualification,
+)
 
 
 class ne_liheap_cooling_eligible(Variable):
@@ -39,11 +42,15 @@ class ne_liheap_cooling_eligible(Variable):
         # the 2-003 routes.
         is_young_child = included & (age < p.adc_child_age_limit)
         # A grant withheld under $10 counts as receipt (45 CFR
-        # 233.20(a)(3)(viii)(D)) for the children in the ADC unit.
+        # 233.20(a)(3)(viii)(D)) only for children the grant covers.
         withheld_for_child = np.logical_or.reduce(
             [
                 spm_unit("ne_adc_has_unissued_grant", month)
-                & spm_unit.any(is_young_child & person("ne_adc_unit_member", month))
+                & spm_unit.any(
+                    is_young_child
+                    & person("ne_adc_unit_member", month)
+                    & monthly_qualification(person, month, parameters, grant=True)
+                )
                 for month in period.get_subperiods(MONTH)
             ]
         )

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.va.dss.ccsp.eligibility._va_ccsp_named_parents import (
     named_parents,
 )
+from policyengine_us.variables.gov.states.va.dss.ccsp.income.va_ccsp_countable_income import (
+    annual_income_cents,
+)
 from policyengine_us.variables.gov.states.va.dss.ccsp.income.va_ccsp_smi import (
     annual_smi_for_month,
 )
@@ -90,6 +93,24 @@ class va_ccsp_income_eligible(Variable):
         )
 
         income_test_passed = countable_income <= income_limit
+        # 8VAC20-790-40(C)(1) includes equality. Only replace the ordinary
+        # locality comparison when that limit governs the application.
+        if period.start.year >= 2023:
+            local = (
+                ~enrolled
+                & ~is_fairfax_alexandria
+                & ~caretaker_family
+                & ~(has_young_child & (young_child_limit > initial_limit))
+            )
+            if np.any(local):
+                annual_fpg = spm_unit("va_ccsp_fpg", period.this_year)
+                limit_cents = np.rint(annual_fpg.astype(np.float64) * fpg_rate * 100)
+                income_cents = annual_income_cents(
+                    spm_unit, period, parameters, countable_income
+                )
+                income_test_passed = where(
+                    local, income_cents <= limit_cents, income_test_passed
+                )
 
         # Categorical eligibility waives the locality limit.
         income_waived = spm_unit("va_ccsp_income_test_waived", period)

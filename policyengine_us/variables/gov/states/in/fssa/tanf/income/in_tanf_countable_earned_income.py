@@ -13,6 +13,9 @@ class in_tanf_countable_earned_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["in"].fssa.tanf.income.deductions
         person = spm_unit.members
-        gross_earned = person("tanf_gross_earned_income", period)
+        participating = person("in_tanf_is_participating_member", period)
+        gross_earned = where(
+            participating, person("tanf_gross_earned_income", period), 0
+        )
         # 75% disregard per 470 IAC 10.3-4-4(d)(1)
         return spm_unit.sum(gross_earned * (1 - p.benefit.earned_income_disregard.rate))

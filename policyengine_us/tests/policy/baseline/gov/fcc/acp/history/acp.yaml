@@ -319,6 +319,23 @@
     acp:
       2024-01: 134 / 12
       2024-06: 134 / 12
+    ebb_monthly:
+      2024-01: 0
+      2024-02: 0
+      2024-03: 0
+      2024-04: 0
+      2024-05: 0
+      2024-06: 0
+      2024-07: 0
+    acp_monthly:
+      2024: 134
+      2024-01: 30
+      2024-02: 30
+      2024-03: 30
+      2024-04: 30
+      2024-05: 14
+      2024-06: 0
+      2024-07: 0
 
 # The FCC combines December 31 through January 31 discounts under January 2022's
 # cap (DA 21-1654, paragraphs 7-8). Stipulate ACP qualification and compute both
@@ -438,3 +455,163 @@
   output:
     acp_may_2024_discount: 14
     acp: 344
+
+- name: Cancellation and May pass-through limit the final ACP award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      april: {age: 35, employment_income: 25000}
+      may_limit: {age: 35, employment_income: 25000}
+      may_full: {age: 35, employment_income: 25000}
+      no_discount: {age: 35, employment_income: 25000}
+      tribal_april: {age: 35, employment_income: 25000}
+      tribal_may: {age: 35, employment_income: 25000}
+    spm_units:
+      unit_april:
+        members: [april]
+        acp_may_2024_discount: 14
+        broadband_cost: 120
+        lifeline: 0
+        fcc_monthly_broadband_cost:
+          2024-01: 30
+          2024-02: 30
+          2024-03: 30
+          2024-04: 30
+          2024-05: 0
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+      unit_may_limit:
+        members: [may_limit]
+        acp_may_2024_discount: 14
+        broadband_cost: 134
+        lifeline: 0
+        fcc_monthly_broadband_cost:
+          2024-01: 30
+          2024-02: 30
+          2024-03: 30
+          2024-04: 30
+          2024-05: 14
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+      unit_may_full:
+        members: [may_full]
+        acp_may_2024_discount: 14
+        broadband_cost: 150
+        lifeline: 0
+        fcc_monthly_broadband_cost:
+          2024-01: 30
+          2024-02: 30
+          2024-03: 30
+          2024-04: 30
+          2024-05: 30
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+      unit_no_discount:
+        members: [no_discount]
+        broadband_cost: 150
+        lifeline: 0
+        acp_may_2024_discount: 0
+        fcc_monthly_broadband_cost:
+          2024-01: 30
+          2024-02: 30
+          2024-03: 30
+          2024-04: 30
+          2024-05: 30
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+      unit_tribal_april:
+        members: [tribal_april]
+        acp_may_2024_discount: 35
+        broadband_cost: 300
+        lifeline: 0
+        fcc_monthly_broadband_cost:
+          2024-01: 75
+          2024-02: 75
+          2024-03: 75
+          2024-04: 75
+          2024-05: 0
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+      unit_tribal_may:
+        members: [tribal_may]
+        acp_may_2024_discount: 35
+        broadband_cost: 335
+        lifeline: 0
+        fcc_monthly_broadband_cost:
+          2024-01: 75
+          2024-02: 75
+          2024-03: 75
+          2024-04: 75
+          2024-05: 35
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+    households:
+      home_april: {members: [april], state_code: OH, is_on_tribal_land: false}
+      home_may_limit: {members: [may_limit], state_code: OH, is_on_tribal_land: false}
+      home_may_full: {members: [may_full], state_code: OH, is_on_tribal_land: false}
+      home_no_discount: {members: [no_discount], state_code: OH, is_on_tribal_land: false}
+      home_tribal_april: {members: [tribal_april], state_code: OH, is_on_tribal_land: true}
+      home_tribal_may: {members: [tribal_may], state_code: OH, is_on_tribal_land: true}
+  output:
+    # Four full months plus the lesser of May's bill and public discount.
+    acp: [120, 134, 134, 120, 300, 335]
+- name: A January bill replaces only January and loses one month of Lifeline
+  period: 2024
+  input:
+    age: 35
+    state_code: OH
+    employment_income: 25000
+    broadband_cost: 360
+    lifeline: 120
+    fcc_monthly_broadband_cost:
+      2024-01: 35
+  output:
+    # ($35 - $10) + 3 × ($240 / 12) + $14
+    acp: 99
+    acp_monthly:
+      2024-01: 25
+      2024-02: 20
+
+- name: A reported annual ACP award leaves the January payment unknown
+  period: 2023
+  input:
+    is_acp_eligible: true
+    is_on_tribal_land: false
+    broadband_cost_after_lifeline: 600
+    acp: 180
+  output:
+    # January would pay min($600 / 12, $30) = $30.
+    # The $180 annual award has no payment dates, so January reports $0.
+    acp_monthly:
+      2023-01: 0

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_left_out_for_school,
     get_wa_pregnancy_partner,
     get_wa_ssi_applies,
 )
@@ -25,6 +26,7 @@ class wa_tanf_eligible(Variable):
         has_tanf_eligible_immigrant = spm_unit.any(
             person("wa_tanf_immigration_status_eligible", period)
             & ~get_wa_ssi_applies(person, period, parameters)
+            & ~get_wa_left_out_for_school(person, period, parameters)
             & ~get_wa_pregnancy_partner(person, period, parameters)
         )
         show_all = spm_unit("wa_show_all_cash_assistance_programs", period)

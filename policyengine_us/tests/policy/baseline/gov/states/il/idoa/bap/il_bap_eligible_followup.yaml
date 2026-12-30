@@ -272,7 +272,8 @@
       home: {members: [parent, child], state_code: IL}
   output:
     il_bap_eligible: [true, false]
-    il_cta_benefit: [900, 0]
+    # Below $29,480, the parent rides free and saves 12 × $105.
+    il_cta_benefit: [1260, 0]
 
 - name: Parent earning $29480 with child benefits in 2019
   period: 2019
@@ -284,7 +285,8 @@
       home: {members: [parent, child], state_code: IL}
   output:
     il_bap_eligible: [false, false]
-    il_cta_benefit: [480, 0]
+    # At the strict $29,480 limit, the parent saves 12 × ($105 - $50).
+    il_cta_benefit: [660, 0]
 
 - name: Parent earning $28000 with child benefits in 2020
   period: 2020
@@ -296,7 +298,8 @@
       home: {members: [parent, child], state_code: IL}
   output:
     il_bap_eligible: [true, false]
-    il_cta_benefit: [900, 0]
+    # Below $44,533, the parent rides free and saves 12 × $105.
+    il_cta_benefit: [1260, 0]
 
 - name: Parent earning $29480 with child benefits in 2020
   period: 2020
@@ -308,7 +311,8 @@
       home: {members: [parent, child], state_code: IL}
   output:
     il_bap_eligible: [true, false]
-    il_cta_benefit: [900, 0]
+    # Below the new $44,533 limit, the parent rides free and saves 12 × $105.
+    il_cta_benefit: [1260, 0]
 
 - name: Separately filing spouses both count the child on the first return
   period: 2026
@@ -751,3 +755,20 @@
     il_bap_eligible: [false, false, false, false]
     # The children of 9 and 7 get the CTA reduced fare for children: ($75 - $35) x 12 = $480.
     il_cta_benefit: [0, 480, 480, 480]
+
+- name: Two seniors in separate SPM units receive only reduced fares in 2019
+  period: 2019
+  input:
+    people:
+      claimant: {age: 70, employment_income: 30000}
+      resident: {age: 65, is_il_bap_qualified_additional_resident: true}
+    spm_units:
+      one: {members: [claimant]}
+      two: {members: [resident]}
+    households:
+      home: {members: [claimant, resident], state_code: IL}
+  output:
+    # $30,000 exceeds $29,480 and the additional resident files no claim.
+    il_bap_eligible: [false, false]
+    # Each saves 12 × ($105 - $50) = $660, or $1,320 together.
+    il_cta_benefit: [660, 660]

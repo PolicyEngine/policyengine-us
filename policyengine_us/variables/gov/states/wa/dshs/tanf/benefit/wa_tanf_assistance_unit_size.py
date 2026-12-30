@@ -130,10 +130,12 @@ def _is_part_time_student_of_18(person, period, parameters):
     A caretaker, somebody on SSI and somebody who could be the parent of a child in
     the home are not meant here.
     """
-    part_time = get_wa_too_old_for_part_time_school(person, period, parameters)
     # The payment standards start in January 2015.
-    if period.start < instant("2015-01-01") or not np.any(part_time):
+    if period.start < instant("2015-01-01"):
         return np.zeros(person.count, dtype=bool)
+    part_time = get_wa_too_old_for_part_time_school(person, period, parameters)
+    if not np.any(part_time):
+        return part_time
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     return (
         part_time
@@ -207,10 +209,23 @@ def _part_time_student_counts(person, student, period, parameters):
         spm_unit.any(without_status & ~student)
         | (spm_unit.any(get_wa_on_ssi(person, period)) & spm_unit.any(support_is_open))
     )
+    # Before August 2024 the model can understate a couple's deduction
+    # (WAC 388-450-0130). With reported SSI, other income can also raise
+    # questions about a single parent or a sibling. Without other income
+    # there is nothing to deduct from.
+    married_on_ssi = (person.marital_unit.nb_persons() >= 2) & (
+        person("ssi", period) > 0
+    )
+    possible_deduction = spm_unit.any(~student & has_income) & spm_unit.any(
+        get_wa_on_ssi(person, period) | married_on_ssi
+    )
     return (
         get_wa_loss_keeps_grant(spm_unit, period, parameters)
         | get_wa_parent_on_ssi_is_open(spm_unit, period, parameters)
-        | _next_to_ssi_under_the_older_rule(spm_unit, period, parameters)
+        | (
+            possible_deduction
+            & _next_to_ssi_under_the_older_rule(spm_unit, period, parameters)
+        )
         | (support_paid > 0)
         | (care > 0)
         | spm_unit.any(((outside & ~older_student) | support_is_open) & ~student)
@@ -343,9 +358,10 @@ def get_wa_ssi_income_deduction(spm_unit, period, parameters):
     # difference to take off.
     if period.start < instant("2015-01-01"):
         return 0
-    left_out = get_wa_left_out_for_school(spm_unit.members, period, parameters)
     unmarried, _ = get_wa_pregnancy_income_members(spm_unit.members, period, parameters)
-    left_out |= unmarried
+    left_out = unmarried | get_wa_left_out_for_school(
+        spm_unit.members, period, parameters
+    )
     family = spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(
         left_out
     ).astype(int)
