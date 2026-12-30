@@ -1801,6 +1801,18 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             # Record answers before sparse boolean inputs default to false.
             _mark_explicit_sparse_inputs("is_veteran", "nj_veteran_status_entered")
             _mark_explicit_sparse_inputs(
+                "ny_medicaid_excess_income_size",
+                "ny_medicaid_excess_income_size_entered",
+            )
+            _mark_explicit_sparse_inputs(
+                "ny_medicaid_family_medically_needy_income",
+                "ny_medicaid_family_medically_needy_income_entered",
+            )
+            _mark_explicit_sparse_inputs(
+                "ny_medicaid_excess_income_earnings",
+                "ny_medicaid_excess_income_earnings_entered",
+            )
+            _mark_explicit_sparse_inputs(
                 "ny_mbi_wpd_earned_income",
                 "ny_mbi_wpd_earned_income_entered",
             )

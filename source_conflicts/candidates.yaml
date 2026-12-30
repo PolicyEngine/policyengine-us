@@ -45103,3 +45103,78 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12593
   state: unreviewed
+
+- id: us-ny:medicaid-family-support-disregard
+  program: medicaid
+  years:
+    from: 2023
+    type: calendar
+  question: What current monthly child and spousal support amount is excluded from the ADC-related family budget
+    for Medicaid spenddown?
+  sources:
+  - kind: regulation
+    citation: 18 NYCRR 360-4.6(a)(3)(v)
+    url: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
+  - kind: manual
+    citation: 'New York OTDA 10-ADM-04, section H, Medicaid and automated budgeting #page 11-12'
+    url: https://otda.ny.gov/policy/directives/2010/ADM/10-ADM-04.pdf#page=11
+  - kind: manual
+    citation: 'New York DOH Medicaid Reference Guide, Income, ADC-related budgeting #page 105,109,118'
+    url: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=105
+  - kind: manual
+    citation: OTDA 08-ADM-08, Medicaid budgeting
+    url: https://otda.ny.gov/policy/directives/2008/ADM/08-ADM-08.pdf#page=5
+  readings:
+    statute: The published regulation excludes the first $50 of monthly support. Social Services Law section
+      366 does not set the current dollar amount here.
+    other: The administering department directs districts to deduct $100 once from total current household
+      support, including alimony.
+  example: Monthly child support of $250 and alimony of $100 leave $250 under the department's budgeting steps
+    and $300 under the regulation.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/support_disregard.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12596
+  state: open
+  note: The model uses the Medicaid budgeting instructions. OTDA raised this amount effective October 2008 and expressly
+    kept one household disregard when the cash assistance rule changed again. The later DOH budgeting steps
+    agree. The older regulatory amount remains a textual discrepancy.
+- id: us-ny:medicaid-family-part-time-care-maximum
+  program: medicaid
+  years:
+    from: 2023
+    type: calendar
+  question: Which care limits apply to a payer working part time or for only part of the month?
+  sources:
+  - kind: regulation
+    citation: 18 NYCRR 360-4.6(a)(3)(iv)
+    url: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
+  - kind: manual
+    citation: 'New York DOH Medicaid Reference Guide, Income, dependent care #page 113,118'
+    url: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=113
+  - kind: regulation
+    citation: 45 CFR 233.20(a)(11)(i)(D), part-time and partial-month care expenses
+    url: https://www.law.cornell.edu/cfr/text/45/233.20#a_11_i_D
+  - kind: guidance
+    citation: New York 91 ADM-8, section IV.A.2, part-time and partial-month maximums
+    url: https://otda.ny.gov/policy/directives/1991/ADM/91_ADM-08.pdf#page=7
+  readings:
+    statute: Section 360-4.6(a)(3)(iv) requires less than the full caps for part-time or partial-month
+      work. Directive 91 ADM-8 specifies $199.99 under age two and $174.99 otherwise.
+    other: The budgeting guide lists general maximums of $200 and $175 and asks districts to verify
+      both full-time and part-time work. Applying the general maximums to all schedules gives a higher deduction.
+  example: A part-time worker paying $200 for an infant may deduct $199.99 under the specific directive,
+    compared with $200 under the general schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/care_limit.yaml
+    - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/care_limit_reduction.yaml
+    - policyengine_us/variables/gov/states/ny/hhs/medicaid/medically_needy/_family_budget.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12596
+  state: open
+  note: Federal rules permit lower limits. The model uses the specific New York limits in 91 ADM-8,
+    which the later guide cites. The general caps apply when the payer's monthly schedule is unknown.

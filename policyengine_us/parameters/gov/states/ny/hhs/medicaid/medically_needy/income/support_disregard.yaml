@@ -1,0 +1,17 @@
+description: New York disregards up to this much current child and spousal support per household under the Medicaid Excess Income Program.
+values:
+  2008-10-01: 100
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York Medicaid excess income monthly support disregard
+  reference:
+    - title: "OTDA 10-ADM-04, section H, Medicaid support disregard and automated budgeting #page 11-12"
+      href: https://otda.ny.gov/policy/directives/2010/ADM/10-ADM-04.pdf#page=11
+    - title: OTDA 08-ADM-08, Medicaid support disregard
+      href: https://otda.ny.gov/policy/directives/2008/ADM/08-ADM-08.pdf#page=5
+    - title: "New York DOH Medicaid Reference Guide, Income, ADC-related budgeting methodology #page 105,109,118"
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=105
+    - title: 18 NYCRR § 360-4.6(a)(3)(v)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6

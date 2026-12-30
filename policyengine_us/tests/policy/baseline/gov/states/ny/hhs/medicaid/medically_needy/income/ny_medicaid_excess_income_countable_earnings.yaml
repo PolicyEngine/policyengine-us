@@ -1,0 +1,51 @@
+- name: Case 1, only months of actual full-time student earnings consume the six-month exclusion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 20
+    is_full_time_student: true
+    employment_income: 36_000
+    ny_medicaid_excess_income_works_full_time:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-09: true
+    ny_medicaid_excess_income_temporary_census_wages: {2026-02: 3_000}
+  output:
+    ny_medicaid_excess_income_countable_earnings:
+      2026-02: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 2_910
+
+- name: Case 2, a part-time student only excludes earnings in months of part-time work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 19
+    is_part_time_college_student: true
+    employment_income: 18_000
+    ny_medicaid_excess_income_works_full_time: {2026-05: true}
+  output:
+    ny_medicaid_excess_income_countable_earnings: {2026-04: 0, 2026-05: 1_410}
+
+- name: Case 3, a qualifying earner receives the fraction for four months and the fixed amount for eight more.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 36
+    employment_income: 37_440
+    ny_medicaid_excess_income_transition_month: {2026-01: 4, 2026-02: 5, 2026-09: 12, 2026-10: 13}
+  output:
+    ny_medicaid_excess_income_countable_earnings:
+      2026-01: 2_000
+      2026-02: 3_000
+      2026-09: 3_000
+      2026-10: 3_030
