@@ -1,10 +1,119 @@
 description: States use this flag to determine whether full-time students younger than the student child age limit are treated as children under Medicaid MAGI household rules.
-values:
-  2014-01-01: false
 metadata:
+  breakdown:
+    - state_code
   unit: bool
   period: year
   label: Medicaid MAGI household full-time student child rule
   reference:
     - title: 42 CFR 435.603(f)(3)(iv)(B)
       href: https://www.law.cornell.edu/cfr/text/42/435.603#f_3_iv_B
+    - title: New York Medicaid State Plan Amendment 13-0055-MM3, S10
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0055-MM3.pdf#page=6
+    - title: Ohio Medicaid State Plan Amendment 13-0027, S10
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-13-0027.pdf#page=5
+
+# NY elects the student extension and OH elects under 19. Retain the
+# ordinary cutoff where the S10 student election is unverified.
+AK:
+  2014-01-01: false
+AL:
+  2014-01-01: false
+AR:
+  2014-01-01: false
+AZ:
+  2014-01-01: false
+CA:
+  2014-01-01: false
+CO:
+  2014-01-01: false
+CT:
+  2014-01-01: false
+DC:
+  2014-01-01: false
+DE:
+  2014-01-01: false
+FL:
+  2014-01-01: false
+GA:
+  2014-01-01: false
+HI:
+  2014-01-01: false
+IA:
+  2014-01-01: false
+ID:
+  2014-01-01: false
+IL:
+  2014-01-01: false
+IN:
+  2014-01-01: false
+KS:
+  2014-01-01: false
+KY:
+  2014-01-01: false
+LA:
+  2014-01-01: false
+MA:
+  2014-01-01: false
+MD:
+  2014-01-01: false
+ME:
+  2014-01-01: false
+MI:
+  2014-01-01: false
+MN:
+  2014-01-01: false
+MO:
+  2014-01-01: false
+MS:
+  2014-01-01: false
+MT:
+  2014-01-01: false
+NC:
+  2014-01-01: false
+ND:
+  2014-01-01: false
+NE:
+  2014-01-01: false
+NH:
+  2014-01-01: false
+NJ:
+  2014-01-01: false
+NM:
+  2014-01-01: false
+NV:
+  2014-01-01: false
+NY:
+  2014-01-01: true
+OH:
+  2014-01-01: false
+OK:
+  2014-01-01: false
+OR:
+  2014-01-01: false
+PA:
+  2014-01-01: false
+RI:
+  2014-01-01: false
+SC:
+  2014-01-01: false
+SD:
+  2014-01-01: false
+TN:
+  2014-01-01: false
+TX:
+  2014-01-01: false
+UT:
+  2014-01-01: false
+VA:
+  2014-01-01: false
+VT:
+  2014-01-01: false
+WA:
+  2014-01-01: false
+WI:
+  2014-01-01: false
+WV:
+  2014-01-01: false
+WY:
+  2014-01-01: false

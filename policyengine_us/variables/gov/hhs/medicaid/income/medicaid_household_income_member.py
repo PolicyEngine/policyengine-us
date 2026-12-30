@@ -1,5 +1,15 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
+    claimed_spouse_index,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
+    has_parent_ids,
+    household_member_indices,
+    linked_child_count,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
     one_time_energy_relief,
 )
@@ -15,6 +25,47 @@ def annualized_energy_relief(person, year, parameters):
     return received * np.round(relief.astype(np.float64), 2) * MONTHS_IN_YEAR
 
 
+def without_resident_parent(person, period):
+    """Conclusive evidence against parental membership for a split-return spouse."""
+    spouse = claimed_spouse_index(person, period)
+    split = spouse >= 0
+    if not np.any(split):
+        return split
+    first, second = co_resident_parent_indices(person, period)
+    named = has_parent_ids(person, period)
+    absent = named & (first < 0) & (second < 0)
+    # With no IDs of one's own, require both in-laws to account for all
+    # reported children and rule out any other adult who could be a parent.
+    count = person("own_children_in_household", period)
+    exhausted = (count > 0) & (count == linked_child_count(person, period))
+    unit = person.tax_unit.reference_entity.members_entity_id
+    filer = person("is_tax_unit_head_or_spouse", period)
+    left, right = first[spouse], second[spouse]
+    in_law = (
+        ~named
+        & (left >= 0)
+        & (right >= 0)
+        & exhausted[left]
+        & exhausted[right]
+        & (
+            (filer[left] & (unit[left] == unit))
+            | (filer[right] & (unit[right] == unit))
+        )
+    )
+    if np.any(split & in_law):
+        age = person("age", period)
+        for member in household_member_indices(person):
+            alternative = (
+                (member >= 0)
+                & (member != spouse)
+                & (member != left)
+                & (member != right)
+                & (age[member] >= age + PARENT_AGE_GAP)
+            )
+            in_law &= ~alternative
+    return split & (absent | in_law)
+
+
 class medicaid_household_income_member(Variable):
     value_type = float
     entity = Person
@@ -24,7 +75,7 @@ class medicaid_household_income_member(Variable):
         "The person's MAGI-based income including annualized Alaska energy "
         "relief in the indicated receipt month (42 CFR 435.603(e)(1)), as counted in "
         "another member's household, or zero if 42 CFR 435.603(d)(2)(i) "
-        "excludes it: for a child, or for a dependent of any age on a "
+        "excludes it: for a child in a parent's household, or a dependent of any age on a "
         "parent's return, who need not file. It can be negative; "
         "medicaid_household_income floors the household's total."
     )
@@ -36,7 +87,9 @@ class medicaid_household_income_member(Variable):
         # A dependent on a parent's filed return is in that parent's household.
         # Who files can't be worked out before the first modeled year.
         if period.start.year >= FIRST_MODELED_YEAR:
-            in_parents_household = in_parents_household | (
+            in_parents_household = (
+                in_parents_household & ~without_resident_parent(person, period)
+            ) | (
                 person("medicaid_claimed_by_parent_in_tax_unit", period)
                 & person.tax_unit("medicaid_expects_to_file", period)
                 & ~person("medicaid_has_known_claiming_tax_unit", period)

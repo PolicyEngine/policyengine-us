@@ -28,6 +28,11 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
         "Claimed by a parent in the current tax unit for Medicaid MAGI household rules"
     )
     definition_period = YEAR
+    documentation = (
+        "For spouses listed as dependents on different returns in one home, "
+        "a parent must expect to file to claim their child. A child below "
+        "the state's age limit can still count a resident non-filing parent."
+    )
     reference = "https://www.law.cornell.edu/cfr/text/42/435.603#f_2"
 
     def formula(person, period, parameters):
@@ -67,13 +72,11 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
         dependent = person("is_tax_unit_dependent", period)
         # A claim needs a return: a tax unit that doesn't expect to file claims
         # nobody. This asks only about a dependent whose spouse another return
-        # claims, and only from the child age limit on. A younger one has their
-        # parents in the household either way (42 CFR 435.603(f)(3)(iii)).
+        # lists. A younger spouse can still live with a non-filing parent
+        # under 42 CFR 435.603(f)(3)(iii).
         if period.start.year >= FIRST_MODELED_YEAR:
             dependent = dependent & (
-                (spouse < 0)
-                | person("medicaid_non_filer_child_age_eligible", period)
-                | person.tax_unit("medicaid_expects_to_file", period)
+                (spouse < 0) | person.tax_unit("medicaid_expects_to_file", period)
             )
         inferred_parent = ~claimed_by_in_law & (
             person("is_qualifying_child_dependent", period)
