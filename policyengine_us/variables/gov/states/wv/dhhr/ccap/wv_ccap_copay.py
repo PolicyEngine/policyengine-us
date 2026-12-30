@@ -21,7 +21,7 @@ class wv_ccap_copay(Variable):
         p = parameters(period).gov.states.wv.dhhr.ccap.copayment
         countable_income = spm_unit("wv_ccap_countable_income", period)
         fpg = spm_unit("wv_ccap_fpg", period)
-        family_size = spm_unit("spm_unit_size", period.this_year)
+        family_size = spm_unit("wv_ccap_family_size", period)
         # Look up daily fee per child from Appendix A by family size column.
         # Families with twelve or more people use the eleven-person column.
         rate = p.rate
