@@ -1,4 +1,12 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
+
+
+# The state package name "or" is a Python keyword.
+oregon_tax_from_income = import_module(
+    "policyengine_us.variables.gov.states.or.tax.income.or_income_tax_before_credits"
+).oregon_tax_from_income
 
 
 class or_tax_before_credits_in_prior_year(Variable):
@@ -16,10 +24,10 @@ class or_tax_before_credits_in_prior_year(Variable):
         "for any tax unit, enter one for every tax unit in the simulation. "
         "Omitted units then get zero.\n\n"
         "When no unit supplies a value, the model uses this year's "
-        "or_income_tax_before_credits. Unlike the statutory kicker, this "
-        "estimate changes with current-year income and deductions. After the "
-        "kicker, a change in tax before credits counts at one minus the kicker "
-        "rate (0.90137 in 2025 and 0.5572 in 2023). To compare households or "
+        "Oregon tax before credits, computed without subtractions unavailable "
+        "on last year’s return (in 2025, tips, overtime pay and vehicle loan "
+        "interest). The estimate still varies with current income and other "
+        "deductions. To compare households or "
         "policies or calculate a marginal tax rate in a kicker year, enter "
         "the same fixed amount in both cases, such as the baseline liability."
     )
@@ -32,9 +40,23 @@ class or_tax_before_credits_in_prior_year(Variable):
     defined_for = StateCode.OR
 
     def formula(tax_unit, period, parameters):
-        # The kicker on an odd-year return is a percentage of the prior year's
-        # liability (2025 OR-40 line 32: 9.863% of 2024 liability). Household
-        # and microsimulation inputs usually cover a single year, so reading
-        # period.last_year would return 0; the current-year liability is used
-        # as a proxy instead. An explicit input overrides this formula.
-        return tax_unit("or_income_tax_before_credits", period)
+        # 2025 OR-40 line 32 uses 9.863% of 2024 liability. Single-year
+        # inputs usually lack last year's income. An entered tax overrides
+        # this estimate, including when the filer enters zero.
+        income = parameters(period).gov.states["or"].tax.income
+        excluded = income.credits.kicker.excluded_subtractions
+        current_tax = tax_unit("or_income_tax_before_credits", period)
+        if not excluded:
+            return current_tax
+
+        retained = [
+            name for name in income.subtractions.subtractions if name not in excluded
+        ]
+        retained_total = max_(0, add(tax_unit, period, retained))
+        add_back = tax_unit("or_income_subtractions", period) - retained_total
+        # Restore the difference before applying the taxable income floor.
+        agi = tax_unit("or_agi", period) + add_back
+        taxable = max_(0, agi - tax_unit("or_deductions", period))
+        filing_status = tax_unit("filing_status", period)
+        estimate = oregon_tax_from_income(taxable, filing_status, income.rates)
+        return where(add(tax_unit, period, excluded) > 0, estimate, current_tax)

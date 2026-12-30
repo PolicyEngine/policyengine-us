@@ -1,0 +1,19 @@
+description: PolicyEngine excludes these new Oregon subtractions when estimating the prior year's tax for the kicker.
+metadata:
+  label: Oregon subtractions excluded from the kicker estimate
+  period: year
+  unit: list
+  reference:
+    - title: 2025 Oregon Income Tax Form OR-40 Instructions
+      href: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=14
+    - title: 2025 Publication OR-17, page 70 (Schedule OR-ASC codes 390, 391 and 392)
+      href: https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf#page=70
+    - title: Oregon Laws 2026, chapter 142, sections 2 and 10(1) (vehicle loan interest)
+      href: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2026orlaw0142.pdf#page=1
+values:
+  2015-01-01: []
+  2025-01-01:
+    - tip_income_deduction
+    - overtime_income_deduction
+    - auto_loan_interest_deduction
+  2026-01-01: []

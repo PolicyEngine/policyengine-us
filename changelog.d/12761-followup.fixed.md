@@ -1,0 +1,1 @@
+Oregon's 2025 kicker estimate no longer shrinks with new subtractions for tips, overtime pay or vehicle loan interest. A couple with two children and $23,000 in wages, including $6,000 in qualified tips, had lost about $40 of the credit.
