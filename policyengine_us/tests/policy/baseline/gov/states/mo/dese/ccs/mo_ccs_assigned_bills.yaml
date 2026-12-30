@@ -13,7 +13,14 @@
         mo_ccs_provider_type: LICENSED_CENTER
         mo_ccs_continuing_provider: true
       c: &free_short
-        <<: &short {<<: *infant, age: 8, childcare_hours_per_day: 0.49}
+        <<: &short
+          age: 8
+          immigration_status: CITIZEN
+          is_tax_unit_dependent: true
+          childcare_hours_per_day: 0.49
+          childcare_attending_days_per_month: 20
+          mo_ccs_provider_type: LICENSED_CENTER
+          mo_ccs_continuing_provider: true
         shares_childcare_bill: false
     tax_units:
       t: {members: &three [a, b, c]}
@@ -44,8 +51,26 @@
     people:
       a: &worker {<<: *parent, employment_income: 32000}
       b: {<<: &disabled {<<: *infant, is_disabled: true}, shares_childcare_bill: false}
-      c: {<<: &preschool {<<: *short, age: 4}, shares_childcare_bill: false}
-      d: {<<: &registered {<<: *short, mo_ccs_provider_type: REGISTERED_CENTER, childcare_hours_per_day: 2, childcare_attending_days_per_month: 16}, shares_childcare_bill: true}
+      c:
+        <<: &preschool
+          age: 4
+          immigration_status: CITIZEN
+          is_tax_unit_dependent: true
+          childcare_hours_per_day: 0.49
+          childcare_attending_days_per_month: 20
+          mo_ccs_provider_type: LICENSED_CENTER
+          mo_ccs_continuing_provider: true
+        shares_childcare_bill: false
+      d:
+        <<: &registered
+          age: 8
+          immigration_status: CITIZEN
+          is_tax_unit_dependent: true
+          childcare_hours_per_day: 2
+          childcare_attending_days_per_month: 16
+          mo_ccs_provider_type: REGISTERED_CENTER
+          mo_ccs_continuing_provider: true
+        shares_childcare_bill: true
     tax_units:
       t: {members: &four [a, b, c, d]}
     spm_units:
