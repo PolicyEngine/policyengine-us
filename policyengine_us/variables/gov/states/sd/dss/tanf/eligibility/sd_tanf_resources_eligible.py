@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.cash_assets import cash_assets_without
 from policyengine_us.tools.shared_household_amounts import (
     share_positive_household_amount,
 )
@@ -37,6 +38,15 @@ class sd_tanf_resources_eligible(Variable):
         # The unit's own entry goes before both.
         reported = latest_reported_real_estate_equity(spm_unit, period)
         equity = where(reported >= 0, reported, where(no_parent, 0, share))
-        resources = cash_assets + equity
+        # A unit total counts in full less any accounts attributed to
+        # nonmembers. Without ownership details there is nothing to deduct.
+        member = spm_unit.members("sd_tanf_is_assistance_unit_member", period)
+        member_cash = cash_assets_without(
+            spm_unit,
+            year,
+            ~member,
+            ["bank_account_assets", "stock_assets", "bond_assets"],
+        )
+        resources = where(no_parent, member_cash + equity, cash_assets + equity)
         # Compare the combined amount to the limit in whole cents.
         return np.round(resources, 2) <= limit
