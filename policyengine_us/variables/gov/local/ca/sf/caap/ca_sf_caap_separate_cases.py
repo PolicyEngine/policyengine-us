@@ -23,12 +23,15 @@ def pays_cases_apart(spm_unit, period):
     person = spm_unit.members
     claims = claimants(person, period)
     spouse = spouse_in_case(person, period)
-    both = claims & where(spouse >= 0, claims[spouse], False)
-    # Count a claiming couple once, on the first spouse's row.
-    stands = claims & ~(both & (spouse < np.arange(person.count)))
+    # Spouses share the first spouse's row as their case ID. Only
+    # claimants enter the comparison, even when just one spouse claims.
+    row = np.arange(person.count)
+    case_id = where(spouse >= 0, min_(row, spouse), row)
+    first = spm_unit.min(where(claims, case_id, np.inf))
+    last = spm_unit.max(where(claims, case_id, -1))
     # Household inputs cannot identify which case received the help.
     in_kind = spm_unit("ca_sf_caap_income_in_kind", period)
-    return (spm_unit.sum(stands) >= 2) & (in_kind == 0)
+    return (first < last) & (in_kind == 0)
 
 
 class ca_sf_caap_separate_cases(Variable):
