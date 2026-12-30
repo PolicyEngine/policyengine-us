@@ -437,3 +437,19 @@
     tx_ssi_state_supplement_eligible: true
     # MEPD H-1500, $60 personal needs allowance less $30 federal SSI.
     tx_ssi_state_supplement: 30
+
+- name: Case 32, Texas increases its supplement for a partial SSI recipient in January 2024.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2023: TX, 2024: TX}
+    age: {2023: 70, 2024: 71}
+    pension_income: {2023: 480, 2024: 480}
+    is_in_medicaid_facility: {2023: true, 2024: true}
+    ssi_lives_in_medical_treatment_facility: {2023: true, 2024: true}
+    ssi_medicaid_pays_majority_of_care: {2023: true, 2024: true}
+  output:
+    # H-1500 and H-6000. The $40 pension leaves $20 countable income
+    # and $10 SSI. Texas pays the allowance less the $30 reduced standard.
+    ssi: {2023-09: 10, 2023-12: 10, 2024-01: 10}
+    tx_ssi_state_supplement: {2023-09: 30, 2023-12: 30, 2024-01: 45}

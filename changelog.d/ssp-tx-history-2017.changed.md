@@ -1,1 +1,1 @@
-Test Texas's historical state share of the institutional allowance.
+Test Texas's institutional supplement before and after January 2024.
