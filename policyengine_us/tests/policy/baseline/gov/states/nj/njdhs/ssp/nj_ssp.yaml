@@ -250,3 +250,64 @@
           2026: NJ
   output:
     nj_ssp: [12.68, 12.68, 31.25]
+
+- name: NJ SSP distinguishes one, two and zero applicants in separate homes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 65}
+      b: {age: 65, takes_up_ssi_if_eligible: false}
+      c: {age: 65}
+      d: {age: 65}
+      e: {age: 65, takes_up_ssi_if_eligible: false}
+      f: {age: 65, takes_up_ssi_if_eligible: false}
+      g: {age: 65, takes_up_ssi_if_eligible: false}
+      h: {age: 65}
+      i: {age: 65}
+      j: {age: 65, takes_up_ssi_if_eligible: false}
+      k: {age: 30}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+      fifth: {members: [i, j]}
+      other: {members: [k]}
+    households:
+      first: {members: [a, b], state_code: NJ}
+      second: {members: [c, d], state_code: NJ}
+      third: {members: [e, f], state_code: NJ}
+      fourth: {members: [g, h], state_code: NJ}
+      fifth: {members: [i, j, k], state_code: NJ}
+  output:
+    # J.2: C pays 12 x 152.99 in either order. Two applicants each
+    # get 12 x 12.68. With a third resident, B pays 12 x 31.25.
+    nj_ssp: [1_835.88, 0, 152.16, 152.16, 0, 0, 0, 1_835.88, 375, 0, 0]
+
+- name: NJ SSP keeps facility priority and the deemed income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 65
+        ssi_federal_living_arrangement: {2026-01: MEDICAL_TREATMENT_FACILITY}
+      b: {age: 65, takes_up_ssi_if_eligible: false}
+      c:
+        age: 65
+        is_ssi_spousal_deeming_applies_monthly: {2026-01: true}
+        ssi_income_deemed_from_ineligible_spouse_monthly: {2026-01: 100}
+        ssi_countable_income_monthly: {2026-01: 1_004}
+        ssi_amount_if_eligible: {2026-01: 994}
+      d: {age: 65, takes_up_ssi_if_eligible: false}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: NJ}
+      second: {members: [c, d], state_code: NJ}
+  output:
+    # Facility rate 20. Own income 904 leaves the full C rate,
+    # capped at 152.99 - (1,004 - 994) after deeming.
+    nj_ssp: {2026-01: [20, 0, 142.99, 0]}

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
     ssi_state_supplement,
 )
+from policyengine_us.variables.gov.states.nj.njdhs.ssp.nj_ssp_living_arrangement import (
+    spouse_declines_ssi,
+)
 
 
 class nj_ssp(Variable):
@@ -20,10 +23,9 @@ class nj_ssp(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.ssp.amount
-        # NOTE: The C rate uses the federal ineligible-spouse definition, which
-        # omits an aged, blind or disabled spouse who is ineligible for SSI or
-        # chooses not to apply (SI 01415.058 J.1); the model treats that claim
-        # as joint and pays half the couple rate instead.
+        joint = person("ssi_couple_computation_applies", period) & ~spouse_declines_ssi(
+            person, period
+        )
         arrangement = person("nj_ssp_living_arrangement", period)
         # NOTE: The shared helper averages the couple rates of spouses in
         # different arrangements. SSA treats spouses who enter an institution
@@ -36,5 +38,10 @@ class nj_ssp(Variable):
         # state's Lifeline utility payment (SI 01415.058 J.1); issue 10230
         # tracks counting it net of the Lifeline in New Jersey LIHEAP.
         return ssi_state_supplement(
-            person, period, parameters, p.individual[arrangement], p.couple[arrangement]
+            person,
+            period,
+            parameters,
+            p.individual[arrangement],
+            p.couple[arrangement],
+            joint=joint,
         )
