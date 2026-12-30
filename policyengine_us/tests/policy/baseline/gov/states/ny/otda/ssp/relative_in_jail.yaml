@@ -1,0 +1,50 @@
+# 18 NYCRR 398-4.5(a). Living alone pays 12 x $87 = $1,044.
+- name: Spouse in jail with full months reported.
+  period: 2026
+  input:
+    people:
+      jailed: {age: 72, is_incarcerated: true, ssi_in_public_institution_full_month: true}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: NY}
+  output:
+    ny_ssp: [0, 1_044]
+
+- name: Spouse in jail with custody alone reported.
+  period: 2026
+  input:
+    people:
+      jailed: {age: 72, is_incarcerated: true}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: NY}
+  output:
+    ny_ssp: [0, 1_044]
+
+- name: Adult son in jail with full months reported.
+  period: 2026
+  input:
+    people:
+      son: {age: 40, is_incarcerated: true, ssi_in_public_institution_full_month: true}
+      parent: {age: 70}
+    marital_units:
+      a: {members: [son]}
+      b: {members: [parent]}
+    households:
+      household: {members: [son, parent], state_code: NY}
+  output:
+    ny_ssp: [0, 1_044]
+
+- name: Adult son in jail with custody alone reported.
+  period: 2026
+  input:
+    people:
+      son: {age: 40, is_incarcerated: true}
+      parent: {age: 70}
+    marital_units:
+      a: {members: [son]}
+      b: {members: [parent]}
+    households:
+      household: {members: [son, parent], state_code: NY}
+  output:
+    ny_ssp: [0, 1_044]

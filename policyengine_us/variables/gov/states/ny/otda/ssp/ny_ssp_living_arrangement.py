@@ -65,6 +65,7 @@ class ny_ssp_living_arrangement(Variable):
         housemate = (
             ~person("is_in_foster_care", period)
             & ~in_facility
+            & ~person("ssi_public_institution_exclusion_applies", period)
             & (care == NYSSPCareSetting.NONE)
         )
         housemates = person.household.sum(housemate) - housemate
