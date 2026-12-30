@@ -1,0 +1,1 @@
+Montana cash aid no longer pays for an unrelated child without income living with a family's own child. In 2026, a parent with one child of their own and one unrelated child in a household with no income receives $6,900 instead of $8,700.

@@ -1,0 +1,274 @@
+- name: An unrelated child without income is outside the filing unit.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # Manual 201-1 includes the parent and own child. TANF 001 pays 12 x $575.
+    mt_tanf_assistance_unit_size: {2026-01: 2}
+    mt_tanf: 6_900.0000
+
+- name: Alimony reduces the two-person grant.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, alimony_income: 900}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # 12 x $575 - $900 = $6,000.
+    mt_tanf_assistance_unit_size: {2026-01: 2}
+    mt_tanf: 6_000.0000
+
+- name: Alimony at the two-person income limit qualifies.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, alimony_income: 5_916}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # $5,916 / 12 = $493, so 12 x ($575 - $493) = $984.
+    mt_tanf_assistance_unit_size: {2026-01: 2}
+    mt_tanf: 984.0000
+
+- name: One more dollar of annual alimony exceeds the two-person limit.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, alimony_income: 5_917}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # $5,917 / 12 > $493, so the family receives $0.
+    mt_tanf_assistance_unit_size: {2026-01: 2}
+    mt_tanf: 0.0000
+
+- name: Earnings reduce the two-person grant after disregards.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 7_200}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # ($7,200 / 12 - $200) x 75% = $300. 12 x ($575 - $300) = $3,300.
+    mt_tanf_assistance_unit_size: {2026-01: 2}
+    mt_tanf: 3_300.0000
+
+- name: Both married parents and their own child count.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      spouse: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    marital_units: {couple: {members: [parent, spouse]}}
+    tax_units: {unit: {members: [parent, spouse, child, other]}}
+    spm_units: {unit: {members: [parent, spouse, child, other]}}
+    households: {home: {members: [parent, spouse, child, other], state_code: MT}}
+  output:
+    # Three people receive 12 x $725 = $8,700.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 8_700.0000
+
+- name: Missing kinship entries default to related.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # Parent and two children receive 12 x $725 = $8,700.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 8_700.0000
+
+- name: An explicitly related second child counts.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # Parent and two children receive 12 x $725 = $8,700.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 8_700.0000
+
+- name: A shared absent parent identifies a half-sibling.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      child: {age: 5, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 20}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 3, parent_2_id: 20}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # Manual 201-1 includes minor siblings. 12 x $725 = $8,700.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 8_700.0000
+
+- name: An unrelated child alone cannot qualify the adult.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [parent, other]}}
+    spm_units: {unit: {members: [parent, other]}}
+    households: {home: {members: [parent, other], state_code: MT}}
+  output:
+    # Only the adult counts. No qualifying child or pregnancy gives $0.
+    mt_tanf_assistance_unit_size: {2026-01: 1}
+    mt_tanf: 0.0000
+
+- name: Parent and own child alone receive the two-person payment.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: MT}}
+  output:
+    # 12 x $575 = $6,900.
+    mt_tanf_assistance_unit_size: {2026-01: 2}
+    mt_tanf: 6_900.0000
+
+- name: Preserve the grant while support for the unrelated child counts.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, child_support_received: 1_200}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # Main pays 12 x $725 - $1,200 = $7,500. Manual 201-1 excludes
+    # both the child and support, which would give 12 x $575 = $6,900.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 7_500.0000
+
+- name: The unrelated child's mother lives here and files separately.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      child: {age: 5, is_tax_unit_dependent: true, person_id: 2}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 3, parent_1_id: 4}
+      mother: {age: 30, person_id: 4}
+    tax_units:
+      family: {members: [parent, child, other]}
+      separate: {members: [mother]}
+    spm_units: {unit: {members: [parent, child, other, mother]}}
+    households: {home: {members: [parent, child, other, mother], state_code: MT}}
+  output:
+    # Preserve main's combined grant for four people, 12 x $875 = $10,500.
+    mt_tanf_assistance_unit_size: {2026-01: 4}
+    mt_tanf: 10_500.0000
+
+- name: The unrelated member exclusion starts in July 2021.
+  period: 2021
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # Manual 201-1 takes effect July 1. June counts all three, July counts 3 - 1.
+    mt_tanf_assistance_unit_size: {2021-06: 3, 2021-07: 2}
+
+- name: A pregnant woman with only an unrelated child qualifies for herself.
+  period: 2026
+  input:
+    people:
+      woman: {age: 30, is_pregnant: true, current_pregnancy_month: {2026-01: 8}}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [woman, other]}}
+    spm_units: {unit: {members: [woman, other]}}
+    households: {home: {members: [woman, other], state_code: MT}}
+  output:
+    # Month eight qualifies her for one person's January grant of $425.
+    mt_tanf_assistance_unit_size: {2026-01: 1}
+    mt_tanf: {2026-01: 425.0000}
+
+- name: An unrelated child in the first home leaves the second home unchanged.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      adult: {age: 35}
+      younger: {age: 5, is_tax_unit_dependent: true}
+      older: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [parent, child, other]}
+      second: {members: [adult, younger, older]}
+    spm_units:
+      first: {members: [parent, child, other]}
+      second: {members: [adult, younger, older]}
+    households:
+      first: {members: [parent, child, other], state_code: MT}
+      second: {members: [adult, younger, older], state_code: MT}
+  output:
+    # Two people receive 12 x $575, three receive 12 x $725.
+    mt_tanf_assistance_unit_size: {2026-01: [2, 3]}
+    mt_tanf: [6_900.0000, 8_700.0000]
+
+- name: An unrelated child in the second home leaves the first home unchanged.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35}
+      younger: {age: 5, is_tax_unit_dependent: true}
+      older: {age: 6, is_tax_unit_dependent: true}
+      parent: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      first: {members: [adult, younger, older]}
+      second: {members: [parent, child, other]}
+    spm_units:
+      first: {members: [adult, younger, older]}
+      second: {members: [parent, child, other]}
+    households:
+      first: {members: [adult, younger, older], state_code: MT}
+      second: {members: [parent, child, other], state_code: MT}
+  output:
+    # Three people receive 12 x $725, two receive 12 x $575.
+    mt_tanf_assistance_unit_size: {2026-01: [3, 2]}
+    mt_tanf: [8_700.0000, 6_900.0000]
