@@ -1161,8 +1161,9 @@
     households:
       home: {members: [first, second, older, younger], state_code: NC}
   output:
-    # $594 / 2 = $297 without evidence of a parent in the unit.
-    nc_tanf: 297
+    # Both parent ids name others, so WF-114 sections I and III leave this adult
+    # out of the payment unit. Three people get $544 / 2 = $272.
+    nc_tanf: 272
 
 - name: Railroad benefits with one missing parent id in 2023
   period: 2023
