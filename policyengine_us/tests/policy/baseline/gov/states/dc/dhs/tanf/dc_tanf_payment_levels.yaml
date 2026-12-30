@@ -1,0 +1,242 @@
+- name: One child in 2022 before the FY2024 adjustment
+  period: 2022
+  input: &pair
+    people:
+      parent: &worker {age: 40, employment_income: 1920, weekly_hours_worked: 30}
+      child: &child {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      pair: {members: [parent, child]}
+    tax_units:
+      pair: {members: [parent, child]}
+    households:
+      pair: {members: [parent, child], state_code: DC}
+  output:
+    dc_tanf: 6324  # 9 * 521 + 3 * 545. The $160 monthly earnings are disregarded.
+
+- name: One child at the start of FY2024
+  period: 2023
+  input: *pair
+  output:
+    dc_tanf: 6669  # 9 * 545 + 3 * 588
+
+- name: One child at the end of FY2024
+  period: 2024
+  input: *pair
+  output:
+    dc_tanf: 7128  # 9 * 588 + 3 * 612
+
+- name: One child after FY2024
+  period: 2025
+  input: *pair
+  output:
+    dc_tanf: 7395  # 9 * 612 + 3 * 629
+
+- name: Two children at the start of FY2024
+  period: 2023
+  input: &trio
+    people:
+      parent: *worker
+      child: *child
+      younger: &younger {age: 7, is_tax_unit_dependent: true}
+    spm_units:
+      trio: {members: [parent, child, younger]}
+    tax_units:
+      trio: {members: [parent, child, younger]}
+    households:
+      trio: {members: [parent, child, younger], state_code: DC}
+  output:
+    dc_tanf: 8517  # 9 * 696 + 3 * 751
+
+- name: Two children at the end of FY2024
+  period: 2024
+  input: *trio
+  output:
+    dc_tanf: 9102  # 9 * 751 + 3 * 781
+
+- name: Pension of $560 a month equals the old standard
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *worker, pension_income: 6720}
+      child: *child
+  output:
+    dc_tanf: 408  # 9 * 28 + 3 * 52
+
+- name: Pension of $577 a month between the two levels
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *worker, pension_income: 6924}
+      child: *child
+  output:
+    dc_tanf: 204  # 9 * 11 + 3 * 35
+
+- name: Pension of $588 a month equals the FY2024 payment
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *worker, pension_income: 7056}
+      child: *child
+  output:
+    dc_tanf: 72  # 3 * (612 - 588)
+
+- name: Pension of $589 a month exceeds the FY2024 payment
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *worker, pension_income: 7068}
+      child: *child
+  output:
+    dc_tanf: 69  # 3 * (612 - 589)
+
+- name: Infant care does not reduce pension income
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      parent: {age: 35, pension_income: 336}
+      child: {age: 0, is_tax_unit_dependent: true}
+    spm_units:
+      pair: {members: [parent, child], is_tanf_enrolled: true, childcare_expenses: 2100}
+  output:
+    dc_tanf: 6792  # 9 * (588 - 28) + 3 * (612 - 28)
+
+- name: Two unmarried parents with a six percent work reduction
+  period: 2024
+  input:
+    people:
+      first: {age: 32, person_id: 1, own_children_in_household: 1, pension_income: 1908}
+      second: {age: 40, person_id: 2, own_children_in_household: 1}
+      child: {<<: *child, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      one: {members: [first, child]}
+      two: {members: [second]}
+    marital_units:
+      one: {members: [first]}
+      two: {members: [second]}
+      three: {members: [child]}
+    families:
+      family: {members: [first, second, child]}
+    spm_units:
+      unit: {members: [first, second, child], is_tanf_enrolled: true, childcare_expenses: 600}
+    households:
+      home: {members: [first, second, child], state_code: DC}
+  output:
+    dc_tanf: 6762.36  # (9 * (751 - 159) + 3 * (781 - 159)) * 0.94 before truncation
+
+- name: POWER for a parent caring for an incapacitated child
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, is_parent: true}
+      child: {age: 3, is_tax_unit_dependent: true, is_incapable_of_self_care: true}
+    spm_units:
+      pair: {members: [parent, child], is_tanf_enrolled: false}
+  output:
+    dc_power: 7128  # 9 * 588 + 3 * 612
+    dc_tanf: 0  # No concurrent TANF payment.
+
+- name: TANF and GAC share the FY2023 schedule for all sizes
+  period: 2023-01
+  input: &schedule
+    state_code: [DC, DC, DC, DC, DC, DC, DC, DC, DC, DC, DC, DC, DC, DC, DC, DC, DC, DC, DC]
+    dc_tanf_assistance_unit_size: &sizes [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    dc_gac_assistance_unit_size: *sizes
+  output:
+    # Direct lookup by unit size under 29 DCMR § 7200.1, R0052462.
+    dc_tanf_standard_payment: &fy23 [437, 545, 696, 851, 983, 1155, 1325, 1463, 1612, 1750, 1845, 1986, 2075, 2188, 2273, 2389, 2617, 2679, 2731]
+    dc_gac_standard_payment: *fy23
+
+- name: TANF and GAC share the FY2024 schedule for all sizes
+  period: 2024-01
+  input: *schedule
+  output:
+    # Truncate each FY2023 level times 1.08 under § 4-205.52(d-1)(2).
+    dc_tanf_standard_payment: &fy24 [471, 588, 751, 919, 1061, 1247, 1431, 1580, 1740, 1890, 1992, 2144, 2241, 2363, 2454, 2580, 2826, 2893, 2949]
+    dc_gac_standard_payment: *fy24
+
+- name: Eleven people just before FY2023
+  period: 2022-09
+  input: &eleven
+    state_code: {2022: DC, 2023: DC, 2024: DC}
+    dc_tanf_assistance_unit_size: 11
+    dc_gac_assistance_unit_size: 11
+  output:
+    dc_tanf_standard_payment: 1763  # FY2022 level for 11, no adjustment yet.
+    dc_gac_standard_payment: 1763
+
+- name: Eleven people at the start of FY2023
+  period: 2022-10
+  input: *eleven
+  output: &eleven23
+    dc_tanf_standard_payment: 1845  # 1763 * 1.047 truncated
+    dc_gac_standard_payment: 1845
+
+- name: Eleven people at the end of FY2023
+  period: 2023-09
+  input: *eleven
+  output: *eleven23  # 1845 through September
+
+- name: Eleven people at the start of FY2024
+  period: 2023-10
+  input: *eleven
+  output: &eleven24
+    dc_tanf_standard_payment: 1992  # 1845 * 1.08 truncated
+    dc_gac_standard_payment: 1992
+
+- name: Eleven people at the end of FY2024
+  period: 2024-09
+  input: *eleven
+  output: *eleven24  # 1992 through September
+
+- name: Eleven people at the start of FY2025
+  period: 2024-10
+  input: *eleven
+  output:
+    dc_tanf_standard_payment: 2073  # 1992 * 1.041 truncated
+    dc_gac_standard_payment: 2073
+
+- name: One child then two children in unrelated homes
+  period: 2024
+  input:
+    people:
+      a: *worker
+      b: *child
+      c: *worker
+      d: *child
+      e: *younger
+    spm_units: &forward
+      small: &small {members: [a, b]}
+      large: &large {members: [c, d, e]}
+    tax_units: *forward
+    families: *forward
+    households:
+      small: &small_home {<<: *small, state_code: DC}
+      large: &large_home {<<: *large, state_code: DC}
+  output:
+    dc_tanf: [7128, 9102]  # 9 * 588 + 3 * 612 and 9 * 751 + 3 * 781
+
+- name: Two children then one child in unrelated homes
+  period: 2024
+  input:
+    people:
+      c: *worker
+      d: *child
+      e: *younger
+      a: *worker
+      b: *child
+    spm_units: &reverse
+      large: *large
+      small: *small
+    tax_units: *reverse
+    families: *reverse
+    households:
+      large: *large_home
+      small: *small_home
+  output:
+    dc_tanf: [9102, 7128]  # 9 * 751 + 3 * 781 and 9 * 588 + 3 * 612
