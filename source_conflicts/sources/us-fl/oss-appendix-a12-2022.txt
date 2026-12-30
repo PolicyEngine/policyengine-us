@@ -1,0 +1,73 @@
+Source: https://web.archive.org/web/20220206230542id_/https://www.myflfamilies.com/service-programs/access/docs/esspolicymanual/a_12.pdf
+Florida DCF Appendix A-12. Text extracted from archived PDF with PyMuPDF. Whitespace normalized.
+
+STATE FUNDED PROGRAMS ELIGIBILITY STANDARDS
+(eff 01/01/2022)
+OSS PROTECTED PROGRAM STANDARDS
+(RTF Not Enrolled for ACS and 2001 “Gap” Group)
+April 2021
+January 2022
+Income Standard
+$979 (I)
+$1958(C)
+$1,026(I)
+$2,052(C)
+Provider Rate
+$979(I)
+$1958(C)
+$1,026(I)
+$2,052(C)
+Personal needs allowance
+$54 per person
+$54 per person
+Asset Limit
+$2,000(I)
+$3,000(C)
+$2,000(I)
+$3,000(C)
+Maximum OSS Payment
+$239(I)
+$478(C)
+$239(I)
+$478(C)
+OSS REDESIGN STANDARDS
+(ALF, AFCH and RTF Enrolled provider for ACS)
+April 2021
+January 2022
+Income Standard
+$872.40(I)
+$1,744.80(C)
+$919.40(I)
+$1,838.80(C)
+Provider Rate
+$818.40(I)
+$1,636.80(C)
+$865.40(I)
+$1,730.80(C)
+Personal Needs Allowance
+$54 per person
+$54 per person
+Asset Limit
+$2,000(I)
+$3,000(C)
+$2,000(I)
+$3,000(C)
+Maximum OSS Payment
+$78.40(I)
+$156.80 (C)
+$78.40(I)
+$156.80(C)
+PROGRAM MANAGED BY ADULT SERVICES
+January 2022
+PROGRAM
+INCOME
+ASSETS
+Home Care for Disabled Adults
+(HCDA)
+$2,523(I)
+$5,046(C)
+$2,000(I)
+$3,000(C)
+Individual (I)
+Couple (C)
+Appendix A-12

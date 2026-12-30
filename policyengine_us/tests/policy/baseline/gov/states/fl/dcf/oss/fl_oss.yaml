@@ -444,3 +444,52 @@
   output:
     # $1,128 + $54 - $900 = $282. The $239 cap gives $239 / 29 = $8.24.
     fl_oss: 8.24
+
+- name: Florida does not replace SSI reduced or denied because of third-party facility payments.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      reduced: &contribution
+        age: 70
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+        social_security: {2017: 8_400}
+        fl_oss_facility_contribution: 30
+        ssi: 25
+        fl_oss_contribution_ssi_reduction: 30
+      denied:
+        <<: *contribution
+        fl_oss_facility_contribution: 80
+        ssi: 0
+        fl_oss_contribution_ssi_reduction: 55
+      partial:
+        <<: *contribution
+        fl_oss_partial_month_days: 27
+    households:
+      a: {members: [reduced], state_code: FL}
+      b: {members: [denied], state_code: FL}
+      c: {members: [partial], state_code: FL}
+  output:
+    # Without the contribution, SSI would be $735 - ($700 - $20) = $55.
+    # Eligibility uses actual income. The award uses $813.40 - $700 - $55.
+    fl_oss_countable_income: [725, 700, 725]
+    fl_oss_eligible: [true, true, true]
+    fl_oss: [58.40, 58.40, 50.76]
+
+- name: Florida uses the DCF Redesign provider rate after the October 2021 rule.
+  period: 2021-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2021: FL}
+    age: {2021: 70}
+    fl_oss_community_care_type: ALF
+    fl_oss_program_track: REDESIGN
+    ssi_unearned_income: {2021: 10_200}
+    ssi: 0
+  output:
+    # Appendix A-12 lists the income standard separately from the provider
+    # rate. The payment is $818.40 plus $54 less $850 of monthly income.
+    fl_oss_provider_rate: 818.40
+    fl_oss_countable_income: 850
+    fl_oss: 22.40

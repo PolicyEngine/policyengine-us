@@ -1,0 +1,5 @@
+Source: https://www.flsenate.gov/Laws/Statutes/2024/409.212
+Florida Statutes section 409.212(6). HTML text extracted with Beautiful Soup.
+
+(6)
+The optional state supplementation rate shall be increased by the cost-of-living adjustment to the federal benefits rate provided the average state optional supplementation contribution does not increase as a result.

@@ -1,0 +1,15 @@
+Source: https://www.flsenate.gov/Laws/Statutes/2017/409.212
+Section 409.212(4) and (5). Whitespace normalized.
+
+(4)
+In addition to the amount of optional supplementation provided by the state, a person may receive additional supplementation from third parties to contribute to his or her cost of care. Additional supplementation may be provided under the following conditions:
+(a)
+Payments shall be made to the assisted living facility, or to the operator of an adult family-care home, family placement, or other special living arrangement, on behalf of the person and not directly to the optional state supplementation recipient.
+(b)
+Contributions made by third parties shall be entirely voluntary and shall not be a condition of providing proper care to the client.
+(c)
+The additional supplementation shall not exceed four times the provider rate recognized under the optional state supplementation program.
+(d)
+Rent vouchers issued pursuant to a federal, state, or local housing program may be issued directly to a recipient of optional state supplementation.
+(5)
+When contributions are made in accordance with the provisions of subsection (4), the department shall not count such supplements as income to the client for purposes of determining eligibility for, or computing the amount of, optional state supplementation benefits, nor shall the department increase an optional state supplementation payment to offset the reduction in Supplemental Security Income benefits that will occur because of the third-party contribution.

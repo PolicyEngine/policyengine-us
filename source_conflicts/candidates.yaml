@@ -5024,6 +5024,81 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-fl:oss-redesign-provider-rate
+  program: ssi-state-supplement
+  years:
+    from: 2021
+    to: 2025
+    type: calendar
+  question: Was the Redesign provider rate equal to the income standard in Florida's October 2021 rule, or $54 lower as the payment tables show?
+  sources:
+  - kind: statute
+    citation: Florida Statutes section 409.212(6), 2024
+    url: https://www.flsenate.gov/Laws/Statutes/2024/409.212
+  - kind: regulation
+    citation: Florida Administrative Code rule 65A-2.036(3)(a), (4)(a), (5) and (7), effective October 26, 2021
+    url: https://web.archive.org/web/20231215140527id_/https://www.flrules.org/gateway/readFile.asp?sid=0&type=1&tid=25120786&file=65A-2.036.doc
+  - kind: manual
+    citation: Florida DCF Appendix A-12, April 2021 and January 2022 standards
+    url: https://web.archive.org/web/20220206230542id_/https://www.myflfamilies.com/service-programs/access/docs/esspolicymanual/a_12.pdf#page=1
+  - kind: manual
+    citation: Florida DCF Appendix A-12, January 2022 and January 2023 standards
+    url: https://web.archive.org/web/20230328085608id_/https://www.myflfamilies.com/sites/default/files/2023-03/Appendix%20A-12%20State%20Funded%20Programs%20Eligibility%20Standards.pdf#page=1
+  - kind: manual
+    citation: Florida DCF Appendix A-12, July 2024 and January 2025 standards
+    url: https://web.archive.org/web/20250420052627id_/https://www.myflfamilies.com/sites/default/files/2024-12/Appendix%20A-12.pdf#page=1
+  - kind: regulation
+    citation: Florida Administrative Code rule 65A-2.036(3)(a) and (4)(a), effective June 24, 2025
+    url: https://web.archive.org/web/20251015203049id_/https://flrules.org/gateway/readFile.asp?sid=0&tid=29657185&type=1&file=65A-2.036.doc
+  readings:
+    statute: Section 409.212(6) directs annual adjustments without specifying a dollar base. The 2021 rule prints $872.40 in both the Redesign income standard and provider rate provisions.
+    other: DCF prints $818.40 as the Redesign provider rate and $872.40 as the income standard for 2021. Its subsequent tables preserve the $54 difference. The June 2025 rule also separates these amounts.
+  example: In November 2021 a resident with $850 in countable monthly income would receive $76.40 using the printed rule or $22.40 using Appendix A-12, after adding the $54 personal needs allowance.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/fl/dcf/oss/redesign/provider_rate_offset.yaml
+    - policyengine_us/parameters/gov/states/fl/dcf/oss/redesign/income_standard_pna_offset.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14150
+  state: unreviewed
+  note: The October 26, 2021 edition remained in effect through June 23, 2025. The draft retains the department's published provider schedule. The July 2024 increase in personal needs to $160 did not change the $54 gap between the two rows.
+- id: us-fl:oss-third-party-facility-payment
+  program: ssi-state-supplement
+  years:
+    from: 2017
+    to: 2026
+    type: calendar
+  question: How much may a third party voluntarily pay toward a resident's cost of care without Florida counting the payment as income?
+  sources:
+  - kind: statute
+    citation: Florida Statutes section 409.212(4) and (5), 2017
+    url: https://www.flsenate.gov/Laws/Statutes/2017/409.212
+  - kind: statute
+    citation: Florida Statutes section 409.212(4) and (5), 2026
+    url: https://www.flsenate.gov/Laws/Statutes/2026/409.212
+  - kind: statute
+    citation: Laws of Florida chapter 2015-126, sections 4 and 18, PDF pages 5 and 19
+    url: https://laws.flrules.org/2015/126#page=5
+  - kind: regulation
+    citation: Florida Administrative Code rule 65A-2.035(1)(c)
+    url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-2-035
+  - kind: manual
+    citation: DCF ESS Program Policy Manual sections 1840.0118 and 1840.1302, PDF pages 17 and 41
+    url: https://ffic.myflfamilies.com/manual/1830.pdf#page=17
+  readings:
+    statute: Exclude voluntary payments to the facility up to four times the provider rate. Section 1840.1302 agrees.
+    other: Section 1840.0118 counts the payment as income above twice the recognized cost of care.
+  example: With the January 2017 Redesign provider rate of $759.40, a $2,000 payment is below $3,037.60 but above $1,518.80. The statute excludes it and the general vendor passage counts it.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/fl/dcf/oss/facility_contribution_multiple.yaml
+    - policyengine_us/variables/gov/states/fl/dcf/oss/fl_oss_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14150
+  state: unreviewed
+  note: Chapter 2015-126 raised the ceiling from two times to four effective July 1, 2015. Above four times, the exclusion is unavailable and the manual counts the entire payment.
 - id: us-fl:tca-student-earnings-school-level
   program: tanf
   years:

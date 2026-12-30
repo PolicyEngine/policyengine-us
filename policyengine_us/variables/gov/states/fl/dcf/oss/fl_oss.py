@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+)
 
 
 class fl_oss(Variable):
@@ -9,6 +12,9 @@ class fl_oss(Variable):
     definition_period = MONTH
     defined_for = "fl_oss_eligible"
     reference = (
+        "https://www.flsenate.gov/Laws/Statutes/2017/409.212",
+        "https://www.flsenate.gov/Laws/Statutes/2026/409.212",
+        "https://ffic.myflfamilies.com/manual/1830.pdf#page=41",
         "https://www.flrules.org/gateway/RuleNo.asp?title=PUBLIC%20ASSISTANCE&ID=65A-2.036",
         "https://web.archive.org/web/20251030232040/https://www.myflfamilies.com/sites/default/files/2025-05/Appendix%20A-12%20-%20State%20Funded%20Programs%20Eligibility%20Standards.pdf",
         "https://web.archive.org/web/20160909234506id_/http://www.dcf.state.fl.us/programs/access/docs/esspolicymanual/2400.pdf#page=49",
@@ -39,7 +45,15 @@ class fl_oss(Variable):
         countable_income = person("fl_oss_countable_income", period)
         max_oss = person("fl_oss_max_oss", period)
         allocation = person("fl_oss_dependent_allocation", period)
-        deficit = total_needs - (countable_income - allocation)
+        # Section 409.212(5) and DCF 1840.1302 prohibit replacing SSI
+        # lost to a qualifying facility contribution. Restore it only in
+        # the payment budget, keeping actual income for eligibility.
+        lost_ssi = max_(person("fl_oss_contribution_ssi_reduction", period), 0)
+        couple = person("fl_oss_couple_rate_applies", period)
+        lost_ssi = where(
+            couple, _ssi_couple_total(person, period.this_year, lost_ssi) / 2, lost_ssi
+        )
+        deficit = total_needs - (countable_income - allocation + lost_ssi)
         payment = min_(max_(deficit, 0), max_oss)
         days = person("fl_oss_partial_month_days", period)
         partial = (days > 0) & (days < period.days)

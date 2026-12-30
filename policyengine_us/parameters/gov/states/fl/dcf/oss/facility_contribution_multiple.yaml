@@ -1,0 +1,20 @@
+description: Florida excludes voluntary third-party payments for a resident's care up to this multiple of the provider rate under the Optional State Supplementation program.
+values:
+  2011-01-01: 2
+  2015-07-01: 4
+
+metadata:
+  unit: /1
+  period: month
+  label: Florida OSS facility contribution limit as a multiple of the provider rate
+  reference:
+    - title: Florida Statutes section 409.212(4)(c), 2011
+      href: https://www.flsenate.gov/Laws/Statutes/2011/409.212
+    - title: Laws of Florida, chapter 2015-126, sections 4 and 18, PDF pages 5 and 19
+      href: https://laws.flrules.org/2015/126#page=5
+    - title: Florida Statutes section 409.212(4)-(5), 2017
+      href: https://www.flsenate.gov/Laws/Statutes/2017/409.212
+    - title: Florida Statutes section 409.212(4)-(5), 2026
+      href: https://www.flsenate.gov/Laws/Statutes/2026/409.212
+    - title: Florida DCF ESS Program Policy Manual section 1840.1302
+      href: https://ffic.myflfamilies.com/manual/1830.pdf#page=41
