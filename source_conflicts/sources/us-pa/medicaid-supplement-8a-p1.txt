@@ -1,0 +1,38 @@
+Source: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=71
+PDF page 71 extracted with pdftotext -layout. Whitespace normalized.
+
+Revision: HCFA-PM-91-4 (BPD) SUPPLEMENT 8a to Attachment 2.6-A
+August 1991 Page 1
+OMB NO.: 0938
+STATE PLAN UNDER TITLE XIX OF THE SOCIAL SECURITY ACT
+State: Pennsylvania____________________________
+MORE LIBERAL METHODS OF TREATING INCOME
+UNDER SECTION 1902(r)(2) OF THE ACT*
+Section 1902(f) State X Non-Section 1902(f) State
+(A) AFDC-related
+(1) Lump Sum - For AFDC-related categorically needy nonmoney payment and
+Superseded By medically needy only applicants and recipients, the receipt of a lump sum, which is
+SPA 14*012 normally treated as a resource, will be treated as income in accordance with the
+AFDC State Plan when it would be more beneficial to the applicant and recipient to
+treat the lump sum as income rather than a resource.
+2) Work Expense Deduction –
+A. AFDC related categorically needy nonmoney payment applicants or recipients
+Superseded By with earned income are entitled to work expense deduction of $120
+SPA 14*012
+B. AFDC-related medically needy only applicants or recipients with earned
+income are entitled to work expense deduction of actual and verified monthly
+work expenses or $120, whichever is greater.
+(3) Self-Employment Deduction - AFDC-related medically needy only applicants and
+recipients with self-employment income are given a deduction for depreciation,
+personal business and entertainment expenses, personal transportation, purchase of
+capital equipment, and payments on the principal of loans for capital assets or durable
+goods.
+(4) Deduction of Recurring Medical Expenses - AFDC-related medically needy only
+applicants and recipients are permitted to project verified recurring and predictable
+medical expenses for the 6-month eligibility period.
+* More liberal methods may not result in exceeding gross income limitations under
+section 1903(f).
+_____________________________________________________________________________________
+TN No. 03-005 Approval Date MAR 18, 2004 Effective Date October 1, 2003
+Supersedes
+TN No. _91-33 HCFA ID:

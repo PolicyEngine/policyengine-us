@@ -1,0 +1,20 @@
+Source: http://services.dpw.state.pa.us/oimpolicymanuals/ma/361_MNO_Deductions/361_2_Deductions_TANF_GA_Related.htm
+Medical Assistance Eligibility Handbook 361.21 and 361.211 extracted with pandoc -f html -t plain --wrap=none. Whitespace normalized.
+
+361.21 Earned Income Deductions—TANF-Related
+Each employed individual in a TANF-related category will receive deductions from gross earned income, in the following order:
+1. Work expenses (see Section 361.211).
+2. Personal expenses (see Section 361.212).
+NOTE: If the total amount of the individual's work expenses and personal expenses is less than $120, the CAO must allow a minimum deduction of $120 for work and personal expenses.
+3. Earned income incentive deduction, if the individual is qualified to receive the incentive (see Section 361.213).
+4. Dependent care expenses (see Section 361.214).
+361.211 Work Expenses—TANF-Related
+The individual can receive deductions for the following work expenses:
+55 Pa. Code § 181.312(2)
+- Federal income tax.
+- Social Security tax.
+- State income tax.
+- Wage taxes, such as local and municipal taxes.
+- Union dues, if they are required.
+The CAO must allow the actual expenses deducted by the employer or paid by the person.
+Reminder: Each individual is allowed a deduction of at least $120 for work and personal expenses, even if the total amount of the person’s work and personal expenses is less than $120.
