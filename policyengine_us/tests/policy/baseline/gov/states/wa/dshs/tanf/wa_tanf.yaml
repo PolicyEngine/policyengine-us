@@ -2598,3 +2598,40 @@
     wa_tanf: 8472
     wa_sfa: 8472
     wa_rca: 8472
+
+- name: Only the family and month with confirmed post-approval care lose the possible deduction
+  period: 2026-10
+  input:
+    people:
+      confirmed: &care_worker
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 19_452}
+      infant: &care_infant
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        pre_subsidy_childcare_expenses: {2026: 2_400}
+      unknown: *care_worker
+      second: *care_infant
+      exact: {<<: *care_worker, employment_income_before_lsr: {2026: 19_440}}
+      third: *care_infant
+      fractional: {<<: *care_worker, employment_income_before_lsr: {2026: 19_212}}
+      fourth: *care_infant
+    spm_units:
+      confirmed: {members: [confirmed, infant], wa_cash_care_after_approval: true}
+      unknown: {members: [unknown, second]}
+      exact: {members: [exact, third], wa_cash_care_after_approval: true}
+      fractional: {members: [fractional, fourth], wa_cash_care_after_approval: true}
+    households:
+      confirmed: {members: [confirmed, infant], state_code: {2026: WA}}
+      unknown: {members: [unknown, second], state_code: {2026: WA}}
+      exact: {members: [exact, third], state_code: {2026: WA}}
+      fractional: {members: [fractional, fourth], state_code: {2026: WA}}
+  output:
+    # WAC 388-412-0005(4)-(5). $570 - (wages - $500) / 2 gives
+    # $9.50, $9.50, $10 and $19.50. Issue whole dollars from $10
+    # when timing is known. November has no timing entries.
+    wa_tanf:
+      2026-10: [0, 9.5, 10, 19]
+      2026-11: [9.5, 9.5, 10, 19.5]
