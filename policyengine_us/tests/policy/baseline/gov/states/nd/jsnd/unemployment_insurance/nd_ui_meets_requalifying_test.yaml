@@ -4132,9 +4132,8 @@
     # 2026, so the test is 8,000. 12 x 800 = 9,600 and 9 x 800 = 7,200. 7,999.99 / 65 =
     # 123.07, and 12 x 123 = 1,476 and 9 x 123 = 1,107.
     #
-    # The model uses 800 for every claim in 2027. A claim that began in the first half
-    # of 2026 keeps 815 by law, so there the model wrongly passes pay of 8,000.00 to
-    # 8,149.99. nd_ui lists this limit.
+    # No day is entered for this claim, and none is needed: January 1 has the same
+    # maximum. A claim that began in the first half of 2026 keeps 815, as in Case 51.
     nd_ui_meets_requalifying_test: [true, true, true, false, false, false]
     nd_ui_monetarily_eligible: [true, true, true, true, true, true]
     nd_ui_weekly_benefit_amount_with_all_wages: [800, 800, 800, 800, 800, 800]
@@ -4144,11 +4143,11 @@
     nd_ui_maximum_benefit_amount: [9_600, 9_600, 9_600, 1_476, 1_476, 1_476]
     nd_ui: [7_200, 7_200, 7_200, 1_107, 1_107, 1_107]
 
-- name: Case 29, a limit of the model, January 1's maximum after the July 2026 change.
+- name: Case 29, the $800 maximum of a benefit year that began in August 2026.
   period: 2026
   input:
     people:
-      at_law_test_unpaid: &case_29_at_law_test
+      at_unpaid: &case_29_at
         nd_ui_high_quarter_wages: 30_000
         nd_ui_second_high_quarter_wages: 25_000
         nd_ui_third_high_quarter_wages: 4_000
@@ -4160,37 +4159,39 @@
         nd_ui_base_period_wages_after_removal: 8_000
         nd_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 221
         unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
         unemployment_insurance_has_prior_benefit_year: true
-      at_law_test_both:
-        <<: *case_29_at_law_test
+      at_both:
+        <<: *case_29_at
         unemployment_insurance_received_in_prior_benefit_year: true
-      at_law_test_paid:
-        <<: *case_29_at_law_test
+      at_paid:
+        <<: *case_29_at
         unemployment_insurance_has_prior_benefit_year: false
         unemployment_insurance_received_in_prior_benefit_year: true
     households:
       household:
-        members: [at_law_test_unpaid, at_law_test_both, at_law_test_paid]
+        members: [at_unpaid, at_both, at_paid]
         state_code: ND
   output:
     # The earlier claim was filed Monday, August 11, 2025, in a year that began August
     # 10, with a base period that ended in March 2025. The new one was filed Monday,
-    # August 10, 2026. Its base period is April 2025 to March 2026. 30,000 in April-June
-    # 2025 and 25,000 from July 1 to August 11 were earned before the earlier filing,
-    # and 4,000 in each of the next two quarters after it. By law the maximum is 800, so
-    # 8,000 meets the test and the claim pays 9 x 800 = 7,200. The model uses January
-    # 1's 815, and 8,000 < 8,150.
-    nd_ui_meets_requalifying_test: [false, false, false]
+    # August 10, 2026, in a year that began August 9, day 221. Its base period is April
+    # 2025 to March 2026. 30,000 in April-June 2025 and 25,000 from July 1 to August 11
+    # were earned before the earlier filing, and 4,000 in each of the next two quarters
+    # after it. The maximum is 800 from July 5, 2026. 57,000 / 65 = 876.9, held to 800,
+    # and 8,000 = 10 x 800 meets the test. 12 x 800 = 9,600 and 9 x 800 = 7,200. With no
+    # day entered the model would use 815 and ask for 8,150.
+    nd_ui_meets_requalifying_test: [true, true, true]
     nd_ui_monetarily_eligible: [true, true, true]
-    nd_ui_weekly_benefit_amount_with_all_wages: [815, 815, 815]
-    nd_ui_weekly_benefit_amount: [123, 123, 123]
+    nd_ui_weekly_benefit_amount_with_all_wages: [800, 800, 800]
+    nd_ui_weekly_benefit_amount: [800, 800, 800]
     nd_ui_max_weeks: [12, 12, 12]
-    nd_ui_weekly_payable: [123, 123, 123]
-    nd_ui_maximum_benefit_amount: [1_476, 1_476, 1_476]
-    nd_ui: [1_107, 1_107, 1_107]
+    nd_ui_weekly_payable: [800, 800, 800]
+    nd_ui_maximum_benefit_amount: [9_600, 9_600, 9_600]
+    nd_ui: [7_200, 7_200, 7_200]
 
-- name: Case 30, the 2025 maximum, for a claim that began in 2025.
+- name: Case 30, the maximum of January 1, 2025, for a claim with no day entered.
   period: 2025
   input:
     people:
@@ -4235,12 +4236,13 @@
   output:
     # The earlier claim was filed Monday, August 12, 2024, in a year that began August
     # 11, with a base period that ended in March 2024. The new one was filed Monday,
-    # August 11, 2025. Its base period is April 2024 to March 2025. 30,000 in April-June
-    # 2024 and 25,000 from July 1 to August 12 were earned before the earlier filing.
-    # The 2025 amount is 786, the maximum from July 7, 2024, so the test is 7,860.
-    # 7,859.99 / 65 = 120.9. 12 x 786 = 9,432, 9 x 786 = 7,074, 12 x 120 = 1,440 and 9 x
-    # 120 = 1,080. By law the maximum of 815 from July 6, 2025 applies to this claim, so
-    # the test should be 8,150. The model lets the first claimant meet it.
+    # August 11, 2025, in a year that began August 10. Its base period is April 2024 to
+    # March 2025. 30,000 in April-June 2024 and 25,000 from July 1 to August 12 were
+    # earned before the earlier filing. The day is left out on purpose, so the model
+    # uses the maximum of January 1, 786, and the test is 7,860. 7,859.99 / 65 = 120.9.
+    # 12 x 786 = 9,432, 9 x 786 = 7,074, 12 x 120 = 1,440 and 9 x 120 = 1,080. With its
+    # day, 222, the claim would get 815, the maximum from July 6, 2025, and the test
+    # would be 8,150. Case 52 enters such days.
     nd_ui_meets_requalifying_test: [true, true, true, false, false, false]
     nd_ui_monetarily_eligible: [true, true, true, true, true, true]
     nd_ui_weekly_benefit_amount_with_all_wages: [786, 786, 786, 786, 786, 786]
@@ -5543,9 +5545,9 @@
     # earned in July 2024, before the earlier filing on August 12, and is lost. Only 100
     # was earned after it, in April 2025, outside the new base period.
     #
-    # As in Case 37, but with 786, the model's maximum for 2025: 100 is less than 7,860,
-    # 12 x 786 = 9,432 and 9 x 786 = 7,074. By law this claim has the maximum of 815
-    # from July 6, 2025. nd_ui lists this limit.
+    # As in Case 37, but with 786, the maximum of January 1, 2025, because no day is
+    # entered, as in Case 30: 100 is less than 7,860, 12 x 786 = 9,432 and 9 x 786 =
+    # 7,074.
     nd_ui_meets_requalifying_test: [false, false, false]
     nd_ui_monetarily_eligible: [true, true, true]
     nd_ui_weekly_benefit_amount_with_all_wages: [786, 786, 786]
