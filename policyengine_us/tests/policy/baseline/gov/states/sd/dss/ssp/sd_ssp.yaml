@@ -1073,3 +1073,68 @@
     # ARSD 67:46:04:03(5). January's $20 is excluded. February's $20
     # is regular income. April exceeds the limit, so the entire $20.01 counts.
     sd_ssp_care: {2026-01: 506, 2026-02: 486, 2026-04: 485.99}
+
+- name: South Dakota tests a partial stay at the provider monthly rate and one cent above.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    social_security_retirement: 18_000
+    medicaid_ltss_reported_gross_unearned_income: {2017-01: 1_500.01, 2017-03: 1_500.01}
+    sd_ssp_care_certified: {2017-01: true, 2017-02: true, 2017-03: true}
+    sd_ssp_approved_care_cost: {2017-01: 500, 2017-02: 500, 2017-03: 500}
+    sd_ssp_care_partial_month_days: {2017-01: 10, 2017-02: 10, 2017-03: 10}
+    sd_ssp_care_provider_monthly_rate: {2017-01: 1_500, 2017-02: 1_500}
+  output:
+    # ARSD 67:46:04:15 and 67:46:06:09. The provider's $1,500 full rate
+    # applies to both stays. January income exceeds it. February income
+    # equals it, so the full partial charge is payable. March has no rate
+    # on file and falls back to $500 x 31 / 10.
+    ssi: {2017-01: 0, 2017-02: 0, 2017-03: 0}
+    sd_ssp: {2017-01: 0, 2017-02: 500, 2017-03: 500}
+
+- name: South Dakota caps the supplied provider rate at the verified assisted living ceiling.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    social_security_retirement: 26_352
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 900
+    sd_ssp_care_partial_month_days: 10
+    sd_ssp_care_provider_monthly_rate: 2_300
+  output:
+    # The $2,195 state maximum controls. $2,196 of income is over it.
+    sd_ssp_care: 0
+
+- name: South Dakota limits the approved care bill to the lower verified provider rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 2_500
+    sd_ssp_care_provider_monthly_rate: 2_300
+  output:
+    # ARSD 67:46:06:10. $2,300 is below the 31-day ceiling, less $994 SSI.
+    sd_ssp: 1_306
+
+- name: South Dakota limits a reported monthly assisted living rate by the daily schedule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    social_security_retirement: 27_000
+    sd_ssp_care_certified: {2026-02: true, 2026-03: true}
+    sd_ssp_approved_care_cost: {2026-02: 850, 2026-03: 850}
+    sd_ssp_care_partial_month_days: {2026-02: 10, 2026-03: 10}
+    sd_ssp_care_provider_monthly_rate: {2026-02: 2_300, 2026-03: 2_300}
+  output:
+    # February's 28 x $77.16 = $2,160.48 is below $2,250 income.
+    # March's 31-day cap permits the $2,300 provider rate. The approved
+    # partial payment remains limited to ten days at $77.16.
+    sd_ssp_care: {2026-02: 0, 2026-03: 771.60}

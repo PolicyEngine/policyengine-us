@@ -82,8 +82,9 @@ class sd_ssp_care(Variable):
         setting = person("sd_ssp_care_setting", period)
         foster = setting == setting.possible_values.ADULT_FOSTER_CARE
         # ARSD 67:46:04:15 tests the monthly rate even on a partial stay.
-        # Before the first documented ceiling, use the supplied approved
-        # charge. Adult foster care has no assisted living cap.
+        # Use the provider's full monthly rate when known. Otherwise
+        # estimate it from the approved charge for the covered days.
+        provider_rate = person("sd_ssp_care_provider_monthly_rate", period)
         monthly_rate = cost * period.days / days
         if (2018, 12, 1) <= period.start < (2025, 1, 1):
             # ARSD 67:46:06:10 uses the monthly provider rate. For a
@@ -102,10 +103,19 @@ class sd_ssp_care(Variable):
                 charge = where(partial_month, min_(charge, daily_cap), charge)
             cost = where(foster, cost, charge)
             monthly_rate = where(foster, monthly_rate, min_(monthly_rate, full_rate))
+            provider_rate = where(foster, provider_rate, min_(provider_rate, full_rate))
         elif period.start >= (2025, 1, 1):
             # The later fee schedules publish only the daily state rate.
-            cost = where(foster, cost, min_(cost, days * p.assisted_living_daily_rate))
+            daily_rate = p.assisted_living_daily_rate
+            cost = where(foster, cost, min_(cost, days * daily_rate))
             monthly_rate = cost * period.days / days
+            provider_rate = where(
+                foster, provider_rate, min_(provider_rate, period.days * daily_rate)
+            )
+        # The actual monthly rate controls eligibility and caps the bill.
+        # The state limits above still apply to both.
+        monthly_rate = where(provider_rate > 0, provider_rate, monthly_rate)
+        cost = min_(cost, monthly_rate)
 
         # ARSD 67:46:04:06 counts income when received. A reported month
         # (including zero) replaces the annual average for that source.
