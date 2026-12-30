@@ -400,3 +400,16 @@
         state_code: MN
   output:
     mn_eap_countable_income: 18_000
+
+- name: A K-12 student's earnings remain exempt until the twentieth birthday.
+  period: 2026
+  input:
+    state_code: [MN, MN, MN]
+    age: [19, 19.99, 20]
+    is_in_k12_school: [true, true, true]
+    employment_income: [1_200, 1_200, 1_200]
+    ssi: [0, 0, 0]
+    tanf: [0, 0, 0]
+  output:
+    # Chapter 3 excludes all $1,200 for a student aged 19 or below.
+    mn_eap_countable_income: [0, 0, 1_200]

@@ -32,7 +32,7 @@ class in_eap_income(Variable):
         dependent = person("is_tax_unit_dependent", period)
         student = person("is_in_secondary_school", period) | (
             person("is_full_time_college_student", period)
-            & (age <= p.income.student_age_limit)
+            & (np.floor(age) <= p.income.student_age_limit)
         )
         counted = (age >= p.eligibility.adult_age) & ~(dependent & student)
         # Use annual inputs as an approximation to the annualized preceding three months.

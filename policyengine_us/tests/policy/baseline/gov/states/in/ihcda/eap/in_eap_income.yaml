@@ -249,3 +249,16 @@
   output:
     medicare_part_b_premium: 2_434.8
     in_eap_income: 30_000
+
+- name: A dependent full-time college student remains exempt until turning 24.
+  period: 2026
+  input:
+    state_code: [IN, IN, IN]
+    age: [23, 23.99, 24]
+    is_tax_unit_dependent: [true, true, true]
+    is_full_time_college_student: [true, true, true]
+    employment_income: [1_200, 1_200, 1_200]
+    ssi: [0, 0, 0]
+  output:
+    # Section 6.2 excludes the entire $1,200 through age 23.
+    in_eap_income: [0, 0, 1_200]

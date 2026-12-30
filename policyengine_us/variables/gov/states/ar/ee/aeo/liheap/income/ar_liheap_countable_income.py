@@ -28,7 +28,7 @@ class ar_liheap_countable_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ar.ee.aeo.liheap.income
         person = spm_unit.members
-        age = person("age", period)
+        age = np.floor(person("age", period))
         # Both application forms (AEO 9495 R 01/FY2025 and LIHEAP 9495 R
         # 11/2025, Section III) request work income only from members "18 and
         # older & not a full-time student" without defining the term, so the
