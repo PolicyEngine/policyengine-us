@@ -1,0 +1,14 @@
+description: Maine excludes this fixed amount of an ineligible spouse's monthly income under the State Supplemental Income Program before moving to a federal benefit rate formula.
+values:
+  2015-01-01: 367
+  2018-09-09: null
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine SSP fixed ineligible spouse standard
+  reference:
+    - title: MaineCare Eligibility Manual, Chart 3.5, effective January 1, 2015
+      href: https://web.archive.org/web/20170221181345id_/https://www1.maine.gov/sos/cec/rules/10/144/ch332/144c332-appendices-charts.doc
+    - title: Maine adopted rule 2018-182, MC Rule 287, effective September 9, 2018
+      href: https://web.archive.org/web/20201022065151id_/https://www.maine.gov/sos/cec/rules/notices/2018/091218.html

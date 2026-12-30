@@ -27,11 +27,9 @@ class me_ssp_couple(Variable):
             | (category == categories.MEDICAID_FACILITY)
             | (category == categories.RESIDENTIAL_CARE_FACILITY)
         )
-        # SS-only path: apply Maine's couple disregard ($80 for A/C/H,
-        # $0 for D/E/F/G/I) per Part 7 §4.1, split 50/50 per person.
-        federal_excess = max_(0, -person("uncapped_ssi", period))
+        excess = person("me_ssp_excess_income", period)
         per_person_disregard = p.disregard.couple[category] / 2
-        adjusted_excess = max_(0, federal_excess - per_person_disregard)
+        adjusted_excess = max_(0, excess - per_person_disregard)
         within_limit = adjusted_excess < per_person_share
         return where(
             is_fixed,

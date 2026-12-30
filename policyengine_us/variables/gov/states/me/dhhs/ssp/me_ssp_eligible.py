@@ -3,6 +3,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_couple_total,
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.states.me.dhhs.ssp.me_ssp_excess_income import (
+    _cash_income,
+    _separate_spouse_tests,
+)
 
 
 def _couple_rate_applies(person, period):
@@ -43,11 +47,20 @@ class me_ssp_eligible(Variable):
         category = person("me_ssp_payment_category", period)
         in_qualifying_category = category != category.possible_values.NONE
         # Part 7 §§3.1 and 4.1 require income *below* the state standard.
-        # Uncapped SSI already subtracts countable income from the federal
-        # standard and splits joint claims equally between spouses.
         p = parameters(period).gov.states.me.dhhs.ssp
         individual = p.amount.individual[category] + p.disregard.individual[category]
         couple = p.amount.couple[category] + p.disregard.couple[category]
         limit = where(_couple_rate_applies(person, period), couple / 2, individual)
-        within_limit = -person("uncapped_ssi", period) < limit
+        within_limit = person("me_ssp_excess_income", period) < limit
+        # Part 7 section 4.1(II)(C) tests combined income against the
+        # full standard for two. Part 11 still pays one individual benefit.
+        separate_tests = _separate_spouse_tests(person, period)
+        if np.any(separate_tests):
+            combined = _cash_income(
+                person, period, parameters, include_ineligible_spouse=True
+            )
+            combined_limit = person("ssi_amount_if_eligible", period) + couple
+            within_limit = within_limit & (
+                ~separate_tests | (combined < combined_limit)
+            )
         return categorically_eligible & in_qualifying_category & within_limit
