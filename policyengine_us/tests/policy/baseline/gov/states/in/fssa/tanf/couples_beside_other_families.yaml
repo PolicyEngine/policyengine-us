@@ -1,0 +1,209 @@
+# FSSA 3450.45.10.05: the allowance of a parent outside the grant covers a spouse
+# without income. Two adults of close ages on one return are taken for a couple if
+# nothing entered says otherwise, whatever another family enters.
+- name: Mother outside the grant and a second adult, alone
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_other: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+      a_older: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_younger: {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    tax_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+    spm_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+    households:
+      a: {members: [a_mother, a_other, a_older, a_younger], state_code: {2026: IN}}
+  output:
+    # 600 - 90 - 409 = 101 counts, because a spouse without income adds to the allowance. 409 - 101.
+    in_tanf: 308
+
+- name: The same family beside one that enters nothing about marriage
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_other: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+      a_older: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_younger: {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      z_parent: {age: {2026: 45}}
+      z_spouse: {age: {2026: 40}}
+      z_child: {age: {2026: 6}}
+    tax_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+      z: {members: [z_parent, z_spouse, z_child]}
+    spm_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+      z: {members: [z_parent, z_spouse, z_child]}
+    households:
+      a: {members: [a_mother, a_other, a_older, a_younger], state_code: {2026: IN}}
+      z: {members: [z_parent, z_spouse, z_child], state_code: {2026: IN}}
+  output:
+    # 600 - 90 - 409 = 101 counts, because a spouse without income adds to the allowance. 409 - 101. The other family gets 513.
+    in_tanf: [308, 513]
+
+- name: The same family beside one that enters tax roles
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_other: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+      a_older: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_younger: {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      z_parent: {age: {2026: 45}, is_tax_unit_head: {2026: true}}
+      z_spouse: {age: {2026: 40}, is_tax_unit_spouse: {2026: true}}
+      z_child: {age: {2026: 6}}
+    tax_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+      z: {members: [z_parent, z_spouse, z_child]}
+    spm_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+      z: {members: [z_parent, z_spouse, z_child]}
+    households:
+      a: {members: [a_mother, a_other, a_older, a_younger], state_code: {2026: IN}}
+      z: {members: [z_parent, z_spouse, z_child], state_code: {2026: IN}}
+  output:
+    # 600 - 90 - 409 = 101 counts, because a spouse without income adds to the allowance. 409 - 101. The other family gets 513.
+    in_tanf: [308, 513]
+
+- name: The same family beside one that enters its own marital unit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_other: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+      a_older: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_younger: {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      z_parent: {age: {2026: 45}}
+      z_spouse: {age: {2026: 40}}
+      z_child: {age: {2026: 6}}
+    marital_units:
+      z_parents: {members: [z_parent, z_spouse]}
+    tax_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+      z: {members: [z_parent, z_spouse, z_child]}
+    spm_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+      z: {members: [z_parent, z_spouse, z_child]}
+    households:
+      a: {members: [a_mother, a_other, a_older, a_younger], state_code: {2026: IN}}
+      z: {members: [z_parent, z_spouse, z_child], state_code: {2026: IN}}
+  output:
+    # 600 - 90 - 409 = 101 counts, because a spouse without income adds to the allowance. 409 - 101. The other family gets 513.
+    in_tanf: [308, 513]
+
+- name: The same family with separate marital units entered
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_other: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+      a_older: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_younger: {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_other: {members: [a_other]}
+      a_older: {members: [a_older]}
+      a_younger: {members: [a_younger]}
+    tax_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+    spm_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+    households:
+      a: {members: [a_mother, a_other, a_older, a_younger], state_code: {2026: IN}}
+  output:
+    # 600 - 90 - 248 = 262 counts. 409 - 262.
+    in_tanf: 147
+
+- name: A second adult who is entered as no spouse, beside a family with tax roles
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_other: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_spouse: {2026: false}}
+      a_older: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_younger: {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      z_parent: {age: {2026: 45}, is_tax_unit_head: {2026: true}}
+      z_spouse: {age: {2026: 40}, is_tax_unit_spouse: {2026: true}}
+      z_child: {age: {2026: 6}}
+    tax_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+      z: {members: [z_parent, z_spouse, z_child]}
+    spm_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+      z: {members: [z_parent, z_spouse, z_child]}
+    households:
+      a: {members: [a_mother, a_other, a_older, a_younger], state_code: {2026: IN}}
+      z: {members: [z_parent, z_spouse, z_child], state_code: {2026: IN}}
+  output:
+    # 600 - 90 - 248 = 262 counts. 409 - 262. The other family gets 513.
+    in_tanf: [147, 513]
+
+- name: Second adult claimed on another return, alone
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_other: {age: {2026: 25}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, claimed_as_dependent_on_another_return: {2026: true}}
+      a_older: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_younger: {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    tax_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+    spm_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+    households:
+      a: {members: [a_mother, a_other, a_older, a_younger], state_code: {2026: IN}}
+  output:
+    # 600 - 90 - 248 = 262 counts. 409 - 262.
+    in_tanf: 147
+
+- name: Second adult claimed on another return, beside a family with tax roles
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_other: {age: {2026: 25}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, claimed_as_dependent_on_another_return: {2026: true}}
+      a_older: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_younger: {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      z_parent: {age: {2026: 45}, is_tax_unit_head: {2026: true}}
+      z_spouse: {age: {2026: 40}, is_tax_unit_spouse: {2026: true}}
+      z_child: {age: {2026: 6}}
+    tax_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+      z: {members: [z_parent, z_spouse, z_child]}
+    spm_units:
+      a: {members: [a_mother, a_other, a_older, a_younger]}
+      z: {members: [z_parent, z_spouse, z_child]}
+    households:
+      a: {members: [a_mother, a_other, a_older, a_younger], state_code: {2026: IN}}
+      z: {members: [z_parent, z_spouse, z_child], state_code: {2026: IN}}
+  output:
+    # 600 - 90 - 248 = 262 counts. 409 - 262. The other family gets 513.
+    in_tanf: [147, 513]
+
+- name: June 2010, before the federal age limit and income lists are dated
+  period: 2010-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2010: 34}, person_id: {2010: 1}, immigration_status: {2010: UNDOCUMENTED}, tanf_gross_earned_income: 600, tanf_gross_unearned_income: 0, ssi: 0}
+      older: {age: {2010: 7}, person_id: {2010: 2}, parent_1_id: {2010: 1}, tanf_gross_earned_income: 0, tanf_gross_unearned_income: 0, ssi: 0}
+      younger: {age: {2010: 4}, person_id: {2010: 3}, parent_1_id: {2010: 1}, tanf_gross_earned_income: 0, tanf_gross_unearned_income: 0, ssi: 0}
+    tax_units:
+      family: {members: [mother, older, younger]}
+    spm_units:
+      family: {members: [mother, older, younger]}
+    households:
+      family: {members: [mother, older, younger], state_code: {2010: IN}}
+  output:
+    # 600 - 90 - 139.
+    in_tanf_countable_income_for_payment: 371

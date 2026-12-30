@@ -1,3 +1,0 @@
-Extended the self-employed retirement deduction to farm and partnership plans, applied separate limits where specified, and corrected its attribution for health insurance and qualified business income.
-
-For 2026, sharing a $3,000 plan deduction between a $20,000 farm and a $20,000 service business changes ordinary QBI, which includes $20,000 of rent, from $38,587.05 to $37,087.05, and service QBI from $15,587.05 to $17,087.05. Sharing a $10,000 plan deduction across $40,000 of farm and $60,000 of service profits changes QBI from $40,000 and $50,000 to $36,000 and $54,000. Naming Schedule C alone keeps $40,000 and $50,000.
