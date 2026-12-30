@@ -1,0 +1,1 @@
+For returns filed in whole dollars, the Pell Grant calculation now limits business losses to the yearly cap and counts losses on Form 4797. A single student with $45,000 in wages and a $20,000 Form 4797 loss now receives $5,895 for 2024–25 instead of $0.
