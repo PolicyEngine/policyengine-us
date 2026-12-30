@@ -20,6 +20,9 @@ class parent_provides_over_half_of_support(Variable):
     child who is a dependent in the parent's tax unit under the ordinary
     rules doesn't need this input.
 
+    Medicare Extra Help also counts such a child in the family size of the
+    parent at home (part_d_lis_family_size).
+
     Leave it false when someone else claims this person as a dependent, for
     example the other parent under IRC 152(e). If two named parents live with
     this person, set it to true only when the widowed parent provides the

@@ -362,3 +362,201 @@
   output:
     # First filer plus two dependents. The second filer has no qualifying relatives.
     part_d_lis_family_size: [3, 1, 1, 1, 1, 1]
+
+# A relative counts when the applicant or spouse provides at least half of their
+# support (42 CFR 423.772). $4,999.99 / $10,000 is under half. $26,000 is over the
+# one-person limit of $15,960 x 1.5 = $23,940 and under the two-person limit of
+# $21,640 x 1.5 = $32,460.
+- name: A parent who gets less than half of their support from the couple does not count.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+      applicant:
+        age: 68
+        is_tax_unit_spouse: true
+        part_d_lis_countable_income: 26_000
+      parent:
+        age: 93
+        is_tax_unit_dependent: true
+        care_and_support_costs: 10_000
+        care_and_support_payments_from_tax_filer: 4_999.99
+    marital_units:
+      couple: {members: [head, applicant]}
+      parent_unit: {members: [parent]}
+    tax_units:
+      joint_return: {members: [head, applicant, parent], filing_status: JOINT}
+    households:
+      first_home: {members: [head]}
+      second_home: {members: [applicant, parent]}
+  output:
+    part_d_lis_family_size: [1, 1, 1]
+    people:
+      applicant:
+        part_d_lis_income_eligible: false
+
+- name: A parent who gets exactly half of their support from the couple counts.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+      applicant:
+        age: 68
+        is_tax_unit_spouse: true
+        part_d_lis_countable_income: 26_000
+      parent:
+        age: 93
+        is_tax_unit_dependent: true
+        care_and_support_costs: 10_000
+        care_and_support_payments_from_tax_filer: 5_000
+    marital_units:
+      couple: {members: [head, applicant]}
+      parent_unit: {members: [parent]}
+    tax_units:
+      joint_return: {members: [head, applicant, parent], filing_status: JOINT}
+    households:
+      first_home: {members: [head]}
+      second_home: {members: [applicant, parent]}
+  output:
+    part_d_lis_family_size: [1, 2, 1]
+    people:
+      applicant:
+        part_d_lis_income_eligible: true
+
+- name: A parent claimed on a separate return without half of their support does not count for the spouse at home.
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 70
+        is_tax_unit_head: true
+      applicant:
+        age: 68
+        is_tax_unit_head: true
+        part_d_lis_countable_income: 26_000
+      parent:
+        age: 93
+        is_tax_unit_dependent: true
+        care_and_support_costs: 10_000
+        care_and_support_payments_from_tax_filer: 4_999.99
+    marital_units:
+      couple: {members: [filer, applicant]}
+      parent_unit: {members: [parent]}
+    tax_units:
+      filer_return: {members: [filer, parent], filing_status: SEPARATE}
+      applicant_return: {members: [applicant], filing_status: SEPARATE}
+    households:
+      first_home: {members: [filer]}
+      second_home: {members: [applicant, parent]}
+  output:
+    part_d_lis_family_size: [1, 1, 1]
+    people:
+      applicant:
+        part_d_lis_income_eligible: false
+
+- name: A dependent at home with an entered support share of 40 percent does not count.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+      parent:
+        age: 93
+        is_tax_unit_dependent: true
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.4
+    marital_units:
+      applicant_unit: {members: [applicant]}
+      parent_unit: {members: [parent]}
+    tax_units:
+      return: {members: [applicant, parent]}
+  output:
+    part_d_lis_family_size: [1, 1]
+
+- name: A supported child at home who files their own return counts while a claimed parent living elsewhere does not.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 66
+        is_tax_unit_head: true
+        part_d_lis_countable_income: 26_000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_head: true
+        parent_provides_over_half_of_support: true
+      parent:
+        person_id: 3
+        age: 92
+        is_tax_unit_dependent: true
+    marital_units:
+      applicant_unit: {members: [applicant]}
+      child_unit: {members: [child]}
+      parent_unit: {members: [parent]}
+    tax_units:
+      applicant_return: {members: [applicant, parent]}
+      child_return: {members: [child]}
+    households:
+      applicants_home: {members: [applicant, child]}
+      parents_home: {members: [parent]}
+  output:
+    part_d_lis_family_size: [2, 1, 1]
+    people:
+      applicant:
+        part_d_lis_income_eligible: true
+
+- name: A couple counts a supported child who files their own return once.
+  period: 2026
+  input:
+    people:
+      head:
+        person_id: 1
+        age: 67
+        is_tax_unit_head: true
+      spouse:
+        person_id: 2
+        age: 66
+        is_tax_unit_spouse: true
+      child:
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        age: 20
+        is_tax_unit_head: true
+        parent_provides_over_half_of_support: true
+    marital_units:
+      couple: {members: [head, spouse]}
+      child_unit: {members: [child]}
+    tax_units:
+      joint_return: {members: [head, spouse], filing_status: JOINT}
+      child_return: {members: [child]}
+  output:
+    part_d_lis_family_size: [3, 3, 1]
+
+- name: A supported child claimed on the parent's return counts once.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 66
+        is_tax_unit_head: true
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 20
+        is_tax_unit_dependent: true
+        parent_provides_over_half_of_support: true
+    marital_units:
+      applicant_unit: {members: [applicant]}
+      child_unit: {members: [child]}
+    tax_units:
+      return: {members: [applicant, child]}
+  output:
+    part_d_lis_family_size: [2, 1]
