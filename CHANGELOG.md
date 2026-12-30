@@ -1,3 +1,15 @@
+## [2.300.7] - 2026-12-30
+
+### Fixed
+
+- Alabama child care now uses the same family for income, fees and eligibility, except that an entered `spm_unit_size` still counts an excluded adult, under the [state plan §2.2.8](https://dhr.alabama.gov/wp-content/uploads/2023/04/2025-2027-CCDF-State-Plan-with-Approval-Letter.pdf). Set monthly `al_ccsp_outside_family` (default false) for anyone aged 18 or over, other than a spouse, who isn't raising the child. The state treats them as separate families, but the model still counts them when they aren't marked. Excluding a noncaregiving grandparent with $9,600 in Social Security from a family earning $31,200 raises June–December 2026 benefits from $0 to $2,123.33 at $100 a week.
+
+  For an enrolled family (`al_ccsp_enrolled` defaults to false), enter the next determination separately in monthly `al_ccsp_renewal_month` (YYYYMM, default −1 for unknown). Under [45 CFR 98.21](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-98/subpart-C/section-98.21), an award spanning June keeps the 85% state median income cap until the [June 2026 scale](https://dhr.alabama.gov/wp-content/uploads/2026/06/CHILD-CARE-FACT-SHEET-Jun2026-1.pdf) applies at renewal. A parent earning $38,400 with one child, a January 2027 renewal and $100 weekly care receives $1,759.33 for June–December instead of $0.
+- From May 1, 2025 (North Dakota CCAP ML 3909), a child aged 12 at application or review who turns 13 during coverage can continue through the month they turn 14. Enter `nd_ccap_age_extension` for each covered month at 13 and separately for the 14th birthday month. Without confirmation the usual age test remains. For a parent earning $18,000 with a $9,600 center bill in 2026 this restores $9,600 a year. Inability to care for oneself also qualifies a child under 19 independently of disability or court supervision, restoring $4,800 a year for the same parent with a $4,800 bill. Annual age cannot establish review or birthday dates. Medical and court flags stand in for verification, and disability-based provider payments still require disability.
+
+  From January 1, 2026, a child's own positive bill establishes attendance even without hours or days, restoring $4,800 a year for the same parent with a $4,800 bill. Unknown hours use full-time pricing. A pooled bill or an identified parent's payment cannot identify an attendee, but a payer under 19 without a parent entry still counts as one.
+
+
 ## [2.300.6] - 2026-12-30
 
 ### Fixed
