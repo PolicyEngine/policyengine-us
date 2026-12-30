@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_caretaker import (
+    grown_child_outside_unit,
+)
 
 
 class ne_adc_countable_cash_assets(Variable):
@@ -9,6 +12,9 @@ class ne_adc_countable_cash_assets(Variable):
         "Count unit members' cash and savings deemed from undocumented or "
         "sanctioned parents. Exclude an identified adult dependent's own "
         "accounts outside the unit unless they are a parent or caretaker. "
+        "From 2023 on, exclude the own accounts of a grown child too if a "
+        "parent's own_children_in_household covers everybody at home at least "
+        "12 years younger. "
         "An entered SPM unit total counts in full. Enter the monthly countable "
         "cash directly when ownership or availability is unclear."
     )
@@ -62,7 +68,7 @@ def _countable_cash(spm_unit, period):
     person = spm_unit.members
     # 468 NAC 2-008.05. Keep deemed parents and ambiguous adults: somebody left
     # out for immigration status can be the parent, so for them only a parent id
-    # shows a grown child.
+    # or a parent's full count of own children shows a grown child.
     linked = (person("co_resident_parent_1_index", year) >= 0) | (
         person("co_resident_parent_2_index", year) >= 0
     )
@@ -79,6 +85,7 @@ def _countable_cash(spm_unit, period):
         & ~person("is_parent", year)
         & ~person("ne_adc_caretaker", year)
     )
+    excluded = excluded | grown_child_outside_unit(person, period)
     # Recover each account's cents before any addition in double precision.
     bank = np.rint(person("bank_account_assets", year).astype(np.float64) * 100)
     stock = np.rint(person("stock_assets", year).astype(np.float64) * 100)

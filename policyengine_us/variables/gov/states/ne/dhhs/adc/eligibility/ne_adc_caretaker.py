@@ -35,6 +35,25 @@ def _own_child_by_count(person, period):
     return child
 
 
+def grown_child_outside_unit(person, period):
+    """Whether a parent's count shows a grown child who isn't in the grant unit.
+
+    468 NAC 2-007.10: a dependent child is at most 18, in secondary school. A
+    grown child who is a parent or a caretaker themselves can be in the unit.
+    """
+    if period.start < (2023, 1, 1):
+        # The count applies from 2023 on, as in ne_adc_caretaker.
+        return person.filled_array(False)
+    year = period.this_year
+    return (
+        person("is_adult", year)
+        & _own_child_by_count(person, year)
+        & ~person("ne_adc_unit_member", period)
+        & ~person("is_parent", year)
+        & ~person("ne_adc_caretaker", year)
+    )
+
+
 class ne_adc_caretaker(Variable):
     value_type = bool
     entity = Person

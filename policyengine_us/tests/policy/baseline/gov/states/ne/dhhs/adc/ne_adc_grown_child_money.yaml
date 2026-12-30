@@ -1,0 +1,396 @@
+# 468 NAC 2-007.01, 007.10, 008.01 and 008.05. SSI excludes the parent.
+# A single member may have $4,000, two or more may have $6,000.
+# The grown child's own accounts are outside the unit.
+- name: With SSI the grown child's savings one cent above $4,000 are excluded.
+  period: 2026
+  input: &ssi_home
+    people: &ssi_family
+      parent: &ssi_parent
+        age: 44
+        immigration_status: CITIZEN
+        own_children_in_household: 2
+        ssi:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 500
+          2026-08: 500
+          2026-09: 500
+          2026-10: 500
+          2026-11: 500
+          2026-12: 500
+      child: &child {age: 7, immigration_status: CITIZEN}
+      adult: &saver {age: 20, immigration_status: CITIZEN, bank_account_assets: 4_000.01}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: NE}
+  output:
+    ne_adc: 4_788  # 12 * floor(727 * 0.55) = 12 * 399
+
+- name: With SSI the grown child has exactly $4,000.
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      <<: *ssi_family
+      adult: {<<: *saver, bank_account_assets: 4_000}
+  output:
+    ne_adc: 4_788  # 12 * 399
+
+- name: With SSI the grown child has exactly $6,000.
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      <<: *ssi_family
+      adult: &six {<<: *saver, bank_account_assets: 6_000}
+  output:
+    ne_adc: 4_788  # 12 * 399
+
+- name: With SSI the grown child has one cent above $6,000.
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      <<: *ssi_family
+      adult: &above {<<: *saver, bank_account_assets: 6_000.01}
+  output:
+    ne_adc: 4_788  # 12 * 399
+
+- name: A count of one leaves the saver as a second caretaker.
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      <<: *ssi_family
+      parent: {<<: *ssi_parent, own_children_in_household: 1}
+  output:
+    ne_adc: 5_916  # 4,000.01 <= 6,000, 12 * floor(897 * 0.55)
+
+- name: The seven-year-old's savings exceed the single limit by one cent.
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      parent: *ssi_parent
+      child: {<<: *child, bank_account_assets: 4_000.01}
+      adult: &adult {age: 20, immigration_status: CITIZEN}
+  output:
+    ne_adc: 0  # 4,000.01 > 4,000
+
+- name: Without SSI the grown child's savings above $6,000 are excluded.
+  period: 2026
+  input: &home
+    <<: *ssi_home
+    people: &family
+      parent: &parent {age: 44, immigration_status: CITIZEN, own_children_in_household: 2}
+      child: *child
+      adult: *above
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: Without SSI the grown child has exactly $6,000.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, adult: *six}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: The parent's savings exceed the family limit by one cent.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, bank_account_assets: 6_000.01}
+      child: *child
+      adult: *adult
+  output:
+    ne_adc: 0  # 6,000.01 > 6,000
+
+# 468 NAC 3-001 budgets unit income. $1,200 / 12 = $100 monthly.
+- name: The grown child's survivor benefits are outside the budget.
+  period: 2026
+  input: &benefits
+    <<: *home
+    people:
+      <<: *family
+      adult: &recipient {<<: *adult, survivor_benefits: 1_200}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: The grown child's $1,000 a month does not block initial eligibility.
+  period: 2026
+  input: &large
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *adult, survivor_benefits: 12_000}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: The grown child's $1,000 a month does not reduce ongoing aid.
+  period: 2026
+  input:
+    <<: *large
+    spm_units:
+      unit: {members: [parent, child, adult], is_tanf_enrolled: true}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: The grown child's benefits are excluded on the parent's return too.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *recipient, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child, adult]}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: SSI leaves one member without the grown child's benefits.
+  period: 2026
+  input:
+    <<: *ssi_home
+    people: {<<: *ssi_family, adult: *recipient}
+  output:
+    ne_adc: 4_788  # 12 * 399
+
+- name: The seven-year-old's benefits count.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, survivor_benefits: 1_200}
+      adult: *adult
+  output:
+    ne_adc: 4_716  # 12 * (493 - 100)
+
+- name: A count of one keeps the second caretaker's benefits.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, own_children_in_household: 1}
+      child: *child
+      adult: *recipient
+  output:
+    ne_adc: 5_832  # 12 * (floor(1,067 * 0.55) - 100)
+
+- name: An 18-year-old outside secondary school is outside the unit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *recipient, age: 18, is_in_secondary_school: false}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: An 18-year-old secondary student remains in the unit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *recipient, age: 18, is_in_secondary_school: true}
+  output:
+    ne_adc: 5_832  # 12 * (586 - 100)
+
+- name: Exactly twelve years younger qualifies for the count.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *recipient, age: 32}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: Eleven years younger leaves the other adult a caretaker.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *recipient, age: 33}
+  output:
+    ne_adc: 5_832  # 12 * (586 - 100)
+
+- name: In 2022 the adult's benefits still count.
+  period: 2022
+  input: *benefits
+  output:
+    ne_adc: 4_608  # 12 * (floor(881 * 0.55) - 100)
+
+- name: In 2023 the count excludes the adult's benefits from January.
+  period: 2023
+  input: *benefits
+  output:
+    ne_adc: 5_220  # 6 * floor(741 * 0.55) + 6 * floor(843 * 0.55)
+
+- name: In 2022 the saver remains a caretaker with the parent on SSI.
+  period: 2022
+  input:
+    <<: *ssi_home
+    people:
+      <<: *ssi_family
+      parent:
+        <<: *parent
+        ssi:
+          2022-01: 500
+          2022-02: 500
+          2022-03: 500
+          2022-04: 500
+          2022-05: 500
+          2022-06: 500
+          2022-07: 500
+          2022-08: 500
+          2022-09: 500
+          2022-10: 500
+          2022-11: 500
+          2022-12: 500
+  output:
+    ne_adc: 4_884  # 4,000.01 <= 6,000, 12 * 407
+
+- name: Zero counts for both children leave the parent's count intact.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, own_children_in_household: 0}
+      adult: {<<: *recipient, own_children_in_household: 0}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: The partner alone is a second caretaker.
+  period: 2026
+  input:
+    people:
+      other: &other {<<: *parent, age: 45, own_children_in_household: 1}
+      younger: &younger {<<: *child, age: 10}
+      partner: &partner {<<: *recipient, age: 34}
+    tax_units:
+      other_return: {members: [other, younger]}
+      partner_return: {members: [partner]}
+    spm_units:
+      second: {members: [other, younger, partner]}
+    households:
+      other_home: {members: [other, younger, partner], state_code: NE}
+  output:
+    ne_adc: 5_832  # 12 * (586 - 100)
+
+- name: The grown child's family comes first.
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: *child
+      adult: *recipient
+      other: *other
+      younger: *younger
+      partner: *partner
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+      other_return: {members: [other, younger]}
+      partner_return: {members: [partner]}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second: {members: [other, younger, partner]}
+    households:
+      home: {members: [parent, child, adult], state_code: NE}
+      other_home: {members: [other, younger, partner], state_code: NE}
+  output:
+    ne_adc: [5_916, 5_832]  # 12 * 493, 12 * (586 - 100)
+
+- name: The partner's family comes first.
+  period: 2026
+  input:
+    people:
+      other: *other
+      younger: *younger
+      partner: *partner
+      parent: *parent
+      child: *child
+      adult: *recipient
+    tax_units:
+      other_return: {members: [other, younger]}
+      partner_return: {members: [partner]}
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+    spm_units:
+      second: {members: [other, younger, partner]}
+      unit: {members: [parent, child, adult]}
+    households:
+      other_home: {members: [other, younger, partner], state_code: NE}
+      home: {members: [parent, child, adult], state_code: NE}
+  output:
+    ne_adc: [5_832, 5_916]  # 12 * (586 - 100), 12 * 493
+
+- name: The grown child has one cent below $4,000 with SSI.
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      <<: *ssi_family
+      adult: {<<: *saver, bank_account_assets: 3_999.99}
+  output:
+    ne_adc: 4_788  # 12 * 399
+
+- name: The grown child has one cent below $6,000 without SSI.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *saver, bank_account_assets: 5_999.99}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: Thirteen years younger qualifies for the count.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *recipient, age: 31}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: At 17 the sibling's benefits count even outside secondary school.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *recipient, age: 17, is_in_secondary_school: false}
+  output:
+    ne_adc: 5_832  # 12 * (586 - 100)
+
+- name: At 19 the grown child's benefits are excluded outside secondary school.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *recipient, age: 19, is_in_secondary_school: false}
+  output:
+    ne_adc: 5_916  # 12 * 493
+
+- name: In 2024 the full year uses the July 2023 two-person standard.
+  period: 2024
+  input: *benefits
+  output:
+    ne_adc: 5_556  # 12 * floor(843 * 0.55)

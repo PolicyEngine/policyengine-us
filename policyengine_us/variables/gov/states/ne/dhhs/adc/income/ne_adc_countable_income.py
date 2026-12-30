@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_caretaker import (
+    grown_child_outside_unit,
+)
 
 
 class ne_adc_countable_income(Variable):
@@ -25,4 +28,6 @@ def _unit_unearned_income(spm_unit, period):
     # 468 NAC 2-007.01 and 2-007.10, first full month after August 29, 2022.
     if period.start >= (2022, 9, 1):
         income = where(person("ssi", period) > 0, 0, income)
+    # 468 NAC 3-001 budgets the unit's income. A grown child isn't in the unit.
+    income = where(grown_child_outside_unit(person, period), 0, income)
     return spm_unit.sum(income)
