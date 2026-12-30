@@ -309,16 +309,23 @@
   period: 2026-03
   input:
     people:
-      adult: {age: 42}
-      other: {age: 42, is_person_demographic_tanf_eligible: true}
-      parent: {age: 42}
-      child: {age: 18, monthly_age: 17}
-      third: {age: 42}
-      pupil: {age: 8}
-      caretaker: {age: 42, ssi: {2026-03: 200}}
-      minor: {age: 9}
-      fourth: {age: 42}
-      youngster: {age: 10}
+      adult: {age: {2026: 42}}
+      other: {age: {2026: 42}, is_person_demographic_tanf_eligible: true}
+      parent: {age: {2026: 42}}
+      child: {age: {2026: 18}, monthly_age: 17}
+      third: {age: {2026: 42}}
+      pupil: {age: {2026: 8}}
+      caretaker: {age: {2026: 42}, ssi: {2026-03: 200}}
+      minor: {age: {2026: 9}}
+      fourth: {age: {2026: 42}}
+      youngster: {age: {2026: 10}}
+    tax_units:
+      a: {members: [adult]}
+      b: {members: [other]}
+      c: {members: [parent, child]}
+      d: {members: [third, pupil]}
+      e: {members: [caretaker, minor]}
+      f: {members: [fourth, youngster]}
     spm_units:
       a: {members: [adult], is_demographic_tanf_eligible: true}
       b: {members: [other]}
@@ -327,12 +334,12 @@
       e: {members: [caretaker, minor], is_demographic_tanf_eligible: false}
       f: {members: [fourth, youngster], is_demographic_tanf_eligible: false}
     households:
-      a: {members: [adult], state_code: WY}
-      b: {members: [other], state_code: WY}
-      c: {members: [parent, child], state_code: WY}
-      d: {members: [third, pupil], state_code: WY}
-      e: {members: [caretaker, minor], state_code: WY}
-      f: {members: [fourth, youngster], state_code: WY}
+      a: {members: [adult], state_code: {2026: WY}}
+      b: {members: [other], state_code: {2026: WY}}
+      c: {members: [parent, child], state_code: {2026: WY}}
+      d: {members: [third, pupil], state_code: {2026: WY}}
+      e: {members: [caretaker, minor], state_code: {2026: WY}}
+      f: {members: [fourth, youngster], state_code: {2026: WY}}
   output:
     # With the SSI caretaker excluded, the remaining minor qualifies directly.
     wy_power_eligible: [true, true, true, true, true, false]
