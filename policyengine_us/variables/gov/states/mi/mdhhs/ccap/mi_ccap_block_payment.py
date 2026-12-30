@@ -25,21 +25,25 @@ class mi_ccap_block_payment(Variable):
         provider_type = person("mi_ccap_provider_type", period)
 
         is_exempt = provider_type == MICCAPProviderType.LICENSE_EXEMPT
-        billed_hours = authorized_hours
+        counts = where(
+            is_exempt,
+            p.reported_hours_count.license_exempt,
+            p.reported_hours_count.licensed,
+        )
+        # Use reported weekly care as the billing proxy when available.
+        reported_hours = person("childcare_hours_per_week", period.this_year) * 2
+        billed_hours = where(
+            counts & (reported_hours > 0),
+            min_(reported_hours, authorized_hours),
+            authorized_hours,
+        )
         if p.eligibility.child_specific_payments:
-            # Use reported weekly care as the billing proxy when available.
-            reported_hours = person("childcare_hours_per_week", period.this_year) * 2
-            billed_hours = where(
-                reported_hours > 0,
-                min_(reported_hours, authorized_hours),
-                authorized_hours,
-            )
             billed_hours = where(
                 person("mi_ccap_child_in_care", period), billed_hours, 0
             )
-            billed_hours = where(
-                is_exempt, np.floor(billed_hours + 0.5), np.ceil(billed_hours)
-            )
+        billed_hours = where(
+            is_exempt, np.floor(billed_hours + 0.5), np.ceil(billed_hours)
+        )
 
         block_pay = hourly_rate * p.block_hours.tiers.calc(billed_hours)
         exempt_pay = hourly_rate * billed_hours

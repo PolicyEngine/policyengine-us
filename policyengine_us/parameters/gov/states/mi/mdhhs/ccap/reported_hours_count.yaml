@@ -1,0 +1,18 @@
+description: Michigan limits billed hours to reported care hours for these providers under Child Development and Care.
+metadata:
+  propagate_metadata_to_children: true
+  unit: bool
+  period: month
+  label: Michigan CDC reported hours by provider type
+  reference:
+    - title: "BEM 706, CDC Payments (BPB 2024-025) #page 8-9"
+      href: https://web.archive.org/web/20250221194814id_/https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/706.pdf#page=8
+    - title: BEM 706, CDC Payments (BPB 2026-027)
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/706.pdf#page=11
+
+licensed:
+  0000-01-01: false
+  2022-10-09: true
+license_exempt:
+  0000-01-01: false
+  2024-10-01: true
