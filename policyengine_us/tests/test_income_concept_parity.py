@@ -428,6 +428,7 @@ FORMULA_READS = {
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
     "ca_la_infant_supplement": COUNTS,
+    "ca_smc_general_assistance": COUNTS,
     "ca_state_supplement_person": OFFSET,
     "capital_gains_behavioral_response": CAPITAL_GAINS,
     "co_oap": OFFSET,
