@@ -31,4 +31,7 @@ class tax_unit_social_security_for_taxability(Variable):
             return max_(0, total - tax_unit.sum(is_dependent * social_security))
         # Sum the filers' benefits directly. Taking a large dependent benefit out
         # of the float32 total would round away the filers' cents.
-        return max_(0, tax_unit.sum(~is_dependent * social_security))
+        # An unrelated resident who is neither a filer nor a dependent reports
+        # benefits on a return of their own (26 USC 86(d)(1)).
+        on_return = on_federal_return(person, period)
+        return max_(0, tax_unit.sum(on_return * social_security))
