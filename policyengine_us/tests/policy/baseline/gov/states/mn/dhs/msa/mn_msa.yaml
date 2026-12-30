@@ -637,7 +637,7 @@
     people: &two_parents
       adult: {<<: *host_one, age: 38}
       young: {<<: *young, age: 4}
-      displaced: {<<: &one_parent {<<: *displaced, age: 11}, parent_2_id: 82}
+      displaced: {<<: *displaced, age: 11, parent_2_id: 82}
       parent: {age: 35, is_blind: true, person_id: 81, own_children_in_household: 1}
     marital_units:
       <<: *three_singles
@@ -659,7 +659,7 @@
     people:
       <<: *two_parents
       adult: {<<: *unknown_adult, age: 38}
-      displaced: *one_parent
+      displaced: {<<: *displaced, age: 11}
       parent: {age: 35, is_blind: true, person_id: 81}
   output:
     mn_msa: 0
