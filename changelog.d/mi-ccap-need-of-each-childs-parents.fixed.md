@@ -1,1 +1,1 @@
-Michigan child care aid from October 2024 on no longer ends for a child whose own parents work because another child's parent, or a grandparent who claims them, has no need reason.
+From December 2024 on, Michigan child care aid pays for a child whose own parents at home work or study full time, although another child's parent has no need reason, if both of the child's parent IDs are entered. For 2025, a working mother of two with an idle partner who isn't the older child's father gets $22,464 instead of $0.
