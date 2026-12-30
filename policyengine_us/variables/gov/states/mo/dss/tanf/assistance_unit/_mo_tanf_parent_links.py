@@ -57,7 +57,7 @@ def tax_unit_parent(person, period, dependent_child, case_child):
 
 
 def parents_by_count(person, period, case_child):
-    """Find unmarried parents whose count requires a child on another return."""
+    """Find unmarried parents on another return whose count covers everybody at home who could be their child."""
     year = period.this_year
     nobody = np.zeros(person.count, dtype=bool)
     own = person("own_children_in_household", year)
@@ -69,17 +69,23 @@ def parents_by_count(person, period, case_child):
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     spm_unit = person.spm_unit.reference_entity.members_entity_id
     # Two IDs settle parentage even when a parent lives elsewhere.
-    open_child = case_child & (
-        (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    open_child = (
+        case_child
+        & ((person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0))
+        & person("mo_tanf_parent_1_is_biological_or_adoptive", year)
+        & person("mo_tanf_parent_2_is_biological_or_adoptive", year)
     )
+    first, second = co_resident_parent_indices(person, year)
+    row = np.arange(person.count)
 
     def count_includes(children, own_return):
-        # Every other person at least 12 years younger could explain one
-        # reported child, including adult children and people in other units.
-        found = nobody.copy()
+        # A named child can explain a count even below the usual age gap.
+        included = np.zeros(person.count, dtype=int)
         others = np.zeros(person.count, dtype=int)
         for member in household_member_indices(person):
-            younger = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+            at_home = member >= 0
+            younger = at_home & (age - age[member] >= PARENT_AGE_GAP)
+            named = at_home & ((first[member] == row) | (second[member] == row))
             same_return = tax_unit[member] == tax_unit
             in_scope = (
                 same_return
@@ -87,9 +93,14 @@ def parents_by_count(person, period, case_child):
                 else ~same_return & (spm_unit[member] == spm_unit)
             )
             child = younger & in_scope & children[member]
-            found |= child
-            others += younger & ~child
-        return found & (own > others)
+            included += child
+            others += (younger | named) & ~child
+        if own_return:
+            return (included > 0) & (own > others)
+        # If a parent of only some children makes the family financially
+        # ineligible, the other children and their parent can apply without
+        # that parent (DSS Manual 0210.005.05).
+        return (included > 0) & (own >= others + included)
 
     # Without evidence on the child's return the filer could be a relative
     # such as a grandparent or uncle.

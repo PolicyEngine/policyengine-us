@@ -94,7 +94,7 @@
   # Two eligible members receive $234 - $50 = $184.
   output: {<<: *three, mo_tanf_assistance_unit_size: 2, mo_tanf: 184}
 
-- name: Father need only be a parent of one of two children
+- name: A father of one of two children stays out
   period: 2026-01
   input: &siblings
     people: &four_people
@@ -109,11 +109,13 @@
       unit: {members: [mother, child, older, father]}
     households:
       home: {members: [mother, child, older, father], state_code: MO}
-  # Two parents and two children receive $342.
-  output: &four
-    mo_tanf: 342
-    mo_tanf_assistance_unit_size: 4
-    mo_tanf_is_assistance_unit_member: [true, true, true, true]
+  # One count cannot cover two children, leaving three people at $292.
+  # With no income DSS Manual 0210.005.05 calls for all four at $342.
+  # The children's parent IDs settle which child the parents share.
+  output: &three_of_four
+    mo_tanf: 292
+    mo_tanf_assistance_unit_size: 3
+    mo_tanf_is_assistance_unit_member: [true, true, true, false]
 
 - name: Both parents report two children and the filer earns wages
   period: 2026-01
@@ -124,7 +126,10 @@
       mother: {<<: *two_children, age: 37, employment_income: 3_600}
       father: {<<: *two_children, age: 29}
   # $342 - ($300 - $120) x 2/3 = $222.
-  output: {<<: *four, mo_tanf: 222}
+  output:
+    mo_tanf: 222
+    mo_tanf_assistance_unit_size: 4
+    mo_tanf_is_assistance_unit_member: [true, true, true, true]
 
 - name: Adult son explains only one of two children
   period: 2026-01
@@ -344,7 +349,10 @@
     households:
       home: {members: [mother, child, sister, cousin], state_code: MO}
   # Each return already contributes two people, giving four at $342.
-  output: *four
+  output: &four
+    mo_tanf: 342
+    mo_tanf_assistance_unit_size: 4
+    mo_tanf_is_assistance_unit_member: [true, true, true, true]
 
 - name: Last month before the first full month of the amendment
   period: 2016-04
@@ -428,3 +436,163 @@
     mo_tanf: [234, 234, 0, 292]
     mo_tanf_assistance_unit_size: [2, 2, 3, 3]
     mo_tanf_is_assistance_unit_member: [true, true, true, true, false, true, true, true, true, true, true]
+
+- name: A1 - A father counting one child keeps his wages outside the unit
+  period: 2026-01
+  input:
+    <<: *siblings
+    people: {<<: *four_people, father: *earner}
+  # One count cannot cover two children. Mother and both children get $292.
+  output: *three_of_four
+
+- name: A2 - A father counting both children brings in his wages
+  period: 2026-01
+  input:
+    <<: *siblings
+    people:
+      <<: *four_people
+      father: {<<: *earner, own_children_in_household: 2}
+  # $24,000 / 12 = $2,000 exceeds 1.85 x $990 = $1,831.50 for four.
+  output: {<<: *four, mo_tanf: 0}
+
+- name: A3 - Both parents count both children without wages
+  period: 2026-01
+  input:
+    <<: *siblings
+    people:
+      <<: *four_people
+      father: {<<: *father, own_children_in_household: 2}
+  # Two parents and two children get the four-person maximum of $342.
+  output: *four
+
+- name: B1 - A named adult child ten years younger explains the entire count
+  period: 2026-01
+  input: &adoption
+    people: &adoptive_family
+      mother: &mother31 {<<: *mother, age: 31, person_id: 11}
+      child: &child4 {<<: *child, age: 4, person_id: 12}
+      partner: &partner30 {<<: *father, age: 30, person_id: 13}
+      adult: &adopted {age: 20, person_id: 14, parent_1_id: 13}
+    tax_units:
+      first: {members: [mother, child]}
+      second: {members: [partner]}
+      third: {members: [adult]}
+    spm_units:
+      unit: {members: [mother, child, partner, adult]}
+    households:
+      home: {members: [mother, child, partner, adult], state_code: MO}
+  # One reported child minus the named adult leaves zero. Two get $234.
+  output: &pair_with_adult
+    mo_tanf: 234
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf_is_assistance_unit_member: [true, true, false, false]
+
+- name: B2 - The named adult's parent has wages outside the unit
+  period: 2026-01
+  input:
+    <<: *adoption
+    people:
+      <<: *adoptive_family
+      partner: {<<: *partner30, employment_income: 24_000}
+  # The partner's $2,000 a month stays out. Mother and child get $234.
+  output: *pair_with_adult
+
+- name: B3 - The partner counts the named adult and the four-year-old
+  period: 2026-01
+  input:
+    <<: *adoption
+    people:
+      <<: *adoptive_family
+      partner: {<<: *partner30, own_children_in_household: 2}
+  # Two minus the adult leaves one child. Both parents and child get $292.
+  output: *three_of_four
+
+- name: B4 - An absent parent named by the adult leaves the partner's count free
+  period: 2026-01
+  input:
+    <<: *adoption
+    people:
+      <<: *adoptive_family
+      adult: {<<: *adopted, parent_1_id: 99}
+  # 30 - 20 < 12 and ID 99 lives elsewhere. Three get $292.
+  output: *three_of_four
+
+- name: C1 - A count cannot override unestablished paternity
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      mother: *mother31
+      child:
+        <<: *child4
+        parent_2_id: 13
+        mo_tanf_parent_2_is_biological_or_adoptive: false
+      father: {<<: *father, age: 34, person_id: 13}
+  # Main pays $136 for the child alone. DSS Manual 0210.005.05 gives the
+  # couple $0 until the papers are filed and $292 for three afterwards.
+  output:
+    mo_tanf: 136
+    mo_tanf_assistance_unit_size: 1
+    mo_tanf_is_assistance_unit_member: [false, true, false]
+
+- name: D1 - Counts and an adult's parent ID stay within each home
+  period: 2026-01
+  input:
+    people:
+      am: &am {<<: *two_children, person_id: 1}
+      ac: &ac {<<: *child, person_id: 2}
+      ao: &ao {<<: *older, person_id: 3}
+      af: &af {<<: *earner, person_id: 4}
+      bm: *mother31
+      bc: *child4
+      bp: *partner30
+      ba: *adopted
+      cm: &cm {<<: *mother, person_id: 21}
+      cc: &cc {<<: *child, person_id: 22}
+      cf: &cf {<<: *father, person_id: 23}
+    tax_units:
+      a1: &a1 {members: [am, ac, ao]}
+      a2: &a2 {members: [af]}
+      b1: &b1 {members: [bm, bc]}
+      b2: &b2 {members: [bp]}
+      b3: &b3 {members: [ba]}
+      c1: &c1 {members: [cm, cc]}
+      c2: &c2 {members: [cf]}
+    spm_units:
+      a: &sa {members: [am, ac, ao, af]}
+      b: &sb {members: [bm, bc, bp, ba]}
+      c: &sc {members: [cm, cc, cf]}
+    households:
+      a: &ha {<<: *sa, state_code: MO}
+      b: &hb {<<: *sb, state_code: MO}
+      c: &hc {<<: *sc, state_code: MO}
+  # A1 excludes the wages ($292 for three), B1 pays $234 for two,
+  # and the first home includes both parents ($292 for three).
+  output:
+    mo_tanf: [292, 234, 292]
+    mo_tanf_assistance_unit_size: [3, 2, 3]
+    mo_tanf_is_assistance_unit_member: [true, true, true, false, true, true, false, false, true, true, true]
+
+- name: D2 - Reversing the three homes preserves membership and grants
+  period: 2026-01
+  input:
+    people:
+      cm: *cm
+      cc: *cc
+      cf: *cf
+      bm: *mother31
+      bc: *child4
+      bp: *partner30
+      ba: *adopted
+      am: *am
+      ac: *ac
+      ao: *ao
+      af: *af
+    tax_units: {c1: *c1, c2: *c2, b1: *b1, b2: *b2, b3: *b3, a1: *a1, a2: *a2}
+    spm_units: {c: *sc, b: *sb, a: *sa}
+    households: {c: *hc, b: *hb, a: *ha}
+  # Both parents and child get $292, B1 gets $234, A1 gets $292 without wages.
+  output:
+    mo_tanf: [292, 234, 292]
+    mo_tanf_assistance_unit_size: [3, 2, 3]
+    mo_tanf_is_assistance_unit_member: [true, true, true, true, true, false, false, true, true, true, false]
