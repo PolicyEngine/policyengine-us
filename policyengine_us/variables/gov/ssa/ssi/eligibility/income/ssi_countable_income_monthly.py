@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_inc
     ssi_countable_income,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_counts_pay_by_month import (
+    PAY,
     ssi_income_in_month,
 )
 
@@ -37,6 +38,11 @@ class ssi_countable_income_monthly(Variable):
             return supplied / MONTHS_IN_YEAR
 
         countable = ssi_countable_income(person, period, parameters)
+        # A complete year of pay must include this month.
+        if not any(
+            has_input_for_period(person.simulation, name, period) for name in PAY
+        ):
+            return countable
         by_month = person("ssi_counts_pay_by_month", period.this_year)
         if not np.any(by_month):
             return countable
