@@ -16,8 +16,9 @@ class ct_ui_in_loco_parentis_claimant_id(Variable):
     whatever its parent IDs name, so the other spouse does not count it even
     when both receive benefits (§ 31-234: "only one of them shall be entitled
     to a dependency allowance with respect to any child or stepchild"). The
-    age, student or disability test, tax-unit dependency (the model's proxy for
-    whole or main support), the five-dependent limit and the limit of 100% of
+    age, student or disability test, tax-unit dependency (a proxy for whole
+    or main support unless entered figures show the claimant pays half or
+    less), the five-dependent limit and the limit of 100% of
     the benefit rate still apply. An ID that names anyone else credits no one,
     and the parent IDs then decide. If the claimant it names is not monetarily
     eligible (ct_ui_monetarily_eligible), for example for failing the

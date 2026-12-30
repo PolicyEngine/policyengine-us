@@ -1,0 +1,1 @@
+Connecticut unemployment insurance now excludes children whose support figures show the claimant pays half or less. Over 26 weeks, this reduces the allowance by $390 a year for one child or $1,950 for five.

@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states._ui_dependent_allowance import (
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
 )
+from policyengine_us.variables.household.demographic.person._support_figures import (
+    support_figures,
+)
 
 
 class ct_ui_shared_children(Variable):
@@ -12,6 +15,9 @@ class ct_ui_shared_children(Variable):
     Children either filer can count under § 31-234. A child designated
     to one filer stays with that filer. The head claims first, and only shared
     children pass to the spouse in paid weeks in which the head isn't paid.
+    A child does not count if share_of_care_and_support_costs_paid_by_tax_filer
+    or the ratio of care_and_support_payments_from_tax_filer to
+    care_and_support_costs shows the filer pays half or less.
     """
 
     value_type = int
@@ -67,9 +73,24 @@ class ct_ui_shared_children(Variable):
 
 
 def child_age_eligible(person, period, p):
+    """Test age, full-time study or disability, and the claimant's support."""
     age = person("age", period)
     disabled = person("is_disabled", period)
     student = person("is_full_time_student", period)
     return (
         (age < p.age_limit.child) | ((age < p.age_limit.student) & student) | disabled
+    ) & ~mainly_supported_elsewhere(person, period)
+
+
+def mainly_supported_elsewhere(person, period):
+    """Whether the support figures entered leave the filer at most half.
+
+    A payment without the costs settles nothing, because the model would
+    compare it with an estimate.
+    """
+    share = person(
+        "effective_share_of_care_and_support_costs_paid_by_tax_filer", period
     )
+    _, costs, _ = support_figures(person, period)
+    entered = (share > 0) | (costs > 0)
+    return entered & ~person("tax_filer_provides_over_half_of_support", period)
