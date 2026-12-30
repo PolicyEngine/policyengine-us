@@ -1,0 +1,1 @@
+Georgia's low income credit now excludes dependents who cannot be the filers' own children, such as a dependent parent. In 2025, a filer with $19,999 in wages and a dependent parent gets $5 instead of $10, but the same reduction incorrectly applies to a dependent legally adopted as an adult who is at least as old as every filer.
