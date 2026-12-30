@@ -1564,7 +1564,7 @@
     va_eap_countable_income: [39984, 39972, 39984, 39984]
     va_eap: [0, 284.44, 0, 0]
 
-- name: Historical Fairfax estimate before the dated C.5.a sources.
+- name: Whole dollars a month put a Fairfax retiree of 2023 below 40 percent of the limit.
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -1577,5 +1577,7 @@
     households:
       older: {members: [older], state_code: VA, county: FAIRFAX_COUNTY_VA}
   output:
-    # 8,750.39 - 600 exceeds 40% of 20,376. Retain 103 x 4.226444.
-    va_eap: 435.32
+    # C.5.a (June 2016): 8,750.39 / 12 = 729.20 rounds to 729.
+    # 729 x 12 - 600 = 8,148, or 39.99% of 20,376, worth 18 points.
+    # (9 + 18 + 16 + 20 + 43) x 4.226444 = 448.00.
+    va_eap: 448.00

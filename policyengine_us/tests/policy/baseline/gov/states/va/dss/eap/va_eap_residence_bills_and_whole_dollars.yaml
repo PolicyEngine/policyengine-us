@@ -252,3 +252,84 @@
   output:
     # The January 2022 limit is zero, so all 99 cents are payable.
     va_eap_cooling: 0.9900
+
+- name: Whole dollars move one worker onto the 2023 limit and two workers above it.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      down: {age: 40, employment_income: 20_381, ssi: 0}
+      up: {age: 40, employment_income: 20_382, ssi: 0}
+      first: {age: 40, employment_income: 13_734, ssi: 0}
+      second: {age: 41, employment_income: 13_722, ssi: 0}
+    spm_units:
+      down: {<<: *gas, members: [down]}
+      up: {<<: *gas, members: [up]}
+      pair: {<<: *gas, members: [first, second]}
+    households:
+      down: {<<: *fairfax, members: [down]}
+      up: {<<: *fairfax, members: [up]}
+      pair: {<<: *fairfax, members: [first, second]}
+  output:
+    # C.5.a: 20,381 / 12 = 1,698.42 rounds to 1,698, exactly 20,376 a year.
+    # (9 + 1 + 16 + 0 + 43) x 4.226444 = 291.6246.
+    # 20,382 / 12 = 1,698.50 rounds to 1,699, above the limit.
+    # 1,144.50 and 1,143.50 round separately to 1,145 and 1,144.
+    # (1,145 + 1,144) x 12 = 27,468 > 27,456.
+    va_eap_eligible: [true, false, false]
+    va_eap: [291.6246, 0, 0]
+
+- name: Whole dollars put a worker at the 2025 limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &single
+    people:
+      adult: {age: 40, employment_income: 22_589, ssi: 0}
+    spm_units: {unit: *gas}
+    households:
+      home: {<<: *fairfax, members: [adult]}
+  output:
+    # 22,589 / 12 = 1,882.42 rounds to 1,882, exactly 22,584 a year.
+    # (9 + 1 + 16 + 0 + 43) x 4.531665 = 312.6849.
+    va_eap: 312.6849
+
+- name: Half a dollar changes the Fairfax retiree's 2023 income points.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      down: {age: 61, employment_income: 8_753.99, ssi: 0}
+      up: {age: 61, employment_income: 8_754.00, ssi: 0}
+    spm_units:
+      down: {<<: *gas, members: [down]}
+      up: {<<: *gas, members: [up]}
+    households:
+      down: {<<: *fairfax, members: [down]}
+      up: {<<: *fairfax, members: [up]}
+  output:
+    # 8,753.99 / 12 < 729.50, so 729 x 12 - 600 = 8,148 (39.99%).
+    # 8,754 / 12 = 729.50, so 730 x 12 - 600 = 8,160 (40.05%).
+    # 106 and 103 points respectively, each worth 4.226444.
+    va_eap: [448.0031, 435.3237]
+
+- name: Fall 2016 starts whole-dollar rounding for benefit year 2017.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, employment_income: 17_825, ssi: 0}
+  output:
+    # 17,825 / 12 = 1,485.42 rounds to 1,485, exactly 17,820 a year.
+    va_eap_eligible: true
+
+- name: Benefit year 2016 retains annual dollars before the dated rule.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, employment_income: 17_657, ssi: 0}
+  output:
+    # Without monthly rounding, 17,657 exceeds 1,471 x 12 = 17,652.
+    va_eap_eligible: false
