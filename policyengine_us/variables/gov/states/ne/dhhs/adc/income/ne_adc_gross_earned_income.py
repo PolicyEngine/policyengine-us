@@ -39,17 +39,20 @@ def _unit_earnings(spm_unit, period, student):
     )
     # 468 NAC 2-007.01 and 2-007.10, first full month after August 29, 2022.
     if period.start >= (2022, 9, 1):
-        year = period.this_year
-        child = person("is_child", year)
-        # In larger homes the caretaker could also be another child's parent.
-        nonparent = (
-            person("is_grandparent_raising_grandchild", year)
-            & ~person("is_parent", year)
-            & ~child
-            & (person.household.nb_persons() == 2)
-            & (person.household.sum(child) == 1)
-        )
-        excluded_parent = excluded_parent & ~nonparent
+        excluded_parent = excluded_parent & ~nonparent_grandparent(person, period)
     counts = person("ne_adc_unit_member", period) | excluded_parent
     earnings = person("tanf_gross_earned_income", period)
     return spm_unit.sum(where(student | ~counts, 0, earnings))
+
+
+def nonparent_grandparent(person, period):
+    year = period.this_year
+    child = person("is_child", year)
+    # In larger homes the caretaker could also be another child's parent.
+    return (
+        person("is_grandparent_raising_grandchild", year)
+        & ~person("is_parent", year)
+        & ~child
+        & (person.household.nb_persons() == 2)
+        & (person.household.sum(child) == 1)
+    )
