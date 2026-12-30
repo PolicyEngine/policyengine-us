@@ -17,6 +17,8 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 # entered, core stores zero for everybody without an entry.
 CALCULATED_FOR_DEPENDENTS = (
     "pre_tax_contributions",
+    "elective_deferral_limit",
+    "elective_deferral_contribution_scale",
     "traditional_401k_contributions",
     "traditional_403b_contributions",
     "dependent_gross_income",
@@ -25,7 +27,22 @@ CALCULATED_FOR_DEPENDENTS = (
     "traditional_ira_contributions",
     "roth_ira_contributions",
     "dependent_traditional_ira_deduction",
+    "self_employment_tax_ald_person",
+    "self_employed_health_insurance_ald_person",
+    "self_employed_pension_contribution_ald_person",
+    "educator_expense_ald_person",
+    "alimony_expense_ald_person",
+    "dependent_charitable_contributions_ald",
 )
+
+# The amount that shows each above-the-line deduction of an unmarried partner.
+PARTNER_DEDUCTIONS = {
+    **PERSON_ABOVE_THE_LINE_DEDUCTIONS,
+    "traditional_ira_deduction": "traditional_ira_contributions_desired",
+    "student_loan_interest_ald": "student_loan_interest",
+    "health_savings_account_ald": "health_savings_account_ald_person",
+    "charitable_contributions_ald": "resolved_charitable_cash_donations_50_pct",
+}
 
 
 class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
@@ -95,13 +112,18 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
             has_input_for_period(person.simulation, name, period)
             for name in CALCULATED_FOR_DEPENDENTS
         ):
-            # unrelated_gross_income leaves out a partner's IRA deduction, so
-            # the benefits stay out of a home with one as well.
-            partner_ira = person.household.any(
+            # unrelated_gross_income leaves out a partner's deductions, so the
+            # benefits stay out of a home with one as well.
+            partner_deductions = [
+                PARTNER_DEDUCTIONS[name]
+                for name in ald.deductions
+                if name in PARTNER_DEDUCTIONS
+            ]
+            partner_deducts = person.household.any(
                 unrelated_nonfiler(person, period)
-                & (person("traditional_ira_contributions_desired", period) > 0)
+                & (add(person, period, partner_deductions) > 0)
             )
-            counted = is_dependent & ~head_or_spouse & ~partner_ira
+            counted = is_dependent & ~head_or_spouse & ~partner_deducts
             care_benefits = np.float32(
                 counted * dependent_line_1e(person, period, parameters)
             )
