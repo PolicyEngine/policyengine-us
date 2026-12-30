@@ -4,12 +4,35 @@ from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     sum_monthly_sources,
     truncate_monthly_amount,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    linked_child_count,
+)
 
 
 SELF_EMPLOYMENT_SOURCES = (
     "self_employment_income_before_lsr",
     "sstb_self_employment_income_before_lsr",
 )
+
+
+def _parents_farm_profit(person, period):
+    year = period.this_year
+    child = person("ga_tanf_is_child", period)
+    adult = ~child & ~person("is_grandparent_raising_grandchild", year)
+    # Infer parenthood from filing status only for children without parent IDs.
+    unlinked_child = person.tax_unit.any(child & ~has_parent_ids(person, year))
+    filer = person("is_tax_unit_head_or_spouse", year)
+    # A grandparent's own-child count may refer to the adult parent.
+    linked_adults = linked_child_count(person, year, ~child)
+    parent = adult & (
+        (linked_child_count(person, year, child) > 0)
+        | (person("own_children_in_household", year) > linked_adults)
+        | (filer & unlinked_child)
+    )
+    member = parent | (adult & person.marital_unit.any(parent))
+    # Chart 1530.1 includes farming. Losses cannot offset other earnings.
+    return where(member, max_(person("farm_operations_income", period), 0), 0)
 
 
 class ga_tanf_gross_earned_income(Variable):
@@ -54,8 +77,11 @@ class ga_tanf_gross_earned_income(Variable):
             business = [s for s in sources if s in SELF_EMPLOYMENT_SOURCES]
             other = [s for s in sources if s not in SELF_EMPLOYMENT_SOURCES]
             earned = sum_monthly_sources(person, period, other)
-            if business:
-                earned = earned + truncate_monthly_amount(add(person, period, business))
+            if business or period.start.year >= 2020:
+                own_business = add(person, period, business) if business else 0
+                if period.start.year >= 2020:
+                    own_business = own_business + _parents_farm_profit(person, period)
+                earned = earned + truncate_monthly_amount(own_business)
             earned = earned + person("ga_tanf_managed_rental_income", period)
             if supplied.any():
                 earned = where(supplied, person(name, period), earned)
