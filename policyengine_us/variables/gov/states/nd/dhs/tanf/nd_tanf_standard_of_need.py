@@ -7,12 +7,13 @@ def standard_for(group, period, parameters):
     # SSI recipients may not be included in the household, nor a child who
     # isn't deprived when another child is. A stepparent without an eligible
     # child of their own isn't an eligible caretaker, nor is an adult outside the
-    # household.
+    # household or a parent of a minor with a separate case.
     included = ~(
         person("nd_tanf_receives_ssi", period)
         | person("nd_tanf_is_left_out_child", period)
         | person("nd_tanf_is_stepparent", period)
         | person("nd_tanf_is_outside_household", period)
+        | person("nd_tanf_is_minor_caretakers_parent", period)
         | person("nd_tanf_family_resources_ineligible", period)
     )
 

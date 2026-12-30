@@ -1,0 +1,1 @@
+North Dakota cash aid now gives a minor mother living with both able parents a separate case with her baby and counts her parents' income only above their own needs. In 2026, the family receives $6,432 instead of $14,100 with no income, or $3,300 instead of $2,100 with a $12,000 pension.

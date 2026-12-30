@@ -1,0 +1,300 @@
+- name: A 15-year-old has a separate case with her baby under 400-19-45-25-05 note 1.
+  period: 2026
+  input: &home
+    people: &family
+      grandmother: &grandmother {age: 41, person_id: 1}
+      grandfather: &grandfather {age: 43, person_id: 2}
+      mother: &mother {age: 15, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      baby: &baby {age: 0, person_id: 4, parent_1_id: 3, parent_2_id: 99}
+    tax_units: &returns
+      family: &members {members: [grandmother, grandfather, mother, baby]}
+    spm_units: *returns
+    households:
+      home: &house {<<: *members, state_code: ND}
+  output:
+    # Both count as children under 400-19-45-25-20. 12 x $536.
+    nd_tanf: 6_432
+
+- name: A 14-year-old with a baby.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, mother: {<<: *mother, age: 14}}
+  output:
+    # Two children, 12 x $536.
+    nd_tanf: 6_432
+
+- name: A 17-year-old with a baby.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, mother: {<<: *mother, age: 17}}
+  output:
+    # Still under 18, 12 x $536.
+    nd_tanf: 6_432
+
+- name: The grandparents' needs absorb the wages after work expenses.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandfather: {<<: *grandfather, employment_income_before_lsr: 12_000}
+  output:
+    # N.D.A.C. 75-02-01.2-31(2). $1,000 - $270 < $739, so 12 x $536.
+    nd_tanf: 6_432
+
+- name: Only wages above expenses and the grandparents' needs count.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandfather: {<<: *grandfather, employment_income_before_lsr: 18_000}
+  output:
+    # $1,500 - $405 - $739 = $356. 12 x ($536 - $356).
+    nd_tanf: 2_160
+
+- name: The grandparents' remaining wages exceed the standard.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandfather: &working {<<: *grandfather, employment_income_before_lsr: 24_000}
+  output:
+    # $2,000 x 73% - $739 = $721 > $536.
+    nd_tanf: 0
+
+- name: A pension gets the needs deduction only.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandfather: {<<: *grandfather, pension_income: 12_000}
+  output:
+    # $1,000 - $739 = $261. 12 x ($536 - $261).
+    nd_tanf: 3_300
+
+- name: The minimum monthly grant is payable.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandfather: {<<: *grandfather, pension_income: 15_180}
+  output:
+    # $536 - ($1,265 - $739) = $10. 12 x $10.
+    nd_tanf: 120
+
+- name: One dollar below the monthly minimum.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandfather: {<<: *grandfather, pension_income: 15_192}
+  output:
+    # $536 - ($1,266 - $739) = $9 < $10.
+    nd_tanf: 0
+
+- name: A brother living with both able parents stays outside the case.
+  period: 2026
+  input: &siblings
+    people: &with_brother
+      <<: *family
+      brother: &brother {age: 8, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units: &five
+      family: &five_members {members: [grandmother, grandfather, mother, baby, brother]}
+    spm_units: *five
+    households:
+      home: {<<: *five_members, state_code: ND}
+  output:
+    # Only the minor and baby qualify, 12 x $536.
+    nd_tanf: 6_432
+
+- name: The grandparents' needs include the brother.
+  period: 2026
+  input:
+    <<: *siblings
+    people: {<<: *with_brother, grandfather: *working}
+  output:
+    # $1,460 - $962 = $498. 12 x ($536 - $498).
+    nd_tanf: 456
+
+- name: Two babies with the same minor parent.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      twin: {<<: *baby, person_id: 6}
+    tax_units: &twins
+      family: &twins_members {members: [grandmother, grandfather, mother, baby, twin]}
+    spm_units: *twins
+    households:
+      home: {<<: *twins_members, state_code: ND}
+  output:
+    # Three children, 12 x $697.
+    nd_tanf: 8_364
+
+- name: Support paid by the grandfather comes off once.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandfather: {<<: *working, child_support_expense: 4_800}
+  output:
+    # $1,460 - $739 - $400 = $321. 12 x ($536 - $321).
+    nd_tanf: 2_580
+
+- name: The minor's own father is absent.
+  period: 2026
+  input:
+    people:
+      grandmother: *grandmother
+      mother: {<<: *mother, parent_2_id: 98}
+      baby: *baby
+    tax_units: &three
+      family: &three_members {members: [grandmother, mother, baby]}
+    spm_units: *three
+    households:
+      home: {<<: *three_members, state_code: ND}
+  output:
+    # One caretaker and two children, 12 x $962.
+    nd_tanf: 11_544
+
+- name: A disabled grandfather leaves the minor deprived too.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, grandfather: {<<: *grandfather, is_disabled: true}}
+  output:
+    # Two caretakers and two children, 12 x $1,175.
+    nd_tanf: 14_100
+
+- name: The mother is 18 and in secondary school.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: {<<: *mother, age: 18, is_in_secondary_school: true}
+  output:
+    # Outside the minor rule, 12 x $1,175.
+    nd_tanf: 14_100
+
+- name: The minor was married.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother:
+        <<: *mother
+        nd_tanf_ever_married:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  output:
+    # Existing joint budget, 12 x $1,175.
+    nd_tanf: 14_100
+
+- name: The baby has no parent IDs.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, baby: {age: 0, person_id: 4}}
+  output:
+    # No deprivation established with this missing link, 12 x $0.
+    nd_tanf: 0
+
+- name: The minor has no parent IDs.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, mother: {age: 15, person_id: 3}}
+  output:
+    # Both grandparents cannot be identified, 12 x $1,175.
+    nd_tanf: 14_100
+
+- name: A half brother with an absent father also qualifies.
+  period: 2026
+  input:
+    <<: *siblings
+    people: {<<: *with_brother, brother: {<<: *brother, age: 9, parent_2_id: 97}}
+  output:
+    # The brother and baby remain in the joint budget, 12 x $1,175.
+    nd_tanf: 14_100
+
+- name: A pregnant minor without a child keeps the existing treatment.
+  period: 2026
+  input:
+    people:
+      grandmother: *grandmother
+      grandfather: *grandfather
+      mother: {<<: *mother, is_pregnant: true}
+    tax_units: &pregnant
+      family: &pregnant_members {members: [grandmother, grandfather, mother]}
+    spm_units: *pregnant
+    households:
+      home: {<<: *pregnant_members, state_code: ND}
+  output:
+    # No linked baby, 12 x $962.
+    nd_tanf: 11_544
+
+- name: A separate case under the 2016 standard.
+  period: 2016
+  input: *home
+  output:
+    # Two children, 12 x $243.
+    nd_tanf: 2_916
+
+- name: The minor's case precedes an unrelated family.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      parent: &parent {age: 30}
+      child: &child {age: 5}
+    tax_units: &minor_first
+      family: *members
+      other: &other {members: [parent, child]}
+    spm_units: *minor_first
+    households:
+      home: *house
+      other: &other_home {<<: *other, state_code: ND}
+  output:
+    # 12 x $536 and 12 x $739.
+    nd_tanf: [6_432, 8_868]
+
+- name: The unrelated family precedes the minor's case.
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: *child
+      grandmother: *grandmother
+      grandfather: *grandfather
+      mother: *mother
+      baby: *baby
+    tax_units: &other_first
+      other: *other
+      family: *members
+    spm_units: *other_first
+    households:
+      other: *other_home
+      home: *house
+  output:
+    # 12 x $739 and 12 x $536.
+    nd_tanf: [8_868, 6_432]
