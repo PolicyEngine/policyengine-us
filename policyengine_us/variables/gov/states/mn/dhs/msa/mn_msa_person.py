@@ -23,6 +23,8 @@ class mn_msa_person(Variable):
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/256D.435",
         "https://www.revisor.mn.gov/statutes/cite/256D.44",
+        "https://www.revisor.mn.gov/statutes/2017/cite/256D.44#stat.256D.44.4",
+        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128191",
         "https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=2",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-072688.pdf#page=666",
@@ -173,4 +175,10 @@ class mn_msa_person(Variable):
         use_ssi = receives_ssi & (
             ~state_only_facility | (individual_non_ssi_countable < facility_rate)
         )
-        return where(use_ssi, ssi_track, non_ssi_track)
+        regular_payment = where(use_ssi, ssi_track, non_ssi_track)
+        # Section 256D.44 subd. 4 continues the prior payment in full.
+        # CM 0014.09 requires separate state certification and home costs
+        # even when SSI continues at its community rate.
+        prior_payment = person("mn_msa_pre_hospitalization_payment", period)
+        continue_payment = person("mn_msa_temporary_absence_applies", period)
+        return where(continue_payment, prior_payment, regular_payment)

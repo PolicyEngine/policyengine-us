@@ -1,1 +1,1 @@
-Correct Minnesota Supplemental Aid standards for shared homes, pre-1994 couples, displaced or homeless recipients and facility residents, and apply historical representative payee fee limits.
+Correct Minnesota Supplemental Aid standards and eligibility since 2017, include prescribed diets and continue qualifying payments during temporary hospitalization.

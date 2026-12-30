@@ -1,0 +1,62 @@
+description: Minnesota provides this share of the one-person Thrifty Food Plan for a prescribed special diet under Minnesota Supplemental Aid.
+metadata:
+  propagate_metadata_to_children: true
+  unit: /1
+  period: month
+  label: Minnesota Supplemental Aid special diet rate
+  breakdown:
+    - mn_msa_special_diet
+  reference:
+    - title: Minnesota Statutes 2016, section 256D.44, subdivision 5(a)
+      href: https://www.revisor.mn.gov/statutes/2016/cite/256D.44#stat.256D.44.5
+    - title: Minnesota Statutes, section 256D.44, subdivision 5(b)
+      href: https://www.revisor.mn.gov/statutes/cite/256D.44#stat.256D.44.5
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, December 2014
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128740
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, September 2017
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128741
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, October 2017
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128742
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, October 2019
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128743
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, October 2020
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128744
+    - title: Minnesota DHS Combined Manual 0023.12, July 2021, retaining the October 2020 base
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128745
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, October 2021
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128746
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, October 2022
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=129634
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, October 2023
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=139470
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, October 2024
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=149607
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, October 2025
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=160647
+    - title: Minnesota DHS Combined Manual 0023.12, Special Diets, October 2026
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_002312
+
+NONE:
+  2014-12-01: 0
+HIGH_PROTEIN:
+  2014-12-01: 0.25
+CONTROLLED_PROTEIN_40_TO_60:
+  2014-12-01: 1
+CONTROLLED_PROTEIN_UNDER_40:
+  2014-12-01: 1.25
+LOW_CHOLESTEROL:
+  2014-12-01: 0.25
+HIGH_RESIDUE:
+  2014-12-01: 0.2
+PREGNANCY_AND_LACTATION:
+  2014-12-01: 0.35
+GLUTEN_FREE:
+  2014-12-01: 0.25
+LACTOSE_FREE:
+  2014-12-01: 0.25
+ANTI_DUMPING:
+  2014-12-01: 0.15
+HYPOGLYCEMIC:
+  2014-12-01: 0.15
+KETOGENIC:
+  2014-12-01: 0.25

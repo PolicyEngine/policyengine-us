@@ -826,3 +826,107 @@
   output:
     mn_msa_net_income_eligible: true
     mn_msa_person: 132
+
+- name: Minnesota continues the January 2017 community payment during a qualifying hospitalization.
+  period: 2017-01
+  input:
+    state_code: MN
+    age: 70
+    is_in_medicaid_facility: {2017: true}
+    mn_msa_hospitalization_certified: true
+    mn_msa_maintains_home_during_hospitalization: true
+    mn_msa_pre_hospitalization_payment: 81
+  output:
+    # The previous community payment continues under section 256D.44,
+    # subdivision 4, even though the facility calculation gives $97 - $30.
+    mn_msa_payment_category: MEDICAID_FACILITY
+    mn_msa_eligible_person: true
+    mn_msa_person: 81
+    mn_msa: 81
+
+- name: Minnesota requires certification and continuing home expenses independently of federal SSI.
+  period: 2020-11
+  input:
+    people:
+      certified:
+        age: {2020: 70}
+        is_in_medicaid_facility: {2020: true}
+        ssi_temporary_institutionalization_applies: true
+        ssi: 783
+        mn_msa_hospitalization_certified: true
+        mn_msa_maintains_home_during_hospitalization: true
+        mn_msa_pre_hospitalization_payment: 81
+      no_certificate:
+        age: {2020: 70}
+        is_in_medicaid_facility: {2020: true}
+        ssi_temporary_institutionalization_applies: true
+        ssi: 783
+        mn_msa_maintains_home_during_hospitalization: true
+        mn_msa_pre_hospitalization_payment: 81
+      no_home_expenses:
+        ssi: 30
+        age: {2020: 70}
+        is_in_medicaid_facility: {2020: true}
+        mn_msa_hospitalization_certified: true
+        mn_msa_pre_hospitalization_payment: 81
+      new_applicant:
+        ssi: 30
+        age: {2020: 70}
+        is_in_medicaid_facility: {2020: true}
+        mn_msa_hospitalization_certified: true
+        mn_msa_maintains_home_during_hospitalization: true
+    marital_units:
+      a: {members: [certified]}
+      b: {members: [no_certificate]}
+      c: {members: [no_home_expenses]}
+      d: {members: [new_applicant]}
+    households:
+      a: {members: [certified], state_code: {2020: MN}}
+      b: {members: [no_certificate], state_code: {2020: MN}}
+      c: {members: [no_home_expenses], state_code: {2020: MN}}
+      d: {members: [new_applicant], state_code: {2020: MN}}
+  output:
+    # CM 0014.09 (11/2020). The regular facility award is $104 - $30.
+    mn_msa_person: [81, 74, 74, 74]
+
+- name: Minnesota keeps the actual 2026 award until the certified absence ends.
+  period: 2026-12
+  input:
+    state_code: {2026: MN}
+    age: {2026: 71}
+    is_in_medicaid_facility: {2026: true}
+    mn_msa_hospitalization_certified: {2026-11: true, 2026-12: false}
+    mn_msa_maintains_home_during_hospitalization: {2026-11: true, 2026-12: true}
+    mn_msa_pre_hospitalization_payment: {2026-11: 81, 2026-12: 81}
+  output:
+    # The community award stays $81 despite a higher $132 - $30
+    # facility payment. The facility payment resumes in December.
+    mn_msa_person: {2026-11: 81, 2026-12: 102}
+
+- name: Minnesota protects the prior community budget from the lower facility income test.
+  period: 2026-01
+  input:
+    people:
+      continuing: &hospital
+        age: 70
+        is_in_medicaid_facility: {2026: true}
+        social_security_retirement: {2026: 6_000}
+        ssi: 514
+        mn_msa_hospitalization_certified: true
+        mn_msa_maintains_home_during_hospitalization: true
+        mn_msa_pre_hospitalization_payment: 81
+      ordinary:
+        <<: *hospital
+        mn_msa_hospitalization_certified: false
+    marital_units:
+      a: {members: [continuing]}
+      b: {members: [ordinary]}
+    households:
+      a: {members: [continuing], state_code: MN}
+      b: {members: [ordinary], state_code: MN}
+  output:
+    # The valid community payment is $1,055 - ($994 - $20) = $81.
+    # Without certification, $500 - $20 exceeds the $132 allowance.
+    mn_msa_temporary_absence_applies: [true, false]
+    mn_msa_net_income_eligible: [true, false]
+    mn_msa_person: [81, 0]

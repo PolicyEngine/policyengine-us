@@ -20,6 +20,7 @@ class mn_msa_net_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.MN
     reference = (
+        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=163373",
         "https://www.revisor.mn.gov/statutes/cite/256D.425#stat.256D.425.1",
         "https://www.revisor.mn.gov/statutes/cite/256D.435",
         "https://www.revisor.mn.gov/statutes/cite/256D.44",
@@ -163,4 +164,10 @@ class mn_msa_net_income_eligible(Variable):
         # Section 256D.425 subd. 1 requires net income "less than the
         # standards". Compare whole cents, because equal amounts can differ by
         # a fraction of a cent as stored.
-        return np.rint(countable * 100) < np.rint(need_standard * 100)
+        normal_test = np.rint(countable * 100) < np.rint(need_standard * 100)
+        # Section 256D.44 subds. 3–4 and CM 0020.21 preserve the earlier
+        # community standard for a qualifying absence. The prior award
+        # establishes that budget. Do not retest it against the lower
+        # facility personal needs allowance.
+        protected = person("mn_msa_temporary_absence_applies", period)
+        return normal_test | (is_medicaid_facility & protected)

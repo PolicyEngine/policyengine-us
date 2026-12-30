@@ -1,0 +1,137 @@
+- name: Minnesota includes the prescribed diet in the January 2017 MSA payment.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 70
+    mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE
+    mn_msa_special_diet: HIGH_PROTEIN
+    ssi: 735
+  output:
+    # CM 0023.12, December 2014. $194 x 25% = $48.50.
+    # The individual standard is $796, less $735 - $20, plus $48.50.
+    mn_msa_special_diet_allowance: 48.50
+    mn_msa_special_needs_total: 48.50
+    mn_msa_person: 129.50
+
+- name: Minnesota changes the controlled protein allowance with the October food plan.
+  period: 2017-10
+  input:
+    state_code: {2017: MN}
+    age: {2017: 68}
+    mn_msa_special_diet:
+      2017-09: CONTROLLED_PROTEIN_UNDER_40
+      2017-10: CONTROLLED_PROTEIN_UNDER_40
+  output:
+    # The September and October 2017 DHS schedules use 125% of $194 and $192.
+    mn_msa_special_diet_allowance:
+      2017-09: 242.50
+      2017-10: 240
+
+- name: Minnesota retains the October 2020 diet base through September 2021.
+  period: 2021-10
+  input:
+    state_code: {2021: MN}
+    age: {2021: 68}
+    mn_msa_special_diet:
+      2021-01: CONTROLLED_PROTEIN_40_TO_60
+      2021-07: CONTROLLED_PROTEIN_40_TO_60
+      2021-09: CONTROLLED_PROTEIN_40_TO_60
+      2021-10: CONTROLLED_PROTEIN_40_TO_60
+  output:
+    # The July 2021 DHS schedule still lists $204 during the SNAP increase.
+    mn_msa_special_diet_allowance:
+      2021-01: 204
+      2021-07: 204
+      2021-09: 204
+      2021-10: 250
+
+- name: Minnesota combines diets according to the prescribed components.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      overlap:
+        age: {2025: 70}
+        mn_msa_special_diet: HIGH_RESIDUE
+        mn_msa_second_special_diet: GLUTEN_FREE
+      independent:
+        age: {2025: 70}
+        mn_msa_special_diet: LACTOSE_FREE
+        mn_msa_second_special_diet: LOW_CHOLESTEROL
+        mn_msa_diet_relationship: SEPARATE
+      conflicting:
+        age: {2025: 70}
+        mn_msa_special_diet: HIGH_PROTEIN
+        mn_msa_second_special_diet: CONTROLLED_PROTEIN_UNDER_40
+        mn_msa_diet_relationship: MUTUALLY_EXCLUSIVE
+      further:
+        age: {2025: 70}
+        mn_msa_special_diet: ANTI_DUMPING
+        mn_msa_second_special_diet: HYPOGLYCEMIC
+        mn_msa_diet_relationship: OVERLAPPING
+        mn_msa_additional_diet_allowance: 74.50
+      duplicate:
+        age: {2025: 70}
+        mn_msa_special_diet: KETOGENIC
+        mn_msa_second_special_diet: KETOGENIC
+        mn_msa_diet_relationship: SEPARATE
+        mn_msa_additional_diet_allowance: 44.70
+    marital_units:
+      a: {members: [overlap]}
+      b: {members: [independent]}
+      c: {members: [conflicting]}
+      d: {members: [further]}
+      e: {members: [duplicate]}
+    households:
+      a: {members: [overlap], state_code: {2025: MN}}
+      b: {members: [independent], state_code: {2025: MN}}
+      c: {members: [conflicting], state_code: {2025: MN}}
+      d: {members: [further], state_code: {2025: MN}}
+      e: {members: [duplicate], state_code: {2025: MN}}
+  output:
+    # $298 base. The higher of 20% and 25% is $74.50. Two separate
+    # 25% diets pay $149. Neither conflicting diet is payable.
+    # A further approved $74.50 adds to one $44.70 overlapping need.
+    # A duplicate prescription cannot support an additional allowance.
+    mn_msa_special_diet_allowance: [74.50, 149, 0, 119.20, 74.50]
+
+- name: Minnesota excludes both institutional and Housing Support settings.
+  period: 2026-01
+  input:
+    people:
+      facility:
+        age: 80
+        is_in_medicaid_facility: {2026: true}
+        mn_msa_special_diet: HIGH_PROTEIN
+      housing_support:
+        age: 80
+        mn_msa_diet_excluded_setting: true
+        mn_msa_special_diet: HIGH_PROTEIN
+      community:
+        age: 80
+        mn_msa_special_diet: HIGH_PROTEIN
+    marital_units:
+      a: {members: [facility]}
+      b: {members: [housing_support]}
+      c: {members: [community]}
+    households:
+      a: {members: [facility], state_code: MN}
+      b: {members: [housing_support], state_code: MN}
+      c: {members: [community], state_code: MN}
+  output:
+    # Section 256D.44 subdivision 5(a) excludes the first two settings.
+    mn_msa_special_diet_allowance: [0, 0, 74.50]
+    mn_msa_special_needs_total: [0, 0, 74.50]
+
+- name: Minnesota uses the October 2026 pregnancy and lactation allowance.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: MN}
+    age: {2026: 32}
+    is_disabled: {2026: true}
+    mn_msa_special_diet: PREGNANCY_AND_LACTATION
+  output:
+    # CM 0023.12 publishes $306 x 35% = $107.10.
+    mn_msa_special_diet_allowance: 107.10
