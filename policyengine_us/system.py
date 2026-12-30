@@ -11,6 +11,9 @@ from policyengine_us.entities import *
 from policyengine_us.parameters.gov.irs.uprating import (
     set_irs_uprating_parameter,
 )
+from policyengine_us.parameters.gov.states.ca.income_tax_uprating import (
+    uprate_ca_income_tax_parameters,
+)
 from policyengine_core.simulations import (
     Simulation as CoreSimulation,
     Microsimulation as CoreMicrosimulation,
@@ -32,6 +35,7 @@ from policyengine_us.tools.parameters import (
     backdate_parameters,
 )
 from policyengine_us.reforms import create_structural_reforms_from_parameters
+from policyengine_us.variables.input.employer_payroll import route_payroll_overrides
 from policyengine_us.parameters.uprating_extensions import (
     CURRENT_LAW_PAYROLL_CAP_COPIES,
 )
@@ -50,10 +54,12 @@ from policyengine_core.parameters.operations.propagate_parameter_metadata import
 from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
+from .tools.alaska_pfd_inputs import record_alaska_pfd_input_sources
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
 from .tools.only_household import put_everyone_in_only_household
+from .tools.tax_unit_roles import complete_missing_tax_unit_roles
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
     SOCIAL_SECURITY_COMPONENTS,
@@ -61,6 +67,7 @@ from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
+from .tools.sc_oss_inputs import mark_full_oss_income_input, mark_oss_income_inputs
 from .tools.section_911 import validate_section_911_batch_inputs
 from .tools.ltss_home_share_inputs import install_ltss_home_share_sync
 from .tools.ltss_inputs import (
@@ -72,6 +79,7 @@ from .tools.ltss_inputs import (
 )
 from .tools.part_d_lis_payment_inputs import (
     install_part_d_lis_payment_allocation_tracking,
+    name_msp_months,
 )
 from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.ltss_mn_inputs import (
@@ -1358,6 +1366,104 @@ def _install_ltci_multidim_hook():
 _install_ltci_multidim_hook()
 
 
+def _mark_mt_rebate_unmarried_filers(situation, default_period):
+    """Keep supplied singleton memberships distinct from Core's defaults."""
+    if not situation.get("marital_units") or not situation.get("tax_units"):
+        return situation
+
+    from .tools.marital_units import (
+        _LeaveToCore,
+        _dated_values,
+        _is_true,
+        _membership,
+        _role_name,
+        _to_age_number,
+        _ADULT_AGE,
+    )
+
+    def entered(row, variable):
+        for start, value in _dated_values(row, variable, default_period):
+            if start is None or start.year == 2021:
+                return value
+
+    def members(group):
+        # Match _membership without turning implicit singletons into supplied ones.
+        names = group.get("members", [])
+        return (
+            [str(name) for name in names] if isinstance(names, list) else [str(names)]
+        )
+
+    people = situation.get("people", {})
+    units = situation["tax_units"]
+    changed = {}
+    try:
+        homes = _membership(situation, "households", people)
+        pairs = _membership(situation, "marital_units", people)
+        singles = {
+            ("supplied", key)
+            for key, group in situation["marital_units"].items()
+            if len(members(group)) == 1
+        }
+        married = {
+            name
+            for plural, flag in (
+                ("families", "is_married"),
+                ("spm_units", "spm_unit_is_married"),
+            )
+            for group in situation.get(plural, {}).values()
+            if _is_true(entered(group, flag))
+            for name in members(group)
+        }
+    except (_LeaveToCore, KeyError, TypeError, AttributeError):
+        # Leave malformed groups to Core's situation validation.
+        return situation
+
+    for key, unit in units.items():
+        try:
+            if entered(unit, "filing_status") is not None or any(
+                _is_true(entered(unit, field))
+                for field in (
+                    "tax_unit_married",
+                    "cohabitating_spouses",
+                    "mt_files_separately",
+                )
+            ):
+                continue
+            adults = []
+            for name in members(unit):
+                row = people[name]
+                child = entered(row, "is_child")
+                if child is None:
+                    age = _to_age_number(entered(row, "age"))
+                    if age is None:
+                        break
+                    child = age < _ADULT_AGE
+                if not _is_true(child):
+                    adults.append(name)
+            else:
+                if len(adults) != 2:
+                    continue
+                first, second = adults
+                if not homes[first] or homes[first] != homes[second]:
+                    continue
+                if any(
+                    pairs[name] not in singles
+                    or name in married
+                    or _is_true(entered(people[name], "is_tax_unit_spouse"))
+                    or _role_name(entered(people[name], "tax_unit_role_input"))
+                    == "SPOUSE"
+                    for name in adults
+                ):
+                    continue
+                changed[key] = {**unit, "mt_rebate_unmarried_filer": {"2021": True}}
+        except (_LeaveToCore, KeyError, TypeError, AttributeError):
+            # Incomplete evidence on one return must not affect another.
+            continue
+    if not changed:
+        return situation
+    return {**situation, "tax_units": {**units, **changed}}
+
+
 class CountryTaxBenefitSystem(TaxBenefitSystem):
     """
     The tax-benefit system for the United States.
@@ -1397,8 +1503,37 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import math
         import numpy as np
 
+        route_payroll_overrides(situation)
+        situation = name_msp_months(situation)
         situation = put_everyone_in_only_household(situation)
+        # Preserve each original answer before role completion and Core's
+        # zero filling. A supplied zero income is itself meaningful.
+        for group, source, marker in (
+            ("people", "is_tax_unit_dependent", "aca_nondependent_entered"),
+            ("tax_units", "medicaid_magi", "aca_base_income_entered"),
+        ):
+            records = situation.get(group)
+            if not isinstance(records, dict):
+                continue
+            for record in records.values():
+                if not isinstance(record, dict) or record.get(source) is None:
+                    continue
+                values = record[source]
+                if not isinstance(values, dict):
+                    values = {default_period: values}
+                entered = {
+                    year: True
+                    for year, value in values.items()
+                    if year is not None
+                    and value is not None
+                    and (source == "medicaid_magi" or not value)
+                }
+                if entered:
+                    record[marker] = entered
+        situation = complete_missing_tax_unit_roles(situation, default_period)
+        situation = _mark_mt_rebate_unmarried_filers(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
+        situation = mark_oss_income_inputs(situation, default_period)
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods
@@ -1504,6 +1639,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
             if normalized_households is not None:
                 situation = {**situation, "households": normalized_households}
+            situation = record_alaska_pfd_input_sources(situation, default_period)
+            people = situation["people"]
             migrated_people, migrated_axes = _enter_inputs_before_response(
                 people, situation.get("axes"), default_period, self
             )
@@ -1646,6 +1783,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_str: (1 if p_str in supplied else 0) for p_str in all_periods
                     }
 
+            # Record answers before sparse boolean inputs default to false.
+            _mark_explicit_sparse_inputs("is_veteran", "nj_veteran_status_entered")
             _mark_explicit_sparse_inputs(
                 "medicaid_ltss_home_ownership_share",
                 "medicaid_ltss_home_ownership_share_explicit_marker",
@@ -3197,6 +3336,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         self.parameters = interpolate_parameters(self.parameters)
         add_per_capita_parameters_for_parameter_uprating(self.parameters)
         self.parameters = uprate_parameters(self.parameters)
+        uprate_ca_income_tax_parameters(self.parameters)
         self.parameters = propagate_parameter_metadata(self.parameters)
         add_default_uprating(self)
 
@@ -4167,8 +4307,13 @@ def _normalize_household_states(people, households, default_period, axes=None):
             if value is not None and not (variable == source and value == "")
         }
 
+    def covered_years(date):
+        span = period(date)
+        return range(span.start.year, span.stop.year + 1)
+
     rows = []
     code_periods = set()
+    mixed_dates = False
     for index, (hh_name, household) in enumerate(households.items()):
         if not isinstance(household, dict):
             return None
@@ -4177,12 +4322,12 @@ def _normalize_household_states(people, households, default_period, axes=None):
             states.update(dated_values(household, target))
             names = dated_values(household, "state_name")
             fips = dated_values(household, "state_fips")
-            # Core builds one array across households. A monthly input and
-            # a yearly input can overwrite each other, even on different rows.
+            # With different periods for the same year, leave each household's
+            # state inputs to Core but still record who supplied a state.
             for date in states.keys() | names.keys() | fips.keys():
-                year = period(date).start.year
-                if state_periods.setdefault(year, date) != date:
-                    return None
+                for year in covered_years(date):
+                    if state_periods.setdefault(year, date) != date:
+                        mixed_dates = True
         except (ValueError, TypeError):
             # Leave invalid periods to Core's validation.
             return None
@@ -4204,12 +4349,35 @@ def _normalize_household_states(people, households, default_period, axes=None):
         code_periods.update(states)
         rows.append((index, hh_name, household, states, names, fips, swept_dates))
 
-    if not code_periods:
-        return None
-
     # Build updated copies atomically so caller dicts are never mutated and a
     # partial failure leaves the original situation intact.
     updated_households = {hh_name: dict(hh) for hh_name, hh in households.items()}
+
+    # In a year for which only some homes give a state, Core stores the default,
+    # California, for the others. Record which homes gave one, over any default
+    # that a caller stored for the record itself.
+    given = {
+        hh_name: (states.keys() | names.keys() | fips.keys() | swept_dates) - {None}
+        for _, hh_name, _, states, names, fips, swept_dates in rows
+    }
+    if mixed_dates:
+        for hh_name, home_dates in given.items():
+            given[hh_name] = {
+                str(year) for date in home_dates for year in covered_years(date)
+            }
+    dates = set().union(*given.values())
+    some_blank = any(home_dates != dates for home_dates in given.values())
+    if some_blank:
+        for hh_name, home_dates in given.items():
+            updated_households[hh_name]["state_was_entered"] = {
+                date: date in home_dates for date in sorted(dates)
+            }
+
+    if mixed_dates or not code_periods:
+        if not some_blank:
+            return None
+        return _include_unlisted_people(people, updated_households)
+
     by_code = None
     if swept_field == "state_fips":
         from .tools.geography.county_helpers import state_fips_by_state_code
@@ -4263,6 +4431,10 @@ def _normalize_household_states(people, households, default_period, axes=None):
         # household once state_code/state_name/state_fips has been normalized.
         updated.pop(source, None)
 
+    return _include_unlisted_people(people, updated_households)
+
+
+def _include_unlisted_people(people, updated_households):
     if len(updated_households) >= 2:
         # Core sizes the input arrays before adding a home for each unlisted person.
         # Include those rows now so they receive state_code's own default.
@@ -4638,6 +4810,9 @@ def _backfill_state_code_from_str(simulation):
     state_code_str = simulation.get_holder(source)
     for known_period in state_code_str.get_known_periods():
         array = state_code_str.get_array(known_period)
+        # A sparse string array can have other geography inputs on its omitted rows.
+        if (array == "").any():
+            continue
         simulation.set_input(target, known_period, StateCode.encode(array))
         state_code_str.delete_arrays(known_period)
 
@@ -5482,6 +5657,7 @@ class Simulation(
             self, super().set_input, variable_name, period, value
         ):
             super().set_input(variable_name, period, value)
+        mark_full_oss_income_input(self, variable_name, period)
         if _is_noop_s:
             return
         if getattr(self, "_ltss_init_done", False) or (
@@ -5500,6 +5676,19 @@ class Simulation(
                 pass
         _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
         _after_ltss_set_input(self, super().set_input, variable_name, period)
+        if variable_name in {
+            "receives_tanf",
+            "is_tanf_enrolled",
+            "ak_atap_received_benefits_person",
+            "ak_atap_earnings_month_status",
+            "ak_atap_prior_earnings_months",
+            "ak_atap_work_incentive_eligible_person",
+        } and self.get_holder(
+            "ak_atap_countable_earned_income_person"
+        ).get_known_periods(self.branch_name):
+            # Newly supplied history can change later ATAP amounts even when
+            # no calculation previously read that month.
+            self.drop_computed_arrays()
 
 
 def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):

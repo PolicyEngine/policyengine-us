@@ -119,6 +119,24 @@
   output: # 2025 MI-1040 booklet, Schedule 1 line 28: $14,688 single limit < 50,000
     mi_interest_dividends_capital_gains_deduction: 14_688
 
+- name: A dependent's interest is not in the senior filer's AGI
+  # MCL 206.30(1)(p): interest, dividends and capital gains "included in
+  # adjusted gross income"; the dependent reports theirs on their own return.
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 85
+        employment_income: 100_000
+      child:
+        age: 10
+        taxable_interest_income: 5_000
+    household:
+      state_code: MI
+  output:
+    mi_interest_dividends_capital_gains_deduction: 0
+
 - name: 2022 single filer with interest and dividends deduction reduced by military retirement and survivor pay
   period: 2022
   input:
@@ -143,3 +161,56 @@
       state_code: MI
   output: # 12697 - 10000 - (500 + 500) - 300 = 1397 < 5000 + 400 + 100
     mi_interest_dividends_capital_gains_deduction: 1_397
+
+- name: A net investment loss cannot reduce the Michigan Social Security subtraction
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 80
+        employment_income: 70_000
+        social_security_retirement: 20_000
+        qualified_dividend_income: 2_000
+      spouse:
+        age: 80
+        long_term_capital_gains: -8_000
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    household:
+      members: [head, spouse]
+      state_code: MI
+  output:
+    # Schedule D line 21 limits the federal loss to $3,000.
+    adjusted_gross_income: 86_000  # 70,000 + 17,000 + 2,000 - 3,000
+    # MI-1040 worksheet lines 7–8 carry only a positive amount to Schedule 1.
+    mi_interest_dividends_capital_gains_deduction: 0  # max(0, 2,000 - 8,000)
+    mi_subtractions: 17_000
+    mi_exemptions: 10_800
+    mi_taxable_income: 58_200  # 86,000 - 17,000 - 10,800
+    mi_income_tax_before_non_refundable_credits: 2_357.10  # 58,200 × 4.05%
+
+- name: Michigan nets both spouses' gains and losses before applying the zero minimum
+  period: 2023
+  input:
+    people:
+      head:
+        age: 80
+        employment_income: 70_000
+        social_security_retirement: 20_000
+        qualified_dividend_income: 2_000
+        long_term_capital_gains: 4_000
+      spouse:
+        age: 80
+        long_term_capital_gains: -5_000
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    household:
+      members: [head, spouse]
+      state_code: MI
+  output:
+    mi_interest_dividends_capital_gains_deduction: 1_000  # 2,000 + 4,000 - 5,000

@@ -181,6 +181,12 @@
         age: 16
         employment_income: 10_000
         long_term_capital_gains: -3_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # Nor TANF, which counts as cash public assistance
+        # (§ 15-30-2337(9)(a)(vi)).
+        tanf: 0
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -1079,3 +1085,22 @@
     # The return's 10,000 is added to the head only: 20,000 + 10,000 =
     # 30,000 for the household.
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_000, 0]
+
+- name: Dependent gross rents do not replace Schedule E income for the credit
+  period: 2024
+  input:
+    people:
+      # Isolate Schedule E income from modeled cash assistance.
+      f: &filer {age: 70, is_tax_unit_head: true, ssi: 0}
+      m: &relative {age: 40, is_tax_unit_dependent: true, rental_income: 3_800}
+      g: *filer
+      n: {<<: *relative, expenses_deducted_from_business_and_rental_income: 1_250}
+    tax_units: {u: {members: [f, m]}, v: {members: [g, n]}}
+    households:
+      h: {members: [f, m], state_code: MT}
+      j: {members: [g, n], state_code: MT}
+  output:
+    # MCA 15-30-2337(9)(a). Both count 3,800 net, even when the
+    # second dependent reports 3,800 + 1,250 = 5,050 in gross rents.
+    dependent_gross_income: [0, 3_800, 0, 5_050]
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [0, 3_800, 0, 3_800]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 
 class sc_net_capital_gain_deduction(Variable):
@@ -15,9 +18,12 @@ class sc_net_capital_gain_deduction(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        ltcg = add(tax_unit, period, ["long_term_capital_gains"])
-        stcg = add(tax_unit, period, ["short_term_capital_gains"])
-        capped_stcg = min_(0, stcg)
-        base = max_(0, ltcg + capped_stcg)
+        # S.C. Code 12-6-1150(A) deducts 44% of the net capital gain included
+        # in the individual's federal taxable income. A tax unit dependent's
+        # gains are on the dependent's own return, so only the head's and
+        # spouse's gains count. Capital gain distributions qualify too (2025
+        # SC1040 book, line i).
+        lines = filer_schedule_d_lines(tax_unit, period)
+        base = max_(0, min_(lines.line_15, lines.line_16))
         p = parameters(period).gov.states.sc.tax.income.deductions.net_capital_gain
         return base * p.rate

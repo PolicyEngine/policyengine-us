@@ -1,0 +1,7 @@
+Source: https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf#page=21
+Retrieved: 2026-11-30
+Source PDF SHA-256: 7d578286a047513ef579659b3683cca5818e21e64448e6b442ae217dce27067a
+Page PIT-1-21, rounding instruction extracted with pdftotext -raw.
+
+• Round all numbers and enter only whole dollar amounts.
+For example, enter $10.49 as $10 and $10.50 as $11.

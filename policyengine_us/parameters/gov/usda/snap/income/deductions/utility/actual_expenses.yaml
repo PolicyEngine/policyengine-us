@@ -1,0 +1,37 @@
+description: These regions count a household's actual utility bills in its shelter costs when it qualifies for no utility allowance under the Supplemental Nutrition Assistance Program.
+values:
+  # Federal rules let a household claim its actual costs wherever it isn't entitled to
+  # a mandatory standard. Only Georgia and Kentucky have been checked. The formula
+  # expects a region with no individual allowance other than telephone, and with the
+  # same standard allowance for every household size.
+  2010-01-01: []
+  # Starts with the model's limited allowance for Georgia (limited/active.yaml), the
+  # first fiscal year researched. Georgia's participant guide of April 12, 2010 already
+  # allows the actual cost of "only one utility other than a heating or cooling expense",
+  # verified with the bills of the previous 12 months. The model holds one amount a year
+  # for each bill and treats it as verified. Enter 12 times the monthly cost that counts:
+  # the average of the past bills or, if a bill has changed for good, its new amount.
+  2015-10-01:
+    - GA
+  # Starts with the model's limited allowance for Kentucky (limited/active.yaml). The
+  # regulation's text of June 24, 2021 already has this rule.
+  2021-10-01:
+    - GA
+    - KY
+metadata:
+  unit: list
+  period: year
+  label: SNAP regions counting actual utility expenses
+  reference:
+    - title: 7 CFR 273.9(d)(6)(iii)(G)(3)
+      href: https://www.law.cornell.edu/cfr/text/7/273.9#d_6_iii_G_3
+    - title: Georgia SNAP Policy Manual, section 3617, Limited Standard Utility Allowance and Actual Utilities (MT-87, June 2026)
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3617/
+    - title: Georgia DFCS Food Stamp Phase I Participant Guide, Utility Expense Chart (April 12, 2010)
+      href: https://dfcs.georgia.gov/document/document/participant-guide-food-stamp-phase-i-case-manager-online-policy-training/download#page=74
+    - title: 921 KAR 3:020, Section 6(10), effective October 25, 2023
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6
+    - title: 921 KAR 3:020, Section 6(10), as amended through June 24, 2021
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/10161/document.engrossed.pdf#page=6
+    - title: Kentucky DCBS Operation Manual Volume II, MS 5500(A) (effective October 1, 2026, archived December 9, 2026)
+      href: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=219

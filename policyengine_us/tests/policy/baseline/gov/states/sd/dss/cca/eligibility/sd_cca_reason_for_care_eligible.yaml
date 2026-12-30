@@ -1,6 +1,6 @@
 # Tests for sd_cca_reason_for_care_eligible (Person, MONTH, bool).
 # A child has a reason for care when every caretaker is in an approved
-# activity (sd_cca_activity_eligible) or when the child receives or needs
+# activity (unit test plus linked parents) or when the child receives or needs
 # protective services (ARSD 67:47:01:03). This mirrors the federal CCDF
 # reason-for-care pattern.
 
@@ -69,3 +69,524 @@
         state_code: SD
   output:
     sd_cca_reason_for_care_eligible: [true, true]
+
+# Infant alone costs 5 x $6 = $30 per month. Adding 172 x $5.65
+# brings the total to $1,001.80 before the $800 monthly bill limit.
+
+- name: Named inactive parent, unlinked adult, two students and approved CCDF activity
+  period: 2025
+  input:
+    people:
+      head1:
+        age: 32
+        person_id: 11
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+      adult1:
+        age: 30
+        person_id: 12
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        weekly_hours_worked: 0
+        is_full_time_student: false
+      infant1:
+        age: 0.5
+        person_id: 13
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        receives_or_needs_protective_services: true
+        sd_cca_protective_services_asset_waiver_approved: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 1
+      child1:
+        age: 4
+        parent_1_id: 11
+        parent_2_id: 12
+        person_id: 14
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+      head2:
+        age: 32
+        person_id: 21
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+      adult2:
+        age: 30
+        person_id: 22
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        weekly_hours_worked: 0
+        is_full_time_student: false
+      infant2:
+        age: 0.5
+        person_id: 23
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        receives_or_needs_protective_services: true
+        sd_cca_protective_services_asset_waiver_approved: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 1
+      child2:
+        age: 4
+        parent_1_id: 21
+        person_id: 24
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+      head3:
+        age: 32
+        person_id: 31
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+      adult3:
+        age: 30
+        person_id: 32
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        weekly_hours_worked: 0
+        is_full_time_student: true
+      infant3:
+        age: 0.5
+        person_id: 33
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        receives_or_needs_protective_services: true
+        sd_cca_protective_services_asset_waiver_approved: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 1
+      child3:
+        age: 4
+        parent_1_id: 31
+        parent_2_id: 32
+        person_id: 34
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+      head4:
+        age: 32
+        person_id: 41
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        is_full_time_student: true
+      adult4:
+        age: 30
+        person_id: 42
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        weekly_hours_worked: 0
+        is_full_time_student: false
+      infant4:
+        age: 0.5
+        person_id: 43
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        receives_or_needs_protective_services: true
+        sd_cca_protective_services_asset_waiver_approved: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 1
+      child4:
+        age: 4
+        parent_1_id: 41
+        parent_2_id: 42
+        person_id: 44
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+    tax_units:
+      tax1:
+        members: [head1, adult1, infant1, child1]
+      tax2:
+        members: [head2, adult2, infant2, child2]
+      tax3:
+        members: [head3, adult3, infant3, child3]
+      tax4:
+        members: [head4, adult4, infant4, child4]
+    marital_units:
+      head1: {members: [head1]}
+      adult1: {members: [adult1]}
+      infant1: {members: [infant1]}
+      child1: {members: [child1]}
+      head2: {members: [head2]}
+      adult2: {members: [adult2]}
+      infant2: {members: [infant2]}
+      child2: {members: [child2]}
+      head3: {members: [head3]}
+      adult3: {members: [adult3]}
+      infant3: {members: [infant3]}
+      child3: {members: [child3]}
+      head4: {members: [head4]}
+      adult4: {members: [adult4]}
+      infant4: {members: [infant4]}
+      child4: {members: [child4]}
+    spm_units:
+      unit1:
+        members: [head1, adult1, infant1, child1]
+        spm_unit_assets: 1000001
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+      unit2:
+        members: [head2, adult2, infant2, child2]
+        spm_unit_assets: 1000001
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+      unit3:
+        members: [head3, adult3, infant3, child3]
+        spm_unit_assets: 1000001
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+      unit4:
+        members: [head4, adult4, infant4, child4]
+        spm_unit_assets: 1000001
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        meets_ccdf_activity_test: true
+    households:
+      home1:
+        members: [head1, adult1, infant1, child1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      home2:
+        members: [head2, adult2, infant2, child2]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      home3:
+        members: [head3, adult3, infant3, child3]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      home4:
+        members: [head4, adult4, infant4, child4]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_reason_for_care_eligible: {2025-01: [true, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true]}
+    sd_cca_copay: [0, 0, 0, 0]
+    sd_cca: [360, 9600, 9600, 9600]
+
+# $69 x 52/12 = $299. Adding $250/week reaches the $800 bill.
+
+- name: Either parent slot counts but an absent link or another home does not
+  period: 2026-09
+  input:
+    people:
+      head1:
+        age: {2026: 32}
+        person_id: {2026: 11}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        is_full_time_student: {2026: true}
+      adult1:
+        age: {2026: 30}
+        person_id: {2026: 12}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        weekly_hours_worked: {2026: 0}
+        is_full_time_student: {2026: false}
+      infant1:
+        age: {2026: 0.5}
+        person_id: {2026: 13}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 1}
+      child1:
+        age: {2026: 4}
+        parent_1_id: {2026: 11}
+        parent_2_id: {2026: 12}
+        person_id: {2026: 14}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+      head2:
+        age: {2026: 32}
+        person_id: {2026: 21}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        is_full_time_student: {2026: true}
+      adult2:
+        age: {2026: 30}
+        person_id: {2026: 22}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        weekly_hours_worked: {2026: 0}
+        is_full_time_student: {2026: false}
+      infant2:
+        age: {2026: 0.5}
+        person_id: {2026: 23}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 1}
+      child2:
+        age: {2026: 4}
+        parent_1_id: {2026: 21}
+        person_id: {2026: 24}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+      head3:
+        age: {2026: 32}
+        person_id: {2026: 31}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        is_full_time_student: {2026: true}
+      adult3:
+        age: {2026: 30}
+        person_id: {2026: 32}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        weekly_hours_worked: {2026: 0}
+        is_full_time_student: {2026: false}
+      infant3:
+        age: {2026: 0.5}
+        person_id: {2026: 33}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 1}
+      child3:
+        age: {2026: 4}
+        parent_1_id: {2026: 32}
+        parent_2_id: {2026: 31}
+        person_id: {2026: 34}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+      head4:
+        age: {2026: 32}
+        person_id: {2026: 41}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        is_full_time_student: {2026: true}
+      adult4:
+        age: {2026: 30}
+        person_id: {2026: 42}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        weekly_hours_worked: {2026: 0}
+        is_full_time_student: {2026: false}
+      infant4:
+        age: {2026: 0.5}
+        person_id: {2026: 43}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 1}
+      child4:
+        age: {2026: 4}
+        parent_1_id: {2026: 41}
+        parent_2_id: {2026: 12}
+        person_id: {2026: 44}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+    tax_units:
+      tax1:
+        members: [head1, adult1, infant1, child1]
+      tax2:
+        members: [head2, adult2, infant2, child2]
+      tax3:
+        members: [head3, adult3, infant3, child3]
+      tax4:
+        members: [head4, adult4, infant4, child4]
+    marital_units:
+      head1: {members: [head1]}
+      adult1: {members: [adult1]}
+      infant1: {members: [infant1]}
+      child1: {members: [child1]}
+      head2: {members: [head2]}
+      adult2: {members: [adult2]}
+      infant2: {members: [infant2]}
+      child2: {members: [child2]}
+      head3: {members: [head3]}
+      adult3: {members: [adult3]}
+      infant3: {members: [infant3]}
+      child3: {members: [child3]}
+      head4: {members: [head4]}
+      adult4: {members: [adult4]}
+      infant4: {members: [infant4]}
+      child4: {members: [child4]}
+    spm_units:
+      unit1:
+        members: [head1, adult1, infant1, child1]
+        spm_unit_assets: {2026: 1000001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
+      unit2:
+        members: [head2, adult2, infant2, child2]
+        spm_unit_assets: {2026: 1000001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
+      unit3:
+        members: [head3, adult3, infant3, child3]
+        spm_unit_assets: {2026: 1000001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
+      unit4:
+        members: [head4, adult4, infant4, child4]
+        spm_unit_assets: {2026: 1000001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
+    households:
+      home1:
+        members: [head1, adult1, infant1, child1]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+      home2:
+        members: [head2, adult2, infant2, child2]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+      home3:
+        members: [head3, adult3, infant3, child3]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+      home4:
+        members: [head4, adult4, infant4, child4]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+  output:
+    sd_cca_reason_for_care_eligible: [true, true, true, false, true, true, true, true, true, true, true, false, true, true, true, true]
+    sd_cca_copay: [0, 0, 0, 0]
+    sd_cca: [299, 800, 299, 800]
+
+- name: Without waiver approval excess assets bar both homes
+  period: 2026-09
+  input:
+    people:
+      head1:
+        age: {2026: 32}
+        person_id: {2026: 11}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        is_full_time_student: {2026: true}
+      adult1:
+        age: {2026: 30}
+        person_id: {2026: 12}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        weekly_hours_worked: {2026: 0}
+        is_full_time_student: {2026: false}
+      infant1:
+        age: {2026: 0.5}
+        person_id: {2026: 13}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: false
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 1}
+      child1:
+        age: {2026: 4}
+        parent_1_id: {2026: 11}
+        parent_2_id: {2026: 12}
+        person_id: {2026: 14}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+      head2:
+        age: {2026: 32}
+        person_id: {2026: 21}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        is_full_time_student: {2026: true}
+      adult2:
+        age: {2026: 30}
+        person_id: {2026: 22}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        weekly_hours_worked: {2026: 0}
+        is_full_time_student: {2026: false}
+      infant2:
+        age: {2026: 0.5}
+        person_id: {2026: 23}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: false
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 1}
+      child2:
+        age: {2026: 4}
+        parent_1_id: {2026: 21}
+        person_id: {2026: 24}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+    tax_units:
+      tax1:
+        members: [head1, adult1, infant1, child1]
+      tax2:
+        members: [head2, adult2, infant2, child2]
+    marital_units:
+      head1: {members: [head1]}
+      adult1: {members: [adult1]}
+      infant1: {members: [infant1]}
+      child1: {members: [child1]}
+      head2: {members: [head2]}
+      adult2: {members: [adult2]}
+      infant2: {members: [infant2]}
+      child2: {members: [child2]}
+    spm_units:
+      unit1:
+        members: [head1, adult1, infant1, child1]
+        spm_unit_assets: {2026: 1000001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
+      unit2:
+        members: [head2, adult2, infant2, child2]
+        spm_unit_assets: {2026: 1000001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
+    households:
+      home1:
+        members: [head1, adult1, infant1, child1]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+      home2:
+        members: [head2, adult2, infant2, child2]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+  output:
+    sd_cca_copay: [0, 0]
+    sd_cca: [0, 0]

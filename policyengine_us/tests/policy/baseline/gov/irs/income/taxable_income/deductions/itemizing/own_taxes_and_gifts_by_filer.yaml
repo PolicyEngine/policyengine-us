@@ -1,0 +1,418 @@
+- name: Younger spouse pays 8000 tax and gives 0 with wages of 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000}
+      second: {age: 17, real_estate_taxes: 8000}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 22254
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 0 tax and gives 30000 with wages of 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000}
+      second: {age: 17, charitable_cash_donations: 30000}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 17414
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 8000 tax and gives 30000 with wages of 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000}
+      second: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 15654
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 8000 tax and gives 30000 with wages of 35000
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 155000, charitable_cash_donations: 32000}
+      second: {age: 17, employment_income: 35000, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 9044
+    dependent_income_tax: [0, 3968]
+
+- name: Minor parent pays 7000 and child pays 0 and gives 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, real_estate_taxes: 7000, charitable_cash_donations: 30000}
+      second: {age: 1}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 25209
+    dependent_income_tax: [35138.5, 0]
+
+- name: Minor parent pays 0 and child pays 3500 and gives 4100
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, charitable_cash_donations: 30000}
+      second: {age: 1, real_estate_taxes: 3500, charitable_cash_donations: 4100}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 25065
+    dependent_income_tax: [35138.5, 0]
+
+- name: Minor parent pays 8000 and child pays 1000 and gives 3000
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+      second: {age: 1, real_estate_taxes: 1000, charitable_cash_donations: 3000}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 24129
+    dependent_income_tax: [35138.5, 0]
+
+- name: Younger spouse pays 8000 tax and gives 0 with wages of 0 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000, tax_unit_role_input: HEAD}
+      second: {age: 17, real_estate_taxes: 8000, tax_unit_role_input: SPOUSE}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 22754
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 0 tax and gives 30000 with wages of 0 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000, tax_unit_role_input: HEAD}
+      second: {age: 17, charitable_cash_donations: 30000, tax_unit_role_input: SPOUSE}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 17914
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 8000 tax and gives 30000 with wages of 0 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000, tax_unit_role_input: HEAD}
+      second: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 30000, tax_unit_role_input: SPOUSE}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 16154
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 8000 tax and gives 30000 with wages of 35000 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 155000, charitable_cash_donations: 32000, tax_unit_role_input: HEAD}
+      second: {age: 17, employment_income: 35000, real_estate_taxes: 8000, charitable_cash_donations: 30000, tax_unit_role_input: SPOUSE}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 16154
+    dependent_income_tax: [0, 0]
+
+- name: Minor parent pays 7000 and child pays 0 and gives 0 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, real_estate_taxes: 7000, charitable_cash_donations: 30000, tax_unit_role_input: HEAD}
+      second: {age: 1, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 25709
+    dependent_income_tax: [0, 0]
+
+- name: Minor parent pays 0 and child pays 3500 and gives 4100 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, charitable_cash_donations: 30000, tax_unit_role_input: HEAD}
+      second: {age: 1, real_estate_taxes: 3500, charitable_cash_donations: 4100, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 27389
+    dependent_income_tax: [0, 0]
+
+- name: Minor parent pays 8000 and child pays 1000 and gives 3000 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, real_estate_taxes: 8000, charitable_cash_donations: 30000, tax_unit_role_input: HEAD}
+      second: {age: 1, real_estate_taxes: 1000, charitable_cash_donations: 3000, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 25469
+    dependent_income_tax: [0, 0]
+
+- name: Minor parent without income keeps property tax
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000}
+      second: {age: 1}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    salt: 9600
+
+- name: Minor alone pays tax once on 400000
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 400000}
+    marital_units:
+      head: {members: [head]}
+    tax_units:
+      unit: {members: [head], filing_status: SINGLE, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head], state_name: TX}
+  output:
+    income_tax: 0
+    dependent_income_tax: [105264.75]
+
+- name: Minor alone pays tax once on 260000
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 260000}
+    marital_units:
+      head: {members: [head]}
+    tax_units:
+      unit: {members: [head], filing_status: SINGLE, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head], state_name: TX}
+  output:
+    income_tax: 0
+    dependent_income_tax: [56264.75]
+
+- name: Adult parent excludes child payments
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 39, employment_income: 202951, real_estate_taxes: 3060, charitable_cash_donations: 35543}
+      second: {age: 9, real_estate_taxes: 2543, charitable_cash_donations: 3373}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1366}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 28614.68
+    dependent_income_tax: [0, 0]
+
+- name: Unrelated families apply different payer rules in the same calculation
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000}
+      second: {age: 17, real_estate_taxes: 8000}
+      other_head: {age: 39, employment_income: 202951, real_estate_taxes: 3060, charitable_cash_donations: 35543}
+      other_second: {age: 9, real_estate_taxes: 2543, charitable_cash_donations: 3373}
+    marital_units:
+      pair: {members: [head, second]}
+      other_head: {members: [other_head]}
+      other_second: {members: [other_second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+      other_unit: {members: [other_head, other_second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1366}
+    households:
+      home: {members: [head, second], state_name: TX}
+      other_home: {members: [other_head, other_second], state_name: TX}
+  output:
+    income_tax: [22254, 28614.68]
+    dependent_income_tax: [0, 0, 0, 0]
+
+- name: A missing joint filer keeps payments even without a shared marriage
+  period: 2024
+  input:
+    people:
+      head: {age: 21}
+      second: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+    marital_units:
+      first: {members: [head]}
+      other: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, adjusted_gross_income: 190000, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    salt: 9600
+    charitable_deduction: 30000
+
+- name: A shared marriage protects a missing spouse only within the same return
+  period: 2024
+  input:
+    people:
+      a: {age: 21}
+      b: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+      c: {age: 21}
+      d: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+      e: {age: 40}
+    marital_units:
+      together: {members: [a, b]}
+      apart: {members: [c, d]}
+      other: {members: [e]}
+    tax_units:
+      first: {members: [a, b], filing_status: SEPARATE, adjusted_gross_income: 190000, state_and_local_sales_or_income_tax: 1600}
+      second: {members: [c], filing_status: SEPARATE, adjusted_gross_income: 190000, state_and_local_sales_or_income_tax: 1600}
+      third: {members: [e, d], filing_status: HEAD_OF_HOUSEHOLD, adjusted_gross_income: 190000, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [a, b, c, d, e], state_name: TX}
+  output:
+    salt: [9600, 1600, 1600]
+    charitable_deduction: [30000, 0, 0]
+
+- name: Only filer payments reach the SALT cap at 8399.99 of property tax
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 39, employment_income: 190000, real_estate_taxes: 8399.99}
+      child: {age: 16, is_tax_unit_dependent: true, real_estate_taxes: 2000}
+    tax_units:
+      unit: {members: [head, child], state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, child], state_name: TX}
+  output:
+    salt: 9999.99
+    salt_deduction: 9999.99
+
+- name: Only filer payments reach the SALT cap at 8400 of property tax
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 39, employment_income: 190000, real_estate_taxes: 8400}
+      child: {age: 17, is_tax_unit_dependent: true, real_estate_taxes: 2000}
+    tax_units:
+      unit: {members: [head, child], state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, child], state_name: TX}
+  output:
+    salt: 10000
+    salt_deduction: 10000
+
+- name: Only filer payments reach the SALT cap at 8400.01 of property tax
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 39, employment_income: 190000, real_estate_taxes: 8400.01}
+      child: {age: 18, is_tax_unit_dependent: true, real_estate_taxes: 2000}
+    tax_units:
+      unit: {members: [head, child], state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, child], state_name: TX}
+  output:
+    salt: 10000.01
+    salt_deduction: 10000

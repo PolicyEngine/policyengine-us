@@ -79,3 +79,1175 @@
   output:
     ak_permanent_fund_dividend_eligible: [true, false]
     ak_permanent_fund_dividend: [2_072, 0]
+
+- name: Case 8, an applicant who moved to Alaska after the qualifying year gets neither payment.
+  period: 2026
+  # Alaska PFD Division, Eligibility Requirements, first 2026 requirement.
+  # https://pfd.alaska.gov/eligibility/eligibility-requirements
+  # Washington in 2025 makes eligibility false. 0 x 1,000 = 0 and 0 x 200 = 0.
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+    households:
+      household:
+        members: [person1]
+        state_code: {2025: WA, 2026: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: false
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
+
+- name: Case 9, an applicant granted asylum after the qualifying year gets neither payment.
+  period: 2026
+  # Alaska PFD Division, Immigration, proof of asylum.
+  # https://pfd.alaska.gov/eligibility/immigration
+  # Fixed-term parole in 2025 falls outside the status list. 0 x 1,000 = 0 and 0 x 200 = 0.
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: ASYLEE}
+    households:
+      household:
+        members: [person1]
+        state_code: {2025: AK, 2026: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: false
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
+
+- name: Case 10, a child born after the qualifying year gets neither payment.
+  period: 2026
+  # Alaska PFD Division, Applying for a Child, birth certificate.
+  # https://pfd.alaska.gov/application/applying-for-a-child
+  # Alaska DOR release 26-004 provides 1,000 in PFD and 200 in energy relief.
+  # https://dor.alaska.gov/department-of-revenue/news-detail/2026/09/28/department-of-revenue-announces-2026-permanent-fund-dividend-amount
+  # The qualifying parent receives 1,000 + 200. A 2026 birth is after 2025,
+  # so the child receives 0 + 0.
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 0
+        birth_year: 2026
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AK
+  output:
+    ak_permanent_fund_dividend_eligible: [true, false]
+    ak_permanent_fund_dividend: [1_000, 0]
+    ak_energy_relief: [200, 0]
+
+- name: Omitted history uses the dividend-year state for that household
+  period: 2026
+  # AS 43.23.005(a)(3). Washington fails the residency check. The omitted
+  # history falls back to Alaska. The payments are 0 + 0 and 1,000 + 200.
+  input:
+    people: {mover: {age: 40}, no_history: {age: 40}}
+    households:
+      moved: {members: [mover], state_code: {2025: WA, 2026: AK}}
+      omitted: {members: [no_history], state_code: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [false, true]
+    ak_permanent_fund_dividend: [0, 1_000]
+    ak_energy_relief: [0, 200]
+
+- name: Different state fields preserve each household's supplied history
+  period: 2026
+  # AS 43.23.005(a)(3). Each Alaska history pays 1,000 + 200.
+  # Explicit California fails the check and pays 0 + 0.
+  input:
+    people:
+      enum_input: {age: 40}
+      string_input: {age: 40}
+      name_input: {age: 40}
+      fips_input: {age: 40}
+      california: {age: 40}
+    households:
+      enum_home: {members: [enum_input], state_code: {2025: AK, 2026: AK}}
+      string_home:
+        members: [string_input]
+        state_code: AK
+        state_code_str: {2025: AK}
+      name_home: {members: [name_input], state_name: {2025: AK, 2026: AK}}
+      fips_home: {members: [fips_input], state_fips: {2025: 2, 2026: 2}}
+      california_home: {members: [california], state_code: {2025: CA, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, true, true, true, false]
+    ak_permanent_fund_dividend: [1_000, 1_000, 1_000, 1_000, 0]
+    ak_energy_relief: [200, 200, 200, 200, 0]
+
+- name: Different status fields preserve each person's supplied history
+  period: 2026
+  # 15 AAC 23.154(c). Refugee status passes and pays 1,000 + 200.
+  # Fixed-term parole in 2025 fails and pays 0 + 0.
+  input:
+    people:
+      long_term: {immigration_status: {2025: REFUGEE, 2026: REFUGEE}}
+      new_asylee:
+        immigration_status: {2026: ASYLEE}
+        immigration_status_str: {2025: PAROLED_ONE_YEAR}
+    households:
+      household: {members: [long_term, new_asylee], state_code: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, false]
+    ak_permanent_fund_dividend: [1_000, 0]
+    ak_energy_relief: [200, 0]
+
+- name: Foreign-born child adopted in 2025 by an eligible resident qualifies
+  period: 2026
+  # 15 AAC 23.154(f): "A foreign-born child adopted by an eligible resident
+  # is not subject to this section." The exception has no two-year limit.
+  # The parent and all three children, including the child adopted in 2023,
+  # each receive 1,000 + 200 = 1,200, for 4 × 1,200 = 4,800.
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: CITIZEN}
+      child:
+        age: 1
+        person_id: 2
+        parent_1_id: 1
+        birth_year: 2024
+        adopted_this_year: {2025: true}
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+      adopted_2024:
+        age: 3
+        person_id: 3
+        parent_1_id: 1
+        adopted_this_year: {2024: true}
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+      adopted_2023:
+        age: 4
+        person_id: 4
+        parent_1_id: 1
+        adopted_this_year: {2023: true}
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+    households:
+      household: {members: [parent, child, adopted_2024, adopted_2023], state_code: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, true, true, true]
+    ak_permanent_fund_dividend: [1_000, 1_000, 1_000, 1_000]
+    ak_energy_relief: [200, 200, 200, 200]
+
+- name: Child born in the qualifying year with no eligible parent
+  period: 2026
+  # AS 43.23.005(a)(3) and (c). The parent on fixed-term parole and the
+  # child who depends on that parent's eligibility both receive 0 + 0.
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      child:
+        age: 0
+        person_id: 2
+        parent_1_id: 1
+        birth_year: 2025
+        immigration_status: CITIZEN
+    households:
+      household: {members: [parent, child], state_code: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [false, false]
+    ak_permanent_fund_dividend: [0, 0]
+    ak_energy_relief: [0, 0]
+
+- name: Eligible parent with children before, at, and after the birth cutoff
+  period: 2026
+  # AS 43.23.005(c) and the Division's Applying for a Child guidance.
+  # The 2024 child, linked 2025 child and age-only child each receive the
+  # same 1,000 + 200 as the parent. The 2026 child receives 0 + 0.
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      earlier: {age: 1, birth_year: 2024}
+      boundary: {age: 0, birth_year: 2025, person_id: 2, parent_2_id: 1}
+      age_only: {age: 0}
+      later: {age: 0, birth_year: 2026}
+    households:
+      household:
+        members: [parent, earlier, boundary, age_only, later]
+        state_code_str: {2025: AK, 2026: AK}
+        state_code: {2026: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, true, true, true, false]
+    ak_permanent_fund_dividend: [1_000, 1_000, 1_000, 1_000, 0]
+    ak_energy_relief: [200, 200, 200, 200, 0]
+
+- name: Sparse state strings and FIPS preserve qualifying-year histories
+  period: 2026
+  # AS 43.23.005(a)(3) and 15 AAC 23.154(c). The mover and the applicant
+  # with prior fixed-term parole get 0 + 0. The refugee in Alaska gets 1,000 + 200.
+  input:
+    people:
+      mover: {age: 40}
+      long_term: {immigration_status_str: {2025: REFUGEE, 2026: REFUGEE}}
+      new_asylee: {immigration_status_str: {2025: PAROLED_ONE_YEAR, 2026: ASYLEE}}
+    households:
+      string_home: {members: [mover], state_code_str: {2025: WA, 2026: AK}}
+      fips_home: {members: [long_term, new_asylee], state_fips: {2025: 2, 2026: 2}}
+  output:
+    ak_permanent_fund_dividend_eligible: [false, true, false]
+    ak_permanent_fund_dividend: [0, 1_000, 0]
+    ak_energy_relief: [0, 200, 0]
+
+- name: California wages remain market income before Alaska parameters begin
+  period: 2014
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 30_000
+  output:
+    market_income: 30_000
+    ak_permanent_fund_dividend: 0
+
+- name: Texas receives no energy relief before Alaska parameters begin
+  period: 2014
+  input:
+    state_code: TX
+  output:
+    ak_energy_relief: 0
+
+- name: Outside Alaska at the first modeled dividend
+  period: 2015
+  input:
+    state_code: CA
+  output:
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
+
+- name: Outside Alaska after the first modeled dividend
+  period: 2016
+  input:
+    state_code: TX
+  output:
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
+
+- name: Grandmother and baby with a parent outside the home
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, person_id: 2}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 99}
+    households:
+      home_0: {members: [grandmother, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: Parent ID without any person IDs
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: A parent ID in a different household leaves eligibility unknown
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      guardian: {age: 37, person_id: 3}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent], state_code: {2025: AK, 2026: AK}}
+      home_1: {members: [guardian, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000, 1_000]
+    ak_energy_relief: [200, 200, 200]
+
+- name: Only the parent on parole is linked beside a citizen parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      second: {age: 34, person_id: 2}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, second, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: Both parents linked and one qualifies
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      second: {age: 34, person_id: 2}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home_0: {members: [parent, second, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: A qualifying cousin aged 17 beside the linked parent on parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      cousin: {age: 17}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, cousin, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 0]
+    ak_energy_relief: [0, 200, 0]
+
+- name: A qualifying cousin aged 18 beside the linked parent on parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      cousin: {age: 18}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, cousin, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: A qualifying cousin aged 19 beside the linked parent on parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      cousin: {age: 19}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, cousin, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: One linked parent on parole living alone with a baby
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0]
+    ak_energy_relief: [0, 0]
+
+- name: An adult in another household cannot qualify the baby
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+      adult: {age: 37, person_id: 3}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+      home_1: {members: [adult], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1_000]
+    ak_energy_relief: [0, 0, 200]
+
+- name: The second parent lives elsewhere
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 99}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000]
+    ak_energy_relief: [0, 200]
+
+- name: Both linked parents on parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      second: {age: 34, person_id: 2, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home_0: {members: [parent, second, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 0]
+    ak_energy_relief: [0, 0, 0]
+
+- name: An undocumented mother with two citizen children
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1}
+      older: {age: 5, birth_year: 2021, parent_1_id: 1}
+    households:
+      home_0: {members: [mother, baby, older], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1_000]
+    ak_energy_relief: [0, 0, 200]
+
+- name: A repeated ID cannot stand for an absent second parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 1}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0]
+    ak_energy_relief: [0, 0]
+
+- name: A repeated ID still leaves room for another qualifying adult
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      second: {age: 34, person_id: 2}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 1}
+    households:
+      home_0: {members: [parent, second, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: A qualifying third adult cannot replace two known parents
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      second: {age: 34, person_id: 2, immigration_status: PAROLED_ONE_YEAR}
+      adult: {age: 37, person_id: 3}
+      baby: {age: 0, birth_year: 2025, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home_0: {members: [parent, second, adult, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1_000, 0]
+    ak_energy_relief: [0, 0, 200, 0]
+
+- name: No parent ID leaves the otherwise eligible baby eligible
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      baby: {age: 0, birth_year: 2025}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000]
+    ak_energy_relief: [0, 200]
+
+- name: A child adopted in 2023 qualifies despite prior parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, parent_1_id: 1, adopted_this_year: {2023: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [parent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: A child adopted in 2024 qualifies despite prior parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, parent_1_id: 1, adopted_this_year: {2024: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [parent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: A child adopted in 2025 qualifies despite prior parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, parent_1_id: 1, adopted_this_year: {2025: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [parent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: A child adopted in 2026 qualifies despite prior parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, parent_1_id: 1, adopted_this_year: {2026: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [parent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: Adoption without a parent ID
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, adopted_this_year: {2025: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [parent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: An adoptee now aged 18
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 18, parent_1_id: 1, adopted_this_year: {2024: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [parent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: Prior parole without adoption
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, parent_1_id: 1, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [parent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 0]
+    ak_energy_relief: [200, 0]
+
+- name: The sole adoptive parent is on parole
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      child: {age: 8, parent_1_id: 1, adopted_this_year: {2025: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [parent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0]
+    ak_energy_relief: [0, 0]
+
+- name: The adoptive parent lives elsewhere
+  period: 2026
+  input:
+    people:
+      guardian: {age: 40}
+      child: {age: 8, parent_1_id: 99, adopted_this_year: {2025: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [guardian, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: Another qualifying adult could be the second adoptive parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      adult: {age: 42}
+      child: {age: 8, parent_1_id: 1, adopted_this_year: {2025: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [parent, adult, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000, 1_000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: Adoption still requires a qualifying current status
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, parent_1_id: 1, adopted_this_year: {2025: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: PAROLED_ONE_YEAR}}
+    households:
+      home_0: {members: [parent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 0]
+    ak_energy_relief: [200, 0]
+
+- name: Adoption records 17, 18 and 19 years before the dividend
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      recent: {age: 20, parent_1_id: 1, adopted_this_year: {2009: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+      boundary: {age: 20, parent_1_id: 1, adopted_this_year: {2008: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+      earlier: {age: 20, parent_1_id: 1, adopted_this_year: {2007: true}, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    households:
+      home_0: {members: [parent, recent, boundary, earlier], state_code: {2025: AK, 2026: AK}}
+  output:
+    # 2026 - 2007 = 19 years, outside the model's 18-year look-back.
+    # Without the waiver, 2025 parole leaves earlier with $0 + $0.
+    ak_permanent_fund_dividend: [1_000, 1_000, 1_000, 0]
+    ak_energy_relief: [200, 200, 200, 0]
+
+- name: False adoption does not waive the status test
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, parent_1_id: 1, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}, adopted_this_year: {2025: false}}
+    households:
+      home_0: {members: [parent, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 0]
+    ak_energy_relief: [200, 0]
+
+- name: No birth year or optional entries
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      baby: {age: 0}
+    households:
+      home_0: {members: [parent, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: Explicit defaults and no birth year
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      baby:
+        age: 0
+        adopted_this_year: false
+        parent_1_id: 0
+        parent_2_id: 0
+        ak_pfd_status_input_source: 0
+    households:
+      home:
+        members: [parent, baby]
+        state_code: AK
+        ak_pfd_state_input_source: 0
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    ak_energy_relief: [200, 200]
+
+- name: Washington residence during the qualifying year
+  period: 2026
+  input:
+    state_code: {2025: WA, 2026: AK}
+    age: 35
+  output:
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
+
+- name: Alaska residence during an allowable absence
+  period: 2026
+  input:
+    state_code: {2025: AK, 2026: AK}
+    age: 35
+  output:
+    ak_permanent_fund_dividend: 1_000
+    ak_energy_relief: 200
+
+- name: Omitted and unmatched second parent for an adoptee
+  period: 2026
+  # A qualifying parent lives elsewhere. Only the second household records
+  # that fact. The first looks just like a sole parent on fixed-term parole.
+  input:
+    people:
+      first_parent: {age: 35, person_id: 1, immigration_status: PAROLED_ONE_YEAR}
+      first_child:
+        age: 8
+        parent_1_id: 1
+        adopted_this_year: {2025: true}
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+      second_parent: {age: 35, person_id: 2, immigration_status: PAROLED_ONE_YEAR}
+      second_child:
+        age: 8
+        parent_1_id: 2
+        parent_2_id: 99
+        adopted_this_year: {2025: true}
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+    households:
+      first_home: {members: [first_parent, first_child], state_code: {2025: AK, 2026: AK}}
+      second_home: {members: [second_parent, second_child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 0, 1_000]
+    ak_energy_relief: [0, 0, 0, 200]
+
+- name: Two homes that enter their state only by FIPS code
+  period: 2026
+  # AS 43.23.005(a)(3). Washington (53) in 2025 pays 0 + 0.
+  # Alaska (2) in both years pays 1,000 + 200.
+  input:
+    people: {mover: {age: 40}, long_term: {age: 40}}
+    households:
+      moved: {members: [mover], state_fips: {2025: 53, 2026: 2}}
+      stayed: {members: [long_term], state_fips: {2025: 2, 2026: 2}}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000]
+    ak_energy_relief: [0, 200]
+
+- name: Two people who enter the qualifying-year state as a string
+  period: 2026
+  # AS 43.23.005(a)(3). Washington in 2025 pays 0 + 0. Alaska pays 1,000 + 200.
+  input:
+    age: [40, 40]
+    state_code: {2026: [AK, AK]}
+    state_code_str: {2025: [WA, AK]}
+  output:
+    ak_permanent_fund_dividend: [0, 1_000]
+    ak_energy_relief: [0, 200]
+
+- name: An Alaskan who enters only the Alaska flag
+  period: 2026
+  # AS 43.23.005(a)(2). No other history is known, so the payment is 1,000 + 200.
+  input:
+    age: 40
+    AK: true
+  output:
+    ak_permanent_fund_dividend: 1_000
+    ak_energy_relief: 200
+
+- name: A nonimmigrant status that permits U.S. domicile passes Alaska's dividend status test.
+  period: 2026
+  input:
+    people:
+      worker:
+        immigration_status: NONIMMIGRANT
+        ak_nonimmigrant_status_allows_us_domicile: true
+      student:
+        immigration_status: NONIMMIGRANT
+      asylum_applicant:
+        immigration_status: ASYLUM_APPLICANT
+    households:
+      household:
+        members: [worker, student, asylum_applicant]
+        state_code: AK
+  output:
+    ak_permanent_fund_dividend_eligible: [true, false, false]
+
+- name: A nonimmigrant with a supplied status for the qualifying year keeps the dividend if U.S. domicile is permitted.
+  period: 2026
+  # 15 AAC 23.154(a). Each qualifying worker gets 1,000 + 200. The visitor
+  # of 2025 couldn't adopt U.S. domicile then, so the payment is 0 + 0.
+  input:
+    people:
+      same_status:
+        immigration_status: {2025: NONIMMIGRANT, 2026: NONIMMIGRANT}
+        ak_nonimmigrant_status_allows_us_domicile: {2025: true, 2026: true}
+      visitor_before:
+        immigration_status: {2025: NONIMMIGRANT, 2026: NONIMMIGRANT}
+        ak_nonimmigrant_status_allows_us_domicile: {2025: false, 2026: true}
+      student:
+        immigration_status: {2025: NONIMMIGRANT, 2026: NONIMMIGRANT}
+    households:
+      household:
+        members: [same_status, visitor_before, student]
+        state_code: {2025: AK, 2026: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, false, false]
+    ak_permanent_fund_dividend: [1_000, 0, 0]
+    ak_energy_relief: [200, 0, 0]
+
+- name: An answer on U.S. domicile for the dividend year alone also covers the qualifying year.
+  period: 2026
+  # 15 AAC 23.154(a). The same status held in 2025, so the payment is 1,000 + 200.
+  input:
+    age: 40
+    state_code: {2025: AK, 2026: AK}
+    immigration_status: {2025: NONIMMIGRANT, 2026: NONIMMIGRANT}
+    ak_nonimmigrant_status_allows_us_domicile: {2026: true}
+  output:
+    ak_permanent_fund_dividend: 1_000
+    ak_energy_relief: 200
+
+- name: Another worker's answer for the qualifying year leaves a worker without one alone
+  period: 2026
+  # The first worker answers for 2026 only, so that answer holds for 2025 too: 1,000 + 200.
+  # The source input says who entered an answer for 2025.
+  input:
+    people:
+      first:
+        immigration_status: {2025: NONIMMIGRANT, 2026: NONIMMIGRANT}
+        ak_nonimmigrant_status_allows_us_domicile: {2026: true}
+      second:
+        immigration_status: {2025: NONIMMIGRANT, 2026: NONIMMIGRANT}
+        ak_nonimmigrant_status_allows_us_domicile: {2025: true, 2026: true}
+        ak_pfd_domicile_input_source: {2025: 1, 2026: 1}
+      third:
+        immigration_status: {2025: NONIMMIGRANT, 2026: NONIMMIGRANT}
+        ak_nonimmigrant_status_allows_us_domicile: {2025: false, 2026: true}
+        ak_pfd_domicile_input_source: {2025: 1, 2026: 1}
+    households:
+      first: {members: [first], state_code: {2025: AK, 2026: AK}}
+      second: {members: [second], state_code: {2025: AK, 2026: AK}}
+      third: {members: [third], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000, 0]
+    ak_energy_relief: [200, 200, 0]
+
+- name: A no for the qualifying year counts when only the dividend year's status is known
+  period: 2026
+  # 15 AAC 23.154(a). In 2025 the visa required a residence abroad, so the payment is 0 + 0.
+  input:
+    age: 40
+    state_code: {2025: AK, 2026: AK}
+    immigration_status: {2026: NONIMMIGRANT}
+    ak_nonimmigrant_status_allows_us_domicile: {2025: false, 2026: true}
+  output:
+    ak_permanent_fund_dividend: 0
+    ak_energy_relief: 0
+
+- name: A no for the qualifying year doesn't touch a permanent resident
+  period: 2026
+  input:
+    age: 40
+    state_code: {2025: AK, 2026: AK}
+    immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+    ak_nonimmigrant_status_allows_us_domicile: {2025: false, 2026: false}
+  output:
+    ak_permanent_fund_dividend: 1_000
+    ak_energy_relief: 200
+
+- name: Adoption timing in 2026 with a record too old or missing
+  period: 2026
+  input:
+    people:
+      parent_record: {age: 45, person_id: 1, employment_income: 30000, immigration_status: CITIZEN}
+      child_record:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+        adopted_this_year: {2007: true}
+      parent_missing: {age: 45, person_id: 3, employment_income: 30000, immigration_status: CITIZEN}
+      child_missing:
+        age: 20
+        person_id: 4
+        parent_1_id: 3
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+    households:
+      home_record: {members: [parent_record, child_record], state_code: {2025: AK, 2026: AK}}
+      home_missing: {members: [parent_missing, child_missing], state_code: {2025: AK, 2026: AK}}
+  output:
+    # 2007 precedes 2026 - 18 = 2008. Neither child can waive the
+    # prior status test, so both receive $0 dividend and $0 relief.
+    ak_permanent_fund_dividend: [1000, 0, 1000, 0]
+    ak_energy_relief: [200, 0, 200, 0]
+
+- name: Adoption timing in 2026 with false record entries
+  period: 2026
+  input:
+    people:
+      parent_false_record: {age: 45, person_id: 1, employment_income: 30000, immigration_status: CITIZEN}
+      child_false_record:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+        adopted_this_year: {2007: false, 2025: false, 2026: false}
+    households:
+      home_false_record: {members: [parent_false_record, child_false_record], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1000, 0]
+    ak_energy_relief: [200, 0]
+
+- name: Adoption timing in 2026 with future entries
+  period: 2026
+  input:
+    people:
+      parent_future: {age: 45, person_id: 1, employment_income: 30000, immigration_status: CITIZEN}
+      child_future:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+        adopted_this_year: {2027: true}
+    households:
+      home_future: {members: [parent_future, child_future], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1000, 0]
+    ak_energy_relief: [200, 0]
+
+- name: A 17-year-old father reports his only child
+  period: 2026
+  input:
+    people:
+      mother: {age: 19, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 30000, own_children_in_household: 1}
+      father: {age: 17, birth_year: 2009, person_id: 2, immigration_status: CITIZEN, own_children_in_household: 1}
+      baby: {age: 1, birth_year: 2025, person_id: 3, immigration_status: CITIZEN, parent_1_id: 1}
+    households:
+      home: {members: [mother, father, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 1000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: A 17-year-old uncle has no reported children
+  period: 2026
+  input:
+    people:
+      mother: {age: 19, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 30000, own_children_in_household: 1}
+      uncle: {age: 17, birth_year: 2009, person_id: 2, immigration_status: CITIZEN}
+      baby: {age: 1, birth_year: 2025, person_id: 3, immigration_status: CITIZEN, parent_1_id: 1}
+    households:
+      home: {members: [mother, uncle, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 0]
+    ak_energy_relief: [0, 200, 0]
+
+- name: A 17-year-old uncle reports zero children
+  period: 2026
+  input:
+    people:
+      mother: {age: 19, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 30000, own_children_in_household: 1}
+      uncle: {age: 17, birth_year: 2009, person_id: 2, immigration_status: CITIZEN, own_children_in_household: 0}
+      baby: {age: 1, birth_year: 2025, person_id: 3, immigration_status: CITIZEN, parent_1_id: 1}
+    households:
+      home: {members: [mother, uncle, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 0]
+    ak_energy_relief: [0, 200, 0]
+
+- name: The second parent ID identifies a 17-year-old father without a count
+  period: 2026
+  input:
+    people:
+      mother: {age: 19, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 30000, own_children_in_household: 1}
+      father: {age: 17, birth_year: 2009, person_id: 2, immigration_status: CITIZEN}
+      baby: {age: 1, birth_year: 2025, person_id: 3, immigration_status: CITIZEN, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home: {members: [mother, father, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 1000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: An older child already accounts for the father's one reported child
+  period: 2026
+  input:
+    people:
+      mother: {age: 19, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 30000, own_children_in_household: 1}
+      father: {age: 17, birth_year: 2009, person_id: 2, immigration_status: CITIZEN, own_children_in_household: 1}
+      baby: {age: 1, birth_year: 2025, person_id: 3, immigration_status: CITIZEN, parent_1_id: 1}
+      other: {age: 2, birth_year: 2024, person_id: 4, immigration_status: CITIZEN, parent_1_id: 2}
+    households:
+      home: {members: [mother, father, baby, other], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 0, 1000]
+    ak_energy_relief: [0, 200, 0, 200]
+
+- name: One remaining place cannot distinguish two children
+  period: 2026
+  input:
+    people:
+      mother: {age: 19, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 30000, own_children_in_household: 2}
+      father: {age: 17, birth_year: 2009, person_id: 2, immigration_status: CITIZEN, own_children_in_household: 1}
+      baby: {age: 1, birth_year: 2025, person_id: 3, immigration_status: CITIZEN, parent_1_id: 1}
+      other: {age: 1, birth_year: 2025, person_id: 4, immigration_status: CITIZEN, parent_1_id: 1}
+    households:
+      home: {members: [mother, father, baby, other], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 0, 0]
+    ak_energy_relief: [0, 200, 0, 0]
+
+- name: Two remaining places identify both children
+  period: 2026
+  input:
+    people:
+      mother: {age: 19, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 30000, own_children_in_household: 2}
+      father: {age: 17, birth_year: 2009, person_id: 2, immigration_status: CITIZEN, own_children_in_household: 2}
+      baby: {age: 1, birth_year: 2025, person_id: 3, immigration_status: CITIZEN, parent_1_id: 1}
+      other: {age: 1, birth_year: 2025, person_id: 4, immigration_status: CITIZEN, parent_1_id: 1}
+    households:
+      home: {members: [mother, father, baby, other], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 1000, 1000]
+    ak_energy_relief: [0, 200, 200, 200]
+
+- name: A 2007 adoption with an ineligible adopter and a citizen spouse
+  period: 2026
+  input:
+    people:
+      adopter: {age: 50, person_id: 1, immigration_status: UNDOCUMENTED}
+      adoptee: {age: 21, person_id: 2, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}, parent_1_id: 1, adopted_this_year: {2007: true}}
+      spouse: {age: 21, person_id: 3, immigration_status: CITIZEN}
+    marital_units:
+      unit_0: {members: [adoptee, spouse]}
+      unit_1: {members: [adopter]}
+    households:
+      home: {members: [adopter, adoptee, spouse], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1000]
+    ak_energy_relief: [0, 0, 200]
+
+- name: A 2007 adoption with an ineligible adopter and a citizen brother
+  period: 2026
+  input:
+    people:
+      adopter: {age: 50, person_id: 1, immigration_status: UNDOCUMENTED}
+      adoptee: {age: 21, person_id: 2, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}, parent_1_id: 1, adopted_this_year: {2007: true}}
+      brother: {age: 21, person_id: 3, immigration_status: CITIZEN}
+    households:
+      home: {members: [adopter, adoptee, brother], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1000]
+    ak_energy_relief: [0, 0, 200]
+
+- name: A 1999 adoption with no parent ID
+  period: 2026
+  input:
+    people:
+      adopter: {age: 52, person_id: 1, immigration_status: UNDOCUMENTED}
+      adoptee: {age: 27, person_id: 2, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}, employment_income: 27213, adopted_this_year: {1999: true}}
+    households:
+      home: {members: [adopter, adoptee], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0]
+    ak_energy_relief: [0, 0]
+
+- name: A 2007 adoption with an unmatched parent ID
+  period: 2026
+  input:
+    people:
+      adoptee: {age: 21, person_id: 1, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}, parent_1_id: 9, adopted_this_year: {2007: true}}
+    households:
+      home: {members: [adoptee], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0]
+    ak_energy_relief: [0]
+
+- name: A teenager's child count cannot establish who adopted
+  period: 2026
+  input:
+    people:
+      adult: {age: 20, person_id: 1, immigration_status: PAROLED_ONE_YEAR, own_children_in_household: 1}
+      teen: {age: 17, person_id: 2, immigration_status: {2025: LEGAL_PERMANENT_RESIDENT, 2026: LEGAL_PERMANENT_RESIDENT}, own_children_in_household: 1}
+      child: {age: 2, person_id: 3, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}, adopted_this_year: {2025: true}, parent_1_id: 1}
+    marital_units:
+      unit_0: {members: [adult, teen]}
+      unit_1: {members: [child]}
+    households:
+      home: {members: [adult, teen, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 0]
+    ak_energy_relief: [0, 200, 0]
+
+- name: Both parent IDs link the adoptee to an eligible teenager
+  period: 2026
+  input:
+    people:
+      adult: {age: 20, person_id: 1, immigration_status: PAROLED_ONE_YEAR, own_children_in_household: 1}
+      teen: {age: 17, person_id: 2, immigration_status: {2025: LEGAL_PERMANENT_RESIDENT, 2026: LEGAL_PERMANENT_RESIDENT}, own_children_in_household: 1}
+      child: {age: 2, person_id: 3, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}, adopted_this_year: {2025: true}, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      unit_0: {members: [adult, teen]}
+      unit_1: {members: [child]}
+    households:
+      home: {members: [adult, teen, child], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 1000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: Two parent IDs on an older child can include a stepparent
+  period: 2026
+  input:
+    people:
+      parent: {age: 22, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 26000, own_children_in_household: 1}
+      spouse: {age: 23, person_id: 2, immigration_status: UNDOCUMENTED, employment_income: 31000}
+      teen: {age: 17, person_id: 3, immigration_status: CITIZEN, employment_income: 15000, own_children_in_household: 1}
+      older: {age: 2, person_id: 4, immigration_status: CITIZEN, birth_year: 2024, parent_1_id: 1, parent_2_id: 2}
+      adult: {age: 24, person_id: 5, immigration_status: UNDOCUMENTED, employment_income: 35000, own_children_in_household: 1}
+      baby: {age: 1, person_id: 6, immigration_status: CITIZEN, birth_year: 2025, parent_1_id: 5}
+    marital_units:
+      unit_0: {members: [parent, spouse]}
+      unit_1: {members: [teen]}
+      unit_2: {members: [older]}
+      unit_3: {members: [adult]}
+      unit_4: {members: [baby]}
+    households:
+      home: {members: [parent, spouse, teen, older, adult, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1000, 1000, 0, 0]
+    ak_energy_relief: [0, 0, 200, 200, 0, 0]
+
+- name: The baby's second ID resolves the ambiguity with the older child
+  period: 2026
+  input:
+    people:
+      parent: {age: 22, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 26000, own_children_in_household: 1}
+      spouse: {age: 23, person_id: 2, immigration_status: UNDOCUMENTED, employment_income: 31000}
+      teen: {age: 17, person_id: 3, immigration_status: CITIZEN, employment_income: 15000, own_children_in_household: 1}
+      older: {age: 2, person_id: 4, immigration_status: CITIZEN, birth_year: 2024, parent_1_id: 1, parent_2_id: 2}
+      adult: {age: 24, person_id: 5, immigration_status: UNDOCUMENTED, employment_income: 35000, own_children_in_household: 1}
+      baby: {age: 1, person_id: 6, immigration_status: CITIZEN, birth_year: 2025, parent_1_id: 5, parent_2_id: 3}
+    marital_units:
+      unit_0: {members: [parent, spouse]}
+      unit_1: {members: [teen]}
+      unit_2: {members: [older]}
+      unit_3: {members: [adult]}
+      unit_4: {members: [baby]}
+    households:
+      home: {members: [parent, spouse, teen, older, adult, baby], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1000, 1000, 0, 1000]
+    ak_energy_relief: [0, 0, 200, 200, 0, 200]
+
+- name: The teenage father's only possible child applied
+  period: 2026
+  input:
+    people:
+      mother: {age: 20, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 42000, own_children_in_household: 1}
+      father: {age: 17, person_id: 2, immigration_status: CITIZEN, employment_income: 12500, own_children_in_household: 1}
+      infant: {age: 1, person_id: 3, immigration_status: CITIZEN, birth_year: 2025, parent_1_id: 1}
+    households:
+      home: {members: [mother, father, infant], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 1000]
+    ak_energy_relief: [0, 200, 200]
+
+- name: The teenage father's only possible child did not apply
+  period: 2026
+  input:
+    people:
+      mother: {age: 20, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 42000, own_children_in_household: 1}
+      father: {age: 17, person_id: 2, immigration_status: CITIZEN, employment_income: 12500, own_children_in_household: 1}
+      infant: {age: 1, person_id: 3, immigration_status: CITIZEN, birth_year: 2025, parent_1_id: 1, takes_up_ak_permanent_fund_dividend_if_eligible: false}
+    households:
+      home: {members: [mother, father, infant], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 1000, 0]
+    ak_energy_relief: [0, 200, 0]
+
+- name: An older child affects only the count in the same household
+  period: 2026
+  input:
+    people:
+      parent: {age: 22, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 26000, own_children_in_household: 1}
+      spouse: {age: 23, person_id: 2, immigration_status: UNDOCUMENTED, employment_income: 31000}
+      teen: {age: 17, person_id: 3, immigration_status: CITIZEN, employment_income: 15000, own_children_in_household: 1}
+      older: {age: 2, person_id: 4, immigration_status: CITIZEN, birth_year: 2024, parent_1_id: 1, parent_2_id: 2}
+      adult: {age: 24, person_id: 5, immigration_status: UNDOCUMENTED, employment_income: 35000, own_children_in_household: 1}
+      baby: {age: 1, person_id: 6, immigration_status: CITIZEN, birth_year: 2025, parent_1_id: 5}
+      mother: {age: 20, person_id: 7, immigration_status: UNDOCUMENTED, employment_income: 42000, own_children_in_household: 1}
+      father: {age: 17, person_id: 8, immigration_status: CITIZEN, employment_income: 12500, own_children_in_household: 1}
+      infant: {age: 1, person_id: 9, immigration_status: CITIZEN, birth_year: 2025, parent_1_id: 7}
+    marital_units:
+      unit_0: {members: [parent, spouse]}
+      unit_1: {members: [teen]}
+      unit_2: {members: [older]}
+      unit_3: {members: [adult]}
+      unit_4: {members: [baby]}
+      unit_5: {members: [mother]}
+      unit_6: {members: [father]}
+      unit_7: {members: [infant]}
+    households:
+      first: {members: [parent, spouse, teen, older, adult, baby], state_code: {2025: AK, 2026: AK}}
+      second: {members: [mother, father, infant], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [0, 0, 1000, 1000, 0, 0, 0, 1000, 1000]
+    ak_energy_relief: [0, 0, 200, 200, 0, 0, 0, 200, 200]

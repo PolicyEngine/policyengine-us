@@ -1,0 +1,13 @@
+description: Indiana publishes annual income limits through this household size under the Energy Assistance Program.
+# Zero retains the existing SMI calculation outside PY2023.
+values:
+  2021-10-01: 0
+  2022-10-01: 10
+  2023-10-01: 0
+metadata:
+  unit: person
+  period: year
+  label: Indiana EAP maximum household size for published annual limits
+  reference:
+    - title: Indiana PY2023 EAP Intake and Operations Manual, Section 8.3, annual income column
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf#page=62

@@ -1,5 +1,6 @@
 """Construct missing household marital units without replacing supplied data."""
 
+import copy
 import numbers
 
 import numpy as np
@@ -15,6 +16,10 @@ class _LeaveToCore(Exception):
 
 class _Ambiguous(Exception):
     """Inputs that can't settle one static couple, so no one is paired."""
+
+
+class _PairFromAges(tuple):
+    """A couple that only the ages suggest. No input says that they are spouses."""
 
 
 # Supplied role inputs that settle a tax unit without a couple.
@@ -160,6 +165,52 @@ def _explicitly_unmarried(pair, situation, families):
     return bool(supplied) and not any(_is_true(value) for value in supplied)
 
 
+def _fill_lived_apart(situation, default_period):
+    """Carry each unit's last answer across years supplied by other units."""
+    units = situation["marital_units"]
+    if not isinstance(units, dict):
+        return situation
+    key = "marital_unit_lived_apart"
+    histories = {}
+    years = set()
+    for name, unit in units.items():
+        if not isinstance(unit, dict) or key not in unit:
+            continue
+        values = unit[key]
+        if not isinstance(values, dict):
+            values = {str(default_period): values}
+        history = {}
+        for date, value in values.items():
+            try:
+                period = periods.period(date)
+            except (TypeError, ValueError):
+                # Leave invalid periods to Core's input validation.
+                continue
+            if period.unit == "year" and period.size == 1 and value is not None:
+                history[period.start.year] = value
+        if history:
+            histories[name] = values, history
+            years.update(history)
+
+    ordered_years = sorted(years)
+    changes = {}
+    for name, (values, history) in histories.items():
+        previous = None
+        missing = {}
+        for year in ordered_years:
+            if year in history:
+                previous = history[year]
+            elif (
+                previous is not None and str(year) not in values and year not in values
+            ):
+                missing[str(year)] = previous
+        if missing:
+            changes[name] = {**units[name], key: {**values, **missing}}
+    if not changes:
+        return situation
+    return {**situation, "marital_units": {**units, **changes}}
+
+
 def infer_missing_marital_units(situation, default_period=None, system=None):
     """Pair likely couples when a situation omits marital units.
 
@@ -170,7 +221,9 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
 
     1. an unambiguous pair of true ``is_tax_unit_head`` and
        ``is_tax_unit_spouse`` inputs for overlapping periods;
-    2. the head and spouse of a complete ``tax_unit_role_input``;
+    2. the head and spouse of a complete ``tax_unit_role_input``, unless an
+       ``is_tax_unit_head`` or ``is_tax_unit_spouse`` input disagrees: that
+       input wins, as it does in the role variables;
     3. the two adults of a family whose explicit ``is_married`` input is
        true;
     4. otherwise, with the country ``system``, the head and spouse that
@@ -186,15 +239,26 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     Only married people file separately (26 USC 1(d)), so two people who
     each file the only separate returns in their household (``filing_status``
     input SEPARATE) are then paired, unless either is separated, a family
-    says they aren't married, or either is already in a couple. A marital
-    unit is a married, co-habiting couple, so filers in different households
-    stay apart.
+    says they aren't married, one is the other's parent by ``parent_1_id`` or
+    ``parent_2_id``, or either is already in a couple. The filer is the
+    return's head by step 2's inputs, or without entered roles its one true
+    ``is_tax_unit_head`` input or only adult who isn't input as a dependent.
+    If its entered roles are incomplete, only that head input names the filer.
+    False is the default of ``cohabitating_spouses``, and some callers enter
+    every default, so a false input alone doesn't separate them. Beside a true
+    input on either return, it says that they lived apart in its own year,
+    unless one of the returns says true for that year. The marital unit then
+    gets a ``marital_unit_lived_apart`` input for each year that the returns
+    name, because an input carries forward to later years. Filers in different
+    households stay apart.
 
     Everyone else receives their own unit, without claiming that their
     marital status is known. Inputs that can't settle one static couple
     (several heads or spouses, a dependent also marked head or spouse beside a
-    head and spouse pair, or role or is_married inputs that change between
-    periods) leave everyone in that tax unit and household in their own unit. A
+    head and spouse pair, a tax_unit_role_input for only some of a tax unit's
+    members, or role or is_married inputs that change between periods) leave
+    everyone in that tax unit and household in their own unit, unless a head
+    input names a separate filer. A
     filing_status input that changes between periods counts as no status.
     Calculated values are never read: step 4 reads the same inputs and
     parameters the role formulas read, including the defaults Core fills in for
@@ -202,11 +266,14 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     agree with the inferred tax roles in the years the inputs are dated for. A
     calculation for another year, where the role formulas run again, can give
     roles the units don't match.
+    A couple from step 4 that no JOINT return and no spouse input names has only its
+    ages to go by. Its unit gets a true ``is_couple_inferred_from_ages`` input for
+    those years.
     Core calls this hook on a private copy before building populations;
     malformed input is left to its validation.
     """
     if situation.get("marital_units") is not None:
-        return situation
+        return _fill_lived_apart(situation, default_period)
     people = situation.get("people", {})
     # Leave malformed entity objects to the builder's standard validation.
     if not isinstance(people, dict) or any(
@@ -225,8 +292,55 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
         units = _infer_units(situation, people, default_period, system)
     except _LeaveToCore:
         return situation
-    situation["marital_units"] = units
-    return situation
+    return _fill_lived_apart({**situation, "marital_units": units}, default_period)
+
+
+def couples_by_household(simulation):
+    """Each person's spouse by row, or -1, and whether only ages suggest it.
+
+    One household's inputs can change the couple that
+    infer_missing_marital_units finds in another, because Core fills an input
+    for everybody once anyone supplies it. This looks at each household as if
+    it were calculated alone. Returns None for datasets and for a situation with
+    one household, whose marital units already show this.
+    """
+    from policyengine_us.tools.tax_unit_roles import complete_missing_tax_unit_roles
+
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    if not situation or len(situation.get("households") or {}) < 2:
+        return None
+    default_period = getattr(simulation, "_ltss_builder_default_period", None)
+    people = {str(name): person for name, person in situation["people"].items()}
+    row = {name: index for index, name in enumerate(people)}
+    partner = np.full(len(people), -1)
+    from_ages = np.zeros(len(people), dtype=bool)
+    homes = {}
+    for name, home in _membership(situation, "households", people).items():
+        homes.setdefault(home, []).append(name)
+    for members in homes.values():
+        alone = {"people": {name: copy.deepcopy(people[name]) for name in members}}
+        for plural in ("households", "tax_units", "families", "marital_units"):
+            groups = {}
+            for key, group in (situation.get(plural) or {}).items():
+                listed = np.atleast_1d(group.get("members", []))
+                kept = [str(name) for name in listed if str(name) in alone["people"]]
+                if kept:
+                    groups[key] = {**group, "members": kept}
+            if groups:
+                alone[plural] = groups
+        alone = complete_missing_tax_unit_roles(alone, default_period)
+        alone = infer_missing_marital_units(
+            alone, default_period, simulation.tax_benefit_system
+        )
+        for unit in (alone.get("marital_units") or {}).values():
+            if len(unit["members"]) == 2:
+                first, second = (row[name] for name in unit["members"])
+                partner[first], partner[second] = second, first
+                guessed = bool(unit.get("is_couple_inferred_from_ages"))
+                from_ages[first] = from_ages[second] = guessed
+    return partner, from_ages
 
 
 _MAX_PAIRING_POINTS = 256
@@ -442,7 +556,12 @@ def _units_at_point(situation, people, default_period, system):
             pair = None
         if pair is not None:
             _join(units, pair)
-    for pair in _separate_filer_pairs(
+        if isinstance(pair, _PairFromAges):
+            years = _fallback_years(tax_unit_members[tax_unit], people, default_period)
+            units[pair[0]]["is_couple_inferred_from_ages"] = {
+                str(year): True for year in years
+            }
+    for pair, lived_apart in _separate_filer_pairs(
         situation,
         people,
         tax_units,
@@ -452,6 +571,8 @@ def _units_at_point(situation, people, default_period, system):
     ):
         if all(units.get(name, {}).get("members") == [name] for name in pair):
             _join(units, pair)
+            if lived_apart:
+                units[pair[0]]["marital_unit_lived_apart"] = lived_apart
     return units
 
 
@@ -487,29 +608,18 @@ def _separate_filer_pairs(
 ):
     """The two separate filers of each household that has exactly two.
 
-    Each SEPARATE tax unit's filer is its one true is_tax_unit_head input, or
-    else its only adult who isn't input as a dependent. A unit with no clear
-    filer still counts toward its household's separate returns, so it blocks
-    a pairing there instead of letting two other filers pair.
+    _separate_filer finds each filer. A unit with no clear filer still counts
+    toward its household's separate returns, so it blocks a pairing there
+    instead of letting two other filers pair. Two filers stay apart when an
+    input says they aren't a couple. Each pair comes with its
+    marital_unit_lived_apart inputs, if the returns give any.
     """
     filers = {}
     for tax_unit in {value for value in tax_units.values() if value is not None}:
         if _filing_status(situation, tax_unit) != "SEPARATE":
             continue
         members = [name for name in people if tax_units[name] == tax_unit]
-        heads = list(
-            _true_role_inputs(members, people, "is_tax_unit_head", default_period)
-        )
-        adults = [
-            name
-            for name in members
-            if not _is_minor(people[name], default_period)
-            and not _true_input_periods(
-                people[name], "is_tax_unit_dependent", default_period
-            )
-        ]
-        candidates = heads or adults
-        filer = candidates[0] if len(candidates) == 1 else None
+        filer = _separate_filer(members, people, default_period)
         homes = {households[name] for name in ([filer] if filer else members)}
         for household in homes:
             filers.setdefault(household, []).append(filer)
@@ -521,10 +631,112 @@ def _separate_filer_pairs(
         if any(
             _true_input_periods(people[name], "is_separated", default_period)
             for name in pair
-        ) or _explicitly_unmarried(pair, situation, families):
+        ):
             continue
-        pairs.append(pair)
+        if _explicitly_unmarried(pair, situation, families) or _is_parent_and_child(
+            pair, people
+        ):
+            continue
+        cohabitation = [
+            (start.year if start is not None else None, _is_true(value))
+            for name in pair
+            for start, value in _dated_values(
+                situation["tax_units"][tax_units[name][1]],
+                "cohabitating_spouses",
+                default_period,
+            )
+        ]
+        together_years = {year for year, together in cohabitation if together}
+        # False is also the default, so it counts only beside a true input.
+        apart_years = {
+            year
+            for year, together in cohabitation
+            if together_years and not together and year is not None
+        } - together_years
+        lived_apart = {}
+        if apart_years:
+            named_years = apart_years | (together_years - {None})
+            lived_apart = {
+                str(year): year in apart_years for year in sorted(named_years)
+            }
+        pairs.append((pair, lived_apart))
     return pairs
+
+
+def _input_values(entity, variable):
+    """The values supplied for a variable in any period, without blanks."""
+    values = entity.get(variable)
+    if not isinstance(values, dict):
+        values = {None: values}
+    return [value for value in values.values() if value is not None]
+
+
+def _is_parent_and_child(pair, people):
+    """Whether either person's parent_1_id or parent_2_id names the other.
+
+    Reads inputs the way the parent-link formulas read arrays: 0 is an unknown
+    parent, and a person_id that no one supplies is the person's position.
+    """
+
+    def ids(name, *variables):
+        supplied = {
+            _to_age_number(value)
+            for variable in variables
+            for value in _input_values(people[name], variable)
+        }
+        return supplied - {None, 0}
+
+    if any(_input_values(person, "person_id") for person in people.values()):
+        person_ids = {name: ids(name, "person_id") for name in pair}
+    else:
+        positions = list(people)
+        person_ids = {name: {positions.index(name)} - {0} for name in pair}
+    first, second = pair
+    return any(
+        ids(child, "parent_1_id", "parent_2_id") & person_ids[parent]
+        for child, parent in ((first, second), (second, first))
+    )
+
+
+def _separate_filer(members, people, default_period):
+    """The person who files a SEPARATE tax unit's return, if the inputs say.
+
+    With complete entered roles, that is the unit's head by
+    _entered_head_and_spouse. Otherwise it is the one true is_tax_unit_head
+    input, or else, when no roles are entered, the only adult who isn't input
+    as a dependent.
+    """
+    heads = list(_true_role_inputs(members, people, "is_tax_unit_head", default_period))
+    try:
+        entered = _entered_head_and_spouse(members, people, default_period)
+    except _Ambiguous:
+        # Entered roles that can't settle the filer don't displace a head
+        # input, and don't leave the filer to be guessed from ages.
+        return heads[0] if len(heads) == 1 else None
+    if entered is not None:
+        head, spouse = entered
+        # A return that names a spouse already says who the filer's spouse
+        # is, even one in another household. A head also input as a dependent
+        # isn't a clear filer.
+        if (
+            head is None
+            or spouse is not None
+            or _true_input_periods(
+                people[head], "is_tax_unit_dependent", default_period
+            )
+        ):
+            return None
+        return head
+    adults = [
+        name
+        for name in members
+        if not _is_minor(people[name], default_period)
+        and not _true_input_periods(
+            people[name], "is_tax_unit_dependent", default_period
+        )
+    ]
+    candidates = heads or adults
+    return candidates[0] if len(candidates) == 1 else None
 
 
 def _group_pair(
@@ -544,9 +756,13 @@ def _group_pair(
     if heads and spouses:
         pair = _explicit_role_pair(heads, spouses, people, default_period)
         return None if pair is _NO_PAIR else pair
-    pair = _supplied_role_pair(members, people)
-    if pair is not None:
-        return None if pair is _NO_PAIR else pair
+    # The role variables need a role for everyone in the tax unit, which can
+    # span households.
+    entered = _entered_head_and_spouse(unit_members, people, default_period)
+    if entered is not None:
+        # Only a couple who share this household share a marital unit. A
+        # missing head or spouse is None, which is never a member.
+        return entered if set(entered) <= set(members) else None
     pair = _married_family_pair(
         members,
         people,
@@ -586,7 +802,7 @@ def _group_pair(
         return None
     if _explicitly_unmarried(pair, situation, families):
         return None
-    return pair
+    return pair if joint or spouses else _PairFromAges(pair)
 
 
 def _true_role_inputs(members, people, variable, default_period):
@@ -622,24 +838,35 @@ def _enum_name(value):
     return str(getattr(value, "name", value)).split(".")[-1].upper()
 
 
-def _supplied_role_pair(members, people):
-    """The head and spouse of a tax unit whose every member has a role.
+# TaxUnitRole's members in order. Core reads a numeric enum input as a position.
+_ROLE_NAMES = ("UNSPECIFIED", "HEAD", "SPOUSE", "DEPENDENT")
+
+
+def _role_name(value):
+    if isinstance(value, numbers.Number) and value in range(len(_ROLE_NAMES)):
+        return _ROLE_NAMES[int(value)]
+    return _enum_name(value)
+
+
+def _supplied_roles(unit_members, people):
+    """Each member's tax_unit_role_input, or None if no one has one.
 
     is_tax_unit_head and is_tax_unit_spouse use tax_unit_role_input only when
-    every member of the unit supplies one; a partial or malformed set is an
-    error there, so it pairs no one here.
+    every member of the unit supplies one. When either is calculated, a
+    partial set, or one without exactly one HEAD and at most one SPOUSE, is an
+    error, so it is ambiguous here.
     """
     roles = {}
-    for name in members:
+    for name in unit_members:
         values = people[name].get("tax_unit_role_input")
         if values is None:
             continue
         if not isinstance(values, dict):
             values = {None: values}
         supplied = {
-            _enum_name(value)
+            _role_name(value)
             for value in values.values()
-            if value is not None and _enum_name(value) != "UNSPECIFIED"
+            if value is not None and _role_name(value) != "UNSPECIFIED"
         }
         if len(supplied) > 1:
             raise _Ambiguous
@@ -647,11 +874,56 @@ def _supplied_role_pair(members, people):
             roles[name] = supplied.pop()
     if not roles:
         return None
-    heads = [name for name, role in roles.items() if role == "HEAD"]
-    spouses = [name for name, role in roles.items() if role == "SPOUSE"]
-    if len(roles) < len(members) or len(heads) != 1 or len(spouses) != 1:
-        return _NO_PAIR
-    return heads[0], spouses[0]
+    named = list(roles.values())
+    if (
+        len(roles) < len(unit_members)
+        or named.count("HEAD") != 1
+        or named.count("SPOUSE") > 1
+    ):
+        raise _Ambiguous
+    return roles
+
+
+def _entered_head_and_spouse(unit_members, people, default_period):
+    """The head and spouse of a tax unit with entered roles, or None without.
+
+    Either can be None. An is_tax_unit_head or is_tax_unit_spouse input wins
+    over tax_unit_role_input, as in those variables: a true one names the head
+    or spouse, a false one takes the role from the person tax_unit_role_input
+    gives it to, and a head can't also be the spouse. Unlike those variables,
+    this doesn't read the false that Core fills in for everyone else once
+    anyone supplies such an input. So a role input on one return doesn't undo
+    a couple the entered roles name, though the variables then give other
+    returns no head.
+    """
+    roles = _supplied_roles(unit_members, people)
+    if roles is None:
+        return None
+
+    def holder(variable, role):
+        named = list(_true_role_inputs(unit_members, people, variable, default_period))
+        if len(named) > 1:
+            raise _Ambiguous
+        if named:
+            _true_input_periods(people[named[0]], variable, default_period, True)
+            return named[0]
+        for name in unit_members:
+            if roles[name] == role and not _input_is_false(people[name], variable):
+                return name
+        return None
+
+    head = holder("is_tax_unit_head", "HEAD")
+    spouse = holder("is_tax_unit_spouse", "SPOUSE")
+    return head, None if spouse == head else spouse
+
+
+def _input_is_false(person, variable):
+    """Whether a person's inputs of a variable are all false."""
+    values = person.get(variable)
+    if not isinstance(values, dict):
+        values = {None: values}
+    supplied = [value for value in values.values() if value is not None]
+    return bool(supplied) and not any(_is_true(value) for value in supplied)
 
 
 # Inputs the role formulas read for the age-order fallback.
@@ -665,6 +937,7 @@ _FALLBACK_INPUTS = (
     "is_full_time_student",
     "is_full_time_college_student",
     "is_in_k12_school",
+    "is_in_secondary_school",
     "is_permanently_and_totally_disabled",
 )
 
@@ -890,9 +1163,12 @@ def _fallback_pair_in_year(
                 return False
             student = value(name, "is_full_time_student", None)
             if student is None:
-                # is_full_time_student's formula: college or K-12 enrolment.
-                student = _is_true(value(name, "is_full_time_college_student")) or (
-                    _is_true(value(name, "is_in_k12_school"))
+                # is_full_time_student's formula: college, K-12 or secondary
+                # school enrolment.
+                student = (
+                    _is_true(value(name, "is_full_time_college_student"))
+                    or _is_true(value(name, "is_in_k12_school"))
+                    or _is_true(value(name, "is_in_secondary_school"))
                 )
             limit = limits.student if _is_true(student) else limits.non_student
             return (
