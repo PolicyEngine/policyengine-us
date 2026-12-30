@@ -172,3 +172,46 @@
     # Self-employment income of a dependent should also not satisfy the
     # activity test; only the head/spouse's work activity counts.
     ct_c4k_meets_activity_test: false
+
+- name: Each positive parental earnings source establishes work independently of TFA
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      service: {age: 40, sstb_self_employment_income: 62_000}
+      farm: {age: 40, farm_operations_income: 62_000}
+      trade: {age: 40, self_employment_income: 62_000}
+      worker: {age: 40, employment_income: 62_000}
+      none: {age: 40, sstb_self_employment_income: 0}
+      loss: {age: 40, sstb_self_employment_income: -1_200}
+      mixed: {age: 40, sstb_self_employment_income: 63_200, self_employment_income: -1_200}
+      teen: {age: 16, is_tax_unit_dependent: true, sstb_self_employment_income: 6_000}
+    tax_units:
+      a: {members: [service]}
+      b: {members: [farm]}
+      c: {members: [trade]}
+      d: {members: [worker]}
+      e: {members: [none, teen]}
+      f: {members: [loss]}
+      g: {members: [mixed]}
+    spm_units:
+      a: {members: [service], ct_tfa_eligible: false, spm_unit_size: 4}
+      b: {members: [farm], ct_tfa_eligible: false, spm_unit_size: 4}
+      c: {members: [trade], ct_tfa_eligible: false, spm_unit_size: 4}
+      d: {members: [worker], ct_tfa_eligible: false, spm_unit_size: 4}
+      e: {members: [none, teen], ct_tfa_eligible: false}
+      f: {members: [loss], ct_tfa_eligible: false}
+      g: {members: [mixed], ct_tfa_eligible: false, spm_unit_size: 4}
+    households:
+      a: {members: [service], state_code: CT}
+      b: {members: [farm], state_code: CT}
+      c: {members: [trade], state_code: CT}
+      d: {members: [worker], state_code: CT}
+      e: {members: [none, teen], state_code: CT}
+      f: {members: [loss], state_code: CT}
+      g: {members: [mixed], state_code: CT}
+  output:
+    # Only the teen works in e. The loss in f is not positive activity.
+    ct_c4k_meets_activity_test: [true, true, true, true, false, false, true]
+    # Net $62,000 / 12 × 5% for each working adult, including mixed income.
+    ct_c4k_family_fee: [258.33, 258.33, 258.33, 258.33, 0, 0, 258.33]

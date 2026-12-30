@@ -17,16 +17,16 @@ class ct_c4k_meets_activity_test(Variable):
         # teen with a summer job) does not satisfy the test for the
         # family.
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        employed = spm_unit.any(
-            is_head_or_spouse & (person("employment_income", period) > 0)
-        )
-        self_employed = spm_unit.any(
-            is_head_or_spouse & (person("self_employment_income", period) > 0)
-        )
+        # A loss in one business does not cancel work in another.
+        working = person("employment_income", period) > 0
+        working |= person("self_employment_income", period) > 0
+        working |= person("sstb_self_employment_income", period) > 0
+        working |= person("farm_operations_income", period) > 0
+        employed = spm_unit.any(is_head_or_spouse & working)
         in_tfa = spm_unit("ct_tfa_eligible", period)
         teen_parent_in_school = spm_unit.any(
             person("is_parent", period.this_year)
             & person("is_in_k12_school", period.this_year)
             & (person("age", period.this_year) < p.teen_parent)
         )
-        return employed | self_employed | in_tfa | teen_parent_in_school
+        return employed | in_tfa | teen_parent_in_school

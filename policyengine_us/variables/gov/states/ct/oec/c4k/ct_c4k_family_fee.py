@@ -167,6 +167,11 @@ def assessed_family_fee(
     earned_income = add(
         spm_unit,
         period,
-        ["employment_income", "self_employment_income", "farm_operations_income"],
+        [
+            "employment_income",
+            "self_employment_income",
+            "sstb_self_employment_income",
+            "farm_operations_income",
+        ],
     )
     return where(earned_income > 0, countable_income * fee_rate, 0)
