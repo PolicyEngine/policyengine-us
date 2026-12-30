@@ -36,7 +36,7 @@
     # 18 x 26 / 6 = 78 hours. Only unemployment months qualify.
     snap: 933
 
-- name: Hours just below eighty do not round up to eighty
+- name: Hours of 79.96 a month fall short of eighty
   period: 2026
   input:
     <<: *single
