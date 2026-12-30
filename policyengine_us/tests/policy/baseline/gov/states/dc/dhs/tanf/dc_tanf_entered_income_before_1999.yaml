@@ -1,0 +1,35 @@
+# The model has no age limit for students before 1999 and no payments before 2015.
+# Monthly totals that somebody enters still add up, and savings are still counted.
+- name: DC, January 1998, entered monthly income and a parent's savings
+  # $100 - $0 + $50 = $150.
+  period: 1998-01
+  input:
+    people:
+      parent: {age: {1998: 35}, bank_account_assets: {1998: 500}, dc_tanf_is_assistance_unit_member: true, dc_tanf_immigration_status_eligible_person: true}
+      child: {age: {1998: 7}, is_tax_unit_dependent: {1998: true}, dc_tanf_is_assistance_unit_member: true, dc_tanf_immigration_status_eligible_person: true}
+    spm_units:
+      unit: {members: [parent, child], dc_tanf_countable_earned_income: 100, dc_tanf_countable_unearned_income: 50, dc_tanf_childcare_deduction: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {1998: DC}}
+  output:
+    dc_tanf_countable_income: 150
+    dc_tanf_countable_resources: 500
+
+- name: DC, January 1999, the same entries after the student limit starts
+  # $100 - $0 + $50 = $150.
+  period: 1999-01
+  input:
+    people:
+      parent: {age: {1999: 35}, bank_account_assets: {1999: 500}, dc_tanf_is_assistance_unit_member: true, dc_tanf_immigration_status_eligible_person: true}
+      child: {age: {1999: 7}, is_tax_unit_dependent: {1999: true}, dc_tanf_is_assistance_unit_member: true, dc_tanf_immigration_status_eligible_person: true}
+    spm_units:
+      unit: {members: [parent, child], dc_tanf_countable_earned_income: 100, dc_tanf_countable_unearned_income: 50, dc_tanf_childcare_deduction: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {1999: DC}}
+  output:
+    dc_tanf_countable_income: 150
+    dc_tanf_countable_resources: 500

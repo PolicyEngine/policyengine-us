@@ -86,6 +86,17 @@ def deemed_parent_wages(person, period, parameters):
     )
 
 
+def deemed_income(person, period, parameters):
+    """Income that each SSI parent outside the unit deems to it."""
+    # Keep the existing applicant test where the relationship is unclear.
+    # For a known parent the full allowance replaces that estimate.
+    return where(
+        person("dc_tanf_is_deemed_parent", period),
+        person("dc_tanf_deemed_parent_income", period),
+        deemed_parent_wages(person, period, parameters),
+    )
+
+
 class dc_tanf_countable_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -103,16 +114,7 @@ class dc_tanf_countable_income(Variable):
         earned_income = spm_unit("dc_tanf_countable_earned_income", period)
         unearned_income = spm_unit("dc_tanf_countable_unearned_income", period)
         childcare_deduction = spm_unit("dc_tanf_childcare_deduction", period)
-        person = spm_unit.members
-        # Keep the existing applicant test where the relationship is unclear.
-        # For a known parent the full allowance replaces that estimate.
         # Pay that a parent outside the unit deems to it isn't the unit's earnings,
         # so the care deduction doesn't offset it.
-        deemed = spm_unit.sum(
-            where(
-                person("dc_tanf_is_deemed_parent", period),
-                person("dc_tanf_deemed_parent_income", period),
-                deemed_parent_wages(person, period, parameters),
-            )
-        )
+        deemed = spm_unit.sum(deemed_income(spm_unit.members, period, parameters))
         return max_(earned_income - childcare_deduction, 0) + unearned_income + deemed

@@ -11,7 +11,7 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
     dc_tanf_unrelated_child,
 )
 from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_countable_income import (
-    deemed_parent_wages,
+    deemed_income,
 )
 from policyengine_us.variables.gov.states.dc.dhs.tanf.eligibility.dc_tanf_resources_eligible import (
     meets_dc_resource_limit,
@@ -98,7 +98,7 @@ class dc_tanf_is_working(Variable):
             & person("dc_tanf_is_possible_relative", period)
         )
         all_parents_work = all_parents_work & ~spm_unit.any(separate_filer)
-        deemed = spm_unit.sum(deemed_parent_wages(person, period, parameters))
+        deemed = spm_unit.sum(deemed_income(person, period, parameters))
         affordable = deemed <= spm_unit("dc_tanf_standard_payment", period)
         return where(
             parents > 1,

@@ -29,6 +29,9 @@ def _unit_eligible(spm_unit, period, eligible, use_power_income=False):
     has_eligible_head_or_spouse = spm_unit.any(eligible)
     if use_power_income:
         person = spm_unit.members
+        # Compare to the cent, as dc_tanf_income_eligible does.
+        standard = spm_unit("dc_power_standard_payment", period).astype(np.float64)
+        balance = np.round(standard - spm_unit("dc_power_countable_income", period), 2)
         member = person("dc_tanf_is_assistance_unit_member", period) & ~person(
             "dc_power_unemployment_received", period
         )
@@ -36,10 +39,7 @@ def _unit_eligible(spm_unit, period, eligible, use_power_income=False):
             (add(spm_unit, period, ["dc_tanf_demographic_eligible_person"]) > 0)
             & spm_unit.any(member & person("is_related_to_head_or_spouse", period))
             & spm_unit("dc_tanf_resources_eligible", period)
-            & (
-                spm_unit("dc_power_countable_income", period)
-                < spm_unit("dc_power_standard_payment", period)
-            )
+            & (balance > 0)
         )
     else:
         meets_basic_eligibility_requirements = spm_unit(

@@ -33,21 +33,20 @@ class dc_power_countable_income(Variable):
         if not excluded.any():
             return tanf
 
-        # Keep TANF's treatment of GAC, student earnings and child support.
-        # Remove the recipient's own income before applying the care deduction.
+        # Both TANF totals already exclude GAC children. Take out the recipient's
+        # own income, then let care offset only the earnings that are left.
         earnings = person("dc_tanf_earned_income_after_disregard_person", period)
         gross = person("dc_tanf_gross_unearned_income", period)
         support = person("child_support_received", period)
-        removed = spm_unit.sum((earnings + gross - support) * excluded)
+        earned = spm_unit("dc_tanf_countable_earned_income", period)
+        earned = earned - spm_unit.sum(earnings * excluded)
+        unearned = spm_unit("dc_tanf_countable_unearned_income", period)
+        unearned = unearned - spm_unit.sum((gross - support) * excluded)
         parent = excluded & parent_of_paid_child(person, period, excluded)
-        deemed = spm_unit.sum(parent * deemed_parent_income(person, period, parameters))
-        income = (
-            spm_unit("dc_tanf_countable_earned_income", period)
-            + spm_unit("dc_tanf_countable_unearned_income", period)
-            - spm_unit.sum(person("dc_gac_countable_unearned_income_person", period))
-            + spm_unit.sum(person("dc_tanf_deemed_parent_income", period))
-            - removed
-            + deemed
-            - spm_unit("dc_tanf_childcare_deduction", period)
+        deemed = spm_unit.sum(
+            person("dc_tanf_deemed_parent_income", period)
+            + parent * deemed_parent_income(person, period, parameters)
         )
+        care = spm_unit("dc_tanf_childcare_deduction", period)
+        income = max_(earned - care, 0) + unearned + deemed
         return where(spm_unit.any(excluded), max_(income, 0), tanf)

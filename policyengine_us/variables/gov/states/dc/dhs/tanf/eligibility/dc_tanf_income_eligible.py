@@ -22,6 +22,7 @@ class dc_tanf_income_eligible(Variable):
     # comparison preserves model behavior, not a verified historical rule.
     # The payment schedule begins in October 2016.
     def formula_2008_02_01(spm_unit, period, parameters):
+        # Compare to the cent. Amounts in float32 can add up to just below the level.
         countable_income = spm_unit("dc_tanf_countable_income", period)
         standard_payment = spm_unit("dc_tanf_standard_payment", period)
-        return countable_income < standard_payment
+        return np.round(standard_payment.astype(np.float64) - countable_income, 2) > 0

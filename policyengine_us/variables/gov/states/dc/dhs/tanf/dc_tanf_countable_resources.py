@@ -5,13 +5,17 @@ from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources 
 
 
 def deemed_savings_mask(person, period, savings):
+    deemed = person("dc_tanf_is_deemed_parent", period)
+    if not deemed.any():
+        # The test below reads the age limits of a child, which start in 1999.
+        return deemed
     # A nonparent relative joins only on request (§ 4-205.15(d)). Where
     # the membership calculation already includes that person's accounts,
     # preserve its result until we know whose savings belong in the unit.
     relative = person("dc_tanf_is_possible_relative", period)
     member = person("dc_tanf_is_assistance_unit_member", period)
     uncertain = person.spm_unit.any(member & relative & (savings > 0))
-    return person("dc_tanf_is_deemed_parent", period) & ~uncertain
+    return deemed & ~uncertain
 
 
 class dc_tanf_countable_resources(Variable):

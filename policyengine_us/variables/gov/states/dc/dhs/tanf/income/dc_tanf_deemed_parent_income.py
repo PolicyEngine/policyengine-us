@@ -17,8 +17,8 @@ class dc_tanf_deemed_parent_income(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.52#(c)",
     )
 
-    # The first one-person payment amount is available in October 2016.
-    def formula_2016_10_01(person, period, parameters):
+    # Payments start in 2015 in the model.
+    def formula_2015_01_01(person, period, parameters):
         excluded_parent = person("dc_tanf_is_deemed_parent", period)
         return where(
             excluded_parent, deemed_parent_income(person, period, parameters), 0

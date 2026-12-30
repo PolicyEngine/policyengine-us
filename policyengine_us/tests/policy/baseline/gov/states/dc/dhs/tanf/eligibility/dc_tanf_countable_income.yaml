@@ -61,8 +61,9 @@
   output:
     dc_tanf_countable_income: [0, 0, 0.01]
 
-- name: Deeming uses the standard of assistance when modeled payments begin
-  # From October 2016, $5,412 / 12 - $450 = $1 for the parent.
+- name: Deeming uses the standard of assistance before and after October 2016
+  # $5,412 / 12 - $450 = $1 for the parent in each month. § 4-205.52(c) sets the
+  # $450 from February 1998, before the payment table of October 2016.
   period: 2016
   input:
     people:
@@ -75,7 +76,7 @@
     households:
       unit: {members: [parent, child], state_code: DC}
   output:
-    dc_tanf_deemed_parent_income: {2016-09: [0, 0], 2016-10: [1, 0], 2016-11: [1, 0]}
+    dc_tanf_deemed_parent_income: {2016-09: [1, 0], 2016-10: [1, 0], 2016-11: [1, 0]}
 
 - name: An excluded sibling's earnings do not offset another unit's income
   # Each sibling earns $3,120 / 12 - $160 = $100 after the applicant deduction.

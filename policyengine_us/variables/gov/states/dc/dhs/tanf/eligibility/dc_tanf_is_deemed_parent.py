@@ -45,7 +45,8 @@ class dc_tanf_is_deemed_parent(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.22#(d)(1)",
     )
 
-    def formula(person, period, parameters):
+    # Payments and the limit for savings start in 2015 in the model.
+    def formula_2015_01_01(person, period, parameters):
         member = person("dc_tanf_is_assistance_unit_member", period)
         return (
             ~member
