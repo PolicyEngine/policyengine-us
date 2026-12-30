@@ -1,0 +1,19 @@
+# KEESM 4113: SSI recipients are "excluded from the benefits and the household
+# size".
+
+- name: The size drops in the month SSI starts
+  period: 2023-06
+  input:
+    people:
+      parent: {age: {2023: 30}}
+      child: {age: {2023: 8}, ssi: {2023-06: 0, 2023-12: 100}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2023: KS}
+        county: {2023: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_monthly_assistance_unit_size: {2023-06: 2, 2023-12: 1}
