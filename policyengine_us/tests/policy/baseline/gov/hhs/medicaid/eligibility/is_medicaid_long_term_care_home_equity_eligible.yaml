@@ -384,3 +384,104 @@
     marital_units: {}
   output:
     is_medicaid_long_term_care_home_equity_eligible: [true, false, true, false]
+
+# 2026 CMS limits. TX and DE use $752,000, WA uses $1,130,000.
+# With full ownership and no liens, $900,000 is $148,000 over the floor.
+- name: Annual and monthly home equity tests agree at both federal limits.
+  period: 2026
+  input:
+    people:
+      tx_floor: &floor
+        age: 70
+        is_medicaid_eligible: true
+        receives_medicaid_long_term_care_services: true
+        medicaid_home_equity_limit_family_exception: false
+        home_equity: 752_000
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_home_market_value: {2026-01: 752_000}
+        medicaid_ltss_home_ownership_share: {2026-01: 1}
+      tx_over: &over
+        <<: *floor
+        home_equity: 752_001
+        medicaid_ltss_home_market_value: {2026-01: 752_001}
+      tx_middle: &middle
+        <<: *floor
+        home_equity: 900_000
+        medicaid_ltss_home_market_value: {2026-01: 900_000}
+      tx_max: &maximum
+        <<: *floor
+        home_equity: 1_130_000
+        medicaid_ltss_home_market_value: {2026-01: 1_130_000}
+      tx_above: &above
+        <<: *floor
+        home_equity: 1_130_001
+        medicaid_ltss_home_market_value: {2026-01: 1_130_001}
+      de_floor: *floor
+      de_over: *over
+      de_middle: *middle
+      de_max: *maximum
+      de_above: *above
+      wa_floor: *floor
+      wa_over: *over
+      wa_middle: *middle
+      wa_max: *maximum
+      wa_above: *above
+    households:
+      tx: {members: [tx_floor, tx_over, tx_middle, tx_max, tx_above], state_code: TX}
+      de: {members: [de_floor, de_over, de_middle, de_max, de_above], state_code: DE}
+      wa: {members: [wa_floor, wa_over, wa_middle, wa_max, wa_above], state_code: WA}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: &results
+      [true, false, false, false, false,
+       true, false, false, false, false,
+       true, true, true, true, false]
+    is_medicaid_long_term_care_eligible: *results
+    medicaid_ltss_home_equity_eligible:
+      2026-01: *results
+
+# WY-26-0004 increases $752,000 to $1,000,000 in July. Annual uses January.
+- name: Wyoming applies its new election only from July.
+  period: 2026
+  input:
+    state_code: WY
+    receives_medicaid_long_term_care_services: true
+    home_equity: 900_000
+    medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+    medicaid_ltss_home_market_value: {2026-06: 900_000, 2026-07: 900_000}
+    medicaid_ltss_home_ownership_share: {2026-06: 1, 2026-07: 1}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: false
+    medicaid_ltss_home_equity_eligible:
+      2026-06: false
+      2026-07: true
+
+# The indexed floor rises above $752,000 but remains below $900,000.
+- name: Texas applies the uprated minimum in 2027.
+  period: 2027
+  input:
+    people:
+      above_old: {receives_medicaid_long_term_care_services: true, home_equity: 752_001}
+      above_new: {receives_medicaid_long_term_care_services: true, home_equity: 900_000}
+    households:
+      texas: {members: [above_old, above_new], state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, false]
+
+# The $1 million non-agricultural ceiling leaves the lower DE election
+# intact. A continuously eligible pre-2006 applicant is exempt.
+- name: Delaware retains its lower limit and grandfathering in 2028.
+  period: 2028
+  input:
+    people:
+      new: {receives_medicaid_long_term_care_services: true, home_equity: 1_000_000}
+      exempt:
+        receives_medicaid_long_term_care_services: true
+        home_equity: 1_000_001
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2028-01: true}
+    households:
+      delaware: {members: [new, exempt], state_code: DE}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [false, true]
