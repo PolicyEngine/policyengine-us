@@ -69,7 +69,7 @@
     state_code: CT
     medicare_quarters_of_coverage: 40
     pension_income: 22_800
-    is_federal_medicaid_immigration_status_eligible: true
+    immigration_status: CITIZEN
     is_medicaid_eligible: false
     msp_countable_income: {2011-06: 1_880, 2011-07: 1_880}
     msp_tests_as_couple: {2011-06: false, 2011-07: false}
@@ -151,7 +151,7 @@
     age: {2013: [68, 68], 2014: [69, 69]}
     medicare_quarters_of_coverage: {2013: [40, 40], 2014: [40, 40]}
     pension_income: {2013: [24_256.44, 24_256.56], 2014: [24_256.44, 24_256.56]}
-    is_federal_medicaid_immigration_status_eligible: {2013: [true, true], 2014: [true, true]}
+    immigration_status: {2013: [CITIZEN, CITIZEN], 2014: [CITIZEN, CITIZEN]}
     is_medicaid_eligible: {2013: [false, false], 2014: [false, false]}
   output:
     # December 2013: 11,490 / 12 = 957.50 rounds to 958, and 958 x 2.11 =
@@ -169,7 +169,7 @@
     medicare_quarters_of_coverage: [40, 40, 40]
     pension_income: [25_100.04, 25_100.16, 0]
     employment_income_before_lsr: [0, 0, 23_400]
-    is_federal_medicaid_immigration_status_eligible: [true, true, true]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
     is_medicaid_eligible: [false, false, false]
   output:
     # June 2011: 10,890 / 12 = 907.50 rounds up to 908. QI is
@@ -188,7 +188,7 @@
     pension_income: 20_400
     veterans_benefits: 4_800
     medicaid_ltss_va_aid_and_attendance_income: {2012-06: 150, 2012-07: 150}
-    is_federal_medicaid_immigration_status_eligible: true
+    immigration_status: CITIZEN
     is_medicaid_eligible: false
   output:
     # 11,170 / 12 = 930.83 rounds up to 931: QMB 931 x 2.13 = $1,983.03 and

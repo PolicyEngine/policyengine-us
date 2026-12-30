@@ -56,7 +56,7 @@
     state_code: IN
     medicare_quarters_of_coverage: 40
     pension_income: 16_800
-    is_federal_medicaid_immigration_status_eligible: true
+    immigration_status: CITIZEN
     is_medicaid_eligible: false
     msp_countable_income: {2014-05: 1_380, 2014-06: 1_380}
     msp_tests_as_couple: {2014-05: false, 2014-06: false}
