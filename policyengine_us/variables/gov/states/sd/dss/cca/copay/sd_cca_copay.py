@@ -72,8 +72,8 @@ class sd_cca_copay(Variable):
         # The state plan in force from October 2024 waives the fee for these
         # children, and BEES 9.2 divides it among the children in care. So an
         # ordinary child without care doesn't owe it beside a waived child
-        # who is in care. Any entered hours, days or bill of the child's own
-        # shows care.
+        # who is in care. Any entered hours, days or bill of the child's own,
+        # or an entered share of the family's bill, shows care.
         if period.start >= (2024, 10, 1):
             year = period.this_year
             hours = person("childcare_hours_per_week", year)
@@ -89,6 +89,9 @@ class sd_cca_copay(Variable):
                 person.simulation, "pre_subsidy_childcare_expenses", year
             ):
                 in_care = in_care | (person("pre_subsidy_childcare_expenses", year) > 0)
+            # An entered share does: it says whose care the family's bill pays for.
+            if has_input_for_period(person.simulation, "shares_childcare_bill", year):
+                in_care = in_care | person("shares_childcare_bill", year)
             waived_care = spm_unit.project(spm_unit.any(waived_child & (hours > 0)))
             ordinary_child = ordinary_child & (in_care | ~waived_care)
         child_based_waiver = spm_unit.any(waived_child) & ~spm_unit.any(ordinary_child)

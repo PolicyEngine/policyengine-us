@@ -574,3 +574,119 @@
   output:
     # 2 * $279 + 10 * $284 first, 12 * $300 second.
     sd_cca: [3_398, 3_600]
+
+- name: Case 39, an entered bill share shows sibling care in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &shared_home
+    <<: *home
+    people: &shared_people
+      parent: *earner
+      infant: &shared_infant
+        <<: *protected
+        shares_childcare_bill: true
+      sibling: &shared_sibling
+        <<: *sibling
+        shares_childcare_bill: true
+  output:
+    # $52,500 * 0.96 / 12 = $4,200. Floor 5% above 170% of FPG.
+    # 2 * ($300 - $27) + 10 * ($300 - $21) = $3,336.
+    sd_cca: 3_336.0000
+
+- name: Case 40, an entered bill share shows sibling care in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *shared_home
+  output:
+    # 2 * ($300 - $21) + 10 * ($300 - $16) = $3,398.
+    sd_cca: 3_398.0000
+
+- name: Case 41, a sibling and a protected two-year-old each have a bill share.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared_home
+    people:
+      <<: *shared_people
+      parent:
+        <<: *earner
+        employment_income: 53_000
+      infant:
+        <<: *shared_infant
+        age: 2
+        childcare_hours_per_week: 30
+    spm_units:
+      family:
+        <<: *family
+        spm_unit_pre_subsidy_childcare_expenses: 4_800
+  output:
+    # $53,000 * 0.96 / 12 = $4,240.
+    # 2 * ($400 - $29) + 10 * ($400 - $23) = $4,512.
+    sd_cca: 4_512.0000
+
+- name: Case 42, an entered bill share before and after the plan starts.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *shared_home
+  output:
+    # $300 - $27 = $273 in both months.
+    sd_cca:
+      2024-09: 273.0000
+      2024-10: 273.0000
+
+- name: Case 43, only the protected infant has a bill share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared_home
+    people:
+      <<: *shared_people
+      sibling:
+        <<: *sibling
+        shares_childcare_bill: false
+  output:
+    # Only waived care, 12 * $300 = $3,600.
+    sd_cca: 3_600.0000
+
+- name: Case 44, an ineligible teenager has a bill share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared_home
+    people:
+      <<: *shared_people
+      sibling:
+        <<: *shared_sibling
+        age: 14
+        is_incapable_of_self_care: false
+  output:
+    # Only the infant qualifies, 12 * $300 = $3,600.
+    sd_cca: 3_600.0000
+
+- name: Case 45, only the second family enters a sibling bill share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *pooled_people
+      parent2: *earner
+      infant2: *shared_infant
+      sibling2: *shared_sibling
+  output:
+    # 12 * $300 = $3,600 first, 2 * $279 + 10 * $284 = $3,398 second.
+    sd_cca: [3_600.0000, 3_398.0000]
+
+- name: Case 46, only the first family enters a sibling bill share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *shared_people
+      parent2: *earner
+      infant2: *protected
+      sibling2: *sibling
+  output:
+    # 2 * $279 + 10 * $284 = $3,398 first, 12 * $300 = $3,600 second.
+    sd_cca: [3_398.0000, 3_600.0000]
