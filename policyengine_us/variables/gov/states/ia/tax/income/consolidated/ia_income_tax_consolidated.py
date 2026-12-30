@@ -34,15 +34,14 @@ class ia_income_tax_consolidated(Variable):
         spouse_ratio = spouse_income / where(income == 0, 1, income)
         spouse_alt_tax = where(paired, alt_tax[spouse], alt_tax * spouse_ratio)
         spouse_reg_tax = where(paired, reg_tax[spouse], 0)
-        combined_alt_tax = alt_tax + spouse_alt_tax
+        # Iowa Code 422.5(3)(b) compares the couple's payable taxes. A negative
+        # share on one return cannot offset the tax due on the other.
+        combined_alt_tax = max_(alt_tax, 0) + max_(spouse_alt_tax, 0)
         combined_reg_tax = reg_tax + spouse_reg_tax
         use_alternate = (
             alt_tax_eligible
             & alt_tax_eligible[spouse]
             & (combined_alt_tax > 0)
             & (combined_alt_tax < combined_reg_tax)
-            # A spouse's loss can lift the filer's share above the couple's tax. No
-            # return in the model takes the rest, so compare the share too.
-            & (paired | (alt_tax < reg_tax))
         )
         return where(separate, where(use_alternate, alt_tax, reg_tax), tax)

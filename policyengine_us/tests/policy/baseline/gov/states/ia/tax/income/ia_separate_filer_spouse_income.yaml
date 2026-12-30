@@ -181,3 +181,70 @@
   output:
     # ($40,000 - $32,000) × 4.3% × 30/40 - $60.
     ia_income_tax_before_refundable_credits: 198
+
+- name: The positive share alone exceeds regular tax despite the negative spouse share
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &linked
+    people:
+      filer: {age: 66, employment_income: 185_000}
+      spouse: &loss {age: 64, self_employment_income: -5_000}
+    tax_units: &returns
+      first: {members: [filer], filing_status: SEPARATE}
+      second: &second {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IA}
+  output:
+    # $148,000 × 4.3% × 185/180 = $6,540.78 exceeds $167,650 × 3.8%.
+    # Regular tax of $6,370.70 less $60 leaves $6,310.70.
+    ia_income_tax_before_refundable_credits: [6_310.70, 0]
+
+- name: The positive share remains below regular tax after a spouse loss
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *linked
+    people:
+      filer: {age: 66, employment_income: 150_000}
+      spouse: *loss
+  output:
+    # $113,000 × 4.3% × 150/145 - $60 is below $4,980.70.
+    ia_income_tax_before_refundable_credits: [4_966.55, 0]
+
+- name: Regular tax wins when a larger wage lifts the payable share above it
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *linked
+    people:
+      filer: {age: 66, employment_income: 160_000}
+      spouse: *loss
+  output:
+    # ($160,000 - $17,350) × 3.8% - $60.
+    ia_income_tax_before_refundable_credits: [5_360.70, 0]
+
+- name: Spouse uses a business loss this year by default
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &current_loss
+    <<: *linked
+    people:
+      filer: {age: 66, employment_income: 41_000}
+      spouse: {age: 66, self_employment_income: -4_000}
+  output:
+    # ($37,000 - $32,000) × 4.3% × 41/37 - $60.
+    ia_income_tax_before_refundable_credits: [178.24, 0]
+
+- name: Spouse elects to carry the business loss and both returns use regular tax
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *current_loss
+    tax_units:
+      <<: *returns
+      second: {<<: *second, ia_elects_to_carry_net_operating_loss: true}
+  output:
+    # ($41,000 - $17,350) × 3.8% - $60.
+    ia_income_tax_before_refundable_credits: [838.70, 0]
