@@ -158,6 +158,9 @@ class va_ccsp_income_eligible(Variable):
             limit = min_(
                 annual_fpg * p.other_caretaker_fpg_rate, caretaker_smi * p.exit_smi_rate
             )
+            # A whole-dollar median times the size factor and 85% has at
+            # most four decimal places. Preserve fractional cents at equality.
+            limit = np.round(limit, 4)
             income_test_passed = where(
                 initial_caretaker & ~ambiguous,
                 annual_income <= limit,

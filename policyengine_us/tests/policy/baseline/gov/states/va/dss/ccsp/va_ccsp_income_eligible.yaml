@@ -618,3 +618,80 @@
     va_ccsp_income_eligible:
       2025-01: [false, true, false, true]
       2025-02: [false, false, true, true]
+
+- name: Married caretakers at the 28-person median ceiling qualify through equality.
+  period: 2024
+  input:
+    people:
+      a: &caretaker28 {age: 40, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 20, va_ccsp_family_role: OTHER_CARETAKER, employment_income: 50_000, self_employment_income: 50_000, interest_income: 53_861.79}
+      b: &spouse28 {age: 42, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER, employment_income: 50_000}
+      c1: &care28 {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true, childcare_hours_per_day: 5, childcare_attending_days_per_month: 18, va_ccsp_provider_type: CENTER}
+      c2: &dependent28 {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0}
+      c3: *dependent28
+      c4: *dependent28
+      c5: *dependent28
+      c6: *dependent28
+      c7: *dependent28
+      c8: *dependent28
+      c9: *dependent28
+      c10: *dependent28
+      c11: *dependent28
+      c12: *dependent28
+      c13: *dependent28
+      c14: *dependent28
+      c15: *dependent28
+      c16: *dependent28
+      c17: *dependent28
+      c18: *dependent28
+      c19: *dependent28
+      c20: *dependent28
+      c21: *dependent28
+      c22: *dependent28
+      c23: *dependent28
+      c24: *dependent28
+      c25: *dependent28
+      c26: *dependent28
+      d: {<<: *caretaker28, interest_income: 53_861.80}
+      e: *spouse28
+      f1: *care28
+      f2: *dependent28
+      f3: *dependent28
+      f4: *dependent28
+      f5: *dependent28
+      f6: *dependent28
+      f7: *dependent28
+      f8: *dependent28
+      f9: *dependent28
+      f10: *dependent28
+      f11: *dependent28
+      f12: *dependent28
+      f13: *dependent28
+      f14: *dependent28
+      f15: *dependent28
+      f16: *dependent28
+      f17: *dependent28
+      f18: *dependent28
+      f19: *dependent28
+      f20: *dependent28
+      f21: *dependent28
+      f22: *dependent28
+      f23: *dependent28
+      f24: *dependent28
+      f25: *dependent28
+      f26: *dependent28
+    tax_units:
+      equal: {members: &equal28 [a, b, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26]}
+      above: {members: &above28 [d, e, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26]}
+    spm_units:
+      equal: &bill28 {members: *equal28, spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false, va_ccsp_enrolled: false}
+      above: {<<: *bill28, members: *above28}
+    households:
+      equal: {members: *equal28, state_code: VA, county: ACCOMACK_COUNTY_VA}
+      above: {members: *above28, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # $121,130 x (1.32 + 22 x 0.03) x 85% = $203,861.79 through September.
+    # October admits both families. Pay $480 - $60 for 12 or 3 months.
+    va_ccsp: [5_040, 1_260]
+    va_ccsp_income_eligible:
+      2024-09: [true, false]
+      2024-10: [true, true]
