@@ -1,1 +1,1 @@
-Maine child care aid no longer pays for a child entered with zero care hours when only an older brother or sister is in care.
+From December 2019, Maine child care aid no longer pays for a child with zero care hours entered and no other sign of care when the only child in care is too old for the program. For a Cumberland County parent with $20,000 in wages, a $20,000 bill, a child of 13 in full-time center care and a child of 8 at home, aid for 2026 falls from $8,931.52 to $0.
