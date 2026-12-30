@@ -1054,7 +1054,8 @@
     medicaid_magi: [40_000, 40_000]
 
 - name: Both spouses are claimed in 2026 regardless of either parent's itemizing flag.
-  # Section 6012(a)(1)(A) removes clause (iv), so $40,000 + $1,000 = $41,000.
+  # Section 6012(a)(1)(A)(iv) does not apply because another taxpayer
+  # can claim the spouse, so $40,000 + $1,000 = $41,000.
   period: 2026
   input: *texas_couples
   output:

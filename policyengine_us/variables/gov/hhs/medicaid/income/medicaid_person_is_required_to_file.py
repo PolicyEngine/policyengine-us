@@ -101,7 +101,9 @@ class medicaid_person_is_required_to_file(Variable):
         "none of this applies, the dependent need not file. Spouses share a "
         "home if both are in one household, unless dependent_lives_with_spouse "
         "is false for both. An entry anywhere makes missing entries false "
-        "throughout the run (policyengine-core #810). With two homes, "
+        "throughout the run (policyengine-core #810). If both entries are "
+        "false in one household and the spouse is unclaimed, the dependent "
+        "keeps the individual test. With two homes, "
         "Social Security counts as for "
         "spouses who lived apart all year. A spouse entered as is_separated "
         "counts as unmarried in this rule, so only each person's own limits "
@@ -114,16 +116,13 @@ class medicaid_person_is_required_to_file(Variable):
         "The individual excess tests still apply. Before 2018 the model "
         "does not test combined income. A filer in another tax unit with "
         "status SEPARATE makes a separate return here. Missing status can "
-        "default to SINGLE, so enter SEPARATE to identify that return. "
-        "A spouse listed as "
-        "a dependent is generally only claimed. In 2018 through 2025, "
-        "a claimed spouse with at least $400 of net self-employment earnings "
-        "files separately under section 6017 and section 152(b)(2). That "
-        "alone does not require filing under section 6012, but a spouse "
-        "with gross income must then file separately too. In those years "
-        "an explicit tax_unit_is_filer entry also identifies a separate "
-        "return for a claimed spouse heading their own nonjoint unit. "
-        "To report such a return give them their own tax unit and set "
+        "default to SINGLE. From 2018, for both claimed and unclaimed spouses, "
+        "tax_unit_is_filer set to true also identifies a separate return "
+        "when the spouse heads their own nonjoint unit. From 2018, a claimed "
+        "or unclaimed spouse with at least $400 of net self-employment "
+        "earnings files separately under sections 6017 and 152(b)(2). "
+        "This test applies when both spouses have gross income. "
+        "For a claimed spouse heading their own unit, also set "
         "claimed_as_dependent_on_another_return. These spouse rules cover only "
         "dependents listed in a tax unit. A claimed person with their own tax "
         "unit gets the income tests alone."
@@ -241,7 +240,16 @@ class medicaid_person_is_required_to_file(Variable):
         # Exclude default pairings with the dependent's own filer and
         # legal separations (section 7703(a)(2)).
         separated = person.marital_unit.any(person("is_separated", period))
-        couple = dependent & (spouse_is_claimed | in_other_tax_unit) & ~separated
+        home = person.household.reference_entity.members_entity_id
+        different_homes = person.marital_unit.sum(home) != 2 * home
+        together = person.marital_unit.any(
+            person("dependent_lives_with_spouse", period)
+        )
+        couple = (
+            dependent
+            & (spouse_is_claimed | (in_other_tax_unit & (different_homes | together)))
+            & ~separated
+        )
         combined = filing_requirement.dependent.combined_income_test and couple.any()
         if temporary_rule or combined:
             # Section 6012(f)(2)(A): apply the dependent worksheet once to
@@ -273,10 +281,24 @@ class medicaid_person_is_required_to_file(Variable):
             )
             joint_excess = np.round(joint_gross - joint_deduction, 2)
             # Both spouses must share a home at year end.
-            home = person.household.reference_entity.members_entity_id
-            apart = (person.marital_unit.sum(home) != 2 * home) | ~(
-                person.marital_unit.any(person("dependent_lives_with_spouse", period))
-            )
+            apart = different_homes | ~together
+            # A section 6017 return defeats (C) for the other spouse.
+            # Only if that spouse has gross income must they file in turn,
+            # defeating (C) for the self-employed spouse as well.
+            se_return = person.marital_unit.any(
+                person("taxable_self_employment_income", period) > 0
+            ) & (person.marital_unit.sum(gross_income > 0) == 2)
+            # A calculated filing decision can depend on credits that
+            # depend on this test. Only a supplied return establishes (C).
+            entered_return = False
+            if has_input_for_period(person.simulation, "tax_unit_is_filer", period):
+                entered_return = person.marital_unit.any(
+                    in_other_tax_unit
+                    & person("is_tax_unit_head", period)
+                    & (person.tax_unit.sum(person("is_tax_unit_head", period)) == 1)
+                    & (person.tax_unit("filing_status", period) != FilingStatus.JOINT)
+                    & person.tax_unit("tax_unit_is_filer", period)
+                )
 
         if temporary_rule:
             # (D) gives neither spouse an age or blindness addition.
@@ -284,24 +306,6 @@ class medicaid_person_is_required_to_file(Variable):
             either_over_limit = person.marital_unit.any(
                 claimed & (np.round(joint_unearned, 2) > standard.dependent.amount)
             )
-            # A section 6017 return defeats (C) for the other spouse.
-            # Only if that spouse has gross income must they file in turn,
-            # defeating (C) for the self-employed spouse as well.
-            se_return = person.marital_unit.any(
-                claimed & (person("taxable_self_employment_income", period) > 0)
-            ) & (person.marital_unit.sum(gross_income > 0) == 2)
-            # A calculated filing decision can depend on credits that
-            # depend on this test. Only a supplied return establishes (C).
-            entered_return = False
-            if has_input_for_period(person.simulation, "tax_unit_is_filer", period):
-                entered_return = person.marital_unit.any(
-                    claimed
-                    & in_other_tax_unit
-                    & person("is_tax_unit_head", period)
-                    & (person.tax_unit.sum(person("is_tax_unit_head", period)) == 1)
-                    & (person.tax_unit("filing_status", period) != FilingStatus.JOINT)
-                    & person.tax_unit("tax_unit_is_filer", period)
-                )
             exception_fails = (
                 spouse_files_separately
                 | entered_return
@@ -329,7 +333,9 @@ class medicaid_person_is_required_to_file(Variable):
             # Section 6012(a)(1)(A)(iv) replaces only the basic test.
             # The individual excess tests in (C)(i) still apply.
             meets_threshold = where(
-                couple, apart | (joint_excess >= 0), meets_threshold
+                couple,
+                entered_return | se_return | apart | (joint_excess >= 0),
+                meets_threshold,
             )
         return where(
             dependent,
