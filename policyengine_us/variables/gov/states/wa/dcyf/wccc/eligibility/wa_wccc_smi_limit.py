@@ -12,7 +12,9 @@ def decimal_values(values):
 
 
 def family_size(spm_unit, period):
-    outside = spm_unit.members("wa_wccc_is_outside_family", period)
+    outside = spm_unit.members("wa_wccc_is_outside_family", period) | spm_unit.members(
+        "wa_wccc_custodian_not_counted", period
+    )
     return spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(outside)
 
 

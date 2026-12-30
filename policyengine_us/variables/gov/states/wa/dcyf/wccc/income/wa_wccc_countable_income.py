@@ -15,7 +15,9 @@ class wa_wccc_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        outside = person("wa_wccc_is_outside_family", period)
+        outside = person("wa_wccc_is_outside_family", period) | person(
+            "wa_wccc_custodian_not_counted", period
+        )
         # Preserve the order of aggregation for households with multiple earners.
         income = 0
         for source in parameters(period).gov.states.wa.dcyf.wccc.sources:
