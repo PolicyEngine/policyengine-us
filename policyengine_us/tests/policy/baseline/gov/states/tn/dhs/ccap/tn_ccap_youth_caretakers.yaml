@@ -1,0 +1,241 @@
+# 45 CFR 98.20(a)(3) and 98.2 require a resident parent or caretaker.
+# At $24,000 or $24,084, floor(5% of monthly wages) = $100.
+# The waiver ends in October, leaving 3 x floor($100 / 4.3) x 4.3 = $296.70.
+- name: Case 1, Parent reports a child whose other parent is absent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, employment_income: 24000, is_incapable_of_self_care: true, own_children_in_household: 1}
+      child: {age: 17, is_disabled: true, is_in_k12_school: false, parent_1_id: 99, shares_childcare_bill: true}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [adult, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 296.70
+    tn_ccap: 3303.30
+
+- name: Case 2, No own child count to distinguish a relative from a parent.
+  period: 2025
+  input:
+    people:
+      adult: {age: 40, employment_income: 24000, is_incapable_of_self_care: true}
+      child: {age: 17, is_disabled: true, is_in_k12_school: false, parent_1_id: 99, shares_childcare_bill: true}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [adult, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+- name: Case 3, Both parent IDs name absent parents.
+  period: 2025
+  input:
+    people:
+      adult: {age: 40, employment_income: 24000, is_incapable_of_self_care: true, own_children_in_household: 1}
+      child: {age: 17, is_disabled: true, is_in_k12_school: false, parent_1_id: 99, parent_2_id: 98, shares_childcare_bill: true}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [adult, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+# The linked parent lives here, but the child's unit has no wages or fee.
+- name: Case 4, Parent in another SPM unit of the same household.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {person_id: 1, age: 40, employment_income: 24000}
+      child: {person_id: 2, age: 17, is_disabled: true, is_in_k12_school: false, parent_1_id: 1, shares_childcare_bill: true}
+    spm_units:
+      unit:
+        members: [child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+      other: {members: [adult], meets_ccdf_activity_test: true, is_tanf_enrolled: false}
+    households:
+      home: {members: [adult, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: [0, 0]
+    tn_ccap: [3600, 0]
+
+- name: Case 5, Two eighteen-year-old spouses with an assigned bill and hours.
+  period: 2025
+  input:
+    people:
+      adult: {age: 18, employment_income: 24000}
+      child: {age: 18, is_disabled: true, is_in_k12_school: false, childcare_hours_per_week: 35, shares_childcare_bill: true}
+    marital_units:
+      pair: {members: [adult, child]}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [adult, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+- name: Case 6, Seventeen-year-old with only a spouse and scheduled care.
+  period: 2025
+  input:
+    people:
+      adult: {age: 25, employment_income: 24084}
+      child: {age: 17, is_disabled: true, is_in_k12_school: false, childcare_hours_per_week: 35}
+    marital_units:
+      pair: {members: [adult, child]}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home: {members: [adult, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+- name: Case 7, Grandparent also present with the spouses.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 25, employment_income: 24084}
+      child: {age: 17, is_disabled: true, is_in_k12_school: false, childcare_hours_per_week: 35}
+      grand: {age: 65, is_incapable_of_self_care: true}
+    marital_units:
+      pair: {members: [adult, child]}
+      single: {members: [grand]}
+    spm_units:
+      unit:
+        members: [adult, child, grand]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home: {members: [adult, child, grand], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 296.70
+    tn_ccap: 2703.30
+
+- name: Case 8, Scheduled care with a parent at home.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, employment_income: 24084}
+      child: {age: 17, is_disabled: true, is_in_k12_school: false, childcare_hours_per_week: 35}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home: {members: [adult, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 296.70
+    tn_ccap: 2703.30
+
+- name: Case 9, Reporting parent first and spouse-only household second.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 24000, is_incapable_of_self_care: true, own_children_in_household: 1}
+      child: {age: 17, is_disabled: true, is_in_k12_school: false, parent_1_id: 99, shares_childcare_bill: true}
+      spouse: {age: 25, employment_income: 24084}
+      youth: {age: 17, is_disabled: true, is_in_k12_school: false, childcare_hours_per_week: 35}
+    marital_units:
+      adult_unit: {members: [parent]}
+      child_unit: {members: [child]}
+      pair: {members: [spouse, youth]}
+    spm_units:
+      family:
+        members: [parent, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+      couple:
+        members: [spouse, youth]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home1: {members: [parent, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+      home2: {members: [spouse, youth], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: [296.70, 0]
+    tn_ccap: [3303.30, 0]
+
+- name: Case 10, Spouse-only household first and reporting parent second.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse: {age: 25, employment_income: 24084}
+      youth: {age: 17, is_disabled: true, is_in_k12_school: false, childcare_hours_per_week: 35}
+      parent: {age: 40, employment_income: 24000, is_incapable_of_self_care: true, own_children_in_household: 1}
+      child: {age: 17, is_disabled: true, is_in_k12_school: false, parent_1_id: 99, shares_childcare_bill: true}
+    marital_units:
+      pair: {members: [spouse, youth]}
+      adult_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    spm_units:
+      couple:
+        members: [spouse, youth]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+      family:
+        members: [parent, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home2: {members: [spouse, youth], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+      home1: {members: [parent, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: [0, 296.70]
+    tn_ccap: [0, 3303.30]
+
+- name: Case 11, Four-year-old with an eighteen-year-old parent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 18, employment_income: 24084}
+      child: {age: 4, is_in_k12_school: false, childcare_hours_per_week: 35}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home: {members: [adult, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 296.70
+    tn_ccap: 2703.30

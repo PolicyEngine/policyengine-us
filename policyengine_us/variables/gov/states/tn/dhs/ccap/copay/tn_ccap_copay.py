@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.tn.dhs.ccap.tn_ccap import (
     assigned_paid_care,
+    lives_without_caretaker,
 )
 
 
@@ -46,7 +47,7 @@ class tn_ccap_copay(Variable):
             | (monthly_days > 0)
             | (weekly_days > 0)
             | assigned_paid_care(person, period, parameters)
-        )
+        ) & ~lives_without_caretaker(person, period, parameters)
         is_paying_child = is_eligible_child & in_care
         n_paying = spm_unit.sum(is_paying_child)
 
