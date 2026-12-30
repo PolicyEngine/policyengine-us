@@ -496,6 +496,7 @@ FORMULA_READS = {
     "sstb_self_employment_income_behavioral_response": REMAINDER,
     "tn_ff": COUNTS,
     "ut_dws_ssp": SPLITS,
+    "ut_fep": f"{INCOME_TEST} and {RECEIPT}",
     "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
     "vt_aabd_federal": SPLITS,
     "wa_rca": f"{INCOME_TEST} and {RECEIPT}",
@@ -639,6 +640,7 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
+    "ut_fep": {"ssi", "ssi_if_takes_up"},
     "vt_aabd_ep": {"ssi", "ssi_if_takes_up"},
     # Washington's grants are a payment standard less countable income. ssi only
     # shows who gets SSI, and child_support_received only separates the adults'
@@ -712,6 +714,9 @@ READS_BY_COMPUTED_NAME = {
     "social_security_retirement",
     "social_security_survivors",
     "used_aca_ptc",
+    # It reads each income source on TANF's federal lists to the cent, only to
+    # test income and lower the grant.
+    "ut_fep",
     "wa_rca",
     "wa_sfa",
     "wa_tanf",
