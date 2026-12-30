@@ -9,6 +9,12 @@ class is_working_disabled_buy_in_for_medicaid_monthly(Variable):
     entity = Person
     label = "Qualifies for a working disabled Medicaid Buy-In this month"
     definition_period = MONTH
+    documentation = (
+        "Family Medicaid months are reported as a count without dates, so the "
+        "model places them from January. If family coverage came after the "
+        "Buy-In, the premium and coverage can fall in the wrong months or be "
+        "missed."
+    )
     reference = (
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-111",
         "https://uscode.house.gov/us/usc/t42/s1396r-6/",
