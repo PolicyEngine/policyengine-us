@@ -26,14 +26,8 @@ class hi_ccap_countable_income(Variable):
         # Hawaii counts monthly gross income, including Hawaii TANF, under
         # HAR 17-798.2-10(b) and its successor 17-798.3-10(b).
         gross = add(spm_unit, period, p.income.countable_income.sources)
-        # HAR 17-798.3-11(8) (17-798.2-11(8) before August 6, 2021): exclude
-        # the earnings of minor household members who are at least half-time
-        # students. is_full_time_student is the available proxy for a
-        # minor's at-least-half-time enrollment.
         person = spm_unit.members
-        is_minor_student = (
-            person("age", period.this_year) < p.age.minor_age_limit
-        ) & person("is_full_time_student", period.this_year)
+        is_minor_student = minor_students(person, period, p)
         minor_student_earnings = spm_unit.sum(
             is_minor_student
             * (
@@ -48,6 +42,14 @@ class hi_ccap_countable_income(Variable):
         return annual_income_cents(spm_unit, period, parameters) / (
             100 * MONTHS_IN_YEAR
         )
+
+
+def minor_students(person, period, p):
+    # HAR 17-798.2-11(8) and 17-798.3-11(8) exclude earnings at half time.
+    student = person("is_full_time_student", period.this_year) | person(
+        "hi_ccap_is_at_least_half_time_student", period
+    )
+    return (person("age", period.this_year) < p.age.minor_age_limit) & student
 
 
 def within_monthly_limit(annual_cents, monthly_limit):
@@ -67,9 +69,7 @@ def annual_income_cents(spm_unit, period, parameters):
     p = parameters(period).gov.states.hi.bessd.ccap
     # HAR 17-798.3-10(a) counts the income of the people in the family size.
     family_member = family_members(person, year, parameters)
-    minor_student = (person("age", year) < p.age.minor_age_limit) & person(
-        "is_full_time_student", year
-    )
+    minor_student = minor_students(person, period, p)
     tanf = spm_unit("hi_ccap_tanf_income", period).astype(np.float64)
     income = np.rint(tanf * 100) * MONTHS_IN_YEAR
     for source in p.income.countable_income.sources:

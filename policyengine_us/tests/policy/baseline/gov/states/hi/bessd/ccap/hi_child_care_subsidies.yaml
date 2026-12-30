@@ -98,3 +98,75 @@
     # Exhibit I caps full-time registered care at $600. The co-payment is
     # $3,000 x 6% = $180. The annual subsidy is 12 x ($600 - $180).
     hi_child_care_subsidies: 5_040
+
+- name: Foster placement, protective services proxy, court plan and income ceiling
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &licensed
+        age: 35
+        employment_income_before_lsr: 84_000
+        weekly_hours_worked_before_lsr: 40
+        is_licensed_foster_parent: true
+      own: &protected
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        receives_or_needs_protective_services: true
+        hi_ccap_foster_placement: NOT_PLACED
+      b: {<<: *licensed}
+      placed: {<<: *protected, hi_ccap_foster_placement: PLACED, receives_or_needs_protective_services: false}
+      c: {<<: *licensed, is_licensed_foster_parent: false}
+      court: {<<: *protected}
+      d: {<<: *licensed}
+      unknown: {age: 4, immigration_status: CITIZEN, childcare_hours_per_week: 30, hi_ccap_provider_category: REGISTERED_FAMILY, receives_or_needs_protective_services: true}
+      e: {<<: *licensed, employment_income_before_lsr: 56_988}
+      limit: {<<: *protected}
+    tax_units:
+      t1: {members: [a, own]}
+      t2: {members: [b, placed]}
+      t3: {members: [c, court]}
+      t4: {members: [d, unknown]}
+      t5: {members: [e, limit]}
+    spm_units:
+      s1: &bill {members: [a, own], spm_unit_pre_subsidy_childcare_expenses: 7_200, takes_up_tanf_if_eligible: false}
+      s2: {<<: *bill, members: [b, placed]}
+      s3: {<<: *bill, members: [c, court], hi_ccap_has_court_ordered_child_care_plan: true}
+      s4: {<<: *bill, members: [d, unknown]}
+      s5: {<<: *bill, members: [e, limit]}
+    households:
+      h1: {members: [a, own], state_code: HI}
+      h2: {members: [b, placed], state_code: HI}
+      h3: {members: [c, court], state_code: HI}
+      h4: {members: [d, unknown], state_code: HI}
+      h5: {members: [e, limit], state_code: HI}
+  output:
+    # $7,000 > $4,749. Only placement, a court plan or the omitted-placement
+    # proxy waives the ceiling. At the ceiling pay 12 x (600 - 9% x 4,749).
+    hi_child_care_subsidies: [0, 7_200, 7_200, 7_200, 2_071.08]
+
+- name: Earnings at half time and below half time
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &worker {age: 35, employment_income_before_lsr: 54_000, weekly_hours_worked_before_lsr: 40}
+      half: &teen {age: 17, employment_income_before_lsr: 3_600, is_full_time_student: false, hi_ccap_is_at_least_half_time_student: true}
+      little: &care {age: 4, immigration_status: CITIZEN, childcare_hours_per_week: 30, hi_ccap_provider_category: REGISTERED_FAMILY}
+      b: {<<: *worker}
+      below: {<<: *teen, hi_ccap_is_at_least_half_time_student: false}
+      younger: {<<: *care}
+    tax_units:
+      t1: {members: [a, half, little]}
+      t2: {members: [b, below, younger]}
+    spm_units:
+      s1: {<<: *bill, members: [a, half, little]}
+      s2: {<<: *bill, members: [b, below, younger]}
+    households:
+      h1: {members: [a, half, little], state_code: HI}
+      h2: {members: [b, below, younger], state_code: HI}
+  output:
+    # Exhibit II: 12 x (600 - 8% x 4,500) vs 12 x (600 - 9% x 4,800).
+    hi_child_care_subsidies: [2_880, 2_016]
