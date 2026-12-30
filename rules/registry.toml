@@ -2186,6 +2186,14 @@ finding = "simulation._get_visible_branch_names"
 reason = "It finds which rows of an income were entered, also after an input was replaced on a branch, so that a family's own entry decides and a blank doesn't read as zero."
 until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
 
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/sc/dss/ccap/eligibility/sc_ccap_income_eligible.py"
+function = "family_annual_cents"
+finding = "simulation._get_recorded_input_array"
+reason = "It reads the income that was entered for the month, so that a family's own entry decides to the cent. Where the request shows that another family left it blank, that family's income is added up from its members' amounts instead of reading as zero."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
 # Taxes on benefits, and calculating a dataset in parts.
 [[include.exception]]
 rule = "core.usage.replaced-methods"
