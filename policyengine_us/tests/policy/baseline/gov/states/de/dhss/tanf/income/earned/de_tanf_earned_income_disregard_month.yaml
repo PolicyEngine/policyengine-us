@@ -73,10 +73,10 @@
     # September is month 4 for the first four. DSSM 4004.2 doesn't count it at $90
     # or less, so October is month 1. The 8 months of the $30 disregard run on.
     # Month 1: ($1,500 - $90 - $30) * 2/3 = $920. Month 5 or 7: $1,380.
-    # Wages of zero can also mean that nobody entered them, so the second person's
-    # months run on. Case 6 has the entry for that.
-    de_tanf_earned_income_disregard_month: [1, 5, 1, 5, 7]
-    de_tanf_countable_earned_income_person: [920, 1_380, 920, 1_380, 1_380]
+    # The second person enters zero for September: "employment ends before the fourth
+    # month", so October is month 1 too.
+    de_tanf_earned_income_disregard_month: [1, 1, 1, 5, 7]
+    de_tanf_countable_earned_income_person: [920, 920, 920, 1_380, 1_380]
 
 - name: Case 5, the manual's example of a $75 month.
   period: 2026-08

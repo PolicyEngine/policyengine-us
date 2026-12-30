@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
     counted_child_support,
+    gross_unearned_income,
     is_unit_member,
 )
 
@@ -25,4 +26,6 @@ class de_tanf_gross_unearned_income(Variable):
         # Support that a parent on SSI receives for a child in the unit counts
         # (DSSM 4005.1).
         support = counted_child_support(person, period, is_member)
-        return where(is_member, person("tanf_gross_unearned_income", period), support)
+        return where(
+            is_member, gross_unearned_income(person, period, parameters), support
+        )

@@ -52,3 +52,76 @@
     # The payment covers both charges, so the child on SSI stays out: two people,
     # 9 * $270 + 3 * $324 = $3,402.
     de_tanf: 3_402
+
+- name: Support still counts when another family enters its total unearned income
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 34, receives_ssi: true}
+      child_a: {age: 8, child_support_received: 4_800}
+      parent_b: {age: 34, receives_ssi: true}
+      child_b: {age: 8, child_support_received: 3_011.88}
+      parent_c: {age: 34, receives_ssi: true}
+      child_c: {age: 8, child_support_received: 3_012}
+      parent_d: {age: 40}
+      adult_d: {age: 38, unemployment_compensation: 3_900}
+      child_d: {age: 8, receives_ssi: true}
+      parent_e:
+        age: 34
+        tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+      child_e: {age: 8}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+      unit_c: {members: [parent_c, child_c]}
+      unit_d: {members: [parent_d, adult_d, child_d]}
+      unit_e: {members: [parent_e, child_e]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, adult_d, child_d], state_code: DE}
+      home_e: {members: [parent_e, child_e], state_code: DE}
+  output:
+    # Only the last family enters tanf_gross_unearned_income. Core then gives zero to the
+    # others (PolicyEngine/policyengine-core#810), but their own sources count.
+    # First family: $400 - $50 = $350, above $201 and $241.
+    # Second: $250.99 - $50 = $200.99, below $201. 9 * $201 + 3 * $241 = $2,532.
+    # Third: $251 - $50 = $201, not below $201, but below $241. 3 * $241 = $723.
+    # Fourth: the only child is on SSI, so one caretaker gets TANF (DSSM 3028.2(6)), and
+    # no entry shows which adult. With the $325 a month, everybody counts, as when the
+    # family stands alone: 9 * $338 + 3 * $405 = $4,257.
+    # Fifth: $100 is below every limit. 9 * $270 + 3 * $324 = $3,402.
+    de_tanf: [0, 2_532, 723, 4_257, 3_402]
+
+- name: The same five families in the other order
+  period: 2026
+  input:
+    people:
+      parent_e:
+        age: 34
+        tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+      child_e: {age: 8}
+      parent_d: {age: 40}
+      adult_d: {age: 38, unemployment_compensation: 3_900}
+      child_d: {age: 8, receives_ssi: true}
+      parent_c: {age: 34, receives_ssi: true}
+      child_c: {age: 8, child_support_received: 3_012}
+      parent_b: {age: 34, receives_ssi: true}
+      child_b: {age: 8, child_support_received: 3_011.88}
+      parent_a: {age: 34, receives_ssi: true}
+      child_a: {age: 8, child_support_received: 4_800}
+    spm_units:
+      unit_e: {members: [parent_e, child_e]}
+      unit_d: {members: [parent_d, adult_d, child_d]}
+      unit_c: {members: [parent_c, child_c]}
+      unit_b: {members: [parent_b, child_b]}
+      unit_a: {members: [parent_a, child_a]}
+    households:
+      home_e: {members: [parent_e, child_e], state_code: DE}
+      home_d: {members: [parent_d, adult_d, child_d], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_a: {members: [parent_a, child_a], state_code: DE}
+  output:
+    de_tanf: [3_402, 4_257, 723, 2_532, 0]

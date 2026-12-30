@@ -62,13 +62,20 @@ def advance_entered_month(person, month, value, parameters):
     p = parameters(month).gov.states.de.dhss.tanf.income.deductions
     earnings = person("de_tanf_gross_earned_income", month)
     # Zero can also mean that another household entered its earnings for that
-    # month. Round the gap, because amounts are stored in single precision.
-    low_earnings = (earnings > 0) & (np.round(earnings - p.work_expense, 3) <= 0)
+    # month. So only an entered zero shows a month without work.
+    name = "tanf_gross_earned_income"
+    no_work = _entry_masks(person, name, month)[0] & (person(name, month) == 0)
+    # Round the gap, because amounts are stored in single precision.
+    low_earnings = ((earnings > 0) | no_work) & (
+        np.round(earnings - p.work_expense, 3) <= 0
+    )
     first_phase = value <= p.earned_income_disregard.percentage_months
+    # DSSM 4004.4: a month in which the disregards are denied counts.
+    denied = person("de_tanf_earned_income_disregard_denied", month)
     # When a place in the unit is open, the new months could raise the grant
     # above the manual's amount.
     unsettled = is_unsettled(person, following, parameters)
-    counted = where(low_earnings & first_phase & ~unsettled, 0, value)
+    counted = where(low_earnings & first_phase & ~denied & ~unsettled, 0, value)
     return where(value > 0, counted + 1, 0)
 
 
@@ -91,10 +98,11 @@ class de_tanf_earned_income_disregard_month(Variable):
         "A month with earnings of $90 or less doesn't count as one of the "
         "first 4 months, and the 4 months start again. After a month supplied "
         "directly, that needs entries that settle who is in the assistance "
-        "unit (see de_tanf_unit_is_unsettled). A month without earnings "
-        "doesn't start them again there, because earnings that one household "
-        "enters for a month read as zero for the others. After a month "
-        "without work, supply 1 for the next month with earnings."
+        "unit (see de_tanf_unit_is_unsettled). For a month without work, enter "
+        "0 in tanf_gross_earned_income. A blank doesn't start them again there, "
+        "because earnings that one household enters for a month read as zero "
+        "for the others. A month in which the disregards are denied counts as "
+        "one of the first 4."
     )
 
     def formula(person, period, parameters):

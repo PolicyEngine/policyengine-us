@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -183,13 +186,32 @@ def unit_places(person, period, parameters):
     return left_out, is_open, may_mislead, grown_child & ~receives_ssi
 
 
-def has_tanf_income(person, period):
+def gross_unearned_income(person, period, parameters):
+    """Each person's own entered total, or the sum of the sources.
+
+    Once one family enters a total, Core gives zero to everybody else
+    (PolicyEngine/policyengine-core#810).
+    """
+    name = "tanf_gross_unearned_income"
+    total = person(name, period)
+    if not has_input_for_period(person.simulation, name, period):
+        return total
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
+    return where(reported(person, name, period), total, add(person, period, sources))
+
+
+def has_tanf_income(person, period, parameters):
     earned = person("tanf_gross_earned_income", period)
-    return earned + person("tanf_gross_unearned_income", period) > 0
+    return earned + gross_unearned_income(person, period, parameters) > 0
 
 
 def calculated_member(person, period, parameters):
     """Who counts as a member when nobody enters it."""
+    # That file reads this one, so the import can't stand at the top.
+    from policyengine_us.variables.gov.states.de.dhss.tanf.income.earned.de_tanf_earned_income_disregard_month import (
+        effective_month,
+    )
+
     # The first modeled grant is for October 2011. Before that month, everybody
     # counts as a member, so that a run for 2011 can read the earlier months.
     if period.start < (2011, 10, 1):
@@ -202,10 +224,10 @@ def calculated_member(person, period, parameters):
     # closer to the manual's amount. With it, the result can also be farther
     # away than when everybody counts. So everybody counts until an entry
     # settles the open place.
-    has_income = has_tanf_income(person, period) & (left_out | may_mislead)
+    has_income = has_tanf_income(person, period, parameters) & (left_out | may_mislead)
     # The months of the disregard don't start again in this family either. Month 1
     # says no more than a blank: everybody with recorded receipt has at least that.
-    has_month = person("de_tanf_earned_income_disregard_month", period) > 1
+    has_month = effective_month(person, period, parameters) > 1
     everybody_counts = (unit.any(may_mislead) & unit.any(has_income)) | (
         unit.any(is_open) & unit.any(has_month | (grown_child & has_income))
     )
@@ -217,10 +239,16 @@ def calculated_member(person, period, parameters):
         shared = unit.any(left_out & (charges > 0)) & unit.any(
             ~left_out & (charges > 0)
         )
-        paid = unit("childcare_expenses", year)
-        everybody_counts |= (
-            shared & (paid > 0) & (np.round(unit.sum(charges) - paid, 2) > 0)
+        # The model works out payments from 2015. Before that, only an entered
+        # payment can be below the charges.
+        has_payment = period.start >= (2015, 1, 1) or has_input_for_period(
+            person.simulation, "childcare_expenses", year
         )
+        if has_payment and np.any(shared):
+            paid = unit("childcare_expenses", year)
+            everybody_counts |= (
+                shared & (paid > 0) & (np.round(unit.sum(charges) - paid, 2) > 0)
+            )
     return ~left_out | everybody_counts
 
 
