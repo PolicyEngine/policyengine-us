@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+    _entered,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
     _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
@@ -197,7 +200,10 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             max_(personal_countable - deductions, 0) / 2,
             max_(personal_countable + spousal_deemed - deductions, 0),
         )
-        return where(is_aged_blind_disabled, countable, 0)
+        # A reported SSI recipient can need an Illinois MANG(AABD) budget
+        # for the buy-in test even without a separate SSI disability flag.
+        illinois_recipient = (state == "IL") & person("receives_ssi", period)
+        return where(is_aged_blind_disabled | illinois_recipient, countable, 0)
 
 
 def _illinois_countable_income(person, period, parameters, couple_computation):
@@ -247,15 +253,18 @@ def _illinois_countable_income(person, period, parameters, couple_computation):
     # tax. Assume one Illinois allowance on wages if withholding is unknown.
     # Federal withholding and other unreported employment expenses are
     # unavailable. Cash AABD's wage-based child care deduction is inapplicable.
+    tax = gov.states.il.tax.income
+    wages = person("employment_income", period)
+    il_withholding = max_(wages - tax.exemption.personal / MONTHS_IN_YEAR, 0) * tax.rate
     withheld = annual_input(person, period, "il_withheld_income_tax")
-    if withheld is None:
-        tax = gov.states.il.tax.income
-        wages = person("employment_income", period)
-        il_withholding = (
-            max_(wages - tax.exemption.personal / MONTHS_IN_YEAR, 0) * tax.rate
+    if withheld is not None:
+        # An omitted row also contains zero when another worker reports withholding.
+        entered = _entered(person, "il_withheld_income_tax", period.this_year)
+        il_withholding = where(
+            True if entered is None else entered,
+            withheld / MONTHS_IN_YEAR,
+            il_withholding,
         )
-    else:
-        il_withholding = withheld / MONTHS_IN_YEAR
     il_expenses = person("employee_social_security_tax", period) + il_withholding
     # 120.362(b) exempts "the first $20.00 of gross earned income and one-half
     # of the next $60.00" or, for blind people, "The first $85.00 of the gross

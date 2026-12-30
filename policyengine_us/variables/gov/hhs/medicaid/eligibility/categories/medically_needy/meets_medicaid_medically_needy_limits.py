@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+    _entered,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     couple_budget_total,
     spouses_split_by_facility,
@@ -83,19 +86,12 @@ def meets_limits(person, period, parameters, medical_expenses):
     # Illinois tests the same MANG(AABD) income before and after
     # spenddown. Its count already includes any spouse income. Keep
     # supplied SSI budgets, including a supplied zero, as given.
-    if (
-        np.any(state == "IL")
-        and annual_input(person, period, "ssi_countable_income") is None
-    ):
-        il_income = sum(
-            person(
-                "medicaid_optional_senior_or_disabled_countable_income_monthly", month
-            )
-            if monthly_input(person, month, "ssi_countable_income_monthly") is None
-            else person("medicaid_medically_needy_ssi_countable_income_monthly", month)
-            for month in period.get_subperiods(MONTH)
+    if np.any(state == "IL"):
+        unit_income = where(
+            state == "IL",
+            _illinois_spenddown_income(person, period, unit_income),
+            unit_income,
         )
-        unit_income = where(state == "IL", il_income, unit_income)
     income = (
         where(
             uses_couple_standard,
@@ -139,6 +135,29 @@ def meets_limits(person, period, parameters, medical_expenses):
     )
     under_limits = (income <= income_limit) & (assets <= asset_limit)
     return is_aged_blind_or_disabled & in_category & under_limits
+
+
+def _illinois_spenddown_income(person, period, ssi_income):
+    # A reported budget applies to the applicant and period it covers.
+    # An omitted row can contain a zero supplied by Core.
+    reported = annual_input(person, period, "ssi_countable_income")
+    if reported is not None:
+        entered = _entered(person, "ssi_countable_income", period)
+        if entered is None or entered.all():
+            return ssi_income
+    total = 0
+    for month in period.get_subperiods(MONTH):
+        budget = person(
+            "medicaid_optional_senior_or_disabled_countable_income_monthly", month
+        )
+        supplied = monthly_input(person, month, "ssi_countable_income_monthly")
+        if supplied is not None:
+            rows = _entered(person, "ssi_countable_income_monthly", month)
+            budget = supplied if rows is None else where(rows, supplied, budget)
+        total = total + budget
+    if reported is None:
+        return total
+    return where(entered, ssi_income, total)
 
 
 def _va_parental_resources(person, period, parameters, state, own_resources):

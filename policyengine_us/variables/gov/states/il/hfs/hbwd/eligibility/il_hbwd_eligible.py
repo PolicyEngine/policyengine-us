@@ -1,5 +1,17 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+    _entered,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_209b_ssi_recipient_for_medicaid import (
+    meets_209b_ssi_recipient_criteria,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_optional_senior_or_disabled_income_eligible import (
+    meets_optional_income_limit,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
 
 
 class il_hbwd_eligible(Variable):
@@ -51,10 +63,8 @@ class il_hbwd_eligible(Variable):
         ):
             without_spenddown.append(demonstration)
         ssi_recipient_without_spenddown = (
-            ("is_ssi_recipient_for_medicaid" in categories)
-            & person("is_ssi_recipient_for_medicaid", year)
-            & person("is_optional_senior_or_disabled_income_eligible", year)
-        )
+            "is_ssi_recipient_for_medicaid" in categories
+        ) & _ssi_coverage_without_spenddown(person, period, parameters)
         otherwise_eligible = (
             (add(person, year, without_spenddown) > 0) | ssi_recipient_without_spenddown
         ) & person("is_medicaid_immigration_status_eligible", year)
@@ -68,3 +78,34 @@ class il_hbwd_eligible(Variable):
             & immigration_eligible
             & ~otherwise_eligible
         )
+
+
+def _ssi_coverage_without_spenddown(person, period, parameters):
+    # Reported SSI is a monthly flag. Its December value does not establish
+    # receipt in other months. Keep explicit annual category overrides.
+    year = period.this_year
+    receives_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+    recipient = receives_ssi & meets_209b_ssi_recipient_criteria(
+        person, year, parameters
+    )
+    recipient = _with_override(
+        person, year, "is_209b_ssi_recipient_for_medicaid", recipient
+    )
+    recipient = _with_override(person, year, "is_ssi_recipient_for_medicaid", recipient)
+    monthly_income = person(
+        "medicaid_optional_senior_or_disabled_countable_income_monthly", period
+    )
+    income_eligible = meets_optional_income_limit(
+        person, year, parameters, monthly_income * MONTHS_IN_YEAR
+    )
+    return recipient & _with_override(
+        person, year, "is_optional_senior_or_disabled_income_eligible", income_eligible
+    )
+
+
+def _with_override(person, year, name, calculated):
+    supplied = annual_input(person, year, name)
+    if supplied is None:
+        return calculated
+    entered = _entered(person, name, year)
+    return supplied if entered is None else where(entered, supplied, calculated)
