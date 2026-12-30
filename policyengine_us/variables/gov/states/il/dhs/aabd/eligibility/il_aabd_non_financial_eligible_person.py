@@ -45,6 +45,22 @@ class il_aabd_non_financial_eligible_person(Variable):
         return _eligible_before_custody(person, period)
 
     def formula_1988_05_13(person, period, parameters):
-        return _eligible_before_custody(person, period) & ~person(
+        eligible = _eligible_before_custody(person, period) & ~person(
             "il_aabd_incarcerated_full_month", period
         )
+        status = person.spm_unit("il_aabd_institutional_status", period)
+        code = status.possible_values
+        confirmed = person("il_aabd_institutional_resident", period)
+        # A public placement alone does not establish duration. For the
+        # other cash exclusions a sole member identifies the resident.
+        identified = confirmed | (person.spm_unit.nb_persons() == 1)
+        excluded = ((status == code.A) & confirmed) | (
+            identified
+            & (
+                (status == code.C)
+                | (status == code.G)
+                | (status == code.H)
+                | (status == code.I)
+            )
+        )
+        return eligible & ~excluded

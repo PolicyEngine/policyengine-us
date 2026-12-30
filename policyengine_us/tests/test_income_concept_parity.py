@@ -575,7 +575,19 @@ RULED_READS = {
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
-    "mo_ssp": {"social_security", "ssi", "total_unemployment_compensation"},
+    "mo_ssp": {
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "social_security",
+        "ssi",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+        "total_unemployment_compensation",
+    },
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
@@ -659,6 +671,8 @@ RULED_READS = {
 # ma_state_supplement reads a couple's SSI earned and unearned income, the
 # support they pay, their student exclusions and the deemed amounts through
 # SSI's helpers, to test whether income uses up the payment standard.
+# mo_ssp reads each month of is_receiving_unemployment_compensation, to find the
+# months in which unemployment pay counts.
 # The scan cannot see which variables these reads reach, so a formula that
 # starts to read by a computed name needs a reading first.
 # ne_aabd loops over its own list of earnings and SSI's unearned income sources
@@ -686,6 +700,7 @@ READS_BY_COMPUTED_NAME = {
     # has_input_for_period takes as an argument.
     "me_tanf",
     "ne_aabd",
+    "mo_ssp",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",
