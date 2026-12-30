@@ -13,6 +13,7 @@ class il_hbwd_premium(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://www.dhs.state.il.us/page.aspx?item=37299",
         "https://hfs.illinois.gov/medicalprograms/hbwd/premiums.html",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
     )
@@ -23,7 +24,11 @@ class il_hbwd_premium(Variable):
             return person.filled_array(0)
         p = parameters(period).gov.states.il.hfs.hbwd.premium
         earned, _ = yearly_countable_income(person, period, parameters, senior=False)
-        unearned = person("il_hbwd_countable_unearned_income", period)
+        # IDHS PM 06-24-07 counts each worker's SSI payment for that
+        # month's premium only. It stays outside the eligibility budget.
+        unearned = person("il_hbwd_countable_unearned_income", period) + max_(
+            person("ssi", period), 0
+        )
 
         # Each axis includes the lower endpoint. Retain annual cents for
         # earnings so a fractional monthly share stays below the next band.

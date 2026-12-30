@@ -286,6 +286,70 @@
     il_hbwd_premium: [0, 119, 0, 356]
     # $250.99 → 0-250 band; $5,000.99 → 4751-5000 band (IDHS PM 15-04-03 drops cents).
 
+- name: Illinois includes SSI when a worker moves into the $56 premium cell.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 45
+    is_disabled: true
+    is_medicare_eligible: true
+    meets_ssi_disability_criteria: true
+    employment_income: 12_720
+    social_security_disability: 6_000
+  output:
+    # SSI is $994 - ($500 - $20) - ($1,060 - $65) / 2.
+    ssi: {2026-01: 16.50}
+    il_hbwd_eligible: {2026-01: true}
+    il_hbwd_countable_unearned_income: {2026-01: 500}
+    # $751–1,000 of countable earnings and $516.50 of unearned income.
+    il_hbwd_premium: 672
+
+- name: An Illinois worker over the ordinary Medicaid limit pays a premium based on both SSDI and SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 45
+    is_disabled: true
+    is_medicare_eligible: true
+    meets_ssi_disability_criteria: true
+    employment_income: 16_560
+    social_security_disability: 2_400
+  output:
+    # SSI is $994 - ($200 - $20) - ($1,380 - $65) / 2.
+    ssi: {2026-01: 156.50}
+    il_hbwd_eligible: {2026-01: true}
+    il_hbwd_countable_unearned_income: {2026-01: 200}
+    # $1,001–1,250 of countable earnings and $356.50 of unearned income.
+    il_hbwd_premium: 528
+
+- name: Illinois counts only the SSI received in the premium month, with $251 starting the next band.
+  period: 2026
+  input:
+    state_code: IL
+    il_hbwd_eligible: {2026-01: true, 2026-02: true, 2026-03: true}
+    il_hbwd_countable_earned_income: {2026-01: 1_100, 2026-02: 1_100, 2026-03: 1_100}
+    social_security_disability: 2_400
+    ssi: {2026-01: 50.99, 2026-02: 51, 2026-03: 0}
+  output:
+    il_hbwd_countable_unearned_income: {2026-01: 200, 2026-02: 200, 2026-03: 200}
+    il_hbwd_premium: {2026-01: 25, 2026-02: 44, 2026-03: 25}
+
+- name: Illinois charges no buy-in premium when SSI provides Medicaid without a spenddown.
+  period: 2026
+  input:
+    state_code: IL
+    age: 40
+    is_disabled: true
+    is_medicare_eligible: true
+    employment_income: 18_000
+    ssi: {2026-01: 286.50}
+    # Supply the no-spenddown eligibility decision to isolate billing.
+    il_hbwd_eligible: {2026-01: false}
+  output:
+    il_hbwd_premium: {2026-01: 0}
+
 - name: Case 14, HFS 3792 Example 1, $900 from work and $1,000 from Social Security.
   period: 2026-01
   absolute_error_margin: 0.01
