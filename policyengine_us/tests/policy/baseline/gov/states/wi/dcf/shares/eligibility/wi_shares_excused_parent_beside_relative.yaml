@@ -1,0 +1,290 @@
+# Wisconsin Shares Handbook §5.2 and DCF 201.039(4)(a).
+- name: Only parent beside a working sister
+  period: 2026-06
+  input: &home
+    people: &people
+      worker: &sister
+        person_id: {2026: 1}
+        parent_1_id: {2026: 90}
+        age: {2026: 38}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      parent: &parent
+        person_id: {2026: 2}
+        parent_1_id: {2026: 90}
+        age: {2026: 32}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      child: &child
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+    tax_units:
+      return: &three {members: [worker, parent, child]}
+    marital_units: &single
+      worker_unit: {members: [worker]}
+      parent_unit: {members: [parent]}
+      child_unit: {members: [child]}
+    spm_units:
+      family: *three
+    households:
+      house: &house
+        <<: *three
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # Shared parent 90 identifies siblings. No other parent, so no exemption or aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Sister names the shared parent second
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker:
+        person_id: {2026: 1}
+        parent_2_id: {2026: 90}
+        age: {2026: 38}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+  output:
+    # Either slot establishes the same sibling link, so no exemption or aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Only parent beside a working adult son
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      worker: &son
+        <<: *sister
+        age: {2026: 25}
+        parent_1_id: {2026: 2}
+      parent: &older
+        person_id: {2026: 2}
+        age: {2026: 44}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      child: *child
+  output:
+    # Both children name parent 2. The son cannot supply a second parent, so $0.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Adults name different parents
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *sister, parent_1_id: {2026: 91}}
+  output:
+    # Presumed couple. $36,000 / $27,320 is 131.8% FPL.
+    # $12,000 / 12 - $1.39 x 152 = $788.72.
+    wi_shares_activity_eligible: true
+    wi_shares: 788.7200
+
+- name: Neither adult supplies parent links
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      worker:
+        person_id: {2026: 1}
+        age: {2026: 38}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      parent: {<<: *older, age: {2026: 32}}
+      child: *child
+  output:
+    # Presumed couple at 131.8% FPL. $1,000 - $1.39 x 152 = $788.72.
+    wi_shares_activity_eligible: true
+    wi_shares: 788.7200
+
+- name: Child names a working father filing separately
+  period: 2026-06
+  input:
+    people:
+      <<: *people
+      child: {<<: *child, parent_2_id: {2026: 4}}
+      father:
+        person_id: {2026: 4}
+        age: {2026: 35}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+    tax_units:
+      first: *three
+      second: &father {members: [father]}
+    marital_units:
+      <<: *single
+      father_unit: *father
+    spm_units:
+      family: {members: [worker, parent, child, father]}
+    households:
+      house: {<<: *house, members: [worker, parent, child, father]}
+  output:
+    # Parent 4 qualifies the other parent. $72,000 exceeds 200% of $33,000.
+    wi_shares_activity_eligible: true
+    wi_shares: 0.0000
+
+- name: Married parents name different parents of their own
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      worker: &head
+        <<: *sister
+        age: {2026: 35}
+        parent_1_id: {2026: 91}
+        tax_unit_role_input: {2026: HEAD}
+        employment_income: {2026: 48_000}
+      parent: &spouse
+        <<: *parent
+        age: {2026: 34}
+        parent_1_id: {2026: 92}
+        tax_unit_role_input: {2026: SPOUSE}
+      child: &dependent
+        person_id: {2026: 3}
+        age: {2026: 2}
+        tax_unit_role_input: {2026: DEPENDENT}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+    marital_units:
+      couple: {members: [worker, parent]}
+      minor: {members: [child]}
+  output:
+    # Working spouse, $48,000 / $27,320 = 175.7% FPL.
+    # $12,000 / 12 - $1.97 x 152 = $700.56.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: No self-care limitation beside a sister
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        person_id: {2026: 2}
+        parent_1_id: {2026: 90}
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 0}
+  output:
+    # No activity and no medical exemption, so $0.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Working sister before the August 2019 amendment
+  period: 2019-07
+  input: &earlier
+    people:
+      worker:
+        person_id: {2019: 1}
+        parent_1_id: {2019: 90}
+        age: {2019: 38}
+        employment_income: {2019: 36_000}
+        weekly_hours_worked_before_lsr: {2019: 40}
+      parent:
+        person_id: {2019: 2}
+        parent_1_id: {2019: 90}
+        age: {2019: 32}
+        is_incapable_of_self_care: {2019: true}
+        weekly_hours_worked_before_lsr: {2019: 0}
+      child:
+        person_id: {2019: 3}
+        parent_1_id: {2019: 2}
+        age: {2019: 2}
+        childcare_hours_per_week: {2019: 36}
+        pre_subsidy_childcare_expenses: {2019: 12_000}
+    tax_units:
+      return: *three
+    marital_units: *single
+    spm_units:
+      family: *three
+    households:
+      house:
+        <<: *three
+        state_code: {2019: WI}
+        county_str: {2019: ADAMS_COUNTY_WI}
+  output:
+    # The exemption does not apply yet and the parent has no activity.
+    wi_shares_activity_eligible: false
+
+- name: Working sister in the first month of the amendment
+  period: 2019-08
+  input: *earlier
+  output:
+    # The exemption now requires another parent. The sister cannot qualify.
+    wi_shares_activity_eligible: false
+
+- name: Sister, son and married couple in separate households
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: *sister
+      parent: *parent
+      child: *child
+      son: &son11 {<<: *son, person_id: {2026: 11}, parent_1_id: {2026: 12}}
+      older: &older12 {<<: *older, person_id: {2026: 12}}
+      minor: &minor13 {<<: *child, person_id: {2026: 13}, parent_1_id: {2026: 12}}
+      head: &head21 {<<: *head, person_id: {2026: 21}}
+      spouse: &spouse22 {<<: *spouse, person_id: {2026: 22}}
+      dependent: &dependent23 {<<: *dependent, person_id: {2026: 23}}
+    tax_units: &groups
+      siblings: *three
+      generations: &generations {members: [son, older, minor]}
+      married: &married {members: [head, spouse, dependent]}
+    marital_units: &marriages
+      <<: *single
+      son_unit: {members: [son]}
+      older_unit: {members: [older]}
+      minor_unit: {members: [minor]}
+      couple: {members: [head, spouse]}
+      dependent_unit: {members: [dependent]}
+    spm_units: *groups
+    households:
+      siblings: *house
+      generations: &son_house {<<: *house, members: [son, older, minor]}
+      married: &married_house {<<: *house, members: [head, spouse, dependent]}
+  output:
+    # Neither relative qualifies. Only the couple gets $1,000 - $1.97 x 152.
+    wi_shares_activity_eligible: [false, false, true]
+    wi_shares: [0.0000, 0.0000, 700.5600]
+
+- name: Married couple, son and sister in reverse household order
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: *head21
+      spouse: *spouse22
+      dependent: *dependent23
+      son: *son11
+      older: *older12
+      minor: *minor13
+      worker: *sister
+      parent: *parent
+      child: *child
+    tax_units: &reverse
+      married: *married
+      generations: *generations
+      siblings: *three
+    marital_units: *marriages
+    spm_units: *reverse
+    households:
+      married: *married_house
+      generations: *son_house
+      siblings: *house
+  output:
+    # $1,000 - $1.97 x 152 for the couple, then $0 for each only parent.
+    wi_shares_activity_eligible: [true, false, false]
+    wi_shares: [700.5600, 0.0000, 0.0000]

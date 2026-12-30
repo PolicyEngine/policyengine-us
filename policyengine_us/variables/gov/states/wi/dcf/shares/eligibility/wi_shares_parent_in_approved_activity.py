@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
 )
 
 
@@ -9,7 +10,8 @@ def _other_parent_active(person, period, active):
 
     The other parent is the husband or wife on the same return, or somebody
     whom an eligible child names as a parent beside this person. Another adult
-    at home, such as a grandparent, is not one.
+    at home, such as the person's own parent, brother, sister or grown child,
+    does not count as the other parent.
     """
     year = period.this_year
     filer = person("is_tax_unit_head_or_spouse", year)
@@ -22,6 +24,17 @@ def _other_parent_active(person, period, active):
     returns = person.tax_unit.reference_entity.members_entity_id
     for parent in (first, second):
         beside &= ~((parent >= 0) & (returns[parent] == returns) & active_filer[parent])
+    # A grown child names this person. Siblings name a common parent,
+    # who may live elsewhere and appear in either parent slot.
+    row = np.arange(person.count)
+    ids = (person("parent_1_id", year), person("parent_2_id", year))
+    for member in group_member_indices(person.tax_unit):
+        relative = (first[member] == row) | (second[member] == row)
+        for own in ids:
+            for theirs in ids:
+                relative |= (own != 0) & (own == theirs[member])
+        worker = (member >= 0) & (member != row) & active_filer[member]
+        beside &= ~(worker & relative)
     for own, other in ((first, second), (second, first)):
         pair = child & (own >= 0) & (other >= 0)
         pair = pair & (units[own] == units) & (units[other] == units)
