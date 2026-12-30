@@ -1,0 +1,1 @@
+Fixed South Dakota TANF for full-time secondary pupils. In 2026, a parent and an 18-year-old with monthly attendance through May receive $2,820 for the year. With full-year attendance and the child dependency conditions met, the same family receives $6,990 even if the pupil earns $400 a month.

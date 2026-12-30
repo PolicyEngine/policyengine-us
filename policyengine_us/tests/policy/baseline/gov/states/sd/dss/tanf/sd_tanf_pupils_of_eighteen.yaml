@@ -1,0 +1,171 @@
+# ARSD 67:10:01:01(5), 67:10:03:03(5)-(6), 67:10:03:05 and 67:10:05:03.
+- name: Monthly full-time secondary attendance qualifies an 18-year-old through May
+  period: 2026
+  input:
+    people:
+      parent: &parent {age: 35, person_id: 10}
+      pupil: &graduate
+        age: 18
+        person_id: 11
+        parent_1_id: 10
+        parent_2_id: 99
+        sd_tanf_school_attendance: &spring
+          2026-01: FULL_TIME_SECONDARY
+          2026-02: FULL_TIME_SECONDARY
+          2026-03: FULL_TIME_SECONDARY
+          2026-04: FULL_TIME_SECONDARY
+          2026-05: FULL_TIME_SECONDARY
+    households: &home
+      home: {members: [parent, pupil], state_code: SD}
+  output:
+    # 5 x $564 = $2,820. No dependent child remains in June.
+    sd_tanf: {2026-05: 564, 2026-06: 0, 2026: 2_820}
+
+- name: Twelve monthly entries qualify an 18-year-old for the year
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil:
+        <<: *graduate
+        sd_tanf_school_attendance: &year
+          <<: *spring
+          2026-06: FULL_TIME_SECONDARY
+          2026-07: FULL_TIME_SECONDARY
+          2026-08: FULL_TIME_SECONDARY
+          2026-09: FULL_TIME_SECONDARY
+          2026-10: FULL_TIME_SECONDARY
+          2026-11: FULL_TIME_SECONDARY
+          2026-12: FULL_TIME_SECONDARY
+    households: *home
+  output:
+    # 6 x $564 + 6 x $601 = $6,990.
+    sd_tanf: 6_990
+
+- name: After May the parent and younger brother share the home with the graduate
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: *graduate
+      brother: {age: 8, person_id: 12, parent_1_id: 10, parent_2_id: 99}
+    spm_units:
+      family: {members: [parent, pupil, brother]}
+    households:
+      home: {members: [parent, pupil, brother], state_code: SD}
+  output:
+    # 5 x $631 + $389 + 6 x $414 = $6,028.
+    sd_tanf: {2026-05: 631, 2026-06: 389, 2026: 6_028}
+
+- name: Annual full-time secondary attendance exempts a dependent pupil's wages at 18
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: &worker
+        age: 18
+        person_id: 11
+        parent_1_id: 10
+        parent_2_id: 99
+        sd_tanf_secondary_attendance: FULL_TIME
+        tanf_gross_earned_income: &wages
+          2026-01: 400
+          2026-02: 400
+          2026-03: 400
+          2026-04: 400
+          2026-05: 400
+          2026-06: 400
+          2026-07: 400
+          2026-08: 400
+          2026-09: 400
+          2026-10: 400
+          2026-11: 400
+          2026-12: 400
+        sd_tanf_meets_child_dependency_conditions: &dependent
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households: *home
+  output:
+    # Exempt wages leave 6 x $564 + 6 x $601 = $6,990.
+    sd_tanf: 6_990
+
+- name: General full-time and secondary school entries also exempt wages at 18
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil:
+        age: 18
+        person_id: 11
+        parent_1_id: 10
+        parent_2_id: 99
+        is_full_time_student: true
+        is_in_secondary_school: true
+        tanf_gross_earned_income: *wages
+        sd_tanf_meets_child_dependency_conditions: *dependent
+    households: *home
+  output:
+    # Exempt wages leave 6 x $564 + 6 x $601 = $6,990.
+    sd_tanf: 6_990
+
+- name: Full-time secondary attendance meets the half-time wage test at 17
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: {<<: *worker, age: 17}
+    households: *home
+  output:
+    # Exempt wages leave 6 x $564 + 6 x $601 = $6,990.
+    sd_tanf: 6_990
+
+- name: Annual attendance alone cannot establish the dependency conditions for wages
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil:
+        age: 18
+        person_id: 11
+        parent_1_id: 10
+        parent_2_id: 99
+        sd_tanf_secondary_attendance: FULL_TIME
+        tanf_gross_earned_income: *wages
+    households: *home
+  output:
+    # ($400 - $90) x 0.80 = $248. 6 x ($564 + $601) - 12 x $248 = $4,014.
+    sd_tanf: 4_014
+
+- name: A second family's annual denial overrides only that pupil's monthly entries
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: *graduate
+      other_parent: {age: 35, person_id: 20}
+      other_pupil:
+        age: 18
+        person_id: 21
+        parent_1_id: 20
+        parent_2_id: 98
+        sd_tanf_secondary_attendance: NOT_FULL_TIME
+        sd_tanf_school_attendance: *year
+    spm_units:
+      first: {members: [parent, pupil]}
+      second: {members: [other_parent, other_pupil]}
+    households:
+      first: {members: [parent, pupil], state_code: SD}
+      second: {members: [other_parent, other_pupil], state_code: SD}
+  output:
+    # First family gets 5 x $564 = $2,820. Second has no qualifying month.
+    sd_tanf: [2_820, 0]

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.sd.dss.tanf.eligibility.sd_tanf_school_attendance import (
     SDTANFSchoolAttendance,
 )
+from policyengine_us.variables.gov.states.sd.dss.tanf.sd_tanf_dependent_child import (
+    is_full_time_secondary,
+)
 
 
 def earned_income_after_disregard(person, period, parameters):
@@ -32,7 +35,9 @@ class sd_tanf_countable_earned_income_person(Variable):
     def formula_2009_12_21(person, period, parameters):
         age = person("age_in_month", period)
         attendance = person("sd_tanf_school_attendance", period)
-        full_time_secondary = attendance == SDTANFSchoolAttendance.FULL_TIME_SECONDARY
+        full_time_secondary = is_full_time_secondary(
+            person, period, attendance, for_earnings=True
+        )
         at_least_half_time = attendance != SDTANFSchoolAttendance.BELOW_HALF_TIME
         student_of_eligible_age = ((age < 18) & at_least_half_time) | (
             (age < 19) & full_time_secondary
