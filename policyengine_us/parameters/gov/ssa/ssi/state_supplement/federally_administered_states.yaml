@@ -1,0 +1,10 @@
+description: The Social Security Administration administers optional Supplemental Security Income payments for some or all recipients in these jurisdictions.
+values:
+  2026-01-01: [CA, DC, DE, HI, IA, MI, MT, NJ, NV, PA, RI, VT]
+metadata:
+  unit: list
+  period: month
+  label: SSI jurisdictions with federally administered optional supplements
+  reference:
+    - title: POMS SI 01415.058 A - Federally administered optional supplementary payment programs for January 2026
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415058

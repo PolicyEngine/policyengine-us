@@ -20,4 +20,17 @@ class ssi_if_takes_up(Variable):
         # Apply floor: SSI cannot be negative. Under spousal deeming,
         # uncapped_ssi already applies 20 CFR 416.1163(e)(2), which also keeps
         # the benefit at or below the individual Federal benefit rate.
-        return max_(0, person("uncapped_ssi", period))
+        payment = max_(0, person("uncapped_ssi", period))
+        ssi = parameters.gov.ssa.ssi
+        states = ssi.state_supplement.federally_administered_states(period.start)
+        if states is None:
+            return payment
+
+        # SI 02001.005 A.2 and B.2 apply to each member's combined check.
+        # NOTE: Supplements can depend on SSI itself. Keep the existing
+        # payment where SSA may also pay a supplement, to avoid applying
+        # the minimum twice or introducing a circular dependency.
+        state = person.household("state_code_str", period.this_year)
+        federal_only = ~np.isin(state, states)
+        minimum = ssi.minimum_payment(period.start)
+        return where(federal_only & (payment > 0), max_(payment, minimum), payment)

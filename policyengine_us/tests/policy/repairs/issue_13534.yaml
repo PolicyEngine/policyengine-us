@@ -1,0 +1,98 @@
+- name: Each positive federal payment below one dollar rises to one dollar.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      zero:
+        uncapped_ssi: 0
+      penny:
+        uncapped_ssi: 0.01
+      below:
+        uncapped_ssi: 0.99
+      limit:
+        uncapped_ssi: 1
+      above:
+        uncapped_ssi: 1.01
+      supplemented:
+        uncapped_ssi: 0.99
+    households:
+      ohio:
+        members: [zero, penny, below, limit, above]
+        state_code: OH
+      california:
+        members: [supplemented]
+        state_code: CA
+  output:
+    # SI 02001.005 A.2 applies to the combined check. Preserve the
+    # federal component where SSA may also administer a supplement.
+    ssi_if_takes_up: [0, 1, 1, 1, 1.01, 0.99]
+
+- name: Each eligible spouse receives the minimum after the couple rate is divided.
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 65
+        ssi_countable_income_monthly: 745
+      second:
+        age: 65
+        ssi_countable_income_monthly: 745
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      joint:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: OH
+  output:
+    # SI 02001.005 B.2 applies separately to each $1,491 / 2 - $745.
+    uncapped_ssi: [0.5, 0.5]
+    ssi: [1, 1]
+
+- name: Ohio counts the minimum SSI payment in the residential supplement.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    oh_rss_medicaid_eligible: true
+    employment_income:
+      2026: 24_875
+  output:
+    # ($24,875 / 12 - $85) / 2 = $993.958333. SSI rises from
+    # $994 - $993.958333 to $1. RSS = $1,800 - $993.958333 - $1.
+    uncapped_ssi: 0.041667
+    ssi: 1
+    oh_rss: 805.041667
+
+- name: Ohio counts an exact one dollar SSI entitlement once.
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    oh_rss_medicaid_eligible: true
+    employment_income:
+      2026: 24_852
+  output:
+    # ($24,852 / 12 - $85) / 2 = $993. RSS = $1,800 - $993 - $1.
+    ssi: 1
+    oh_rss: 806
+
+- name: Ohio counts no SSI at the federal income limit.
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    oh_rss_medicaid_eligible: true
+    employment_income:
+      2026: 24_876
+  output:
+    # ($24,876 / 12 - $85) / 2 = $994. RSS = $1,800 - $994.
+    ssi: 0
+    oh_rss: 806

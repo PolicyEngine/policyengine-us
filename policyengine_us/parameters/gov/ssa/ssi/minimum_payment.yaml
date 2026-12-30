@@ -1,0 +1,13 @@
+description: The Social Security Administration pays at least this monthly amount to each recipient with a positive Supplemental Security Income payment.
+values:
+  # First verified edition of SI 02001.005 used here.
+  2023-09-08: 1
+metadata:
+  unit: currency-USD
+  period: month
+  label: SSI minimum monthly benefit per recipient
+  reference:
+    - title: POMS SI 02001.005 A.2 and B.2 - Minimum benefit for each recipient
+      href: https://secure.ssa.gov/poms.nsf/lnx/0502001005
+    - title: 20 CFR 416.503 - Minimum monthly benefit amount
+      href: https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-sec416-502.pdf
