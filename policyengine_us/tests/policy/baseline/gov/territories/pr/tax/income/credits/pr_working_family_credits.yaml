@@ -1039,3 +1039,121 @@
   output:
     # 15% x ($8,000 - $3,000) = $750. The $4,000 of rent isn't earned.
     ctc_phase_in_relevant_earnings: 750
+
+- name: A federal employee keeps the refund before a family that enters gross income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      federal_parent: {age: 40, employment_income: 20_000, taxable_interest_income: 5}
+      federal_child_1: {age: 9}
+      federal_child_2: {age: 8}
+      other_parent: {age: 40, employment_income: 12_000, irs_gross_income: 12_000}
+      other_child: {age: 8}
+    tax_units:
+      federal: {members: [federal_parent, federal_child_1, federal_child_2], puerto_rico_income: 5}
+      other: {members: [other_parent, other_child]}
+    households:
+      federal: {members: [federal_parent, federal_child_1, federal_child_2], state_code: PR}
+      other: {members: [other_parent, other_child], state_code: PR}
+  output:
+    # Federal employee: the $5 of interest is exempt and the pay isn't, so
+    # 15% x ($20,000 - $2,500) = $2,625, above payroll tax of 7.65% x $20,000 = $1,530.
+    # Other family: exempt local pay, so payroll tax of 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [2_625, 0]
+    refundable_ctc: [2_625, 918]
+
+- name: A federal employee keeps the refund after a family that enters gross income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_parent: {age: 40, employment_income: 12_000, irs_gross_income: 12_000}
+      other_child: {age: 8}
+      federal_parent: {age: 40, employment_income: 20_000, taxable_interest_income: 5}
+      federal_child_1: {age: 9}
+      federal_child_2: {age: 8}
+    tax_units:
+      other: {members: [other_parent, other_child]}
+      federal: {members: [federal_parent, federal_child_1, federal_child_2], puerto_rico_income: 5}
+    households:
+      other: {members: [other_parent, other_child], state_code: PR}
+      federal: {members: [federal_parent, federal_child_1, federal_child_2], state_code: PR}
+  output:
+    # Federal employee: the $5 of interest is exempt and the pay isn't, so
+    # 15% x ($20,000 - $2,500) = $2,625, above payroll tax of 7.65% x $20,000 = $1,530.
+    # Other family: exempt local pay, so payroll tax of 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [0, 2_625]
+    refundable_ctc: [918, 2_625]
+
+- name: Pay counts in full when only one spouse enters gross income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 12_000, taxable_interest_income: 5, irs_gross_income: 12_005}
+      spouse: {age: 40, employment_income: 8_000}
+      child_1: {age: 9}
+      child_2: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child_1, child_2], puerto_rico_income: 5}
+    households:
+      home: {members: [head, spouse, child_1, child_2], state_code: PR}
+  output:
+    # Gross income is $12,005 + $8,000 = $20,005. Without the $5 of exempt interest
+    # it covers all pay: 15% x ($20,000 - $2,500) = $2,625.
+    ctc_phase_in_relevant_earnings: 2_625
+    refundable_ctc: 2_625
+
+- name: Exempt rent lowers taxable pay only above its own amount beside entered gross income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at: {age: 40, employment_income: 20_000, rental_income: 10_000}
+      child_at: {age: 8}
+      other_parent: {age: 40, employment_income: 12_000, irs_gross_income: 12_000}
+      other_child: {age: 8}
+      parent_above: {age: 40, employment_income: 20_000, rental_income: 10_000}
+      child_above: {age: 8}
+    tax_units:
+      at: {members: [parent_at, child_at], puerto_rico_income: 10_000}
+      other: {members: [other_parent, other_child]}
+      above: {members: [parent_above, child_above], puerto_rico_income: 10_005}
+    households:
+      at: {members: [parent_at, child_at], state_code: PR}
+      other: {members: [other_parent, other_child], state_code: PR}
+      above: {members: [parent_above, child_above], state_code: PR}
+  output:
+    # $30,000 - $10,000 covers all pay: 15% x ($20,000 - $2,500) = $2,625.
+    # $30,000 - $10,005 leaves $19,995: 15% x ($19,995 - $2,500) = $2,624.25.
+    ctc_phase_in_relevant_earnings: [2_625, 0, 2_624.25]
+
+- name: Entered gross income keeps exempt rent apart from pay in 2014
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_before: {age: 40, employment_income: 20_000}
+      child_before: {age: 8}
+      parent_at: {age: 40, employment_income: 8_000, irs_gross_income: 12_000}
+      child_at: {age: 8}
+      parent_above: {age: 40, employment_income: 8_000, irs_gross_income: 12_000}
+      child_above: {age: 8}
+      parent_after: {age: 40, employment_income: 20_000}
+      child_after: {age: 8}
+    tax_units:
+      before: {members: [parent_before, child_before], puerto_rico_income: 5}
+      at: {members: [parent_at, child_at], puerto_rico_income: 4_000}
+      above: {members: [parent_above, child_above], puerto_rico_income: 4_005}
+      after: {members: [parent_after, child_after], puerto_rico_income: 5}
+    households:
+      before: {members: [parent_before, child_before], state_code: PR}
+      at: {members: [parent_at, child_at], state_code: PR}
+      above: {members: [parent_above, child_above], state_code: PR}
+      after: {members: [parent_after, child_after], state_code: PR}
+  output:
+    # $5 of exempt pay and no gross income entered: 15% x ($19,995 - $3,000) = $2,549.25.
+    # $4,000 of exempt rent: $12,000 - $4,000 covers all pay, 15% x ($8,000 - $3,000) = $750.
+    # $4,005 exempt: $12,000 - $4,005 = $7,995, 15% x ($7,995 - $3,000) = $749.25.
+    ctc_phase_in_relevant_earnings: [2_549.25, 750, 749.25, 2_549.25]

@@ -8,7 +8,8 @@ class pr_refundable_ctc(Variable):
     documentation = (
         "Positive Puerto Rico income identifies the exempt amount under section "
         "933. Otherwise, assume local wages for the payroll alternative because "
-        "the model taxes all wages federally when the source is omitted."
+        "the model taxes all wages federally when the source is omitted. "
+        "Entered taxable earnings that cover all pay mean there are no local wages."
     )
     unit = USD
     definition_period = YEAR
@@ -50,10 +51,15 @@ class pr_refundable_ctc(Variable):
         # Line 16a subtracts credit used against federal tax. Without a source
         # entry the model taxes even section 933 wages, so follow Form 1040-SS
         # Part II, which has no federal tax offset, for those tax units.
+        taxed = tax_unit("puerto_rico_income", period) > 0
+        if has_input_for_period(tax_unit.simulation, "actc_earned_income", period):
+            # An entered line 18a that covers all pay leaves none exempt. Filers
+            # may round it to whole dollars.
+            line_18a = tax_unit("actc_earned_income", period)
+            pay = np.floor(tax_unit("eitc_earned_income", period))
+            taxed = taxed | ((line_18a > 0) & (line_18a >= pay))
         unused = max_(0, ctc - tax_unit("ctc_limiting_tax_liability", period))
-        limit = where(
-            tax_unit("puerto_rico_income", period) > 0, min_(maximum, unused), maximum
-        )
+        limit = where(taxed, min_(maximum, unused), maximum)
         payroll = where(eligible, min_(reduced_ss_tax, limit), 0)
 
         # Lines 26 and 27

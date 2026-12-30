@@ -506,3 +506,60 @@
         state_code: PR
   output:
     pr_refundable_ctc: [1_920, 1_700]  # min(3,400, 4,000 - (50,000 - 29,200) × 10%) and min(2,000, 1 × 1,700)
+
+- name: Federal tax uses up part of the credit when entered taxable earnings cover all pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      federal_head: {age: 40, employment_income: 40_000}
+      federal_spouse: {age: 40}
+      federal_child: {age: 8}
+      rounded_head: {age: 40, employment_income: 40_000.40}
+      rounded_spouse: {age: 40}
+      rounded_child: {age: 8}
+      mixed_parent: {age: 40, employment_income: 45_000}
+      mixed_child_1: {age: 9}
+      mixed_child_2: {age: 8}
+      local_parent: {age: 40, employment_income: 45_000}
+      local_child_1: {age: 9}
+      local_child_2: {age: 8}
+    tax_units:
+      federal: {members: [federal_head, federal_spouse, federal_child], actc_earned_income: 40_000}
+      rounded: {members: [rounded_head, rounded_spouse, rounded_child], actc_earned_income: 40_000}
+      mixed: {members: [mixed_parent, mixed_child_1, mixed_child_2], actc_earned_income: 5_000}
+      local: {members: [local_parent, local_child_1, local_child_2]}
+    households:
+      federal: {members: [federal_head, federal_spouse, federal_child], state_code: PR}
+      rounded: {members: [rounded_head, rounded_spouse, rounded_child], state_code: PR}
+      mixed: {members: [mixed_parent, mixed_child_1, mixed_child_2], state_code: PR}
+      local: {members: [local_parent, local_child_1, local_child_2], state_code: PR}
+  output:
+    # Federal pay only: $2,200 less federal tax of 10% x ($40,000 - $31,500) = $850.
+    # The same with $40,000.40, entered in whole dollars: $2,200 less 10% x $8,500.40 = $850.04.
+    # $5,000 of federal pay and $40,000 of local pay owe no federal tax. Payroll tax of
+    # 7.65% x $45,000 = $3,442.50 stops at 2 x $1,700.
+    # Local pay owes no federal tax either: $3,442.50 stops at 2 x $1,700.
+    pr_refundable_ctc: [1_350, 1_349.96, 3_400, 3_400]
+
+- name: Federal tax counts after a family with local pay too
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      local_parent: {age: 40, employment_income: 45_000}
+      local_child_1: {age: 9}
+      local_child_2: {age: 8}
+      federal_head: {age: 40, employment_income: 40_000}
+      federal_spouse: {age: 40}
+      federal_child: {age: 8}
+    tax_units:
+      local: {members: [local_parent, local_child_1, local_child_2]}
+      federal: {members: [federal_head, federal_spouse, federal_child], actc_earned_income: 40_000}
+    households:
+      local: {members: [local_parent, local_child_1, local_child_2], state_code: PR}
+      federal: {members: [federal_head, federal_spouse, federal_child], state_code: PR}
+  output:
+    # Local pay owes no federal tax either: $3,442.50 stops at 2 x $1,700.
+    # Federal pay only: $2,200 less federal tax of 10% x ($40,000 - $31,500) = $850.
+    pr_refundable_ctc: [3_400, 1_350]
