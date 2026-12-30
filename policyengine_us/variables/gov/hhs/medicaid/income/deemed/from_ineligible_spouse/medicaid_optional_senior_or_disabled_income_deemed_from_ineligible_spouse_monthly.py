@@ -26,6 +26,8 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320150",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320400",
         "https://uscode.house.gov/us/usc/t42/s1396r-5/",
         "https://epm.azahcccs.gov/epmplus/Policy/Chapter_600_Income_Eligibility/611_How_to_Calculate_Income_Eligibility_for_SSIMAO/611A.htm",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-05/",
@@ -100,10 +102,11 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
             deeming_applies | (budgets_together & has_ineligible_spouse)
         ) & ~spouses_split_by_facility(person, period)
 
-        # Match the applicant budget in the optional pathway. The spouse
-        # allocation above still uses the spouse's cash income alone.
+        # The applicant's in-kind support counts in both budgets, so their
+        # difference adds no second general exclusion (POMS SI 01320.150
+        # B.1.a and SI 01320.400 B.1.e).
         individual_unearned = individual_unearned + person(
-            "ssi_in_kind_support_and_maintenance_monthly", period
+            "medicaid_senior_or_disabled_in_kind_support", period
         )
         alone_countable = (
             _apply_medicaid_optional_senior_or_disabled_exclusions(

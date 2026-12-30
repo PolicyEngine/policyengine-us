@@ -1,0 +1,178 @@
+description: States count Supplemental Security Income's in-kind support and maintenance as unearned income under Medicaid for aged, blind, or disabled people, if this is true.
+metadata:
+  unit: bool
+  period: year
+  label: Medicaid senior or disabled in-kind support and maintenance counted
+  breakdown:
+  - state_code
+  reference:
+    - title: 42 CFR 435.601 - Application of financial eligibility methodologies
+      href: https://www.ecfr.gov/current/title-42/section-435.601
+    - title: 7 AAC 40.320 - Income exclusions (Alaska)
+      href: https://www.law.cornell.edu/regulations/alaska/7-AAC-40.320
+    - title: 7 AAC 100.400 - Applicability of APA regulations (Alaska)
+      href: https://www.law.cornell.edu/regulations/alaska/7-AAC-100.400
+    - title: "Arkansas Medical Services Policy Manual E-432 #page 150-151"
+      href: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26-New.pdf#page=150
+    - title: 22 CCR 50509 - Income in kind (California)
+      href: https://www.law.cornell.edu/regulations/california/22-CCR-50509
+    - title: 10 CCR 2505-10 8.100.5 (Colorado)
+      href: https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100_v2
+    - title: Kansas MKEESM 6410 - Exempt income
+      href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/6000/6400-Exempt-Income.htm
+    - title: 130 CMR 520.015 - Noncountable income (Massachusetts)
+      href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-015
+    - title: COMAR 10.09.24.07 J(16) and (17) (Maryland)
+      href: https://dsd.maryland.gov/regulations/Pages/10.09.24.07.aspx
+    - title: "Michigan BEM 500 - Income overview #page 11,14"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/500.pdf#page=11
+    - title: Minnesota Eligibility Policy Manual 2.3.3.3.2.1 - MA-ABD countable income
+      href: https://hcopub.dhs.state.mn.us/epm/2_3_3_3_2_1.htm
+    - title: Missouri MHABD Manual 0805.015.30 - Unearned income
+      href: https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-30/
+    - title: N.D. Admin. Code 75-02-02.1-38.2(7) - Disregarded income (North Dakota)
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=80
+    - title: 477 NAC 22-004.04(B) - Contributions (Nebraska)
+      href: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-22-SS-004
+    - title: South Carolina MPPM 301.03
+      href: https://img1.scdhhs.gov/mppm/SCMPPM/Section_300.docx
+    - title: Vermont Health Benefits Eligibility and Enrollment Rule, Part 5, 29.13
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-5-Financial-Methodologies.pdf#page=49
+    - title: Wisconsin Medicaid Eligibility Handbook 15.5.1 - Income in-kind
+      href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/15/15.5.htm
+    - title: Wisconsin Medicaid Eligibility Handbook 15.4.6 - Gifts
+      href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/15/15.4.htm
+
+# 42 CFR 435.601(b) applies SSI's method, which counts this support, unless the
+# state's own rule leaves it out. The states with a comment have a rule we read;
+# the others keep SSI's method.
+# NOTE: A state with a medically needy pathway that leaves the support out must
+# also budget a couple together there. SSI's deemed amount, which other states
+# keep, takes the $20 exclusion from the support first.
+AK:
+  # 7 AAC 100.400(a)(18) applies 7 AAC 40.320(a)(4), which excludes the value of
+  # any support and maintenance furnished in kind.
+  2015-01-01: false
+AL:
+  2015-01-01: true
+AR:
+  # MS E-432 (7) counts in-kind support and maintenance at SSI's presumed value.
+  2015-01-01: true
+AZ:
+  2015-01-01: true
+CA:
+  # 22 CCR 50509 counts housing only when the entire item is provided.
+  # NOTE: The model uses SSI's value, not the amounts in 22 CCR 50511.
+  2015-01-01: true
+CO:
+  # 10 CCR 2505-10 8.100.5 counts support and maintenance in kind.
+  2015-01-01: true
+CT:
+  2015-01-01: true
+DC:
+  2015-01-01: true
+DE:
+  2015-01-01: true
+FL:
+  2015-01-01: true
+GA:
+  2015-01-01: true
+HI:
+  2015-01-01: true
+IA:
+  2015-01-01: true
+ID:
+  2015-01-01: true
+IL:
+  2015-01-01: true
+IN:
+  2015-01-01: true
+KS:
+  # MKEESM 6410 (70) exempts rent that a relative or friend outside the
+  # household pays to the landlord.
+  2015-01-01: false
+KY:
+  2015-01-01: true
+LA:
+  2015-01-01: true
+MA:
+  # 130 CMR 520.015(C) lists income-in-kind as noncountable.
+  2015-01-01: false
+MD:
+  # COMAR 10.09.24.07 J(16) and (17) exclude in-kind income and third-party
+  # payments for food or shelter.
+  2015-01-01: false
+ME:
+  2015-01-01: true
+MI:
+  # BEM 500 excludes any gain or benefit in a form other than money, shelter
+  # included, and bills a third party pays directly.
+  2015-01-01: false
+MN:
+  # EPM 2.3.3.3.2.1 lists in-kind benefits or payments among the items that are
+  # not income.
+  2015-01-01: false
+MO:
+  # MHABD Manual 0805.015.30 (14) leaves out contributions paid to a third party
+  # on the participant's behalf.
+  2015-01-01: false
+MS:
+  2015-01-01: true
+MT:
+  2015-01-01: true
+NC:
+  2015-01-01: true
+ND:
+  # N.D. Admin. Code 75-02-02.1-38.2(7) disregards in-kind income, except in
+  # lieu of wages.
+  2015-01-01: false
+NE:
+  # 477 NAC 22-004.04(B) counts in-kind assistance from a third party.
+  # NOTE: The model uses SSI's presumed maximum value; the rule names no cap.
+  2015-01-01: true
+NH:
+  2015-01-01: true
+NJ:
+  2015-01-01: true
+NM:
+  2015-01-01: true
+NV:
+  2015-01-01: true
+NY:
+  2015-01-01: true
+OH:
+  2015-01-01: true
+OK:
+  2015-01-01: true
+OR:
+  2015-01-01: true
+PA:
+  2015-01-01: true
+RI:
+  2015-01-01: true
+SC:
+  # MPPM 301.03 excludes in-kind support and maintenance.
+  2015-01-01: false
+SD:
+  2015-01-01: true
+TN:
+  2015-01-01: true
+TX:
+  2015-01-01: true
+UT:
+  2015-01-01: true
+VA:
+  2015-01-01: true
+VT:
+  # HBEE 29.13 excludes any in-kind assistance received from others.
+  2015-01-01: false
+WA:
+  2015-01-01: true
+WI:
+  # MEH 15.5.1 counts in-kind benefits only in return for a service or product,
+  # and 15.4.6 treats non-cash gifts as an asset.
+  2015-01-01: false
+WV:
+  2015-01-01: true
+WY:
+  2015-01-01: true

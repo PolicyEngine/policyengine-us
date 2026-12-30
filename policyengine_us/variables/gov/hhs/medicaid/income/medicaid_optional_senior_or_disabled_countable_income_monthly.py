@@ -66,7 +66,7 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             period,
             [
                 "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
-                "ssi_in_kind_support_and_maintenance_monthly",
+                "medicaid_senior_or_disabled_in_kind_support",
             ],
         )
 

@@ -26,7 +26,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
     label = "SSI countable income under the state's Medicaid income rules"
     unit = USD
     definition_period = MONTH
-    documentation = "SSI countable income for Medicaid's medically needy test. It equals ssi_countable_income_monthly, except that a state whose rules count the interest and dividends SSI excludes counts the person's own, and an eligible spouse's, here. A state whose deeming rule counts a parent's interest and dividends deems them to the child. A 209(b) state counts support payments in full, received or paid, unless its own rule names the exclusion. Virginia uses its own parental budget. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
+    documentation = "SSI countable income for Medicaid's medically needy test. It equals ssi_countable_income_monthly, except that a state whose rules count the interest and dividends SSI excludes counts the person's own, and an eligible spouse's, here. A state whose deeming rule counts a parent's interest and dividends deems them to the child. A state whose rules leave out in-kind support and maintenance doesn't count it. A 209(b) state counts support payments in full, received or paid, unless its own rule names the exclusion. Virginia uses its own parental budget. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.601",
         "https://www.ecfr.gov/current/title-42/section-435.602",
@@ -160,4 +160,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
             parameters,
             parent_deemed=parent_deemed,
             unearned_income=unearned_income,
+            in_kind_support=person(
+                "medicaid_senior_or_disabled_in_kind_support", period
+            ),
         )

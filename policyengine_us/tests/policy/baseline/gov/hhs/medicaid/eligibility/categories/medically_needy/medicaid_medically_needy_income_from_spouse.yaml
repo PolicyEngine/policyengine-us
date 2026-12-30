@@ -1,170 +1,139 @@
-- name: Illinois permits one exemption on a nonapplicant spouse's income while Connecticut and Minnesota count it in full.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      il_applicant: {age: 70}
-      il_spouse: {age: 50, taxable_pension_income: 3_000}
-      ct_applicant: {age: 70}
-      ct_spouse: {age: 50, taxable_pension_income: 3_000}
-      mn_applicant: {age: 70}
-      mn_spouse: {age: 50, taxable_pension_income: 3_000}
-    tax_units:
-      illinois: {members: [il_applicant, il_spouse]}
-      connecticut: {members: [ct_applicant, ct_spouse]}
-      minnesota: {members: [mn_applicant, mn_spouse]}
-    marital_units:
-      illinois: {members: [il_applicant, il_spouse]}
-      connecticut: {members: [ct_applicant, ct_spouse]}
-      minnesota: {members: [mn_applicant, mn_spouse]}
-    households:
-      illinois: {members: [il_applicant, il_spouse], state_code: IL}
-      connecticut: {members: [ct_applicant, ct_spouse], state_code: CT}
-      minnesota: {members: [mn_applicant, mn_spouse], state_code: MN}
-  output:
-    # Below SSI's deeming threshold. Only IL PM 15-04-03-a permits a
-    # nonapplicant's income to use the applicant's unused exemption.
-    medicaid_medically_needy_income_from_spouse: [2_700, 0, 3_000, 0, 3_000, 0]
+# 2026 SSI rates: individual $994, couple $1,491. In-kind support counts at
+# $1,491 / 6 + $10 = $258.50 a month when SSA deems the spouse's income (POMS SI
+# 01320.150 B.1.a) and at $994 / 3 + $20 = $351.33 when it doesn't (B.1.b).
+# The couple's countable income is the applicant's countable income, with SSI's
+# deemed amount, plus this adjustment. It takes one $20 a month (SI 01320.400
+# B.1.e; Nebraska 477 NAC 22-005.03(A)).
+# https://secure.ssa.gov/poms.nsf/lnx/0501320150
+# https://secure.ssa.gov/poms.nsf/lnx/0501320400
+# https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-22-SS-005
 
-- name: Massachusetts couple with a 24000 dollar pension and outside shelter support
+- name: Nebraska applies one general exclusion to a year of shelter support and a spouse's income.
   period: 2026
+  absolute_error_margin: 0.02
   input:
     people:
-      claimant:
-        age: 70
-        is_tax_unit_head: true
-        takes_up_medicare_if_eligible: false
-        other_medical_expenses: 18900
-        ssi_receives_outside_shelter_support: true
-      spouse:
-        age: 50
-        is_tax_unit_spouse: true
-        taxable_pension_income: 24000
-        ssi_receives_outside_shelter_support: false
-    households:
-      hh:
-        members: &id001
-        - claimant
-        - spouse
-        state_code: MA
+      pension_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true, other_medical_expenses: 22_000}
+      pension_spouse: {age: 50, taxable_pension_income: 24_000}
+      wages_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      wages_spouse: {age: 50, employment_income: 24_000}
+      small_pension_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      small_pension_spouse: {age: 50, taxable_pension_income: 4_800}
     tax_units:
-      t:
-        members: *id001
-    spm_units:
-      s:
-        members: *id001
-    families:
-      f:
-        members: *id001
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
     marital_units:
-      m:
-        members:
-        - claimant
-        - spouse
-  output:
-    medicaid_medically_needy_income_from_spouse:
-    - 0
-    - 0
-    is_medically_needy_for_medicaid:
-    - false
-    - false
-    medicaid_optional_senior_or_disabled_countable_income:
-    - 26862
-    - 0
-- name: Massachusetts couple with a 4800 dollar pension and outside shelter support
-  period: 2026
-  input:
-    people:
-      claimant:
-        age: 70
-        is_tax_unit_head: true
-        takes_up_medicare_if_eligible: false
-        other_medical_expenses: 18900
-        ssi_receives_outside_shelter_support: true
-      spouse:
-        age: 50
-        is_tax_unit_spouse: true
-        taxable_pension_income: 4800
-        ssi_receives_outside_shelter_support: false
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
+    spm_units:
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
+    families:
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
     households:
-      hh:
-        members: &ma_low_pension
-        - claimant
-        - spouse
-        state_code: MA
-    tax_units:
-      t:
-        members: *ma_low_pension
-    spm_units:
-      s:
-        members: *ma_low_pension
-    families:
-      f:
-        members: *ma_low_pension
-    marital_units:
-      m:
-        members:
-        - claimant
-        - spouse
+      pension: {members: [pension_applicant, pension_spouse], state_code: NE}
+      wages: {members: [wages_applicant, wages_spouse], state_code: NE}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse], state_code: NE}
   output:
-    medicaid_medically_needy_income_from_spouse:
-    - 4800
-    - 0
-    is_medically_needy_for_medicaid:
-    - false
-    - false
-    medicaid_optional_senior_or_disabled_countable_income:
-    - 8776
-    - 0
-    meets_medicaid_medically_needy_limits:
-    - true
-    - false
-    is_ssi_recipient_for_medicaid:
-    - true
-    - false
+    # Pension: ($258.50 + $2,000 - $20) x 12 = $26,862, less $22,000 = $4,862,
+    # above the couple limit of $392 x 12 = $4,704. A second $20 a month would
+    # leave $4,622.
+    # Wages: ($258.50 - $20 + ($2,000 - $65) / 2) x 12 = $14,472.
+    # Small pension: SSA deems nothing. The applicant's own ($351.33 - $20) x 12
+    # = $3,976 plus the spouse's $4,800 = $8,776.
+    medicaid_medically_needy_ssi_countable_income_monthly: [26_862, 0, 14_472, 0, 3_976, 0]
+    medicaid_medically_needy_income_from_spouse: [0, 0, 0, 0, 4_800, 0]
+    meets_medicaid_medically_needy_limits: [false, false, false, false, false, false]
 
-- name: Massachusetts couple with a 24000 dollar pension without shelter support
+- name: Nebraska applies the general exclusion month by month to three months of shelter support.
   period: 2026
+  absolute_error_margin: 0.02
   input:
     people:
-      claimant:
-        age: 70
-        is_tax_unit_head: true
-        takes_up_medicare_if_eligible: false
-        other_medical_expenses: 18900
-        ssi_receives_outside_shelter_support: false
-      spouse:
-        age: 50
-        is_tax_unit_spouse: true
-        taxable_pension_income: 24000
-        ssi_receives_outside_shelter_support: false
-    households:
-      hh:
-        members: &id003
-        - claimant
-        - spouse
-        state_code: MA
+      pension_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: {2026-01: true, 2026-04: false}, other_medical_expenses: 19_900}
+      pension_spouse: {age: 50, taxable_pension_income: 24_000}
+      wages_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: {2026-01: true, 2026-04: false}}
+      wages_spouse: {age: 50, employment_income: 24_000}
+      small_pension_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: {2026-01: true, 2026-04: false}}
+      small_pension_spouse: {age: 50, taxable_pension_income: 4_800}
     tax_units:
-      t:
-        members: *id003
-    spm_units:
-      s:
-        members: *id003
-    families:
-      f:
-        members: *id003
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
     marital_units:
-      m:
-        members:
-        - claimant
-        - spouse
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
+    spm_units:
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
+    families:
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
+    households:
+      pension: {members: [pension_applicant, pension_spouse], state_code: NE}
+      wages: {members: [wages_applicant, wages_spouse], state_code: NE}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse], state_code: NE}
   output:
-    medicaid_medically_needy_income_from_spouse:
-    - 0
-    - 0
-    is_medically_needy_for_medicaid:
-    - true
-    - false
-    medicaid_optional_senior_or_disabled_countable_income:
-    - 23760
-    - 0
+    # Pension: 3 x ($258.50 + $2,000 - $20) + 9 x ($2,000 - $20) = $24,535.50,
+    # less $19,900 = $4,635.50, within $4,704.
+    # Wages: 3 x ($238.50 + ($2,000 - $65) / 2) + 9 x ($2,000 - $85) / 2 = $12,235.50.
+    # Small pension: the applicant's own 3 x $331.33 = $994. The spouse adds
+    # 3 x $400 + 9 x ($400 - $20) = $4,620.
+    medicaid_medically_needy_ssi_countable_income_monthly: [24_535.50, 0, 12_235.50, 0, 994, 0]
+    medicaid_medically_needy_income_from_spouse: [0, 0, 0, 0, 4_620, 0]
+    is_medically_needy_for_medicaid: [true, false, false, false, false, false]
+
+# Massachusetts lists "income-in-kind" as noncountable (130 CMR 520.015(C)) and
+# deducts $20 per individual or married couple (130 CMR 520.013(A)).
+# https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-015
+# https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-013
+- name: Massachusetts counts the same income for a couple with and without shelter support.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      supported_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true, other_medical_expenses: 18_900}
+      supported_spouse: {age: 50, taxable_pension_income: 24_000}
+      unsupported_applicant: {age: 70, takes_up_medicare_if_eligible: false, other_medical_expenses: 18_900}
+      unsupported_spouse: {age: 50, taxable_pension_income: 24_000}
+      small_pension_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      small_pension_spouse: {age: 50, taxable_pension_income: 4_800}
+    tax_units:
+      supported: {members: [supported_applicant, supported_spouse]}
+      unsupported: {members: [unsupported_applicant, unsupported_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
+    marital_units:
+      supported: {members: [supported_applicant, supported_spouse]}
+      unsupported: {members: [unsupported_applicant, unsupported_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
+    spm_units:
+      supported: {members: [supported_applicant, supported_spouse]}
+      unsupported: {members: [unsupported_applicant, unsupported_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
+    families:
+      supported: {members: [supported_applicant, supported_spouse]}
+      unsupported: {members: [unsupported_applicant, unsupported_spouse]}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse]}
+    households:
+      supported: {members: [supported_applicant, supported_spouse], state_code: MA}
+      unsupported: {members: [unsupported_applicant, unsupported_spouse], state_code: MA}
+      small_pension: {members: [small_pension_applicant, small_pension_spouse], state_code: MA}
+  output:
+    # ($2,000 - $20) x 12 = $23,760, less $18,900 = $4,860, within the couple
+    # limit of $650 x 12 = $7,800. SSI's deemed amount for the supported
+    # applicant is $24,000, because the support uses SSI's $20 first.
+    # Small pension: ($400 - $20) x 12 = $4,560.
+    medicaid_medically_needy_ssi_countable_income_monthly: [24_000, 0, 23_760, 0, 0, 0]
+    medicaid_medically_needy_income_from_spouse: [-240, 0, 0, 0, 4_560, 0]
+    meets_medicaid_medically_needy_limits: [true, false, true, false, true, false]
+    # The small-pension applicant has Medicaid through SSI instead.
+    is_medically_needy_for_medicaid: [true, false, true, false, false, false]
+    medicaid_optional_senior_or_disabled_countable_income: [23_760, 0, 23_760, 0, 4_560, 0]

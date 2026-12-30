@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     spouses_split_by_facility,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
-    _apply_ssi_exclusions,
+    _apply_ssi_exclusions_monthly,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
     spouse_unearned_income_ssi_excludes,
@@ -23,7 +23,9 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         "counts a spouse's income by the state's method. A state that budgets a "
         "couple together counts the spouse's income with no deeming threshold, "
         "after SSI's allocations for ineligible children (20 CFR 416.1163(b)), in "
-        "place of SSI's deemed amount. A couple split by a facility counts no "
+        "place of SSI's deemed amount. Each month combines the couple's income, "
+        "counts the applicant's in-kind support where the state does, and applies "
+        "one general exclusion. A couple split by a facility counts no "
         "spouse income, so the amount removes SSI's deemed amount and can be "
         "negative. It is zero otherwise."
     )
@@ -31,6 +33,8 @@ class medicaid_medically_needy_income_from_spouse(Variable):
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.602",
         "https://www.ecfr.gov/current/title-20/section-416.1163",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320150",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320400",
         "https://uscode.house.gov/us/usc/t42/s1396r-5/",
     )
 
@@ -44,27 +48,48 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         # Holds the interest and dividends SSI excludes where the state counts
         # them.
         unearned = person("medicaid_senior_or_disabled_unearned_income", period)
-        # What remains of the spouse's income after the allocations for
-        # ineligible children (20 CFR 416.1163(b)), before SSI's threshold.
-        # Arkansas MS O-531 deducts a living allowance for each ineligible child
-        # from the spouse's income in the same way.
-        spouse_earned = person(
-            "ssi_earned_income_deemed_from_ineligible_spouse", period
-        )
         # SSI's amount leaves out the spouse's interest and dividends that SSI
         # excludes. A state that counts them counts the spouse's too.
-        spouse_unearned = person(
-            "ssi_unearned_income_deemed_from_ineligible_spouse", period
-        ) + spouse_unearned_income_ssi_excludes(person, period, unearned)
-        alone = _apply_ssi_exclusions(earned, unearned, parameters, period)
-        combined = _apply_ssi_exclusions(
-            earned + spouse_earned, unearned + spouse_unearned, parameters, period
+        spouse_excluded_by_ssi = spouse_unearned_income_ssi_excludes(
+            person, period, unearned
         )
+        added_by_spouse = np.zeros(person.count)
+        for month in period.get_subperiods(MONTH):
+            # What remains of the spouse's income after the allocations for
+            # ineligible children (20 CFR 416.1163(b)), before SSI's threshold.
+            # Arkansas MS O-531 deducts a living allowance for each ineligible
+            # child from the spouse's income in the same way.
+            spouse_earned = person(
+                "ssi_earned_income_deemed_from_ineligible_spouse_monthly", month
+            )
+            spouse_unearned = (
+                person(
+                    "ssi_unearned_income_deemed_from_ineligible_spouse_monthly", month
+                )
+                + spouse_excluded_by_ssi / MONTHS_IN_YEAR
+            )
+            # The applicant's in-kind support counts in both budgets, so their
+            # difference adds no second general exclusion (POMS SI 01320.150
+            # B.1.a and SI 01320.400 B.1.e).
+            own_earned = earned / MONTHS_IN_YEAR
+            own_unearned = unearned / MONTHS_IN_YEAR + person(
+                "medicaid_senior_or_disabled_in_kind_support", month
+            )
+            alone = _apply_ssi_exclusions_monthly(
+                own_earned, own_unearned, parameters, month
+            )
+            combined = _apply_ssi_exclusions_monthly(
+                own_earned + spouse_earned,
+                own_unearned + spouse_unearned,
+                parameters,
+                month,
+            )
+            added_by_spouse = added_by_spouse + max_(combined - alone, 0)
         split = spouses_split_by_facility(person, period)
         budgeted_together = budgets_together & person(
             "is_ssi_aged_blind_disabled", period
         )
-        counted = where(budgeted_together & ~split, max_(combined - alone, 0), 0)
+        counted = where(budgeted_together & ~split, added_by_spouse, 0)
         # ssi_countable_income already holds SSI's deemed amount, which starts at
         # SSI's threshold. Subtracting it leaves one method at every income, with
         # no jump at that threshold.
