@@ -32,7 +32,7 @@
         state_code: SC
         sc_ccap_geography: URBAN
   output: &october_start
-    # $4,728.62 < $4,800 < $4,939.11. From October, ($195 - $20) x 52 / 12.
+    # $4,729 < $4,800 < $4,939. From October, ($195 - $20) x 52 / 12.
     sc_ccap:
       2025-01: 0.0000
       2025-09: 0.0000
