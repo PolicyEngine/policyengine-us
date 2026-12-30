@@ -15,6 +15,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
     _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_in_kind_support import (
+    change_from_in_kind_support,
+    medicaid_senior_or_disabled_in_kind_support,
+)
 
 
 class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_monthly(
@@ -26,6 +30,8 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320150",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320400",
         "https://uscode.house.gov/us/usc/t42/s1396r-5/",
         "https://epm.azahcccs.gov/epmplus/Policy/Chapter_600_Income_Eligibility/611_How_to_Calculate_Income_Eligibility_for_SSIMAO/611A.htm",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-05/",
@@ -100,30 +106,47 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
             deeming_applies | (budgets_together & has_ineligible_spouse)
         ) & ~spouses_split_by_facility(person, period)
 
-        alone_countable = (
-            _apply_medicaid_optional_senior_or_disabled_exclusions(
-                individual_earned * MONTHS_IN_YEAR,
-                individual_unearned * MONTHS_IN_YEAR,
-                state,
-                p.individual[state],
-                parameters,
-                period,
+        def spouse_adds(own_earned, own_unearned):
+            alone_countable = (
+                _apply_medicaid_optional_senior_or_disabled_exclusions(
+                    own_earned * MONTHS_IN_YEAR,
+                    own_unearned * MONTHS_IN_YEAR,
+                    state,
+                    p.individual[state],
+                    parameters,
+                    period,
+                )
+                / MONTHS_IN_YEAR
             )
-            / MONTHS_IN_YEAR
-        )
-        couple_countable = (
-            _apply_medicaid_optional_senior_or_disabled_exclusions(
-                (individual_earned + spouse_earned) * MONTHS_IN_YEAR,
-                (individual_unearned + spouse_unearned) * MONTHS_IN_YEAR,
-                state,
-                p.couple[state],
-                parameters,
-                period,
+            couple_countable = (
+                _apply_medicaid_optional_senior_or_disabled_exclusions(
+                    (own_earned + spouse_earned) * MONTHS_IN_YEAR,
+                    (own_unearned + spouse_unearned) * MONTHS_IN_YEAR,
+                    state,
+                    p.couple[state],
+                    parameters,
+                    period,
+                )
+                / MONTHS_IN_YEAR
             )
-            / MONTHS_IN_YEAR
-        )
+            return max_(0, couple_countable - alone_countable)
 
-        deemed_amount = max_(0, couple_countable - alone_countable)
+        deemed_amount = spouse_adds(individual_earned, individual_unearned)
+        # In-kind support counts in both budgets, so their difference adds no
+        # second general exclusion. Only the change from the cash budgets is added,
+        # so an amount that the support leaves alone stays exactly the same.
+        support = medicaid_senior_or_disabled_in_kind_support(
+            person, period, parameters, optional_pathway=True
+        )
+        if np.any(support):
+            change = change_from_in_kind_support(
+                person,
+                period,
+                support,
+                (individual_earned, individual_unearned),
+                spouse_adds,
+            )
+            deemed_amount = (deemed_amount + change).astype(deemed_amount.dtype)
         return where(
             person("is_ssi_aged_blind_disabled", period),
             deeming_applies * deemed_amount,

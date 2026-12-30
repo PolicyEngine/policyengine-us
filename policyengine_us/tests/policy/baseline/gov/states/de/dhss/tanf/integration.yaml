@@ -1659,3 +1659,206 @@
       home: {members: [parent, child, young, middle, partner], state_code: {2025: DE, 2026: DE}}
   output:
     de_tanf_countable_earned_income: {2026-01: 500}
+
+- name: January month one pays four months alone
+  period: 2026
+  input:
+    people:
+      parent_a:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_earned_income_disregard_month: {2026-01: 1}
+      child_a: {age: {2025: 9, 2026: 10}}
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+        receives_tanf: {2026: true}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2025: DE, 2026: DE}}
+  output:
+    de_tanf_countable_earned_income:
+      2026-01: 1120
+      2026-03: 1120
+      2026-05: 1680
+      2026-12: 1680
+    de_tanf: 464
+
+- name: Annual month three pays two months alone
+  period: 2026
+  input:
+    people:
+      parent_b:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_earned_income_disregard_month: {2026: 3}
+      child_b: {age: {2025: 9, 2026: 10}}
+    spm_units:
+      family_b:
+        members: [parent_b, child_b]
+        receives_tanf: {2026: true}
+    households:
+      home_b: {members: [parent_b, child_b], state_code: {2025: DE, 2026: DE}}
+  output:
+    de_tanf_countable_earned_income:
+      2026-01: 1120
+      2026-03: 1680
+      2026-05: 1680
+      2026-12: 1710
+    de_tanf: 232
+
+- name: An annual record does not repeat another worker's January entry
+  period: 2026
+  input:
+    people:
+      parent_a:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_earned_income_disregard_month: {2026-01: 1}
+      child_a: {age: {2025: 9, 2026: 10}}
+      parent_b:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_earned_income_disregard_month: {2026: 3}
+      child_b: {age: {2025: 9, 2026: 10}}
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+        receives_tanf: {2026: true}
+      family_b:
+        members: [parent_b, child_b]
+        receives_tanf: {2026: true}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2025: DE, 2026: DE}}
+      home_b: {members: [parent_b, child_b], state_code: {2025: DE, 2026: DE}}
+  output:
+    de_tanf_countable_earned_income:
+      2026-01: [1120, 1120]
+      2026-03: [1120, 1680]
+      2026-05: [1680, 1680]
+      2026-12: [1680, 1710]
+    de_tanf: [464, 232]
+
+- name: Reversing the families preserves both earnings deductions
+  period: 2026
+  input:
+    people:
+      parent_b:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_earned_income_disregard_month: {2026: 3}
+      child_b: {age: {2025: 9, 2026: 10}}
+      parent_a:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_earned_income_disregard_month: {2026-01: 1}
+      child_a: {age: {2025: 9, 2026: 10}}
+    spm_units:
+      family_b:
+        members: [parent_b, child_b]
+        receives_tanf: {2026: true}
+      family_a:
+        members: [parent_a, child_a]
+        receives_tanf: {2026: true}
+    households:
+      home_b: {members: [parent_b, child_b], state_code: {2025: DE, 2026: DE}}
+      home_a: {members: [parent_a, child_a], state_code: {2025: DE, 2026: DE}}
+  output:
+    de_tanf_countable_earned_income:
+      2026-01: [1120, 1120]
+      2026-03: [1680, 1120]
+      2026-05: [1680, 1680]
+      2026-12: [1710, 1680]
+    de_tanf: [232, 464]
+
+- name: A third family advances from receipt without a record
+  period: 2026
+  input:
+    people:
+      parent_a:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_earned_income_disregard_month: {2026-01: 1}
+      child_a: {age: {2025: 9, 2026: 10}}
+      parent_b:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_earned_income_disregard_month: {2026: 3}
+      child_b: {age: {2025: 9, 2026: 10}}
+      parent_c:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2026: 21_600}
+      child_c: {age: {2025: 9, 2026: 10}}
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+        receives_tanf: {2026: true}
+      family_b:
+        members: [parent_b, child_b]
+        receives_tanf: {2026: true}
+      family_c:
+        members: [parent_c, child_c]
+        receives_tanf: {2026: true}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2025: DE, 2026: DE}}
+      home_b: {members: [parent_b, child_b], state_code: {2025: DE, 2026: DE}}
+      home_c: {members: [parent_c, child_c], state_code: {2025: DE, 2026: DE}}
+  output:
+    de_tanf_countable_earned_income:
+      2026-01: [1120, 1120, 1120]
+      2026-03: [1120, 1680, 1120]
+      2026-05: [1680, 1680, 1680]
+      2026-12: [1680, 1710, 1680]
+    de_tanf: [464, 232, 464]
+
+- name: October wages leave one percentage month for January
+  period: 2026
+  input:
+    people:
+      parent_d:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2025: 3_600, 2026: 14_400}
+        de_tanf_gross_earned_income:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 1_200
+          2025-11: 1_200
+          2025-12: 1_200
+        de_tanf_earned_income_disregard_month: {2026-01: 4}
+      child_d: {age: {2025: 9, 2026: 10}}
+    spm_units:
+      family_d:
+        members: [parent_d, child_d]
+        receives_tanf: {2025: true, 2026: true}
+    households:
+      home_d: {members: [parent_d, child_d], state_code: {2025: DE, 2026: DE}}
+  output:
+    # January hits the cap, then 8 x $136 and 3 x $121.
+    de_tanf_countable_earned_income: {2026-01: 720, 2026-02: 1080, 2026-09: 1080, 2026-10: 1110}
+    de_tanf: 1721
+
+- name: Annual wages spread over twelve months exhaust the deductions
+  period: 2026
+  input:
+    people:
+      parent_e:
+        age: {2025: 35, 2026: 36}
+        employment_income_before_lsr: {2025: 3_600, 2026: 14_400}
+        de_tanf_earned_income_disregard_month: {2026-01: 4}
+      child_e: {age: {2025: 9, 2026: 10}}
+    spm_units:
+      family_e:
+        members: [parent_e, child_e]
+        receives_tanf: {2025: true, 2026: true}
+    households:
+      home_e: {members: [parent_e, child_e], state_code: {2025: DE, 2026: DE}}
+  output:
+    # $300 exceeds $90 all twelve months of 2025. Only $90 comes off in 2026.
+    de_tanf_countable_earned_income: {2026-01: 1110, 2026-10: 1110}
+    de_tanf: 1452

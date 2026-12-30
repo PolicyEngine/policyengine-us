@@ -1464,8 +1464,9 @@
     is_medically_needy_for_medicaid: [true, false]
     medicaid_category: [MEDICALLY_NEEDY, ADULT]
 
-# SSI deems (20,000 - 780) / 2 = 9,610 and the adjustment removes it, so the result
-# matches Case 50: 19,760 + 9,610 - 9,610 - 14,000 = 5,760, within 6,264.
+# SSI deems nothing at the $30 facility rate (20 CFR 416.1163(f)(5)), though the
+# spouse's wages are above its threshold, so there is nothing to adjust and the result
+# matches Case 50: 19,760 - 14,000 = 5,760, within 6,264.
 - name: Case 51, a facility resident has no spouse income counted above SSI's threshold.
   period: 2026
   absolute_error_margin: 0.01
@@ -1492,10 +1493,10 @@
         members: [person1, person2]
         state_code: MA
   output:
-    is_ssi_spousal_deeming_applies: [true, false]
+    is_ssi_spousal_deeming_applies: [false, false]
     medicaid_medically_needy_uses_couple_standard: [false, false]
     medicaid_medically_needy_income_limit: [6_264, 6_264]
-    medicaid_medically_needy_income_from_spouse: [-9_610, 0]
+    medicaid_medically_needy_income_from_spouse: [0, 0]
     is_medically_needy_for_medicaid: [true, false]
     medicaid_category: [MEDICALLY_NEEDY, NONE]
 

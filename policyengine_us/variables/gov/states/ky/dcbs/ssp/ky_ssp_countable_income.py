@@ -117,7 +117,12 @@ def _ky_ssp_spouse_deemed_income(
     # calculated budget, §8(3)-(6) conserves income after the joint disregard.
     reserve = 0
     if deeming_applies is None:
-        deeming_applies = person("is_ssi_aged_blind_disabled", period)
+        # As in SSI, no spouse's income counts in a month at the $30 facility
+        # rate (20 CFR 416.1163(f)(5)).
+        arrangement = person("ssi_federal_living_arrangement", period)
+        deeming_applies = person("is_ssi_aged_blind_disabled", period) & (
+            arrangement != arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+        )
         reserve = parameters(period).gov.ssa.ssi.amount.individual / 2
         children = person("ssi_spousal_deeming_child_allocations", period)
         if np.any(children):

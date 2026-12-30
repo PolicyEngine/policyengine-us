@@ -32,6 +32,21 @@ class ssi_income_deemed_from_ineligible_spouse_monthly(Variable):
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
 
-        # Each month takes its own deeming status and the spouse's income
-        # that remains after that month's allocations for ineligible children.
-        return ssi_spouse_deemed_income(person, period, parameters)
+        return income_deemed_from_ineligible_spouse(
+            person,
+            period,
+            parameters,
+            person("ssi_in_kind_support_and_maintenance_monthly", period),
+        )
+
+
+def income_deemed_from_ineligible_spouse(person, period, parameters, in_kind_support):
+    """A month's deemed income, given the claimant's in-kind support (ISM).
+
+    Medicaid passes the ISM that the state's own rule counts.
+    """
+    # Each month takes its own deeming status and the spouse's income
+    # that remains after that month's allocations for ineligible children.
+    return ssi_spouse_deemed_income(
+        person, period, parameters, in_kind_support=in_kind_support
+    )

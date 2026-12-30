@@ -54,7 +54,8 @@ def ssi_spouse_deeming_applies(
     person, period, parameters, spouse_earned=None, spouse_unearned=None
 ):
     """Deem income when the spouse has more left than the difference in rates."""
-    # SSI omits the exception in 20 CFR 416.1163(f)(5) (issue 10455).
+    # is_ssi_spousal_deeming_applies_monthly adds the exception for the $30
+    # facility rate in 20 CFR 416.1163(f)(5).
     if spouse_earned is None:
         spouse_earned = person(
             "ssi_earned_income_deemed_from_ineligible_spouse_monthly", period
@@ -79,8 +80,12 @@ def ssi_spouse_deemed_income(
     spouse_unearned=None,
     deeming_applies=None,
     general_exclusion=None,
+    in_kind_support=None,
 ):
-    """Apply the same exclusions to the combined budget and claimant's own budget."""
+    """Apply the same exclusions to the combined budget and claimant's own budget.
+
+    ``in_kind_support`` replaces SSI's in-kind support and maintenance (ISM).
+    """
     if deeming_applies is None:
         deeming_applies = person("is_ssi_spousal_deeming_applies_monthly", period)
     if spouse_earned is None:
@@ -101,9 +106,9 @@ def ssi_spouse_deemed_income(
 
     # SI 01320.150 B.1.a counts the claimant's ISM in both budgets, so their
     # difference applies the general exclusion once.
-    individual_unearned = person("ssi_unearned_income", period) + person(
-        "ssi_in_kind_support_and_maintenance_monthly", period
-    )
+    if in_kind_support is None:
+        in_kind_support = person("ssi_in_kind_support_and_maintenance_monthly", period)
+    individual_unearned = person("ssi_unearned_income", period) + in_kind_support
     alone = _apply_ssi_exclusions_monthly(
         individual_earned, individual_unearned, parameters, period, general_exclusion
     )
