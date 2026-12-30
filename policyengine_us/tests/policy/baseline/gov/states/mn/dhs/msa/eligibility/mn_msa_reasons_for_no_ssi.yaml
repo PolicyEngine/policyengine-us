@@ -1,0 +1,198 @@
+- name: July 15 birthday starts age-based SSI and MSA in August
+  period: 2026
+  input: &birthday
+    state_code: MN
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    ssi:
+      # 20 CFR 416.501 defers the first payment until August.
+      2026-07: 0.0000
+      # Full individual federal rate with no income.
+      2026-08: 994.0000
+    mn_msa:
+      # Minn. Stat. 256D.425 subd. 1 excludes the waiting month.
+      2026-07: 0.0000
+      # 1,055 - (994 - 20).
+      2026-08: 81.0000
+      # August through December, 5 x 81.
+      2026: 405.0000
+
+- name: July 1 birthday means attainment in June and payment in July
+  period: 2026
+  input:
+    <<: *birthday
+    social_security_birth_day: 1
+  output:
+    # Full individual rate after the June wait.
+    ssi: {2026-07: 994.0000}
+    # 1,055 - (994 - 20).
+    mn_msa: {2026-07: 81.0000}
+
+- name: Income alone eliminates SSI in the birthday month
+  period: 2026
+  input:
+    <<: *birthday
+    social_security_retirement: 12_168  # 12 x 1,014
+  output:
+    # 994 - (1,014 - 20).
+    ssi: {2026-07: 0.0000}
+    # 1,055 - (1,014 - 20).
+    mn_msa: {2026-07: 61.0000}
+
+- name: One dollar of potential SSI makes the birthday wait decisive
+  period: 2026
+  input:
+    <<: *birthday
+    social_security_retirement: 12_156  # 12 x 1,013
+  output:
+    # Deferred in July, then 994 - (1,013 - 20).
+    ssi: {2026-07: 0.0000, 2026-08: 1.0000}
+    # The wait blocks MSA under subdivision 1.
+    mn_msa: {2026-07: 0.0000}
+
+- name: Disability qualifies independently of the July birthday
+  period: 2026
+  input:
+    <<: *birthday
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+  output:
+    # No age wait, full individual rate.
+    ssi: {2026-07: 994.0000}
+    # 1,055 - (994 - 20).
+    mn_msa: {2026-07: 81.0000}
+
+- name: Declining available SSI bars MSA all year
+  period: 2026
+  input: &declined
+    state_code: MN
+    age: 70
+    takes_up_ssi_if_eligible: false
+  output:
+    # No claim in any month.
+    ssi: 0.0000
+    # Subdivision 1 excludes all 12 months.
+    mn_msa: 0.0000
+
+- name: No claim is needed when income exhausts SSI
+  period: 2026
+  input:
+    <<: *declined
+    social_security_retirement: 12_168  # 12 x 1,014
+  output:
+    # 1,055 - (1,014 - 20).
+    mn_msa: {2026-07: 61.0000}
+
+- name: Claiming SSI preserves the supplement
+  period: 2026-07
+  input:
+    state_code: {2026: MN}
+    age: {2026: 70}
+    takes_up_ssi_if_eligible: {2026: true}
+  output: &recipient
+    # Full individual SSI rate.
+    ssi: 994.0000
+    # 1,055 - (994 - 20).
+    mn_msa: 81.0000
+
+- name: Permanent resident with zero quarters fails the SSI status test
+  period: 2026
+  input:
+    state_code: MN
+    age: 70
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    ssi_qualifying_quarters_earnings: 0
+  output:
+    # Zero is below 40 for all 12 months.
+    ssi: 0.0000
+    # Subdivision 1 excludes all 12 months for a status denial.
+    mn_msa: 0.0000
+
+- name: Permanent resident one quarter short cannot qualify without SSI
+  period: 2026-07
+  input:
+    <<: &resident
+      state_code: {2026: MN}
+      age: {2026: 70}
+      immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+    ssi_qualifying_quarters_earnings: {2026: 39}
+  output:
+    # 39 < 40.
+    ssi: 0.0000
+    # Status blocks SSI so subdivision 1 bars MSA.
+    mn_msa: 0.0000
+
+- name: Permanent resident at 40 quarters receives SSI and MSA
+  period: 2026-07
+  input:
+    <<: *resident
+    ssi_qualifying_quarters_earnings: {2026: 40}
+  # Full SSI and 1,055 - (994 - 20).
+  output: *recipient
+
+- name: Missing quarters default to 40 for a permanent resident
+  period: 2026-07
+  input: *resident
+  # Full SSI and 1,055 - (994 - 20).
+  output: *recipient
+
+- name: Reported SSI establishes receipt even with zero quarters
+  period: 2026-07
+  input:
+    <<: *resident
+    ssi_qualifying_quarters_earnings: {2026: 0}
+    ssi: 994
+  output:
+    mn_msa_eligible_person: true
+    # 1,055 - (994 - 20).
+    mn_msa: 81.0000
+
+- name: Excess federal resources still allow the state resource test
+  period: 2026-07
+  input:
+    state_code: {2026: MN}
+    age: {2026: 70}
+    ssi_countable_resources: {2026: 5_000}
+  output:
+    # 5,000 exceeds the federal 2,000 limit.
+    ssi: 0.0000
+    # Subdivision 2(b) allows 5,000 under 10,000. Standard less zero income.
+    mn_msa: 1_055.0000
+
+- name: Declining SSI leaves another household's default claim intact
+  period: 2026-07
+  input:
+    people:
+      first: {age: {2026: 70}, takes_up_ssi_if_eligible: {2026: false}}
+      second: {age: {2026: 70}}
+    marital_units: &separate
+      a: {members: [first]}
+      b: {members: [second]}
+    tax_units: *separate
+    spm_units: *separate
+    households:
+      a: {members: [first], state_code: {2026: MN}}
+      b: {members: [second], state_code: {2026: MN}}
+  output:
+    # No claim, then full individual SSI.
+    ssi: [0.0000, 994.0000]
+    # No claim bars the first. The second gets 1,055 - (994 - 20).
+    mn_msa: [0.0000, 81.0000]
+
+- name: One spouse declining SSI leaves the recipient's share intact
+  period: 2026-07
+  input:
+    people:
+      recipient: {age: {2026: 72}}
+      spouse: {age: {2026: 72}, takes_up_ssi_if_eligible: {2026: false}}
+    marital_units:
+      couple: {members: [recipient, spouse]}
+    households:
+      home: {members: [recipient, spouse], state_code: {2026: MN}}
+  output:
+    # Half of 1,491 for the recipient and no claim for the spouse.
+    ssi: [745.5000, 0.0000]
+    # (1,582 - (1,491 - 20)) / 2 for the recipient. Subdivision 1 bars the spouse.
+    mn_msa_person: [55.5000, 0.0000]
