@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._iowa_family import (
+    iowa_family_total,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._michigan_family import (
     fiscal_total,
 )
@@ -23,16 +26,20 @@ class medicaid_family_medically_needy_budget_size(Variable):
         size = max_(person("medicaid_household_size", period.this_year), 1)
         state = person.household("state_code_str", period.this_year)
         mi = state == "MI"
-        if mi.any():
-            # BEM 211, p. 5. Count at least one expected child per pregnancy.
+        ia = state == "IA"
+        if (mi | ia).any():
+            # BEM 211 p. 5 and 441 IAC 75.8(2)(a) count unborn children.
             expected = where(
                 person("is_pregnant", period.this_year),
                 max_(person("current_pregnancies", period.this_year), 1),
                 0,
             )
-            size = where(
-                mi, fiscal_total(person, period, parameters, 1 + expected), size
-            )
+            if mi.any():
+                size = where(
+                    mi, fiscal_total(person, period, parameters, 1 + expected), size
+                )
+            if ia.any():
+                size = iowa_family_total(person, period, parameters, 1 + expected, size)
         va = state == "VA"
         if va.any():
             _, separate = va_youth_budget(person, period, parameters)

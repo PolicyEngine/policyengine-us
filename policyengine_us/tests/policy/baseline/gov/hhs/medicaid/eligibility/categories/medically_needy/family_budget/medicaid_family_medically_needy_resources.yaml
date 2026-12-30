@@ -1,0 +1,125 @@
+- name: Iowa counts both co-resident parents against the adult household limit and exempts their child
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        person_id: 1
+        tax_unit_role_input: HEAD
+        ssi_countable_resources: 6000
+      p2:
+        age: 41
+        person_id: 2
+        tax_unit_role_input: HEAD
+        ssi_countable_resources: 6000
+      child:
+        age: 8
+        person_id: 3
+        tax_unit_role_input: DEPENDENT
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units:
+      f1:
+        members:
+        - p1
+        - child
+      f2:
+        members:
+        - p2
+    households:
+      home:
+        state_code: IA
+        members:
+        - p1
+        - p2
+        - child
+  absolute_error_margin: 0.01
+  output:
+    medicaid_family_medically_needy_resources:
+      2026-07:
+      - 12000
+      - 12000
+      - 12000
+    medicaid_family_medically_needy_budget_size:
+      2026-07:
+      - 3
+      - 3
+      - 3
+    medicaid_family_medically_needy_financially_eligible:
+      2026-07:
+      - false
+      - false
+      - true
+    medicaid_family_medically_needy_coverage_months:
+    - 0
+    - 0
+    - 12
+
+- name: Iowa counts each parent once for two siblings and excludes an unrelated housemate
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        person_id: 1
+        tax_unit_role_input: HEAD
+        ssi_countable_resources: 6000
+      p2:
+        age: 41
+        person_id: 2
+        tax_unit_role_input: HEAD
+        ssi_countable_resources: 4000
+      child:
+        age: 8
+        person_id: 3
+        tax_unit_role_input: DEPENDENT
+        parent_1_id: 1
+        parent_2_id: 2
+      sibling:
+        age: 6
+        person_id: 4
+        parent_1_id: 1
+        parent_2_id: 2
+        tax_unit_role_input: DEPENDENT
+      other:
+        age: 45
+        person_id: 5
+        tax_unit_role_input: HEAD
+        ssi_countable_resources: 50000
+    tax_units:
+      f1:
+        members:
+        - p1
+        - child
+      f2:
+        members:
+        - p2
+        - sibling
+      other:
+        members:
+        - other
+    households:
+      home:
+        state_code: IA
+        members:
+        - p1
+        - p2
+        - child
+        - sibling
+        - other
+  absolute_error_margin: 0.01
+  output:
+    medicaid_family_medically_needy_resources:
+      2026-07:
+      - 10000
+      - 10000
+      - 10000
+      - 10000
+      - 50000
+    medicaid_family_medically_needy_financially_eligible:
+      2026-07:
+      - true
+      - true
+      - true
+      - true
+      - false

@@ -22,7 +22,9 @@ class medicaid_family_medically_needy_income(Variable):
         "For complex AFDC units and state-specific income exclusions supply "
         "verified countable income. The default estimates employment and other "
         "income with the SSI source lists, applying the family rules separately "
-        "from SSI eligibility."
+        "from SSI eligibility. Iowa and Virginia use current support "
+        "received and kept. For arrears or payments passed through to "
+        "someone else, report verified countable income."
     )
     reference = "https://www.law.cornell.edu/cfr/text/42/435.831"
 
@@ -127,16 +129,23 @@ class medicaid_family_medically_needy_income(Variable):
                     where(exclude_child, 0, max_(earned - deduction, 0)) + other,
                 )
                 values = where(special & (size == n), net, values)
+        if (state == "VA").any():
+            # M0730.400. One allowance on current support per budget unit.
+            support = support + where(
+                state == "VA", max_(person("alimony_income", period), 0), 0
+            )
         received = family_total(person, period, parameters, support)
         values = values - min_(received, support_limit)
-        if np.isin(state, ["MI", "MN"]).any():
+        if np.isin(state, ["IA", "MI", "MN"]).any():
             # Legally mandated child support paid outside the household.
             # Report the current order in Michigan, which excludes arrears.
             paid = max_(person("child_support_expense", period), 0)
-            if (state == "MN").any():
-                # Minnesota EPM 2.2.3.6 includes support paid by a deemed parent.
+            divert = np.isin(state, ["IA", "MN"])
+            if divert.any():
+                # Iowa 441 IAC 75.8(6)(a)(8), 41.27(4)(b) and Minnesota
+                # EPM 2.2.3.6 include support paid by a responsible parent.
                 support_paid = family_total(person, period, parameters, paid)
-                values = where(state == "MN", values - support_paid, values)
+                values = where(divert, values - support_paid, values)
             if (state == "MI").any():
                 # BEM 536 steps 5–9 deduct each recipient's allowance and
                 # each payer's current support before prorating the income.

@@ -10,6 +10,8 @@ metadata:
     href: https://www.dmas.virginia.gov/media/w0wf2wm5/m06-10-1-24.pdf#page=9
   - title: Virginia DMAS eligibility manual M07 and M00 families and children
     href: https://www.dmas.virginia.gov/media/eqyfiboa/m13-10-1-24.pdf#page=23
+  - title: Virginia DMAS M00 locality groups and families and children medically needy chart, pages 1–3 and 10
+    href: https://www.dmas.virginia.gov/media/ff1bdyne/chapter-m00-appendix-income-charts-2026-07-01.pdf#page=12
 months:
   description: Virginia uses this number of months for a standard family spenddown budget.
   metadata:
@@ -161,3 +163,15 @@ child_continuous_months:
   values:
     2015-01-01: 0
     2024-01-01: 12
+
+support_exclusion:
+  description: Virginia exempts up to this amount of current monthly support received by the family budget unit.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Virginia medically needy current support exclusion
+    reference:
+      - title: Virginia DMAS M07, F&C unearned income, item 22 and M0730.400
+        href: https://www.dmas.virginia.gov/media/xwseehc2/m07-7-1-25.pdf#page=56
+  values:
+    2026-01-01: 50

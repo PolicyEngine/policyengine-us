@@ -1,6 +1,9 @@
 """Family budgets under 42 CFR 435.831 and state elections."""
 
 import numpy as np
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._iowa_family import (
+    iowa_family_total,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._michigan_family import (
     protected_income,
 )
@@ -71,6 +74,8 @@ def family_total(person, period, parameters, values):
     total = (
         values + np.where(spouse >= 0, values[spouse], 0) + np.where(child, parents, 0)
     )
+    if (state == "IA").any():
+        total = iowa_family_total(person, period, parameters, values, total)
     if va.any():
         return np.where(va & separate, values, total)
     return total
@@ -133,11 +138,20 @@ def standard(person, period, parameters, code, p, size):
     if code == "MI":
         return protected_income(person, period, parameters, p, size, listed)
     if code == "VA":
+        # M00 uses the same county groups for MAGI and family spenddown.
+        # The LTSS input defaults to I. Keep reported II/III assignments
+        # for places that cannot be resolved from the county field.
+        county = person.household("va_medicaid_lifc_locality_group", year)
         region = person("va_medicaid_ltss_locality_group", period)
         for i, key in enumerate(region.possible_values, 1):
             if i > 1:
+                inferred = (region == region.possible_values.GROUP_I) & (
+                    county == county.possible_values[key.name]
+                )
                 amount = np.where(
-                    region == key, listed(p["area_" + str(i)], size, extra), amount
+                    (region == key) | inferred,
+                    listed(p["area_" + str(i)], size, extra),
+                    amount,
                 )
     if code in ("VT", "LA"):
         county = person.household("county", year)

@@ -12,7 +12,7 @@ class medicaid_family_medically_needy_deductions(Variable):
         "exclusions. Include allowable dependent care and documented temporary "
         "work incentives. Do not repeat expenses used for spenddown, "
         "Pennsylvania work expenses, or support payments already reported "
-        "in Michigan and Minnesota. Include Minnesota support arrears here."
+        "in Iowa, Michigan and Minnesota. Include Minnesota support arrears here."
     )
     reference = "https://www.law.cornell.edu/cfr/text/42/435.831"
 
