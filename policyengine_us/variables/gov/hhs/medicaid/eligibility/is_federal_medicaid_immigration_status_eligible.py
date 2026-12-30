@@ -26,6 +26,9 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
         "narrowing that starts October 1, 2026 applies to yearly Medicaid only "
         "from 2027. Medicare Savings Programs (QMB, SLMB and QI) and their "
         "premium calculations use the status list for each month. "
+        "Medicare Savings Programs take a person's own yearly entry first, "
+        "but end coverage on October 1, 2026 for statuses the list removes "
+        "unless the lawfully residing option applies. "
         "The test also assumes every state covers qualified noncitizens "
         "who are exempt from or past the bar, though 8 U.S.C. 1612(b)(1) lets "
         "each state decide."
@@ -42,6 +45,47 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
 
     def formula(person, period, parameters):
         return federal_medicaid_immigration_status_eligible(person, period, parameters)
+
+
+def _has_own_answer(person, name, year):
+    """Who entered this yearly variable themselves, row by row.
+
+    Once one person enters a calculated variable, Core stores false for
+    everybody else in the calculation. Only the original rows show whose
+    answer it is.
+    """
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, year):
+        return np.zeros(person.count, dtype=bool)
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    rows = (situation or {}).get("people")
+    if not rows:
+        # An array supplies every row.
+        return np.ones(person.count, dtype=bool)
+    if person.count % len(rows):
+        return np.zeros(person.count, dtype=bool)
+    default = (
+        getattr(simulation, "_ltss_builder_default_period", None)
+        or simulation.default_input_period
+    )
+
+    def answered(value):
+        if isinstance(value, dict):
+            return any(
+                item is not None and to_period(str(key)).this_year == year
+                for key, item in value.items()
+            )
+        return (
+            value is not None
+            and default is not None
+            and to_period(default).this_year == year
+        )
+
+    # Axes repeat the original people in order.
+    entered = [answered(row.get(name)) for row in rows.values()]
+    return np.tile(entered, person.count // len(rows))
 
 
 def federal_medicaid_immigration_status_eligible(person, period, parameters):
@@ -73,4 +117,17 @@ def federal_medicaid_immigration_status_eligible(person, period, parameters):
     lawfully_residing_option_eligible = person(
         "is_medicaid_lawfully_residing_option_eligible", year
     )
-    return federally_eligible_status | lawfully_residing_option_eligible
+    eligible = federally_eligible_status | lawfully_residing_option_eligible
+    name = "is_federal_medicaid_immigration_status_eligible"
+    own = _has_own_answer(person, name, year)
+    if not own.any():
+        return eligible
+    # 42 U.S.C. 1396b(v)(5) ends some statuses on October 1, 2026. An answer
+    # for the year doesn't carry such a status past that day.
+    before = parameters("2026-09-30").gov.hhs.medicaid.eligibility
+    ended = (
+        np.isin(immigration_status_str, before.eligible_immigration_statuses)
+        & ~eligible_immigration_status
+        & ~lawfully_residing_option_eligible
+    )
+    return where(own, person(name, year) & ~ended, eligible)

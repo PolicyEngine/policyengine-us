@@ -1,0 +1,1 @@
+Medicare Savings Programs again follow each person's own yearly answer about federal Medicaid immigration status without changing anyone else's coverage. In Texas in 2026, a permanent resident of two years who enters false gets $0 instead of $2,434.80, and a veteran who enters true gets $2,434.80 instead of $0.
