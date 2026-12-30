@@ -38,8 +38,9 @@
   output:
     spm_units:
       spm_unit:
-        # Single rate $336/month with zero countable income: 336 x 12 = 4,032.
-        ca_ala_general_assistance: 4_032
+        # Alameda GA 9-5-0.11 and 9-2-4.1. $0 < $336, so income eligible.
+        # Three payable months at $336 give 3 x $336 = $1,008.
+        ca_ala_general_assistance: 1_008
         ca_ala_general_assistance_income_eligible: true
 - name: ca_ala_couple_partial_earned_income (ca)
   period: 2026
@@ -84,9 +85,9 @@
   output:
     spm_units:
       spm_unit:
-        # Two eligible adults -> couple rate $548/month; grant = (548 - 200)
-        # x 12 = 348 x 12 = 4,176.
-        ca_ala_general_assistance: 4_176
+        # Alameda GA 9-5-0.11, 9-4-1.1 and 9-2-4.1. $2,400 / 12 = $200
+        # is below $548, so income eligible. 3 x ($548 - $200) = $1,044.
+        ca_ala_general_assistance: 1_044
         ca_ala_general_assistance_income_eligible: true
 - name: ca_ala_age_17_too_young (ca)
   period: 2026

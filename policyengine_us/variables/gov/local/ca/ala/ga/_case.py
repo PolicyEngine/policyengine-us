@@ -19,3 +19,13 @@ def case_total(person, period, values):
     """Each person's value plus that of the spouse in the same case."""
     spouse = spouse_in_case(person, period)
     return values + where(spouse >= 0, values[spouse], 0)
+
+
+def case_grant(person, period, parameters):
+    """Grant on each case member's row, including both spouses' income."""
+    p = parameters(period).gov.local.ca.ala.general_assistance.amount
+    payable = person("ca_ala_general_assistance_payable_person", period)
+    count = case_total(person, period, payable)
+    maximum = where(count == 2, p.married, p.single)
+    income = person("ca_ala_general_assistance_case_income", period).astype(np.float64)
+    return where(count > 0, max_(np.rint((maximum - income) * 100), 0) / 100, 0)

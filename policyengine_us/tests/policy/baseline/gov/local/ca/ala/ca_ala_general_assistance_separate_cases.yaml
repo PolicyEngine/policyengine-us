@@ -786,7 +786,8 @@
     # 9-3-4.1 and 9-4-3.1. Only the parent's $2,000 exceeds $336.
     ca_ala_general_assistance_case_counts:
       2025-01: [false, true]
-    ca_ala_general_assistance: 4_032
+    # 9-2-4.1. The grown child's three months pay 3 x $336.
+    ca_ala_general_assistance: 1_008
 
 - name: Case 19, CalWORKs supports the parent and pupil only when taken up
   period: 2025
@@ -845,7 +846,8 @@
   output:
     # 9-1-1.1. $930 x 12 replaces two $336 grants for the paid pair only.
     tanf: [11_160, 0]
-    ca_ala_general_assistance: [0, 8_064]
+    # 9-2-4.1. Without take-up, two cases each get 3 x $336.
+    ca_ala_general_assistance: [0, 2_016]
 
 - name: Case 20, an entered grant supports neither a housemate nor another household
   period: 2025
@@ -907,10 +909,10 @@
       five:
         members: [minor]
   output:
-    # One unaided adult in each home gets $336 x 12.
+    # 9-2-4.1. One unaided adult in each home gets $336 x 3.
     ca_ala_general_assistance_eligible_person:
       2025-01: [false, false, true, true, false]
-    ca_ala_general_assistance: [4_032, 4_032]
+    ca_ala_general_assistance: [1_008, 1_008]
 
 - name: Case 21, a month without a payable grant in a paid year
   period: 2025
@@ -1067,10 +1069,10 @@
       zero_pupil:
         members: [zero_pupil]
   output:
-    # 9-1-1.1. Two $336 cases for 11, 9, 0 (annual fallback) or 12 months.
+    # 9-1-1.1 and 9-2-4.1. Two $336 cases for at most three months each.
     ca_ala_general_assistance:
       2025-01: [0, 0, 0, 672]
-      2025: [7_392, 6_048, 0, 8_064]
+      2025: [2_016, 2_016, 0, 2_016]
 
 - name: Case 23, an annual CalWORKs total alone cannot identify the paid months
   period: 2025

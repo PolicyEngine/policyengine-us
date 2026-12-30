@@ -1,0 +1,34 @@
+from policyengine_us.model_api import *
+
+
+class ca_ala_general_assistance_exempt_from_time_limit(Variable):
+    value_type = bool
+    entity = Person
+    label = "Exempt from the Alameda County General Assistance time limit"
+    definition_period = MONTH
+    defined_for = "in_ala"
+    reference = "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=17"
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.local.ca.ala.general_assistance.time_limit
+        year = period.this_year
+        age = person("age_in_month", period)
+        # 9-2-4.41. Use Marin's disability indicators in the absence of a
+        # clinician's assessment. Blindness alone need not prevent work.
+        disability = (
+            person("is_disabled", year)
+            | person("is_blind", year)
+            | person("is_incapable_of_self_care", year)
+            | person("meets_ssi_disability_criteria", year)
+            | (person("social_security_disability", year) > 0)
+        )
+        youth = person("was_in_foster_care", year) & (
+            age < p.former_foster_youth_age_limit
+        )
+        return (
+            (age >= p.exempt_age)
+            | disability
+            | youth
+            | person("is_in_substance_use_treatment_program", period)
+            | person("ca_ala_general_assistance_unable_to_work", period)
+        )
