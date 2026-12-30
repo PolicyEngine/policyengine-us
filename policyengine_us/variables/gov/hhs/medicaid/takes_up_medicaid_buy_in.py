@@ -8,7 +8,8 @@ class takes_up_medicaid_buy_in(Variable):
     documentation = (
         "Applies only to a person taking up Medicaid in the Buy-In category. "
         "By default they purchase every eligible month. Enter false for "
-        "months of coverage declined, including unpurchased backdated months."
+        "months of coverage declined, including unpurchased backdated months. "
+        "An answer carries forward, so enter true again when coverage starts."
     )
     definition_period = MONTH
     default_value = True

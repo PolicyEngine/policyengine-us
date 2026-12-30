@@ -245,3 +245,122 @@
         state_code: CA
   output:
     is_aca_marketplace_enrollee: [false, true]
+
+# $72,000 is 340% of the 2025 guideline for two ($21,150), so the contribution
+# is 0.0996 x $72,000 = $7,171.20. The yearly credit can't leave out a month
+# that only one of the two enrollees has in Medicaid.
+- name: Case 7, a December Buy-In leaves the yearly credit of a couple whole when the spouse has no Medicaid months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income: 48_000
+        ms_wd_eligible: {2026-12: true}
+      spouse:
+        age: 40
+        employment_income: 24_000
+    marital_units:
+      couple: {members: [worker, spouse]}
+    tax_units:
+      joint: {members: [worker, spouse], slcsp: 18_000}
+    households:
+      home: {members: [worker, spouse], state_code: MS}
+  output:
+    is_aca_marketplace_enrollee: [true, true]
+    marketplace_share_of_year_outside_family_medicaid: 1
+    # $18,000 - $7,171.20.
+    aca_ptc_for_marketplace_months: 10_828.8
+
+- name: Case 8, a Buy-In from January to November bars the worker all year when the spouse has no Medicaid months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income: 48_000
+        ms_wd_eligible:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+      spouse:
+        age: 40
+        employment_income: 24_000
+    marital_units:
+      couple: {members: [worker, spouse]}
+    tax_units:
+      joint: {members: [worker, spouse]}
+    households:
+      home: {members: [worker, spouse], state_code: MS}
+  output:
+    is_aca_marketplace_enrollee: [false, true]
+    marketplace_share_of_year_outside_family_medicaid: 1
+
+- name: Case 9, two spouses with the same Buy-In months both keep the other months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income: 48_000
+        ms_wd_eligible: {2026-01: true, 2026-02: true, 2026-03: true}
+      spouse:
+        age: 40
+        employment_income: 24_000
+        ms_wd_eligible: {2026-01: true, 2026-02: true, 2026-03: true}
+    marital_units:
+      couple: {members: [worker, spouse]}
+    tax_units:
+      joint: {members: [worker, spouse], slcsp: 18_000}
+    households:
+      home: {members: [worker, spouse], state_code: MS}
+  output:
+    is_aca_marketplace_enrollee: [true, true]
+    # $10,828.80 x 9/12.
+    aca_ptc_for_marketplace_months: 8_121.6
+
+- name: Case 10, family Medicaid and Buy-In months bar enrollment only when they fill the year.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      full_year:
+        age: 40
+        employment_income: 50_000
+        medicaid_transitional_coverage_months: 6
+        ms_wd_eligible: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      eleven_months:
+        age: 40
+        employment_income: 50_000
+        medicaid_transitional_coverage_months: 6
+        ms_wd_eligible: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true}
+    families:
+      first: {members: [full_year]}
+      second: {members: [eleven_months]}
+    marital_units:
+      first: {members: [full_year]}
+      second: {members: [eleven_months]}
+    spm_units:
+      first: {members: [full_year]}
+      second: {members: [eleven_months]}
+    tax_units:
+      first: {members: [full_year]}
+      second: {members: [eleven_months]}
+    households:
+      first: {members: [full_year], state_code: MS}
+      second: {members: [eleven_months], state_code: MS}
+  output:
+    is_aca_marketplace_enrollee: [false, true]
+    # 6 + 5 = 11 months.
+    marketplace_share_of_year_outside_family_medicaid: [1, 0.083333]
