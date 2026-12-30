@@ -13,7 +13,8 @@ class aca_tax_family_size(Variable):
     )
     documentation = (
         "Form 8962 line 1: the number of people in the premium tax credit "
-        "tax family, including from 2015 dependents linked from other tax units. "
+        "tax family, including from 2015 unmarried dependents linked from other "
+        "tax units. "
         "It excludes a filer who "
         "can be claimed as a dependent on another return, and is "
         "0 when every filer can be (no applicable taxpayer). The shared "

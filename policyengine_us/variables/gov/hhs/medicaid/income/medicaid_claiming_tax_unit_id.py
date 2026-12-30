@@ -10,6 +10,7 @@ class medicaid_claiming_tax_unit_id(Variable):
     default_value = 0
     documentation = (
         "Optional identifier for the tax unit expected to claim this person as "
-        "a dependent for Medicaid, Basic Health and the premium tax credit. "
+        "a dependent for Medicaid, Basic Health and, from 2015 and if they are "
+        "unmarried, the premium tax credit. "
         "A value of 0 means no known claiming tax unit."
     )

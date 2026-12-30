@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.eligibility.is_aca_tax_family_member import (
+    claimed_in_other_tax_unit,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_external_claimed_sum,
 )
@@ -21,7 +24,8 @@ class aca_magi_of_dependents_in_other_tax_units(Variable):
         if not claims.any():
             return tax_unit.empty_array()
         person = tax_unit.members
-        required = person("medicaid_person_is_required_to_file", period)
+        linked = claimed_in_other_tax_unit(person, period)
+        required = linked & person("medicaid_person_is_required_to_file", period)
         # The year's modified AGI includes Alaska's one-time energy relief,
         # which medicaid_magi_person leaves out.
         magi = person("medicaid_magi_person", period) + one_time_energy_relief(

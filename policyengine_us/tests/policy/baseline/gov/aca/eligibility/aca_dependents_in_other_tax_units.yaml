@@ -374,3 +374,149 @@
   output:
     aca_magi: [14400, 18200]
     medicaid_magi: [0, 18000]
+
+- name: A linked student with a baby keeps the entered income for 2014
+  # The test of who must file starts in 2015, so nobody is linked for 2014. The
+  # grandparent's income is $40,000 by law too, and the student's stays $5,000.
+  period: 2014
+  input:
+    people: &student_parent
+      grandparent: {age: 60, is_tax_unit_head: true, employment_income: 40000}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 5000, medicaid_claiming_tax_unit_id: 1}
+      baby: {age: 1, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 1}
+    tax_units: &student_parent_units
+      claimant: {members: [grandparent], tax_unit_id: 1, filing_status: SINGLE, medicaid_magi: 40000}
+      separate: {members: [student, baby], tax_unit_id: 2, filing_status: SINGLE, medicaid_magi: 5000}
+    marital_units: &student_parent_marital
+      first: {members: [grandparent]}
+      second: {members: [student]}
+      third: {members: [baby]}
+    households: &student_parent_home
+      home: {members: [grandparent, student, baby], state_code: TX}
+  output:
+    aca_magi: [40000, 5000]
+
+- name: The grandparent's family counts the student and the baby from 2015
+  # 1 + 2 = 3 people. The student's $5,000 is within $5,000 + $350, so no return is due.
+  period: 2015
+  input:
+    people: *student_parent
+    tax_units: *student_parent_units
+    marital_units: *student_parent_marital
+    households: *student_parent_home
+  output:
+    aca_magi: [40000, 5000]
+    aca_tax_family_size: [3, 0]
+
+- name: Married students with a tax unit each bring their parents no income
+  # IRC 6012(f)(2) tests the couple together: $16,000 + $3,000 = $19,000 is within
+  # the $19,000 + $450 = $19,450 that they can deduct. Neither has to file, though
+  # $16,000 is over the $15,750 for one person.
+  period: 2025
+  input:
+    people:
+      first_parent: {age: 48, is_tax_unit_head: true, employment_income: 28000}
+      second_parent: {age: 50, is_tax_unit_head: true, employment_income: 36000}
+      first_student: {age: 20, is_tax_unit_head: true, employment_income: 16000, medicaid_claiming_tax_unit_id: 1}
+      second_student: {age: 21, is_tax_unit_head: true, employment_income: 3000, medicaid_claiming_tax_unit_id: 2}
+    tax_units:
+      first: {members: [first_parent], tax_unit_id: 1}
+      second: {members: [second_parent], tax_unit_id: 2}
+      third: {members: [first_student], tax_unit_id: 3}
+      fourth: {members: [second_student], tax_unit_id: 4}
+    marital_units: &couple_and_parents
+      first: {members: [first_parent]}
+      second: {members: [second_parent]}
+      couple: {members: [first_student, second_student]}
+    households: &three_homes
+      first: {members: [first_parent], state_code: TX}
+      second: {members: [second_parent], state_code: TX}
+      couple: {members: [first_student, second_student], state_code: TX}
+  output:
+    aca_magi: [28000, 36000, 16000, 3000]
+
+- name: Married students on one return bring their parents no income
+  # Parents can claim them only if the joint return just asks for a refund (IRC
+  # 152(b)(2)), so again neither had to file. The couple's own total is $19,000.
+  period: 2025
+  input:
+    people:
+      first_parent: {age: 48, is_tax_unit_head: true, employment_income: 28000}
+      second_parent: {age: 50, is_tax_unit_head: true, employment_income: 36000}
+      first_student: {age: 20, is_tax_unit_head: true, employment_income: 16000, medicaid_claiming_tax_unit_id: 1}
+      second_student: {age: 21, is_tax_unit_spouse: true, employment_income: 3000, medicaid_claiming_tax_unit_id: 2}
+    tax_units:
+      first: {members: [first_parent], tax_unit_id: 1}
+      second: {members: [second_parent], tax_unit_id: 2}
+      third: {members: [first_student, second_student], tax_unit_id: 3}
+    marital_units: *couple_and_parents
+    households: *three_homes
+  output:
+    aca_magi: [28000, 36000, 19000]
+
+- name: An unmarried sibling's wages count beside a married student's
+  # The teen's $17,000 is over $15,750: $28,000 + $17,000 = $45,000. The student
+  # and the spouse together have $19,000, within $19,450, and needn't file.
+  period: 2025
+  input:
+    people:
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, medicaid_claiming_tax_unit_id: 1}
+      spouse: {age: 21, is_tax_unit_head: true, employment_income: 3000}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, medicaid_claiming_tax_unit_id: 1}
+    tax_units:
+      first: {members: [parent], tax_unit_id: 1}
+      second: {members: [student], tax_unit_id: 2}
+      third: {members: [spouse], tax_unit_id: 3}
+      fourth: {members: [teen], tax_unit_id: 4}
+    marital_units:
+      first: {members: [parent]}
+      couple: {members: [student, spouse]}
+      third: {members: [teen]}
+    households:
+      first: {members: [parent, teen], state_code: TX}
+      second: {members: [student, spouse], state_code: TX}
+  output:
+    aca_magi: [45000, 16000, 3000, 17000]
+
+- name: A legally separated student counts as unmarried
+  # IRC 7703(a)(2). $16,000 is over the $15,750 for one person, so the student must
+  # file: $28,000 + $16,000 = $44,000 for 1 + 1 = 2 people.
+  period: 2025
+  input:
+    people:
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, is_separated: true, medicaid_claiming_tax_unit_id: 1}
+      spouse: {age: 21, is_tax_unit_head: true, employment_income: 3000}
+    tax_units:
+      first: {members: [parent], tax_unit_id: 1}
+      second: {members: [student], tax_unit_id: 2}
+      third: {members: [spouse], tax_unit_id: 3}
+    marital_units:
+      first: {members: [parent]}
+      couple: {members: [student, spouse]}
+    households:
+      first: {members: [parent, student], state_code: TX}
+      second: {members: [spouse], state_code: TX}
+  output:
+    aca_magi: [44000, 16000, 3000]
+    aca_tax_family_size: [2, 0, 1]
+
+- name: A marital unit that pairs a teen with the claiming parent is no marriage
+  # A calculation without marital units can put both into one. 1 + 1 = 2 people. The
+  # teen's $5,000 is within $5,000 + $450, so only the parent's $40,000 counts.
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 5000, medicaid_claiming_tax_unit_id: 1}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [teen], tax_unit_id: 2}
+    marital_units:
+      both: {members: [parent, teen]}
+    households:
+      home: {members: [parent, teen], state_code: TX}
+  output:
+    aca_magi: [40000, 5000]
+    aca_tax_family_size: [2, 0]
