@@ -168,6 +168,22 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
             where(counts, oldest_possible_child_age(open_child), -np.inf),
         )
 
+        # No tax role points to a parent whom somebody claims as a
+        # dependent. Their own count settles it if it covers everybody at
+        # home who is old enough a gap younger, grown-ups included.
+        younger = np.zeros(person.count, dtype=int)
+        for member in group_member_indices(person.household):
+            younger = younger + ((member >= 0) & (age - age[member] >= PARENT_AGE_GAP))
+        dependent_parent = ~filer & (own_children > 0) & (own_children >= younger)
+        oldest_child_age = max_(
+            oldest_child_age,
+            where(
+                dependent_parent,
+                oldest_possible_child_age(minor & ~names_two),
+                -np.inf,
+            ),
+        )
+
         # The interview covers firstborns living elsewhere and supersedes links.
         reported = person("il_isbe_reported_age_at_first_birth", period)
         age_at_first_birth = where(reported >= 0, reported, age - oldest_child_age)
