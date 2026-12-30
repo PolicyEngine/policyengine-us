@@ -34,7 +34,9 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "needy. In all-group states, annual coverage applies to optional "
         "senior or disabled Medicaid, medically needy eligibility without "
         "the standard premium, and the Pennsylvania supplement group. "
-        "SSI alone still counts month by month. "
+        "California and Mississippi workers with premium-free Part A "
+        "also receive assistance for each purchased month. Monthly worker "
+        "and SSI coverage count at most once per month. "
         "An annual enrollment input overrides take-up. A missing entry "
         "then reads as false too, so in all-group states a false entry "
         "preserves prior QI coverage unless take-up is also false. "
@@ -66,13 +68,37 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         # 42 USC 1395v(d)(2)(C) and (d)(3)(A): buy-in coverage runs month by
         # month while the person receives SSI.
         monthly_premium = person("base_part_b_premium", period) / MONTHS_IN_YEAR
+        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
+        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
+        # CMS manual 100-24 §1.6.3. Read the two program determinations
+        # directly. The national worker calculation includes Illinois child
+        # care expenses, which can depend on the net Part B premium.
+        ca = state == "CA"
+        ms = state == "MS"
+        workers = all_groups & (ca | ms)
+        if workers.any():
+            decision = (
+                "medicaid_enrolled"
+                if has_input_for_period(person.simulation, "medicaid_enrolled", period)
+                else "takes_up_medicaid_if_eligible"
+            )
+            workers = (
+                workers
+                & person("is_premium_free_part_a", period)
+                & person(decision, period)
+            )
         coverage = 0
         for month in period.get_subperiods(MONTH):
             receives_ssi = (person("ssi", month) > 0) | person("receives_ssi", month)
             covered = receives_ssi & ssi_medicaid_state
+            if workers.any():
+                eligible = (ca & person("ca_wdp_eligible_monthly", month)) | (
+                    ms & person("ms_wd_eligible", month)
+                )
+                covered = covered | (
+                    workers & eligible & person("takes_up_medicaid_buy_in", month)
+                )
             coverage += where(covered, monthly_premium, 0)
-        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
-        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
         if not np.any(all_groups):
             return coverage
         enrolled, _ = other_medicaid_buy_in(person, period, all_groups)

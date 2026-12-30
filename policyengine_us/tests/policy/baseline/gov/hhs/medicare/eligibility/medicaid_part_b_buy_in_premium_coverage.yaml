@@ -191,3 +191,137 @@
     is_209b_ssi_recipient_for_medicaid: false
     medicaid_part_b_buy_in_premium_coverage: 0
     medicare_part_b_premium: 0
+
+- name: California pays Part B for a worker with WDP outside the savings programs.
+  period: 2026
+  input:
+    state_code: CA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    medicare_enrolled: true
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    employment_income: 16800
+    weekly_hours_worked: 25
+    hours_worked_last_week: 25
+    social_security_disability: 16800
+    ssi: 0
+    takes_up_medicaid_if_eligible: true
+    takes_up_medicaid_buy_in: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 2434.8
+    medicare_part_b_premium: 0.0
+
+- name: Mississippi pays Part B for a working disabled enrollee.
+  period: 2026
+  input:
+    state_code: MS
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    medicare_enrolled: true
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    employment_income: 16800
+    weekly_hours_worked: 25
+    hours_worked_last_week: 25
+    social_security_disability: 16800
+    ssi: 0
+    takes_up_medicaid_if_eligible: true
+    takes_up_medicaid_buy_in: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 2434.8
+    medicare_part_b_premium: 0.0
+
+- name: Illinois does not include HBWD in its Part B agreement.
+  period: 2026
+  input:
+    state_code: IL
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    medicare_enrolled: true
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    employment_income: 16800
+    weekly_hours_worked: 25
+    hours_worked_last_week: 25
+    social_security_disability: 16800
+    ssi: 0
+    takes_up_medicaid_if_eligible: true
+    takes_up_medicaid_buy_in: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2434.8
+
+- name: Declining Medicaid leaves the California enrollee responsible for Part B.
+  period: 2026
+  input:
+    state_code: CA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    medicare_enrolled: true
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    employment_income: 16800
+    weekly_hours_worked: 25
+    hours_worked_last_week: 25
+    social_security_disability: 16800
+    ssi: 0
+    takes_up_medicaid_if_eligible: false
+    takes_up_medicaid_buy_in: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2434.8
+
+- name: The worker provision requires premium-free Part A.
+  period: 2026
+  input:
+    state_code: MS
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    medicare_enrolled: true
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    employment_income: 16800
+    weekly_hours_worked: 25
+    hours_worked_last_week: 25
+    social_security_disability: 16800
+    ssi: 0
+    takes_up_medicaid_if_eligible: true
+    takes_up_medicaid_buy_in: true
+    is_premium_free_part_a: false
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2434.8
+
+- name: One purchased month, including overlapping SSI, counts once.
+  period: 2026
+  input:
+    state_code: CA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    medicare_enrolled: true
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    employment_income: 16800
+    weekly_hours_worked: 25
+    hours_worked_last_week: 25
+    social_security_disability: 16800
+    ssi: 0
+    takes_up_medicaid_if_eligible: true
+    takes_up_medicaid_buy_in:
+      2026-02: false
+    ca_wdp_eligible_monthly:
+      2026-01: true
+      2026-02: true
+    ca_wdp_eligible: false
+    receives_ssi:
+      2026-01: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 202.9
+    medicare_part_b_premium: 2231.9
