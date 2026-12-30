@@ -1,0 +1,258 @@
+# CAAP Eligibility Manual 91-6.4 and SF Administrative Code 20.7-21(e).
+- name: Parent and grown child each receive the single grant.
+  period: 2025-01
+  input: &home
+    people:
+      a: &parent {age: 50, immigration_status: CITIZEN}
+      b: &child {age: 25, immigration_status: CITIZEN}
+    tax_units: &apart {x: {members: [a]}, y: {members: [b]}}
+    families: *apart
+    marital_units: *apart
+    spm_units:
+      h: &unit {members: [a, b], spm_unit_cash_assets: 0}
+    households:
+      h: &sf {members: [a, b], county_str: SAN_FRANCISCO_COUNTY_CA}
+  output:
+    ca_sf_caap: 1156.0000  # 2 * 578
+
+- name: Annual grants for a parent and grown child.
+  period: 2025
+  input: *home
+  output:
+    ca_sf_caap: 13872.0000  # 12 * 2 * 578
+
+- name: Unmarried partners in separate marital units.
+  period: 2025-01
+  input: &partners
+    <<: *home
+    people: {a: {<<: *parent, age: 40}, b: {<<: *child, age: 38}}
+  output:
+    ca_sf_caap: 1156.0000  # 578 + 578
+
+- name: Parent wages cannot disqualify a grown child.
+  period: 2025-01
+  input: &wages
+    <<: *home
+    people: {a: &worker {<<: *parent, employment_income: 18000}, b: *child}
+  output:
+    ca_sf_caap: 578.0000  # 18000 / 12 exceeds 578, leaving only the child's 578.
+
+- name: Annual grant for the child of a working parent.
+  period: 2025
+  input: *wages
+  output:
+    ca_sf_caap: 6936.0000  # 12 * (0 + 578)
+
+- name: Unemployment pay reduces only the parent's grant.
+  period: 2025-01
+  input:
+    <<: *home
+    people: {a: {<<: *parent, unemployment_compensation: 6000}, b: *child}
+  output:
+    ca_sf_caap: 656.0000  # 578 - 6000 / 12 + 578
+
+- name: Parent one dollar below the single grant.
+  period: 2025-01
+  input:
+    <<: *home
+    people: {a: &near {<<: *parent, unemployment_compensation: 6924}, b: *child}
+  output:
+    ca_sf_caap: 579.0000  # 578 - 6924 / 12 + 578
+
+- name: Parent exactly at the single grant.
+  period: 2025-01
+  input:
+    <<: *home
+    people: {a: {<<: *parent, unemployment_compensation: 6936}, b: *child}
+  output:
+    ca_sf_caap: 578.0000  # 578 - 6936 / 12 + 578
+
+- name: Married parents share a grant and their grown child claims alone.
+  period: 2025-01
+  input:
+    people: {a: *parent, b: &spouse {<<: *parent, age: 48}, c: *child}
+    tax_units: &three {x: {members: [a, b]}, y: {members: [c]}}
+    families: *three
+    marital_units: *three
+    spm_units: {h: {<<: *unit, members: [a, b, c]}}
+    households: {h: {<<: *sf, members: [a, b, c]}}
+  output:
+    ca_sf_caap: 1614.0000  # 1036 + 578
+
+- name: Only the parent's case qualifies for PAES.
+  period: 2025-01
+  input:
+    <<: *home
+    people: {a: &paes {<<: *parent, is_in_work_program: true}, b: *child}
+  output:
+    ca_sf_caap: 1292.0000  # 714 PAES + 578 GA
+
+- name: October 2026 single grant increase applies twice.
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      a: &adult2026 {age: {2026: 50}, immigration_status: {2026: CITIZEN}}
+      b: {<<: *adult2026, age: {2026: 25}}
+    spm_units: {h: {<<: *unit, spm_unit_cash_assets: {2026: 0}}}
+    households: {h: {<<: *sf, county_str: {2026: SAN_FRANCISCO_COUNTY_CA}}}
+  output:
+    ca_sf_caap: 1176.0000  # 2 * 588
+
+- name: Married couple on one return.
+  period: 2025-01
+  input: &married
+    <<: *home
+    people: {a: *parent, b: *spouse}
+    tax_units: &joint {x: {members: [a, b]}}
+    families: *joint
+    marital_units: *joint
+  output:
+    ca_sf_caap: 1036.0000  # One two-person grant.
+
+- name: Spouses or registered partners filing separately in one marital unit.
+  period: 2025-01
+  input:
+    <<: *married
+    tax_units: *apart
+    families: *apart
+  output:
+    ca_sf_caap: 1036.0000  # One two-person grant regardless of filing.
+
+- name: Food provided to the home retains the shared deduction.
+  period: 2026-01
+  input:
+    <<: *partners
+    spm_units: {h: {<<: *unit, ca_sf_caap_food_provided_in_kind: true}}
+  output:
+    ca_sf_caap: 543.0000  # 1036 - 493
+
+- name: Parent receiving SSI leaves one claimant.
+  period: 2025-01
+  input:
+    <<: *home
+    people: {a: {<<: *parent, age: 70, receives_ssi: true}, b: *child}
+  output:
+    ca_sf_caap: 578.0000  # 0 + 578
+
+- name: Full-time student leaves one claimant.
+  period: 2025-01
+  input:
+    <<: *home
+    people: {a: *parent, b: {<<: *child, is_full_time_college_student: true}}
+  output:
+    ca_sf_caap: 578.0000  # 578 + 0
+
+- name: December 2024 retains the shared calculation.
+  period: 2024-12
+  input:
+    <<: *home
+    people:
+      a: &adult2024 {age: {2024: 50}, immigration_status: {2024: CITIZEN}}
+      b: {<<: *adult2024, age: {2024: 25}}
+    spm_units: {h: {<<: *unit, spm_unit_cash_assets: {2024: 0}}}
+    households: {h: {<<: *sf, county_str: {2024: SAN_FRANCISCO_COUNTY_CA}}}
+  output:
+    ca_sf_caap: 1036.0000  # One two-person grant before January 2025.
+
+- name: Single adult without income.
+  period: 2025-01
+  input: &alone
+    people: {a: *parent}
+    tax_units: &one {x: {members: [a]}}
+    families: *one
+    marital_units: *one
+    spm_units: {h: {<<: *unit, members: [a]}}
+    households: {h: {<<: *sf, members: [a]}}
+  output:
+    ca_sf_caap: 578.0000  # 578 - 0
+
+- name: Single adult before the minimum starts.
+  period: 2025-01
+  input:
+    <<: *alone
+    people: {a: *near}
+  output:
+    ca_sf_caap: 1.0000  # 578 - 6924 / 12 before October 2026.
+
+- name: Single adult below the October 2026 minimum.
+  period: 2026-10
+  input:
+    <<: *alone
+    people: {a: {<<: *adult2026, unemployment_compensation: {2026: 7044}}}
+    spm_units: {h: {members: [a], spm_unit_cash_assets: {2026: 0}}}
+    households: {h: {members: [a], county_str: {2026: SAN_FRANCISCO_COUNTY_CA}}}
+  output:
+    ca_sf_caap: 0.0000  # 588 - 7044 / 12 = 1, below 5 (Manual 99.1-3).
+
+- name: Separate cases, wages, couple with child, PAES, couple and single together.
+  period: 2025-01
+  input:
+    people:
+      a: *parent
+      b: *child
+      c: *worker
+      d: *child
+      e: *parent
+      f: *spouse
+      g: *child
+      i: *paes
+      j: *child
+      k: *parent
+      l: *spouse
+      m: *parent
+    tax_units: &cases
+      a1: {members: [a]}
+      b1: {members: [b]}
+      c1: {members: [c]}
+      d1: {members: [d]}
+      e1: {members: [e, f]}
+      g1: {members: [g]}
+      i1: {members: [i]}
+      j1: {members: [j]}
+      k1: {members: [k, l]}
+      m1: {members: [m]}
+    families: *cases
+    marital_units: *cases
+    spm_units:
+      first: *unit
+      second: &second {<<: *unit, members: [c, d]}
+      third: &third {<<: *unit, members: [e, f, g]}
+      fourth: &fourth {<<: *unit, members: [i, j]}
+      fifth: &fifth {<<: *unit, members: [k, l]}
+      sixth: &sixth {<<: *unit, members: [m]}
+    households:
+      first: *sf
+      second: &h2 {<<: *sf, members: [c, d]}
+      third: &h3 {<<: *sf, members: [e, f, g]}
+      fourth: &h4 {<<: *sf, members: [i, j]}
+      fifth: &h5 {<<: *sf, members: [k, l]}
+      sixth: &h6 {<<: *sf, members: [m]}
+  output:
+    # 2 * 578, 0 + 578, 1036 + 578, 714 + 578, 1036, 578.
+    ca_sf_caap: [1156.0000, 578.0000, 1614.0000, 1292.0000, 1036.0000, 578.0000]
+
+- name: The same six households in reverse order.
+  period: 2025-01
+  input:
+    people:
+      m: *parent
+      k: *parent
+      l: *spouse
+      i: *paes
+      j: *child
+      e: *parent
+      f: *spouse
+      g: *child
+      c: *worker
+      d: *child
+      a: *parent
+      b: *child
+    tax_units: *cases
+    families: *cases
+    marital_units: *cases
+    spm_units: {sixth: *sixth, fifth: *fifth, fourth: *fourth, third: *third, second: *second, first: *unit}
+    households: {sixth: *h6, fifth: *h5, fourth: *h4, third: *h3, second: *h2, first: *sf}
+  output:
+    # 578, 1036, 714 + 578, 1036 + 578, 0 + 578, 2 * 578.
+    ca_sf_caap: [578.0000, 1036.0000, 1292.0000, 1614.0000, 578.0000, 1156.0000]

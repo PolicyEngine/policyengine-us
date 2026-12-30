@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.sf.caap.ca_sf_caap_separate_cases import (
+    pays_cases_apart,
+)
 
 
 class ca_sf_caap(Variable):
@@ -14,6 +17,8 @@ class ca_sf_caap(Variable):
         "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-65352",
         # CAAP Eligibility Manual (effective 2026-06-09), SEC. 20.7-24.
         "https://www.sfhsa.org/sites/default/files/media/document/2026-07/manual_caap_eligibility_7_6_2026.pdf#page=47",
+        # CAAP Eligibility Manual, section 91-6.4 (couple cases).
+        "https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=155",
         # CAAP Eligibility Manual, section 99.1-3 (minimum grant).
         "https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=558",
     )
@@ -67,5 +72,7 @@ class ca_sf_caap(Variable):
             cash_grant,
         )
         if period.start.year >= 2025:
-            grant = min_(grant, spm_unit("ca_sf_caap_separate_cases", period))
+            separate = spm_unit("ca_sf_caap_separate_cases", period)
+            apart = pays_cases_apart(spm_unit, period)
+            grant = where(apart, separate, min_(grant, separate))
         return where(grant >= p.amount.minimum_payment, grant, 0)

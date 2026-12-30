@@ -1,0 +1,1 @@
+From January 2025, San Francisco's County Adult Assistance Programs pay unmarried adults sharing a home separate grants based on their own income. A parent and grown child without income receive $13,872 in 2025 instead of $12,432. If the parent earns $1,500 a month, the grown child receives $578 a month instead of nothing.
