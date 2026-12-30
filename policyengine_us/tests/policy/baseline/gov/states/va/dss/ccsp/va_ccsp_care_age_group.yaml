@@ -228,19 +228,52 @@
       adult0: &cutover_care {is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_day: 5, childcare_attending_days_per_month: 20, age: 5.5, is_in_k12_school: false}
       other: {<<: *cutover, employment_income: 0}
       other0: {<<: *cutover_care, is_in_k12_school: true, va_ccsp_kindergarten_start_month: 202309}
+      later: {<<: *cutover}
+      later0: {<<: *cutover_care, age: 5, is_in_k12_school: true, va_ccsp_kindergarten_start_month: 202408}
     tax_units:
       adult_unit: {members: [adult, adult0]}
       other_unit: {members: [other, other0]}
+      later_unit: {members: [later, later0]}
     spm_units:
       adult_unit: {members: [adult, adult0], spm_unit_pre_subsidy_childcare_expenses: 12_000}
       other_unit: {members: [other, other0], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      later_unit: {members: [later, later0], spm_unit_pre_subsidy_childcare_expenses: 12_000}
     households:
       adult_unit: {members: [adult, adult0], state_code: VA, county: ACCOMACK_COUNTY_VA}
       other_unit: {members: [other, other0], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      later_unit: {members: [later, later0], state_code: VA, county: ACCOMACK_COUNTY_VA}
   output:
-    # Keep the 2023 annual classification even after the monthly change.
-    va_ccsp_care_age_group: [SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE]
+    # July uses the annual school-age group ($30). Manual p. 81, August 2023:
+    # both 5.5-year-olds are five by September 30 ($30 from August 1).
+    # Only the August 2024 starter receives the preschool rate ($42).
+    va_ccsp_care_age_group: [SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE]
     va_ccsp_daily_mrr:
-      2023-07: [30, 30, 30, 30]
-      2023-08: [30, 42, 30, 42]
-      2023-09: [30, 42, 30, 30]
+      2023-07: [30, 30, 30, 30, 30, 30]
+      2023-08: [30, 30, 30, 30, 30, 42]
+      2023-09: [30, 30, 30, 30, 30, 42]
+      2023-12: [30, 30, 30, 30, 30, 42]
+
+- name: Without a school date only exact age five keeps preschool rates after July.
+  period: 2026
+  input:
+    people:
+      parent: &worker26 {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 0}
+      child: &care26 {age: 5.5, is_in_k12_school: false, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_day: 5, childcare_attending_days_per_month: 20, va_ccsp_provider_type: CENTER}
+      second: *worker26
+      exact: {<<: *care26, age: 5, va_ccsp_kindergarten_start_month: 0}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [second, exact]}
+    spm_units:
+      first: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      second: {members: [second, exact], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      first: {members: [parent, child], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      second: {members: [second, exact], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # 7 x $840 + 5 x $600 versus 12 x $840.
+    va_ccsp: [8_880, 10_080]
+    va_ccsp_daily_mrr:
+      2026-07: [30, 42, 30, 42]
+      2026-08: [30, 30, 30, 42]
+      2026-09: [30, 30, 30, 42]

@@ -71,13 +71,16 @@ def _monthly_group(person, period, annual, age_groups):
     current = period.start.year * 100 + period.start.month
     in_range = first_school_age_year(age_months, age_groups)
     use_date = in_range & (start != 0)
-    preschool = use_date & (current < start)
-    if period.start.year == 2023:
-        # The annual correction first applies in 2024.
-        preschool |= in_range & (start == 0) & ~person("is_in_k12_school", year)
+    # January through June belong to the school year that began last August.
+    school_year = start // 100 - (start % 100 <= 6)
+    school_rate = use_date & (current >= school_year * 100 + 8)
+    if period.start.month >= 8:
+        # Without a date, leave exact age five at its annual classification.
+        past_fifth = age_months > next(reversed(age_groups.thresholds), np.inf)
+        school_rate |= in_range & (start == 0) & past_fifth
     group = annual.copy()
-    group[preschool] = annual.possible_values.PRESCHOOL.index
-    group[use_date & (current >= start)] = annual.possible_values.SCHOOL_AGE.index
+    group[use_date & ~school_rate] = annual.possible_values.PRESCHOOL.index
+    group[school_rate] = annual.possible_values.SCHOOL_AGE.index
     return group
 
 
