@@ -1181,3 +1181,32 @@
     salt: 7100
     charitable_deduction: 26000
     income_tax: 4797
+
+# The couple deducts 2,100 + 38,000, leaving 129,900 taxable in both cases.
+# Tax = 2,320 + 8,532 + 22% x 35,600 - 2,000 - 500 = 16,184.
+- name: The couple's own child has a dependent entry and the older relative has none
+  period: 2024
+  input: &own_child
+    people:
+      <<: *family
+      child: {age: 8, is_tax_unit_dependent: true}
+      relative: {age: 75}
+    marital_units:
+      <<: *marriages
+      child: {members: [child]}
+    tax_units:
+      unit: {<<: *couple, members: [filer, spouse, relative, child]}
+    households:
+      home: {<<: *home, members: [filer, spouse, relative, child]}
+  output:
+    income_tax: 16184
+
+- name: The couple's own child has a dependent entry and the older relative pays tax and gives
+  period: 2024
+  input:
+    <<: *own_child
+    people:
+      <<: *family
+      child: {age: 8, is_tax_unit_dependent: true}
+  output:
+    income_tax: 16184
