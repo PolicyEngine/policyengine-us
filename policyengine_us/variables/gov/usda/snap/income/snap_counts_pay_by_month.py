@@ -77,4 +77,11 @@ class snap_counts_pay_by_month(Variable):
             adult = person("age_in_month", month) >= 18
             eligible &= spm_unit.sum(adult * pay) > 0
         sources = parameters(period).gov.usda.snap.income.sources.unearned_spm_unit
-        return eligible & (add(spm_unit, period, sources) == 0)
+        # Whether a refugee grant is paid is all that matters here. The part
+        # that SNAP counts depends on who is in the SNAP household, which can
+        # depend on pay and so on this answer.
+        paid = [
+            "wa_rca" if source == "wa_rca_countable_for_snap" else source
+            for source in sources
+        ]
+        return eligible & (add(spm_unit, period, paid) == 0)
