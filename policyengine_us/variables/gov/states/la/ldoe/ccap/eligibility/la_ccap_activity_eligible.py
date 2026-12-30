@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.simulation.behavioral_response_measurements i
 from policyengine_us.variables.gov.states.la.ldoe.ccap.eligibility._work_hours import (
     has_unclear_hours,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 def storage_error(amount):
@@ -59,12 +62,57 @@ def meets_minimum(stored, entered, error, hours, weeks, wage):
     )
 
 
+def idle_claimed_parents(person, period, hours, required, estimated):
+    """Grown dependents who show too few hours for the child they are a parent of.
+
+    Every child in care must name the person. If only some do, the home may
+    hold two households, and the test of section 509 can't be split.
+    ``estimated`` says that la_ccap_minimum_wage_weekly_hours is left out.
+    """
+    year = period.this_year
+    spm_unit = person.spm_unit
+    units = spm_unit.reference_entity.members_entity_id
+    in_care = person("la_ccap_monthly_days", period) > 0
+    eligible_child = person("la_ccap_eligible_child", period)
+    child = where(spm_unit.any(in_care), in_care, eligible_child)
+    named_by = np.zeros(person.count)
+    for row in co_resident_parent_indices(person, year):
+        link = child & (row >= 0) & (units[row] == units)
+        named_by += np.bincount(row[link], minlength=person.count)
+    parent_of_all = (named_by > 0) & (named_by == spm_unit.sum(child))
+    # These entries leave open whether the parent meets or needs the test:
+    # study without hours, pay without hours, and a disability.
+    unsettled = np.zeros(person.count, dtype=bool)
+    for name in (
+        "is_full_time_student",
+        "is_full_time_college_student",
+        "is_part_time_college_student",
+        "is_in_secondary_school",
+        "is_disabled",
+        "is_permanently_and_totally_disabled",
+        "is_incapable_of_self_care",
+    ):
+        unsettled |= person(name, year)
+    has_pay = np.zeros(person.count, dtype=bool)
+    for name in (
+        "employment_income_before_lsr",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income_before_lsr",
+        "farm_operations_income",
+    ):
+        has_pay |= person(name, year) != 0
+    unsettled |= estimated & (hours == 0) & has_pay
+    grown = ~person("is_child", year)
+    return grown & parent_of_all & (hours < required) & ~unsettled
+
+
 class la_ccap_activity_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     definition_period = MONTH
     label = "Louisiana CCAP activity eligible"
     reference = (
+        "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=4",
         "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=22",
         "https://doe.louisiana.gov/docs/default-source/child-care-providers/b-1110-eligibility-factor--employment-and-training.pdf#page=2",
     )
@@ -210,7 +258,20 @@ class la_ccap_activity_eligible(Variable):
             )
         meets_work_requirement = countable_hours >= required
         meets = meets_work_requirement | student | disabled
-        failing_adults = spm_unit.sum(is_head_or_spouse & ~meets)
+        failing = is_head_or_spouse & ~meets
+        # LAC 28:CLXV.103 and 509.A.5.a: a grown parent in the home is the head of
+        # household, whoever claims the parent as a dependent. The edition of
+        # April 2025 is the oldest one read for this.
+        if (period.start.year, period.start.month) >= (2025, 4):
+            estimated = verified_hours < 0
+            stated_hours = where(estimated, hours_before, verified_hours)
+            failing = failing | (
+                ~is_head_or_spouse
+                & idle_claimed_parents(
+                    person, period, stated_hours, required, estimated
+                )
+            )
+        failing_adults = spm_unit.sum(failing)
         # §509.A.5.b waives the requirement for homeless parents.
         homeless = spm_unit.household("is_homeless", year)
         return (failing_adults == 0) | homeless

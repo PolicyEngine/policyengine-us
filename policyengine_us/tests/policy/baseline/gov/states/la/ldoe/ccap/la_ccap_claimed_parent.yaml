@@ -1,0 +1,358 @@
+# LAC 28:CLXV.103 and 509.A.5.a. In June 2026, $24,000 / 12 = $2,000,
+# 29% of $6,869.59 for three. No fee, so 22 x $31.50 = $693 per child.
+- name: Case 1, a grandparent claims the parent and child.
+  # The named parent works 0 < 20 hours, so no payment.
+  period: 2026-06
+  input: &home
+    people: &family
+      grandparent: &grandparent
+        person_id: {2026: 1}
+        age: {2026: 50}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        tax_unit_role_input: {2026: HEAD}
+      parent: &parent
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        age: {2026: 25}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        tax_unit_role_input: {2026: DEPENDENT}
+      child: &child
+        <<: &unlinked
+          person_id: {2026: 3}
+          age: {2026: 4}
+          childcare_hours_per_week: {2026: 40}
+          pre_subsidy_childcare_expenses: {2026: 15_600}
+          tax_unit_role_input: {2026: DEPENDENT}
+        parent_1_id: {2026: 2}
+    tax_units: {return: &three {members: [grandparent, parent, child]}}
+    spm_units: {home: *three}
+    households:
+      home: {<<: *three, state_code: {2026: LA}}
+  output: &denied
+    la_ccap_activity_eligible: false
+    la_ccap: 0.0000
+
+- name: Case 2, the second parent field names the parent.
+  # Either link identifies the parent with 0 < 20 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      child: {<<: *unlinked, parent_2_id: {2026: 2}}
+  output: *denied
+
+- name: Case 3, exactly 20 hours.
+  # $7,600 / (52 x 20) exceeds $7.25. No fee, 22 x $31.50.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &working
+        <<: *parent
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 7_600}
+  output: &paid
+    la_ccap_activity_eligible: true
+    la_ccap: 693.0000
+
+- name: Case 4, one hour short.
+  # 19 < 20 even at the same pay, so $0.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *working, weekly_hours_worked_before_lsr: {2026: 19}}
+  output: *denied
+
+- name: Case 5, full-time student.
+  # Full-time study excuses the 20 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_full_time_student: {2026: true}}
+  output: &passes {la_ccap_activity_eligible: true}
+
+- name: Case 6, full-time college.
+  # College study can satisfy the requirement despite 0 work hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &college {<<: *parent, is_full_time_college_student: {2026: true}}
+  output: *passes
+
+- name: Case 7, part-time college.
+  # Study hours are unknown, so 0 work hours cannot establish a shortfall.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_part_time_college_student: {2026: true}}
+  output: *passes
+
+- name: Case 8, secondary school.
+  # Education could supply the missing 20 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_in_secondary_school: {2026: true}}
+  output: *passes
+
+- name: Case 9, disability.
+  # Disability may excuse all 20 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_disabled: {2026: true}}
+  output: *passes
+
+- name: Case 10, permanent and total disability.
+  # The parent may be exempt even with 0 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_permanently_and_totally_disabled: {2026: true}}
+  output: *passes
+
+- name: Case 11, unable to care for self.
+  # The grandparent's 40 hours exceed 20 if the parent needs care.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_incapable_of_self_care: {2026: true}}
+  output: *passes
+
+- name: Case 12, pay without hours.
+  # $5,000 leaves weekly hours unknown. Keep 22 x $31.50.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, employment_income: {2026: 5_000}}
+  output: *paid
+
+- name: Case 13, verified hours meet the minimum.
+  # 40 and 20 both meet 20.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandparent: &verified {<<: *grandparent, la_ccap_minimum_wage_weekly_hours: 40}
+      parent: {<<: *parent, la_ccap_minimum_wage_weekly_hours: 20}
+  output: *passes
+
+- name: Case 14, only ten of forty hours count.
+  # 10 verified hours < 20 despite 40 total.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandparent: *verified
+      parent:
+        <<: *parent
+        employment_income: {2026: 5_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        la_ccap_minimum_wage_weekly_hours: 10
+  output: {la_ccap_activity_eligible: false}
+
+- name: Case 15, child names no parent.
+  # Only the grandparent is known to be responsible. 40 >= 20, 22 x $31.50.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *family, child: *unlinked}
+  output: *paid
+
+- name: Case 16, two children name different parents.
+  # Cannot split the household, so keep 2 x 22 x $31.50.
+  period: 2026-06
+  input: &two_children
+    people:
+      <<: *family
+      older:
+        <<: &older
+          person_id: {2026: 4}
+          age: {2026: 6}
+          parent_1_id: {2026: 2}
+          childcare_hours_per_week: {2026: 40}
+          pre_subsidy_childcare_expenses: {2026: 15_600}
+          tax_unit_role_input: {2026: DEPENDENT}
+        parent_1_id: {2026: 1}
+    tax_units: {return: &four {members: [grandparent, parent, child, older]}}
+    spm_units: {home: *four}
+    households:
+      home: {<<: *four, state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: true
+    la_ccap: 1_386.0000
+
+- name: Case 17, both children name the idle parent.
+  # 0 < 20 hours for their common parent, so both lose aid.
+  period: 2026-06
+  input:
+    <<: *two_children
+    people: {<<: *family, older: *older}
+  output: *denied
+
+- name: Case 18, parent aged 17.
+  # 17 < 18, so the grandparent's 40 hours suffice.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, age: {2026: 17}}
+  output: *passes
+
+- name: Case 19, parent files separately.
+  # As a filer the parent already fails with 0 < 20 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, tax_unit_role_input: {2026: HEAD}}
+    tax_units:
+      first: {members: [grandparent, child]}
+      second: {members: [parent]}
+  output: *denied
+
+- name: Case 20, father claims the child and grandparent claims the mother.
+  # Father's 40 hours cannot replace the mother's missing 20.
+  period: 2026-06
+  input: &two_parents
+    people: &with_father
+      <<: *family
+      child: {<<: *child, parent_2_id: {2026: 4}}
+      father:
+        <<: *grandparent
+        person_id: {2026: 4}
+        age: {2026: 27}
+        employment_income: {2026: 26_400}
+    tax_units:
+      first: {members: [grandparent, parent]}
+      second: {members: [father, child]}
+    spm_units: {home: &both {members: [grandparent, parent, child, father]}}
+    households:
+      home: {<<: *both, state_code: {2026: LA}}
+  output: *denied
+
+- name: Case 21, both parents work.
+  # 20 and 40 hours qualify. No fee, 22 x $31.50.
+  period: 2026-06
+  input:
+    <<: *two_parents
+    people: {<<: *with_father, parent: *working}
+  output: *paid
+
+- name: Case 22, March 2025.
+  # Before the April edition only the grandparent's 40 >= 20 is tested.
+  period: 2025-03
+  input: &earlier
+    <<: *home
+    people:
+      grandparent:
+        person_id: {2025: 1}
+        age: {2025: 50}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked_before_lsr: {2025: 40}
+        tax_unit_role_input: {2025: HEAD}
+      parent:
+        person_id: {2025: 2}
+        parent_1_id: {2025: 1}
+        age: {2025: 25}
+        weekly_hours_worked_before_lsr: {2025: 0}
+        tax_unit_role_input: {2025: DEPENDENT}
+      child:
+        person_id: {2025: 3}
+        parent_1_id: {2025: 2}
+        age: {2025: 4}
+        childcare_hours_per_week: {2025: 40}
+        pre_subsidy_childcare_expenses: {2025: 15_600}
+        tax_unit_role_input: {2025: DEPENDENT}
+    households:
+      home: {<<: *three, state_code: {2025: LA}}
+  output: *passes
+
+- name: Case 23, April 2025.
+  # The parent's 0 < 20 now fails.
+  period: 2025-04
+  input: *earlier
+  output: {la_ccap_activity_eligible: false}
+
+- name: Case 24, a full-time student in a separate home.
+  # 0 fails, 20 passes, college study protects the third, 40 passes.
+  period: 2026-06
+  input:
+    people:
+      <<: *family
+      g2: &g2 {<<: *grandparent, person_id: {2026: 4}}
+      p2: &p2 {<<: *working, person_id: {2026: 5}, parent_1_id: {2026: 4}}
+      c2: &c2 {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: &g3 {<<: *grandparent, person_id: {2026: 7}}
+      p3: &p3 {<<: *college, person_id: {2026: 8}, parent_1_id: {2026: 7}}
+      c3: &c3 {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      single: &single
+        <<: *grandparent
+        person_id: {2026: 10}
+        age: {2026: 30}
+        is_full_time_student: {2026: true}
+      toddler: &toddler
+        <<: *child
+        person_id: {2026: 11}
+        parent_1_id: {2026: 10}
+        age: {2026: 3}
+    tax_units: &forward
+      a: *three
+      b: &b {members: [g2, p2, c2]}
+      c: &c {members: [g3, p3, c3]}
+      d: &d {members: [single, toddler]}
+    spm_units: *forward
+    households:
+      a: &ha {<<: *three, state_code: {2026: LA}}
+      b: &hb {<<: *b, state_code: {2026: LA}}
+      c: &hc {<<: *c, state_code: {2026: LA}}
+      d: &hd {<<: *d, state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: [false, true, true, true]
+
+- name: Case 25, the same families in reverse.
+  # 40, college and 20 pass. Only the last parent's 0 fails.
+  period: 2026-06
+  input:
+    people:
+      single: *single
+      toddler: *toddler
+      g3: *g3
+      p3: *p3
+      c3: *c3
+      g2: *g2
+      p2: *p2
+      c2: *c2
+      grandparent: *grandparent
+      parent: *parent
+      child: *child
+    tax_units: &reverse {d: *d, c: *c, b: *b, a: *three}
+    spm_units: *reverse
+    households: {d: *hd, c: *hc, b: *hb, a: *ha}
+  output:
+    la_ccap_activity_eligible: [true, true, true, false]
