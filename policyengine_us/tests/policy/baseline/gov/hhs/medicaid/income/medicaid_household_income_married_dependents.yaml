@@ -597,7 +597,10 @@
       home: {<<: *five_members, state_code: OH}
   output: &student_benefit
     people:
-      student: {medicaid_household_size: 4, medicaid_household_income: 41_000.0000, medicaid: 9_799.7400}
+      # MACPAC Exhibit 22 (Ohio new adult, FY 2024), grown by CMS NHE
+      # Table 1 for 2025 and Table 17 for 2026, in all three cases.
+      # $8,748.18 x 16,486 / 15,474 x 13,082 / 12,442 = $9,799.7357 ($9,799.74).
+      student: {medicaid_household_size: 4, medicaid_household_income: 41_000.0000, medicaid: 9_799.7357}
 
 - name: Ohio student counts the separate spouse's wages even when the parent marries a dependent.
   # $33,000 + $19,000 exceeds ($3,658 + $138) x 12 = $45,552.

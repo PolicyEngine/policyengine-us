@@ -1792,7 +1792,10 @@
       away: &away_home {<<: *alone, state_code: OH}
   output:
     meets_medicaid_adult_group_child_coverage_requirement: [false, true, true]
-    medicaid: [0.0000, 9_799.7400, 0.0000]
+    # MACPAC Exhibit 22 (Ohio new adult, FY 2024), grown by CMS NHE
+    # Table 1 for 2025 and Table 17 for 2026.
+    # $8,748.18 x 16,486 / 15,474 x 13,082 / 12,442 = $9,799.7357 ($9,799.74).
+    medicaid: [0.0000, 9_799.7357, 0.0000]
 
 - name: Ohio claimant qualifies one cent below the two-person limit.
   period: 2026
