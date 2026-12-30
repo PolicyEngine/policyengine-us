@@ -28,11 +28,12 @@ class ny_medicaid_excess_income_countable_earnings(Variable):
         attends = student | person("is_part_time_college_student", year)
         full_time = person("ny_medicaid_excess_income_works_full_time", period)
         # Count months with actual full-time earnings, including this month.
-        months = sum(
-            person("ny_medicaid_excess_income_works_full_time", month)
-            & (current_earnings(person, month) > 0)
-            for month in year.get_subperiods(MONTH)[: period.start.month]
-        )
+        months = np.zeros(person.count, dtype=int)
+        for month in year.get_subperiods(MONTH)[: period.start.month]:
+            months = months + (
+                person("ny_medicaid_excess_income_works_full_time", month)
+                & (current_earnings(person, month) > 0)
+            )
         exempt = (person("age_in_month", period) < limit) & (
             (attends & ~full_time) | (student & (months <= p.student_months))
         )
