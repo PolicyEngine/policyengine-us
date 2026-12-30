@@ -1,1 +1,0 @@
-Corrected the start date of Georgia’s 40% SNAP self-employment deduction and its allowable cost requirement to October 1, 2002, per Georgia DFCS Food Stamp Manual Transmittal 4 (September 27, 2002, PDF pages 2 and 4). Annual SNAP benefits change by $0 because the model already applies both rules from 2015, its first supported year.
