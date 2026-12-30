@@ -22,7 +22,7 @@ def months_used_without_an_entry(person, year, parameters):
       then: through 52 from October 2023, through 54 from October 2024. So
       somebody who turned 53 or 55 in the next January can have used three.
     - One from work registration (7 U.S.C. 2015(o)(3)(D)), such as unemployment
-      pay, comes and goes.
+      pay, comes and goes, unless a child at home exempted the person anyway.
     - Alaska's exemption window (7 U.S.C. 2015(o)(7)) opened after P.L. 119-21
       had covered most adults in it from August to October 2025.
     """
@@ -40,14 +40,17 @@ def months_used_without_an_entry(person, year, parameters):
     exempt_age = has_age_exemption(january, age)
     has_exempt_age = exempt_age & has_age_exemption(october, age - 1)
     # A child, veteran status and homelessness exempted the person then too.
+    child_at_home = person("has_snap_abawd_household_child", january)
     only_age = exempt_age & ~(
-        person("has_snap_abawd_household_child", january)
+        child_at_home
         | person("is_veteran", january)
         | person.household("is_homeless", january)
     )
     registration_exempt = person("is_snap_work_registration_exempt_non_age", january)
     unsettled = (
-        (in_window | registration_exempt | only_age) & ~in_waived_area & ~has_exempt_age
+        (in_window | (registration_exempt & ~child_at_home) | only_age)
+        & ~in_waived_area
+        & ~has_exempt_age
     )
     is_subject = person("is_subject_to_snap_abawd", january)
     used = where(is_subject | unsettled, -1, 0)

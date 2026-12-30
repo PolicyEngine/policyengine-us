@@ -30,7 +30,8 @@ class snap_abawd_countable_months_used(Variable):
         "then count as used. From July 2023 through December 2023 the count "
         "starts at zero for everybody. Two exemptions in January keep the "
         "count of three. One from work registration, such as unemployment "
-        "pay, says nothing about the months before. And Alaska's exemption "
+        "pay, says nothing about the months before, unless a child under the "
+        "age limit was at home in January too. And Alaska's exemption "
         "window opened after the limit had covered most adults in Anchorage "
         "from August to October 2025."
     )
