@@ -12,6 +12,8 @@ class nc_sa_countable_income(Variable):
     unit = USD
     defined_for = StateCode.NC
     reference = (
+        "https://policies.ncdhhs.gov/wp-content/uploads/daas-17-03.pdf#page=1",
+        "https://policies.ncdhhs.gov/wp-content/uploads/2020-cola-_daas-administrative-letter_.pdf#page=1",
         # 10A NCAC 71P .0905
         "http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/subchapter%20p%20rules.pdf#page=16",
         # PDF pages 168, 185-196, 204
@@ -113,4 +115,12 @@ class nc_sa_countable_income(Variable):
             max_(federal, max_(individual_fbr - other_income, 0)),
             federal,
         )
-        return other_income + federal
+        income = other_income + federal
+        if parameters(period).gov.states.nc.ncdhhs.sa.in_home.cola_deferred:
+            # DAAS defers only the COLA on in-home cases through March.
+            at_home = (setting == settings.IN_HOME) | (
+                setting == settings.IN_HOME_ENHANCED
+            )
+            increase = max_(0, person("nc_sa_in_home_cola_increase", period))
+            return where(at_home, max_(0, income - increase), income)
+        return income

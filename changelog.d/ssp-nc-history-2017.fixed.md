@@ -1,1 +1,1 @@
-Restore North Carolina's historical Special Assistance facility standards.
+Restore North Carolina's historical facility standards, in-home payments and cost-of-living adjustment dates.

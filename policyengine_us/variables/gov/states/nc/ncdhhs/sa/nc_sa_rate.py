@@ -9,6 +9,8 @@ class nc_sa_rate(Variable):
     unit = USD
     defined_for = StateCode.NC
     reference = (
+        "https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2021-2022/SL2021-180.html",
+        "https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2021-2022/SL2022-74.html",
         # PDF pages 204-205
         "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=204",
         "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-In-Home-Program-Manual-Rev-June-2026.pdf#page=40",
@@ -18,8 +20,11 @@ class nc_sa_rate(Variable):
         p = parameters(period).gov.states.nc.ncdhhs.sa.rate
         setting = person("nc_sa_care_setting", period)
         settings = setting.possible_values
+        # Former G.S. 108A-47.1 used the adult care home amount.
+        # G.S. 108A-42.1 extended the enhanced rate to in-home care.
+        home = parameters(period).gov.states.nc.ncdhhs.sa.in_home
         enhanced = (setting == settings.SPECIAL_CARE_UNIT) | (
-            setting == settings.IN_HOME_ENHANCED
+            (setting == settings.IN_HOME_ENHANCED) & home.uses_facility_schedule
         )
         published_rate = where(enhanced, p.enhanced, p.basic)
         facility = (setting == settings.ADULT_CARE_HOME) | (

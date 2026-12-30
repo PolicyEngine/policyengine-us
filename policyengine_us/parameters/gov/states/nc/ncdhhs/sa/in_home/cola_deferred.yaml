@@ -1,0 +1,34 @@
+description: North Carolina excludes the current Social Security and veterans benefit cost-of-living increase from the State-County Special Assistance in-home budget when this is true.
+values:
+  2017-01-01: true
+  2017-04-01: false
+  2018-01-01: true
+  2018-04-01: false
+  2019-01-01: true
+  2019-04-01: false
+  2020-01-01: true
+  2020-04-01: false
+  2021-01-01: true
+  2021-04-01: false
+  2022-01-01: true
+  2022-04-01: false
+
+metadata:
+  unit: bool
+  period: month
+  label: North Carolina SA in-home COLA deferral
+  reference:
+    - title: NC DAAS Administrative Letter 17-03, sections I and V
+      href: https://policies.ncdhhs.gov/wp-content/uploads/daas-17-03.pdf#page=1
+    - title: NC DAAS Administrative Letter 18-02, SA-IH COLA
+      href: https://policies.ncdhhs.gov/wp-content/uploads/daas-18-02-sa-ih-cola-2018.pdf#page=1
+    - title: NC DAAS Administrative Letter 19-03, SA-IH COLA
+      href: https://policies.ncdhhs.gov/wp-content/uploads/daas-19-03_cola-sa-ih-al-2019.pdf#page=1
+    - title: NC DAAS Administrative Letter 19-10, section I
+      href: https://policies.ncdhhs.gov/wp-content/uploads/2020-cola-_daas-administrative-letter_.pdf#page=1
+    - title: NC DAAS AS 02-2021, Special Assistance In-Home COLA
+      href: https://www.ncdhhs.gov/daas-02-2021-sa-ih-cola-3-5-2021/open#page=1
+    - title: NC DAAS AS 10-2021, SA Facility COLA 2022, in-home exception
+      href: https://www.ncdhhs.gov/daasas102021cola-2022-sa-facility-1262021pdf/open#page=1
+    - title: NC DAAS AS 06-2022, Special Assistance In-Home COLA
+      href: https://www.ncdhhs.gov/daasas062022saih-cola-adjustmentpdf/open#page=1

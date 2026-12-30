@@ -1,0 +1,24 @@
+description: North Carolina pays the full applicable basic or enhanced facility schedule to State-County Special Assistance recipients at home when this is true.
+values:
+  2013-02-15: false
+  2023-01-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: North Carolina SA in-home full facility schedule applies
+  reference:
+    - title: North Carolina Session Law 2012-142, Section 10.23(a) and (h), former G.S. 108A-47.1
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2011-2012/SL2012-142.html
+    - title: North Carolina Session Law 2021-180, Sections 9A.3 and 9A.3A
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2021-2022/SL2021-180.html
+    - title: North Carolina Session Law 2022-74, Section 9A.1
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2021-2022/SL2022-74.html
+    - title: North Carolina G.S. 108A-47.1, repeal effective January 1, 2023
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_108A/GS_108A-47.1.html
+    - title: NC DHHS, Special Assistance In-Home Case Management Manual change notice (March 2023), section I.A
+      href: https://policies.ncdhhs.gov/wp-content/uploads/SAIH-CM-MANUAL-CHANGE-NOTICE-3_17_23-1.pdf#page=1
+    - title: NC DAAS AS 01-2023, State-County Special Assistance Policy Additions and Updates, section I
+      href: https://www.ncdhhs.gov/daasas012023-policy-additions-updates-state-county-special-assistance-including-special-assistance-0/open#page=1
+    - title: NC DAAS AS 02-2023, Legislative and Policy Changes for Special Assistance In-Home
+      href: https://www.ncdhhs.gov/daasas022023-important-legislative-and-policy-changes-special-assistance-home-saih-programpdf-0/open#page=1
