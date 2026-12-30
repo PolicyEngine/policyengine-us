@@ -27,10 +27,19 @@ class wa_wccc_approved_activity_hours(Variable):
         "work and approved study combined. If two parents or guardians live with "
         "the child, each student enters only the hours when both are working or "
         "in approved study. This applies whether married or unmarried, on one "
-        "tax return or two. Count only study approved by the state. Part-time "
+        "tax return or two. A parent whom the state finds unable to care for "
+        "the child, for example because of a disability, counts as busy at all "
+        "hours, so the student then enters all of their own. Count only study "
+        "approved by the state. Part-time "
         "courses require an average of at least 20 hours of employment or 16 "
-        "hours of work-study a week (WAC 110-15-0045). Enter authorized care "
-        "units on the child. Leave hours blank or enter -1 to use work hours. "
+        "hours of work-study a week (WAC 110-15-0045). Enter the hours on "
+        "which the current authorization rests. For a child below school age "
+        "they don't fall during the eligibility period when activity falls, "
+        "unless you ask for less care or extra care was approved for some "
+        "months only (WAC 110-15-0190(1)). If two family homes share the care, "
+        "enter the authorized units on the child, because the full-time "
+        "package takes 110 hours with one provider. "
+        "Leave hours blank or enter -1 to use work hours. "
         "A monthly entry covers only that month. Enter hours for each month "
         "they apply or once for the year. If you also enter a yearly amount, "
         "a monthly entry lasts until the next entered month or year end."
@@ -174,7 +183,14 @@ class wa_wccc_max_monthly_reimbursement(Variable):
                 family_home_rates[day_type] * days,
                 partial_package,
             ],
-            default=family_home_rates[day_type] * units.family_home_full_days,
+            # WAC 110-15-0190(4)(a): 110 hours of care bring 22 full days, also
+            # when each day is shorter than five hours.
+            default=where(
+                full_time_care,
+                family_home_rates.FULL_DAY,
+                family_home_rates[day_type],
+            )
+            * units.family_home_full_days,
         )
 
         authorized_hours = person("wa_wccc_authorized_hours", period)
