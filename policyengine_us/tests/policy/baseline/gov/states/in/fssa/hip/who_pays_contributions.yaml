@@ -51,3 +51,12 @@
   output:
     is_hip_eligible_adult: false
     in_hip_power_account_contribution: 0
+
+- name: Only age determines adult status before HIP contributions begin.
+  keywords: [indiana_family]
+  period: 2014
+  input:
+    state_code: IN
+    age: 35
+    employment_income: 9_700
+  output: {is_hip_eligible_adult: true}
