@@ -1,14 +1,41 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def _other_parent_active(person, period, active):
+    """Whether another parent of the same family is in an approved activity.
+
+    The other parent is the husband or wife on the same return, or somebody
+    whom a child in care names as a parent beside this person. Another adult
+    at home, such as a grandparent, is not one.
+    """
+    year = period.this_year
+    filer = person("is_tax_unit_head_or_spouse", year)
+    active_filer = filer & active
+    beside = filer & (person.tax_unit.sum(active_filer) - active_filer > 0)
+    child = person("wi_shares_eligible_child", period)
+    units = person.spm_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    for own, other in ((first, second), (second, first)):
+        pair = child & (own >= 0) & (other >= 0)
+        pair = pair & (units[own] == units) & (units[other] == units)
+        pair = pair & active[other]
+        beside[own[pair]] = True
+    return beside
 
 
 class wi_shares_parent_in_approved_activity(Variable):
     value_type = bool
     entity = Person
-    label = "Wisconsin Shares parent in an approved activity"
+    label = "Wisconsin Shares parent in an approved activity or excused from it"
     definition_period = MONTH
     defined_for = StateCode.WI
     reference = (
         "https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=35",
+        "https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=44",
+        "https://docs.legis.wisconsin.gov/code/admin_code/dcf/201_252/201.pdf#page=5",
         "https://docs.legis.wisconsin.gov/statutes/statutes/49/III/155/1m/a",
     )
 
@@ -34,4 +61,11 @@ class wi_shares_parent_in_approved_activity(Variable):
         )
         is_student = person("is_full_time_student", period.this_year)
         is_tanf_enrolled = person.spm_unit("is_tanf_enrolled", period)
-        return is_employed | is_student | is_tanf_enrolled
+        active = is_employed | is_student | is_tanf_enrolled
+        # Wis. Admin. Code DCF 201.039(4)(a), in these words since August 1, 2019,
+        # and Handbook section 5.2: a parent with a disability is excused if
+        # another parent is in an approved activity. An only parent isn't.
+        if (period.start.year, period.start.month) < (2019, 8):
+            return active
+        excused = person("is_disabled", period.this_year)
+        return active | (excused & _other_parent_active(person, period, active))

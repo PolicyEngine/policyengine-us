@@ -1,0 +1,360 @@
+# DCF 201.039(4)(a) and Wisconsin Shares Handbook section 5.2.
+- name: Case 1, employed parent and medically exempt spouse.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &couple
+    people: &family
+      worker: &worker
+        age: {2026: 35}
+        tax_unit_role_input: &head {2026: HEAD}
+        employment_income: {2026: 48_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse: &spouse
+        age: {2026: 34}
+        tax_unit_role_input: {2026: SPOUSE}
+        is_disabled: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      child: &child
+        age: {2026: 2}
+        tax_unit_role_input: {2026: DEPENDENT}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+    tax_units:
+      joint: &three
+        members: [worker, spouse, child]
+    marital_units:
+      couple: {members: [worker, spouse]}
+      child_unit: {members: [child]}
+    spm_units:
+      family: *three
+    households:
+      home: &home
+        <<: *three
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # Only the spouse needs the exemption. Countable wages for SSI are
+    # (4,000 - 497 - 20 - 65) / 2 = 1,709 > 1,491, so SSI is zero.
+    wi_shares_parent_in_approved_activity: [true, true, false]
+    wi_shares_activity_eligible: true
+    # 12,000 / 12 = 1,000 below both 8.75 x 153 and 1,330.53.
+    # 48,000 / 27,320 = 175.7% FPL. 1,000 - 1.97 x 152 = 700.56.
+    wi_shares: 700.5600
+
+- name: Case 2, idle spouse without a disability.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: &idle
+        <<: *spouse
+        is_disabled: {2026: false}
+  output:
+    # One of two parents fails the activity test, so no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 3, no disability reported.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse:
+        age: {2026: 34}
+        tax_unit_role_input: {2026: SPOUSE}
+        weekly_hours_worked_before_lsr: {2026: 0}
+  output:
+    # No activity or exemption for the spouse, so no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 4, both parents work.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: {<<: *spouse, weekly_hours_worked_before_lsr: {2026: 10}}
+  output:
+    # Ten hours qualifies independently. Same income, 1,000 - 1.97 x 152.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 5, two idle parents cannot excuse each other.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      worker: {<<: *spouse, age: {2026: 35}, tax_unit_role_input: *head}
+  output:
+    # Zero independently active parents, at least one required.
+    wi_shares_activity_eligible: false
+
+- name: Case 6, full-time student and medically exempt spouse.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      worker:
+        age: {2026: 35}
+        tax_unit_role_input: *head
+        weekly_hours_worked_before_lsr: {2026: 0}
+        is_full_time_student: {2026: true}
+      spouse: {<<: *spouse, is_full_time_student: {2026: false}}
+  output:
+    # One student covers the other parent. SSI can affect the amount.
+    wi_shares_activity_eligible: true
+
+- name: Case 7, an only parent cannot claim the exemption.
+  period: 2026-06
+  input:
+    people:
+      parent: &parent
+        <<: *spouse
+        tax_unit_role_input: *head
+        social_security_disability: {2026: 20_000}
+      child: *child
+    tax_units:
+      single: &two
+        members: [parent, child]
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    spm_units:
+      family: *two
+    households:
+      home: {<<: *home, members: [parent, child]}
+  output:
+    # No second parent, so no exemption and no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 8, working grandmother is not the child's other parent.
+  period: 2026-06
+  input:
+    people:
+      parent: {<<: *parent, person_id: {2026: 1}, parent_1_id: {2026: 3}}
+      child: {<<: *child, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      grandmother:
+        <<: *worker
+        person_id: {2026: 3}
+        age: {2026: 58}
+        employment_income: {2026: 30_000}
+    tax_units:
+      single: *two
+      separate: {members: [grandmother]}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+      elder: {members: [grandmother]}
+    spm_units:
+      family: {members: [parent, child, grandmother]}
+    households:
+      home: {<<: *home, members: [parent, child, grandmother]}
+  output:
+    # The child's only parent is idle. The adult's own parent cannot qualify them.
+    wi_shares_activity_eligible: false
+
+- name: Case 9, unmarried parents linked by their child.
+  period: 2026-06
+  input: &unmarried
+    <<: *couple
+    people: &linked
+      worker: {<<: *worker, person_id: {2026: 1}}
+      spouse: &other {<<: *spouse, tax_unit_role_input: *head, person_id: {2026: 2}}
+      child: &linked_child
+        <<: *child
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+    tax_units:
+      first: {members: [worker, child]}
+      second: {members: [spouse]}
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [spouse]}
+      minor: {members: [child]}
+  output:
+    # Two linked parents, one working, one exempt.
+    wi_shares_activity_eligible: true
+
+- name: Case 10, reversed parent links.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *linked
+      child: {<<: *linked_child, parent_1_id: {2026: 2}, parent_2_id: {2026: 1}}
+  output:
+    # The second link identifies the worker, so the first parent is exempt.
+    wi_shares_activity_eligible: true
+
+- name: Case 11, one parent link.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *linked
+      child: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+  output:
+    # One link cannot establish a pair across returns.
+    wi_shares_activity_eligible: false
+
+- name: Case 12, no parent links.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *linked
+      child: {<<: *child, person_id: {2026: 3}}
+  output:
+    # Separate returns and zero links give no exemption.
+    wi_shares_activity_eligible: false
+
+- name: Case 13, issue 14467 with lower wages.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      worker: {<<: *worker, employment_income: {2026: 36_000}}
+  output:
+    # One worker excuses the spouse. Test activity alone because the model
+    # adds SSI if the spouse meets SSI disability criteria. The issue's
+    # (1,000 - 1.39 x 152) x 12 = 9,464.64 excludes SSI.
+    wi_shares_activity_eligible: true
+
+- name: Case 14, July precedes the amendment.
+  period: 2019-07
+  input: &couple_2019
+    <<: *couple
+    people:
+      worker:
+        age: {2019: 35}
+        tax_unit_role_input: {2019: HEAD}
+        employment_income: {2019: 48_000}
+        weekly_hours_worked_before_lsr: {2019: 40}
+      spouse:
+        age: {2019: 34}
+        tax_unit_role_input: {2019: SPOUSE}
+        is_disabled: {2019: true}
+        weekly_hours_worked_before_lsr: {2019: 0}
+      child:
+        age: {2019: 2}
+        tax_unit_role_input: {2019: DEPENDENT}
+        childcare_hours_per_week: {2019: 36}
+        pre_subsidy_childcare_expenses: {2019: 12_000}
+    households:
+      home:
+        <<: *three
+        state_code: {2019: WI}
+        county_str: {2019: ADAMS_COUNTY_WI}
+  output:
+    # Before August 2019 only one of two parents qualifies.
+    wi_shares_activity_eligible: false
+
+- name: Case 15, first month of the amendment.
+  period: 2019-08
+  input: *couple_2019
+  output:
+    # From August 1 the worker and exempt spouse both qualify.
+    wi_shares_activity_eligible: true
+
+- name: Case 16, four families in one calculation.
+  period: 2026-06
+  input:
+    people:
+      a1: &a1 {<<: *worker, person_id: {2026: 1}}
+      a2: &a2 {<<: *spouse, person_id: {2026: 2}}
+      a3: &a3 {<<: *child, person_id: {2026: 3}}
+      b1: &b1 {<<: *worker, person_id: {2026: 4}}
+      b2: &b2 {<<: *idle, person_id: {2026: 5}}
+      b3: &b3 {<<: *child, person_id: {2026: 6}}
+      c1: &c1 {<<: *parent, person_id: {2026: 7}}
+      c2: &c2 {<<: *child, person_id: {2026: 8}}
+      d1: &d1 {<<: *worker, person_id: {2026: 9}}
+      d2: &d2 {<<: *other, person_id: {2026: 10}}
+      d3: &d3
+        <<: *child
+        person_id: {2026: 11}
+        parent_1_id: {2026: 9}
+        parent_2_id: {2026: 10}
+    tax_units:
+      a: &a {members: [a1, a2, a3]}
+      b: &b {members: [b1, b2, b3]}
+      c: &c {members: [c1, c2]}
+      d: &d {members: [d1, d3]}
+      e: &e {members: [d2]}
+    marital_units:
+      ma: {members: [a1, a2]}
+      ma3: {members: [a3]}
+      mb: {members: [b1, b2]}
+      mb3: {members: [b3]}
+      mc1: {members: [c1]}
+      mc2: {members: [c2]}
+      md1: {members: [d1]}
+      md2: *e
+      md3: {members: [d3]}
+    spm_units:
+      a: *a
+      b: *b
+      c: *c
+      d: &both {members: [d1, d2, d3]}
+    households:
+      a: &ha {<<: *home, members: [a1, a2, a3]}
+      b: &hb {<<: *home, members: [b1, b2, b3]}
+      c: &hc {<<: *home, members: [c1, c2]}
+      d: &hd {<<: *home, members: [d1, d2, d3]}
+  output:
+    # Only A and D have both a disabled parent and an active co-parent.
+    wi_shares_activity_eligible: [true, false, false, true]
+
+- name: Case 17, four families in reverse order.
+  period: 2026-06
+  input:
+    people:
+      d1: *d1
+      d2: *d2
+      d3: *d3
+      c1: *c1
+      c2: *c2
+      b1: *b1
+      b2: *b2
+      b3: *b3
+      a1: *a1
+      a2: *a2
+      a3: *a3
+    tax_units:
+      d: *d
+      e: *e
+      c: *c
+      b: *b
+      a: *a
+    marital_units:
+      md1: {members: [d1]}
+      md2: *e
+      md3: {members: [d3]}
+      mc1: {members: [c1]}
+      mc2: {members: [c2]}
+      mb: {members: [b1, b2]}
+      mb3: {members: [b3]}
+      ma: {members: [a1, a2]}
+      ma3: {members: [a3]}
+    spm_units:
+      d: *both
+      c: *c
+      b: *b
+      a: *a
+    households:
+      d: *hd
+      c: *hc
+      b: *hb
+      a: *ha
+  output:
+    # D and A qualify independently. C is single and B lacks a disability.
+    wi_shares_activity_eligible: [true, false, false, true]

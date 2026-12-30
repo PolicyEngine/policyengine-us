@@ -1,0 +1,1 @@
+Since August 2019, Wisconsin Shares excuses a parent with a disability from work or study when the other parent participates in an approved activity. In 2026, an Adams County couple with $48,000 in wages and $12,000 in care costs for a two-year-old receives $8,406.72 a year instead of $0.
