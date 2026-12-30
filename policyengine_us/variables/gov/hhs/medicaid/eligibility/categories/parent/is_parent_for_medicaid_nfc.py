@@ -67,13 +67,14 @@ def cares_for_deprived_child(person, period, state, deprivation):
     """North Dakota and Utah allow deprivation through either parent."""
     # The annual group can be reached in any month. Incapacity is
     # approximated by disability or blindness, including SSI disability.
-    under_hours = np.logical_or.reduce(
-        [
-            person("medicaid_parent_work_hours", month)
-            < deprivation.unemployed_parent_hours
-            for month in period.get_subperiods(MONTH)
-        ]
-    )
+    usual = person("weekly_hours_worked", period) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+    under_hours = np.zeros(person.count, dtype=bool)
+    for month in period.get_subperiods(MONTH):
+        reported = person("medicaid_parent_work_hours", month)
+        # An entry for one parent leaves an unreported spouse on their
+        # own usual hours. Explicit zero hours count as unemployment.
+        hours = where(reported >= 0, reported, usual)
+        under_hours |= hours < deprivation.unemployed_parent_hours
     incapacitated = any_(person, period, ["is_disabled", "is_blind", "is_ssi_disabled"])
     aged = (state == "ND") & (person("age", period) >= deprivation.nd_aged_parent_age)
     ground = under_hours | incapacitated | aged

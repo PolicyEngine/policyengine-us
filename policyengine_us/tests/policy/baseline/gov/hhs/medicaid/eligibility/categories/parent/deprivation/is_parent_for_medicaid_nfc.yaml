@@ -44,6 +44,9 @@
       head_part: *parent
       spouse_part: {<<: *spouse, weekly_hours_worked: 23}
       child_part: *child
+      head_zero: *parent
+      spouse_zero: {<<: *spouse, medicaid_parent_work_hours: {2026-05: 0}}
+      child_zero: *child
       ga_parent: *parent
       ga_spouse: {<<: *spouse, weekly_hours_worked: 0}
       ga_child: *child
@@ -51,14 +54,16 @@
       nd: {members: [head_99, spouse_99, child_99], filing_status: JOINT}
       full: {members: [head_100, spouse_100, child_100], filing_status: JOINT}
       part: {members: [head_part, spouse_part, child_part], filing_status: JOINT}
+      zero: {members: [head_zero, spouse_zero, child_zero], filing_status: JOINT}
       ga: {members: [ga_parent, ga_spouse, ga_child], filing_status: JOINT}
     households:
       nd: {members: [head_99, spouse_99, child_99], state_code: ND}
       full: {members: [head_100, spouse_100, child_100], state_code: UT}
       part: {members: [head_part, spouse_part, child_part], state_code: UT}
+      zero: {members: [head_zero, spouse_zero, child_zero], state_code: ND}
       ga: {members: [ga_parent, ga_spouse, ga_child], state_code: GA}
   output:
-    is_parent_for_medicaid_nfc: [true, true, false, false, false, false, true, true, false, false, false, false]
+    is_parent_for_medicaid_nfc: [true, true, false, false, false, false, true, true, false, true, true, false, false, false, false]
 
 - name: Incapacity qualifies in either state and only North Dakota counts a parent aged 65
   period: 2026
