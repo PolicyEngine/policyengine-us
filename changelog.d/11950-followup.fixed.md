@@ -1,2 +1,0 @@
-Recognize single parents for Pell Grants when a child at home is claimed elsewhere and names only the absent parent, if the own-child count or reported parenthood supports the match. When the award uses the earlier tax year, only that year’s age, full-time study and disability decide whether the child qualifies. If the child’s earlier age is left out, it is worked out from the award year’s age.
-A younger filer on another return can explain the reported child count even if neither parent is named. At $30,000 in 2026 this can reduce the annual grant from $7,395 to $740.
