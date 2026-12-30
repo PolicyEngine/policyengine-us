@@ -1,6 +1,6 @@
 # End-to-end integration tests for the Ohio CCAP (Publicly Funded Child Care)
-# pipeline: eligibility -> per-child base rate -> add-ons (capped at the
-# customary charge) -> sum across children -> subtract the family copay.
+# pipeline: eligibility -> per-child base capped at the customary charge
+# -> add-ons (some may exceed the charge) -> sum -> subtract the family copay.
 #
 # Federal poverty guidelines: PL 21 uses the FPG in effect each October 1, so
 # 2026-01 cases use the 2025 guidelines (CONTIGUOUS_US): annual 100% FPG =

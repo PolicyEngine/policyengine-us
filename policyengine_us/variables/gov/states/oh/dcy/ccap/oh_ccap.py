@@ -14,9 +14,9 @@ class oh_ccap(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # 5180:6-1-10: each eligible child is reimbursed at the lower of the
-        # add-on-adjusted county maximum rate or the provider's customary
-        # charge. oh_ccap_rate_with_addons is defined_for oh_ccap_eligible_child,
+        # 5180:6-1-10: the customary charge caps the base rate. Quality
+        # payments and approved accommodations can exceed the charge.
+        # oh_ccap_rate_with_addons is defined_for oh_ccap_eligible_child,
         # so it returns 0 for non-eligible children and the sum needs no further
         # masking. The family copayment (5180:2-16-05) is then subtracted.
         total_reimbursement = add(spm_unit, period, ["oh_ccap_rate_with_addons"])
