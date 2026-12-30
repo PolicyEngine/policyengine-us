@@ -46,7 +46,8 @@ def exact_gross_income(spm_unit, period, parameters):
     p = parameters(period).gov.usda.snap.income.sources
     person = spm_unit.members
     # Gross roomer and boarder receipts do not identify net earnings
-    # or where they were reported. Keep reported rent unearned.
+    # or where they were reported. snap_rental_income leaves out the net
+    # rent already counted in earnings on the basis of management hours.
     # Whole cents in double precision, source by source, as for earned income.
     unearned_cents = max_(sum_cents(person, period, p.unearned), 0)
     # 475 NAC 3-002.02(B) also counts income that the model's shared SNAP

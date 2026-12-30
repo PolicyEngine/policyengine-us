@@ -28,7 +28,12 @@ def exact_earned_income(spm_unit, period, parameters):
     for source in p.earned_income_sources:
         amount = max_(person(source, period), 0).astype(np.float64)
         cents = cents + np.rint(amount * 100)
-    return spm_unit.sum(cents * countable * share) / 100
+    # 475 NAC 3-002.02(A)(ii). Managed rent is already net and cannot
+    # be Federal Work-Study pay. Only the pupil exclusion applies.
+    rent = person("snap_earned_rental_income", period).astype(np.float64)
+    pupil = person("snap_excluded_child_earner", period.first_month)
+    earned_cents = cents * countable + np.rint(rent * 100) * ~pupil
+    return spm_unit.sum(earned_cents * share) / 100
 
 
 class ne_liheap_earned_income(Variable):
