@@ -67,9 +67,10 @@ class al_ccsp_income_eligible(Variable):
         annual_smi = spm_unit("hhs_smi", year).astype(np.float64)
         size = family_size(spm_unit, period)
         supplied = assessed(spm_unit, "hhs_smi", year)
-        recalculate = np.logical_not(supplied) & (
-            (size != spm_unit("spm_unit_size", year)) | np.any(supplied)
-        )
+        if np.any(supplied):
+            recalculate = np.logical_not(supplied)
+        else:
+            recalculate = size != spm_unit("spm_unit_size", year)
         if np.any(recalculate):
             state = spm_unit.household("state_code_str", year)
             annual_smi = where(
