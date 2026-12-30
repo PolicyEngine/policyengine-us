@@ -43,13 +43,19 @@ class dc_deduction_joint(Variable):
     defined_for = StateCode.DC
 
     reference = (
+        "https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112(e)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.04#(b)",
         "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=20",
     )
 
     def formula(tax_unit, period, parameters):
+        # Candidate: us-dc:additional-deductions-standard-deduction-filers
+        # Section 47-1803.04(e) applies to any individual. Itemizers
+        # already receive these deductions inside the phaseout.
         return where(
             dc_itemizes(tax_unit, period),
             tax_unit("dc_itemized_deductions", period),
-            tax_unit("dc_standard_deduction", period),
+            add(
+                tax_unit, period, ["dc_standard_deduction", "dc_additional_deductions"]
+            ),
         )

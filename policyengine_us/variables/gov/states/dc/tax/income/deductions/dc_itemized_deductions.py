@@ -49,13 +49,17 @@ def itemized_deductions_at_agi(tax_unit, period, parameters, dc_agi):
         ],
     )
     nonexempt_deds = max_(0, dc_itm_deds - exempt_deds)
+    # Candidate: us-dc:additional-deductions-standard-deduction-filers
+    # Section 47-1803.04(a)(1) includes the additional deductions, and
+    # (c)(2)(B)(ii) exempts none of them. Keep them outside section 68.
+    additional = tax_unit("dc_additional_deductions", period)
+    nonexempt_deds += additional
     filing_status = tax_unit("filing_status", period)
     p = parameters(period).gov.states.dc.tax.income.deductions
     phase_out_start = p.itemized.phase_out.start[filing_status]
     excess_agi = max_(0, dc_agi - phase_out_start)
     phase_out_amount = excess_agi * p.itemized.phase_out.rate
-    # The DC phase-out can reduce only the nonexempt part of the federal base.
-    return dc_itm_deds - min_(nonexempt_deds, phase_out_amount)
+    return dc_itm_deds + additional - min_(nonexempt_deds, phase_out_amount)
 
 
 class dc_itemized_deductions(Variable):
@@ -65,6 +69,7 @@ class dc_itemized_deductions(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112(e)",
         "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=18",
         "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=17",
         # D.C. Code 47-1803.04(c)(1) and (c)(2)(B)(ii).
