@@ -1,0 +1,1 @@
+Missouri Temporary Assistance no longer counts a partner on a separate tax return as the child's second parent when `mo_tanf_is_parent_of_dependent_child` is entered as false. A mother with a four-year-old child and no income now receives $2,808 a year instead of $3,504 when the partner has no income, or instead of $0 when the partner earns $24,000.

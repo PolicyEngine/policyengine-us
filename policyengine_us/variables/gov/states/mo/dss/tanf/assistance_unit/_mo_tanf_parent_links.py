@@ -1,5 +1,6 @@
 import numpy as np
 
+from policyengine_us.variables.gov.states.wi.dcf.works._applicants import reported_false
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -109,4 +110,11 @@ def parents_by_count(person, period, case_child):
     )
     filer = filer & ~person("mo_tanf_is_non_parent_caretaker", year)
     unmarried = person.marital_unit.nb_persons() < 2
-    return unmarried & count_includes(open_child & person.tax_unit.any(filer), False)
+    # An entry for one person sets everybody without one to false, so only
+    # the person's own answer rules a parent out.
+    ruled_out = reported_false(person, "mo_tanf_is_parent_of_dependent_child", year)
+    return (
+        unmarried
+        & ~ruled_out
+        & count_includes(open_child & person.tax_unit.any(filer), False)
+    )
