@@ -10,7 +10,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 def parents_own_parent(person, period, parameters):
-    """Adults whom a child's parent names as their own parent (MPP 82-820.3)."""
+    """Grandparents whom a child's parent names, and their spouses (MPP 82-820.3)."""
     child, parent, _, _ = parent_roles(person, period, parameters)
     unit = person.spm_unit.reference_entity.members_entity_id
     age = person("age", period)
@@ -23,7 +23,14 @@ def parents_own_parent(person, period, parameters):
     spare = person("own_children_in_household", period) > linked_child_count(
         person, period
     )
-    return named & ~child & ~spare & ~person("ca_tanf_parent_or_spouse", period)
+    may_leave = ~child & ~spare & ~person("ca_tanf_parent_or_spouse", period)
+    grandparent = named & may_leave
+    # A grandparent's husband or wife isn't on the list of MPP 82-820.3 either.
+    # Ages alone don't show a marriage.
+    spouse = person("ssi_co_resident_spouse_index", period)
+    married = (spouse >= 0) & grandparent[spouse] & (unit[spouse] == unit)
+    married &= ~person.marital_unit("is_couple_inferred_from_ages", period)
+    return grandparent | (married & may_leave)
 
 
 class ca_tanf_is_assistance_unit_member(Variable):
@@ -35,7 +42,9 @@ class ca_tanf_is_assistance_unit_member(Variable):
         "identified by a child's parent (MPP 82-820.3). A parent's parent_1_id "
         "or parent_2_id matching the grandparent's person_id excludes that "
         "grandparent unless they are also a parent or parent's spouse or have "
-        "an unaccounted-for own child in the household."
+        "an unaccounted-for own child in the household. The husband or wife of "
+        "an excluded grandparent is excluded on the same terms. A shared marital "
+        "unit shows the marriage, unless only their ages suggested it."
     )
     definition_period = YEAR
     default_value = True

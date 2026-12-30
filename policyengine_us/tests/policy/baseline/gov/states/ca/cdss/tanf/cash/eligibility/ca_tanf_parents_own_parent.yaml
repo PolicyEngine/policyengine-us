@@ -120,17 +120,14 @@
       home: {<<: *home, members: *four}
   output: *two
 
-- name: Case 10, the unnamed second grandparent still counts.
+- name: Case 10, the husband or wife of the named grandparent leaves too.
   period: 2026
   input:
     <<: *couple
     people:
       <<: *family
       second: *second
-  output: &extra
-    ca_tanf_assistance_unit_size: 3
-    ca_tanf_has_other_adult: true
-    ca_tanf: 14_100  # 12 x $1,175, January's rate all year
+  output: *two  # MPP 82-820.3 leaves only parent and child, 9 x $930 + 3 x $947 = $11,211
 
 - name: Case 11, the link holds even with a zero count for the filer.
   period: 2026
@@ -148,7 +145,10 @@
     people: &unlinked
       <<: *family
       parent: {age: 30, person_id: 2}
-  output: *extra
+  output: &extra
+    ca_tanf_assistance_unit_size: 3
+    ca_tanf_has_other_adult: true
+    ca_tanf: 14_100  # 12 x $1,175, January's rate all year
 
 - name: Case 13, a spare count could refer to the seven-year-old.
   period: 2026
@@ -299,3 +299,169 @@
       parent: {age: 30, person_id: 2, parent_1_id: 1, parent_2_id: 0, own_children_in_household: 0}
       child: {age: 7, person_id: 3, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
   output: *two
+
+- name: Case 24, the unnamed spouse's wages stay outside the unit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      grandparent: {<<: *g, age: 57}
+      second: {<<: *second, age: 59, employment_income: 20_000}
+      parent: {<<: *p, age: 32}
+      child: {<<: *c, age: 5, parent_1_id: 2}
+  output: *two  # 9 x $930 + 3 x $947 = $11,211
+
+- name: Case 25, only the child counts when the parent receives SSI.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      parent: {<<: *p, receives_ssi: true}
+      second: *second
+  output: *one  # 9 x $809 + 3 x $824 = $9,753
+
+- name: Case 26, only the first family identifies a grandparent.
+  period: 2026
+  input: &two_families
+    people: &both_families
+      <<: *family
+      second: *second
+      other: {age: 58, person_id: 5}
+      adult: {age: 30, person_id: 6}
+      minor: {age: 7, person_id: 7}
+      spouse: {age: 60, person_id: 8}
+    spm_units:
+      first: {members: *four, is_tanf_enrolled: true}
+      next: {members: &others [other, adult, minor, spouse], is_tanf_enrolled: true}
+    tax_units:
+      <<: *tax
+      grandparent: *pair
+      adult: {members: [adult, minor]}
+      other: &other_pair {members: [other, spouse]}
+    marital_units:
+      <<: *separate
+      grandparent: *pair
+      other: *other_pair
+      adult: {members: [adult]}
+      minor: {members: [minor]}
+    households:
+      first: {<<: *home, members: *four}
+      next: {<<: *home, members: *others}
+  output:
+    ca_tanf_assistance_unit_size: [2, 4]
+    ca_tanf_has_other_adult: [false, true]
+    ca_tanf: [11_211, 16_992]  # 9 x $930 + 3 x $947 and 12 x $1,416
+
+- name: Case 27, only the second family identifies a grandparent.
+  period: 2026
+  input:
+    <<: *two_families
+    people:
+      <<: *both_families
+      parent: {age: 30, person_id: 2}
+      adult: {age: 30, person_id: 6, parent_1_id: 5}
+  output:
+    ca_tanf_assistance_unit_size: [4, 2]
+    ca_tanf_has_other_adult: [true, false]
+    ca_tanf: [16_992, 11_211]  # 12 x $1,416 and 9 x $930 + 3 x $947
+
+- name: Case 28, the grandparents have separate tax and marital units.
+  period: 2026
+  input:
+    <<: *couple
+    people: &single_link
+      <<: *family
+      second: *second
+    tax_units:
+      <<: *tax
+      second: {members: [second]}
+    marital_units:
+      <<: *separate
+      second: {members: [second]}
+  output: *extra  # 12 x $1,175 = $14,100
+
+- name: Case 29, ages alone suggest the marriage.
+  period: 2026
+  input:
+    <<: *couple
+    people: *single_link
+    marital_units:
+      <<: *separate
+      grandparent: {<<: *pair, is_couple_inferred_from_ages: true}
+  output: *extra  # 12 x $1,175 = $14,100
+
+- name: Case 30, the spouse's own child could be the seven-year-old.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *single_link
+      second: {<<: *second, own_children_in_household: 1}
+  # The parent's second ID accounts for this child in Case 9.
+  output: *extra  # 12 x $1,175 = $14,100
+
+- name: Case 31, the named grandparent has an unaccounted-for child.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *single_link
+      grandparent: {<<: *g, own_children_in_household: 2}
+  output:
+    ca_tanf_assistance_unit_size: 4
+    ca_tanf_has_other_adult: true
+    ca_tanf: 16_992  # 12 x $1,416
+
+- name: Case 32, a ten-year-old names the grandparent as a parent.
+  period: 2026
+  input: &with_son
+    <<: *couple
+    people:
+      <<: *single_link
+      son: {age: 10, person_id: 5, parent_1_id: 1}
+    spm_units:
+      unit: {members: &five [grandparent, parent, child, second, son], is_tanf_enrolled: true}
+    tax_units:
+      <<: *tax
+      grandparent: {members: [grandparent, second, son]}
+    marital_units:
+      <<: *separate
+      grandparent: *pair
+      son: {members: [son]}
+    households:
+      home: {<<: *home, members: *five}
+  output:
+    ca_tanf_assistance_unit_size: 5
+    ca_tanf_has_other_adult: true
+    ca_tanf: 19_908  # 12 x $1,659
+
+# Known limitation: the daughter and baby should receive $11,211 and the
+# couple and son $14,163 in two units. Without the son's link both grandparents leave.
+- name: Case 33, the grandparents' son has no parent ID.
+  period: 2026
+  input:
+    <<: *with_son
+    people: &young_family
+      grandparent: {<<: *g, age: 45}
+      second: {<<: *second, age: 47}
+      parent: {<<: *p, age: 22}
+      child: {<<: *c, age: 0, parent_1_id: 2}
+      son: &son {age: 12, person_id: 5}
+  output:
+    ca_tanf_assistance_unit_size: 3
+    ca_tanf_has_other_adult: false
+    ca_tanf: 14_163  # 9 x $1,175 + 3 x $1,196
+
+- name: Case 34, the son's parent ID keeps both grandparents in the unit.
+  period: 2026
+  input:
+    <<: *with_son
+    people:
+      <<: *young_family
+      son: {<<: *son, parent_1_id: 1}
+  output:
+    ca_tanf_assistance_unit_size: 5
+    ca_tanf_has_other_adult: false
+    ca_tanf: 19_998  # 9 x $1,659 + 3 x $1,689
