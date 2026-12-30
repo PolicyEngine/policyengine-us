@@ -1,0 +1,5 @@
+Minnesota's 2015–2025 child care credit now offsets a filer's business losses against the couple's earnings and counts separately reported older children's care alongside newborn expenses. The newborn rule continues for joint returns in 2021–2022 and covers eligible nonjoint parents too in 2023–2025. The 2026 formula is unchanged. In 2015–2016, excluded retirement savings count toward the income cap. The HF 1938 repeal preserves baseline care credits through 2020.
+
+In 2018 the annual credit falls from $1,050 to $87.50 on $4,000 of wages and a $3,750 loss. At $45,000 of joint wages a five-year-old's own $3,000 bill beside a newborn raises the credit from $600 to $1,200. A pooled bill still gives $600. Enter the actual parent's nonzero ID for a grandchild. Without IDs, the model still assumes the newborn is the filers' own child. In 2016, $15,000 deferred out of $40,000 in wages reduces the twins' credit from $1,440 to zero.
+
+See Minn. Stat. § 290.067, subdivisions 1 and 2, Schedule M1CD (2018 newborn worksheet, steps 4a–4c), and the 2018 Form 2441 instructions, page 4.
