@@ -1,4 +1,4 @@
-# HAR 17-678-3.01(b)(1) and 17-656.1-2. Floor the standard before the cut.
+# HAR 17-678-3.01(b)(1) and 17-656.1-2. Cut the standard, then drop the cents.
 # In 2026, floor(1,590 x .62) = 985 and floor(1,265 x .62) = 784.
 - name: An exempt adult spouse still counts after two full months
   period: 2026
