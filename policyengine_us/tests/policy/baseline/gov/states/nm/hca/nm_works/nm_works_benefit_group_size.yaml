@@ -1,0 +1,81 @@
+- name: An undocumented parent does not increase the payment or gross limit.
+  period: 2026-01
+  input:
+    people:
+      a: {age: {2026: 35}}
+      b: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      c: {age: {2026: 6}}
+      d: {age: {2026: 35}}
+      e: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      f: {age: {2026: 6}}
+    tax_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    spm_units:
+      first: {members: [a, b, c], nm_works_gross_income: 1_499}
+      second: {members: [d, e, f], nm_works_gross_income: 1_500}
+    households:
+      first: {members: [a, b, c], state_code: {2026: NM}}
+      second: {members: [d, e, f], state_code: {2026: NM}}
+  output:
+    # Three less one gives the $439 standard and inclusive $1,499 limit.
+    nm_works_benefit_group_size: [2, 2]
+    nm_works_maximum_benefit: [439, 439]
+    nm_works_gross_income_eligible: [true, false]
+
+- name: October uses the two-person poverty guideline after the published limits expire.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 35}}
+      b: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      c: {age: {2026: 6}}
+    spm_units:
+      family: {members: [a, b, c], nm_works_gross_income: 1_533}
+    households:
+      home: {members: [a, b, c], state_code: {2026: NM}}
+  output:
+    # $21,640 x 85% / 12 = $1,532.83, below $1,533.
+    nm_works_maximum_benefit: 439
+    nm_works_gross_income_eligible: false
+
+- name: No eligible members means no payment standard even with zero income.
+  period: 2026-01
+  input:
+    state_code: {2026: NM}
+    immigration_status: {2026: UNDOCUMENTED}
+    nm_works_gross_income: 0
+  output:
+    # One less one leaves no group.
+    nm_works_benefit_group_size: 0
+    nm_works_maximum_benefit: 0
+    nm_works_gross_income_eligible: false
+
+- name: The last table entry and first increment preserve supplied sizes.
+  period: 2026-01
+  input:
+    state_code: {2026: [NM, NM]}
+    spm_unit_size: {2026: [8, 9]}
+    nm_works_gross_income: [3_836, 4_226]
+  output:
+    # The ninth member adds $112 to $1,134 and $390 to $3,836.
+    nm_works_benefit_group_size: [8, 9]
+    nm_works_maximum_benefit: [1_134, 1_246]
+    nm_works_gross_income_eligible: [true, true]
+
+- name: Pregnancy alone counts the applicant and an eligible attested father.
+  period: 2026-01
+  input:
+    people:
+      applicant: {nm_works_qualifying_pregnancy: true}
+      father: {nm_works_is_unborn_child_father: true}
+      other: {age: {2026: 45}}
+    spm_units:
+      family: {members: [applicant, father, other], nm_works_pregnancy_only: true, nm_works_gross_income: 1_500}
+    households:
+      home: {members: [applicant, father, other], state_code: {2026: NM}}
+  output:
+    # Two members receive the $439 standard and $1,500 exceeds $1,499.
+    nm_works_benefit_group_size: 2
+    nm_works_maximum_benefit: 439
+    nm_works_gross_income_eligible: false
