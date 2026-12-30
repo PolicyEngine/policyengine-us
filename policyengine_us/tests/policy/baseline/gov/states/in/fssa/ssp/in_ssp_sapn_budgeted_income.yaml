@@ -74,3 +74,73 @@
     ssi: 30
     in_ssp_sapn_budgeted_income: 51.51
     in_ssp: 0
+
+- name: Case 4, wages entered for January count only in January.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 240
+    medicaid_ltss_reported_gross_earned_income: {2026-01: 240, 2026-02: 0}
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # Medicaid Policy Manual 3405.00.00 bases a month's assistance on the
+    # income expected in that month. January has $30 SSI + $240 wages = $270.
+    # Later months have $30, so $52 - $30 = $22. A twelfth of the year's wages
+    # would leave $52 - $30 - $20 = $2 in every month.
+    ssi: {2026-01: 30, 2026-02: 30}
+    in_ssp_sapn_budgeted_income: {2026-01: 270, 2026-02: 30, 2026-12: 30}
+    in_ssp: {2026-01: 0, 2026-02: 22, 2026-12: 22}
+
+- name: Case 5, wages that ended before the facility stay leave no averaged income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 3_600
+    medicaid_ltss_reported_gross_earned_income: {2026-01: 600, 2026-07: 0}
+    medicaid_enrolled: true
+    ssi: {2026-07: 30}
+    ssi_lives_in_medical_treatment_facility: {2026-07: true}
+    ssi_medicaid_pays_majority_of_care: {2026-07: true}
+  output:
+    # Wages of $600 a month stopped in June. SSI countable income still
+    # averages the year, ($300 - $20 - $65) / 2 = $107.50, and must not
+    # replace the zero entered for July. $52 - $30 SSI = $22.
+    ssi_countable_income_monthly: {2026-07: 107.5}
+    in_ssp_sapn_budgeted_income: {2026-07: 30}
+    in_ssp: {2026-07: 22}
+
+- name: Case 6, a VA allowance comes off the month's entered unearned income but not a pension.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        medicaid_ltss_reported_gross_unearned_income: 410
+        medicaid_ltss_va_aid_and_attendance_income: 400
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        pension_income: 240
+        medicaid_ltss_va_aid_and_attendance_income: 400
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: IN}
+      household2: {members: [person2], state_code: IN}
+  output:
+    # 405 IAC 2-1.1-5(g) excludes the allowance. The first person's entry
+    # includes it, so $30 SSI + $410 - $400 = $40 and $52 - $40 = $12. The
+    # second person's $20 pension does not, so $30 + $20 = $50 leaves $2.
+    ssi: [30, 30]
+    in_ssp_sapn_budgeted_income: [40, 50]
+    in_ssp: [12, 2]
