@@ -483,9 +483,9 @@
   absolute_error_margin: 0.01
   input:
     people:
-      worker: {age: 32, employment_income: 30_000}
+      worker: {age: 32, employment_income: 30_000, own_children_in_household: 1}
       infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
-      other: {age: 31}
+      other: {age: 31, own_children_in_household: 1}
       child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
     tax_units:
       unit0: {members: [worker, infant]}
@@ -503,9 +503,9 @@
   absolute_error_margin: 0.01
   input:
     people:
-      worker: {age: 32, employment_income: 30_000}
+      worker: {age: 32, employment_income: 30_000, own_children_in_household: 1}
       infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
-      other: {age: 31}
+      other: {age: 31, own_children_in_household: 1}
       child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 0, vt_ccfap_provider_type: LICENSED_CENTER}
     tax_units:
       unit0: {members: [worker, infant]}
