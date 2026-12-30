@@ -1,0 +1,234 @@
+# M.G.L. c. 62, §§ 3(B)(b) and 6(x), and IRC § 152(d)(1)(B).
+- name: A - child entered and supported grandparent omitted
+  period: 2024
+  input: &joint
+    people: &family
+      filer: {age: 40, employment_income: 100000}
+      spouse: {age: 38}
+      child: {age: 8, is_tax_unit_dependent: true}
+      grandparent: {age: 69}
+    marital_units: &marriages
+      couple: {members: [filer, spouse]}
+      child: {members: [child]}
+      grandparent: {members: [grandparent]}
+    tax_units:
+      couple: &return {members: [filer, spouse, child, grandparent], filing_status: JOINT}
+    households:
+      home: &home {members: [filer, spouse, child, grandparent], state_name: MA}
+  output: &supported
+    # 8,800 joint + 2 x 1,000, neither filer is 65.
+    ma_part_b_taxable_income_exemption: 10800.0000
+    # Child and grandparent, 2 x 1,000.
+    ma_part_b_dependent_exemption: 2000.0000
+    # Child under 13 and dependent aged 65+, 2 x 440.
+    ma_child_and_family_credit: 880.0000
+    # (100,000 - 2,000 payroll deduction - 10,800) x 5% - 880.
+    ma_income_tax: 3480.0000
+
+- name: A - joint filing inferred from marital units
+  period: 2024
+  input:
+    <<: *joint
+    tax_units:
+      couple: {members: [filer, spouse, child, grandparent]}
+  output: *supported
+
+- name: B - pension exceeds the 5,050 gross income limit
+  period: 2024
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      grandparent: {age: 69, taxable_pension_income: 30000}
+  output: &child_only
+    # 8,800 joint + 1,000 child, no age exemption for a nonfiler.
+    ma_part_b_taxable_income_exemption: 9800.0000
+    # Child alone, 1 x 1,000.
+    ma_part_b_dependent_exemption: 1000.0000
+    # Child alone, 1 x 440.
+    ma_child_and_family_credit: 440.0000
+
+- name: Grandparent explicitly claimed
+  period: 2024
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      grandparent: {age: 69, is_tax_unit_dependent: true}
+  output: *supported
+
+- name: No dependent entries anywhere
+  period: 2024
+  input:
+    <<: *joint
+    people: &unflagged
+      <<: *family
+      child: {age: 8}
+  output: *supported
+
+- name: Grandparent explicitly marked as a nondependent
+  period: 2024
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      grandparent: {age: 69, is_tax_unit_dependent: false}
+  output:
+    # Preserve explicit no, 8,800 + 1,000 + 700.
+    ma_part_b_taxable_income_exemption: 10500.0000
+    # Child alone, 1 x 1,000.
+    ma_part_b_dependent_exemption: 1000.0000
+    # Child alone, 1 x 440.
+    ma_child_and_family_credit: 440.0000
+
+- name: Single parent and grandparent without an identified couple
+  period: 2024
+  input:
+    people:
+      filer: {age: 40, employment_income: 100000}
+      child: {age: 8, is_tax_unit_dependent: true}
+      grandparent: {age: 69}
+    marital_units:
+      filer: {members: [filer]}
+      child: {members: [child]}
+      grandparent: {members: [grandparent]}
+    tax_units:
+      parent: {members: [filer, child, grandparent], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [filer, child, grandparent], state_name: MA}
+  output:
+    # Preserve ambiguous roles, 6,800 + 1,000 + 700.
+    ma_part_b_taxable_income_exemption: 8500.0000
+    # Child alone, 1 x 1,000.
+    ma_part_b_dependent_exemption: 1000.0000
+    # Child alone, 1 x 440.
+    ma_child_and_family_credit: 440.0000
+
+- name: Supported grandparent just under 65
+  period: 2024
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      grandparent: {age: 64}
+  output:
+    # 8,800 + 2 x 1,000.
+    ma_part_b_taxable_income_exemption: 10800.0000
+    # Both dependents, 2 x 1,000.
+    ma_part_b_dependent_exemption: 2000.0000
+    # Only the child meets a credit age test, 1 x 440.
+    ma_child_and_family_credit: 440.0000
+
+- name: Blind grandparent gets neither filer exemption
+  period: 2024
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      grandparent: {age: 69, is_blind: true}
+  output: *supported
+
+- name: Interest one dollar below the limit
+  period: 2024
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      grandparent: {age: 69, taxable_interest_income: 5049}
+  output:
+    # 8,800 + 2 x 1,000.
+    ma_part_b_taxable_income_exemption: 10800.0000
+    # 5,049 < 5,050, so 2 x 1,000.
+    ma_part_b_dependent_exemption: 2000.0000
+    # Child and elderly dependent, 2 x 440.
+    ma_child_and_family_credit: 880.0000
+
+- name: Interest exactly at the exclusive limit
+  period: 2024
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      grandparent: {age: 69, taxable_interest_income: 5050}
+  output: *child_only
+
+- name: Two elderly filers beside a parent who enters a child
+  period: 2024
+  input:
+    people:
+      first: {age: 70}
+      second: {age: 68}
+      parent: &parent {age: 40, employment_income: 100000}
+      kid: &kid {age: 8, is_tax_unit_dependent: true}
+    marital_units:
+      seniors: {members: [first, second]}
+      parent: {members: [parent]}
+      kid: {members: [kid]}
+    tax_units:
+      seniors: {members: [first, second], filing_status: JOINT}
+      other: &other {members: [parent, kid], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      seniors: {members: [first, second], state_name: MA}
+      other: &other_home {members: [parent, kid], state_name: MA}
+  output:
+    # 8,800 + 2 x 700 and 6,800 + 1,000.
+    ma_part_b_taxable_income_exemption: [10200.0000, 7800.0000]
+    # 0 and 1 x 1,000.
+    ma_part_b_dependent_exemption: [0.0000, 1000.0000]
+    # 0 and 1 x 440.
+    ma_child_and_family_credit: [0.0000, 440.0000]
+
+- name: Unflagged couple before the family entering a child
+  period: 2024
+  input:
+    people:
+      <<: *unflagged
+      parent: *parent
+      kid: *kid
+    marital_units:
+      <<: *marriages
+      parent: {members: [parent]}
+      kid: {members: [kid]}
+    tax_units:
+      couple: *return
+      other: *other
+    households:
+      home: *home
+      other: *other_home
+  output:
+    # 8,800 + 2 x 1,000 and 6,800 + 1,000.
+    ma_part_b_taxable_income_exemption: [10800.0000, 7800.0000]
+    # 2 x 1,000 and 1 x 1,000.
+    ma_part_b_dependent_exemption: [2000.0000, 1000.0000]
+    # 2 x 440 and 1 x 440.
+    ma_child_and_family_credit: [880.0000, 440.0000]
+
+- name: Unflagged couple after the family entering a child
+  period: 2024
+  input:
+    people:
+      parent: *parent
+      kid: *kid
+      filer: {age: 40, employment_income: 100000}
+      spouse: {age: 38}
+      child: {age: 8}
+      grandparent: {age: 69}
+    marital_units:
+      parent: {members: [parent]}
+      kid: {members: [kid]}
+      couple: {members: [filer, spouse]}
+      child: {members: [child]}
+      grandparent: {members: [grandparent]}
+    tax_units:
+      other: *other
+      couple: *return
+    households:
+      other: *other_home
+      home: *home
+  output:
+    # 6,800 + 1,000 and 8,800 + 2 x 1,000.
+    ma_part_b_taxable_income_exemption: [7800.0000, 10800.0000]
+    # 1 x 1,000 and 2 x 1,000.
+    ma_part_b_dependent_exemption: [1000.0000, 2000.0000]
+    # 1 x 440 and 2 x 440.
+    ma_child_and_family_credit: [440.0000, 880.0000]

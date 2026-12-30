@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.tax.income._return_dependents import (
+    return_dependents,
+)
 
 
 class ma_child_and_family_credit(Variable):
@@ -16,7 +19,7 @@ class ma_child_and_family_credit(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ma.tax.income.credits.child_and_family
         person = tax_unit.members
-        dependent = person("is_tax_unit_dependent", period)
+        _, dependent = return_dependents(person, period, parameters)
         age = person("age", period)
         child = age < p.child_age_limit
         elderly = age >= p.elderly_age_limit

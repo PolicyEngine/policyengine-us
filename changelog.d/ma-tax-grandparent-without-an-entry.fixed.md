@@ -1,0 +1,1 @@
+In Massachusetts, when another person has a dependent entry, a couple's qualifying supported relative without one now counts as their dependent instead of a filer, lowering annual tax by $455 in the 2024 grandparent example.
