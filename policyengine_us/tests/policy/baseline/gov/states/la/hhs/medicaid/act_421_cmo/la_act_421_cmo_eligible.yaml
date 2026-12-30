@@ -29,17 +29,13 @@
       tax:
         members: [parent, child]
   output:
-    people:
-      child:
-        la_act_421_cmo_eligible: true
-        medicaid_category: LA_ACT_421_CMO
-        medicaid_category_monthly: {2026-06: LA_ACT_421_CMO}
-        medicaid_group: AGED_DISABLED
-        is_medicaid_eligible: true
-        medicaid_coverage_months_if_enrolled: 12
-    tax_units:
-      tax:
-        medicaid_child_buy_in_annual_premium: 0
+    la_act_421_cmo_eligible: [false, true]
+    medicaid_category: [NONE, LA_ACT_421_CMO]
+    medicaid_category_monthly: {2026-06: [NONE, LA_ACT_421_CMO]}
+    medicaid_group: [NONE, AGED_DISABLED]
+    is_medicaid_eligible: [false, true]
+    medicaid_coverage_months_if_enrolled: [12, 12]
+    medicaid_child_buy_in_annual_premium: 0
 
 - name: Case 2, both budgets and all three care findings must be established.
   period: 2026
