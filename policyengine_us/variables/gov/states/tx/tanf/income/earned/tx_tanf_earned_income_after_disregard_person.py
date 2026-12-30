@@ -53,7 +53,8 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
             recipient_disregard = where(unavailable | exhausted, 0, recipient_disregard)
 
         disregard = where(
-            is_continuing_recipient,
+            is_continuing_recipient
+            | person("tx_tanf_disregard_used_this_month", period),
             recipient_disregard,
             applicant_disregard,
         )

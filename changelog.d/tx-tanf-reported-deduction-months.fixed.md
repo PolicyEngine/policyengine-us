@@ -1,0 +1,1 @@
+From September 2009 onward, Texas TANF grants now apply the 90% earned income deduction in paid months identified by a worker's monthly count of deductions used. A couple with one child and $5,135 in annual wages who report four uses from January through April 2026 receive $1,552 for those months instead of $846.78. Families who report no count keep their previous amounts.
