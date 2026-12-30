@@ -17,7 +17,9 @@ class wi_unemployment_lived_with_spouse(Variable):
         "as living apart. Defaults to true when the spouses share a household "
         "and marital unit, when cohabitating_spouses is true, or when a "
         "separated filer reports that they did not live apart for the last "
-        "six months. Otherwise defaults to false, which keeps the "
+        "six months. If the filer leaves that question blank, the spouse's "
+        "own no also establishes a shared home. Otherwise defaults to false, "
+        "which keeps the "
         "$12,000 base. A filer under a decree of divorce or separate "
         "maintenance is unmarried at the close of the year, so it also "
         "defaults to false for them. Set directly for other spouses who lived "
@@ -44,7 +46,8 @@ class wi_unemployment_lived_with_spouse(Variable):
         simulation = tax_unit.simulation
         if separated.any() and has_input_for_period(simulation, name, period):
             # Core fills blanks with false when another return answers.
-            # Only a reported no establishes that the spouses shared a home.
+            # Only the filer's own no or, for a blank, the spouse's own no
+            # establishes that the spouses shared a home.
             situation = getattr(simulation, "situation_input", None) or getattr(
                 simulation, "_ltss_builder_input", None
             )
@@ -64,7 +67,15 @@ class wi_unemployment_lived_with_spouse(Variable):
                 if supplied.any() and np.array_equal(
                     lived_apart, np.tile(np.asarray(original, dtype=bool), repeats)
                 ):
-                    lived_apart = lived_apart | ~np.tile(supplied, repeats)
+                    supplied = np.tile(supplied, repeats)
+                    # A dependent spouse's return speaks for the claiming
+                    # parent. Only a head or spouse can answer for this pair.
+                    reported_no = filer & tax_unit.project(supplied & ~lived_apart)
+                    pair = filer & (person.marital_unit.nb_persons() == 2)
+                    spouse_no = tax_unit.any(
+                        pair & person.marital_unit.any(reported_no)
+                    )
+                    lived_apart = where(supplied, lived_apart, ~spouse_no)
         shared_home_before_separating = separated & ~lived_apart
         # Spouses can share a household and marital unit across tax units.
         has_resident_spouse = _ssi_spouse_index(person, period) >= 0

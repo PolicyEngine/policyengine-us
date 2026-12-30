@@ -716,3 +716,88 @@
       <<: *returns_no
       a: {<<: *student_filer, eitc_spouses_lived_apart_last_six_months: false, wi_unemployment_lived_with_spouse: false}
   output: *mixed_ordinary
+
+- name: A spouse's own six-month no establishes a shared home for a blank filer
+  period: 2026
+  input: &spouse_no
+    people: &separated_pair
+      a: &blank_filer {age: 35, is_separated: true, employment_income: 6_000, unemployment_compensation: 9_000}
+      b: {age: 38, is_separated: true}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units: &pair_returns
+      a: {members: [a]}
+      b: {members: [b], eitc_spouses_lived_apart_last_six_months: false}
+    households: &pair_homes
+      a: {members: [a], state_code: WI}
+      b: {members: [b], state_code: WI}
+  # Schedule SB box B subtracts 9,000 - 15,000 / 2 = 1,500.
+  output: *shared_base
+
+- name: A decree takes priority over the spouse's six-month no
+  period: 2026
+  input:
+    <<: *spouse_no
+    people:
+      <<: *separated_pair
+      a: {<<: *blank_filer, is_separated_under_decree: true}
+  # The ordinary base gives 9,000 - (15,000 - 12,000) / 2 = 7,500.
+  output: *ordinary_base
+
+- name: A spouse reporting six months apart leaves the ordinary base in place
+  period: 2026
+  input:
+    <<: *spouse_no
+    tax_units:
+      <<: *pair_returns
+      b: {members: [b], eitc_spouses_lived_apart_last_six_months: true}
+  output: &both_apart
+    wi_unemployment_spouse_residence: [false, false]
+    wi_unemployment_compensation_subtraction: [7_500, 0]
+
+- name: A claiming parent's six-month no does not speak for a student spouse
+  period: 2026
+  input:
+    <<: *apart_blank
+    tax_units:
+      a: *student_filer
+      c: {members: [c, b], eitc_spouses_lived_apart_last_six_months: false}
+  output: *both_apart
+
+- name: An unrelated six-month yes leaves the spouse's no in effect
+  period: 2026
+  input: &pair_with_neighbor
+    <<: *spouse_no
+    people:
+      <<: *separated_pair
+      d: {age: 40}
+    marital_units:
+      couple: {members: [a, b]}
+      d: {members: [d]}
+    households:
+      <<: *pair_homes
+      d: {members: [d], state_code: WI}
+    tax_units:
+      <<: *pair_returns
+      d: {members: [d], eitc_spouses_lived_apart_last_six_months: true}
+  output: &pair_shared
+    wi_unemployment_spouse_residence: [true, true, false]
+    wi_unemployment_compensation_subtraction: [1_500, 0, 0]
+
+- name: An unrelated six-month no leaves the spouse's no in effect
+  period: 2026
+  input:
+    <<: *pair_with_neighbor
+    tax_units:
+      <<: *pair_returns
+      d: {members: [d], eitc_spouses_lived_apart_last_six_months: false}
+  output: *pair_shared
+
+- name: The filer's Wisconsin no takes priority over the spouse's six-month no
+  period: 2026
+  input:
+    <<: *spouse_no
+    tax_units:
+      <<: *pair_returns
+      a: {members: [a], wi_unemployment_lived_with_spouse: false}
+  output: *both_apart
