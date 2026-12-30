@@ -1,4 +1,4 @@
-From 2024, Montana movers can enter `mt_eitc_montana_earned_income` (Worksheet A line 4) and `mt_schedule_ii_capital_gains_ratio` separately. Active-duty pay still doesn't reduce the credit. A mover who supplies no allocation information still gets the full credit and pays full-year tax.
+From 2024, Montana movers can enter `mt_eitc_montana_earned_income` (line 4 of Worksheet A, or of Worksheet B for 2024) and `mt_schedule_ii_capital_gains_ratio` separately. Active-duty pay still doesn't reduce the credit. Without these entries, a move still lowers neither the credit nor the tax on gains.
 
 For a parent with three children earning $5,000 of $20,000 in Montana, the credit falls from $804.60 to $201.15 in 2025 and from $1,646.20 to $411.55 in 2026.
 
