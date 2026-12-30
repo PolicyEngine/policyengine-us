@@ -194,9 +194,9 @@
 
 # 2023 MT instructions p.51, line 1: the income "starts with the Federal
 # Adjusted Gross Income of each member of the household". A dependent's federal
-# AGI holds their taxable dependent care benefits (Form 1040 line 1e). The
-# model leaves those benefits out here, and no part of the IRA deduction comes
-# out of them. Where the law gives another amount, the case names it.
+# AGI holds their taxable dependent care benefits (Form 1040 line 1e). Once
+# the taxable amount is settled, the credit counts the benefits and the IRA
+# deduction they support. While a possible exclusion is open, both stay out.
 - name: A dependent's IRA deduction offsets wages and all taxable care benefits
   period: 2025
   absolute_error_margin: 0.004
@@ -566,3 +566,116 @@
     # The other keeps 3,200 - 1,600 = 1,600, leaving its total below 35,000.
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [32_699.99, 2_300, 32_700, 2_300, 32_700.01, 2_300, 33_000, 1_600, 0, 33_000, 2_300, 0]
     mt_elderly_homeowner_or_renter_credit: [1_150, 0, 460, 0, 460, 0, 1_150, 0, 0, 460, 0, 0]
+
+- name: A 17-year-old student's taxable care benefits bring income to $36,668
+  period: 2025
+  absolute_error_margin: 0.004
+  input: &student_home
+    people:
+      owner: &pensioner {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 27_537, real_estate_taxes: 3_400}
+      student: &teen {age: 17, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 9_131, dependent_care_employer_benefits: 2_132}
+    tax_units:
+      unit: {members: [owner, student], income_tax_refundable_credits: 0}
+    households:
+      home: {members: [owner, student], state_name: MT}
+  output:
+    # $27,537 + $6,999 + $2,132 falls in the 40% band.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [27_537, 9_131]
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: Taxable care benefits bring income to exactly $35,000
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *student_home
+    people:
+      owner: &at_limit {<<: *pensioner, taxable_pension_income: 30_200}
+      student: &college {<<: *teen, age: 20, employment_income: 4_800, dependent_care_employer_benefits: 1_300}
+  output: &limit_credit
+    # $30,200 + $4,800 = $35,000, so 40% of $1,150 is due.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_200, 4_800]
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: One cent of taxable care benefits brings income to exactly $35,000
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *student_home
+    people:
+      owner: *at_limit
+      student: {<<: *college, dependent_care_employer_benefits: 0.01}
+  output: *limit_credit
+
+- name: Taxable care benefits move net income one cent into the 4.8 percent band
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *student_home
+    people:
+      owner: {<<: *pensioner, age: 62, taxable_pension_income: 18_800.01, real_estate_taxes: 920}
+      student: *college
+  output:
+    # $920 - 4.8% x ($23,600.01 - $12,600) = $391.99952.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [18_800.01, 4_800]
+    mt_elderly_homeowner_or_renter_credit: [391.99952, 0]
+
+- name: A possible qualifying child leaves the student's exclusion open
+  period: 2025
+  absolute_error_margin: 0.004
+  input: &child_home
+    people:
+      owner: &child_owner {<<: *pensioner, taxable_pension_income: 30_800}
+      student: *college
+      child: &young_child {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [owner, student, child], income_tax_refundable_credits: 0}
+    households:
+      home: {members: [owner, student, child], state_name: MT}
+  output:
+    # $30,800 + $3,500 stays below $35,000.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_800, 3_500, 0]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 0]
+
+- name: Identifying the owner as the child's parent settles the student's benefits
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *child_home
+    people:
+      owner: {<<: *child_owner, person_id: 1}
+      student: {<<: *college, person_id: 2}
+      child: {<<: *young_child, person_id: 3, parent_1_id: 1}
+  output: &settled_credit
+    # $30,800 + $4,800 = $35,600, giving 40% of the cap.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_800, 4_800, 0]
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 0]
+
+- name: Reporting taxable benefits settles the amount even without parent IDs
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *child_home
+    people:
+      owner: *child_owner
+      student: {<<: *college, taxable_dependent_care_benefits_reported: 1_300}
+      child: *young_child
+  output: *settled_credit
+
+- name: Net income one cent below and exactly at $11,000 with settled benefits
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      below: {<<: *pensioner, age: 62, taxable_pension_income: 18_799.99, real_estate_taxes: 920}
+      student1: *college
+      at: {<<: *pensioner, age: 62, taxable_pension_income: 18_800, real_estate_taxes: 920}
+      student2: *college
+    tax_units:
+      t1: {members: [below, student1], income_tax_refundable_credits: 0}
+      t2: {members: [at, student2], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [below, student1], state_name: MT}
+      h2: {members: [at, student2], state_name: MT}
+  output:
+    # $920 less 4.5% of $10,999.99 or 4.8% of $11,000.
+    mt_elderly_homeowner_or_renter_credit: [425.00045, 0, 392, 0]
