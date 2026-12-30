@@ -1,0 +1,1 @@
+Virginia energy assistance now uses the state's income limit of 130 percent of the federal poverty guideline for fuel assistance through benefit year 2021 and cooling assistance through summer 2020. A 62-year-old retiree in Fairfax County with $18,000 in Social Security retirement income now receives $0 instead of $384.61 in estimated fuel assistance for 2021.
