@@ -1,0 +1,290 @@
+# 42 CFR 457.535 (https://www.ecfr.gov/current/title-42/section-457.535)
+# "States may not impose premiums, deductibles, coinsurance, copayments or
+# any other cost-sharing charges on children who are American Indians or
+# Alaska Natives, as defined in § 457.10."
+
+- name: Connecticut caps two children's premiums.
+  period: 2026
+  input: &ct
+    people: &neither
+      a: &child
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+      b: *child
+    tax_units:
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.80}
+    households:
+      home: {members: [a, b], state_code: CT}
+  output:
+    ct_chip_premium: 600.0000  # min(2 × $30, $50) × 12
+
+- name: Connecticut charges for one child below the cap.
+  period: 2026
+  input:
+    <<: *ct
+    people: &one
+      a: &exempt
+        <<: *child
+        is_american_indian_or_alaska_native_for_chip: true
+      b: *child
+  output:
+    ct_chip_premium: 360.0000  # $30 × 12
+
+- name: Connecticut exempts both children.
+  period: 2026
+  input:
+    <<: *ct
+    people: &both
+      a: *exempt
+      b: *exempt
+  output:
+    ct_chip_premium: 0.0000  # 0 × $30 × 12
+
+- name: Florida charges one family premium for two children.
+  period: 2026
+  input: &fl
+    people: *neither
+    tax_units: &income180
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 1.80}
+    households:
+      home: {members: [a, b], state_code: FL}
+  output:
+    fl_chip_premium: 240.0000  # $20 × 12
+
+- name: Florida keeps the family premium for the other child.
+  period: 2026
+  input: {<<: *fl, people: *one}
+  output:
+    fl_chip_premium: 240.0000  # $20 × 12
+
+- name: Florida exempts both children.
+  period: 2026
+  input: {<<: *fl, people: *both}
+  output:
+    fl_chip_premium: 0.0000  # No chargeable member, 0 × $20 × 12
+
+- name: Idaho charges for two children.
+  period: 2026
+  input: &id
+    people: *neither
+    tax_units: *income180
+    households:
+      home: {members: [a, b], state_code: ID}
+  output:
+    id_chip_premium: 360.0000  # 2 × $15 × 12
+
+- name: Idaho charges for one child.
+  period: 2026
+  input: {<<: *id, people: *one}
+  output:
+    id_chip_premium: 180.0000  # $15 × 12
+
+- name: Idaho exempts both children.
+  period: 2026
+  input: {<<: *id, people: *both}
+  output:
+    id_chip_premium: 0.0000  # 0 × $15 × 12
+
+- name: Illinois reaches the family cap for two children.
+  period: 2022
+  input: &il
+    people: *neither
+    tax_units:
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.50}
+    households:
+      home: {members: [a, b], state_code: IL}
+  output:
+    il_chip_premium: 960.0000  # min(2 × $40, $80) × 12
+
+- name: Illinois charges for one child.
+  period: 2022
+  input: {<<: *il, people: *one}
+  output:
+    il_chip_premium: 480.0000  # $40 × 12
+
+- name: Illinois exempts both children.
+  period: 2022
+  input: {<<: *il, people: *both}
+  output:
+    il_chip_premium: 0.0000  # 0 × $40 × 12
+
+- name: Indiana uses the two-child rate.
+  period: 2026
+  input: &indiana
+    people: *neither
+    tax_units:
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.10}
+    households:
+      home: {members: [a, b], state_code: IN}
+  output:
+    in_chip_premium: 636.0000  # $53 × 12
+
+- name: Indiana switches to the one-child rate.
+  period: 2026
+  input: {<<: *indiana, people: *one}
+  output:
+    in_chip_premium: 504.0000  # $42 × 12
+
+- name: Indiana exempts both children.
+  period: 2026
+  input: {<<: *indiana, people: *both}
+  output:
+    in_chip_premium: 0.0000  # No chargeable children, $0 × 12
+
+- name: Kansas charges one family premium for two children.
+  period: 2026
+  input: &ks
+    people: *neither
+    tax_units: &income230
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.30}
+    households:
+      home: {members: [a, b], state_code: KS}
+  output:
+    ks_chip_premium: 600.0000  # $50 × 12
+
+- name: Kansas keeps the family premium for the other child.
+  period: 2026
+  input: {<<: *ks, people: *one}
+  output:
+    ks_chip_premium: 600.0000  # $50 × 12
+
+- name: Kansas exempts both children.
+  period: 2026
+  input: {<<: *ks, people: *both}
+  output:
+    ks_chip_premium: 0.0000  # No chargeable member, 0 × $50 × 12
+
+- name: Louisiana charges one family premium for two children.
+  period: 2026
+  input: &la
+    people: *neither
+    tax_units: *income230
+    households:
+      home: {members: [a, b], state_code: LA}
+  output:
+    la_chip_premium: 600.0000  # $50 × 12
+
+- name: Louisiana keeps the family premium for the other child.
+  period: 2026
+  input: {<<: *la, people: *one}
+  output:
+    la_chip_premium: 600.0000  # $50 × 12
+
+- name: Louisiana exempts both children.
+  period: 2026
+  input: {<<: *la, people: *both}
+  output:
+    la_chip_premium: 0.0000  # No chargeable member, 0 × $50 × 12
+
+- name: Wisconsin charges for two children.
+  period: 2026
+  input: &wi
+    people: *neither
+    tax_units:
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.75}
+    households:
+      home: {members: [a, b], state_code: WI}
+  output:
+    wi_chip_premium: 1320.0000  # 2 × $55 × 12
+
+- name: Wisconsin charges for one child.
+  period: 2026
+  input: {<<: *wi, people: *one}
+  output:
+    wi_chip_premium: 660.0000  # $55 × 12
+
+- name: Wisconsin exempts both children.
+  period: 2026
+  input: {<<: *wi, people: *both}
+  output:
+    wi_chip_premium: 0.0000  # 0 × $55 × 12
+
+- name: Wisconsin treats explicit false like an omitted entry.
+  period: 2026
+  input:
+    <<: *wi
+    people:
+      a: &explicit_false
+        <<: *child
+        is_american_indian_or_alaska_native_for_chip: false
+      b: *explicit_false
+  output:
+    wi_chip_premium: 1320.0000  # 2 × $55 × 12
+
+- name: Wisconsin keeps unrelated families separate.
+  period: 2026
+  input:
+    people: {a: *exempt, b: *exempt, c: *child, d: *child}
+    tax_units:
+      first: {members: [a, b], tax_unit_medicaid_income_level: 2.75}
+      second: {members: [c, d], tax_unit_medicaid_income_level: 2.75}
+    households:
+      first: {members: [a, b], state_code: WI}
+      second: {members: [c, d], state_code: WI}
+  output:
+    wi_chip_premium: [0.0000, 1320.0000]  # [0, 2] × $55 × 12
+
+- name: Kansas retains the premium for a covered adult.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 25
+        is_chip_eligible: true
+        is_chip_eligible_child: false
+        is_american_indian_or_alaska_native_for_chip: true
+    tax_units:
+      unit: {members: [adult], tax_unit_medicaid_income_level: 2.30}
+    households:
+      home: {members: [adult], state_code: KS}
+  output:
+    ks_chip_premium: 600.0000  # Adult coverage still costs $50 × 12
+
+- name: Wisconsin determines both children's premiums from wages.
+  period: 2026
+  input: &wi_wages
+    people:
+      parent: &wi_parent {age: 35, immigration_status: CITIZEN, employment_income: 75000}
+      older: &older {age: 10, immigration_status: CITIZEN}
+      younger: &younger {age: 8, immigration_status: CITIZEN}
+    tax_units: &return
+      unit: {members: [parent, older, younger]}
+    households:
+      home: {members: [parent, older, younger], state_code: WI}
+  output:
+    chip_premium: 1320.0000  # $75,000 / $27,320 ≈ 274.5% FPL, 2 × $55 × 12
+
+- name: Wisconsin exempts both children when eligibility comes from wages.
+  period: 2026
+  input:
+    <<: *wi_wages
+    people:
+      parent: *wi_parent
+      older: &older_exempt {<<: *older, is_american_indian_or_alaska_native_for_chip: true}
+      younger: &younger_exempt {<<: *younger, is_american_indian_or_alaska_native_for_chip: true}
+  output:
+    chip_premium: 0.0000  # 0 × $55 × 12
+
+- name: Indiana determines both children's premiums from wages.
+  period: 2026
+  input: &in_wages
+    people:
+      parent: &in_parent {age: 35, immigration_status: CITIZEN, employment_income: 57000}
+      older: *older
+      younger: *younger
+    tax_units: *return
+    households:
+      home: {members: [parent, older, younger], state_code: IN}
+  output:
+    chip_premium: 636.0000  # $57,000 / $27,320 ≈ 208.6% FPL, $53 × 12
+
+- name: Indiana exempts both children when eligibility comes from wages.
+  period: 2026
+  input:
+    <<: *in_wages
+    people:
+      parent: *in_parent
+      older: *older_exempt
+      younger: *younger_exempt
+  output:
+    chip_premium: 0.0000  # No chargeable children, $0 × 12
