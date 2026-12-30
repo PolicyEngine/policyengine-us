@@ -1,0 +1,14 @@
+description: States with a separate medically needy student class cover full-time secondary students expected to finish before this age.
+values:
+  2026-01-01: 19
+metadata:
+  unit: year
+  period: year
+  label: Medicaid medically needy student age limit
+  reference:
+    - title: 907 KAR 20:001 Section 1(19)(a) - Child
+      href: https://apps.legislature.ky.gov/law/kar/titles/907/020/001/
+    - title: Utah Medicaid state plan, Attachment 2.2-A, section C.5.a
+      href: https://medicaid-documents.dhhs.utah.gov/stateplan/spa/2.2-A.pdf#page=37
+    - title: West Virginia Medicaid state plan amendment WV-25-0003, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf#page=83

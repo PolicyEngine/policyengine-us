@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories._ordinary_child import (
+    additional_child_groups,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
     medicaid_income_eligible,
 )
@@ -18,10 +21,15 @@ class MedicaidCategory(Enum):
     MEDICALLY_NEEDY = "Medically needy"
     WORKING_DISABLED_BUY_IN = "Working disabled Buy-In"
     SECTION_1115_MEC_ADULT = "Section 1115 MEC adult"
+    MA_COMMONHEALTH_CHILD = "MassHealth CommonHealth child"
+    CHILD_DISABILITY_BUY_IN = "Medicaid buy-in for children with disabilities"
     HEALTHIER_MISSISSIPPI_WAIVER = "Healthier Mississippi Waiver"
     OPTIONAL_TARGETED_CHILD = "Optional targeted low-income child"
     FORMER_FOSTER_YOUTH = "Former foster youth"
     TRANSITIONAL = "Transitional medical assistance"
+    TN_ECF_CHOICES_WORKING_DISABLED = "TennCare ECF CHOICES Working Disabled"
+    CHILD_HOME_CARE = "Child Medicaid at home under institutional rules"
+    LA_ACT_421_CMO = "Louisiana Act 421 Children's Medicaid Option"
 
 
 class medicaid_category(Variable):
@@ -70,6 +78,10 @@ class medicaid_category(Variable):
             is_or_child_for_medicaid_expansion_chip=MedicaidCategory.OPTIONAL_TARGETED_CHILD,
             # 7. Optional aged/blind/disabled pathway (non-SSI)
             is_optional_senior_or_disabled_for_medicaid=MedicaidCategory.SENIOR_OR_DISABLED,
+            # Louisiana's Act 421 state-plan option provides full coverage
+            # without first requiring a spenddown or a buy-in premium.
+            la_act_421_cmo_eligible=MedicaidCategory.LA_ACT_421_CMO,
+            medicaid_child_home_care_eligible=MedicaidCategory.CHILD_HOME_CARE,
             # 8. Medically needy/spenddown pathways for people otherwise
             #    outside the mandatory or optional categorical pathways.
             is_medically_needy_for_medicaid=MedicaidCategory.MEDICALLY_NEEDY,
@@ -88,6 +100,16 @@ class medicaid_category(Variable):
             for name, category in variable_to_category.items()
             if name in categories or name == "is_pa_ssp_only_for_medicaid"
         }
+        # Table 3 of the MassHealth demonstration gives otherwise
+        # uncovered disabled children a separate non-worker pathway.
+        variable_to_category["ma_commonhealth_child_medicaid_eligible"] = (
+            MedicaidCategory.MA_COMMONHEALTH_CHILD
+        )
+
+        variable_to_category["is_child_disability_buy_in_for_medicaid"] = (
+            MedicaidCategory.CHILD_DISABILITY_BUY_IN
+        )
+
         variable_to_category["ms_hmw_eligible"] = (
             MedicaidCategory.HEALTHIER_MISSISSIPPI_WAIVER
         )
@@ -96,11 +118,33 @@ class medicaid_category(Variable):
                 MedicaidCategory.TRANSITIONAL
             )
 
+        # TennCare III STC 20(h)(ii) makes this waiver a last resort.
+        # Its members receive full state plan benefits under STC 29(b).
+        variable_to_category["is_tn_ecf_choices_worker_for_medicaid"] = (
+            MedicaidCategory.TN_ECF_CHOICES_WORKING_DISABLED
+        )
+
         # Keyed by variable: two of them can lead to one category, as deemed
         # newborns and infants do.
         eligible = {
             variable: person(variable, period) for variable in variable_to_category
         }
+        # SHO 21-007 Q6. The extension preserves the group under which
+        # coverage was established, even if current income would change it.
+        if person("medicaid_postpartum_pregnancy_services", period.first_month).any():
+            original = person("medicaid_postpartum_original_group", period)
+            state = person.household("state_code_str", period)
+            extended = person(
+                "medicaid_postpartum_pregnancy_services", period.first_month
+            ) & (p.pregnant.postpartum_coverage[state] == 365)
+            protected = {
+                key: extended & (original == value)
+                for key, value in variable_to_category.items()
+            }
+            # Prepend retained groups without losing normal category priority
+            # for other people in this simulation.
+            for key, active in protected.items():
+                eligible[key] = active | (~extended & eligible[key])
         # Work requirements are normally applied after category selection.
         # Preserve optional coverage when the adult work test fails, without
         # moving adult-only applicants into another optional pathway. A state
@@ -131,8 +175,13 @@ class medicaid_category(Variable):
                         ~subject | person("medicaid_work_requirement_eligible", period)
                     )
 
-        return select(
-            list(eligible.values()),
-            list(variable_to_category.values()),
-            default=MedicaidCategory.NONE,
-        )
+        conditions = list(eligible.values())
+        choices = list(variable_to_category.values())
+        # 42 CFR 435.926. A verified child month can establish eligibility
+        # without displacing another annual route in the remaining months.
+        for child_eligible, category in additional_child_groups(
+            person, period, MedicaidCategory, categories
+        ):
+            conditions.append(child_eligible)
+            choices.append(category)
+        return select(conditions, choices, default=MedicaidCategory.NONE)

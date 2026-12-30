@@ -1,0 +1,36 @@
+description: Louisiana sets these standards for Family Opportunity Act Medicaid.
+metadata:
+  label: Louisiana Family Opportunity Act Medicaid
+  reference:
+    - title: La. Admin. Code tit. 50 §III-2303(B)–(D)
+      href: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-2303
+    - title: CMS-approved Louisiana state plan LA-23-0002, Family Opportunity Act election
+      href: https://www.medicaid.gov/medicaid/spa/downloads/LA-23-0002.pdf#page=23
+income_limit:
+  description: Louisiana limits countable family income to this multiple of the federal poverty guideline.
+  metadata:
+    label: Louisiana Family Opportunity Act Medicaid income limit
+    unit: /1
+  values:
+    2026-01-01: 3
+premium_thresholds:
+  description: Louisiana charges premiums above these family income levels in poverty guideline multiples.
+  metadata:
+    label: Louisiana Family Opportunity Act Medicaid premium thresholds
+    unit: /1
+  values:
+    2026-01-01: [2, 2.5]
+premium_amounts:
+  description: Louisiana charges these monthly family premiums without other creditable insurance.
+  metadata:
+    label: Louisiana Family Opportunity Act Medicaid premium amounts
+    unit: currency-USD
+  values:
+    2026-01-01: [30, 35]
+insured_amounts:
+  description: Louisiana charges these monthly family premiums with other creditable insurance.
+  metadata:
+    label: Louisiana Family Opportunity Act Medicaid insured amounts
+    unit: currency-USD
+  values:
+    2026-01-01: [12, 15]

@@ -1835,6 +1835,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 name = f"medicaid_family_medically_needy_{field}"
                 _mark_explicit_sparse_inputs(name, f"{name}_entered")
             _mark_explicit_sparse_inputs(
+                "is_medicaid_caretaker_of_dependent_child",
+                "medicaid_family_caretaker_entered",
+            )
+            _mark_explicit_sparse_inputs(
                 "medicaid_household_income_monthly",
                 "medicaid_household_income_monthly_entered",
             )

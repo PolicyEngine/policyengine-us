@@ -1,0 +1,14 @@
+description: Medicare starts state Part B buy-in this many months after a new member first meets both Part B and other-group Medicaid requirements.
+values:
+  0001-01-01: 2
+metadata:
+  label: Medicare Part B buy-in start offset for new other-group enrollees
+  unit: month
+  period: month
+  reference:
+    - title: 42 CFR 407.47(d)
+      href: https://www.ecfr.gov/current/title-42/section-407.47#p-407.47(d)
+    - title: SSA POMS HI 00815.018
+      href: https://secure.ssa.gov/poms.nsf/lnx/0600815018
+    - title: "CMS Medicare Buy-In Manual Chapter 1, section 1.13.1"
+      href: https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=44

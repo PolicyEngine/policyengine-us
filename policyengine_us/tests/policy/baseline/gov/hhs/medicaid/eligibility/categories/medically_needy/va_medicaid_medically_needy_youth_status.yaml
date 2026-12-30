@@ -1,0 +1,89 @@
+- name: Virginia budgets a qualifying foster youth separately from a parent.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 45
+        tax_unit_role_input: HEAD
+        ssi_earned_income: 60_000
+        ssi_countable_resources: 10_000
+      youth:
+        person_id: 2
+        age: 20
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        va_medicaid_medically_needy_youth_status: FOSTER_CARE
+    tax_units:
+      return: {members: [parent, youth]}
+    households:
+      home: {members: [parent, youth], state_code: VA}
+  output:
+    medicaid_family_medically_needy_income: {2026-01: [4_910, 0]}
+    medicaid_family_medically_needy_resources: {2026-01: [10_000, 0]}
+    is_in_medicaid_medically_needy_category: [false, true]
+    medicaid_family_medically_needy_coverage_months: [0, 12]
+
+- name: Virginia adoption assistance ordinarily includes adoptive parents after the order.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 45
+        tax_unit_role_input: HEAD
+        ssi_earned_income: 60_000
+      youth:
+        person_id: 2
+        age: 20
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        va_medicaid_medically_needy_youth_status: ADOPTION_ASSISTANCE
+    tax_units:
+      return: {members: [parent, youth]}
+    households:
+      home: {members: [parent, youth], state_code: VA}
+  output:
+    medicaid_family_medically_needy_income: {2026-01: [4_910, 4_910]}
+    is_in_medicaid_medically_needy_category: [false, true]
+    medicaid_family_medically_needy_coverage_months: [0, 0]
+
+- name: Virginia uses a separate unit for special medical needs adoption assistance.
+  period: 2026
+  input:
+    state_code: VA
+    age: 20
+    medicaid_household_size: 3
+    va_medicaid_medically_needy_youth_status: SPECIAL_NEEDS_ADOPTION
+  output:
+    medicaid_family_medically_needy_budget_size: {2026-01: 1}
+    medicaid_family_medically_needy_coverage_months: 12
+
+- name: Virginia includes only the verified months of a juvenile justice placement.
+  period: 2026
+  input:
+    state_code: VA
+    age: 20
+    va_medicaid_medically_needy_youth_status: {2026-08: JUVENILE_JUSTICE}
+  output:
+    is_in_medicaid_medically_needy_category: true
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: Virginia includes the 21st birthday month of a qualifying youth.
+  period: 2026
+  input:
+    state_code: VA
+    age: 21
+    social_security_birth_month: 4
+    va_medicaid_medically_needy_youth_status: TEMPORARY_ICF
+  output:
+    medicaid_family_medically_needy_coverage_months: 4
+
+- name: The Virginia special youth group does not cover all 20 year olds.
+  period: 2026
+  input:
+    state_code: VA
+    age: 20
+  output:
+    is_in_medicaid_medically_needy_category: false
+    medicaid_family_medically_needy_coverage_months: 0

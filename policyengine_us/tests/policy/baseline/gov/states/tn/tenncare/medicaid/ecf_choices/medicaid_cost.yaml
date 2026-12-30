@@ -1,0 +1,49 @@
+# TennCare III expenditure authority 22 covers workers receiving HCBS.
+# Eligibility and actual enrollment have distinct roles in costing coverage.
+- name: Case 1, one verified TennCare waiver month incurs one twelfth of annual cost.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TN
+    medicaid_category: TN_ECF_CHOICES_WORKING_DISABLED
+    medicaid_enrolled: true
+    medicaid_cost_if_enrolled: 12_000
+    receives_medicaid_long_term_care_services: true
+    tn_ecf_choices_worker_eligible: {2026-10: true}
+  output:
+    tn_ecf_choices_worker_eligible_months: 1
+    medicaid_cost: 1_000
+
+- name: Case 2, eligibility for waiver services without Medicaid enrollment incurs no cost.
+  period: 2026
+  input:
+    state_code: TN
+    medicaid_category: TN_ECF_CHOICES_WORKING_DISABLED
+    medicaid_enrolled: false
+    medicaid_cost_if_enrolled: 12_000
+    receives_medicaid_long_term_care_services: true
+    tn_ecf_choices_worker_eligible: {2026-09: true, 2026-10: true}
+  output:
+    tn_ecf_choices_worker_eligible_months: 2
+    medicaid_cost: 0
+
+- name: Case 3, count family months and later waiver services once and honor reported gaps.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TN
+    age: 35
+    medicaid_category: NONE
+    medicaid_transitional_coverage_months: 6
+    medicaid_cost_if_enrolled: 12_000
+    receives_medicaid_long_term_care_services: true
+    tn_ecf_choices_worker_eligible: {2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true}
+    medicaid_covered_in_month_if_enrolled: {2026-08: false}
+    medicaid_category_monthly: {2026-09: NONE}
+  output:
+    # June overlaps the family award. Only July adds a month.
+    tn_ecf_choices_worker_eligible_months: 4
+    medicaid_part_year_coverage_fraction: 0.58333333
+    medicaid_enrolled_for_any_month: true
+    medicaid_cost: 7_000
+    medicaid_expenditure_month: {2026-06: true, 2026-07: true, 2026-08: false, 2026-09: false}

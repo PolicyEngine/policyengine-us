@@ -1,0 +1,161 @@
+- name: Case 1, Louisiana applies the child's own limits and avoids a second family premium.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 44
+        employment_income: 180_000
+        bank_account_assets: 60_000
+      child:
+        age: 18
+        is_ssi_disabled: true
+        is_ssi_recipient_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        is_older_child_for_medicaid: false
+        medicaid_child_buy_in_eligible: {2026-06: true}
+        medicaid_child_buy_in_premium: {2026-06: 35}
+        medicaid_enrolled: true
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: true
+        # 300% of the individual 2026 federal benefit rate of $994.
+        la_act_421_cmo_monthly_income: 2_982
+        la_act_421_cmo_resources: 2_000
+    households:
+      home:
+        state_code: LA
+        members: [parent, child]
+    tax_units:
+      tax:
+        members: [parent, child]
+  output:
+    la_act_421_cmo_eligible: [false, true]
+    medicaid_category: [NONE, LA_ACT_421_CMO]
+    medicaid_category_monthly: {2026-06: [NONE, LA_ACT_421_CMO]}
+    medicaid_group: [NONE, AGED_DISABLED]
+    is_medicaid_eligible: [false, true]
+    medicaid_coverage_months_if_enrolled: [12, 12]
+    medicaid_child_buy_in_annual_premium: 0
+
+- name: Case 2, both budgets and all three care findings must be established.
+  period: 2026
+  input:
+    people:
+      higher_income:
+        age: 9
+        is_ssi_disabled: true
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: true
+        la_act_421_cmo_monthly_income: 2_983
+        la_act_421_cmo_resources: 0
+      higher_resources:
+        age: 10
+        is_ssi_disabled: true
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: true
+        la_act_421_cmo_monthly_income: 0
+        la_act_421_cmo_resources: 2_001
+      unknown_budget:
+        age: 11
+        is_ssi_disabled: true
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: true
+      no_assessment:
+        age: 12
+        is_ssi_disabled: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: true
+        la_act_421_cmo_monthly_income: 0
+        la_act_421_cmo_resources: 0
+      unsafe:
+        age: 13
+        is_ssi_disabled: true
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_cost_effective: true
+        la_act_421_cmo_monthly_income: 0
+        la_act_421_cmo_resources: 0
+      equal_cost:
+        age: 14
+        is_ssi_disabled: true
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: false
+        la_act_421_cmo_monthly_income: 0
+        la_act_421_cmo_resources: 0
+    households:
+      home:
+        state_code: LA
+        members: [higher_income, higher_resources, unknown_budget, no_assessment, unsafe, equal_cost]
+  output:
+    la_act_421_cmo_eligible: [false, false, false, false, false, false]
+
+- name: Case 3, age, residence, status and SSI disability are independent conditions.
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 16
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 7
+        is_ssi_disabled: true
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: true
+        la_act_421_cmo_monthly_income: 0
+        la_act_421_cmo_resources: 0
+      adult:
+        age: 19
+        is_ssi_disabled: true
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: true
+        la_act_421_cmo_monthly_income: 0
+        la_act_421_cmo_resources: 0
+      unqualified:
+        age: 12
+        immigration_status: UNDOCUMENTED
+        is_ssi_disabled: true
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: true
+        la_act_421_cmo_monthly_income: 0
+        la_act_421_cmo_resources: 0
+      no_disability:
+        age: 9
+        is_ssi_disabled: false
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: true
+        la_act_421_cmo_monthly_income: 0
+        la_act_421_cmo_resources: 0
+      nonresident:
+        age: 12
+        is_ssi_disabled: true
+        la_act_421_cmo_level_of_care_met: true
+        la_act_421_cmo_safe_at_home: true
+        la_act_421_cmo_cost_effective: true
+        la_act_421_cmo_monthly_income: 0
+        la_act_421_cmo_resources: 0
+    households:
+      louisiana:
+        state_code: LA
+        members: [resident, adult, unqualified, no_disability]
+      texas:
+        state_code: TX
+        members: [nonresident]
+  output:
+    la_act_421_cmo_eligible: [true, false, false, false, false]
+
+- name: Case 4, the mandatory child group retains priority over Act 421.
+  period: 2026
+  input:
+    state_code: LA
+    age: 9
+    is_older_child_for_medicaid: true
+    is_ssi_recipient_for_medicaid: false
+    la_act_421_cmo_eligible: true
+  output:
+    medicaid_category: OLDER_CHILD

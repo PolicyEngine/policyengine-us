@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._income_disregards import (
+    medically_needy_disregards,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._applies_ssi_support_rule import (
     applies_ssi_support_rule,
 )
@@ -32,6 +35,10 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
         "https://www.ecfr.gov/current/title-42/section-435.602",
         "https://www.ecfr.gov/current/title-42/section-435.121",
         "https://www.ecfr.gov/current/title-42/section-435.831",
+        "https://www.dhs.state.il.us/page.aspx?item=16387",
+        "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5030_15.doc",
+        "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5045_10.doc",
+        "https://www.revisor.mn.gov/statutes/cite/256B.056#stat.256B.056.1b",
         # Virginia M0530.300 B.
         "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
         # Connecticut UPM 2015.05 A and C: separate assistance units.
@@ -41,6 +48,10 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
     )
 
     def formula(person, period, parameters):
+        """Apply individual disregards in Connecticut, Illinois and Minnesota.
+
+        Minnesota, Missouri and Virginia use their own parental budgets.
+        """
         supplied = annual_input(person, period, "ssi_countable_income")
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
@@ -141,11 +152,11 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                 # Preserve the float64 promotion previously introduced by adding
                 # the two zero-valued float64 parental deeming arrays.
                 parent_deemed = parent_deemed.astype(np.float64, copy=False)
-            state_own_parental = (state == "VA") | (state == "MO")
+            state_own_parental = np.isin(state, ["MN", "MO", "VA"])
             if np.any(state_own_parental):
-                # M0530.300 B (VA) and MHABD 0805.020.15 (MO) use each state's
-                # own parental budget. Apply it before the child's exclusions,
-                # only in unsupplied months.
+                # MN 256B.056 subd. 1b removes the SSI general exclusion in
+                # the parental budget too. VA M0530.300 B and MO MHABD
+                # 0805.020.15 also apply their own parental budgets.
                 parent_deemed = where(
                     state_own_parental,
                     person(
@@ -154,10 +165,20 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                     ),
                     parent_deemed,
                 )
+        earned, unearned_income, general = medically_needy_disregards(
+            person,
+            period,
+            parameters,
+            person("ssi_marital_earned_income", period),
+            unearned_income,
+            joint=person("ssi_couple_computation_applies", period),
+        )
         return ssi_countable_income(
             person,
             period,
             parameters,
+            earned_income=earned,
+            general_exclusion=general,
             parent_deemed=parent_deemed,
             unearned_income=unearned_income,
         )

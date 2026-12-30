@@ -91,3 +91,13 @@ premium_cap_max_fpl:
     label: CT premium cap max fpl
   values:
     2026-01-01: 4.5
+work_extension_months:
+  description: Connecticut permits this many months of approved worker Medicaid continuation in a qualifying spell.
+  metadata:
+    unit: month
+    label: Connecticut Medicaid worker interruption limit
+    reference:
+      - title: "Connecticut DSS MED-Connect FAQ on loss of employment"
+        href: https://portal.ct.gov/dss/health-and-home-care/disability-services/med-connect-medicaid-for-employees-with-disabilities/med-connect-medicaid-for-employees-with-disabilities/faq
+  values:
+    2026-01-01: 12

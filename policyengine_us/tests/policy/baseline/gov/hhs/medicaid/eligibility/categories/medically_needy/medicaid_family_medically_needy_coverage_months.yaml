@@ -410,7 +410,15 @@
     wi_medicaid_child_denied_due_to_employer_coverage:
       2026-01: true
   output:
-    medicaid_family_medically_needy_coverage_months: 1
+    # BadgerCare Plus Handbook 17.3 and 17.3.1. The lower threshold
+    # applies only in January. Meeting the deductible then covers the
+    # rest of the six-month period. July requires a new determination.
+    # https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/3/17/17.3.htm
+    medicaid_family_medically_needy_financially_eligible:
+      2026-01: true
+      2026-02: false
+      2026-07: false
+    medicaid_family_medically_needy_coverage_months: 6
 - name: Georgia applies the parent work allowance before testing the dependent child.
   period: 2026
   absolute_error_margin: 0.01
@@ -919,3 +927,150 @@
   output:
     # June requires $100 and July through November require $73 each.
     medicaid_family_medically_needy_coverage_months: 5
+
+- name: A Wisconsin child cannot offset five months above 150 percent of poverty with a low month.
+  period: 2026
+  input:
+    state_code: WI
+    age: 10
+    medicaid_family_medically_needy_budget_size: 2
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income:
+      2026-07: 6_000
+      2026-08: 6_000
+      2026-09: 6_000
+      2026-10: 6_000
+      2026-11: 6_000
+      2026-12: 0
+    # Five times ($6,000 - $2,705) is $16,475.
+    medicaid_family_medically_needy_expenses: {2026-07: 15_000}
+  output:
+    medicaid_family_medically_needy_coverage_months: 0
+
+- name: Wisconsin pregnancy protection begins when the full sum of positive excesses is met.
+  period: 2026
+  input:
+    state_code: WI
+    age: 30
+    is_pregnant: true
+    medicaid_family_medically_needy_budget_size: 2
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income:
+      2026-07: 6_000
+      2026-08: 6_000
+      2026-09: 6_000
+      2026-10: 6_000
+      2026-11: 6_000
+      2026-12: 0
+    # Five times ($6,000 - $5,410) is $2,950. The last dollar is in August.
+    medicaid_family_medically_needy_expenses: {2026-07: 2_949, 2026-08: 1}
+  output:
+    medicaid_family_medically_needy_coverage_months: 5
+
+- name: Virginia child remains covered when the January spenddown budget expires in June.
+  period: 2026
+  input:
+    state_code: VA
+    age: 10
+    medicaid_family_medically_needy_income: 12_000
+    # Six months of income less $2,460.34. No bills in the second budget.
+    medicaid_family_medically_needy_expenses: {2026-01: 3_540}
+  output:
+    medicaid_family_medically_needy_coverage_months: 12
+
+- name: Virginia child starts continuous coverage only in the month the spenddown is met.
+  period: 2026
+  input:
+    state_code: VA
+    age: 10
+    medicaid_family_medically_needy_income: 12_000
+    medicaid_family_medically_needy_expenses: {2026-06: 3_540}
+  output:
+    medicaid_family_medically_needy_coverage_months: 7
+
+- name: Virginia child protection can end early after an approved closure.
+  period: 2026
+  input:
+    state_code: VA
+    age: 10
+    medicaid_family_medically_needy_income: 12_000
+    medicaid_family_medically_needy_expenses: {2026-01: 3_540}
+    va_medicaid_medically_needy_child_protection_ended: {2026-08: true}
+  output:
+    medicaid_family_medically_needy_coverage_months: 7
+
+- name: Virginia covers the reported balance of a prior year determination through age 18.
+  period: 2026
+  input:
+    state_code: VA
+    age: 18
+    medicaid_family_medically_needy_income: 12_000
+    va_medicaid_medically_needy_child_continuation: {2026-01: true, 2026-02: true}
+  output:
+    is_in_medicaid_medically_needy_category: true
+    medicaid_family_medically_needy_coverage_months: 2
+
+- name: Virginia continuous coverage cannot extend to a 19 year old.
+  period: 2026
+  input:
+    state_code: VA
+    age: 19
+    va_medicaid_medically_needy_child_continuation: {2026-01: true}
+  output:
+    is_in_medicaid_medically_needy_category: false
+    medicaid_family_medically_needy_coverage_months: 0
+
+- name: WA one month retroactive base period with a separate July application
+  period: 2026
+  input:
+    state_code: WA
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_retroactive:
+      2026-06: true
+    medicaid_family_medically_needy_income: 24000
+    medicaid_family_medically_needy_expenses:
+      2026-06: 1006
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: WA excludes retroactive claims more than three months before application and starts a new regular
+    budget
+  period: 2026
+  input:
+    state_code: WA
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_retroactive:
+      2026-03: true
+      2026-05: true
+      2026-06: true
+    medicaid_family_medically_needy_income: 24000
+    medicaid_family_medically_needy_expenses:
+      2026-03: 20000
+      2026-05: 1006
+      2026-06: 2000
+      2026-07: 3017
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: WI deductible met in July with lower group income in the last covered month
+  period: 2026
+  input:
+    state_code: WI
+    age: 10
+    medicaid_family_medically_needy_budget_size: 2
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income:
+      2026-07: 6000
+      2026-08: 6000
+      2026-09: 6000
+      2026-10: 6000
+      2026-11: 6000
+      2026-12: 0
+    medicaid_family_medically_needy_expenses:
+      2026-07: 16475
+  output:
+    medicaid_family_medically_needy_coverage_months: 6
+    medicaid_family_medically_needy_financially_eligible:
+      2026-12: false

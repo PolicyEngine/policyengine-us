@@ -53,3 +53,13 @@ senior_age:
     label: New Hampshire MEAD and MOAD senior age
   values:
     2026-01-01: 65
+work_extension_months:
+  description: New Hampshire permits this many months of approved worker Medicaid continuation including a separately approved second six-month period.
+  metadata:
+    unit: month
+    label: New Hampshire Medicaid worker interruption limit
+    reference:
+      - title: "New Hampshire He-W 841.03(g)-(k), including the second approved period"
+        href: https://gc.nh.gov/rules/state_agencies/he-w800.html
+  values:
+    2026-01-01: 12

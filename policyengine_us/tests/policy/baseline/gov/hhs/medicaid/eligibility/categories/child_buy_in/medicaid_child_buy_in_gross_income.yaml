@@ -1,0 +1,87 @@
+- name: Case 1, Texas subtracts the single-person sibling allowance before combining incomes.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 40
+        employment_income: 48_000
+      child:
+        parent_1_id: 1
+        age: 10
+        is_ssi_disabled: true
+      sibling:
+        parent_1_id: 1
+        age: 16
+        ssi_unearned_income: 49_200
+    households:
+      unit:
+        state_code: TX
+        members: [parent, child, sibling]
+  output:
+    people:
+      child:
+        # $4,000 + ($4,100 - $4,075) before $85 and half the remainder.
+        medicaid_child_buy_in_family_size: {2026-06: 3}
+        medicaid_child_buy_in_gross_income: {2026-06: 4_025}
+        medicaid_child_buy_in_income: {2026-06: 1_970}
+        medicaid_child_buy_in_premium: {2026-06: 115}
+
+- name: Case 2, Louisiana counts resident half-siblings who share an absent parent.
+  period: 2026
+  input:
+    people:
+      child:
+        age: 13
+        parent_1_id: 90
+      sibling:
+        age: 10
+        parent_2_id: 90
+        ssi_unearned_income: 12_000
+      unrelated:
+        age: 12
+        parent_1_id: 91
+        ssi_unearned_income: 6_000
+    households:
+      home:
+        state_code: LA
+        members: [child, sibling, unrelated]
+  output:
+    people:
+      child:
+        medicaid_child_buy_in_family_size: {2026-06: 2}
+        medicaid_child_buy_in_gross_income: {2026-06: 1_000}
+
+- name: Case 3, Texas counts siblings through the eighteenth and training birthdays.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 44
+        monthly_age: {2026-06: 44, 2026-07: 44, 2026-08: 44}
+        employment_income: 72_000
+      child:
+        age: 10
+        parent_1_id: 1
+        is_ssi_disabled: true
+        monthly_age: {2026-06: 10, 2026-07: 10, 2026-08: 10}
+      sibling:
+        age: 18
+        parent_1_id: 1
+        monthly_age: {2026-06: 17, 2026-07: 18, 2026-08: 18}
+        medicaid_child_buy_in_sibling_attendance: {2026-07: false, 2026-08: false}
+      trainee:
+        age: 22
+        parent_1_id: 1
+        monthly_age: {2026-06: 21, 2026-07: 22, 2026-08: 22}
+        medicaid_child_buy_in_sibling_attendance: {2026-07: true, 2026-08: true}
+    households:
+      home:
+        state_code: TX
+        members: [parent, child, sibling, trainee]
+  output:
+    people:
+      child:
+        medicaid_child_buy_in_family_size: {2026-07: 4, 2026-08: 2}
+        medicaid_child_buy_in_eligible: {2026-07: true, 2026-08: false}

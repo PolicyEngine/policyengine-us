@@ -19,6 +19,12 @@ class is_medicaid_eligible(Variable):
         immigration_status_eligible = person(
             "is_medicaid_immigration_status_eligible", period
         )
+        # 130 CMR 505.004(D)-(E) accepts a state finding of nonqualified
+        # PRUCOL for this route only. It does not establish federal match.
+        immigration_status_eligible = immigration_status_eligible | (
+            (category == category.possible_values.MA_COMMONHEALTH_CHILD)
+            & person("ma_commonhealth_child_nonqualified_prucol", period)
+        )
         ca_ffyp_eligible = person("ca_ffyp_eligible", period)
         il_hbi_eligible = person("il_hbi_eligible", period)
         ri_postpartum_eligible = person(

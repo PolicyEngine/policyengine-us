@@ -16,11 +16,13 @@ def ssi_countable_income(
     parent_deemed=None,
     unearned_income=None,
     *,
+    general_exclusion=None,
     earned_income=None,
     spousal_deemed=None,
 ):
     """Apply SSI exclusions, using supplied income components when available.
 
+    ``general_exclusion`` replaces the SSI amount for state programs.
     ``unearned_income`` replaces the person's own (or eligible couple's
     combined) unearned income for a program that counts sources SSI excludes.
     ``earned_income`` replaces their earnings before the student exclusion.
@@ -52,6 +54,7 @@ def ssi_countable_income(
         total_unearned,
         parameters,
         period,
+        general_exclusion=general_exclusion,
         monthly=True,
     )
 

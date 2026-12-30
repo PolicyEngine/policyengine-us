@@ -1,0 +1,370 @@
+# 2026 individual SSI = $994. The 3x, 2.5x and 1x standards are
+# $2,982, $2,485 and $994. GA, SC and SD require income below the cap.
+# SD also uses a strict asset test. MN uses $15,960 / 12.
+- name: Child-only finances at each state’s 2026 income and resource standards.
+  period: 2026
+  input:
+    people:
+      ak_1:
+        medicaid_child_home_care_monthly_income: 2982
+        medicaid_child_home_care_resources: 2000
+      ar_2:
+        medicaid_child_home_care_monthly_income: 2982
+        medicaid_child_home_care_resources: 2000
+      de_3:
+        medicaid_child_home_care_monthly_income: 2485
+        medicaid_child_home_care_resources: 2000
+      ga_4:
+        medicaid_child_home_care_monthly_income: 2981
+        medicaid_child_home_care_resources: 2000
+      id_5:
+        medicaid_child_home_care_monthly_income: 2982
+        medicaid_child_home_care_resources: 2000
+      mn_6:
+        medicaid_child_home_care_monthly_income: 1330
+        medicaid_child_home_care_resources: 8000
+      ms_7:
+        medicaid_child_home_care_monthly_income: 2982
+        medicaid_child_home_care_resources: 2000
+      nh_8:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 1000
+        medicaid_child_home_care_nh_income_eligible: true
+      nv_9:
+        medicaid_child_home_care_monthly_income: 2982
+        medicaid_child_home_care_resources: 2000
+      ok_10:
+        medicaid_child_home_care_monthly_income: 2982
+        medicaid_child_home_care_resources: 2000
+      ri_11:
+        medicaid_child_home_care_monthly_income: 994
+        medicaid_child_home_care_resources: 4000
+      sc_12:
+        medicaid_child_home_care_monthly_income: 2981
+        medicaid_child_home_care_resources: 2000
+      sd_13:
+        medicaid_child_home_care_monthly_income: 2981
+        medicaid_child_home_care_resources: 1999
+      wi_14:
+        medicaid_child_home_care_monthly_income: 2982
+        medicaid_child_home_care_resources: 8000
+    households:
+      home_ak_1:
+        members:
+        - ak_1
+        state_code: AK
+      home_ar_2:
+        members:
+        - ar_2
+        state_code: AR
+      home_de_3:
+        members:
+        - de_3
+        state_code: DE
+      home_ga_4:
+        members:
+        - ga_4
+        state_code: GA
+      home_id_5:
+        members:
+        - id_5
+        state_code: ID
+      home_mn_6:
+        members:
+        - mn_6
+        state_code: MN
+      home_ms_7:
+        members:
+        - ms_7
+        state_code: MS
+      home_nh_8:
+        members:
+        - nh_8
+        state_code: NH
+      home_nv_9:
+        members:
+        - nv_9
+        state_code: NV
+      home_ok_10:
+        members:
+        - ok_10
+        state_code: OK
+      home_ri_11:
+        members:
+        - ri_11
+        state_code: RI
+      home_sc_12:
+        members:
+        - sc_12
+        state_code: SC
+      home_sd_13:
+        members:
+        - sd_13
+        state_code: SD
+      home_wi_14:
+        members:
+        - wi_14
+        state_code: WI
+  output:
+    medicaid_child_home_care_financially_eligible:
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+- name: Child income above each state threshold or an adverse New Hampshire finding.
+  period: 2026
+  input:
+    people:
+      ak_1:
+        medicaid_child_home_care_monthly_income: 2983
+        medicaid_child_home_care_resources: 2000
+      ar_2:
+        medicaid_child_home_care_monthly_income: 2983
+        medicaid_child_home_care_resources: 2000
+      de_3:
+        medicaid_child_home_care_monthly_income: 2486
+        medicaid_child_home_care_resources: 2000
+      ga_4:
+        medicaid_child_home_care_monthly_income: 2982
+        medicaid_child_home_care_resources: 2000
+      id_5:
+        medicaid_child_home_care_monthly_income: 2983
+        medicaid_child_home_care_resources: 2000
+      mn_6:
+        medicaid_child_home_care_monthly_income: 1331
+        medicaid_child_home_care_resources: 8000
+      ms_7:
+        medicaid_child_home_care_monthly_income: 2983
+        medicaid_child_home_care_resources: 2000
+      nh_8:
+        medicaid_child_home_care_resources: 1000
+        medicaid_child_home_care_nh_income_eligible: false
+      nv_9:
+        medicaid_child_home_care_monthly_income: 2983
+        medicaid_child_home_care_resources: 2000
+      ok_10:
+        medicaid_child_home_care_monthly_income: 2983
+        medicaid_child_home_care_resources: 2000
+      ri_11:
+        medicaid_child_home_care_monthly_income: 995
+        medicaid_child_home_care_resources: 4000
+      sc_12:
+        medicaid_child_home_care_monthly_income: 2982
+        medicaid_child_home_care_resources: 2000
+      sd_13:
+        medicaid_child_home_care_monthly_income: 2982
+        medicaid_child_home_care_resources: 1999
+      wi_14:
+        medicaid_child_home_care_monthly_income: 2983
+        medicaid_child_home_care_resources: 8000
+    households:
+      home_ak_1:
+        members:
+        - ak_1
+        state_code: AK
+      home_ar_2:
+        members:
+        - ar_2
+        state_code: AR
+      home_de_3:
+        members:
+        - de_3
+        state_code: DE
+      home_ga_4:
+        members:
+        - ga_4
+        state_code: GA
+      home_id_5:
+        members:
+        - id_5
+        state_code: ID
+      home_mn_6:
+        members:
+        - mn_6
+        state_code: MN
+      home_ms_7:
+        members:
+        - ms_7
+        state_code: MS
+      home_nh_8:
+        members:
+        - nh_8
+        state_code: NH
+      home_nv_9:
+        members:
+        - nv_9
+        state_code: NV
+      home_ok_10:
+        members:
+        - ok_10
+        state_code: OK
+      home_ri_11:
+        members:
+        - ri_11
+        state_code: RI
+      home_sc_12:
+        members:
+        - sc_12
+        state_code: SC
+      home_sd_13:
+        members:
+        - sd_13
+        state_code: SD
+      home_wi_14:
+        members:
+        - wi_14
+        state_code: WI
+  output:
+    medicaid_child_home_care_financially_eligible:
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+- name: Resources over the limit have no effect in Minnesota or Wisconsin.
+  period: 2026
+  input:
+    people:
+      ak_1:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 2001
+      ar_2:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 2001
+      de_3:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 2001
+      ga_4:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 2001
+      id_5:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 2001
+      mn_6:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 8001
+      ms_7:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 2001
+      nh_8:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 1001
+        medicaid_child_home_care_nh_income_eligible: true
+      nv_9:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 2001
+      ok_10:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 2001
+      ri_11:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 4001
+      sc_12:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 2001
+      sd_13:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 2000
+      wi_14:
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 8001
+    households:
+      home_ak_1:
+        members:
+        - ak_1
+        state_code: AK
+      home_ar_2:
+        members:
+        - ar_2
+        state_code: AR
+      home_de_3:
+        members:
+        - de_3
+        state_code: DE
+      home_ga_4:
+        members:
+        - ga_4
+        state_code: GA
+      home_id_5:
+        members:
+        - id_5
+        state_code: ID
+      home_mn_6:
+        members:
+        - mn_6
+        state_code: MN
+      home_ms_7:
+        members:
+        - ms_7
+        state_code: MS
+      home_nh_8:
+        members:
+        - nh_8
+        state_code: NH
+      home_nv_9:
+        members:
+        - nv_9
+        state_code: NV
+      home_ok_10:
+        members:
+        - ok_10
+        state_code: OK
+      home_ri_11:
+        members:
+        - ri_11
+        state_code: RI
+      home_sc_12:
+        members:
+        - sc_12
+        state_code: SC
+      home_sd_13:
+        members:
+        - sd_13
+        state_code: SD
+      home_wi_14:
+        members:
+        - wi_14
+        state_code: WI
+  output:
+    medicaid_child_home_care_financially_eligible:
+    - false
+    - false
+    - false
+    - false
+    - false
+    - true
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - true
+- name: Minnesota accepts a completed child spenddown above the one-person guideline.
+  period: 2026
+  input:
+    state_code: MN
+    medicaid_child_home_care_mn_spenddown_met: true
+    medicaid_child_home_care_monthly_income: 1600
+  output:
+    medicaid_child_home_care_financially_eligible: true

@@ -1,0 +1,10 @@
+Source: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-4/
+Section 4 introductory text and subdivisions (1)-(3), extracted from the HTML text with Python, markup removed and whitespace normalized.
+
+Sec. 4 . To participate in the buy-in program beginning July 1, 2002, an individual must
+meet the eligibility requirements under IC 12-15-2-6 , except as follows: (1) The
+individual has a severe medically determinable impairment without regard to the
+individual's employment status. (2) The individual must be at least sixteen (16) years
+of age but not more than sixty-four (64) years of age. (3) The individual must be
+engaged in a substantial and reasonable work effort as determined by the office and as
+permitted by federal law.

@@ -22,7 +22,7 @@ class is_working_disabled_buy_in_for_medicaid_monthly(Variable):
         # Only the number of family months is reported. Allocate them first.
         family_months = transitional_months(person, period.this_year)
         return (period.start.month > family_months) & (
-            person("ca_wdp_eligible", period.this_year)
+            person("ca_wdp_eligible_monthly", period)
             | person("il_hbwd_eligible", period)
             | person("ms_wd_eligible", period)
             | person("tx_mbi_eligible", period)

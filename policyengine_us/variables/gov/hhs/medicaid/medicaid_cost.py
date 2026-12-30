@@ -13,7 +13,7 @@ class medicaid_cost(Variable):
     def formula(person, period, parameters):
         share = where(
             person("medicaid_part_year_family_coverage", period),
-            person("medicaid_transitional_coverage_fraction", period),
+            person("medicaid_part_year_coverage_fraction", period),
             person("medicaid_coverage_months_if_enrolled", period) / MONTHS_IN_YEAR,
         )
         return person("medicaid_cost_if_enrolled", period) * share

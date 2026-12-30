@@ -8572,14 +8572,15 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/exceptional_amount.yaml
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/earned.yaml
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/unearned.yaml
+    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/matrix.yaml
+    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/band_starts.yaml
     - policyengine_us/variables/gov/states/il/hfs/hbwd/il_hbwd_premium.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10372
   state: ruled
-  note: 'Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
+  note: 'PE-US now reads all 441 premiums from the regulation in every month, including the 79 in this cell. The
+    following records the ruling and the original implementation in PR 10372.
+    Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
     https://github.com/PolicyEngine/policyengine-us/pull/10372#issuecomment-6451385205. Under "Regulations are law" the
     regulation binds, and the written canons have no exception for an apparent typesetting error, so the 69 in the
     HFS chart and the HFS 3792 brochure does not override it. From April 2022 PE-US applies the printed 79 at
@@ -10506,11 +10507,14 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/caretaker_relative/requires_deprivation.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    - policyengine_us/variables/gov/states/ar/dhs/medicaid/eligibility/ar_medicaid_medically_needy_caretaker.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_coverage.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11894
   state: ruled
   note: 'Ruled 2026-12-09: the approved amendment imports the mandatory group''s caretaker definition, so PE-US requires no
-    deprived child from August 1, 2026, which a model year first reads in 2027. The manual keeps its deprivation pages in
+    deprived child from August 1, 2026. The monthly family budget applies the change in August, while the annual
+    category first reads it in 2027. The manual keeps its deprivation pages in
     the edition created August 25, 2026, so the plan and the manual differ from that date. The period before August 1, 2026
     is the entry us-ar:medicaid-medically-needy-caretaker-deprivation-before-2026-08.'
 - id: us-ar:medicaid-medically-needy-caretaker-deprivation-before-2026-08
@@ -10876,16 +10880,19 @@ candidates:
       children under the age of 19. Individuals age 18 must be attending school'.
     other: The state plan covers children who '1. Are under age 18.'
   pe_us:
-    follows: not-modelled
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/student_states.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/student_age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_medicaid_medically_needy_student.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11894
   state: ruled
   note: 'Ruled 2026-12-09: 18 as the universal cutoff, with the qualifying student class at age 18 a separate class. A blanket
-    cutoff of 19 would include 18-year-olds who fail the student rule. PE-US uses 18 for every child, which all three sources
-    support, and does not cover the 18-year-old student class the regulation and manual add.'
+    cutoff of 19 would include 18-year-olds who fail the student rule. PE-US retains the universal cutoff and applies
+    the separate student class from 2026, the first verified year of the family budget.'
 - id: us-la:medicaid-medically-needy-child-age
   program: medicaid
   years:
@@ -11259,14 +11266,16 @@ candidates:
     or under 19, as manual section 23.10.7 says?
   sources:
   - kind: plan
-    citation: West Virginia state plan amendment WV-25-0003, Medically Needy Children under Age 18
+    citation: 'West Virginia state plan amendment WV-25-0003, Medically Needy Children under Age 18 and Reasonable Classifications of Individuals under Age 21 #page 77,83'
     url: https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf#page=77
   - kind: manual
-    citation: 'West Virginia Income Maintenance Manual 3.3.1.B and 23.10.7 #page 334,1863'
+    citation: 'West Virginia Income Maintenance Manual 3.3.1.B and 23.10.7 #page 334-335,1863'
     url: https://bfa.wv.gov/media/40020/download?inline#page=334
   readings:
     statute: No statute is supplied; the state plan covers children who '1. Are under age 18.', and manual section 3.3.1.B
       says 'Children must be under the age of 18, whether or not they are attending school or training.'
+      The plan covers full-time secondary or equivalent vocational or technical students separately until age 19.
+      Section 3.3.1.B requires expected completion of the program before age 19.
     other: Manual section 23.10.7 says 'Only children under 19, who would be eligible for Medicaid except that countable income/assets
       are too high, are required to be covered under AFDC-Related Medicaid.'
   pe_us:
@@ -11274,10 +11283,14 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/student_states.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/student_age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_medicaid_medically_needy_student.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11894
   state: ruled
-  note: 'Ruled 2026-12-09: 18. PE-US uses 18, following the state plan and the manual''s eligibility section.'
+  note: 'Ruled 2026-12-09: 18. PE-US keeps 18 as the general cutoff and applies the separate student exception
+    from 2026, the first verified year of the family budget.'
 - id: us-ks:snap-crop-share-farm-rent-classification
   program: snap
   years:
@@ -40668,9 +40681,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11817
   state: ruled
   note: Ruled 2026-12-09. The approved plan elects the three groups, so PolicyEngine keeps the three
-    Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
-    demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
-    model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+    Massachusetts flags at true. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin these
+    group elections. The separate Massachusetts family financial rules entry records why the group flags
+    alone do not open a 2026 community spenddown.
 - id: us-ut:ui-2026-maximum-wba
   program: unemployment-insurance
   years:
@@ -44888,8 +44901,11 @@ candidates:
     citation: 130 CMR 501.002(B)-(C), scope
     url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-501-002
   - kind: regulation
-    citation: 130 CMR 506.009(A), one-time deductible
-    url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-506-009
+    citation: 130 CMR 506.000, Eligibility Letter 250, January 30, 2026, sections 506.009 and 506.010 reserved
+    url: https://www.mass.gov/doc/130-cmr-506000-masshealth-financial-requirements-4/download#page=7
+  - kind: regulation
+    citation: '130 CMR 505.004, Eligibility Letter 254, February 13, 2026, CommonHealth #page 11-12'
+    url: https://www.mass.gov/doc/130-cmr-505000-masshealth-coverage-types-5/download#page=11
   - kind: regulation
     citation: 130 CMR 515.002(B)-(C), scope
     url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-515-002
@@ -44897,12 +44913,12 @@ candidates:
     citation: 130 CMR 520.028(B), deductible
     url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-028
   - kind: plan
-    citation: 'MassHealth section 1115 demonstration, Tables 2 and 3 and CommonHealth #page 42-48,626'
+    citation: 'MassHealth section 1115 demonstration, Tables 2 and 3 and CommonHealth #page 42-49,626'
     url: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ma-masshealth-wftc-overlay-09252026.pdf#page=42
   readings:
     statute: The approved state plan lists pregnancy, children and parents.
-    other: The general community deductible in chapter 520 has a different scope. Chapter 506 limits the one-time
-      deductible to disability-based CommonHealth.
+    other: The community deductible in chapter 520 has a different scope. Memo 23-28 removed the former
+      one-time CommonHealth deductible for disabled adults. The 2026 state text reserves section 506.009.
   example: A child without a disability does not gain a new standalone family route from bills alone.
   pe_us:
     follows: not-modelled
@@ -44912,9 +44928,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
   state: open
   note: The community screen stays inactive for this pathway. Sections 501.002 and 515.002 separate ordinary
-    families from the aged and institutional rules. Tables 2 and 3 of the current demonstration separate ordinary
-    family groups from deductible pathways for disability and institutional care. Do not infer a general community
-    spenddown from the older plan list.
+    families from the aged and institutional rules. Tables 2 and 3 of the demonstration identify the coverage
+    groups. The 2026 CommonHealth rules provide disability-based coverage without creating a general
+    community family spenddown.
 - id: us-mt:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -45165,3 +45181,126 @@ candidates:
   state: open
   note: Use the statutory definitions, including the minimum wage requirement for Workers with Job Success.
     The separate basic resource test includes equality.
+- id: us-pa:medicaid-tanf-related-mno-work-deduction
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: What monthly work and personal expense allowance does Pennsylvania apply to each worker in a TANF-related medically needy only budget?
+  sources:
+  - kind: statute
+    citation: Social Security Act section 1902(r)(2)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#r_2
+  - kind: plan
+    citation: Pennsylvania Medicaid State Plan, Supplement 8a to Attachment 2.6-A, A(2)(B)
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=71
+  - kind: manual
+    citation: Pennsylvania Medical Assistance Eligibility Handbook 361.21 and 361.211
+  - kind: regulation
+    citation: 55 Pa. Code section 181.312(4)
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.312.html
+  readings:
+    statute: Section 1902(r)(2) permits less restrictive methodologies. Pennsylvania's approved plan and current handbook allow $120 or higher verified expenses per earner.
+    other: 55 Pa. Code section 181.312(4) lists $90.
+  example: With $3,000 in monthly earnings and no higher verified expenses, countable earnings are $2,880 under the plan and $2,910 under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/PA.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/medicaid_family_medically_needy_income.py
+  state: open
+- id: us-tx:medicaid-child-buy-in-continuous-eligibility
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: May unpaid Texas MBIC premiums end eligibility during the federally protected twelve months?
+  sources:
+  - kind: statute
+    citation: 42 USC 1396a(e)(12)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#e_12
+  - kind: regulation
+    citation: 42 CFR 435.926
+    url: https://www.law.cornell.edu/cfr/text/42/435.926
+  - kind: guidance
+    citation: CMS SHO 25-001, pp. 4–6
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/sho25001.pdf#page=4
+  - kind: regulation
+    citation: 1 TAC §361.115(a), Cost Sharing
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-115
+  readings:
+    statute: The federal continuous eligibility period covers children in optional Medicaid groups and CMS lists no exception for unpaid premiums.
+    other: The state rule describes termination after a 60-day payment grace period.
+  example: A child approved in January has an unpaid April bill. The state grace period expires before the federal period ends in December.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/child_buy_in/medicaid_child_buy_in_active.py
+    prs: []
+  state: open
+  note: No arrears or nonpayment termination is inferred. A reported monthly coverage decision can be entered directly.
+- id: us-tx:medicaid-child-buy-in-income-exclusion
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does the 300 percent gross income summary in the Texas handbook impose a second ceiling after the detailed MBIC budgeting steps?
+  sources:
+  - kind: regulation
+    citation: 1 TAC §361.111(a) and (c)(3), Income
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-111
+  - kind: manual
+    citation: Texas HHSC MEPD Handbook N-6300, N-6320 and N-6350
+    url: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/n-6300-eligibility-income-budgeting
+  readings:
+    statute: The administrative rule and N-6350 deduct $85 and divide the remaining budget by two before testing against 150 percent of poverty.
+    other: The introductory summary of N-6300 says gross earned and unearned income must not exceed 300 percent of poverty.
+  example: In June 2026, a one-person budget of $4,075 exceeds $3,990 but yields $1,995 after exclusions, exactly the countable limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/child_buy_in/medicaid_child_buy_in_income.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/child_buy_in/medicaid_child_buy_in_eligible.py
+    prs: []
+  state: unreviewed
+- id: us-in:medicaid-medworks-basic-earnings
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does the minimum earnings requirement of 40 times the federal minimum wage apply to basic Indiana MEDWorks members?
+  sources:
+  - kind: statute
+    citation: Indiana Code 12-15-41-4(3), work effort for basic coverage
+    url: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-4/
+  - kind: statute
+    citation: Indiana Code 12-15-41-5(2), wages after medical improvement
+    url: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-5/
+  - kind: regulation
+    citation: 405 IAC 2-9-5(a)-(b), employment requirements
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-5
+  - kind: manual
+    citation: Indiana Medicaid Policy Manual 3047.00.00, minimum earnings for the improved category
+    url: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=21
+  - kind: guidance
+    citation: Indiana FSSA MEDWorks fact sheet, qualifications
+    url: https://www.in.gov/dA/b1c07eef68/MEDWorksFactsSheet.pdf?language_id=1#page=1
+  - kind: guidance
+    citation: Indiana FSSA MEDWorks FAQ, question 4
+    url: https://www.in.gov/dA/2838ba053a/MEDWorks-FAQ.pdf?language_id=1#page=1
+  readings:
+    statute: Section 4(3) gives the office authority to define substantial and reasonable work effort.
+      Under 405 IAC 2-9-5(a) the worker must have ongoing employment or self-employment with monthly
+      earnings above the $65 earned income disregard. Section 5(2) and subsection (b) add the higher
+      wage requirement for a member whose medical condition improves.
+    other: The 2024 fact sheet and FAQ describe a minimum of 40 times the federal hourly minimum wage
+      for all MEDWorks applicants without distinguishing between the two groups.
+  example: A worker earning $289 in October 2026 meets the basic earnings rule and falls short of the $290 medically improved threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/IN.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_budget.py
+    prs: []
+  state: ruled
+  note: The September 2026 manual identifies the $290 minimum as a MADI requirement and cites subsection (b).

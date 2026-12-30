@@ -1,0 +1,35 @@
+description: Idaho uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: Idaho child home care Medicaid
+  reference:
+  - title: IDAPA 16.03.05.785, pp.58–59
+    href: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=58
+ssi_rate:
+  description: Idaho uses this multiple of the individual SSI federal benefit rate as the monthly child income standard.
+  metadata:
+    unit: /1
+    period: year
+    label: Idaho child home care income rate
+  values:
+    2026-01-01: 3
+resource_limit:
+  description: Idaho sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: Idaho child home care resource limit
+  values:
+    2026-01-01: 2000
+premium_income_fpl:
+  description: Idaho requires cost sharing above this share of the poverty guideline for the Katie Beckett program.
+  metadata:
+    unit: /1
+    label: Idaho Katie Beckett premium income threshold
+    reference:
+    - title: IDAPA 16.03.05.785.08, Share of Cost
+      href: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=59
+    - title: Idaho Code §56-2203(2)(c)
+      href: https://legislature.idaho.gov/statutesrules/idstat/Title56/T56CH22/SECT56-2203/
+  values:
+    2026-01-01: 1.5

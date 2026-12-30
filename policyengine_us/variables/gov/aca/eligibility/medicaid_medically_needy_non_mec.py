@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.child_buy_in._child_award import (
+    award_in_effect,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.medicaid_medically_needy_coverage_months import (
     meets_abd_budget,
 )
@@ -23,6 +26,9 @@ class medicaid_medically_needy_non_mec(Variable):
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/26/1.5000A-2#b_2_v",
+        "https://www.law.cornell.edu/uscode/text/42/1396a#cc",
+        # Iowa MKSN, 441 IAC 75.6(7), PDF pages 16-17.
+        "https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=16",
         "https://www.medicaid.gov/medicaid/eligibility-policy/minimum-essential-coverage",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho21007.pdf#page=16",
         # PDF pages 1-9
@@ -35,6 +41,32 @@ class medicaid_medically_needy_non_mec(Variable):
         selected = category == category.possible_values.MEDICALLY_NEEDY
         if not selected.any():
             return False
+        # The medically needy exception in 26 CFR 1.5000A-2(b)(2)(v)
+        # does not extend to concurrent Family Opportunity Act Medicaid.
+        # Follow the annual convention above: one confirmed MEC month suffices.
+        child = selected & person("is_child_disability_buy_in_for_medicaid", period)
+        for month in period.get_subperiods(MONTH):
+            if not child.any() and not has_input_for_period(
+                person.simulation, "medicaid_category_monthly", month
+            ):
+                continue
+            current = person("medicaid_category_monthly", month)
+            group = current.possible_values
+            full = current == group.CHILD_DISABILITY_BUY_IN
+            # A spenddown month can also be covered by a protected award.
+            overlap = child & (current == group.MEDICALLY_NEEDY)
+            if overlap.any():
+                full |= (
+                    overlap
+                    & award_in_effect(person, month)
+                    & person("medicaid_child_buy_in_active", month)
+                )
+            if full.any():
+                selected &= ~(
+                    full & person("medicaid_covered_in_month_if_enrolled", month)
+                )
+                if not selected.any():
+                    return False
         limited = selected & np.isin(state, ["FL", "IA", "LA", "NJ", "VA"])
         if not (selected & ~limited).any():
             return limited

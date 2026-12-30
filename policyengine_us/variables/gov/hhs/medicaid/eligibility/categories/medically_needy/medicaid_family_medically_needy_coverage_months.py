@@ -10,11 +10,12 @@ class medicaid_family_medically_needy_coverage_months(Variable):
     label = "Months meeting the family Medicaid medically needy test"
     definition_period = YEAR
     documentation = (
-        "Count a month if coverage starts during it. Carry pregnancy protection "
-        "to year end and accept verified continuation months across years. "
+        "Count a month if coverage starts during it. Carry pregnancy and "
+        "Virginia child protections and accept verified continuation months across years. "
         "Other categories have priority in final eligibility."
     )
     reference = (
+        "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345_Parents_and_Caretaker_Relatives_Category.htm",
         "https://www.law.cornell.edu/cfr/text/42/435.301",
         "https://www.law.cornell.edu/cfr/text/42/435.310",
         "https://uscode.house.gov/us/usc/t42/s1396r-6/",

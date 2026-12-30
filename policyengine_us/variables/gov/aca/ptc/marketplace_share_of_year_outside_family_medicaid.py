@@ -2,12 +2,12 @@ from policyengine_us.model_api import *
 
 
 def share_outside_family_medicaid(tax_unit, period, enrollment):
-    """Prorate only when every enrollee has the same family coverage span."""
+    """Prorate only when every enrollee has the same Medicaid coverage span."""
     person = tax_unit.members
     part_year = person("medicaid_part_year_family_coverage", period)
     # Family extension months still displace Marketplace coverage when
     # non-MEC Medicaid covers a later month of the same year.
-    fraction = person("medicaid_transitional_coverage_fraction", period)
+    fraction = person("medicaid_part_year_coverage_fraction", period)
     if (fraction > 0).any():
         part_year = part_year | (
             person("medicaid_enrolled", period)

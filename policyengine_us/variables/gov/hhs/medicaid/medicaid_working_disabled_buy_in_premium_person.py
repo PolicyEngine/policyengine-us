@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_amounts import (
     worker_value,
 )
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_budget import (
+    spouse_info,
+    spouse_value,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_premium import (
     quote as worker_quote,
 )
@@ -48,10 +52,10 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         )
         if not (quote.any() or joint.any()):
             return quote
-        category = person("medicaid_category", period.this_year)
+        category = person("medicaid_category_monthly", period)
         enrolled = person("medicaid_enrolled", period.this_year)
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
-        purchased = person("takes_up_medicaid_buy_in", period)
+        purchased = person("medicaid_covered_in_month_if_enrolled", period)
         eligible = person("is_working_disabled_buy_in_for_medicaid_monthly", period)
         active = enrolled & buy_in & purchased & eligible
         entered = person("medicaid_worker_buy_in_premium_entered", period)
@@ -62,10 +66,14 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
                 person.simulation, "medicaid_worker_buy_in_premium", period
             )
         ):
-            # Preserve direct quotes, including zero, and price the remaining
-            # workers using only spouses actually buying coverage.
-            current = worker_quote(person, period, parameters, participants=active)
-            quote = where(recalculate, current + fee, quote)
+            # Keep the agency assessment unless an eligible spouse included
+            # in that assessment declines coverage. Preserve reported premiums
+            # (including zero) and any separately assessed fees.
+            spouse, _ = spouse_info(person, period)
+            reprice = recalculate & (spouse_value(joint & ~active, spouse) > 0)
+            if reprice.any():
+                current = worker_quote(person, period, parameters, participants=active)
+                quote = where(reprice, current + fee, quote)
         # Mississippi quotes one premium split across eligible spouses.
         # Only those purchasing coverage share the actual bill.
         in_ms = person.household("state_code", period.this_year) == StateCode.MS

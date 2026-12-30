@@ -1,0 +1,15 @@
+description: Iowa sets these standards for Medicaid for Kids with Special Needs.
+metadata:
+  label: Iowa Medicaid for Kids with Special Needs
+  reference:
+    - title: 441 IAC 75.6(7)(a)–(d), pp. 16–17
+      href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=16
+    - title: Iowa HHS Employees’ Manual 8-F, Medicaid for Kids with Special Needs
+      href: https://hhs.iowa.gov/media/4012/download#page=130
+income_limit:
+  description: Iowa limits countable family income to this multiple of the federal poverty guideline.
+  metadata:
+    label: Iowa Medicaid for Kids with Special Needs income limit
+    unit: /1
+  values:
+    2026-01-01: 3

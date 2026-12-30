@@ -1,0 +1,41 @@
+- name: Wisconsin adds one twelfth of a verified excess only when a premium is due.
+  period: 2026
+  input:
+    people:
+      member:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 24_000
+        medicaid_worker_buy_in_review_month: {2026-10: true}
+        wi_medicaid_worker_excess_deposits: {2026-10: 1200}
+      low_income:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 15_960
+        medicaid_worker_buy_in_initial_month: {2026-10: true}
+        wi_medicaid_worker_excess_deposits: {2026-10: 1200}
+    households:
+      first: {members: [member], state_code: {2026: WI, 2027: WI}}
+      second: {members: [low_income], state_code: {2026: WI, 2027: WI}}
+  output:
+    # MEH 26.5.1.1 Example 4. The second worker is exactly at the FPL.
+    wi_medicaid_worker_independence_assessment:
+      2026-09: [0, 0]
+      2026-10: [100, 100]
+      2027-09: [100, 100]
+      2027-10: [0, 0]
+    medicaid_worker_buy_in_premium:
+      2026-09: [45, 0]
+      2026-10: [145, 0]
+      2026-11: [145, 0]
+
+- name: Wisconsin reapplication replaces any unexpired Independence Account assessment.
+  period: 2026
+  input:
+    state_code: WI
+    medicaid_worker_buy_in_review_month: {2026-02: true}
+    medicaid_worker_buy_in_initial_month: {2026-09: true}
+    wi_medicaid_worker_excess_deposits: {2026-02: 1200, 2026-06: 2400}
+  output:
+    wi_medicaid_worker_excess_deposits: {2026-06: 2400, 2026-09: 0}
+    wi_medicaid_worker_independence_assessment: {2026-06: 100, 2026-08: 100, 2026-09: 0}

@@ -427,10 +427,37 @@ programs:
     status: complete
     coverage: US
     has_state_variation: true
+    state_implementations:
+      - state: TN
+        name: TennCare ECF CHOICES Working Disabled Group
+        status: partial
+        verified_start_year: 2026
+        verified_end_year: 2026
+        variable: tn_ecf_choices_worker_eligible
+        parameter_prefix: gov.states.tn.tenncare.medicaid.ecf_choices.worker
+        notes: >-
+          Section 1115 waiver coverage for workers receiving home and community-based
+          services. Requires verified program conditions and an available slot.
+          Supply assessed budgets for minors, spousal deeming and special exclusions.
+          Patient liability and slot allocation are outside this screen.
+        reference: TennCare III STCs 20(h)(ii) and 29(b), Tenn. Comp. R. & Regs. 1200-13-20-.08(6)(d)
     variable: medicaid
     parameter_prefix: gov.hhs.medicaid
     verified_start_year: 2021
     notes: Monthly family spenddown screens in 33 jurisdictions and worker buy-in screens in 47 states. The separate ABD spenddown uses annual SSI-based estimates. See the Medicaid documentation for state coverage and required inputs.
+
+  - id: medicaid_child_home_care
+    name: Medicaid home care for children
+    full_name: Medicaid for children living at home under institutional eligibility rules
+    category: Healthcare
+    agency: HHS
+    status: partial
+    coverage: US
+    has_state_variation: true
+    variable: medicaid_child_home_care_eligible
+    parameter_prefix: gov.hhs.medicaid.eligibility.categories.child_home_care
+    verified_years: "2026"
+    notes: AK, AR, DE, GA, ID, MN, MS, NH, NV, OK, RI, SC, SD and WI. Requires verified child budgets and state review. Excludes family charges and waiver slots.
 
   - id: medicaid_ltss_financial_screen
     name: Medicaid LTSS financial screen
@@ -3142,6 +3169,18 @@ programs:
     variable: ky_ui
     parameter_prefix: gov.states.ky.elc.unemployment_insurance
     verified_years: "2026"
+
+  - id: la_act_421_cmo
+    name: Louisiana Act 421-CMO
+    full_name: Louisiana Act 421 Children's Medicaid Option
+    category: Healthcare
+    agency: Louisiana Department of Health
+    status: partial
+    coverage: LA
+    variable: la_act_421_cmo_eligible
+    parameter_prefix: gov.states.la.hhs.medicaid.act_421_cmo
+    verified_years: "2026"
+    notes: Requires the child's verified institutional budget, annual level of care assessment, home safety and cost effectiveness findings.
 
   - id: la_ui
     name: Louisiana Unemployment Insurance

@@ -12,6 +12,13 @@ metadata:
     href: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL_186_-_2025_FPL_Updates.pdf#page=2
   - title: 'Ohio MEPL 194, 2026 poverty guideline limits #page 1-2'
     href: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL_194_-_2026_Federal_Poverty_Level_Income_Guidelines.pdf#page=1
+fpl_month:
+  description: Ohio applies updated poverty guidelines to initial and ongoing worker buy-in cases from this month.
+  metadata:
+    unit: month
+    label: Ohio MBIWD and WorkAbility poverty guideline update month
+  values:
+    2026-01-01: 3
 min_age:
   description: Ohio allows a worker to join beginning at this age.
   metadata:
@@ -57,10 +64,13 @@ improved_hours:
     label: OH improved hours
   values:
     2026-01-01: 40
-fpl_month:
-  description: Ohio applies the current poverty guidelines starting in this month for MBIWD and WorkAbility.
+work_extension_months:
+  description: Ohio permits this many months of approved worker Medicaid continuation in a qualifying spell.
   metadata:
     unit: month
-    label: Ohio worker Buy-In poverty guideline change month
+    label: Ohio Medicaid worker interruption limit
+    reference:
+      - title: "Ohio Administrative Code 5160:1-5-03(C)(4)"
+        href: https://codes.ohio.gov/ohio-administrative-code/rule-5160%3A1-5-03
   values:
-    2026-01-01: 3
+    2026-01-01: 6

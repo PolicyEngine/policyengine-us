@@ -163,7 +163,7 @@
     # The approved Basic Insurance Group requires an SSI disability determination and paid work.
     medicaid_worker_buy_in_eligible: {2026-10: true}
 
-- name: Case 13, Indiana accepts earnings of exactly forty times the federal minimum wage.
+- name: Case 13, Indiana accepts a basic MEDWorks worker at the single resource limit.
   period: 2026
   input:
     state_code: IN
@@ -174,10 +174,10 @@
     ssi_countable_resources: 2_000
     ssi_unearned_income: 0
   output:
-    # $290 per month equals 40 times $7.25. The single resource ceiling is $2,000.
+    # $290 per month exceeds the $65 disregard. Assets equal the $2,000 limit.
     medicaid_worker_buy_in_eligible: {2026-10: true}
 
-- name: Case 14, Indiana fails monthly earnings one dollar below the minimum.
+- name: Case 14, Indiana accepts a basic MEDWorks worker below the medically improved threshold.
   period: 2026
   input:
     state_code: IN
@@ -188,7 +188,8 @@
     ssi_countable_resources: 0
     ssi_unearned_income: 0
   output:
-    medicaid_worker_buy_in_eligible: {2026-10: false}
+    # $289 per month exceeds the basic group's $65 disregard.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
 
 - name: Case 15, Kentucky covers a disabled worker with assets within its individual limit.
   period: 2026
@@ -2038,6 +2039,325 @@
       worker:
         medicaid_worker_buy_in_eligible: {2026-05: false, 2026-06: true}
 
+- name: New Mexico WDI waives only the work tests during the verified Medicare waiting period.
+  period: 2026
+  input:
+    state_code: NM
+    age: 42
+    social_security_disability: 23400
+    medicaid_worker_buy_in_unearned_income: {2026-03: 1950, 2026-04: 1950, 2026-05: 1950, 2026-06: 1950}
+    medicaid_worker_buy_in_earnings: {2026-06: 1000}
+    # No May authorization. The April exception must not carry forward.
+    nm_medicaid_worker_medigap: {2026-03: true, 2026-04: true}
+    medicaid_worker_buy_in_resources: {2026-03: 3000, 2026-04: 10000}
+  output:
+    nm_medicaid_worker_medigap: {2026-03: true, 2026-04: true, 2026-05: false}
+    medicaid_worker_buy_in_eligible: {2026-03: true, 2026-04: false, 2026-05: false, 2026-06: true}
+
+- name: Minnesota ongoing self-employment can pass without receipts, subject to the six-month average.
+  period: 2026
+  input:
+    state_code: MN
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_working: {2026-03: true, 2026-04: true}
+    mn_medicaid_worker_average_earnings: {2026-03: 65, 2026-04: 300, 2026-05: 300}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-03: false, 2026-04: true, 2026-05: false}
+
+- name: West Virginia tests both income limits at review while assets and competitive pay still matter between reviews.
+  period: 2026
+  input:
+    state_code: WV
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_continuing: {2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+    wv_medicaid_worker_between_reviews: {2026-06: false}
+    medicaid_worker_buy_in_earnings: {2026-03: 8000, 2026-04: 8000, 2026-05: 100, 2026-06: 8000}
+    medicaid_worker_buy_in_unearned_income: {2026-03: 1500}
+    medicaid_worker_buy_in_resources: {2026-04: 2001}
+    medicaid_worker_buy_in_hours: {2026-05: 40}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-03: true, 2026-04: false, 2026-05: false, 2026-06: false}
+
+- name: Kentucky disregards growth since application but tests current assets at a new entry.
+  period: 2026
+  input:
+    state_code: KY
+    age: 45
+    meets_ssi_disability_criteria: true
+    employment_income: 12000
+    medicaid_worker_buy_in_initial_month: {2026-03: true, 2026-05: true}
+    medicaid_worker_buy_in_continuing: {2026-04: true}
+    medicaid_worker_buy_in_resources: {2026-03: 4900, 2026-04: 5500, 2026-05: 5500}
+  output:
+    ky_medicaid_worker_application_resources: {2026-04: 4900, 2026-05: 5500}
+    medicaid_worker_buy_in_eligible: {2026-03: true, 2026-04: true, 2026-05: false}
+
+- name: Vermont excludes automatically converted SSDI only from its second test.
+  period: 2026
+  input:
+    state_code: VT
+    age: 68
+    meets_ssi_disability_criteria: true
+    employment_income: 2400
+    social_security_retirement: 24000
+    ssi_unearned_income: 24000
+    vt_medicaid_worker_converted_ssdi: {2026-03: 2000, 2026-04: 2000}
+    medicaid_worker_buy_in_earnings: {2026-04: 8000}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true, 2026-04: false}
+
+- name: Vermont distinguishes veterans disability payments from other veterans income.
+  period: 2026
+  input:
+    state_code: VT
+    age: 48
+    meets_ssi_disability_criteria: true
+    employment_income: 2400
+    veterans_benefits: 24000
+    ssi_unearned_income: 24000
+    vt_medicaid_worker_veterans_disability: {2026-03: 2000}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
+
+- name: Wisconsin counts verified compensated work even without cash earnings.
+  period: 2026
+  input:
+    state_code: WI
+    age: 42
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_working: {2026-03: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
+
+- name: Wisconsin excludes a spouse-only child from the worker's MAPP fiscal group.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 42
+        person_id: 1
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 12000
+        medicaid_worker_buy_in_countable_income: {2026-10: 5000}
+      spouse: {age: 41, person_id: 2, is_tax_unit_spouse: true}
+      child: {age: 10, parent_1_id: 2, is_tax_unit_dependent: true}
+    families:
+      family: {members: [worker, spouse, child]}
+    households:
+      home: {members: [worker, spouse, child], state_code: WI}
+    marital_units:
+      pair: {members: [worker, spouse]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [worker, spouse, child], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false, false]}
+
+- name: Utah omits adult nonstudent children and waiver members from the 250 percent test.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 50
+        person_id: 1
+        meets_ssi_disability_criteria: true
+        employment_income: 87420
+      adult: {age: 24, parent_1_id: 1}
+      child:
+        age: 16
+        parent_1_id: 1
+        ut_medicaid_worker_hcb_waiver: {2026-10: true}
+    families:
+      family: {members: [worker, adult, child]}
+    households:
+      home: {members: [worker, adult, child], state_code: UT}
+    tax_units:
+      parent: {members: [worker, child]}
+      adult: {members: [adult]}
+  output:
+    # Net $3,600 fits two people but exceeds the limit for one.
+    medicaid_worker_buy_in_eligible: {2026-09: [true, false, false], 2026-10: [false, false, false]}
+
+- name: Virginia uses the couple entry limit only for an ABD spouse also applying for or receiving Medicaid.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 46620
+        va_medicaid_worker_win_account: {2026-08: true, 2026-09: true, 2026-10: true}
+        medicaid_worker_buy_in_countable_income: {2026-08: 1900, 2026-09: 1500, 2026-10: 1900}
+      second:
+        age: 40
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 3420
+        va_medicaid_worker_win_account: {2026-08: true, 2026-09: true}
+        medicaid_worker_buy_in_countable_income: {2026-08: 100, 2026-09: 1500, 2026-10: 100}
+    families:
+      family: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: VA}
+    marital_units:
+      pair: {members: [first, second]}
+    tax_units:
+      pair: {members: [first, second], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-08: [true, true]
+      2026-09: [false, false]
+      2026-10: [false, false]
+
+- name: Virginia deems parental resources to a 19-year-old at entry only.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1, ssi_countable_resources: 30000}
+      worker:
+        age: 19
+        parent_1_id: 1
+        employment_income: 6000
+        meets_ssi_disability_criteria: true
+        va_medicaid_worker_win_account: {2026-09: true, 2026-10: true}
+        medicaid_worker_buy_in_continuing: {2026-10: true}
+    families:
+      family: {members: [parent, worker]}
+    households:
+      home: {members: [parent, worker], state_code: VA}
+    tax_units:
+      parent: {members: [parent]}
+      worker: {members: [worker]}
+  output:
+    va_medicaid_worker_deemed_parent_resources: {2026-09: [0, 28000], 2026-10: [0, 0]}
+    medicaid_worker_buy_in_eligible: {2026-09: [false, false], 2026-10: [false, true]}
+
+- name: Delaware uses 275 percent poverty in place of the SSI parental allowance.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 46
+        person_id: 1
+        is_tax_unit_head: true
+        medicaid_worker_buy_in_earnings: {2026-09: 5000, 2026-10: 25000}
+      child:
+        age: 17
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-09: 500, 2026-10: 500}
+    families:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: DE}
+    tax_units:
+      unit: {members: [parent, child]}
+  output:
+    # ($25,000 - $85) / 2 less the single parent allowance of $3,658.
+    de_medicaid_worker_deemed_parent_income: {2026-09: [0, 0], 2026-10: [0, 8799.5]}
+    medicaid_worker_buy_in_eligible: {2026-09: [false, true], 2026-10: [false, false]}
+
+- name: Delaware excludes each applying spouse's unearned income.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 54000
+        ssi_unearned_income: 12000
+        de_medicaid_worker_applying: {2026-10: true}
+      second:
+        age: 40
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 54000
+        ssi_unearned_income: 12000
+        de_medicaid_worker_applying: {2026-10: false}
+    families:
+      family: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: DE}
+    marital_units:
+      pair: {members: [first, second]}
+    tax_units:
+      unit: {members: [first, second], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-09: [4457.5, 4457.5], 2026-10: [5447.5, 4457.5]}
+    medicaid_worker_buy_in_eligible: {2026-09: [true, true], 2026-10: [false, true]}
+
+- name: Virginia starts on the later of the first full work month and the month following nonwork approval.
+  period: 2026
+  input:
+    people:
+      first_day:
+        age: 45
+        employment_income: 12000
+        meets_ssi_disability_criteria: true
+        va_medicaid_worker_nonwork_conditions_date: "2026-09-10"
+        va_medicaid_worker_job_start_date: "2026-10-01"
+        va_medicaid_worker_win_account: {2026-09: true, 2026-10: true, 2026-11: true}
+      mid_month:
+        age: 45
+        employment_income: 12000
+        meets_ssi_disability_criteria: true
+        va_medicaid_worker_nonwork_conditions_date: "2026-09-10"
+        va_medicaid_worker_job_start_date: "2026-10-15"
+        va_medicaid_worker_win_account: {2026-09: true, 2026-10: true, 2026-11: true}
+      already_working:
+        age: 45
+        employment_income: 12000
+        meets_ssi_disability_criteria: true
+        va_medicaid_worker_nonwork_conditions_date: "2026-10-01"
+        va_medicaid_worker_win_account: {2026-09: true, 2026-10: true, 2026-11: true}
+    households:
+      first: {members: [first_day], state_code: VA}
+      second: {members: [mid_month], state_code: VA}
+      third: {members: [already_working], state_code: VA}
+    tax_units:
+      first: {members: [first_day]}
+      second: {members: [mid_month]}
+      third: {members: [already_working]}
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-09: [false, false, false]
+      2026-10: [true, false, false]
+      2026-11: [true, true, true]
+
+- name: Delaware uses the individual standard until the nonapplying spouse exceeds the deeming allocation.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-08: 8000, 2026-09: 8000, 2026-10: 8000}
+        ssi_unearned_income: 0
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        ssi_unearned_income: 0
+        medicaid_worker_buy_in_earnings: {2026-08: 0, 2026-09: 1302, 2026-10: 1303}
+    families:
+      family: {members: [worker, spouse]}
+    households:
+      home: {members: [worker, spouse], state_code: DE}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    # $4,960 - $3,658 = $1,302. Beyond it, ($8,000 + $1,303 - $85)/2 = $4,609.
+    medicaid_worker_buy_in_countable_income: {2026-08: [3957.5, 3957.5], 2026-09: [3957.5, 4608.5], 2026-10: [4609, 4609]}
+    medicaid_worker_buy_in_eligible: {2026-08: [false, false], 2026-09: [false, false], 2026-10: [true, false]}
+
 - name: Ohio starts the annual earnings exclusion only after the worker meets the resource test.
   period: 2026
   input:
@@ -2128,4 +2448,98 @@
     medicaid_ltss_is_ssi_regularly_attending_student: {2026-10: true}
   output:
     medicaid_worker_buy_in_countable_income: {2026-09: 1_457.5, 2026-10: 0}
+    medicaid_worker_buy_in_eligible: {2026-09: true, 2026-10: false}
+
+- name: Alaska excludes an independent adult child from both the worker income and family size.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 108000
+        ssi_unearned_income: 0
+      child:
+        age: 24
+        parent_1_id: 1
+        employment_income: 12000
+    families:
+      family: {members: [worker, child]}
+    households:
+      home: {members: [worker, child], state_code: AK}
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [child]}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [child]}
+  output:
+    ak_medicaid_worker_dependent_child: {2026-10: [false, false]}
+    medicaid_worker_buy_in_countable_income: {2026-10: [4457.5, 457.5]}
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false]}
+
+- name: North Dakota uses the elected group including children for its asset cap.
+  period: 2026
+  input:
+    state_code: ND
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 24000
+    ssi_unearned_income: 0
+    nd_medicaid_worker_unit_size: {2026-07: 1, 2026-08: 2, 2026-09: 3, 2026-10: 3}
+    medicaid_worker_buy_in_resources: {2026-07: 14000, 2026-08: 14000, 2026-09: 16025, 2026-10: 16026}
+  output:
+    # $3,000 or $6,000 plus $10,000 per worker and $25 for the third member.
+    medicaid_worker_buy_in_eligible: {2026-07: false, 2026-08: true, 2026-09: true, 2026-10: false}
+
+- name: Montana partnership income is unearned and cannot alone establish work.
+  period: 2026
+  input:
+    state_code: MT
+    age: 40
+    meets_ssi_disability_criteria: true
+    partnership_self_employment_net_earnings: 24000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_earnings: {2026-10: 0}
+    medicaid_worker_buy_in_unearned_income: {2026-10: 2000}
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Oregon uses its published rounded limit through February and the new standard in March.
+  period: 2026
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-01: 6607, 2026-02: 6608, 2026-03: 6608}
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-01: true, 2026-02: false, 2026-03: true}
+
+- name: South Carolina updates the worker limit in March.
+  period: 2026
+  input:
+    state_code: SC
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80220
+    ssi_unearned_income: 0
+  output:
+    # ($6,685 - $85) / 2 = $3,300 between the two guidelines.
+    medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
+
+- name: West Virginia ends the income protection at full redetermination without a second flag.
+  period: 2026
+  input:
+    state_code: WV
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 96000
+    ssi_unearned_income: 0
+    medicaid_worker_buy_in_continuing: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_review_month: {2026-10: true}
+  output:
+    wv_medicaid_worker_between_reviews: {2026-09: true, 2026-10: false}
     medicaid_worker_buy_in_eligible: {2026-09: true, 2026-10: false}

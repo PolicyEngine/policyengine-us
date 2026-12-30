@@ -21,7 +21,10 @@ class oh_medicaid_worker_earnings_exclusion(Variable):
         "Supply the actual amount if the twelve-month window began in a prior "
         "year."
     )
-    reference = "https://codes.ohio.gov/ohio-administrative-code/rule-5160%3A1-5-03"
+    reference = (
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160%3A1-5-03",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-5-04",
+    )
     defined_for = StateCode.OH
 
     def formula(person, period, parameters):

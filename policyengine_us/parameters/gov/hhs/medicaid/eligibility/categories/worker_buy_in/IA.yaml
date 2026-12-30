@@ -4,8 +4,24 @@ metadata:
   reference:
   - title: Iowa Medicaid for Employed People with Disabilities — hhs.iowa.gov
     href: https://hhs.iowa.gov/medicaid/plans-programs/medicaid-employed-people-disabilities
-  - title: Iowa Medicaid for Employed People with Disabilities — hhs.iowa.gov
+  - title: "Iowa HHS Employees’ Manual 8-F, Medicaid for Employed People with Disabilities #page 112,114-118,120-121"
     href: https://hhs.iowa.gov/media/4012/download#page=112
+  - title: "441 IAC 75.6(6), Medicaid for employed people with disabilities #page 14-16"
+    href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=14
+work_extension_months:
+  description: Iowa allows a Medicaid for Employed People with Disabilities member who intends to return to work to retain coverage for up to this many months after the last month worked.
+  metadata:
+    unit: month
+    label: Iowa MEPD return-to-work period
+  values:
+    2026-01-01: 6
+minor_age:
+  description: Iowa uses the family of an unmarried minor below this age for Medicaid for Employed People with Disabilities.
+  metadata:
+    unit: year
+    label: Iowa MEPD family minor age limit
+  values:
+    2026-01-01: 18
 max_age:
   description: Iowa allows a worker to participate through this age.
   metadata:
@@ -133,3 +149,23 @@ premium_amounts:
     - 699
     - 908
     - 931
+cola_count_month:
+  description: Iowa begins counting Social Security cost-of-living increases for worker Medicaid eligibility in this month.
+  metadata:
+    label: Iowa worker Medicaid Social Security adjustment end month
+    unit: month
+    reference:
+      - title: 441 IAC 75.6(6)(a)(3)
+        href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=14
+  values:
+    2026-01-01: 4
+premium_update_month:
+  description: Iowa first uses the new federal poverty guidelines for employed people with disabilities premiums in this month.
+  metadata:
+    label: Iowa worker Medicaid annual premium update month
+    unit: month
+    reference:
+      - title: 441 IAC 75.6(6)(b)(1)
+        href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=14
+  values:
+    2026-01-01: 8

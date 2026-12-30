@@ -62,8 +62,9 @@ ongoing_unearned_fpl:
     label: Virginia MEDICAID WORKS ongoing unearned fpl
   values:
     2026-01-01: 1.38
-parent_resource_age_limit:
-  description: Virginia counts resident parental resources at initial application for workers below this age.
+
+parent_resource_age:
+  description: Virginia considers parental resources at MEDICAID WORKS entry for applicants below this age.
   metadata:
     unit: year
     label: Virginia MEDICAID WORKS parental resource age limit

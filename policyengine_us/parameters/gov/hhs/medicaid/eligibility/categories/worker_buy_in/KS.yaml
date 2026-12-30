@@ -34,6 +34,16 @@ minor_age:
     label: Kansas Working Healthy separate assistance plan age
   values:
     2026-01-01: 18
+premium_review_months:
+  description: Kansas schedules a Working Healthy desk review after this many months.
+  metadata:
+    unit: month
+    label: Kansas Working Healthy premium review interval
+    reference:
+      - title: Kansas KEESM 2664.5 and 2664.7
+        href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  values:
+    2026-01-01: 6
 min_age:
   description: Kansas allows a worker to join beginning at this age.
   metadata:
@@ -128,3 +138,23 @@ premium_amounts_couple:
     - 168
     - 186
     - 205
+work_extension_months:
+  description: Kansas permits this many months of approved worker Medicaid continuation in a qualifying spell.
+  metadata:
+    unit: month
+    label: Kansas Medicaid worker interruption limit
+    reference:
+      - title: "Kansas KEESM 2664.7"
+        href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  values:
+    2026-01-01: 4
+three_person_premium_floor:
+  description: Kansas charges three-person Working Healthy assistance plans above this share of the poverty guideline.
+  metadata:
+    label: Kansas Working Healthy three-person premium threshold
+    unit: /1
+    reference:
+      - title: Kansas KEESM 2664.5
+        href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  values:
+    2026-01-01: 1.78

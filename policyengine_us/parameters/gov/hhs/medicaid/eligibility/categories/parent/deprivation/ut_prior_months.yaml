@@ -1,0 +1,10 @@
+description: Utah requires this many preceding months below the parental work limit for an isolated month at or above the limit to qualify along with the following month below the limit.
+values:
+  2014-01-01: 0
+  2025-06-01: 2
+metadata:
+  unit: month
+  label: Utah Medicaid prior months below the parental work limit
+  reference:
+    - title: Utah Medicaid Policy Manual 345-2 B.4.a
+      href: https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-2_Deprivation_of_Support.htm

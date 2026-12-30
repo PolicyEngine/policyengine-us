@@ -1,0 +1,118 @@
+# The same full-time parents cannot use the parent group in North Dakota
+# or Utah. The other groups keep their existing independent rules.
+- name: Both parents work full time and neither has a disability
+  period: 2026
+  input:
+    people:
+      nd_parent: &parent {age: 40, tax_unit_role_input: HEAD, weekly_hours_worked: 40}
+      nd_spouse: &spouse {age: 42, tax_unit_role_input: SPOUSE, weekly_hours_worked: 40}
+      nd_child: &child {age: 9, tax_unit_role_input: DEPENDENT}
+      ut_parent: *parent
+      ut_spouse: *spouse
+      ut_child: *child
+      nh_parent: *parent
+      nh_spouse: *spouse
+      nh_child: *child
+      nc_parent: *parent
+      nc_spouse: *spouse
+      nc_child: *child
+    tax_units:
+      nd: {members: [nd_parent, nd_spouse, nd_child], filing_status: JOINT}
+      ut: {members: [ut_parent, ut_spouse, ut_child], filing_status: JOINT}
+      nh: {members: [nh_parent, nh_spouse, nh_child], filing_status: JOINT}
+      nc: {members: [nc_parent, nc_spouse, nc_child], filing_status: JOINT}
+    households:
+      nd: {members: [nd_parent, nd_spouse, nd_child], state_code: ND}
+      ut: {members: [ut_parent, ut_spouse, ut_child], state_code: UT}
+      nh: {members: [nh_parent, nh_spouse, nh_child], state_code: NH}
+      nc: {members: [nc_parent, nc_spouse, nc_child], state_code: NC}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, false, false, false, true, true, false, true, true, false]
+
+# May is the only month with fewer hours than usual. Utah 345-2 B.4
+# and ND 510-03-35-10 use a strict limit, and either parent can meet it.
+- name: A month with 99 hours qualifies but a month with 100 does not
+  period: 2026
+  input:
+    people:
+      head_99: {<<: *parent, medicaid_parent_work_hours: {2026-05: 99}}
+      spouse_99: *spouse
+      child_99: *child
+      head_100: *parent
+      spouse_100: {<<: *spouse, medicaid_parent_work_hours: {2026-05: 100}}
+      child_100: *child
+      head_part: *parent
+      spouse_part: {<<: *spouse, weekly_hours_worked: 23}
+      child_part: *child
+      head_zero: *parent
+      spouse_zero: {<<: *spouse, medicaid_parent_work_hours: {2026-05: 0}}
+      child_zero: *child
+      ga_parent: *parent
+      ga_spouse: {<<: *spouse, weekly_hours_worked: 0}
+      ga_child: *child
+    tax_units:
+      nd: {members: [head_99, spouse_99, child_99], filing_status: JOINT}
+      full: {members: [head_100, spouse_100, child_100], filing_status: JOINT}
+      part: {members: [head_part, spouse_part, child_part], filing_status: JOINT}
+      zero: {members: [head_zero, spouse_zero, child_zero], filing_status: JOINT}
+      ga: {members: [ga_parent, ga_spouse, ga_child], filing_status: JOINT}
+    households:
+      nd: {members: [head_99, spouse_99, child_99], state_code: ND}
+      full: {members: [head_100, spouse_100, child_100], state_code: UT}
+      part: {members: [head_part, spouse_part, child_part], state_code: UT}
+      zero: {members: [head_zero, spouse_zero, child_zero], state_code: ND}
+      ga: {members: [ga_parent, ga_spouse, ga_child], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false, false, false, true, true, false, true, true, false, false, false, false]
+
+- name: Incapacity qualifies in either state and only North Dakota counts a parent aged 65
+  period: 2026
+  input:
+    people:
+      nd_head: {<<: *parent, age: 65}
+      nd_spouse: *spouse
+      nd_child: *child
+      younger_head: {<<: *parent, age: 64}
+      younger_spouse: *spouse
+      younger_child: *child
+      ut_head: {<<: *parent, age: 65}
+      ut_spouse: *spouse
+      ut_child: *child
+      disabled_head: *parent
+      disabled_spouse: {<<: *spouse, is_ssi_disabled: true}
+      disabled_child: *child
+    tax_units:
+      nd: {members: [nd_head, nd_spouse, nd_child], filing_status: JOINT}
+      younger: {members: [younger_head, younger_spouse, younger_child], filing_status: JOINT}
+      ut: {members: [ut_head, ut_spouse, ut_child], filing_status: JOINT}
+      disabled: {members: [disabled_head, disabled_spouse, disabled_child], filing_status: JOINT}
+    households:
+      nd: {members: [nd_head, nd_spouse, nd_child], state_code: ND}
+      younger: {members: [younger_head, younger_spouse, younger_child], state_code: ND}
+      ut: {members: [ut_head, ut_spouse, ut_child], state_code: UT}
+      disabled: {members: [disabled_head, disabled_spouse, disabled_child], state_code: UT}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false, false, false, false, false, false, true, true, false]
+
+- name: Two co-resident working parents on separate returns differ from a parent living elsewhere
+  period: 2026
+  input:
+    people:
+      first: {<<: *parent, person_id: 1}
+      second: {<<: *parent, person_id: 2}
+      together: {<<: *child, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      resident: {<<: *parent, person_id: 4}
+      away: {<<: *child, person_id: 5, parent_1_id: 4, parent_2_id: 99}
+      single: *parent
+      child: *child
+    tax_units:
+      first: {members: [first, together], filing_status: HEAD_OF_HOUSEHOLD}
+      second: {members: [second], filing_status: SINGLE}
+      resident: {members: [resident, away], filing_status: SEPARATE}
+      single: {members: [single, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      together: {members: [first, second, together], state_code: UT}
+      separate: {members: [resident, away], state_code: ND}
+      single: {members: [single, child], state_code: UT}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, true, false, true, false]

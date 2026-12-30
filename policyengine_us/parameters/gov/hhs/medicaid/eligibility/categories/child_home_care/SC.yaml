@@ -1,0 +1,26 @@
+description: South Carolina uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: South Carolina child home care Medicaid
+  reference:
+  - title: March 2026 SCDHHS table, p.1
+    href: https://www.scdhhs.gov/sites/dhhs/files/pdf/links/Medicaid%20Eligibility%20Groups%20Effective%201.1.pdf#page=1
+  - title: live page
+    href: https://www.scdhhs.gov/members/program-eligibility-and-income-limits
+ssi_rate:
+  description: South Carolina uses this multiple of the individual SSI federal benefit rate as the monthly child
+    income standard.
+  metadata:
+    unit: /1
+    period: year
+    label: South Carolina child home care income rate
+  values:
+    2026-01-01: 3
+resource_limit:
+  description: South Carolina sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: South Carolina child home care resource limit
+  values:
+    2026-01-01: 2000

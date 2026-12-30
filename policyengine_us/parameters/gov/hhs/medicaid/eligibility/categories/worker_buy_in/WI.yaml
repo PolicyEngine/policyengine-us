@@ -35,6 +35,38 @@ income_fpl:
     label: Wisconsin Medicaid Purchase Plan income fpl
   values:
     2026-01-01: 2.5
+initial_fpl_month:
+  description: Wisconsin normally uses the new poverty guideline for Medicaid Purchase Plan applications from this month.
+  metadata:
+    unit: month
+    label: Wisconsin MAPP new application poverty guideline update month
+    reference:
+      - title: Wisconsin Medicaid Eligibility Handbook § 15.3.35, Temporary COLA Disregard
+        href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/15/15.3.htm#15.3.35
+      - title: Wisconsin DHS, 2026 federal poverty level effective February 1
+        href: https://www.dhs.wisconsin.gov/medicaid/fpl.htm
+  values:
+    2026-01-01: 2
+continuing_fpl_month:
+  description: Wisconsin normally uses the new poverty guideline for ongoing Medicaid Purchase Plan cases from this month.
+  metadata:
+    unit: month
+    label: Wisconsin MAPP ongoing poverty guideline update month
+    reference:
+      - title: Wisconsin Medicaid Eligibility Handbook § 15.3.35, Temporary COLA Disregard
+        href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/15/15.3.htm#15.3.35
+  values:
+    2026-01-01: 3
+independence_assessment_months:
+  description: Wisconsin spreads excess Independence Account deposits across this many Medicaid Purchase Plan eligibility months after renewal or reapplication.
+  metadata:
+    unit: month
+    label: Wisconsin MAPP Independence Account assessment period
+    reference:
+      - title: Wisconsin Medicaid Eligibility Handbook § 26.5.1.1, Independence Account Penalty
+        href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/26/26.5.htm
+  values:
+    2026-01-01: 12
 medical_threshold:
   description: Wisconsin sets the following medical threshold for working people with disabilities.
   metadata:
@@ -70,3 +102,11 @@ premium_min:
     label: Wisconsin Medicaid Purchase Plan premium min
   values:
     2026-01-01: 25
+
+minor_age:
+  description: Wisconsin counts dependent children below this age and qualifying students at this age in the MAPP group.
+  metadata:
+    unit: year
+    label: Wisconsin MAPP minor child age limit
+  values:
+    2026-01-01: 18

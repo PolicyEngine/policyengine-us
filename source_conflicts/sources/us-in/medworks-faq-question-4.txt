@@ -1,0 +1,11 @@
+Source: https://www.in.gov/dA/2838ba053a/MEDWorks-FAQ.pdf?language_id=1#page=1
+PDF page 1, eligibility excerpt, extracted with pdftotext -layout.
+
+4. Who is eligible for MEDWorks?
+
+   •   Age 16-64
+   •   Indiana resident with eligible United States citizenship status
+   •   Is employed and earning a monthly minimum of $290 (this is calculated by multiplying
+       the federal minimum wage of $7.25 times 40).
+   •   Have an active approval, application, or appeal of disability status with the Social
+       Security Administration when beginning the program.

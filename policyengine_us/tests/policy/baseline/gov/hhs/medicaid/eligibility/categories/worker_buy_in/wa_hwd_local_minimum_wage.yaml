@@ -1,0 +1,55 @@
+# WAC 182-511-1200(3) requires both forty hours and the local minimum.
+# The reported local floors below are example worksite determinations.
+- name: Washington uses the worksite rate only in the months it applies.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: WA
+    age: 45
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved:
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+    medicaid_worker_buy_in_hours:
+      2026-08: 40
+      2026-09: 40
+      2026-10: 40
+      2026-11: 40
+    medicaid_worker_buy_in_earnings:
+      2026-08: 720
+      2026-09: 799.99
+      2026-10: 800
+      2026-11: 720
+    wa_hwd_local_minimum_wage:
+      2026-08: 20
+      2026-09: 20
+      2026-10: 20
+  output:
+    wa_hwd_local_minimum_wage: {2026-11: 17.13}
+    medicaid_worker_buy_in_eligible:
+      2026-08: false
+      2026-09: false
+      2026-10: true
+      2026-11: true
+
+- name: Washington preserves the statewide floor and tests hours independently for medically improved workers.
+  period: 2026
+  input:
+    state_code: [WA, WA, WA, WA]
+    age: [45, 45, 45, 45]
+    meets_ssi_disability_criteria: [false, false, false, true]
+    medicaid_worker_buy_in_medically_improved:
+      2026-10: [true, true, true, false]
+    medicaid_worker_buy_in_hours:
+      2026-10: [40, 40, 39, 10]
+    medicaid_worker_buy_in_earnings:
+      2026-10: [685.19, 685.20, 1000, 200]
+    wa_hwd_local_minimum_wage:
+      2026-10: [15, 15, 20, 20]
+  output:
+    # Washington's statewide minimum is $17.13. The last person belongs
+    # to the basic group and does not need forty hours.
+    medicaid_worker_buy_in_eligible:
+      2026-10: [false, true, false, true]

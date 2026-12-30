@@ -218,6 +218,22 @@
     age: 20
     is_full_time_student: false
     is_part_time_college_student: true
+    # Part-time enrollment does not imply part-time work. Report the
+    # employment schedule so the family student disregard does not mask
+    # the worker group's one-month result (18 NYCRR 360-4.6).
+    ny_medicaid_excess_income_works_full_time:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
     medicaid_ltss_is_ssi_regularly_attending_student: {2026-03: true}
     meets_ssi_disability_criteria: true
     employment_income_before_lsr: 81_060

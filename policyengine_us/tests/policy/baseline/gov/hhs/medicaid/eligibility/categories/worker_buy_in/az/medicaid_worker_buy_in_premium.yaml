@@ -1,0 +1,29 @@
+- name: Arizona starts Freedom to Work premiums after approval and stops after qualifying tribal proof.
+  period: 2026
+  input:
+    people:
+      late:
+        age: 40
+        meets_ssi_disability_criteria: true
+        ssi_unearned_income: 0
+        employment_income: 24_000
+        medicaid_worker_buy_in_initial_month: {2026-04: true}
+        medicaid_worker_buy_in_determination_date: "2026-05-12"
+      on_time:
+        age: 40
+        meets_ssi_disability_criteria: true
+        ssi_unearned_income: 0
+        employment_income: 24_000
+        medicaid_worker_buy_in_initial_month: {2026-04: true}
+        medicaid_worker_buy_in_determination_date: "2026-04-01"
+        az_medicaid_worker_tribal_proof_date: "2026-06-30"
+    households:
+      first: {members: [late], state_code: AZ}
+      second: {members: [on_time], state_code: AZ}
+  output:
+    # $957.50 countable monthly wages put each person in the $15 tier.
+    medicaid_worker_buy_in_premium:
+      2026-04: [0, 0]
+      2026-05: [0, 15]
+      2026-06: [15, 15]
+      2026-07: [15, 0]

@@ -1,0 +1,100 @@
+- name: A privately insured 18-year-old can qualify for CommonHealth despite substantial earnings.
+  period: 2026
+  input:
+    state_code: MA
+    age: 18
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 5_000
+    has_esi: true
+  output:
+    ma_commonhealth_child_eligible: true
+    ma_commonhealth_child_medicaid_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    is_medicaid_eligible: true
+    is_chip_eligible_child: false
+    medicaid_group: AGED_DISABLED
+
+- name: An uninsured disabled child below 300 percent stays on the CHIP route.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 12
+    is_blind: true
+    ssi_countable_resources: 5_000
+    medicaid_income_level: 2.5
+    chip_income_level: 2.5
+    takes_up_chip_if_eligible: true
+  output:
+    ma_commonhealth_child_eligible: true
+    ma_commonhealth_child_medicaid_eligible: false
+    is_medicaid_eligible: false
+    is_chip_eligible_child: true
+    ma_chip_premium: 264
+    ma_commonhealth_child_medicaid_premium: 0
+
+- name: MassHealth Standard has priority over CommonHealth.
+  period: 2026
+  input:
+    state_code: MA
+    age: 11
+    is_blind: true
+    medicaid_income_level: 1
+    is_ssi_recipient_for_medicaid: false
+  output:
+    ma_commonhealth_child_eligible: false
+    medicaid_category: OLDER_CHILD
+
+- name: CommonHealth children must have a disability and be younger than 19.
+  period: 2026
+  input:
+    people:
+      young_adult:
+        age: 19
+        is_blind: true
+      nondisabled:
+        age: 14
+      insured_child:
+        age: 15
+        is_blind: true
+        is_medicaid_immigration_status_eligible: false
+      other_state:
+        age: 13
+        is_blind: true
+    households:
+      first: {members: [young_adult, nondisabled, insured_child], state_code: MA}
+      second: {members: [other_state], state_code: NH}
+  output:
+    ma_commonhealth_child_eligible: [false, false, false, false]
+
+- name: A verified Massachusetts PRUCOL finding supports CommonHealth without a federal match.
+  period: 2026
+  input:
+    state_code: MA
+    age: 12
+    is_blind: true
+    ssi_countable_resources: 5_000
+    medicaid_income_level: 4
+    chip_income_level: 4
+    is_federal_medicaid_immigration_status_eligible: false
+    is_medicaid_immigration_status_eligible: false
+    ma_commonhealth_child_nonqualified_prucol: true
+  output:
+    ma_commonhealth_child_eligible: true
+    is_medicaid_eligible: true
+    medicaid_category: MA_COMMONHEALTH_CHILD
+    medicaid_federal_share: 0
+
+- name: Medical bills alone do not open CommonHealth or a family deductible in Massachusetts.
+  period: 2026
+  input:
+    state_code: MA
+    age: 10
+    medicaid_income_level: 4
+    chip_income_level: 4
+    medicaid_family_medically_needy_expenses: {2026-05: 20_000}
+  output:
+    ma_commonhealth_child_eligible: false
+    medicaid_family_medically_needy_coverage_months: 0
+    is_medicaid_eligible: false

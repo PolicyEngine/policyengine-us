@@ -107,7 +107,7 @@ class medicaid_federal_share(Variable):
                 )
                 nonfamily_fmap = where(previously_covered, regular_fmap, nonfamily_fmap)
         adult_fmap = regular_fmap * family_share + nonfamily_fmap * (1 - family_share)
-        return select(
+        match = select(
             [
                 no_federal_medicaid_match,
                 (category == categories.ADULT) & ~part_year,
@@ -116,3 +116,47 @@ class medicaid_federal_share(Variable):
             [0, adult_fmap, enhanced_fmap(regular_fmap)],
             default=regular_fmap,
         )
+
+        # Apply midyear changes under section 1903(v)(5) by service
+        # month. State-funded continuation need not end on the same date.
+        months = period.get_subperiods(MONTH)
+
+        def statuses(month):
+            return parameters(
+                month
+            ).gov.hhs.medicaid.eligibility.eligible_immigration_statuses
+
+        if np.array_equal(statuses(months[0]), statuses(months[-1])):
+            return match
+        eligible = 0
+        covered = 0
+        expenditures = 0
+        matched = 0
+        for month in months:
+            allowed = person(
+                "is_federal_medicaid_immigration_status_eligible_monthly", month
+            )
+            active = person("medicaid_expenditure_month", month)
+            covered = covered + active.astype(int)
+            eligible = eligible + (allowed & active).astype(int)
+            # A claim in one month is not recurring monthly income.
+            if has_input_for_period(
+                person.simulation, "medicaid_monthly_expenditure", month
+            ):
+                amount = max_(person("medicaid_monthly_expenditure", month), 0)
+                expenditures = expenditures + amount
+                matched = matched + amount * allowed
+        # Coverage dates locate spending when claims have no dollar detail.
+        # Explicit claims remain authoritative, including late adjustments.
+        months_share = np.divide(
+            eligible, covered, out=np.zeros(person.count), where=covered > 0
+        )
+        if np.isscalar(expenditures):
+            return match * months_share
+        fraction = np.divide(
+            matched,
+            expenditures,
+            out=months_share,
+            where=expenditures > 0,
+        )
+        return match * fraction

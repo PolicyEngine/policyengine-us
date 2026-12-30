@@ -8,8 +8,31 @@ metadata:
     href: https://www.in.gov/fssa/ompp/files/MEDWorksFactsSheet.pdf#page=1
   - title: 'Indiana Medicaid policy manual, MADW and MADI #page 38,183,190'
     href: https://www.in.gov/fssa/ompp/files/Medicaid_Combined_PM.pdf#page=38
-  - title: 'Indiana Medicaid financial standards, 3010.20.20 and 3047 #page 4,11-12,21'
+  - title: 'Indiana Medicaid Policy Manual 3005.10.00, 3010.20.20 and 3047.00.00, financial standards and MADI earnings #page 4,11-12,21'
     href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=4
+  - title: 405 IAC 2-9-7, medically improved disability
+    href: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-7
+  - title: Indiana Code 12-15-41-4(3), substantial and reasonable work effort
+    href: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-4/
+  - title: Indiana Code 12-15-41-5(2), earnings after medical improvement
+    href: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-5/
+  - title: 405 IAC 2-9-2(a), SSI income definitions and exclusions
+    href: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-2
+  - title: 405 IAC 2-9-5(a)-(g), basic and improved earnings and continuing eligibility
+    href: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-5
+  - title: Indiana Code 12-15-41-6(a)-(c), continued buy-in eligibility after involuntary loss of employment
+    href: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-6/
+  - title: Indiana Medicaid Policy Manual 2035.30.15, determination of MEDWorks category
+    href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_2000.pdf#page=27
+  - title: 'Indiana Medicaid Policy Manual 3455.06.00 and 3455.09.00, eligibility budgets and continuation #page 25-26,28-29'
+    href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=25
+work_extension_months:
+  description: Indiana allows a MEDWorks member to retain coverage during an approved interruption of employment for up to this many months.
+  metadata:
+    unit: month
+    label: Indiana MEDWorks work interruption limit
+  values:
+    2026-01-01: 12
 min_age:
   description: Indiana allows a worker to join beginning at this age.
   metadata:
@@ -41,10 +64,10 @@ income_fpl:
   values:
     2026-01-01: 3.5
 minimum_wage_multiplier:
-  description: Indiana sets the following minimum wage multiplier for working people with disabilities.
+  description: Indiana requires medically improved MEDWorks members to earn at least this many hours times the federal minimum wage each month.
   metadata:
     unit: hour
-    label: Indiana M.E.D. Works minimum wage multiplier
+    label: Indiana medically improved MEDWorks minimum wage multiplier
   values:
     2026-01-01: 40
 

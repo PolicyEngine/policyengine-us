@@ -1,0 +1,130 @@
+- name: California tests the first paid month and an approved interruption separately from the annual majority.
+  period: 2026
+  input:
+    people:
+      june:
+        age: 40
+        employment_income: 28000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 4000
+          2026-07: 4000
+          2026-08: 4000
+          2026-09: 4000
+          2026-10: 4000
+          2026-11: 4000
+          2026-12: 4000
+        meets_ssi_disability_criteria: true
+      july:
+        age: 40
+        employment_income: 24000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 4000
+          2026-08: 4000
+          2026-09: 4000
+          2026-10: 4000
+          2026-11: 4000
+          2026-12: 4000
+        meets_ssi_disability_criteria: true
+      break:
+        age: 40
+        employment_income: 20000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 4000
+          2026-07: 4000
+          2026-08: 4000
+          2026-09: 0
+          2026-10: 0
+          2026-11: 4000
+          2026-12: 4000
+        meets_ssi_disability_criteria: true
+        ca_wdp_approved_unemployment:
+          2026-10: true
+    households:
+      june:
+        state_code: CA
+        members:
+        - june
+      july:
+        state_code: CA
+        members:
+        - july
+      break:
+        state_code: CA
+        members:
+        - break
+    marital_units:
+      june:
+        members:
+        - june
+      july:
+        members:
+        - july
+      break:
+        members:
+        - break
+    tax_units:
+      june:
+        members:
+        - june
+      july:
+        members:
+        - july
+      break:
+        members:
+        - break
+  output:
+    is_working_disabled_buy_in_for_medicaid_monthly:
+      2026-05:
+      - false
+      - false
+      - false
+      2026-06:
+      - true
+      - false
+      - true
+      2026-07:
+      - true
+      - true
+      - true
+      2026-09:
+      - true
+      - true
+      - false
+      2026-10:
+      - true
+      - true
+      - true
+    ca_wdp_eligible_monthly:
+      2026-12:
+      - true
+      - true
+      - true
+- name: Retained earnings kept in an identifiable account are excluded at renewal.
+  period: 2026
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 48000
+    meets_ssi_disability_criteria: true
+    ssi_countable_resources: 131000
+    ca_wdp_separate_earned_savings: 2000
+  output:
+    ca_wdp_asset_eligible: true
+    ca_wdp_eligible_monthly:
+      2026-06: true

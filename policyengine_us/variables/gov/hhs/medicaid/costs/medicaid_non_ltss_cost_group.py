@@ -139,6 +139,11 @@ class medicaid_non_ltss_cost_group(Variable):
             | reports_ssi_any_month
             | _receives_disability_benefits(person, period)
         )
+        # A reported SSI disability determination establishes the same trait
+        # as its underlying criteria. Never read a calculated determination
+        # here, since it could change with a reform or evaluation order.
+        if has_input_for_period(person.simulation, "is_ssi_disabled", period):
+            is_disabled_trait |= ~is_aged & person("is_ssi_disabled", period)
         # The covered category list starts in 2015. The survey flag alone
         # does not establish that Medicaid eligibility rests on disability.
         if period.start.year >= 2015:

@@ -75,3 +75,13 @@ premium_rate:
     label: North Dakota Workers with Disabilities premium rate
   values:
     2026-01-01: 0.05
+additional_member_assets:
+  description: North Dakota adds this amount to the asset limit for each Medicaid unit member after the second.
+  metadata:
+    unit: currency-USD
+    label: North Dakota workers with disabilities additional member asset allowance
+    reference:
+      - title: "NDAC 75-02-02.1-24.2(3) and 75-02-02.1-26(1) #page 34,40"
+        href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=34
+  values:
+    2026-01-01: 25

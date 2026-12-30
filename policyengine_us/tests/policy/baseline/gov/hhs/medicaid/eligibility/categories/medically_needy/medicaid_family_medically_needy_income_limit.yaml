@@ -284,7 +284,7 @@
       - 167
       - 392
       - 341
-      - 458
+      - 478  # Michigan two-person FIP floor
       - 2398.43
       - 525
       - 317
@@ -547,3 +547,29 @@
   output:
     # Section C uses TANF for larger households. Assume $5,680 × 60% / 12 = $284 per extra member.
     medicaid_family_medically_needy_income_limit: {2026-04: 2999, 2026-05: 2715, 2026-06: 2999, 2026-07: 3360}
+
+- name: MI family Group 2 protected income in Area I should reach the current one-person FIP standard
+  period: 2026
+  input:
+    state_code: MI
+    county: ALGER_COUNTY_MI
+    age: 20
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_income: 4200
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-07: 363
+    medicaid_family_medically_needy_coverage_months: 12
+
+- name: MI Kent County shelter area V should be inferred for a family Group 2 applicant
+  period: 2026
+  input:
+    state_code: MI
+    county: KENT_COUNTY_MI
+    age: 20
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_income: 4500
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-07: 391
+    medicaid_family_medically_needy_coverage_months: 12

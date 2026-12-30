@@ -1,0 +1,16 @@
+- name: Include the month of day sixty or the final day of twelve calendar months.
+  period: 2025
+  input:
+    state_code: [CA, CA, AR, AR, CA]
+    medicaid_pregnancy_end_date: [2024-01-02, 2024-01-01, 2024-12-04, 2024-12-03, 2024-06-15]
+  output:
+    medicaid_postpartum_last_month: [1, 0, 2, 1, 6]
+
+- name: An outdated date takes precedence over inconsistent January survey indicators.
+  period: 2026
+  input:
+    state_code: CA
+    medicaid_pregnancy_end_date: 2024-06-15
+    count_days_postpartum: 30
+  output:
+    medicaid_postpartum_last_month: 0

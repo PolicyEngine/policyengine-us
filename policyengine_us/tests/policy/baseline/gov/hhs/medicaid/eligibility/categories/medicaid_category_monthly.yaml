@@ -1,0 +1,104 @@
+# 42 CFR 435.301 and 435.831. A worker can meet a spenddown in months
+# outside the categorical worker group. Use explicit monthly determinations
+# so income, expenses and employer reporting can vary independently.
+- name: A New York worker changes pathways without double counting a month or its premium.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    # Other months fail the ordinary New York family income test.
+    ny_medicaid_excess_income_category: false
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    is_medicaid_eligible: true
+    takes_up_medicaid_if_eligible: true
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-01: true, 2026-02: true, 2026-03: true}
+    takes_up_medicaid_buy_in: {2026-03: false}
+    ny_medicaid_family_medically_needy_eligible: {2026-02: true, 2026-03: true, 2026-04: true, 2026-06: true}
+    medicaid_worker_buy_in_premium: {2026-01: 30, 2026-02: 30, 2026-03: 30, 2026-04: 30}
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    medicaid_category_monthly:
+      2026-01: WORKING_DISABLED_BUY_IN
+      2026-02: WORKING_DISABLED_BUY_IN
+      2026-03: WORKING_DISABLED_BUY_IN
+      2026-04: MEDICALLY_NEEDY
+      2026-05: NONE
+      2026-06: MEDICALLY_NEEDY
+    # January and February are purchased. In March the worker declines
+    # categorical coverage. Only April and June open spenddown coverage.
+    medicaid_covered_in_month_if_enrolled: {2026-03: false, 2026-04: true, 2026-05: false}
+    medicaid_coverage_months_if_enrolled: 4
+    medicaid_cost: 4_000
+    medicaid_working_disabled_buy_in_premium_person: {2026-01: 30, 2026-02: 30, 2026-03: 0, 2026-04: 0}
+
+- name: An annual aged or disabled budget covers the months after buy-in eligibility ends.
+  period: 2026
+  input:
+    state_code: IL
+    age: 65
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-01: true}
+    medicaid_medically_needy_coverage_months: 12
+  output:
+    medicaid_category_monthly: {2026-01: WORKING_DISABLED_BUY_IN, 2026-02: MEDICALLY_NEEDY}
+    medicaid_coverage_months_if_enrolled: 12
+
+- name: An ordinary parent category takes priority and a reported gap affects only that month.
+  period: 2026
+  input:
+    state_code: TX
+    age: 37
+    medicaid_category: PARENT
+    medicaid_category_monthly: {2026-05: NONE, 2026-06: WORKING_DISABLED_BUY_IN}
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-06: true, 2026-07: true}
+    is_medicaid_eligible: true
+    takes_up_medicaid_if_eligible: true
+    tx_mbi_premium: {2026-06: 100, 2026-07: 100}
+  output:
+    medicaid_category_monthly: {2026-04: PARENT, 2026-07: PARENT}
+    medicaid_coverage_months_if_enrolled: 11
+    medicaid_working_disabled_buy_in_premium_person: {2026-06: 100, 2026-07: 0}
+
+- name: Six reported Texas child months establish annual eligibility after income rises.
+  period: 2026
+  input:
+    state_code: TX
+    age: 10
+    medicaid_household_income: 160_000
+    medicaid_household_size: 2
+    medicaid_medically_needy_coverage_months: 0
+    medicaid_cost_if_enrolled: 12_000
+    takes_up_medicaid_if_eligible: true
+    medicaid_category_monthly:
+      2026-01: OLDER_CHILD
+      2026-02: OLDER_CHILD
+      2026-03: OLDER_CHILD
+      2026-04: OLDER_CHILD
+      2026-05: OLDER_CHILD
+      2026-06: OLDER_CHILD
+      2026-07: NONE
+      2026-08: NONE
+      2026-09: NONE
+      2026-10: NONE
+      2026-11: NONE
+      2026-12: NONE
+  output:
+    medicaid_category: OLDER_CHILD
+    is_medicaid_eligible: true
+    medicaid_enrolled: true
+    medicaid_coverage_months_if_enrolled: 6
+    medicaid_cost: 6_000
+
+- name: A single reported child decision does not extend into unreported months.
+  period: 2026
+  input:
+    state_code: TX
+    age: 4
+    medicaid_household_income: 160_000
+    medicaid_household_size: 2
+    medicaid_medically_needy_coverage_months: 0
+    medicaid_category_monthly: {2026-03: YOUNG_CHILD}
+  output:
+    medicaid_category: YOUNG_CHILD
+    medicaid_category_monthly: {2026-04: NONE}
+    medicaid_coverage_months_if_enrolled: 1

@@ -89,3 +89,16 @@ peachcare_increment:
     # The 2025 Plus 5% row prints $1,131, distinct from the base row.
     2025-03-01: 1131
     2026-03-01: 1192
+
+retroactive_months:
+  description: Georgia allows up to this many months immediately before application in a family Medicaid spenddown determination.
+  metadata:
+    unit: month
+    label: Georgia family Medicaid retroactive spenddown period limit
+    reference:
+      - title: Georgia PAMMS 2053, retroactive Medicaid
+        href: https://pamms.dhs.ga.gov/dfcs/medicaid/2053/
+      - title: Georgia PAMMS 2671, spenddown for a prior month
+        href: https://pamms.dhs.ga.gov/dfcs/medicaid/2671/
+  values:
+    2026-01-01: 3

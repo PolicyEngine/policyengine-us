@@ -1,0 +1,7 @@
+Source: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.312.html
+Excerpts from 55 Pa. Code section 181.312 extracted with pandoc -f html -t plain --wrap=none. Whitespace normalized.
+
+§ 181.312. Deductions from earned income for the TANF categories of MNO-MA.
+Each employed person who qualifies for MA in the TC category, TU category or in the TD/TK category with TC children is entitled to the following deductions from earned income in the following order:
+(4) Minimum deduction. Ninety dollars per month rather than the actual work expenses determined in paragraph (2) and personal expenses determined in paragraph (3) if the total of actual work expenses determined in paragraph (2) and personal expenses determined in paragraph (3) is less than $90 per month.
+The provisions of this § 181.312 adopted August 26, 1988, effective November 1, 1988, 18 Pa.B. 3949; amended December 28, 1990, effective December 29, 1990, and apply retroactively to October 1, 1989, 20 Pa.B. 6387. Immediately preceding text appears at serial pages (130627) to (130628).

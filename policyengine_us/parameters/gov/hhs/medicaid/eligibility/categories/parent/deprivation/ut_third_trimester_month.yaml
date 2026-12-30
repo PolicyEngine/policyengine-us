@@ -1,0 +1,14 @@
+description: Utah counts the first expected child for Medicaid parent eligibility from this month of pregnancy.
+values:
+  2014-01-01: 0
+  2017-11-01: 7
+metadata:
+  unit: month
+  label: Utah Medicaid first month of the third trimester
+  reference:
+    - title: Utah Medicaid Policy Manual 345-1, age of a dependent child
+      href: https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-1_Age_of_a_Dependent_Child_for_Family_Medicaid_.htm
+    - title: Utah Medicaid Policy Manual 404-1, paragraphs 4 and 5
+      href: https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/404-1_Parents_and_Caretaker_Relatives_Medically_Needy_Household_Composition.htm
+    - title: NICHD, What happens during prenatal visits?
+      href: https://www.nichd.nih.gov/health/topics/preconceptioncare/conditioninfo/prenatal-visits

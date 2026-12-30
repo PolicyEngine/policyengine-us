@@ -54,3 +54,19 @@ parent_income_age_limit:
     label: Pennsylvania medically needy parental income age limit
   values:
     2026-01-01: 18
+
+earned_exclusion:
+  description: Pennsylvania allows at least this much for each worker's monthly work and personal expenses in a TANF-related medically needy budget.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Pennsylvania medically needy minimum work expense deduction
+    reference:
+      - title: Pennsylvania Medicaid state plan, Supplement 8a to Attachment 2.6-A, A(2)(B), page 71
+        href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=71
+      - title: Pennsylvania Medical Assistance Eligibility Handbook 361.21 and 361.211
+        href: http://services.dpw.state.pa.us/oimpolicymanuals/ma/361_MNO_Deductions/361_2_Deductions_TANF_GA_Related.htm
+      - title: Social Security Act section 1902(r)(2)
+        href: https://www.law.cornell.edu/uscode/text/42/1396a#r_2
+  values:
+    2026-01-01: 120

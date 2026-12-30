@@ -1,0 +1,532 @@
+# 405 IAC 2-9-5(c), 441 IAC 75.6(6)(c) and MCL 400.106a(4)(c).
+# October is month 12 in Indiana, month 6 in Iowa and month 24 in Michigan.
+- name: Each state ends approved leave at its own limit even when November is marked approved.
+  period: 2026
+  input:
+    people:
+      basic:
+        age: 42
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-10: true, 2026-11: true}
+        medicaid_worker_buy_in_work_extension_start_date: "2025-11-30"
+      improved:
+        age: 42
+        meets_ssi_disability_criteria: false
+        medicaid_worker_buy_in_medically_improved: {2026-10: true, 2026-11: true}
+        medicaid_worker_buy_in_work_extension: {2026-10: true, 2026-11: true}
+        medicaid_worker_buy_in_work_extension_start_date: "2025-11-01"
+      iowa:
+        age: 42
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-10: true, 2026-11: true}
+        medicaid_worker_buy_in_work_extension_start_date: "2026-05-01"
+      michigan:
+        age: 42
+        meets_ssi_disability_criteria: true
+        ssi_countable_resources: 75_000
+        medicaid_worker_buy_in_work_extension: {2026-10: true, 2026-11: true}
+        medicaid_worker_buy_in_work_extension_start_date: "2024-11-01"
+      undated:
+        age: 42
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-10: true, 2026-11: true}
+    households:
+      first: {members: [basic], state_code: IN}
+      second: {members: [improved], state_code: IN}
+      third: {members: [iowa], state_code: IA}
+      fourth: {members: [michigan], state_code: MI}
+      fifth: {members: [undated], state_code: IN}
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-10: [true, true, true, true, true]
+      2026-11: [false, false, false, false, true]
+    medicaid_worker_buy_in_eligible:
+      2026-10: [true, true, true, true, true]
+      2026-11: [false, false, false, false, true]
+
+- name: Basic Indiana MEDWorks leave requires approval and preserves the resource test and premium.
+  period: 2026
+  input:
+    state_code: IN
+    age: 38
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension_start_date: "2026-09-01"
+    medicaid_worker_buy_in_work_extension: {2026-08: true, 2026-09: true, 2026-11: true}
+    medicaid_worker_buy_in_unearned_income: {2026-09: 2_400}
+    medicaid_worker_buy_in_resources: {2026-11: 2_001}
+  output:
+    # August precedes the interruption and October lacks approval.
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-08: false
+      2026-09: true
+      2026-10: false
+      2026-11: true
+    medicaid_worker_buy_in_eligible:
+      2026-08: false
+      2026-09: true
+      2026-10: false
+      2026-11: false
+    medicaid_worker_buy_in_premium: {2026-09: 69, 2026-11: 0}
+
+- name: Iowa counts six calendar months after the last month worked across New Year.
+  period: 2026
+  input:
+    state_code: IA
+    age: 48
+    meets_ssi_disability_criteria: true
+    # Last worked in August 2025. A new job starts in April 2026.
+    medicaid_worker_buy_in_work_extension_start_date: "2025-09-01"
+    medicaid_worker_buy_in_work_extension: {2026-02: true, 2026-03: true}
+    medicaid_worker_buy_in_earnings: {2026-04: 500}
+  output:
+    medicaid_worker_buy_in_work_extension_applies: {2026-02: true, 2026-03: false, 2026-04: false}
+    medicaid_worker_buy_in_eligible: {2026-02: true, 2026-03: false, 2026-04: true}
+
+- name: Approved first month without pay can preserve worker coverage. An unapproved month cannot.
+  period: 2026
+  input:
+    people:
+      ar:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      ct:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      il:
+        # Outside ordinary Medicaid even while on approved leave.
+        social_security_disability: 26_400
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      nh:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      pa:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      wi:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      wv:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      wy:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+    households:
+      arhome:
+        members:
+        - ar
+        state_code: AR
+      cthome:
+        members:
+        - ct
+        state_code: CT
+      ilhome:
+        members:
+        - il
+        state_code: IL
+      nhhome:
+        members:
+        - nh
+        state_code: NH
+      pahome:
+        members:
+        - pa
+        state_code: PA
+      wihome:
+        members:
+        - wi
+        state_code: WI
+      wvhome:
+        members:
+        - wv
+        state_code: WV
+      wyhome:
+        members:
+        - wy
+        state_code: WY
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-04:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      2026-05:
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+    is_working_disabled_buy_in_for_medicaid_monthly:
+      2026-04:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      2026-05:
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+- name: Last approved month and first month beyond the state limit, including NH renewal.
+  period: 2026
+  input:
+    people:
+      ar:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-05-01'
+      ct:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2025-11-01'
+      ks:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-07-01'
+      nc:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2025-11-01'
+      nh:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2025-11-01'
+      nv:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-08-01'
+      oh:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-05-01'
+      pa:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-09-01'
+      ri:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-07-01'
+      wa:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2025-11-01'
+      wv:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2025-11-01'
+    households:
+      arhome:
+        members:
+        - ar
+        state_code: AR
+      cthome:
+        members:
+        - ct
+        state_code: CT
+      kshome:
+        members:
+        - ks
+        state_code: KS
+      nchome:
+        members:
+        - nc
+        state_code: NC
+      nhhome:
+        members:
+        - nh
+        state_code: NH
+      nvhome:
+        members:
+        - nv
+        state_code: NV
+      ohhome:
+        members:
+        - oh
+        state_code: OH
+      pahome:
+        members:
+        - pa
+        state_code: PA
+      rihome:
+        members:
+        - ri
+        state_code: RI
+      wahome:
+        members:
+        - wa
+        state_code: WA
+      wvhome:
+        members:
+        - wv
+        state_code: WV
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-10:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      2026-11:
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+- name: Maryland limits multiple unemployment spells to six months in twelve.
+  period: 2026
+  input:
+    state_code: MD
+    medicaid_worker_buy_in_work_extension:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-09: true
+      2026-10: false
+- name: Pennsylvania waives the MAWD premium during approved leave.
+  period: 2026
+  input:
+    state_code: PA
+    age: 36
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension:
+      2026-02: true
+    medicaid_worker_buy_in_unearned_income:
+      2026-02: 1200
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-02: true
+    medicaid_worker_buy_in_premium:
+      2026-02: 0
+- name: An original award ending in June takes precedence over a later approved month.
+  period: 2026
+  input:
+    people:
+      wa:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_certification_end_date:
+          2026-06: '2026-06-30'
+          2026-07: '2026-06-30'
+        medicaid_worker_buy_in_work_extension:
+          2026-06: true
+          2026-07: true
+      wv:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_certification_end_date:
+          2026-06: '2026-06-30'
+          2026-07: '2026-06-30'
+        medicaid_worker_buy_in_work_extension:
+          2026-06: true
+          2026-07: true
+    households:
+      wahome:
+        members:
+        - wa
+        state_code: WA
+      wvhome:
+        members:
+        - wv
+        state_code: WV
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-06:
+      - true
+      - true
+      2026-07:
+      - false
+      - false
+
+- name: Minnesota limits ordinary leave to four months and recognizes qualifying benefits after that.
+  period: 2026
+  input:
+    people:
+      ordinary:
+        age: 41
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-06: true, 2026-07: true}
+        medicaid_worker_buy_in_work_extension_start_date: "2026-03-01"
+      unemployment:
+        age: 40
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-06: true, 2026-07: true}
+        medicaid_worker_buy_in_work_extension_start_date: "2025-12-01"
+        mn_medicaid_worker_interruption_reason: {2026-06: UNEMPLOYMENT_INSURANCE, 2026-07: NONQUALIFYING}
+      leave:
+        age: 44
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-06: true, 2026-07: true}
+        medicaid_worker_buy_in_work_extension_start_date: "2026-01-01"
+        mn_medicaid_worker_interruption_reason: {2026-06: PAID_LEAVE, 2026-07: PAID_LEAVE}
+      layoff:
+        age: 43
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-06: true, 2026-07: true}
+        # A June layoff on medical leave starts a new spell in July.
+        mn_medicaid_worker_interruption_start_date: {2026-06: "2026-03-01", 2026-07: "2026-07-01"}
+    households:
+      home: {members: [ordinary, unemployment, leave, layoff], state_code: MN}
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-06: [true, true, true, true]
+      2026-07: [false, false, true, true]
+    medicaid_worker_buy_in_eligible:
+      2026-06: [true, true, true, true]
+      2026-07: [false, false, true, true]
+
+- name: Minnesota rejects unpaid extensions at entry, during retroactive coverage and without approval.
+  period: 2026
+  input:
+    state_code: MN
+    mn_medicaid_worker_application_date: "2026-03-18"
+    medicaid_worker_buy_in_initial_month: {2026-04: true}
+    medicaid_worker_buy_in_work_extension: {2026-01: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+    mn_medicaid_worker_interruption_reason: {2026-05: NONQUALIFYING, 2026-07: PAID_LEAVE}
+    medicaid_worker_buy_in_earnings: {2026-06: 50}
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-01: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false

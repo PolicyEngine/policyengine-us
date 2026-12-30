@@ -544,3 +544,228 @@
     medicaid_family_medically_needy_budget_size:
       2026-02: [2, 3, 3, 2]
       2026-03: [2, 2, 2, 2]
+
+- name: MI Group 2 separate applicant units and prorated shares for parent and siblings
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        tax_unit_role_input: HEAD
+        age: 42
+        employment_income: 59880
+        medicaid_family_medically_needy_expenses:
+          2026-07: 3000
+      child1:
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        age: 10
+        medicaid_family_medically_needy_expenses:
+          2026-07: 3600
+      child2:
+        person_id: 3
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        age: 8
+    tax_units:
+      family_return:
+        members:
+        - parent
+        - child1
+        - child2
+    households:
+      home:
+        members:
+        - parent
+        - child1
+        - child2
+        state_code: MI
+  output:
+    medicaid_family_medically_needy_budget_size:
+      2026-07:
+      - 1
+      - 2
+      - 2
+    medicaid_family_medically_needy_income:
+      2026-07:
+      - 2900
+      - 3900
+      - 3900
+    medicaid_family_medically_needy_income_limit:
+      2026-07:
+      - 363
+      - 478
+      - 478
+    medicaid_family_medically_needy_coverage_months:
+    - 1
+    - 1
+    - 0
+  absolute_error_margin: 0.01
+
+- name: MI Group 2 a 20 year old applicant living with a parent has an adult budget
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 46
+        tax_unit_role_input: HEAD
+        employment_income: 60000
+        ssi_countable_resources: 28000
+      youth:
+        person_id: 2
+        age: 20
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+    households:
+      home:
+        members:
+        - parent
+        - youth
+        state_code: MI
+    tax_units:
+      family_return:
+        members:
+        - parent
+        - youth
+  output:
+    medicaid_family_medically_needy_budget_size:
+      2026-07:
+      - 1
+      - 1
+    medicaid_family_medically_needy_income:
+      2026-07:
+      - 4910
+      - 0
+    medicaid_family_medically_needy_resources:
+      2026-07:
+      - 28000
+      - 0
+    medicaid_family_medically_needy_coverage_months:
+    - 0
+    - 12
+  absolute_error_margin: 0.01
+
+- name: MI Group 2 recipient of monthly child support has a separate fifty dollar disregard
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 38
+        tax_unit_role_input: HEAD
+      child:
+        person_id: 2
+        age: 10
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        child_support_received: 6000
+    households:
+      home:
+        members:
+        - parent
+        - child
+        state_code: MI
+    tax_units:
+      family_return:
+        members:
+        - parent
+        - child
+  output:
+    medicaid_family_medically_needy_income:
+      2026-07:
+      - 0
+      - 450
+    medicaid_family_medically_needy_coverage_months:
+    - 12
+    - 12
+  absolute_error_margin: 0.01
+
+- name: MN court ordered child support paid to another household by the child's parent
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 42
+        tax_unit_role_input: HEAD
+        employment_income: 72000
+        child_support_expense: 7200
+      child:
+        person_id: 2
+        age: 10
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        medicaid_family_medically_needy_expenses:
+          2026-07: 3000
+    households:
+      home:
+        members:
+        - parent
+        - child
+        state_code: MN
+    tax_units:
+      family_return:
+        members:
+        - parent
+        - child
+  output:
+    medicaid_family_medically_needy_income:
+      2026-07:
+      - 5310
+      - 5310
+    medicaid_family_medically_needy_coverage_months:
+    - 0
+    - 1
+  absolute_error_margin: 0.01
+
+- name: PA TANF related MNO household with earnings and a verified July bill
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income: 36000
+        medicaid_family_medically_needy_budget_size: 2
+        medicaid_family_medically_needy_budget_start_month: 7
+        medicaid_family_medically_needy_expenses:
+          2026-07: 15000
+        pa_medicaid_family_medically_needy_work_expenses:
+          2026-08: 160
+          2026-09: 80
+      child:
+        person_id: 2
+        age: 10
+        parent_1_id: 1
+        parent_2_id: 99
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      family_return:
+        members:
+        - parent
+        - child
+    households:
+      home:
+        members:
+        - parent
+        - child
+        state_code: PA
+  output:
+    medicaid_family_medically_needy_income:
+      2026-07:
+      - 2880
+      - 2880
+      2026-08:
+      - 2840
+      - 2840
+      2026-09:
+      - 2880
+      - 2880
+    medicaid_family_medically_needy_coverage_months:
+    - 6
+    - 0
+  absolute_error_margin: 0.01

@@ -1,0 +1,109 @@
+- name: Maine and Minnesota keep the correct invoice through June when one or both eligible spouses buy.
+  period: 2026
+  input:
+    people:
+      me_one: &member
+        age: 40
+        meets_ssi_disability_criteria: true
+        ssi_unearned_income: 0
+        ssi_countable_resources: 0
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        employment_income: 49_020
+        medicaid_enrolled: true
+        medicaid_worker_buy_in_initial_month: {2026-04: true}
+        medicaid_worker_buy_in_continuing: {2026-05: true, 2026-06: true}
+        medicaid_category_monthly: {2026-04: WORKING_DISABLED_BUY_IN, 2026-05: WORKING_DISABLED_BUY_IN, 2026-06: WORKING_DISABLED_BUY_IN}
+        medicaid_covered_in_month_if_enrolled: {2026-04: true, 2026-05: true, 2026-06: true}
+      me_declines: &spouse
+        <<: *member
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        employment_income: 48_000
+        medicaid_enrolled: false
+        medicaid_worker_buy_in_initial_month: {2026-04: false}
+        medicaid_worker_buy_in_continuing: {2026-05: false, 2026-06: false}
+      me_two:
+        <<: *member
+      me_buys:
+        <<: *member
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        employment_income: 48_000
+      mn_one:
+        <<: *member
+        employment_income: 60_000
+      mn_declines:
+        <<: *spouse
+        employment_income: 12_000
+      mn_two:
+        <<: *member
+        employment_income: 60_000
+      mn_buys:
+        <<: *member
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        employment_income: 12_000
+    families:
+      first: {members: &first [me_one, me_declines]}
+      second: {members: &second [me_two, me_buys]}
+      third: {members: &third [mn_one, mn_declines]}
+      fourth: {members: &fourth [mn_two, mn_buys]}
+    households:
+      home1: {members: *first, state_code: ME}
+      home2: {members: *second, state_code: ME}
+      home3: {members: *third, state_code: MN}
+      home4: {members: *fourth, state_code: MN}
+    tax_units:
+      t1: {members: *first, filing_status: JOINT}
+      t2: {members: *second, filing_status: JOINT}
+      t3: {members: *third, filing_status: JOINT}
+      t4: {members: *fourth, filing_status: JOINT}
+    marital_units:
+      m1: {members: *first}
+      m2: {members: *second}
+      m3: {members: *third}
+      m4: {members: *fourth}
+  output:
+    # ME $4,000 countable income, one $20 bill. MN $5,000 monthly
+    # wages, $348 at family size two or $375 at family size one.
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-04: [20, 0, 10, 10, 348, 0, 375, 35]
+      2026-05: [20, 0, 10, 10, 348, 0, 375, 35]
+      2026-06: [20, 0, 10, 10, 348, 0, 375, 35]
+
+- name: A Minnesota agency basis for one buyer remains authoritative even when an eligible spouse declines.
+  period: 2026
+  input:
+    people:
+      one:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 60_000
+        ssi_unearned_income: 0
+        is_tax_unit_head: true
+        medicaid_worker_buy_in_initial_month: {2026-04: true}
+        medicaid_worker_buy_in_continuing: {2026-05: true}
+        medicaid_worker_buy_in_premium_basis: {2026-04: 300}
+        medicaid_enrolled: true
+        medicaid_category_monthly: {2026-04: WORKING_DISABLED_BUY_IN, 2026-05: WORKING_DISABLED_BUY_IN}
+      spouse:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 12_000
+        ssi_unearned_income: 0
+        is_tax_unit_spouse: true
+        medicaid_enrolled: false
+        medicaid_category_monthly: {2026-04: WORKING_DISABLED_BUY_IN, 2026-05: WORKING_DISABLED_BUY_IN}
+    families:
+      family: {members: [one, spouse]}
+    households:
+      home: {members: [one, spouse], state_code: MN}
+    tax_units:
+      t: {members: [one, spouse], filing_status: JOINT}
+    marital_units:
+      m: {members: [one, spouse]}
+  output:
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-04: [300, 0]
+      2026-05: [300, 0]

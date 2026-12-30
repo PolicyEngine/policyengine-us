@@ -365,20 +365,21 @@
     count_days_postpartum: 364
     state_code: NY
   output:
-    # New York's period reads 365 days at 2025-01-01: 364 < 365 = true.
+    # The pregnancy ended on January 3, 2024. Coverage includes January 2025.
     is_medicaid_immigration_status_eligible: true
 
-- name: Undocumented New York resident 365 days postpartum fails the Medicaid immigration test in 2025
+- name: New York applies the final protected month for undocumented residents after leap year 2024
   period: 2025
   input:
-    immigration_status: UNDOCUMENTED
-    age: 30
-    is_pregnant: false
-    count_days_postpartum: 365
-    state_code: NY
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED]
+    age: [30, 30]
+    is_pregnant: [false, false]
+    count_days_postpartum: [365, 366]
+    state_code: [NY, NY]
   output:
-    # New York's period reads 365 days at 2025-01-01: 365 < 365 = false.
-    is_medicaid_immigration_status_eligible: false
+    # The January assessment reaches January 2 and January 1, 2024, respectively.
+    medicaid_postpartum_last_month: [1, 0]
+    is_medicaid_immigration_status_eligible: [true, false]
 
 - name: Undocumented Massachusetts resident 59 days postpartum passes the Medicaid immigration test in 2022
   period: 2022

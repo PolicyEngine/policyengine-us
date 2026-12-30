@@ -1,0 +1,286 @@
+- name: Kentucky extends its child group only to qualifying full-time secondary students at age 18.
+  period: 2026
+  input:
+    people:
+      younger:
+        age: 17
+      full_time:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      part_time:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: false
+      college:
+        is_full_time_student: true
+        age: 18
+        is_full_time_college_student: true
+      finishing_late:
+        is_full_time_student: true
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_expected_to_finish_before_19: false
+      independent:
+        is_full_time_student: true
+        age: 18
+        is_in_k12_school: true
+        ky_medicaid_medically_needy_student_is_independent: true
+      military:
+        is_full_time_student: true
+        age: 18
+        is_in_k12_school: true
+        is_military: true
+      older:
+        is_full_time_student: true
+        age: 19
+        is_in_k12_school: true
+    households:
+      home:
+        members: [younger, full_time, part_time, college, finishing_late, independent, military, older]
+        state_code: KY
+  output:
+    is_medicaid_medically_needy_student:
+      2026-01: [false, true, false, false, false, false, false, false]
+
+- name: Kentucky counts parental assets for a student at the two-person limit in a requested retroactive month.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        ssi_countable_resources: 4_000
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        medicaid_family_medically_needy_budget_size: {2026-01: 2}
+        medicaid_family_medically_needy_retroactive: {2026-01: true}
+        medicaid_family_medically_needy_income: {2026-01: 391}
+        medicaid_family_medically_needy_expenses: {2026-01: 100}
+    tax_units:
+      unit:
+        members: [parent, student]
+    families:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: KY
+  output:
+    medicaid_family_medically_needy_resources:
+      2026-01: [4_000, 4_000]
+    # The student's January excess is $391 minus the $291 standard.
+    medicaid_family_medically_needy_coverage_months: [0, 1]
+    medicaid_medically_needy_coverage_months: [0, 1]
+
+- name: Kentucky includes an eligible 18-year-old student in the annual category.
+  period: 2026
+  input:
+    state_code: KY
+    age: 18
+    is_in_secondary_school: true
+    is_full_time_student: true
+    medicaid_medically_needy_student_expected_to_finish_before_19: true
+  output:
+    is_in_medicaid_medically_needy_category: true
+
+- name: Kentucky keeps its general child age limit before the verified student rules.
+  period: 2025
+  input:
+    state_code: KY
+    age: 18
+    is_in_k12_school: true
+  output:
+    is_in_medicaid_medically_needy_category: false
+
+- name: A full-time student in Virginia cannot use the Kentucky exception.
+  period: 2026
+  input:
+    state_code: VA
+    age: 18
+    is_in_k12_school: true
+  output:
+    is_medicaid_medically_needy_student:
+      2026-01: false
+    is_in_medicaid_medically_needy_category: false
+
+- name: Utah covers a full-time high school student at 18 in each month the spenddown is met.
+  period: 2026
+  input:
+    state_code: UT
+    age: 18
+    is_in_k12_school: true
+    medicaid_family_medically_needy_budget_start_month: 11
+    medicaid_family_medically_needy_income: {2026-11: 400, 2026-12: 400}
+    medicaid_family_medically_needy_expenses: {2026-11: 17, 2026-12: 18}
+  output:
+    # Utah's one-person standard is $382. Only December meets the $18 spenddown.
+    is_medicaid_medically_needy_student: {2026-11: true, 2026-12: true}
+    is_in_medicaid_medically_needy_category: true
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: Utah requires full-time secondary training and expected completion before 19.
+  period: 2026
+  input:
+    people:
+      vocational:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      part_time:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: false
+      late_completion:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        medicaid_medically_needy_student_expected_to_finish_before_19: false
+      college:
+        age: 18
+        is_full_time_college_student: true
+        is_full_time_student: true
+      too_old:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      home:
+        members: [vocational, part_time, late_completion, college, too_old]
+        state_code: UT
+  output:
+    is_medicaid_medically_needy_student:
+      2026-05: [true, false, false, false, false]
+
+- name: West Virginia counts parental income for an 18-year-old vocational student in the six-month budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 4800
+      student:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        medicaid_family_medically_needy_expenses: {2026-03: 210}
+    tax_units:
+      unit: {members: [parent, student]}
+    families:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: WV}
+  output:
+    # The student class is independent of the caretaker group's age limit.
+    is_medicaid_medically_needy_student: {2026-03: [false, true]}
+    is_in_medicaid_medically_needy_category: [false, true]
+    # $400 less $90 leaves $310. Six months at $35 above the $275
+    # two-person standard require $210 in bills. Coverage runs March–June.
+    medicaid_family_medically_needy_income: {2026-03: [310, 310]}
+    medicaid_family_medically_needy_coverage_months: [0, 4]
+
+- name: West Virginia keeps the general cutoff at 18 and limits the student exception to timely completion.
+  period: 2026
+  input:
+    people:
+      child:
+        age: 17
+      nonstudent:
+        age: 18
+      late_completion:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        medicaid_medically_needy_student_expected_to_finish_before_19: false
+      too_old:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      child_unit: {members: [child]}
+      nonstudent_unit: {members: [nonstudent]}
+      late_unit: {members: [late_completion]}
+      older_unit: {members: [too_old]}
+    households:
+      home:
+        members: [child, nonstudent, late_completion, too_old]
+        state_code: WV
+  output:
+    is_medicaid_medically_needy_student: {2026-05: [false, false, false, false]}
+    is_in_medicaid_medically_needy_category: [true, false, false, false]
+
+- name: The program must end before the nineteenth birthday and the student category stops after completion.
+  period: 2026
+  input:
+    people:
+      earlier:
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_program_end_date: 2026-05-14
+        medicaid_medically_needy_student_nineteenth_birthday: 2026-05-15
+      same_day:
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_program_end_date: 2026-05-15
+        medicaid_medically_needy_student_nineteenth_birthday: 2026-05-15
+      later:
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_program_end_date: 2026-05-16
+        medicaid_medically_needy_student_nineteenth_birthday: 2026-05-15
+      unknown:
+        age: 18
+        is_in_k12_school: true
+    households:
+      a: {members: [earlier], state_code: WV}
+      b: {members: [same_day], state_code: KY}
+      c: {members: [later], state_code: UT}
+      d: {members: [unknown], state_code: WV}
+  output:
+    medicaid_medically_needy_student_expected_to_finish_before_19: [true, false, false, true]
+    is_medicaid_medically_needy_student:
+      2026-05: [true, false, false, true]
+      2026-06: [false, false, false, true]
+
+- name: Utah counts only the months through completion when a student meets the financial test all year.
+  period: 2026
+  input:
+    state_code: UT
+    age: 18
+    is_in_k12_school: true
+    medicaid_medically_needy_student_program_end_date: 2026-05-01
+    medicaid_medically_needy_student_nineteenth_birthday: 2026-09-01
+    medicaid_family_medically_needy_income: 0
+  output:
+    medicaid_family_medically_needy_coverage_months: 5
+
+- name: A known nineteenth birthday limits coverage when the program end date is missing.
+  period: 2026
+  input:
+    people:
+      first_day:
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_nineteenth_birthday: 2026-05-01
+      mid_month:
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_nineteenth_birthday: 2026-05-15
+    households:
+      first: {members: [first_day], state_code: UT}
+      second: {members: [mid_month], state_code: WV}
+  output:
+    medicaid_medically_needy_student_expected_to_finish_before_19: [true, true]
+    is_medicaid_medically_needy_student:
+      2026-04: [true, true]
+      2026-05: [false, true]
+      2026-06: [false, false]

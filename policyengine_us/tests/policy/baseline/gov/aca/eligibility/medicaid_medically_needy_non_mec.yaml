@@ -451,3 +451,43 @@
     # The patient reaches $230 only after subtracting $1,500 of monthly bills.
     medicaid_category: [MEDICALLY_NEEDY, SENIOR_OR_DISABLED, MEDICALLY_NEEDY, SSI_RECIPIENT]
     medicaid_medically_needy_non_mec: [false, false, true, false]
+
+- name: Iowa MKSN remains full Medicaid even if every month also qualifies under spenddown.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_enrolled: true
+    medicaid_medically_needy_coverage_months: 12
+    medicaid_child_buy_in_effective_month: 1
+  output:
+    medicaid_category_monthly: {2026-07: MEDICALLY_NEEDY}
+    medicaid_medically_needy_non_mec: false
+    has_aca_medicaid_mec: true
+    is_aca_medicaid_mec_eligible: true
+
+- name: A reported Iowa MKSN month establishes MEC alongside medically needy coverage.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_enrolled: true
+    medicaid_category_monthly: {2026-07: CHILD_DISABILITY_BUY_IN}
+  output:
+    medicaid_medically_needy_non_mec: false
+    has_aca_medicaid_mec: true
+
+- name: An explicitly uncovered month cannot convert an Iowa spenddown into MEC.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_enrolled: true
+    medicaid_category_monthly: {2026-07: CHILD_DISABILITY_BUY_IN}
+    medicaid_covered_in_month_if_enrolled: {2026-07: false}
+  output:
+    medicaid_medically_needy_non_mec: true
+    has_aca_medicaid_mec: false

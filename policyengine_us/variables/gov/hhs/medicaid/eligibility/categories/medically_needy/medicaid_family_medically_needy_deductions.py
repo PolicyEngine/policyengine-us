@@ -10,7 +10,10 @@ class medicaid_family_medically_needy_deductions(Variable):
     documentation = (
         "Monthly approved deductions after the routine work and support "
         "exclusions. Include allowable dependent care and documented temporary "
-        "work incentives. Do not repeat expenses used for spenddown."
+        "work incentives. Do not repeat expenses used for spenddown, "
+        "Pennsylvania work expenses, or support payments already reported "
+        "in Iowa, Michigan, Minnesota and Washington. Include Minnesota support arrears here. "
+        "Washington already deducts current and past-due ordered support from earnings."
     )
     reference = "https://www.law.cornell.edu/cfr/text/42/435.831"
 

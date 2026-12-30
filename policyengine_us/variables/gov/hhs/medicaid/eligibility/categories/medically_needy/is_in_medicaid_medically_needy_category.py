@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.va_medicaid_medically_needy_youth_status import (
+    va_youth_budget,
+)
 
 
 class is_in_medicaid_medically_needy_category(Variable):
@@ -27,9 +30,32 @@ class is_in_medicaid_medically_needy_category(Variable):
         age = person("age", period)
         # 42 CFR 435.301(b)(1)(ii) requires coverage of children under 18;
         # 42 CFR 435.308 lets a state cover every child up to 19, 20 or 21.
-        # Classes a state covers to a higher age (foster care, subsidized
-        # adoption, institutions, 18-year-old students) are not modeled.
-        is_child = age < mn.child.age_limit[state]
+        # Some states separately cover students above the general limit.
+        is_child = (age < mn.child.age_limit[state]) | person(
+            "is_medicaid_medically_needy_student", period.first_month
+        )
+        va = state == "VA"
+        if va.any():
+            va_policy = parameters(
+                period
+            ).gov.hhs.medicaid.eligibility.categories.medically_needy.family.VA
+            for month in period.get_subperiods(MONTH):
+                youth, _ = va_youth_budget(person, month, parameters)
+                is_child = is_child | (va & youth)
+                if va_policy.child_continuous_months:
+                    is_child = is_child | (
+                        va
+                        & (
+                            person("monthly_age", month)
+                            < va_policy.child_continuous_age_limit
+                        )
+                        & person(
+                            "va_medicaid_medically_needy_child_continuation", month
+                        )
+                        & ~person(
+                            "va_medicaid_medically_needy_child_protection_ended", month
+                        )
+                    )
         # The disabled flag follows KFF's "people with disabilities", which
         # includes blind people; federal rules list blind (42 CFR 435.322)
         # and disabled (42 CFR 435.324) as parallel medically needy groups.

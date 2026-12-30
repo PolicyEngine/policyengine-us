@@ -1,0 +1,165 @@
+- name: Case 1, Texas preserves the January award despite a July income increase.
+  period: 2026
+  input:
+    state_code: TX
+    age: 10
+    is_ssi_disabled: true
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+    medicaid_child_buy_in_determination_month: 1
+    medicaid_child_buy_in_gross_income: {2026-01: 3_000, 2026-07: 6_000}
+  output:
+    medicaid_child_buy_in_eligible: {2026-01: true, 2026-07: false}
+    medicaid_child_buy_in_active: {2026-07: true}
+    medicaid_category_monthly: {2026-07: CHILD_DISABILITY_BUY_IN}
+    medicaid_coverage_months_if_enrolled: 12
+
+- name: Case 2, a July Iowa award protects through June of the next year.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_child_buy_in_effective_month: {2025: 7}
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+  output:
+    medicaid_child_buy_in_active: {2026-01: true, 2026-06: true, 2026-07: false}
+    medicaid_coverage_months_if_enrolled: 6
+
+- name: Case 3, an Iowa renewal begins another full protected period.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_child_buy_in_effective_month: {2025: 7, 2026: 7}
+    medicaid_child_buy_in_income: {2026-07: 3_000}
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+  output:
+    medicaid_child_buy_in_active: {2026-06: true, 2026-07: true, 2026-12: true}
+    medicaid_coverage_months_if_enrolled: 12
+
+- name: Case 4, a Louisiana child loses residence during a protected period.
+  period: 2026
+  input:
+    state_code: LA
+    age: 10
+    is_ssi_disabled: true
+    medicaid_child_buy_in_effective_month: 3
+    medicaid_child_buy_in_determination_month: 4
+    medicaid_child_buy_in_termination_month: 7
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+  output:
+    medicaid_child_buy_in_active: {2026-02: false, 2026-03: true, 2026-06: true, 2026-07: false}
+    medicaid_coverage_months_if_enrolled: 4
+
+- name: Case 5, North Dakota retains the birthday month but ends protection at age 19.
+  period: 2026
+  input:
+    state_code: ND
+    age: 19
+    monthly_age: {2026-05: 18, 2026-06: 19, 2026-07: 19}
+    medicaid_child_buy_in_turns_19: {2026-06: true}
+    medicaid_child_buy_in_effective_month: 1
+  output:
+    medicaid_child_buy_in_active: {2026-05: true, 2026-06: true, 2026-07: false}
+
+- name: Case 6, Colorado switches to the child route once employment ends.
+  period: 2026
+  input:
+    state_code: CO
+    age: 16
+    is_ssi_disabled: true
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_worker_buy_in_earnings: {2026-06: 1_500, 2026-07: 0}
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-06: true, 2026-07: false}
+    medicaid_medically_needy_coverage_months: 0
+    medicaid_child_buy_in_income: {2026-06: 3_000, 2026-07: 3_000}
+  output:
+    medicaid_child_buy_in_active: {2026-06: false, 2026-07: true}
+    medicaid_category_monthly: {2026-06: WORKING_DISABLED_BUY_IN, 2026-07: CHILD_DISABILITY_BUY_IN}
+
+- name: Case 7, a prior termination prevents an expired case from carrying forward.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_child_buy_in_effective_month: {2025: 7}
+    medicaid_child_buy_in_termination_month: {2025: 11}
+  output:
+    medicaid_child_buy_in_active: {2026-01: false}
+
+- name: Case 8, Texas coverage ends after a move to Iowa despite the prior award.
+  period: 2026
+  input:
+    state_code: {2025: TX, 2026: IA}
+    age: 10
+    is_ssi_disabled: true
+    medicaid_child_buy_in_effective_month: {2025: 7}
+    medicaid_child_buy_in_income: {2026-01: 7_500, 2026-02: 3_000}
+  output:
+    medicaid_child_buy_in_active: {2026-01: false, 2026-02: true}
+
+- name: Case 9, declining a Texas worker offer preserves the January MBIC award.
+  period: 2026
+  input:
+    state_code: TX
+    age: 16
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: true
+    medicaid_cost_if_enrolled: 12_000
+    medicaid_child_buy_in_determination_month: 1
+    medicaid_medically_needy_coverage_months: 0
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-06: true, 2026-07: true}
+    takes_up_medicaid_buy_in: {2026-06: false, 2026-07: true}
+  output:
+    medicaid_child_buy_in_active: {2026-06: true}
+    medicaid_category_monthly: {2026-06: CHILD_DISABILITY_BUY_IN, 2026-07: WORKING_DISABLED_BUY_IN}
+    medicaid_coverage_months_if_enrolled: 12
+    medicaid_cost: 12_000
+
+- name: Case 10, a favorable child screen without an award does not protect a declined worker month.
+  period: 2026
+  input:
+    state_code: TX
+    age: 16
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_child_buy_in_eligible: {2026-06: true}
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-06: true}
+    takes_up_medicaid_buy_in: {2026-06: false}
+  output:
+    medicaid_category_monthly: {2026-06: WORKING_DISABLED_BUY_IN}
+    medicaid_covered_in_month_if_enrolled: {2026-06: false}
+
+- name: Case 11, four Iowa spenddown months overlap a twelve-month MKSN award.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 583
+      2026-02: 583
+      2026-03: 583
+      2026-04: 583
+      2026-05: 583
+      2026-06: 583
+      2026-07: 583
+      2026-08: 583
+      2026-09: 583
+      2026-10: 583
+      2026-11: 583
+      2026-12: 583
+    medicaid_family_medically_needy_expenses: {2026-01: 199, 2026-02: 1, 2026-03: 200}
+    ssi_countable_resources: 11_000
+    is_ssi_disabled: true
+    is_older_child_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_working_disabled_buy_in_for_medicaid: false
+    medicaid_child_buy_in_effective_month: 1
+    medicaid_child_buy_in_income: {2026-01: 3_000}
+    medicaid_enrolled: true
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    medicaid_medically_needy_coverage_months: 4
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_category_monthly: {2026-01: MEDICALLY_NEEDY, 2026-07: CHILD_DISABILITY_BUY_IN}
+    medicaid_coverage_months_if_enrolled: 12
+    medicaid_cost: 12_000

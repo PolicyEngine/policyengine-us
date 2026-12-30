@@ -1,0 +1,85 @@
+- name: Georgia uninsured child retains PeachCare despite a bill that could meet spenddown
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income: 43200
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 99
+        tax_unit_role_input: DEPENDENT
+        has_esi: false
+        medicaid_family_medically_needy_expenses:
+          2026-07: 3300
+    tax_units:
+      fam:
+        members:
+        - parent
+        - child
+    households:
+      fam:
+        members:
+        - parent
+        - child
+        state_code: GA
+  output:
+    ga_medicaid_medically_needy_peachcare_eligible:
+    - false
+    - true
+    medicaid_family_medically_needy_coverage_months:
+    - 0
+    - 0
+    is_chip_eligible_child:
+    - false
+    - true
+    medicaid_category:
+    - NONE
+    - NONE
+
+- name: Georgia child with employer coverage can meet spenddown
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income: 43200
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 99
+        tax_unit_role_input: DEPENDENT
+        has_esi: true
+        medicaid_family_medically_needy_expenses:
+          2026-07: 3300
+    tax_units:
+      fam:
+        members:
+        - parent
+        - child
+    households:
+      fam:
+        members:
+        - parent
+        - child
+        state_code: GA
+  output:
+    ga_medicaid_medically_needy_peachcare_eligible:
+    - false
+    - false
+    medicaid_family_medically_needy_coverage_months:
+    - 0
+    - 1
+    is_chip_eligible_child:
+    - false
+    - false
+    medicaid_category:
+    - NONE
+    - MEDICALLY_NEEDY

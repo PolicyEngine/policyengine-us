@@ -115,3 +115,13 @@ premium_rate:
     label: Pennsylvania Medical Assistance for Workers with Disabilities premium rate
   values:
     2026-01-01: 0.05
+work_extension_months:
+  description: Pennsylvania permits this many months of approved worker Medicaid continuation in a qualifying spell.
+  metadata:
+    unit: month
+    label: Pennsylvania Medicaid worker interruption limit
+    reference:
+      - title: "Pennsylvania MAWD PUB 476.1 VI, Losing Benefits"
+        href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/services/assistance/documents/individual-pages/mawd/mawd-faq.pdf#page=2
+  values:
+    2026-01-01: 2

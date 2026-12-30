@@ -2,6 +2,15 @@
 
 import numpy as np
 from policyengine_us.model_api import MONTHS_IN_YEAR, add
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._iowa_family import (
+    iowa_family_total,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._michigan_family import (
+    protected_income,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.va_medicaid_medically_needy_youth_status import (
+    va_youth_budget,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_in_parent_household import (
     household_spouse_indices,
@@ -15,6 +24,17 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
     County,
 )
+
+
+def has_utah_parent_test(period, parameters):
+    # Utah 345 applies the regular parent's monthly test when the
+    # monthly rules are in force. Keep the annual proxy in older schedules.
+    parent = parameters(period).gov.hhs.medicaid.eligibility.categories.parent
+    return (
+        "deprivation" in parent
+        and "ut_prior_months" in parent.deprivation
+        and parent.deprivation.ut_prior_months > 0
+    )
 
 
 def schedules(person, period, parameters):
@@ -77,7 +97,13 @@ def family_total(person, period, parameters, values, *, resources=False):
     ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
     state = person.household("state_code_str", year)
     age = person("age_in_month", period)
-    child = age < groups.child.age_limit[state]
+    child = (age < groups.child.age_limit[state]) | person(
+        "is_medicaid_medically_needy_student", period
+    )
+    va = state == "VA"
+    if va.any():
+        youth, separate = va_youth_budget(person, period, parameters)
+        child = child | (va & youth)
     if not resources and (state == "PA").any():
         # 55 Pa. Code 181.285. Count actual contributions to an older
         # applicant, not all the income of a co-resident parent.
@@ -88,6 +114,12 @@ def family_total(person, period, parameters, values, *, resources=False):
     spouse = household_spouse_indices(person, year)
     # A married Tennessee applicant does not have a parental budget.
     child = child & ~((state == "TN") & (spouse >= 0))
+    # Utah 404-5 B.3. A parent receiving SSI contributes neither
+    # income nor resources to the child's or spouse's budget.
+    applicant = values
+    if (state == "UT").any():
+        excluded = (state == "UT") & person("receives_ssi", period)
+        values = np.where(excluded, 0, values)
     first, second = co_resident_parent_indices(person, year)
     parents = np.where(first >= 0, values[first], 0) + np.where(
         second >= 0, values[second], 0
@@ -121,7 +153,14 @@ def family_total(person, period, parameters, values, *, resources=False):
         include = include & ~(
             (state == "TN") & tn_excluded_spouse(person, period, parameters, spouse)
         )
-    return values + np.where(include, values[spouse], 0) + np.where(child, parents, 0)
+    total = (
+        applicant + np.where(include, values[spouse], 0) + np.where(child, parents, 0)
+    )
+    if (state == "IA").any():
+        total = iowa_family_total(person, period, parameters, values, total)
+    if va.any():
+        return np.where(va & separate, values, total)
+    return total
 
 
 def listed(schedule, size, increment=0):
@@ -193,17 +232,23 @@ def standard(person, period, parameters, code, p, size):
         # A two-adult budget can include spouses filing separate returns.
         couple = household_spouse_indices(person, year) >= 0
         return np.where((size == 2) & couple, p.standard[2], amount)
-    if code in ("MI", "VA"):
-        field = (
-            "mi_medicaid_ltss_shelter_area"
-            if code == "MI"
-            else "va_medicaid_ltss_locality_group"
-        )
-        region = person(field, period)
+    if code == "MI":
+        return protected_income(person, period, parameters, p, size, listed)
+    if code == "VA":
+        # M00 uses the same county groups for MAGI and family spenddown.
+        # The LTSS input defaults to I. Keep reported II/III assignments
+        # for places that cannot be resolved from the county field.
+        county = person.household("va_medicaid_lifc_locality_group", year)
+        region = person("va_medicaid_ltss_locality_group", period)
         for i, key in enumerate(region.possible_values, 1):
             if i > 1:
+                inferred = (region == region.possible_values.GROUP_I) & (
+                    county == county.possible_values[key.name]
+                )
                 amount = np.where(
-                    region == key, listed(p["area_" + str(i)], size, extra), amount
+                    (region == key) | inferred,
+                    listed(p["area_" + str(i)], size, extra),
+                    amount,
                 )
     if code in ("VT", "LA"):
         county = person.household("county", year)

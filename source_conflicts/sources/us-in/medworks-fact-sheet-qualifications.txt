@@ -1,0 +1,9 @@
+Source: https://www.in.gov/dA/b1c07eef68/MEDWorksFactsSheet.pdf?language_id=1#page=1
+PDF page 1, eligibility excerpt, extracted with pdftotext -layout.
+
+To qualify for MEDWorks, individuals must:
+                     Be between the ages of 16 and 64 years old,
+                     Be determined disabled i,
+                     Be working ii,
+                     Earn at least the federal minimum wage multiplied by 40, each month, and
+                     Meet income and resource guidelines.

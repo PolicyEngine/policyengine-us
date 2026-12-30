@@ -17,6 +17,25 @@ values:
     - is_working_disabled_buy_in_for_medicaid
     - is_medicaid_1115_mec_adult
     - is_transitional_for_medicaid
+  2026-01-01:
+    - is_pregnant_for_medicaid
+    - is_deemed_newborn_for_medicaid
+    - is_infant_for_medicaid
+    - is_young_child_for_medicaid
+    - is_older_child_for_medicaid
+    - is_or_child_for_medicaid_expansion_chip
+    - is_parent_for_medicaid
+    - is_former_foster_youth_for_medicaid
+    - is_adult_for_medicaid
+    - is_young_adult_for_medicaid
+    - is_ssi_recipient_for_medicaid
+    - is_optional_senior_or_disabled_for_medicaid
+    - la_act_421_cmo_eligible
+    - medicaid_child_home_care_eligible
+    - is_medically_needy_for_medicaid
+    - is_working_disabled_buy_in_for_medicaid
+    - is_medicaid_1115_mec_adult
+    - is_transitional_for_medicaid
 metadata:
   unit: list
   label: "Medicaid categories"
@@ -31,3 +50,7 @@ metadata:
       href: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-117.pdf
     - title: 42 U.S.C. § 1396r-6, extension of eligibility for medical assistance
       href: https://uscode.house.gov/us/usc/t42/s1396r-6/
+    - title: 42 CFR 435.225, optional Medicaid for children living at home
+      href: https://www.ecfr.gov/current/title-42/section-435.225
+    - title: Louisiana Act 421 Children's Medicaid Option, La. Admin. Code tit. 50 §III-2331
+      href: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-2331

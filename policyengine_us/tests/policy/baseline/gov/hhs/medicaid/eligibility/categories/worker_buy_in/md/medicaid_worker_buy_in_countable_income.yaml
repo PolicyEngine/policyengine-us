@@ -1,0 +1,61 @@
+# COMAR 10.09.41.04A, B(2)(b) and .07A(3). Deduct documented employer
+# coverage costs after the ABD exclusions, before applying the premium tier.
+- name: Maryland deducts a qualifying worker payment only when reported.
+  period: 2026
+  input:
+    state_code: MD
+    age: 45
+    meets_ssi_disability_criteria: true
+    employment_income: 69660
+    medicaid_worker_buy_in_health_premiums: {2026-10: 300}
+  output:
+    # ($5,805 - $85) / 2 = $2,860 before insurance. 200% FPL is $2,660.
+    medicaid_worker_buy_in_countable_income:
+      2026-10: 2560
+      2026-11: 2860
+    medicaid_worker_buy_in_premium:
+      2026-10: 25
+      2026-11: 40
+
+- name: Maryland includes coverage paid by a co-resident spouse even if only the worker buys EID.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 93660
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        medicaid_worker_buy_in_health_premiums: {2026-10: 300}
+    households:
+      home: {members: [worker, spouse], state_code: MD}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    # ($7,805 - $85) / 2 - $300 = $3,560, under 200% for two people.
+    medicaid_worker_buy_in_countable_income:
+      2026-10: [3560, 3560]
+      2026-11: [3860, 3860]
+    medicaid_worker_buy_in_premium:
+      2026-10: [25, 0]
+      2026-11: [40, 0]
+
+- name: Maryland respects a reported total deduction that already includes insurance.
+  period: 2026
+  input:
+    state_code: MD
+    age: 45
+    meets_ssi_disability_criteria: true
+    employment_income: 69660
+    medicaid_worker_buy_in_health_premiums: {2026-10: 300}
+    medicaid_worker_buy_in_deductions: {2026-10: 350}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-10: 2510}
+    medicaid_worker_buy_in_premium: {2026-10: 25}

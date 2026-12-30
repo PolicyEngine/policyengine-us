@@ -1,0 +1,1 @@
+Count overlapping Medicaid child buy-in and spenddown coverage once per month, preserve protected child awards when a worker offer is declined, stop awards after interstate moves and include Iowa applicants’ linked spouses and children in the family budget.

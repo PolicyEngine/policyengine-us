@@ -8,6 +8,10 @@ metadata:
     href: https://oepmanuals.dhhs.utah.gov/Tables/TABLE_VII-A_Medicaid_Work_Incentive_Income_And_Premium_Tests.htm
   - title: Utah Medicaid Work Incentive Program — oepmanuals.dhhs.utah.gov
     href: https://oepmanuals.dhhs.utah.gov/400/462-1_MWI_Income_and_Premium_Tests.htm
+  - title: Utah Medicaid Policy Manual §431-2, Earned Income Deductions
+    href: https://oepmanuals.dhhs.utah.gov/400/431-2_Earned_Income_Deductions_for_ABD%2c_QM%2c_SLMB%2c_and_QI_Programs.htm
+  - title: Utah Medicaid Policy Manual §431-5, General Income Disregard
+    href: https://oepmanuals.dhhs.utah.gov/400/431-5_Unearned_Income_Deductions_-_%2420_General_Income_Disregard_for_ABD_Medicaid%2c_QMB%2c_SLMB_and_QI.htm
 resources:
   description: Utah limits the countable resources of a single worker and a couple to these amounts.
   metadata:
@@ -60,3 +64,11 @@ premium_rates:
     - 0.05
     - 0.1
     - 0.15
+
+student_age_limit:
+  description: Utah counts full-time student children and siblings below this age in the worker income test.
+  metadata:
+    unit: year
+    label: Utah MWI student age limit
+  values:
+    2026-01-01: 21

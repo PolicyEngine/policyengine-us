@@ -1,0 +1,110 @@
+- name: A Rhode Island Katie Beckett award continues through June despite higher income.
+  period: 2026
+  input:
+    state_code:
+      2025: RI
+      2026: RI
+    age: 9
+    medicaid_household_income: 200_000
+    medicaid_household_size: 2
+    is_ssi_recipient_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_working_disabled_buy_in_for_medicaid: false
+    medicaid_medically_needy_coverage_months: 0
+    takes_up_medicaid_if_eligible: true
+    medicaid_cost_if_enrolled: 12_000
+    medicaid_child_home_care_effective_month:
+      2025: 7
+    medicaid_child_home_care_monthly_income: 1_200
+    medicaid_child_home_care_resources: 0
+  output:
+    medicaid_child_home_care_active:
+      2026-06: true
+      2026-07: false
+    medicaid_child_home_care_eligible: true
+    medicaid_category: CHILD_HOME_CARE
+    medicaid_coverage_months_if_enrolled: 6
+    medicaid_cost: 6_000
+
+- name: Direct Rhode Island monthly determinations establish annual eligibility and six enrolled months.
+  period: 2026
+  input:
+    state_code: RI
+    age: 9
+    medicaid_household_income: 200_000
+    medicaid_household_size: 2
+    is_ssi_recipient_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_working_disabled_buy_in_for_medicaid: false
+    medicaid_medically_needy_coverage_months: 0
+    takes_up_medicaid_if_eligible: true
+    medicaid_cost_if_enrolled: 12_000
+    medicaid_category_monthly:
+      2026-01: CHILD_HOME_CARE
+      2026-02: CHILD_HOME_CARE
+      2026-03: CHILD_HOME_CARE
+      2026-04: CHILD_HOME_CARE
+      2026-05: CHILD_HOME_CARE
+      2026-06: CHILD_HOME_CARE
+      2026-07: NONE
+      2026-08: NONE
+      2026-09: NONE
+      2026-10: NONE
+      2026-11: NONE
+      2026-12: NONE
+  output:
+    medicaid_child_home_care_eligible: true
+    medicaid_enrolled: true
+    medicaid_coverage_months_if_enrolled: 6
+    medicaid_cost: 6_000
+
+- name: A voluntary closure ends the carried award and a later approval restarts it.
+  period: 2026
+  input:
+    state_code: WI
+    age: 9
+    medicaid_child_home_care_effective_month:
+      2025: 7
+      2026: 9
+    medicaid_child_home_care_termination_month: 4
+  output:
+    medicaid_child_home_care_active:
+      2026-03: true
+      2026-04: false
+      2026-08: false
+      2026-09: true
+
+- name: A Wisconsin approval does not carry to Rhode Island.
+  period: 2026
+  input:
+    state_code:
+      2025: WI
+      2026: RI
+    age: 9
+    medicaid_child_home_care_effective_month:
+      2025: 7
+  output:
+    medicaid_child_home_care_active:
+      2026-01: false
+
+- name: Last year's closure and positive review do not repeat after a later award.
+  period: 2026
+  input:
+    state_code: WI
+    age: 9
+    is_ssi_disabled: true
+    medicaid_child_home_care_effective_month:
+      2025: 7
+    medicaid_child_home_care_termination_month:
+      2025: 4
+    medicaid_child_home_care_state_review_met:
+      2025: true
+    medicaid_child_home_care_level_of_care_met: true
+    medicaid_child_home_care_safe_at_home: true
+    medicaid_child_home_care_cost_effective: true
+    medicaid_child_home_care_monthly_income: 0
+  output:
+    medicaid_child_home_care_active:
+      2026-04: true
+      2026-06: true
+      2026-07: false

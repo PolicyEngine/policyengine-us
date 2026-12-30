@@ -1,0 +1,11 @@
+description: Oregon protects continuous child Medicaid eligibility through the month the child turns this age, subject to the longer minimum protection period.
+values:
+  2026-01-01: 6
+metadata:
+  label: Oregon Medicaid continuous eligibility birthday
+  unit: year
+  reference:
+    - title: Oregon Administrative Rule 410-200-0135(2)(d)(A)
+      href: https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-410-200-0135
+    - title: Oregon Health Authority, Oregon Health Plan Continuous Eligibility
+      href: https://www.oregon.gov/oha/HSD/OHP/Pages/Continuous-Eligibility.aspx

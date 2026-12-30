@@ -11,6 +11,52 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 PARENT_AGE_GAP = 15
 
 
+def nd_parent_deprivation(person, period, state, deprivation):
+    """Grounds for North Dakota’s annual parent test."""
+    # The annual group can be reached in any month. Incapacity is
+    # approximated by disability or blindness, including SSI disability.
+    usual = person("weekly_hours_worked", period) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+    under_hours = np.zeros(person.count, dtype=bool)
+    for month in period.get_subperiods(MONTH):
+        reported = person("medicaid_parent_work_hours", month)
+        # An entry for one parent leaves an unreported spouse on their
+        # own usual hours. Explicit zero hours count as unemployment.
+        hours = where(reported >= 0, reported, usual)
+        under_hours |= hours < deprivation.unemployed_parent_hours
+    incapacitated = any_(person, period, ["is_disabled", "is_blind", "is_ssi_disabled"])
+    aged = (state == "ND") & (person("age", period) >= deprivation.nd_aged_parent_age)
+    return under_hours | incapacitated | aged
+
+
+def cares_for_deprived_child(person, period, ground):
+    """Match the deprived child to the caretaker in Utah and North Dakota."""
+
+    # A reported parent outside the home stands for continued absence
+    # or death. An unknown or repeated id does not establish absence.
+    first, second = co_resident_parent_indices(person, period)
+    id1 = person("parent_1_id", period)
+    id2 = person("parent_2_id", period)
+    absent = ((id1 != 0) & (first < 0)) | ((id2 != 0) & (id2 != id1) & (second < 0))
+    linked = ((first >= 0) & ground[first]) | ((second >= 0) & ground[second])
+    # A joint return supplies a proxy for missing parental links. Two
+    # co-resident parents take precedence over the child's filing unit,
+    # including where only one parent claims the child.
+    filer = person("is_tax_unit_head_or_spouse", period) & ~person(
+        "is_tax_unit_dependent", period
+    )
+    proxy = person.tax_unit.any(
+        person("is_single_parent_household", period) | (filer & ground)
+    )
+    incomplete = (first < 0) | (second < 0)
+    deprived = person("is_medicaid_dependent_child", period) & (
+        absent | linked | (incomplete & proxy)
+    )
+    # A dependent caretaker must care for the child who meets the test.
+    return (filer & person.tax_unit.any(deprived)) | (
+        linked_child_count(person, period, deprived) > 0
+    )
+
+
 def counts_partly_named_child(person, period, covered):
     """Whether a filer's own child count reaches a covered child elsewhere at home.
 
@@ -72,6 +118,10 @@ class is_parent_for_medicaid_nfc(Variable):
         "https://www.law.cornell.edu/cfr/text/42/435.110",
         "https://www.law.cornell.edu/cfr/text/42/435.4",
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-R-37-82-701",
+        "https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=25",
+        "https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-35-10.htm",
+        "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345_Parents_and_Caretaker_Relatives_Category.htm",
+        "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-2_Deprivation_of_Support.htm",
     )
 
     def formula(person, period, parameters):
@@ -87,6 +137,19 @@ class is_parent_for_medicaid_nfc(Variable):
         needs_enrollment = (state == "HI") & p.dependent_child.hi_requires_enrollment
         needs_eligibility = state == "MT"
         restricted = needs_enrollment | needs_eligibility
+        # North Dakota and Utah use state support tests in place of
+        # the single-parent proxy. A Utah first pregnancy may qualify
+        # a parent before the household includes a dependent child.
+        nd = (state == "ND") & requires_deprivation
+        if (nd & is_caretaker).any():
+            ground = nd_parent_deprivation(person, period, state, p.deprivation)
+            deprived = cares_for_deprived_child(person, period, ground)
+            qualifies = where(nd, is_caretaker & deprived, qualifies)
+        ut = (state == "UT") & requires_deprivation
+        if ut.any():
+            # A yearly read of a monthly flag sees only December.
+            eligible = any_month(person, period, ["ut_medicaid_deprived_child_parent"])
+            qualifies = where(ut, eligible, qualifies)
         # A child's own coverage can't be worked out before the first year of the
         # list of covered categories, so the group then stays without this test.
         has_child_coverage = hasattr(categories, "covered")
