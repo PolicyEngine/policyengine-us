@@ -5,7 +5,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 def _has_idle_second_parent(spm_unit, period):
-    """Whether a child in care names a claimed parent without any activity.
+    """Whether an eligible child names a claimed parent without any activity.
 
     wa_wccc_activity_eligible asks the filer and spouse of each return. Both
     of the child's parent ids must name people of this family. A count of own
@@ -24,22 +24,34 @@ def _has_idle_second_parent(spm_unit, period):
         pair = pair & asked[other]
         named[own[pair]] = True
     second_parent = named & ~asked & ~person("is_child", year)
-    # Any sign of work, study or a disability keeps the aid.
+    # Any entry of work, training, study or a condition that rules out care keeps
+    # the aid, and so does a home that reports the activity test as met.
     may_qualify = (
         (person("employment_income", year) > 0)
         | (person("self_employment_income", year) != 0)
         | (person("sstb_self_employment_income", year) != 0)
+        | (person("farm_operations_income", year) != 0)
+        | (person("partnership_self_employment_net_earnings", year) != 0)
         | (person("weekly_hours_worked_before_lsr", year) > 0)
+        | (person("hours_worked_last_week", year) > 0)
+        | (person("monthly_hours_worked", year) > 0)
+        | (person("weekly_snap_work_program_hours", year) > 0)
+        | person("is_in_work_program", period)
         | person("is_full_time_student", year)
         | person("is_full_time_college_student", year)
         | person("is_part_time_college_student", year)
+        | person("four_year_college_student", year)
+        | person("technical_institution_student", year)
+        | person("is_snap_work_incentive_student", year)
         | person("is_in_k12_school", year)
         | person("is_in_secondary_school", year)
         | person("is_disabled", year)
         | person("is_permanently_and_totally_disabled", year)
+        | person("is_incapable_of_self_care", year)
         | person("wa_wccc_high_school_parent", period)
     )
-    return spm_unit.any(second_parent & ~may_qualify)
+    reported = spm_unit("meets_ccdf_activity_test", year)
+    return spm_unit.any(second_parent & ~may_qualify) & ~reported
 
 
 class wa_wccc_eligible(Variable):

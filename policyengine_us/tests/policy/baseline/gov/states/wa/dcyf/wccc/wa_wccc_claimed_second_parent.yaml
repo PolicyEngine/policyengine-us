@@ -305,3 +305,163 @@
     households: {c: *single_house, b: *college_house, a: *house}
   # Each student gets $1,000 - $65. The available parent still gets $0.
   output: {wa_wccc: [935.0000, 935.0000, 0.0000]}
+
+- name: Claimed parent operates a farm
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, farm_operations_income: 900}}
+  # Farm work counts separately. $36,900 / $117,022.92 = 31.5%, so $1,000 - $65.
+  output: *paid
+
+- name: Claimed parent operates a farm at a loss
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, farm_operations_income: -1_000}}
+  # A loss still shows work. Income is at least 29.9% of SMI, so $1,000 - $65.
+  output: *paid
+
+- name: Claimed parent works in a partnership
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, partnership_income: 1_000, partnership_self_employment_net_earnings: 1_000}
+  # The self-employment portion shows work. $37,000 stays in the $65 tier.
+  output: *paid
+
+- name: Claimed parent reports work last week
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, hours_worked_last_week: 38}}
+  # Last week's hours show work even without wages.
+  output: *paid
+
+- name: Claimed parent reports monthly hours
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, monthly_hours_worked: 170}}
+  # Monthly hours also show work without wages.
+  output: *paid
+
+- name: Claimed parent reports SNAP work program hours
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, weekly_snap_work_program_hours: 20}}
+  # Program hours indicate participation even without earnings.
+  output: *paid
+
+- name: Claimed parent participates in a work program this month
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_in_work_program: true}}
+  # The monthly entry shows training without reported hours.
+  output: *paid
+
+- name: Claimed parent attends a four-year college
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, four_year_college_student: true}}
+  # College enrollment shows study without a separate full-time entry.
+  output: *paid
+
+- name: Claimed parent attends a technical institution
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, technical_institution_student: true}}
+  # Technical education can also be approved study.
+  output: *paid
+
+- name: Claimed parent is a SNAP work incentive student
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_snap_work_incentive_student: true}}
+  # The work incentive entry identifies a student.
+  output: *paid
+
+- name: Claimed parent cannot care for themselves
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_incapable_of_self_care: true}}
+  # Incapacity indicates the parent cannot provide care.
+  output: *paid
+
+- name: Family reports meeting the activity test
+  period: 2026-01
+  input: &reported_home
+    <<: *home
+    spm_units:
+      unit: &reported_spm {<<: *spm, meets_ccdf_activity_test: true}
+  # The family can report approved activity without individual hours.
+  output: *paid
+
+- name: Family activity report does not qualify an idle filer
+  period: 2026-01
+  input:
+    <<: *reported_home
+    people:
+      worker: {age: 35, person_id: 1, tax_unit_role_input: HEAD}
+      parent: {<<: *parent, employment_income: 36_000}
+      child: *child
+  # The filer must still pass the separate activity test.
+  output: *denied
+
+- name: Family reports activity in the first whole month of the rule
+  period: 2019-05
+  input:
+    <<: *home_2019
+    spm_units:
+      unit:
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2019: 12_000}
+        spm_unit_assets: {2019: 0}
+        snap: 0
+        meets_ccdf_activity_test: {2019: true}
+  # The annual activity report applies in May.
+  output: {wa_wccc_eligible: true}
+
+- name: Reported activity and incapacity affect only their own families
+  period: 2026-01
+  input:
+    people: &three_homes
+      <<: *people
+      filer_b: {<<: *worker, person_id: 4}
+      parent_b: {<<: *parent, person_id: 5}
+      child_b: {<<: *child, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      filer_c: {<<: *worker, person_id: 7}
+      parent_c: {<<: *parent, person_id: 8, is_incapable_of_self_care: true}
+      child_c: {<<: *child, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units:
+      a: *a
+      b: &report_tax {members: &report_members [filer_b, parent_b, child_b]}
+      c: &care_tax {members: &care_members [filer_c, parent_c, child_c]}
+    spm_units:
+      a: *spm
+      b: &report_unit {<<: *reported_spm, members: *report_members}
+      c: &care_unit {<<: *spm, members: *care_members}
+    households:
+      a: *house
+      b: &report_house {<<: *house, members: *report_members}
+      c: &care_house {<<: *house, members: *care_members}
+  # Only the first parent is available. Each other family gets $1,000 - $65.
+  output: {wa_wccc: [0.0000, 935.0000, 935.0000]}
+
+- name: Reversing the three families preserves activity and incapacity results
+  period: 2026-01
+  input:
+    people: *three_homes
+    tax_units: {c: *care_tax, b: *report_tax, a: *a}
+    spm_units: {c: *care_unit, b: *report_unit, a: *spm}
+    households: {c: *care_house, b: *report_house, a: *house}
+  # The same two families get $1,000 - $65. The last parent is available.
+  output: {wa_wccc: [935.0000, 935.0000, 0.0000]}
