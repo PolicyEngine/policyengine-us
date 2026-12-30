@@ -194,7 +194,7 @@
     people:
       aunt: {age: 40, employment_income: 10_800, person_id: 1, own_children_in_household: 1}
       child: {age: 4, is_blind: true, person_id: 2, parent_1_id: 1}
-      guest: {age: 10, is_blind: true, person_id: 3, parent_1_id: 99, mn_msa_is_displaced_by_disaster: true}
+      guest: {age: 10, is_blind: true, person_id: 3, parent_1_id: 99, parent_2_id: 98, mn_msa_is_displaced_by_disaster: true}
     marital_units:
       aunt: {members: [aunt]}
       child: {members: [child]}
@@ -218,7 +218,7 @@
       parent: {age: 40, person_id: 1, is_blind: true, own_children_in_household: 1}
       spouse: {age: 41, person_id: 2}
       child: {age: 4, person_id: 3, is_blind: true, parent_2_id: 1}
-      guest: {age: 10, person_id: 4, is_blind: true, parent_2_id: 99}
+      guest: {age: 10, person_id: 4, is_blind: true, parent_1_id: 98, parent_2_id: 99}
     marital_units:
       couple: {members: [parent, spouse]}
       child: {members: [child]}
@@ -242,7 +242,7 @@
       first: {age: 42, person_id: 7}
       second: {age: 45, person_id: 7}
       ambiguous: {age: 10, person_id: 3, parent_1_id: 7, is_blind: true}
-      guest: {age: 11, person_id: 4, parent_1_id: 99, is_blind: true}
+      guest: {age: 11, person_id: 4, parent_1_id: 99, parent_2_id: 98, is_blind: true}
     marital_units:
       parent: {members: [parent]}
       child: {members: [child]}
