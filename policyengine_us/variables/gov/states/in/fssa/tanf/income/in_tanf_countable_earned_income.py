@@ -1,7 +1,14 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
+
+# The state directory name "in" is a Python keyword.
+is_clear_member = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.tanf.income.in_tanf_gross_income"
+).is_clear_member
 
 
 class in_tanf_countable_earned_income(Variable):
@@ -22,6 +29,8 @@ class in_tanf_countable_earned_income(Variable):
         person = spm_unit.members
         participating = person("in_tanf_is_participating_member", period)
         profit = farm_and_partnership_profit(person, period.this_year) / MONTHS_IN_YEAR
+        if np.any(profit > 0):
+            profit = where(is_clear_member(person, period.this_year), profit, 0)
         gross_earned = where(
             participating, person("tanf_gross_earned_income", period) + profit, 0
         )

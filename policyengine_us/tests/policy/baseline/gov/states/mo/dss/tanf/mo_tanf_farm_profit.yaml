@@ -210,3 +210,64 @@
     people: {<<: *people, parent: {age: 35, farm_operations_income: 12_000}}
     households: {home: {members: *members, state_code: TX}}
   output: {tx_tanf: 4_602}  # Preserve the baseline at 12,000 / 12 = 1,000 monthly.
+
+- name: Adult student earns farm profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &head {age: 46}
+      older: {age: 19, is_full_time_student: true, farm_operations_income: 7_800}
+      younger: &child {age: 10}
+    marital_units:
+      parent: {members: [parent]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+  output: {mo_tanf: 2_808}  # Siblings aged 19 or older are outside the unit, 12 × 234.
+
+- name: Grown child inferred as spouse
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: {age: 45}, older: {age: 23, farm_operations_income: 24_000}, younger: {age: 8}}
+  output: *full  # A 22-year gap leaves the case unclear.
+
+- name: Spouse earns profit at a 12-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: *head, older: {age: 34, farm_operations_income: 6_000}, younger: *child}}
+  output: *full  # The spouse could be a grown child.
+
+- name: Spouse earns profit at an 11.5-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: *head, older: {age: 34.5, farm_operations_income: 6_000}, younger: *child}}
+  output: *reduced  # Less than 12 years, so count the profit.
+
+- name: Spouse earns profit at an 11-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: *head, older: {age: 35, farm_operations_income: 6_000}, younger: *child}}
+  output: *reduced  # 12 × floor(292 - 380 × 2/3)
+
+- name: Head earns profit at a 12-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: &earner {age: 46, farm_operations_income: 6_000}, older: {age: 34}, younger: *child}}
+  output: *full  # The ambiguity affects both adults.
+
+- name: Head earns profit at an 11.5-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: *earner, older: {age: 34.5}, younger: *child}}
+  output: *reduced  # Less than 12 years, so count the profit.
+
+- name: Head earns profit at an 11-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: *earner, older: {age: 35}, younger: *child}}
+  output: *reduced  # 12 × floor(292 - 380 × 2/3)
+
+- name: Child earns farm profit at 17
+  period: 2026
+  input: {<<: *home, people: {parent: *head, older: {age: 17, farm_operations_income: 6_000}, younger: *child}}
+  output: *full  # School attendance is assumed at 17, so earnings are exempt, 12 × 292.
+
+- name: Child earns farm profit at 18
+  period: 2026
+  input: {<<: *home, people: {parent: *head, older: {age: 18, farm_operations_income: 6_000}, younger: *child}}
+  output: {mo_tanf: 2_808}  # Without a secondary school entry only two qualify, 12 × 234.

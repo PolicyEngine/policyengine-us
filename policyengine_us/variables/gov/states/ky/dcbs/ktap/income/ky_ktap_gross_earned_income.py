@@ -1,10 +1,28 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    PARENT_AGE_GAP,
+)
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+
+
+def is_clear_member(person, year):
+    """Count income for minors, the head and the spouse in a clear case.
+
+    Everyone else keeps the earlier result, including the whole household
+    when a grown child could have been classified as the spouse.
+    """
+    age = person("age", year)
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    home = person.spm_unit
+    head_age = home.max(where(head, age, 0))
+    possible_child = spouse & (age <= head_age - PARENT_AGE_GAP)
+    return ((age < 18) | head | spouse) & ~home.any(possible_child)
 
 
 class ky_ktap_gross_earned_income(Variable):
@@ -47,7 +65,9 @@ class ky_ktap_gross_earned_income(Variable):
         # MS 2770, revised September 1, 2021: farming is self-employment.
         if period.start >= (2021, 9, 1):
             profit = farm_and_partnership_profit(person, period.this_year)
-            earnings = earnings + profit / MONTHS_IN_YEAR
+            if np.any(profit > 0):
+                profit = where(is_clear_member(person, period.this_year), profit, 0)
+                earnings = earnings + profit / MONTHS_IN_YEAR
         # The TANF input is a monthly estimate. Round before adding members' earnings.
         return where(member & ~excluded, np.floor(earnings + 0.5), 0)
 

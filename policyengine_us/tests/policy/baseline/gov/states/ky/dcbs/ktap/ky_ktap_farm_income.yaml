@@ -196,3 +196,90 @@
   period: 2026
   input: {<<: *two, people: {<<: *both, p: *none, q: *farm}}
   output: {ky_ktap: [4_092.0000, 0.0000]}  # 12 × 341 versus zero
+
+- name: Adult student earns farm profit
+  period: 2026
+  input: &student_home
+    <<: *home
+    people: &student_people
+      p: &head {age: 46}
+      a: &student {age: 20, is_full_time_student: true, farm_operations_income: 7_800}
+      b: &child {age: 10}
+    marital_units: &singles
+      p: {members: [p]}
+      a: {members: [a]}
+      b: {members: [b]}
+  output: *full  # Keep 12 × 341 without the adult student's income.
+
+- name: Adult student receives farm rent
+  period: 2026
+  input:
+    <<: *student_home
+    people: {p: *head, a: {age: 19, is_full_time_student: true, farm_rent_income: 7_800}, b: *child}
+  output: *full  # The student's rent also stays out of the case.
+
+- name: Grown child inferred as spouse
+  period: 2026
+  input:
+    <<: *home
+    people: {p: {age: 45}, a: {age: 23, farm_operations_income: 24_000}, b: {age: 8}}
+  output: *full  # A 22-year gap leaves the case unclear.
+
+- name: Spouse earns profit at a 12-year gap
+  period: 2026
+  input: {<<: *home, people: {p: *head, a: {age: 34, farm_operations_income: 6_000}, b: *child}}
+  output: *full  # The spouse could be a grown child.
+
+- name: Spouse earns profit at an 11.5-year gap
+  period: 2026
+  input: {<<: *home, people: {p: *head, a: {age: 34.5, farm_operations_income: 6_000}, b: *child}}
+  output: *reduced  # Less than 12 years, so count the profit.
+
+- name: Spouse earns profit at an 11-year gap
+  period: 2026
+  input: {<<: *home, people: {p: *head, a: {age: 35, farm_operations_income: 6_000}, b: *child}}
+  output: *reduced  # 6 × 55% × (468.50 + 306)
+
+- name: Head earns profit at a 12-year gap
+  period: 2026
+  input: {<<: *home, people: {p: &earner {age: 46, farm_operations_income: 6_000}, a: {age: 34}, b: *child}}
+  output: *full  # The ambiguity affects both adults.
+
+- name: Head earns profit at an 11.5-year gap
+  period: 2026
+  input: {<<: *home, people: {p: *earner, a: {age: 34.5}, b: *child}}
+  output: *reduced  # Less than 12 years, so count the profit.
+
+- name: Head earns profit at an 11-year gap
+  period: 2026
+  input: {<<: *home, people: {p: *earner, a: {age: 35}, b: *child}}
+  output: *reduced  # 6 × 55% × (468.50 + 306)
+
+- name: Child earns farm profit at 17
+  period: 2026
+  input: {<<: *home, people: {p: *head, a: {age: 17, farm_operations_income: 6_000}, b: *child}}
+  output: *reduced  # No secondary school entry, 6 × 55% × (468.50 + 306).
+
+- name: Child earns farm profit at 18
+  period: 2026
+  input: {<<: *home, people: {p: *head, a: {age: 18, farm_operations_income: 6_000}, b: *child}}
+  output: *full  # Adult child's profit stays out, 12 × 341.
+
+- name: Adult student first and farming parent second
+  period: 2026
+  input: &mixed
+    <<: *two
+    people: {<<: *student_people, q: &farmer {age: 35, farm_operations_income: 6_000}, c: {age: 8}, d: {age: 5}}
+    marital_units:
+      <<: *singles
+      q: {members: [q]}
+      c: {members: [c]}
+      d: {members: [d]}
+  output: {ky_ktap: [4_092.0000, 2_555.8500]}  # Only the parent's earnings count.
+
+- name: Farming parent first and adult student second
+  period: 2026
+  input:
+    <<: *mixed
+    people: {p: *farmer, a: {age: 8}, b: {age: 5}, q: *head, c: *student, d: *child}
+  output: {ky_ktap: [2_555.8500, 4_092.0000]}  # Same grants in reverse order.

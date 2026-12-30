@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
 )
 from policyengine_us.variables.gov.states.ky.dcbs.ktap.income.ky_ktap_gross_earned_income import (
     gross_without_losses,
+    is_clear_member,
 )
 
 
@@ -13,7 +14,8 @@ def farm_rent(person, period):
     rent = max_(person("farm_rent_income", year), 0)
     if period.start < (2021, 9, 1) or not np.any(rent > 0):
         return np.zeros(person.count)
-    return where(income_is_in_case(person, year), rent, 0) / MONTHS_IN_YEAR
+    included = income_is_in_case(person, year) & is_clear_member(person, year)
+    return where(included, rent, 0) / MONTHS_IN_YEAR
 
 
 class ky_ktap_gross_unearned_income(Variable):
