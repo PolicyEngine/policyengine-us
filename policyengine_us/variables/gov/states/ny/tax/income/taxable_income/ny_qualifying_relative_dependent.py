@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_uc_exclusion,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_social_security import (
     dependent_taxable_social_security_amount,
 )
@@ -15,7 +18,8 @@ class ny_qualifying_relative_dependent(Variable):
         "Whether a qualifying relative also meets the gross income test under "
         "the Internal Revenue Code New York applies. For taxable years before "
         "2022 New York leaves out federal amendments made after March 1, 2020 "
-        "(Tax Law 607(a)), so the 2020 federal charitable deduction for "
+        "(Tax Law 607(a)). New York counts unemployment compensation in "
+        "full, and the 2020 federal charitable deduction for "
         "non-itemizers does not lower the modified adjusted gross income that "
         "decides how much of the dependent's Social Security is taxable. The "
         "dependent's gross income, and so the exemption, can then differ from "
@@ -38,27 +42,30 @@ class ny_qualifying_relative_dependent(Variable):
         qualifying_relative = person("is_qualifying_relative_dependent", period)
         deduction = person("dependent_charitable_contributions_ald", period)
         irs = parameters(period).gov.irs
-        if (
-            not deduction.any()
-            or "taxable_social_security" not in irs.gross_income.sources
-        ):
+        exclusion = dependent_uc_exclusion(person, period, parameters)
+        restore_gift = (deduction > 0) & (
+            "taxable_social_security" in irs.gross_income.sources
+        )
+        affected = restore_gift | (exclusion > 0)
+        if not affected.any():
             return qualifying_relative
-        # The deduction reaches gross income only through IRC 86, so refigure
-        # the taxable Social Security without it.
-        modified_agi = person("dependent_taxable_ss_magi", period) + deduction
-        taxable_social_security = dependent_taxable_social_security_amount(
-            person, period, parameters, modified_agi
-        )
-        gross_income = (
-            person("dependent_gross_income", period)
-            - person("dependent_taxable_social_security", period)
-            + taxable_social_security
-        )
-        return qualifying_relative & meets_qualifying_relative_income_test(
+        gross_income = person("dependent_gross_income", period) + exclusion
+        if restore_gift.any():
+            # IRC 86 already counts compensation in full.
+            modified_agi = person("dependent_taxable_ss_magi", period) + deduction
+            taxable_social_security = dependent_taxable_social_security_amount(
+                person, period, parameters, modified_agi
+            )
+            difference = taxable_social_security - person(
+                "dependent_taxable_social_security", period
+            )
+            gross_income = gross_income + where(restore_gift, difference, 0)
+        passes = meets_qualifying_relative_income_test(
             person,
             period,
             parameters,
             gross_income,
             irs.income.exemption.amount,
-            restore_gift=True,
+            new_york=True,
         )
+        return qualifying_relative & (~affected | passes)

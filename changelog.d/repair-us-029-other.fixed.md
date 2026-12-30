@@ -1,0 +1,1 @@
+Exclude up to $10,200 of eligible 2020 unemployment compensation from a dependent’s federal gross income while retaining the full amount for New York’s dependent exemption and Social Security provisional income.

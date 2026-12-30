@@ -435,3 +435,92 @@
     # Only the part due to the employer's payments is gross income
     # (IRC 105(a)): 6,000 - 1,500 = 4,500.
     dependent_gross_income: [0, 4_500]
+
+- name: A supported parent and a resident grandparent exclude 2020 unemployment separately
+  period: 2020
+  input:
+    people:
+      first: &filer {age: 50, is_tax_unit_head: true, employment_income: 50_000}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        unemployment_compensation: 5_000
+      second: *filer
+      grandparent:
+        age: 90
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        unemployment_compensation: 5_000
+    tax_units:
+      first_unit: {members: [first, parent]}
+      second_unit: {members: [second, grandparent]}
+    households:
+      first_home: {members: [first, parent]}
+      second_home: {members: [second, grandparent]}
+  output:
+    # IRC 85(c) leaves 5,000 - 5,000 = 0 < 4,300 under IRC 152(d).
+    # IRC 86 still counts the full 5,000 in modified AGI.
+    dependent_gross_income: [0, 0, 0, 0]
+    dependent_taxable_ss_magi: [0, 5_000, 0, 5_000]
+    is_qualifying_relative_dependent: [false, true, false, true]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+
+- name: The dependent's own AGI without unemployment must be strictly below the cutoff
+  period: 2020
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 200_000}
+      below: &recipient
+        age: 70
+        is_tax_unit_dependent: true
+        unemployment_compensation: 5_000
+        taxable_interest_income: 149_000
+      at: {<<: *recipient, taxable_interest_income: 150_000}
+    tax_units:
+      unit: {members: [filer, below, at]}
+    households:
+      home: {members: [filer, below, at]}
+  output:
+    # IRC 85(c) excludes 5,000 at 149,000 and nothing at 150,000.
+    dependent_gross_income: [0, 149_000, 155_000]
+
+- name: The per-recipient cap and the qualifying relative limit apply in sequence
+  period: 2020
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      below: &relative
+        age: 70
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: true
+        unemployment_compensation: 10_199
+      cap: {<<: *relative, unemployment_compensation: 10_200}
+      above: {<<: *relative, unemployment_compensation: 10_201}
+      dollar: {<<: *relative, unemployment_compensation: 14_499}
+      cent: {<<: *relative, unemployment_compensation: 14_499.99}
+      limit: {<<: *relative, unemployment_compensation: 14_500}
+    tax_units:
+      unit: {members: [filer, below, cap, above, dollar, cent, limit]}
+    households:
+      home: {members: [filer, below, cap, above, dollar, cent, limit]}
+  output:
+    # Subtract up to 10,200 each. Only 14,500 - 10,200 reaches 4,300.
+    dependent_gross_income: [0, 0, 0, 1, 4_299, 4_299.99, 4_300]
+    is_qualifying_relative_dependent: [false, true, true, true, true, true, false]
+
+- name: The unemployment exclusion ended before 2021
+  period: 2021
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      parent: {age: 70, is_tax_unit_dependent: true, unemployment_compensation: 5_000}
+    tax_units:
+      unit: {members: [filer, parent]}
+    households:
+      home: {members: [filer, parent]}
+  output:
+    # No IRC 85(c) exclusion leaves 5,000 - 0.
+    dependent_gross_income: [0, 5_000]
