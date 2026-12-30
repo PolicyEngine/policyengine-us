@@ -81,27 +81,35 @@ def idle_claimed_parents(person, period, hours, required, estimated):
         named_by += np.bincount(row[link], minlength=person.count)
     parent_of_all = (named_by > 0) & (named_by == spm_unit.sum(child))
     # These entries leave open whether the parent meets or needs the test:
-    # study without hours, pay without hours, and a disability.
+    # training or study, work without usual hours, and a disability.
     unsettled = np.zeros(person.count, dtype=bool)
+    unsettled |= person("is_in_work_program", period)
+    unsettled |= person("weekly_snap_work_program_hours", year) > 0
     for name in (
         "is_full_time_student",
         "is_full_time_college_student",
         "is_part_time_college_student",
         "is_in_secondary_school",
+        "four_year_college_student",
+        "technical_institution_student",
+        "is_snap_work_incentive_student",
         "is_disabled",
         "is_permanently_and_totally_disabled",
         "is_incapable_of_self_care",
     ):
         unsettled |= person(name, year)
-    has_pay = np.zeros(person.count, dtype=bool)
+    has_work = np.zeros(person.count, dtype=bool)
     for name in (
         "employment_income_before_lsr",
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
         "farm_operations_income",
+        "partnership_self_employment_net_earnings",
+        "hours_worked_last_week",
+        "monthly_hours_worked",
     ):
-        has_pay |= person(name, year) != 0
-    unsettled |= estimated & (hours == 0) & has_pay
+        has_work |= person(name, year) != 0
+    unsettled |= estimated & (hours == 0) & has_work
     grown = ~person("is_child", year)
     return grown & parent_of_all & (hours < required) & ~unsettled
 
@@ -265,8 +273,10 @@ class la_ccap_activity_eligible(Variable):
         if (period.start.year, period.start.month) >= (2025, 4):
             estimated = verified_hours < 0
             stated_hours = where(estimated, hours_before, verified_hours)
+            reported = spm_unit("meets_ccdf_activity_test", year)
             failing = failing | (
                 ~is_head_or_spouse
+                & ~spm_unit.project(reported)
                 & idle_claimed_parents(
                     person, period, stated_hours, required, estimated
                 )

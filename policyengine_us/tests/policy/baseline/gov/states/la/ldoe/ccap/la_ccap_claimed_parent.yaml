@@ -356,3 +356,183 @@
     households: {d: *hd, c: *hc, b: *hb, a: *ha}
   output:
     la_ccap_activity_eligible: [true, true, true, false]
+
+- name: Case 26, the household reports meeting the activity test.
+  # The report can cover approved training or a job-search waiver under §509.A.5.e.
+  period: 2026-06
+  input:
+    <<: *home
+    spm_units:
+      home: &reported {<<: *three, meets_ccdf_activity_test: {2026: true}}
+  output: *paid
+
+- name: Case 27, both children name a parent with reported activity.
+  # The report covers both children, so 2 x 22 x $31.50.
+  period: 2026-06
+  input:
+    <<: *two_children
+    people: {<<: *family, older: *older}
+    spm_units:
+      home: {<<: *four, meets_ccdf_activity_test: {2026: true}}
+  output:
+    la_ccap_activity_eligible: true
+    la_ccap: 1_386.0000
+
+- name: Case 28, monthly work program participation.
+  # Training can meet §509.A.5 without paid work.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_in_work_program: true}
+  output: *paid
+
+- name: Case 29, ten hours of work and ten of training.
+  # $4,000 / 520 exceeds $7.25 and training can cover the remaining hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        <<: &ten_hours
+          <<: *parent
+          employment_income: {2026: 4_000}
+          weekly_hours_worked_before_lsr: {2026: 10}
+        weekly_snap_work_program_hours: {2026: 10}
+  output: *paid
+
+- name: Case 30, ten hours of work alone.
+  # Without training the same 10 hours fall short of 20.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *family, parent: *ten_hours}
+  output: *denied
+
+- name: Case 31, technical school.
+  # Technical study may meet the education requirement.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, technical_institution_student: {2026: true}}
+  output: *passes
+
+- name: Case 32, four-year college.
+  # College attendance leaves qualifying study hours open.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, four_year_college_student: {2026: true}}
+  output: *passes
+
+- name: Case 33, SNAP work incentive student.
+  # This student entry can indicate qualifying education.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_snap_work_incentive_student: {2026: true}}
+  output: *passes
+
+- name: Case 34, partnership earnings without usual hours.
+  # $8,200 can cover 20 hours a week at $7.25.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &partner
+        <<: *parent
+        partnership_income: {2026: 8_200}
+        partnership_self_employment_net_earnings: {2026: 8_200}
+  output: *paid
+
+- name: Case 35, partnership earnings with ten usual hours.
+  # The stated 10 hours fall short regardless of earnings.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *partner, weekly_hours_worked_before_lsr: {2026: 10}}
+  output: *denied
+
+- name: Case 36, work last week without usual hours.
+  # Last week's work leaves the usual weekly average open.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, hours_worked_last_week: {2026: 20}}
+  output: *paid
+
+- name: Case 37, monthly work without usual hours.
+  # An override of calculated monthly hours also shows work.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, monthly_hours_worked: {2026: 87}}
+  output: *paid
+
+- name: Case 38, the grandparent has no work.
+  # The household report does not excuse a filer from the existing test.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandparent:
+        <<: *grandparent
+        employment_income: {2026: 0}
+        weekly_hours_worked_before_lsr: {2026: 0}
+    spm_units: {home: *reported}
+  output: {la_ccap_activity_eligible: false}
+
+- name: Case 39, activity reported in April 2025.
+  # The report applies from the first month of the claimed parent test.
+  period: 2025-04
+  input:
+    <<: *earlier
+    spm_units:
+      home: {<<: *three, meets_ccdf_activity_test: {2025: true}}
+  output: *passes
+
+- name: Case 40, only the first family reports activity.
+  # The second family's parent still has 0 hours.
+  period: 2026-06
+  input:
+    people:
+      <<: *family
+      g2: *g2
+      p2: &idle_second {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}}
+      c2: *c2
+    tax_units: {a: *three, b: *b}
+    spm_units: {a: *reported, b: *b}
+    households: {a: *ha, b: *hb}
+  output: {la_ccap_activity_eligible: [true, false]}
+
+- name: Case 41, only the second family reports activity.
+  # Reversing the order must keep the report with its own family.
+  period: 2026-06
+  input:
+    people:
+      g2: *g2
+      p2: *idle_second
+      c2: *c2
+      grandparent: *grandparent
+      parent: *parent
+      child: *child
+    tax_units: {b: *b, a: *three}
+    spm_units: {b: *b, a: *reported}
+    households: {b: *hb, a: *ha}
+  output: {la_ccap_activity_eligible: [false, true]}
