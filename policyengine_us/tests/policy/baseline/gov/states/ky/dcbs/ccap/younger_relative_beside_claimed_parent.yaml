@@ -31,11 +31,11 @@
       h1: {members: [father1, mother1, child1, uncle1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
       h2: {members: [father2, mother2, child2, uncle2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
   output:
-    # The child names the father, so his count of one is that child. The brother of
-    # 21 is nine years younger than the mother and can't be hers either, so her count
-    # is the child of 4 too. Without work she misses the five hours of 922 KAR 2:160
-    # section 4(1). With 10 hours, $22,800 / 12 = $1,900 a month for three people has a
-    # $4 fee: ($41 - $4) x 240 = $8,880.
+    # Without work the mother misses the five hours of 922 KAR 2:160 section 4(1). Her
+    # count fits a claimed relative too, so all filers' hours decide. Her brother files
+    # and doesn't work: $0. With her 10 hours the parents pass, and so would the father
+    # alone. $22,800 / 12 = $1,900 a month for three people has a $4 fee:
+    # ($41 - $4) x 240 = $8,880.
     ky_ccap: [0, 8_880]
 
 - name: A younger relative who names two other parents isn't a child of the claimed adult.
@@ -71,6 +71,6 @@
       h1: {members: [father1, mother1, child1, uncle1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
       h2: {members: [father2, mother2, child2, uncle2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
   output:
-    # The mother is 13 years older than her brother, but his two parent IDs name other
-    # people. The two counts then describe one child, whom the parents share.
+    # The same holds if the child names nobody and the brother's two parent IDs name
+    # other people.
     ky_ccap: [0, 8_880]

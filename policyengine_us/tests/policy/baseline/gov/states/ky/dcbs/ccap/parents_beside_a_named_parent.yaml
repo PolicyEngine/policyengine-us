@@ -52,8 +52,11 @@
     # Both parents are responsible (922 KAR 2:160 section 1(28)): 40 hours together,
     # at least five each. $52,800 / 12 = $4,400 for three people has a $12 fee:
     # ($41 - $12) x 240 = $6,960. In the other homes the named parent alone is
-    # responsible and works 10 hours, less than the 20 of section 4(1): $0.
-    ky_ccap: [6_960, 0, 0, 0]
+    # responsible and works 10 hours, less than the 20 of section 4(1): $0. But the
+    # counts in the second home fit two parents as in the first, so the filer's 30
+    # hours decide. $4,400 for four people has an $11 fee:
+    # ($41 - $11) x 240 = $7,200. The child's second parent ID settles it.
+    ky_ccap: [6_960, 7_200, 0, 0]
 
 - name: Both children name both parents, who live in different SPM units with one child each.
   period: 2023

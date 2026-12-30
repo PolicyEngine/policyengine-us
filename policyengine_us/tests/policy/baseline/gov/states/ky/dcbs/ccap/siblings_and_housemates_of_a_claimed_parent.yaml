@@ -31,13 +31,15 @@
       h1: {members: [father1, mother1, child1, grown1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
       h2: {members: [father2, mother2, child2, grown2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
   output:
-    # The counts, one and two, exceed the two people young enough, so the parents
-    # share the child of 4. Without work the mother misses the five hours of 922 KAR
-    # 2:160 section 4(1). With 10 hours, $22,800 / 12 = $1,900 a month for four people,
-    # the child of 18 included (MS 3570), has a $3 fee: ($41 - $3) x 240 = $9,120.
-    ky_ccap: [0, 9_120]
+    # The parents share the child of 4. Without work the mother misses the five hours
+    # of 922 KAR 2:160 section 4(1): $0. With 10 hours, $22,800 / 12 = $1,900 a month
+    # for four people, the child of 18 included (MS 3570), has a $3 fee:
+    # ($41 - $3) x 240 = $9,120. But with one parent ID the child of 18, who files and
+    # doesn't work, can be the second parent, so the home gets $0. Both parent IDs
+    # settle it.
+    ky_ccap: [0, 0]
 
-- name: A housemate of 20 in a unit of their own leaves a claimed mother a parent.
+- name: A housemate of 20 in a unit of their own doesn't change the result beside a claimed mother.
   period: 2025
   input:
     people:
@@ -72,9 +74,11 @@
       h1: {members: [father1, mother1, child1, mate1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
       h2: {members: [father2, mother2, child2, mate2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
   output:
-    # The counts, one and one, exceed the one person young enough in their unit.
+    # Section 4(1) asks for five hours from each parent: $0 for the first home. But the
+    # counts fit a claimed relative too, so the father's 30 hours decide: $1,500 a
+    # month has no fee, $41 x 240 = $9,840. Both parent IDs settle it.
     # $1,900 a month for three people has a $4 fee: ($41 - $4) x 240 = $8,880.
-    ky_ccap: [0, 0, 8_880, 0]
+    ky_ccap: [9_840, 0, 8_880, 0]
 
 - name: A sibling of 14 moves with the parent into the unit that takes the family, whichever unit comes first.
   period: 2025

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
     family_total,
+    unsettled_adult,
 )
 
 
@@ -66,20 +67,27 @@ class ky_ccap_activity_eligible(Variable):
         person = spm_unit.members
         is_caretaker = person("ky_ccap_is_caretaker", period)
         hours = person("weekly_hours_worked_before_lsr", period.this_year)
-        num_caretakers = family_total(spm_unit, period, is_caretaker)
-        caretaker_hours = hours * is_caretaker
-        total_hours = family_total(spm_unit, period, caretaker_hours)
 
-        # Single-parent path: the sole caretaker meets the weekly-hours floor.
-        single_parent_eligible = total_hours >= p.single_parent_activity_hours
-        # Couple path: combined hours meet the floor and the lesser-working
-        # caretaker meets the secondary-worker minimum.
-        below_minimum = is_caretaker & (hours < p.min_secondary_worker_hours)
-        all_meet_minimum = family_total(spm_unit, period, below_minimum) == 0
-        couple_eligible = (total_hours >= p.couple_activity_hours) & all_meet_minimum
-        work_eligible = where(
-            num_caretakers >= 2, couple_eligible, single_parent_eligible
-        )
+        def works_enough(adults):
+            total_hours = family_total(spm_unit, period, hours * adults)
+            # Single-parent path: the sole caretaker meets the weekly-hours floor.
+            single_parent_eligible = total_hours >= p.single_parent_activity_hours
+            # Couple path: combined hours meet the floor and the lesser-working
+            # caretaker meets the secondary-worker minimum.
+            below_minimum = adults & (hours < p.min_secondary_worker_hours)
+            all_meet_minimum = family_total(spm_unit, period, below_minimum) == 0
+            couple_eligible = (
+                total_hours >= p.couple_activity_hours
+            ) & all_meet_minimum
+            num_caretakers = family_total(spm_unit, period, adults)
+            return where(num_caretakers >= 2, couple_eligible, single_parent_eligible)
+
+        # Child counts alone can't tell a claimed second parent from a claimed
+        # relative. If the result depends on it, the tax filers' hours decide.
+        with_all = works_enough(is_caretaker)
+        without = works_enough(is_caretaker & ~unsettled_adult(person, period))
+        filer = person("is_tax_unit_head_or_spouse", period.this_year)
+        work_eligible = where(with_all == without, with_all, works_enough(filer))
         is_tanf = spm_unit("is_tanf_enrolled", period)
         is_protection_permanency = spm_unit.any(
             person("is_in_foster_care", period)

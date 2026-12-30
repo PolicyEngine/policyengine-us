@@ -11,7 +11,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     has_parent_ids,
     household_has_parent_ids,
-    household_member_indices,
     linked_child_count,
     possible_parent,
 )
@@ -164,65 +163,28 @@ def parents(person, period, role, child):
     counts = person("own_children_in_household", year)
     explained = tax.sum(dependent_parent * np.maximum(counts, np.maximum(links, 1)))
     own_child = tax.sum(child) > explained
-    # An unmarried filer can claim the other parent. If both are about the same
-    # age and the filer's count covers every minor on the return, they share a
-    # child as soon as their two counts exceed the people who are young enough to
-    # be a child of either: those in their SPM units, and those who name the
-    # claimed adult. A housemate in a unit of their own isn't one of them, nor is
-    # anybody whose two parent IDs name others. If as many children name the filer
-    # as the filer reports, nobody else at home is the filer's child.
-    minors = tax.sum((age_years < 18) & ~candidate)
-    row = np.arange(person.count)
-    first, second = co_resident_parent_indices(person, year)
-    unit_id = person.spm_unit.reference_entity.members_entity_id
-    filer_unit = tax.max(np.where(filer, unit_id, -1))
-    filer_row = tax.max(np.where(filer, row, -1))
-    filer_count = tax.max(np.where(filer, counts, 0))
-    filer_links = tax.max(np.where(filer, linked_child_count(person, year), 0))
-    all_named = (filer_links > 0) & (filer_links >= filer_count)
-    two_ids = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
-    young_enough = np.zeros(person.count)
-    for member in household_member_indices(person):
-        names_adult = (first[member] == row) | (second[member] == row)
-        names_filer = (first[member] == filer_row) | (second[member] == filer_row)
-        near = (unit_id[member] == unit_id) | (unit_id[member] == filer_unit)
-        near |= names_adult
-        own = age_years - age_years[member] >= PARENT_AGE_GAP
-        of_filer = np.where(
-            all_named,
-            names_filer,
-            oldest_filer - age_years[member] >= PARENT_AGE_GAP,
-        )
-        young = np.where(filer, own, own | of_filer)
-        others_child = two_ids[member] & ~names_adult & ~names_filer
-        young_enough += (member >= 0) & near & young & ~others_child
-    second_parent = (
-        ~filer
-        & candidate
-        & (counts > 0)
-        & (np.abs(age_years - oldest_filer) < PARENT_AGE_GAP)
-        & (tax.sum(filer) == 1)
-        & (minors > 0)
-        & (filer_count >= minors)
-        & (counts + filer_count > young_enough)
-    )
     local_child = tax.any(child & available & ~candidate)
-    # A filer whose count covers all of these people is a parent too, also if the child names only the adult whom they claim.
-    covers_all = filer & (young_enough > 0) & (counts >= young_enough)
-    local = (
-        candidate
-        & local_child
-        & (~claims_parent | own_child | covers_all)
-        & (filer | younger)
-    )
-    local |= second_parent & local_child
+    local = candidate & local_child & (~claims_parent | own_child) & (filer | younger)
     # Sections 1(28) and 4(1)(a): a filer's grown child does not share
     # responsibility for the filer's own child unless they report role 1.
-    # A claimed second parent does, also one whom the child names beside the filer.
+    # A claimed parent whom the child names beside the filer does.
     claiming_caregiver = claims_parent & (role != 2) & (linked | local)
     names_both = shares_child_with_filer(person, year, child, filer)
     excluded = dependent_parent & younger & ~names_both & tax.any(claiming_caregiver)
     known = (role == 1) | ((role != 2) & (linked | local) & ~excluded)
+    # An unmarried filer can claim the child's other parent or, say, a sister.
+    # If one of the two is known and only a child count describes the other,
+    # that adult is unsettled. Their income and place in the family count. The
+    # work test looks at whether their hours matter. An adult at least 12 years
+    # younger than the filer counts as the filer's child, see above.
+    unsettled = (
+        candidate
+        & local_child
+        & ~known
+        & ~younger
+        & (tax.sum(filer) == 1)
+        & tax.any(known & ~younger)
+    )
 
     # An unmarried co-parent may file separately. Only use an unexplained
     # own-child count for a single possible return with a parent slot open.
@@ -263,14 +225,20 @@ def parents(person, period, role, child):
         & (age >= 18)
         & (age >= youngest + PARENT_AGE_GAP)
     )
-    return known, other | possible
+    return known, other | possible, unsettled
+
+
+def unsettled_adult(person, period):
+    """Whether only a child count describes a filer or an adult they claim."""
+    child = person("ky_ccap_eligible_child", period)
+    return parents(person, period, care_role(person, period), child)[2]
 
 
 def caregivers(person, period):
     year = period.this_year
     role = care_role(person, period)
     child = person("ky_ccap_eligible_child", period)
-    known, other = parents(person, period, role, child)
+    known, other, unsettled = parents(person, period, role, child)
     adult = person("age_in_month", period) >= 18
     filer = person("is_tax_unit_head_or_spouse", year)
     unknown = role == 0
@@ -294,4 +262,4 @@ def caregivers(person, period):
         & (person.tax_unit.any(child) | ~person.spm_unit.any(child))
     )
     primary = known | other | estimated
-    return primary | (unknown & spouse_of(person, year, primary))
+    return primary | unsettled | (unknown & spouse_of(person, year, primary))

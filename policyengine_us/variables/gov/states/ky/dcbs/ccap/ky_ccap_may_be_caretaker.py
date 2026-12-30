@@ -24,7 +24,7 @@ class ky_ccap_may_be_caretaker(Variable):
         # requiring work hours of a sibling or retired relative.
         role = care_role(person, period)
         child = person("ky_ccap_eligible_child", period)
-        known, other = parents(person, period, role, child)
+        known, other, _ = parents(person, period, role, child)
         return (
             (role == 0)
             & (person("age_in_month", period) >= 18)
