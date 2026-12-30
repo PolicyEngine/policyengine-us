@@ -1,0 +1,1 @@
+Missouri's Medicaid savings limits for older people and people with disabilities now rise with prices each July starting in 2027. For 2028, the projected limits rise from $6,220.50 to $6,429.80 for one person and from $12,441.00 to $12,859.60 for a couple.
