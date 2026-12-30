@@ -1,1 +1,1 @@
-Philadelphia's wage tax now uses the city's rates since July 2014 and averages the two rates for each calendar year. A resident with $50,000 in wages pays $62.55 more for 2015, $32.75 more for 2021, $10.00 less for 2023 and $1.25 less for 2026.
+Philadelphia's wage tax now uses the city's rates since July 2014 and averages the two rates for each calendar year. At the standard rate, a resident with $50,000 in wages pays $62.55 more for 2015, $32.75 more for 2021, $10.00 less for 2023 and $1.25 less for 2026.
