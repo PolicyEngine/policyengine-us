@@ -604,6 +604,9 @@ NO_RAILROAD_INCOME = {
     "nd_tanf_meets_deprivation_requirement.py": SIGNAL,
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
     _STATE_CODE + "pa/dhs/liheap/payment/pa_liheap_supplement.py": SIGNAL,
+    # DART takes Social Security disability as proof of a disability.
+    _STATE_CODE + "tx/dart/reduced_fare/eligibility/"
+    "tx_dart_reduced_fare_non_veteran_eligible.py": SIGNAL,
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
     # Looks for entries of last year's income. social_security has parts that can
     # be entered. railroad_benefits has none and is checked by its own name.
