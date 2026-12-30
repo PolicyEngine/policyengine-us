@@ -1,6 +1,9 @@
 """Count months once, keeping a payment in its assigned budget."""
 
 import numpy as np
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.va_medicaid_medically_needy_youth_status import (
+    va_youth_budget,
+)
 from policyengine_us.model_api import MONTH, MONTHS_IN_YEAR
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
     schedules,
@@ -39,6 +42,17 @@ def spenddown_budgets(person, period, parameters):
             for m in months
         ]
     )
+    wi = state == "WI"
+    if wi.any():
+        # BadgerCare Plus 17.2.3 and 17.3.2. Keep assistance-group
+        # income for entry. Only positive monthly excesses from the
+        # narrower deductible unit contribute to the six-month total.
+        for i, month in enumerate(months):
+            income = person(
+                "wi_medicaid_family_medically_needy_deductible_income", month
+            )
+            limit = person("medicaid_family_medically_needy_income_limit", month)
+            net[i, wi] = np.maximum(income[wi].astype(float) - limit[wi], 0)
     bills = np.stack(
         [
             np.maximum(person("medicaid_family_medically_needy_expenses", month), 0)
@@ -121,6 +135,12 @@ def family_coverage(person, period, parameters, through_month=None):
     pregnancy = person("is_pregnant", period)
     annual_parent = person("is_medically_needy_caretaker_for_medicaid", period)
     ar = state == "AR"
+    va = state == "VA"
+    if va.any():
+        va_policy = parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.categories.medically_needy.family.VA
+        va_remaining = np.zeros(person.count, dtype=int)
     any_direct = np.zeros(person.count, dtype=bool)
     protected = np.zeros(person.count, dtype=bool)
     count = np.zeros(person.count, dtype=int)
@@ -145,6 +165,9 @@ def family_coverage(person, period, parameters, through_month=None):
             (person("monthly_age", month) < groups.child.age_limit[state])
             | person("is_medicaid_medically_needy_student", month)
         )
+        if va.any():
+            youth, _ = va_youth_budget(person, month, parameters)
+            child = child | (va & youth)
         category = child | parent | pregnant
         qualifies = np.zeros(person.count, dtype=bool)
         direct = np.zeros(person.count, dtype=bool)
@@ -187,6 +210,25 @@ def family_coverage(person, period, parameters, through_month=None):
         earlier = groups.pregnant[state].astype(bool) & person(
             "medicaid_family_medically_needy_pregnancy_continuation", month
         )
+        if va.any() and va_policy.child_continuous_months:
+            # DMAS M0330.803 and M1510.102. The first covered month
+            # counts toward the protected year. A later spenddown
+            # budget does not restart that clock during protection.
+            under_limit = va & (
+                person("monthly_age", month) < va_policy.child_continuous_age_limit
+            )
+            ends = person("va_medicaid_medically_needy_child_protection_ended", month)
+            va_remaining = np.where(under_limit & ~ends, va_remaining, 0)
+            carried = (va_remaining > 0) | (
+                under_limit
+                & ~ends
+                & person("va_medicaid_medically_needy_child_continuation", month)
+            )
+            earlier = earlier | carried
+            begin = under_limit & child & qualifies & ~carried & ~ends
+            va_remaining = np.maximum(
+                np.where(begin, va_policy.child_continuous_months, va_remaining) - 1, 0
+            )
         any_direct = any_direct | (direct & ~protected & ~earlier)
         protected = protected | (pregnant & qualifies)
         covered = qualifies | protected | earlier

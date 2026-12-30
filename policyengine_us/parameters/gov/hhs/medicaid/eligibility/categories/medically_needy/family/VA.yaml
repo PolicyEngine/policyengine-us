@@ -123,3 +123,41 @@ student_age:
     label: VA student age
   values:
     2026-01-01: 19
+
+special_youth_age_limit:
+  description: Virginia covers specified classes of medically needy youth through the month they reach this age.
+  metadata:
+    unit: year
+    label: Virginia medically needy special youth age limit
+    reference:
+      - title: 12VAC30-30-30, item 5
+        href: https://law.lis.virginia.gov/admincode/title12/agency30/chapter30/section30/
+      - title: Virginia DMAS M0330.804(A) and (B), individuals under age 21
+        href: https://www.dmas.virginia.gov/media/4xfhxvvq/chapter-m03-covered-groups-requirements-10-1-26.pdf#page=199
+  values:
+    2015-01-01: 21
+
+child_continuous_age_limit:
+  description: Virginia protects medically needy children below this age after they meet a spenddown.
+  metadata:
+    unit: year
+    label: Virginia medically needy continuous child coverage age limit
+    reference:
+      - title: Virginia DMAS M1510.102(B)(3)(b), medically needy children
+        href: https://www.dmas.virginia.gov/media/ggujh54e/chapter-m15-entitlement-policy-procedures.pdf#page=17
+  values:
+    2024-01-01: 19
+
+child_continuous_months:
+  description: Virginia provides this many months of continuous eligibility to medically needy children.
+  metadata:
+    unit: month
+    label: Virginia medically needy child coverage period
+    reference:
+      - title: Virginia DMAS M0330.803(B)(5) and (C), continuous eligibility following spenddown
+        href: https://www.dmas.virginia.gov/media/4xfhxvvq/chapter-m03-covered-groups-requirements-10-1-26.pdf#page=198
+      - title: Virginia DMAS M1510.102(B)(3)(b), exception to the end of the budget period
+        href: https://www.dmas.virginia.gov/media/ggujh54e/chapter-m15-entitlement-policy-procedures.pdf#page=17
+  values:
+    2015-01-01: 0
+    2024-01-01: 12

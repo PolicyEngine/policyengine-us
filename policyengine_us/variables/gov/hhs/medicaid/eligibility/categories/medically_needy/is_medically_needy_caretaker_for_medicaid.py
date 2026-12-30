@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
+    medicaid_step_parent_index,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -13,6 +16,7 @@ class is_medically_needy_caretaker_for_medicaid(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.310",
         "https://www.law.cornell.edu/cfr/text/42/435.4",
+        "https://hcopub.dhs.state.mn.us/epm/2_2_3_6.htm",
     )
 
     def formula(person, period, parameters):
@@ -83,7 +87,8 @@ class is_medically_needy_caretaker_for_medicaid(Variable):
             person("is_single_parent_household", period)
         )
         lives_with_both_parents = has_first_parent & has_second_parent
-        is_deprived_child = person("is_medicaid_dependent_child", period) & (
+        dependent_child = person("is_medicaid_dependent_child", period)
+        is_deprived_child = dependent_child & (
             names_absent_parent
             | (has_unmarried_filer & ~lives_with_both_parents)
             | filer_meets_ground
@@ -98,4 +103,19 @@ class is_medically_needy_caretaker_for_medicaid(Variable):
         ) | (linked_child_count(person, period, is_deprived_child) > 0)
         requires_deprivation = caretaker.requires_deprivation[state].astype(bool)
         is_parent = is_caretaker & (~requires_deprivation | cares_for_deprived_child)
+        if ((state == "MN") & is_parent).any():
+            # MN EPM 2.2.3.6. A stepparent cannot qualify through a child
+            # whose natural or adoptive parent lives in the home. Preserve
+            # the caretaker basis for a different child, including a linked
+            # child on another return.
+            step = medicaid_step_parent_index(person, period)
+            unit = person.tax_unit.reference_entity.members_entity_id
+            same_return = dependent_child & (step >= 0) & (unit[step] == unit)
+            stepchildren = np.bincount(step[same_return], minlength=person.count)
+            only_stepchildren = (
+                (stepchildren > 0)
+                & (stepchildren == person.tax_unit.sum(dependent_child))
+                & (linked_child_count(person, period, dependent_child) == 0)
+            )
+            is_parent = is_parent & ~((state == "MN") & only_stepchildren)
         return is_parent & mn.parent[state].astype(bool)

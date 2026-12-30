@@ -1,6 +1,9 @@
 """Family budgets under 42 CFR 435.831 and state elections."""
 
 import numpy as np
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.va_medicaid_medically_needy_youth_status import (
+    va_youth_budget,
+)
 from policyengine_us.model_api import MONTHS_IN_YEAR
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
@@ -39,6 +42,10 @@ def family_total(person, period, parameters, values):
     child = (person("monthly_age", period) < groups.child.age_limit[state]) | person(
         "is_medicaid_medically_needy_student", period
     )
+    va = state == "VA"
+    if va.any():
+        youth, separate = va_youth_budget(person, period, parameters)
+        child = child | (va & youth)
     spouse = medicaid_established_spouse_indices(person, year)
     # A married Tennessee applicant does not have a parental budget.
     child = child & ~((state == "TN") & (spouse >= 0))
@@ -58,9 +65,12 @@ def family_total(person, period, parameters, values):
     fallback = fallback - np.where((spouse >= 0) & filer[spouse], values[spouse], 0)
     proxy = np.where(without_proxy & dependent, fallback, proxy)
     parents = np.where(has_parent_ids(person, year), parents, proxy)
-    return (
+    total = (
         values + np.where(spouse >= 0, values[spouse], 0) + np.where(child, parents, 0)
     )
+    if va.any():
+        return np.where(va & separate, values, total)
+    return total
 
 
 def listed(schedule, size, increment=0):

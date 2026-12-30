@@ -74,3 +74,33 @@
     # The sibling's second parent is absent. The two-year-old lives with
     # both parents, who work full time.
     is_medically_needy_caretaker_for_medicaid: [true, false, false, false, false]
+
+- name: Minnesota excludes a stepparent when the natural parent lives at home.
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 42, tax_unit_role_input: HEAD}
+      spouse: {person_id: 2, age: 39, tax_unit_role_input: SPOUSE}
+      child: {age: 8, parent_1_id: 1, parent_2_id: 99, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      return: {members: [parent, spouse, child]}
+    households:
+      home: {state_code: MN, members: [parent, spouse, child]}
+  output:
+    is_medicaid_caretaker_of_dependent_child: [true, true, false]
+    is_medically_needy_caretaker_for_medicaid: [true, false, false]
+
+- name: A Minnesota stepparent still qualifies through a different child.
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 42, tax_unit_role_input: HEAD}
+      spouse: {person_id: 2, age: 39, tax_unit_role_input: SPOUSE}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 99, tax_unit_role_input: DEPENDENT}
+      younger: {age: 4, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      return: {members: [parent, spouse, older, younger]}
+    households:
+      home: {state_code: MN, members: [parent, spouse, older, younger]}
+  output:
+    is_medically_needy_caretaker_for_medicaid: [true, true, false, false]
