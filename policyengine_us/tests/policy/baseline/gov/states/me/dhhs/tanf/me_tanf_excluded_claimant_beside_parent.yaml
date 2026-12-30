@@ -1,0 +1,175 @@
+# Rule 124A II F(2)(a) and IV D(1) charge an excluded relative who claims a child
+# only if no parent lives with the child. A mother without parent IDs can be known
+# by the own children she reports.
+- name: Excluded aunt claims two children whose mother reports them
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 40, own_children_in_household: 0, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      mother: {age: 35, own_children_in_household: 2}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      aunt: {members: [aunt, older, younger]}
+      mother: {members: [mother]}
+    marital_units:
+      m_aunt: {members: [aunt]}
+      m_mother: {members: [mother]}
+      m_older: {members: [older]}
+      m_younger: {members: [younger]}
+    spm_units:
+      family: {members: [aunt, mother, older, younger]}
+    households:
+      home: {members: [aunt, mother, older, younger], state_code: ME}
+  output:
+    # The three-person maximum: 9 x 917 + 3 x 943.
+    me_tanf: 11_082
+
+- name: Excluded aunt claims one of two children and the other names the mother
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 40, own_children_in_household: 0, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      mother: {age: 35, person_id: 21, own_children_in_household: 2}
+      older: {age: 8, parent_1_id: 21, parent_2_id: 99}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      aunt: {members: [aunt, younger]}
+      mother: {members: [mother, older]}
+    marital_units:
+      m_aunt: {members: [aunt]}
+      m_mother: {members: [mother]}
+      m_older: {members: [older]}
+      m_younger: {members: [younger]}
+    spm_units:
+      family: {members: [aunt, mother, older, younger]}
+    households:
+      home: {members: [aunt, mother, older, younger], state_code: ME}
+  output:
+    # One of the mother's two own children is left for the claimed child.
+    me_tanf: 11_082
+
+- name: Excluded aunt claims a mother and her child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 40, own_children_in_household: 0, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      mother: {age: 25, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      aunt: {members: [aunt, mother, child]}
+    marital_units:
+      m_aunt: {members: [aunt]}
+      m_mother: {members: [mother]}
+      m_child: {members: [child]}
+    spm_units:
+      family: {members: [aunt, mother, child]}
+    households:
+      home: {members: [aunt, mother, child], state_code: ME}
+  output:
+    # The two-person maximum for the year.
+    me_tanf: 8_289
+
+- name: Excluded aunt claims two children beside an adult who says nothing
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 40, own_children_in_household: 0, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      mother: {age: 35}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      aunt: {members: [aunt, older, younger]}
+      mother: {members: [mother]}
+    marital_units:
+      m_aunt: {members: [aunt]}
+      m_mother: {members: [mother]}
+      m_older: {members: [older]}
+      m_younger: {members: [younger]}
+    spm_units:
+      family: {members: [aunt, mother, older, younger]}
+    households:
+      home: {members: [aunt, mother, older, younger], state_code: ME}
+  output:
+    # The adult can be the mother, so no claim counts: 9 x 917 + 3 x 943.
+    me_tanf: 11_082
+
+- name: Excluded aunt claims a child beside somebody who is entered as a parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 40, is_parent: false, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      mother: {age: 35, is_parent: true}
+      child: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      aunt: {members: [aunt, child]}
+      mother: {members: [mother]}
+    marital_units:
+      m_aunt: {members: [aunt]}
+      m_mother: {members: [mother]}
+      m_child: {members: [child]}
+    spm_units:
+      family: {members: [aunt, mother, child]}
+    households:
+      home: {members: [aunt, mother, child], state_code: ME}
+  output:
+    # The two-person maximum for the year.
+    me_tanf: 8_289
+
+- name: Excluded aunt claims two children whose mother lives with two other adults
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 40, own_children_in_household: 0, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      mother: {age: 38, own_children_in_household: 2}
+      friend: {age: 22, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      lodger: {age: 19, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      aunt: {members: [aunt, older, younger]}
+      mother: {members: [mother]}
+      friend: {members: [friend]}
+      lodger: {members: [lodger]}
+    marital_units:
+      m_aunt: {members: [aunt]}
+      m_mother: {members: [mother]}
+      m_friend: {members: [friend]}
+      m_lodger: {members: [lodger]}
+      m_older: {members: [older]}
+      m_younger: {members: [younger]}
+    spm_units:
+      family: {members: [aunt, mother, friend, lodger, older, younger]}
+    households:
+      home: {members: [aunt, mother, friend, lodger, older, younger], state_code: ME}
+  output:
+    # The other adults don't take up the mother's count.
+    me_tanf: 11_082
+
+- name: Excluded aunt claims two children and no other adult is at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 40, is_parent: false, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      aunt: {members: [aunt, older, younger]}
+    marital_units:
+      m_aunt: {members: [aunt]}
+      m_older: {members: [older]}
+      m_younger: {members: [younger]}
+    spm_units:
+      family: {members: [aunt, older, younger]}
+    households:
+      home: {members: [aunt, older, younger], state_code: ME}
+  output:
+    # Half of the need standard counts: 9 x (495 - 213) + 3 x (509 - 220).
+    me_tanf: 3_405
