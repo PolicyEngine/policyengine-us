@@ -1,0 +1,1 @@
+Someone who turns 65 this year keeps SSI for the whole year if a payment was entered for any month of the previous year and no later entry of zero ended it. For someone turning 65 on December 15 with a payment entered for November 2025 and no other income, SSI in 2026 is $11,928 instead of $0.

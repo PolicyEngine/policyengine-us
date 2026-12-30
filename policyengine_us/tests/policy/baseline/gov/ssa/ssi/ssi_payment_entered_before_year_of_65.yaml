@@ -1,0 +1,220 @@
+- name: November SSI shows an existing claim before age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025-11: 967}
+  output:
+    # An existing claim pays 12 x $994 = $11,928.
+    ssi: 11_928.0000
+
+- name: Without prior SSI a December birthday first pays in January.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+  output:
+    # January 2027 is outside the year, 0 x $994 = $0.
+    ssi: 0.0000
+
+- name: December SSI shows an existing claim.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025-12: 967}
+  output:
+    # All 12 months pay, 12 x $994 = $11,928.
+    ssi: 11_928.0000
+
+- name: A prior annual SSI total counts through December.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025: 11_604}
+  output:
+    # $11,604 / 12 = $967 in December, then 12 x $994 = $11,928.
+    ssi: 11_928.0000
+
+- name: An explicit December zero ends the November claim.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025-11: 967, 2025-12: 0}
+  output:
+    # Age payments start in January 2027, 0 x $994 = $0.
+    ssi: 0.0000
+
+- name: January is the earliest payment in the prior year.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025-01: 967}
+  output:
+    # No later zero, 12 x $994 = $11,928.
+    ssi: 11_928.0000
+
+- name: A March payment restores receipt after a February zero.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025-01: 967, 2025-02: 0, 2025-03: 967}
+  output:
+    # The last entry shows receipt, 12 x $994 = $11,928.
+    ssi: 11_928.0000
+
+- name: One dollar of November SSI shows an existing claim.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025-11: 1}
+  output:
+    # Any positive payment counts, 12 x $994 = $11,928.
+    ssi: 11_928.0000
+
+- name: Zero November SSI alone gives no earlier claim.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025-11: 0}
+  output:
+    # Age payments start in January 2027, 0 x $994 = $0.
+    ssi: 0.0000
+
+- name: An existing claim pays both before and after a June birthday.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 6
+    social_security_birth_day: 15
+    ssi: {2025-11: 967}
+  output:
+    # January through June plus July through December, (6 + 6) x $994 = $11,928.
+    ssi: 11_928.0000
+
+- name: A pension reduces the continuing claim in every month.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025-11: 967}
+    taxable_pension_income: 6_000
+  output:
+    # $994 - ($6,000 / 12 - $20) = $514 monthly, 12 x $514 = $6,168.
+    ssi: 6_168.0000
+
+- name: A person turning 66 already meets the age test.
+  period: 2026
+  input:
+    age: 66
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025-11: 967}
+  output:
+    # Already 65 in January, 12 x $994 = $11,928.
+    ssi: 11_928.0000
+
+- name: Prior SSI alone does not establish disability at 64.
+  period: 2026
+  input:
+    age: 64
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025-11: 967}
+  output:
+    # No current qualifying status, 0 x $994 = $0.
+    ssi: 0.0000
+
+- name: A second household's December zero leaves the first claim intact.
+  period: 2026
+  input:
+    people:
+      paid:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 967}
+      zero:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-12: 0}
+    marital_units:
+      first: {members: [paid]}
+      second: {members: [zero]}
+    households:
+      first: {members: [paid]}
+      second: {members: [zero]}
+  output:
+    # Continuing claim 12 x $994 = $11,928, age claim 0 x $994 = $0.
+    ssi: [11_928.0000, 0.0000]
+
+- name: A first household's December zero leaves the second claim intact.
+  period: 2026
+  input:
+    people:
+      zero:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-12: 0}
+      paid:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 967}
+    marital_units:
+      first: {members: [zero]}
+      second: {members: [paid]}
+    households:
+      first: {members: [zero]}
+      second: {members: [paid]}
+  output:
+    # Age claim 0 x $994 = $0, continuing claim 12 x $994 = $11,928.
+    ssi: [0.0000, 11_928.0000]
+
+- name: Payment and receipt evidence apply only to their own households.
+  period: 2026
+  input:
+    people:
+      paid:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 967}
+      blank:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+      reported:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2025-12: true}
+    marital_units:
+      first: {members: [paid]}
+      second: {members: [blank]}
+      third: {members: [reported]}
+    households:
+      first: {members: [paid]}
+      second: {members: [blank]}
+      third: {members: [reported]}
+  output:
+    # Payment and receipt each give 12 x $994 = $11,928, blank gives 0 x $994 = $0.
+    ssi: [11_928.0000, 0.0000, 11_928.0000]

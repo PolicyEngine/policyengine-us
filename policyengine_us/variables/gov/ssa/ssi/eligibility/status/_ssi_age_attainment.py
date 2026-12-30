@@ -99,12 +99,17 @@ def ssi_age_attainment_month(person, period, parameters):
     )
     if np.any(tested):
         # Reported SSI before an age claim can be paid shows an older claim.
-        # So does SSI for the December before, also as a share of that year's total:
-        # only a January 1 birthday can explain it by age, and that one is paid all
-        # year anyway.
         december = year.first_month.offset(-1)
-        payment, _ = _entered_payment(person, december)
-        tested &= ~(_receipt_by(person, december) | (payment > 0))
+        # So does SSI for any month of the year before, also as a share of
+        # that year's total: only a January 1 birthday can explain December's
+        # by age, and that one is paid all year anyway. The person's own entry
+        # of zero for a later month ends it.
+        before = person.filled_array(False)
+        for month in december.this_year.get_subperiods(MONTH):
+            payment, _ = _entered_payment(person, month)
+            stopped = (payment == 0) & _entered_status(person, month, "ssi")
+            before = (payment > 0) | (before & np.logical_not(stopped))
+        tested &= ~(_receipt_by(person, december) | before)
         total, most, yearly = 0, 0, False
         for month in year.get_subperiods(MONTH):
             p = parameters(month).gov.ssa.ssi
