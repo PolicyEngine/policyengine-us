@@ -1,4 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.la.general_relief.eligibility.la_general_relief_spouse_case import (
+    SCHEDULE_START,
+)
+from policyengine_us.variables.gov.local.ca.la.general_relief.la_general_relief_gross_income import (
+    annual_income,
+    income_members,
+    dollars,
+)
+from policyengine_us.variables.gov.local.ca.la.general_relief.la_general_relief_net_income import (
+    annual_earnings,
+    withholding,
+    spouse_excess,
+)
 from policyengine_us.variables.gov.local.ca.la.general_relief.eligibility.net_income.la_general_relief_net_income_limit import (
     earnings_exemption,
 )
@@ -27,11 +40,35 @@ class la_general_relief_base_amount(Variable):
         phase_out_width = p.phase_out.max - p.phase_out.start
         reduction_percent = min_(excess_net_income / phase_out_width, 1)
         recipient = spm_unit("la_general_relief_recipient", period)
-        # LA only reduces the amount for recipients, not new registrants.
-        # County Code 2.102.100(A) and (I) count unearned income in full.
-        reduction = recipient * where(
+        if period.start.date < SCHEDULE_START:
+            reduction = recipient * where(
+                spouse_case,
+                max_(net_income - earnings_exemption(spm_unit, period, parameters), 0),
+                base_amount * reduction_percent,
+            )
+            return max_(base_amount - reduction, 0)
+        # GR 44-101 and County Code 2.102.100(A), (I) also apply at intake.
+        year = period.this_year
+        person = spm_unit.members
+        _, responsible = income_members(spm_unit, period)
+        assigned, _, _ = withholding(spm_unit, year, annual_earnings(person, year))
+        excess = spouse_excess(
+            spm_unit,
+            period,
+            parameters,
+            annual_income(person, year, parameters),
+            assigned,
+            responsible,
+        )
+        monthly = dollars(spm_unit("la_general_relief_net_income", year)) / 12
+        # GR 44-101: an unaided spouse's income above that spouse's own budget
+        # comes off in full. A recipient's own income follows the phase-out.
+        charge = min_(monthly, excess)
+        own_excess = max_(monthly - charge - p.phase_out.start, 0)
+        own_percent = min_(own_excess / phase_out_width, 1)
+        reduction = where(
             spouse_case,
-            max_(net_income - earnings_exemption(spm_unit, period, parameters), 0),
-            base_amount * reduction_percent,
+            max_(monthly - earnings_exemption(spm_unit, period, parameters), 0),
+            charge + recipient * base_amount * own_percent,
         )
         return max_(base_amount - reduction, 0)
