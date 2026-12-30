@@ -47,7 +47,9 @@ class is_qi_eligible(Variable):
         income_eligible = qi & ~qmb & ~slmb
 
         # QI excludes those eligible for other Medicaid coverage
-        medicaid_eligible = person("is_medicaid_eligible", period.this_year)
+        medicaid_eligible = person("is_medicaid_eligible", period.this_year) & ~person(
+            "pa_spouse_without_medicaid_as_couple", period
+        )
 
         return (
             part_a_entitled
