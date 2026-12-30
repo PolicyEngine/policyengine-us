@@ -15,13 +15,15 @@ class medicare_cost(Variable):
         "Medicare coverage. Every enrollee nets the same average Part D "
         "premium, including low-income subsidy enrollees and people whose "
         "drug coverage isn't Part D, so that term doesn't measure what a "
-        "given person pays."
+        "given person pays. A person who holds neither Part A nor Part B in "
+        "any month has no Medicare cost."
     )
     unit = USD
     definition_period = YEAR
     reference = (
         "https://www.cms.gov/about-cms/what-we-do/medicare",
         "https://www.cms.gov/oact/tr/2026#page=116",
+        "https://www.law.cornell.edu/uscode/text/42/1395i-2#a",
     )
     defined_for = "medicare_enrolled"
 
@@ -52,5 +54,11 @@ class medicare_cost(Variable):
             part_a_premium + part_b_premium + average_part_d_premium + part_d_irmaa
         )
 
+        # A senior without premium-free Part A who declines Part B can't buy
+        # Part A (42 U.S.C. 1395i-2(a)(2)), so holds neither part.
+        holds_medicare = person("medicare_part_b_enrolled", period) | (
+            add(person, period, ["medicare_part_a_enrolled"]) > 0
+        )
+
         # Net benefit = spending - premiums
-        return max_(per_capita_spending - total_premiums, 0)
+        return holds_medicare * max_(per_capita_spending - total_premiums, 0)

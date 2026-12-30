@@ -262,3 +262,29 @@
     pension_income: 50_000
   output:
     medicare_cost: 15_350.593225  # 17,751 - 2,220 - 180.406775
+
+# 28 quarters is below the 40 for premium-free Part A, and a senior who declines
+# Part B can't buy Part A (42 U.S.C. 1395i-2(a)(2)).
+- name: A senior who declines Part B and can't buy Part A has no Medicare cost.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    medicare_quarters_of_coverage: 28
+    medicare_part_b_enrolled: false
+    pension_income: 30_000
+    state_code: TX
+  output:
+    medicare_cost: 0
+
+- name: A senior who declines Part B but holds premium-free Part A has a Medicare cost.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    medicare_quarters_of_coverage: 40
+    medicare_part_b_enrolled: false
+    pension_income: 30_000
+    state_code: TX
+  output:
+    medicare_cost: 18_745.517095  # $18,983 - 0.8195 x $289.79 in Part D
