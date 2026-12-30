@@ -1,0 +1,44 @@
+description: North Carolina reads the state median income table from this many federal fiscal years before the one in effect for the month under the Subsidized Child Care Assistance program.
+
+# Each published SCCA Federal Poverty Level & State Median Income chart matches
+# 85% of the HHS LIHEAP state median income table rounded half-up to whole
+# monthly dollars across all 18 printed family sizes:
+# - July 1, 2021 through June 30, 2022: FFY 2021 table ($80,738 for four -> $5,719/mo)
+# - July 1, 2022 through June 30, 2023: FFY 2022 table ($84,549 for four -> $5,989/mo)
+# - July 1, 2023 through June 30, 2024: FFY 2023 table ($88,855 for four -> $6,294/mo)
+# - July 1, 2024 through June 30, 2025: FFY 2024 table ($95,852 for four -> $6,790/mo)
+# - July 1, 2025 through September 30, 2026 (SCCA DCDL 2025-#08): FFY 2026 table
+#   ($109,383 for four -> $7,748/mo), taken up three months before October 1, 2025
+# - October 1, 2026 onward (SCCA DCDL 2026-#10): FFY 2027 table ($113,006 for four
+#   -> $8,005/mo), aligned with the October 1 federal fiscal year.
+# No earlier charts survive on the NCDHHS portal, so months before October 2021
+# read the table in effect for the month.
+values:
+  2013-10-01: 0
+  2021-10-01: 1
+  2022-07-01: 0
+  2022-10-01: 1
+  2023-07-01: 0
+  2023-10-01: 1
+  2024-07-01: 0
+  2024-10-01: 1
+  2025-07-01: -1
+  2025-10-01: 0
+
+metadata:
+  unit: year
+  period: month
+  label: North Carolina SCCA state median income table year lag
+  reference:
+    - title: North Carolina SCCA Federal Poverty Level & State Median Income Chart (Effective July 1, 2021)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/2021-fpl-smi-chart-attachment.pdf#page=1
+    - title: North Carolina SCCA Federal Poverty Level & State Median Income Chart (Effective July 1, 2022)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/2022-smi-fpl-chart-attachment.pdf#page=1
+    - title: North Carolina SCCA Federal Poverty Level & State Median Income Chart (Effective July 1, 2023)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/2023-smi-fpl-chart-attachment.pdf#page=1
+    - title: North Carolina SCCA DCDL 2024-#05 — Federal Poverty Level & State Median Income Chart (Effective July 1, 2024)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/2024-SMI-FPL-Chart-Attachment.pdf#page=1
+    - title: North Carolina SCCA DCDL 2025-#08 — Federal Poverty Level & State Median Income Chart (Effective July 1, 2025)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/2025-SMI-FPL-Chart-Attachment.pdf#page=1
+    - title: North Carolina SCCA DCDL 2026-#10 — Federal Poverty Level & State Median Income Chart (Effective October 1, 2026)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/DCDL-2026-10-SMI-FPL-Chart-DCDL-Attachment.pdf#page=1

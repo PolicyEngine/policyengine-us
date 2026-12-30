@@ -1,0 +1,70 @@
+- name: Four-person family follows July 1 SCCA chart transitions from 2021 through October 2026.
+  period: 2021-07
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent1: {age: {2021: 32, 2022: 33, 2023: 34, 2024: 35, 2025: 36, 2026: 37}}
+      parent2: {age: {2021: 32, 2022: 33, 2023: 34, 2024: 35, 2025: 36, 2026: 37}}
+      child1: {age: {2021: 1, 2022: 2, 2023: 3, 2024: 4, 2025: 5, 2026: 6}}
+      child2: {age: {2021: 4, 2022: 5, 2023: 6, 2024: 7, 2025: 8, 2026: 9}}
+    spm_units:
+      family:
+        members: [parent1, parent2, child1, child2]
+    households:
+      home:
+        members: [parent1, parent2, child1, child2]
+        state_code: {2021: NC, 2022: NC, 2023: NC, 2024: NC, 2025: NC, 2026: NC}
+  output:
+    nc_scca_smi:
+      # July 2021 through June 2022 uses the July 1, 2021 chart (FFY 2021 SMI = $80,738 / 12 = $6,728.17).
+      2021-07: 6_728.17
+      2021-10: 6_728.17
+      # July 2022 through June 2023 uses the July 1, 2022 chart (FFY 2022 SMI = $84,549 / 12 = $7,045.75).
+      2022-07: 7_045.75
+      2022-10: 7_045.75
+      # July 2023 through June 2024 uses the July 1, 2023 chart (FFY 2023 SMI = $88,855 / 12 = $7,404.58).
+      2023-07: 7_404.58
+      2024-06: 7_404.58
+      # July 2024 through June 2025 uses the July 1, 2024 chart (FFY 2024 SMI = $95,852 / 12 = $7,987.67).
+      2024-07: 7_987.67
+      2025-06: 7_987.67
+      # July 2025 through September 2026 uses SCCA DCDL 2025-#08 (FFY 2026 SMI = $109,383 / 12 = $9,115.25).
+      2025-07: 9_115.25
+      2026-09: 9_115.25
+      # October 2026 onward uses SCCA DCDL 2026-#10 (FFY 2027 SMI = $113,006 / 12 = $9,417.17).
+      2026-10: 9_417.17
+
+- name: Size adjustments match 45 CFR 96.85(b) and non-NC households return $0 in October 2026.
+  period: 2026-10
+  absolute_error_margin: 0.02
+  input:
+    people:
+      p1: {age: {2026: 30}}
+      p2a: {age: {2026: 30}}
+      p2b: {age: {2026: 4}}
+      p7a: {age: {2026: 35}}
+      p7b: {age: {2026: 35}}
+      p7c: {age: {2026: 10}}
+      p7d: {age: {2026: 8}}
+      p7e: {age: {2026: 6}}
+      p7f: {age: {2026: 4}}
+      p7g: {age: {2026: 2}}
+      ca_p: {age: {2026: 30}}
+      ca_c: {age: {2026: 4}}
+    spm_units:
+      size_1: {members: [p1]}
+      size_2: {members: [p2a, p2b]}
+      size_7: {members: [p7a, p7b, p7c, p7d, p7e, p7f, p7g]}
+      ca_unit: {members: [ca_p, ca_c]}
+    households:
+      h1: {members: [p1], state_code: {2026: NC}}
+      h2: {members: [p2a, p2b], state_code: {2026: NC}}
+      h7: {members: [p7a, p7b, p7c, p7d, p7e, p7f, p7g], state_code: {2026: NC}}
+      h_ca: {members: [ca_p, ca_c], state_code: {2026: CA}}
+  output:
+    # 2026-10 4-person SMI = $113,006/yr:
+    # size 1 (52%): $58,763.12 / 12 = $4,896.93 (85% = $4,162)
+    # size 2 (68%): $76,844.08 / 12 = $6,403.67 (85% = $5,443)
+    # size 7 (135%): $152,558.10 / 12 = $12,713.18 (85% = $10,806)
+    # CA household is masked to 0 by defined_for = StateCode.NC.
+    nc_scca_smi: [4_896.93, 6_403.67, 12_713.18, 0]
