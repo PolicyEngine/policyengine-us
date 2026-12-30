@@ -9,21 +9,30 @@ def unearned_income_without_support(person, period):
     )
 
 
+def yearly_cents(amount):
+    """Twelve times a monthly amount, in whole cents.
+
+    This recovers the cents that float32 loses, whether somebody entered the
+    month or the engine divided a yearly entry by twelve.
+    """
+    return np.rint(amount.astype(np.float64) * MONTHS_IN_YEAR * 100)
+
+
 def exempt_interest(person, period):
     # Interest from sources other than a trust doesn't count.
     interest = person("interest_income", period.this_year).astype(np.float64)
-    cap = max_(interest, 0) / MONTHS_IN_YEAR
-    kept = np.clip(person("sd_tanf_non_trust_interest", period), 0, cap)
+    cap = max_(np.rint(interest * 100), 0)
+    kept = np.clip(yearly_cents(person("sd_tanf_non_trust_interest", period)), 0, cap)
     # Interest income is spread evenly over the year. Allocate only the
     # excess over each monthly cap, in proportion to unused capacity.
     excess = np.zeros_like(cap)
     room = np.zeros_like(cap)
     for month in period.this_year.get_subperiods(MONTH):
-        entry = max_(person("sd_tanf_non_trust_interest", month), 0)
+        entry = max_(yearly_cents(person("sd_tanf_non_trust_interest", month)), 0)
         excess += max_(entry - cap, 0)
         room += max_(cap - entry, 0)
     share = np.divide(excess, room, out=np.zeros_like(cap), where=room > 0)
-    return kept + (cap - kept) * min_(share, 1)
+    return (kept + (cap - kept) * min_(share, 1)) / (MONTHS_IN_YEAR * 100)
 
 
 def income_of_members_and_parents(spm_unit, period, income):

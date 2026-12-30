@@ -621,9 +621,22 @@ RULED_READS = {
     "sd_ssp_care": {"ssi"},
     "sd_ssp_independent": {"ssi"},
     # South Dakota's grant is a payment standard less countable income. Child
-    # support and trust interest come off that income, and ssi only shows who
-    # gets SSI. The grant adds none of them.
-    "sd_tanf": {"child_support_received", "interest_income", "ssi"},
+    # support and interest that isn't from a trust come off that income, and
+    # ssi only shows who gets SSI. The helper that asks whether somebody entered
+    # a month names the pre-response inputs. The grant adds none of them.
+    "sd_tanf": {
+        "child_support_received",
+        "employment_income",
+        "employment_income_before_lsr",
+        "interest_income",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "ssi",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
     # The allotment before eligibility, less its federal part, is the state
     # supplement, which the formula takes out of the normal allotment.
     "snap_emergency_allotment": {

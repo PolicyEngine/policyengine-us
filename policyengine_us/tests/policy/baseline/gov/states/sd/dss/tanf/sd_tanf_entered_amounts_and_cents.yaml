@@ -1,0 +1,224 @@
+# What somebody enters for a month, and cents beside the $10 minimum
+# (ARSD 67:10:05:02).
+- name: Interest spread over later months keeps its fractions of a cent
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, employment_income_before_lsr: 9_360.72, taxable_interest_income: 24, sd_tanf_non_trust_interest: {2026-01: 2.16, 2026-02: 2.40}}
+      child0: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 90}
+      parent1: {age: 35, person_id: 3, employment_income_before_lsr: 9_360.84, taxable_interest_income: 24, sd_tanf_non_trust_interest: {2026-01: 2.16, 2026-02: 2.40}}
+      child1: {age: 8, person_id: 4, parent_1_id: 3, parent_2_id: 91}
+      parent2: {age: 35, person_id: 5, employment_income_before_lsr: 9_360.96, taxable_interest_income: 24, sd_tanf_non_trust_interest: {2026-01: 2.16, 2026-02: 2.40}}
+      child2: {age: 8, person_id: 6, parent_1_id: 5, parent_2_id: 92}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+    spm_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+    households:
+      family0: {members: [parent0, child0], state_code: SD}
+      family1: {members: [parent1, child1], state_code: SD}
+      family2: {members: [parent2, child2], state_code: SD}
+  output:
+    # Interest is $2 a month. January's $2.16 and February's $2.40 leave $0.56 for the
+    # other ten months, $0.056 each. Wages of $780.06, $780.07 and $780.08 less $90,
+    # x 80%, are $552.048, $552.056 and $552.064. From March $1.944 of interest counts:
+    # $553.992, $554 and $554.008. $564 less these is $10.008, $10 and $9.992.
+    # 2 x $11 + 4 x $10 + 6 x $47 = $344. The last gets 2 x $11 + 4 x $0 + 6 x $46 = $298.
+    sd_tanf: {2026-02: [11, 11, 11], 2026-03: [10, 10, 0], 2026-07: [47, 47, 46], 2026: [344, 344, 298]}
+
+- name: Interest entered for the year stays exempt to the cent
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, taxable_interest_income: 100, sd_tanf_non_trust_interest: 100}
+      child0: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 90}
+      parent1: {age: 35, person_id: 3, taxable_interest_income: 100, sd_tanf_non_trust_interest: 88}
+      child1: {age: 8, person_id: 4, parent_1_id: 3, parent_2_id: 91}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+    spm_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+    households:
+      family0: {members: [parent0, child0], state_code: SD}
+      family1: {members: [parent1, child1], state_code: SD}
+  output:
+    # $100 / 12 a month is exempt in full, 6 x ($564 + $601) = $6,990. With $12 a year from
+    # a trust, $1 a month counts: 6 x ($563 + $600) = $6,978.
+    sd_tanf: [6_990, 6_978]
+
+- name: Wages entered as a yearly total of the monthly variable keep their cents
+  period: 2024
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, tanf_gross_earned_income: 10_335}
+      child0: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 90}
+      parent1: {age: 35, person_id: 3, tanf_gross_earned_income: 10_335.01}
+      child1: {age: 8, person_id: 4, parent_1_id: 3, parent_2_id: 91}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+    spm_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+    households:
+      family0: {members: [parent0, child0], state_code: SD}
+      family1: {members: [parent1, child1], state_code: SD}
+  output:
+    # $627 - ($10,335 / 12 - $90) x 80% = $10, 12 x $10 = $120. With one cent more
+    # $9.9993 is left, less than $10.
+    sd_tanf: [120, 0]
+
+- name: An entry of countable earnings counts for its own family alone
+  period: 2024-01
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, employment_income_before_lsr: 5_100}
+      child0: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 90}
+      parent1: {age: 35, person_id: 3}
+      child1: {age: 8, person_id: 4, parent_1_id: 3, parent_2_id: 91}
+      parent2: {age: 35, person_id: 5}
+      child2: {age: 8, person_id: 6, parent_1_id: 5, parent_2_id: 92}
+      parent3: {age: 35, person_id: 7}
+      child3: {age: 8, person_id: 8, parent_1_id: 7, parent_2_id: 93}
+      parent4: {age: 35, person_id: 9, employment_income_before_lsr: 5_100}
+      child4: {age: 8, person_id: 10, parent_1_id: 9, parent_2_id: 94}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [parent3, child3]}
+      family4: {members: [parent4, child4]}
+    spm_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1], sd_tanf_countable_earned_income: {2024-01: 617}}
+      family2: {members: [parent2, child2], sd_tanf_countable_earned_income: {2024-01: 617.01}}
+      family3: {members: [parent3, child3], sd_tanf_countable_earned_income: {2024-01: 627}}
+      family4: {members: [parent4, child4]}
+    households:
+      family0: {members: [parent0, child0], state_code: SD}
+      family1: {members: [parent1, child1], state_code: SD}
+      family2: {members: [parent2, child2], state_code: SD}
+      family3: {members: [parent3, child3], state_code: SD}
+      family4: {members: [parent4, child4], state_code: SD}
+  output:
+    # $627 less the entered $617, $617.01 and $627 is $10, $9.99 and $0. The first and
+    # last family enter only yearly wages: $627 - ($5,100 / 12 - $90) x 80% = $359.
+    sd_tanf: [359, 10, 0, 0, 359]
+
+- name: An entry of a person's countable earnings counts for its own family alone
+  period: 2024-01
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, employment_income_before_lsr: 5_100}
+      child0: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 90}
+      parent1: {age: 35, person_id: 3, sd_tanf_countable_earned_income_person: {2024-01: 617}}
+      child1: {age: 8, person_id: 4, parent_1_id: 3, parent_2_id: 91}
+      parent2: {age: 35, person_id: 5, sd_tanf_countable_earned_income_person: {2024-01: 617.01}}
+      child2: {age: 8, person_id: 6, parent_1_id: 5, parent_2_id: 92}
+      parent3: {age: 35, person_id: 7, sd_tanf_countable_earned_income_person: {2024-01: 627}}
+      child3: {age: 8, person_id: 8, parent_1_id: 7, parent_2_id: 93}
+      parent4: {age: 35, person_id: 9, employment_income_before_lsr: 5_100}
+      child4: {age: 8, person_id: 10, parent_1_id: 9, parent_2_id: 94}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [parent3, child3]}
+      family4: {members: [parent4, child4]}
+    spm_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [parent3, child3]}
+      family4: {members: [parent4, child4]}
+    households:
+      family0: {members: [parent0, child0], state_code: SD}
+      family1: {members: [parent1, child1], state_code: SD}
+      family2: {members: [parent2, child2], state_code: SD}
+      family3: {members: [parent3, child3], state_code: SD}
+      family4: {members: [parent4, child4], state_code: SD}
+  output:
+    # $627 less the entered $617, $617.01 and $627 is $10, $9.99 and $0. The first and
+    # last family enter only yearly wages: $627 - ($5,100 / 12 - $90) x 80% = $359.
+    sd_tanf: [359, 10, 0, 0, 359]
+
+- name: An entry of countable unearned income counts for its own family alone
+  period: 2024-01
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, employment_income_before_lsr: 5_100}
+      child0: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 90}
+      parent1: {age: 35, person_id: 3}
+      child1: {age: 8, person_id: 4, parent_1_id: 3, parent_2_id: 91}
+      parent2: {age: 35, person_id: 5}
+      child2: {age: 8, person_id: 6, parent_1_id: 5, parent_2_id: 92}
+      parent3: {age: 35, person_id: 7}
+      child3: {age: 8, person_id: 8, parent_1_id: 7, parent_2_id: 93}
+      parent4: {age: 35, person_id: 9, employment_income_before_lsr: 5_100}
+      child4: {age: 8, person_id: 10, parent_1_id: 9, parent_2_id: 94}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [parent3, child3]}
+      family4: {members: [parent4, child4]}
+    spm_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1], sd_tanf_countable_unearned_income: {2024-01: 617}}
+      family2: {members: [parent2, child2], sd_tanf_countable_unearned_income: {2024-01: 617.01}}
+      family3: {members: [parent3, child3], sd_tanf_countable_unearned_income: {2024-01: 627}}
+      family4: {members: [parent4, child4]}
+    households:
+      family0: {members: [parent0, child0], state_code: SD}
+      family1: {members: [parent1, child1], state_code: SD}
+      family2: {members: [parent2, child2], state_code: SD}
+      family3: {members: [parent3, child3], state_code: SD}
+      family4: {members: [parent4, child4], state_code: SD}
+  output:
+    # $627 less the entered $617, $617.01 and $627 is $10, $9.99 and $0. The first and
+    # last family enter only yearly wages: $627 - ($5,100 / 12 - $90) x 80% = $359.
+    sd_tanf: [359, 10, 0, 0, 359]
+
+- name: A month entered as $0 counts as $0 and leaves other families alone
+  period: 2024
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, employment_income_before_lsr: 5_100}
+      child0: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 90}
+      parent1: {age: 35, person_id: 3, employment_income_before_lsr: 9_000, tanf_gross_earned_income: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 1500, 2024-08: 1500, 2024-09: 1500, 2024-10: 1500, 2024-11: 1500, 2024-12: 1500}}
+      child1: {age: 8, person_id: 4, parent_1_id: 3, parent_2_id: 91}
+      parent2: {age: 35, person_id: 5}
+      child2: {age: 8, person_id: 6, parent_1_id: 5, parent_2_id: 92, survivor_benefits: 9_000, tanf_gross_unearned_income: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 1500, 2024-08: 1500, 2024-09: 1500, 2024-10: 1500, 2024-11: 1500, 2024-12: 1500}}
+      parent3: {age: 35, person_id: 7, employment_income_before_lsr: 9_000}
+      child3: {age: 8, person_id: 8, parent_1_id: 7, parent_2_id: 93}
+      parent4: {age: 35, person_id: 9, employment_income_before_lsr: 5_100}
+      child4: {age: 8, person_id: 10, parent_1_id: 9, parent_2_id: 94}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [parent3, child3]}
+      family4: {members: [parent4, child4]}
+    spm_units:
+      family0: {members: [parent0, child0]}
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [parent3, child3], sd_tanf_countable_income: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 1128, 2024-08: 1128, 2024-09: 1128, 2024-10: 1128, 2024-11: 1128, 2024-12: 1128}}
+      family4: {members: [parent4, child4]}
+    households:
+      family0: {members: [parent0, child0], state_code: SD}
+      family1: {members: [parent1, child1], state_code: SD}
+      family2: {members: [parent2, child2], state_code: SD}
+      family3: {members: [parent3, child3], state_code: SD}
+      family4: {members: [parent4, child4], state_code: SD}
+  output:
+    # $9,000 from July to December is $1,500 a month. January to June 6 x $627 = $3,762.
+    # From July ($1,500 - $90) x 80% = $1,128 of wages, or $1,500 of benefits, leaves $0.
+    # The first and last family have $5,100 of wages all year: 12 x $359 = $4,308.
+    sd_tanf: {2024-06: [359, 627, 627, 627, 359], 2024-07: [359, 0, 0, 0, 359], 2024: [4_308, 3_762, 3_762, 3_762, 4_308]}
