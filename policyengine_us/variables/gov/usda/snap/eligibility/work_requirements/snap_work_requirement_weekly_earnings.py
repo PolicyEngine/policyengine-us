@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def weeks_averaged(person, year, parameters):
+    """The weeks that a year's earnings are divided by."""
+    if parameters(year).gov.simulation.snap_work_tests_average_over_year:
+        return WEEKS_IN_YEAR
+    weeks = person("weeks_worked", year)
+    return where(weeks > 0, min_(weeks, WEEKS_IN_YEAR), WEEKS_IN_YEAR)
+
+
 class snap_work_requirement_weekly_earnings(Variable):
     value_type = float
     entity = Person
@@ -27,7 +35,8 @@ class snap_work_requirement_weekly_earnings(Variable):
         "Known limitation: under annual averaging, a part-year worker whose "
         "annual earnings reach the federal minimum wage x 30 hours x 52 "
         "weeks ($11,310 at $7.25 an hour) is exempt in every month of the "
-        "year."
+        "year. For farm profit, is_snap_work_registration_exempt_employed puts "
+        "the month's own amount in place of this average."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t7/s2015/#d-2",
@@ -45,8 +54,4 @@ class snap_work_requirement_weekly_earnings(Variable):
         # farm profit stored in single precision don't put a person who earns the
         # threshold exactly a hair below it.
         earnings = np.round(sum(source.astype(np.float64) for source in sources), 2)
-        if parameters(period).gov.simulation.snap_work_tests_average_over_year:
-            return earnings / WEEKS_IN_YEAR
-        weeks = person("weeks_worked", period)
-        weeks_divisor = where(weeks > 0, min_(weeks, WEEKS_IN_YEAR), WEEKS_IN_YEAR)
-        return earnings / weeks_divisor
+        return earnings / weeks_averaged(person, period, parameters)

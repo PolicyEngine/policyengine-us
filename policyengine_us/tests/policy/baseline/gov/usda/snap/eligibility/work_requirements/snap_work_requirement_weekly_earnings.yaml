@@ -290,3 +290,134 @@
         members: [farmer, partner]
   output:
     snap_work_requirement_weekly_earnings: [100, 230.77, 0]
+
+- name: Case 24, a farm that starts in July exempts the farmer from July.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 26
+        snap_abawd_countable_months_used: 0
+        farm_operations_income: 12_000
+        snap_farm_operations_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 2_000, 2026-08: 2_000, 2026-09: 2_000, 2026-10: 2_000, 2026-11: 2_000, 2026-12: 2_000}
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -1_200
+        snap_farm_operations_income: {2026-01: -100, 2026-02: -100, 2026-03: -100, 2026-04: -100, 2026-05: -100, 2026-06: -100, 2026-07: -100, 2026-08: -100, 2026-09: -100, 2026-10: -100, 2026-11: -100, 2026-12: -100}
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # 0 before July, then 2,000 x 12 / 52 = 461.54, above 217.50.
+      2026-04: [false, true]
+      2026-06: [false, true]
+      2026-07: [true, true]
+    snap:
+      # The farmer's three months without work are used up, so the partner is alone:
+      # no income, the 298 maximum for one person.
+      2026-04: 298
+      # 2,000 - 100 = 1,900. 1,900 - 380 - 209 = 1,311 of net income.
+      # 30% of 1,311 is 393.30, rounded up to 394; 546 - 394 = 152.
+      2026-07: 152
+
+- name: Case 25, a month's farm profit at the threshold exactly.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 38
+        weekly_hours_worked_before_lsr: 10
+        snap_farm_operations_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 942.50, 2026-08: 942.50, 2026-09: 942.50, 2026-10: 942.50, 2026-11: 942.50, 2026-12: 942.50}
+    spm_units:
+      home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      2026-06: false
+      # 942.50 x 12 / 52 = 217.50 = 7.25 x 30
+      2026-07: true
+
+- name: Case 26, a month's farm profit one cent below the threshold.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 38
+        weekly_hours_worked_before_lsr: 10
+        snap_farm_operations_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 942.49, 2026-08: 942.49, 2026-09: 942.49, 2026-10: 942.49, 2026-11: 942.49, 2026-12: 942.49}
+    spm_units:
+      home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # 942.49 x 12 / 52 = 217.4977
+      2026-07: false
+
+- name: Case 27, a farm that starts in July with earnings per week worked.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.snap_work_tests_average_over_year: false
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 26
+        snap_farm_operations_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 2_000, 2026-08: 2_000, 2026-09: 2_000, 2026-10: 2_000, 2026-11: 2_000, 2026-12: 2_000}
+    spm_units:
+      home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # (12,000 - 12,000 + 0) / 26 = 0, then (12,000 - 12,000 + 24,000) / 26 = 923.08
+      2026-06: false
+      2026-07: true
+
+- name: Case 28, a farm couple in the year in which SNAP's pupil rule starts.
+  period: 1996
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        farm_operations_income: 12_000
+      partner:
+        age: 44
+        farm_operations_income: -1_200
+    spm_units:
+      home:
+        members: [farmer, partner]
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # 12,000 / 52 = 230.77
+    snap_work_requirement_weekly_earnings: [230.77, 0]
