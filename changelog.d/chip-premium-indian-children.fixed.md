@@ -1,1 +1,1 @@
-American Indian and Alaska Native children owe no CHIP premium in Alabama, Connecticut, Florida, Idaho, Illinois, Indiana, Kansas, Louisiana, Massachusetts, Missouri and Wisconsin.
+Children entered as American Indian or Alaska Native with `is_american_indian_or_alaska_native_for_chip` owe no CHIP premium in Alabama, Connecticut, Florida, Idaho, Illinois, Indiana, Kansas, Louisiana, Massachusetts, Missouri and Wisconsin.
