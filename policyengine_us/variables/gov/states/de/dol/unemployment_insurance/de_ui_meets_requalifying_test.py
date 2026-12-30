@@ -22,7 +22,7 @@ class de_ui_meets_requalifying_test(Variable):
     any kind since it began, which de_ui_monetarily_eligible checks.
 
     A claimant who meets the test keeps all the base-period wages. One who
-    falls short loses those paid after the earlier base period and before the
+    falls short loses any paid after the earlier base period and before the
     day the earlier claim was filed, and the claim rests on the wages left.
     de_ui says what to enter.
     """

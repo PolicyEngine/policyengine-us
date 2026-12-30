@@ -13,10 +13,11 @@ class de_ui_monetarily_eligible(Variable):
     short of that by no more than $180 (19 Del. C. § 3315(6)a.). A shortfall
     within the $180 lowers the weekly benefit (de_ui_weekly_benefit_amount).
 
-    A claimant who falls short of de_ui_meets_requalifying_test loses some
-    wages (§ 3315(6)b.). The tests then use the wages left, entered in the
-    three inputs whose names end in "after_removal", and the weekly benefit
-    amount they give.
+    A claimant who falls short of de_ui_meets_requalifying_test loses any wages
+    paid after the earlier base period and before the earlier filing
+    (§ 3315(6)b.). The tests then use the wages left, entered in the three
+    inputs whose names end in "after_removal", and the weekly benefit amount
+    they give.
 
     A claimant who was paid in the earlier benefit year must also have pay for
     some work since that year began: a cent or more in either
@@ -49,8 +50,9 @@ class de_ui_monetarily_eligible(Variable):
     the amounts, the further off they can be.
 
     These are input-consistency checks, not statutory tests. They do not catch
-    every record that could not happen, and they know no dates. Two records can
-    pass although the dates of the claims would not let those wages be lost.
+    every record that could not happen. The comparison takes the full record as
+    possible and does not show that it is. The checks know no dates: two records
+    can pass although the dates of the claims would not let those wages be lost.
     """
 
     value_type = bool

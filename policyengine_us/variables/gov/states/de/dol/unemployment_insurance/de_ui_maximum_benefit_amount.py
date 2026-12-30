@@ -7,10 +7,10 @@ class de_ui_maximum_benefit_amount(Variable):
     amount or, if less, 50% of base-period wages, with any fraction of a dollar
     dropped (19 Del. C. § 3313(o)).
 
-    A claimant who falls short of de_ui_meets_requalifying_test loses some
-    wages (§ 3315(6)b.), so that claim uses
-    de_ui_base_period_wages_after_removal and the weekly benefit amount those
-    wages give.
+    A claimant who falls short of de_ui_meets_requalifying_test loses any wages
+    paid after the earlier base period and before the earlier filing
+    (§ 3315(6)b.), so that claim uses de_ui_base_period_wages_after_removal and
+    the weekly benefit amount those wages give.
     """
 
     value_type = float

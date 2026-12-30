@@ -8489,3 +8489,764 @@
     de_ui_weekly_payable: [450, 0, 0]
     de_ui_maximum_benefit_amount: [11_700, 0, 0]
     de_ui: [4_500, 0, 0]
+
+- name: Case 58, 2015's waiting week with weekly earnings.
+  period: 2015
+  input:
+    people:
+      person1:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_800
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 4_000
+        de_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person2:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_800
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 4_000
+        de_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person3:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_800
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 4_000
+        de_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person4:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_799.99
+        de_ui_high_quarter_wages_after_removal: 2_999.99
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 3_999.99
+        de_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+      person5:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_799.99
+        de_ui_high_quarter_wages_after_removal: 2_999.99
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 3_999.99
+        de_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+      person6:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_799.99
+        de_ui_high_quarter_wages_after_removal: 2_999.99
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 3_999.99
+        de_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+      person7:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_800
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 4_000
+        de_ui_gross_weekly_earnings: 190
+        weeks_unemployed: 31
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person8:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_800
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 4_000
+        de_ui_gross_weekly_earnings: 190
+        weeks_unemployed: 31
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person9:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_800
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 4_000
+        de_ui_gross_weekly_earnings: 190
+        weeks_unemployed: 31
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      person10:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_799.99
+        de_ui_high_quarter_wages_after_removal: 2_999.99
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 3_999.99
+        de_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 30
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+      person11:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_799.99
+        de_ui_high_quarter_wages_after_removal: 2_999.99
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 3_999.99
+        de_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 30
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+      person12:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_799.99
+        de_ui_high_quarter_wages_after_removal: 2_999.99
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 3_999.99
+        de_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 30
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_999.99
+      person13:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_800
+        de_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+      person14:
+        de_ui_high_quarter_wages: 10_000
+        de_ui_second_high_quarter_wages: 3_800
+        de_ui_base_period_wages: 16_800
+        de_ui_gross_weekly_earnings: 190
+        weeks_unemployed: 31
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+        state_code: DE
+  output:
+    # The claimants of Case 32, with a separate weekly job that began after the new
+    # filing. The waiting week costs a week at the reduced payment, not a full weekly
+    # amount. Persons 1 to 3 earn $200 a week: 300 - (200 - 150) = 250, and 9 x 250 =
+    # 2,250. Persons 4 to 6 earn $60: 86 - (60 - 43) = 69, and 9 x 69 = 621. Taking a
+    # full 300 or 86 off 10 weeks would give 2,200 and 604. Persons 7 to 9 earn $190 and
+    # claim 31 weeks: 300 - (190 - 150) = 260, and 30 x 260 = 7,800 = 26 x 300. Persons
+    # 10 to 12 claim 30 weeks: 29 x 69 = 2,001, held to 1,999. A full week taken off
+    # would leave less than the maximum in both. The last two have no earlier year.
+    de_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - false
+      - false
+      - false
+      - true
+      - true
+      - true
+      - false
+      - false
+      - false
+      - true
+      - true
+    de_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    de_ui_weekly_benefit_amount_with_all_wages:
+      - 300
+      - 300
+      - 300
+      - 300
+      - 300
+      - 300
+      - 300
+      - 300
+      - 300
+      - 300
+      - 300
+      - 300
+      - 300
+      - 300
+    de_ui_weekly_benefit_amount:
+      - 300
+      - 300
+      - 300
+      - 86
+      - 86
+      - 86
+      - 300
+      - 300
+      - 300
+      - 86
+      - 86
+      - 86
+      - 300
+      - 300
+    de_ui_weekly_payable:
+      - 250
+      - 250
+      - 250
+      - 69
+      - 69
+      - 69
+      - 260
+      - 260
+      - 260
+      - 69
+      - 69
+      - 69
+      - 250
+      - 260
+    de_ui_maximum_benefit_amount:
+      - 7_800
+      - 7_800
+      - 7_800
+      - 1_999
+      - 1_999
+      - 1_999
+      - 7_800
+      - 7_800
+      - 7_800
+      - 1_999
+      - 1_999
+      - 1_999
+      - 7_800
+      - 7_800
+    de_ui:
+      - 2_250
+      - 2_250
+      - 2_250
+      - 621
+      - 621
+      - 621
+      - 7_800
+      - 7_800
+      - 7_800
+      - 1_999
+      - 1_999
+      - 1_999
+      - 2_250
+      - 7_800
+
+- name: Case 59, an earlier weekly benefit amount does not change a week with earnings.
+  period: 2026
+  input:
+    people:
+      person1:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        de_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 34
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_130
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+      person2:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        de_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 34
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_130
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+      person3:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        de_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 34
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_130
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+      person4:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        de_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 34
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_130
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+      person5:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        de_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 34
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_130
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+      person6:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        de_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 34
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_130
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+      person7:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 3_000
+        de_ui_base_period_wages: 19_400
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 2_500
+        de_ui_base_period_wages_after_removal: 6_400
+        de_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 40
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+      person8:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 3_000
+        de_ui_base_period_wages: 19_400
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 2_500
+        de_ui_base_period_wages_after_removal: 6_400
+        de_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 40
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+      person9:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 3_000
+        de_ui_base_period_wages: 19_400
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 2_500
+        de_ui_base_period_wages_after_removal: 6_400
+        de_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 40
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+        unemployment_insurance_prior_weekly_benefit_amount: 60
+      person10:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 3_000
+        de_ui_base_period_wages: 19_400
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 2_500
+        de_ui_base_period_wages_after_removal: 6_400
+        de_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 40
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+      person11:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 3_000
+        de_ui_base_period_wages: 19_400
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 2_500
+        de_ui_base_period_wages_after_removal: 6_400
+        de_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 40
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+      person12:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 3_000
+        de_ui_base_period_wages: 19_400
+        de_ui_high_quarter_wages_after_removal: 3_000
+        de_ui_second_high_quarter_wages_after_removal: 2_500
+        de_ui_base_period_wages_after_removal: 6_400
+        de_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 40
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_400
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+      person13:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        de_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 34
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_130
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+      person14:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        de_ui_gross_weekly_earnings: 300
+        weeks_unemployed: 34
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_130
+        unemployment_insurance_prior_weekly_benefit_amount: 450
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+        state_code: DE
+  output:
+    # Case 3, then the last claimants of Case 14, with a separate weekly job that began
+    # after the new filing. 413 - (300 - 206.50) = 319.50, so 319. 34 x 319 = 10,846,
+    # held to 26 x 413 = 10,738. 119 - (100 - 59.50) = 78.50, so 78. 40 x 78 = 3,120,
+    # held to 26 x 119 = 3,094. The earlier amounts are ones that Delaware could have
+    # paid: 2,760 / 46 = 60, 9,200 / 46 = 200, and $20,700 or more gives 450. Half of
+    # them is not the part of the earnings that costs nothing, one and a half times them
+    # does not end the payment, and 26 times them is not the maximum. The last two have
+    # no earlier year marked, so the history is ignored.
+    de_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - true
+      - true
+    de_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    de_ui_weekly_benefit_amount_with_all_wages:
+      - 413
+      - 413
+      - 413
+      - 413
+      - 413
+      - 413
+      - 347
+      - 347
+      - 347
+      - 347
+      - 347
+      - 347
+      - 413
+      - 413
+    de_ui_weekly_benefit_amount:
+      - 413
+      - 413
+      - 413
+      - 413
+      - 413
+      - 413
+      - 119
+      - 119
+      - 119
+      - 119
+      - 119
+      - 119
+      - 413
+      - 413
+    de_ui_weekly_payable:
+      - 319
+      - 319
+      - 319
+      - 319
+      - 319
+      - 319
+      - 78
+      - 78
+      - 78
+      - 78
+      - 78
+      - 78
+      - 319
+      - 319
+    de_ui_maximum_benefit_amount:
+      - 10_738
+      - 10_738
+      - 10_738
+      - 10_738
+      - 10_738
+      - 10_738
+      - 3_094
+      - 3_094
+      - 3_094
+      - 3_094
+      - 3_094
+      - 3_094
+      - 10_738
+      - 10_738
+    de_ui:
+      - 10_738
+      - 10_738
+      - 10_738
+      - 10_738
+      - 10_738
+      - 10_738
+      - 3_094
+      - 3_094
+      - 3_094
+      - 3_094
+      - 3_094
+      - 3_094
+      - 10_738
+      - 10_738
+
+- name: Case 60, a test of zero is not met.
+  period: 2026
+  input:
+    people:
+      person1:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        weeks_unemployed: 10
+        de_ui_weekly_benefit_amount_with_all_wages: 0
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person2:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        weeks_unemployed: 10
+        de_ui_weekly_benefit_amount_with_all_wages: 0
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person3:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        weeks_unemployed: 10
+        de_ui_weekly_benefit_amount_with_all_wages: 0
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      person4:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_000
+        de_ui_base_period_wages: 23_000
+        de_ui_high_quarter_wages_after_removal: 4_000
+        de_ui_second_high_quarter_wages_after_removal: 1_000
+        de_ui_base_period_wages_after_removal: 5_000
+        weeks_unemployed: 10
+        de_ui_weekly_benefit_amount_with_all_wages: 0
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: DE
+  output:
+    # The claimants of Case 4. Set the weekly amount with all wages to 0 directly, which
+    # the $20 minimum never allows. A test of 10 x 0 is not one that $5,000 meets, so
+    # the claim rests on the wages left: 5,000 / 46 = 108.7. The last has no earlier
+    # year marked and is not tested.
+    de_ui_meets_requalifying_test: [false, false, false, true]
+    de_ui_monetarily_eligible: [true, true, true, true]
+    de_ui_weekly_benefit_amount_with_all_wages: [0, 0, 0, 0]
+    de_ui_weekly_benefit_amount: [108, 108, 108, 413]
+    de_ui_weekly_payable: [108, 108, 108, 413]
+    de_ui_maximum_benefit_amount: [2_500, 2_500, 2_500, 10_738]
+    de_ui: [1_080, 1_080, 1_080, 4_130]
+
+- name: Case 61, cents in the quarters and in weekly earnings are read to the cent.
+  period: 2026
+  input:
+    people:
+      person1:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_043.7
+        de_ui_base_period_wages: 23_044
+        de_ui_high_quarter_wages_after_removal: 4_000.3
+        de_ui_second_high_quarter_wages_after_removal: 1_059.7
+        de_ui_base_period_wages_after_removal: 5_060
+        de_ui_gross_weekly_earnings: 145.01
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_129.8
+      person2:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_043.7
+        de_ui_base_period_wages: 23_044
+        de_ui_high_quarter_wages_after_removal: 4_000.3
+        de_ui_second_high_quarter_wages_after_removal: 1_059.7
+        de_ui_base_period_wages_after_removal: 5_060
+        de_ui_gross_weekly_earnings: 145.01
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_129.8
+      person3:
+        de_ui_high_quarter_wages: 13_000
+        de_ui_second_high_quarter_wages: 6_043.7
+        de_ui_base_period_wages: 23_044
+        de_ui_high_quarter_wages_after_removal: 4_000.3
+        de_ui_second_high_quarter_wages_after_removal: 1_059.7
+        de_ui_base_period_wages_after_removal: 5_060
+        de_ui_gross_weekly_earnings: 145.01
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_129.8
+      person4:
+        de_ui_high_quarter_wages: 4_000.3
+        de_ui_second_high_quarter_wages: 1_059.7
+        de_ui_base_period_wages: 5_060
+        de_ui_high_quarter_wages_after_removal: 4_000.3
+        de_ui_second_high_quarter_wages_after_removal: 1_059.7
+        de_ui_base_period_wages_after_removal: 5_060
+        de_ui_gross_weekly_earnings: 145.01
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_060
+      person5:
+        de_ui_high_quarter_wages: 4_000.3
+        de_ui_second_high_quarter_wages: 1_059.7
+        de_ui_base_period_wages: 5_060
+        de_ui_high_quarter_wages_after_removal: 4_000.3
+        de_ui_second_high_quarter_wages_after_removal: 1_059.7
+        de_ui_base_period_wages_after_removal: 5_060
+        de_ui_gross_weekly_earnings: 145.01
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_060
+      person6:
+        de_ui_high_quarter_wages: 4_000.3
+        de_ui_second_high_quarter_wages: 1_059.7
+        de_ui_base_period_wages: 5_060
+        de_ui_high_quarter_wages_after_removal: 4_000.3
+        de_ui_second_high_quarter_wages_after_removal: 1_059.7
+        de_ui_base_period_wages_after_removal: 5_060
+        de_ui_gross_weekly_earnings: 145.01
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_060
+      person7:
+        de_ui_high_quarter_wages: 4_000.3
+        de_ui_second_high_quarter_wages: 1_059.7
+        de_ui_base_period_wages: 5_060
+        de_ui_high_quarter_wages_after_removal: 4_000.3
+        de_ui_second_high_quarter_wages_after_removal: 1_059.7
+        de_ui_base_period_wages_after_removal: 5_060
+        de_ui_gross_weekly_earnings: 145.01
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_060
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7]
+        state_code: DE
+  output:
+    # All have a separate weekly job that began after the new filing. 4,000.30 +
+    # 1,059.70 = 5,060, and / 46 = 110. 110 - (145.01 - 55) = 19.99, so 19. 5,060 / 2 =
+    # 2,530 < 26 x 110. Single precision holds each of these amounts a hair low, so
+    # cutting them to cents instead of rounding would give 109 or 20. Persons 1 to 3
+    # were paid $13,000 in October to December 2024 and $4,984 in January 2025, both
+    # lost, a last paycheck of $1,059.70 on February 7, and $4,000.30 by a new job in
+    # July to September and $129.50 in October. 19,043.70 / 46 = 413.99, and 4,129.80 <
+    # 4,130. The others were paid only by a new job, in April to June and in July to
+    # September, so they have nothing to lose. The last has no earlier year marked.
+    de_ui_meets_requalifying_test: [false, false, false, true, true, true, true]
+    de_ui_monetarily_eligible: [true, true, true, true, true, true, true]
+    de_ui_weekly_benefit_amount_with_all_wages: [413, 413, 413, 110, 110, 110, 110]
+    de_ui_weekly_benefit_amount: [110, 110, 110, 110, 110, 110, 110]
+    de_ui_weekly_payable: [19, 19, 19, 19, 19, 19, 19]
+    de_ui_maximum_benefit_amount: [2_530, 2_530, 2_530, 2_530, 2_530, 2_530, 2_530]
+    de_ui: [190, 190, 190, 190, 190, 190, 190]

@@ -9,9 +9,10 @@ class de_ui_weekly_benefit_amount(Variable):
     bring no reduction. A claimant who is not monetarily eligible gets zero.
 
     Most claims use de_ui_base_period_wages. A claimant who falls short of
-    de_ui_meets_requalifying_test loses some wages (§ 3315(6)b.), so that claim
-    uses de_ui_base_period_wages_after_removal and the amount that the wages
-    left give.
+    de_ui_meets_requalifying_test loses any wages paid after the earlier base
+    period and before the earlier filing (§ 3315(6)b.), so that claim uses
+    de_ui_base_period_wages_after_removal and the amount that the wages left
+    give.
     """
 
     value_type = float
