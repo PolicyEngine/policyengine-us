@@ -449,7 +449,5 @@
     is_medicaid_caretaker_of_dependent_child: [true, true, true, false]
     ga_medicaid_has_deprived_child: [true, true, true, false]
     is_parent_for_medicaid_nfc: [true, true, true, false]
-    people:
-      parent:
-        medicaid_category: PARENT
-        medicaid_enrolled: true
+    medicaid_category: [NONE, PARENT, PARENT, YOUNG_CHILD]
+    medicaid_enrolled: [false, true, true, true]
