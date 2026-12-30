@@ -384,8 +384,9 @@
       home: {members: [owner, child], state_code: CO, in_denver: true}
       other: {members: [head, spouse, dependent], state_code: TX, in_denver: false}
   output:
-    # No Denver filer identified, so 75,000 + 9,000 > 83,400. Texas is outside Denver.
-    co_denver_property_tax_relief: [0, 0]
+    # The minor qualifies the owner. Exclude 9,000 of dependent income (guidelines p. 4).
+    # 1,800 - 1,428 x 75,000 / 83,400 = 515.83. Texas is outside Denver.
+    co_denver_property_tax_relief: [515.83, 0]
 
 - name: Texas return with roles before a Denver return without roles.
   period: 2025
@@ -407,8 +408,9 @@
       home: {members: [head, spouse, dependent], state_code: TX, in_denver: false}
       other: {members: [owner, child], state_code: CO, in_denver: true}
   output:
-    # Texas is outside Denver. No Denver filer identified, so 75,000 + 9,000 > 83,400.
-    co_denver_property_tax_relief: [0, 0]
+    # Texas is outside Denver. The minor qualifies the Denver owner.
+    # Exclude 9,000 of dependent income (guidelines p. 4). 1,800 - 1,428 x 75,000 / 83,400 = 515.83.
+    co_denver_property_tax_relief: [0, 515.83]
 
 - name: Explicit zero payments and nondependent owner preserve the rebate.
   period: 2025

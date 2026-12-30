@@ -11,13 +11,29 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 
 
-def filers_dependent(person, period):
+def _dependent_by_age(person, period, parameters):
+    """Apply the tax-unit age test when the return has no known head."""
+    p = parameters(period).gov.irs.dependent.ineligible_age
+    age = person("age", period)
+    limit = where(person("is_full_time_student", period), p.student, p.non_student)
+    adult = ~person("is_child", period)
+    oldest_adult = person.tax_unit.max(where(adult, age, 0))
+    couple = person.marital_unit.nb_persons() == 2
+    return (age < limit) & (age < oldest_adult) & ~couple
+
+
+def filers_dependent(person, period, parameters):
     """A dependent of a filer, by this home's own entries."""
     name = "is_tax_unit_dependent"
-    filer = person("is_tax_unit_head", period) | person("is_tax_unit_spouse", period)
-    # Once one home enters a role, Core stores false for people without an
-    # entry. Without a filer on the return everybody's income counts.
-    inferred = ~filer & person.tax_unit.any(filer)
+    head = person("is_tax_unit_head", period)
+    filer = head | person("is_tax_unit_spouse", period)
+    # Another home's role inputs can leave this return without a head.
+    # In that case even the oldest adult can be inferred as a spouse.
+    inferred = where(
+        person.tax_unit.any(head),
+        ~filer,
+        _dependent_by_age(person, period, parameters),
+    )
     return where(reported(person, name, period), person(name, period), inferred)
 
 
@@ -45,7 +61,10 @@ class co_denver_property_tax_relief_income(Variable):
             pays = (person("rent", period) > 0) | (
                 person("real_estate_taxes", period) > 0
             )
-            counts = ~filers_dependent(person, period) | pays
+            dependent = filers_dependent(person, period, parameters) | person(
+                "claimed_as_dependent_on_another_return", period
+            )
+            counts = ~dependent | pays
         income = 0
         for source in sources:
             if source not in COLORADO_PAYMENTS:
