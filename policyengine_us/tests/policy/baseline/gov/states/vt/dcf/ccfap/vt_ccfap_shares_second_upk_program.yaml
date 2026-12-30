@@ -668,3 +668,292 @@
   output:
     childcare_expenses: 912
     spm_unit_capped_work_childcare_expenses: 912
+
+# The last two children attend both programs. In home0 all bills go to the first.
+# In home1 the second entry moves the last two bills and payments to the second.
+# max(42000 - 46176, 0) = 0 versus max(10000 - 23088, 0) + 32000 - 23088 = 8912.
+- name: Siblings attending both programs have all bills at the first or the last two at the second.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: 35, employment_income: 30000, is_tax_unit_dependent: false}
+      a0:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 3000
+        vt_ccfap_shares_upk_program: true
+      b0:
+        age: 8
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 7000
+        vt_ccfap_shares_upk_program: true
+      c0:
+        age: 3
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 2000
+        vt_ccfap_shares_upk_program: true
+      d0:
+        age: 7
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 30000
+        vt_ccfap_shares_upk_program: true
+      parent1: {age: 35, employment_income: 30000, is_tax_unit_dependent: false}
+      a1:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 3000
+        vt_ccfap_shares_upk_program: true
+      b1:
+        age: 8
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 7000
+        vt_ccfap_shares_upk_program: true
+      c1:
+        age: 3
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 2000
+        vt_ccfap_shares_upk_program: true
+        vt_ccfap_shares_second_upk_program: true
+      d1:
+        age: 7
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 30000
+        vt_ccfap_shares_upk_program: true
+        vt_ccfap_shares_second_upk_program: true
+    tax_units:
+      tax0: {members: [parent0, a0, b0, c0, d0]}
+      tax1: {members: [parent1, a1, b1, c1, d1]}
+    families:
+      family0: {members: [parent0, a0, b0, c0, d0]}
+      family1: {members: [parent1, a1, b1, c1, d1]}
+    marital_units:
+      parent0: {members: [parent0]}
+      a0: {members: [a0]}
+      b0: {members: [b0]}
+      c0: {members: [c0]}
+      d0: {members: [d0]}
+      parent1: {members: [parent1]}
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+    spm_units:
+      unit0:
+        members: [parent0, a0, b0, c0, d0]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 42000
+      unit1:
+        members: [parent1, a1, b1, c1, d1]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 42000
+    households:
+      home0: {members: [parent0, a0, b0, c0, d0], state_code: VT, household_vehicles_value: 0}
+      home1: {members: [parent1, a1, b1, c1, d1], state_code: VT, household_vehicles_value: 0}
+  output:
+    childcare_expenses: [0, 8912]
+    spm_unit_capped_work_childcare_expenses: [0, 8912]
+
+# The first pair has free places. Only the paying pair shares the unit bill.
+# One center leaves max(24000 - 46176, 0) = 0. Two leave 24000 - 23088 = 912.
+- name: Free siblings at the same or a different center from siblings billed 24000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: 35, employment_income: 30000, is_tax_unit_dependent: false}
+      a0:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 0
+        vt_ccfap_shares_upk_program: true
+      b0:
+        age: 7
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 0
+        vt_ccfap_shares_upk_program: true
+      c0:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        vt_ccfap_shares_upk_program: true
+      d0:
+        age: 9
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        vt_ccfap_shares_upk_program: true
+      parent1: {age: 35, employment_income: 30000, is_tax_unit_dependent: false}
+      a1:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 0
+        vt_ccfap_shares_upk_program: true
+      b1:
+        age: 7
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 0
+        vt_ccfap_shares_upk_program: true
+      c1:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        vt_ccfap_shares_second_upk_program: true
+      d1:
+        age: 9
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        vt_ccfap_shares_second_upk_program: true
+    tax_units:
+      tax0: {members: [parent0, a0, b0, c0, d0]}
+      tax1: {members: [parent1, a1, b1, c1, d1]}
+    families:
+      family0: {members: [parent0, a0, b0, c0, d0]}
+      family1: {members: [parent1, a1, b1, c1, d1]}
+    marital_units:
+      parent0: {members: [parent0]}
+      a0: {members: [a0]}
+      b0: {members: [b0]}
+      c0: {members: [c0]}
+      d0: {members: [d0]}
+      parent1: {members: [parent1]}
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+    spm_units:
+      unit0:
+        members: [parent0, a0, b0, c0, d0]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+      unit1:
+        members: [parent1, a1, b1, c1, d1]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home0: {members: [parent0, a0, b0, c0, d0], state_code: VT, household_vehicles_value: 0}
+      home1: {members: [parent1, a1, b1, c1, d1], state_code: VT, household_vehicles_value: 0}
+  output:
+    childcare_expenses: [0, 912]
+    spm_unit_capped_work_childcare_expenses: [0, 912]
+
+# The same free places and a larger bill give 47000 - 46176 = 824 at one
+# center and 47000 - 23088 = 23912 when the paying pair uses the second.
+- name: Free siblings at the same or a different center from siblings billed 47000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: 35, employment_income: 30000, is_tax_unit_dependent: false}
+      a0:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 0
+        vt_ccfap_shares_upk_program: true
+      b0:
+        age: 7
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 0
+        vt_ccfap_shares_upk_program: true
+      c0:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        vt_ccfap_shares_upk_program: true
+      d0:
+        age: 9
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        vt_ccfap_shares_upk_program: true
+      parent1: {age: 35, employment_income: 30000, is_tax_unit_dependent: false}
+      a1:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 0
+        vt_ccfap_shares_upk_program: true
+      b1:
+        age: 7
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 0
+        vt_ccfap_shares_upk_program: true
+      c1:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        vt_ccfap_shares_second_upk_program: true
+      d1:
+        age: 9
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+        vt_ccfap_shares_second_upk_program: true
+    tax_units:
+      tax0: {members: [parent0, a0, b0, c0, d0]}
+      tax1: {members: [parent1, a1, b1, c1, d1]}
+    families:
+      family0: {members: [parent0, a0, b0, c0, d0]}
+      family1: {members: [parent1, a1, b1, c1, d1]}
+    marital_units:
+      parent0: {members: [parent0]}
+      a0: {members: [a0]}
+      b0: {members: [b0]}
+      c0: {members: [c0]}
+      d0: {members: [d0]}
+      parent1: {members: [parent1]}
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+    spm_units:
+      unit0:
+        members: [parent0, a0, b0, c0, d0]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 47000
+      unit1:
+        members: [parent1, a1, b1, c1, d1]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 47000
+    households:
+      home0: {members: [parent0, a0, b0, c0, d0], state_code: VT, household_vehicles_value: 0}
+      home1: {members: [parent1, a1, b1, c1, d1], state_code: VT, household_vehicles_value: 0}
+  output:
+    childcare_expenses: [824, 23912]
+    spm_unit_capped_work_childcare_expenses: [824, 23912]

@@ -24,9 +24,12 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
     with income up to 250% of the poverty level from August 1, 2024. New
     York returned Essential Plan 3 and 4 recipients to Medicaid on July 1,
     2026. This annual test reads the schedule on January 1, so only 2025 and
-    2026 exclude ages 19 to 64. From 2027 all DACA recipients pass this
-    test. Medicaid income limits and other eligibility requirements still
-    apply.
+    2026 exclude ages 19 to 64. In those years,
+    ny_non_magi_daca_medicaid_eligible covers adults in blind or disabled
+    groups above the plan limit by both Medicaid and tax-family income, or
+    eligible for Medicare or enrolled in employer coverage.
+    From 2027 all DACA recipients pass this test. Medicaid income limits
+    and other eligibility requirements still apply.
     """
     defined_for = StateCode.NY
 
@@ -56,6 +59,7 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
         # alone. It cannot read Essential Plan eligibility, which itself
         # reads Medicaid, or medicaid_income_level, which reaches this test
         # through tax filing status and other programs.
+        # Check non-MAGI coverage separately in ny_non_magi_daca_medicaid_eligible.
         daca = immigration_status == immigration_status.possible_values.DACA
         age = person("age", period)
         in_essential_plan_ages = p.daca_in_essential_plan.calc(age).astype(bool)

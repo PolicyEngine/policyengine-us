@@ -17,12 +17,20 @@ def contribution_income(spm_unit, period, parameters):
     months = months_since_certification(spm_unit, period)
     smi_rate = parameters.gov.states.ak.dpa.ccap.income.smi_rate
     copay = parameters(period).gov.states.ak.dpa.ccap.copay
+    # Zero elapsed months also covers a missing or future start. Only an
+    # entered average can be positive in the actual first month.
+    start = certification_start(spm_unit, period).astype("datetime64[M]")
+    month = np.datetime64(period.start.date, "M")
+    first_month = (start == month) & (month >= np.datetime64("2019-08"))
     running = (
-        (months > 0) & (certified > 0) & copay.temporary_decrease_disregard_in_effect
+        ((months > 0) | first_month)
+        & (certified > 0)
+        & copay.temporary_decrease_disregard_in_effect
     )
     held = np.where(certified > 0, np.minimum(countable, certified), countable)
     held = np.where(running, certified, held)
     incomes = [countable]
+    protected = np.full(months.shape, np.inf)
     for elapsed in range(1, months.max(initial=0) + 1):
         earlier = period.offset(-elapsed, "month")
         # The model has no Alaska amounts before its first percentages.
@@ -32,8 +40,20 @@ def contribution_income(spm_unit, period, parameters):
         # Zero is an income, not a gap, if the parents worked or studied that month.
         known = (income > 0) | spm_unit("ak_ccap_parent_in_eligible_activity", earlier)
         income = np.where(known & (elapsed <= months), income, np.inf)
-        first = (elapsed == months) & (certified == 0)
-        held = np.where(first, np.minimum(held, income), held)
+        # April and August 2019 manuals §4100-2 B. A lower contribution
+        # effective in April through July stays in force until renewal.
+        # Walking backwards, compare April–July with March–June. The
+        # infinity mask excludes gaps and months before certification.
+        if earlier.start.year == 2019 and 3 <= earlier.start.month <= 6:
+            lower = incomes[-1]
+            fall = np.isfinite(income) & (lower < income)
+            protected = np.where(fall, np.minimum(protected, lower), protected)
+        first = elapsed == months
+        if np.any(first & np.isfinite(protected)):
+            # Only an entered average can be positive at certification.
+            average = spm_unit("ak_ccap_countable_income_at_certification", earlier)
+            held = np.where(first & (average == 0), np.minimum(held, protected), held)
+        held = np.where(first & (certified == 0), np.minimum(held, income), held)
         incomes.append(income)
         if len(incomes) >= LASTING_MONTHS:
             # A lasting fall keeps its contribution when income rises again.
