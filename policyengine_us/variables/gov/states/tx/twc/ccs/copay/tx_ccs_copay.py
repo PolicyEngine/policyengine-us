@@ -65,6 +65,11 @@ class tx_ccs_copay(Variable):
         waived = p_copay.waived
         # 40 TAC §809.19(a)(3) exempts families experiencing homelessness
         # under either scale. Coverage is confirmed here from 2021.
-        if period.start.year >= 2021:
+        # Since October 1, 2026 the fee is zero for the first 90 days only
+        # (40 TAC §809.52, 51 TexReg 6563). A year of care then holds at most
+        # three free months, and the yearly is_homeless can't say which ones.
+        if period.start.year >= 2027:
+            waived = waived | spm_unit("tx_ccs_homeless_fee_waived", period)
+        elif period.start.year >= 2021:
             waived = waived | spm_unit.household("is_homeless", period.this_year)
         return where(waived, 0, share)
