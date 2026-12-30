@@ -1,0 +1,432 @@
+# Missouri DSS 0210.005.05 (Spring and Autumn), 13 CSR 40-2.310(13)-(14).
+- name: 1 - The second parent's wages exceed the gross limit
+  period: 2026-01
+  input: &home
+    people: &people
+      mother: &mother {person_id: 1, age: 30}
+      older: &older
+        person_id: 2
+        age: 8
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 99
+      younger: &younger
+        person_id: 3
+        age: 5
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 4
+      father: &father {person_id: 4, age: 35, employment_income: 24_000}
+    marital_units: &single
+      m: {members: [mother]}
+      o: {members: [older]}
+      y: {members: [younger]}
+      f: {members: [father]}
+    tax_units: &returns
+      mom: {members: [mother, older, younger]}
+      dad: {members: [father]}
+    spm_units:
+      unit: {members: &four [mother, older, younger, father]}
+    households:
+      home: {members: *four, state_code: MO}
+  # $2,000 > 1.85 x $990 = $1,831.50. Two remain with no income.
+  output: &split
+    mo_tanf: 234
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf_is_assistance_unit_member: [true, true, false, false]
+
+- name: 1 reversed - Parent slot order does not matter
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *older, parent_1_id: 99, parent_2_id: 1}
+      younger: {<<: *younger, parent_1_id: 4, parent_2_id: 1}
+  # $2,000 > $1,831.50 leaves the same two with $234.
+  output: *split
+
+- name: 2 - No earnings
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: &unpaid {person_id: 4, age: 35}
+  # Four pass together, $342 - $0.
+  output: &together
+    mo_tanf: 342
+    mo_tanf_assistance_unit_size: 4
+    mo_tanf_is_assistance_unit_member: [true, true, true, true]
+
+- name: 3a - Countable wages equal the maximum
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *unpaid, employment_income: 7_596}
+  # ($633 - $120) x 2/3 = $342 fails strict inequality, leaving $234.
+  output: *split
+
+- name: 3b - One cent below the monthly wage boundary
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *unpaid, employment_income: 7_595.88}
+  # ($632.99 - $120) x 2/3 = $341.9933 passes, deficit below $10.
+  output: &zero {<<: *together, mo_tanf: 0}
+
+- name: 3c - Exactly the minimum payment
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *unpaid, employment_income: 7_416}
+  # $342 - ($618 - $120) x 2/3 = $10.
+  output: &minimum {<<: *together, mo_tanf: 10}
+
+- name: 4a - Unearned income equals the maximum
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *unpaid, workers_compensation: 4_104}
+  # $4,104 / 12 = $342 fails, leaving $234.
+  output: *split
+
+- name: 4b - Unearned income leaves the minimum
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *unpaid, workers_compensation: 3_984}
+  # $342 - $3,984 / 12 = $10.
+  output: *minimum
+
+- name: 5 - Spring has two children from before
+  period: 2026-01
+  input: &five
+    people:
+      <<: *people
+      eldest: &eldest {<<: *older, age: 10, person_id: 5}
+    marital_units: &five_single
+      <<: *single
+      e: {members: [eldest]}
+    tax_units:
+      <<: *returns
+      mom: {members: [mother, older, younger, eldest]}
+    spm_units:
+      unit: {members: &all_five [mother, older, younger, father, eldest]}
+    households:
+      home: {members: *all_five, state_code: MO}
+  # ($2,000 - $120) x 2/3 exceeds the five-person grant. Three get $292.
+  output:
+    mo_tanf: 292
+    mo_tanf_assistance_unit_size: 3
+    mo_tanf_is_assistance_unit_member: [true, true, false, false, true]
+
+- name: 6a - The applicant earns wages
+  period: 2026-01
+  input: &working
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 3_600}
+  # $234 - ($300 - $120) x 2/3 = $114.
+  output: &reduced {<<: *split, mo_tanf: 114}
+
+- name: 6b - Care cannot be assigned to the remaining child
+  period: 2026-01
+  input:
+    <<: *working
+    spm_units:
+      unit: {members: *four, childcare_expenses: 2_400}
+  # No deduction for the shared $200 bill, $234 - $120 = $114.
+  output: *reduced
+
+- name: 6c - Care counts when testing everyone together
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *unpaid, employment_income: 7_800}
+    spm_units:
+      unit: {members: *four, childcare_expenses: 1_200}
+  # $342 - (($650 - $120) x 2/3 - $100) = $88.6667, rounded down.
+  output: {<<: *together, mo_tanf: 88}
+
+- name: 7 - Father applies for his older child
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 24_000}
+      older: {<<: *older, parent_1_id: 4}
+      father: *unpaid
+    tax_units:
+      mom: {members: [mother, younger]}
+      dad: {members: [father, older]}
+  # $2,000 > $1,831.50 leaves father and older child with $234.
+  output:
+    <<: *split
+    mo_tanf_is_assistance_unit_member: [false, true, false, true]
+
+- name: 8 - The older child's second link is ruled out
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *older, parent_2_id: 4, mo_tanf_parent_2_is_biological_or_adoptive: false}
+  # $2,000 > $1,831.50 and only one common child, so two get $234.
+  output: *split
+
+- name: 9 - One parent unknown
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: &unknown {age: 8, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1}
+  # $2,000 > $1,831.50 and no confirmed earlier child, so $0.
+  output: *zero
+
+- name: 9 both - Both parents unknown
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {age: 8, person_id: 2, is_tax_unit_dependent: true}
+  # $2,000 > $1,831.50 and no confirmed earlier child, so $0.
+  output: *zero
+
+- name: 10 - Both children in common
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *older, parent_2_id: 4}
+  # $2,000 > $1,831.50 and no earlier child, so $0.
+  output: *zero
+
+- name: 11 - Younger child's second link ruled out
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      younger: {<<: *younger, mo_tanf_parent_2_is_biological_or_adoptive: false}
+  # No common child, so three start together with $292 - $0.
+  output:
+    mo_tanf: 292
+    mo_tanf_assistance_unit_size: 3
+    mo_tanf_is_assistance_unit_member: [true, true, true, false]
+
+- name: 12 - Each parent has an earlier child
+  period: 2026-01
+  input:
+    <<: *five
+    people:
+      <<: *people
+      eldest: {<<: *eldest, parent_1_id: 4, parent_2_id: 98}
+    tax_units:
+      <<: *returns
+      dad: {members: [father, eldest]}
+  # ($2,000 - $120) x 2/3 exceeds the grant for five, no single applicant.
+  output:
+    mo_tanf: 0
+    mo_tanf_assistance_unit_size: 5
+    mo_tanf_is_assistance_unit_member: [true, true, true, true, true]
+
+- name: 12b - No eligible earlier child
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *older, immigration_status: UNDOCUMENTED}
+  # $2,000 exceeds even the four-person limit, only three count for needs.
+  output: {<<: *zero, mo_tanf_assistance_unit_size: 3}
+
+- name: 13 - Married parents
+  period: 2026-01
+  input:
+    <<: *home
+    marital_units:
+      parents: {members: [mother, father]}
+      o: {members: [older]}
+      y: {members: [younger]}
+    tax_units:
+      joint: {members: [mother, father, older, younger]}
+  # $2,000 > $1,831.50, no unmarried-parent split.
+  output: *zero
+
+- name: 14a - Savings at the limit
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, bank_account_assets: 1_000}
+  # $1,000 passes, so two get $234 after the income failure.
+  output: *split
+
+- name: 14b - Savings above the limit
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, bank_account_assets: 1_001}
+  # $1,001 > $1,000 still bars the $234 grant after splitting.
+  output: {<<: *split, mo_tanf: 0}
+
+- name: 15 November - Before the first full month after IM-67
+  period: 2011-11
+  # Date annual facts explicitly and state separate filing and zero care
+  # costs because the federal defaults cannot be calculated in 2011.
+  input: &historical
+    <<: *home
+    people:
+      mother: {person_id: {2011: 1}, age: {2011: 30}}
+      older:
+        person_id: {2011: 2}
+        age: {2011: 8}
+        is_tax_unit_dependent: {2011: true}
+        parent_1_id: {2011: 1}
+        parent_2_id: {2011: 99}
+      younger:
+        person_id: {2011: 3}
+        age: {2011: 5}
+        is_tax_unit_dependent: {2011: true}
+        parent_1_id: {2011: 1}
+        parent_2_id: {2011: 4}
+      father: {person_id: {2011: 4}, age: {2011: 35}, employment_income: {2011: 24_000}}
+    tax_units:
+      mom: {members: [mother, older, younger], tax_unit_is_joint: {2011: false}}
+      dad: {members: [father], tax_unit_is_joint: {2011: false}}
+    spm_units:
+      unit: {members: *four, childcare_expenses: {2011: 0}}
+    households:
+      home: {members: *four, state_code: {2011: MO}}
+  # $2,000 exceeds the limit, no split yet.
+  output: *zero
+
+- name: 15 December - First full month after IM-67
+  period: 2011-12
+  input: *historical
+  # $2,000 exceeds the limit, two remain with $234.
+  output: *split
+
+- name: Annual grant for the parent and earlier child
+  period: 2026
+  input: *home
+  # 12 x $234 = $2,808.
+  output:
+    mo_tanf: 2_808
+
+- name: 16 - Separate households in one calculation
+  period: 2026-01
+  input:
+    people:
+      <<: *people
+      bm: &bm {<<: *mother, person_id: 11}
+      bo: &bo {<<: *older, person_id: 12, parent_1_id: 11}
+      by: &by {<<: *younger, person_id: 13, parent_1_id: 11, parent_2_id: 14}
+      bf: &bf {<<: *unpaid, person_id: 14}
+      cm: &cm {<<: *mother, person_id: 21}
+      co: &co {<<: *unknown, person_id: 22, parent_1_id: 21}
+      cy: &cy {<<: *younger, person_id: 23, parent_1_id: 21, parent_2_id: 24}
+      cf: &cf {<<: *father, person_id: 24}
+      dm: &dm {<<: *mother, person_id: 31}
+      do: &do {<<: *older, person_id: 32, parent_1_id: 31}
+      dy: &dy {<<: *younger, person_id: 33, parent_1_id: 31, parent_2_id: 34}
+      df: &df {<<: *father, person_id: 34}
+      de: &de {<<: *eldest, person_id: 35, parent_1_id: 31}
+    marital_units: &marriages
+      <<: *single
+      bm: {members: [bm]}
+      bo: {members: [bo]}
+      by: {members: [by]}
+      bf: {members: [bf]}
+      cm: {members: [cm]}
+      co: {members: [co]}
+      cy: {members: [cy]}
+      cf: {members: [cf]}
+      dm: {members: [dm]}
+      do: {members: [do]}
+      dy: {members: [dy]}
+      df: {members: [df]}
+      de: {members: [de]}
+    tax_units: &taxes
+      <<: *returns
+      bm: {members: [bm, bo, by]}
+      bf: {members: [bf]}
+      cm: {members: [cm, co, cy]}
+      cf: {members: [cf]}
+      dm: {members: [dm, do, dy, de]}
+      df: {members: [df]}
+    spm_units:
+      a: &a {members: *four}
+      b: &b {members: [bm, bo, by, bf]}
+      c: &c {members: [cm, co, cy, cf]}
+      d: &d {members: [dm, do, dy, df, de]}
+    households:
+      a: &ha {<<: *a, state_code: MO}
+      b: &hb {<<: *b, state_code: MO}
+      c: &hc {<<: *c, state_code: MO}
+      d: &hd {<<: *d, state_code: MO}
+  # Cases 1, 2, 9 and 5. Two get $234, four $342, blank ID $0, three $292.
+  output:
+    mo_tanf: [234, 342, 0, 292]
+    mo_tanf_assistance_unit_size: [2, 4, 4, 3]
+    mo_tanf_is_assistance_unit_member: [
+      true, true, false, false,
+      true, true, true, true,
+      true, true, true, true,
+      true, true, false, false, true]
+
+- name: 16 reversed - Separate households in reverse order
+  period: 2026-01
+  input:
+    people:
+      dm: *dm
+      do: *do
+      dy: *dy
+      df: *df
+      de: *de
+      cm: *cm
+      co: *co
+      cy: *cy
+      cf: *cf
+      bm: *bm
+      bo: *bo
+      by: *by
+      bf: *bf
+      mother: *mother
+      older: *older
+      younger: *younger
+      father: *father
+    marital_units: *marriages
+    tax_units: *taxes
+    spm_units: {d: *d, c: *c, b: *b, a: *a}
+    households: {d: *hd, c: *hc, b: *hb, a: *ha}
+  # Cases 5, 9, 2 and 1. Three get $292, blank ID $0, four $342, two $234.
+  output:
+    mo_tanf: [292, 0, 342, 234]
+    mo_tanf_assistance_unit_size: [3, 4, 4, 2]
+    mo_tanf_is_assistance_unit_member: [
+      true, true, false, false, true,
+      true, true, true, true,
+      true, true, true, true,
+      true, true, false, false]

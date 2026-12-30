@@ -28,4 +28,8 @@ class mo_tanf_earned_income_deductions(Variable):
         exempt = person("is_mo_tanf_earned_income_exempt", period)
         person_deductions = person("mo_tanf_earned_income_deductions_person", period)
         child_care = spm_unit("mo_tanf_child_care_deduction", period)
+        # The household bill does not identify care for the remaining children.
+        child_care = child_care * ~spm_unit.any(
+            person("mo_tanf_is_left_out_with_common_child", period)
+        )
         return spm_unit.sum(person_deductions * member * ~exempt) + child_care
