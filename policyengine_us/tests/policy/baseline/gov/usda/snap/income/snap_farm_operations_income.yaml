@@ -1351,3 +1351,213 @@
   output:
     snap_earned_income: [1_000, 0]
     snap: [368, 546]
+
+- name: A Kansas farmer with few hours and a profit above the gross income limit gets nothing.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        farm_operations_income: 24_000
+    spm_units:
+      home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer]
+        state_code: KS
+  output:
+    # 24,000 / 12 = 2,000 a month, 461.54 a week, exempts the farmer from the time limit.
+    is_snap_work_registration_exempt_employed: true
+    snap_earned_income: 2_000
+    # 2,000 is above the gross income limit of 1,696.
+    snap: 0
+
+- name: Another household's entered earnings leave that farmer's profit counted.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        farm_operations_income: 24_000
+      other_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        snap_earned_income_person: {2026-01: 800}
+    spm_units:
+      home:
+        members: [farmer]
+        housing_cost: 0
+      other_home:
+        members: [other_adult]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer]
+        state_code: KS
+      other_home:
+        members: [other_adult]
+        state_code: KS
+  output:
+    # 24,000 / 12 = 2,000, above the limit of 1,696, as without the other household.
+    # The other adult's 800 as entered: 800 - 160 - 209 = 431; 30% is 129.30, rounded up
+    # to 130; 298 - 130 = 168.
+    snap_earned_income: [2_000, 800]
+    snap: [0, 168]
+
+- name: Another household's entered earnings leave that farmer's profit counted, in the other order.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        snap_earned_income_person: {2026-01: 800}
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        farm_operations_income: 24_000
+    spm_units:
+      other_home:
+        members: [other_adult]
+        housing_cost: 0
+      home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      other_home:
+        members: [other_adult]
+        state_code: KS
+      home:
+        members: [farmer]
+        state_code: KS
+  output:
+    # The amounts of the case above.
+    snap_earned_income: [800, 2_000]
+    snap: [168, 0]
+
+- name: Farm profit on each side of the gross income limit beside another household's entered earnings.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        farm_operations_income: 20_352
+      second_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        farm_operations_income: 20_352.12
+      other_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        snap_earned_income_person: {2026-01: 800}
+    spm_units:
+      home:
+        members: [farmer]
+        housing_cost: 0
+      second_home:
+        members: [second_farmer]
+        housing_cost: 0
+      other_home:
+        members: [other_adult]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer]
+        state_code: KS
+      second_home:
+        members: [second_farmer]
+        state_code: KS
+      other_home:
+        members: [other_adult]
+        state_code: KS
+  output:
+    # 20,352 / 12 = 1,696.00, at the limit, and 20,352.12 / 12 = 1,696.01, above it.
+    snap_earned_income: [1_696, 1_696.01, 800]
+    # 1,696 - 339.20 - 209 = 1,147.80; 30% is 344.34, rounded up to 345, above the 298
+    # maximum. The minimum for one person is 8% of 298 = 23.84, rounded to 24.
+    snap: [24, 0, 168]
+
+- name: Another household's entered earnings leave a couple's wages and farm profit counted.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        farm_operations_income: 12_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 12_000
+      other_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        snap_earned_income_person: {2026-01: 800}
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+      other_home:
+        members: [other_adult]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+      other_home:
+        members: [other_adult]
+        state_code: KS
+  output:
+    # 1,000 of farm profit and 1,000 of wages a month.
+    snap_earned_income: [2_000, 800]
+    # 2,000 - 400 - 209 = 1,391; 30% is 417.30, rounded up to 418; 546 - 418 = 128.
+    snap: [128, 168]
+
+- name: A farmer who enters zero earnings keeps the zero beside another household's entry.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        farm_operations_income: 24_000
+        snap_earned_income_person: {2026-01: 0}
+      other_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        snap_earned_income_person: {2026-01: 800}
+    spm_units:
+      home:
+        members: [farmer]
+        housing_cost: 0
+      other_home:
+        members: [other_adult]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer]
+        state_code: KS
+      other_home:
+        members: [other_adult]
+        state_code: KS
+  output:
+    # The zero is the farmer's own entry, so the 2,000 of farm profit doesn't replace it.
+    snap_earned_income: [0, 800]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    entered_pay,
+)
 
 
 class is_snap_work_registration_exempt_employed(Variable):
@@ -18,6 +21,9 @@ class is_snap_work_registration_exempt_employed(Variable):
         "the variable is defined monthly for a later monthly allocation. "
         "Farm profit already counts by the month: SNAP's figure for the month "
         "(snap_counted_farm_profit) times 12 / 52, whatever the weeks worked. "
+        "In a month with farm profit, wages entered for all twelve months "
+        "(monthly_employment_income) and other self-employment income count "
+        "the same way. "
         "Known limitations: averaging misclassifies people near the 30-hour "
         "threshold, and a part-year worker whose annual earnings reach the "
         "minimum wage x 30 hours x 52 weeks is exempt in every month."
@@ -30,11 +36,20 @@ class is_snap_work_registration_exempt_employed(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.usda.snap.work_requirements.general
-        weekly_hours = person("snap_work_requirement_weekly_hours", period.this_year)
-        non_farm = person("snap_work_requirement_weekly_earnings", period.this_year)
+        year = period.this_year
+        weekly_hours = person("snap_work_requirement_weekly_hours", year)
+        non_farm = person("snap_work_requirement_weekly_earnings", year)
         # Farm profit can be entered by the month, so a farm that starts later in the
-        # year exempts nobody before then.
+        # year exempts nobody before then. Beside it, wages that are entered for every
+        # month don't exempt anybody before they rise.
         farm = person("snap_counted_farm_profit", period).astype(np.float64)
+        by_month = (farm > 0) & entered_pay(person, year, "monthly_employment_income")
+        sources = [
+            "monthly_employment_income",
+            "snap_gross_self_employment_income_person",
+        ]
+        month = add(person, period, sources) * MONTHS_IN_YEAR / WEEKS_IN_YEAR
+        non_farm = where(by_month, month, non_farm)
         weekly_earnings = non_farm + farm * MONTHS_IN_YEAR / WEEKS_IN_YEAR
         # 7 U.S.C. 2015(d)(2)(E) uses the same thirty hours in both prongs.
         earnings_threshold = (

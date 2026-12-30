@@ -5,17 +5,24 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 
 
-def own_farm_income(person, period):
-    """SNAP's farm figure for each person, or Schedule F's where theirs is blank.
+def left_blank(person, name, period):
+    """Who left a calculated amount blank that somebody else entered.
 
-    Once anybody enters snap_farm_operations_income, the engine stores zero for
-    everybody who left it blank (PolicyEngine/policyengine-core#810).
+    Once anybody enters it, the engine stores zero for everybody who left it blank
+    (PolicyEngine/policyengine-core#810).
     """
+    return (
+        has_input_for_period(person.simulation, name, period)
+        & (person(name, period) == 0)
+        & ~reported(person, name, period)
+    )
+
+
+def own_farm_income(person, period):
+    """SNAP's farm figure for each person, or Schedule F's where theirs is blank."""
     name = "snap_farm_operations_income"
-    income = person(name, period)
-    is_zero = has_input_for_period(person.simulation, name, period) & (income == 0)
-    blank = is_zero & ~reported(person, name, period)
-    return where(blank, person("farm_operations_income", period), income)
+    blank = left_blank(person, name, period)
+    return where(blank, person("farm_operations_income", period), person(name, period))
 
 
 def qualifying_farm_loss(person, period):

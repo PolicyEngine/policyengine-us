@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_counted_farm_profit import (
+    left_blank,
     qualifying_farm_loss,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_earned_income_person import (
@@ -18,14 +19,16 @@ from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import
 def counted_earned_income(spm_unit, period, parameters, share, rounding):
     """Monthly earned income at each member's counted `share`."""
     person = spm_unit.members
-    person_total = person("snap_earned_income_person", period)
+    name = "snap_earned_income_person"
     wages, farm_profit = counted_earned_sources(person, period, parameters)
+    calculated = (wages + farm_profit).astype(np.float32)
+    # Somebody else's entered total doesn't take away a person's own earnings.
+    blank = left_blank(person, name, period)
+    person_total = where(blank, calculated, person(name, period))
     # A total that was entered directly keeps its amount, so only an exact match with
     # the sum of the two parts is the model's own calculation. To the cent, an entered
     # $1,000 would match parts of $500 and $499.996, which drop to $999.
-    has_farm_part = (farm_profit != 0) & (
-        person_total == (wages + farm_profit).astype(np.float32)
-    )
+    has_farm_part = (farm_profit != 0) & (person_total == calculated)
     employment = where(has_farm_part, wages, person_total)
     farm_profit = where(has_farm_part, farm_profit, 0)
     # Self-employment income net of the expense deduction is computed
