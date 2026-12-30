@@ -10,7 +10,10 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
     documentation = (
         "State premium variables give the quote. Only the selected Buy-In "
         "route generates a household charge. Report premiums by coverage "
-        "month, including any retroactive months purchased."
+        "month, including any retroactive months purchased. A worker with "
+        "advance premium tax credit payments pays only after declining the "
+        "Buy-In for at least one month of the year, and then for the other "
+        "eligible months."
     )
     reference = (
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
@@ -29,6 +32,18 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
             return quote
         category = person("medicaid_category", period.this_year)
         enrolled = person("medicaid_enrolled", period.this_year)
+        year = period.this_year
+        advance_payments = person("aca_advance_ptc_paid_on_eligible_estimate", year)
+        if advance_payments.any():
+            # The yearly entry ends enrollment for all twelve months. A worker
+            # who declines some months elects the Buy-In in the other ones.
+            elected_months = person("takes_up_medicaid_buy_in", year, options=[ADD])
+            enrolled = enrolled | (
+                advance_payments
+                & (elected_months < MONTHS_IN_YEAR)
+                & person("is_medicaid_eligible", year)
+                & person("takes_up_medicaid_if_eligible", year)
+            )
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
         purchased = person("takes_up_medicaid_buy_in", period)
         eligible = person("is_working_disabled_buy_in_for_medicaid_monthly", period)

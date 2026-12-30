@@ -28,6 +28,10 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 
 The annual Buy-In category considers eligibility in any month. The model selects one Medicaid category for the year. An eligible worker taking up Medicaid purchases each eligible Buy-In month by default. Use the monthly `takes_up_medicaid_buy_in` input to exclude declined or unpurchased months and set it back to true when coverage starts. An ordinary Medicaid category takes priority. A quoted state premium can be positive even if the person declines the offer. The household pays only for purchased months in the selected Buy-In category. Mississippi charges one couple premium, shared by the spouses buying coverage that month.
 
+Months eligible for the Buy-In bar the premium tax credit, and the worker's other months keep it (26 U.S.C. 36B(b)(1) and (c)(2)(B)). A declined month still counts as eligible. The credit leaves these months out only if every Marketplace enrollee on the return has the same number of them. Otherwise the worker's January Buy-In eligibility decides for the whole year. A worker with `aca_advance_ptc_paid_on_eligible_estimate` keeps the credit for the year and pays Buy-In premiums only after declining at least one month, for the other eligible months.
+
+Family Medicaid months have no dates. If they came after the Buy-In, the model can charge the wrong months or none.
+
 ### When the Medicaid work requirement can end coverage
 
 [Public Law 119-21, section 71119](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm) makes the requirement national on January 1, 2027. Under [CMS letter SMD 26-006](https://www.medicaid.gov/federal-policy-guidance/downloads/smd26006.pdf), states can continue assessing compliance while suspending denials and disenrollments through June 30. Other eligibility rules still apply. The model uses announced plans as of December 25, 2026, subject to CMS approval. Alaska has an implementation exemption through June. Arizona has an exemption through March and plans to start on April 1.
