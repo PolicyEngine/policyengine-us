@@ -15,6 +15,9 @@ class snap_countable_resources(Variable):
         "SNAP excludes the resources of SSI and public assistance recipients "
         "and of ineligible students, who are nonhousehold members. Resources "
         "of members excluded solely for immigration status still count. "
+        "A student's savings still count on someone else's return if the "
+        "student could be a parent of a child under six, unless the child's "
+        "parent IDs rule that out. "
         "An annual snap_assets entry includes any excluded people's savings."
     )
     unit = USD
@@ -30,6 +33,30 @@ class snap_countable_resources(Variable):
         sources = parameters(period).gov.usda.snap.asset_test.sources
         year = period.this_year
         student = person("is_snap_ineligible_student", period)
+        if student.any():
+            # The caregiver exception only checks tax-unit heads and spouses.
+            # Keep a dependent's savings if a child under six may be theirs.
+            snap = parameters(period).gov.usda.snap
+            age = person("age_in_month", period)
+            child = age < snap.student.child_age_limit.two_parent
+            unit = spm_unit.members_entity_id
+
+            def named_parent(index):
+                linked = child & (index >= 0) & (unit[index] == unit)
+                return np.bincount(index[linked], minlength=person.count) > 0
+
+            named = named_parent(
+                person("co_resident_parent_1_index", year)
+            ) | named_parent(person("co_resident_parent_2_index", year))
+            missing = (person("parent_1_id", year) == 0) | (
+                person("parent_2_id", year) == 0
+            )
+            youngest = person.spm_unit.min(where(child & missing, age, np.inf))
+            possible = (
+                age >= youngest + snap.work_requirements.parent_child_age_difference
+            )
+            dependent = ~person("is_tax_unit_head_or_spouse", year)
+            student = student & ~(dependent & (named | possible))
         excluded = person("is_snap_resource_excluded_person", period) | student
         total = spm_unit("snap_assets", year)
         supplied = has_input_for_period(spm_unit.simulation, "snap_assets", year)
