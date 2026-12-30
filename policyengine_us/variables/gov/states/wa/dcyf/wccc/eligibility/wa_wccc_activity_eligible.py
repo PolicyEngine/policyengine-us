@@ -42,9 +42,10 @@ class wa_wccc_activity_eligible(Variable):
             | person("wa_wccc_high_school_parent", period)
         )
         outside = person("wa_wccc_is_outside_family", period)
+        tested = is_head_or_spouse & ~outside
         # A parent claimed by an excluded grandparent still needs activity.
-        parent, _ = named_parents(person, period)
-        tested = (
-            is_head_or_spouse | (person.spm_unit.any(outside) & parent)
-        ) & ~outside
+        # Earlier years lack the child age thresholds used to identify parents.
+        if outside.any():
+            parent, _ = named_parents(person, period)
+            tested |= person.spm_unit.any(outside) & parent & ~outside
         return spm_unit.sum(tested & ~individually_eligible) == 0

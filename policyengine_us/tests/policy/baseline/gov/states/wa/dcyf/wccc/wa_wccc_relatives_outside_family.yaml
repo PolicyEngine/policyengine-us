@@ -303,13 +303,22 @@
 
 - name: Before the SMI test begins
   period: 2021-09
-  input: *three
+  input: &start
+    <<: *three
+    people:
+      mother: {person_id: {2021: 1}, age: {2021: 30}, parent_1_id: {2021: 3}, employment_income: {2021: 33_000}}
+      child: {person_id: {2021: 2}, age: {2021: 2}, parent_1_id: {2021: 1}, wa_wccc_provider_type: {2021: CENTER}}
+      other: {person_id: {2021: 3}, age: {2021: 66}, social_security: {2021: 15_000}}
+    households:
+      home: {members: [mother, child, other], state_code: {2021: WA}, county_str: {2021: KING_COUNTY_WA}}
+    spm_units:
+      family: {members: [mother, child, other], spm_unit_pre_subsidy_childcare_expenses: {2021: 7_200}, spm_unit_assets: {2021: 0}, snap: {2021: 0}}
   output:
     wa_wccc_is_outside_family: [false, false, false]  # Keep all three.
 
 - name: First month of the SMI test
   period: 2021-10
-  input: *three
+  input: *start
   output:
     wa_wccc_is_outside_family: [false, false, true]  # Three less grandmother leaves two.
 
@@ -364,21 +373,24 @@
 
 - name: Exclude grandmother's wages and support payments
   period: 2026-09
-  input:
+  input: &september
     <<: *working
+    households:
+      home: {members: [mother, child, other], state_code: {2026: WA}, county_str: {2026: KING_COUNTY_WA}}
     people:
-      <<: *workers
-      mother: {<<: *daughter, child_support_expense: 1_200}
-      other: {<<: *worker, child_support_expense: 2_400}
+      mother: {person_id: {2026: 1}, age: {2026: 30}, parent_1_id: {2026: 3}, employment_income: {2026: 33_000}, child_support_expense: {2026: 1_200}}
+      child: &september_child {person_id: {2026: 2}, age: {2026: 2}, parent_1_id: {2026: 1}, wa_wccc_provider_type: {2026: CENTER}}
+      other: {person_id: {2026: 3}, age: {2026: 55}, employment_income: {2026: 30_000}, child_support_expense: {2026: 2_400}}
   output:
     wa_wccc_countable_income: 2_650  # (33,000 - 1,200) / 12.
 
 - name: Entered family membership overrides the parent links
   period: 2026-09
   input:
-    <<: *working
+    <<: *september
     people:
-      <<: *workers
-      other: {<<: *worker, wa_wccc_is_outside_family: false}
+      mother: {person_id: {2026: 1}, age: {2026: 30}, parent_1_id: {2026: 3}, employment_income: {2026: 33_000}}
+      child: *september_child
+      other: {person_id: {2026: 3}, age: {2026: 55}, employment_income: {2026: 30_000}, wa_wccc_is_outside_family: {2026-09: false}}
   output:
     wa_wccc_countable_income: 5_250  # (33,000 + 30,000) / 12.
