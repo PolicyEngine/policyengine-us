@@ -240,16 +240,22 @@ def exceeds_own_floor(person, period, parameters, floor):
     return above | (at_floor & (last_year < this_year) & ~in_bigger_family)
 
 
-def income_exceeds(person, period, parameters, *shares):
+def income_exceeds(person, period, parameters, *shares, same_size_only=False):
     """Whether income is above each of these shares of the poverty line.
 
     Compares dollars, to the cent, for the family and the income that 42 CFR
     600.5 names: those of 26 CFR 1.36B-1(d) and (e)(1). The stored ratio of the
     Medicaid household decides if the entries don't settle that family or the
-    side of a limit on which its income falls.
+    side of a limit on which its income falls. With same_size_only it decides only
+    where it counts as many people as the tax family, so a couple's joint income
+    never stands for one spouse's own return.
     """
     level = person("medicaid_income_level", period)
     exceeds = [level > share for share in shares]
+    if same_size_only:
+        members = medicaid_household_members(person, period)
+        same_size = tax_family_size(person, period) == members
+        exceeds = [above & same_size for above in exceeds]
     entries = ["income_level", "household_income", "household_size"]
     if any(
         has_input_for_period(person.simulation, f"medicaid_{entry}", period)

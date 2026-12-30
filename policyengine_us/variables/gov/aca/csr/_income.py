@@ -6,6 +6,7 @@ from policyengine_us.variables.household.demographic.person.dependent_lives_with
 from policyengine_us.model_api import add, max_, min_, where
 from policyengine_us.tools.general import (
     has_input_for_period,
+    on_federal_return,
     reform_changed_variable,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
@@ -209,7 +210,8 @@ def filers_agi(tax_unit, period, parameters, side):
 
     person = tax_unit.members
     ald = parameters(period).gov.irs.ald
-    filer = ~person("is_tax_unit_dependent", period)
+    # An unrelated resident who is no dependent files their own return.
+    filer = on_federal_return(person, period)
     filing_status = tax_unit("filing_status", period)
     gross, business_income, business_loss = own_income(person, period, parameters, side)
     net_gain = whole_cents(tax_unit("other_net_gain", period), side)
