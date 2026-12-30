@@ -9,14 +9,14 @@ class ca_tanf_farm_rent(Variable):
     entity = Person
     label = "California CalWORKs net rent from farmland"
     documentation = (
-        "CalWORKs counts positive net farm rent as unearned income only for "
+        "CalWORKs counts positive net farm rent as earnings only for "
         "a parent or a parent's spouse when the entries identify the case."
     )
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.CA
     reference = (
-        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=12",
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=11",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=35",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=36",
     )
