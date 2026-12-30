@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_eligible_apart_from_means,
+)
 
 
 # Implicit SSI living-arrangement invariant: an OSS-eligible person is
@@ -23,7 +26,10 @@ class fl_oss_eligible(Variable):
     reference = (
         "https://www.flrules.org/gateway/RuleNo.asp?title=PUBLIC%20ASSISTANCE&ID=65A-2.032",
         "https://www.flrules.org/gateway/RuleNo.asp?title=PUBLIC%20ASSISTANCE&ID=65A-2.033",
-        "https://ffic.myflfamilies.com/manual/200.pdf",
+        "https://ffic.myflfamilies.com/manual/200.pdf#page=15",
+        "https://web.archive.org/web/20150910233745id_/http://www.dcf.state.fl.us/programs/access/docs/esspolicymanual/2200.pdf#page=42",
+        # Sections 2240.0613–0615, PDF pages 42–43.
+        "https://ffic.myflfamilies.com/manual/2200.pdf#page=42",
     )
     documentation = """
     Maps the DCF ESS Program Policy Manual 0240.0118 OSS eligibility criteria
@@ -36,7 +42,7 @@ class fl_oss_eligible(Variable):
       3. US citizen or qualified noncitizen          -> is_ssi_eligible
                                                         (SSI immigration test)
       4. Income within Department standards          -> income_within_standard
-      5. Assets within SSI standards                 -> is_ssi_eligible
+      5. Assets within SSI standards                 -> applicable OSS unit
                                                         (SSI resource test)
       6. Applies/pursues all other benefits          -> not modeled (behavioral;
                                                         no input)
@@ -70,6 +76,28 @@ class fl_oss_eligible(Variable):
         # supplement 1619(a) payments; the model follows the Florida rule
         # (candidate us:ssi-state-supplement-section-1619a-recipients).
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        # DCF 2240.0613–0615 tests only the resident's assets in an
+        # individual OSS budget. Use the person's resources before
+        # federal pooling or deeming. Rule 65A-2.033(1) accepts SSI
+        # receipt for Group 1, so this separate test applies to Group 2.
+        federal_spouse_test = person("ssi_claim_is_joint", period) | person(
+            "is_ssi_spousal_resource_deeming_applies", period
+        )
+        couple = person("fl_oss_couple_rate_applies", period)
+        individual_limit = parameters(
+            period
+        ).gov.ssa.ssi.eligibility.resources.limit.individual
+        own_resources = person("ssi_countable_resources", period.this_year)
+        individual_eligible = (
+            _ssi_eligible_apart_from_means(person, period)
+            & ~person("ssi_public_institution_exclusion_applies", period)
+            & (own_resources <= individual_limit)
+        )
+        categorically_eligible = where(
+            federal_spouse_test & ~couple & ~receives_ssi,
+            individual_eligible,
+            categorically_eligible,
+        )
         # FAC 65A-2.033(2): income within OSS income standard (Group 2).
         income_standard = person("fl_oss_income_standard", period)
         countable_income = person("fl_oss_countable_income", period)

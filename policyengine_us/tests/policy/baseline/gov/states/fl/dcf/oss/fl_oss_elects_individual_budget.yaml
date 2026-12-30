@@ -1,0 +1,124 @@
+- name: Florida applies one work disregard per elected budget while federal SSI still pools earnings.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      joint_a: &worker
+        age: 70
+        employment_income: {2017: 2_400}
+        pension_income: {2017: 8_040}
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+      joint_b:
+        <<: *worker
+      separate_a:
+        <<: *worker
+        fl_oss_elects_individual_budget: true
+      separate_b:
+        <<: *worker
+    marital_units:
+      a: {members: [joint_a, joint_b]}
+      b: {members: [separate_a, separate_b]}
+    tax_units:
+      a: {members: [joint_a, joint_b]}
+      b: {members: [separate_a, separate_b]}
+    households:
+      a: {members: [joint_a, joint_b], state_code: FL}
+      b: {members: [separate_a, separate_b], state_code: FL}
+  output:
+    # SSI shares both exclusions. ($1,340 - $20 + ($400 - $65) / 2) / 2.
+    ssi_claim_is_joint: [true, true, true, true]
+    ssi_countable_income_monthly: [743.75, 743.75, 743.75, 743.75]
+    ssi: [0, 0, 0, 0]
+    fl_oss_couple_rate_applies: [true, true, false, false]
+    # OSS omits the $20 exclusion. Each separate budget counts
+    # $670 + ($200 - $65) / 2 = $737.50, leaving $75.90 of $813.40.
+    fl_oss_countable_income: [753.75, 753.75, 737.50, 737.50]
+    fl_oss: [59.65, 59.65, 75.90, 75.90]
+
+- name: Florida uses each spouse's actual joint SSI payment and own pension in an individual budget.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        pension_income: {2025: 12_000}
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+      second:
+        age: 69
+        pension_income: {2025: 2_400}
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+        fl_oss_elects_individual_budget: true
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      unit: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: FL}
+  output:
+    # Federal SSI = ($1,450 - ($1,200 - $20)) / 2 = $135 per spouse.
+    ssi: [135, 135]
+    fl_oss_couple_rate_applies: [false, false]
+    fl_oss_countable_income: [1_135, 335]
+    fl_oss_provider_rate: [991.40, 991.40]
+    fl_oss_income_standard: [1_045.40, 1_045.40]
+    fl_oss_max_oss: [184.40, 184.40]
+    # Both receive SSI and qualify through Group 1 under rule 65A-2.033.
+    fl_oss_eligible: [true, true]
+    fl_oss: [16.40, 184.40]
+
+- name: Florida tests each applicant's own resources after an election even if joint resources exceed the SSI limit.
+  period: 2024-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: &pensioner
+        age: {2024: 70}
+        pension_income: {2024: 11_400}
+        bank_account_assets: {2024: 2_000}
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+      second:
+        <<: *pensioner
+        bank_account_assets: {2024: 2_000.01}
+        fl_oss_elects_individual_budget: true
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      unit: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: {2024: FL}}
+  output:
+    meets_ssi_resource_test: [false, false]
+    fl_oss_couple_rate_applies: [false, false]
+    fl_oss_eligible: [true, false]
+    # $967.40 plus $54 less $950.
+    fl_oss: [71.40, 0]
+
+- name: Florida excludes a nonapplicant spouse's resources under DCF section 2240.0614.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        pension_income: {2026: 12_720}
+        bank_account_assets: {2026: 2_000}
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+      spouse:
+        age: 55
+        bank_account_assets: {2026: 8_000}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      unit: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: FL}
+  output:
+    meets_ssi_resource_test: [false, false]
+    fl_oss_eligible: [true, false]
+    fl_oss: [118.40, 0]
