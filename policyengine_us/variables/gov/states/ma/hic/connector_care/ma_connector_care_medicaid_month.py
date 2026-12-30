@@ -12,7 +12,9 @@ class ma_connector_care_medicaid_month(Variable):
     )
     documentation = (
         "For otherwise eligible Marketplace members, mark every month of "
-        "disqualifying Medicaid coverage for everyone in the tax unit. This "
-        "calendar replaces transitional month counts for ConnectorCare only. "
-        "Leave annual Medicaid enrollment off for part-year spells."
+        "disqualifying Medicaid coverage for everyone in the tax unit. An "
+        "entry can carry on into later months that have none, so enter false "
+        "for the first month after the coverage ends. This calendar replaces "
+        "transitional month counts for ConnectorCare only. Leave annual "
+        "Medicaid enrollment off for part-year spells."
     )

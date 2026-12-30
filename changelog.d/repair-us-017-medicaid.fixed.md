@@ -1,2 +1,2 @@
-Massachusetts ConnectorCare now excludes reported Medicaid months from premium assistance.
+Massachusetts ConnectorCare no longer pays premium assistance for months entered as Medicaid months. Enter false for the first month after the coverage ends: a parent with $59,000 whose only Medicaid month in 2026 is February gets $3,352.34 for the year instead of $3,657.10.
 ACA and Medicaid income calculations now use a dependent's reported legal marital status for capital loss limits and exclude reported suspended rental losses from deductions.

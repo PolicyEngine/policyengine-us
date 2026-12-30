@@ -1843,3 +1843,126 @@
   output:
     # Net premium of 100 is below even one member's 152.
     ma_connector_care: 0
+
+# 956 CMR 12.12(10). Only the parent pays. With a $900 monthly benchmark,
+# (59,000 * 9.29% - 12 * 152) / 12 = 3,657.10 / 12 = 304.7583 per month.
+- name: Medicaid spell ends after February
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &spell_home
+    people:
+      parent: &february_parent
+        age: 41
+        employment_income: 59_000
+        ma_connector_care_medicaid_month: {2026-02: true, 2026-03: false}
+      child: *ma_child
+    tax_units:
+      unit: {members: [parent, child], slcsp: 10_800}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: MA}
+  output:
+    # February alone is excluded. 11 * 3,657.10 / 12.
+    ma_connector_care: 3_352.3417
+
+- name: Medicaid spell carries through March until April is false
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spell_home
+    people:
+      parent:
+        <<: *february_parent
+        ma_connector_care_medicaid_month: {2026-02: true, 2026-04: false}
+      child: *ma_child
+  output:
+    # February and March are excluded. 10 * 3,657.10 / 12.
+    ma_connector_care: 3_047.5833
+
+- name: Medicaid spell without an end continues through December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spell_home
+    people:
+      parent:
+        <<: *february_parent
+        ma_connector_care_medicaid_month: {2026-02: true}
+      child: *ma_child
+  output:
+    # January alone remains. 3,657.10 / 12.
+    ma_connector_care: 304.7583
+
+- name: Medicaid spell starting in December leaves earlier months intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spell_home
+    people:
+      parent:
+        <<: *february_parent
+        ma_connector_care_medicaid_month: {2026-12: true}
+      child: *ma_child
+  output:
+    # January through November. 11 * 3,657.10 / 12.
+    ma_connector_care: 3_352.3417
+
+- name: Medicaid spell marked false alone excludes no months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spell_home
+    people:
+      parent:
+        <<: *february_parent
+        ma_connector_care_medicaid_month: {2026-02: false}
+      child: *ma_child
+  output:
+    # All twelve months. 12 * 3,657.10 / 12.
+    ma_connector_care: 3_657.1000
+
+- name: Medicaid spell in February beside another family's March and April
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &spell_pair
+    people:
+      p1: *february_parent
+      c1: *ma_child
+      p2: &march_parent
+        <<: *february_parent
+        ma_connector_care_medicaid_month: {2026-03: true, 2026-05: false}
+      c2: *ma_child
+    tax_units:
+      first: {members: [p1, c1], slcsp: 10_800}
+      second: {members: [p2, c2], slcsp: 10_800}
+    marital_units:
+      adult1: {members: [p1]}
+      minor1: {members: [c1]}
+      adult2: {members: [p2]}
+      minor2: {members: [c2]}
+    families: &spell_families
+      first: {members: [p1, c1]}
+      second: {members: [p2, c2]}
+    spm_units: *spell_families
+    households:
+      first: {members: [p1, c1], state_code: MA}
+      second: {members: [p2, c2], state_code: MA}
+  output:
+    # 11 * 3,657.10 / 12 and 10 * 3,657.10 / 12.
+    ma_connector_care: [3_352.3417, 3_047.5833]
+
+- name: Medicaid spell in March and April beside another family's February
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spell_pair
+    people:
+      p1: *march_parent
+      c1: *ma_child
+      p2: *february_parent
+      c2: *ma_child
+  output:
+    # 10 * 3,657.10 / 12 and 11 * 3,657.10 / 12.
+    ma_connector_care: [3_047.5833, 3_352.3417]
