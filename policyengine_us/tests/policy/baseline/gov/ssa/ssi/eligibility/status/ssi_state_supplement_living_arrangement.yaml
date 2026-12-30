@@ -558,7 +558,8 @@
     ca_capi_person: 902.61
 
 - name: Months on the $30 rate do not lower a parent's income in Maryland's other months
-  # The child is in a facility from January to June and at home in August.
+  # The child is in a medical facility from January to June and in assisted
+  # living in August.
   period: 2026-08
   absolute_error_margin: 0.01
   input:

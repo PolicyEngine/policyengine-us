@@ -78,9 +78,9 @@
     ssi_lives_in_medical_treatment_facility: {2026-03: true, 2026-07: true, 2026-10: true}
     ssi_medicaid_and_private_insurance_pay_majority_of_care: {2026-03: true, 2026-07: true, 2026-10: true}
   output:
-    # SI 00520.011 E.3, July birthday. The $30 limit ends "with the month after
-    # the month of attainment of age 18", so it still applies in July, entered
-    # as age 17. Subtract $0 from each applicable rate.
+    # SI 00520.011 E.3. The $30 limit ends "with the month after the month of
+    # attainment of age 18". The entries say 17 in March and July and 18 in
+    # October, not when the birthday is. Subtract $0 from each applicable rate.
     ssi_if_takes_up:
       2026-03: 30
       2026-07: 30
