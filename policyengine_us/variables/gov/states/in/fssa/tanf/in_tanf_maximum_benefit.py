@@ -15,7 +15,10 @@ class in_tanf_maximum_benefit(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["in"].fssa.tanf.amount_of_assistance
-        size = spm_unit("spm_unit_size", period.this_year)
-        capped_size = min_(size, p.max_table_size)
+        size = spm_unit("in_tanf_participating_size", period)
+        capped_size = min_(max_(size, 1), p.max_table_size)
         additional_members = max_(size - p.max_table_size, 0)
-        return p.amount[capped_size] + additional_members * p.additional_member_amount
+        return (
+            where(size > 0, p.amount[capped_size], 0)
+            + additional_members * p.additional_member_amount
+        )

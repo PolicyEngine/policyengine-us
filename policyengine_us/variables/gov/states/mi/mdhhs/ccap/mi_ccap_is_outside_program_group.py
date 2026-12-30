@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.ccap.eligibility.mi_ccap_child_income_waived import (
+    _filing_apart,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -78,9 +81,8 @@ class mi_ccap_is_outside_program_group(Variable):
             axis=0,
         )
         couple = person.marital_unit
-        relative |= couple.any(relative & ~parent) & ~couple(
-            "is_couple_inferred_from_ages", year
-        )
+        inferred = couple("is_couple_inferred_from_ages", year)
+        relative |= couple.any(relative & ~parent) & ~inferred
         outside_relative = (
             ~unit.any(child & ~has_parent) & ~parent & relative & (own <= linked)
         )
@@ -88,9 +90,8 @@ class mi_ccap_is_outside_program_group(Variable):
         # Without parent links, the head and spouse of the child's tax unit
         # stand for the parents. A group parent's spouse belongs too. Without
         # marital units, ages alone can pair someone with their own parent.
-        group_parent |= person("is_tax_unit_head_or_spouse", year) & (
-            person.tax_unit.any(in_care & ~has_parent)
-        )
+        head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+        group_parent |= head_or_spouse & person.tax_unit.any(in_care & ~has_parent)
         couple_id = couple.reference_entity.members_entity_id
         names_partner = np.any(
             [
@@ -99,7 +100,27 @@ class mi_ccap_is_outside_program_group(Variable):
             ],
             axis=0,
         )
-        belongs = group_parent | (couple.any(group_parent) & ~couple.any(names_partner))
+        # A shared parent in the unit identifies siblings when ages alone
+        # paired the adults. Either parent slot can name that parent.
+        row = np.arange(person.count)
+        first_member = couple.value_from_first_person(row)
+        shared_parent = np.any(
+            [
+                (index >= 0)
+                & (unit_id[index] == unit_id)
+                & ((index == first[first_member]) | (index == second[first_member]))
+                for index in (first, second)
+            ],
+            axis=0,
+        )
+        siblings = inferred & couple.any(
+            (row != first_member) & (unit_id == unit_id[first_member]) & shared_parent
+        )
+        belongs = group_parent | (
+            couple.any(group_parent) & ~couple.any(names_partner) & ~siblings
+        )
+        filing_apart = _filing_apart(person, year, head_or_spouse, first, second)
+        belongs |= filing_apart & unit.any(filing_apart & group_parent)
         leaves = ~child & ~belongs & (older_sibling | outside_relative)
 
         # Leaving out one relative while another stays with their income can

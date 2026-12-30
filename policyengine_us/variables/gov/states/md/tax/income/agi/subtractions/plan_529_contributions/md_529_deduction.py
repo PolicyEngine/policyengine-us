@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md.tax.income.agi.subtractions.plan_529_contributions._contributions import (
+    cents,
+    contributor,
+    matches_breakdown,
+)
 
 
 class md_529_deduction(Variable):
@@ -8,17 +13,102 @@ class md_529_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-208&enession=2024RS",
-        "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=15",
+        "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-208",
+        "https://mgaleg.maryland.gov/2016RS/Chapters_noln/CH_197_sb0374t.pdf#page=2",
+        "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=17",
     )
     defined_for = StateCode.MD
 
-    def formula(tax_unit, period, parameters):
+    def formula_2015(tax_unit, period, parameters):
+        # Keep the prior estimate for the year before Chapter 197 applies.
         p = parameters(
             period
         ).gov.states.md.tax.income.agi.subtractions.plan_529_contributions
         contributions = tax_unit("investment_in_529_plan", period)
         beneficiaries = add(tax_unit, period, ["count_529_contribution_beneficiaries"])
         filing_status = tax_unit("filing_status", period)
-        cap = p.cap[filing_status] * max_(beneficiaries, 1)
-        return min_(contributions, cap)
+        return min_(contributions, p.cap[filing_status] * max_(beneficiaries, 1))
+
+    def formula_2016(tax_unit, period, parameters):
+        p = parameters(
+            period
+        ).gov.states.md.tax.income.agi.subtractions.plan_529_contributions
+        filing_status = tax_unit("filing_status", period)
+        joint = filing_status == filing_status.possible_values.JOINT
+        members = tax_unit.members
+        contributions = members("investment_in_529_plan_indv", period)
+        amounts = cents(contributions)
+        counts = members("count_529_contribution_beneficiaries", period)
+        from_head = cents(members("md_529_contribution_from_head", period))
+        from_spouse = cents(members("md_529_contribution_from_spouse", period))
+
+        # Somebody alone on a return is its filer. Without entered roles, the
+        # model can take a filer's older parent for the head. One person files
+        # a return that isn't joint, so the second adult's contribution counts
+        # there if the head has none.
+        first = members("is_tax_unit_head", period) | tax_unit.project(
+            tax_unit.nb_persons() == 1
+        )
+        second = members("is_tax_unit_spouse", period)
+        second_files = (
+            ~joint
+            & (tax_unit.sum(where(first, amounts, 0) + from_head) == 0)
+            & (tax_unit.sum(where(second, amounts, 0)) > 0)
+        )
+        head = where(tax_unit.project(second_files), second, first)
+        spouse = second & tax_unit.project(joint)
+
+        # Section 10-208(o)(2)(i) assigns the subtraction to the contributor.
+        # Only remove a dependent's contribution from an unexplained total
+        # when the filer says the total includes it.
+        total = tax_unit("investment_in_529_plan", period)
+        inclusive = tax_unit("md_529_total_includes_dependents", period)
+        others = tax_unit.sum(where(head | spouse, 0, amounts)).astype(np.int64)
+        eligible = max_(0, cents(total) - where(inclusive, others, 0))
+
+        # Adding the stored amounts and then storing the sum can move a
+        # computed total by a cent even when each input retains its cents.
+        computed = cents(tax_unit.sum(contributions).astype(np.float32))
+        matches_sum = cents(total) == computed
+        sole_filer_total = where(joint | matches_sum, 0, eligible)
+
+        # Section 10-208(o)(3) limits each contributor's gifts to each
+        # beneficiary. Both spouses can fund the same beneficiary.
+        return_limit = cents(p.cap[filing_status])
+        limit = where(joint, cents(p.cap.SINGLE), return_limit)
+
+        # A couple can enter their number of beneficiaries once, on either
+        # spouse. It then holds for both. Counts on dependents are used only
+        # if no filer has one.
+        filer_count = tax_unit.sum(where(head | spouse, counts, 0)).astype(np.int64)
+        all_counts = tax_unit.sum(counts).astype(np.int64)
+        shared = where(filer_count > 0, filer_count, all_counts)
+        head_total, head_deduction, head_count = contributor(
+            tax_unit, head, amounts, counts, shared, from_head, limit, sole_filer_total
+        )
+        spouse_total, spouse_deduction, spouse_count = contributor(
+            tax_unit, spouse, amounts, counts, shared, from_spouse, limit
+        )
+        filers = head_total + spouse_total
+        deduction = head_deduction + spouse_deduction
+
+        complete = matches_sum | matches_breakdown(
+            tax_unit, total, eligible, amounts, filers, others, inclusive
+        )
+
+        # With both counts we know the number of contributor-beneficiary
+        # pairs even without the amounts. A single count on a pooled joint
+        # return is the number of distinct beneficiaries for that return.
+        both_entered = tax_unit.any(head & (counts > 0)) & tax_unit.any(
+            spouse & (counts > 0)
+        )
+        single_count = (shared > 0) & ~both_entered
+        pairs = where(
+            single_count,
+            np.maximum(shared, np.maximum(head_count, spouse_count)),
+            head_count + spouse_count,
+        )
+        per_pair = (head_count > 0) & (spouse_count > 0) & ~single_count
+        estimate_limit = where(per_pair, limit, return_limit)
+        estimate = min_(eligible, estimate_limit * max_(pairs, 1))
+        return where(complete, deduction, estimate) / 100

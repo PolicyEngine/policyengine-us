@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    unclaimable_unrelated_person,
+)
 
 
 class is_aca_tax_family_member(Variable):
@@ -54,5 +57,6 @@ class is_aca_tax_family_member(Variable):
             "is_dependent_elsewhere_without_filing_exception", period
         )
         claims_dependents = ~person.tax_unit.any(filer & dependent_elsewhere)
-        dependent_member = applicable_taxpayer & claims_dependents
+        excluded = unclaimable_unrelated_person(person, period, parameters)
+        dependent_member = applicable_taxpayer & claims_dependents & ~excluded
         return where(filer, ~claimable, dependent_member)

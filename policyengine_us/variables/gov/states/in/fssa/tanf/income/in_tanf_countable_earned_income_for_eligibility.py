@@ -22,7 +22,10 @@ class in_tanf_countable_earned_income_for_eligibility(Variable):
         one_third = p.eligibility.earned_income_disregard
         flat = p.eligibility.flat_disregard
         person = spm_unit.members
-        gross_earned = person("tanf_gross_earned_income", period).astype(np.float64)
+        participating = person("in_tanf_is_participating_member", period)
+        gross_earned = where(
+            participating, person("tanf_gross_earned_income", period), 0
+        ).astype(np.float64)
 
         # (c)(1): $90 per earner
         after_work_expense = max_(gross_earned - p.work_expense.amount, 0)

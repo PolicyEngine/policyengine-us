@@ -1,0 +1,255 @@
+# FSSA 3450.45.05 and 3450.45.10.05: only the income of a parent or stepparent outside
+# the grant counts. Entered marital units, parent ids and dependents settle who that is.
+- name: A sister who shares a parent id, alone, without marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, parent_1_id: {2026: 91}}
+      a_sister: {age: {2026: 30}, person_id: {2026: 2}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      a_child0: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_child1: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    spm_units:
+      a: {members: [a_mother, a_sister, a_child0, a_child1]}
+    households:
+      a: {members: [a_mother, a_sister, a_child0, a_child1], state_code: {2026: IN}}
+  output:
+    # The mother and two children get $513. The sister isn't a spouse.
+    in_tanf: 513
+
+- name: The same sisters beside another family, without marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, parent_1_id: {2026: 91}}
+      a_sister: {age: {2026: 30}, person_id: {2026: 2}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      a_child0: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_child1: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      z_parent: {age: {2026: 55}}
+      z_child: {age: {2026: 6}}
+    spm_units:
+      a: {members: [a_mother, a_sister, a_child0, a_child1]}
+      z: {members: [z_parent, z_child]}
+    households:
+      a: {members: [a_mother, a_sister, a_child0, a_child1], state_code: {2026: IN}}
+      z: {members: [z_parent, z_child], state_code: {2026: IN}}
+  output:
+    # The other family changes nothing.
+    in_tanf: [513, 409]
+
+- name: The same sisters alone, with marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, parent_1_id: {2026: 91}}
+      a_sister: {age: {2026: 30}, person_id: {2026: 2}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      a_child0: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_child1: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_sister: {members: [a_sister]}
+      a_child0: {members: [a_child0]}
+      a_child1: {members: [a_child1]}
+    spm_units:
+      a: {members: [a_mother, a_sister, a_child0, a_child1]}
+    households:
+      a: {members: [a_mother, a_sister, a_child0, a_child1], state_code: {2026: IN}}
+  output:
+    # The mother and two children get $513. The sister isn't a spouse.
+    in_tanf: 513
+
+- name: The same sisters beside another family, with marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, parent_1_id: {2026: 91}}
+      a_sister: {age: {2026: 30}, person_id: {2026: 2}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      a_child0: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_child1: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      z_parent: {age: {2026: 55}}
+      z_child: {age: {2026: 6}}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_sister: {members: [a_sister]}
+      a_child0: {members: [a_child0]}
+      a_child1: {members: [a_child1]}
+      z_parent: {members: [z_parent]}
+      z_child: {members: [z_child]}
+    spm_units:
+      a: {members: [a_mother, a_sister, a_child0, a_child1]}
+      z: {members: [z_parent, z_child]}
+    households:
+      a: {members: [a_mother, a_sister, a_child0, a_child1], state_code: {2026: IN}}
+      z: {members: [z_parent, z_child], state_code: {2026: IN}}
+  output:
+    # The other family changes nothing.
+    in_tanf: [513, 409]
+
+- name: The same sisters beside a family with a tax role
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 34}, person_id: {2026: 1}, parent_1_id: {2026: 91}}
+      a_sister: {age: {2026: 30}, person_id: {2026: 2}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      a_child0: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_child1: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      z_parent: {age: {2026: 55}, is_tax_unit_head: {2026: true}}
+      z_child: {age: {2026: 6}}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_sister: {members: [a_sister]}
+      a_child0: {members: [a_child0]}
+      a_child1: {members: [a_child1]}
+      z_parent: {members: [z_parent]}
+      z_child: {members: [z_child]}
+    spm_units:
+      a: {members: [a_mother, a_sister, a_child0, a_child1]}
+      z: {members: [z_parent, z_child]}
+    households:
+      a: {members: [a_mother, a_sister, a_child0, a_child1], state_code: {2026: IN}}
+      z: {members: [z_parent, z_child], state_code: {2026: IN}}
+  output:
+    # The tax role changes nothing.
+    in_tanf: [513, 409]
+
+- name: A linked son of 25 beside another family, with marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 40}, person_id: {2026: 1}}
+      a_son: {age: {2026: 25}, person_id: {2026: 2}, parent_1_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      a_child0: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_child1: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      z_parent: {age: {2026: 55}}
+      z_child: {age: {2026: 6}}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_son: {members: [a_son]}
+      a_child0: {members: [a_child0]}
+      a_child1: {members: [a_child1]}
+      z_parent: {members: [z_parent]}
+      z_child: {members: [z_child]}
+    spm_units:
+      a: {members: [a_mother, a_son, a_child0, a_child1]}
+      z: {members: [z_parent, z_child]}
+    households:
+      a: {members: [a_mother, a_son, a_child0, a_child1], state_code: {2026: IN}}
+      z: {members: [z_parent, z_child], state_code: {2026: IN}}
+  output:
+    # A grown son's wages don't count.
+    in_tanf: [513, 409]
+
+- name: A linked son of 25 beside another family, without marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 40}, person_id: {2026: 1}}
+      a_son: {age: {2026: 25}, person_id: {2026: 2}, parent_1_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      a_child0: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      a_child1: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      z_parent: {age: {2026: 55}}
+      z_child: {age: {2026: 6}}
+    spm_units:
+      a: {members: [a_mother, a_son, a_child0, a_child1]}
+      z: {members: [z_parent, z_child]}
+    households:
+      a: {members: [a_mother, a_son, a_child0, a_child1], state_code: {2026: IN}}
+      z: {members: [z_parent, z_child], state_code: {2026: IN}}
+  output:
+    # A grown son's wages don't count.
+    in_tanf: [513, 409]
+
+- name: Two unmarried parents alone, with marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_first: {age: {2026: 35}, person_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}}
+      a_second: {age: {2026: 31}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_child0: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      a_child1: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    marital_units:
+      a_first: {members: [a_first]}
+      a_second: {members: [a_second]}
+      a_child0: {members: [a_child0]}
+      a_child1: {members: [a_child1]}
+    spm_units:
+      a: {members: [a_first, a_second, a_child0, a_child1]}
+    households:
+      a: {members: [a_first, a_second, a_child0, a_child1], state_code: {2026: IN}}
+  output:
+    # Without a marriage the working parent gets the allowance for one:
+    # $600 - $90 - $248 = $262, and $409 - $262 = $147.
+    in_tanf: 147
+
+- name: The same parents beside another family, with marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_first: {age: {2026: 35}, person_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}}
+      a_second: {age: {2026: 31}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_child0: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      a_child1: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      z_parent: {age: {2026: 55}}
+      z_child: {age: {2026: 6}}
+    marital_units:
+      a_first: {members: [a_first]}
+      a_second: {members: [a_second]}
+      a_child0: {members: [a_child0]}
+      a_child1: {members: [a_child1]}
+      z_parent: {members: [z_parent]}
+      z_child: {members: [z_child]}
+    spm_units:
+      a: {members: [a_first, a_second, a_child0, a_child1]}
+      z: {members: [z_parent, z_child]}
+    households:
+      a: {members: [a_first, a_second, a_child0, a_child1], state_code: {2026: IN}}
+      z: {members: [z_parent, z_child], state_code: {2026: IN}}
+  output:
+    # The other family makes no couple of them.
+    in_tanf: [147, 409]
+
+- name: An adult of 24 entered as a dependent is no parent
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 40}}
+      a_son: {age: {2026: 24}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      a_child0: {age: {2026: 4}}
+      a_child1: {age: {2026: 7}}
+    spm_units:
+      a: {members: [a_mother, a_son, a_child0, a_child1]}
+    households:
+      a: {members: [a_mother, a_son, a_child0, a_child1], state_code: {2026: IN}}
+  output:
+    # His wages count for nobody else.
+    in_tanf: 513
+
+- name: An adult of 25 entered as a dependent is no spouse, beside another family
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2026: 40}}
+      a_son: {age: {2026: 25}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      a_child0: {age: {2026: 4}}
+      a_child1: {age: {2026: 7}}
+      z_parent: {age: {2026: 55}}
+      z_child: {age: {2026: 6}}
+    spm_units:
+      a: {members: [a_mother, a_son, a_child0, a_child1]}
+      z: {members: [z_parent, z_child]}
+    households:
+      a: {members: [a_mother, a_son, a_child0, a_child1], state_code: {2026: IN}}
+      z: {members: [z_parent, z_child], state_code: {2026: IN}}
+  output:
+    # The other family changes nothing.
+    in_tanf: [513, 409]

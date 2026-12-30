@@ -40,3 +40,12 @@
     gas_expense: 0
   output:
     has_gas_and_fuel_expense: false
+
+- name: Case 7, a credit on the gas account doesn't hide another fuel bill.
+  period: 2026
+  input:
+    gas_expense: [-150, -150, -150]
+    cooking_fuel_expense: [120, 0, 0]
+    bottled_gas_expense: [0, 100, 0]
+  output:
+    has_gas_and_fuel_expense: [true, true, false]

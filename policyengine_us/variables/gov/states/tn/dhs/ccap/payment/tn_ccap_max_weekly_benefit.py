@@ -96,6 +96,6 @@ class tn_ccap_max_weekly_benefit(Variable):
             | (daily_hours > 0)
             | (monthly_days > 0)
             | (weekly_days > 0)
-            | assigned_paid_care(person, period.this_year)
+            | assigned_paid_care(person, period, parameters)
         )
         return where(in_care, rate, 0)

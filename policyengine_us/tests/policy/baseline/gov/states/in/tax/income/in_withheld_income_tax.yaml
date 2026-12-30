@@ -146,3 +146,84 @@
     taxable_federal_pension_income: 12_000
   output:
     in_withheld_income_tax: 0
+
+- name: The 2016 estimate excludes a fully deductible pension.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 63
+    employment_income: 60_000
+    home_mortgage_interest: 20_000
+    taxable_federal_pension_income: 16_000
+    taxable_public_pension_income: 16_000
+  output:
+    in_civil_service_annuity_deduction: 16_000
+    # 3.3% x ($76,000 - $1,000 - $16,000).
+    in_withheld_income_tax: 1_947
+
+- name: Total Indiana withholding includes the voluntary WH-4P amount.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 63
+    employment_income: 60_000
+    home_mortgage_interest: 20_000
+    taxable_federal_pension_income: 16_000
+    taxable_public_pension_income: 16_000
+    in_withheld_income_tax: 2_475
+  output:
+    in_civil_service_annuity_deduction: 16_000
+    # $1,947 on wages plus $528 withheld on the pension.
+    in_withheld_income_tax: 2_475
+
+- name: A widow under 62 reports that none of her pension was inherited.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 60
+    employment_income: 60_000
+    home_mortgage_interest: 20_000
+    taxable_federal_pension_income: 12_000
+    taxable_public_pension_income: 12_000
+    is_surviving_spouse: true
+    in_civil_service_survivor_annuity: 0
+  output:
+    in_civil_service_annuity_deduction: 0
+    # 2.95% x ($72,000 - $1,000).
+    in_withheld_income_tax: 2_094.50
+
+- name: A blank survivor amount preserves the inherited pension estimate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 60
+    employment_income: 60_000
+    home_mortgage_interest: 20_000
+    taxable_federal_pension_income: 12_000
+    taxable_public_pension_income: 12_000
+    is_surviving_spouse: true
+  output:
+    in_civil_service_annuity_deduction: 12_000
+    # 2.95% x ($72,000 - $1,000 - $12,000).
+    in_withheld_income_tax: 1_740.50
+
+- name: A survivor amount of minus one preserves the inherited pension estimate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 60
+    employment_income: 60_000
+    home_mortgage_interest: 20_000
+    taxable_federal_pension_income: 12_000
+    taxable_public_pension_income: 12_000
+    is_surviving_spouse: true
+    in_civil_service_survivor_annuity: -1
+  output:
+    in_civil_service_annuity_deduction: 12_000
+    # 2.95% x ($72,000 - $1,000 - $12,000).
+    in_withheld_income_tax: 1_740.50
