@@ -11,7 +11,9 @@ class own_long_term_capital_loss_carryover(Variable):
         "earlier years under 26 U.S.C. 1212(b)(1)(B), as a positive amount: "
         "Schedule D line 14, from line 13 of the Capital Loss Carryover "
         "Worksheet. A carryover from a terminated estate or trust goes in "
-        "estate_or_trust_long_term_capital_loss_carryover instead. Memo item: "
+        "estate_or_trust_long_term_capital_loss_carryover instead. Leave a "
+        "loss entered here out of long_term_capital_loss_carryover: the two "
+        "add. Memo item: "
         "long_term_capital_gains already includes it as a loss, as Schedule D "
         "line 15 does. Zero, no carryover, unless entered."
     )

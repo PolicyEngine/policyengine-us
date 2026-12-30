@@ -17,8 +17,9 @@ class estate_or_trust_long_term_capital_loss_carryover(Variable):
         "that is not a corporation. The beneficiary reports it on Schedule D "
         "line 12, on line 5 of the 28% Rate Gain Worksheet and on line 16 of "
         "the Unrecaptured Section 1250 Gain Worksheet. The person's own "
-        "carryover goes in own_long_term_capital_loss_carryover instead. Memo "
-        "item: long_term_capital_gains already includes it as a loss, as "
+        "carryover goes in own_long_term_capital_loss_carryover instead. Leave "
+        "a loss entered here out of long_term_capital_loss_carryover: the two "
+        "add. Memo item: long_term_capital_gains already includes it as a loss, as "
         "Schedule D line 15 does. Zero unless entered."
     )
     definition_period = YEAR
