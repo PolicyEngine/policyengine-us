@@ -27,4 +27,5 @@ class medicaid_premium(Variable):
         "medicaid_working_disabled_buy_in_premium",
         "ma_commonhealth_child_medicaid_premium",
         "medicaid_child_buy_in_annual_premium",
+        "medicaid_child_home_care_annual_premium",
     ]
