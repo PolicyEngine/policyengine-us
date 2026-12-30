@@ -1,0 +1,449 @@
+# C.G.S. 19a-754c(b)(1) covers the chosen Silver premium after the credit.
+# Scenario 1 has a $11,186.34 benchmark and a $25,000 x 4.62% contribution.
+- name: Silver costs ten percent more than the benchmark.
+  # 1,155 + 0.10 x 11,186.34 = 2,273.63.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &single
+    state_code: CT
+    age: 40
+    employment_income: 25_000
+    selected_marketplace_plan_benchmark_ratio: 1.1
+  output:
+    ct_covered_connecticut: 2_273.63
+    assigned_ct_covered_connecticut: 2_273.63
+    marketplace_net_premium: 2_273.63
+
+- name: Silver costs two percent more.
+  # 1,155 + 0.02 x 11,186.34 = 1,378.73.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    selected_marketplace_plan_benchmark_ratio: 1.02
+  output:
+    ct_covered_connecticut: 1_378.73
+    assigned_ct_covered_connecticut: 1_378.73
+
+- name: Explicit benchmark price.
+  # 11,186.34 - 10,031.34 = 1,155.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    selected_marketplace_plan_benchmark_ratio: 1
+  output:
+    ct_covered_connecticut: 1_155
+    assigned_ct_covered_connecticut: 1_155
+
+- name: Silver costs ten percent less.
+  # 1,155 - 0.10 x 11,186.34 = 36.37.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    selected_marketplace_plan_benchmark_ratio: 0.9
+  output:
+    ct_covered_connecticut: 36.37
+    assigned_ct_covered_connecticut: 36.37
+
+- name: Federal credit covers the entire cheaper plan.
+  # max(0, 1,155 - 0.20 x 11,186.34) = 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    selected_marketplace_plan_benchmark_ratio: 0.8
+  output:
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
+    marketplace_net_premium: 0
+
+- name: Just above the federal credit.
+  # 1,155 - 0.103 x 11,186.34 = 2.81.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    selected_marketplace_plan_benchmark_ratio: 0.897
+  output:
+    ct_covered_connecticut: 2.81
+    assigned_ct_covered_connecticut: 2.81
+
+- name: Just below the federal credit.
+  # max(0, 1,155 - 0.104 x 11,186.34) = 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    selected_marketplace_plan_benchmark_ratio: 0.896
+  output:
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
+
+- name: Silver at 120 percent of the benchmark or Gold entered as Silver.
+  # 1,155 + 0.20 x 11,186.34 = 3,392.27. Only Bronze and Silver are
+  # available, so Gold would use the same entry but gets $0 by law.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    selected_marketplace_plan_benchmark_ratio: 1.2
+  output:
+    ct_covered_connecticut: 3_392.27
+    assigned_ct_covered_connecticut: 3_392.27
+
+- name: Scenario 11 with a higher Silver premium.
+  # 23,600 x 4.19% + 0.10 x 11,186.34 = 2,107.47.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    employment_income: 23_600
+  output:
+    ct_covered_connecticut: 2_107.47
+    assigned_ct_covered_connecticut: 2_107.47
+
+- name: Scenario 11 with a lower Silver premium.
+  # max(0, 988.84 - 0.10 x 11,186.34) = 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    employment_income: 23_600
+    selected_marketplace_plan_benchmark_ratio: 0.9
+  output:
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
+
+- name: Higher Silver premium in the first modeled year.
+  # 23,782.50 x 1% + 0.10 x 7,896.42 = 1,027.47.
+  period: 2023
+  absolute_error_margin: 0.01
+  input: &first_year
+    <<: *single
+    age: 38
+    employment_income: 23_782.50
+  output:
+    ct_covered_connecticut: 1_027.47
+    assigned_ct_covered_connecticut: 1_027.47
+
+- name: Small Silver discount in 2023.
+  # 237.825 - 0.02 x 7,896.42 = 79.90.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *first_year
+    selected_marketplace_plan_benchmark_ratio: 0.98
+  output:
+    ct_covered_connecticut: 79.90
+    assigned_ct_covered_connecticut: 79.90
+
+- name: Large Silver discount in 2023.
+  # max(0, 237.825 - 0.20 x 7,896.42) = 0.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *first_year
+    selected_marketplace_plan_benchmark_ratio: 0.8
+  output:
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
+
+- name: Scenario 7 with two credit-eligible adults and a child.
+  # 1.1 x 20,000 - 18,500 = 3,500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, is_aca_ptc_eligible: true}
+      spouse: {age: 38, is_aca_ptc_eligible: true}
+      child: {age: 8, is_aca_ptc_eligible: false}
+    tax_units:
+      family:
+        members: [parent, spouse, child]
+        aca_magi: 16_000
+        aca_fpg: 10_000
+        slcsp: 20_000
+        aca_ptc: 18_500
+        selected_marketplace_plan_benchmark_ratio: 1.1
+    households:
+      home: {members: [parent, spouse, child], state_code: CT}
+  output:
+    ct_covered_connecticut: 3_500
+    assigned_ct_covered_connecticut: 3_500
+
+- name: Case 26 with only the younger spouse qualifying.
+  # 8,000 / 20,000 x (22,000 - 19,873.79) = 850.48.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &couple
+    people: &mixed
+      older: &older
+        age: 67
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 12_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      younger:
+        <<: *older
+        age: 60
+        slcsp_age_curve_amount_person: 8_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      joint: &joint
+        members: [older, younger]
+        filing_status: JOINT
+        aca_magi: 31_552
+        tax_unit_is_filer: true
+        selected_marketplace_plan_benchmark_ratio: 1.1
+    spm_units:
+      unit: {members: [older, younger]}
+    households:
+      home: {members: [older, younger], state_code: CT}
+  output:
+    ct_covered_connecticut: 850.48
+    assigned_ct_covered_connecticut: 850.48
+
+- name: Case 27 with both spouses qualifying.
+  # 22,000 - 19,873.79 = 2,126.21.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people: &both
+      <<: *mixed
+      older:
+        <<: *older
+        age: 64
+  output:
+    ct_covered_connecticut: 2_126.21
+    assigned_ct_covered_connecticut: 2_126.21
+
+- name: Case 29 after Temporary Premium Assistance ends.
+  # 40% x (22,000 - 18,000) = 1,600.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    tax_units:
+      joint:
+        members: [older, younger]
+        filing_status: JOINT
+        aca_magi: 16_000
+        aca_fpg: 10_000
+        aca_ptc: 18_000
+        selected_marketplace_plan_benchmark_ratio: 1.1
+  output:
+    ct_covered_connecticut: 1_600
+    assigned_ct_covered_connecticut: 1_600
+
+- name: Case 28 with both spouses under 65 and a higher premium.
+  # 22,000 - 18,419.67 = 3,580.33.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people: *both
+    tax_units:
+      joint: &higher
+        <<: *joint
+        aca_magi: 33_840
+  output:
+    ct_covered_connecticut: 3_580.33
+    assigned_ct_covered_connecticut: 3_580.33
+
+- name: Case 28 with both spouses under 65 and a lower premium.
+  # max(0, 18,000 - 18,419.67) = 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people: *both
+    tax_units:
+      joint: &lower
+        <<: *higher
+        selected_marketplace_plan_benchmark_ratio: 0.9
+  output:
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
+
+- name: Case 17 at 175 percent of poverty with a higher premium.
+  # 1.1 x 7,200 - 6,000 = 1,920.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &ceiling
+    age: 40
+    state_code: CT
+    is_aca_ptc_eligible: true
+    aca_magi: 27_930
+    aca_fpg: 15_960
+    slcsp: 7_200
+    aca_ptc: 6_000
+    selected_marketplace_plan_benchmark_ratio: 1.1
+  output:
+    ct_covered_connecticut: 1_920
+    assigned_ct_covered_connecticut: 1_920
+
+- name: Case 17 with a lower premium.
+  # 0.9 x 7,200 - 6,000 = 480.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *ceiling
+    selected_marketplace_plan_benchmark_ratio: 0.9
+  output:
+    ct_covered_connecticut: 480
+    assigned_ct_covered_connecticut: 480
+
+- name: Case 17 just above the credit.
+  # 0.8334 x 7,200 - 6,000 = 0.48.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *ceiling
+    selected_marketplace_plan_benchmark_ratio: 0.8334
+  output:
+    ct_covered_connecticut: 0.48
+    assigned_ct_covered_connecticut: 0.48
+
+- name: Case 17 just below the credit.
+  # max(0, 0.8333 x 7,200 - 6,000) = 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *ceiling
+    selected_marketplace_plan_benchmark_ratio: 0.8333
+  output:
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
+
+- name: Only the first household enters a ratio.
+  # First gets 1,155 + 10% x 11,186.34 = 2,273.63. Second gets 1,155.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &separate
+    people:
+      a: {age: 40, employment_income: 25_000}
+      b: {age: 40, employment_income: 25_000}
+    tax_units:
+      first: {members: [a], selected_marketplace_plan_benchmark_ratio: 1.1}
+      second: {members: [b]}
+    households:
+      one: {members: [a], state_code: CT}
+      two: {members: [b], state_code: CT}
+  output:
+    ct_covered_connecticut: [2_273.63, 1_155]
+    assigned_ct_covered_connecticut: [2_273.63, 1_155]
+
+- name: Only the second household enters a ratio.
+  # First gets 1,155. Second gets 1,155 + 10% x 11,186.34 = 2,273.63.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b], selected_marketplace_plan_benchmark_ratio: 1.1}
+  output:
+    ct_covered_connecticut: [1_155, 2_273.63]
+    assigned_ct_covered_connecticut: [1_155, 2_273.63]
+
+- name: Case 28 keeps the benchmark for a higher premium.
+  # One spouse qualifies during temporary assistance. 20,000 - 18,419.67 = 1,580.33.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    tax_units:
+      joint: *higher
+  output:
+    ct_covered_connecticut: 1_580.33
+    assigned_ct_covered_connecticut: 1_580.33
+
+- name: Case 28 keeps the benchmark for a lower premium.
+  # The same temporary assistance limitation leaves 20,000 - 18,419.67 = 1,580.33.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    tax_units:
+      joint: *lower
+  output:
+    ct_covered_connecticut: 1_580.33
+    assigned_ct_covered_connecticut: 1_580.33
+
+- name: Bronze retains the modeled payment during temporary assistance.
+  # Ignore the ratio. 11,186.34 - 10,031.34 = 1,155.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    selected_marketplace_plan_category: BRONZE
+  output:
+    ct_covered_connecticut: 1_155
+    assigned_ct_covered_connecticut: 1_155
+
+- name: Bronze receives no assigned payment in 2023.
+  # 1% x 23,782.50 = 237.83 at benchmark, multiplied by zero for Bronze.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *first_year
+    selected_marketplace_plan_category: BRONZE
+  output:
+    ct_covered_connecticut: 237.83
+    assigned_ct_covered_connecticut: 0
+
+- name: No enrollment leaves the benchmark amount unassigned.
+  # 12,000 - 0 federal credit = 12,000, multiplied by zero take-up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 63
+    social_security_retirement: 24_000
+    slcsp: 12_000
+    takes_up_aca_if_eligible: false
+    selected_marketplace_plan_benchmark_ratio: 1.1
+  output:
+    ct_covered_connecticut: 12_000
+    assigned_ct_covered_connecticut: 0
+
+- name: Case 25 before the first modeled year.
+  # The program is off for 2022, so the annual amount is zero at any price.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    employment_income: 22_540
+  output:
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
+
+- name: Income just above the ceiling.
+  # 27,400 exceeds 1.75 x 15,650 = 27,387.50, so aid is zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    employment_income: 27_400
+  output:
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
+
+- name: New York resident with a higher premium.
+  # No Connecticut residency means zero Connecticut aid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    state_code: NY
+  output:
+    ct_covered_connecticut: 0
+    assigned_ct_covered_connecticut: 0
