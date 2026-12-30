@@ -13,8 +13,8 @@ def own_college_status(person, year):
     """Each person's own latest entry of full-time college through this year.
 
     An entry holds for later years too. But another family's entry for a later
-    year leaves false there for everybody without one. A true for this year
-    always counts, also if a program wrote it after the household's entries.
+    year leaves false there for everybody without one. A true always counts,
+    also if a program wrote it after the household's entries.
     """
     name = "is_full_time_college_student"
     status = person(name, year)
@@ -24,8 +24,8 @@ def own_college_status(person, year):
     for entry in sorted(entered, key=lambda entry: entry.start):
         if entry.start <= year.start:
             value = holder.get_array(entry, simulation.branch_name)
-            status = where(reported(person, name, entry), value, status)
-    return status | person(name, year)
+            status = where(reported(person, name, entry) | value, value, status)
+    return status
 
 
 class mt_tanf_full_time_equivalent_training(Variable):
@@ -37,10 +37,11 @@ class mt_tanf_full_time_equivalent_training(Variable):
     documentation = (
         "Enter true for each month of full-time training equivalent to high "
         "school. False supplies no extra evidence. ATTENDING describes school "
-        "only. With is_in_secondary_school true and is_in_k12_school false, "
-        "an explicit true for is_full_time_student also establishes training "
-        "alongside part-time school, unless is_full_time_college_student is "
-        "true. An inferred true does not. Training alone "
+        "only. With is_in_secondary_school true and is_in_k12_school entered "
+        "as false, an explicit true for is_full_time_student also establishes "
+        "training alongside part-time school, unless "
+        "is_full_time_college_student is true. An inferred true does not, and "
+        "neither does an explicit one if is_in_k12_school is blank. Training alone "
         "does not exclude wages because that requires school attendance."
         " In 2026 a qualifying parent and 18-year-old with $75 monthly "
         "countable income receive $6,000 for twelve eligible months."
@@ -101,14 +102,11 @@ class mt_tanf_eligible_child(Variable):
         # Secondary enrollment can impute full-time study. In a supplied
         # array, only pupils explicitly marked true have a true value.
         # Full-time college study is not training equivalent to high school.
-        # Without a K-12 entry the model puts everybody of up to 17 in school,
-        # also when another family's entry leaves false for them.
-        assumed_pupil = (person("age", year) <= 17) & ~reported(
-            person, "is_in_k12_school", year
-        )
+        # Beside recorded part-time school, full-time study can be anything.
+        # It is training only if the student's own K-12 entry is false.
         supplied = (
             has_input_for_period(person.simulation, "is_full_time_student", year)
-            & ~assumed_pupil
+            & reported(person, "is_in_k12_school", year)
             & ~own_college_status(person, year)
         )
         full_time_training = person("mt_tanf_full_time_equivalent_training", period) | (
