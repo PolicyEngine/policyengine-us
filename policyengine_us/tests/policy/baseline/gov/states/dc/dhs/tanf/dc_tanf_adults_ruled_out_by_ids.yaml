@@ -82,7 +82,7 @@
   # With a child of 8 she needs 30 hours. Her 20 hours leave a 6% sanction.
   output: {dc_tanf: 7_095.1200}  # 12 x 629 x 0.94
 
-- name: Case 8, the brother claims only an unrelated child on SSI.
+- name: Case 8, without parent IDs the adult claiming an unrelated child on SSI could be the father.
   period: 2026
   absolute_error_margin: 0.01
   input: &without_ids
@@ -98,7 +98,11 @@
       unit: {members: [mother, child, adult, other]}
     households:
       residence: {members: [mother, child, adult, other], state_code: DC}
-  output: {dc_tanf: 7_548.0000}  # 12 x 629 without his $3,200
+  # The mother's count alone cannot distinguish her brother (12 x $629)
+  # from the father, who joins under section 4-205.15(a)(1). Keep the
+  # published result until the child's second parent ID or the adult's
+  # own_children_in_household settles it. His $3,200 exceeds $3,000.
+  output: {dc_tanf: 0.0000}
 
 - name: Case 9, one ID leaves open whether the brother is the father.
   period: 2026

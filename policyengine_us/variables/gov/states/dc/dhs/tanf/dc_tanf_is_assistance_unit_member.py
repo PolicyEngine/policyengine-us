@@ -167,8 +167,8 @@ class dc_tanf_is_assistance_unit_member(Variable):
 
         # An adult who claims only an unrelated child isn't in the unit of a child
         # who lives with a parent (4-205.15(a) and (d)). The model leaves that adult
-        # out if the entries show who the parents are. A
-        # count of 0 is an answer only if somebody else at home has a count.
+        # out if the parent gets SSI and the entries show who the parents are.
+        # A count of 0 is an answer only if somebody else at home has a count.
         own_children = person("own_children_in_household", year)
         # An explicit is_parent in another home can replace inferred
         # values with false. Preserve this family's own links and counts.
@@ -188,7 +188,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & ~claims
             & ~receives_ssi
             & no_parent
-            & home.any(claims | parent)
+            & home.any(receives_ssi & (claims | parent))
         )
         # A parent lives here, and both ids of every child of the unit name other
         # people than this adult. A caretaker relative joins the unit only if neither
