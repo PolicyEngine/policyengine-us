@@ -1,0 +1,1 @@
+From 2022 onward, Los Angeles County’s General Relief housing subsidy requires monthly rent of at most $575 for one person or $1,150 for a couple living without other household members. A person living alone with $600 in monthly rent loses $5,700 a year in rent aid and keeps $1,200 more of the cash grant.
