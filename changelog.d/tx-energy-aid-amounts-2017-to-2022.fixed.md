@@ -1,0 +1,1 @@
+Texas energy assistance now uses the annual maximums in force in 2017–2021, with up to $1,200 in 2017–2019 and $1,600 in 2020–2021 instead of $2,400. For 2017–2022, the income limit is 150% of the federal poverty guideline without a state median income test. A 62-year-old living alone with no income and $3,000 in electricity bills gets $1,200 in 2018 instead of $2,400.

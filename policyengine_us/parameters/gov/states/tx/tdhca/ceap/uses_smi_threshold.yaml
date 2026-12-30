@@ -1,7 +1,11 @@
 description: Whether Texas CEAP uses the 60% state median income threshold in addition to the federal poverty guidelines threshold for eligibility.
 
 values:
-  2023-10-01: true
+  # No source found for 2015 and 2016. This is the setting that the model
+  # carried back to them before.
+  2015-01-01: true
+  2016-12-04: false
+  2022-10-01: true
   2025-01-01: false
 
 metadata:
@@ -9,6 +13,14 @@ metadata:
   unit: bool
   label: Texas CEAP uses SMI threshold
   reference:
+    - title: Texas Register Nov 25, 2016 Adopted Rules - 10 TAC 6.307(a)
+      href: https://web.archive.org/web/20170906001749/https://www.sos.state.tx.us/texreg/archive/November252016/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html
+    - title: Texas Register Dec 27, 2019 Adopted Rules - 10 TAC 6.307(a)
+      href: https://web.archive.org/web/20200908122559/https://www.sos.state.tx.us/texreg/archive/December272019/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html
+    - title: Texas Register Nov 26, 2021 Adopted Rules - 10 TAC 6.307(a) and response on the 150% limit
+      href: https://web.archive.org/web/2024/https://www.sos.state.tx.us/texreg/archive/November262021/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html
+    - title: Texas LIHEAP State Plan FY 2023, Section 2.1
+      href: https://liheapch.acf.gov/docs/2023/state-plans/TX_Plan_2023.pdf#page=8
     - title: Texas LIHEAP State Plan FY 2024, Section 2.1
       href: https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/24-LIHEAP-Plan.pdf#page=9
     - title: Texas LIHEAP State Plan FY 2025, Section 2.1

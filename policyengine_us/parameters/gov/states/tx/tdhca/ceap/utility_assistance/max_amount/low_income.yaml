@@ -1,7 +1,12 @@
 description: The maximum utility assistance for Texas CEAP households with income at 0-50% of the federal poverty income guidelines.
 
 values:
-  2023-10-01: 2_400
+  # No source found for 2015 and 2016. This is the amount that the model
+  # carried back to them before.
+  2015-01-01: 2_400
+  2016-12-04: 1_200
+  2020-01-01: 1_600
+  2021-12-02: 2_400
   2025-01-01: 1_800
 
 metadata:
@@ -9,6 +14,12 @@ metadata:
   unit: currency-USD
   label: Texas CEAP max utility assistance (0-50% FPIG)
   reference:
+    - title: Texas Register Nov 25, 2016 Adopted Rules - 10 TAC 6.309(d)(1)
+      href: https://web.archive.org/web/20170906001749/https://www.sos.state.tx.us/texreg/archive/November252016/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html
+    - title: Texas Register Dec 27, 2019 Adopted Rules - 10 TAC 6.309(e)(1)
+      href: https://web.archive.org/web/20200908122559/https://www.sos.state.tx.us/texreg/archive/December272019/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html
+    - title: Texas Register Nov 26, 2021 Adopted Rules - 10 TAC 6.309(e)(1)
+      href: https://web.archive.org/web/2024/https://www.sos.state.tx.us/texreg/archive/November262021/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html
     - title: Texas LIHEAP State Plan FY 2024, Section 2.6 - 10 TAC 6.309(e)(1)
       href: https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/24-LIHEAP-Plan.pdf#page=11
     - title: Texas LIHEAP State Plan FY 2025, Attachment 3 - 10 TAC 6.309(e)(1)

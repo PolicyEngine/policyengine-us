@@ -1,0 +1,293 @@
+# Annual CEAP uses the January 1 parameters. At $3,000, even eight equal
+# bills ($2,000) exceed every 2017-2019 cap under 10 TAC 6.309(d).
+- name: 2016 preserves the prior amount for a single elderly person
+  period: 2016
+  input: &single
+    people:
+      adult: &adult {age: 62, employment_income: 0}
+    tax_units:
+      single: &single_tax {members: [adult]}
+    spm_units:
+      single: &single_spm {members: [adult], electricity_expense: 3_000}
+    households:
+      single: &single_home {members: [adult], state_code: TX}
+  # No January 2016 source. Preserve min(3,000, 2,400).
+  output: {tx_ceap_eligible: true, tx_ceap: 2_400.0000}
+
+- name: 2017 first year under the December 2016 rule
+  period: 2017
+  input: *single
+  # Zero income, min(2,000, 1,200) = 1,200.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_200.0000}
+
+- name: 2018 zero income
+  period: 2018
+  input: *single
+  # Zero income, min(2,000, 1,200) = 1,200.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_200.0000}
+
+- name: 2019 last year under the December 2016 rule
+  period: 2019
+  input: *single
+  # Zero income, min(2,000, 1,200) = 1,200.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_200.0000}
+
+- name: 2020 January increase
+  period: 2020
+  input: *single
+  # Zero income, min(3,000, 1,600) = 1,600.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_600.0000}
+
+- name: 2021 January precedes the December increase
+  period: 2021
+  input: *single
+  # Zero income, min(3,000, 1,600) = 1,600.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_600.0000}
+
+- name: 2022 first year under the December 2021 rule
+  period: 2022
+  input: *single
+  # Zero income, min(3,000, 2,400) = 2,400.
+  output: {tx_ceap_eligible: true, tx_ceap: 2_400.0000}
+
+- name: 2023 zero income
+  period: 2023
+  input: *single
+  # Zero income, min(3,000, 2,400) = 2,400.
+  output: {tx_ceap_eligible: true, tx_ceap: 2_400.0000}
+
+- name: 2024 zero income
+  period: 2024
+  input: *single
+  # Zero income, min(3,000, 2,400) = 2,400.
+  output: {tx_ceap_eligible: true, tx_ceap: 2_400.0000}
+
+- name: 2025 lower maximum
+  period: 2025
+  input: *single
+  # Zero income, min(3,000, 1,800) = 1,800.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_800.0000}
+
+- name: 2018 at 50 percent
+  period: 2018
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 6_070}}
+  # 12,140 x 0.50 = 6,070, still capped at 1,200.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_200.0000}
+
+- name: 2018 above 50 percent
+  period: 2018
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 6_071}}
+  # 6,070 < 6,071 <= 9,105, so the cap is 1,100.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_100.0000}
+
+- name: 2018 at 75 percent
+  period: 2018
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 9_105}}
+  # 12,140 x 0.75 = 9,105, still capped at 1,100.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_100.0000}
+
+- name: 2018 above 75 percent
+  period: 2018
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 9_106}}
+  # 9,105 < 9,106 <= 18,210, so the cap is 1,000.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_000.0000}
+
+- name: 2018 at 150 percent
+  period: 2018
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 18_210}}
+  # 12,140 x 1.50 = 18,210, eligible at the 1,000 cap.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_000.0000}
+
+- name: 2020 at 50 percent
+  period: 2020
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 6_380}}
+  # 12,760 x 0.50 = 6,380, still capped at 1,600.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_600.0000}
+
+- name: 2020 above 50 percent
+  period: 2020
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 6_381}}
+  # 6,380 < 6,381 <= 9,570, so the cap is 1,500.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_500.0000}
+
+- name: 2020 at 75 percent
+  period: 2020
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 9_570}}
+  # 12,760 x 0.75 = 9,570, still capped at 1,500.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_500.0000}
+
+- name: 2020 above 75 percent
+  period: 2020
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 9_571}}
+  # 9,570 < 9,571 <= 19,140, so the cap is 1,400.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_400.0000}
+
+- name: 2020 at 150 percent
+  period: 2020
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 19_140}}
+  # 12,760 x 1.50 = 19,140, eligible at the 1,400 cap.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_400.0000}
+
+- name: 2018 one dollar over the income limit
+  period: 2018
+  input: &no_snap
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 18_211}}
+    spm_units:
+      single: {<<: *single_spm, is_snap_eligible: false}
+  # 18,211 > 12,140 x 1.50 = 18,210. No SMI test, so zero.
+  output: {tx_ceap_eligible: false, tx_ceap: 0.0000}
+
+- name: 2020 one dollar over the income limit
+  period: 2020
+  input:
+    <<: *no_snap
+    people: {adult: {<<: *adult, employment_income: 19_141}}
+  # 19,141 > 12,760 x 1.50 = 19,140. No SMI test, so zero.
+  output: {tx_ceap_eligible: false, tx_ceap: 0.0000}
+
+- name: 2022 at the income limit
+  period: 2022
+  input:
+    <<: *no_snap
+    people: {adult: {<<: *adult, employment_income: 20_385}}
+  # 13,590 x 1.50 = 20,385, eligible at the 2,200 cap.
+  output: {tx_ceap_eligible: true, tx_ceap: 2_200.0000}
+
+- name: 2022 one dollar over the January income limit
+  period: 2022
+  input:
+    <<: *no_snap
+    people: {adult: {<<: *adult, employment_income: 20_386}}
+  # 20,386 > 20,385. The SMI test starts in October, so zero in January.
+  output: {tx_ceap_eligible: false, tx_ceap: 0.0000}
+
+- name: 2023 state median income test applies
+  period: 2023
+  input:
+    <<: *no_snap
+    people: {adult: {<<: *adult, employment_income: 21_871}}
+  # 21,871 > 14,580 x 1.50 = 21,870 but below 60% SMI, capped at 2,200.
+  output: {tx_ceap_eligible: true, tx_ceap: 2_200.0000}
+
+- name: 2018 above both thresholds
+  period: 2018
+  input:
+    <<: *no_snap
+    people: {adult: {<<: *adult, employment_income: 22_700}}
+  # 22,700 exceeds both 18,210 and 72,518 x 0.60 x 0.52, so zero.
+  output: {tx_ceap_eligible: false, tx_ceap: 0.0000}
+
+- name: 2018 SSI receipt qualifies above the income limit
+  period: 2018
+  input:
+    <<: *no_snap
+    people: {adult: {<<: *adult, employment_income: 18_211, receives_ssi: true}}
+  # 18,211 > 18,210 but SSI qualifies the adult, capped at 1,000.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_000.0000}
+
+- name: 2019 family with six bills above the cap
+  period: 2019
+  input: &family
+    people: &parents_and_children
+      parent: &parent {age: 35, employment_income: 20_000}
+      spouse: &spouse {age: 35}
+      older: &older {age: 10}
+      younger: &younger {age: 8}
+    tax_units:
+      joint: &joint_tax {members: &members [parent, spouse, older, younger], filing_status: JOINT}
+    spm_units:
+      joint: &joint_spm {members: *members, electricity_expense: 3_000}
+    households:
+      joint: &joint_home {members: *members, state_code: TX}
+  # 20,000 / 25,750 = 77.7%. Min(3,000 x 6/12, 1,000) = 1,000.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_000.0000}
+
+- name: 2019 family with six bills below the cap
+  period: 2019
+  input:
+    <<: *family
+    spm_units:
+      joint: {<<: *joint_spm, electricity_expense: 1_800}
+  # 20,000 / 25,750 = 77.7%. Min(1,800 x 6/12, 1,000) = 900.
+  output: {tx_ceap_eligible: true, tx_ceap: 900.0000}
+
+- name: 2019 family with a child under six
+  period: 2019
+  input:
+    <<: *family
+    people:
+      <<: *parents_and_children
+      younger: {age: 3}
+  # 20,000 / 25,750 = 77.7%. Even eight bills give min(2,000, 1,000).
+  output: {tx_ceap_eligible: true, tx_ceap: 1_000.0000}
+
+- name: 2018 electricity below the cap
+  period: 2018
+  input:
+    <<: *single
+    spm_units:
+      single: {<<: *single_spm, electricity_expense: 1_000}
+  # Preserve the model's twelve-bill assumption, min(1,000, 1,200) = 1,000.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_000.0000}
+
+- name: 2018 Oklahoma household
+  period: 2018
+  input:
+    <<: *single
+    households:
+      single: {<<: *single_home, state_code: OK}
+  # Outside Texas, so no CEAP payment.
+  output: {tx_ceap_eligible: false, tx_ceap: 0.0000}
+
+- name: 2026 low income maximum
+  period: 2026
+  input:
+    <<: *single
+    people: {adult: {<<: *adult, employment_income: 6_000}}
+  # 6,000 < 15,960 x 0.50, so min(3,000, 1,800) = 1,800.
+  output: {tx_ceap_eligible: true, tx_ceap: 1_800.0000}
+
+- name: 2018 single adult followed by family
+  period: 2018
+  input:
+    people: {adult: *adult, parent: *parent, spouse: *spouse, older: *older, younger: *younger}
+    tax_units: {single: *single_tax, joint: *joint_tax}
+    spm_units: {single: *single_spm, joint: *joint_spm}
+    households: {single: *single_home, joint: *joint_home}
+  # Zero income caps aid at 1,200. At 20,000 / 25,100 = 79.7%, min(1,500, 1,000).
+  output:
+    tx_ceap_eligible: [true, true]
+    tx_ceap: [1_200.0000, 1_000.0000]
+
+- name: 2018 family followed by single adult
+  period: 2018
+  input:
+    people: {parent: *parent, spouse: *spouse, older: *older, younger: *younger, adult: *adult}
+    tax_units: {joint: *joint_tax, single: *single_tax}
+    spm_units: {joint: *joint_spm, single: *single_spm}
+    households: {joint: *joint_home, single: *single_home}
+  # At 20,000 / 25,100 = 79.7%, min(1,500, 1,000). Zero income caps aid at 1,200.
+  output:
+    tx_ceap_eligible: [true, true]
+    tx_ceap: [1_000.0000, 1_200.0000]
