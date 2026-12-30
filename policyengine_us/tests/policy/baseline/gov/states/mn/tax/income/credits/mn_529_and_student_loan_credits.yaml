@@ -544,3 +544,40 @@
   output:
     # min(500, 90 + max(0, 420 - interest for others)).
     mn_student_loan_credit: [90.0000, 90.0000, 90.0100, 499.9900, 500.0000, 500.0000]
+
+- name: Minnesota net credits stay separate across five unrelated filers
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN]
+    age: [35, 35, 35, 35, 35]
+    employment_income: [42_000, 42_000, 97_000, 30_000, 42_000]
+    mn_other_subtractions: [0, 0, 55_000, 0, 0]
+    investment_in_529_plan: [1000, 1000, 1200, 0, 0]
+    withdrawals_from_529_plans: [1000, 0, 0, 0, 0]
+    own_student_loan_payments: [0, 0, 0, 3000, 0]
+    own_student_loan_amount_borrowed: [0, 0, 0, 3000, 0]
+    student_loan_interest: [0, 0, 0, 900, 0]
+    student_loan_interest_for_others: [0, 0, 0, 900, 0]
+  output:
+    # 1,428.45 with and without a 500 credit, the minimum of 1,613.25,
+    # 738.30 less 300, then 26,700 * 5.35% alone.
+    mn_income_tax_before_refundable_credits: [1428.4500, 928.4500, 1613.2500, 438.3000, 1428.4500]
+
+- name: Minnesota net credits stay separate in reverse order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN]
+    age: [35, 35, 35, 35, 35]
+    employment_income: [42_000, 30_000, 97_000, 42_000, 42_000]
+    mn_other_subtractions: [0, 0, 55_000, 0, 0]
+    investment_in_529_plan: [0, 0, 1200, 1000, 1000]
+    withdrawals_from_529_plans: [0, 0, 0, 0, 1000]
+    own_student_loan_payments: [0, 3000, 0, 0, 0]
+    own_student_loan_amount_borrowed: [0, 3000, 0, 0, 0]
+    student_loan_interest: [0, 900, 0, 0, 0]
+    student_loan_interest_for_others: [0, 900, 0, 0, 0]
+  output:
+    # The same five calculations in reverse, including explicit zeros.
+    mn_income_tax_before_refundable_credits: [1428.4500, 438.3000, 1613.2500, 928.4500, 1428.4500]
