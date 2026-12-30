@@ -60,6 +60,18 @@ def has_input_for_period(simulation, variable, period):
     return False
 
 
+def any_entered(simulation, variables):
+    """Whether any of the variables holds an input, for whatever period.
+
+    Calculated values don't count. Unlike has_input_for_period, this also takes
+    a variable that a reform stores for all time.
+    """
+    return any(
+        simulation.get_holder(name).get_input_periods(simulation.branch_name)
+        for name in variables
+    )
+
+
 def has_input_or_carry_over(simulation, variable, period):
     """Whether Core reads a supplied flag for this period on this branch.
 
