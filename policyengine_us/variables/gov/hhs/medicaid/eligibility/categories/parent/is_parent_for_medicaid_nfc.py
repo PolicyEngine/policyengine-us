@@ -63,12 +63,35 @@ def counts_partly_named_child(person, period, covered):
     return elsewhere & (person("own_children_in_household", period) > explained)
 
 
+def two_parents_can_be_home(person, period):
+    """Whether both parents of each child can live in the child's home.
+
+    An id that names somebody elsewhere shows an absent parent. A blank or
+    repeated id leaves a parent open. Then somebody else at home must be old
+    enough to be that parent.
+    """
+    parent_1 = person("parent_1_id", period)
+    parent_2 = person("parent_2_id", period)
+    first, second = co_resident_parent_indices(person, period)
+    elsewhere = ((parent_1 != 0) & (first < 0)) | (
+        (parent_2 != 0) & (parent_2 != parent_1) & (second < 0)
+    )
+    possible = (first >= 0).astype(int) + (second >= 0)
+    age = person("age", period)
+    for member in household_member_indices(person):
+        possible += (
+            (member >= 0)
+            & (member != first)
+            & (member != second)
+            & (age[member] - age >= PARENT_AGE_GAP)
+        )
+    return ~elsewhere & (possible >= 2)
+
+
 def nh_all_children_not_deprived(person, period):
     """Only a full year of settled decisions can exclude a caretaker."""
     child = person("is_medicaid_dependent_child", period)
-    first, second = co_resident_parent_indices(person, period)
-    complete = (first >= 0) & (second >= 0)
-    settled = child & complete
+    settled = child & two_parents_can_be_home(person, period)
     for month in period.get_subperiods(MONTH):
         if not settled.any():
             return settled
@@ -91,10 +114,13 @@ def nh_all_children_not_deprived(person, period):
             cares |= filer & (member >= 0) & (unit == unit[member]) & children[member]
         return cares | (together & couple.any(cares))
 
-    # A child with a missing parent link on another return could also
-    # be in this parent's care. Keep the annual result when uncertain.
-    incomplete = person.household.any(child & ~complete)
-    return in_care(settled) & ~in_care(child & ~settled) & ~incomplete
+    # A child whose support isn't settled can still be this parent's own. A
+    # child without any id can be anybody's. A child who names one parent is
+    # this parent's only if the parent's own child count shows it.
+    unsettled = child & ~settled
+    unnamed = person.household.any(unsettled & ~has_parent_ids(person, period))
+    may_be_own = unnamed | counts_partly_named_child(person, period, unsettled)
+    return in_care(settled) & ~in_care(unsettled) & ~may_be_own
 
 
 class is_parent_for_medicaid_nfc(Variable):

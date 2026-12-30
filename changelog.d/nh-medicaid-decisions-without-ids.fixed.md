@@ -1,0 +1,1 @@
+New Hampshire Medicaid now counts twelve monthly decisions that a child is not deprived of parental support even when one or both parent IDs are missing, and another family's child in the home no longer blocks those decisions. For two qualifying parents with $12,000 each in annual Medicaid costs in 2026, the federal share rises from $6,000 to $10,800 per parent.

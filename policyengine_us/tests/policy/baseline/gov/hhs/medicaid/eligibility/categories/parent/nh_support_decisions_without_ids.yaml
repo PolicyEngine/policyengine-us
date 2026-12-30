@@ -1,0 +1,341 @@
+- name: NH accepts twelve decisions with only the second parent ID
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &separate
+    people: &family
+      A: &a
+        age: 35
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income: 8800
+        monthly_hours_worked: 101
+        medicaid_enrolled: true
+        medicaid_cost: 12000
+      B: &b {<<: *a, age: 30, person_id: 2, medicaid_primary_care_status: RESPONSIBLE}
+      C: &c
+        age: 7
+        person_id: 3
+        tax_unit_role_input: DEPENDENT
+        medicaid_enrolled: true
+        parent_2_id: 2
+        nh_medicaid_parental_support_status: &full
+          2026-01: NOT_DEPRIVED
+          2026-02: NOT_DEPRIVED
+          2026-03: NOT_DEPRIVED
+          2026-04: NOT_DEPRIVED
+          2026-05: NOT_DEPRIVED
+          2026-06: NOT_DEPRIVED
+          2026-07: NOT_DEPRIVED
+          2026-08: NOT_DEPRIVED
+          2026-09: NOT_DEPRIVED
+          2026-10: NOT_DEPRIVED
+          2026-11: NOT_DEPRIVED
+          2026-12: NOT_DEPRIVED
+    tax_units: &returns
+      ac: &ac {members: [A, C]}
+      b: &only_b {members: [B]}
+    marital_units: &singles
+      a: &only_a {members: [A]}
+      b: *only_b
+      c: &only_c {members: [C]}
+    households:
+      home: &home {members: [A, B, C], state_code: NH}
+  # Both parents can live here. Each gets 12000 × 90% federal and 10% state.
+  output: &adults
+    medicaid_category: [ADULT, ADULT, OLDER_CHILD]
+    people:
+      A: &adult {medicaid_federal_cost: 10800.0000, medicaid_state_cost: 1200.0000}
+      B: *adult
+
+- name: NH accepts the same parent in the first ID slot
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *separate
+    people:
+      <<: *family
+      C: {<<: &child {age: 7, person_id: 3, tax_unit_role_input: DEPENDENT, medicaid_enrolled: true},
+        parent_1_id: 2, nh_medicaid_parental_support_status: *full}
+  # Changing slots leaves both at 90% and 10% of 12000.
+  output: *adults
+
+- name: NH accepts both resident IDs
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *separate
+    people: &linked
+      <<: *family
+      C: &both {<<: *c, parent_1_id: 1}
+  # Both linked parents get 90% and 10% of 12000.
+  output: *adults
+
+- name: NH accepts decisions for a dependent with no IDs
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *separate
+    people:
+      <<: *family
+      C: {<<: *child, nh_medicaid_parental_support_status: *full}
+  # A has a settled dependent and B has no linked child. Each splits 12000 at 90/10.
+  output: *adults
+
+- name: NH joint filers with decisions and no parent IDs
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &joint
+    <<: *separate
+    people: &couple
+      A: {<<: *a, employment_income: 9000}
+      B: {<<: *a, age: 30, person_id: 2, tax_unit_role_input: SPOUSE, employment_income: 9000}
+      C: {<<: *child, age: 2, nh_medicaid_parental_support_status: *full}
+    tax_units: {joint: {members: [A, B, C]}}
+    marital_units: {parents: {members: [A, B]}, child: *only_c}
+  # Twelve decisions give each filer 12000 × 90% federal and 10% state.
+  output:
+    <<: *adults
+    medicaid_category: [ADULT, ADULT, YOUNG_CHILD]
+
+- name: NH joint filers without decisions or parent IDs
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *joint
+    people: {<<: *couple, C: {<<: *child, age: 2}}
+  # Without decisions both keep 12000 × 50% for each payer.
+  output:
+    medicaid_category: [PARENT, PARENT, YOUNG_CHILD]
+    people: &parent_costs
+      A: &parent {medicaid_federal_cost: 6000.0000, medicaid_state_cost: 6000.0000}
+      B: *parent
+
+- name: NH an absent named parent contradicts the decisions
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *separate
+    people: {<<: *family, C: {<<: *c, parent_1_id: 99}}
+  # ID 99 is absent. Both keep 12000 × 50% per payer.
+  output: &parents
+    medicaid_category: [PARENT, PARENT, OLDER_CHILD]
+    people: *parent_costs
+
+- name: NH one adult alone with a child cannot supply a second parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {B: *b, C: *c}
+    tax_units: {bc: {members: [B, C]}}
+    marital_units: {b: *only_b, c: *only_c}
+    households: {home: {members: [B, C], state_code: NH}}
+  # No other possible parent. B keeps 12000 × 50% per payer.
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD]
+    people: {B: *parent}
+
+- name: NH June left unanswered keeps the annual parent rate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *separate
+    people:
+      <<: *family
+      C:
+        <<: *c
+        nh_medicaid_parental_support_status: &eleven
+          2026-01: NOT_DEPRIVED
+          2026-02: NOT_DEPRIVED
+          2026-03: NOT_DEPRIVED
+          2026-04: NOT_DEPRIVED
+          2026-05: NOT_DEPRIVED
+          2026-07: NOT_DEPRIVED
+          2026-08: NOT_DEPRIVED
+          2026-09: NOT_DEPRIVED
+          2026-10: NOT_DEPRIVED
+          2026-11: NOT_DEPRIVED
+          2026-12: NOT_DEPRIVED
+  # Eleven decisions leave the annual split at 12000 × 50% each.
+  output: *parents
+
+- name: NH deprivation in June keeps the annual parent rate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *separate
+    people:
+      <<: *family
+      C: {<<: *c, nh_medicaid_parental_support_status: {<<: *eleven, 2026-06: DEPRIVED}}
+  # Annual proxy gives 12000 × 50% each. Monthly federal would be 11 × 900 + 500.
+  output: *parents
+
+- name: NH a different family sharing the home has no decision
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &shared
+    people: &two_families
+      <<: *linked
+      D: &d {<<: *a, age: 40, person_id: 4}
+      E: &e {<<: *child, age: 5, person_id: 5, parent_1_id: 4}
+    tax_units: {<<: *returns, de: &de {members: [D, E]}}
+    marital_units: {<<: *singles, d: &only_d {members: [D]}, e: &only_e {members: [E]}}
+    households: {home: &shared_home {members: [A, B, C, D, E], state_code: NH}}
+  # C settles A and B at 90/10 of 12000. E keeps D at 50/50 of 12000.
+  output: &separate_support
+    medicaid_category: [ADULT, ADULT, OLDER_CHILD, PARENT, YOUNG_CHILD]
+    people: {A: *adult, B: *adult, D: *parent}
+
+- name: NH B reports a second child who may be E
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    people: {<<: *two_families, B: {<<: *b, own_children_in_household: 2}}
+  # Only A splits 12000 at 90/10. B and D each keep 12000 × 50% per payer.
+  output:
+    medicaid_category: [ADULT, PARENT, OLDER_CHILD, PARENT, YOUNG_CHILD]
+    people: {A: *adult, B: *parent, D: *parent}
+
+- name: NH an unnamed child without decisions may belong to any parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    people: {<<: *two_families, E: {<<: *child, age: 5, person_id: 5}}
+  # E could be anyone's child. All three split 12000 at 50/50.
+  output:
+    medicaid_category: [PARENT, PARENT, OLDER_CHILD, PARENT, YOUNG_CHILD]
+    people: {A: *parent, B: *parent, D: *parent}
+
+- name: NH another family's child is deprived all year
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    people:
+      <<: *two_families
+      E:
+        <<: *e
+        nh_medicaid_parental_support_status:
+          2026-01: DEPRIVED
+          2026-02: DEPRIVED
+          2026-03: DEPRIVED
+          2026-04: DEPRIVED
+          2026-05: DEPRIVED
+          2026-06: DEPRIVED
+          2026-07: DEPRIVED
+          2026-08: DEPRIVED
+          2026-09: DEPRIVED
+          2026-10: DEPRIVED
+          2026-11: DEPRIVED
+          2026-12: DEPRIVED
+  # E keeps D at 50/50 of 12000. A and B each split 12000 at 90/10.
+  output: *separate_support
+
+- name: NH decisions stay local in homes 1, 6, 8 and Massachusetts
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *a
+      b1: *b
+      c1: *c
+      b6: *b
+      c6: *c
+      a8: *a
+      b8: *b
+      c8: *both
+      d8: *d
+      e8: *e
+      ma: *a
+      mb: *b
+      mc: *c
+    tax_units:
+      ac1: &ac1 {members: [a1, c1]}
+      b1: &b1 {members: [b1]}
+      bc6: &bc6 {members: [b6, c6]}
+      ac8: &ac8 {members: [a8, c8]}
+      b8: &b8 {members: [b8]}
+      de8: &de8 {members: [d8, e8]}
+      mac: &mac {members: [ma, mc]}
+      mb: &mb {members: [mb]}
+    marital_units:
+      a1: &a1 {members: [a1]}
+      b1: *b1
+      c1: &c1 {members: [c1]}
+      b6: &b6 {members: [b6]}
+      c6: &c6 {members: [c6]}
+      a8: &a8 {members: [a8]}
+      b8: *b8
+      c8: &c8 {members: [c8]}
+      d8: &d8 {members: [d8]}
+      e8: &e8 {members: [e8]}
+      ma: &ma {members: [ma]}
+      mb: *mb
+      mc: &mc {members: [mc]}
+    households:
+      one: &one {members: [a1, b1, c1], state_code: NH}
+      six: &six {members: [b6, c6], state_code: NH}
+      eight: &eight {members: [a8, b8, c8, d8, e8], state_code: NH}
+      mass: &mass {members: [ma, mb, mc], state_code: MA}
+  # A and B in 1 and 8 split 12000 at 90/10. B6, D8 and MA split 12000 at 50/50.
+  output: &mixed
+    medicaid_category: [ADULT, ADULT, OLDER_CHILD, PARENT, OLDER_CHILD,
+      ADULT, ADULT, OLDER_CHILD, PARENT, YOUNG_CHILD, PARENT, PARENT, OLDER_CHILD]
+    people:
+      a1: *adult
+      b1: *adult
+      b6: *parent
+      a8: *adult
+      b8: *adult
+      d8: *parent
+      ma: *parent
+      mb: *parent
+
+- name: Massachusetts and homes 8, 6 and 1 in reverse order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ma: *a
+      mb: *b
+      mc: *c
+      a8: *a
+      b8: *b
+      c8: *both
+      d8: *d
+      e8: *e
+      b6: *b
+      c6: *c
+      a1: *a
+      b1: *b
+      c1: *c
+    tax_units:
+      mac: *mac
+      mb: *mb
+      ac8: *ac8
+      b8: *b8
+      de8: *de8
+      bc6: *bc6
+      ac1: *ac1
+      b1: *b1
+    marital_units:
+      ma: *ma
+      mb: *mb
+      mc: *mc
+      a8: *a8
+      b8: *b8
+      c8: *c8
+      d8: *d8
+      e8: *e8
+      b6: *b6
+      c6: *c6
+      a1: *a1
+      b1: *b1
+      c1: *c1
+    households: {mass: *mass, eight: *eight, six: *six, one: *one}
+  # Reordering keeps 90/10 of 12000 for A and B in 8 and 1, 50/50 for the rest.
+  output:
+    <<: *mixed
+    medicaid_category: [PARENT, PARENT, OLDER_CHILD, ADULT, ADULT, OLDER_CHILD,
+      PARENT, YOUNG_CHILD, PARENT, OLDER_CHILD, ADULT, ADULT, OLDER_CHILD]
