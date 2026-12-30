@@ -1543,3 +1543,217 @@
   output:
     # The first family's net matches gross. The second counts $60,463.85.
     meets_tanf_non_cash_gross_income_test: {2026-06: [true, true]}
+
+# OAR 461-145-0930(4) excludes half the receipts with an allowable cost.
+# OAR 461-135-0505 requires income below $5,500 x 12 from March.
+# All exceed $5,359 x 12 in January and February. At $5,500 monthly
+# gross for benefits, March through September pay $994 - $830 = $164
+# and October through December pay $1,023 - $827 = $196.
+# Each eligible family below gets 7 x $164 + 3 x $196 = $1,736
+# unless its housing or child care differs.
+- name: Oregon deducts one cent even when the monthly deduction is below half a cent
+  period: 2026
+  input:
+    people:
+      a1: &small_business {<<: *first_owner, self_employment_income: 0.02, employment_income: 65_999.98}
+      a2: &other_parent {age: 38, weekly_hours_worked_before_lsr: 40}
+      a3: *older_child
+      a4: *younger_child
+      b1: &small_at_limit {<<: *small_business, employment_income: 65_999.99}
+      b2: *other_parent
+      b3: *older_child
+      b4: *younger_child
+      c1: {<<: *small_business, employment_income: 65_999.97}
+      c2: *other_parent
+      c3: *older_child
+      c4: *younger_child
+    spm_units:
+      a: &with_cost {<<: *business_unit, snap_self_employment_has_allowable_cost: true}
+      b: {<<: *with_cost, members: *group_b}
+      c: {<<: *with_cost, members: *group_c}
+    households: *business_households
+  output:
+    # Wages + $0.01 give $65,999.99, $66,000 and $65,999.98.
+    snap:
+      2026-01: [0, 0, 0]
+      2026-02: [0, 0, 0]
+      2026: [1_736, 0, 1_736]
+
+- name: Oregon assumes a cost when the question is blank but counts all receipts with no cost
+  period: 2026
+  input:
+    people:
+      a1: *small_business
+      a2: *other_parent
+      a3: *older_child
+      a4: *younger_child
+      b1: *small_at_limit
+      b2: *other_parent
+      b3: *older_child
+      b4: *younger_child
+      c1: *small_business
+      c2: *other_parent
+      c3: *older_child
+      c4: *younger_child
+    spm_units:
+      a: &unanswered
+        members: *group_a
+        housing_cost: 24_000
+        childcare_expenses: 12_000
+        snap_utility_allowance: *no_amount
+        tanf: *no_amount
+      b: {<<: *unanswered, members: *group_b}
+      c: {<<: *business_unit, members: *group_c}
+    households: *business_households
+  output:
+    # $65,999.98 + $0.01 passes. $65,999.99 + $0.01 and $65,999.98 + $0.02 fail.
+    snap:
+      2026-01: [0, 0, 0]
+      2026-02: [0, 0, 0]
+      2026: [1_736, 0, 0]
+
+- name: Oregon deducts six and seven cents and retains the higher shelter and care benefit
+  period: 2026
+  input:
+    people:
+      a1: {<<: *small_business, self_employment_income: 0.12, employment_income: 65_999.93}
+      a2: *other_parent
+      a3: *older_child
+      a4: *younger_child
+      b1: {<<: *small_business, self_employment_income: 0.14, employment_income: 65_999.92}
+      b2: *other_parent
+      b3: *older_child
+      b4: *younger_child
+      c1: *small_business
+      c2: *other_parent
+      c3: *older_child
+      c4: *younger_child
+    spm_units:
+      a: *with_cost
+      b: {<<: *with_cost, members: *group_b}
+      c: {<<: *with_cost, members: *group_c, housing_cost: 25_200, childcare_expenses: 18_000}
+    households: *business_households
+  output:
+    # $65,999.93 + $0.06 = $65,999.92 + $0.07 = $65,999.98 + $0.01.
+    # Higher costs give 7 x $414 + 3 x $451 = $4,251.
+    snap:
+      2026-01: [0, 0, 0]
+      2026-02: [0, 0, 0]
+      2026-03: [164, 164, 414]
+      2026-10: [196, 196, 451]
+      2026: [1_736, 1_736, 4_251]
+
+- name: Oregon keeps an entered one-cent net profit with or without a reported cost
+  period: 2026
+  input:
+    people:
+      a1: *small_business
+      a2: *other_parent
+      a3: *older_child
+      a4: *younger_child
+      b1: *small_business
+      b2: *other_parent
+      b3: *older_child
+      b4: *younger_child
+    spm_units:
+      a: {<<: *with_cost, snap_self_employment_income_after_expense_deduction: 0.01}
+      b: {<<: *business_unit, members: *group_b, snap_self_employment_income_after_expense_deduction: 0.01}
+    households: &two_households
+      a: {members: *group_a, state_code: OR}
+      b: {members: *group_b, state_code: OR}
+  output: &both_below
+    # $65,999.98 + $0.01 = $65,999.99 for both. Each gets 7 x $164 + 3 x $196.
+    snap:
+      2026-01: [0, 0]
+      2026-02: [0, 0]
+      2026: [1_736, 1_736]
+
+- name: Oregon counts both kinds of profit separately before adding another owner's profit
+  period: 2026
+  input:
+    people:
+      a1: &mixed_owner {<<: *first_owner, sstb_self_employment_income: 32_768.01, employment_income: 463.79}
+      a2: &small_owner {<<: *other_parent, self_employment_income: 0.05}
+      a3: *older_child
+      a4: *younger_child
+      b1: {<<: *mixed_owner, employment_income: 463.78}
+      b2: *small_owner
+      b3: *older_child
+      b4: *younger_child
+      c1: {<<: *mixed_owner, employment_income: 463.80}
+      c2: *small_owner
+      c3: *older_child
+      c4: *younger_child
+    spm_units: *business_units
+    households: *business_households
+  output:
+    # $32,768.14 + $32,768.01 + $0.05 = $65,536.20. Adding wages
+    # gives $65,999.99, $65,999.98 and $66,000. Only the first two pass.
+    snap:
+      2026-01: [0, 0, 0]
+      2026-02: [0, 0, 0]
+      2026: [1_736, 1_736, 0]
+
+- name: Oregon counts one owner's two profits without gaining or losing a cent
+  period: 2026
+  input:
+    people:
+      a1: {<<: *mixed_owner, employment_income: 463.84}
+      a2: *other_parent
+      a3: *older_child
+      a4: *younger_child
+      b1: {<<: *mixed_owner, employment_income: 463.85}
+      b2: *other_parent
+      b3: *older_child
+      b4: *younger_child
+      c1: {<<: *mixed_owner, self_employment_income: 32_768.06, sstb_self_employment_income: 32_768.29, employment_income: 463.65}
+      c2: *other_parent
+      c3: *older_child
+      c4: *younger_child
+    spm_units: *business_units
+    households: *business_households
+  output:
+    # $65,536.15 + $463.84 passes. $65,536.15 + $463.85 and
+    # $32,768.06 + $32,768.29 + $463.65 both equal $66,000.
+    snap:
+      2026-01: [0, 0, 0]
+      2026-02: [0, 0, 0]
+      2026: [1_736, 0, 0]
+
+- name: Oregon keeps the business deduction separate from another family's two profits
+  period: 2026
+  input:
+    people:
+      a1: *small_business
+      a2: *other_parent
+      a3: *older_child
+      a4: *younger_child
+      b1: *mixed_owner
+      b2: *small_owner
+      b3: *older_child
+      b4: *younger_child
+    spm_units:
+      a: *with_cost
+      b: {<<: *business_unit, members: *group_b}
+    households: *two_households
+  # $65,999.98 + $0.01 = $65,536.20 + $463.79. Each gets 7 x $164 + 3 x $196.
+  output: *both_below
+
+- name: Oregon keeps the same amounts when the family with two profits comes first
+  period: 2026
+  input:
+    people:
+      a1: *mixed_owner
+      a2: *small_owner
+      a3: *older_child
+      a4: *younger_child
+      b1: *small_business
+      b2: *other_parent
+      b3: *older_child
+      b4: *younger_child
+    spm_units:
+      a: *business_unit
+      b: {<<: *with_cost, members: *group_b}
+    households: *two_households
+  # $65,536.20 + $463.79 = $65,999.98 + $0.01. Each gets 7 x $164 + 3 x $196.
+  output: *both_below

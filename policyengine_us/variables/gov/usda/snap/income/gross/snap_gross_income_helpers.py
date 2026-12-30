@@ -140,14 +140,36 @@ def yearly_gross_test_income(spm_unit, period, parameters, share):
     net_self_employment = yearly(
         spm_unit, "snap_self_employment_income_after_expense_deduction"
     )
-    # When gross passes through unchanged, the monthly unit sum can lose
-    # an annual cent that the individual profits still retain.
+    # Count each owner's profits separately only when no costs were deducted
+    # and net matches gross for both the month and the year. A deduction of
+    # a few cents a year can pass the monthly comparison.
     unit_net = spm_unit("snap_self_employment_income_after_expense_deduction", period)
+    year = period.this_year
+    deduction = spm_unit("snap_self_employment_expense_deduction", year)
+    annual_net = spm_unit("snap_self_employment_income_after_expense_deduction", year)
+    annual_gross = add(spm_unit, year, ["snap_gross_self_employment_income_person"])
+    unchanged = (
+        is_calculated(unit_net, unit_self_employment)
+        & (deduction == 0)
+        & (annual_net == annual_gross.astype(np.float32))
+    )
+
+    # Adding two monthly profits in 32 bits can lose an annual cent.
+    # Use the annual components only if both are positive and their
+    # monthly sum reproduces the owner's stored gross profit.
+    regular = person("self_employment_income_before_lsr", year)
+    sstb = person("sstb_self_employment_income_before_lsr", year)
+    monthly_sum = person("self_employment_income_before_lsr", period).astype(
+        np.float32
+    ) + person("sstb_self_employment_income_before_lsr", period).astype(np.float32)
+    owner_profit = where(
+        (regular > 0) & (sstb > 0) & (self_employment == monthly_sum),
+        np.round(regular.astype(np.float64), 2) + np.round(sstb.astype(np.float64), 2),
+        yearly(person, "snap_gross_self_employment_income_person"),
+    )
     counted_self_employment = where(
-        is_calculated(unit_net, unit_self_employment),
-        spm_unit.sum(
-            yearly(person, "snap_gross_self_employment_income_person") * earner * share
-        ),
+        unchanged,
+        spm_unit.sum(owner_profit * earner * share),
         net_self_employment * counted_part,
     )
     unearned = sum(yearly(person, source) for source in p.sources.unearned)
