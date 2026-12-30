@@ -360,7 +360,7 @@
         medicaid_family_medically_needy_income: {2026-04: 9_910}
         medicaid_family_medically_needy_income_limit: {2026-04: 325}
         medicaid_family_medically_needy_coverage_months: 9
-        medicaid_category: MEDICALLY_NEEDY
+    medicaid_category: [MEDICALLY_NEEDY, NONE, NONE]
 
 - name: Tennessee excludes spousal income equal to the one-person standard when setting the pregnancy spenddown.
   period: 2026
@@ -405,7 +405,8 @@
         medicaid_family_medically_needy_income: {2026-04: 9910}
         medicaid_family_medically_needy_income_limit: {2026-04: 317}
         medicaid_family_medically_needy_coverage_months: 9
-        medicaid_category: MEDICALLY_NEEDY
+    medicaid_category: [MEDICALLY_NEEDY, NONE, NONE]
+
 - name: Tennessee adds full spousal income and one person to the standard one dollar above the threshold.
   period: 2026
   input:
