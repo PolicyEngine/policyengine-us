@@ -9,12 +9,21 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 
 
-def ssi_earned_in_month(person, month):
+def ssi_earned_in_month(person, month, *, parent_wages=None):
     """Honor monthly-supplied ssi_earned_income before falling back to year/12."""
     supplied = monthly_input(person, month, "ssi_earned_income")
     if supplied is not None:
         return supplied
-    return person("ssi_earned_income", month)
+    earned = person("ssi_earned_income", month)
+    if parent_wages is None or not np.any(parent_wages >= 0):
+        return earned
+    # Replace only the wage component. As in ssi_earned_income, cafeteria
+    # plan premiums cannot reduce earnings from other sources.
+    wages = person("employment_income", month)
+    premiums = max_(0, person("pre_tax_health_insurance_premiums", month))
+    old_net = wages - min_(max_(0, wages), premiums)
+    new_net = max_(0, parent_wages - premiums)
+    return where(parent_wages >= 0, earned - old_net + new_net, earned)
 
 
 def ssi_student_earnings(person, period, parameters, earned):

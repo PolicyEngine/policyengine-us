@@ -1,0 +1,93 @@
+- name: Monthly parental wages distinguish two Kansas families with identical annual earnings
+  period: 2027
+  input:
+    people:
+      steady: {age: 40, person_id: 1, employment_income: 31212, child_support_expense: 2400}
+      first: {age: 10, person_id: 2, parent_1_id: 1, meets_ssi_disability_criteria: true, child_support_received: 4320}
+      falling:
+        age: 40
+        person_id: 3
+        employment_income: 31212
+        child_support_expense: 2400
+        ssi_parent_monthly_wages:
+          2027-01: 3801
+          2027-02: 3801
+          2027-03: 3801
+          2027-04: 3801
+          2027-05: 3801
+          2027-06: 3801
+          2027-07: 1401
+          2027-08: 1401
+          2027-09: 1401
+          2027-10: 1401
+          2027-11: 1401
+          2027-12: 1401
+      second: {age: 10, person_id: 4, parent_1_id: 3, meets_ssi_disability_criteria: true, child_support_received: 4320}
+    tax_units:
+      a: {members: [steady, first]}
+      b: {members: [falling, second]}
+    marital_units:
+      a: {members: [steady]}
+      b: {members: [first]}
+      c: {members: [falling]}
+      d: {members: [second]}
+    households:
+      a: {members: [steady, first], state_code: KS}
+      b: {members: [falling, second], state_code: KS}
+  output:
+    # (wages - 200 - 85)/2 - 1029, floored at zero, gives 129 or
+    # 729 then 0. Each child counts 360 x 2/3 - 20 = 220 more.
+    # Subtract 12 x 349 or 6 x (949 + 220) from 12 x 1029.
+    ssi_countable_income: [0, 4188, 0, 7014]
+    ssi: [0, 8160, 0, 5334]
+
+- name: Missing months retain the annual average while explicit wages replace only wages
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 31212
+        child_support_expense: 2400
+        pre_tax_health_insurance_premiums: 1200
+        self_employment_income: 1200
+        ssi_parent_monthly_wages: {2027-01: 0, 2027-02: 150, 2027-03: 3801}
+      child: {age: 10, person_id: 2, parent_1_id: 1, is_blind: true}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    tax_units:
+      a: {members: [parent, child]}
+    households:
+      a: {members: [parent, child]}
+  output:
+    # 200 support exhausts the first two months. Then 100 premiums
+    # and 100 self-employment offset. (3801 or 2601 - 285)/2 - 1029.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2027-01: [0, 0]
+      2027-02: [0, 0]
+      2027-03: [0, 729]
+      2027-04: [0, 129]
+
+- name: Student parent uses actual monthly wages for the exclusion
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 21
+        person_id: 1
+        is_full_time_student: true
+        ssi_parent_monthly_wages: {2027-01: 5001}
+      child: {age: 2, person_id: 2, parent_1_id: 1, is_blind: true}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    tax_units:
+      a: {members: [parent, child]}
+    households:
+      a: {members: [parent, child]}
+  output:
+    # (5001 - 2500 student exclusion - 85)/2 - 1029 = 179.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2027-01: [0, 179]

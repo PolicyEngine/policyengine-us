@@ -137,14 +137,24 @@ def ssi_parental_deemed_income(
 
     def _earned_for(month):
         if earned_income is None:
-            return ssi_earned_in_month(person, month)
+            return ssi_earned_in_month(
+                person, month, parent_wages=person("ssi_parent_monthly_wages", month)
+            )
         if callable(earned_income):
             return earned_income(month)
         return earned_income
 
     def _student_earned_for(month):
         if earned_income is None:
-            return person("ssi_student_earned_income", month)
+            wages = person("ssi_parent_monthly_wages", month)
+            usual = person("ssi_student_earned_income", month)
+            if not np.any(wages >= 0):
+                return usual
+            return where(
+                wages >= 0,
+                ssi_student_earnings(person, month, parameters, _earned_for(month)),
+                usual,
+            )
         return ssi_student_earnings(person, month, parameters, _earned_for(month))
 
     earned = _earned_for(period)
