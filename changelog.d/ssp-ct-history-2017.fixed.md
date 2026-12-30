@@ -1,1 +1,1 @@
-Backdate Connecticut’s unearned income disregards and test the 2021 facility allowance.
+Test Connecticut’s historical unearned income disregards and facility allowance.

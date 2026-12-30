@@ -377,3 +377,111 @@
     # The reduced cap still exceeds $600. Heat is $0 and the credit has yet to begin.
     co_ptc_rebate: 600
     co_dac: 0
+
+# C.R.S. 39-31-104.5(6). The first band pays $1,200. Unqualified
+# neighbors keep min($600, $924 - 10% * max($9,000 - $10,267, 0)).
+- name: An elected co_dac entry displaces only that return's rebate
+  period: 2025
+  input:
+    people:
+      neither: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600}
+      disability_only: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600, co_dac_disability_qualified: true}
+      residence_only: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600, co_dac_resident_qualified: true}
+      blank: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600}
+      negative: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600}
+    tax_units:
+      unit_neither: {members: [neither], filing_status: SINGLE, co_dac_elected: true, co_dac: 1_200}
+      unit_disability_only: {members: [disability_only], filing_status: SINGLE, co_dac_elected: true, co_dac: 1_200}
+      unit_residence_only: {members: [residence_only], filing_status: SINGLE, co_dac_elected: true, co_dac: 1_200}
+      unit_blank: {members: [blank], filing_status: SINGLE, co_dac_elected: true}
+      unit_negative: {members: [negative], filing_status: SINGLE, co_dac_elected: true, co_dac: 0}
+    households:
+      home_neither: {members: [neither], state_code: CO}
+      home_disability_only: {members: [disability_only], state_code: CO}
+      home_residence_only: {members: [residence_only], state_code: CO}
+      home_blank: {members: [blank], state_code: CO}
+      home_negative: {members: [negative], state_code: CO}
+  output:
+    co_ptc_rebate: [0, 0, 0, 600, 600]
+    co_dac: [1_200, 1_200, 1_200, 0, 0]
+
+- name: An elected co_dac_eligible entry displaces only that return's rebate
+  period: 2025
+  input:
+    people:
+      neither: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600}
+      disability_only: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600, co_dac_disability_qualified: true}
+      residence_only: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600, co_dac_resident_qualified: true}
+      blank: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600}
+      negative: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600}
+    tax_units:
+      unit_neither: {members: [neither], filing_status: SINGLE, co_dac_elected: true, co_dac_eligible: true}
+      unit_disability_only: {members: [disability_only], filing_status: SINGLE, co_dac_elected: true, co_dac_eligible: true}
+      unit_residence_only: {members: [residence_only], filing_status: SINGLE, co_dac_elected: true, co_dac_eligible: true}
+      unit_blank: {members: [blank], filing_status: SINGLE, co_dac_elected: true}
+      unit_negative: {members: [negative], filing_status: SINGLE, co_dac_elected: true, co_dac_eligible: false}
+    households:
+      home_neither: {members: [neither], state_code: CO}
+      home_disability_only: {members: [disability_only], state_code: CO}
+      home_residence_only: {members: [residence_only], state_code: CO}
+      home_blank: {members: [blank], state_code: CO}
+      home_negative: {members: [negative], state_code: CO}
+  output:
+    co_ptc_rebate: [0, 0, 0, 600, 600]
+    co_dac: [1_200, 1_200, 1_200, 0, 0]
+
+# C.R.S. 39-31-101(1), 2025 Book 104PTC p. 3. A June arrival
+# cannot claim either grant, with or without a credit election.
+- name: Only part-year claims lose the rebate when residence is reported
+  period: 2025
+  input:
+    people:
+      june: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600}
+      elector: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600}
+      blank: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600}
+      full: {age: 66, taxable_pension_income: 9_000, real_estate_taxes: 600}
+    tax_units:
+      arrival: {members: [june], co_ptc_part_year_resident: true}
+      election: {members: [elector], co_ptc_part_year_resident: true, co_dac_elected: true}
+      defaults: {members: [blank]}
+      full_year: {members: [full], co_ptc_part_year_resident: false}
+    households:
+      first: {members: [june], state_code: CO}
+      second: {members: [elector], state_code: CO}
+      third: {members: [blank], state_code: CO}
+      fourth: {members: [full], state_code: CO}
+  output:
+    co_ptc_rebate: [0, 0, 600, 600]
+    co_dac: [0, 0, 0, 0]
+
+- name: Full-year claims retain the property floor and the qualified election
+  period: 2025
+  input:
+    state_code: [CO, CO, CO, CO]
+    age: [66, 66, 66, 66]
+    taxable_pension_income: [18_000, 18_000, 9_000, 9_000]
+    co_ptc_rebate_income: [18_000, 18_000, 9_000, 9_000]
+    real_estate_taxes: [600, 600, 600, 600]
+    co_ptc_rebate_heat_expenses: [0, 0, 0, 300]
+    co_ptc_part_year_resident: [false, true, false, true]
+    co_dac_elected: [true, true, true, false]
+    co_dac_disability_qualified: [false, false, true, false]
+    co_dac_resident_qualified: [false, false, true, false]
+  output:
+    # max($299, $924 - 10% * ($18,000 - $10,267)) = $299.
+    co_ptc_rebate: [299, 0, 0, 0]
+    co_dac: [0, 0, 1_200, 0]
+
+- name: Direct eligibility requires a payable band and an election to displace the rebate
+  period: 2025
+  input:
+    state_code: [CO, CO]
+    age: [66, 66]
+    adjusted_gross_income: [20_001, 9_000]
+    co_ptc_rebate_income: [9_000, 9_000]
+    real_estate_taxes: [600, 600]
+    co_dac_eligible: [true, true]
+    co_dac_elected: [true, false]
+  output:
+    co_ptc_rebate: [600, 600]
+    co_dac: [0, 1_200]
