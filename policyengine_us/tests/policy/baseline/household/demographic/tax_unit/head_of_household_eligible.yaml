@@ -1681,7 +1681,22 @@
     <<: *foster_home
     people:
       <<: *foster_people
-      placed: {<<: *placed, is_in_foster_care: {2026-03: true}}
+      placed:
+        <<: *placed
+        # End the placement explicitly so March does not carry into December.
+        is_in_foster_care:
+          2026-01: false
+          2026-02: false
+          2026-03: true
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
   output: *head_result
 
 - name: A sibling without a placement leaves the filer married filing separately
