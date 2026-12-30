@@ -95,7 +95,9 @@ class me_tanf_is_child_in_assistance_unit(Variable):
         limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         supplied = annual_entry(person, maintains, year) & (age < limits.non_student)
         if np.any(supplied):
-            caretaker = where(supplied, person(maintains, year), caretaker)
+            # E(3)(b): a known marriage outweighs an answer of false.
+            wed = caretaker & (couple | (filer & (tax.sum(filer) > 1)))
+            caretaker = where(supplied, wed | person(maintains, year), caretaker)
         # A monthly report of part-time school outweighs the year's answer.
         full_time_secondary = (
             person("me_tanf_is_full_time_student", year)

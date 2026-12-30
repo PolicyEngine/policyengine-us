@@ -21,7 +21,12 @@ class me_tanf_countable_earned_income(Variable):
 
     def formula_2019_10_01(spm_unit, period, parameters):
         unearned_part = dependent_allocation(spm_unit, period, parameters)
-        allocation = spm_unit("me_tanf_dependent_allocation", period)
+        # The stored me_tanf_dependent_allocation is a float32, and its noise
+        # could cost a dollar. Keep double precision for the difference.
+        earned = spm_unit.members(
+            "me_tanf_earned_income_after_disregard_person", period
+        )
+        allocation = dependent_allocation(spm_unit, period, parameters, earned)
         ordinary_income = _income_after_ordinary_disregard(
             spm_unit, period, allocation - unearned_part
         )

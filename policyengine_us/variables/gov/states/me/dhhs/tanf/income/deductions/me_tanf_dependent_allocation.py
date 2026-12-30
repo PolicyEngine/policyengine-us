@@ -70,7 +70,7 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
 
     # Floor losses before adding earnings. Apply only the unused balance to
     # ordinary or Step earnings, before subtracting household care costs.
-    income = person("me_tanf_unearned_income_person", period)
+    income = person("me_tanf_unearned_income_person", period).astype(float)
     if earned is not None:
         income = income + earned
     available = np.bincount(group, weights=where(responsible, income, 0))
