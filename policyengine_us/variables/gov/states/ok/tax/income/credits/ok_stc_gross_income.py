@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
-    dependent_line_1e,
-)
 
 
 class ok_stc_gross_income(Variable):
@@ -39,11 +36,5 @@ class ok_stc_gross_income(Variable):
         # every member's income.
         person = tax_unit.members
         deferred = add(person, period, p.deferred_income_sources)
-        # A dependent's directly supplied taxable amount can exceed the
-        # reimbursements already counted in ok_gross_income.
-        received = person("dependent_care_benefits_received", period)
-        extra_benefits = person("is_tax_unit_dependent", period) * max_(
-            dependent_line_1e(person, period, parameters) - received, 0
-        )
-        household_deferred = person.household.sum(deferred - extra_benefits)
+        household_deferred = person.household.sum(deferred)
         return max_(0, income - tax_unit.value_from_first_person(household_deferred))

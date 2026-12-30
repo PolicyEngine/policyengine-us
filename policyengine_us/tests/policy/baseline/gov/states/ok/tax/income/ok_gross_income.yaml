@@ -810,3 +810,146 @@
   output:
     # 23,000 wages + max(5,000 - 6,000, 0).
     ok_gross_income: 23_000
+
+- name: Care receipts in Oklahoma include the higher direct taxable amount
+  period: 2025
+  input: &ok_care_home
+    people:
+      parent: &ok_care_parent
+        age: 35
+        employment_income: 50_500
+        dependent_care_employer_benefits: 1_200
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 600
+        taxable_dependent_care_benefits: 1_500
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OK}
+  output:
+    # 68 O.S. 5012 counts $49,300 wages plus $1,500 received.
+    ok_gross_income: 50_800.0000
+    ok_stc_gross_income: 50_800.0000
+    ok_stc: 0
+
+- name: Care receipts in Oklahoma equal the full election when all is taxable
+  period: 2025
+  input:
+    <<: *ok_care_home
+    people:
+      parent: {<<: *ok_care_parent, taxable_dependent_care_benefits: 1_200}
+      child: {age: 4}
+  output:
+    ok_gross_income: 50_500.0000
+    ok_stc_gross_income: 50_500.0000
+
+- name: Care receipts in Oklahoma count a taxable reimbursement only once
+  period: 2025
+  input:
+    <<: *ok_care_home
+    people:
+      parent: {<<: *ok_care_parent, taxable_dependent_care_benefits: 600}
+      child: {age: 4}
+  output:
+    ok_gross_income: 49_900.0000
+    ok_stc_gross_income: 49_900.0000
+
+- name: Care receipts in Oklahoma include nontaxable reimbursements
+  period: 2025
+  input:
+    <<: *ok_care_home
+    people:
+      parent: {<<: *ok_care_parent, taxable_dependent_care_benefits: 0}
+      child: {age: 4}
+  output:
+    ok_gross_income: 49_900.0000
+    ok_stc_gross_income: 49_900.0000
+
+- name: Care receipts in Oklahoma for a single claimant
+  period: 2025
+  input:
+    <<: *ok_care_parent
+    state_code: OK
+    employment_income: 20_500
+    taxable_dependent_care_benefits: 1_200
+  output:
+    ok_gross_income: 20_500.0000
+    ok_stc_gross_income: 20_500.0000
+    ok_stc: 0
+
+- name: Care receipts in Oklahoma include a dependent's taxable benefits once
+  period: 2025
+  input:
+    <<: *ok_care_home
+    people:
+      parent: {age: 48, employment_income: 48_000}
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 2_500
+        dependent_care_employer_benefits: 800
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 600
+        taxable_dependent_care_benefits: 1_100
+  output:
+    # $48,000 + ($2,500 - $800) + $1,100.
+    ok_gross_income: 50_800.0000
+    ok_stc_gross_income: 50_800.0000
+
+- name: Care receipts in Oklahoma stay separate between households
+  period: 2025
+  input:
+    people:
+      parent: *ok_care_parent
+      child: {age: 4}
+      other:
+        age: 35
+        employment_income: 28_000
+        dependent_care_employer_benefits: 5_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 2_000
+    tax_units:
+      unit: {members: [parent, child]}
+      other_unit: {members: [other]}
+    households:
+      home: {members: [parent, child], state_code: OK}
+      other_home: {members: [other], state_code: OK}
+  output:
+    ok_gross_income: [50_800.0000, 26_000.0000]
+    ok_stc_gross_income: [50_800.0000, 26_000.0000]
+
+- name: Care receipts in Oklahoma default to this year's reimbursements
+  period: 2025
+  input:
+    <<: *ok_care_home
+    people:
+      parent: &ok_care_reported
+        age: 35
+        employment_income: 50_500
+        dependent_care_employer_benefits: 1_200
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 600
+        taxable_dependent_care_benefits_reported: 0
+      child: {age: 4}
+  output:
+    ok_gross_income: 49_900.0000
+    ok_stc_gross_income: 49_900.0000
+
+- name: Care receipts in Oklahoma include $300 used from last year
+  period: 2025
+  input:
+    <<: *ok_care_home
+    people:
+      parent: {<<: *ok_care_reported, dependent_care_benefits_received: 900}
+      child: {age: 4}
+  output:
+    ok_gross_income: 50_200.0000
+    ok_stc_gross_income: 50_200.0000
+
+- name: Care receipts in Oklahoma include $600 used from last year
+  period: 2025
+  input:
+    <<: *ok_care_home
+    people:
+      parent: {<<: *ok_care_reported, dependent_care_benefits_received: 1_200}
+      child: {age: 4}
+  output:
+    ok_gross_income: 50_500.0000
+    ok_stc_gross_income: 50_500.0000

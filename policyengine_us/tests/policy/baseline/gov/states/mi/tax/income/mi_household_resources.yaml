@@ -1947,3 +1947,133 @@
     # MI-1040CR lines 14 and 25: 10,000 + 13,000 + (5,000 - 2,000).
     dependent_care_benefits_received: [0, 3_000, 300]
     mi_household_resources: 26_000
+
+- name: Care receipts in Michigan include the higher direct taxable amount
+  period: 2025
+  input: &mi_care_home
+    people:
+      parent: &mi_care_parent
+        age: 35
+        employment_income: 50_500
+        dependent_care_employer_benefits: 1_200
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 600
+        taxable_dependent_care_benefits: 1_500
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # MI-1040CR lines 14 and 25 count $49,300 wages plus reimbursements.
+    mi_household_resources: 50_800.0000
+
+- name: Care receipts in Michigan equal the full election when all is taxable
+  period: 2025
+  input:
+    <<: *mi_care_home
+    people:
+      parent: {<<: *mi_care_parent, taxable_dependent_care_benefits: 1_200}
+      child: {age: 4}
+  output:
+    mi_household_resources: 50_500.0000
+
+- name: Care receipts in Michigan count a taxable reimbursement only once
+  period: 2025
+  input:
+    <<: *mi_care_home
+    people:
+      parent: {<<: *mi_care_parent, taxable_dependent_care_benefits: 600}
+      child: {age: 4}
+  output:
+    mi_household_resources: 49_900.0000
+
+- name: Care receipts in Michigan include nontaxable reimbursements
+  period: 2025
+  input:
+    <<: *mi_care_home
+    people:
+      parent: {<<: *mi_care_parent, taxable_dependent_care_benefits: 0}
+      child: {age: 4}
+  output:
+    mi_household_resources: 49_900.0000
+
+- name: Care receipts in Michigan for a single claimant
+  period: 2025
+  input:
+    <<: *mi_care_parent
+    state_code: MI
+    employment_income: 20_500
+    taxable_dependent_care_benefits: 1_200
+  output:
+    mi_household_resources: 20_500.0000
+
+- name: Care receipts in Michigan exclude a dependent's wages and benefits
+  period: 2025
+  input:
+    <<: *mi_care_home
+    people:
+      parent: {age: 48, employment_income: 48_000}
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 2_500
+        dependent_care_employer_benefits: 800
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 600
+        taxable_dependent_care_benefits: 1_100
+  output:
+    mi_household_resources: 48_000.0000
+
+- name: Care receipts in Michigan stay separate between households
+  period: 2025
+  input:
+    people:
+      parent: *mi_care_parent
+      child: {age: 4}
+      other:
+        age: 35
+        employment_income: 28_000
+        dependent_care_employer_benefits: 5_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 2_000
+    tax_units:
+      unit: {members: [parent, child]}
+      other_unit: {members: [other]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+      other_home: {members: [other], state_code: MI}
+  output:
+    mi_household_resources: [50_800.0000, 26_000.0000]
+
+- name: Care receipts in Michigan default to this year's reimbursements
+  period: 2025
+  input:
+    <<: *mi_care_home
+    people:
+      parent: &mi_care_reported
+        age: 35
+        employment_income: 50_500
+        dependent_care_employer_benefits: 1_200
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 600
+        taxable_dependent_care_benefits_reported: 0
+      child: {age: 4}
+  output:
+    mi_household_resources: 49_900.0000
+
+- name: Care receipts in Michigan include $300 used from last year
+  period: 2025
+  input:
+    <<: *mi_care_home
+    people:
+      parent: {<<: *mi_care_reported, dependent_care_benefits_received: 900}
+      child: {age: 4}
+  output:
+    mi_household_resources: 50_200.0000
+
+- name: Care receipts in Michigan include $600 used from last year
+  period: 2025
+  input:
+    <<: *mi_care_home
+    people:
+      parent: {<<: *mi_care_reported, dependent_care_benefits_received: 1_200}
+      child: {age: 4}
+  output:
+    mi_household_resources: 50_500.0000
