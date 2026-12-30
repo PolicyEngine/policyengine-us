@@ -1,0 +1,1 @@
+D.C. TANF and POWER now allow the higher savings limit for a disability only when a benefit is entered for the disabled member. Without that entry, a parent and child with $3,853 in savings receive $0 instead of $7,548 in 2026.
