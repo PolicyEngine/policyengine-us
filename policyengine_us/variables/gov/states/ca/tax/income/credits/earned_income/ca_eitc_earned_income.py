@@ -23,7 +23,11 @@ class ca_eitc_earned_income(Variable):
         disability_pay = tax_unit_non_dep_sum(
             "earned_disability_benefits", tax_unit, period
         )
-        return max_(0, _net_income(tax_unit, period) + disability_pay)
+        income = _net_income(tax_unit, period)
+        total = income + disability_pay
+        # The Form 3514 credit table starts at $1, so a total below it
+        # leaves disability pay out.
+        return where(total >= 1, total, max_(0, income))
 
     def formula(tax_unit, period, parameters):
         return max_(0, _net_income(tax_unit, period))

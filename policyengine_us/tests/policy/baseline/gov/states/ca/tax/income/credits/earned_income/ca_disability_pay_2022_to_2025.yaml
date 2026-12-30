@@ -84,8 +84,8 @@
       older:
         age: 35
         is_tax_unit_head: true
-        disability_benefits: 12_000
-        disability_benefits_before_minimum_retirement_age: 12_000
+        disability_benefits: 11_975
+        disability_benefits_before_minimum_retirement_age: 11_975
       first: *first
       second: *second
       younger:
@@ -101,7 +101,8 @@
       home: {members: [older, first, second], state_code: CA}
       other: {members: [younger, child], state_code: CA}
   output:
-    ca_eitc_earned_income: [12_000, 12_000]
+    # Line 13 includes all qualifying pay, with no other earnings or losses.
+    ca_eitc_earned_income: [11_975, 12_000]
     ca_yctc: [0, 1_189]
 
 - name: CalEITC row $11,951–$12,000 for two children and one child in 2025
@@ -222,3 +223,90 @@
   absolute_error_margin: 1
   output:
     ca_eitc: [193, 3_739]
+
+# Form 3514 starts at $1. Step 10 requires a positive CalEITC for FYTC.
+- name: A loss leaving fifty cents falls below the first table row in 2022
+  period: 2022
+  input: &below_table
+    state_code: CA
+    age: 24
+    was_in_foster_care: true
+    disability_benefits: 12_000
+    disability_benefits_before_minimum_retirement_age: 12_000
+    self_employment_income: -11_999.50
+  output: *no_credit
+
+- name: A loss leaving fifty cents falls below the first table row in 2023
+  period: 2023
+  input: *below_table
+  output: *no_credit
+
+- name: A loss leaving fifty cents falls below the first table row in 2024
+  period: 2024
+  input: *below_table
+  output: *no_credit
+
+- name: A loss leaving fifty cents falls below the first table row in 2025
+  period: 2025
+  input: *below_table
+  output: *no_credit
+
+- name: A loss leaving one dollar qualifies for the 2022 foster youth credit
+  period: 2022
+  input: &first_dollar
+    state_code: CA
+    age: 24
+    was_in_foster_care: true
+    disability_benefits: 12_000
+    disability_benefits_before_minimum_retirement_age: 12_000
+    self_employment_income: -11_999
+  output:
+    ca_eitc_earned_income: 1
+    ca_foster_youth_tax_credit: 1_083
+
+- name: A loss leaving one dollar qualifies for the 2023 foster youth credit
+  period: 2023
+  input: *first_dollar
+  output:
+    ca_eitc_earned_income: 1
+    ca_foster_youth_tax_credit: 1_117
+
+- name: A loss leaving one dollar qualifies for the 2024 foster youth credit
+  period: 2024
+  input: *first_dollar
+  output:
+    ca_eitc_earned_income: 1
+    ca_foster_youth_tax_credit: 1_154
+
+- name: A loss leaving one dollar qualifies for the 2025 foster youth credit
+  period: 2025
+  input: *first_dollar
+  output:
+    ca_eitc_earned_income: 1
+    ca_foster_youth_tax_credit: 1_189
+
+- name: Disability pay above $27,425 reduces the young child credit in 2025
+  period: 2025
+  input: &phase_out
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head: true
+        disability_benefits: 30_000
+        disability_benefits_before_minimum_retirement_age: 30_000
+      child: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_eitc_earned_income: 30_000
+    # $1,189 - ($30,000 - $27,425) / 100 × $21.71 = $629.9675 ($629.97).
+    ca_yctc: 629.9675
+
+- name: CalEITC at $30,000 of disability pay with one child in 2025
+  period: 2025
+  input: *phase_out
+  absolute_error_margin: 1
+  output:
+    ca_eitc: 88
