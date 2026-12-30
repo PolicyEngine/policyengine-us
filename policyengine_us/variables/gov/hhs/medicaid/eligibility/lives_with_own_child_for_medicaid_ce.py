@@ -33,7 +33,8 @@ class lives_with_own_child_for_medicaid_ce(Variable):
         named = linked_child_count(person, period, needs_care) > 0
         # Count everyone at home who could be an older child of this parent:
         # by age, or by a parent ID that names the parent whatever the age gap.
-        # A larger count of own children must include a young child.
+        # Assume that a larger count of own children includes a young child. It
+        # may instead include a grown child closer in age who names no parent.
         first, second = co_resident_parent_indices(person, period)
         rows = np.arange(person.count)
         older = np.zeros(person.count, dtype=int)
