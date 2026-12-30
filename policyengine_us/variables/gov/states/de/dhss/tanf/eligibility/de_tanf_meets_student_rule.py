@@ -12,8 +12,8 @@ class de_tanf_meets_student_rule(Variable):
         "student who is the child of the family isn't in the assistance unit "
         "(see de_tanf_is_assistance_unit_member), so the family size is smaller. "
         "The child's wages don't count either way. Entering is_full_time_student "
-        "as false isn't enough, because it is false for every 18-year-old "
-        "without an entry."
+        "as false isn't enough, because an entry for one person makes that "
+        "variable false for everybody without one."
     )
     definition_period = MONTH
     default_value = True

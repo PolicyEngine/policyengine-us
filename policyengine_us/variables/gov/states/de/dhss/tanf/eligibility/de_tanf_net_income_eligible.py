@@ -18,9 +18,9 @@ class de_tanf_net_income_eligible(Variable):
     documentation = (
         "A family that received TANF in any of the four prior months takes the "
         "recipient test. An entry for receives_tanf carries forward until the "
-        "next one, so enter false for the first month without TANF. Entering "
-        "is_tanf_enrolled as false doesn't end reported receipt, because every "
-        "other family in the run reads false for a month that one family enters."
+        "next one, so enter false for the first month without TANF. An entry of "
+        "false for is_tanf_enrolled ends it too, for the family and the month or "
+        "year entered."
     )
 
     def formula(spm_unit, period, parameters):
