@@ -945,13 +945,17 @@
       carolina:
         medicaid_worker_buy_in_eligible: {2026-10: true}
         medicaid_worker_buy_in_premium: {2026-10: 196}
-        medicaid_worker_buy_in_fee: {2026-10: 50}
+        # With one explicit fee, Core pads other raw rows. Check the
+        # calculated $196 quote plus the $50 review fee on the invoice.
+        medicaid_worker_buy_in_fee_entered: {2026-10: false}
         medicaid_working_disabled_buy_in_premium_person: {2026-10: 246}
       dakota:
         medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: true}
         medicaid_worker_buy_in_premium: {2026-10: 175, 2026-11: 175}
         medicaid_working_disabled_buy_in_premium_person: {2026-10: 175, 2026-11: 175}
       reporter:
+        medicaid_worker_buy_in_fee_entered: {2026-10: true}
+        medicaid_worker_buy_in_fee: {2026-10: 0}
         medicaid_worker_buy_in_premium: {2026-10: 0}
     tax_units:
       unit1: {medicaid_premium: 2_402}
