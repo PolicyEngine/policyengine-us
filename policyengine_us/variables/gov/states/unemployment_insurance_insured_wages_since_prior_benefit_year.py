@@ -22,7 +22,9 @@ class unemployment_insurance_insured_wages_since_prior_benefit_year(Variable):
         "In a state that counts work done after the new claim was filed, if "
         "that work is what meets the test, also count in weeks_unemployed only "
         "the weeks after that. A later year without its own value keeps "
-        "the last one entered, in the same dollars. A direct input that "
+        "the last one entered, in the same dollars. Left at zero, it counts as "
+        "no such wages, so a claimant with an earlier benefit year can lose "
+        "part or all of the benefit. A direct input that "
         "PolicyEngine cannot derive from annual data. It has an effect only in "
         "states whose documentation says they use it."
     )
