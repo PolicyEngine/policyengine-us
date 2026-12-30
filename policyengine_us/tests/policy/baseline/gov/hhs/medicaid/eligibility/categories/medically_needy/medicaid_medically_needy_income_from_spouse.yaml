@@ -46,7 +46,7 @@
     # above the couple limit of $392 x 12 = $4,704. A second $20 a month would
     # leave $4,622.
     # Wages: ($258.50 - $20 + ($2,000 - $65) / 2) x 12 = $14,472.
-    # Small pension: SSA deems nothing. The applicant's own ($351.33 - $20) x 12
+    # Small pension: SSA deems nothing. The applicant's own $994 / 3 x 12
     # = $3,976 plus the spouse's $4,800 = $8,776.
     medicaid_medically_needy_ssi_countable_income_monthly: [26_862, 0, 14_472, 0, 3_976, 0]
     medicaid_medically_needy_income_from_spouse: [0, 0, 0, 0, 4_800, 0]
@@ -87,7 +87,7 @@
     # Pension: 3 x ($258.50 + $2,000 - $20) + 9 x ($2,000 - $20) = $24,535.50,
     # less $19,900 = $4,635.50, within $4,704.
     # Wages: 3 x ($238.50 + ($2,000 - $65) / 2) + 9 x ($2,000 - $85) / 2 = $12,235.50.
-    # Small pension: the applicant's own 3 x $331.33 = $994. The spouse adds
+    # Small pension: the applicant's own 3 x $994 / 3 = $994. The spouse adds
     # 3 x $400 + 9 x ($400 - $20) = $4,620.
     medicaid_medically_needy_ssi_countable_income_monthly: [24_535.50, 0, 12_235.50, 0, 994, 0]
     medicaid_medically_needy_income_from_spouse: [0, 0, 0, 0, 4_620, 0]
@@ -178,7 +178,7 @@
       at_threshold: {members: [at_applicant, at_spouse], state_code: NE}
       above_threshold: {members: [above_applicant, above_spouse], state_code: NE}
   output:
-    # At $497: the applicant's own $331.33 x 12 = $3,976, plus $5,964 = $9,940.
+    # At $497: the applicant's own $994 / 3 x 12 = $3,976, plus $5,964 = $9,940.
     # At $507: ($258.50 + $507 - $20) x 12 = $8,946.
     medicaid_medically_needy_ssi_countable_income_monthly: [3_976, 0, 8_946, 0]
     medicaid_medically_needy_income_from_spouse: [5_964, 0, 0, 0]
@@ -230,3 +230,85 @@
     # The small-pension applicant has Medicaid through SSI instead.
     is_medically_needy_for_medicaid: [true, false, true, false, false, false]
     medicaid_optional_senior_or_disabled_countable_income: [23_760, 0, 23_760, 0, 4_560, 0]
+
+# A supplied marital income replaces the applicant's own in every budget, a zero included.
+- name: Nebraska uses a supplied marital income in both couple budgets.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      pension_applicant: {age: 70, takes_up_medicare_if_eligible: false, taxable_pension_income: 180, ssi_marital_unearned_income: 60, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 120}
+      pension_spouse: {age: 50, taxable_pension_income: 24_000}
+      wages_applicant: {age: 70, takes_up_medicare_if_eligible: false, employment_income: 780, ssi_marital_earned_income: 0, ssi_receives_outside_shelter_support: true}
+      wages_spouse: {age: 50, employment_income: 24_000}
+    tax_units:
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+    marital_units:
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+    spm_units:
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+    families:
+      pension: {members: [pension_applicant, pension_spouse]}
+      wages: {members: [wages_applicant, wages_spouse]}
+    households:
+      pension: {members: [pension_applicant, pension_spouse], state_code: NE}
+      wages: {members: [wages_applicant, wages_spouse], state_code: NE}
+  output:
+    # Pension: $60 + $120 + $24,000 - $240 = $23,940.
+    # Wages: ($258.50 - $20 + ($2,000 - $65) / 2) x 12 = $14,472.
+    medicaid_optional_senior_or_disabled_countable_income: [23_940, 0, 14_472, 0]
+
+# "Then apply any balance of the monthly net loss to the earned income of the spouse",
+# an ineligible spouse included (POMS SI 00820.210 B.2.c).
+# https://secure.ssa.gov/poms.nsf/lnx/0500820210
+- name: Nebraska takes an applicant's self-employment loss off a spouse's wages.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      loss_applicant: {age: 70, takes_up_medicare_if_eligible: false, self_employment_income: -6_000}
+      loss_spouse: {age: 50, employment_income: 48_000}
+    tax_units:
+      loss: {members: [loss_applicant, loss_spouse]}
+    marital_units:
+      loss: {members: [loss_applicant, loss_spouse]}
+    spm_units:
+      loss: {members: [loss_applicant, loss_spouse]}
+    families:
+      loss: {members: [loss_applicant, loss_spouse]}
+    households:
+      loss: {members: [loss_applicant, loss_spouse], state_code: NE}
+  output:
+    # ($4,000 - $500 - $85) / 2 x 12 = $20,490. SSI's deemed amount is $23,490,
+    # because the model doesn't take the loss off there.
+    medicaid_medically_needy_ssi_countable_income_monthly: [23_490, 0]
+    medicaid_medically_needy_income_from_spouse: [-3_000, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [20_490, 0]
+
+# 22 CCR 50509(b) counts in-kind income "only if the entire item of need is provided".
+# https://www.law.cornell.edu/regulations/california/22-CCR-50509
+- name: California leaves out help with rent that the couple also pays.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      partial_applicant: {age: 70, takes_up_medicare_if_eligible: false, rent: 12_000, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 120}
+      partial_spouse: {age: 50, taxable_pension_income: 30_100}
+    tax_units:
+      partial: {members: [partial_applicant, partial_spouse]}
+    marital_units:
+      partial: {members: [partial_applicant, partial_spouse]}
+    spm_units:
+      partial: {members: [partial_applicant, partial_spouse]}
+    families:
+      partial: {members: [partial_applicant, partial_spouse]}
+    households:
+      partial: {members: [partial_applicant, partial_spouse], state_code: CA}
+  output:
+    # $30,100 - $240 = $29,860. SSI's deemed amount is $29,980, because the $10 a
+    # month of help uses part of SSI's $20 first.
+    medicaid_medically_needy_ssi_countable_income_monthly: [29_980, 0]
+    medicaid_medically_needy_income_from_spouse: [-120, 0]

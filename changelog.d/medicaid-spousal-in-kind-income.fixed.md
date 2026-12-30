@@ -1,1 +1,1 @@
-Apply one general income exclusion to in-kind support and a spouse's income in Medicaid for aged, blind or disabled people, and leave in-kind support out in the eleven states whose rules exclude it.
+Apply the general income exclusion once in Medicaid budgets for a married aged, blind or disabled applicant, and leave out in-kind shelter support in the eleven states whose rules exclude it.

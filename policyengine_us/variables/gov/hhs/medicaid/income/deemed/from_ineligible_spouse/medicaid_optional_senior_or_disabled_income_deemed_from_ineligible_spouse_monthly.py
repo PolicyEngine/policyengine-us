@@ -15,6 +15,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
     _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_own_income import (
+    medicaid_senior_or_disabled_own_income,
+)
 
 
 class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_monthly(
@@ -102,23 +105,15 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
             deeming_applies | (budgets_together & has_ineligible_spouse)
         ) & ~spouses_split_by_facility(person, period)
 
-        # Both budgets leave out the applicant's own student wages, as the
-        # starting budget does (SI 00820.510).
-        individual_earned = max_(
-            0,
-            individual_earned
-            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
-        )
-        # The applicant's in-kind support counts in both budgets, so their
-        # difference adds no second general exclusion (POMS SI 01320.150
-        # B.1.a and SI 01320.400 B.1.e).
-        individual_unearned = individual_unearned + person(
-            "medicaid_senior_or_disabled_in_kind_support", period
+        # The applicant's own wages, unearned income and in-kind support are the
+        # same in both budgets and in the applicant's countable income.
+        own_earned, own_unearned = medicaid_senior_or_disabled_own_income(
+            person, period, parameters
         )
         alone_countable = (
             _apply_medicaid_optional_senior_or_disabled_exclusions(
-                individual_earned * MONTHS_IN_YEAR,
-                individual_unearned * MONTHS_IN_YEAR,
+                own_earned * MONTHS_IN_YEAR,
+                own_unearned * MONTHS_IN_YEAR,
                 state,
                 p.individual[state],
                 parameters,
@@ -128,8 +123,8 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
         )
         couple_countable = (
             _apply_medicaid_optional_senior_or_disabled_exclusions(
-                (individual_earned + spouse_earned) * MONTHS_IN_YEAR,
-                (individual_unearned + spouse_unearned) * MONTHS_IN_YEAR,
+                (own_earned + spouse_earned) * MONTHS_IN_YEAR,
+                (own_unearned + spouse_unearned) * MONTHS_IN_YEAR,
                 state,
                 p.couple[state],
                 parameters,

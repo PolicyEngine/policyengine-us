@@ -16,6 +16,8 @@ metadata:
       href: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26-New.pdf#page=150
     - title: 22 CCR 50509 - Income in kind (California)
       href: https://www.law.cornell.edu/regulations/california/22-CCR-50509
+    - title: 22 CCR 50511 - Value of income in kind (California)
+      href: https://www.law.cornell.edu/regulations/california/22-CCR-50511
     - title: 10 CCR 2505-10 8.100.5 (Colorado)
       href: https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100_v2
     - title: Kansas MKEESM 6410 - Exempt income
@@ -30,9 +32,11 @@ metadata:
       href: https://hcopub.dhs.state.mn.us/epm/2_3_3_3_2_1.htm
     - title: Missouri MHABD Manual 0805.015.30 - Unearned income
       href: https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-30/
+    - title: "North Carolina MA-2250 Income Z.2.d - In-kind income #page 70-71"
+      href: https://policies.ncdhhs.gov/wp-content/uploads/ma-2250-Income.pdf#page=70
     - title: N.D. Admin. Code 75-02-02.1-38.2(7) - Disregarded income (North Dakota)
       href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=80
-    - title: "477 NAC 22-002.01 - Definition of income (Nebraska) #page 1"
+    - title: "477 NAC 22-002.01 - Definition of income (Nebraska)"
       href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/477%20NAC%2022%20%2811-04-2020%29.pdf#page=1
     - title: 477 NAC 22-004.04(B) - Contributions (Nebraska)
       href: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-22-SS-004
@@ -40,17 +44,17 @@ metadata:
       href: https://img1.scdhhs.gov/mppm/SCMPPM/Section_300.docx
     - title: Vermont Health Benefits Eligibility and Enrollment Rule, Part 5, 29.13
       href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-5-Financial-Methodologies.pdf#page=49
-    - title: "Wisconsin State Plan, Attachment 2.6-A Supplement 8a A.1 - More liberal methods of treating income #page 27"
+    - title: "Wisconsin State Plan, Attachment 2.6-A Supplement 8a A.1 - More liberal methods of treating income"
       href: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/2-6a-supplement.pdf#page=27
-    - title: "Wisconsin State Plan WI-25-0005 - Individuals eligible for but not receiving cash assistance #page 47"
+    - title: "Wisconsin State Plan WI-25-0005 - Individuals eligible for but not receiving cash assistance"
       href: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=47
 
 # 42 CFR 435.601(b) applies SSI's method, which counts this support, unless the
 # state's own rule leaves it out. The states with a comment have a rule we read;
 # the others keep SSI's method.
-# NOTE: A state with a medically needy pathway that leaves the support out must
-# also budget a couple together there. SSI's deemed amount, which other states
-# keep, takes the $20 exclusion from the support first.
+# NOTE: SSI's deemed amount already reflects the support, so the medically needy
+# formula needs its own spouse budget (budgets_couple_together) in a state that
+# leaves the support out. test_medicaid_spousal_ism_invariants.py checks that.
 AK:
   # 7 AAC 100.400(a)(18) applies 7 AAC 40.320(a)(4), which excludes the value of
   # any support and maintenance furnished in kind.
@@ -63,14 +67,13 @@ AR:
 AZ:
   2015-01-01: true
 CA:
-  # NOTE: 22 CCR 50509(b) counts housing only when the entire item is provided,
-  # and 22 CCR 50511 sets its value. The model counts SSI's value for whole and
-  # partial help alike.
+  # 22 CCR 50509(b) counts housing only when the entire item is provided, so the
+  # model leaves out help with housing that the couple also pays for.
+  # NOTE: It counts whole help at SSI's value, not at the amounts in 22 CCR 50511.
   2015-01-01: true
 CO:
-  # 10 CCR 2505-10 8.100.5 counts support and maintenance in kind.
-  # NOTE: It caps the value at one-third of the federal benefit rate, without
-  # the $20 that SSI adds. The model counts SSI's value.
+  # 10 CCR 2505-10 8.100.5 counts support and maintenance in kind, up to
+  # one-third of the federal benefit rate. The model applies that cap to SSI's value.
   2015-01-01: true
 CT:
   2015-01-01: true
@@ -95,6 +98,8 @@ IN:
 KS:
   # MKEESM 6410 (70) exempts rent that a relative or friend outside the
   # household pays to the landlord.
+  # NOTE: The model also leaves out need-based help from a charity above $300 a
+  # quarter, which 6410 (9) counts.
   2015-01-01: false
 KY:
   2015-01-01: true
@@ -105,13 +110,13 @@ MA:
   2015-01-01: false
 MD:
   # COMAR 10.09.24.07 J(16) and (17) exclude in-kind income and third-party
-  # payments for food or shelter.
+  # payments for shelter that aren't pay for services.
   2015-01-01: false
 ME:
   2015-01-01: true
 MI:
   # BEM 500 excludes any gain or benefit in a form other than money, shelter
-  # included, and bills a third party pays directly.
+  # included, and bills that a third party pays with its own money.
   2015-01-01: false
 MN:
   # EPM 2.3.3.3.2.1 lists in-kind benefits or payments among the items that are
@@ -119,14 +124,16 @@ MN:
   2015-01-01: false
 MO:
   # MHABD Manual 0805.015.30 (14) leaves out contributions paid to a third party
-  # on the participant's behalf. Its list of unearned income names no in-kind
-  # support.
+  # on the participant's behalf.
+  # NOTE: The model also leaves out free housing and shelter from household
+  # members, which the manual's list of unearned income doesn't name.
   2015-01-01: false
 MS:
   2015-01-01: true
 MT:
   2015-01-01: true
 NC:
+  # MA-2250 Z.2.d counts in-kind support up to one-third of the SSI rate plus $20.
   2015-01-01: true
 ND:
   # N.D. Admin. Code 75-02-02.1-38.2(7) disregards in-kind income, except in
@@ -157,7 +164,8 @@ PA:
 RI:
   2015-01-01: true
 SC:
-  # MPPM 301.03 excludes in-kind support and maintenance.
+  # MPPM 301.03 excludes in-kind support and maintenance, except for Optional
+  # State Supplementation, Pass-Along and retroactive SSI determinations.
   2015-01-01: false
 SD:
   2015-01-01: true

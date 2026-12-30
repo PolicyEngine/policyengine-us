@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
     spouse_unearned_income_ssi_excludes,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_own_income import (
+    medicaid_senior_or_disabled_own_income,
+)
 
 
 class medicaid_medically_needy_income_from_spouse(Variable):
@@ -46,19 +49,10 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         budgets_together = p.budgets_couple_together[state].astype(bool)
         added_by_spouse = np.zeros(person.count)
         for month in period.get_subperiods(MONTH):
-            # Both budgets leave out the applicant's own student wages, as the
-            # starting budget does (SI 00820.510).
-            own_earned = max_(
-                0,
-                person("ssi_earned_income", month)
-                - person(
-                    "ssi_blind_or_disabled_working_student_exclusion_monthly", month
-                ),
-            )
-            # Holds the interest and dividends SSI excludes where the state
-            # counts them.
-            own_cash_unearned = person(
-                "medicaid_senior_or_disabled_unearned_income", month
+            # The applicant's own wages, unearned income and in-kind support are
+            # the same in both budgets and in the starting budget.
+            own_earned, own_unearned = medicaid_senior_or_disabled_own_income(
+                person, month, parameters
             )
             # What remains of the spouse's income after the allocations for
             # ineligible children (20 CFR 416.1163(b)), before SSI's threshold.
@@ -71,12 +65,10 @@ class medicaid_medically_needy_income_from_spouse(Variable):
             # SSI excludes. A state that counts them counts the spouse's too.
             spouse_unearned = person(
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly", month
-            ) + spouse_unearned_income_ssi_excludes(person, month, own_cash_unearned)
-            # The applicant's in-kind support counts in both budgets, so their
-            # difference adds no second general exclusion (POMS SI 01320.150
-            # B.1.a and SI 01320.400 B.1.e).
-            own_unearned = own_cash_unearned + person(
-                "medicaid_senior_or_disabled_in_kind_support", month
+            ) + spouse_unearned_income_ssi_excludes(
+                person,
+                month,
+                person("medicaid_senior_or_disabled_unearned_income", month),
             )
             alone = _apply_ssi_exclusions_monthly(
                 own_earned, own_unearned, parameters, month
@@ -97,8 +89,8 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         counted = where(budgeted_together & ~split, added_by_spouse, 0)
         # ssi_countable_income already holds SSI's deemed amount, which starts at
         # SSI's threshold. Subtracting it leaves one method for the spouse's
-        # income on both sides of that threshold. The in-kind support still
-        # changes there, because SSI values it at less once it deems income
+        # income on both sides of that threshold. The in-kind support can still
+        # change there, because its maximum value falls once SSI deems income
         # (POMS SI 01320.150 B.1).
         deemed = person("ssi_income_deemed_from_ineligible_spouse", period)
         return where(budgeted_together | split, counted - deemed, 0)

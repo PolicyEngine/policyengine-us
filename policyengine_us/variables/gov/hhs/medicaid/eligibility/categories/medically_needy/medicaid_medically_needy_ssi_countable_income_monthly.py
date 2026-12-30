@@ -18,6 +18,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     ssi_parental_deemed_income,
     ssi_parental_deeming_recipients,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_own_income import (
+    medicaid_senior_or_disabled_in_kind_support,
+)
 
 
 class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
@@ -160,7 +163,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
             parameters,
             parent_deemed=parent_deemed,
             unearned_income=unearned_income,
-            in_kind_support=person(
-                "medicaid_senior_or_disabled_in_kind_support", period
+            in_kind_support=medicaid_senior_or_disabled_in_kind_support(
+                person, period, parameters
             ),
         )

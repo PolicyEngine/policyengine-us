@@ -132,3 +132,20 @@ def test_couple_budgets_apply_one_general_exclusion_each_month(incomes):
 
         base = np.tile(budget[: len(rows)], 4)
         assert np.all((budget[len(rows) :] >= base - TOLERANCE) | crosses)
+
+
+def test_states_without_in_kind_support_budget_couples_together():
+    # SSI's deemed amount takes the $20 from the support first. A medically needy
+    # state that leaves the support out must replace that amount with its own
+    # couple budget, or the couple loses the exclusion.
+    categories = system.parameters(
+        f"{YEAR}-01-01"
+    ).gov.hhs.medicaid.eligibility.categories
+    counts = categories.senior_or_disabled.income.counts_in_kind_support
+    medically_needy = categories.medically_needy
+    for state in counts:
+        if not counts[state] and (
+            medically_needy.categories.senior[state]
+            or medically_needy.categories.disabled[state]
+        ):
+            assert medically_needy.limit.income.budgets_couple_together[state], state
