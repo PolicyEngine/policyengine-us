@@ -1,0 +1,1 @@
+Montana cash aid (TANF) now excludes the wages of a child attending elementary or high school from July 2009 onward, extending the exclusion back from 2023. In each year from 2014 through 2022, a parent with no income and a pupil earning $400 a month receive $4,854.30 in place of $3,054.30.

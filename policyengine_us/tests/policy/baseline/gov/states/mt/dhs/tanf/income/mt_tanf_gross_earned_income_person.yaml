@@ -273,7 +273,7 @@
     # Annual K-12 imputation ends at 17.0. October attendance excludes $9,600 / 12.
     mt_tanf_gross_earned_income_person: {2026-09: 800, 2026-10: 0}
 
-- name: The model assumes the student exclusion from calendar year 2023
+- name: A pupil's wages stay out in 2022 as in 2023
   period: 2022-12
   input:
     state_code: {2022: MT, 2023: MT}
@@ -282,8 +282,8 @@
     is_in_k12_school: {2022: true, 2023: true}
     employment_income_before_lsr: {2022: 9_600, 2023: 9_600}
   output:
-    # The same $9,600 / 12 = $800 counts only before the modeled start.
-    mt_tanf_gross_earned_income_person: {2022-12: 800, 2023-01: 0}
+    # ARM 37.78.415(2)(a) excludes $9,600 / 12 = $800 in both months.
+    mt_tanf_gross_earned_income_person: {2022-12: 0, 2023-01: 0}
 
 - name: A disabled parent's wages count only in the month without SSI
   period: 2025-01

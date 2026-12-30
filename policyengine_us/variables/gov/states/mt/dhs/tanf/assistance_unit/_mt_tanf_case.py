@@ -262,8 +262,8 @@ def _amounts(person, period, parameters, outside, deemed):
     """
     income = parameters(period).gov.states.mt.dhs.tanf.income
     no_earnings = outside | income_excluded(person, period)
-    if period.start >= instant("2023-01-01"):
-        # The year in which mt_tanf_gross_earned_income_person starts this rule.
+    if period.start >= instant("2009-07-01"):
+        # The month in which mt_tanf_gross_earned_income_person starts this rule.
         no_earnings = no_earnings | attends_school(person, period)
     earned = where(no_earnings, 0, add(person, period, income.sources.earned))
     unearned = where(

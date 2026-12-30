@@ -1,0 +1,320 @@
+# ARM 37.78.415(2)(a) excludes a pupil's earnings from both tests.
+- name: A dependent aged 16 earns $400 a month with no school entry
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input: &home
+    people:
+      parent: &parent {age: {2022: 35}}
+      pupil: &pupil
+        age: {2022: 16}
+        is_tax_unit_dependent: {2022: true}
+        employment_income: {2022: 4_800}
+    tax_units: &pair
+      unit: {members: [parent, pupil]}
+    spm_units: *pair
+    households:
+      home: {members: [parent, pupil], state_code: {2022: MT}}
+  output: &full_grant
+    # Exclude $4,800 / 12 = $400. ($10,890 + $3,820) / 12 * 33% = $404.525.
+    mt_tanf_gross_earned_income_person: [0, 0]
+    mt_tanf: 404.5250
+
+- name: Pupil wages in March 2014
+  period: 2014-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2014: 35}}
+      pupil:
+        age: {2014: 16}
+        is_tax_unit_dependent: {2014: true}
+        employment_income: {2014: 4_800}
+    tax_units: *pair
+    spm_units:
+      # The child care subsidy list is unavailable for this year.
+      unit: {members: [parent, pupil], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, pupil], state_code: {2014: MT}}
+  # Exclude $400. Since July 2013 the standard is $14,710 / 12 * 33%.
+  output: *full_grant
+
+- name: Pupil wages in March 2018
+  period: 2018-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2018: 35}}
+      pupil:
+        age: {2018: 16}
+        is_tax_unit_dependent: {2018: true}
+        employment_income: {2018: 4_800}
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      home: {members: [parent, pupil], state_code: {2018: MT}}
+  # Exclude $400. $14,710 / 12 * 33% = $404.525.
+  output: *full_grant
+
+- name: Pupil earning $690 would be just below the benefit limit
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: &higher {<<: *pupil, employment_income: {2022: 8_280}}
+  # ($690 - $200) * 75% = $367.50 < $367.75. Exclusion restores $37.025 + $367.50.
+  output: *full_grant
+
+- name: Pupil earning $691 would be just above the benefit limit
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: {<<: *pupil, employment_income: {2022: 8_292}}
+  # ($691 - $200) * 75% = $368.25 > $367.75. Exclude it to pay $404.525.
+  output: *full_grant
+
+- name: Two pupils earn $300 and $400
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input: &three
+    people:
+      parent: *parent
+      younger: &younger
+        <<: *pupil
+        age: {2022: 14}
+        employment_income: {2022: 3_600}
+      pupil: *pupil
+    tax_units: &trio
+      unit: {members: [parent, younger, pupil]}
+    spm_units: *trio
+    households:
+      home: {members: [parent, younger, pupil], state_code: {2022: MT}}
+  output: &three_grant
+    # Exclude both wages. ($10,890 + 2 * $3,820) / 12 * 33% = $509.575.
+    # Counting wages would subtract $75 + $150.
+    mt_tanf_gross_earned_income_person: [0, 0, 0]
+    mt_tanf: 509.5750
+
+- name: Full-time high school pupil aged 18
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: &senior
+        <<: *pupil
+        age: {2022: 18}
+        is_in_k12_school: {2022: true}
+        is_in_secondary_school: {2022: true}
+        is_full_time_student: {2022: true}
+  # Still an eligible child, so $404.525 - $0 = $404.525.
+  output: *full_grant
+
+- name: Parent and pupil each earn $400
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: &working {<<: *parent, employment_income: {2022: 4_800}}
+      pupil: *pupil
+  output: &parent_grant
+    # Only the parent counts. $404.525 - ($400 - $200) * 75% = $254.525.
+    mt_tanf_gross_earned_income_person: [400, 0]
+    mt_tanf: 254.5250
+
+- name: Common zero-wage comparison for the $400, $690 and $691 pupils
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: &unpaid {<<: *pupil, employment_income: {2022: 0}}
+  # $404.525 - $0 = $404.525 in all three comparisons.
+  output: *full_grant
+
+- name: Neither pupil earns wages
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people:
+      parent: *parent
+      younger: {<<: *younger, employment_income: {2022: 0}}
+      pupil: *unpaid
+  # $509.575 - $0 - $0 = $509.575.
+  output: *three_grant
+
+- name: A child who left school has monthly attendance NONE
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: &left {<<: *pupil, mt_tanf_school_attendance: {2022-03: NONE}}
+  output: &counted
+    # $404.525 - ($400 - $200) * 75% = $254.525.
+    mt_tanf_gross_earned_income_person: [0, 400]
+    mt_tanf: 254.5250
+
+- name: Annual school entry says the child does not attend
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: {<<: *pupil, is_in_k12_school: {2022: false}}
+  # $404.525 - $150 = $254.525.
+  output: *counted
+
+- name: Only the parent earns wages
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {parent: *working, pupil: *unpaid}
+  # $404.525 - ($400 - $200) * 75% = $254.525.
+  output: *parent_grant
+
+- name: A working parent aged 17 lives only with a one-year-old
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *working
+        age: {2022: 17}
+        own_children_in_household: {2022: 1}
+        weekly_hours_worked: {2022: 35}
+        is_in_k12_school: {2022: true}
+      pupil: {age: {2022: 1}}
+  # The parent is not a dependent child. $404.525 - $150 = $254.525.
+  output: *parent_grant
+
+- name: Part-time high school student aged 18
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: {<<: *senior, is_full_time_student: {2022: false}}
+  output:
+    # Count $4,800 / 12 = $400. Without an eligible child the grant is $0.
+    mt_tanf_gross_earned_income_person: [0, 400]
+    mt_tanf: 0.0000
+
+- name: The modeled age limits begin in July 2009
+  period: 2009-06
+  input:
+    state_code: {2009: MT}
+    age: {2009: 16}
+    is_tax_unit_dependent: {2009: true}
+    employment_income: {2009: 4_800}
+  output:
+    # Count $4,800 / 12 = $400 in June and exclude all $400 in July.
+    mt_tanf_gross_earned_income_person: {2009-06: 400, 2009-07: 0}
+
+- name: March 2023 keeps the pupil exclusion
+  period: 2023-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2023: 35}}
+      pupil:
+        age: {2023: 16}
+        is_tax_unit_dependent: {2023: true}
+        employment_income: {2023: 4_800}
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      home: {members: [parent, pupil], state_code: {2023: MT}}
+  # $14,710 / 12 * 33% - $0 = $404.525.
+  output: *full_grant
+
+- name: March 2026 keeps the pupil exclusion
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      pupil:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 4_800}
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      home: {members: [parent, pupil], state_code: {2026: MT}}
+  output:
+    # Two-person payment table since July 2023, $575 - $0 = $575.
+    mt_tanf_gross_earned_income_person: [0, 0]
+    mt_tanf: 575.0000
+
+- name: Explicit USE_ANNUAL matches the default
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: {<<: *pupil, mt_tanf_school_attendance: {2022-03: USE_ANNUAL}}
+  # Annual attendance at 16 excludes $400, leaving $404.525 - $0.
+  output: *full_grant
+
+- name: Only the middle household reports leaving school
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *parent
+      a1: *pupil
+      b: *parent
+      b1: *left
+      c: *parent
+      c1: *higher
+    tax_units: &forward
+      first: {members: [a, a1]}
+      second: {members: [b, b1]}
+      third: {members: [c, c1]}
+    spm_units: *forward
+    households:
+      first: {members: [a, a1], state_code: {2022: MT}}
+      second: {members: [b, b1], state_code: {2022: MT}}
+      third: {members: [c, c1], state_code: {2022: MT}}
+  output: &mixed
+    # Subtract $0, $150 and $0 from the three $404.525 grants.
+    mt_tanf_gross_earned_income_person: [0, 0, 0, 400, 0, 0]
+    mt_tanf: [404.5250, 254.5250, 404.5250]
+
+- name: Reversing the households keeps the attendance entry local
+  period: 2022-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      c: *parent
+      c1: *higher
+      b: *parent
+      b1: *left
+      a: *parent
+      a1: *pupil
+    tax_units: &reverse
+      third: {members: [c, c1]}
+      second: {members: [b, b1]}
+      first: {members: [a, a1]}
+    spm_units: *reverse
+    households:
+      third: {members: [c, c1], state_code: {2022: MT}}
+      second: {members: [b, b1], state_code: {2022: MT}}
+      first: {members: [a, a1], state_code: {2022: MT}}
+  # Exclude $690 and $400 at the ends. Only the middle loses $150.
+  output: *mixed
