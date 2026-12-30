@@ -24,6 +24,7 @@ values:
     - is_ssi_recipient_for_medicaid
     - is_optional_senior_or_disabled_for_medicaid
     - la_act_421_cmo_eligible
+    - medicaid_child_home_care_eligible
     - is_medically_needy_for_medicaid
     - is_working_disabled_buy_in_for_medicaid
     - is_medicaid_1115_mec_adult
@@ -33,5 +34,7 @@ metadata:
   reference:
     - title: 42 U.S. Code § 1396(a)(10)(A)
       href: https://www.law.cornell.edu/uscode/text/42/1396#a_10_A
+    - title: 42 CFR 435.225, optional Medicaid for children living at home
+      href: https://www.ecfr.gov/current/title-42/section-435.225
     - title: Louisiana Act 421 Children's Medicaid Option, La. Admin. Code tit. 50 §III-2331
       href: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-2331

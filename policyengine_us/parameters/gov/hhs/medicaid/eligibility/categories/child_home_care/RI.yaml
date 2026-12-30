@@ -1,0 +1,24 @@
+description: Rhode Island uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: Rhode Island child home care Medicaid
+  reference:
+  - title: 210-RICR-50-10-3 §§3.4–3.5
+    href: https://rules.sos.ri.gov/Regulations/Part/210-50-10-3
+ssi_rate:
+  description: Rhode Island uses this multiple of the individual SSI federal benefit rate as the monthly child income
+    standard.
+  metadata:
+    unit: /1
+    period: year
+    label: Rhode Island child home care income rate
+  values:
+    2026-01-01: 1
+resource_limit:
+  description: Rhode Island sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: Rhode Island child home care resource limit
+  values:
+    2026-01-01: 4000

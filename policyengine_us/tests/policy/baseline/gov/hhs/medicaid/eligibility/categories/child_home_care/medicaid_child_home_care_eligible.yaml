@@ -1,0 +1,384 @@
+- name: A verified home placement and all required findings qualify in each modeled state.
+  period: 2026
+  input:
+    people:
+      ak_1:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ar_2:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      de_3:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ga_4:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      id_5:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      mn_6:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ms_7:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      nh_8:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+        medicaid_child_home_care_nh_income_eligible: true
+      nv_9:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ok_10:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ri_11:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      sc_12:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      sd_13:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      wi_14:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+    households:
+      home_ak_1:
+        members:
+        - ak_1
+        state_code: AK
+      home_ar_2:
+        members:
+        - ar_2
+        state_code: AR
+      home_de_3:
+        members:
+        - de_3
+        state_code: DE
+      home_ga_4:
+        members:
+        - ga_4
+        state_code: GA
+      home_id_5:
+        members:
+        - id_5
+        state_code: ID
+      home_mn_6:
+        members:
+        - mn_6
+        state_code: MN
+      home_ms_7:
+        members:
+        - ms_7
+        state_code: MS
+      home_nh_8:
+        members:
+        - nh_8
+        state_code: NH
+      home_nv_9:
+        members:
+        - nv_9
+        state_code: NV
+      home_ok_10:
+        members:
+        - ok_10
+        state_code: OK
+      home_ri_11:
+        members:
+        - ri_11
+        state_code: RI
+      home_sc_12:
+        members:
+        - sc_12
+        state_code: SC
+      home_sd_13:
+        members:
+        - sd_13
+        state_code: SD
+      home_wi_14:
+        members:
+        - wi_14
+        state_code: WI
+  output:
+    medicaid_child_home_care_eligible:
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+- name: Missing determinations and an out-of-scope state fail. Idaho also permits blindness.
+  period: 2026
+  input:
+    people:
+      ar_1:
+        age: 9
+        is_ssi_disabled: false
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ar_2:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: false
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ar_3:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: false
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ar_4:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: false
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ar_5:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: false
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ar_6:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: false
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      ca_7:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+      id_8:
+        age: 9
+        is_ssi_disabled: false
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: 0
+        medicaid_child_home_care_resources: 0
+        is_blind: true
+      ar_9:
+        age: 9
+        is_ssi_disabled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicaid_child_home_care_level_of_care_met: true
+        medicaid_child_home_care_safe_at_home: true
+        medicaid_child_home_care_cost_effective: true
+        medicaid_child_home_care_state_review_met: true
+        medicaid_child_home_care_monthly_income: -1
+        medicaid_child_home_care_resources: 0
+    households:
+      home_ar_1:
+        members:
+        - ar_1
+        state_code: AR
+      home_ar_2:
+        members:
+        - ar_2
+        state_code: AR
+      home_ar_3:
+        members:
+        - ar_3
+        state_code: AR
+      home_ar_4:
+        members:
+        - ar_4
+        state_code: AR
+      home_ar_5:
+        members:
+        - ar_5
+        state_code: AR
+      home_ar_6:
+        members:
+        - ar_6
+        state_code: AR
+      home_ca_7:
+        members:
+        - ca_7
+        state_code: CA
+      home_id_8:
+        members:
+        - id_8
+        state_code: ID
+      home_ar_9:
+        members:
+        - ar_9
+        state_code: AR
+  output:
+    medicaid_child_home_care_eligible:
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - true
+    - false
+- name: A Wisconsin child can receive Medicaid at home despite parental income above the ordinary ceiling.
+  period: 2026
+  input:
+    state_code: WI
+    age: 9
+    is_ssi_disabled: true
+    is_federal_medicaid_immigration_status_eligible: true
+    medicaid_child_home_care_level_of_care_met: true
+    medicaid_child_home_care_safe_at_home: true
+    medicaid_child_home_care_cost_effective: true
+    medicaid_child_home_care_state_review_met: true
+    medicaid_child_home_care_monthly_income: 0
+    medicaid_child_home_care_resources: 12000
+    medicaid_income_level: 6
+    is_ssi_recipient_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    takes_up_medicaid_if_eligible: true
+    medicaid_cost_if_enrolled: 12000
+  output:
+    medicaid_child_home_care_eligible: true
+    medicaid_category: CHILD_HOME_CARE
+    medicaid_enrolled: true
+    medicaid_cost: 12000

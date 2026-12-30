@@ -1,0 +1,28 @@
+description: Mississippi uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: Mississippi child home care Medicaid
+  reference:
+  - title: Division of Medicaid Manual Ch.400, pp.4,6
+    href: https://medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20400%20ABD%20and%20MAGI%20Eligibility%20Criteria%20and%20Budgeting.%20Revised%20July%202025.pdf#page=4
+  - title: 'Mississippi Chapter 500, section 500.03 #page 7-8'
+    href: https://medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20500%20Institutional%20Eligibility%20and%20Budgeting.%20Revised%20July%202025.pdf#page=7
+  - title: Mississippi Chapter 300, section 300.02.01
+    href: https://medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20300%20Resources.%20Entire%20Section.%20Revised%20July%202025.pdf#page=12
+ssi_rate:
+  description: Mississippi uses this multiple of the individual SSI federal benefit rate as the monthly child income
+    standard.
+  metadata:
+    unit: /1
+    period: year
+    label: Mississippi child home care income rate
+  values:
+    2026-01-01: 3
+resource_limit:
+  description: Mississippi sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: Mississippi child home care resource limit
+  values:
+    2026-01-01: 2000

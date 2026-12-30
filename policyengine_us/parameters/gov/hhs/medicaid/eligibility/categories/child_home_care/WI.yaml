@@ -1,0 +1,18 @@
+description: Wisconsin uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: Wisconsin child home care Medicaid
+  reference:
+  - title: 'Wisconsin MACPro WI-19-0014 #page 98-100'
+    href: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=98
+  - title: Wisconsin institutional standard, Supplement 1 to Attachment 2.6-A
+    href: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/2-6a-supplement.pdf#page=7
+ssi_rate:
+  description: Wisconsin uses this multiple of the individual SSI federal benefit rate as the monthly child income
+    standard.
+  metadata:
+    unit: /1
+    period: year
+    label: Wisconsin child home care income rate
+  values:
+    2026-01-01: 3

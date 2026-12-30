@@ -1,0 +1,28 @@
+description: Arkansas uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: Arkansas child home care Medicaid
+  reference:
+  - title: DHS TEFRA
+    href: https://humanservices.arkansas.gov/divisions-shared-services/medical-services/healthcare-programs/tefra/
+  - title: 2026 chart
+    href: https://humanservices.arkansas.gov/divisions-shared-services/county-operations/medicaid-quick-reference-chart/
+  - title: Arkansas TEFRA income and resource tests
+    href: https://humanservices.arkansas.gov/divisions-shared-services/medical-services/healthcare-programs/tefra/are-we-eligible-for-tefra-coverage/
+ssi_rate:
+  description: Arkansas uses this multiple of the individual SSI federal benefit rate as the monthly child income
+    standard.
+  metadata:
+    unit: /1
+    period: year
+    label: Arkansas child home care income rate
+  values:
+    2026-01-01: 3
+resource_limit:
+  description: Arkansas sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: Arkansas child home care resource limit
+  values:
+    2026-01-01: 2000

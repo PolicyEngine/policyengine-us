@@ -1,0 +1,28 @@
+description: Alaska uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: Alaska child home care Medicaid
+  reference:
+  - title: 7 AAC 100.424(a)–(c)
+    href: https://www.law.cornell.edu/regulations/alaska/7-AAC-100.424
+  - title: Alaska Statutes 47.07.020(b)(6) and (11)
+    href: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020
+  - title: 7 AAC 40.270
+    href: https://www.law.cornell.edu/regulations/alaska/7-AAC-40.270
+ssi_rate:
+  description: Alaska uses this multiple of the individual SSI federal benefit rate as the monthly child income
+    standard.
+  metadata:
+    unit: /1
+    period: year
+    label: Alaska child home care income rate
+  values:
+    2026-01-01: 3
+resource_limit:
+  description: Alaska sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: Alaska child home care resource limit
+  values:
+    2026-01-01: 2000

@@ -1,0 +1,19 @@
+description: New Hampshire uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: New Hampshire child home care Medicaid
+  reference:
+  - title: He-W 802.04(b)(8), 856.06(a)
+    href: https://gc.nh.gov/rules/state_agencies/he-w800.html
+  - title: RSA 167:3-e III–IV
+    href: https://gc.nh.gov/rsa/html/XII/167/167-3-e.htm
+  - title: RSA 167:3-f
+    href: https://gc.nh.gov/rsa/html/XII/167/167-3-f.htm
+resource_limit:
+  description: New Hampshire sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: New Hampshire child home care resource limit
+  values:
+    2026-01-01: 1000

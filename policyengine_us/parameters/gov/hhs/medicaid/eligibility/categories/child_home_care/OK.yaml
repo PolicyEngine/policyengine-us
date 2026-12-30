@@ -1,0 +1,28 @@
+description: Oklahoma uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: Oklahoma child home care Medicaid
+  reference:
+  - title: OHCA TEFRA eligibility
+    href: https://oklahoma.gov/ohca/individuals/programs/tefra.html
+  - title: 'Oklahoma Appendix C-1, Schedule VIII B and D #page 3-4'
+    href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
+  - title: Oklahoma institutional financial eligibility
+    href: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html
+ssi_rate:
+  description: Oklahoma uses this multiple of the individual SSI federal benefit rate as the monthly child income
+    standard.
+  metadata:
+    unit: /1
+    period: year
+    label: Oklahoma child home care income rate
+  values:
+    2026-01-01: 3
+resource_limit:
+  description: Oklahoma sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: Oklahoma child home care resource limit
+  values:
+    2026-01-01: 2000

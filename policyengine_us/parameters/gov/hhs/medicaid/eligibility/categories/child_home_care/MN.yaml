@@ -1,0 +1,19 @@
+description: Minnesota uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: Minnesota child home care Medicaid
+  reference:
+  - title: Minn. Stat. §256B.055 subd.12
+    href: https://www.revisor.mn.gov/statutes/cite/256B.055#stat.256B.055.12
+  - title: EPM 2.3.6.2
+    href: https://hcopub.dhs.state.mn.us/epm/2_3_6_2.htm
+  - title: EPM 2.3.6.3
+    href: https://hcopub.dhs.state.mn.us/epm/2_3_6_3.htm
+poverty_rate:
+  description: Minnesota sets the one-person income standard at this share of the poverty guideline before spenddown.
+  metadata:
+    unit: /1
+    period: year
+    label: Minnesota child home care poverty rate
+  values:
+    2026-01-01: 1

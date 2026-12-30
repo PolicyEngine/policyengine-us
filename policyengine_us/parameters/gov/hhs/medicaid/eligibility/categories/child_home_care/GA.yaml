@@ -1,0 +1,30 @@
+description: Georgia uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: Georgia child home care Medicaid
+  reference:
+  - title: DFCS §2133, July 2026
+    href: https://pamms.dhs.ga.gov/dfcs/medicaid/2133/
+  - title: Georgia Medicaid
+    href: https://medicaid.georgia.gov/programs/all-programs/tefrakatie-beckett
+  - title: Georgia ABD financial eligibility, step 2
+    href: https://pamms.dhs.ga.gov/dfcs/medicaid/2510/
+  - title: Georgia ABD limits A1.1 and A1.2
+    href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/
+ssi_rate:
+  description: Georgia uses this multiple of the individual SSI federal benefit rate as the monthly child income
+    standard.
+  metadata:
+    unit: /1
+    period: year
+    label: Georgia child home care income rate
+  values:
+    2026-01-01: 3
+resource_limit:
+  description: Georgia sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: Georgia child home care resource limit
+  values:
+    2026-01-01: 2000

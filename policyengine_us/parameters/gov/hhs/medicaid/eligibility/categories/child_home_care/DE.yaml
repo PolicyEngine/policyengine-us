@@ -1,0 +1,24 @@
+description: Delaware uses these rules to test the finances of a child seeking Medicaid at home under institutional
+  eligibility rules.
+metadata:
+  label: Delaware child home care Medicaid
+  reference:
+  - title: DMMA Children’s Community Alternative Disability Program
+    href: https://dhss.delaware.gov/dmma/home/disabled-children/
+ssi_rate:
+  description: Delaware uses this multiple of the individual SSI federal benefit rate as the monthly child income
+    standard.
+  metadata:
+    unit: /1
+    period: year
+    label: Delaware child home care income rate
+  values:
+    2026-01-01: 2.5
+resource_limit:
+  description: Delaware sets the following countable resource limit for the child.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: Delaware child home care resource limit
+  values:
+    2026-01-01: 2000
