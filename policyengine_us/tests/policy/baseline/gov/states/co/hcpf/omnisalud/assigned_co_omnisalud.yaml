@@ -58,3 +58,72 @@
   output:
     # No eligible member gives zero. One eligible spouse gives the unit benchmark.
     assigned_co_omnisalud: [0, 9_600]
+
+- name: Household income counts OmniSalud once with health benefits in net income.
+  period: 2024
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    people: &people
+      declines: &adult {age: 30, immigration_status: UNDOCUMENTED, medicaid_income_level: 1}
+      accepts: *adult
+      defaults: *adult
+    tax_units: &units
+      first: &declines {members: [declines], slcsp: 6_000, takes_up_aca_if_eligible: false}
+      second: &accepts {members: [accepts], slcsp: 6_000, takes_up_aca_if_eligible: true}
+      third: &defaults {members: [defaults], slcsp: 6_000}
+    households: &homes
+      first: &first
+        members: [declines]
+        state_code: CO
+        household_market_income: 10_000
+        household_refundable_tax_credits: 0
+        household_tax_before_refundable_credits: 0
+        household_health_costs: 0
+      second: &second {<<: *first, members: [accepts]}
+      third: &third {<<: *first, members: [defaults]}
+  output:
+    household_net_income: [10_000.0000, 16_000.0000, 16_000.0000]
+    healthcare_benefit_value: [0.0000, 6_000.0000, 6_000.0000]
+    # Recipients have $16,000 + $6,000 - $6,000.
+    household_net_income_including_health_benefits: [10_000.0000, 16_000.0000, 16_000.0000]
+
+- name: Household income counts OmniSalud once with health benefits outside net income.
+  period: 2024
+  input:
+    gov.simulation.include_health_benefits_in_net_income: false
+    gov.household.household_benefits: [household_health_benefits]
+    people: *people
+    tax_units: *units
+    households: *homes
+  output:
+    household_net_income: [10_000.0000, 10_000.0000, 10_000.0000]
+    healthcare_benefit_value: [0.0000, 6_000.0000, 6_000.0000]
+    # Recipients have $10,000 + $6,000 with no overlap.
+    household_net_income_including_health_benefits: [10_000.0000, 16_000.0000, 16_000.0000]
+
+- name: Household income counts OmniSalud once in reverse order with benefits included.
+  period: 2024
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    people: &reverse_people {defaults: *adult, accepts: *adult, declines: *adult}
+    tax_units: &reverse_units {third: *defaults, second: *accepts, first: *declines}
+    households: &reverse_homes {third: *third, second: *second, first: *first}
+  output:
+    household_net_income: [16_000.0000, 16_000.0000, 10_000.0000]
+    healthcare_benefit_value: [6_000.0000, 6_000.0000, 0.0000]
+    household_net_income_including_health_benefits: [16_000.0000, 16_000.0000, 10_000.0000]
+
+- name: Household income counts OmniSalud once in reverse order with benefits excluded.
+  period: 2024
+  input:
+    gov.simulation.include_health_benefits_in_net_income: false
+    gov.household.household_benefits: [household_health_benefits]
+    people: *reverse_people
+    tax_units: *reverse_units
+    households: *reverse_homes
+  output:
+    household_net_income: [10_000.0000, 10_000.0000, 10_000.0000]
+    healthcare_benefit_value: [6_000.0000, 6_000.0000, 0.0000]
+    household_net_income_including_health_benefits: [16_000.0000, 16_000.0000, 10_000.0000]
