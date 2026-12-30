@@ -179,3 +179,31 @@
     # $2,432): $2,395 x 9 + $2,438 x 3 = $28,869.
     ca_tanf_unaided_nonparent_caretaker: [true, false, true, false, false, false, false, false, false, false]
     ca_tanf: [9_753, 28_869]
+
+- name: Case 6, one of two married grandparents joins the unit with two grandchildren.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 60, is_grandparent_raising_grandchild: true}
+      grandfather: {age: 62, is_grandparent_raising_grandchild: true}
+      child1: {age: 8}
+      child2: {age: 6}
+    spm_units:
+      family: {members: [grandmother, grandfather, child1, child2], is_tanf_enrolled: true}
+    tax_units:
+      family: {members: [grandmother, grandfather, child1, child2]}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+    households:
+      family: {members: [grandmother, grandfather, child1, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The county finds who cares for each child (MPP 82-808.2), and no entry says it. With
+    # one grandparent caring for both: $1,175 x 9 + $1,196 x 3 = $14,163. The two children
+    # alone would get $1,039 x 9 + $1,058 x 3 = $12,525. If each grandparent cared for one
+    # child, all four could be in the unit (MPP 82-824.11): $1,416 x 9 + $1,441 x 3 = $17,067.
+    ca_tanf_assistance_unit_size: 3
+    ca_tanf_has_other_adult: false
+    ca_tanf: 14_163

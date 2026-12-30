@@ -23,14 +23,17 @@ class ca_tanf_unaided_nonparent_caretaker(Variable):
         "The family decides whether a nonparent caretaker relative is in the unit "
         "(MPP 82-828.21), and the county explains which choice gives the maximum aid "
         "(MPP 82-828.121). The model leaves the relative out unless the year's grant "
-        "is larger with them. It puts at most one of several adults in the unit, "
-        "because a child has one caretaker relative at a time (MPP 82-808.5)."
+        "is larger with them. A child has one caretaker relative at a time, but a unit "
+        "can have several for different children (MPP 82-808.5 and 82-824.11). No entry "
+        "says who cares for which child, so the model puts at most one adult in the "
+        "unit. No entry says what an unaided relative is able and willing to give the "
+        "children (MPP 44-133.61), so the model counts $0."
     )
     definition_period = YEAR
     defined_for = StateCode.CA
     reference = (
-        # PDF pages 5, 8, 19-20, 36-37, 40
-        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=19",
+        # PDF pages 5, 8, 17, 19-20, 36-37, 40
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=5",
         # PDF pages 48, 59, 61
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=48",
     )
