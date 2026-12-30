@@ -10,7 +10,8 @@ class hi_ccap_is_at_least_half_time_student(Variable):
     documentation = (
         "Enter true for at least half-time enrollment, including qualifying "
         "school breaks. The earnings exclusion also counts full-time students "
-        "automatically."
+        "automatically. A dependent minor parent enrolled at least half time "
+        "also meets the activity test."
     )
     reference = (
         "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=30",

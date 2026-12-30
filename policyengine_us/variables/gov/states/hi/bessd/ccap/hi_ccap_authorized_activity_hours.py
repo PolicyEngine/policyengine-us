@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_activity_eligible import (
     activity_caretakers,
     dependent_caretakers,
+    enrolled,
 )
 
 
@@ -26,7 +27,10 @@ class hi_ccap_authorized_activity_hours(Variable):
         dependents = dependent_caretakers(spm_unit, period.this_year, parameters)
         # A working minor parent caps hours alongside the adult applicant.
         # Study hours are unavailable even when a student also works.
-        student = spm_unit.members("is_full_time_student", period.this_year)
+        person = spm_unit.members
+        limit = parameters(period).gov.states.hi.bessd.ccap.age.minor_age_limit
+        minor_parent = dependents & (person("age", period.this_year) < limit)
+        student = enrolled(person, period, minor_parent)
         # An entered family without a filer puts its dependent adults in
         # caretakers too. Keep the work cap for heads and spouses.
         filer = spm_unit.members("is_tax_unit_head_or_spouse", period.this_year)

@@ -1761,3 +1761,206 @@
     # 12 x (600 - 4% x 3,000). At 10 x 52 / 12 hours the cap is $334,
     # so the working parent's family gets 12 x (334 - 120).
     hi_child_care_subsidies: [0, 5_760, 0, 0, 5_760, 2_568, 0]
+
+- name: A disabled minor known by the count qualifies through the child's other parent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      g1: &grandmother {age: 45, person_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 24_000, weekly_hours_worked_before_lsr: 40}
+      m1: &disabled_minor
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 1
+        tax_unit_role_input: DEPENDENT
+        is_disabled: true
+        is_full_time_student: false
+        is_in_k12_school: false
+      b1: &baby
+        age: 1
+        person_id: 3
+        parent_1_id: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      f1: &student_father {age: 19, person_id: 4, tax_unit_role_input: HEAD, is_full_time_student: true, is_in_k12_school: false}
+      g2: {<<: *grandmother}
+      m2: {<<: *disabled_minor}
+      b2: {<<: *baby}
+      f2: {<<: *student_father, is_full_time_student: false}
+      g3: {<<: *grandmother}
+      m3: {<<: *disabled_minor}
+      b3: {<<: *baby}
+      f3: {<<: *student_father, tax_unit_role_input: DEPENDENT}
+      g4: {<<: *grandmother}
+      m4: {<<: *disabled_minor}
+      b4: {<<: *baby, parent_1_id: 0}
+      g5: {<<: *grandmother}
+      m5: {<<: *disabled_minor}
+      b5: {<<: *baby, parent_1_id: 0}
+      f5: {<<: *student_father, own_children_in_household: 1}
+    tax_units:
+      t1: {members: [g1, m1, b1]}
+      father1: {members: [f1]}
+      t2: {members: [g2, m2, b2]}
+      father2: {members: [f2]}
+      t3: {members: [g3, m3, b3, f3]}
+      t4: {members: [g4, m4, b4]}
+      t5: {members: [g5, m5, b5]}
+      father5: {members: [f5]}
+    spm_units:
+      s1: &yearly_bill {members: [g1, m1, b1, f1], spm_unit_pre_subsidy_childcare_expenses: 7_200, takes_up_tanf_if_eligible: false}
+      s2: {<<: *yearly_bill, members: [g2, m2, b2, f2]}
+      s3: {<<: *yearly_bill, members: [g3, m3, b3, f3]}
+      s4: {<<: *yearly_bill, members: [g4, m4, b4]}
+      s5: {<<: *yearly_bill, members: [g5, m5, b5, f5]}
+    households:
+      h1: {members: [g1, m1, b1, f1], state_code: HI}
+      h2: {members: [g2, m2, b2, f2], state_code: HI}
+      h3: {members: [g3, m3, b3, f3], state_code: HI}
+      h4: {members: [g4, m4, b4], state_code: HI}
+      h5: {members: [g5, m5, b5, f5], state_code: HI}
+  output:
+    # HAR 17-798.3-9(b)(3)(G) and (I). The student father qualifies the mother
+    # in the first and third homes, filing alone or as a dependent, and in the
+    # fifth, where only the counts show both parents. An idle father, or the
+    # mother's own working parent, doesn't. 30 x 52 / 12 = 130 hours of care,
+    # full time: 12 x min(600, 650) = 7,200. Income is $2,000 a month, within
+    # the 0% band for four people (2,468), so there's no co-payment.
+    hi_child_care_subsidies: [7_200, 0, 7_200, 0, 7_200]
+
+- name: A minor parent's assumed schooling without entries from another family
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      g1: &guardian {age: 45, person_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 24_000, weekly_hours_worked_before_lsr: 40}
+      m1: &no_school_entry {age: 17, person_id: 2, tax_unit_role_input: DEPENDENT}
+      b1: &her_baby
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      g2: {<<: *guardian}
+      m2: &secondary {<<: *no_school_entry, is_disabled: true, is_in_secondary_school: true}
+      b2: {<<: *her_baby}
+      g3: {<<: *guardian}
+      m3: &worker {<<: *no_school_entry, weekly_hours_worked_before_lsr: 10}
+      b3: {<<: *her_baby}
+    tax_units:
+      t1: {members: [g1, m1, b1]}
+      t2: {members: [g2, m2, b2]}
+      t3: {members: [g3, m3, b3]}
+    spm_units:
+      s1: {<<: *yearly_bill, members: [g1, m1, b1]}
+      s2: {<<: *yearly_bill, members: [g2, m2, b2]}
+      s3: {<<: *yearly_bill, members: [g3, m3, b3]}
+    households:
+      h1: {members: [g1, m1, b1], state_code: HI}
+      h2: {members: [g2, m2, b2], state_code: HI}
+      h3: {members: [g3, m3, b3], state_code: HI}
+  output:
+    # The model takes a 17-year-old for a pupil. 12 x min(600, 650) = 7,200.
+    # $2,000 a month is within the 0% band for three people (2,045).
+    hi_child_care_subsidies: [7_200, 7_200, 7_200]
+
+- name: Another family's school entries leave a minor parent's schooling alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      g1: {<<: *guardian}
+      m1: {<<: *no_school_entry}
+      b1: {<<: *her_baby}
+      g2: {<<: *guardian}
+      m2: {<<: *secondary}
+      b2: {<<: *her_baby}
+      g3: {<<: *guardian}
+      m3: {<<: *worker}
+      b3: {<<: *her_baby}
+      g4: {<<: *guardian}
+      m4: &part_time {<<: *no_school_entry, is_full_time_student: false, is_in_k12_school: true}
+      b4: {<<: *her_baby}
+      g5: {<<: *guardian}
+      m5: &half_time {<<: *no_school_entry, is_full_time_student: false, is_in_k12_school: false, hi_ccap_is_at_least_half_time_student: true}
+      b5: {<<: *her_baby}
+      g6: {<<: *guardian}
+      m6: &left_school {<<: *no_school_entry, is_full_time_student: false, is_in_k12_school: false}
+      b6: {<<: *her_baby}
+      other: &other_student {age: 30, person_id: 1, is_full_time_student: true, is_in_k12_school: false}
+    tax_units:
+      t1: {members: [g1, m1, b1]}
+      t2: {members: [g2, m2, b2]}
+      t3: {members: [g3, m3, b3]}
+      t4: {members: [g4, m4, b4]}
+      t5: {members: [g5, m5, b5]}
+      t6: {members: [g6, m6, b6]}
+      t7: {members: [other]}
+    spm_units:
+      s1: {<<: *yearly_bill, members: [g1, m1, b1]}
+      s2: {<<: *yearly_bill, members: [g2, m2, b2]}
+      s3: {<<: *yearly_bill, members: [g3, m3, b3]}
+      s4: {<<: *yearly_bill, members: [g4, m4, b4]}
+      s5: {<<: *yearly_bill, members: [g5, m5, b5]}
+      s6: {<<: *yearly_bill, members: [g6, m6, b6]}
+      s7: {members: [other], takes_up_tanf_if_eligible: false}
+    households:
+      h1: {members: [g1, m1, b1], state_code: HI}
+      h2: {members: [g2, m2, b2], state_code: HI}
+      h3: {members: [g3, m3, b3], state_code: HI}
+      h4: {members: [g4, m4, b4], state_code: HI}
+      h5: {members: [g5, m5, b5], state_code: HI}
+      h6: {members: [g6, m6, b6], state_code: HI}
+      h7: {members: [other], state_code: HI}
+  output:
+    # The first three homes keep the $7,200 that they get alone. The minor's
+    # ten hours of work don't cap the care of a pupil. (D) asks for enrollment
+    # and not for full-time study, so part-time school counts too. The minor
+    # who reports no school at all is idle.
+    hi_child_care_subsidies: [7_200, 7_200, 7_200, 7_200, 7_200, 0, 0]
+
+- name: The other family's school entries come first
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: {<<: *other_student}
+      g1: {<<: *guardian}
+      m1: {<<: *left_school}
+      b1: {<<: *her_baby}
+      g2: {<<: *guardian}
+      m2: {<<: *worker}
+      b2: {<<: *her_baby}
+      g3: {<<: *guardian}
+      m3: {<<: *secondary}
+      b3: {<<: *her_baby}
+      g4: {<<: *guardian}
+      m4: {<<: *no_school_entry}
+      b4: {<<: *her_baby}
+    tax_units:
+      t0: {members: [other]}
+      t1: {members: [g1, m1, b1]}
+      t2: {members: [g2, m2, b2]}
+      t3: {members: [g3, m3, b3]}
+      t4: {members: [g4, m4, b4]}
+    spm_units:
+      s0: {members: [other], takes_up_tanf_if_eligible: false}
+      s1: {<<: *yearly_bill, members: [g1, m1, b1]}
+      s2: {<<: *yearly_bill, members: [g2, m2, b2]}
+      s3: {<<: *yearly_bill, members: [g3, m3, b3]}
+      s4: {<<: *yearly_bill, members: [g4, m4, b4]}
+    households:
+      h0: {members: [other], state_code: HI}
+      h1: {members: [g1, m1, b1], state_code: HI}
+      h2: {members: [g2, m2, b2], state_code: HI}
+      h3: {members: [g3, m3, b3], state_code: HI}
+      h4: {members: [g4, m4, b4], state_code: HI}
+  output:
+    # The same homes in the opposite order: 12 x min(600, 650) = 7,200.
+    hi_child_care_subsidies: [0, 0, 7_200, 7_200, 7_200]
