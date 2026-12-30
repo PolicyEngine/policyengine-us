@@ -75,11 +75,15 @@ class ca_yctc(Variable):
         total_net_loss = max_(0, -total_income)
         has_limited_losses = total_net_loss <= p.loss_threshold
         # ... ... (B)(iii): wages, salaries, tips, and other employee
-        # compensation within the same threshold (FTB 3514 line 23a, which
-        # carries the filers' California taxable wages, W-2 box 16, from
-        # line 13 rather than gross pay before elective deferrals).
+        # compensation within the same threshold. FTB 3514 line 23a adds
+        # line 13, which has the filers' California taxable wages (W-2 box
+        # 16, after elective deferrals) and their employer disability pay
+        # before minimum retirement age.
         wages = tax_unit_non_dep_sum("ca_taxable_wages", tax_unit, period)
-        has_limited_wages = wages <= p.loss_threshold
+        disability_pay = tax_unit_non_dep_sum(
+            "earned_disability_benefits", tax_unit, period
+        )
+        has_limited_wages = wages + disability_pay <= p.loss_threshold
         # ... ... combine all the (b) elements where appropriate
         is_loss_eligible = where(
             p.loss_threshold > 0,

@@ -310,3 +310,264 @@
   absolute_error_margin: 1
   output:
     ca_eitc: 88
+
+# FTB 3514 Step 8 and lines 13, 19 and 23a. The loss offsets earnings
+# on line 19 but does not reduce employee compensation on line 23a.
+- name: YCTC wage limit A - disability pay one cent over in 2025
+  period: 2025
+  input: &over_limit
+    people:
+      parent: &over_parent
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 35_640.01
+        disability_benefits_before_minimum_retirement_age: 35_640.01
+        self_employment_income: -35_640.01
+      child: &five {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      family: &parent_unit {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: &parent_home {members: [parent, child], state_code: CA}
+  # $35,640.01 - $35,640.01 = $0, but $35,640.01 > $35,640.
+  output: &over_result
+    ca_eitc_earned_income: 0
+    ca_yctc: 0
+
+- name: YCTC wage limit B - disability pay at the limit in 2025
+  period: 2025
+  input:
+    <<: *over_limit
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 35_640
+        disability_benefits_before_minimum_retirement_age: 35_640
+        self_employment_income: -35_640
+      child: *five
+  # $35,640 - $35,640 = $0. Equality qualifies for the full $1,189.
+  output: &full_result
+    ca_eitc_earned_income: 0
+    ca_yctc: 1_189
+
+- name: YCTC wage limit C - disability pay one cent below in 2025
+  period: 2025
+  input:
+    <<: *over_limit
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 35_639.99
+        disability_benefits_before_minimum_retirement_age: 35_639.99
+        self_employment_income: -35_639.99
+      child: *five
+  # The loss leaves $0 and $35,639.99 < $35,640, so the credit is $1,189.
+  output: *full_result
+
+- name: YCTC wage limit D - combined pay one cent over in 2025
+  period: 2025
+  input:
+    <<: *over_limit
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 20_000
+        disability_benefits: 15_640.01
+        disability_benefits_before_minimum_retirement_age: 15_640.01
+        self_employment_income: -35_640.01
+      child: *five
+  # $20,000 + $15,640.01 = $35,640.01 > $35,640 despite $0 net earnings.
+  output: *over_result
+
+- name: YCTC wage limit E - combined pay at the limit in 2025
+  period: 2025
+  input:
+    <<: *over_limit
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 20_000
+        disability_benefits: 15_640
+        disability_benefits_before_minimum_retirement_age: 15_640
+        self_employment_income: -35_640
+      child: *five
+  # $20,000 + $15,640 = $35,640. The equal loss leaves $0 and the full credit.
+  output: *full_result
+
+- name: YCTC wage limit F - both spouses count in 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 20_000
+        self_employment_income: -40_000
+      spouse:
+        age: 35
+        is_tax_unit_spouse: true
+        disability_benefits: 20_000
+        disability_benefits_before_minimum_retirement_age: 20_000
+      child: *five
+    tax_units:
+      family: {members: [parent, spouse, child], filing_status: JOINT}
+    households:
+      home: {members: [parent, spouse, child], state_code: CA}
+  # $20,000 + $20,000 = $40,000 > $35,640. The $40,000 loss leaves $0.
+  output: *over_result
+
+- name: YCTC wage limit G - one cent over in 2022
+  period: 2022
+  input:
+    <<: *over_limit
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 32_490.01
+        disability_benefits_before_minimum_retirement_age: 32_490.01
+        self_employment_income: -32_490.01
+      child: *five
+  # Net earnings are $0 but $32,490.01 > $32,490.
+  output: *over_result
+
+- name: YCTC wage limit H - one cent over in 2023
+  period: 2023
+  input:
+    <<: *over_limit
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 33_497.01
+        disability_benefits_before_minimum_retirement_age: 33_497.01
+        self_employment_income: -33_497.01
+      child: *five
+  # Net earnings are $0 but $33,497.01 > $33,497.
+  output: *over_result
+
+- name: YCTC wage limit I - one cent over in 2024
+  period: 2024
+  input:
+    <<: *over_limit
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 34_602.01
+        disability_benefits_before_minimum_retirement_age: 34_602.01
+        self_employment_income: -34_602.01
+      child: *five
+  # Net earnings are $0 but $34,602.01 > $34,602.
+  output: *over_result
+
+- name: YCTC wage limit J - above the limit in 2026
+  period: 2026
+  input:
+    <<: *over_limit
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 45_000
+        disability_benefits_before_minimum_retirement_age: 45_000
+        self_employment_income: -45_000
+      child: *five
+  # Net earnings are $0 but $45,000 > $36,852.
+  output: *over_result
+
+- name: YCTC wage limit excludes a disability pension after retirement age
+  period: 2025
+  input:
+    <<: *over_limit
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 40_000
+        self_employment_income: -40_000
+      child: *five
+  # $40,000 pension offsets the loss in AGI but adds $0 to compensation.
+  output: *full_result
+
+- name: YCTC wage limit does not apply with positive earnings
+  period: 2025
+  input:
+    <<: *over_limit
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 40_000
+        disability_benefits_before_minimum_retirement_age: 40_000
+        self_employment_income: -30_000
+      child: *five
+  # $40,000 - $30,000 = $10,000, positive and below the $27,425 phaseout.
+  output:
+    ca_eitc_earned_income: 10_000
+    ca_yctc: 1_189
+
+- name: YCTC wage limit excludes a dependent's disability pay
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, is_tax_unit_head: true, self_employment_income: -10_000}
+      child: *five
+      teen:
+        age: 17
+        is_tax_unit_dependent: true
+        disability_benefits: 40_000
+        disability_benefits_before_minimum_retirement_age: 40_000
+    tax_units:
+      family: {members: [parent, child, teen], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child, teen], state_code: CA}
+  # The parent's $0 compensation and $10,000 loss are both below $35,640.
+  output: *full_result
+
+- name: YCTC wage limit exception for zero earnings is unavailable in 2021
+  period: 2021
+  input: *over_limit
+  # No CalEITC and no zero-earnings route before 2022 give $0.
+  output: *over_result
+
+- name: YCTC wage limit leaves a following wage earner unaffected
+  period: 2025
+  input:
+    people:
+      parent: *over_parent
+      child: *five
+      worker: *worker
+      toddler: &toddler {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      family: *parent_unit
+      wages: &worker_unit {members: [worker, toddler], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: *parent_home
+      other: &worker_home {members: [worker, toddler], state_code: CA}
+  # A exceeds $35,640 by $0.01. The other parent's $12,000 earns the full credit.
+  output:
+    ca_eitc_earned_income: [0, 12_000]
+    ca_yctc: [0, 1_189]
+
+- name: YCTC wage limit leaves a preceding wage earner unaffected
+  period: 2025
+  input:
+    people:
+      worker: *worker
+      toddler: *toddler
+      parent: *over_parent
+      child: *five
+    tax_units:
+      wages: *worker_unit
+      family: *parent_unit
+    households:
+      other: *worker_home
+      home: *parent_home
+  # $12,000 is below phaseout. A still exceeds $35,640 by $0.01.
+  output:
+    ca_eitc_earned_income: [12_000, 0]
+    ca_yctc: [1_189, 0]
