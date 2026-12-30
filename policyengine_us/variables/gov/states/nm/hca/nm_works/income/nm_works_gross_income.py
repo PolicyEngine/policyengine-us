@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._military_pension import (
+    counted_military_pension,
+)
 
 
 class nm_works_gross_income(Variable):
@@ -18,4 +21,5 @@ class nm_works_gross_income(Variable):
             period,
             ["nm_works_earned_income_person", "tanf_gross_unearned_income"],
         )
-        return spm_unit.sum(where(member, income, 0))
+        pension = counted_military_pension(person, period.this_year) / MONTHS_IN_YEAR
+        return spm_unit.sum(where(member, income + pension, 0))

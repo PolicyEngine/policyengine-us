@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._military_pension import (
+    counted_military_pension,
+)
 
 
 class nm_works_countable_unearned_income(Variable):
@@ -13,8 +16,9 @@ class nm_works_countable_unearned_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("nm_works_benefit_group_member", period)
+        pension = counted_military_pension(person, period.this_year) / MONTHS_IN_YEAR
         gross_unearned = spm_unit.sum(
-            where(member, person("tanf_gross_unearned_income", period), 0)
+            where(member, person("tanf_gross_unearned_income", period) + pension, 0)
         )
         child_support_deduction = spm_unit("nm_works_child_support_deduction", period)
         return max_(gross_unearned - child_support_deduction, 0)

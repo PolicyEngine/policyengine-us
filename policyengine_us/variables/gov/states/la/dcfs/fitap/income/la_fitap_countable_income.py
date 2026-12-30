@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._military_pension import (
+    counted_military_pension,
+)
 
 
 class la_fitap_countable_income(Variable):
@@ -26,6 +29,10 @@ class la_fitap_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
+        pension = (
+            spm_unit.sum(counted_military_pension(person, period.this_year))
+            / MONTHS_IN_YEAR
+        )
         p = parameters(period).gov
         income = add(
             spm_unit,
@@ -37,7 +44,7 @@ class la_fitap_countable_income(Variable):
         previous = income - spm_unit.sum(where(excluded, child_support, 0))
         applies = spm_unit("la_fitap_ssi_income_rule_applies", period.this_year)
         if not np.any(applies):
-            return previous
+            return previous + pension
 
         earned = person("la_fitap_earned_income_after_disregard", period)
         unearned = person("tanf_gross_unearned_income", period)
@@ -78,4 +85,4 @@ class la_fitap_countable_income(Variable):
             + spm_unit.sum(unearned)
             + where(all_children_included, adult_support, 0)
         )
-        return where(applies, countable, previous)
+        return where(applies, countable, previous) + pension

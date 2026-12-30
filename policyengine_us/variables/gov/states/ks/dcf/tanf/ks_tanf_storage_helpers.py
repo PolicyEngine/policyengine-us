@@ -1,6 +1,9 @@
 import numpy as np
 
 from policyengine_us.model_api import MONTHS_IN_YEAR, has_input_for_period
+from policyengine_us.variables.gov.hhs.tanf.cash.income._military_pension import (
+    counted_military_pension,
+)
 from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assistance_unit_member import (
     income_counts,
 )
@@ -26,6 +29,10 @@ def gross_cents(person, period, parameters, kind):
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources[kind]:
         total += annual_cents(person, source, period)
+    if kind == "unearned":
+        total += np.rint(
+            counted_military_pension(person, period.this_year).astype(np.float64) * 100
+        )
     return total
 
 
