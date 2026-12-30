@@ -671,9 +671,6 @@ READS_BY_COMPUTED_NAME = {
     "ia_ssa",
     "ma_state_supplement",
     "id_tafi",
-    # For families with budgets of their own, it adds up the state's list of
-    # unearned income sources and subtracts them from the standard of need.
-    "nd_tanf",
     # It asks whether rent and housing_assistance are inputs, by a name that
     # has_input_for_period takes as an argument.
     "me_tanf",

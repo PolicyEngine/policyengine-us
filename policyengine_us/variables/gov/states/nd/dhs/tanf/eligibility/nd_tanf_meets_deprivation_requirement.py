@@ -146,8 +146,7 @@ def is_grandchild_by_entry(person, period):
     linked = linked_child_count(person, year)
     accounted = (own > 0) & (own == linked)
     # Somebody else at home who reports a child whom no id names can be the parent.
-    possible_parent = any_(person, year, ["is_parent", "is_mother", "is_father"])
-    open_count = ~is_caretaker & ((own > linked) | possible_parent)
+    open_count = ~is_caretaker & (own > linked)
     # Support may be arrears if the same linked child is explicitly
     # identified as living with both able parents throughout the year.
     names_both = (
@@ -215,10 +214,7 @@ class nd_tanf_meets_deprivation_requirement(Variable):
     entity = Person
     label = "Meets the deprivation requirement for North Dakota TANF"
     documentation = (
-        "Enter both parent IDs for two parents at home, including after a "
-        "property sale. If every minor names just one spouse, matching full "
-        "counts from both can also establish parentage on a sole return. "
-        "A child meets the requirement if a parent has died, lives elsewhere, or is "
+        "A child meets it if a parent has died, lives elsewhere, or is "
         "incapacitated, disabled or aged 65 or older. Parent ids name the parents. "
         "Without ids, the two caretakers on the child's tax return count as the "
         "parents, unless a dependent on that return is entered as a parent. So "
@@ -292,16 +288,9 @@ class nd_tanf_meets_deprivation_requirement(Variable):
         shown = support | (
             is_caretaker & person("is_grandparent_raising_grandchild", year)
         )
-        # A stepparent entry overrides a link only in its own month.
-        contrary = (
-            shown
-            | entered_stepparent(person, period)
-            | entered_outside_household(person, period)
-        )
-        # For children without IDs, retain the full-year inference.
+        # Support or an entry in one month shows it for every month of the year.
         for month in year.get_subperiods(MONTH):
             received = person("nd_tanf_child_support_received", month)
-            contrary = contrary | (received > 0)
             enrolled = person.spm_unit("is_tanf_enrolled", month)
             shown = (
                 shown
@@ -335,32 +324,6 @@ class nd_tanf_meets_deprivation_requirement(Variable):
         able_couple = able_couple & ~(person.tax_unit.any(without_ids) & unclear)
         entered_as_parent = any_(person, year, ["is_parent", "is_mother", "is_father"])
         young_parent = person.tax_unit.any(~is_caretaker & entered_as_parent)
-
-        # Every child must name exactly one of the two filers. A grown
-        # dependent could exhaust a count, and an absent ID is evidence
-        # against filling in the other spouse.
-        if np.any(is_caretaker & (own > 0)):
-            home = person.household
-            tax_id = person.tax_unit.reference_entity.members_entity_id
-            one_id = (person("parent_1_id", year) != 0) ^ (
-                person("parent_2_id", year) != 0
-            )
-            named = np.maximum(first, second)
-            minor = is_child & person("is_child", year)
-            children = home.sum(minor)
-            spouse = is_caretaker & person("is_tax_unit_head_or_spouse", year)
-            full = spouse & able & same_unit & (own == children) & (own > 0)
-            consistent = (
-                (home.min(tax_id) == home.max(tax_id))
-                & (home.sum(full) == 2)
-                & ~home.any(
-                    ~(full | (minor & one_id & (named >= 0) & spouse[named]))
-                    | (spouse & has_parent_ids(person, year))
-                    | (~spouse & entered_as_parent)
-                    | contrary
-                )
-            )
-            linked_able_parents = linked_able_parents | (minor & consistent)
 
         able_parents = where(
             has_parent_ids(person, year),

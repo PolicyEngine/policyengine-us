@@ -190,7 +190,7 @@ class nd_tanf_is_stepparent(Variable):
         "many of the youngest naming both are children of both, skipping children "
         "receiving support. Counts alone cannot say whether an older child "
         "is shared and the younger names a stepparent. Enter both actual "
-        "parent IDs for each child, including after a property sale. A "
+        "parent IDs for each child. A "
         "spouse whom only a left-out child of both names is one "
         "(nd_tanf_is_left_out_child). If a child's ids name only one of "
         "two parents at home, the other one counts as a stepparent, so enter both. "

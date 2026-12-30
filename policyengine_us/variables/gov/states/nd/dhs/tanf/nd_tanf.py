@@ -112,7 +112,8 @@ def _payment(spm_unit, period, parameters, child_care=0):
     tax = person.tax_unit.reference_entity
     need, gross, passes = family_budgets(person, period, parameters)
     paid = tax.project(_support_paid(tax, period, parameters, separate=True))
-    grant = np.floor((need - max_(gross - paid, 0)) / MONTHS_IN_YEAR)
+    # Rounding first keeps a whole dollar that a sum of cents misses by a trace.
+    grant = np.floor(np.round((need - max_(gross - paid, 0)) / MONTHS_IN_YEAR, 6))
     separate = spm_unit.sum(where(passes & (grant >= minimum), grant, 0))
     return where(split, separate, combined)
 

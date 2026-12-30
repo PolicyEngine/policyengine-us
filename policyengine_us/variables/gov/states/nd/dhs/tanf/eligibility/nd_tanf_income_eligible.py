@@ -6,7 +6,7 @@ from policyengine_us.variables.gov.states.nd.dhs.tanf.income.nd_tanf_countable_e
     earned_by_person,
 )
 from policyengine_us.variables.gov.states.nd.dhs.tanf.income.nd_tanf_countable_unearned_income import (
-    annual_unearned,
+    unearned_by_person,
 )
 from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_standard_of_need import (
     standard_for,
@@ -18,8 +18,11 @@ def family_budgets(person, period, parameters):
     tax = person.tax_unit.reference_entity
     standard = tax.project(standard_for(tax, period, parameters)) * MONTHS_IN_YEAR
     earned = entered_amount(earned_by_person(person, period)) * MONTHS_IN_YEAR
-    unearned = annual_unearned(person, period, parameters)
-    income = person.tax_unit.sum(earned + unearned)
+    # Twelve months of a stored yearly amount can miss its cent by a fraction, and
+    # so can a sum of cents. At the limit that fraction would decide.
+    unearned = unearned_by_person(person, period).astype(np.float64)
+    unearned = np.round(unearned * MONTHS_IN_YEAR, 2)
+    income = np.round(person.tax_unit.sum(earned + unearned), 6)
     head = person("nd_tanf_is_separate_family_head", period.this_year)
     excluded = person("nd_tanf_family_resources_ineligible", period)
     return standard, income, head & ~excluded & (income < standard)
