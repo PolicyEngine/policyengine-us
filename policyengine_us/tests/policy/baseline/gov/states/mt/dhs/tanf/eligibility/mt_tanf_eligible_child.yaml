@@ -482,3 +482,135 @@
   output:
     # The homes of Case 21 in the opposite order.
     mt_tanf: [6_900, 0, 6_900, 4_600]
+
+- name: Case 23, a month that the student enters as false isn't training.
+  period: 2026
+  input:
+    people:
+      parent1: {<<: *no_income}
+      student1: &never {<<: *trainee, person_id: 2, parent_1_id: 1, mt_tanf_full_time_equivalent_training: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      parent2: {<<: *no_income}
+      student2: &no_months {<<: *trainee, person_id: 2, parent_1_id: 1}
+      parent3: {<<: *no_income}
+      student3: &half {<<: *trainee, person_id: 2, parent_1_id: 1, mt_tanf_full_time_equivalent_training: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false}}
+      parent4: {<<: *no_income, alimony_income: 900}
+      student4: &only_october {<<: *trainee, person_id: 2, parent_1_id: 1, mt_tanf_full_time_equivalent_training: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: true, 2026-11: false, 2026-12: false}}
+      parent5: {<<: *no_income}
+      student5: &never_by_year {<<: *trainee, person_id: 2, parent_1_id: 1, mt_tanf_full_time_equivalent_training: false}
+    tax_units: &own_months
+      first: {members: [parent1, student1]}
+      second: {members: [parent2, student2]}
+      third: {members: [parent3, student3]}
+      fourth: {members: [parent4, student4]}
+      fifth: {members: [parent5, student5]}
+    spm_units: *own_months
+    households:
+      first: {members: [parent1, student1], state_code: MT}
+      second: {members: [parent2, student2], state_code: MT}
+      third: {members: [parent3, student3], state_code: MT}
+      fourth: {members: [parent4, student4], state_code: MT}
+      fifth: {members: [parent5, student5], state_code: MT}
+  output:
+    # All five enter part-time school, K-12 as false and full-time study.
+    # 1: every month false, $0 of 12 x $575. 2: no month entered, so the yearly
+    # entries show training, 12 x $575 = $6,900. 3: false until June, blank from
+    # July, 6 x $575 = $3,450. 4: only October true, $575 - $900 / 12 = $500.
+    # 5: false entered for the year, $0.
+    mt_tanf: [0, 6_900, 3_450, 500, 0]
+
+- name: Case 24, the homes of Case 23 in the opposite order.
+  period: 2026
+  input:
+    people:
+      parent5: {<<: *no_income}
+      student5: {<<: *never_by_year}
+      parent4: {<<: *no_income, alimony_income: 900}
+      student4: {<<: *only_october}
+      parent3: {<<: *no_income}
+      student3: {<<: *half}
+      parent2: {<<: *no_income}
+      student2: {<<: *no_months}
+      parent1: {<<: *no_income}
+      student1: {<<: *never}
+    tax_units: &own_months_reversed
+      first: {members: [parent5, student5]}
+      second: {members: [parent4, student4]}
+      third: {members: [parent3, student3]}
+      fourth: {members: [parent2, student2]}
+      fifth: {members: [parent1, student1]}
+    spm_units: *own_months_reversed
+    households:
+      first: {members: [parent5, student5], state_code: MT}
+      second: {members: [parent4, student4], state_code: MT}
+      third: {members: [parent3, student3], state_code: MT}
+      fourth: {members: [parent2, student2], state_code: MT}
+      fifth: {members: [parent1, student1], state_code: MT}
+  output:
+    mt_tanf: [0, 500, 3_450, 6_900, 0]
+
+- name: Case 25, false for training leaves full-time high school in place.
+  period: 2026
+  input:
+    people:
+      parent1: {<<: *no_income}
+      student1: {<<: *k12_blank, person_id: 2, parent_1_id: 1, mt_tanf_school_attendance: USE_ANNUAL, mt_tanf_full_time_equivalent_training: false}
+      parent2: {<<: *no_income}
+      student2: {<<: *trainee, person_id: 2, parent_1_id: 1, mt_tanf_school_attendance: FULL_TIME_HIGH_SCHOOL, mt_tanf_full_time_equivalent_training: false}
+      parent3: {<<: *no_income}
+      student3: {<<: *trainee, person_id: 2, parent_1_id: 1, mt_tanf_school_attendance: USE_ANNUAL, mt_tanf_full_time_equivalent_training: false}
+      parent4: {<<: *no_income}
+      student4: {<<: *k12_blank, person_id: 2, parent_1_id: 1, mt_tanf_school_attendance: NONE, mt_tanf_full_time_equivalent_training: false}
+    tax_units: &school_or_not
+      first: {members: [parent1, student1]}
+      second: {members: [parent2, student2]}
+      third: {members: [parent3, student3]}
+      fourth: {members: [parent4, student4]}
+    spm_units: *school_or_not
+    households:
+      first: {members: [parent1, student1], state_code: MT}
+      second: {members: [parent2, student2], state_code: MT}
+      third: {members: [parent3, student3], state_code: MT}
+      fourth: {members: [parent4, student4], state_code: MT}
+  output:
+    # 1: K-12 and attendance blank, so full-time study in secondary school is
+    # high school, 12 x $575 = $6,900. 2: full-time high school each month, $6,900.
+    # 3: neither K-12 nor training, $0. 4: no high school and no training, $0.
+    mt_tanf: [6_900, 6_900, 0, 0]
+
+- name: Case 26, another family's entry for one month leaves a yearly one in place.
+  period: 2026
+  input:
+    people:
+      parent1: {<<: *no_income}
+      student1: &all_year {<<: *k12_blank, person_id: 2, parent_1_id: 1, mt_tanf_full_time_equivalent_training: true}
+      parent2: {<<: *no_income}
+      student2: &not_october {<<: *trainee, person_id: 2, parent_1_id: 1, mt_tanf_full_time_equivalent_training: {2026-10: false}}
+    tax_units: &year_and_month
+      first: {members: [parent1, student1]}
+      second: {members: [parent2, student2]}
+    spm_units: *year_and_month
+    households:
+      first: {members: [parent1, student1], state_code: MT}
+      second: {members: [parent2, student2], state_code: MT}
+  output:
+    # 1: training all year, 12 x $575 = $6,900. 2: the yearly entries show
+    # training in every month but October, 11 x $575 = $6,325.
+    mt_tanf: [6_900, 6_325]
+
+- name: Case 27, the homes of Case 26 in the opposite order.
+  period: 2026
+  input:
+    people:
+      parent2: {<<: *no_income}
+      student2: {<<: *not_october}
+      parent1: {<<: *no_income}
+      student1: {<<: *all_year}
+    tax_units: &month_and_year
+      first: {members: [parent2, student2]}
+      second: {members: [parent1, student1]}
+    spm_units: *month_and_year
+    households:
+      first: {members: [parent2, student2], state_code: MT}
+      second: {members: [parent1, student1], state_code: MT}
+  output:
+    mt_tanf: [6_325, 6_900]

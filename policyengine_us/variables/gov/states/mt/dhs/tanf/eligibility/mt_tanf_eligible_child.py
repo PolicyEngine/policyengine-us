@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
     reported,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -36,7 +37,8 @@ class mt_tanf_full_time_equivalent_training(Variable):
     label = "Full-time equivalent training for Montana TANF"
     documentation = (
         "Enter true for each month of full-time training equivalent to high "
-        "school. False supplies no extra evidence. ATTENDING describes school "
+        "school, and false for each month without it. The yearly entries decide "
+        "only for months without an entry. ATTENDING describes school "
         "only. With is_in_secondary_school true and is_in_k12_school entered "
         "as false, an explicit true for is_full_time_student also establishes "
         "training alongside part-time school, unless "
@@ -104,14 +106,27 @@ class mt_tanf_eligible_child(Variable):
         # Full-time college study is not training equivalent to high school.
         # Beside recorded part-time school, full-time study can be anything.
         # It is training only if the student's own K-12 entry is false.
+        k12_entered = reported(person, "is_in_k12_school", year)
         supplied = (
             has_input_for_period(person.simulation, "is_full_time_student", year)
-            & reported(person, "is_in_k12_school", year)
+            & k12_entered
             & ~own_college_status(person, year)
         )
-        full_time_training = person("mt_tanf_full_time_equivalent_training", period) | (
+        # Read the student's own entry for the month. Beside another family's entry
+        # for single months, Core puts its default over a yearly one.
+        training = "mt_tanf_full_time_equivalent_training"
+        confirmed = person(training, period) | np.array(
+            entered_values(person, training, period) or False, dtype=bool
+        )
+        # A false rules training out. But with K-12 and attendance blank, the
+        # yearly entries still show full-time high school.
+        ruled_out = reported(person, training, period) & (
+            k12_entered | (attendance != status.USE_ANNUAL)
+        )
+        full_time_training = confirmed | (
             full_time_secondary
             & ~in_k12
+            & ~ruled_out
             & ((attendance != status.ATTENDING) | supplied)
         )
         full_time_school = where(
