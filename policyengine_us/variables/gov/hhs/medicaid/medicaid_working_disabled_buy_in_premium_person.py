@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_budget import (
+    spouse_info,
+    spouse_value,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_premium import (
     quote as worker_quote,
 )
@@ -51,6 +55,11 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
             person.simulation, "medicaid_worker_buy_in_premium", period
         ):
             # A spouse declining the offer cannot select the couple invoice.
-            current = worker_quote(person, period, parameters, participants=active)
-            quote = where(joint, current, quote)
+            # Keep the assessed quote unless a spouse included in that
+            # quote is missing from the actual purchase.
+            spouse, _ = spouse_info(person, period.this_year)
+            reprice = joint & active & (spouse_value(joint & ~active, spouse) > 0)
+            if reprice.any():
+                current = worker_quote(person, period, parameters, participants=active)
+                quote = where(reprice, current, quote)
         return where(active, quote, 0)

@@ -1,0 +1,110 @@
+- name: MN October initial single worker agency assessment override
+  period: 2026
+  input:
+    age: 40
+    state_code: MN
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 60000
+    medicaid_worker_buy_in_initial_month:
+      2026-10: true
+    medicaid_worker_buy_in_premium_basis:
+      2026-10: 300
+    medicaid_category_monthly:
+      2026-10: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: true
+    medicaid_covered_in_month_if_enrolled:
+      2026-10: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-10: 300
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-10: 300
+- name: ME October initial single worker agency assessment override
+  period: 2026
+  input:
+    age: 40
+    state_code: ME
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 68220
+    medicaid_worker_buy_in_initial_month:
+      2026-10: true
+    medicaid_worker_buy_in_premium_basis:
+      2026-10: 10
+    medicaid_category_monthly:
+      2026-10: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: true
+    medicaid_covered_in_month_if_enrolled:
+      2026-10: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-10: 10
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-10: 10
+- name: IN October initial single worker agency assessment override
+  period: 2026
+  input:
+    age: 40
+    state_code: IN
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 30000
+    medicaid_worker_buy_in_initial_month:
+      2026-10: true
+    medicaid_worker_buy_in_premium_basis:
+      2026-10: 48
+    medicaid_category_monthly:
+      2026-10: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: true
+    medicaid_covered_in_month_if_enrolled:
+      2026-10: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-10: 48
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-10: 48
+- name: MT agency override $50 for initial assessment single worker
+  period: 2026
+  input:
+    age: 40
+    state_code: MT
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 60000
+    medicaid_worker_buy_in_initial_month:
+      2026-10: true
+    medicaid_worker_buy_in_premium_basis:
+      2026-10: 50
+    medicaid_category_monthly:
+      2026-10: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: true
+    medicaid_covered_in_month_if_enrolled:
+      2026-10: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-10: 50
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-10: 50
+- name: UT agency override $50 for initial assessment single worker
+  period: 2026
+  input:
+    age: 40
+    state_code: UT
+    meets_ssi_disability_criteria: true
+    ssi_unearned_income: 0
+    employment_income: 60000
+    medicaid_worker_buy_in_initial_month:
+      2026-10: true
+    medicaid_worker_buy_in_premium_basis:
+      2026-10: 50
+    medicaid_category_monthly:
+      2026-10: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: true
+    medicaid_covered_in_month_if_enrolled:
+      2026-10: true
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-10: 50
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-10: 50
