@@ -566,3 +566,35 @@
     # one cent over, at, then one cent under the cutoff. RC-11 and
     # NMSA 7-2-18.34(G) give $106 / 2 above and $212 / 2 otherwise.
     nm_ctc: [53, 53, 106, 106, 106, 106, 53, 53, 106, 106, 106, 106]
+
+- name: New Mexico projects whole-dollar child credits for all seven income tiers
+  period: 2027
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40}
+      c: {age: 40}
+      d: {age: 40}
+      e: {age: 40}
+      f: {age: 40}
+      g: {age: 40}
+    tax_units:
+      t1: {members: [a], adjusted_gross_income: 25_000, nm_ctc_qualifying_children: 1}
+      t2: {members: [b], adjusted_gross_income: 50_000, nm_ctc_qualifying_children: 1}
+      t3: {members: [c], adjusted_gross_income: 75_000, nm_ctc_qualifying_children: 1}
+      t4: {members: [d], adjusted_gross_income: 100_000, nm_ctc_qualifying_children: 1}
+      t5: {members: [e], adjusted_gross_income: 200_000, nm_ctc_qualifying_children: 1}
+      t6: {members: [f], adjusted_gross_income: 350_000, nm_ctc_qualifying_children: 1}
+      t7: {members: [g], adjusted_gross_income: 350_001, nm_ctc_qualifying_children: 1}
+    households:
+      h1: {members: [a], state_code: NM}
+      h2: {members: [b], state_code: NM}
+      h3: {members: [c], state_code: NM}
+      h4: {members: [d], state_code: NM}
+      h5: {members: [e], state_code: NM}
+      h6: {members: [f], state_code: NM}
+      h7: {members: [g], state_code: NM}
+  output:
+    # Floor each 2023 amount ($600, $400, $200, $100, $75, $50, $25)
+    # multiplied by September 2026 CPI-U / September 2022 CPI-U (336.940 / 296.808).
+    nm_ctc: [681, 454, 227, 113, 85, 56, 28]

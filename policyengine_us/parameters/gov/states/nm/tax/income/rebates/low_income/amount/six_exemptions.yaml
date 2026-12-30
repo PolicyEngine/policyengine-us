@@ -9,12 +9,6 @@ brackets:
         2024-01-01: 583
         2025-01-01: 597
         2026-01-01: 615
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 1_000
     amount:
@@ -24,12 +18,6 @@ brackets:
         2024-01-01: 757
         2025-01-01: 775
         2026-01-01: 799
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 1_500
     amount:
@@ -39,12 +27,6 @@ brackets:
         2024-01-01: 791
         2025-01-01: 810
         2026-01-01: 834
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 2_500
     amount:
@@ -54,12 +36,6 @@ brackets:
         2024-01-01: 819
         2025-01-01: 839
         2026-01-01: 864
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold:
       2021-01-01: 8_000
     amount:
@@ -69,12 +45,6 @@ brackets:
         2024-01-01: 785
         2025-01-01: 804
         2026-01-01: 828
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 9_000
     amount: 
@@ -84,12 +54,6 @@ brackets:
         2024-01-01: 746
         2025-01-01: 764
         2026-01-01: 787
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 10_000
     amount: 
@@ -99,12 +63,6 @@ brackets:
         2024-01-01: 673
         2025-01-01: 689
         2026-01-01: 710
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 11_500
     amount: 
@@ -114,12 +72,6 @@ brackets:
         2024-01-01: 538
         2025-01-01: 551
         2026-01-01: 568
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 13_000
     amount: 
@@ -129,12 +81,6 @@ brackets:
         2024-01-01: 437
         2025-01-01: 448
         2026-01-01: 461
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 14_500
     amount: 
@@ -144,12 +90,6 @@ brackets:
         2024-01-01: 375
         2025-01-01: 385
         2026-01-01: 396
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 16_500
     amount: 
@@ -159,12 +99,6 @@ brackets:
         2024-01-01: 336
         2025-01-01: 344
         2026-01-01: 355
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 18_000
     amount: 
@@ -174,12 +108,6 @@ brackets:
         2024-01-01: 291
         2025-01-01: 298
         2026-01-01: 307
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 19_500
     amount: 
@@ -189,12 +117,6 @@ brackets:
         2024-01-01: 258
         2025-01-01: 264
         2026-01-01: 272
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 23_000
     amount: 
@@ -204,12 +126,6 @@ brackets:
         2024-01-01: 218
         2025-01-01: 224
         2026-01-01: 230
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 24_500
     amount: 
@@ -219,12 +135,6 @@ brackets:
         2024-01-01: 201
         2025-01-01: 206
         2026-01-01: 213
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 26_000
     amount: 
@@ -234,12 +144,6 @@ brackets:
         2024-01-01: 190
         2025-01-01: 195
         2026-01-01: 201
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 27_500
     amount: 
@@ -249,12 +153,6 @@ brackets:
         2024-01-01: 173
         2025-01-01: 178
         2026-01-01: 183
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 29_500
     amount: 
@@ -264,12 +162,6 @@ brackets:
         2024-01-01: 145
         2025-01-01: 149
         2026-01-01: 153
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 31_000
     amount: 
@@ -279,12 +171,6 @@ brackets:
         2024-01-01: 117
         2025-01-01: 120
         2026-01-01: 124
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 32_500
     amount: 
@@ -294,12 +180,6 @@ brackets:
         2024-01-01: 100
         2025-01-01: 103
         2026-01-01: 106
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 34_000
     amount: 
@@ -309,12 +189,6 @@ brackets:
         2024-01-01: 84
         2025-01-01: 86
         2026-01-01: 88
-      metadata:
-        uprating:
-          parameter: gov.irs.uprating
-          rounding:
-            type: nearest
-            interval: 1
   - threshold: 
       2021-01-01: 36_000
     amount: 
