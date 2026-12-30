@@ -102,6 +102,13 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
             deeming_applies | (budgets_together & has_ineligible_spouse)
         ) & ~spouses_split_by_facility(person, period)
 
+        # Both budgets leave out the applicant's own student wages, as the
+        # starting budget does (SI 00820.510).
+        individual_earned = max_(
+            0,
+            individual_earned
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
+        )
         # The applicant's in-kind support counts in both budgets, so their
         # difference adds no second general exclusion (POMS SI 01320.150
         # B.1.a and SI 01320.400 B.1.e).

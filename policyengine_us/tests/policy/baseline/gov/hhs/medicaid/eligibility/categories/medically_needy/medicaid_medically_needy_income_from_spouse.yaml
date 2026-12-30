@@ -1,6 +1,8 @@
 # 2026 SSI rates: individual $994, couple $1,491. In-kind support counts at
 # $1,491 / 6 + $10 = $258.50 a month when SSA deems the spouse's income (POMS SI
 # 01320.150 B.1.a) and at $994 / 3 + $20 = $351.33 when it doesn't (B.1.b).
+# The model keeps the fraction of a cent in $994 / 3 = $331.3333, where SSA's table
+# rounds the total to $351.33 (POMS SI 00835.901), so a year is 12 x $331.3333 = $3,976.
 # The couple's countable income is the applicant's countable income, with SSI's
 # deemed amount, plus this adjustment. It takes one $20 a month (SI 01320.400
 # B.1.e; Nebraska 477 NAC 22-005.03(A)).
@@ -90,6 +92,97 @@
     medicaid_medically_needy_ssi_countable_income_monthly: [24_535.50, 0, 12_235.50, 0, 994, 0]
     medicaid_medically_needy_income_from_spouse: [0, 0, 0, 0, 4_620, 0]
     is_medically_needy_for_medicaid: [true, false, false, false, false, false]
+
+# The applicant's $200 a month is under 2026's student exclusion of $2,410 a month and
+# $9,730 a year (POMS SI 00820.510), so neither budget counts it.
+# https://secure.ssa.gov/poms.nsf/lnx/0500820510
+- name: Nebraska leaves a student applicant's own wages out of both budgets.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      supported_student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      supported_spouse: {age: 25, employment_income: 24_000}
+      student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false}
+      spouse: {age: 25, employment_income: 24_000}
+    tax_units:
+      supported: {members: [supported_student, supported_spouse]}
+      unsupported: {members: [student, spouse]}
+    marital_units:
+      supported: {members: [supported_student, supported_spouse]}
+      unsupported: {members: [student, spouse]}
+    spm_units:
+      supported: {members: [supported_student, supported_spouse]}
+      unsupported: {members: [student, spouse]}
+    families:
+      supported: {members: [supported_student, supported_spouse]}
+      unsupported: {members: [student, spouse]}
+    households:
+      supported: {members: [supported_student, supported_spouse], state_code: NE}
+      unsupported: {members: [student, spouse], state_code: NE}
+  output:
+    # Supported: ($258.50 - $20 + ($2,000 - $65) / 2) x 12 = $14,472.
+    # Unsupported: ($2,000 - $20 - $65) / 2 x 12 = $11,490.
+    medicaid_medically_needy_ssi_countable_income_monthly: [14_472, 0, 11_490, 0]
+    medicaid_medically_needy_income_from_spouse: [0, 0, 0, 0]
+
+# The spouse's student exclusion covers $1,200 a month through August ($9,600) and $130
+# in September, which leaves $1,070 in September and $1,200 a month after it.
+- name: Nebraska applies the exclusions to a student spouse's wages month by month.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      applicant: {age: 25, meets_ssi_disability_criteria: true, takes_up_medicare_if_eligible: false}
+      spouse: {age: 21, is_full_time_student: true, employment_income: 14_400}
+    tax_units:
+      couple: {members: [applicant, spouse]}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    spm_units:
+      couple: {members: [applicant, spouse]}
+    families:
+      couple: {members: [applicant, spouse]}
+    households:
+      couple: {members: [applicant, spouse], state_code: NE}
+  output:
+    # ($1,070 - $85) / 2 + 3 x ($1,200 - $85) / 2 = $2,165.
+    medicaid_medically_needy_ssi_countable_income_monthly: [2_165, 0]
+    medicaid_medically_needy_income_from_spouse: [0, 0]
+
+# SSA deems a spouse's income above $1,491 - $994 = $497 a month (20 CFR 416.1163(d)).
+# Past it the support counts at up to $258.50 instead of $351.33, so $10 more of pension
+# lowers the couple's countable income.
+- name: Nebraska values shelter support by SSI's rule on each side of the deeming threshold.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      at_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      at_spouse: {age: 50, taxable_pension_income: 5_964}
+      above_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      above_spouse: {age: 50, taxable_pension_income: 6_084}
+    tax_units:
+      at_threshold: {members: [at_applicant, at_spouse]}
+      above_threshold: {members: [above_applicant, above_spouse]}
+    marital_units:
+      at_threshold: {members: [at_applicant, at_spouse]}
+      above_threshold: {members: [above_applicant, above_spouse]}
+    spm_units:
+      at_threshold: {members: [at_applicant, at_spouse]}
+      above_threshold: {members: [above_applicant, above_spouse]}
+    families:
+      at_threshold: {members: [at_applicant, at_spouse]}
+      above_threshold: {members: [above_applicant, above_spouse]}
+    households:
+      at_threshold: {members: [at_applicant, at_spouse], state_code: NE}
+      above_threshold: {members: [above_applicant, above_spouse], state_code: NE}
+  output:
+    # At $497: the applicant's own $331.33 x 12 = $3,976, plus $5,964 = $9,940.
+    # At $507: ($258.50 + $507 - $20) x 12 = $8,946.
+    medicaid_medically_needy_ssi_countable_income_monthly: [3_976, 0, 8_946, 0]
+    medicaid_medically_needy_income_from_spouse: [5_964, 0, 0, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [9_940, 0, 8_946, 0]
 
 # Massachusetts lists "income-in-kind" as noncountable (130 CMR 520.015(C)) and
 # deducts $20 per individual or married couple (130 CMR 520.013(A)).

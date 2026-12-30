@@ -1,4 +1,5 @@
-# 2026: $994 / 3 + $20 = $351.33 of in-kind support (20 CFR 416.1140).
+# 2026: $994 / 3 + $20 = $351.3333 of in-kind support (20 CFR 416.1140), which SSA's
+# table rounds to $351.33 (POMS SI 00835.901). The model keeps the fraction.
 # counts_in_kind_support.yaml cites each state's rule.
 - name: States whose own rules leave out in-kind support count none of an applicant's shelter support.
   period: 2026-01
@@ -80,48 +81,36 @@
     ssi_in_kind_support_and_maintenance_monthly: [351.33, 351.33, 351.33, 351.33, 351.33, 351.33, 351.33, 351.33, 351.33, 351.33, 351.33]
     medicaid_senior_or_disabled_in_kind_support: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
-- name: Other states count an applicant's shelter support at SSI's presumed maximum value.
+- name: Arkansas, Nebraska and North Carolina count an applicant's shelter support at SSI's presumed maximum value.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
       ar_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
-      ca_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
-      co_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
       ne_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
       nc_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
     tax_units:
       ar_h: {members: [ar_h_applicant]}
-      ca_h: {members: [ca_h_applicant]}
-      co_h: {members: [co_h_applicant]}
       ne_h: {members: [ne_h_applicant]}
       nc_h: {members: [nc_h_applicant]}
     marital_units:
       ar_h: {members: [ar_h_applicant]}
-      ca_h: {members: [ca_h_applicant]}
-      co_h: {members: [co_h_applicant]}
       ne_h: {members: [ne_h_applicant]}
       nc_h: {members: [nc_h_applicant]}
     spm_units:
       ar_h: {members: [ar_h_applicant]}
-      ca_h: {members: [ca_h_applicant]}
-      co_h: {members: [co_h_applicant]}
       ne_h: {members: [ne_h_applicant]}
       nc_h: {members: [nc_h_applicant]}
     families:
       ar_h: {members: [ar_h_applicant]}
-      ca_h: {members: [ca_h_applicant]}
-      co_h: {members: [co_h_applicant]}
       ne_h: {members: [ne_h_applicant]}
       nc_h: {members: [nc_h_applicant]}
     households:
       ar_h: {members: [ar_h_applicant], state_code: AR}
-      ca_h: {members: [ca_h_applicant], state_code: CA}
-      co_h: {members: [co_h_applicant], state_code: CO}
       ne_h: {members: [ne_h_applicant], state_code: NE}
       nc_h: {members: [nc_h_applicant], state_code: NC}
   output:
-    medicaid_senior_or_disabled_in_kind_support: [351.33, 351.33, 351.33, 351.33, 351.33]
+    medicaid_senior_or_disabled_in_kind_support: [351.33, 351.33, 351.33]
 
 - name: An applicant without a spouse counts shelter support only where the state does.
   period: 2026

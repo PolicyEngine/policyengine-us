@@ -589,3 +589,36 @@
     # South Carolina: ($2,000 - $50) x 12. Missouri: ($2,000 - $20) x 12.
     medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [23_400, 0, 23_760, 0]
     medicaid_optional_senior_or_disabled_countable_income: [23_400, 0, 23_760, 0]
+
+# Neither budget counts a student applicant's excluded wages (POMS SI 00820.510).
+# https://secure.ssa.gov/poms.nsf/lnx/0500820510
+- name: Case 13, a student applicant's own wages stay out of the deeming budgets.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      supported_student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      supported_spouse: {age: 25, employment_income: 24_000}
+      student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false}
+      spouse: {age: 25, employment_income: 24_000}
+    tax_units:
+      supported: {members: [supported_student, supported_spouse]}
+      unsupported: {members: [student, spouse]}
+    marital_units:
+      supported: {members: [supported_student, supported_spouse]}
+      unsupported: {members: [student, spouse]}
+    spm_units:
+      supported: {members: [supported_student, supported_spouse]}
+      unsupported: {members: [student, spouse]}
+    families:
+      supported: {members: [supported_student, supported_spouse]}
+      unsupported: {members: [student, spouse]}
+    households:
+      supported: {members: [supported_student, supported_spouse], state_code: TX}
+      unsupported: {members: [student, spouse], state_code: TX}
+  output:
+    # Deemed: ($2,000 - $65) / 2 x 12 = $11,610 with support, which uses the $20,
+    # and ($2,000 - $85) / 2 x 12 = $11,490 without it.
+    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [11_610, 0, 11_490, 0]
+    # Supported: $11,610 + ($258.50 - $20) x 12 = $14,472.
+    medicaid_optional_senior_or_disabled_countable_income: [14_472, 0, 11_490, 0]

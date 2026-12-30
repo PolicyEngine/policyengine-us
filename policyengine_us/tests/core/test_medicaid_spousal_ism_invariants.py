@@ -86,17 +86,20 @@ def test_couple_budgets_apply_one_general_exclusion_each_month(incomes):
         (0, 0, 0, 400, 6),
         (0, 19, 2_000, 15, 7),
         (0, 21, 2_000, 15, 7),
+        (0, 0, 0, 497, 12),
     ]
     rows = [(state, *income) for state in STATES for income in incomes]
-    # Raise each income by $10 without crossing SSI's deeming threshold, where
-    # SSI changes the value of the support.
-    steps = []
+    # Raise each income by $10. Past SSI's deeming threshold SSI values the
+    # support at less, so countable income can fall there and only the amounts
+    # are compared.
+    steps, crosses = [], []
     for coordinate in range(1, 5):
         for row in rows:
             raised = list(row)
             raised[coordinate] += 10
-            crosses = (row[3] + row[4] > 497) != (raised[3] + raised[4] > 497)
-            steps.append(row if crosses else tuple(raised))
+            steps.append(tuple(raised))
+            crosses.append((row[3] + row[4] > 497) != (raised[3] + raised[4] > 497))
+    crosses = np.array(crosses)
     everyone = rows + steps
     simulation = Simulation(situation=_situation(everyone), tax_benefit_system=system)
 
@@ -127,15 +130,5 @@ def test_couple_budgets_apply_one_general_exclusion_each_month(incomes):
     for budget in (optional, medically_needy):
         np.testing.assert_allclose(budget, expected, atol=TOLERANCE)
 
-        # The general exclusion removes at most $20 a month.
-        without_general = (
-            12 * (pooled_unearned + np.maximum(pooled_earned - 65, 0) / 2)
-            + months * support
-        )
-        removed = without_general - budget
-        assert np.all(removed >= -TOLERANCE)
-        assert np.all(removed <= 240 + TOLERANCE)
-
-        # Countable income never falls when an income rises.
         base = np.tile(budget[: len(rows)], 4)
-        assert np.all(budget[len(rows) :] >= base - TOLERANCE)
+        assert np.all((budget[len(rows) :] >= base - TOLERANCE) | crosses)

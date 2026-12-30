@@ -32,16 +32,18 @@ metadata:
       href: https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-30/
     - title: N.D. Admin. Code 75-02-02.1-38.2(7) - Disregarded income (North Dakota)
       href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=80
+    - title: "477 NAC 22-002.01 - Definition of income (Nebraska) #page 1"
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/477%20NAC%2022%20%2811-04-2020%29.pdf#page=1
     - title: 477 NAC 22-004.04(B) - Contributions (Nebraska)
       href: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-22-SS-004
     - title: South Carolina MPPM 301.03
       href: https://img1.scdhhs.gov/mppm/SCMPPM/Section_300.docx
     - title: Vermont Health Benefits Eligibility and Enrollment Rule, Part 5, 29.13
       href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-5-Financial-Methodologies.pdf#page=49
-    - title: Wisconsin Medicaid Eligibility Handbook 15.5.1 - Income in-kind
-      href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/15/15.5.htm
-    - title: Wisconsin Medicaid Eligibility Handbook 15.4.6 - Gifts
-      href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/15/15.4.htm
+    - title: "Wisconsin State Plan, Attachment 2.6-A Supplement 8a A.1 - More liberal methods of treating income #page 27"
+      href: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/2-6a-supplement.pdf#page=27
+    - title: "Wisconsin State Plan WI-25-0005 - Individuals eligible for but not receiving cash assistance #page 47"
+      href: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=47
 
 # 42 CFR 435.601(b) applies SSI's method, which counts this support, unless the
 # state's own rule leaves it out. The states with a comment have a rule we read;
@@ -61,11 +63,14 @@ AR:
 AZ:
   2015-01-01: true
 CA:
-  # 22 CCR 50509 counts housing only when the entire item is provided.
-  # NOTE: The model uses SSI's value, not the amounts in 22 CCR 50511.
+  # NOTE: 22 CCR 50509(b) counts housing only when the entire item is provided,
+  # and 22 CCR 50511 sets its value. The model counts SSI's value for whole and
+  # partial help alike.
   2015-01-01: true
 CO:
   # 10 CCR 2505-10 8.100.5 counts support and maintenance in kind.
+  # NOTE: It caps the value at one-third of the federal benefit rate, without
+  # the $20 that SSI adds. The model counts SSI's value.
   2015-01-01: true
 CT:
   2015-01-01: true
@@ -114,7 +119,8 @@ MN:
   2015-01-01: false
 MO:
   # MHABD Manual 0805.015.30 (14) leaves out contributions paid to a third party
-  # on the participant's behalf.
+  # on the participant's behalf. Its list of unearned income names no in-kind
+  # support.
   2015-01-01: false
 MS:
   2015-01-01: true
@@ -127,8 +133,8 @@ ND:
   # lieu of wages.
   2015-01-01: false
 NE:
-  # 477 NAC 22-004.04(B) counts in-kind assistance from a third party.
-  # NOTE: The model uses SSI's presumed maximum value; the rule names no cap.
+  # 477 NAC 22-004.04(B) counts in-kind assistance from a third party, and
+  # 22-002.01 applies SSI's counting rules unless the chapter says otherwise.
   2015-01-01: true
 NH:
   2015-01-01: true
@@ -169,8 +175,8 @@ VT:
 WA:
   2015-01-01: true
 WI:
-  # MEH 15.5.1 counts in-kind benefits only in return for a service or product,
-  # and 15.4.6 treats non-cash gifts as an asset.
+  # The state plan exempts in-kind support and maintenance unless it is regular,
+  # predictable and received in return for a service or product.
   2015-01-01: false
 WV:
   2015-01-01: true
