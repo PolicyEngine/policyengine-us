@@ -17,10 +17,17 @@ DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES = {
     # Gross income includes gains but not losses (computed below). Modified
     # AGI nets them, subject to the IRC 1211(b) limit.
     "capital_gains": [],
-    # Dependent care benefits above the IRC 129 exclusion depend on the
-    # exclusion's filing-status cap, and filing status depends on this
-    # variable. Excluded benefits are already out of irs_employment_income;
-    # the taxable excess is left out here to break that cycle.
+    # Dependent care benefits above the IRC 129 exclusion are gross income,
+    # but this measure leaves them out. In general, a relative with a child of
+    # their own can exclude benefits only if they aren't a dependent (IRC
+    # 152(b)(1)), and that depends on the gross income test. The statute
+    # doesn't say where to start. There are exceptions: a dependent who is the
+    # child's custodial parent (IRC 21(e)(5); Treas. Reg. 1.21-1(b)(5)), or
+    # who pays for the care of someone who can't care for themselves (IRC
+    # 21(b)(1)(B)), can exclude benefits too, and no input holds which case
+    # applies. Measures of a dependent's own return add the taxable
+    # benefits with dependent_line_1e. Excluded benefits are already out of
+    # irs_employment_income.
     "taxable_dependent_care_benefits": [],
 }
 
@@ -32,11 +39,13 @@ def gross_capital_gains(person, period):
     return max_(long_term + short_term, person("capital_gains", period))
 
 
-def dependent_positive_income(person, period, parameters):
+def dependent_positive_income(person, period, parameters, excluded_sources=()):
     """Positive sources before Social Security, on the same basis as
     dependent_income_and_deductions but before business and capital losses.
     """
     sources = parameters(period).gov.irs.gross_income.sources
+    if excluded_sources:
+        sources = [source for source in sources if source not in excluded_sources]
     gross_income = 0
     for source in sources:
         components = DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
@@ -49,6 +58,20 @@ def dependent_positive_income(person, period, parameters):
     return gross_income
 
 
+def dependent_gross_income_amount(person, period, parameters, taxable_social_security):
+    """A dependent's gross income with this much taxable Social Security."""
+    sources = parameters(period).gov.irs.gross_income.sources
+    gross_income = dependent_positive_income(person, period, parameters)
+    gross_income += person("dependent_gross_income_expense_add_back", period)
+
+    if "taxable_social_security" in sources:
+        gross_income += taxable_social_security
+
+    # Only dependents' own income is tested.
+    is_dependent = ~person("is_tax_unit_head_or_spouse", period)
+    return is_dependent * gross_income
+
+
 class dependent_gross_income(Variable):
     value_type = float
     entity = Person
@@ -58,7 +81,8 @@ class dependent_gross_income(Variable):
     The dependent's gross income for the qualifying relative income test
     under IRC 152(d)(1)(B). Both this test and the Medicaid filing test
     count capital gains before losses and only the Social Security taxable
-    under IRC 86 on the dependent's own return.
+    under IRC 86 on the dependent's own return. If you enter the total,
+    include taxable dependent care benefits even if reported separately.
     """
     definition_period = YEAR
     reference = (
@@ -75,12 +99,9 @@ class dependent_gross_income(Variable):
     )
 
     def formula(person, period, parameters):
-        sources = parameters(period).gov.irs.gross_income.sources
-        gross_income = dependent_positive_income(person, period, parameters)
-
-        if "taxable_social_security" in sources:
-            gross_income += person("dependent_taxable_social_security", period)
-
-        # Only dependents' own income is tested.
-        is_dependent = ~person("is_tax_unit_head_or_spouse", period)
-        return is_dependent * gross_income
+        return dependent_gross_income_amount(
+            person,
+            period,
+            parameters,
+            person("dependent_taxable_social_security", period),
+        )

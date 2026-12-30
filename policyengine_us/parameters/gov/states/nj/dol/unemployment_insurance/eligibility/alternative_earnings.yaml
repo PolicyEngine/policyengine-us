@@ -7,6 +7,19 @@ values:
   # on or after January 1: 1,000 x $15.13 = $15,130 -> $15,200 (2025);
   # 1,000 x $15.49 = $15,490 -> $15,500 (2026); 1,000 x $15.92 = $15,920 ->
   # $16,000 (2027).
+  # NJDOL's rate information page lists each year from 2015 on.
+  # Keep the fallback for years before 2015.
+  0000-01-01: 15_200
+  2015-01-01: 8_300
+  2016-01-01: 8_400
+  2017-01-01: 8_400
+  2018-01-01: 8_500
+  2019-01-01: 8_600
+  2020-01-01: 10_000
+  2021-01-01: 11_000
+  2022-01-01: 12_000
+  2023-01-01: 13_000
+  2024-01-01: 14_200
   2025-01-01: 15_200
   2026-01-01: 15_500
   2027-01-01: 16_000
@@ -18,6 +31,8 @@ metadata:
   reference:
     - title: N.J.S.A. 43:21-4(e)(4)(B)
       href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41225?f=templates$fn=document-frameset.htm
+    - title: NJDOL, Unemployment Compensation Law, N.J.S.A. 43:21-4(e)(4)(B)
+      href: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18
     - title: NJDOL rate information, contributions, and due dates
       href: https://www.nj.gov/labor/ea/employer-services/rate-info/
     - title: NJDOL Division of Unemployment Insurance, Who is eligible for benefits

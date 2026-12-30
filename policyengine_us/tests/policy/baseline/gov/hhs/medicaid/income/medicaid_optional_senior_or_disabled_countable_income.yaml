@@ -404,7 +404,7 @@
     # ACWDL 20-24: (1,000 - 20 - 202.90 - 100) x 12 = 8,125.20.
     medicaid_optional_senior_or_disabled_countable_income: 8_125.2
 
-- name: California does not count a self-paid Part B premium twice when it is part of the total premium input.
+- name: California does not count a Part B premium twice when it is part of the total premium input.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -414,7 +414,9 @@
     health_insurance_premiums: 3_634.8
     state_code: CA
   output:
-    medicare_part_b_premium: 2_434.8
+    # 18,325.20 < 1.38 x 15,960 = 22,024.80. California covers all groups
+    # (CMS Appendix 1.D), so 2,434.80 - 2,434.80 = 0.
+    medicare_part_b_premium: 0
     # ACWDL 20-24: (1,850 - 20 - 202.90 - 100) x 12 = 18,325.20.
     medicaid_optional_senior_or_disabled_countable_income: 18_325.2
 
@@ -540,7 +542,7 @@
     # (1,000 - 65) / 2 x 12 = 5,610. With the $20 it would be 5,490.
     medicaid_optional_senior_or_disabled_countable_income: 5_610
 
-- name: California deducts the full Part B premium, IRMAA included, that the person pays in 2026.
+- name: California deducts the full Part B premium, IRMAA included in 2026.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -562,7 +564,9 @@
     # Part B is 202.90 base plus 202.90 IRMAA a month (42 USC 1395r(i)).
     # ACWDL 20-18 p2 disregards "the amount of the individual's Medicare
     # Part B premium": (1,850 - 20 - 100 - 405.80) x 12 = 15,890.40.
-    medicare_part_b_premium: 4_869.6
+    # 15,890.40 < 1.38 x 15,960 = 22,024.80. California covers all groups
+    # (CMS Appendix 1.D), leaving 4,869.60 - 2,434.80 = 2,434.80 of IRMAA.
+    medicare_part_b_premium: 2_434.8
     medicaid_optional_senior_or_disabled_countable_income: 15_890.4
 
 - name: California disregards the full Part B premium when an MSP pays the base and the person pays the IRMAA in 2026.

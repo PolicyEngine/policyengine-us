@@ -9,7 +9,7 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_age_group import
 
 def age_group_on(person, period, parameters, day):
     """The child's age group that day. The groups changed on June 30, 2024."""
-    age_months = person("age", period.this_year) * MONTHS_IN_YEAR
+    age_months = person("age_in_month", period) * MONTHS_IN_YEAR
     names = np.array([group.name for group in VTCCFAPAgeGroup])
 
     def group_on(date):
@@ -38,7 +38,7 @@ class vt_ccfap_state_rate(Variable):
     entity = Person
     unit = USD
     definition_period = MONTH
-    defined_for = "vt_ccfap_eligible_child"
+    defined_for = "vt_ccfap_payable_child"
     label = "Vermont CCFAP state reimbursement rate per child"
     reference = (
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-State-Rates.pdf",

@@ -30,18 +30,29 @@ def countable_income_cents(spm_unit, period, parameters):
     """The unit's countable income for the year, in cents.
 
     The 32-bit monthly total can lose a cent, so take each person's yearly amount
-    of each source to the cent and add them in 64-bit. A monthly total that the
-    household enters stands.
+    of each source to the cent and add them in 64-bit. Like
+    vt_ccfap_countable_income, leave out the earnings of a minor who isn't a
+    primary caretaker, and take off twelve months of the child support that a
+    caretaker pays this month. A monthly total that the household enters stands.
     """
     total = "vt_ccfap_countable_income"
     if has_input_for_period(spm_unit.simulation, total, period):
         monthly = spm_unit(total, period).astype(np.float64)
         return np.rint(monthly * 100) * MONTHS_IN_YEAR
     person = spm_unit.members
+    year = period.this_year
+    p = parameters(period).gov.states.vt.dcf.ccfap.income
+    is_caretaker = person("vt_ccfap_is_primary_caretaker", period)
+    is_minor = person("age", year) < p.minor_earnings_exclusion_age
+    counts_earnings = is_caretaker | ~is_minor
     cents = np.zeros(person.count)
-    for source in parameters(period).gov.states.vt.dcf.ccfap.income.sources:
-        cents = cents + stored_cents(person(source, period.this_year))
-    return spm_unit.sum(cents)
+    for source in p.sources:
+        counts = counts_earnings | (source not in p.earned_sources)
+        cents = cents + where(counts, stored_cents(person(source, year)), 0)
+    support_paid = person("vt_ccfap_child_support_paid", period).astype(np.float64)
+    support = where(is_caretaker, max_(support_paid, 0), 0)
+    support_cents = np.rint(support * MONTHS_IN_YEAR * 100)
+    return max_(spm_unit.sum(cents - support_cents), 0)
 
 
 def month_parts(period, parameters):

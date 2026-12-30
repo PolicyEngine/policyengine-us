@@ -1,0 +1,508 @@
+- name: One disabled child, local wages reported
+  period: 2024
+  input:
+    people:
+      head:
+        age: 44
+        employment_income: 49569
+      child1:
+        age: 11
+        is_disabled: true
+    tax_units:
+      unit1:
+        members: [head, child1]
+        puerto_rico_income: 49569
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 1700  # min(2,000, 1 × 1,700)
+
+- name: One disabled child, source omitted
+  period: 2024
+  input:
+    people:
+      head:
+        age: 44
+        employment_income: 49569
+      child1:
+        age: 11
+        is_disabled: true
+    tax_units:
+      unit1:
+        members: [head, child1]
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 1700  # min(2,000, 1 × 1,700)
+
+- name: An adult dependent alone
+  period: 2024
+  input:
+    people:
+      head:
+        age: 74
+        employment_income: 10425
+      child1:
+        age: 23
+        is_tax_unit_dependent: true
+    tax_units:
+      unit1:
+        members: [head, child1]
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 0  # 0 × 1,700
+
+- name: Three older dependents
+  period: 2024
+  input:
+    people:
+      head:
+        age: 74
+        employment_income: 16000
+      child1:
+        age: 21
+        is_tax_unit_dependent: true
+      child2:
+        age: 17
+      child3:
+        age: 17
+    tax_units:
+      unit1:
+        members: [head, child1, child2, child3]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1, child2, child3]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 0  # min(1,224, 0 × 1,700)
+
+- name: A disabled student and a qualifying child
+  period: 2024
+  input:
+    people:
+      head:
+        age: 48
+        employment_income: 48577
+      child1:
+        age: 21
+        is_disabled: true
+        is_full_time_student: true
+      child2:
+        age: 7
+    tax_units:
+      unit1:
+        members: [head, child1, child2]
+        puerto_rico_income: 48577
+    households:
+      home1:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 1700  # min(2,201.62, 1 × 1,700)
+
+- name: A disabled student and a qualifying child
+  period: 2021
+  input:
+    people:
+      head:
+        age: 48
+        employment_income: 48577
+      child1:
+        age: 21
+        is_disabled: true
+        is_full_time_student: true
+      child2:
+        age: 7
+    tax_units:
+      unit1:
+        members: [head, child1, child2]
+        puerto_rico_income: 48577
+    households:
+      home1:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 3000  # 3,500 - 500 for the student
+
+- name: Federal wages use part of the credit
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 40000
+      spouse:
+        age: 40
+        employment_income: 50000
+      child1:
+        age: 8
+      child2:
+        age: 10
+    tax_units:
+      unit1:
+        members: [head, spouse, child1, child2]
+        puerto_rico_income: 40000
+    households:
+      home1:
+        members: [head, spouse, child1, child2]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 1920  # min(3,400, 4,000 - (50,000 - 29,200) × 10%)
+
+- name: Joint filers with children aged 8
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 70000
+      spouse:
+        age: 40
+      child1:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, spouse, child1]
+    households:
+      home1:
+        members: [head, spouse, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 1700  # 1 × 1,700
+
+- name: Joint filers with children aged 8 and 10
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 90000
+      spouse:
+        age: 40
+      child1:
+        age: 8
+      child2:
+        age: 10
+    tax_units:
+      unit1:
+        members: [head, spouse, child1, child2]
+    households:
+      home1:
+        members: [head, spouse, child1, child2]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 3400  # 2 × 1,700
+
+- name: Joint filers with children aged 17
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 70000
+      spouse:
+        age: 40
+      child1:
+        age: 17
+    tax_units:
+      unit1:
+        members: [head, spouse, child1]
+    households:
+      home1:
+        members: [head, spouse, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 0  # 0 × 1,700
+
+- name: Full refundability excludes a student aged 21
+  period: 2021
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 4000
+      child1:
+        age: 21
+        is_full_time_student: true
+    tax_units:
+      unit1:
+        members: [head, child1]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 0  # 500 - 500
+
+- name: One child before the payroll exception
+  period: 2019
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 4000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 225  # (4,000 - 2,500) × 15%
+
+- name: Three children before the payroll exception
+  period: 2019
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60000
+      spouse:
+        age: 40
+      child1:
+        age: 5
+      child2:
+        age: 8
+      child3:
+        age: 10
+    tax_units:
+      unit1:
+        members: [head, spouse, child1, child2, child3]
+        eitc: 0
+    households:
+      home1:
+        members: [head, spouse, child1, child2, child3]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 4200  # min(60,000 × 7.65%, 3 × 1,400)
+
+- name: One child and 0 in wages
+  period: 2024
+  input:
+    people:
+      head:
+        age: 67
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 0  # min(1,700, max(0 × 7.65%, max(0, 0 - 2,500) × 15%))
+
+- name: One child and 500 in wages
+  period: 2024
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 500
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 38.25  # min(1,700, max(500 × 7.65%, max(0, 500 - 2,500) × 15%))
+
+- name: One child and 4000 in wages
+  period: 2024
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 4000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 306  # min(1,700, max(4000 × 7.65%, max(0, 4000 - 2,500) × 15%))
+
+- name: One child and 10000 in wages
+  period: 2024
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 1125  # min(1,700, max(10000 × 7.65%, max(0, 10000 - 2,500) × 15%))
+
+- name: One child and 20000 in wages
+  period: 2024
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 20000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 1700  # min(1,700, max(20000 × 7.65%, max(0, 20000 - 2,500) × 15%))
+
+- name: Disabled parent and child with self-employment income
+  period: 2024
+  input:
+    people:
+      head:
+        age: 66
+        employment_income: 41340
+        is_disabled: true
+        self_employment_income: 3500
+      child1:
+        age: 16
+        is_disabled: true
+    tax_units:
+      unit1:
+        members: [head, child1]
+        puerto_rico_income: 44840
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 1700  # min(2,000, 1 × 1,700)
+
+- name: Wages alone do not identify federally taxable income
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 1700  # min(2,000, 1 × 1,700)
+
+- name: Payroll eligibility around the change
+  period: 2020
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 4000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 225  # 1,500 × 15%
+
+- name: Payroll eligibility around the change
+  period: 2022
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 4000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+        eitc: 0
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_refundable_ctc: 306  # max(225, 4,000 × 7.65%)
+
+- name: Only the family reporting Puerto Rico income deducts federal tax
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 40000
+      spouse:
+        age: 40
+        employment_income: 50000
+      child1:
+        age: 8
+      child2:
+        age: 10
+      head_b:
+        age: 44
+        employment_income: 49569
+      child1_b:
+        age: 11
+        is_disabled: true
+    tax_units:
+      unit1:
+        members: [head, spouse, child1, child2]
+        puerto_rico_income: 40000
+      unit2:
+        members: [head_b, child1_b]
+    households:
+      home1:
+        members: [head, spouse, child1, child2]
+        state_code: PR
+      home2:
+        members: [head_b, child1_b]
+        state_code: PR
+  output:
+    pr_refundable_ctc: [1_920, 1_700]  # min(3,400, 4,000 - (50,000 - 29,200) × 10%) and min(2,000, 1 × 1,700)

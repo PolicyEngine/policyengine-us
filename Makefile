@@ -309,8 +309,11 @@ test-yaml-reform:
 test-yaml-no-structural-other-hhs:
 	# hhs rides along with the baseline-contrib runner. As one process it
 	# peaked at 15.1 GB (CI run 38656284185); test_batched.py's memory budget
-	# continues it in a fresh subprocess past ~8 GB.
-	$(BATCH) $(TESTS)/policy/baseline/gov/hhs --batches 1
+	# continues it in a fresh subprocess past ~8 GB. Eight batches (was 4):
+	# on December 29, 2026 the second quarter, Medicaid eligibility, took
+	# 1,100 s on a fast runner and passed test_batched.py's 1,800 s limit for
+	# one batch on slower ones (CI jobs 162449104868 and 162487750266).
+	$(BATCH) $(TESTS)/policy/baseline/gov/hhs --batches 8
 # baseline contrib + gov/hhs share one CI runner. policy/reform no longer
 # rides along: its per-file peaks (~5.5-8 GB) plus this pair filled a job
 # past the safety margin, so reform gets its own runner.

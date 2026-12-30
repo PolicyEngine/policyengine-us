@@ -5,10 +5,13 @@ class ma_tafdc_dependent_care_payer(Variable):
     value_type = bool
     entity = Person
     label = "Pays the dependent care expenses for the Massachusetts Temporary Assistance for Families with Dependent Children (TAFDC) dependent care deduction"
-    definition_period = YEAR
+    definition_period = MONTH
+    # An input for a year names the payer in each of its months.
+    set_input = set_input_dispatch_by_period
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-275",  # (A), (B)(3)
         "https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/TAFDC/Employment/Emp_DepCareExTAFDC.htm",
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-320",
     )
     defined_for = StateCode.MA
 
@@ -22,9 +25,21 @@ class ma_tafdc_dependent_care_payer(Variable):
         # name the member who pays. Per 106 CMR 704.275(B)(3), the deduction
         # is not applied to income from a renter, roomer, or boarder, so the
         # ranking leaves that income out.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        # When a teen parent living with their parents has their own assistance
+        # unit (106 CMR 704.320(B)(1)), the parents and their other dependents
+        # are not in it, so they cannot receive the deduction, and the teen
+        # parent, often a dependent on a parent's return, can. The payer is
+        # chosen each month from the members in that month's unit, so in a year
+        # the arrangement changes, the deduction follows the month's unit.
+        year = period.this_year
+        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
+        own_unit_teen_parent = person(
+            "ma_tafdc_teen_parent_living_with_parents", year
+        ) & person.spm_unit("ma_tafdc_teen_parent_own_unit", period)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+        candidate = (head_or_spouse | own_unit_teen_parent) & ~excluded
         earnings = person("ma_tcap_gross_earned_income", period) - person(
             "ma_tcap_roomer_and_boarder_income", period
         )
-        rank = person.get_rank(person.spm_unit, -earnings, head_or_spouse)
-        return rank == 0
+        rank = person.get_rank(person.spm_unit, -earnings, candidate)
+        return candidate & (rank == 0)

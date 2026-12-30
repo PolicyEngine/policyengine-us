@@ -527,3 +527,24 @@
       2025-06: [471, 443, 439]
       2025-07: [485.71, 456.48, 439]
       2025-08: [495, 465, 439]
+
+- name: Case 28, a child who turns 6 after June 2024 joins the preschool group on June 30.
+  absolute_error_margin: 0.01
+  period: 2024-06
+  input:
+    people:
+      person1:
+        age: {2024: 6}
+        monthly_age: {2024-06: 5}
+        vt_ccfap_provider_type: REGISTERED_HOME
+        childcare_days_per_week: {2024: 5}
+        childcare_hours_per_day: {2024: 8}
+        is_tax_unit_dependent: {2024: true}
+    households:
+      household:
+        members: [person1]
+        state_code: {2024: VT}
+  output:
+    # As in case 25, by the age in June: (270 x 29 + 361) / 30 = 273.03. At 6 the
+    # child would stay in the school-age group: (270 x 29 + 321) / 30 = 271.70.
+    vt_ccfap_state_rate: [273.03]

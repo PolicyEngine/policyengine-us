@@ -14,13 +14,13 @@ class vt_ccfap_payment_above_bill(Variable):
     label = "Vermont CCFAP payment above the bill for the child's care"
     documentation = (
         "The part of the state's yearly payment to the child's provider that "
-        "exceeds the child's bill for child care. An after-school bill is "
-        "separate from it. The model has no input for which children share a "
-        "provider, so it treats each child as having a separate one. When the "
-        "household enters one bill for the SPM unit, only a child in reported "
-        "free care has a payment above the bill, since one bill doesn't say what "
-        "each other provider charged. Once the household enters a positive "
-        "charge for someone, a child without a charge counts as billed nothing."
+        "exceeds the bill for regular care. From 2026 each marked UPK program "
+        "combines its children's payments and itemized charges. With one unit "
+        "bill, a program combines payments only if it includes a preschooler, "
+        "a child in reported free care and everyone allocated a positive "
+        "share of the bill. Otherwise only reported free care creates an "
+        "excess on a unit bill. With itemized charges, an omitted charge "
+        "counts as zero."
     )
     reference = (
         # PDF page 1 has each invoice take off that program's CCFAP payment.
@@ -33,9 +33,43 @@ class vt_ccfap_payment_above_bill(Variable):
     )
 
     def formula(person, period, parameters):
+        itemizes = itemizes_childcare_charges(person.spm_unit, period)
+        return max_(payment_less_bill(person, period, itemizes), 0)
+
+    def formula_2026(person, period, parameters):
+        unit = person.spm_unit
+        itemizes = itemizes_childcare_charges(unit, period)
         payment = add(person, period, ["vt_ccfap_child_payment"])
         bill = max_(add(person, period, ["vt_ccfap_child_bill"]), 0)
-        knows_bill = itemizes_childcare_charges(
-            person.spm_unit, period
-        ) | reports_childcare_charge(person, period)
-        return knows_bill * max_(payment - bill, 0)
+        reported = reports_childcare_charge(person, period)
+        age_group = person("vt_ccfap_age_group", period.first_month)
+        preschool = age_group == age_group.possible_values.PRESCHOOL
+        second = person("vt_ccfap_shares_second_upk_program", period)
+        first = person("vt_ccfap_shares_upk_program", period) & ~second
+        balance = payment - bill
+        excess = max_(balance, 0)
+        result = (itemizes | reported) * excess
+        for program in (first, second):
+            # One bill identifies a program's tuition only if nobody outside
+            # that program carries any of it.
+            one_bill = (
+                unit.any(program & reported)
+                & unit.any(program & preschool)
+                & unit.any(program & (bill > 0))
+                & ~unit.any(~program & (bill > 0))
+            )
+            shared = program & (itemizes | one_bill)
+            # Scale only positive balances so each child can still use the
+            # remaining excess for their own after-school bill.
+            program_excess = max_(unit.sum(shared * balance), 0)
+            separate_excess = unit.sum(shared * excess)
+            fraction = program_excess / where(separate_excess > 0, separate_excess, 1)
+            result = where(shared, excess * fraction, result)
+        return result
+
+
+def payment_less_bill(person, period, itemizes):
+    payment = add(person, period, ["vt_ccfap_child_payment"])
+    bill = max_(add(person, period, ["vt_ccfap_child_bill"]), 0)
+    knows_bill = itemizes | reports_childcare_charge(person, period)
+    return knows_bill * (payment - bill)

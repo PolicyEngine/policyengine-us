@@ -26,4 +26,5 @@ class me_ccap_eligible_child(Variable):
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )
-        return age_eligible & is_dependent & immigration_eligible
+        outside = person("me_ccap_outside_family", period)
+        return age_eligible & is_dependent & immigration_eligible & ~outside

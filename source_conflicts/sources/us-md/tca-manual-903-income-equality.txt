@@ -1,0 +1,7 @@
+Source: https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0903%20Unearned%20Income%2011.22.doc
+Retrieved: 2026-11-30
+SHA-256 (downloaded Word document): 95d230c06cff04c8d2b3cb70702681e43497ce0a7ec243a41128aa99c021a05f
+Maryland Temporary Cash Assistance Manual 903.3 B, page 4, revised November 2022.
+LibreOffice converted the Word document to PDF. pdftotext extracted the excerpt with line breaks joined.
+
+is equal to or greater than the TCA benefit grant amount for the family size, the family is ineligible for TCA.

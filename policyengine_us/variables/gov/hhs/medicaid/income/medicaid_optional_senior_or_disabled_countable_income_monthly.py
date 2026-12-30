@@ -38,6 +38,10 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         "https://www.law.cornell.edu/regulations/california/22-CCR-50555.2",
         "https://www.law.cornell.edu/uscode/text/42/1395r#i",
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
+        # One-third of a child's support payments: SSI, Minnesota, Virginia
+        "https://www.ecfr.gov/current/title-20/section-416.1124#p-416.1124(c)(11)",
+        "https://hcopub.dhs.state.mn.us/epm/2_3_3_3_2_2.htm",
+        "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=64",
     )
 
     def formula(person, period, parameters):

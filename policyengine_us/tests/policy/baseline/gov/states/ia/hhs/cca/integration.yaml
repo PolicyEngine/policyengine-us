@@ -332,10 +332,10 @@
     ia_cca_max_rate: [0, 36.25, 36.25, 36.25]
     # Family of 4; income 2_000/mo <= Level A (2_470, family 4) -> copay 0.
     ia_cca_copay: 0
-    # Per-child ceiling = 36.25 * monthly_units(30) = 36.25 * 26.0 = 942.50;
-    # each expense 12_000/yr -> 1_000/mo > ceiling -> capped to 942.50 per child;
-    # 3 children -> 2_827.50. Benefit = 2_827.50 - 0 = 2_827.50
-    ia_cca: 2_827.50
+    # The rate is one amount for all of the family's children (Employees' Manual
+    # 13-G, page 106). Each child has 26 units a month: 36.25 * 26 = 942.50.
+    # The expenses of 3 * 1_000 a month are above it. Benefit = 942.50 - 0 = 942.50
+    ia_cca: 942.50
 
 # === Case 7: In-home with only two children — rate gated off, no benefit ===
 - name: Case 7, in-home with only two children pays no in-home benefit.
@@ -569,3 +569,482 @@
     ia_cca_children_in_care: 0
     ia_cca_eligible: false
     ia_cca: 0
+
+- name: Basic care at 43,000 in 2026-01.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 43000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200}
+      sibling: {age: 8}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+    families:
+      family:
+        members: [parent, child, sibling]
+    tax_units:
+      tax:
+        members: [parent, child, sibling]
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: IA
+  output:
+    # 43,000 exceeds 42,640 until July.
+    ia_cca: 0
+
+- name: Basic care at 43,000 in 2026-06.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {'2026': 35}
+        employment_income: {'2026': 43000}
+        weekly_hours_worked_before_lsr: {'2026': 40}
+      child:
+        age: {'2026': 4}
+        childcare_hours_per_week: {'2026': 40}
+        childcare_days_per_week: {'2026': 5}
+        pre_subsidy_childcare_expenses: {'2026': 7200}
+      sibling:
+        age: {'2026': 8}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+    families:
+      family:
+        members: [parent, child, sibling]
+    tax_units:
+      tax:
+        members: [parent, child, sibling]
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: {'2026': IA}
+  output:
+    # 43,000 exceeds 42,640 until July.
+    ia_cca: 0
+
+- name: Basic care at 43,000 in 2026-07.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {'2026': 35}
+        employment_income: {'2026': 43000}
+        weekly_hours_worked_before_lsr: {'2026': 40}
+      child:
+        age: {'2026': 4}
+        childcare_hours_per_week: {'2026': 40}
+        childcare_days_per_week: {'2026': 5}
+        pre_subsidy_childcare_expenses: {'2026': 7200}
+      sibling:
+        age: {'2026': 8}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+    families:
+      family:
+        members: [parent, child, sibling]
+    tax_units:
+      tax:
+        members: [parent, child, sibling]
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: {'2026': IA}
+  output:
+    # 43,000 <= 43,712. 600 - 520 / 12 x 4.20 = 418.
+    ia_cca: 418
+
+- name: Ordinary family of three with wages and one care bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200}
+      sibling: {age: 8}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      sibling:
+        members: [sibling]
+    families:
+      family:
+        members: [parent, child, sibling]
+    tax_units:
+      tax:
+        members: [parent, child, sibling]
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: IA
+  output:
+    # 30,000 < 42,640. 600 - 520 / 12 x 1.20 = 548.
+    ia_cca: 548
+
+- name: No in-home schedule entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child4: {age: 4, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child5: {age: 5, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+    marital_units:
+      parent:
+        members: [parent]
+      child3:
+        members: [child3]
+      child4:
+        members: [child4]
+      child5:
+        members: [child5]
+    families:
+      family:
+        members: [parent, child3, child4, child5]
+    tax_units:
+      tax:
+        members: [parent, child3, child4, child5]
+    spm_units:
+      unit:
+        members: [parent, child3, child4, child5]
+    households:
+      home:
+        members: [parent, child3, child4, child5]
+        state_code: IA
+  output:
+    # Assume overlap. 2 x 52 x 36.25 / 12 = 314.17.
+    ia_cca: 314.17
+
+- name: Family enters -1 half days of in-home care per week.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child4: {age: 4, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child5: {age: 5, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+    marital_units:
+      parent:
+        members: [parent]
+      child3:
+        members: [child3]
+      child4:
+        members: [child4]
+      child5:
+        members: [child5]
+    families:
+      family:
+        members: [parent, child3, child4, child5]
+    tax_units:
+      tax:
+        members: [parent, child3, child4, child5]
+    spm_units:
+      unit:
+        members: [parent, child3, child4, child5]
+        ia_cca_in_home_half_days_per_week: -1
+    households:
+      home:
+        members: [parent, child3, child4, child5]
+        state_code: IA
+  output:
+    # Between two and six half days, 2 x 52 x 36.25 / 12 = 314.17.
+    ia_cca: 314.17
+
+- name: Family enters 1 half days of in-home care per week.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child4: {age: 4, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child5: {age: 5, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+    marital_units:
+      parent:
+        members: [parent]
+      child3:
+        members: [child3]
+      child4:
+        members: [child4]
+      child5:
+        members: [child5]
+    families:
+      family:
+        members: [parent, child3, child4, child5]
+    tax_units:
+      tax:
+        members: [parent, child3, child4, child5]
+    spm_units:
+      unit:
+        members: [parent, child3, child4, child5]
+        ia_cca_in_home_half_days_per_week: 1
+    households:
+      home:
+        members: [parent, child3, child4, child5]
+        state_code: IA
+  output:
+    # Between two and six half days, 2 x 52 x 36.25 / 12 = 314.17.
+    ia_cca: 314.17
+
+- name: Family enters 2 half days of in-home care per week.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child4: {age: 4, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child5: {age: 5, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+    marital_units:
+      parent:
+        members: [parent]
+      child3:
+        members: [child3]
+      child4:
+        members: [child4]
+      child5:
+        members: [child5]
+    families:
+      family:
+        members: [parent, child3, child4, child5]
+    tax_units:
+      tax:
+        members: [parent, child3, child4, child5]
+    spm_units:
+      unit:
+        members: [parent, child3, child4, child5]
+        ia_cca_in_home_half_days_per_week: 2
+    households:
+      home:
+        members: [parent, child3, child4, child5]
+        state_code: IA
+  output:
+    # Between two and six half days, 2 x 52 x 36.25 / 12 = 314.17.
+    ia_cca: 314.17
+
+- name: Family enters 4 half days of in-home care per week.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child4: {age: 4, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child5: {age: 5, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+    marital_units:
+      parent:
+        members: [parent]
+      child3:
+        members: [child3]
+      child4:
+        members: [child4]
+      child5:
+        members: [child5]
+    families:
+      family:
+        members: [parent, child3, child4, child5]
+    tax_units:
+      tax:
+        members: [parent, child3, child4, child5]
+    spm_units:
+      unit:
+        members: [parent, child3, child4, child5]
+        ia_cca_in_home_half_days_per_week: 4
+    households:
+      home:
+        members: [parent, child3, child4, child5]
+        state_code: IA
+  output:
+    # Between two and six half days, 4 x 52 x 36.25 / 12 = 628.33.
+    ia_cca: 628.33
+
+- name: Family enters 6 half days of in-home care per week.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child4: {age: 4, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child5: {age: 5, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+    marital_units:
+      parent:
+        members: [parent]
+      child3:
+        members: [child3]
+      child4:
+        members: [child4]
+      child5:
+        members: [child5]
+    families:
+      family:
+        members: [parent, child3, child4, child5]
+    tax_units:
+      tax:
+        members: [parent, child3, child4, child5]
+    spm_units:
+      unit:
+        members: [parent, child3, child4, child5]
+        ia_cca_in_home_half_days_per_week: 6
+    households:
+      home:
+        members: [parent, child3, child4, child5]
+        state_code: IA
+  output:
+    # Between two and six half days, 6 x 52 x 36.25 / 12 = 942.5.
+    ia_cca: 942.5
+
+- name: Family enters 8 half days of in-home care per week.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child4: {age: 4, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      child5: {age: 5, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+    marital_units:
+      parent:
+        members: [parent]
+      child3:
+        members: [child3]
+      child4:
+        members: [child4]
+      child5:
+        members: [child5]
+    families:
+      family:
+        members: [parent, child3, child4, child5]
+    tax_units:
+      tax:
+        members: [parent, child3, child4, child5]
+    spm_units:
+      unit:
+        members: [parent, child3, child4, child5]
+        ia_cca_in_home_half_days_per_week: 8
+    households:
+      home:
+        members: [parent, child3, child4, child5]
+        state_code: IA
+  output:
+    # Between two and six half days, 6 x 52 x 36.25 / 12 = 942.5.
+    ia_cca: 942.5
+
+- name: Only the first family reports separate days.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aparent: {age: 35, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      achild3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      achild4: {age: 4, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      achild5: {age: 5, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      bparent: {age: 35, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      bchild3: {age: 3, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      bchild4: {age: 4, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+      bchild5: {age: 5, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: IN_HOME}
+    marital_units:
+      aparent:
+        members: [aparent]
+      achild3:
+        members: [achild3]
+      achild4:
+        members: [achild4]
+      achild5:
+        members: [achild5]
+      bparent:
+        members: [bparent]
+      bchild3:
+        members: [bchild3]
+      bchild4:
+        members: [bchild4]
+      bchild5:
+        members: [bchild5]
+    families:
+      afamily:
+        members: [aparent, achild3, achild4, achild5]
+      bfamily:
+        members: [bparent, bchild3, bchild4, bchild5]
+    tax_units:
+      atax:
+        members: [aparent, achild3, achild4, achild5]
+      btax:
+        members: [bparent, bchild3, bchild4, bchild5]
+    spm_units:
+      aunit:
+        members: [aparent, achild3, achild4, achild5]
+        ia_cca_in_home_half_days_per_week: 6
+      bunit:
+        members: [bparent, bchild3, bchild4, bchild5]
+    households:
+      ahome:
+        members: [aparent, achild3, achild4, achild5]
+        state_code: IA
+      bhome:
+        members: [bparent, bchild3, bchild4, bchild5]
+        state_code: IA
+  output:
+    # 6 and 2 half days respectively x 52 x 36.25 / 12.
+    ia_cca: [942.5, 314.17]

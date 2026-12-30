@@ -1,4 +1,4 @@
-description: Colorado limits its Child Care Assistance Program application to applicants with adjusted gross income lower than these rates of household size federal poverty guidelines by county.
+description: Colorado limits its Child Care Assistance Program application using these county-specific multiples of the household-size federal poverty guideline.
 metadata:
   propagate_metadata_to_children: true
   unit: /1
@@ -6,132 +6,205 @@ metadata:
   reference:
     - title: Colorado Child Care Assistance Program Rules and Regulations - 3.105.1(H)
       href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=19
+    - title: "Colorado Child Care Assistance Program Annual Report FY 2024-25, Table 7 #page 106-108"
+      href: https://content.leg.colorado.gov/sites/default/files/FY2026-27_earhrg.pdf#page=106
+    - title: Arapahoe County Income Guide for CCAP, effective October 1, 2025
+      href: https://files.arapahoeco.gov/your_county/county_departments/human_services/food_financial_and_medical_benefits/child_care_assistance.php
+    - title: Denver Child Care Assistance Program income requirements, effective October 1, 2026
+      href: https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-Human-Services/Be-Supported/Child-Care
   label: Colorado Child Care Assistance Program household size federal poverty guidelines entry rate
 ADAMS_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 ALAMOSA_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 ARAPAHOE_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 ARCHULETA_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 BACA_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 BENT_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 BOULDER_COUNTY_CO:
   2022-10-01: 2.7
+  2024-07-01: 2.65
 BROOMFIELD_COUNTY_CO:
   2022-10-01: 2.7
+  2024-07-01: 2.65
 CHAFFEE_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 CHEYENNE_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 CLEAR_CREEK_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 1.85
 CONEJOS_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 COSTILLA_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 CROWLEY_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 CUSTER_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 DELTA_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 2.25
 DENVER_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 DOLORES_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 DOUGLAS_COUNTY_CO:
   2022-10-01: 2.7
+  2024-07-01: 2.65
 EAGLE_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.7
 EL_PASO_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 ELBERT_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 1.85
 FREMONT_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 GARFIELD_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 GILPIN_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 GRAND_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 GUNNISON_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 HINSDALE_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 HUERFANO_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 2.25
 JACKSON_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 JEFFERSON_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 KIOWA_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 KIT_CARSON_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 LA_PLATA_COUNTY_CO:
   2022-10-01: 2.35
+  # NOTE: Table 7 lists Lake at 225% and La Plata at 185%. The state's report for
+  # fiscal year 2018-19 has them the other way round, Lake at 185% and La Plata
+  # at 225% (https://spl.cde.state.co.us/artemis/huserials/hu1131internet/hu1131201819internet.pdf).
+  2024-07-01: 1.85
 LAKE_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 2.25
 LARIMER_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 LAS_ANIMAS_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 LINCOLN_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 LOGAN_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 MESA_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 MINERAL_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 MOFFAT_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 MONTEZUMA_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 MONTROSE_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 MORGAN_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 OTERO_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 OURAY_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 PARK_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 PHILLIPS_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 PITKIN_COUNTY_CO:
   2022-10-01: 2.7
+  2024-07-01: 3
 PROWERS_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 PUEBLO_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 RIO_BLANCO_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 RIO_GRANDE_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 ROUTT_COUNTY_CO:
   2022-10-01: 2.7
+  2024-07-01: 2.65
 SAGUACHE_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 SAN_JUAN_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 SAN_MIGUEL_COUNTY_CO:
   2022-10-01: 2.35
+  2024-07-01: 2.25
 SEDGWICK_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 SUMMIT_COUNTY_CO:
   2022-10-01: 2.7
+  2024-07-01: 2.65
 TELLER_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 WASHINGTON_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 WELD_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85
 YUMA_COUNTY_CO:
   2022-10-01: 2
+  2024-07-01: 1.85

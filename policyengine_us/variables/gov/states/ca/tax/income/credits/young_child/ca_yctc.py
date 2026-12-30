@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 
 class ca_yctc(Variable):
@@ -15,7 +18,8 @@ class ca_yctc(Variable):
         "https://www.ftb.ca.gov/forms/2021/2021-3514.pdf#page=3",
         "https://www.ftb.ca.gov/forms/2022/2022-3514-instructions.html",
         "https://www.ftb.ca.gov/forms/2022/2022-3514.pdf#page=3",
-        "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",  # Lines 13, 23 and 23a
+        "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",  # Lines 13 and 23–23b
+        "https://www.ftb.ca.gov/forms/2025/2025-540-d-instructions.html",  # Line 9
     )
     defined_for = StateCode.CA
 
@@ -47,9 +51,24 @@ class ca_yctc(Variable):
         # loss_limited_net_capital_gains, which already includes capital gain
         # distributions (they net against losses on Schedule D line 13), so the
         # unlimited amount adds them back to net_capital_gains as well.
-        limited_capital_gains = tax_unit("loss_limited_net_capital_gains", period)
-        distributions = tax_unit.sum(max_(0, person("non_sch_d_capital_gains", period)))
-        unlimited_capital_gains = tax_unit("net_capital_gains", period) + distributions
+        # Both are the filers' own: a tax unit dependent's gains and losses are
+        # on the dependent's own return, and federal AGI leaves them out.
+        limited_capital_gains = tax_unit("filer_loss_limited_net_capital_gains", period)
+        unlimited_capital_gains = filer_schedule_d_lines(tax_unit, period).line_16
+        # Only the filers’ Schedule D limit changes on a recalculated return.
+        federal = tax_unit("filing_status", period)
+        separate = federal.possible_values.SEPARATE
+        recalculated = (
+            (tax_unit("ca_filing_status", period) == separate)
+            & (federal != separate)
+            & (tax_unit("ca_federal_agi_adjustment", period) != 0)
+        )
+        limits = parameters(period).gov.irs.ald.loss.capital.max
+        gain = unlimited_capital_gains
+        difference = max_(-limits.SEPARATE, gain) - max_(-limits[federal], gain)
+        limited_capital_gains = limited_capital_gains + where(
+            recalculated, difference, 0
+        )
         total_income = (
             tax_unit("ca_agi", period) - limited_capital_gains + unlimited_capital_gains
         )

@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    can_claim_shared_children,
     filers,
+    filers_share_marital_unit,
     weeks_without_other_filer,
 )
 from policyengine_us.variables.gov.states.ct.dol.unemployment_insurance.ct_ui_dependent_allowance import (
@@ -18,7 +20,12 @@ class ct_ui(Variable):
     (§ 31-230(a)) and the maximum benefit amount (§ 31-231b).
 
     The head claims shared children first, and the spouse claims them in paid
-    weeks in which the head isn't paid. A child named to one filer never passes
+    weeks in which the head isn't paid.
+    The second filer can claim shared children in those weeks only if
+    the filers share a marital unit or at least one dependent's parent IDs
+    leave open that the second filer is a parent. Unmarried filers should
+    enter separate marital units and both parent IDs for each child.
+    A child named to one filer never passes
     to the other. A disabled or pregnant spouse who also collects counts as a
     nonworking spouse in the weeks in which only the other spouse is paid. The
     model works those weeks out from both filers'
@@ -312,7 +319,11 @@ class ct_ui(Variable):
         paid = filer & (paid_weeks > 0)
         other_paid = tax_unit.sum(paid) - paid > 0
         spouse = person("is_tax_unit_spouse", period)
-        shared = where(spouse, person("ct_ui_shared_children", period), 0)
+        shared = where(
+            spouse & can_claim_shared_children(person, period),
+            person("ct_ui_shared_children", period),
+            0,
+        )
         # Regs., Conn. State Agencies § 31-222-15 counts a disabled or
         # pregnant spouse who has worked.
         disabled_or_pregnant = filer & (
@@ -322,7 +333,9 @@ class ct_ui(Variable):
             tax_unit.sum(disabled_or_pregnant) - disabled_or_pregnant > 0
         )
         nonworking_spouse = (
-            filer & tax_unit("tax_unit_married", period) & other_disabled_or_pregnant
+            filer
+            & filers_share_marital_unit(person, period)
+            & other_disabled_or_pregnant
         )
         single_allowance = capped_allowance(
             person,

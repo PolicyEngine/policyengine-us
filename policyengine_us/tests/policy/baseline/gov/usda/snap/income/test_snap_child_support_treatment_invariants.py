@@ -84,12 +84,14 @@ NON_STATE_KEYS = {"description", "metadata"}
 FIRST_FULL_SNAP_MONTH = date(2015, 1, 1)
 
 # Monthly child support payments for the exhaustive check, and what a state
-# counts of them when it keeps cents (0), rounds half up (1) or drops cents (2).
+# counts of them when it keeps cents (0), rounds half up (1), drops cents (2) or rounds
+# to cents (3).
 MONTHLY_PAYMENTS = (0, 0.01, 1, 433.33, 1_250, 99_999.99)
 COUNTED_PAYMENTS = {
     0: MONTHLY_PAYMENTS,
     1: (0, 0, 1, 433, 1_250, 100_000),
     2: (0, 0, 1, 433, 1_250, 99_999),
+    3: MONTHLY_PAYMENTS,
 }
 MONTHLY_EARNED_INCOME = 1_000
 MONTHLY_UNEARNED_INCOME = 250

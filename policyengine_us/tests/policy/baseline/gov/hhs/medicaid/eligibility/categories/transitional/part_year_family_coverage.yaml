@@ -1,0 +1,301 @@
+- name: Texas families with one month and no entry are calculated independently
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 47, employment_income: 29740, medicaid_transitional_coverage_months: 1}
+      p0_1: {age: 3}
+      p0_2: {age: 9}
+      p1_0: {age: 47, employment_income: 29740}
+      p1_1: {age: 3}
+      p1_2: {age: 9}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+      h1: {members: [p1_0, p1_1, p1_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: TX}
+      h1: {members: [p1_0, p1_1, p1_2], state_code: TX}
+    spm_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+      h1: {members: [p1_0, p1_1, p1_2]}
+    families:
+      h0: {members: [p0_0, p0_1, p0_2]}
+      h1: {members: [p1_0, p1_1, p1_2]}
+    marital_units:
+      p0_0: {members: [p0_0]}
+      p0_1: {members: [p0_1]}
+      p0_2: {members: [p0_2]}
+      p1_0: {members: [p1_0]}
+      p1_1: {members: [p1_1]}
+      p1_2: {members: [p1_2]}
+  output:
+    # 8,961.6865 * 11/12 for the first parent only.
+    assigned_aca_ptc: [8214.88, 8961.69]
+    used_aca_ptc: [8214.88, 8961.69]
+    aca_ptc: [8961.69, 8961.69]
+    selected_marketplace_plan_premium_proxy: [8787.37, 9586.23]
+    marketplace_net_premium: [572.50, 624.54]
+    household_net_income: [50114.26, 50861.07]
+    people:
+      p0_0:
+        medicaid_cost: 880.28
+        medicaid_federal_cost: 526.67
+        medicaid_enrolled: false
+        medicaid_enrolled_for_any_month: true
+      p1_0:
+        medicaid_cost: 0
+        medicaid_federal_cost: 0
+
+- name: Texas explicit zeros give the same annual amounts as no entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 47, employment_income: 29740, medicaid_transitional_coverage_months: 0}
+      p0_1: {age: 3, medicaid_transitional_coverage_months: 0}
+      p0_2: {age: 9, medicaid_transitional_coverage_months: 0}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: TX}
+  output:
+    assigned_aca_ptc: 8961.69
+    used_aca_ptc: 8961.69
+    aca_ptc: 8961.69
+    selected_marketplace_plan_premium_proxy: 9586.23
+    marketplace_net_premium: 624.54
+    household_net_income: 50861.07
+    medicaid_cost: [0, 5482.586, 5482.586]
+
+- name: Texas parent has 6 Marketplace months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 47, employment_income: 29740, medicaid_transitional_coverage_months: 6}
+      p0_1: {age: 3}
+      p0_2: {age: 9}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: TX}
+  output:
+    assigned_aca_ptc: 4480.84
+    used_aca_ptc: 4480.84
+
+- name: Texas parent has 0 Marketplace months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 47, employment_income: 29740, medicaid_transitional_coverage_months: 12}
+      p0_1: {age: 3}
+      p0_2: {age: 9}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: TX}
+  output:
+    assigned_aca_ptc: 0
+    used_aca_ptc: 0
+
+- name: Texas children retain ordinary Medicaid and SNAP is unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 34, employment_income: 32000, medicaid_transitional_coverage_months: 1}
+      p0_1: {age: 8, medicaid_transitional_coverage_months: 1}
+      p0_2: {age: 11, medicaid_transitional_coverage_months: 1}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: TX}
+  output:
+    # 10,965.17 for the children plus 880.28 for the parent = 11,845.45.
+    medicaid_cost: [880.278, 5482.586, 5482.586]
+    used_aca_ptc: 6209.26
+    snap: 2562
+    household_net_income_including_health_benefits: 61415.94
+
+- name: Alabama pays the credit and CHIP for ten months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 34, employment_income: 46000, medicaid_transitional_coverage_months: 2}
+      p0_1: {age: 8, medicaid_transitional_coverage_months: 2}
+      p0_2: {age: 11, medicaid_transitional_coverage_months: 2}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: AL}
+  output:
+    # Medicaid totals 2,394.80 and CHIP is 6,680.2419 * 10/12 = 5,566.87.
+    medicaid_cost: [1096.8354, 648.9821, 648.9821]
+    chip: [0, 2783.4341, 2783.4341]
+    used_aca_ptc: 4028.79
+    household_net_income_including_health_benefits: 59416.24
+
+- name: New York pays the Basic Health Program and CHIP for ten months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 34, employment_income: 48000, medicaid_transitional_coverage_months: 2}
+      p0_1: {age: 8, medicaid_transitional_coverage_months: 2}
+      p0_2: {age: 11, medicaid_transitional_coverage_months: 2}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: NY}
+  output:
+    # Medicaid totals 2,797.96 and CHIP is 7,431.9907 * 10/12 = 6,193.33.
+    medicaid_cost: [1051.2339, 873.3624, 873.3624]
+    chip: [0, 3096.6628, 3096.6628]
+    basic_health_program: 5229.27
+    household_net_income_including_health_benefits: 64720.59
+
+- name: Massachusetts uses the annual credit for ConnectorCare
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 42, employment_income: 59000, is_disabled: true, meets_ssi_disability_criteria: true, medicaid_medically_needy_medical_expenses: 29000, medicaid_transitional_coverage_months: 5}
+      p0_1: {age: 6}
+    tax_units:
+      h0: {members: [p0_0, p0_1]}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: MA}
+  output:
+    aca_ptc: 5372.27
+    used_aca_ptc: 3133.82
+    ma_connector_care: 3657.10
+
+- name: Texas spouses with equal counts on one plan
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 40, employment_income: 50000, medicaid_transitional_coverage_months: 6}
+      p0_1: {age: 38, medicaid_transitional_coverage_months: 6}
+      p0_2: {age: 8}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: TX}
+    marital_units:
+      h0: {members: [p0_0, p0_1]}
+      p0_2: {members: [p0_2]}
+  output:
+    is_aca_marketplace_enrollee: [true, true, false]
+    # Annual credit 12,495.7852 and premium 15,480.7852 scale only for equal counts.
+    used_aca_ptc: 6247.89
+    selected_marketplace_plan_premium_proxy: 7740.39
+    medicaid_cost: [5281.67, 5281.67, 0]
+
+- name: Texas spouses with different counts on one plan
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 40, employment_income: 50000, medicaid_transitional_coverage_months: 6}
+      p0_1: {age: 38}
+      p0_2: {age: 8}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: TX}
+    marital_units:
+      h0: {members: [p0_0, p0_1]}
+      p0_2: {members: [p0_2]}
+  output:
+    is_aca_marketplace_enrollee: [true, true, false]
+    # Annual credit 12,495.7852 and premium 15,480.7852 scale only for equal counts.
+    used_aca_ptc: 12495.79
+    selected_marketplace_plan_premium_proxy: 15480.79
+    medicaid_cost: [5281.67, 0, 0]
+
+- name: Kansas Medicare savings continue for the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 67, employment_income: 19500, social_security_retirement: 12000, medicaid_transitional_coverage_months: 1}
+      p0_1: {age: 8}
+      p0_2: {age: 11}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: KS}
+  output:
+    people:
+      p0_0:
+        msp_cost: 2434.80
+
+- name: Alabama Lifeline with 6 family months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 250000, medicaid_transitional_coverage_months: 6}
+      p0_1: {age: 9}
+    tax_units:
+      h0: {members: [p0_0, p0_1]}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: AL}
+    spm_units:
+      h0: {members: [p0_0, p0_1], broadband_cost: 720}
+  output:
+    lifeline: 0
+
+- name: Alabama Lifeline with 12 family months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 250000, medicaid_transitional_coverage_months: 12}
+      p0_1: {age: 9}
+    tax_units:
+      h0: {members: [p0_0, p0_1]}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: AL}
+    spm_units:
+      h0: {members: [p0_0, p0_1], broadband_cost: 720}
+  output:
+    lifeline: 111
+
+- name: Arkansas blends four months of family Medicaid with eight expansion months
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 14000, medicaid_transitional_coverage_months: 4}
+      p0_1: {age: 17}
+    tax_units:
+      h0: {members: [p0_0, p0_1]}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: AR}
+  output:
+    people:
+      p0_0:
+        # 3,659.60 x (4/12 x 0.7000 + 8/12 x 1.00) = 3,293.64.
+        medicaid_federal_cost: 3293.64
+
+- name: Rhode Island retains full state-funded postpartum coverage
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 120000, ri_pregnancy_coverage: RITE_START, ri_pregnancy_end_date: '2025-12-15', medicaid_transitional_coverage_months: 9}
+      p0_1: {age: 1}
+      p0_2: {age: 8}
+    tax_units:
+      h0: {members: [p0_0, p0_1, p0_2]}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: RI}
+  output:
+    people:
+      p0_0:
+        medicaid_cost: 4880.22
+        medicaid_federal_cost: 0

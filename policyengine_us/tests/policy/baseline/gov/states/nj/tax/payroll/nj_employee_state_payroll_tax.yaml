@@ -276,3 +276,277 @@
     # NJDOL's 2027 TDI and FLI taxable wage base for workers is $177,100.
     nj_temporary_disability_insurance_taxable_wages: 177_100
     nj_family_leave_insurance_taxable_wages: 177_100
+
+# Worker TDI and FLI rates and wage bases from NJDOL's employer rate information
+# page. Through 2019 the TDI and FLI worker wage base equals the UI wage base.
+
+- name: New Jersey worker contributions in 2018 share the 33,700 wage base.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    state_code: NJ
+  output:
+    nj_temporary_disability_insurance_taxable_wages: 33_700
+    nj_family_leave_insurance_taxable_wages: 33_700
+    # TDI: 0.19% * 33,700 = 64.03.
+    nj_employee_temporary_disability_insurance_contribution: 64.03
+    # FLI: 0.09% * 33,700 = 30.33.
+    nj_employee_family_leave_insurance_contribution: 30.33
+    # UI: 0.3825% * 33,700 = 128.9025; workforce: 0.0425% * 33,700 = 14.3225.
+    # 64.03 + 30.33 + 128.9025 + 14.3225 = 237.585.
+    nj_employee_state_payroll_tax: 237.585
+    employee_state_payroll_tax: 237.585
+
+- name: New Jersey worker TDI and FLI in 2021 stop at the 138,200 wage base.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 150_000
+    state_code: NJ
+  output:
+    nj_temporary_disability_insurance_taxable_wages: 138_200
+    # TDI: 0.47% * 138,200 = 649.54.
+    nj_employee_temporary_disability_insurance_contribution: 649.54
+    # FLI: 0.28% * 138,200 = 386.96.
+    nj_employee_family_leave_insurance_contribution: 386.96
+    # UI and workforce: (0.3825% + 0.0425%) * 36,200 = 153.85.
+    # 649.54 + 386.96 + 153.85 = 1,190.35.
+    nj_employee_state_payroll_tax: 1_190.35
+
+- name: New Jersey charged workers no TDI in 2023, and FLI was 0.06%.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    state_code: NJ
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 0
+    # FLI: 0.06% * 50,000 = 30.
+    nj_employee_family_leave_insurance_contribution: 30
+
+- name: New Jersey 2027 worker TDI and FLI rates are each 0.24%.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    state_code: NJ
+  output:
+    # 0.24% * 50,000 = 120.
+    nj_employee_temporary_disability_insurance_contribution: 120
+    nj_employee_family_leave_insurance_contribution: 120
+
+- name: New Jersey worker TDI and FLI contributions read zero in 2014, before the model starts.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    state_code: NJ
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 0
+    nj_employee_family_leave_insurance_contribution: 0
+    nj_employee_state_payroll_tax: 0
+    employee_state_payroll_tax: 0
+
+- name: Two unrelated town employees have different disability coverage and the same family leave coverage.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        employment_income: 60_000
+      excluded:
+        age: 40
+        employment_income: 60_000
+        nj_public_employment_excluded_from_temporary_disability_insurance: true
+    households:
+      first:
+        members: [covered]
+        state_code: NJ
+      second:
+        members: [excluded]
+        state_code: NJ
+  output:
+    nj_temporary_disability_insurance_taxable_wages: [60_000, 0]
+    nj_family_leave_insurance_taxable_wages: [60_000, 60_000]
+    # Below the $138,200 cap, only the covered worker pays 0.47% of $60,000.
+    nj_employee_temporary_disability_insurance_contribution: [282, 0]
+    # Both pay 0.28% of $60,000. TDI and FLI alone total $450 and $168.
+    nj_employee_family_leave_insurance_contribution: [168, 168]
+    nj_employee_unemployment_insurance_contribution: [138.465, 138.465]
+    nj_employee_workforce_fund_contribution: [15.385, 15.385]
+
+- name: A town employee with an explicit false disability exclusion pays both contributions.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 60_000
+    state_code: NJ
+    nj_public_employment_excluded_from_temporary_disability_insurance: false
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 282
+    nj_employee_family_leave_insurance_contribution: 168
+
+- name: Unrelated NJ households use only their own disability inputs, with family leave on full pay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1:
+        employment_income: 55000
+        nj_public_employment_excluded_from_temporary_disability_insurance: true
+        nj_excluded_public_disability_wages: 10000
+      p2:
+        employment_income: 55000
+        nj_public_employment_excluded_from_temporary_disability_insurance: false
+        nj_excluded_public_disability_wages: 40000
+      p3:
+        employment_income: 60000
+      p4:
+        employment_income: 60000
+        nj_public_employment_excluded_from_temporary_disability_insurance: false
+        nj_excluded_public_disability_wages: -1
+      p5:
+        employment_income: 60000
+        nj_public_employment_excluded_from_temporary_disability_insurance: true
+      p6:
+        employment_income: 60000
+        nj_excluded_public_disability_wages: 60000
+      p7:
+        employment_income: 60000
+        nj_excluded_public_disability_wages: 60001
+      p8:
+        employment_income: 60000
+        nj_public_employment_excluded_from_temporary_disability_insurance: true
+        nj_excluded_public_disability_wages: 0
+    households:
+      h1: {members: [p1], state_code: NJ}
+      h2: {members: [p2], state_code: NJ}
+      h3: {members: [p3], state_code: NJ}
+      h4: {members: [p4], state_code: NJ}
+      h5: {members: [p5], state_code: NJ}
+      h6: {members: [p6], state_code: NJ}
+      h7: {members: [p7], state_code: NJ}
+      h8: {members: [p8], state_code: NJ}
+  output:
+    # TDI is 0.19% of covered wages. FLI is 0.23% of total wages.
+    nj_temporary_disability_insurance_taxable_wages: [45_000, 15_000, 60_000, 60_000, 0, 0, 0, 60_000]
+    nj_employee_temporary_disability_insurance_contribution: [85.50, 28.50, 114, 114, 0, 0, 0, 114]
+    nj_employee_family_leave_insurance_contribution: [126.50, 126.50, 138, 138, 138, 138, 138, 138]
+
+- name: NJ disability for a shop clerk alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    employment_income: 55000
+    nj_public_employment_excluded_from_temporary_disability_insurance: true
+    nj_excluded_public_disability_wages: 10000
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 85.50
+    nj_employee_family_leave_insurance_contribution: 126.50
+
+- name: NJ disability for a clerk with mostly town pay alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    employment_income: 55000
+    nj_public_employment_excluded_from_temporary_disability_insurance: false
+    nj_excluded_public_disability_wages: 40000
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 28.50
+    nj_employee_family_leave_insurance_contribution: 126.50
+
+- name: NJ disability for a worker without coverage information alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    employment_income: 60000
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 114
+    nj_employee_family_leave_insurance_contribution: 138
+
+- name: NJ disability for a worker with an explicit missing amount alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    employment_income: 60000
+    nj_public_employment_excluded_from_temporary_disability_insurance: false
+    nj_excluded_public_disability_wages: -1
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 114
+    nj_employee_family_leave_insurance_contribution: 138
+
+- name: NJ disability for a worker with all pay excluded by flag alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    employment_income: 60000
+    nj_public_employment_excluded_from_temporary_disability_insurance: true
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 0
+    nj_employee_family_leave_insurance_contribution: 138
+
+- name: NJ disability for a worker with exactly all pay excluded alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    employment_income: 60000
+    nj_excluded_public_disability_wages: 60000
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 0
+    nj_employee_family_leave_insurance_contribution: 138
+
+- name: NJ disability for a worker reporting more than total pay alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    employment_income: 60000
+    nj_excluded_public_disability_wages: 60001
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 0
+    nj_employee_family_leave_insurance_contribution: 138
+
+- name: NJ disability for a worker overriding the flag with zero alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    employment_income: 60000
+    nj_public_employment_excluded_from_temporary_disability_insurance: true
+    nj_excluded_public_disability_wages: 0
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 114
+    nj_employee_family_leave_insurance_contribution: 138
+
+- name: NJ disability ignores excluded wages reported only last year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    employment_income: 60_000
+    nj_excluded_public_disability_wages:
+      2025: 10_000
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 114
+    nj_employer_temporary_disability_insurance_contribution: 224
+
+- name: NJ worker disability applies the ceiling after excluding town pay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NJ, NJ, NJ, NJ]
+    employment_income: [181_099.99, 181_100, 181_100.01, 190_000]
+    nj_excluded_public_disability_wages: [10_000, 10_000, 10_000, 10_000]
+  output:
+    # min(pay - $10,000, $171,100) times 0.19%.
+    nj_temporary_disability_insurance_taxable_wages: [171_099.99, 171_100, 171_100, 171_100]
+    nj_employee_temporary_disability_insurance_contribution: [325.09, 325.09, 325.09, 325.09]

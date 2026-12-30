@@ -6,6 +6,10 @@ class roth_401k_contributions_desired(Variable):
     entity = Person
     label = "Desired Roth 401(k) contributions"
     unit = USD
-    documentation = "Roth 401(k) contributions before statutory contribution limits."
+    documentation = (
+        "Requested amount before federal limits. Use k401_standard_catch_up_only "
+        "if the plan omits the higher age catch-up. Limit requests yourself "
+        "for other plan terms. A positive actual payment replaces this request."
+    )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.employment_income"

@@ -1,0 +1,102 @@
+- name: The thirteenth and nineteenth birthdays end eligibility in their own month
+  period: 2026
+  input:
+    people:
+      parent: {age: 43, employment_income: 30_000}
+      schoolchild:
+        age: 13
+        monthly_age: {2026-03: 12, 2026-04: 13}
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: LICENSED_CENTER
+      older:
+        age: 19
+        monthly_age: {2026-03: 18, 2026-04: 19}
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: LICENSED_CENTER
+    tax_units:
+      family: {members: [parent, schoolchild, older]}
+    spm_units:
+      family: {members: [parent, schoolchild, older]}
+    households:
+      home: {members: [parent, schoolchild, older], state_code: VT}
+  output:
+    # 12 < 13 and 18 < 19 in March. No share on $30,000 for three.
+    # Two school-age payments of $204 x 52 / 12 = $884 give $1,768.
+    # Neither passes at the exact birthday age, so April pays $0.
+    vt_ccfap_child_before_assets:
+      2026-03: [false, true, true]
+      2026-04: [false, false, false]
+    vt_ccfap_eligible_child:
+      2026-03: [false, true, true]
+      2026-04: [false, false, false]
+    vt_ccfap:
+      2026-03: 1_768
+      2026-04: 0
+
+- name: A sixth birthday changes the provider rate and leaves another home alone
+  period: 2026
+  input:
+    people:
+      parent1: {age: 30, employment_income: 30_000}
+      child1:
+        age: 6
+        monthly_age: {2026-03: 5, 2026-04: 6}
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: LICENSED_CENTER
+      parent2: {age: 30, employment_income: 30_000}
+      child2:
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: LICENSED_CENTER
+    tax_units:
+      a: {members: [parent1, child1]}
+      b: {members: [parent2, child2]}
+    spm_units:
+      a: {members: [parent1, child1]}
+      b: {members: [parent2, child2]}
+    households:
+      a: {members: [parent1, child1], state_code: VT}
+      b: {members: [parent2, child2], state_code: VT}
+  output:
+    # Before 72 months, $240 x 52 / 12 = $1,040. At 72 months,
+    # $204 x 52 / 12 = $884. Neither home owes a share on $30,000.
+    age_in_month:
+      2026-03: [30, 5, 30, 6]
+    vt_ccfap:
+      2026-03: [1_040, 884]
+      2026-04: [884, 884]
+
+- name: The younger child this month takes the share ahead of an annual age tie
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      first:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: LICENSED_CENTER
+      second:
+        age: 4
+        monthly_age: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, first, second]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 130
+    households:
+      home: {members: [parent, first, second], state_code: VT}
+  output:
+    # Both rates are $240 x 52 / 12 = $1,040. The 3-year-old takes $130,
+    # leaving $910. The 4-year-old keeps $1,040. Total $1,950.
+    vt_ccfap_assigned_family_share: [0, 0, 130]
+    vt_ccfap_child_payment: [0, 1_040, 910]
+    vt_ccfap: 1_950

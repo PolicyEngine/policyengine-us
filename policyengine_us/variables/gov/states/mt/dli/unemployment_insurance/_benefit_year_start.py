@@ -1,9 +1,13 @@
 import numpy as np
 
-from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states._ui_continuing_claims import (
+    claim_start_dates,
+    has_new_history,
+    has_weeks_entered,
+    is_last_years_claim,
+)
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
-    benefit_year_start_dates,
     read_at_benefit_year_start,
     read_at_dates,
 )
@@ -12,7 +16,6 @@ from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_st
 # otherwise share a quarter with the old one's base period. So one that is still
 # running on January 1 began at most this many days before.
 LONGEST_BENEFIT_YEAR_DAYS = 53 * 7
-SHORTEST_BENEFIT_YEAR_DAYS = 52 * 7
 
 # Montana's variables that depend on the day the benefit year began, each after
 # the ones it reads.
@@ -26,38 +29,6 @@ READ_THE_START_DAY = (
 )
 
 
-def claim_start_dates(days, period):
-    """Return the first day of each claim's benefit year.
-
-    A negative day counts back from the period's first day, so -208 in 2027 is
-    June 7, 2026.
-    """
-    # This checks the days, and gives the period's first day for a negative one.
-    dates = benefit_year_start_dates(days, period)
-    days_back = np.clip(np.asarray(days), -LONGEST_BENEFIT_YEAR_DAYS, 0)
-    return dates + days_back.astype("timedelta64[D]")
-
-
-def has_new_history(person, period):
-    """Return whether an earlier paid benefit year is entered only for this year.
-
-    It comes before the claim, so it can't be new within one claim.
-    """
-    was_paid = "unemployment_insurance_received_in_prior_benefit_year"
-    return person(was_paid, period) & ~person(was_paid, period.last_year)
-
-
-def has_weeks_entered(person, year):
-    """Return whether each person's inputs give weeks out of work for the year.
-
-    Zero counts as left out. It can be a blank, because a blank reads as zero once
-    anybody in the simulation has weeks_unemployed entered for that year. If nobody
-    has, weeks from an earlier year carry over, and they don't count either.
-    """
-    is_entered = has_input_for_period(person.simulation, "weeks_unemployed", year)
-    return is_entered & (person("weeks_unemployed", year) > 0)
-
-
 def continues_last_years_claim(person, period):
     """Return whether each claim began earlier and last year's inputs describe it.
 
@@ -68,17 +39,12 @@ def continues_last_years_claim(person, period):
     work (see has_weeks_entered), last year describes no claim either. No claim carries
     over from before the first year the model computes.
     """
-    days = person("unemployment_insurance_benefit_year_start_day", period)
-    began_earlier = np.asarray(days) < 0
-    last_year = period.last_year
-    if last_year.start.year < FIRST_MODELED_YEAR or not np.any(began_earlier):
-        return np.zeros_like(began_earlier)
-    last_days = person("unemployment_insurance_benefit_year_start_day", last_year)
-    has_day = np.asarray(last_days) != 0
-    apart = claim_start_dates(days, period) - claim_start_dates(last_days, last_year)
-    shortest = np.timedelta64(SHORTEST_BENEFIT_YEAR_DAYS, "D")
-    same_claim = began_earlier & has_day & (np.abs(apart) < shortest)
-    return same_claim & has_weeks_entered(person, last_year)
+    return is_last_years_claim(
+        person,
+        period,
+        LONGEST_BENEFIT_YEAR_DAYS,
+        is_entered=has_weeks_entered,
+    )
 
 
 def leaves_out_pay_since(person, period):
@@ -170,7 +136,7 @@ def read_at_claim_start(person, period, parameters, read):
     if not np.any(days < 0):
         return read_at_benefit_year_start(person, period, parameters, read)
     dates = np.maximum(
-        claim_start_dates(days, period),
+        claim_start_dates(days, period, LONGEST_BENEFIT_YEAR_DAYS),
         np.datetime64(f"{FIRST_MODELED_YEAR}-01-01", "D"),
     )
     return read_at_dates(dates, parameters, read)

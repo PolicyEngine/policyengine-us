@@ -1,0 +1,14 @@
+description: Minnesota lowers the maximum dependent care credit for each step of this much income above the phase-out threshold.
+values:
+  2015-01-01: 350
+metadata:
+  unit: currency-USD
+  period: year
+  label: Minnesota CDCC phase-out step size
+  reference:
+    - title: 2015 Minnesota Statutes 290.067, subdivision 2
+      href: https://www.revisor.mn.gov/statutes/2015/cite/290.067#stat.290.067.2
+    - title: 2015 Schedule M1CD, Table for Line 7
+      href: https://web.archive.org/web/20170329044320/http://www.revenue.state.mn.us/Forms_and_Instructions/m1cd_15.pdf#page=2
+    - title: 2016 Schedule M1CD, Table for Line 7
+      href: https://web.archive.org/web/20171026003829/http://www.revenue.state.mn.us/Forms_and_Instructions/m1cd_16.pdf#page=2

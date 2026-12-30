@@ -1,6 +1,12 @@
 description: Missouri limits individual resources to this amount under the Supplemental Nursing Care program.
 values:
   2011-01-01: 999.99
+  2018-07-01: 3_000
+  2019-07-01: 4_000
+  2020-07-01: 5_000
+  2021-07-01: 5_035
+  2022-07-01: 5_301.85
+  2023-07-01: 5_726
   # MO DHSS announced the updated resource limit effective July 1, 2024.
   2024-07-01: 5_909.25
   2025-07-01: 6_068.8
@@ -14,6 +20,16 @@ metadata:
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mo.html
     - title: RSMo § 208.010(2)(7) — Resource limits and annual adjustment
       href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
+    - title: MO DSS IM-94 — July 2019 resource limits
+      href: https://web.archive.org/web/20210123183844id_/https://dssmanuals.mo.gov/2019/06/11/im-94/
+    - title: MO DSS Appendix K (07/2020) — SNC resource limits
+      href: https://web.archive.org/web/20200813154518id_/https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf
+    - title: MO DSS Appendix K (02/2022) — SNC resource limits from July 2021
+      href: https://web.archive.org/web/20220302002657id_/https://dssmanuals.mo.gov/wp-content/uploads/2018/10/appendix_k.pdf#page=3
+    - title: MO DSS Appendix J (07/2022) — SNC resource limits
+      href: https://web.archive.org/web/20220802064906id_/https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=4
+    - title: MO DMH Behavioral Health Policy and Procedure Manual § 8.3 — July 2023 asset limits
+      href: https://dmh.mo.gov/sites/g/files/zuston541/files/media/pdf/2026/04/DBH%20Policy%20Procedure%20Manual%204.28.26.pdf#page=43
     - title: MO DHSS Medicaid Resource Limit/Spenddown Amount, June 14, 2024
       href: https://health.mo.gov/care-providing/long-term-care/medicaid-resource-limitspenddown-amount
     - title: MO DSS MHABD Appendix J (07/2025) — SNC resource maximum $6,068.80 effective 07-01-25

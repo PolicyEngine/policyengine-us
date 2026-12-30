@@ -24,3 +24,31 @@
   output:
     # Georgia covers parents of children under 19, with no student rule.
     is_medicaid_dependent_child: [false, false, true, false]
+
+- name: Case 2, in Texas an 18-year-old in secondary school is a dependent child and one in college is not.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+      person2:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      person3:
+        age: 18
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # Texas elects the 42 CFR 435.4 student option. Secondary school
+    # attendance is taken as full time, so person2 needs no separate
+    # full-time input. College enrollment alone does not qualify.
+    is_medicaid_dependent_child: [false, true, false]

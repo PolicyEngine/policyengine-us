@@ -32,9 +32,11 @@
       other_family: {<<: *family, members: [other, sibling]}
   output:
     # $930 - floor(($2,459 or $2,460 - $600) / 2) = $1 or $0.
-    tanf: [0, 0]
+    # From October 2026 (ACL 26-66) the first family gets $947 - $929 = $18.
+    # $18 x 3 = $54.
+    tanf: [54, 0]
     is_tanf_recipient_paid_or_withheld: [true, false]
-    meets_school_meal_categorical_eligibility: [false, false]
+    meets_school_meal_categorical_eligibility: [true, false]
     meets_snap_categorical_eligibility: {2026-01: [true, false]}
     people:
       child: &qualifies
@@ -68,7 +70,10 @@
 # MPP 44-315.34, .5, .8. Subtract $600 and halve monthly wages.
 # At $2,441.99 / $2,442 / $2,442.01 count $920 / $921 / $921.
 # At $2,459.99 / $2,460 / $2,460.01 count $929 / $930 / $930.
-# Subtract from $930. Only $10 is paid ($10 x 12 = $120).
+# Subtract from $930, and from $947 from October 2026 (ACL 26-66).
+# A grant of $10 or more is paid.
+# $920 leaves $10 x 9 + $27 x 3 = $171. $921 leaves $9, and $26 x 3 = $78.
+# $929 leaves $1, and $18 x 3 = $54.
 - name: California annual wages of $29,303.88
   period: 2026
   input: &ca
@@ -77,7 +82,7 @@
     people:
       parent: {<<: *parent, employment_income: 29_303.88}
       child: *child
-  output: {<<: *withheld, tanf: 120}
+  output: {<<: *withheld, tanf: 171}
 
 - name: California annual wages of $29,304
   period: 2026
@@ -86,7 +91,7 @@
     people:
       parent: {<<: *parent, employment_income: 29_304}
       child: *child
-  output: *withheld
+  output: {<<: *withheld, tanf: 78}
 
 - name: California annual wages of $29,304.12
   period: 2026
@@ -95,7 +100,7 @@
     people:
       parent: {<<: *parent, employment_income: 29_304.12}
       child: *child
-  output: *withheld
+  output: {<<: *withheld, tanf: 78}
 
 - name: California annual wages of $29,519.88
   period: 2026
@@ -104,7 +109,7 @@
     people:
       parent: {<<: *parent, employment_income: 29_519.88}
       child: *child
-  output: *withheld
+  output: {<<: *withheld, tanf: 54}
 
 - name: California annual wages of $29,520.12
   period: 2026
@@ -378,3 +383,47 @@
     spm_units:
       family: {<<: *family, tanf_if_takes_up: 0}
   output: *eligible_only
+
+- name: Hawaii counts a withheld grant and a paid grant as receipt
+  period: 2026
+  input:
+    people:
+      a: {age: 35, alimony_income: 7_416}
+      child_a: &hi_child {age: 8}
+      b: {age: 35, alimony_income: 7_524}
+      child_b: *hi_child
+      c: {age: 35, alimony_income: 7_404}
+      child_c: *hi_child
+    households:
+      a: {members: [a, child_a], state_code: HI}
+      b: {members: [b, child_b], state_code: HI}
+      c: {members: [c, child_c], state_code: HI}
+    spm_units:
+      a: {<<: *family, members: [a, child_a]}
+      b: {<<: *family, members: [b, child_b]}
+      c: {<<: *family, members: [c, child_c]}
+  output:
+    # HAR 17-680-7(e). 627 - 618 = 9 withheld, 627 - 627 = 0,
+    # and 627 - 617 = 10 paid every month.
+    tanf: [0, 0, 120]
+    is_tanf_recipient_paid_or_withheld: [true, false, true]
+
+- name: Ohio counts a family taking up a withheld grant all year
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 18_132}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, older, younger], state_code: OH}
+    spm_units:
+      family:
+        members: [adult, older, younger]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: true}
+  output:
+    # $640 - ($1,511 - $250) / 2 = $9.50 withheld each month.
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: true

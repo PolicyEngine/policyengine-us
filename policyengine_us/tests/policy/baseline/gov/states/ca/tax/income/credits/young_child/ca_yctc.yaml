@@ -925,6 +925,51 @@
   output:
     ca_yctc: 0
 
+# Line 23b disregards utilization limits. The pro forma loss is -$1,500, so
+# -$1,500 - (-$1,500) + (-$36,000) = -$36,000. The loss exceeds $35,640 and the
+# credit is $0.
+- name: Separate California RDP reverses the pro forma capital loss cap for YCTC
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, short_term_capital_gains: -36_000}
+      child: {age: 3, ca_is_qualifying_child_for_caleitc: true}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        eitc_spouses_lived_apart_last_six_months: true
+        ca_federal_agi_adjustment: 1_500
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    adjusted_gross_income: -3_000
+    ca_agi: -1_500
+    ca_yctc: 0
+
+# With the federal AGI fallback, the embedded loss is -$3,000. Removing it gives
+# -$3,000 - (-$3,000) + (-$35,640) = -$35,640. The loss is at the limit and the
+# credit is $1,189.
+- name: Separate California RDP keeps the federal loss cap when pro forma AGI is absent
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, short_term_capital_gains: -35_640}
+      child: {age: 3, ca_is_qualifying_child_for_caleitc: true}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    adjusted_gross_income: -3_000
+    ca_agi: -3_000
+    ca_yctc: 1_189
+
 - name: The net loss test counts the whole capital loss when the federal limit is $0
   period: 2025
   absolute_error_margin: 0.01
@@ -952,3 +997,95 @@
     ca_agi: 1_000
     # 36,000, above the loss threshold.
     ca_yctc: 0
+
+# Line 23b restores $36,000 and $35,640 respectively. The third parent's
+# own Schedule D is empty, so changing filing status cannot change its cap.
+- name: Recalculated loss limit belongs only to the filers on the adjusted return
+  period: 2025
+  input:
+    people:
+      a: {age: 30, short_term_capital_gains: -36_000}
+      b: {age: 30, short_term_capital_gains: -35_640}
+      c: {age: 30}
+      d: {age: 3}
+      e: {age: 3}
+      f: {age: 3, short_term_capital_gains: -38_000}
+    tax_units:
+      recalculated:
+        members: [a, d]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+        ca_federal_agi_adjustment: 1_500
+      unchanged:
+        members: [b, e]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+      dependent_loss:
+        members: [c, f]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      first: {members: [a, d], state_code: CA}
+      second: {members: [b, e], state_code: CA}
+      third: {members: [c, f], state_code: CA}
+  output:
+    ca_agi: [-1_500, -3_000, 0]
+    ca_yctc: [0, 1_189, 1_189]
+
+- name: A dependent's capital loss does not count against the filers' loss limit
+  # FTB 3514 line 23b measures the filers' own net loss; the child's loss is on
+  # the child's own return, so the parent keeps the credit.
+  period: 2025
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        age: 35
+      child:
+        age: 3
+        short_term_capital_gains: -40_000
+    household:
+      state_code: CA
+  output:
+    ca_yctc: 1_189
+
+- name: A dependent's gain cannot restore the credit past the filer's loss limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        short_term_capital_gains: -40_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 50_000
+    household:
+      state_code: CA
+  output:
+    # The filer has a $40,000 loss before the federal cap.
+    ca_yctc: 0
+
+- name: A dependent's gain cannot put the filer past the credit's loss limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        short_term_capital_gains: -30_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 50_000
+    household:
+      state_code: CA
+  output:
+    # The filer has a $30,000 loss before the federal cap.
+    ca_yctc: 1_189

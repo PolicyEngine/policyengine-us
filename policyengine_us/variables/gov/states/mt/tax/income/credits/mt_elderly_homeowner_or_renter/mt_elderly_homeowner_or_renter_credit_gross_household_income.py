@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    unrelated_gross_income,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income._dependent_amounts_without_line_1e import (
+    add_with_amounts,
+    dependent_amounts_without_line_1e,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
 )
@@ -58,10 +65,18 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # business/capital losses never reduce Montana household income.
         # Parent-owned adoption/bond exclusions recorded on dependents
         # remain with the filer under the existing convention.
-        own_deductions = add(person, period, deduction_variables)
+        # A dependent's federal AGI also holds their own taxable dependent care
+        # benefits (Form 1040 line 1e). They aren't counted here yet. So the
+        # amounts are the ones without them: no part of the IRA deduction
+        # comes out of the benefits.
+        own = dependent_amounts_without_line_1e(person, period, parameters)
+        own_deductions = add_with_amounts(person, period, deduction_variables, own)
         is_dependent = person("is_tax_unit_dependent", period)
         dependent_income = is_dependent * (
-            person("dependent_gross_income", period) - own_deductions
+            # Schedule E stays net for this credit (MCA 15-30-2337).
+            own["dependent_gross_income"]
+            - person("dependent_gross_income_expense_add_back", period)
+            - own_deductions
         )
         # The income above counts only the taxable portion of Social
         # Security: a filer's in federal AGI (irs_gross_income counts people
@@ -74,7 +89,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         counted_social_security = where(
             is_dependent,
-            ~head_or_spouse * person("dependent_taxable_social_security", period),
+            ~head_or_spouse * own["dependent_taxable_social_security"],
             person("taxable_social_security", period),
         )
         untaxed_social_security = max_(social_security - counted_social_security, 0)
@@ -154,6 +169,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         return (
             sources
             + dependent_income
+            + unrelated_gross_income(person, period, parameters)
             + untaxed_social_security
             + losses
             + excluded_foreign_income

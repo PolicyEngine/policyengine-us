@@ -395,14 +395,51 @@
   output:
     # (2_600 - 85) / 2 = 1_257.5 - 994 parent allocation = 263.5.
     ssi_unearned_income_deemed_from_ineligible_parent: [0, 263.5]
-    # Federal SSI counts all child support: 994 - (400 + 263.5 - 20) = 350.5.
-    ssi: [0, 350.5]
+    # 20 CFR 416.1124(c)(11) leaves out one-third of the child support too:
+    # 994 - (400 - 400 / 3 + 263.5 - 20) = 994 - 510.17 = 483.83.
+    ssi: [0, 483.83]
     ok_ssp_eligible: [false, true]
     # Mother: (2_600 - 85) / 2 = 1_257.5.
-    # Child: 400 - 400 / 3 = 266.67 + 263.5 - 20 = 510.17 + 350.5 = 860.67.
-    ok_ssp_own_countable_income: [1_257.5, 860.67]
-    ok_ssp_countable_income: [1_257.5, 860.67]
-    # min(1_034 - 860.67, 40) = 40.
+    # Child: 400 - 400 / 3 = 266.67 + 263.5 - 20 = 510.17 + 483.83 = 994.
+    ok_ssp_own_countable_income: [1_257.5, 994]
+    ok_ssp_countable_income: [1_257.5, 994]
+    # min(1_034 - 994, 40) = 40.
+    ok_ssp: [0, 40]
+
+- name: A parent's child support payments come off before SSI and Oklahoma deem income
+  # 20 CFR 416.1161(a)(10) and OAC 317:35-5-42(l)(4).
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        person_id: 1
+        employment_income: 36_000
+        child_support_expense: 2_400
+      person2:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    marital_units:
+      parent:
+        members: [person1]
+      child:
+        members: [person2]
+    families:
+      family:
+        members: [person1, person2]
+    households:
+      hh:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # (3_000 - 200 - 85) / 2 = 1_357.5 - 994 parent allocation = 363.5.
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 363.5]
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 363.5]
+    # 994 - (363.5 - 20) = 650.5. 363.5 - 20 + 650.5 = 994.
+    ssi: [0, 650.5]
     ok_ssp: [0, 40]
 
 - name: Case 15, children's allocation is summed and reduced by a teen's earnings.

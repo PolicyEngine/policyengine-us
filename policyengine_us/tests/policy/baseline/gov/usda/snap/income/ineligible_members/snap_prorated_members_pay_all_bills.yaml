@@ -1,0 +1,134 @@
+- name: Texas treats all bills as paid by a prorated member with the only income.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    snap_prorated_members_pay_all_bills: true
+
+- name: Texas doesn't when another household member has income.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+        child_support_received: 2_400
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    snap_prorated_members_pay_all_bills: false
+
+- name: Texas doesn't when the unit gets cash assistance.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 1_200
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    snap_prorated_members_pay_all_bills: false
+
+- name: Texas still does when an ineligible student has income.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+      person4:
+        age: 20
+        is_snap_ineligible_student: true
+        employment_income: 2_400
+        employment_income_before_lsr: 2_400
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+  output:
+    snap_prorated_members_pay_all_bills: true
+
+- name: Kansas has no such rule.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: TPS
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    snap_prorated_members_pay_all_bills: false

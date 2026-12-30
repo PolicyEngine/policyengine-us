@@ -19,14 +19,17 @@ class ar_tea_resources_eligible(Variable):
         year = period.this_year
         person = spm_unit.members
         # Amounts are stored in single precision, so work in whole cents.
-        cash = np.round(spm_unit("spm_unit_cash_assets", year).astype(float), 2)
-        own_assets = add(
-            person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
-        )
-        outside = ~person("ar_tea_income_and_resources_count", period)
-        outside_assets = spm_unit.sum(
-            where(outside, np.round(own_assets.astype(float), 2), 0)
-        )
+        own_assets = 0
+        for asset in ["bank_account_assets", "stock_assets", "bond_assets"]:
+            own_assets = own_assets + np.round(person(asset, year).astype(float), 2)
+        counts = person("ar_tea_income_and_resources_count", period)
+        if has_input_for_period(spm_unit.simulation, "spm_unit_cash_assets", year):
+            total = np.round(spm_unit("spm_unit_cash_assets", year).astype(float), 2)
+            cash = total - spm_unit.sum(where(counts, 0, own_assets))
+        else:
+            # A total of everybody's assets can lose the cents of a small amount
+            # next to a large one, so add up only the ones that count.
+            cash = spm_unit.sum(where(counts, own_assets, 0))
         vehicles = max_(spm_unit("ar_tea_countable_vehicle_value", period), 0)
-        resources = cash - outside_assets + np.round(vehicles.astype(float), 2)
+        resources = cash + np.round(vehicles.astype(float), 2)
         return np.round(resources, 2) <= p.limit

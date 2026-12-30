@@ -11,10 +11,14 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_family_share imp
 
 
 def assign_share(person, period, rate, share):
-    """The part of the family's share that each child's rate takes, youngest first."""
+    """The part of the family's share that each payable child's rate takes.
+
+    The child who is youngest in the month comes first.
+    """
     spm_unit = person.spm_unit
-    age = person("age", period.this_year)
-    order = person.get_rank(spm_unit, age, rate > 0)
+    age = person("age_in_month", period)
+    payable = person("vt_ccfap_payable_child", period)
+    order = person.get_rank(spm_unit, age, payable & (rate > 0))
     remaining = max_(share, 0)
     assigned = np.zeros_like(rate)
     for position in range(int(np.max(order, initial=-1)) + 1):
@@ -30,7 +34,7 @@ class vt_ccfap_assigned_family_share(Variable):
     entity = Person
     unit = USD
     definition_period = MONTH
-    defined_for = "vt_ccfap_eligible_child"
+    defined_for = "vt_ccfap_payable_child"
     label = "Vermont CCFAP family share assigned to the child's provider"
     reference = (
         # PDF pages 10 and 12

@@ -441,3 +441,33 @@
     # Each payment is below its bill.
     household_child_care_subsidies: 16_043.77
     childcare_expenses: 15_403.23 # 31,447 - 16,043.77
+
+- name: The younger child that month takes the share first on both schedules of March 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 150_000}
+      first:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+      second:
+        age: 4
+        monthly_age: {2026-03: 3}
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 20
+    spm_units:
+      unit: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: VT}
+  output:
+    # $12,500 a month is in the $425 row, above $12,215, on the March 23, 2025 schedule,
+    # and in the $400 row, up to $12,522, from March 22, 2026. The second child is 3 in
+    # March, so that child's $240 rate goes to the share first. The first child's rate
+    # takes $185 of its $240 on 21 days and $160 on 10:
+    # (185 x 21/31 + 160 x 10/31) x 52 / 12 and (55 x 21/31 + 80 x 10/31) x 52 / 12.
+    vt_ccfap_assigned_family_share: {2026-03: [0, 766.72, 1_040]}
+    vt_ccfap_child_payment: {2026-03: [0, 273.28, 0]}

@@ -8,19 +8,25 @@ class ca_amti_adjustments(Variable):
     defined_for = StateCode.CA
     unit = USD
     definition_period = YEAR
-    reference = "https://www.ftb.ca.gov/forms/2022/2022-540-p.pdf"
+    reference = (
+        "https://www.ftb.ca.gov/forms/2022/2022-540-p.pdf",
+        "https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html",
+    )
 
     def formula(tax_unit, period, parameters):
         # Line 1 -14
         p = parameters(period).gov.states.ca.tax.income.amt
-        itemized_ded = tax_unit("ca_itemized_deductions", period)
+        itemizes = tax_unit("ca_itemizes", period)
         standard_ded = tax_unit("ca_standard_deduction", period)
-        # Assuming that tax filer claimed itemized deducions if above standard ded amount
-        itemizes = itemized_ded > standard_ded
         itemized_sources = add(tax_unit, period, p.amti.sources)
-        # Line 6
+        # Line 1 for the standard deduction or lines 2–5 for itemized adjustments.
         deductions = where(itemizes, itemized_sources, standard_ded)
-        # Line 7
-        investment_ded = tax_unit("ca_investment_interest_deduction", period)
-        # line 14
-        return investment_ded + deductions
+        # Line 7: standard filers enter an adjustment only for interest
+        # reported on federal Schedule E.
+        investment_adjustment = where(
+            itemizes,
+            tax_unit("ca_investment_interest_deduction", period),
+            tax_unit("ca_schedule_e_investment_interest_adjustment", period),
+        )
+        # Line 14
+        return investment_adjustment + deductions

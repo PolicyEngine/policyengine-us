@@ -1,0 +1,17 @@
+description: Montana treats a person who became a resident on June 30, 2023 as a new resident under the working military retirement and survivor benefit exemption when this is true.
+values:
+  # "After June 30, 2023"
+  2024-01-01: false
+  # 2025 Mont. Laws ch. 586 made the date inclusive.
+  2026-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Montana military retirement exemption admits June 30, 2023 movers
+  reference:
+    - title: MCA 15-30-2120(9)(a)(i)
+      href: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+    - title: 2025 Mont. Laws ch. 586
+      href: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0586.pdf#page=6
+    - title: 2025 Montana Form WMRE instructions, Residency Requirements
+      href: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=2

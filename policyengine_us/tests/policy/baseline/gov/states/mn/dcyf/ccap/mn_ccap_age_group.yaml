@@ -168,3 +168,58 @@
     # School age starts at 60 months for both provider types; 59.88 months is
     # still PRESCHOOL.
     mn_ccap_age_group: PRESCHOOL
+
+- name: January Becker payments before fall entry and after leaving school.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      center: {age: 5.25, childcare_hours_per_week: 40}
+      family: {age: 5.25, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+      older: {age: 10, childcare_hours_per_week: 40}
+    households:
+      home: {members: [center, family, older], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Manual 9.24.6 and DHS-6441F p. 6: [$240, $190, $200] * 52 / 12.
+    mn_ccap_provider_rate: [1040, 823.33, 866.67]
+    mn_ccap_age_group: [PRESCHOOL, PRESCHOOL, SCHOOL_AGE]
+
+- name: The September transition includes the following Monday for both types of care.
+  period: 2026-09
+  input:
+    people:
+      center: {age: {2026: 5.25}}
+      family: {age: {2026: 5.25}, mn_ccap_provider_type: {2026-08: FAMILY_CHILD_CARE, 2026-09: FAMILY_CHILD_CARE}}
+    households:
+      home: {members: [center, family], state_code: {2026: MN}}
+  output:
+    # Manual 9.24.6: September 1, 2026 is Tuesday. Monday September 7
+    # falls in September, so August is preschool and September school age.
+    mn_ccap_age_group:
+      2026-08: [PRESCHOOL, PRESCHOOL]
+      2026-09: [SCHOOL_AGE, SCHOOL_AGE]
+
+- name: Reported early and delayed kindergarten entry override the ordinary transition.
+  period: 2026-09
+  input:
+    people:
+      early: {age: {2026: 4}, mn_ccap_has_started_kindergarten: true}
+      delayed: {age: {2026: 6}, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_has_started_kindergarten: false}
+    households:
+      home: {members: [early, delayed], state_code: {2026: MN}}
+  output:
+    # Manual 9.24.6: entry before five advances payment, delayed entry defers it.
+    mn_ccap_age_group: [SCHOOL_AGE, PRESCHOOL]
+
+- name: A ten-year-old who has left school retains school-age payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child: {age: {2026: 10}, is_in_k12_school: {2026: false}, childcare_hours_per_week: {2026: 40}}
+    households:
+      home: {members: [child], state_code: {2026: MN}, county: {2026: BECKER_COUNTY_MN}}
+  output:
+    # DHS-6441F p. 6: $200 * 52 / 12 = $866.67.
+    mn_ccap_age_group: SCHOOL_AGE
+    mn_ccap_provider_rate: 866.67

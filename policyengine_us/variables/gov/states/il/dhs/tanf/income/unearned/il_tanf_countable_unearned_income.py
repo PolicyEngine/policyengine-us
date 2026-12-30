@@ -22,9 +22,9 @@ class il_tanf_countable_unearned_income(Variable):
         adult = person("il_tanf_adult_in_filing_unit", period)
         # PM 10-02-02-c exempts only the earned income of a child on TANF.
         eligible_child = person("il_tanf_payment_eligible_child", period)
-        # PM 03-04-02 requires an 18-year-old to attend full time. A formula can't
-        # tell an unset is_full_time_student from an explicit false, so either one
-        # keeps the student in the unit but leaves their income out.
+        # PM 03-04-02 requires an 18-year-old to attend full time. An entered false
+        # for is_full_time_student keeps the student in the unit but leaves their
+        # income out.
         p = parameters(period).gov.states.il.dhs.tanf.age_threshold
         minor = person("age_in_month", period) < p.minor_child
         full_time = person("is_full_time_student", period.this_year)

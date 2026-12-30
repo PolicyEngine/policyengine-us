@@ -18,10 +18,14 @@ class oh_owf_initial_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         # Get gross income (before any disregards) using federal TANF variables
-        gross_income = add(
-            spm_unit,
-            period,
-            ["tanf_gross_earned_income", "tanf_gross_unearned_income"],
+        person = spm_unit.members
+        member = person("oh_owf_in_assistance_group", period)
+        gross_income = spm_unit.sum(
+            member
+            * (
+                person("tanf_gross_earned_income", period)
+                + person("tanf_gross_unearned_income", period)
+            )
         )
 
         # Get initial eligibility income limit (50% of FPL effective July 1)

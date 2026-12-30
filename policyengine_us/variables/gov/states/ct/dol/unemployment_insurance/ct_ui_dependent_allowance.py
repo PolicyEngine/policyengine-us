@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
 )
+from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    filers_share_marital_unit,
+)
 from policyengine_us.variables.gov.states.ct.dol.unemployment_insurance.ct_ui_shared_children import (
     child_age_eligible,
 )
@@ -58,7 +61,7 @@ class ct_ui_dependent_allowance(Variable):
     during the three-month period preceding the beginning of the benefit
     year, or who has a mental or physical disability that is expected to
     continue for a long or indefinite time or who is pregnant." The model
-    uses proxies: the other head or spouse of a married tax unit for the
+    uses proxies: the other filer in the same marital unit for the
     lawful spouse living in the same household, zero annual employment
     income for the three-month employment test, and is_disabled for the
     long-term disability. CT DOL's benefits guide also requires the spouse
@@ -75,7 +78,10 @@ class ct_ui_dependent_allowance(Variable):
     (ct_ui_weekly_payable). When both spouses receive benefits, this weekly
     amount counts neither for the other and gives shared children to the head.
     The annual benefit adds the allowances for weeks in which only one of them
-    is paid.
+    is paid. The second filer can claim shared children in those weeks only
+    if the filers share a marital unit or at least one dependent's parent IDs
+    leave open that the second filer is a parent. Unmarried filers should
+    enter separate marital units and both parent IDs for each child.
     A spouse who is monetarily
     eligible but claims no benefits can still be the claimant's nonworking
     spouse.
@@ -164,7 +170,7 @@ class ct_ui_dependent_allowance(Variable):
         nonworking = (employment_income <= 0) | disabled | pregnant
         spouse_candidate = head_or_spouse & nonworking & ~receives_benefits
         partner_candidates = tax_unit.sum(spouse_candidate) - spouse_candidate
-        married = tax_unit("tax_unit_married", period)
+        married = filers_share_marital_unit(person, period)
         has_dependent_spouse = married & head_or_spouse & (partner_candidates > 0)
 
         return capped_allowance(

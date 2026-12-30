@@ -7,6 +7,21 @@ values:
   # NJDOL publishes the result for claims commencing on or after January 1:
   # 2026 rests on the $1,598.66 average weekly wage for 2024
   # (1,598.66 x 17/30 = 905.91, rounded down to $905).
+  # NJDOL's rate information page lists each year from 2015 on.
+  # USDOL's January 2014 table gives the New Jersey maximum for 2014.
+  # Keep the fallback for years before 2014.
+  0000-01-01: 875
+  2014-01-01: 636
+  2015-01-01: 646
+  2016-01-01: 657
+  2017-01-01: 677
+  2018-01-01: 681
+  2019-01-01: 696
+  2020-01-01: 713
+  2021-01-01: 731
+  2022-01-01: 804
+  2023-01-01: 830
+  2024-01-01: 854
   2025-01-01: 875
   2026-01-01: 905
   2027-01-01: 937
@@ -16,8 +31,14 @@ metadata:
   period: week
   label: New Jersey UI maximum weekly benefit amount
   reference:
+    - title: US Department of Labor, Significant Provisions of State UI Laws, January 2014, New Jersey row
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2014.pdf
     - title: N.J.S.A. 43:21-3(c)(1) and (c)(3)
       href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm
+    - title: NJ Department of Labor - 2024 UI Benefit Rates
+      href: https://www.nj.gov/labor/lwdhome/press/2023/20231227_minimumwage.shtml
+    - title: NJ Department of Labor - 2025 UI Benefit Rates
+      href: https://www.nj.gov/labor/lwdhome/press/2024/20241217_new_benefit_rates.shtml
     - title: NJDOL rate information, contributions, and due dates
       href: https://www.nj.gov/labor/ea/employer-services/rate-info/
     - title: NJDOL, New Benefit Rates for 2026 (December 29, 2025)
