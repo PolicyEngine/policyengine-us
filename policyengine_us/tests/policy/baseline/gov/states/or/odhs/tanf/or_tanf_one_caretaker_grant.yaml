@@ -188,7 +188,7 @@
     or_tanf: {2021-06: 506}
 
 # The only adult is the caretaker, $506 x 12 = $6,072 and $432 x 12 = $5,184.
-# Two adults without entries still count as two caretakers,
+# The two-caretaker rule still applies to two adults without entries,
 # $621 x 12 - ($1,200 - $600) = $6,852.
 - name: Nobody entered who the parents are
   period: 2026

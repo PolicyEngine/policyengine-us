@@ -54,5 +54,7 @@
     # Two caretakers: 12 x ($506 - ($300 - $50)) = $3,072. Nothing says who the
     # first home's second adult is, so he is taken for the father. One caretaker
     # and a child: 12 x $432 = $5,184. The fourth home's second adult shares a
-    # parent with the mother, so support doesn't reduce the grant: 12 x $506.
+    # parent with the mother, so support doesn't reduce the grant. The model
+    # includes her brother and pays 12 x $506 = $6,072. Oregon excludes him
+    # and pays 12 x $432 = $5,184.
     or_tanf: [3_072, 3_072, 5_184, 6_072]

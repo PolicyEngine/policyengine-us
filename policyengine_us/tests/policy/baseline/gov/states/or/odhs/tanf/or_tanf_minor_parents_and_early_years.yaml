@@ -1,0 +1,206 @@
+# OAR 461-145-0080(4): assigned support leaves a one-caretaker grant intact.
+# The second home's parent entries must not affect the first home.
+- name: A lone minor parent and a minor parent living with her mother
+  period: 2026
+  input:
+    people:
+      parent: {age: 17}
+      baby: {age: 1, child_support_received: 1200}
+      grandmother: {age: 50, own_children_in_household: 1}
+      daughter: {age: 17, own_children_in_household: 1}
+      grandchild: {age: 1, child_support_received: 1200}
+    marital_units:
+      parent: {members: [parent]}
+      baby: {members: [baby]}
+      grandmother: {members: [grandmother]}
+      daughter: {members: [daughter]}
+      grandchild: {members: [grandchild]}
+    tax_units:
+      first: {members: [parent, baby]}
+      second: {members: [grandmother, daughter, grandchild]}
+    families:
+      first: {members: [parent, baby]}
+      second: {members: [grandmother, daughter, grandchild]}
+    spm_units:
+      first: {members: [parent, baby]}
+      second: {members: [grandmother, daughter, grandchild]}
+    households:
+      first: {members: [parent, baby], state_code: OR}
+      second: {members: [grandmother, daughter, grandchild], state_code: OR}
+  output:
+    # 12 x $432 and 12 x $506.
+    or_tanf: [5184, 6072]
+
+- name: A lone full-time secondary student aged 18 with a baby
+  period: 2026
+  input:
+    people:
+      parent: {age: 18, is_full_time_student: true, is_in_secondary_school: true}
+      baby: {age: 1, child_support_received: 1200}
+    households:
+      home: {members: [parent, baby], state_code: OR}
+  output:
+    or_tanf: 5184
+
+- name: A lone parent aged 18 out of school
+  period: 2026
+  input:
+    people:
+      parent: {age: 18}
+      baby: {age: 1, child_support_received: 1200}
+    households:
+      home: {members: [parent, baby], state_code: OR}
+  output:
+    or_tanf: 5184
+
+- name: A lone minor parent with a child count
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, own_children_in_household: 1}
+      baby: {age: 1, child_support_received: 1200}
+    households:
+      home: {members: [parent, baby], state_code: OR}
+  output:
+    or_tanf: 5184
+
+# Two caretakers receive 12 x ($506 - ($100 - $50)).
+- name: Grandmother with an adult daughter and her baby
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 50, own_children_in_household: 1}
+      daughter: {age: 18, own_children_in_household: 1}
+      baby: {age: 1, child_support_received: 1200}
+    households:
+      home: {members: [grandmother, daughter, baby], state_code: OR}
+  output:
+    or_tanf: 5472
+
+- name: Two minor parents with no adult caretaker
+  period: 2026
+  input:
+    people:
+      first: {age: 17, own_children_in_household: 1}
+      second: {age: 17, own_children_in_household: 1}
+      baby: {age: 1, child_support_received: 1200}
+    households:
+      home: {members: [first, second, baby], state_code: OR}
+  output:
+    or_tanf: 5472
+
+# The same three-year age gap gives $506 - ($300 - $50) either way.
+- name: Possible second parent with only a monthly age
+  period: 2026
+  input:
+    people:
+      mother: {age: 24, own_children_in_household: 1}
+      partner: {monthly_age: {2026-08: 27}}
+      child: {age: 3, child_support_received: 3600}
+    marital_units:
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      child: {members: [child]}
+    tax_units:
+      mother: {members: [mother, child]}
+      partner: {members: [partner]}
+    households:
+      home: {members: [mother, partner, child], state_code: OR}
+  output:
+    or_tanf: {2026-08: 256}
+
+- name: Possible second parent with a yearly age
+  period: 2026
+  input:
+    people:
+      mother: {age: 24, own_children_in_household: 1}
+      partner: {age: 27}
+      child: {age: 3, child_support_received: 3600}
+    marital_units:
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      child: {members: [child]}
+    tax_units:
+      mother: {members: [mother, child]}
+      partner: {members: [partner]}
+    households:
+      home: {members: [mother, partner, child], state_code: OR}
+  output:
+    or_tanf: {2026-08: 256}
+
+- name: The only adult explicitly has no caretaker role
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 60
+        or_tanf_caretaker_relative_status:
+          2026-01: NOT_CARETAKER
+          2026-02: NOT_CARETAKER
+          2026-03: NOT_CARETAKER
+          2026-04: NOT_CARETAKER
+          2026-05: NOT_CARETAKER
+          2026-06: NOT_CARETAKER
+          2026-07: NOT_CARETAKER
+          2026-08: NOT_CARETAKER
+          2026-09: NOT_CARETAKER
+          2026-10: NOT_CARETAKER
+          2026-11: NOT_CARETAKER
+          2026-12: NOT_CARETAKER
+      child: {age: 8, child_support_received: 1200}
+    households:
+      home: {members: [adult, child], state_code: OR}
+  output:
+    # The model still includes the adult, so 12 x ($432 - $50).
+    or_tanf: 4584
+
+# Before February 2014 the pooled 2 x $50 covers the entire $100.
+- name: One parent with support for one of two children in 2012
+  period: 2012
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+    households:
+      home: {members: [parent, first, second], state_code: OR}
+  output:
+    or_tanf: {2012-06: 506}
+
+- name: One parent with support for one of two children in 2013
+  period: 2013
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+    households:
+      home: {members: [parent, first, second], state_code: OR}
+  output:
+    or_tanf: {2013-06: 506}
+
+- name: One caretaker keeps the full grant when the pooled disregard ends
+  period: 2014
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+    households:
+      home: {members: [parent, first, second], state_code: OR}
+  output:
+    or_tanf: {2014-01: 506, 2014-02: 506}
+    or_tanf_child_support_disregard: {2014-01: 100, 2014-02: 50}
+
+- name: Two parents with support for one of two children in 2013
+  period: 2013
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2}
+      partner: {age: 35, own_children_in_household: 2}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+    households:
+      home: {members: [parent, partner, first, second], state_code: OR}
+  output:
+    or_tanf: {2013-06: 621}

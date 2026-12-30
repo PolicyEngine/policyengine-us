@@ -21,6 +21,17 @@ class or_tanf_child_support_disregard(Variable):
     defined_for = StateCode.OR
 
     def formula(spm_unit, period, parameters):
+        # Retain the pooled disregard before the archived allocation rule.
+        p = parameters(period).gov.states["or"].odhs.tanf
+        disregard = p.income.child_support_disregard
+        person = spm_unit.members
+        age = person("age", period.this_year)
+        children = spm_unit.sum(age < p.age_threshold.minor_child)
+        support = spm_unit.sum(person("child_support_received", period))
+        limit = min_(children * disregard.per_child, disregard.max)
+        return max_(min_(support, limit), 0)
+
+    def formula_2014_02(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf
         person = spm_unit.members
         year = period.this_year

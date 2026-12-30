@@ -48,7 +48,7 @@ def possible_second_parent(person, period, caretakers):
     the family. A grandparent shows by age, and a sibling by a shared parent ID.
     """
     year = period.this_year
-    age = person("age", year)
+    age = person("age_in_month", period)
     own_id = person("person_id", year)
     first, second = person("parent_1_id", year), person("parent_2_id", year)
     status = person("or_tanf_caretaker_relative_status", period)

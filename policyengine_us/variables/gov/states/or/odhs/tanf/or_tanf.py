@@ -56,13 +56,18 @@ class or_tanf(Variable):
             counted_support = min_(
                 max_(support - disregard, 0), max_(countable - earned, 0)
             )
-            count = spm_unit.sum(caretakers)
-            # Without entries on parents, the only adult is the caretaker. An
-            # adult who may be the other parent keeps the rule for two.
+            # A caretaker aged 18 or older counts even if still in school.
+            age = person("age_in_month", period)
+            older = spm_unit.sum(caretakers & (age >= p.age_threshold.minor_child))
+            count = where(older > 0, older, spm_unit.sum(caretakers))
+            # With no known caretaker, allow a lone minor parent but respect
+            # an adult's explicit exclusion from the caretaker role.
             adult = adults(person, period, parameters)
+            status = person("or_tanf_caretaker_relative_status", period)
+            excluded = adult & (status == status.possible_values.NOT_CARETAKER)
             second = adult & possible_second_parent(person, period, caretakers)
             one_caretaker = ((count == 1) & ~spm_unit.any(second)) | (
-                (count == 0) & (spm_unit.sum(adult) == 1)
+                (count == 0) & (spm_unit.sum(adult) <= 1) & ~spm_unit.any(excluded)
             )
             adjusted_income = adjusted_income - where(one_caretaker, counted_support, 0)
         calculated_benefit = max_(payment_standard - adjusted_income, 0)
