@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.marketplace_share_of_year_outside_family_medicaid import (
+    marketplace_medicaid_fraction,
+)
 
 
 def in_medicaid_coverage_gap(person, period, parameters):
@@ -146,8 +149,7 @@ class is_aca_marketplace_enrollee(Variable):
         # A Buy-In that leaves months of the year free bars the credit only
         # in its own months (26 U.S.C. 36B(b)(1) and (c)(2)(B)(i)), which
         # marketplace_share_of_year_outside_family_medicaid takes off.
-        buy_in_fraction = person("medicaid_part_year_buy_in_fraction", period)
-        part_year_buy_in = buy_in_fraction > 0
+        part_year_buy_in = person("medicaid_part_year_buy_in_fraction", period) > 0
         medicaid_does_not_bar = ny_non_magi | part_year_buy_in
         if medicaid_does_not_bar.any():
             inferred = ["is_aca_medicaid_mec_eligible"]
@@ -196,8 +198,9 @@ class is_aca_marketplace_enrollee(Variable):
             # Enrollees with different months share one yearly credit, so no
             # month can come off it. January's Buy-In status then decides for
             # the worker's whole year.
-            longest = person.tax_unit.max(where(enrolled, buy_in_fraction, 0))
-            shortest = person.tax_unit.min(where(enrolled, buy_in_fraction, 1))
+            fraction = marketplace_medicaid_fraction(person, period)
+            longest = person.tax_unit.max(where(enrolled, fraction, 0))
+            shortest = person.tax_unit.min(where(enrolled, fraction, 1))
             barred_by_january = part_year_buy_in & person(
                 "is_working_disabled_buy_in_for_medicaid_monthly", period.first_month
             )
