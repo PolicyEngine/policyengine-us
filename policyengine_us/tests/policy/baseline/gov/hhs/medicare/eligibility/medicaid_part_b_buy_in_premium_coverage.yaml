@@ -322,6 +322,7 @@
     ca_wdp_eligible: false
     receives_ssi:
       2026-01: true
+      2026-02: false
   output:
     medicaid_part_b_buy_in_premium_coverage: 202.9
     medicare_part_b_premium: 2231.9
