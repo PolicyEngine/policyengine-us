@@ -1219,8 +1219,11 @@
       2030: "48201"
   output:
     is_snap_abawd_exempt: false
-    meets_snap_abawd_work_requirements: false
-    snap: 0
+    is_subject_to_snap_abawd: true
+    # October is the first countable month (7 CFR 273.24(b)).
+    meets_snap_abawd_work_requirements: true
+    # FY2031 one-person maximum allotment.
+    snap: 336
 
 - name: Case 60, counterfactual without HR1 ends the homeless and former foster youth exceptions after the FRA sunset in 2031-01.
   period: 2031-01
@@ -1281,3 +1284,20 @@
       2031: "48201"
   output:
     is_snap_abawd_exempt: false
+
+- name: Case 64, counterfactual without HR1 ends SNAP for the veteran in 2031-01, after three countable months from the FRA sunset (see Case 59).
+  period: 2031-01
+  input:
+    gov.usda.snap.work_requirements.abawd.in_effect: false
+    age:
+      2031: 30
+    is_veteran:
+      2031: true
+    state_code:
+      2031: TX
+    county_fips:
+      2031: "48201"
+  output:
+    is_snap_abawd_exempt: false
+    meets_snap_abawd_work_requirements: false
+    snap: 0

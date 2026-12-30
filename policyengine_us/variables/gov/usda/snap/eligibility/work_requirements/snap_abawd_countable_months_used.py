@@ -16,9 +16,18 @@ class snap_abawd_countable_months_used(Variable):
         "months that are no longer in the 36-month period. The model adds "
         "the countable months of the year itself. The entry holds only for "
         "the year it is entered for. The default, -1, means not entered: "
-        "the model then assumes that all three months are used, except from "
-        "July 2023 through December 2023, when the count starts at zero "
-        "for everybody."
+        "the model then assumes that all three months are used, with three "
+        "exceptions. The count starts at zero for somebody whom the time "
+        "limit didn't cover in January, because of age, a child in the "
+        "household, an area waiver or an exception that P.L. 119-21 ended. "
+        "If an area waiver ended "
+        "in the last three months of the year before, only the months since "
+        "then count as used. From July 2023 through December 2023 the count "
+        "starts at zero for everybody. Two exemptions in January keep the "
+        "count of three. One from work registration, such as unemployment "
+        "pay, says nothing about the months before. And Alaska's exemption "
+        "window opened after the limit had covered most adults in Anchorage "
+        "from August to October 2025."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-24.pdf",
