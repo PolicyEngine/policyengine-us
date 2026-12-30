@@ -89,3 +89,61 @@
   output:
     # $40,000 x 10.56% = $4,224.
     offered_aca_disqualifying_esi: true
+
+- name: Family coverage at the projected 2028 limit bars the spouse.
+  period: 2028
+  input:
+    people:
+      worker:
+        age: 42
+        employment_income: 40_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 4_132
+      spouse:
+        age: 39
+        employment_income: 0
+        offered_esi: false
+        esi_family_coverage_eligible: true
+    tax_units:
+      joint:
+        members: [worker, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [worker, spouse]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    # Both shares are at or below $40,000 x 10.33% = $4,132.
+    offered_aca_disqualifying_esi: [true, true]
+
+- name: Family coverage one cent above the projected 2028 limit bars only the worker.
+  period: 2028
+  input:
+    people:
+      worker:
+        age: 42
+        employment_income: 40_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 4_132.01
+      spouse:
+        age: 39
+        employment_income: 0
+        offered_esi: false
+        esi_family_coverage_eligible: true
+    tax_units:
+      joint:
+        members: [worker, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [worker, spouse]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    # Only the $2,000 self-only share is within the $4,132 limit.
+    offered_aca_disqualifying_esi: [true, false]

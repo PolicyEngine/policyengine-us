@@ -186,18 +186,21 @@ TRUSTEES_2050_EXCESS = Fraction(1_043, 1_036) - 1
 TRUSTEES_2100_EXCESS = Fraction(1_041, 1_037) - 1
 
 
-def _synthetic_tree(initial_values, final_values, phi_values, gdp_values):
+def _synthetic_tree(
+    initial_values, final_values, phi_values, gdp_values, esi_values=None
+):
+    aca = {
+        "required_contribution_percentage": {
+            "initial": {"values": initial_values},
+            "final": {"values": final_values},
+        }
+    }
+    if esi_values is not None:
+        aca["esi_affordability_percentage"] = {"values": esi_values}
     return ParameterNode(
         "root",
         data={
-            "gov": {
-                "aca": {
-                    "required_contribution_percentage": {
-                        "initial": {"values": initial_values},
-                        "final": {"values": final_values},
-                    }
-                }
-            },
+            "gov": {"aca": aca},
             "calibration": {
                 "gov": {
                     "hhs": {
@@ -666,3 +669,52 @@ def test_contrib_aca_bracket_reforms_are_not_mutated(contrib_name):
     assert list(brackets("2035-01-01").thresholds) == list(
         brackets("2027-01-01").thresholds
     )
+
+
+def test_esi_affordability_published_rates_projections_and_hold():
+    esi = PARAMETERS.gov.aca.esi_affordability_percentage
+    path = PARAMETER_DIR / "gov/aca/esi_affordability_percentage.yaml"
+    for date, expected in yaml.safe_load(path.read_text())["values"].items():
+        assert esi(str(date)) == expected, date
+
+    # Section 36B(c)(2)(C)(iv) uses the table's indexing method on the
+    # separate 2027 rate published in Rev. Proc. 2026-26 section 3.02.
+    for year, ratio in _reference_ratios().items():
+        expected = _reference_round_half_up(Fraction("0.1022") * ratio)
+        assert esi(f"{year}-01-01") == expected, year
+
+    assert esi("2028-01-01") == 0.1033
+    assert esi("2029-01-01") == 0.1047
+    assert esi("2030-01-01") == 0.1056
+    assert esi("2035-01-01") == 0.1101
+    assert esi("2050-01-01") == 0.1239
+    assert esi("2100-01-01") == 0.1617
+    for year in (2101, 2150):
+        assert esi(f"{year}-01-01") == esi("2100-01-01")
+
+
+def test_esi_affordability_newly_published_rate_reanchors_later_years():
+    tree = _synthetic_tree(
+        initial_values={"2027-01-01": [0.0215]},
+        final_values={"2027-01-01": [0.1022]},
+        phi_values={"2026-01-01": 9_000, "2027-01-01": 10_000, "2028-01-01": 11_000},
+        gdp_values={"2026-01-01": 90_000, "2027-01-01": 100_000, "2028-01-01": 100_000},
+        esi_values={"2027-01-01": 0.1022, "2028-01-01": 0.1000},
+    )
+    extend_aca_required_contribution_percentage(tree, end_year=2029)
+    esi = tree.gov.aca.esi_affordability_percentage
+    assert esi("2028-01-01") == 0.1000
+    # With GDP flat, 0.1000 x 11,000 / 10,000 = 0.1100.
+    assert esi("2029-01-01") == 0.1100
+
+
+def test_esi_affordability_is_independent_of_credit_table_rates():
+    tree = _synthetic_tree(
+        initial_values={"2027-01-01": ARPA_INITIAL},
+        final_values={"2027-01-01": ARPA_FINAL},
+        phi_values={"2026-01-01": 9_222, "2027-01-01": 9_659},
+        gdp_values={"2026-01-01": 93_752, "2027-01-01": 97_171},
+        esi_values={"2027-01-01": 0.1022},
+    )
+    extend_aca_required_contribution_percentage(tree, end_year=2028)
+    assert tree.gov.aca.esi_affordability_percentage("2028-01-01") == 0.1033
