@@ -1,0 +1,1 @@
+The Arizona Families Tax Rebate also goes to families that had Arizona tax of at least $1 in 2020, or else in 2019, under the same filing status. The earlier year's incomes, ages and state must be entered. A couple with two children, $30,000 of wages in 2021 and $60,000 in 2020 gets $500 instead of $0.
