@@ -8,6 +8,7 @@ class ks_529_plan_subtraction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0117.html",
         "https://www.kansasstatetreasurer.ks.gov/learn_quest.html",
         "https://www.ksrevenue.gov/faqs-taxii.html",
     )
@@ -22,5 +23,19 @@ class ks_529_plan_subtraction(Variable):
             period,
             ["count_529_contribution_beneficiaries"],
         )
+        if period.start.year >= 2021:
+            # A blank count implies one beneficiary for the filers' payments.
+            # Exclude contributions made by dependents in that case.
+            members = tax_unit.members
+            dependent = members("is_tax_unit_dependent", period)
+            dependent_total = tax_unit.sum(
+                members("investment_in_529_plan_indv", period) * dependent
+            )
+            contributions = where(
+                beneficiaries > 0,
+                contributions,
+                max_(contributions - dependent_total, 0),
+            )
+            beneficiaries = max_(beneficiaries, 1)
         cap = p.cap[filing_status] * beneficiaries
         return min_(contributions, cap)

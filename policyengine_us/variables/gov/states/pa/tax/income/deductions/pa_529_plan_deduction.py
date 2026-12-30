@@ -25,6 +25,9 @@ class pa_529_plan_deduction_person(Variable):
         # A shared beneficiary may be counted once on either spouse or
         # a dependent. Prefer the contributor's own count when supplied.
         beneficiaries = where(count > 0, count, person.tax_unit.sum(count))
+        # A contribution has at least one beneficiary even if the count is blank.
+        if period.start.year >= 2021:
+            beneficiaries = max_(beneficiaries, 1)
         dependent = person("is_tax_unit_dependent", period)
         return min_(contributions, p.cap * beneficiaries) * ~dependent
 
@@ -44,9 +47,20 @@ class pa_529_plan_deduction(Variable):
     def formula(tax_unit, period, parameters):
         if has_input_for_period(tax_unit.simulation, "investment_in_529_plan", period):
             p = parameters(period).gov.states.pa.tax.income.deductions.plan_529
-            count = tax_unit.members("count_529_contribution_beneficiaries", period)
-            cap = p.cap * tax_unit.sum(count)
-            return min_(tax_unit("investment_in_529_plan", period), cap)
+            members = tax_unit.members
+            count = tax_unit.sum(
+                members("count_529_contribution_beneficiaries", period)
+            )
+            total = tax_unit("investment_in_529_plan", period)
+            if period.start.year >= 2021:
+                # With a blank count, exclude dependents' own contributions.
+                dependent = members("is_tax_unit_dependent", period)
+                dependent_total = tax_unit.sum(
+                    members("investment_in_529_plan_indv", period) * dependent
+                )
+                total = where(count > 0, total, max_(total - dependent_total, 0))
+                count = max_(count, 1)
+            return min_(total, p.cap * count)
 
         # The per-contributor cap applies even when line 9 cannot be split.
         return tax_unit_non_dep_add(tax_unit, period, ["pa_529_plan_deduction_person"])
