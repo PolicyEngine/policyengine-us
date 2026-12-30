@@ -1,0 +1,199 @@
+- name: California YCTC includes wages between the projected and printed limits
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_850, self_employment_income: -36_850}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    # Step 8: $36,850 - $36,850 = $0. Line 23a is below $36,852, so the full $1,229 applies.
+    ca_taxable_wages: [36_850.0000, 0.0000]
+    ca_eitc_earned_income: 0.0000
+    ca_yctc: 1_229.0000
+
+- name: California YCTC includes wages at the 2026 limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_852, self_employment_income: -36_852}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    # $36,852 - $36,852 = $0. Line 23a equals the ceiling, so the credit is $1,229.
+    ca_taxable_wages: [36_852.0000, 0.0000]
+    ca_eitc_earned_income: 0.0000
+    ca_yctc: 1_229.0000
+
+- name: California YCTC excludes wages one dollar above the 2026 limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_853, self_employment_income: -36_853}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    # $36,853 - $36,853 = $0, but line 23a exceeds $36,852 by $1, so the credit is $0.
+    ca_taxable_wages: [36_853.0000, 0.0000]
+    ca_eitc_earned_income: 0.0000
+    ca_yctc: 0.0000
+
+- name: California YCTC still includes wages just below the projection
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_843, self_employment_income: -36_843}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    # $36,843 - $36,843 = $0. Wages are $9 below $36,852, so the credit is $1,229.
+    ca_taxable_wages: [36_843.0000, 0.0000]
+    ca_eitc_earned_income: 0.0000
+    ca_yctc: 1_229.0000
+
+- name: California YCTC includes a net loss between the projected and printed limits
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 0, self_employment_income: -36_850}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    # Line 19 floors $0 - $36,850 at $0. The $36,850 loss on line 23b is within $36,852, giving $1,229.
+    ca_taxable_wages: [0.0000, 0.0000]
+    ca_eitc_earned_income: 0.0000
+    ca_yctc: 1_229.0000
+
+- name: California YCTC excludes a net loss one dollar above the 2026 limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 0, self_employment_income: -36_853}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    # Line 19 floors $0 - $36,853 at $0. The loss exceeds $36,852 by $1, giving $0.
+    ca_taxable_wages: [0.0000, 0.0000]
+    ca_eitc_earned_income: 0.0000
+    ca_yctc: 0.0000
+
+- name: California YCTC with offsetting income well below the limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_000, self_employment_income: -20_000}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    # $20,000 - $20,000 = $0. Both wages and net loss are below $36,852, giving $1,229.
+    ca_taxable_wages: [20_000.0000, 0.0000]
+    ca_eitc_earned_income: 0.0000
+    ca_yctc: 1_229.0000
+
+- name: California YCTC includes wages at the 2025 limit
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 35_640, self_employment_income: -35_640}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    # $35,640 - $35,640 = $0. Line 23a equals the 2025 ceiling, giving $1,189.
+    ca_taxable_wages: [35_640.0000, 0.0000]
+    ca_eitc_earned_income: 0.0000
+    ca_yctc: 1_189.0000
+
+- name: California YCTC excludes wages one dollar above the 2025 limit
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 35_641, self_employment_income: -35_641}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    # $35,641 - $35,641 = $0, but line 23a exceeds $35,640 by $1, giving $0.
+    ca_taxable_wages: [35_641.0000, 0.0000]
+    ca_eitc_earned_income: 0.0000
+    ca_yctc: 0.0000
+
+- name: California YCTC applies the wage limit independently to homes 1, 3 and 7
+  period: 2026
+  input:
+    people:
+      p1: {age: 35, employment_income: 36_850, self_employment_income: -36_850}
+      c1: {age: 4}
+      p3: {age: 35, employment_income: 36_853, self_employment_income: -36_853}
+      c3: {age: 4}
+      p7: {age: 35, employment_income: 20_000, self_employment_income: -20_000}
+      c7: {age: 4}
+    tax_units:
+      t1: {members: [p1, c1]}
+      t3: {members: [p3, c3]}
+      t7: {members: [p7, c7]}
+    spm_units:
+      s1: {members: [p1, c1]}
+      s3: {members: [p3, c3]}
+      s7: {members: [p7, c7]}
+    households:
+      h1: {members: [p1, c1], state_code: CA}
+      h3: {members: [p3, c3], state_code: CA}
+      h7: {members: [p7, c7], state_code: CA}
+  output:
+    # Each loss offsets wages. Only $36,853 exceeds $36,852, so only home 3 loses $1,229.
+    ca_taxable_wages: [36_850.0000, 0.0000, 36_853.0000, 0.0000, 20_000.0000, 0.0000]
+    ca_eitc_earned_income: [0.0000, 0.0000, 0.0000]
+    ca_yctc: [1_229.0000, 0.0000, 1_229.0000]
+
+- name: California YCTC applies the wage limit independently to homes 7, 3 and 1
+  period: 2026
+  input:
+    people:
+      p7: {age: 35, employment_income: 20_000, self_employment_income: -20_000}
+      c7: {age: 4}
+      p3: {age: 35, employment_income: 36_853, self_employment_income: -36_853}
+      c3: {age: 4}
+      p1: {age: 35, employment_income: 36_850, self_employment_income: -36_850}
+      c1: {age: 4}
+    tax_units:
+      t7: {members: [p7, c7]}
+      t3: {members: [p3, c3]}
+      t1: {members: [p1, c1]}
+    spm_units:
+      s7: {members: [p7, c7]}
+      s3: {members: [p3, c3]}
+      s1: {members: [p1, c1]}
+    households:
+      h7: {members: [p7, c7], state_code: CA}
+      h3: {members: [p3, c3], state_code: CA}
+      h1: {members: [p1, c1], state_code: CA}
+  output:
+    # All net to $0. $20,000 and $36,850 qualify for $1,229 each, while $36,853 exceeds $36,852.
+    ca_taxable_wages: [20_000.0000, 0.0000, 36_853.0000, 0.0000, 36_850.0000, 0.0000]
+    ca_eitc_earned_income: [0.0000, 0.0000, 0.0000]
+    ca_yctc: [1_229.0000, 0.0000, 1_229.0000]

@@ -1,0 +1,1 @@
+California's 2026 Young Child Tax Credit now uses the state booklet's $36,852 limit for net losses and wages instead of the projected $36,843.84. A qualifying parent of a four-year-old with $36,850 in wages and an equal business loss receives $1,229 instead of $0.
