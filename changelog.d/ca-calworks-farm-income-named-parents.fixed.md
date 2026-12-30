@@ -1,0 +1,1 @@
+CalWORKs also counts farm profit, a working partner's profit and farm rent for a parent whom every child at home names, whether the parents file one tax return or two and even when the children are far apart in age. In 2026, two unmarried Los Angeles parents with one child and $24,000 in farm profit receive $5,763 a year instead of $14,163.
