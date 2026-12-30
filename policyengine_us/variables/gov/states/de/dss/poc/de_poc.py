@@ -2,6 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    has_parent_ids,
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class de_poc(Variable):
@@ -53,16 +58,47 @@ def de_poc_amounts(spm_unit, period, parameters):
     cents = np.rint(max_(expenses.astype(np.float64), 0) * 100)
     total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
     total_cents = np.rint(total.astype(np.float64) * 100)
-    # A young parent may report the whole family's bill on themselves.
+    age = person("age_in_month", period)
+    hours = person("childcare_hours_per_day", year)
+    own_children = person("own_children_in_household", year)
+    missing = eligible & ~entered
+    attending = missing & (hours > 0)
     child = eligible | (
-        (person("age_in_month", period) < p.age_threshold.disabled_child)
+        (age < p.age_threshold.disabled_child)
         & ~person("is_tax_unit_head_or_spouse", year)
-        & (person("own_children_in_household", year) == 0)
+        & (own_children == 0)
     )
+    if full_rate:
+        dependent = person("is_tax_unit_dependent", year)
+        needs_care = person("is_disabled", year) | person(
+            "is_incapable_of_self_care", year
+        )
+        teen_in_care = (age < p.age_threshold.disabled_child) & (hours > 0)
+        child = child | (dependent & (needs_care | teen_in_care))
+
+        # A dependent parent may carry the bill for a child in care.
+        named = has_parent_ids(person, year)
+        linked = is_parent_of_child_in_spm_unit(person, year, attending & named)
+        unlinked = attending & ~named
+        youngest = person.spm_unit.min(where(unlinked, age, np.inf))
+        whole_bill = cents == spm_unit.project(total_cents)
+        presumed_parent = (age >= youngest + PARENT_AGE_GAP) & whole_bill
+        incomplete = (person("parent_1_id", year) == 0) | (
+            person("parent_2_id", year) == 0
+        )
+        reported_parent = (own_children > 0) & person.spm_unit.any(
+            attending & incomplete
+        )
+        family_bill = (
+            dependent
+            & ~eligible
+            & (age >= p.age_threshold.child)
+            & (hours == 0)
+            & (linked | reported_parent | presumed_parent)
+        )
+        child = child & ~family_bill
     assigned = spm_unit.sum(where(child & entered, cents, 0))
     balance = max_(total_cents - assigned, 0)
-    missing = eligible & ~entered
-    attending = missing & (person("childcare_hours_per_day", year) > 0)
     has_hours = spm_unit.any(attending)
     if full_rate:
         missing = where(spm_unit.project(has_hours), attending, missing)
