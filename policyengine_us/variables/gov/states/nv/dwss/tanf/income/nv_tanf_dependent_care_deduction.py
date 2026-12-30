@@ -43,7 +43,7 @@ class nv_tanf_dependent_care_deduction(Variable):
         out_of_pocket = childcare
         if childcare.any():
             out_of_pocket = nv_tanf_childcare_after_reimbursement(
-                spm_unit, period, childcare
+                spm_unit, period, childcare, reported
             )
         adult_care = max_(person("care_expenses", period), 0)
         # A-300 excludes reported SSI recipients even for a qualified bill.
@@ -80,14 +80,23 @@ class nv_tanf_dependent_care_deduction(Variable):
         return deduction
 
 
-def nv_tanf_childcare_after_reimbursement(spm_unit, period, childcare):
+def nv_tanf_childcare_after_reimbursement(spm_unit, period, childcare, reported):
     year = period.this_year
+    # A positive net cost shows how much of that bill was reimbursed. Zero can
+    # also mean care that doesn't qualify, so it shows nothing.
+    settled = reported > 0
     if nv_tanf_has_input(spm_unit, "child_care_subsidies", year):
         reimbursement = spm_unit("child_care_subsidies", period)
     elif nv_tanf_has_input(spm_unit, "nv_child_care_subsidies", year):
         reimbursement = spm_unit("nv_child_care_subsidies", period)
     else:
+        # The estimate covers CCDP-eligible children only, so a net cost
+        # frees none of it for the other bills.
         reimbursement = spm_unit("nv_ccdp", period)
+        settled = np.zeros_like(settled)
+    shown = spm_unit.sum(settled * max_(childcare - reported, 0))
+    reimbursement = max_(reimbursement - shown, 0)
+    childcare = where(settled, 0, childcare)
 
     # Pay CCDP-eligible bills first. Split each group's reimbursement
     # proportionally, including when all bills fall in the second group.

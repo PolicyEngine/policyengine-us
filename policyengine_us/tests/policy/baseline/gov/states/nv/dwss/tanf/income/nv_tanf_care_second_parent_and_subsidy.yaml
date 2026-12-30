@@ -372,3 +372,154 @@
   output:
     nv_tanf_dependent_care_deduction: [0.0000, 200.0000, 0.0000, 200.0000, 0.0000]
     nv_tanf: [176, 226, 26, 276, 76]
+
+# A-660.2 allows only unreimbursed costs. Each bill is 1800 / 12 = 150.
+# Grant = 386 - (4560 / 12 - 90 - deduction) = 96 + deduction.
+- name: Net bill - younger child reports half
+  period: 2026-04
+  input: &half
+    <<: *home
+    people: &bills
+      a: &wage {age: {2026: 35}, employment_income_before_lsr: {2026: 4560}}
+      b: &older_bill {age: {2026: 14}, pre_subsidy_childcare_expenses: {2026: 1800}}
+      c: &half_bill
+        <<: &young_bill {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 1800}}
+        nv_tanf_qualified_dependent_care_expenses: 75
+    spm_units: {unit: &general {members: [a, b, c], child_care_subsidies: {2026: 1800}}}
+  # 150 - 75 reimbursed leaves 75 for the other bill. 75 + 75 = 150, grant 246.
+  output: &net_total {nv_tanf_dependent_care_deduction: 150.0000, nv_tanf: 246}
+
+- name: Net bill - older child reports half
+  period: 2026-04
+  input:
+    <<: *half
+    people: {a: *wage, b: {<<: *older_bill, nv_tanf_qualified_dependent_care_expenses: 75}, c: *young_bill}
+  # 150 - 75 leaves 75 for the younger child. 75 + 75 = 150, grant 246.
+  output: *net_total
+
+- name: Net bill - younger child reports full cost
+  period: 2026-04
+  input:
+    <<: *half
+    people: {<<: *bills, c: {<<: *young_bill, nv_tanf_qualified_dependent_care_expenses: 150}}
+  # All 150 goes to the older child. 150 + 0 = 150, grant 246.
+  output: *net_total
+
+- name: Net bill - subsidy covers the remaining bill
+  period: 2026-04
+  input:
+    <<: *half
+    spm_units: {unit: {<<: *general, child_care_subsidies: {2026: 2700}}}
+  # 2700 / 12 - 75 = 150 left. 75 + 0 = 75, grant 171.
+  output: {nv_tanf_dependent_care_deduction: 75.0000, nv_tanf: 171}
+
+- name: Net bill - both children qualify for assistance
+  period: 2026-04
+  input: &exact
+    <<: *half
+    people: {<<: *bills, b: {<<: *older_bill, age: {2026: 10}}}
+    spm_units: {unit: {<<: *general, child_care_subsidies: {2026: 900}}}
+  # 900 / 12 - 75 = 0 left. 75 + 150 = 225, grant 321.
+  output: &full_other {nv_tanf_dependent_care_deduction: 225.0000, nv_tanf: 321}
+
+- name: Net bill - Nevada subsidy
+  period: 2026-04
+  input:
+    <<: *half
+    spm_units: {unit: {<<: *unit, nv_child_care_subsidies: {2026: 1800}}}
+  # 1800 / 12 - 75 = 75 left. 75 + 75 = 150, grant 246.
+  output: *net_total
+
+- name: Net bill - subsidy below reimbursement shown
+  period: 2026-04
+  input:
+    <<: *half
+    spm_units: {unit: {<<: *general, child_care_subsidies: {2026: 888}}}
+  # 888 / 12 = 74 leaves nothing. 75 + 150 = 225, grant 321.
+  output: *full_other
+
+- name: Net bill - subsidy matches reimbursement shown
+  period: 2026-04
+  input: {<<: *exact, people: *bills}
+  # 900 / 12 - 75 = 0. 75 + 150 = 225, grant 321.
+  output: *full_other
+
+- name: Net bill - subsidy exceeds reimbursement shown
+  period: 2026-04
+  input:
+    <<: *half
+    spm_units: {unit: {<<: *general, child_care_subsidies: {2026: 912}}}
+  # 912 / 12 - 75 = 1. 75 + 149 = 224, grant 320.
+  output: {nv_tanf_dependent_care_deduction: 224.0000, nv_tanf: 320}
+
+- name: Net bill - neither cost reported
+  period: 2026-04
+  input:
+    <<: *half
+    people: {<<: *bills, c: *young_bill}
+  # Younger bill paid first. 0 + 150 = 150, grant 246.
+  output: *net_total
+
+- name: Net bill - zero does not establish reimbursement
+  period: 2026-04
+  input:
+    <<: *half
+    people:
+      a: *wage
+      b: &zero_bill {<<: *older_bill, nv_tanf_qualified_dependent_care_expenses: 0}
+      c: *young_bill
+  # Younger bill fully covered, older cost zero. 0 + 0 = 0, grant 96.
+  output: {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 96}
+
+- name: Net bill - both costs reported
+  period: 2026-04
+  input:
+    <<: *half
+    people: {<<: *bills, b: {<<: *older_bill, nv_tanf_qualified_dependent_care_expenses: 75}}
+  # Verified costs total 75 + 75 = 150, grant 246.
+  output: *net_total
+
+- name: Net bill - estimated subsidy
+  period: 2026-04
+  input:
+    <<: *half
+    spm_units: {unit: {members: [a, b, c]}}
+  # Estimate cannot pay the older bill. 75 + 150 = 225, grant 321.
+  output: *full_other
+
+- name: Net bill - one cent establishes reimbursement
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    <<: *half
+    people: {a: *wage, b: {<<: *older_bill, nv_tanf_qualified_dependent_care_expenses: 0.01}, c: *young_bill}
+  # 150 - 149.99 leaves 0.01 for the younger bill. 0.01 + 149.99 = 150.
+  output: {nv_tanf_dependent_care_deduction: 150.0000}
+
+- name: Net bill - separate subsidies with positive and zero costs
+  period: 2026-04
+  input: &two_bills
+    people: {a: *wage, b: *older_bill, c: *half_bill, d: *wage, e: *zero_bill, f: *young_bill}
+    tax_units:
+      first: {members: &abc [a, b, c]}
+      second: {members: &def [d, e, f]}
+    households:
+      first: {members: *abc, state_code: {2026: NV}}
+      second: {members: *def, state_code: {2026: NV}}
+    spm_units:
+      first: *general
+      second: &second_bill {<<: *general, members: *def}
+  # 75 + 75 = 150 and 0 + 0 = 0. Add 96 to each for grants of 246 and 96.
+  output:
+    nv_tanf_dependent_care_deduction: [150.0000, 0.0000]
+    nv_tanf: [246, 96]
+
+- name: Net bill - reverse the two subsidy units
+  period: 2026-04
+  input:
+    <<: *two_bills
+    spm_units: {second: *second_bill, first: *general}
+  # 0 + 0 = 0 and 75 + 75 = 150. Add 96 for grants of 96 and 246.
+  output:
+    nv_tanf_dependent_care_deduction: [0.0000, 150.0000]
+    nv_tanf: [96, 246]
