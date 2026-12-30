@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     income_is_in_case,
 )
+from policyengine_us.variables.gov.states.me.dhhs.tanf.income.earned.me_tanf_gross_earned_income import (
+    is_clear_member,
+)
 
 
 class me_tanf_farm_rent_and_disability_pay(Variable):
@@ -22,4 +25,5 @@ class me_tanf_farm_rent_and_disability_pay(Variable):
         amount = rent + max_(person("disability_benefits", period), 0)
         if not np.any(amount > 0):
             return amount
-        return where(income_is_in_case(person, period), amount, 0)
+        in_case = income_is_in_case(person, period) & is_clear_member(person, period)
+        return where(in_case, amount, 0)

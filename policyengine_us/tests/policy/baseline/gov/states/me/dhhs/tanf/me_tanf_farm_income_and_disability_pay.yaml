@@ -432,3 +432,192 @@
       first: {members: [parent, older, younger], state_code: TX}
   # Maine pays zero outside Maine. Texas pays 9 * 382 + 3 * 388.
   output: {me_tanf: 0, tanf: 4_602}
+
+- name: Maine keeps a 19-year-old student's farm rent outside the case
+  period: 2026
+  input: &student_home
+    <<: *home
+    people: &student_family
+      parent: {age: 46}
+      older: {age: 19, is_full_time_student: true, farm_rent_income: 7_800}
+      younger: {age: 10}
+    marital_units: &separate
+      adult: {members: [parent]}
+      student: {members: [older]}
+      child: {members: [younger]}
+  # Leave the three-person cap unchanged at 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine keeps a 19-year-old student's disability pay outside the case
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      older: {age: 19, is_full_time_student: true, disability_benefits: 7_800}
+  # The adult student's disability pay does not reduce the full grant.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine keeps a 19-year-old student's large farm profit outside the case
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      older: {age: 19, is_full_time_student: true, farm_operations_income: 24_000}
+  # The adult student's profit does not reduce the full grant.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine keeps a 19-year-old student's smaller farm profit outside the case
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      older: {age: 19, is_full_time_student: true, farm_operations_income: 7_800}
+  # The same exclusion applies even when counting profit would leave a grant.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine preserves the grant when a grown child could be a spouse
+  period: 2026
+  input: &grown_home
+    <<: *home
+    people: &grown_family
+      parent: {age: 45}
+      older: &grown {age: 23, farm_rent_income: 24_000}
+      younger: {age: 8}
+  # A 22-year gap makes the inferred relationship uncertain.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine preserves the grant for a grown dependent who could be a parent
+  period: 2026
+  input:
+    <<: *grown_home
+    people:
+      <<: *grown_family
+      older: {<<: *grown, is_tax_unit_dependent: true}
+  # The dependent is 15 years older than the youngest child.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine counts the parent's farm rent beside an adult student
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      parent: {age: 46, farm_rent_income: 6_000}
+      older: {age: 19, is_full_time_student: true}
+  # Count 500 per month for the head, leaving 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702.0000}
+
+- name: Maine preserves the grant at a twelve-year spouse gap
+  period: 2026
+  input: &couple
+    <<: *home
+    people: &couple_family
+      parent: {age: 46}
+      older: &spouse {age: 34, farm_rent_income: 6_000}
+      younger: {age: 10}
+  # At exactly twelve years the spouse could be a grown child.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine counts spouse rent at an eleven-and-a-half-year gap
+  period: 2026
+  input:
+    <<: *couple
+    people: {<<: *couple_family, older: {<<: *spouse, age: 34.5}}
+  # The gap is below twelve, leaving 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702.0000}
+
+- name: Maine counts spouse rent at an eleven-year gap
+  period: 2026
+  input:
+    <<: *couple
+    people: {<<: *couple_family, older: {<<: *spouse, age: 35}}
+  # Count 500 a month, leaving 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702.0000}
+
+- name: Maine preserves the head's grant at a twelve-year spouse gap
+  period: 2026
+  input:
+    <<: *couple
+    people: &farming_couple
+      <<: *couple_family
+      parent: {age: 46, farm_operations_income: 12_000}
+      older: {age: 34}
+  # The uncertainty applies to the whole home, including the head.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine counts the head's profit at an eleven-year spouse gap
+  period: 2026
+  input:
+    <<: *couple
+    people: {<<: *farming_couple, older: {age: 35}}
+  # (1,000 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350.0000}
+
+- name: Maine counts farm rent at age seventeen
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *student_family, older: {age: 17, farm_rent_income: 6_000}}
+  # A minor's 500 per month leaves 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702.0000}
+
+- name: Maine preserves the grant at age eighteen
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *student_family, older: {age: 18, farm_rent_income: 6_000}}
+  # The older child is no longer a minor and holds neither filing role.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine student with rent followed by a parent with rent
+  period: 2026
+  input:
+    people:
+      <<: *student_family
+      farmer: {age: 35, farm_rent_income: 6_000}
+      a: {age: 8}
+      b: {age: 5}
+    marital_units:
+      <<: *separate
+      farmer_unit: {members: [farmer]}
+      a_unit: {members: [a]}
+      b_unit: {members: [b]}
+    tax_units: &student_first
+      first: {members: [parent, older, younger]}
+      second: {members: [farmer, a, b]}
+    spm_units: *student_first
+    households:
+      first: {members: [parent, older, younger], state_code: ME}
+      second: {members: [farmer, a, b], state_code: ME}
+  # Only the second home counts 500 per month.
+  output: {me_tanf: [11_082.0000, 6_702.0000]}
+
+- name: Maine parent with rent followed by a student with rent
+  period: 2026
+  input:
+    people:
+      farmer: {age: 35, farm_rent_income: 6_000}
+      a: {age: 8}
+      b: {age: 5}
+      parent: {age: 46}
+      older: {age: 19, is_full_time_student: true, farm_rent_income: 7_800}
+      younger: {age: 10}
+    marital_units:
+      farmer_unit: {members: [farmer]}
+      a_unit: {members: [a]}
+      b_unit: {members: [b]}
+      adult: {members: [parent]}
+      student: {members: [older]}
+      child: {members: [younger]}
+    tax_units: &student_last
+      first: {members: [farmer, a, b]}
+      second: {members: [parent, older, younger]}
+    spm_units: *student_last
+    households:
+      first: {members: [farmer, a, b], state_code: ME}
+      second: {members: [parent, older, younger], state_code: ME}
+  # Reversing the homes still counts only the parent's 500 per month.
+  output: {me_tanf: [6_702.0000, 11_082.0000]}
