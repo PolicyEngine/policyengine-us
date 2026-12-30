@@ -1,0 +1,1 @@
+Pennsylvania cash assistance now counts a parent's farm profit as earned income. A farm loss leaves other earnings and the grant unchanged. In Philadelphia in 2026, a parent with two children and $48,000 in farm profit receives $0 instead of $4,836 a year.
