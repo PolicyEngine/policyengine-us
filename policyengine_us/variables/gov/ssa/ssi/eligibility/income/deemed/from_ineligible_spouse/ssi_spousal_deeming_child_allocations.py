@@ -56,12 +56,13 @@ class ssi_spousal_deeming_child_allocations(Variable):
         )
 
 
-def ssi_spousal_child_allocation_total(person, period, allocation):
+def ssi_spousal_child_allocation_total(person, period, allocation, include_siblings=True):
     """Sum the children's monthly allocations from an ineligible spouse's income.
 
     Callers can supply allocations after applying their program's child
     definition, as for ssi_parental_child_allocation_total, while keeping the
-    same relationship scope.
+    same relationship scope. A state whose rule names only the couple's
+    children passes include_siblings=False.
     """
     # In 416.1160(d), SSA defines an ineligible child as a co-resident
     # child, not eligible for SSI, of you, of your spouse, or 'of your
@@ -114,7 +115,7 @@ def ssi_spousal_child_allocation_total(person, period, allocation):
                 )
         # Only a person with a co-resident spouse has income deemed, so
         # only that person's total takes their siblings.
-        sibling = has_spouse & (shares_parent | names_parent_spouse)
+        sibling = include_siblings & has_spouse & (shares_parent | names_parent_spouse)
         presumed = may_presume & (
             (tax_unit[safe] == tax_unit) | (tax_unit[safe] == spouse_tax_unit)
         )

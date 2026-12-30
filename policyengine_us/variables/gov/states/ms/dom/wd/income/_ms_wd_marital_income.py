@@ -16,9 +16,9 @@ def ms_wd_marital_income(person, period):
     - For "a WD eligible with an ineligible spouse", "allocations to
       ineligible children rules apply" (400.06, page 33). Each ineligible
       child's allocation comes off the ineligible spouse's income
-      (400.12.02, Step 1, page 52). The amount is the model's SSI
-      allocation, which is what the eligible spouse's
-      ssi_spousal_deeming_child_allocations holds.
+      (400.12.02, Step 1, page 52). For an adult applicant, the SSI
+      allocation amount applies only to children of the worker or
+      the spouse (400.11, pages 48 and 49).
 
     Both come off that spouse's unearned income first and the rest off
     earned income (page 52; POMS SI 01320.145 C.3 for the support).
@@ -40,7 +40,7 @@ def ms_wd_marital_income(person, period):
     allocation = person.marital_unit.sum(
         where(
             can_join_couple,
-            person("ssi_spousal_deeming_child_allocations", period),
+            person("ms_wd_ineligible_child_allocations", period),
             0,
         )
     )
