@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.pa.tax.income.deductions.pa_tax_deductions import (
+    annual_amount,
+    schedule_o,
+)
 
 
 class pa_tax_forgiveness_eligible_share(Variable):
@@ -53,19 +57,34 @@ class pa_tax_forgiveness_eligible_share(Variable):
         own = own * filer
         # Attribute the remaining tax only when the individual deductions
         # explain all of line 10. Keep the existing share for pooled amounts.
+        eligible_only = False
         if not has_input_for_period(tax_unit.simulation, "pa_tax_deductions", period):
-            income = person("pa_separate_taxable_income", period)
-            payments = person("pa_529_plan_deduction_person", period)
-            allowed = min_(income, payments) * filer
-            attributed = tax_unit.sum(allowed)
-            separate = tax_unit("pa_separate_incomes_available", period)
-            deductions = tax_unit("pa_tax_deductions", period)
-            known = (
-                separate
-                & (deductions > 0)
-                & np.isclose(attributed, deductions, rtol=1e-6, atol=0.005)
+            schedule = schedule_o(tax_unit, period)
+            deductions = annual_amount(tax_unit("pa_tax_deductions", period))
+            explained = (deductions > 0) & (
+                np.round(tax_unit.sum(schedule.allowed * filer), 2) == deductions
             )
-            own = where(tax_unit.project(known), income * filer - allowed, own)
+            known = schedule.separate & explained
+            own = where(
+                tax_unit.project(known),
+                (schedule.limit - schedule.allowed) * filer,
+                own,
+            )
+            # Even without an exact split, a spouse who covers their entire
+            # possible line 9 cannot owe any of the remaining tax.
+            status = tax_unit("filing_status", period)
+            exhausted = tax_unit.any(
+                filer & ~eligible & (schedule.allowed >= schedule.limit)
+            )
+            eligible_only = (
+                (status == status.possible_values.JOINT)
+                & ~schedule.separate
+                & schedule.reliable
+                & explained
+                & exhausted
+                & tax_unit.any(filer & eligible)
+                & (tax_unit("pa_total_taxable_income", period) > deductions)
+            )
         total = tax_unit.sum(own)
         eligible_income = tax_unit.sum(own * eligible)
         # With no taxable income there is no tax; split evenly.
@@ -79,4 +98,4 @@ class pa_tax_forgiveness_eligible_share(Variable):
         # Section 301(c.2) excludes any filer who can be claimed elsewhere.
         claimable = person("claimable_as_dependent_on_another_return", period)
         filer_is_claimable = tax_unit.any(filer & claimable)
-        return where(filer_is_claimable, share, 1)
+        return where(~filer_is_claimable | eligible_only, 1, share)

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     eitc_filing_requirement_met,
     eitc_filing_status_eligible,
@@ -39,7 +40,7 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         age_spouse = tax_unit("age_spouse", period)
         filer_meets_min_age = (age_head >= p.min_age) | (age_spouse >= p.min_age)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        has_tin = person("has_tin", period)
+        has_tin = has_taxpayer_number(person, period)
         filers_have_tin = tax_unit.sum(is_head_or_spouse & ~has_tin) == 0
         # ESSB 6346 Sec. 901(2)(a)(ii)(D) relaxes the age test. Without a
         # qualifying child with a TIN, neither filer can be another taxpayer's

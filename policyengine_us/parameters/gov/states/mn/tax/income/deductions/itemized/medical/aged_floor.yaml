@@ -1,0 +1,20 @@
+description: Minnesota limits the medical expense deduction of filers aged 65 or older to expenses exceeding this fraction of adjusted gross income.
+values:
+  2013-01-01: 0.075
+  # From 2018 the floor is the same at every age.
+  2018-01-01: 0.1
+metadata:
+  unit: /1
+  period: year
+  label: Minnesota medical expense deduction floor for filers aged 65 or older
+  reference:
+    - title: 26 U.S.C. 213(a) and (f), 2016 edition
+      href: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partVII-sec213.htm
+    - title: 26 U.S.C. 213(f)(2), 2018 edition, tax year 2017
+      href: https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleA-chap1-subchapB-partVII-sec213.htm
+    - title: Minnesota Statutes 290.993, paragraph (a), clause (2), tax year 2018
+      href: https://www.revisor.mn.gov/statutes/2019/cite/290.993
+    - title: 2018 Minnesota Schedule M1SA, line 3
+      href: https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=1
+    - title: Minnesota Statutes 290.0122, subdivision 6
+      href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.6

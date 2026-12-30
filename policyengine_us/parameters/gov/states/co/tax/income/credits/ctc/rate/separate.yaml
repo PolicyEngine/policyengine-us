@@ -23,7 +23,7 @@ metadata:
       # Colorado introduced the child tax credit in 2022.
 brackets:
   - threshold:
-      2022-01-01: 0
+      2022-01-01: -.inf
     amount:
       2022-01-01: 0.6
   - threshold:

@@ -2,6 +2,65 @@
 # Tests resource limit of $10,000
 # Source: 22 M.R.S. Section 3762; P.L. 2023 Ch. 366
 
+- name: Maine counts nonexempt real estate toward the asset limit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        is_tax_unit_head_or_spouse: true
+      child:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      cash_owner:
+        age: 30
+      cash_and_land_owner:
+        age: 30
+    spm_units:
+      # The entries for these families say that the real estate counts. The amount for
+      # the household alone doesn't, because it can be rented out or for sale.
+      family:
+        members: [parent, child]
+        me_tanf_countable_real_estate_equity: {2023: 11_000, 2026: 11_000}
+      cash_only:
+        members: [cash_owner]
+        spm_unit_cash_assets: {2026: 10_000}
+      cash_and_land:
+        members: [cash_and_land_owner]
+        spm_unit_cash_assets: {2026: 9_750}
+        me_tanf_countable_real_estate_equity: {2026: 250.01}
+    households:
+      family:
+        members: [parent, child]
+        state_code: {2023: ME, 2026: ME}
+        household_other_real_estate_equity: {2023: 11_000, 2026: 11_000}
+      cash_only:
+        members: [cash_owner]
+        state_code: {2026: ME}
+        household_other_real_estate_equity: {2026: 0}
+      cash_and_land:
+        members: [cash_and_land_owner]
+        state_code: {2026: ME}
+        household_other_real_estate_equity: {2026: 250.01}
+  output:
+    spm_units:
+      family:
+        me_tanf_resources_eligible:
+          2023-10: false # $0 + $11,000 exceeds the $2,000 limit.
+          2023-11: false # $0 + $11,000 exceeds the $10,000 limit.
+          2026-01: false # $0 + $11,000 exceeds the $10,000 limit.
+        # The resource test makes the family ineligible for the January grant.
+        me_tanf_eligible: false
+        me_tanf: 0
+      cash_only:
+        # $10,000 + $0 is exactly at the limit.
+        me_tanf_resources_eligible: true
+      cash_and_land:
+        # $9,750 + $250.01 = $10,000.01, one cent above the limit.
+        me_tanf_resources_eligible: false
+
 - name: Case 1, resources exactly at limit.
   period: 2025-01
   input:
@@ -27,3 +86,167 @@
     spm_unit_cash_assets: 0
   output:
     me_tanf_resources_eligible: true
+
+- name: An unrelated roommate owns all the real estate.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 8}
+      roommate: {age: 35}
+      sole_resident: {age: 35}
+    spm_units:
+      applicant: {members: [parent, child]}
+      other:
+        members: [roommate]
+        me_tanf_countable_real_estate_equity: 11_000
+      single_unit: {members: [sole_resident]}
+    households:
+      shared:
+        members: [parent, child, roommate]
+        state_code: ME
+        household_other_real_estate_equity: 11_000
+      single_unit:
+        members: [sole_resident]
+        state_code: ME
+        household_other_real_estate_equity: 11_000
+  output:
+    # The applicant has $0, and the roommate has $11,000 > $10,000. For the sole resident,
+    # only the household's amount is entered. It doesn't say whether the property counts,
+    # so none does.
+    me_tanf_resources_eligible: [true, false, true]
+
+- name: Underwater property adds zero to countable cash.
+  period: 2026-01
+  input:
+    state_code: ME
+    spm_unit_cash_assets: 10_001
+    # Entered for the family, because the household's amount alone doesn't count.
+    me_tanf_countable_real_estate_equity: -1_000
+  output:
+    # $10,001 + max(-$1,000, $0) = $10,001 > $10,000.
+    me_tanf_resources_eligible: false
+
+- name: Cash and nonexempt land exceed the earlier cap by one cent.
+  period: 2023-10
+  input:
+    state_code: {2023: ME}
+    spm_unit_cash_assets: {2023: 1_900}
+    # Entered for the family, because the household's amount alone doesn't count.
+    me_tanf_countable_real_estate_equity: {2023: 100.01}
+  output:
+    # $1,900 + $100.01 = $2,000.01 > $2,000.
+    me_tanf_resources_eligible: false
+
+- name: The limit to the cent with real estate that is entered as countable.
+  period: 2026-01
+  input:
+    people:
+      below: {age: 30}
+      at_limit: {age: 30}
+      above: {age: 30}
+      with_cash: {age: 30}
+      with_cash_above: {age: 30}
+    spm_units:
+      below: {members: [below], me_tanf_countable_real_estate_equity: 9_999.99}
+      at_limit: {members: [at_limit], me_tanf_countable_real_estate_equity: 10_000}
+      above: {members: [above], me_tanf_countable_real_estate_equity: 10_000.01}
+      with_cash:
+        members: [with_cash]
+        spm_unit_cash_assets: 9_750
+        me_tanf_countable_real_estate_equity: 250
+      with_cash_above:
+        members: [with_cash_above]
+        spm_unit_cash_assets: 9_750
+        me_tanf_countable_real_estate_equity: 250.01
+    households:
+      below: {members: [below], state_code: ME}
+      at_limit: {members: [at_limit], state_code: ME}
+      above: {members: [above], state_code: ME}
+      with_cash: {members: [with_cash], state_code: ME}
+      with_cash_above: {members: [with_cash_above], state_code: ME}
+  output:
+    # $9,999.99, $10,000 and $9,750 + $250 are within the limit of $10,000.
+    # $10,000.01 and $9,750 + $250.01 are one cent above it.
+    me_tanf_resources_eligible: [true, true, false, true, false]
+
+- name: Real estate counts only if an entry says that it does.
+  period: 2026
+  input:
+    people:
+      parent_lot: {age: 30}
+      child_lot: {age: 8}
+      parent_not_said: {age: 30}
+      child_not_said: {age: 8}
+      parent_rented: {age: 30, rental_income: 3_000}
+      child_rented: {age: 8}
+      parent_zero: {age: 30}
+      child_zero: {age: 8}
+      parent_blank: {age: 30}
+      child_blank: {age: 8}
+    spm_units:
+      idle_lot:
+        members: [parent_lot, child_lot]
+        me_tanf_countable_real_estate_equity: 11_000
+      not_said: {members: [parent_not_said, child_not_said]}
+      rented: {members: [parent_rented, child_rented]}
+      zero:
+        members: [parent_zero, child_zero]
+        me_tanf_countable_real_estate_equity: 0
+      blank:
+        members: [parent_blank, child_blank]
+        me_tanf_countable_real_estate_equity: -1
+    households:
+      idle_lot:
+        members: [parent_lot, child_lot]
+        state_code: ME
+        household_other_real_estate_equity: 11_000
+      not_said:
+        members: [parent_not_said, child_not_said]
+        state_code: ME
+        household_other_real_estate_equity: 11_000
+      rented:
+        members: [parent_rented, child_rented]
+        state_code: ME
+        household_other_real_estate_equity: 11_000
+      zero:
+        members: [parent_zero, child_zero]
+        state_code: ME
+        household_other_real_estate_equity: 11_000
+      blank:
+        members: [parent_blank, child_blank]
+        state_code: ME
+        household_other_real_estate_equity: 11_000
+  output:
+    # The lot is entered as countable, and $11,000 > $10,000. The others keep the grant:
+    # nothing says that their property counts, or the entry is 0 or the blank of -1.
+    # Two people: 9 * $686 + 3 * $705 = $8,289.
+    # With $250 a month of rent: 9 * ($786 - $250) + 3 * ($805 - $250) = $6,489.
+    me_tanf: [0, 8_289, 6_489, 8_289, 8_289]
+
+- name: A family with a rented house keeps the grant without an entry for it.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, rental_income: 3_000}
+      child: {age: 8}
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+        household_other_real_estate_equity: 11_000
+  output:
+    # 9 * ($786 - $250) + 3 * ($805 - $250) = $6,489, alone as beside other homes.
+    me_tanf: 6_489
+
+- name: A retroactive workers' compensation payment is an asset in its receipt month.
+  period: 2026-01
+  input:
+    state_code: ME
+    spm_unit_cash_assets: 7_000
+    workers_compensation: 3_600
+    me_tanf_workers_compensation_lump_sum: {2026-01: 3_600}
+  output:
+    # January: $7,000 + $3,600 = $10,600, above the $10,000 limit.
+    # February has no new payment and the supplied asset balance is $7,000.
+    me_tanf_resources_eligible: {2026-01: false, 2026-02: true}

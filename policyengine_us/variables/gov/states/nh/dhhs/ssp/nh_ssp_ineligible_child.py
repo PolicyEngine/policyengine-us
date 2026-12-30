@@ -21,10 +21,11 @@ class nh_ssp_ineligible_child(Variable):
         "college student gets no allocation."
     )
 
-    def formula(person, period, parameters):
+    # The sibling age limits first have values on April 4, 2012.
+    def formula_2012_05_01(person, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.ssp.ineligible_child
         year = period.this_year
-        age = person("age", year)
+        age = person("age_in_month", period)
         # He-W 652.03(h)(1): a sibling "under the age of 20 if a full-time
         # student in a secondary school", including equivalent vocational or
         # technical training. is_in_secondary_school covers that training.
@@ -34,4 +35,4 @@ class nh_ssp_ineligible_child(Variable):
             & (age < p.secondary_student_age_limit)
         )
         in_scope = (age < p.age_limit) | secondary_student
-        return in_scope & ~_ssi_is_married(person, year) & ~nh_anb_child(person, year)
+        return in_scope & ~_ssi_is_married(person, year) & ~nh_anb_child(person, period)

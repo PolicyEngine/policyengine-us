@@ -1,0 +1,260 @@
+# A family's own entries decide, also beside a family that enters other months.
+- name: A wage entered for January and July beside one entered for November
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      own_parent:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+      own_child: &child_november
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: {2026: 129}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+      other_parent:
+        age: {2026: 30}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_applicable_minimum_wage: {2026-11: 15.55}
+      other_child: *child_november
+    tax_units:
+      own: {members: [own_parent, own_child]}
+      other: {members: [other_parent, other_child]}
+    spm_units:
+      own: {members: [own_parent, own_child]}
+      other: {members: [other_parent, other_child]}
+    households:
+      own: {members: [own_parent, own_child], state_code: {2026: OR}}
+      other: {members: [other_parent, other_child], state_code: {2026: OR}}
+  output:
+    # $7,464 / 12 = $622. $622 / $15.05 x 1.25 = 51.66 hours through June, and
+    # $622 / $15.55 x 1.25 = 50 from July. The other family is billed for 129.
+    or_erdc_payable_hours:
+      2026-01: [0, 51.66, 0, 129]
+      2026-03: [0, 51.66, 0, 129]
+      2026-06: [0, 51.66, 0, 129]
+      2026-07: [0, 50, 0, 129]
+      2026-11: [0, 50, 0, 129]
+      2026-12: [0, 50, 0, 129]
+
+- name: A wage entered for January and July beside one entered for each month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      own_parent:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+      own_child: &child_monthly
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: {2026: 129}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+      other_parent:
+        age: {2026: 30}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-02: 15.05, 2026-03: 15.05, 2026-04: 15.05, 2026-05: 15.05, 2026-06: 15.05, 2026-07: 15.55, 2026-08: 15.55, 2026-09: 15.55, 2026-10: 15.55, 2026-11: 15.55, 2026-12: 15.55}
+      other_child: *child_monthly
+    tax_units:
+      own: {members: [own_parent, own_child]}
+      other: {members: [other_parent, other_child]}
+    spm_units:
+      own: {members: [own_parent, own_child]}
+      other: {members: [other_parent, other_child]}
+    households:
+      own: {members: [own_parent, own_child], state_code: {2026: OR}}
+      other: {members: [other_parent, other_child], state_code: {2026: OR}}
+  output:
+    # $7,464 / 12 = $622. $622 / $15.05 x 1.25 = 51.66 hours through June, and
+    # $622 / $15.55 x 1.25 = 50 from July. The other family is billed for 129.
+    or_erdc_payable_hours:
+      2026-01: [0, 51.66, 0, 129]
+      2026-03: [0, 51.66, 0, 129]
+      2026-06: [0, 51.66, 0, 129]
+      2026-07: [0, 50, 0, 129]
+      2026-11: [0, 50, 0, 129]
+      2026-12: [0, 50, 0, 129]
+
+- name: A wage entered for January and July, alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: {2026: 129}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_payable_hours:
+      2026-03: [0, 51.66]
+      2026-06: [0, 51.66]
+      2026-07: [0, 50]
+      2026-12: [0, 50]
+
+- name: Approval and role entered for one month hold for that month
+  period: 2026
+  input:
+    people:
+      january:
+        age: {2026: 4}
+        or_erdc_part_time_billing_approved: {2026-01: true}
+        or_erdc_provider_is_primary: {2026-01: false}
+      all_year:
+        age: {2026: 4}
+        or_erdc_part_time_billing_approved: {2026: true}
+        or_erdc_provider_is_primary: {2026: false}
+      blank: {age: {2026: 4}}
+    households:
+      first: {members: [january], state_code: {2026: OR}}
+      second: {members: [all_year], state_code: {2026: OR}}
+      third: {members: [blank], state_code: {2026: OR}}
+  output:
+    or_erdc_part_time_billing_approved:
+      2026-01: [true, true, false]
+      2026-02: [false, true, false]
+      2026-12: [false, true, false]
+    or_erdc_provider_is_primary:
+      2026-01: [false, false, true]
+      2026-02: [true, false, true]
+      2026-12: [true, false, true]
+
+- name: The November payment after approval for January alone
+  period: 2026-11
+  input:
+    people:
+      child:
+        age: {2026: 4}
+        or_erdc_eligible_child: true
+        or_erdc_filing_group_member: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_monthly_care_hours: 108
+        or_erdc_monthly_billed_hours: 135
+        or_erdc_monthly_billed_charge: 1_500
+        or_erdc_part_time_billing_approved: {2026-01: true}
+    spm_units:
+      family: {members: [child], or_erdc_eligible: true, or_erdc_copay: 10}
+    households: {home: {members: [child], state_code: {2026: OR}}}
+  output:
+    # 135 hours x $11 = $1,485. $1,485 - $10 = $1,475. With the approval for
+    # November it would be $1,172 - $10 = $1,162.
+    or_erdc: 1_475
+
+# 12 x $622 / $15.05 x 1.25 x $11 = $6,819.27. With July at $15.55,
+# 6 months each give $6,589.63 + $120 = $6,709.63. Without a wage, 12 x 129 x $11.
+- name: December wage alone carries into the following year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      prior_worker: &example_prior_worker_1
+        age: {2026: 35}
+        employment_income: {2026: 7464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2025-12: 15.05}
+      prior_child: &example_prior_child_2
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 18000}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 129}
+    tax_units:
+      prior: {members: [prior_worker, prior_child]}
+    marital_units:
+      prior_worker: {members: [prior_worker]}
+      prior_child: {members: [prior_child]}
+    spm_units:
+      prior: {members: [prior_worker, prior_child]}
+    households:
+      prior: {members: [prior_worker, prior_child], state_code: {2026: OR}}
+  output:
+    or_erdc: 6819.27
+
+# 12 x $622 / $15.05 x 1.25 x $11 = $6,819.27. With July at $15.55,
+# 6 months each give $6,589.63 + $120 = $6,709.63. Without a wage, 12 x 129 x $11.
+- name: December carry survives another family entering February and yearly defaults
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      prior_worker: *example_prior_worker_1
+      prior_child: *example_prior_child_2
+      raise_worker:
+        age: {2026: 35}
+        employment_income: {2026: 7464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2025-12: 15.05, 2026-07: 15.55}
+      raise_child: *example_prior_child_2
+      blank_worker: &example_blank_worker_4
+        age: {2026: 35}
+        employment_income: {2026: 7464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      blank_child: *example_prior_child_2
+      zero_worker:
+        age: {2026: 35}
+        employment_income: {2026: 7464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2026: 0}
+      zero_child: *example_prior_child_2
+      annual_worker:
+        age: {2026: 35}
+        employment_income: {2026: 7464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2026: 15.05}
+      annual_child: *example_prior_child_2
+      feb_worker:
+        age: {2026: 35}
+        employment_income: {2026: 19890}
+        weekly_hours_worked_before_lsr: {2026: 25}
+        or_erdc_applicable_minimum_wage: {2026-02: 15.05}
+      feb_child: *example_prior_child_2
+    tax_units:
+      prior: {members: [prior_worker, prior_child]}
+      raise: {members: [raise_worker, raise_child]}
+      blank: {members: [blank_worker, blank_child]}
+      zero: {members: [zero_worker, zero_child]}
+      annual: {members: [annual_worker, annual_child]}
+      feb: {members: [feb_worker, feb_child]}
+    marital_units:
+      prior_worker: {members: [prior_worker]}
+      prior_child: {members: [prior_child]}
+      raise_worker: {members: [raise_worker]}
+      raise_child: {members: [raise_child]}
+      blank_worker: {members: [blank_worker]}
+      blank_child: {members: [blank_child]}
+      zero_worker: {members: [zero_worker]}
+      zero_child: {members: [zero_child]}
+      annual_worker: {members: [annual_worker]}
+      annual_child: {members: [annual_child]}
+      feb_worker: {members: [feb_worker]}
+      feb_child: {members: [feb_child]}
+    spm_units:
+      prior: {members: [prior_worker, prior_child]}
+      raise: {members: [raise_worker, raise_child]}
+      blank: {members: [blank_worker, blank_child]}
+      zero: {members: [zero_worker, zero_child]}
+      annual: {members: [annual_worker, annual_child]}
+      feb: {members: [feb_worker, feb_child]}
+    households:
+      prior: {members: [prior_worker, prior_child], state_code: {2026: OR}}
+      raise: {members: [raise_worker, raise_child], state_code: {2026: OR}}
+      blank: {members: [blank_worker, blank_child], state_code: {2026: OR}}
+      zero: {members: [zero_worker, zero_child], state_code: {2026: OR}}
+      annual: {members: [annual_worker, annual_child], state_code: {2026: OR}}
+      feb: {members: [feb_worker, feb_child], state_code: {2026: OR}}
+  output:
+    or_erdc: [6819.27, 6709.63, 17028, 17028, 6819.27, 17028]
