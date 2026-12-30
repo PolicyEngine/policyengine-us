@@ -325,3 +325,276 @@
       home: {members: [parent, older, younger], state_code: TX}
   output:
     mt_tanf: 0.0000  # Outside Montana, 12 * 0.
+
+- name: A student of 19 has farm rent
+  period: 2026
+  input: &student_home
+    people:
+      parent: &parent {age: 46, own_children_in_household: 2}
+      older: &student_rent {age: 19, is_full_time_student: true, farm_rent_income: 7_800}
+      younger: &child {age: 10}
+    marital_units: &separate
+      one: {members: [parent]}
+      two: {members: [older]}
+      three: {members: [younger]}
+    households: *home
+  output:
+    mt_tanf: 6_900.0000  # ARM 37.78.103(35) excludes the student. 12 * 575.
+
+- name: A student of 19 has survivors' benefits above the limit
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      older: {age: 19, is_full_time_student: true, survivor_benefits: 7_800}
+      younger: *child
+    marital_units: *separate
+    households: *home
+  output:
+    mt_tanf: 6_900.0000  # Only the parent and younger child count. 12 * 575.
+
+- name: A student of 19 has survivors' benefits below the limit
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      older: {age: 19, is_full_time_student: true, survivor_benefits: 4_200}
+      younger: *child
+    marital_units: *separate
+    households: *home
+  output:
+    mt_tanf: 6_900.0000  # The student's $350 a month stays out. 12 * 575.
+
+- name: A student of 19 has farm rent across the July 2023 increase
+  period: 2023
+  input: *student_home
+  output:
+    mt_tanf: 5_877.1500  # 6 * 404.525 + 6 * 575
+
+- name: The parent of a student of 19 has farm rent
+  period: 2026
+  input:
+    people:
+      parent: {age: 46, own_children_in_household: 2, farm_rent_income: 4_200}
+      older: &student {age: 19, is_full_time_student: true}
+      younger: *child
+    marital_units: *separate
+    households: *home
+  output:
+    mt_tanf: 2_700.0000  # 12 * (575 - 350)
+
+- name: The younger sibling of a student of 19 has survivors' benefits
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      older: *student
+      younger: {age: 10, survivor_benefits: 1_200}
+    marital_units: *separate
+    households: *home
+  output:
+    mt_tanf: 5_700.0000  # 12 * (575 - 100)
+
+- name: A grown child with farm rent identifies both parents
+  period: 2026
+  input: &grown_child
+    people:
+      parent: {age: 46, person_id: 1, own_children_in_household: 2}
+      older: {age: 22, person_id: 2, parent_1_id: 1, parent_2_id: 901, farm_rent_income: 4_200}
+      younger: {age: 10, person_id: 3, parent_1_id: 1, parent_2_id: 901}
+    marital_units: *separate
+    households: *home
+  output:
+    mt_tanf: 8_700.0000  # Main includes the grown child (12 * 725). By law, 12 * 575 = 6,900.
+
+- name: A grown child identifies both parents in 2023
+  period: 2023
+  input: *grown_child
+  output:
+    mt_tanf: 7_407.4500  # Main includes the grown child (6 * 509.575 + 6 * 725). By law, 5,877.15.
+
+- name: A grown child with farm rent could be the spouse
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      older: {age: 23, farm_rent_income: 24_000}
+      younger: {age: 8}
+    households: *home
+  output:
+    mt_tanf: 8_700.0000  # Main counts three (12 * 725). By law the parent and child get 6,900.
+
+- name: The grown child with farm rent is a dependent
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      older: {age: 23, farm_rent_income: 24_000, is_tax_unit_dependent: true}
+      younger: {age: 8}
+    households: *home
+  output:
+    mt_tanf: 6_900.0000  # Two people, 12 * 575.
+
+- name: A grandmother with farm rent lives with her daughter and grandchild
+  period: 2026
+  input:
+    people:
+      parent: {age: 46, farm_rent_income: 24_000}
+      older: {age: 22}
+      younger: {age: 3}
+    households: *home
+  output:
+    mt_tanf: 8_700.0000  # Main counts three (12 * 725). By law only the daughter and child get 6,900.
+
+- name: A spouse 13 years younger has survivors' benefits
+  period: 2026
+  input:
+    people:
+      parent: {age: 46}
+      older: {age: 33, survivor_benefits: 4_200}
+      younger: *child
+    households: *home
+  output:
+    mt_tanf: 8_700.0000  # Possible grown child, keep 12 * 725.
+
+- name: A spouse exactly 12 years younger has survivors' benefits
+  period: 2026
+  input:
+    people:
+      parent: {age: 46}
+      older: {age: 34, survivor_benefits: 4_200}
+      younger: *child
+    households: *home
+  output:
+    mt_tanf: 8_700.0000  # At the cutoff, keep 12 * 725.
+
+- name: A spouse 11 and a half years younger has survivors' benefits
+  period: 2026
+  input:
+    people:
+      parent: {age: 46}
+      older: {age: 34.5, survivor_benefits: 4_200}
+      younger: *child
+    households: *home
+  output:
+    mt_tanf: 4_500.0000  # 12 * (725 - 350)
+
+- name: A spouse 11 years younger has survivors' benefits
+  period: 2026
+  input:
+    people:
+      parent: {age: 46}
+      older: {age: 35, survivor_benefits: 4_200}
+      younger: *child
+    households: *home
+  output:
+    mt_tanf: 4_500.0000  # 12 * (725 - 350)
+
+- name: The head has farm rent and a spouse 12 years younger
+  period: 2026
+  input:
+    people:
+      parent: {age: 46, farm_rent_income: 6_000}
+      older: {age: 34}
+      younger: *child
+    households: *home
+  output:
+    mt_tanf: 8_700.0000  # The ambiguity affects the whole home. Keep 12 * 725.
+
+- name: The head has farm rent and a spouse 11 years younger
+  period: 2026
+  input:
+    people:
+      parent: {age: 46, farm_rent_income: 6_000}
+      older: {age: 35}
+      younger: *child
+    households: *home
+  output:
+    mt_tanf: 2_700.0000  # 12 * (725 - 500)
+
+- name: A child of 17 has survivors' benefits
+  period: 2026
+  input:
+    people:
+      parent: {age: 46}
+      older: {age: 17, survivor_benefits: 4_200}
+      younger: *child
+    households: *home
+  output:
+    mt_tanf: 4_500.0000  # 12 * (725 - 350)
+
+- name: A child of 18 has survivors' benefits
+  period: 2026
+  input:
+    people:
+      parent: {age: 46}
+      older: {age: 18, survivor_benefits: 4_200}
+      younger: *child
+    households: *home
+  output:
+    mt_tanf: 6_900.0000  # Only the parent and younger child count. 12 * 575.
+
+- name: The first family's student and the second family's parent have farm rent
+  period: 2026
+  input:
+    people:
+      first: *parent
+      a: *student_rent
+      b: *child
+      second: {age: 40, farm_rent_income: 6_000}
+      c: {age: 12}
+      d: {age: 9}
+    marital_units: &individuals
+      m1: {members: [first]}
+      m2: {members: [a]}
+      m3: {members: [b]}
+      m4: {members: [second]}
+      m5: {members: [c]}
+      m6: {members: [d]}
+    tax_units: *units
+    families: *units
+    spm_units: *units
+    households: *homes
+  output:
+    mt_tanf: [6_900.0000, 2_700.0000]  # 12 * 575 and 12 * (725 - 500).
+
+- name: The first family's parent and the second family's student have farm rent
+  period: 2026
+  input:
+    people:
+      first: {age: 40, farm_rent_income: 6_000}
+      a: {age: 12}
+      b: {age: 9}
+      second: *parent
+      c: *student_rent
+      d: *child
+    marital_units: *individuals
+    tax_units: *units
+    families: *units
+    spm_units: *units
+    households: *homes
+  output:
+    mt_tanf: [2_700.0000, 6_900.0000]  # 12 * (725 - 500) and 12 * 575.
+
+- name: An aunt raising a child receives modest survivors' benefits
+  period: 2026
+  input:
+    people:
+      aunt: {age: 42, survivor_benefits: 3_000}
+      child: {age: 8}
+    households: &aunt_home
+      home: {members: [aunt, child], state_code: MT}
+  output:
+    mt_tanf: 3_900.0000  # ARM 37.78.103(22)(b) and .402(2), 12 * (575 - 250).
+
+- name: An aunt raising a child receives survivors' benefits above the limit
+  period: 2026
+  input:
+    people:
+      aunt: {age: 42, survivor_benefits: 15_000}
+      child: {age: 8}
+    households: *aunt_home
+  output:
+    # ARM 37.78.402(2) gives $0 because $1,250 exceeds $493.
+    # TANF 201-1 p. 3 excludes the aunt and gives the child 12 * $425 = $5,100.
+    mt_tanf: 0.0000
