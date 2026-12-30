@@ -180,6 +180,8 @@
     # Form 4952 limits the worker to min(20,000, 0). The owner keeps
     # mortgage interest above the $16,100 federal standard deduction.
     dc_investment_interest_deduction: [0, 0]
-    dc_itemized_deductions: [0, 20_000]
+    # D.C. Code § 47-1803.04(a)(1) and (e) include overtime in the
+    # worker's itemized alternative: $0 interest + $2,000 overtime = $2,000.
+    dc_itemized_deductions: [2_000, 20_000]
     # Only the worker adds $2,000 of overtime to the $15,000 DC standard.
     dc_deduction_joint: [17_000, 20_000]
