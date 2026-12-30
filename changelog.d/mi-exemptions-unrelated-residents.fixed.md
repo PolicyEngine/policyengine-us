@@ -1,0 +1,1 @@
+Michigan's personal and special exemptions leave out an unrelated resident whom the filer can't claim. A filer with $60,000 of wages and a housemate with $10,000 of interest owes $2,303.50 in 2025 instead of $2,057.00.

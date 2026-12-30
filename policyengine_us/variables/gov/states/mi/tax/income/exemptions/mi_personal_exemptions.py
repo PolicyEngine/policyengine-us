@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    unclaimable_unrelated_person,
+)
 
 
 class mi_personal_exemptions(Variable):
@@ -16,8 +19,11 @@ class mi_personal_exemptions(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.mi.tax.income.exemptions
 
-        # Personal Exemptions & Stillborn Exemptions
+        # MCL 206.30(2): one exemption for each taxpayer and each dependent.
+        excluded = tax_unit.sum(
+            unclaimable_unrelated_person(tax_unit.members, period, parameters)
+        )
         exemptions = add(
             tax_unit, period, ["tax_unit_size", "tax_unit_stillborn_children"]
         )
-        return exemptions * p.personal
+        return max_(exemptions - excluded, 0) * p.personal
