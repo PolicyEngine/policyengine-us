@@ -88,19 +88,19 @@
         ssi_receives_outside_shelter_support: false
     households:
       hh:
-        members: &id001
+        members: &ma_low_pension
         - claimant
         - spouse
         state_code: MA
     tax_units:
       t:
-        members: *id001
+        members: *ma_low_pension
     spm_units:
       s:
-        members: *id001
+        members: *ma_low_pension
     families:
       f:
-        members: *id001
+        members: *ma_low_pension
     marital_units:
       m:
         members:
