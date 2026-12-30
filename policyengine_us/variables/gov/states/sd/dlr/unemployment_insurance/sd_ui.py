@@ -322,7 +322,10 @@ class sd_ui(Variable):
       $575. With a highest quarter of $14,950 or more, wages since the earlier
       claim of $2,212.00 to $2,299.99 then wrongly meet the four-times test.
     - A claim filed July 1 to 4, 2026 takes effect on Sunday, June 28, which
-      gives $553. Whether that is right is not settled: the law says "[f]or
+      gives $553, unless the state finds good cause for an earlier date. A
+      transitional claim, filed without a break as the earlier year ends, takes
+      effect on the Sunday after that year instead (ARSD 47:06:04:11.01). If
+      the earlier year began July 6, 2025, that is July 5, 2026: $575. Whether that is right is not settled: the law says "[f]or
       each fiscal year", and the state's page says "[e]ffective July 5, 2026".
     - The model holds no maximum from before July 6, 2025. A benefit year that
       began earlier gets $553.

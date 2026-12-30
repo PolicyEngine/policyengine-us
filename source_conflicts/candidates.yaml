@@ -36890,7 +36890,7 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: 'When a claimant with an earlier South Dakota unemployment benefit year has not earned four times the new weekly benefit amount since that year began, does the new claim fail outright, or does it only lose the wages earned with base period employers between the end of the earlier base period and the earlier filing?'
+  question: 'When a claimant with an earlier South Dakota unemployment benefit year has not earned four times the new weekly benefit amount in insured work since that year was set up, does the new claim fail outright, or does it only lose the wages earned with base period employers between the end of the earlier base period and the earlier filing?'
   sources:
   - kind: statute
     citation: 'SDCL § 61-6-36'
