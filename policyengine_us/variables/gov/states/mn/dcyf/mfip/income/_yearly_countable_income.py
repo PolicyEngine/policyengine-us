@@ -11,6 +11,10 @@ from policyengine_us.variables.gov.states.mn.dcyf.mfip.income._child_support_pai
     deduct_child_support_paid,
     deduct_from_payers,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    linked_child_count,
+)
 
 # The monthly amounts that lead to the grant. An entry for one of them reaches the
 # monthly amounts, but not the ones from yearly sources.
@@ -36,6 +40,32 @@ def twelve_months(population, variable, period):
     """Twelve times a month's amount in 64-bit, to the nearest cent."""
     monthly = population(variable, period).astype(np.float64)
     return np.round(monthly * MONTHS_IN_YEAR, 2)
+
+
+def parents_farm_profit(person, period):
+    """Annual Schedule F profit of a parent or spouse (256P.01, subd. 3)."""
+    # Laws 2015, ch. 71, art. 5, sections 31 and 35 enacted 256P.06.
+    if (period.start.year, period.start.month) < (2016, 8):
+        return np.zeros(person.count)
+
+    year = period.this_year
+    child = person("is_child", year)
+    outside = child | person("is_grandparent_raising_grandchild", year)
+    filer = person("is_tax_unit_head_or_spouse", year)
+    # Infer parenthood from filing only if a child lacks parent IDs and
+    # no other adult on the return could be that child's parent.
+    unlinked_child = person.tax_unit.any(child & ~has_parent_ids(person, year))
+    other_adult = person.tax_unit.any(~child & ~filer)
+    parent = ~outside & (
+        (linked_child_count(person, year, child) > 0)
+        | (person("own_children_in_household", year) > 0)
+        | (filer & unlinked_child & ~other_adult)
+    )
+    member = parent | (~outside & person.marital_unit.any(parent))
+    # SSI recipients are outside the assistance unit (142G.17, subd. 3).
+    on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+    profit = np.round(person("farm_operations_income", year).astype(np.float64), 2)
+    return where(member & ~on_ssi, max_(profit, 0), 0)
 
 
 def yearly_countable_income(spm_unit, period, parameters):
@@ -87,6 +117,7 @@ def yearly_earned_and_unearned(spm_unit, period, parameters, dependent_care):
     disregard = p_mfip.earned_income_disregard
 
     earnings = yearly_sum(person, p.gov.hhs.tanf.cash.income.sources.earned, period)
+    earnings = earnings + parents_farm_profit(person, period)
     exempt = person("mn_mfip_has_exempt_student_earnings", period)
     earnings = where(exempt, 0, earnings)
     flat_amount = disregard.flat_amount * MONTHS_IN_YEAR
