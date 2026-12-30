@@ -1,0 +1,1 @@
+Ohio unemployment claims continuing from the previous year no longer get a second waiting week or a second maximum when the start day is negative and the amount already paid is positive. A claim paying $500 a week with $9,000 already paid gets $4,000 for 20 weeks in 2027 instead of $9,500.

@@ -1,0 +1,224 @@
+# ORC 4141.29(B) and 4141.30(D). $30,000 / 30 x 50% = $500 weekly.
+# The maximum for the entire benefit year is 26 x $500 = $13,000.
+
+# The waiting week was served. 10 x $500 = $5,000, below $13,000 - $3,000.
+- name: Continuing claim pays all ten weeks
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 3_000
+    weeks_unemployed: 10
+  output:
+    oh_ui: 5_000.0000
+
+# min(20 x $500, $13,000 - $9,000) = $4,000.
+- name: Prior payments reduce the balance but leave the full maximum unchanged
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 9_000
+    weeks_unemployed: 20
+  output:
+    oh_ui_maximum_benefit_amount: 13_000.0000
+    oh_ui: 4_000.0000
+
+# $13,000 - $13,000 = $0 remaining.
+- name: Claim exhausted before January
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 13_000
+    weeks_unemployed: 10
+  output:
+    oh_ui: 0.0000
+
+# min(5 x $500, $13,000 - $12,500) = $500.
+- name: Exactly one weekly payment remains
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 12_500
+    weeks_unemployed: 5
+  output:
+    oh_ui: 500.0000
+
+# $13,000 - $12,501 = $499, payable even though less than a full week.
+- name: Final payment uses the remaining dollars
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 12_501
+    weeks_unemployed: 5
+  output:
+    oh_ui: 499.0000
+
+# 1 x $500 = $500 because the waiting week was served last year.
+- name: First week in January is payable
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 500
+    weeks_unemployed: 1
+  output:
+    oh_ui: 500.0000
+
+# $500 - ($300 - 20% x $500) = $300. min(20 x $300, $13,000 - $9,000) = $4,000.
+- name: Partial payments share the same dollar maximum
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 9_000
+    oh_ui_gross_weekly_earnings: 300
+    weeks_unemployed: 20
+  output:
+    oh_ui: 4_000.0000
+
+# 0 x $500 = $0 despite the $10,000 balance.
+- name: No weeks claimed this year
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 3_000
+    weeks_unemployed: 0
+  output:
+    oh_ui: 0.0000
+
+# No payment establishes a served waiting week. (10 - 1) x $500 = $4,500.
+- name: Zero paid leaves waiting week in place
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 0
+    weeks_unemployed: 10
+  output:
+    oh_ui: 4_500.0000
+
+# Missing payment defaults to -1. (10 - 1) x $500 = $4,500.
+- name: Earlier start without payment history
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    weeks_unemployed: 10
+  output:
+    oh_ui: 4_500.0000
+
+# Missing start defaults to day 0. (10 - 1) x $500 = $4,500.
+- name: Payment without start day
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefits_already_paid: 3_000
+    weeks_unemployed: 10
+  output:
+    oh_ui: 4_500.0000
+
+# Day 1 falls in the current year. (10 - 1) x $500 = $4,500.
+- name: Payment on a claim starting after January 1
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: 1
+    unemployment_insurance_benefits_already_paid: 3_000
+    weeks_unemployed: 10
+  output:
+    oh_ui: 4_500.0000
+
+# Continuing claim gets 10 x $500 = $5,000. New claim gets 9 x $500 = $4,500.
+- name: Continuing claimant first in separate households
+  period: 2027
+  input:
+    people:
+      continuing:
+        age: 35
+        oh_ui_base_period_wages: 30_000
+        oh_ui_qualifying_weeks: 30
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_benefits_already_paid: 3_000
+        weeks_unemployed: 10
+      new:
+        age: 35
+        oh_ui_base_period_wages: 30_000
+        oh_ui_qualifying_weeks: 30
+        weeks_unemployed: 10
+    tax_units:
+      first: {members: [continuing]}
+      second: {members: [new]}
+    spm_units:
+      first: {members: [continuing]}
+      second: {members: [new]}
+    households:
+      first: {members: [continuing], state_code: OH}
+      second: {members: [new], state_code: OH}
+  output:
+    people:
+      continuing:
+        oh_ui: 5_000.0000
+      new:
+        oh_ui: 4_500.0000
+
+# New claim gets 9 x $500 = $4,500. Continuing claim gets 10 x $500 = $5,000.
+- name: Continuing claimant second in separate households
+  period: 2027
+  input:
+    people:
+      new:
+        age: 35
+        oh_ui_base_period_wages: 30_000
+        oh_ui_qualifying_weeks: 30
+        weeks_unemployed: 10
+      continuing:
+        age: 35
+        oh_ui_base_period_wages: 30_000
+        oh_ui_qualifying_weeks: 30
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_benefits_already_paid: 3_000
+        weeks_unemployed: 10
+    tax_units:
+      first: {members: [new]}
+      second: {members: [continuing]}
+    spm_units:
+      first: {members: [new]}
+      second: {members: [continuing]}
+    households:
+      first: {members: [new], state_code: OH}
+      second: {members: [continuing], state_code: OH}
+  output:
+    people:
+      new:
+        oh_ui: 4_500.0000
+      continuing:
+        oh_ui: 5_000.0000
