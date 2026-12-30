@@ -39,11 +39,18 @@
         <<: *unit
         receives_snap: &spring
           <<: &through_may
-            <<: *january
+            2025-01: true
             2025-02: true
             2025-03: true
             2025-04: true
             2025-05: true
+            2025-06: false
+            2025-07: false
+            2025-08: false
+            2025-09: false
+            2025-10: false
+            2025-11: false
+            2025-12: false
           2025-06: true
   # 6 * 89.85, with no determination after June.
   output: *six
@@ -67,7 +74,19 @@
       unit:
         <<: *unit
         receives_snap: &june
-          <<: &never {<<: *january, 2025-01: false}
+          <<: &never
+            2025-01: false
+            2025-02: false
+            2025-03: false
+            2025-04: false
+            2025-05: false
+            2025-06: false
+            2025-07: false
+            2025-08: false
+            2025-09: false
+            2025-10: false
+            2025-11: false
+            2025-12: false
           2025-06: true
   # 1 * 89.85.
   output: &one {school_meal_categorical_eligibility_months: 1, school_meal_net_subsidy: 89.85}
@@ -103,7 +122,19 @@
         <<: *unit
         receives_snap: &august
           <<: &october
-            <<: &november {<<: *never, 2025-11: true}
+            <<: &november
+              2025-01: false
+              2025-02: false
+              2025-03: false
+              2025-04: false
+              2025-05: false
+              2025-06: false
+              2025-07: false
+              2025-08: false
+              2025-09: false
+              2025-10: false
+              2025-11: true
+              2025-12: false
             2025-10: true
           2025-08: true
           2025-09: true
