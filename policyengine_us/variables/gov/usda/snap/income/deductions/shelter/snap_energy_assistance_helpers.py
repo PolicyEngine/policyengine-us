@@ -106,7 +106,30 @@ def energy_assistance_counts(spm_unit, period):
     return answers[:, period.start.month - 1] == 1
 
 
-def has_complete_utility_inputs(spm_unit, period):
+def total_billed(spm_unit, period, bills):
+    """The bills added up, where an account with a credit has no bill.
+
+    A credit on one account doesn't pay the bill of another.
+    """
+    billed = [max_(spm_unit(bill, period), 0) for bill in bills]
+    return sum(billed)
+
+
+def has_complete_utility_inputs(spm_unit, period, p):
+    """Whether the entries let the rules on energy assistance, water and sewage and
+    actual bills apply.
+
+    p holds the parameters in gov.usda.snap.income.deductions.utility. Only the regions
+    in full_year_entries_required ask for complete entries.
+    """
+    region = spm_unit.household("snap_utility_region_str", period)
+    required = is_in(region, p.full_year_entries_required)
+    if not required.any():
+        return ~required
+    return ~required | has_full_year_of_entries(spm_unit, period)
+
+
+def has_full_year_of_entries(spm_unit, period):
     """Use the Kentucky rules only for households with a full calendar year."""
     year = period.this_year
     answers = energy_assistance_answers(spm_unit, year)
@@ -127,7 +150,7 @@ def has_complete_utility_inputs(spm_unit, period):
     # Any of these bills may pay for heating or air conditioning. Neither a
     # fuel type nor a calculated false answers both questions.
     fuel = (
-        add(
+        total_billed(
             spm_unit,
             period,
             [
