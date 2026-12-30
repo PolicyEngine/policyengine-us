@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported as has_entry,
+)
 from policyengine_us.variables.gov.states.nc.ncdhhs.scca._payment import (
     nc_scca_payment_after_fee,
 )
@@ -16,6 +19,7 @@ class nc_scca(Variable):
     defined_for = "nc_scca_entry_eligible"
 
     reference = (
+        "http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2010%20-%20subsidized%20child%20care/10a%20ncac%2010%20.0203.pdf",
         "https://policies.ncdhhs.gov/wp-content/uploads/Chapter-9-CN4-25-Recipient-Choice-and-Voucher-Procedures-BLACK.pdf#page=6",
         "https://policies.ncdhhs.gov/wp-content/uploads/Chapter-16-BLACK-CN-26-05-Payment-Policies.pdf#page=5",
     )
@@ -28,6 +32,7 @@ class nc_scca(Variable):
         # A bill entered for one child stays with that child. The rest of the
         # family's bill belongs to the other children whose care is covered, in
         # proportion to their rates, so it is paid up to the sum of those rates.
+        # A child with an explicit no is left out of this split.
         # An entered 0 means free care only beside another child's own bill. A
         # charge entered for an adult, such as the parent who pays, isn't a bill
         # for a child.
@@ -39,7 +44,12 @@ class nc_scca(Variable):
         own_bill = where(has_own_bill, charge, 0)
         family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         rest = max_(family_bill - spm_unit.sum(own_bill), 0)
-        weight = market_rate * (covered & ~has_own_bill)
+        # A no in shares_childcare_bill says that this child takes no part of
+        # the family's bill. A blank isn't an answer, and Core fills it with
+        # false as soon as anybody in the calculation has an entry.
+        sharing = "shares_childcare_bill"
+        declined = has_entry(person, sharing, year) & ~person(sharing, year)
+        weight = market_rate * (covered & ~has_own_bill & ~declined)
         rest_per_weight = rest / max_(spm_unit.sum(weight), 1)
         bill = (own_bill + spm_unit.project(rest_per_weight) * weight) / MONTHS_IN_YEAR
         payment = nc_scca_payment_after_fee(

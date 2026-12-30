@@ -1,0 +1,1 @@
+North Carolina child care aid no longer pays a share of the family bill for a child whose family answers no in `shares_childcare_bill`. In Wake County, a parent earning $30,000 a year who pays $24,000 a year for a 3-year-old's care and reports that a 7-year-old takes no share gets $12,072 instead of $17,532 a year. Families who leave the question blank keep their previous result.

@@ -1,0 +1,225 @@
+# Wake County, January 2026. The monthly fee is $30,000 / 12 x 10% = $250.
+- name: The pupil takes no share and the preschooler's answer is blank
+  period: 2026-01
+  input: &wake
+    people: &without_pupil
+      parent: &parent {age: 30, employment_income: 30_000}
+      child: {age: 3}
+      pupil: {age: 7, shares_childcare_bill: false}
+    spm_units:
+      family: &family {members: [parent, child, pupil], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      home: {members: [parent, child, pupil], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # min($24,000 / 12, $1,256) - $250 = $1,006.
+    nc_scca: 1_006.0000
+
+- name: Only the preschooler says yes
+  period: 2026-01
+  input:
+    <<: *wake
+    people:
+      <<: *without_pupil
+      child: {age: 3, shares_childcare_bill: true}
+  output:
+    # min($2,000, $1,256) - $250 = $1,006.
+    nc_scca: 1_006.0000
+
+- name: A five-year-old who takes no share adds no second preschool rate
+  period: 2026-01
+  input:
+    <<: *wake
+    people:
+      <<: *without_pupil
+      pupil: {age: 5, shares_childcare_bill: false}
+  output:
+    # min($2,000, $1,256) - $250 = $1,006.
+    nc_scca: 1_006.0000
+
+- name: The bill reaches the preschool rate
+  period: 2026-01
+  input:
+    <<: *wake
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 15_072}
+  output:
+    # $15,072 / 12 = $1,256. Subtracting $250 leaves $1,006.
+    nc_scca: 1_006.0000
+
+- name: A cent above the preschool rate cannot use the pupil's rate
+  period: 2026-01
+  input:
+    <<: *wake
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 15_072.12}
+  output:
+    # min($15,072.12 / 12, $1,256) - $250 = $1,006.
+    nc_scca: 1_006.0000
+
+- name: The bill is below the preschool rate
+  period: 2026-01
+  input: &small_bill
+    <<: *wake
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  output:
+    # $12,000 / 12 - $250 = $750.
+    nc_scca: 750.0000
+
+- name: The preschooler takes no share and the pupil's answer is blank
+  period: 2026-01
+  input:
+    <<: *small_bill
+    people:
+      parent: *parent
+      child: {age: 3, shares_childcare_bill: false}
+      pupil: {age: 7}
+  output:
+    # min($1,000, $455) - $250 = $205.
+    nc_scca: 205.0000
+
+- name: Both answers are blank
+  period: 2026-01
+  input:
+    <<: *wake
+    people: &blanks
+      parent: *parent
+      child: {age: 3}
+      pupil: {age: 7}
+  output:
+    # min($2,000, $1,256 + $455) - $250 = $1,461.
+    nc_scca: 1_461.0000
+
+- name: The preschooler says yes and the pupil's answer is blank
+  period: 2026-01
+  input:
+    <<: *wake
+    people:
+      <<: *blanks
+      child: {age: 3, shares_childcare_bill: true}
+  output:
+    # min($2,000, $1,256 + $455) - $250 = $1,461.
+    nc_scca: 1_461.0000
+
+- name: Both children share the bill
+  period: 2026-01
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {age: 3, shares_childcare_bill: true}
+      pupil: {age: 7, shares_childcare_bill: true}
+  output:
+    # min($2,000, $1,256 + $455) - $250 = $1,461.
+    nc_scca: 1_461.0000
+
+- name: The pupil declines the remainder after the preschooler's own bill
+  period: 2026-01
+  input:
+    <<: *small_bill
+    people:
+      <<: *without_pupil
+      child: {age: 3, pre_subsidy_childcare_expenses: 6_000}
+  output:
+    # Only $6,000 / 12 - $250 = $250. Nobody shares the remaining $500.
+    nc_scca: 250.0000
+
+- name: A no does not cancel the pupil's own bill
+  period: 2026-01
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {age: 3, pre_subsidy_childcare_expenses: 12_000}
+      pupil: {age: 7, pre_subsidy_childcare_expenses: 4_800, shares_childcare_bill: false}
+    spm_units:
+      family: {members: [parent, child, pupil]}
+  output:
+    # $12,000 / 12 + $4,800 / 12 - $250 = $1,150.
+    nc_scca: 1_150.0000
+
+- name: The only child takes no share
+  period: 2026-01
+  input:
+    people:
+      parent: *parent
+      child: {age: 3, shares_childcare_bill: false}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # No covered bill remains. max($0 - $250, $0) = $0.
+    nc_scca: 0.0000
+
+- name: A yes does not bring a fifteen-year-old into the covered split
+  period: 2026-01
+  input:
+    <<: *small_bill
+    people:
+      parent: *parent
+      child: {age: 3, shares_childcare_bill: true}
+      pupil: {age: 15, shares_childcare_bill: true}
+  output:
+    # The preschooler gets the entire $12,000 / 12 less $250 = $750.
+    nc_scca: 750.0000
+
+- name: Explicit North Carolina no, blank North Carolina family, then Tennessee
+  period: 2026-01
+  input:
+    people:
+      parent: *parent
+      child: {age: 3}
+      pupil: {age: 7, shares_childcare_bill: false}
+      parent2: *parent
+      child2: {age: 3}
+      pupil2: {age: 7}
+      parent3: *parent
+      child3: {age: 3}
+      pupil3: {age: 7, shares_childcare_bill: false}
+    tax_units: &units
+      one: {members: [parent, child, pupil]}
+      two: {members: [parent2, child2, pupil2]}
+      three: {members: [parent3, child3, pupil3]}
+    families: *units
+    spm_units:
+      one: *family
+      two: &second {members: [parent2, child2, pupil2], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      three: &third {members: [parent3, child3, pupil3], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      one: &nc {members: [parent, child, pupil], state_code: NC, county_str: WAKE_COUNTY_NC}
+      two: &blank {members: [parent2, child2, pupil2], state_code: NC, county_str: WAKE_COUNTY_NC}
+      three: &tn {members: [parent3, child3, pupil3], state_code: TN}
+  output:
+    # $1,256 - $250 = $1,006, $1,256 + $455 - $250 = $1,461, and $0 outside NC.
+    nc_scca: [1_006.0000, 1_461.0000, 0.0000]
+
+- name: Tennessee, blank North Carolina family, then explicit North Carolina no
+  period: 2026-01
+  input:
+    people:
+      parent3: *parent
+      child3: {age: 3}
+      pupil3: {age: 7, shares_childcare_bill: false}
+      parent2: *parent
+      child2: {age: 3}
+      pupil2: {age: 7}
+      parent: *parent
+      child: {age: 3}
+      pupil: {age: 7, shares_childcare_bill: false}
+    tax_units: &reverse
+      three: {members: [parent3, child3, pupil3]}
+      two: {members: [parent2, child2, pupil2]}
+      one: {members: [parent, child, pupil]}
+    families: *reverse
+    spm_units:
+      three: *third
+      two: *second
+      one: *family
+    households:
+      three: *tn
+      two: *blank
+      one: *nc
+  output:
+    # $0 outside NC, $1,711 - $250 = $1,461, and $1,256 - $250 = $1,006.
+    nc_scca: [0.0000, 1_461.0000, 1_006.0000]
