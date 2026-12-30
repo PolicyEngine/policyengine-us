@@ -1,0 +1,1 @@
+Arkansas School Readiness Assistance now counts a parent's profit from a practice, farm, partnership or S corporation. A loss from any of these sources does not reduce other income. A parent earning $90,000 from a practice with a toddler in full-time care no longer receives $770 a month ($9,240 a year).
