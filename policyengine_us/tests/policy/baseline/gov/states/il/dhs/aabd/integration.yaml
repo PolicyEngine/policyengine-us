@@ -736,3 +736,185 @@
     il_aabd_countable_income: 18.80 # 100 - 50 - 25 - 6.20
     # Declined payable SSI bars cash aid. 994 - (100 - 85) / 2 = $986.50.
     il_aabd: 0
+
+- name: Illinois community eligibility and cash start at the same dollar
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 70
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    il_aabd_countable_income:
+      2026-01: 879.33
+      2026-02: 879.34
+      2026-03: 878.75
+      2026-04: 878.33
+      2026-05: 878.34
+      2026-06: 878.32
+  output:
+    # 816.90 + 62.43 = 879.33. Gaps of 0, -0.01, 0.58, 1, 0.99 and 1.01.
+    il_aabd_need_standard_person: {2026-01: 879.33}
+    il_aabd_financial_eligible_person: &threshold
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: true
+      2026-05: false
+      2026-06: true
+    il_aabd_eligible_person: *threshold
+    il_aabd:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 1
+      2026-05: 0
+      2026-06: 1.01
+
+- name: Long-term care pays a half dollar while home services remain community care
+  period: 2026-01
+  input:
+    people:
+      nursing:
+        age: 70
+        is_in_medicaid_facility: true
+        il_aabd_need_standard_person: 30
+        il_aabd_countable_income: 29.50
+      home:
+        age: 70
+        medicaid_ltss_setting: HCBS
+        il_aabd_need_standard_person: 30
+        il_aabd_countable_income: 29.50
+    spm_units:
+      nursing: {members: [nursing]}
+      home: {members: [home]}
+    households:
+      nursing: {members: [nursing], state_code: IL}
+      home: {members: [home], state_code: IL}
+  output:
+    # 30 - 29.50 = 0.50. Only the resident has a facility exception.
+    il_aabd_eligible_person: [true, false]
+    il_aabd_person: [0.50, 0]
+
+- name: County sheltered care exception does not apply to a community applicant
+  period: 2026-01
+  input:
+    people:
+      sheltered:
+        <<: &applicant
+          age: 70
+          takes_up_ssi_if_eligible: false
+          ssi: 0
+          ssi_if_takes_up: 20
+          il_aabd_need_standard_person: 30
+          il_aabd_countable_income: 28
+        il_aabd_county_sheltered_care: true
+      community: *applicant
+    spm_units:
+      first: {members: [sheltered]}
+      second: {members: [community]}
+    households:
+      first: {members: [sheltered], state_code: IL}
+      second: {members: [community], state_code: IL}
+  output:
+    # Both decline payable SSI. Only the sheltered resident gets 30 - 28.
+    il_aabd_cash_status_eligible_person: [true, false]
+    il_aabd_person: [2, 0]
+
+- name: Public educational or vocational residents receive medical assistance only
+  period: 2026-01
+  input:
+    age: 70
+    state_code: IL
+    il_aabd_institutional_status: C
+    il_aabd_need_standard_person: 30
+    il_aabd_countable_income: 28
+  output:
+    # The $2 shortfall meets the financial test but status C bars cash.
+    il_aabd_financial_eligible_person: true
+    il_aabd_eligible_person: false
+    il_aabd: 0
+
+- name: Married applicants budget a spouse's excess non-SSI income
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      higher: {age: 70, social_security: 12540, ssi: 0}
+      lower: {age: 69, social_security: 10500, ssi: 0}
+    households:
+      home: {members: [higher, lower], state_code: IL, county_str: COOK_COUNTY_IL}
+    marital_units:
+      couple: {members: [higher, lower]}
+  output:
+    # 1,020 - 874.15 = 145.85 transferred. 850 + 145.85 exceeds 874.15.
+    il_aabd_countable_income: [1020, 850]
+    il_aabd_need_standard_person: [874.15, 874.15]
+    il_aabd: 0
+
+- name: Married applicants can receive cash after a partial diversion
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      lower: {age: 69, social_security: 10200, ssi: 0}
+      higher: {age: 70, social_security: 10800, ssi: 0}
+    households:
+      home: {members: [lower, higher], state_code: IL, county_str: COOK_COUNTY_IL}
+    marital_units:
+      couple: {members: [lower, higher]}
+  output:
+    # 900 - 25 - 874.15 = 0.85 transferred. 874.15 - (850 - 25 + 0.85) = 48.30.
+    il_aabd_person: [48.30, 0]
+    il_aabd: 48.30
+
+- name: Historical Illinois AABD adjustments before the January increases
+  period: 2017
+  absolute_error_margin: 0.02
+  input:
+    state_code: {2015: IL, 2017: IL, 2018: IL}
+    age: 70
+    county_str: COOK_COUNTY_IL
+    ssi: 0
+    uncapped_ssi: 0
+  output:
+    # (554.90 + 62.43) x 2 + (556.90 + 62.43) x 10 = 7,427.96.
+    il_aabd_grant_amount:
+      2015-01: 542.90
+      2015-03: 554.90
+      2017-02: 554.90
+      2017-03: 556.90
+      2018-01: 571.90
+    il_aabd: 7427.96
+    household_state_benefits: 7427.96
+
+- name: An explicit eligibility input cannot bypass the community payment minimum
+  period: 2026-01
+  input:
+    state_code: IL
+    il_aabd_eligible_person: true
+    il_aabd_need_standard_person: 30
+    il_aabd_countable_income: 29.50
+  output:
+    # 30 - 29.50 = 0.50 in the community, below the dollar minimum.
+    il_aabd_person: 0
+
+- name: A renter who explicitly declines payable SSI receives no community cash
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    taxable_private_pension_income: 12000
+    rent: 7200
+    ssi: 0
+    takes_up_ssi_if_eligible: false
+  output:
+    # SSI is 994 - (1,000 - 20) = 14. The AABD gap of
+    # 816.90 + 62.43 + 97 - (1,000 - 25) = 1.33 meets the minimum.
+    ssi_if_takes_up: 14
+    il_aabd_need_standard_person: 976.33
+    il_aabd_countable_income: 975
+    il_aabd_financial_eligible_person: true
+    il_aabd_eligible_person: false
+    il_aabd: 0

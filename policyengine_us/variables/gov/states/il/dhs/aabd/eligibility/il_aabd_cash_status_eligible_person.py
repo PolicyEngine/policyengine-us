@@ -19,6 +19,18 @@ def _monthly_source(person, period, name):
     return np.round(annual.astype(np.float64), 2) / MONTHS_IN_YEAR
 
 
+class il_aabd_county_sheltered_care(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = MONTH
+    label = "Qualifying county sheltered care placement for Illinois AABD cash"
+    documentation = (
+        "Report only a documented county sheltered care placement covered by "
+        "the AABD cash exception. General facility residence is insufficient."
+    )
+    reference = "https://www.dhs.state.il.us/page.aspx?item=15910"
+
+
 class il_aabd_cash_status_eligible_person(Variable):
     value_type = bool
     entity = Person
@@ -100,4 +112,13 @@ class il_aabd_cash_status_eligible_person(Variable):
                 np.round(rate - countable, 2) > 0,
                 payable,
             )
-        return receives_ssi | applies_for_ssi | ~payable | noncitizen
+        status = person.spm_unit("il_aabd_institutional_status", period)
+        # A unit-level educational placement cannot identify a resident
+        # in a multi-person unit. Status C is medical assistance only.
+        medical_only = (status == status.possible_values.C) & (
+            person.spm_unit.nb_persons() == 1
+        )
+        sheltered = person("il_aabd_county_sheltered_care", period)
+        return ~medical_only & (
+            receives_ssi | applies_for_ssi | ~payable | noncitizen | sheltered
+        )

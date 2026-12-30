@@ -1,0 +1,1 @@
+Count Illinois AABD cash once in household and SPM benefits. For a single Cook County renter receiving SSI in 2026, annual household state benefits rise from $0 to $342.96. Apply the $1 monthly minimum to community awards and preserve smaller qualifying facility payments.

@@ -1,6 +1,6 @@
 description: The Census Bureau counts these sources as Supplemental Security Income, source 5 of 18 in money income.
 # Appendix A counts federal, state and local payments to low-income
-# people 65 or older, blind or disabled, so the SSI supplements of 43 states
+# people 65 or older, blind or disabled, so the SSI supplements of 44 states
 # and the District of Columbia count here alongside the federal payment, as
 # does California's Cash Assistance Program for Immigrants (CAPI), for aged,
 # blind and disabled noncitizens whom SSI's immigration rules exclude. Where
@@ -34,6 +34,8 @@ values:
     - hi_oss
     # Idaho
     - id_aabd
+    # Illinois
+    - il_aabd
     # Indiana
     - in_ssp
     # Iowa

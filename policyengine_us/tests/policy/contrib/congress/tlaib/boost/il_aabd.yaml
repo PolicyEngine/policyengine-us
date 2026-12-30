@@ -1,0 +1,32 @@
+- name: BOOST counts Illinois AABD once in both benefit totals
+  period: 2024
+  reforms: policyengine_us.reforms.congress.tlaib.boost.boost_middle_class_tax_credit.boost_middle_class_tax_credit
+  input:
+    state_code: IL
+    age: 68
+    ssi: 0
+    snap: 0
+    housing_assistance: 0
+    boost_middle_class_tax_credit: 0
+    trump_dividend: 0
+    commodity_supplemental_food_program: 0
+    spm_unit_energy_subsidy: 0
+    acp: 0
+    il_aabd_countable_income:
+      2024-01: 727.33
+      2024-02: 727.33
+      2024-03: 727.33
+      2024-04: 727.33
+      2024-05: 727.33
+      2024-06: 727.33
+      2024-07: 727.33
+      2024-08: 727.33
+      2024-09: 727.33
+      2024-10: 727.33
+      2024-11: 727.33
+      2024-12: 727.33
+  output:
+    # Monthly need 764.90 + 62.43 less 8,727.96 / 12 = 100.
+    il_aabd: {2024-01: 100, '2024': 1_200}
+    household_state_benefits: 1_200
+    spm_unit_benefits: 1_200

@@ -46,6 +46,7 @@ values:
     - fl_oss
     # Idaho benefits
     - id_aabd
+    - il_aabd
     # Kentucky benefits
     - ky_ssp
     # Nebraska benefits
@@ -160,6 +161,7 @@ values:
     - fl_oss
     # Idaho benefits
     - id_aabd
+    - il_aabd
     # Kentucky benefits
     - ky_ssp
     # Nebraska benefits
@@ -274,6 +276,7 @@ values:
     - fl_oss
     # Idaho benefits
     - id_aabd
+    - il_aabd
     # Kentucky benefits
     - ky_ssp
     # Nebraska benefits
@@ -388,6 +391,7 @@ values:
     - fl_oss
     # Idaho benefits
     - id_aabd
+    - il_aabd
     # Kentucky benefits
     - ky_ssp
     # Nebraska benefits

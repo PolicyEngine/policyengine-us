@@ -8,6 +8,7 @@ values:
   0000-01-01:
     - social_security
     - ssi
+    - il_aabd
     - in_ssp
     - ct_ssp
     - ga_ssp
@@ -113,6 +114,7 @@ values:
   2024-01-01:
     - social_security
     - ssi
+    - il_aabd
     - in_ssp
     - ct_ssp
     - ga_ssp
