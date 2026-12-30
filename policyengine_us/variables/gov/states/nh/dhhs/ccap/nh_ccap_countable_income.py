@@ -13,13 +13,14 @@ def annual_countable_income(spm_unit, period, parameters):
     p = parameters(period).gov.states.nh.dhhs.ccap.income.countable_income
     person = spm_unit.members
     year = period.this_year
+    member = person("nh_ccap_assistance_group_member", year)
     dependent_student, _ = student_earnings_status(person, year, p)
     # Pool annual sources before prorating. Dividing each member's
     # float32 wages first can push an exact limit into the next step.
     annual = np.zeros(person.count, dtype=np.float64)
     ambiguous = np.zeros(person.count, dtype=bool)
     for source in p.earned_sources + p.sources:
-        amount = person(source, year)
+        amount = where(member, person(source, year), 0)
         if source in p.earned_sources:
             amount = where(dependent_student, 0, amount)
         # Adjacent cents can have identical float32 representations.

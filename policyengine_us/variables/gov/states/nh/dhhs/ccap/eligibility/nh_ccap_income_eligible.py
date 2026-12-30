@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_assistance_group_member import (
+    assistance_group_size,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_countable_income import (
     annual_countable_income,
     monthly_income_and_override,
@@ -39,7 +42,7 @@ class nh_ccap_income_eligible(Variable):
             spm_unit, period, parameters
         )
         # He-C 6910.06(b): gross income <= 85% SMI
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = assistance_group_size(spm_unit, period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
         table_date = nh_ccap_table_date(period, p.cost_share.fpg_lag_months)
         # The January 2024 expansion already used the FY 2024 median.

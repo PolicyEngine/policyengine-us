@@ -17,4 +17,5 @@ class nh_ccap_activity_eligible(Variable):
         is_student = person("is_full_time_student", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
         individually_eligible = is_employed | is_student | is_disabled
-        return spm_unit.sum(is_head_or_spouse & ~individually_eligible) == 0
+        member = person("nh_ccap_assistance_group_member", period.this_year)
+        return spm_unit.sum(member & is_head_or_spouse & ~individually_eligible) == 0

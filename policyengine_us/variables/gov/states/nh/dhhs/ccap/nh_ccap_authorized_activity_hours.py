@@ -14,5 +14,6 @@ class nh_ccap_authorized_activity_hours(Variable):
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         hours = person("weekly_hours_worked", period.this_year)
         # He-C 6910.07(p): for two-parent households, use the lowest hours
-        head_spouse_hours = where(is_head_or_spouse, hours, np.inf)
+        member = person("nh_ccap_assistance_group_member", period.this_year)
+        head_spouse_hours = where(member & is_head_or_spouse, hours, np.inf)
         return spm_unit.min(head_spouse_hours)
