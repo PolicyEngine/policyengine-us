@@ -105,6 +105,32 @@ def _outside_virginia(household, year):
     return outside
 
 
+def va_eap_lived_elsewhere_last_fall(spm_unit, period):
+    """Whether an entry for last year puts the home outside Virginia (B.8.a).
+
+    The model holds one place for a year, so last year's entry covers the
+    October and November in which the state takes applications. Without an
+    entry nothing is known and the result is False. A state entry goes
+    before a county entry.
+    """
+    last_year = period.last_year
+    simulation = spm_unit.simulation
+    places = [*STATE_ENTRIES, "county", "county_fips"]
+    if not any(has_input_for_period(simulation, x, last_year) for x in places):
+        return spm_unit.filled_array(False)
+    household = simulation.populations["household"]
+    state_entered = np.any(
+        [_entered(household, x, last_year, unknown=False) for x in STATE_ENTRIES],
+        axis=0,
+    )
+    elsewhere = where(
+        state_entered,
+        household("state_code_str", last_year) != "VA",
+        _outside_virginia(household, last_year),
+    )
+    return spm_unit.value_from_first_person(household.project(elsewhere))
+
+
 def _left_out(person, source, period):
     # Income this year that reads as zero last year for want of an entry.
     last_year = period.last_year
