@@ -1,8 +1,45 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
+    coverage_month_credit_before_filing,
+    used_coverage_month_credit,
+)
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium import (
     coverage_family_selected_plan_premium,
 )
+
+
+def annual_credit_before_filing(tax_unit, period, parameters):
+    # The benchmark and premiums of the coverage family (26 CFR
+    # 1.36B-3(d)(1) and (f)), which leave out an enrollee who can be
+    # claimed on another return.
+    plan_cost = tax_unit("aca_ptc_slcsp", period)
+    # Form 8962 line 3: "If the total is less than zero, enter -0-".
+    income = max_(0, tax_unit("aca_magi", period))
+    applicable_figure = tax_unit("aca_required_contribution_percentage", period)
+    credit = max_(0, plan_cost - income * applicable_figure)
+    enrolled_premium = max_(
+        plan_cost,
+        coverage_family_selected_plan_premium(
+            tax_unit,
+            period,
+            parameters,
+            use_enrollment_gate=False,
+            include_active_price_response_draws=True,
+        ),
+    )
+    minimum = tax_unit("aca_ptc_minimum_premium", period)
+    return min_(credit, max_(0, enrolled_premium - minimum))
+
+
+def annual_used_credit(tax_unit, period, parameters):
+    share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+    plan_premium = tax_unit("aca_ptc_coverage_family_premium", period)
+    minimum = tax_unit("aca_ptc_minimum_premium", period)
+    return min_(
+        tax_unit("aca_ptc_for_marketplace_months", period),
+        max_(0, plan_premium - minimum * share),
+    )
 
 
 def create_aca_ptc_minimum_premium() -> Reform:
@@ -44,7 +81,8 @@ def create_aca_ptc_minimum_premium() -> Reform:
             "(aca_ptc_coverage_family_premium), or the benchmark premium when "
             "that is higher, since the credit is otherwise computed as if the "
             "tax unit enrolled in the benchmark plan; used_aca_ptc applies the "
-            "cap for a cheaper selected plan."
+            "cap for a cheaper selected plan. In California starting in 2027, "
+            "each award uses the enrolled premium and minimum for its month."
         )
         defined_for = "is_aca_ptc_eligible"
 
@@ -77,26 +115,12 @@ def create_aca_ptc_minimum_premium() -> Reform:
             return min_(credit, max_(0, enrolled_premium - minimum))
 
         def formula_2018(tax_unit, period, parameters):
-            # The benchmark and premiums of the coverage family (26 CFR
-            # 1.36B-3(d)(1) and (f)), which leave out an enrollee who can be
-            # claimed on another return.
-            plan_cost = tax_unit("aca_ptc_slcsp", period)
-            # Form 8962 line 3: "If the total is less than zero, enter -0-".
-            income = max_(0, tax_unit("aca_magi", period))
-            applicable_figure = tax_unit("aca_required_contribution_percentage", period)
-            credit = max_(0, plan_cost - income * applicable_figure)
-            enrolled_premium = max_(
-                plan_cost,
-                coverage_family_selected_plan_premium(
-                    tax_unit,
-                    period,
-                    parameters,
-                    use_enrollment_gate=False,
-                    include_active_price_response_draws=True,
-                ),
+            return annual_credit_before_filing(tax_unit, period, parameters)
+
+        def formula_2027(tax_unit, period, parameters):
+            return coverage_month_credit_before_filing(
+                tax_unit, period, parameters, annual_credit_before_filing
             )
-            minimum = tax_unit("aca_ptc_minimum_premium", period)
-            return min_(credit, max_(0, enrolled_premium - minimum))
 
     class used_aca_ptc(Variable):
         value_type = float
@@ -107,15 +131,16 @@ def create_aca_ptc_minimum_premium() -> Reform:
         documentation = (
             "The premium tax credit applied to the selected plan, up to the "
             "coverage family's share of its premium "
-            "(aca_ptc_coverage_family_premium) less the minimum premium."
+            "(aca_ptc_coverage_family_premium) less the minimum premium. "
+            "Both credit and minimum apply to Marketplace months only."
         )
 
         def formula(tax_unit, period, parameters):
-            plan_premium = tax_unit("aca_ptc_coverage_family_premium", period)
-            minimum = tax_unit("aca_ptc_minimum_premium", period)
-            return min_(
-                tax_unit("aca_ptc", period),
-                max_(0, plan_premium - minimum),
+            return annual_used_credit(tax_unit, period, parameters)
+
+        def formula_2027(tax_unit, period, parameters):
+            return used_coverage_month_credit(
+                tax_unit, period, parameters, annual_used_credit
             )
 
     class reform(Reform):

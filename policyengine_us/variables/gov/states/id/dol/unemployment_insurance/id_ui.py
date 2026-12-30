@@ -38,9 +38,12 @@ class id_ui(Variable):
       any cut for earnings. If it changed during that year, enter the last
       one. If the state corrected it after that year ended, as § 72-1368(4)(b)
       can allow, enter the corrected one; the law does not settle that case,
-      so this is the model's choice. The new claim's amount plays no part. A
-      claimant marked as paid whose prior amount is left at zero gets no
-      benefits.
+      so this is the model's choice. The new claim's amount plays no part. If you leave the prior
+      amount at zero, the test uses the highest weekly maximum in force
+      before this calendar year. Enter the actual amount if pay falls short, or
+      if the claim began last year and
+      unemployment_insurance_benefit_year_start_day is negative. Such a claim
+      gets nothing without it, because the claim may have used up its benefits.
     - First day: count work from the Sunday that began that year. It is
       normally the Sunday of the week the claim was filed, so work earlier in
       that week counts too (§§ 72-1308 and 72-1330; IDAPA 09.01.30.425.03).

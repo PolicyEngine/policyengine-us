@@ -1,0 +1,155 @@
+# W. Va. Code 11-21-21(b)(2)(B); 2025 IT-140 physical page 36.
+# wv_sctc_property_tax_paid_on_covered_value is SCTC-A, Part III, line 2. $200 is the
+# tax on the first $20,000 of taxable assessment at a 1% levy.
+
+# Row 5 reports $20,000 x 1% = $200 on SCTC-A. A finite positive payment
+# needs no confirmation. Only zero needs it. Row 6 separates payment from eligibility.
+# Rows 7 to 9 set no verified fact: a positive amount counts as reported, but the
+# default of $0 and an infinite amount do not.
+# Infinity reaches the policy guard; Core rejects NaN inputs before evaluation.
+- name: Case 1, only a confirmed or reported covered tax amount is available.
+  period: 2025
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 70}
+      person3: {age: 70}
+      person4: {age: 70}
+      person5: {age: 70}
+      person6: {age: 70}
+      person7: {age: 70}
+      person8: {age: 70}
+      person9: {age: 70}
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+        wv_sctc_homestead_qualified: true
+        wv_sctc_family_unit_size: 1
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_income_facts_available: true
+        wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+        wv_sctc_payment_facts_available: true
+        wv_sctc_property_tax_paid_on_covered_value: 200
+      tax_unit2:
+        members: [person2]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+        wv_sctc_homestead_qualified: true
+        wv_sctc_family_unit_size: 1
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_income_facts_available: true
+        wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+        wv_sctc_payment_facts_available: true
+        wv_sctc_property_tax_paid_on_covered_value: 0
+      tax_unit3:
+        members: [person3]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+        wv_sctc_homestead_qualified: true
+        wv_sctc_family_unit_size: 1
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_income_facts_available: true
+        wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+        wv_sctc_payment_facts_available: true
+        wv_sctc_property_tax_paid_on_covered_value: -1
+      tax_unit4:
+        members: [person4]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+        wv_sctc_homestead_qualified: true
+        wv_sctc_family_unit_size: 1
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_income_facts_available: true
+        wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+        wv_sctc_payment_facts_available: true
+        wv_sctc_property_tax_paid_on_covered_value: .inf
+      tax_unit5:
+        members: [person5]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+        wv_sctc_homestead_qualified: true
+        wv_sctc_family_unit_size: 1
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_income_facts_available: true
+        wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+        wv_sctc_payment_facts_available: false
+        wv_sctc_property_tax_paid_on_covered_value: 200
+      tax_unit6:
+        members: [person6]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+        wv_sctc_homestead_qualified: false
+        wv_sctc_family_unit_size: 1
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_income_facts_available: true
+        wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+        wv_sctc_payment_facts_available: true
+        wv_sctc_property_tax_paid_on_covered_value: 200
+      tax_unit7:
+        members: [person7]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+        wv_sctc_property_tax_paid_on_covered_value: 200
+      tax_unit8:
+        members: [person8]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+      tax_unit9:
+        members: [person9]
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+        wv_sctc_property_tax_paid_on_covered_value: .inf
+    households:
+      household1: {members: [person1], state_code: WV}
+      household2: {members: [person2], state_code: WV}
+      household3: {members: [person3], state_code: WV}
+      household4: {members: [person4], state_code: WV}
+      household5: {members: [person5], state_code: WV}
+      household6: {members: [person6], state_code: WV}
+      household7: {members: [person7], state_code: WV}
+      household8: {members: [person8], state_code: WV}
+      household9: {members: [person9], state_code: WV}
+  output:
+    wv_sctc_payment_inputs_available:
+    - true
+    - true
+    - false
+    - false
+    - true
+    - true
+    - true
+    - false
+    - false
+
+# Confirming only the homestead leaves an unreported payment unknown.
+# A reported $100 on SCTC-A, Part III, line 2 gives a $100 senior credit.
+- name: A reported payment resolves only that homeowner's missing senior credit
+  period: 2025
+  input:
+    people:
+      first: {age: 65, employment_income: 10_000, assessed_property_value: 60_000}
+      second: {age: 65, employment_income: 10_000, assessed_property_value: 60_000}
+    tax_units:
+      reported:
+        members: [first]
+        alternative_minimum_tax: 0
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_homestead_qualified: true
+        wv_sctc_property_tax_paid_on_covered_value: 100
+      blank:
+        members: [second]
+        alternative_minimum_tax: 0
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_homestead_qualified: true
+    families:
+      family1: {members: [first]}
+      family2: {members: [second]}
+    households:
+      home1: {members: [first], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home2: {members: [second], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    wv_sctc: [100, 0]
+    wv_sctc_payment_inputs_available: [true, false]
+    wv_sctc_input_missing: [false, true]

@@ -79,3 +79,53 @@
   output:
     # Including the caretaker would not produce a payable grant.
     mo_tanf_non_parent_caretaker_included: false
+
+- name: An undocumented non-parent caretaker cannot be included
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+        immigration_status: UNDOCUMENTED
+      grandchild: {age: 6, immigration_status: CITIZEN}
+    households:
+      home: {members: [grandparent, grandchild], state_code: MO}
+  # Zero payable caretakers. One payable child: $136 - $0 = $136.
+  output:
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf: 136
+
+- name: A minor parent who fails the immigration rules still keeps out the caretaker
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 40, mo_tanf_is_non_parent_caretaker: true}
+      mother: {age: 16, person_id: 22, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      infant: {age: 0, parent_1_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [aunt, mother, infant]}
+    households:
+      home: {members: [aunt, mother, infant], state_code: MO}
+  output:
+    # The mother is in the home and is not a cash-eligible child, so the
+    # aunt cannot be included. The infant alone gets $136.
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf: 136
+
+- name: The eligible spouse is considered when the tax-unit head fails the immigration rules
+  period: 2026-01
+  input:
+    people:
+      grandfather: {age: 62, immigration_status: UNDOCUMENTED, mo_tanf_is_non_parent_caretaker: true}
+      grandmother: {age: 60, mo_tanf_is_non_parent_caretaker: true}
+      grandchild: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [grandfather, grandmother, grandchild]}
+    households:
+      home: {members: [grandfather, grandmother, grandchild], state_code: MO}
+  output:
+    # The grandmother and the child make two members: $234.
+    mo_tanf_non_parent_caretaker: [false, true, false]
+    mo_tanf_non_parent_caretaker_included: true
+    mo_tanf: 234
