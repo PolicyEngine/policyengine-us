@@ -20,7 +20,8 @@ class hi_ccap_is_family_unit_member(Variable):
         "and from September 2021 only their income counts. Name both parents "
         "in parent_1_id and parent_2_id, also one who lives elsewhere. Adults "
         "can report all their own children in the home, including grown ones, "
-        "in own_children_in_household. An unnamed dependent counts only if "
+        "in own_children_in_household. A grown child who names both parents "
+        "counts only for those two. An unnamed dependent counts only if "
         "the remaining count covers every minor in the unit with an empty "
         "parent entry and all children in care are theirs. Naming both "
         "parents settles which children belong to each adult. "
@@ -28,7 +29,8 @@ class hi_ccap_is_family_unit_member(Variable):
         "another adult filing alone stays in the family as a possible second "
         "parent. From September 2021 this presumption excludes adults who "
         "name a caretaker in the unit as their parent and adults whom a "
-        "caretaker names as a parent. An adult whom a caretaker names "
+        "caretaker names as a parent, with the husband or wife in that "
+        "parent's marital unit. An adult whom a caretaker names "
         "stays if another adult is a dependent on the caretaker's return, "
         "or if the named adult is entered as a grandparent raising a "
         "grandchild. Everyone counts in "
@@ -96,7 +98,7 @@ def names_parent_in_unit(person, year, candidates):
 
 
 def named_as_parent_in_unit(person, year, candidates, child):
-    """Adults whom a candidate in this SPM unit names as a parent.
+    """Adults whom a candidate in this SPM unit names as a parent, and their spouses.
 
     A candidate whose tax unit has an adult besides the head and spouse
     doesn't count, because that adult may be the child's other parent. The
@@ -111,7 +113,12 @@ def named_as_parent_in_unit(person, year, candidates, child):
     for parent in (first, second):
         local = candidates & (parent >= 0) & (unit[parent] == unit)
         named[parent[local]] = True
-    return named & ~person("is_grandparent_raising_grandchild", year)
+    raising = person("is_grandparent_raising_grandchild", year)
+    named &= ~raising
+    # The husband or wife of a caretaker's parent is a grandparent or a
+    # step-grandparent too. Ages alone don't show a marriage.
+    guessed = person.marital_unit("is_couple_inferred_from_ages", year)
+    return named | (person.marital_unit.any(named) & ~guessed & ~raising)
 
 
 def family_entered(person, year):

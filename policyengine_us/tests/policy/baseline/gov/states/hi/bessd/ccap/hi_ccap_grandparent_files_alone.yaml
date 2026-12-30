@@ -507,3 +507,365 @@
     households: {home2: *home2, household: *four_home}
   output:
     hi_child_care_subsidies: [4512.0000, 0.0000]
+
+# A. The grandchild names both parents. The mother's two children are the
+# son and sister, so the three include an idle parent (HAR 17-798.3-9).
+- name: Son claims sister while his grown child names both parents
+  period: 2026
+  input: &with_grown_child
+    people: &siblings_people
+      son: {<<: *son, age: 38, employment_income_before_lsr: 40_200}
+      parent: &idle {<<: *parent, age: 57}
+      sister: {<<: *child, person_id: 3, parent_1_id: 99}
+      grown: &grown {age: 20, person_id: 4, tax_unit_role_input: HEAD,
+        parent_1_id: 1, parent_2_id: 98}
+    tax_units: &siblings_returns
+      son_return: {members: [son, sister]}
+      parent_return: {members: [parent]}
+      grown_return: {members: [grown]}
+    marital_units: &siblings_marriages
+      s: {members: [son]}
+      p: {members: [parent]}
+      d: {members: [sister]}
+      k: {members: [grown]}
+    families:
+      siblings: &siblings_family {members: [son, parent, sister, grown]}
+    spm_units:
+      siblings: &siblings_unit {<<: [*siblings_family, *unit]}
+    households:
+      siblings: &siblings_home {<<: [*siblings_family, *household]}
+  output:
+    hi_child_care_subsidies: 0.0000
+    hi_ccap_family_size: 3
+
+# The sister's idle mother prevents payment on both sides of September.
+- name: Grown child names both parents in 2021
+  period: 2021
+  input: *with_grown_child
+  output: {hi_child_care_subsidies: 0.0000}
+
+# B. The mother still has two children and no activity as a dependent.
+- name: Son also claims the idle mother of his sister
+  period: 2026
+  input:
+    <<: *with_grown_child
+    people:
+      <<: *siblings_people
+      parent: {<<: *idle, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      son_return: {members: [son, sister, parent]}
+      grown_return: {members: [grown]}
+  output: {hi_child_care_subsidies: 0.0000}
+
+# C. At 18 both entries still rule out the sister's idle mother.
+- name: Grown child aged 18 names both parents
+  period: 2026
+  input:
+    <<: *with_grown_child
+    people:
+      <<: *siblings_people
+      grown: {<<: *grown, age: 18}
+  output: {hi_child_care_subsidies: 0.0000}
+
+# At 19 the sister still accounts for the idle mother's second child.
+- name: Grown child aged 19 names both parents
+  period: 2026
+  input:
+    <<: *with_grown_child
+    people:
+      <<: *siblings_people
+      grown: {<<: *grown, age: 19}
+  output: {hi_child_care_subsidies: 0.0000}
+
+# D. The minor belongs to the son, leaving the idle mother of the sister.
+- name: Son claims his sister and his 17-year-old child
+  period: 2026
+  input:
+    <<: *with_grown_child
+    people:
+      <<: *siblings_people
+      grown: {<<: *grown, age: 17, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      son_return: {members: [son, sister, grown]}
+      parent_return: {members: [parent]}
+  output: {hi_child_care_subsidies: 0.0000}
+
+# Only the son is reported. Two people pay 8% of $3,350, leaving 12 x $332.
+- name: Mother reports only the grown son
+  period: 2026
+  input:
+    <<: *with_grown_child
+    people:
+      <<: *siblings_people
+      parent: {<<: *idle, own_children_in_household: 1}
+  output: {hi_child_care_subsidies: 3984.0000}
+
+# Known limitation. The open slot can absorb the mother's second count,
+# giving 12 x $332. The grown child's second parent entry restores legal $0.
+- name: Grown child names only the son
+  period: 2026
+  input:
+    <<: *with_grown_child
+    people:
+      <<: *siblings_people
+      grown: {<<: *grown, parent_2_id: 0}
+  output: {hi_child_care_subsidies: 3984.0000}
+
+# E. Mother and child pay 7% of $3,250. 12 x ($600 - $227.50) = $4,470.
+# A brother claiming his sister looks identical. Her parent_1_id naming
+# their idle mother restores $0 for that pair.
+- name: Mother names one of two married grandparents filing separately
+  period: 2026
+  input: &couple
+    people: &couple_people
+      mother: &worker {<<: *mother, employment_income_before_lsr: 39_000}
+      grandmother: *grandmother
+      child: *child
+      grandfather: &grandfather
+        age: 54
+        person_id: 14
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 18_000
+        weekly_hours_worked_before_lsr: 40
+    tax_units: &couple_returns
+      <<: *returns
+      other: {members: [grandfather]}
+    marital_units: &married
+      m: {members: [mother]}
+      c: {members: [child]}
+      grandparents: {members: [grandmother, grandfather]}
+    families:
+      relatives: &relatives {members: [mother, grandmother, child, grandfather]}
+    spm_units:
+      relatives: &relatives_unit {<<: [*relatives, *unit]}
+    households:
+      relatives: &relatives_home {<<: [*relatives, *household]}
+  output: &mother_child
+    hi_child_care_subsidies: 4470.0000
+    hi_ccap_family_size: 2
+
+# Only September through December pay 4 x $372.50 = $1,490.
+- name: Married grandparents filing separately in 2021
+  period: 2021
+  input: *couple
+  output: {hi_child_care_subsidies: 1490.0000}
+
+# F. $57,600 exceeds the two-person limit of 12 x $4,749 = $56,988.
+- name: Married grandparents and mother over the limit for two
+  period: 2026
+  input: &over_limit
+    <<: *couple
+    people: &higher_pay
+      <<: *couple_people
+      mother: {<<: *mother, employment_income_before_lsr: 57_600}
+      grandfather: {<<: *grandfather, employment_income_before_lsr: 9_600}
+  output:
+    hi_child_care_subsidies: 0.0000
+    hi_ccap_family_size: 2
+
+# 12 x $600 - 9% x $56,987.99 = $2,071.0809, or $2,071.08 to cents.
+- name: Married grandparents and mother one cent below the limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *over_limit
+    people:
+      <<: *higher_pay
+      mother: {<<: *mother, employment_income_before_lsr: 56_987.99}
+  output: {hi_child_care_subsidies: 2071.0809}
+
+# G. At the inclusive limit, 12 x ($600 - 9% x $4,749) = $2,071.08.
+- name: Married grandparents and mother at the limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *over_limit
+    people:
+      <<: *higher_pay
+      mother: {<<: *mother, employment_income_before_lsr: 56_988}
+  output: {hi_child_care_subsidies: 2071.0800}
+
+# H. One cent above 12 x $4,749 ends eligibility.
+- name: Married grandparents and mother one cent above the limit
+  period: 2026
+  input:
+    <<: *over_limit
+    people:
+      <<: *higher_pay
+      mother: {<<: *mother, employment_income_before_lsr: 56_988.01}
+  output: {hi_child_care_subsidies: 0.0000}
+
+# I. 12 x ($600 - 7% x $3,200) = $4,512. For a brother claiming his
+# sister, her parent_1_id naming their idle mother restores $0.
+- name: Mother names one of two grandparents filing jointly
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *people
+      grandfather: {age: 54, person_id: 14, tax_unit_role_input: SPOUSE}
+    tax_units:
+      family: {members: [mother, child]}
+      joint: {members: [grandmother, grandfather]}
+  output: {hi_child_care_subsidies: 4512.0000}
+
+# No marriage is recorded. Three people pay 9% of $4,750, leaving 12 x $172.50.
+- name: Grandparents in separate marital units
+  period: 2026
+  input: &apart
+    <<: *couple
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      g: {members: [grandmother]}
+      h: {members: [grandfather]}
+  output: &three_people
+    hi_child_care_subsidies: 2070.0000
+    hi_ccap_family_size: 3
+
+# Ages alone leave the same three people and 12 x $172.50.
+- name: Grandparents paired only by age
+  period: 2026
+  input:
+    <<: *couple
+    marital_units:
+      <<: *married
+      grandparents: {members: [grandmother, grandfather], is_couple_inferred_from_ages: true}
+  output: *three_people
+
+# Both grandparents are named, leaving 12 x $372.50 for two.
+- name: Mother names both married grandparents
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *couple_people
+      mother: {<<: *worker, parent_2_id: 14}
+  output: *mother_child
+
+# His own child brings in his wife, who has no approved activity.
+- name: Married grandfather reports an own child
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *couple_people
+      grandfather: {<<: *grandfather, own_children_in_household: 1}
+  output: {hi_child_care_subsidies: 0.0000}
+
+# The grandmother raising the child is an idle caretaker.
+- name: Married grandmother raises the grandchild
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *couple_people
+      grandmother: {<<: *grandmother, is_grandparent_raising_grandchild: true}
+  output: {hi_child_care_subsidies: 0.0000}
+
+# The adult dependent leaves the idle grandmother a possible parent.
+- name: Married grandparents and another adult dependent
+  period: 2026
+  input:
+    people:
+      <<: *couple_people
+      adult: {age: 28, person_id: 15, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      <<: *couple_returns
+      family: {members: [mother, child, adult]}
+    marital_units:
+      <<: *married
+      a: {members: [adult]}
+    families:
+      five: &five {members: [mother, grandmother, child, grandfather, adult]}
+    spm_units:
+      five: {<<: [*five, *unit]}
+    households:
+      five: {<<: [*five, *household]}
+  output: {hi_child_care_subsidies: 0.0000}
+
+# The sister names the idle parent directly, overriding the presumption.
+- name: Child names the married grandmother
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *couple_people
+      child: {<<: *child, parent_1_id: 12}
+  output: {hi_child_care_subsidies: 0.0000}
+
+# A has an idle parent. E pays for two at 7%, the separate units for
+# three at 9%. Each must keep its own result in the same calculation.
+- name: Siblings before married and separate grandparents
+  period: 2026
+  input:
+    people:
+      <<: [*siblings_people, *couple_people]
+      m3: &apart_mother {<<: *worker, person_id: 21, parent_1_id: 22}
+      g3: &apart_grandmother {<<: *grandmother, person_id: 22}
+      c3: &apart_child {<<: *child, person_id: 23}
+      h3: &h3 {<<: *grandfather, person_id: 24}
+    tax_units:
+      <<: [*siblings_returns, *couple_returns]
+      family3: {members: [m3, c3]}
+      separate3: {members: [g3]}
+      other3: {members: [h3]}
+    marital_units:
+      <<: [*siblings_marriages, *married]
+      mm3: {members: [m3]}
+      gg3: {members: [g3]}
+      cc3: {members: [c3]}
+      hh3: {members: [h3]}
+    families:
+      siblings: *siblings_family
+      relatives: *relatives
+      third: &third {members: [m3, g3, c3, h3]}
+    spm_units:
+      siblings: *siblings_unit
+      relatives: *relatives_unit
+      third: &third_unit {<<: [*third, *unit]}
+    households:
+      siblings: *siblings_home
+      relatives: *relatives_home
+      third: &third_home {<<: [*third, *household]}
+  output:
+    hi_child_care_subsidies: [0.0000, 4470.0000, 2070.0000]
+    hi_ccap_family_size: [3, 2, 3]
+
+# Reverse the same families. Three receive 12 x $172.50, two receive
+# 12 x $372.50 and the sister's idle mother still prevents payment.
+- name: Separate and married grandparents before siblings
+  period: 2026
+  input:
+    people:
+      m3: *apart_mother
+      g3: *apart_grandmother
+      c3: *apart_child
+      h3: *h3
+      <<: [*couple_people, *siblings_people]
+    tax_units:
+      family3: {members: [m3, c3]}
+      separate3: {members: [g3]}
+      other3: {members: [h3]}
+      <<: [*couple_returns, *siblings_returns]
+    marital_units:
+      mm3: {members: [m3]}
+      gg3: {members: [g3]}
+      cc3: {members: [c3]}
+      hh3: {members: [h3]}
+      <<: [*married, *siblings_marriages]
+    families:
+      third: *third
+      relatives: *relatives
+      siblings: *siblings_family
+    spm_units:
+      third: *third_unit
+      relatives: *relatives_unit
+      siblings: *siblings_unit
+    households:
+      third: *third_home
+      relatives: *relatives_home
+      siblings: *siblings_home
+  output:
+    hi_child_care_subsidies: [2070.0000, 4470.0000, 0.0000]
+    hi_ccap_family_size: [3, 2, 3]
