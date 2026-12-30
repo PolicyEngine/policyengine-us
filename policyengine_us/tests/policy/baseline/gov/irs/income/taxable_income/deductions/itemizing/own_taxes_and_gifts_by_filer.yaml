@@ -1122,7 +1122,8 @@
       <<: [*family, *other]
       relative: {age: 20, is_full_time_student: true, employment_income: 9000}
   output:
-    ctc_adult_individual_maximum: [0, 0, 500, 0, 0]
+    # In order: parent, child, filer, spouse, relative.
+    ctc_adult_individual_maximum: [0, 0, 0, 0, 500]
 
 - name: Another child's flag leaves no credit for a relative with too much pay
   period: 2024
