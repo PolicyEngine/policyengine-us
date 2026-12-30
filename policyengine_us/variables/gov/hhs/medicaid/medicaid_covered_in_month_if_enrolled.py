@@ -21,7 +21,12 @@ class medicaid_covered_in_month_if_enrolled(Variable):
         group = current.possible_values
         worker = current == group.WORKING_DISABLED_BUY_IN
         covered = (current != group.NONE) & (
-            ~worker | person("takes_up_medicaid_buy_in", period)
+            ~worker
+            | person("takes_up_medicaid_buy_in", period)
+            | (
+                person("medicaid_postpartum_renewal_month", period.this_year)
+                > period.start.month
+            )
         )
         if has_input_for_period(person.simulation, "medicaid_category_monthly", period):
             return covered

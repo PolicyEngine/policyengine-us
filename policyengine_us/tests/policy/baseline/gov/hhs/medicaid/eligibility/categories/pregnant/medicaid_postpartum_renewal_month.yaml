@@ -1,0 +1,46 @@
+- name: Protection through June buys six months unless there is another basis on renewal.
+  period: 2026
+  input:
+    state_code: [CA, CA, CA]
+    age: [30, 30, 30]
+    medicaid_category: [PREGNANT, PARENT, PREGNANT]
+    medicaid_postpartum_renewal_month: [7, 7, 0]
+    medicaid_category_after_postpartum: [NONE, ADULT, NONE]
+    medicaid_enrolled: [true, true, true]
+    medicaid_cost_if_enrolled: [12000, 12000, 12000]
+  output:
+    medicaid_category_monthly:
+      2026-06: [PREGNANT, PARENT, PREGNANT]
+      2026-07: [NONE, ADULT, PREGNANT]
+    medicaid_coverage_months_if_enrolled: [6, 12, 12]
+    medicaid_cost: [6000, 12000, 12000]
+
+- name: A continuing medically needy award requires no new spenddown during protected months.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_postpartum_renewal_month: 7
+    medicaid_category_after_postpartum: NONE
+    medicaid_medically_needy_coverage_months: 0
+  output:
+    medicaid_category_monthly:
+      2026-06: MEDICALLY_NEEDY
+      2026-07: NONE
+    medicaid_coverage_months_if_enrolled: 6
+
+- name: Use ordinary adult coverage when an independent basis is established on renewal.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    medicaid_category: PREGNANT
+    medicaid_postpartum_renewal_month: 7
+    is_adult_for_medicaid: true
+    is_parent_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+  output:
+    medicaid_category_monthly:
+      2026-06: PREGNANT
+      2026-07: ADULT

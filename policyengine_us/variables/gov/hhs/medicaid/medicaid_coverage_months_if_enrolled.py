@@ -35,6 +35,9 @@ class medicaid_coverage_months_if_enrolled(Variable):
             )
             for m in months
         )
+        reported = (
+            reported or (person("medicaid_postpartum_renewal_month", period) > 0).any()
+        )
         # Oregon protection can start or expire partway through the year.
         protected = person("or_medicaid_child_continuous_months", period)
         reported = reported or ((protected > 0) & (protected < MONTHS_IN_YEAR)).any()

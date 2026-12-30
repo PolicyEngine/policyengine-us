@@ -40,8 +40,19 @@ class medicaid_category_monthly(Variable):
         year = period.this_year
         annual = person("medicaid_category", year)
         group = annual.possible_values
-        worker = annual == group.WORKING_DISABLED_BUY_IN
-        needy = annual == group.MEDICALLY_NEEDY
+        # After continuous eligibility ends, use a reported monthly
+        # category or reassess the ordinary non-pregnancy pathways.
+        renewal = person("medicaid_postpartum_renewal_month", year)
+        expired = (renewal > 0) & (period.start.month >= renewal)
+        if expired.any():
+            renewed = person("medicaid_category_after_postpartum", year)
+            annual = annual.copy()
+            annual[expired] = renewed[expired]
+        # SHO 21-007 Q9. An established pregnancy award does not require
+        # another spenddown during the protected period.
+        protected = renewal > period.start.month
+        worker = (annual == group.WORKING_DISABLED_BUY_IN) & ~protected
+        needy = (annual == group.MEDICALLY_NEEDY) & ~protected
         # A TennCare waiver slot confers benefits only in HCBS service months.
         ecf_gap = person.filled_array(False)
         if hasattr(group, "TN_ECF_CHOICES_WORKING_DISABLED"):
@@ -54,6 +65,8 @@ class medicaid_category_monthly(Variable):
             child_gap = child & ~person("medicaid_child_buy_in_active", period)
         covered = parameters(year).gov.hhs.medicaid.eligibility.categories.covered
         child_gap |= ordinary_child_gap(person, period, annual, covered)
+        child_gap &= ~protected
+        ecf_gap &= ~protected
         if not (worker | needy | ecf_gap | child_gap).any():
             return annual
         # The annual buy-in indicator means eligible in at least one month.
