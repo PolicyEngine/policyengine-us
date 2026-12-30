@@ -8,7 +8,7 @@ class in_ccdf_eligible_child(Variable):
     definition_period = MONTH
     defined_for = StateCode.IN
     reference = (
-        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=12"
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=11"
     )
 
     def formula(person, period, parameters):

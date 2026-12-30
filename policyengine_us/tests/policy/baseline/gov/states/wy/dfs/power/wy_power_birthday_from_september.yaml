@@ -1,0 +1,117 @@
+# W.S. 42-2-104(b): a child of 18 stays a dependent child while in secondary
+# school. A pupil who turns 18 from September on is taken to finish the school year,
+# if the entries for the year don't say otherwise. Three people get $902 a month
+# through June 2026 and $939 from July.
+- name: A pupil who turns 18 in October without a school entry
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent: {age: 42}
+      younger: {age: 8}
+      older:
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    tax_units:
+      home: {members: [parent, younger]}
+      older: {members: [older]}
+    spm_units:
+      home: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: WY}
+  output:
+    # 6 x $902 + 6 x $939 = $11,046.
+    wy_power: 11_046
+
+- name: The same pupil beside a family that enters school and full-time status
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent: {age: 42}
+      younger: {age: 8}
+      older:
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+      zparent: {age: 40}
+      zchild: {age: 16, is_full_time_student: true, is_in_secondary_school: true}
+    tax_units:
+      home: {members: [parent, younger]}
+      older: {members: [older]}
+      zhome: {members: [zparent, zchild]}
+    spm_units:
+      home: {members: [parent, younger, older]}
+      zhome: {members: [zparent, zchild]}
+    households:
+      home: {members: [parent, younger, older], state_code: WY}
+      zhome: {members: [zparent, zchild], state_code: WY}
+  output:
+    # The other family is a parent and a pupil of 16.
+    wy_power: [11_046, 10_374]
+
+- name: The same pupil with wages of $1,500 a month
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent: {age: 42}
+      younger: {age: 8}
+      older:
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        employment_income: 18_000
+    tax_units:
+      home: {members: [parent, younger]}
+      older: {members: [older]}
+    spm_units:
+      home: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: WY}
+  output:
+    # The wages count from the 18th birthday, October through December.
+    wy_power: 8_346
+
+- name: A child with these wages who is entered as not in school full time
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent: {age: 42}
+      younger: {age: 8}
+      older:
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        employment_income: 18_000
+        is_full_time_student: false
+    tax_units:
+      home: {members: [parent, younger]}
+      older: {members: [older]}
+    spm_units:
+      home: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: WY}
+  output:
+    # The wages count all year, and the child leaves the unit in October.
+    wy_power: 2_775
+
+- name: A pupil with these wages who turns 18 in February
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent: {age: 42}
+      younger: {age: 8}
+      older:
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        employment_income: 18_000
+    tax_units:
+      home: {members: [parent, younger]}
+      older: {members: [older]}
+    spm_units:
+      home: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: WY}
+  output:
+    # Most of these pupils finish in June. The child leaves the unit in February.
+    wy_power: 10_429

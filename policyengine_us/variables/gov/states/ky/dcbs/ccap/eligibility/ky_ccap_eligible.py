@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import family_total
 
 
 class ky_ccap_eligible(Variable):
@@ -14,7 +15,10 @@ class ky_ccap_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        has_eligible_child = add(spm_unit, period, ["ky_ccap_eligible_child"]) > 0
+        person = spm_unit.members
+        child = person("ky_ccap_eligible_child", period)
+        member = person("ky_ccap_is_family_member", period)
+        has_eligible_child = family_total(spm_unit, period, child & member) > 0
         income_eligible = spm_unit("ky_ccap_income_eligible", period)
         activity_eligible = spm_unit("ky_ccap_activity_eligible", period)
         # Kentucky CCAP Manual MS 3580 requires family resources to remain
