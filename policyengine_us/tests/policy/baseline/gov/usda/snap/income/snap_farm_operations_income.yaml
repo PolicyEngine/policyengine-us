@@ -648,7 +648,7 @@
     # Net 1,500 - 300 - 209 = 991; 30% rounds up to 298; 546 - 298 = 248.
     snap: 248
 
-- name: Another member's farm loss doesn't lower a farmer's own weekly earnings.
+- name: Another member's farm loss doesn't lower a farmer's own earnings for the work exemption.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -669,8 +669,11 @@
         members: [person1, person2]
         state_code: KS
   output:
-    # 12,000 / 52 = 230.77
-    snap_work_requirement_weekly_earnings: [230.77, 0]
+    # The yearly average holds no farm profit.
+    snap_work_requirement_weekly_earnings: [0, 0]
+    # 1,000 x 12 / 52 = 230.77, above 217.50. The other member works 40 hours.
+    is_snap_work_registration_exempt_employed:
+      2026-01: [true, true]
 
 - name: Two farm losses, one of which is entered as not qualifying.
   period: 2026-01
