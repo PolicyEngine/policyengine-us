@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._household_sum import (
+    medicaid_household_sum,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
+    medicaid_established_spouse_indices,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._iowa_family import (
     iowa_family_total,
 )
@@ -20,7 +26,10 @@ class medicaid_family_medically_needy_budget_size(Variable):
         "Medicaid household size is the default when the state unit is "
         "unspecified."
     )
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.831"
+    reference = (
+        "https://www.law.cornell.edu/cfr/text/42/435.831",
+        "https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/404-1_Parents_and_Caretaker_Relatives_Medically_Needy_Household_Composition.htm",
+    )
 
     def formula(person, period, parameters):
         size = max_(person("medicaid_household_size", period.this_year), 1)
@@ -40,6 +49,26 @@ class medicaid_family_medically_needy_budget_size(Variable):
                 )
             if ia.any():
                 size = iowa_family_total(person, period, parameters, 1 + expected, size)
+        ut = state == "UT"
+        if ut.any():
+            # Utah 404-1(1)-(2). Exclude SSI recipients from the default
+            # unit without changing the dependent-child relationship.
+            ssi = ut & person("receives_ssi", period)
+            if ssi.any():
+                year = period.this_year
+                spouse = medicaid_established_spouse_indices(person, year)
+                spouse_ssi = where(spouse >= 0, ssi[spouse], False)
+                separate = person.tax_unit("cohabitating_spouses", year) & (
+                    person.tax_unit("head_spouse_count", year) == 1
+                )
+                excluded = medicaid_household_sum(
+                    person,
+                    year,
+                    ssi,
+                    spouse_ssi,
+                    person.tax_unit.sum(separate & spouse_ssi),
+                )
+                size = where(ut, max_(size - excluded, 1), size)
         va = state == "VA"
         if va.any():
             _, separate = va_youth_budget(person, period, parameters)

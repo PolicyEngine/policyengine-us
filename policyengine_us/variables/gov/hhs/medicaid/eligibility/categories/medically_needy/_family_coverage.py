@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically
 )
 from policyengine_us.model_api import MONTH, MONTHS_IN_YEAR
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
+    has_utah_parent_test,
     schedules,
 )
 
@@ -152,6 +153,8 @@ def family_coverage(person, period, parameters, through_month=None):
     pregnancy = person("is_pregnant", period)
     annual_parent = person("is_medically_needy_caretaker_for_medicaid", period)
     ar = state == "AR"
+    ut = state == "UT"
+    monthly_utah = ut.any() and has_utah_parent_test(period, parameters)
     wi = state == "WI"
     wi_met = np.zeros(person.count, dtype=bool)
     ga = state == "GA"
@@ -181,6 +184,14 @@ def family_coverage(person, period, parameters, through_month=None):
                 ar,
                 person("ar_medicaid_medically_needy_caretaker", month),
                 annual_parent,
+            )
+        if monthly_utah:
+            # Utah 345 B.2. A single qualifying month cannot open
+            # a spenddown in another month with no deprivation.
+            parent = np.where(
+                ut,
+                annual_parent & person("ut_medicaid_deprived_child_parent", month),
+                parent,
             )
         pregnant = groups.pregnant[state].astype(bool) & pregnancy
         child = groups.child.child[state].astype(bool) & (

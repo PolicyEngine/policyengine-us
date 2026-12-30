@@ -1,0 +1,33 @@
+# WAC 182-509-0001(6)(a). Deduct $500 and half the remainder
+# from $8,000, then $600 in monthly ordered support. The three-month
+# liability is 3 * ($3,150 - $994) = $6,468.
+- name: Washington deducts a parent's ordered support from the child's earnings budget
+  period: 2026
+  input:
+    people:
+      parent: &payer
+        age: 38
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income: 96000
+        child_support_expense: 7200
+      child: &applicant
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 99
+        tax_unit_role_input: DEPENDENT
+        medicaid_family_medically_needy_expenses:
+          2026-01: 6468
+      other: {<<: *payer, person_id: 3, child_support_expense: 0}
+      control: {<<: *applicant, person_id: 4, parent_1_id: 3}
+    tax_units:
+      a: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+      b: {members: [other, control], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      a: {members: [parent, child], state_code: WA}
+      b: {members: [other, control], state_code: WA}
+  output:
+    medicaid_family_medically_needy_income:
+      2026-01: [3150, 3150, 3750, 3750]
+    medicaid_family_medically_needy_coverage_months: [0, 3, 0, 0]

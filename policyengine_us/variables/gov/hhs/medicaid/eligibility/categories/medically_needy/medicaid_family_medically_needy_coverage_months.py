@@ -16,6 +16,7 @@ class medicaid_family_medically_needy_coverage_months(Variable):
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.831",
+        "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345_Parents_and_Caretaker_Relatives_Category.htm",
         "https://www.law.cornell.edu/cfr/text/42/435.301",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho21007.pdf#page=16",
     )

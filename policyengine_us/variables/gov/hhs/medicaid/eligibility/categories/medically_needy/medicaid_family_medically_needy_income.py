@@ -26,7 +26,11 @@ class medicaid_family_medically_needy_income(Variable):
         "received and kept. For arrears or payments passed through to "
         "someone else, report verified countable income."
     )
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.831"
+    reference = (
+        "https://www.law.cornell.edu/cfr/text/42/435.831",
+        "https://app.leg.wa.gov/WAC/default.aspx?cite=182-509-0001",
+        "https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/404-5_Whose_Income_to_Count_for_Family_Related_Medically_Needy_Medicaid.htm",
+    )
 
     def formula(person, period, parameters):
         year = period.this_year
@@ -108,9 +112,12 @@ class medicaid_family_medically_needy_income(Variable):
             # WAC 182-509-0001 applies the work allowance once per household.
             gross = family_total(person, period, parameters, earned)
             unearned = family_total(person, period, parameters, other)
-            values = where(
-                state == "WA", max_(gross - work, 0) * (1 - rate) + unearned, values
-            )
+            # WAC 182-509-0001(6)(a)(iii) also deducts ordered current
+            # and back support from earnings, after the work allowance.
+            paid = max_(person("child_support_expense", period), 0)
+            ordered = family_total(person, period, parameters, paid)
+            net_earned = max_((gross - work) * (1 - rate) - ordered, 0)
+            values = where(state == "WA", net_earned + unearned, values)
         if (state == "MN").any():
             p = parameters(
                 period

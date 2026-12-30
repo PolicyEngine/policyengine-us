@@ -25,6 +25,17 @@ from policyengine_us.variables.household.demographic.geographic.county.county_en
 )
 
 
+def has_utah_parent_test(period, parameters):
+    # Utah 345 applies the regular parent's monthly test when the
+    # monthly rules are in force. Keep the annual proxy in older schedules.
+    parent = parameters(period).gov.hhs.medicaid.eligibility.categories.parent
+    return (
+        "deprivation" in parent
+        and "ut_prior_months" in parent.deprivation
+        and parent.deprivation.ut_prior_months > 0
+    )
+
+
 def schedules(person, period, parameters):
     """Only inspect jurisdictions present in this population."""
     states = person.household("state_code_str", period.this_year)
@@ -55,6 +66,12 @@ def family_total(person, period, parameters, values):
     spouse = medicaid_established_spouse_indices(person, year)
     # A married Tennessee applicant does not have a parental budget.
     child = child & ~((state == "TN") & (spouse >= 0))
+    # Utah 404-5 B.3. A parent receiving SSI contributes neither
+    # income nor resources to the child's or spouse's budget.
+    own = values
+    if (state == "UT").any():
+        excluded = (state == "UT") & person("receives_ssi", period)
+        values = np.where(excluded, 0, values)
     first, second = co_resident_parent_indices(person, year)
     parents = np.where(first >= 0, values[first], 0) + np.where(
         second >= 0, values[second], 0
@@ -71,9 +88,7 @@ def family_total(person, period, parameters, values):
     fallback = fallback - np.where((spouse >= 0) & filer[spouse], values[spouse], 0)
     proxy = np.where(without_proxy & dependent, fallback, proxy)
     parents = np.where(has_parent_ids(person, year), parents, proxy)
-    total = (
-        values + np.where(spouse >= 0, values[spouse], 0) + np.where(child, parents, 0)
-    )
+    total = own + np.where(spouse >= 0, values[spouse], 0) + np.where(child, parents, 0)
     if (state == "IA").any():
         total = iowa_family_total(person, period, parameters, values, total)
     if va.any():

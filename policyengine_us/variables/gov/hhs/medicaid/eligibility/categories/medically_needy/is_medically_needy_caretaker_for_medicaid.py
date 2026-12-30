@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
+    has_utah_parent_test,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_step_parent_index,
 )
@@ -17,6 +20,9 @@ class is_medically_needy_caretaker_for_medicaid(Variable):
         "https://www.law.cornell.edu/cfr/text/42/435.310",
         "https://www.law.cornell.edu/cfr/text/42/435.4",
         "https://hcopub.dhs.state.mn.us/epm/2_2_3_6.htm",
+        "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345_Parents_and_Caretaker_Relatives_Category.htm",
+        "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-1_Age_of_a_Dependent_Child_for_Family_Medicaid_.htm",
+        "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-2_Deprivation_of_Support.htm",
     )
 
     def formula(person, period, parameters):
@@ -118,4 +124,12 @@ class is_medically_needy_caretaker_for_medicaid(Variable):
                 & (linked_child_count(person, period, dependent_child) == 0)
             )
             is_parent = is_parent & ~((state == "MN") & only_stepchildren)
+        ut = (state == "UT") & counts_unemployed_parent & requires_deprivation
+        if ut.any() and has_utah_parent_test(period, parameters):
+            # Utah 345 A and B use the same dependent-child test for
+            # the regular parent and family medically needy groups.
+            eligible = np.zeros(person.count, dtype=bool)
+            for month in period.get_subperiods(MONTH):
+                eligible |= person("ut_medicaid_deprived_child_parent", month)
+            is_parent = where(ut, eligible, is_parent)
         return is_parent & mn.parent[state].astype(bool)

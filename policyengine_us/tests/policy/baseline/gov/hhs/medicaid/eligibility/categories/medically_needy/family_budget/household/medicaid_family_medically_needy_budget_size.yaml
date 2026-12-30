@@ -1,0 +1,35 @@
+# Utah 404-1 and 404-5. Only the other parent contributes
+# $1,200 - $90 in monthly earnings and $1,500 in resources.
+- name: Utah excludes a parent receiving SSI from the child's household and finances
+  period: 2026
+  input:
+    people:
+      receiving: &parent
+        age: 43
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income: 14400
+        ssi_countable_resources: 1500
+        receives_ssi: true
+      child: &child
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 99
+        tax_unit_role_input: DEPENDENT
+        ssi_countable_resources: 0
+      other: {<<: *parent, person_id: 3, receives_ssi: false}
+      control: {<<: *child, person_id: 4, parent_1_id: 3}
+    tax_units:
+      a: {members: [receiving, child], filing_status: HEAD_OF_HOUSEHOLD}
+      b: {members: [other, control], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      a: {members: [receiving, child], state_code: UT}
+      b: {members: [other, control], state_code: UT}
+  output:
+    medicaid_family_medically_needy_budget_size:
+      2026-01: [1, 1, 2, 2]
+    medicaid_family_medically_needy_income:
+      2026-01: [1110, 0, 1110, 1110]
+    medicaid_family_medically_needy_resources:
+      2026-01: [1500, 0, 1500, 1500]

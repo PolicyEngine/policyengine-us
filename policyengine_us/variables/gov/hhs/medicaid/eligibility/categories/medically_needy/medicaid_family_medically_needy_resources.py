@@ -18,7 +18,10 @@ class medicaid_family_medically_needy_resources(Variable):
         "Liquid holdings of the applicant and responsible relatives proxy these "
         "amounts by default."
     )
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.845"
+    reference = (
+        "https://www.law.cornell.edu/cfr/text/42/435.845",
+        "https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/404-5_Whose_Income_to_Count_for_Family_Related_Medically_Needy_Medicaid.htm",
+    )
 
     def formula(person, period, parameters):
         values = max_(person("ssi_countable_resources", period.this_year), 0)
