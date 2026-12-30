@@ -53,9 +53,10 @@ class la_ccap_household_role(Variable):
         "must meet the activity rule if the child in care names both the dependent "
         "and the sole head on the same return, or if own_children_in_household "
         "exceeds what parent IDs, other children and a grown child can explain. "
-        "This excludes the head's own child and anyone entered as "
-        "is_parent_of_filer_or_spouse. From 12 to under 15 years older than the "
-        "youngest unlinked adult, the count needs a partner entry too. A shared "
+        "This excludes the head's own child, a grandparent whom the parent's own ids "
+        "name and anyone entered as is_parent_of_filer_or_spouse. From 12 to under "
+        "15 years older than the youngest unlinked adult, the count needs a partner "
+        "entry too. A shared "
         "marital unit or is_household_spouse beside is_household_head can identify "
         "a stepparent at least 15 years older than the parent. A possible partner "
         "counts as in a home that the inputs do not settle, because the rule "
@@ -311,7 +312,9 @@ class la_ccap_household_role(Variable):
         named_parent = (
             parent & is_one_family(parent) & every_child_named & ~no_able_parent
         )
-        # A count alone cannot distinguish a partner from the filer's parent.
+        # A count alone cannot distinguish a partner from the filer's parent,
+        # whom an entry or a parent's own parent ids can show. §103 makes a parent
+        # who can care for the child the head, even as someone else's dependent.
         # A child in care can name both parents even when no count is left.
         second_parent = (
             is_parent_of(child & both_parents_home & has_parent_in(head))
@@ -320,7 +323,7 @@ class la_ccap_household_role(Variable):
         )
         dependent_partner = (
             grown
-            & ~parent_of_filer
+            & ~(parent_of_filer | is_parent_of(head | able_parent))
             & may_be_partner
             & (second_parent | (shares_child & (~could_be_parent | shown_partner)))
         )

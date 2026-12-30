@@ -73,3 +73,192 @@
   output:
     # The mother works 30 hours, above 20.
     la_ccap: 8_316
+
+- name: The relationship entry on the grandmother replaces the mother's own parent ID.
+  period: 2026
+  input:
+    <<: *three_at_home
+    tax_units:
+      parent: {members: [mother]}
+      other: {members: [grandmother, child]}
+    people:
+      mother: {<<: *working_mother, parent_1_id: {2026: 0}}
+      child: *named_child
+      grandmother: {<<: *grandmother, is_parent_of_filer_or_spouse: {2026: true}}
+  output:
+    # The $84,000 stays out. $24,000 / 12 = $2,000 a month for two, no fee.
+    la_ccap: 8_316
+
+# The mother claims her own mother, and her father claims the child in care and
+# her brother. A count of 2 is the mother and the brother, who names only his
+# father. LAC 28:CLXV.103 counts the head of household, a legal or non-legal
+# spouse and children under 18, so the grandmother needs no work. The mother
+# works 30 hours. $24,000 / 12 = $2,000 a month for two has no fee.
+- name: A grandmother whom the mother claims and names is not her partner.
+  period: 2026
+  input:
+    people:
+      mother: &claiming_mother
+        person_id: {2026: 1}
+        age: {2026: 25}
+        parent_1_id: {2026: 3}
+        parent_2_id: {2026: 4}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 30}
+      claimed: &claimed_grandmother
+        person_id: {2026: 3}
+        age: {2026: 50}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 2}
+      grandfather: &grandfather
+        person_id: {2026: 4}
+        age: {2026: 50}
+        employment_income: {2026: 30_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child: *named_child
+      other: &brother
+        person_id: {2026: 5}
+        age: {2026: 12}
+        parent_1_id: {2026: 4}
+    <<: &five_at_home
+      marital_units:
+        a: {members: [mother]}
+        b: {members: [claimed]}
+        c: {members: [grandfather]}
+        d: {members: [child]}
+        e: {members: [other]}
+      tax_units:
+        a: {members: [mother, claimed]}
+        b: {members: [grandfather, child, other]}
+      spm_units:
+        home: {members: [mother, claimed, grandfather, child, other]}
+      households:
+        home: {members: [mother, claimed, grandfather, child, other], state_code: {2026: LA}}
+  output:
+    # 12 x 22 x $31.50.
+    la_ccap: 8_316
+
+- name: The mother's second parent ID settles the home with a grown brother and an infant.
+  period: 2026
+  input:
+    <<: *five_at_home
+    people:
+      mother:
+        <<: *claiming_mother
+        parent_1_id: {2026: 4}
+        parent_2_id: {2026: 3}
+      claimed: *claimed_grandmother
+      grandfather: *grandfather
+      child:
+        <<: *named_child
+        age: {2026: 0}
+        pre_subsidy_childcare_expenses: {2026: 24_000}
+      other:
+        <<: *brother
+        age: {2026: 20}
+        is_tax_unit_dependent: {2026: true}
+  output:
+    # An infant's day pays $68. 12 x 22 x $68.
+    la_ccap: 17_952
+
+- name: A claimed partner of 30 who is only the six-year-old's parent still has to work.
+  period: 2026
+  input:
+    <<: *five_at_home
+    people:
+      mother: &mother_names_father
+        <<: *claiming_mother
+        parent_1_id: {2026: 4}
+        parent_2_id: {2026: 0}
+      claimed: &claimed_partner
+        <<: *claimed_grandmother
+        age: {2026: 30}
+      grandfather: *grandfather
+      child: *named_child
+      other: &partners_child
+        <<: *brother
+        age: {2026: 6}
+        parent_1_id: {2026: 3}
+  output:
+    # The count of 2 leaves the child in care. A partner without work fails
+    # the 20 hours of LAC 28:CLXV.509.A.5.a.i.
+    la_ccap: 0
+
+# The grandfather claims everyone. §103 still makes a parent who can care for the
+# child the head, and .509.A.5.a counts full-time study.
+- name: The grandmother is outside although the grandfather claims the studying mother.
+  period: 2026
+  input:
+    <<: *five_at_home
+    tax_units: &one_return
+      a: {members: [grandfather, mother, claimed, child, other]}
+    people:
+      mother: &studying_mother
+        <<: *claiming_mother
+        age: {2026: 22}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 0}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      claimed: *claimed_grandmother
+      grandfather: *grandfather
+      child: *named_child
+      other: *brother
+  output:
+    # No fee for the mother and the child. 12 x 22 x $31.50.
+    la_ccap: 8_316
+
+- name: The grandmother can be the grandfather's partner if the mother can't care for the child.
+  period: 2026
+  input:
+    <<: *five_at_home
+    tax_units: *one_return
+    people:
+      mother: {<<: *studying_mother, is_incapable_of_self_care: {2026: true}}
+      claimed: *claimed_grandmother
+      grandfather: *grandfather
+      child: *named_child
+      other: *brother
+  output:
+    # §103 then makes the supporting grandfather the head. The count leaves the
+    # possibility of a partner, who fails the 20 hours.
+    la_ccap: 0
+
+- name: Homes with the same person IDs keep their own results in either order.
+  period: 2026
+  input:
+    people:
+      mother: *claiming_mother
+      claimed: *claimed_grandmother
+      grandfather: *grandfather
+      child: *named_child
+      other: *brother
+      mother_b: *mother_names_father
+      claimed_b: *claimed_partner
+      grandfather_b: *grandfather
+      child_b: *named_child
+      other_b: *partners_child
+      mother_c: *claiming_mother
+      claimed_c: *claimed_grandmother
+      grandfather_c: *grandfather
+      child_c: *named_child
+      other_c: *brother
+    tax_units:
+      a: {members: [mother, claimed]}
+      b: {members: [grandfather, child, other]}
+      c: {members: [mother_b, claimed_b]}
+      d: {members: [grandfather_b, child_b, other_b]}
+      e: {members: [mother_c, claimed_c]}
+      f: {members: [grandfather_c, child_c, other_c]}
+    spm_units:
+      a: {members: [mother, claimed, grandfather, child, other]}
+      b: {members: [mother_b, claimed_b, grandfather_b, child_b, other_b]}
+      c: {members: [mother_c, claimed_c, grandfather_c, child_c, other_c]}
+    households:
+      a: {members: [mother, claimed, grandfather, child, other], state_code: {2026: LA}}
+      b: {members: [mother_b, claimed_b, grandfather_b, child_b, other_b], state_code: {2026: LA}}
+      c: {members: [mother_c, claimed_c, grandfather_c, child_c, other_c], state_code: {2026: LA}}
+  output:
+    # The first and the last home are the grandmother's, the middle one is the
+    # partner's.
+    la_ccap: [8_316, 0, 8_316]
