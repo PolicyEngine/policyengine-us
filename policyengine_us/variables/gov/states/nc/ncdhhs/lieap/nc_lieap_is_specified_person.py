@@ -28,9 +28,11 @@ class nc_lieap_is_specified_person(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nc.ncdhhs.lieap
+        # receives_ssi is monthly, so any month of the year counts. Each entry is
+        # tested alone.
         on_manual_list = np.logical_or.reduce(
             [
-                add(person, period, [program]) > 0
+                any_month(person, period, [program])
                 for program in p.medical_deduction_programs
             ]
         )

@@ -550,3 +550,36 @@
     nc_lieap_is_specified_person: [true, false]
     nc_lieap_income: [19_980, 21_000]
   absolute_error_margin: 0.01
+
+- name: Case 21, SSI received in part of the year brings the medical deduction next to a federal pension.
+  # A one-person household aged 50 with federal disability retirement for a
+  # permanent disability, which doesn't bring it alone, and SSI in January and
+  # February.
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    disability_benefits: 21_000
+    disability_benefits_from_federal_plan: 21_000
+    is_permanently_and_totally_disabled: true
+    receives_ssi:
+      2026-01: true
+      2026-02: true
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+    ssi: 0
+    social_security: 0
+    tanf: 0
+    childcare_expenses: 0
+  output:
+    # EP-300.09 B.4.a.i (page 13): 21,000 - 85 * 12 = 19,980.
+    nc_lieap_income: 19_980
+  absolute_error_margin: 0.01
