@@ -1,0 +1,22 @@
+Source: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf
+Retrieved: 2026-12-01
+SHA256 of source: 1149357d9ec2eee0bd86a76aec613d56216bc5b571bd9ffbfcf8b97371b02745
+Extraction: pdftotext -layout, excerpts from PDF pages 259, 279, 299 and 323
+
+PDF page 259, section 4.8
+TANF For applicants/recipients, disregard all of the monthly gross earned income of each child who is a
+     full-time student or a part-time student provided s/he is not employed full-time (see Section 4.4:
+     School Attendance and Student Status in Part IV).
+GC See TANF
+
+PDF page 279, section 4.57
+GC N/A
+
+PDF page 299
+      GC cases do not include adults. The earnings of students are disregarded (see Section 4.8:
+      Children's Earnings in this Part) and to be eligible for GC, children ages 16 and 17 must be students
+      (see Section 4.4: School Attendance and Student Status in Part IV). Therefore, it is unlikely that
+      earnings of a GC group member will ever be counted.
+
+PDF page 323
+Since a GC child's earnings are not counted when determining eligibility
