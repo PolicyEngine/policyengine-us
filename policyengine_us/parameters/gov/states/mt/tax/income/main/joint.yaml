@@ -27,6 +27,10 @@ metadata:
       href: https://revenue.mt.gov/taxes/tax-tables-and-deductions/2024
     - title: 2025 Montana Tax Tables and Deductions
       href: https://revenue.mt.gov/taxes/tax-tables-and-deductions/2025
+    - title: "Laws of Montana 2025, Chapter 227 (HB 337), Section 1(1) #page 1-2"
+      href: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0227.pdf#page=1
+    - title: 2026 Montana Form 2 instructions, 2026 Montana Income Tax Rates
+      href: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=20
 # Before 2024 Montana has a consistent tax rate for each filing status
 # After 2024 the tax rate depends on the filing status
 brackets:

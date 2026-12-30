@@ -3,6 +3,7 @@ values:
   # "After June 30, 2023"
   2024-01-01: false
   # 2025 Mont. Laws ch. 586 made the date inclusive.
+  # Candidate: us-mt:military-retirement-exemption-june-30-2023-movers
   2026-01-01: true
 metadata:
   unit: bool
@@ -13,5 +14,7 @@ metadata:
       href: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
     - title: 2025 Mont. Laws ch. 586
       href: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0586.pdf#page=6
-    - title: 2025 Montana Form WMRE instructions, Residency Requirements
+    - title: Montana Form WMRE instructions (2026 edition, V1 6/2026), Residency Requirements
       href: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=2
+    - title: 2026 Montana Form 2 instructions, Schedule I line 13
+      href: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=24

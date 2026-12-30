@@ -1,8 +1,8 @@
 description: Montana adds back the state income tax included in federal itemized deductions before flooring federal taxable income at zero if this is true; otherwise it adds it back after the floor, with the other Montana additions.
 # 2024: Worksheet A reduces the federal deduction on Form 2 line 2, before the
-# line 3 zero floor. 2025: line 2 is the unadjusted federal deduction and the
-# addback is reported on Schedule I, line 4 (from Worksheet B line 11), after
-# the floor. By convention, 2026 follows the 2025 form until a 2026 form exists.
+# line 3 zero floor. From 2025: line 2 is the unadjusted federal deduction and
+# the addback is reported on Schedule I, line 4 (from Worksheet B line 11),
+# after the zero floor (line 3 in 2025, line 4 from 2026).
 values:
   2024-01-01: true
   2025-01-01: false
@@ -19,3 +19,7 @@ metadata:
       href: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=5
     - title: 2025 Montana Form 2, lines 2-4
       href: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1
+    - title: "2026 Montana Form 2 instructions, line 2 and Worksheet B #page 12,22"
+      href: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=12
+    - title: 2026 Montana Form 2, lines 2-5
+      href: https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2026_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1

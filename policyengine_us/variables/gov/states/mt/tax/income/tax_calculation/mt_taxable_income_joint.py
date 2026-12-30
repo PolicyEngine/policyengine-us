@@ -49,7 +49,7 @@ class mt_taxable_income_joint(Variable):
         # In 2024, Worksheet A adjusts the deduction before Form 2 line 3's
         # zero floor, so deductions exceeding AGI can absorb the
         # state-income-tax addback. From 2025 the addback is a Schedule I
-        # addition after the floor (2026 follows the 2025 form by convention).
+        # addition after the floor (Form 2 line 3 in 2025, line 4 from 2026).
         tax_unit = person.tax_unit
         federal_base = (
             tax_unit("adjusted_gross_income", period)
