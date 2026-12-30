@@ -15,6 +15,11 @@ class mn_529_contribution_credit(Variable):
         claims = tax_unit("mn_claims_529_credit", period)
         # Subd. 1(b)(1): contributions count less the year's withdrawals.
         invested = tax_unit("investment_in_529_plan", period)
+        # Schedule M1529, line 1 counts only what the filer and spouse paid.
+        person = tax_unit.members
+        dependent = person("is_tax_unit_dependent", period)
+        payments = person("investment_in_529_plan_indv", period)
+        invested = invested - tax_unit.sum(payments * dependent)
         withdrawn = tax_unit("withdrawals_from_529_plans", period)
         contributions = max_(0, invested - withdrawn)
         agi = tax_unit("adjusted_gross_income", period)
