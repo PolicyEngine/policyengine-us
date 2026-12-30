@@ -11,7 +11,7 @@ class ms_wd_unearned_income_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ms.dom.wd.eligibility.income
-        countable_unearned_income = person("ms_wd_countable_unearned_income", period)
-        return (
-            countable_unearned_income <= person("ms_wd_fpg", period) * p.limit.unearned
+        countable = person("ms_wd_countable_unearned_income", period)
+        return np.round(countable.astype(np.float64), 2) <= np.round(
+            person("ms_wd_fpg", period).astype(np.float64) * p.limit.unearned, 2
         )
