@@ -1,0 +1,1 @@
+Texas cash aid now includes both parents identified by a child's parent IDs when one parent claims the other as a dependent. In 2026, unmarried parents with one child and no income receive $5,037 instead of $3,987.
