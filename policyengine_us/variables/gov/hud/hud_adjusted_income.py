@@ -1,4 +1,55 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_childcare_bill,
+)
+
+
+def care_of_children_under_13(spm_unit, period):
+    """What the family pays for care that HUD's child care deduction covers.
+
+    24 CFR 5.603 counts the care of children under 13. An older child who
+    can't care for themselves keeps main's treatment: that care can be a
+    disability assistance expense, which has a rule of its own.
+    """
+    paid = spm_unit("childcare_expenses", period)
+    person = spm_unit.members
+    age = person("age", period)
+    minor = age < 18
+    needs_care = (
+        person("is_disabled", period)
+        | person("is_incapable_of_self_care", period)
+        | person("has_developmental_delay", period)
+    )
+    too_old = minor & (age >= 13) & ~needs_care
+    none_counts = spm_unit.any(too_old) & ~spm_unit.any(minor & ~too_old)
+
+    # A bill for the whole home doesn't say who is in care. Beside a younger
+    # child only a charge entered for the older child itself comes off. A
+    # teen parent's charge can be the baby's bill.
+    is_parent = (
+        person("is_parent", period)
+        | (person("own_children_in_household", period) > 0)
+        | (linked_child_count(person, period) > 0)
+    )
+    own_charge = too_old & ~is_parent & reports_childcare_charge(person, period)
+    left_out = spm_unit.sum(
+        person("pre_subsidy_childcare_expenses", period) * own_charge
+    )
+    bill = max_(
+        get_childcare_bill(spm_unit, period, minors_only=True),
+        spm_unit("spm_unit_pre_subsidy_childcare_expenses", period),
+    )
+    # A subsidy can have paid a part of either child's bill, so the younger
+    # children's bill is only a ceiling for what the family pays.
+    ceiling = max_(bill - left_out, 0)
+    paid = where(left_out > 0, min_(paid, ceiling), paid)
+    return where(none_counts, 0, paid)
 
 
 class hud_adjusted_income(Variable):
@@ -8,7 +59,10 @@ class hud_adjusted_income(Variable):
     unit = USD
     documentation = "Adjusted income for HUD programs"
     definition_period = YEAR
-    reference = "https://www.ecfr.gov/current/title-24/section-5.611"
+    reference = (
+        "https://www.ecfr.gov/current/title-24/section-5.611",
+        "https://www.ecfr.gov/current/title-24/section-5.603",
+    )
 
     def formula(spm_unit, period, parameters):
         # Extract annual income.
@@ -19,14 +73,14 @@ class hud_adjusted_income(Variable):
         # Identify if elderly or disabled.
         elderly_disabled = spm_unit("is_hud_elderly_disabled_family", period)
         # Extract childcare expenses.
-        # "Any reasonable child care expenses necessary to enable a member of
-        # the family to be employed or to further his or her education."
+        # 24 CFR 5.603(b) limits the child care deduction under 24 CFR
+        # 5.611(a)(4) to care of children under 13.
         # Per 24 CFR 5.611(a)(4), the deduction for employment-enabling
         # childcare cannot exceed the employment income included in annual
         # income.
         earned_income = spm_unit("hud_countable_earned_income", period)
         childcare_ded = min_(
-            spm_unit("childcare_expenses", period), max_(earned_income, 0)
+            care_of_children_under_13(spm_unit, period), max_(earned_income, 0)
         )
         # Medical and disability assistance expenses per 24 CFR 5.611(a)(3):
         # the sum of unreimbursed medical expenses (elderly or disabled
