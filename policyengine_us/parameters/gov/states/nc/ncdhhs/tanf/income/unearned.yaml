@@ -17,8 +17,9 @@ values:
     # general_assistance is not counted per the WF-114 income chart, which
     # starts on the referenced page 6; the General Assistance row is on page 11
   # The 2016-2019 state plan (effective October 1, 2016), financial rule 3,
-  # counts all income of Work First recipients. 2017 is its first whole year.
-  2017-01-01:
+  # counts all income of Work First recipients. Start when the model first
+  # excludes children without qualifying status from the payment unit and income.
+  2017-02-01:
     - veterans_benefits
     - alimony_income
     - dividend_income

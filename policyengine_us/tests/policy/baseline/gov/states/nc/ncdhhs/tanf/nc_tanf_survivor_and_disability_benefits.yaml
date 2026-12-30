@@ -112,7 +112,7 @@
     # The plan began in October. The earlier list gives $5,664 / 2.
     nc_tanf: 2_832.0000
 
-- name: Survivor benefits count in the first full plan year
+- name: Calendar year 2017 starts before the February income change
   period: 2017
   input:
     people:
@@ -121,8 +121,9 @@
     households:
       household: {members: [parent, child], state_code: NC}
   output:
-    # Financial rule 3. ($5,664 - $1,200) / 2.
-    nc_tanf: 2_232.0000
+    # January 1 precedes the model's exclusion of children without
+    # qualifying status, so the earlier list still gives $5,664 / 2.
+    nc_tanf: 2_832.0000
 
 - name: An SSI recipient's disability pay stays excluded
   period: 2025
@@ -257,3 +258,46 @@
   output:
     # $362 x 6, $5,664 / 2, $9,600 exceeds need, ($5,664 - $1,200) / 2.
     nc_tanf: [2_172.0000, 2_832.0000, 0.0000, 2_232.0000]
+
+- name: A year starting in January 2017 keeps the earlier three-person grant
+  period: year:2017-01
+  input:
+    people:
+      parent: {age: 33, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      sibling: {age: 14, person_id: 3, parent_1_id: 1, immigration_status: UNDOCUMENTED, survivor_benefits: 1_200}
+    households:
+      household: {members: [parent, child, sibling], state_code: NC}
+  output:
+    # Before February the model includes three people and counts no
+    # survivor benefits. $544 x 12 / 2 = $3,264.
+    nc_tanf_countable_gross_unearned_income: 0.0000
+    nc_tanf: 3_264.0000
+
+- name: Calendar year 2017 keeps the earlier grant for a sibling with disability pay
+  period: 2017
+  input:
+    people:
+      parent: {age: 33, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      sibling: {age: 14, person_id: 3, parent_1_id: 1, immigration_status: UNDOCUMENTED, disability_benefits: 1_200}
+    households:
+      household: {members: [parent, child, sibling], state_code: NC}
+  output:
+    # The January list leaves disability pay out. $544 x 12 / 2 = $3,264.
+    nc_tanf_countable_gross_unearned_income: 0.0000
+    nc_tanf: 3_264.0000
+
+- name: February 2017 excludes the sibling and counts only the included child's benefits
+  period: year:2017-02
+  input:
+    people:
+      parent: {age: 33, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1, survivor_benefits: 1_200}
+      sibling: {age: 14, person_id: 3, parent_1_id: 1, immigration_status: UNDOCUMENTED, disability_benefits: 1_200}
+    households:
+      household: {members: [parent, child, sibling], state_code: NC}
+  output:
+    # .0408(a)(2) counts the included child's $1,200. ($472 x 12 - $1,200) / 2.
+    nc_tanf_countable_gross_unearned_income: 1_200.0000
+    nc_tanf: 2_232.0000
