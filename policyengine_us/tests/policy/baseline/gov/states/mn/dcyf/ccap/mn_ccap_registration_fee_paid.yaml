@@ -180,7 +180,8 @@
   absolute_error_margin: 0.001
   input:
     <<: &two_230
-      <<: *home
+      people: *people
+      households: {home: *mn}
       spm_units:
         unit: {<<: *care, mn_ccap_registration_fee: {2026-01: 230, 2026-06: 230}}
     households:
