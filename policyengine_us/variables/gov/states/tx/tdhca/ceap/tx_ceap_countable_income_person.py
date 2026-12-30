@@ -26,9 +26,17 @@ class tx_ceap_countable_income_person(Variable):
         # state's plan has listed retirement and pension benefits since fiscal
         # year 2024, which began in October 2023.
         other_pensions = add(person, period, p.other_pension_sources)
-        # pension_survivors can name a part of an amount in pension_income or
-        # survivor_benefits. Count only what those entries don't show.
-        shown = add(person, period, ["pension_income", "survivor_benefits"])
+        # pension_survivors can include part of pension_income, survivor_benefits
+        # or the military survivor annuity. Count only what those entries omit.
+        shown = add(
+            person,
+            period,
+            [
+                "pension_income",
+                "survivor_benefits",
+                "military_retirement_pay_survivors",
+            ],
+        )
         survivor = max_(person("pension_survivors", period) - shown, 0)
         # 42 U.S.C. 8622(5) makes one economic unit the household. With two tax
         # returns in the SPM unit somebody may rent apart, and no entry says so.
