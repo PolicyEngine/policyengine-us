@@ -21,22 +21,25 @@ class wa_wccc_approved_activity_hours(Variable):
     quantity_type = STOCK
     defined_for = StateCode.WA
     default_value = -1
-    label = "Washington WCCC monthly approved activity hours"
+    label = "Washington WCCC monthly approved hours (shared hours with two parents)"
     documentation = (
-        "For a working parent attending college part time, enter total monthly "
-        "hours of work and approved study combined. Enter authorized child care "
-        "units separately for the child. Leave blank or enter -1 to use work hours."
+        "If you work and attend college part time, enter your monthly hours of "
+        "work and approved study combined. If two parents or guardians live with "
+        "the child, each student enters only the hours when both are working or "
+        "in approved study. This applies whether married or unmarried, on one "
+        "tax return or two. Count only study approved by the state. Part-time "
+        "courses require an average of at least 20 hours of employment or 16 "
+        "hours of work-study a week (WAC 110-15-0045). Enter authorized care "
+        "units on the child. Leave hours blank or enter -1 to use work hours."
     )
-    reference = "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190"
+    reference = (
+        "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0045",
+    )
 
 
 def has_part_time_activity(person, period, full_time_hours):
-    """Whether a head or spouse on the child's return has too few activity hours.
-
-    Two parents get care only while their activities overlap, so one parent
-    with entered hours below the limit is enough. Hours that are blank or zero
-    say nothing, and study, school and disability are other approved reasons.
-    """
+    """Return part-time status by reported activity and by work alone."""
     year = period.this_year
     hours = person("weekly_hours_worked_before_lsr", year)
     other_activity = (
@@ -45,20 +48,18 @@ def has_part_time_activity(person, period, full_time_hours):
         | person("wa_wccc_high_school_parent", period)
         | person("is_disabled", year)
     )
-    below_limit = hours * WEEKS_IN_YEAR < full_time_hours * MONTHS_IN_YEAR
+    work_below = hours * WEEKS_IN_YEAR < full_time_hours * MONTHS_IN_YEAR
+    reported = False
+    below_limit = work_below
     if (period.start.year, period.start.month) >= (2023, 7):
         approved = person("wa_wccc_approved_activity_hours", period)
         studying = person("is_part_time_college_student", year)
-        below_limit = where(
-            studying & (approved >= 0), approved < full_time_hours, below_limit
-        )
-    below = (
-        person("is_tax_unit_head_or_spouse", year)
-        & (hours > 0)
-        & below_limit
-        & ~other_activity
-    )
-    return person.tax_unit.any(below)
+        reported = studying & (approved >= 0)
+        below_limit = where(reported, approved < full_time_hours, work_below)
+    parent = person("is_tax_unit_head_or_spouse", year) & ~other_activity
+    below = parent & ((hours > 0) | reported) & below_limit
+    work_only = parent & (hours > 0) & work_below
+    return person.tax_unit.any(below), person.tax_unit.any(work_only)
 
 
 class wa_wccc_max_monthly_reimbursement(Variable):
@@ -98,11 +99,11 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         # WAC 110-15-0190(7): below 110 hours of activity a month, the units are
         # the days of care. Without entered days, half and partial days count
         # once for each weekday instead of the full-time package.
-        part_time = has_part_time_activity(
+        part_time, part_time_work = has_part_time_activity(
             person, period, units.full_time_activity_hours
         )
         days = person("childcare_attending_days_per_month", period.this_year)
-        part_time_days = part_time & (days > 0)
+        has_days = days > 0
 
         center_region = person.household("wa_wccc_center_region", period)
         center_age = person("wa_wccc_center_age_group", period)
@@ -116,7 +117,7 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         center_monthly = select(
             [
                 scheduled,
-                part_time_days,
+                part_time & has_days,
                 part_time & ~is_full_day,
                 summer_center,
             ],
@@ -132,6 +133,15 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         family_home_region = person.household("wa_wccc_region", period)
         family_home_age = person("wa_wccc_family_home_age_group", period)
         family_home_rates = rates.family_home[family_home_region][family_home_age]
+        # WAC 110-15-0190(6): study can raise the family-home package only
+        # with enough scheduled care. Each full day guarantees five hours.
+        hours_per_day = person("childcare_hours_per_day", period.this_year)
+        full_time_care = where(
+            hours_per_day > 0,
+            hours_per_day * days >= units.full_time_activity_hours,
+            is_full_day & (days >= units.family_home_full_days),
+        )
+        family_part_time = part_time | (has_days & ~full_time_care & part_time_work)
         # A school-age partial day represents the full-time unit under
         # WAC 110-15-0190(6). Schedule-based units use the full-day count as
         # an estimate when only the day type is available.
@@ -149,8 +159,8 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         family_home_monthly = select(
             [
                 scheduled,
-                part_time_days,
-                is_full_time_partial_day & ~part_time,
+                family_part_time & has_days,
+                is_full_time_partial_day & ~family_part_time,
             ],
             [
                 schedule_amount(family_home_rates),
