@@ -35,7 +35,14 @@ def read_at_claim_start(person, period, parameters, earliest, read):
 
 
 def meets_at_start(
-    person, period, parameters, earliest, test, last_filing_day=0, maximum=None
+    person,
+    period,
+    parameters,
+    earliest,
+    test,
+    last_filing_day=0,
+    maximum=None,
+    filing_days=None,
 ):
     """Return ``test`` with the amounts of the day each claim's benefit year began.
 
@@ -44,7 +51,8 @@ def meets_at_start(
     Where the law takes the amounts of the day the claim is filed, pass
     ``last_filing_day``, the number of days after the start on which a claim can
     still be filed, and ``maximum``, the name of the state's maximum in the
-    parameter tree. The inputs don't show the filing day. If the possible filing
+    parameter tree. Optional filing_days narrow the window to an actual date
+    when it falls within the modeled window. If the possible filing
     days give different results, the claim keeps the January 1 result.
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
@@ -59,10 +67,21 @@ def meets_at_start(
         dates = np.maximum(dates, np.datetime64(earliest))
         return read_at_dates(dates, parameters, lambda tree: test(tree, False))
 
+    if last_filing_day:
+        last = dates + np.timedelta64(last_filing_day, "D")
+        if filing_days is not None:
+            filed = claim_start_dates(filing_days, period)
+            known = (
+                (filing_days != 0)
+                & (filing_days <= period.size_in_days)
+                & (dates <= filed)
+                & (filed <= last)
+            )
+            dates = np.where(known, filed, dates)
+            last = np.where(known, filed, last)
     dated = meets_on(dates)
     keeps_january = days == 0
     if last_filing_day:
-        last = dates + np.timedelta64(last_filing_day, "D")
         keeps_january = keeps_january | (dated != meets_on(last))
         # A maximum can also change, and change back, between the two ends.
         tree = person.simulation.tax_benefit_system.parameters

@@ -87,8 +87,9 @@ class ia_ui(Variable):
     spouse who lists the claimant as a dependent.
 
     Years: the maximum and minimum weekly benefit amounts and the quarter wage
-    minimums change on the first day of the first full week in July; a YEAR
-    period reads the values in effect on 1 January. Those values start with
+    minimums change on the first day of the first full week in July. Enter
+    the benefit-year start day to use those limits, otherwise the period's
+    first day applies. Those values start with
     benefit years beginning July 2, 2023, so periods before 2024 are not
     modeled.
 

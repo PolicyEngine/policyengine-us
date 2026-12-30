@@ -37,3 +37,20 @@
       claimant:
         # floor(20,000 / 26) = 769, capped at $553 (effective July 6, 2025).
         sd_ui_weekly_benefit_amount: 553
+
+- name: South Dakota July 5 maximum begins on Sunday
+  period: 2026
+  input:
+    people:
+      before: &claim
+        sd_ui_high_quarter_wages: 30_000
+        sd_ui_base_period_wages: 90_000
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 185
+      sunday: {<<: *claim, unemployment_insurance_benefit_year_start_day: 186}
+    households:
+      home: {members: [before, sunday], state_code: SD}
+  output:
+    # Floor(30,000 / 26) = 1,153 capped at 553 or 575 for two paid weeks.
+    sd_ui_weekly_benefit_amount: [553, 575]
+    sd_ui: [1_106, 1_150]

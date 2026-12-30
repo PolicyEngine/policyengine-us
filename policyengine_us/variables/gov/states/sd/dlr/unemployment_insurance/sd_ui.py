@@ -9,10 +9,9 @@ class sd_ui(Variable):
     workers' compensation, and other offsets; second-benefit-year
     requalification; concurrent-employer wage exclusions; the agency's
     nonstatutory 40-hour partial-benefit test; Extended Benefits; trade and
-    training extensions; and work sharing. The annual variable uses parameter
-    values in force on January 1, so 2026 applies the $553 maximum weekly
-    benefit to every claim although claims effective from July 5, 2026 receive
-    up to $575; the maximum benefit amount and waiting week apply per calendar
+    training extensions; and work sharing. The weekly maximum follows the
+    benefit-year start day when supplied within the period. The maximum
+    benefit amount and waiting week apply per calendar
     year, not per benefit year.
 
     Microsimulation limitation: claim-specific wage, weekly-earnings, and

@@ -68,3 +68,35 @@
   output:
     # floor($20,000 / 23) = $869 exceeds the FY2024 $582 cap.
     ia_ui_weekly_benefit_amount: 582
+
+- name: Iowa July 5 changes both dependent schedules and qualifying wages
+  period: 2026
+  input:
+    people:
+      july_four: &high
+        ia_ui_high_quarter_wages: 30_000
+        ia_ui_second_high_quarter_wages: 30_000
+        ia_ui_base_period_wages: 90_000
+        ia_ui_dependents: 0
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 185
+      sunday: &sunday
+        <<: *high
+        unemployment_insurance_benefit_year_start_day: 186
+      two: {<<: *sunday, ia_ui_dependents: 2}
+      minimum: &minimum
+        <<: *sunday
+        ia_ui_high_quarter_wages: 2_210
+        ia_ui_second_high_quarter_wages: 1_110
+        ia_ui_base_period_wages: 3_320
+      below: {<<: *minimum, ia_ui_high_quarter_wages: 2_209, ia_ui_base_period_wages: 3_319}
+      short: {<<: *minimum, ia_ui_second_high_quarter_wages: 1_109, ia_ui_base_period_wages: 3_319}
+    households:
+      home: {members: [july_four, sunday, two, minimum, below, short], state_code: IA}
+  output:
+    # July minimums 2,210 and 1,110. Floor(2,210 / 23) = 96.
+    # Two dependents add 692 - 644 = 48. All three weeks pay.
+    ia_ui_monetarily_eligible: [true, true, true, true, false, false]
+    ia_ui_weekly_benefit_amount: [622, 644, 692, 96, 0, 0]
+    ia_ui_dependent_allowance: [0, 0, 48, 0, 0, 0]
+    ia_ui: [1_866, 1_932, 2_076, 288, 0, 0]
