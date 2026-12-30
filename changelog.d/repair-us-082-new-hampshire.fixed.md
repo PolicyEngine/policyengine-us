@@ -1,1 +1,1 @@
-New Hampshire child care scholarships now exclude an unmarried partner from family size, income and work requirements when parent links establish that the couple has no common child.
+New Hampshire child care scholarships now exclude an unmarried partner from family size, income and work requirements from 2024, if both parent IDs of every child are entered and the partner has no child in the home.
