@@ -412,7 +412,8 @@
       home_2:
         members: [parent_2, child_2]
         tanf: 1200
-        is_tanf_enrolled: {2026-01: true, 2026-02: false}
+        is_tanf_enrolled: {2026-01: true, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false,
+                           2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
   output:
     # $100 per month. Only the second family reports an end after January.
     snap: [6600, 3848]
@@ -576,7 +577,12 @@
     people: *ar_pair
     tax_units: *ar_return
     spm_units:
-      family: {members: [parent, child], is_tanf_enrolled: true}
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        dc_tanf_work_sanction_rate: &sanction {2026-01: 0.06, 2026-02: 0.06, 2026-03: 0.06, 2026-04: 0.06,
+                                              2026-05: 0.06, 2026-06: 0.06, 2026-07: 0.06, 2026-08: 0.06,
+                                              2026-09: 0.06, 2026-10: 0.06, 2026-11: 0.06, 2026-12: 0.06}
     marital_units: *ar_singles
     households:
       home: {members: [parent, child], state_code: DC}
@@ -600,7 +606,7 @@
       child_2: *teen
     tax_units: *families
     spm_units:
-      home_1: {members: [parent_1, child_1], is_tanf_enrolled: true, receives_tanf: false}
+      home_1: {members: [parent_1, child_1], is_tanf_enrolled: true, receives_tanf: false, dc_tanf_work_sanction_rate: *sanction}
       home_2: {members: [parent_2, child_2], receives_tanf: false}
     marital_units: *singles
     households:
@@ -632,3 +638,290 @@
   output:
     # The first adult qualifies only in January. The second loses only January.
     snap: [3848, 6352]
+
+# Before the first payment, each month beyond the three-month allowance
+# costs $248 through September and $256 thereafter. January's applicant
+# answer cannot displace later payments in either home.
+- name: Arkansas aid starts in February after a January application
+  period: 2026
+  input:
+    people: &used_and_unused
+      parent_1: *adult
+      child_1: *teen
+      parent_2: {age: 43, snap_abawd_countable_months_used: 0}
+      child_2: *teen
+    tax_units: *families
+    marital_units: *singles
+    households: *homes
+    spm_units:
+      home_1:
+        members: [parent_1, child_1]
+        is_tanf_enrolled: &applying {2026-01: false}
+        ar_tea: &february {2026-01: 0, 2026-02: 162, 2026-03: 162, 2026-04: 162, 2026-05: 162, 2026-06: 162,
+                           2026-07: 162, 2026-08: 162, 2026-09: 162, 2026-10: 162, 2026-11: 162, 2026-12: 162}
+      home_2: {members: [parent_2, child_2], is_tanf_enrolled: *applying, ar_tea: *february}
+  output:
+    snap: [6352, 6600]
+
+- name: Arkansas aid starts in April after three unpaid months
+  period: 2026
+  input:
+    people: *used_and_unused
+    tax_units: *families
+    marital_units: *singles
+    households: *homes
+    spm_units:
+      home_1:
+        members: [parent_1, child_1]
+        is_tanf_enrolled: *applying
+        ar_tea: &april {<<: *february, 2026-02: 0, 2026-03: 0}
+      home_2: {members: [parent_2, child_2], is_tanf_enrolled: *applying, ar_tea: *april}
+  output:
+    snap: [5856, 6600]
+
+- name: Arkansas aid starts in July after six unpaid months
+  period: 2026
+  input:
+    people: *used_and_unused
+    tax_units: *families
+    marital_units: *singles
+    households: *homes
+    spm_units:
+      home_1:
+        members: [parent_1, child_1]
+        is_tanf_enrolled: *applying
+        ar_tea: &july {<<: *april, 2026-04: 0, 2026-05: 0, 2026-06: 0}
+      home_2: {members: [parent_2, child_2], is_tanf_enrolled: *applying, ar_tea: *july}
+  output:
+    snap: [5112, 5856]
+
+- name: Arkansas aid starts in December after eleven unpaid months
+  period: 2026
+  input:
+    people: *used_and_unused
+    tax_units: *families
+    marital_units: *singles
+    households: *homes
+    spm_units:
+      home_1:
+        members: [parent_1, child_1]
+        is_tanf_enrolled: *applying
+        ar_tea: &december {<<: *july, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0}
+      home_2: {members: [parent_2, child_2], is_tanf_enrolled: *applying, ar_tea: *december}
+  output:
+    snap: [3856, 4600]
+
+- name: Arkansas payments resume in March beside a family applying in January
+  period: 2026
+  input:
+    people: *two_pairs
+    tax_units: *families
+    marital_units: *singles
+    households: *homes
+    spm_units:
+      home_1:
+        members: [parent_1, child_1]
+        ar_tea: {<<: *february, 2026-01: 162, 2026-02: 0}
+        is_tanf_enrolled: &gap {2026-01: true, 2026-02: false}
+      home_2: {members: [parent_2, child_2], is_tanf_enrolled: *applying, ar_tea: *february}
+  output:
+    # Only February in the first home and January in the second cost $248.
+    snap: [6352, 6352]
+
+- name: Arkansas annual aid loses only a reported gap after enrollment
+  period: 2026
+  input:
+    people: *two_pairs
+    tax_units: *families
+    marital_units: *singles
+    households: *homes
+    spm_units:
+      home_1: {members: [parent_1, child_1], tanf: 1200, is_tanf_enrolled: *gap}
+      home_2: {members: [parent_2, child_2], tanf: 1200, is_tanf_enrolled: *applying}
+  output:
+    snap: [6352, 6600]
+
+- name: Applying for Arkansas aid does not cancel the calculated grant exemption
+  period: 2026
+  input:
+    people: *ar_pair
+    tax_units: *ar_return
+    marital_units: *ar_singles
+    households: *ar_home
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: false}
+  output:
+    snap: 6600
+
+- name: A calculated D.C. sanction does not establish refusal beside an Arkansas home
+  period: 2026
+  input:
+    people:
+      parent_1:
+        age: 43
+        snap_abawd_countable_months_used: 3
+        is_tanf_work_requirement_noncompliant: false
+        is_complying_with_tanf_work_requirements: false
+      child_1: *teen
+      parent_2: *adult
+      child_2: *teen
+    tax_units: *families
+    spm_units:
+      home_1: {members: [parent_1, child_1], is_tanf_enrolled: true, receives_tanf: false}
+      home_2: {members: [parent_2, child_2], receives_tanf: false}
+    marital_units: *singles
+    households:
+      home_1: {members: [parent_1, child_1], state_code: DC}
+      home_2: {members: [parent_2, child_2], state_code: AR}
+  output:
+    # The calculated reduction still affects income. 6,600 - 1,374.
+    snap: [5226, 6600]
+
+- name: A D.C. refusal identifies the parent without an entered rate
+  period: 2026
+  input:
+    people:
+      parent: {<<: *adult, is_tanf_work_requirement_noncompliant: true}
+      child: *teen
+    tax_units: *ar_return
+    marital_units: *ar_singles
+    households: &dc_home
+      home: {members: [parent, child], state_code: DC}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+  output:
+    snap: 2226
+
+- name: A complying D.C. parent reports no sanction
+  period: 2026
+  input:
+    people:
+      parent: {<<: *adult, is_complying_with_tanf_work_requirements: true}
+      child: *teen
+    tax_units: *ar_return
+    marital_units: *ar_singles
+    households: *dc_home
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true, dc_tanf_work_sanction_rate: 0}
+  output:
+    # The full $629 grant costs 9 x $126 and 3 x $124.
+    snap: 5094
+
+# With two parents the contribution is 9 x $164 + 3 x $162 = $1,962.
+# Subtract it from $9,489, $6,600 or $3,600 as each refusal is identified.
+- name: Two D.C. parents without reported refusals both remain covered
+  period: 2026
+  input: &dc_couple
+    people: &couple_people
+      mother: &mother {age: 41, snap_abawd_countable_months_used: 3}
+      father: &father {age: 40, snap_abawd_countable_months_used: 3}
+      child: *teen
+    tax_units:
+      family: {members: [mother, father, child]}
+    marital_units:
+      couple: {members: [mother, father]}
+      minor: {members: [child]}
+    households:
+      home: {members: [mother, father, child], state_code: DC}
+    spm_units:
+      family: &dc_unit {members: [mother, father, child], is_tanf_enrolled: true}
+  output:
+    snap: 7527
+
+- name: A D.C. family sanction alone cannot distinguish two parents
+  period: 2026
+  input:
+    <<: *dc_couple
+    spm_units:
+      family: {<<: *dc_unit, dc_tanf_work_sanction_rate: 0.06}
+  output:
+    snap: 7527
+
+- name: One D.C. parent reports refusal
+  period: 2026
+  input:
+    <<: *dc_couple
+    people:
+      <<: *couple_people
+      mother: &refusing_mother {<<: *mother, is_tanf_work_requirement_noncompliant: true}
+  output:
+    snap: 4638
+
+- name: Both D.C. parents report refusal
+  period: 2026
+  input:
+    <<: *dc_couple
+    people:
+      <<: *couple_people
+      mother: *refusing_mother
+      father: {<<: *father, is_tanf_work_requirement_noncompliant: true}
+  output:
+    snap: 1638
+
+- name: A D.C. applicant without work hours gets no calculated cash grant
+  period: 2026
+  input:
+    people: *ar_pair
+    tax_units: *ar_return
+    marital_units: *ar_singles
+    households: *dc_home
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: false}
+  output:
+    # Without a grant the child alone receives 9 x $298 + 3 x $306.
+    tanf: 0
+    snap: 3600
+
+- name: An annual D.C. sanction applies only to the family that entered it
+  period: 2026
+  input:
+    people: *two_pairs
+    tax_units: *families
+    marital_units: *singles
+    households:
+      home_1: {members: [parent_1, child_1], state_code: DC}
+      home_2: {members: [parent_2, child_2], state_code: DC}
+    spm_units:
+      home_1: {members: [parent_1, child_1], is_tanf_enrolled: true, dc_tanf_work_sanction_rate: 0.06}
+      home_2: {members: [parent_2, child_2], is_tanf_enrolled: true}
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: false, 2026-12: false}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true, 2026-12: true}}
+
+- name: Annual enrollment supplies the starting answer and fills only missing months
+  period: 2026
+  input:
+    people: *two_pairs
+    tax_units: *families
+    marital_units: *singles
+    households: *homes
+    spm_units:
+      home_1:
+        members: [parent_1, child_1]
+        tanf: 1200
+        is_tanf_enrolled: {"2026": true, 2026-01: false}
+      home_2:
+        members: [parent_2, child_2]
+        tanf: 1200
+        is_tanf_enrolled: {"2026": false, 2026-02: true}
+  output:
+    # The second family is an applicant in January and reports an end from March.
+    snap: [6352, 4096]
+
+- name: Only a positive entered D.C. rate identifies a single failing member that month
+  period: 2026
+  input:
+    people: *ar_pair
+    tax_units: *ar_return
+    marital_units: *ar_singles
+    households: *dc_home
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        dc_tanf_work_sanction_rate: {2026-01: -0.01, 2026-02: 0, 2026-03: 0.01}
+  output:
+    people:
+      parent:
+        meets_snap_work_requirements_person: {2026-01: true, 2026-02: true, 2026-03: false, 2026-04: true}
