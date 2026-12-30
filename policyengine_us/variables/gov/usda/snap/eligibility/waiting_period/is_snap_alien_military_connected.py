@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_core.periods import instant
 
 
 class is_snap_alien_military_connected(Variable):
@@ -51,8 +52,11 @@ class is_snap_alien_military_connected(Variable):
     )
 
     def formula(person, period, parameters):
+        # SSI needs the military exception before the SNAP age rules took
+        # effect (65 FR 70134). Use their first values for those years.
+        age_rule_date = max(period.start, instant("2001-01-20"))
         p = parameters(
-            period
+            age_rule_date
         ).gov.usda.snap.eligibility.waiting_period.exceptions.military
         # 7 CFR 273.4(a)(6)(ii)(G)(1)-(2): veteran or active duty member.
         served = person("is_veteran", period) | person("is_military", period)

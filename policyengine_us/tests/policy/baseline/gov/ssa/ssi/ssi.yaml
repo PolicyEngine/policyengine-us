@@ -107,3 +107,275 @@
     ssi_countable_income: 0
     # 994 x 12 = 11,928. Counting the interest would give 9,768.
     ssi: 11_928
+
+- name: A refugee eight years after admission gets no SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: REFUGEE
+    years_since_us_entry: 8
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # Admitted in January 2018, so the seven years of 8 U.S.C. 1612(a)(2)(A)
+    # ended in January 2025.
+    ssi: 0
+
+- name: A refugee three years after admission gets the full amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: REFUGEE
+    years_since_us_entry: 3
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # $994 x 12, with no income.
+    ssi: 11_928
+
+- name: A former refugee with a green card gets the full amount within seven years
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    is_ssi_lpr_in_time_limited_category: true
+    years_since_us_entry: 3
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # Admitted in January 2023, so the exception runs to January 2030.
+    # $994 x 12, with no income.
+    ssi: 11_928
+
+- name: A parolee who meets no exception gets no SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: PAROLED_ONE_YEAR
+    years_since_us_entry: 1
+    ssi_qualifying_quarters_earnings: 0
+  output:
+    # 8 U.S.C. 1612(a)(1): a qualified alien needs one of the exceptions.
+    ssi: 0
+
+- name: A conditional entrant who meets no exception gets no SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: CONDITIONAL_ENTRANT
+    years_since_us_entry: 1
+    ssi_qualifying_quarters_earnings: 0
+  output:
+    # 8 U.S.C. 1612(a)(1): a qualified alien needs one of the exceptions.
+    ssi: 0
+
+- name: A refugee veteran keeps SSI after the seven years
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    is_veteran: true
+    immigration_status: REFUGEE
+    years_since_us_entry: 8
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # 8 U.S.C. 1612(a)(2)(C) has no time limit. $994 x 12, with no income.
+    ssi: 11_928
+
+- name: A qualified battered noncitizen needs a separate SSI exception
+  period: 2026
+  input:
+    people:
+      veteran:
+        age: 70
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        is_veteran: true
+      civilian:
+        age: 70
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        is_veteran: false
+    households:
+      veteran_home:
+        members: [veteran]
+      civilian_home:
+        members: [civilian]
+    tax_units:
+      veteran_tax:
+        members: [veteran]
+      civilian_tax:
+        members: [civilian]
+    marital_units:
+      veteran_unit:
+        members: [veteran]
+      civilian_unit:
+        members: [civilian]
+  output:
+    # 8 USC 1641(c) qualifies both. Only the veteran meets 1612(a)(2)(C).
+    # March 2026 individual rate less countable income = $994 - $0.
+    ssi:
+      2026-03: [994, 0]
+
+- name: A blind active-duty permanent resident qualifies without forty quarters
+  period: 2026
+  input:
+    age: 40
+    is_blind: true
+    is_military: true
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 2
+    ssi_qualifying_quarters_earnings: 8
+  output:
+    # 8 USC 1612(a)(2)(C)(ii). Individual rate minus income = $994 - $0.
+    ssi:
+      2026-03: 994
+
+- name: A citizen veteran and permanent-resident spouse share the SSI couple rate
+  period: 2026
+  input:
+    people:
+      veteran:
+        age: 70
+        immigration_status: CITIZEN
+        is_veteran: true
+      spouse:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ssi_qualifying_quarters_earnings: 8
+    marital_units:
+      couple:
+        members: [veteran, spouse]
+    tax_units:
+      couple:
+        members: [veteran, spouse]
+  output:
+    # 8 USC 1612(a)(2)(C)(iii). ($1,491 - $0) / 2 = $745.50 each.
+    ssi:
+      2026-03: [745.5, 745.5]
+
+- name: A veteran's disabled dependent child qualifies despite ordinary parole
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_veteran: true
+        is_tax_unit_head: true
+      child:
+        age: 12
+        immigration_status: PAROLED_ONE_YEAR
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+    tax_units:
+      family:
+        members: [parent, child]
+    marital_units:
+      adult:
+        members: [parent]
+      minor:
+        members: [child]
+  output:
+    # 8 USC 1612(a)(2)(C)(iii). Only the child meets the SSI disability
+    # test. Individual rate minus income = $994 - $0.
+    ssi:
+      2026-03: [0, 994]
+
+- name: SSI for blind or disabled qualified noncitizens resident on August 22, 1996
+  period: 2026
+  input:
+    people:
+      refugee:
+        age: 60
+        immigration_status: REFUGEE
+        years_since_us_entry: 35
+        meets_ssi_disability_criteria: true
+      older:
+        age: 75
+        immigration_status: REFUGEE
+        years_since_us_entry: 35
+        meets_ssi_disability_criteria: true
+      entrant:
+        age: 60
+        immigration_status: CONDITIONAL_ENTRANT
+        years_since_us_entry: 47
+        is_blind: true
+      parolee:
+        age: 60
+        immigration_status: PAROLED_ONE_YEAR
+        years_since_us_entry: 31
+        meets_ssi_disability_criteria: true
+      resident:
+        age: 60
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 35
+        ssi_qualifying_quarters_earnings: 8
+        meets_ssi_disability_criteria: true
+      later:
+        age: 60
+        immigration_status: REFUGEE
+        years_since_us_entry: 29
+        meets_ssi_disability_criteria: true
+      aged:
+        age: 70
+        immigration_status: REFUGEE
+        years_since_us_entry: 35
+    households:
+      refugee_h: {members: [refugee]}
+      older_h: {members: [older]}
+      entrant_h: {members: [entrant]}
+      parolee_h: {members: [parolee]}
+      resident_h: {members: [resident]}
+      later_h: {members: [later]}
+      aged_h: {members: [aged]}
+    tax_units:
+      refugee_t: {members: [refugee]}
+      older_t: {members: [older]}
+      entrant_t: {members: [entrant]}
+      parolee_t: {members: [parolee]}
+      resident_t: {members: [resident]}
+      later_t: {members: [later]}
+      aged_t: {members: [aged]}
+    marital_units:
+      refugee_m: {members: [refugee]}
+      older_m: {members: [older]}
+      entrant_m: {members: [entrant]}
+      parolee_m: {members: [parolee]}
+      resident_m: {members: [resident]}
+      later_m: {members: [later]}
+      aged_m: {members: [aged]}
+  output:
+    # 8 USC 1612(a)(2)(F)(i): 2026 minus 35, 47 or 31 gives 1991,
+    # 1979 or 1995. Each gets $994 - $0. Entry in 2026 - 29 = 1997
+    # is too late, and age alone does not meet the disability test.
+    ssi:
+      2026-03: [994, 994, 994, 994, 994, 0, 0]
+
+- name: Veterans with qualifying T status or Compact residence receive SSI
+  period: 2026
+  input:
+    people:
+      trafficking:
+        age: 70
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_veteran: true
+      compact:
+        age: 70
+        immigration_status: COFA_RESIDENT
+        is_veteran: true
+    households:
+      home1: {members: [trafficking]}
+      home2: {members: [compact]}
+    tax_units:
+      tax1: {members: [trafficking]}
+      tax2: {members: [compact]}
+    marital_units:
+      unit1: {members: [trafficking]}
+      unit2: {members: [compact]}
+  output:
+    # 8 USC 1641(c)(4) and (b)(8), with 1612(a)(2)(C).
+    # Each single veteran receives $994 - $0 countable income.
+    ssi:
+      2026-03: [994, 994]

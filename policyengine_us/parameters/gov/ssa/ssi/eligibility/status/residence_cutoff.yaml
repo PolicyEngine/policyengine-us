@@ -1,0 +1,13 @@
+description: The US uses this residence date for the Supplemental Security Income exception for blind or disabled qualified noncitizens.
+values:
+  # August 22 is day 235 of 366. 1996 + 235 / 366 is approximately 1996.64.
+  1996-08-22: 1996.64
+metadata:
+  label: SSI blind or disabled noncitizen residence cutoff
+  period: year
+  unit: year
+  reference:
+    - title: 8 U.S.C. 1612(a)(2)(F)(i)
+      href: https://uscode.house.gov/us/usc/t8/s1612/#a-2-F
+    - title: SSA POMS SI 00502.142
+      href: https://secure.ssa.gov/poms.nsf/lnx/0500502142

@@ -1,0 +1,15 @@
+description: The US requires qualified noncitizens to meet an exception to receive Supplemental Security Income if this is true.
+values:
+  1975-01-01: false
+  # 8 U.S.C. 1612(a)(1). Parole and conditional entry have no exception of
+  # their own in (a)(2).
+  # NOTE: is_ssi_qualified_noncitizen is annual and reads this at the start of
+  # the year, so the model applies it from 1997.
+  1996-08-22: true
+metadata:
+  label: SSI noncitizen exception required
+  period: year
+  unit: bool
+  reference:
+    - title: 8 U.S.C. 1612(a)(1) and (2)
+      href: https://www.law.cornell.edu/uscode/text/8/1612#a
