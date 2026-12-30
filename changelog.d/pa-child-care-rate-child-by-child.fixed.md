@@ -1,0 +1,1 @@
+From January 2024 on, Pennsylvania's Child Care Works payment caps each child's reported bill at that child's own maximum before adding the amounts together, reducing annual aid from $16,704 to $13,992 in 2026 for an Erie County family with bills of $14,400 and $4,800.

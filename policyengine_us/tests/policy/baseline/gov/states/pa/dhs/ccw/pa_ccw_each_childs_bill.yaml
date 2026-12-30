@@ -1,0 +1,356 @@
+# Erie County centers, annual bills and monthly benefits. Manual 305.4.1.
+# In 2026 the caps are 48.70 * 20 = 974 and 32.18 * 20 = 643.60.
+# One copay under 55 Pa. Code 3042.91(c): round(36,000 * .07 / 52) * 52 / 12 = 208.
+- name: Case 1, unused school-age allowance cannot cover the toddler.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      mother: &mother
+        age: 30
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      toddler: &toddler
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 14_400
+      pupil: &pupil
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 3
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 4_800
+    tax_units:
+      tax_unit: {members: &family [mother, toddler, pupil]}
+    spm_units:
+      unit: &unit
+        members: *family
+        spm_unit_pre_subsidy_childcare_expenses: 19_200
+    households:
+      home: &erie
+        members: *family
+        state_code: PA
+        pa_ccw_region: 1
+  output:
+    pa_ccw: 1_166.0000  # min(1,200, 974) + min(400, 643.60) - 208
+
+- name: Case 2, pupil listed first.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: {mother: *mother, pupil: *pupil, toddler: *toddler}
+    tax_units:
+      tax_unit: {members: &swapped [mother, pupil, toddler]}
+    spm_units:
+      unit: {<<: *unit, members: *swapped}
+    households:
+      home: {<<: *erie, members: *swapped}
+  output:
+    pa_ccw: 1_166.0000  # 400 + 974 - 208
+
+- name: Case 3, toddler at the maximum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler: {<<: *toddler, pre_subsidy_childcare_expenses: 11_688}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 16_488}
+  output:
+    pa_ccw: 1_166.0000  # 11,688 / 12 + 400 - 208
+
+- name: Case 4, toddler one dollar above the monthly maximum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler: {<<: *toddler, pre_subsidy_childcare_expenses: 11_700}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 16_500}
+  output:
+    pa_ccw: 1_166.0000  # min(975, 974) + 400 - 208
+
+- name: Case 5, both charges below the maxima.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler: &low {<<: *toddler, pre_subsidy_childcare_expenses: 9_600}
+    spm_units:
+      unit: &small {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 14_400}
+  output:
+    pa_ccw: 992.0000  # 800 + 400 - 208
+
+- name: Case 6, both charges above the maxima.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil: {<<: *pupil, pre_subsidy_childcare_expenses: 9_600}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+  output:
+    pa_ccw: 1_409.6000  # 974 + 643.60 - 208
+
+- name: Case 7, pupil has a free place.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil: {<<: *pupil, pre_subsidy_childcare_expenses: 0.0}
+    spm_units:
+      unit: *small
+  output:
+    pa_ccw: 766.0000  # 974 + 0 - 208
+
+- name: Case 8, pupil charge omitted.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil: &unpriced
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 3
+        childcare_attending_days_per_month: 20
+    spm_units:
+      unit: *small
+  output:
+    pa_ccw: 992.0000  # Family bill 1,200 - 208
+
+- name: Case 9, family total only.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people: &unitemized
+      mother: *mother
+      toddler: &unpriced_toddler {<<: *unpriced, age: 1, childcare_hours_per_day: 8}
+      pupil: *unpriced
+  output:
+    pa_ccw: 1_392.0000  # min(1,600, 1,617.60) - 208
+
+- name: Case 10, charges do not match the family total.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 20_400}
+  output:
+    pa_ccw: 1_409.6000  # min(1,700, 1,617.60) - 208
+
+- name: Case 11, mother reports the whole bill.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *unitemized
+      mother: {<<: *mother, pre_subsidy_childcare_expenses: 19_200}
+  output:
+    pa_ccw: 1_392.0000  # 1,600 - 208
+
+- name: Case 12, toddler attendance missing.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler:
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 14_400
+  output:
+    pa_ccw: 435.6000  # 0 + 643.60 - 208
+
+- name: Case 13, sibling aged thirteen with a bill.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      toddler: *low
+      pupil: {<<: *pupil, age: 13, pre_subsidy_childcare_expenses: 3_000}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 12_600}
+  output:
+    pa_ccw: 766.0000  # min(1,050, 974) - 208
+
+- name: Case 14, four days above the minimum payment.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      toddler: &short
+        <<: *toddler
+        childcare_attending_days_per_month: 4
+        pre_subsidy_childcare_expenses: 3_600
+      pupil: &short_pupil
+        <<: *pupil
+        childcare_attending_days_per_month: 4
+        pre_subsidy_childcare_expenses: 480
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 4_080}
+  output:
+    pa_ccw: 26.8000  # 48.70 * 4 + 40 - 208 > 5 * 52 / 12
+
+- name: Case 15, four days below the minimum payment.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      toddler: *short
+      pupil: {<<: *short_pupil, pre_subsidy_childcare_expenses: 360}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 3_960}
+  output:
+    pa_ccw: 0.0000  # 194.80 + 30 - 208 = 16.80 < 5 * 52 / 12 (3042.92(c))
+
+- name: Case 16, December before the first full month of Chapter 3042.
+  period: 2023-12
+  absolute_error_margin: 0.001
+  # December is not the first month of the input year.
+  input:
+    <<: *home
+    people:
+      mother:
+        age: {2023: 30}
+        employment_income: {2023: 36_000}
+        weekly_hours_worked_before_lsr: {2023: 40}
+        immigration_status: {2023: CITIZEN}
+      toddler:
+        age: {2023: 1}
+        immigration_status: {2023: CITIZEN}
+        is_tax_unit_dependent: {2023: true}
+        childcare_hours_per_day: {2023: 8}
+        childcare_attending_days_per_month: {2023: 20}
+        pre_subsidy_childcare_expenses: {2023: 14_400}
+      pupil:
+        age: {2023: 8}
+        immigration_status: {2023: CITIZEN}
+        is_tax_unit_dependent: {2023: true}
+        childcare_hours_per_day: {2023: 3}
+        childcare_attending_days_per_month: {2023: 20}
+        pre_subsidy_childcare_expenses: {2023: 4_800}
+    spm_units:
+      unit:
+        members: *family
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 19_200}
+    households:
+      home:
+        members: *family
+        state_code: {2023: PA}
+        pa_ccw_region: {2023: 1}
+  output:
+    pa_ccw: 1_282.2000  # (44.21 + 30.30) * 20 - 208
+
+- name: Case 17, January under Chapter 3042.
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input: *home
+  output:
+    pa_ccw: 1_076.2000  # 44.21 * 20 + 400 - 208
+
+- name: Case 18, two toddlers at the same daily rate.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      toddler: &first
+        <<: *unpriced_toddler
+        pa_ccw_market_rate: 20
+        pre_subsidy_childcare_expenses: 6_000
+      pupil: {<<: *first, pre_subsidy_childcare_expenses: 3_600}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 9_600, pa_ccw_copay: 0}
+  output:
+    pa_ccw: 700.0000  # min(500, 20 * 20) + min(300, 20 * 20) - 0
+
+- name: Case 19, each family uses its own reporting status.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *mother
+      a2: *toddler
+      a3: *pupil
+      b1: *mother
+      b2: *unpriced_toddler
+      b3: *unpriced
+      c1: *mother
+      c2: *low
+      c3: *pupil
+      d1: *mother
+      d2: *toddler
+      d3: *unpriced
+    tax_units:
+      a: &tax_a {members: &a [a1, a2, a3]}
+      b: &tax_b {members: &b [b1, b2, b3]}
+      c: &tax_c {members: &c [c1, c2, c3]}
+      d: &tax_d {members: &d [d1, d2, d3]}
+    spm_units:
+      a: &unit_a {<<: *unit, members: *a}
+      b: &unit_b {<<: *unit, members: *b}
+      c: &unit_c {<<: *small, members: *c}
+      d: &unit_d {<<: *small, members: *d}
+    households:
+      a: &home_a {<<: *erie, members: *a}
+      b: &home_b {<<: *erie, members: *b}
+      c: &home_c {<<: *erie, members: *c}
+      d: &home_d {<<: *erie, members: *d}
+  output:
+    # Subtract 208 from 974 + 400, 1,600, 800 + 400 and 1,200 respectively.
+    pa_ccw: [1_166.0000, 1_392.0000, 992.0000, 992.0000]
+
+- name: Case 20, reverse the four families.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      d1: *mother
+      d2: *toddler
+      d3: *unpriced
+      c1: *mother
+      c2: *low
+      c3: *pupil
+      b1: *mother
+      b2: *unpriced_toddler
+      b3: *unpriced
+      a1: *mother
+      a2: *toddler
+      a3: *pupil
+    tax_units: {d: *tax_d, c: *tax_c, b: *tax_b, a: *tax_a}
+    spm_units: {d: *unit_d, c: *unit_c, b: *unit_b, a: *unit_a}
+    households: {d: *home_d, c: *home_c, b: *home_b, a: *home_a}
+  output:
+    # Subtract 208 from 1,200, 800 + 400, 1,600 and 974 + 400 respectively.
+    pa_ccw: [992.0000, 992.0000, 1_392.0000, 1_166.0000]
