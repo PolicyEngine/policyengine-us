@@ -252,18 +252,14 @@ def _illinois_countable_income(person, period, parameters, couple_computation):
         person("il_aabd_gross_earned_income", period) - person("rental_income", period),
         0,
     ) + max_(person("farm_operations_income", period), 0)
-    # Section 120.372(d) takes child care off profits before the exemption.
-    # Section 120.370(a) allows none against wages.
-    wages = person("employment_income", period)
-    il_earnings = il_earnings - min_(
-        max_(il_earnings - wages, 0),
-        person("il_aabd_child_care_expense_exemption", period),
-    )
     # Section 120.370(a) allows payroll withholding and Social Security
     # tax. Assume one Illinois allowance on wages if withholding is unknown.
     # Federal withholding and other unreported employment expenses are
-    # unavailable.
+    # unavailable. Cash AABD's wage-based child care deduction is inapplicable.
+    # Section 120.372(d) takes child care off profits, which is not modeled:
+    # childcare_expenses is net of subsidies that depend on Medicaid.
     tax = gov.states.il.tax.income
+    wages = person("employment_income", period)
     il_withholding = max_(wages - tax.exemption.personal / MONTHS_IN_YEAR, 0) * tax.rate
     withheld = annual_input(person, period, "il_withheld_income_tax")
     if withheld is not None:

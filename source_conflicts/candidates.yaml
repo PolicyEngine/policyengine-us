@@ -9176,8 +9176,8 @@ candidates:
   note: 'The count follows the regulation and deducts no child care. Ruled by the project lead, 2026-12-28: https://github.com/PolicyEngine/policyengine-us/pull/10631#issuecomment-8155999889
     For self-employment, 120.372(d) says "the appropriate
     employment expenses and child care expenses, as specified in Section 113, have been deducted" and "The earned income
-    exemption, if applicable, is computed on the net income". The count takes the cash program''s child care amount
-    (113.125(b)) off self-employment and farm profit before the exemption.
+    exemption, if applicable, is computed on the net income". The count does not do that yet: it treats profits like wages.
+    Reading childcare_expenses here would be circular, because it is net of subsidies that depend on Medicaid.
     HBWD, whose 120.510(i) allows the expenses "allowed as deductions for AABD MANG as described in Section 120.370",
     still deducts child care through il_aabd_expense_exemption_person.'
 - id: us-il:mang-earned-exemption-order
