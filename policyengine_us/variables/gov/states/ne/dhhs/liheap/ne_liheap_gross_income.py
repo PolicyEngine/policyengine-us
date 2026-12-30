@@ -9,7 +9,15 @@ def sum_cents(entity, period, sources):
     cents = 0
     for source in sources:
         amount = add(entity, period, [source])
-        cents = cents + np.rint(np.asarray(amount, dtype=np.float64) * 100)
+        source_cents = np.rint(np.asarray(amount, dtype=np.float64) * 100)
+        if source == "strike_benefits":
+            # 475 NAC 3-002.03(A) and 7 CFR 273.9(c)(1) exclude goods.
+            # Adjust the source once, whichever list supplies it, before
+            # prorating an excluded member's remaining cash income.
+            goods = entity("strike_benefits_in_kind", period).astype(np.float64)
+            goods_cents = np.rint(goods * 100)
+            source_cents -= clip(goods_cents, 0, max_(source_cents, 0))
+        cents = cents + source_cents
     return cents
 
 
