@@ -45,7 +45,7 @@ def dependent_traditional_ira_deduction_amount(
     # before the IRA deduction (Pub. 590-A, Appendix B, Worksheet 1).
 
     def modified_agi(with_line_1e):
-        # Whole cents, because the phaseout moves in $10 steps.
+        # Keep entered fractions of a cent at each $10 phaseout step.
         income, deductions = dependent_income_and_deductions(
             person, period, parameters, whole_cents=with_line_1e
         )
@@ -66,7 +66,12 @@ def dependent_traditional_ira_deduction_amount(
             agi_before_ira + person("tax_exempt_interest_income", period),
         )
         magi = np.float64(agi_before_ira + taxable_social_security)
-        return np.round(magi, 2) if with_line_1e else magi
+        if not with_line_1e:
+            return magi
+        # Whole cents stay whole. A real fraction of a cent stays too, because
+        # the deduction ends exactly at the end of the phaseout.
+        has_fraction = np.abs(agi_before_ira - np.round(agi_before_ira, 2)) >= 1e-4
+        return where(has_fraction, magi, np.round(magi, 2))
 
     magi = modified_agi(with_line_1e)
     if with_line_1e:

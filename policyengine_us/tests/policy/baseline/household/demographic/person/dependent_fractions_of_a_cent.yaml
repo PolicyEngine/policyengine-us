@@ -1,0 +1,328 @@
+- name: Strike pay brings a parent exactly to the 2026 gross income limit
+  period: 2026
+  input: &relative
+    people:
+      filer: &filer {age: 50, is_tax_unit_head: true, employment_income: 72_000}
+      parent: &parent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 5_199.996
+        strike_benefits: 100.004
+    marital_units:
+      a: {members: [filer]}
+      b: {members: [parent]}
+    tax_units:
+      unit: {members: [filer, parent]}
+    households:
+      home: {members: [filer, parent], state_code: TX}
+  output: &single
+    # IRC 152(d)(1)(B) requires less than $5,300. $5,199.996 + $100.004 ties.
+    # Single on $72,000 - $16,100: 10% x $12,400 + 12% x $38,000 + 22% x $5,500.
+    income_tax_before_credits: 7_010.0000
+
+- name: Strike pay puts the parent above the limit
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: {<<: *parent, strike_benefits: 100.005}
+  # $5,199.996 + $100.005 = $5,300.001, single.
+  output: *single
+
+- name: Strike pay leaves the parent below the limit
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: &below {<<: *parent, strike_benefits: 100.003}
+  output: &hoh
+    # $5,199.996 + $100.003 = $5,299.999.
+    # Head of household on $72,000 - $24,150: 10% x $17,700 + 12% x $30,150.
+    income_tax_before_credits: 5_388.0000
+
+- name: Only taxable strike pay counts
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: {<<: *parent, strike_benefits: 150.004, tax_exempt_strike_benefits: 50}
+  # $5,199.996 + $150.004 - $50 = $5,300, single.
+  output: *single
+
+- name: Unemployment compensation at the relative limit
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: &uc {<<: *parent, strike_benefits: 0, unemployment_compensation: 100.004}
+  # $5,199.996 + $100.004 = $5,300, single.
+  output: *single
+
+- name: Unemployment compensation above the relative limit
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: {<<: *uc, unemployment_compensation: 100.005}
+  # $5,199.996 + $100.005 = $5,300.001, single.
+  output: *single
+
+- name: Unemployment compensation below the relative limit
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: {<<: *uc, unemployment_compensation: 100.003}
+  # $5,199.996 + $100.003 = $5,299.999, head of household.
+  output: *hoh
+
+- name: Whole cents below the relative limit with strike pay
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: &cent {<<: *parent, employment_income: 5_199.99, strike_benefits: 100}
+  # $5,199.99 + $100 = $5,299.99, head of household.
+  output: *hoh
+
+- name: Whole cents at the relative limit with strike pay
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: &tie {<<: *cent, employment_income: 5_200}
+  # $5,200 + $100 = $5,300, single.
+  output: *single
+
+- name: Whole cents below the relative limit with unemployment compensation
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: &uc_cent {<<: *uc, employment_income: 5_199.99, unemployment_compensation: 100}
+  # $5,199.99 + $100 = $5,299.99, head of household.
+  output: *hoh
+
+- name: Whole cents at the relative limit with unemployment compensation
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: {<<: *uc_cent, employment_income: 5_200}
+  # $5,200 + $100 = $5,300, single.
+  output: *single
+
+- name: Covered child half a cent below the 2026 IRA phaseout end
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &family
+    people:
+      adult: &adult {age: 46, is_tax_unit_head: true, employment_income: 140_000}
+      child: &covered
+        age: 17
+        is_tax_unit_dependent: true
+        ira_active_participant: true
+        traditional_ira_contributions: 7_500
+        employment_income: 90_990
+        taxable_interest_income: 9.995
+    marital_units:
+      a: {members: [adult]}
+      b: {members: [child]}
+    tax_units:
+      unit: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: TX}
+  output:
+    # IRC 219(g)(2): $90,999.995 < $91,000, so the $200 minimum applies.
+    dependent_traditional_ira_deduction: [0.0000, 200.0000]
+    # $1,240 + $4,560 + 22% x ($90,999.995 - $200 - $16,100 - $50,400).
+    # At cent precision, $11,190 - 22% x $200 = $11,146.
+    dependent_income_tax: [0.0000, 11_145.9989]
+
+- name: Covered child four thousandths below the phaseout end
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: {<<: *covered, taxable_interest_income: 9.996}
+  # $90,990 + $9.996 < $91,000, so the $200 minimum applies.
+  output: &minimum
+    dependent_traditional_ira_deduction: [0.0000, 200.0000]
+
+- name: Covered child one cent below the phaseout end
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: {<<: *covered, taxable_interest_income: 9.99}
+  # $90,990 + $9.99 < $91,000, so the $200 minimum applies.
+  output: *minimum
+
+- name: Covered child six thousandths below the phaseout end
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: {<<: *covered, taxable_interest_income: 9.994}
+  # $90,990 + $9.994 < $91,000, so the $200 minimum applies.
+  output: *minimum
+
+- name: Covered child at the phaseout end
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: {<<: *covered, taxable_interest_income: 10}
+  output:
+    # $91,000 - $81,000 spans the full $10,000 phaseout.
+    dependent_traditional_ira_deduction: [0.0000, 0.0000]
+
+- name: Fraction below an IRA reduction step
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: &step {<<: *covered, employment_income: 84_990, taxable_interest_income: 9.996}
+  output: &partial
+    # $7,500 x $3,999.996 / $10,000 = $2,999.997. $7,500 - $2,990 = $4,510.
+    dependent_traditional_ira_deduction: [0.0000, 4_510.0000]
+
+- name: One cent below an IRA reduction step
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: {<<: *step, taxable_interest_income: 9.99}
+  # $7,500 x $3,999.99 / $10,000 = $2,999.9925, rounded down to $2,990.
+  output: *partial
+
+- name: Exactly on an IRA reduction step
+  period: 2026
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: {<<: *step, taxable_interest_income: 10}
+  output:
+    # $7,500 - $7,500 x $4,000 / $10,000 = $4,500.
+    dependent_traditional_ira_deduction: [0.0000, 4_500.0000]
+
+- name: Six thousandths below the 2020 unemployment exclusion cutoff
+  period: 2020
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: &unemployed
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 149_000
+        unemployment_compensation: 10_200
+        taxable_interest_income: 999.994
+  output:
+    # IRC 85(c)(1): $149,999.994 < $150,000, so $10,200 - $10,200 = $0.
+    taxable_unemployment_compensation: [0.0000, 0.0000]
+    # Single on $150,000 - $12,400: $14,605.50 + 24% x ($137,600 - $85,525).
+    dependent_income_tax: [0.0000, 27_103.5000]
+
+- name: Half a cent below the 2020 unemployment exclusion cutoff
+  period: 2020
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: {<<: *unemployed, taxable_interest_income: 999.995}
+  # $149,000 + $999.995 < $150,000, so all $10,200 is excluded.
+  output: &excluded
+    taxable_unemployment_compensation: [0.0000, 0.0000]
+
+- name: One cent below the 2020 unemployment exclusion cutoff
+  period: 2020
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: {<<: *unemployed, taxable_interest_income: 999.99}
+  # $149,000 + $999.99 < $150,000, so all $10,200 is excluded.
+  output: *excluded
+
+- name: At the 2020 unemployment exclusion cutoff
+  period: 2020
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: {<<: *unemployed, taxable_interest_income: 1_000}
+  # $149,000 + $1,000 = $150,000, so all $10,200 is taxable.
+  output: &taxable
+    taxable_unemployment_compensation: [0.0000, 10_200.0000]
+
+- name: One cent above the 2020 unemployment exclusion cutoff
+  period: 2020
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: {<<: *unemployed, taxable_interest_income: 1_000.01}
+  # $149,000 + $1,000.01 > $150,000, so all $10,200 is taxable.
+  output: *taxable
+
+- name: Strike pay in three unrelated households
+  period: 2026
+  input: &three
+    people:
+      f1: *filer
+      p1: *parent
+      f2: *filer
+      p2: *below
+      f3: *filer
+      p3: *tie
+    marital_units:
+      a: {members: [f1]}
+      b: {members: [p1]}
+      c: {members: [f2]}
+      d: {members: [p2]}
+      e: {members: [f3]}
+      f: {members: [p3]}
+    tax_units:
+      one: {members: [f1, p1]}
+      two: {members: [f2, p2]}
+      three: {members: [f3, p3]}
+    households:
+      one: {members: [f1, p1], state_code: TX}
+      two: {members: [f2, p2], state_code: TX}
+      three: {members: [f3, p3], state_code: TX}
+  output: &mixed
+    # $5,300, $5,299.999, $5,300. Only the middle filer qualifies as HOH.
+    income_tax_before_credits: [7_010.0000, 5_388.0000, 7_010.0000]
+
+- name: Strike pay in reverse household order
+  period: 2026
+  input:
+    <<: *three
+    people:
+      f1: *filer
+      p1: *tie
+      f2: *filer
+      p2: *below
+      f3: *filer
+      p3: *parent
+  # Reversing the two $5,300 ties still leaves only $5,299.999 below.
+  output: *mixed

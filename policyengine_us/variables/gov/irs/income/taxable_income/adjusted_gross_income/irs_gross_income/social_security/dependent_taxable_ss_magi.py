@@ -117,6 +117,13 @@ def amount_in_whole_cents(person, period, parameters, name):
         parts = total(parameters(period).gov.irs.gross_income.pre_tax_contributions)
     elif name in AMOUNTS_WITH_PARTS:
         parts = total(AMOUNTS_WITH_PARTS[name])
+    elif name == "taxable_strike_benefits":
+        gift = max_(0, total(["tax_exempt_strike_benefits"]))
+        parts = max_(0, total(["strike_benefits"]) - gift)
+    elif name == "total_unemployment_compensation":
+        reported = total(["unemployment_compensation"])
+        modeled = total(["modeled_state_unemployment_compensation"])
+        parts = where(reported != 0, reported, modeled)
     else:
         return amount
     return where(np.abs(parts - amount) < 0.05, parts, amount)
