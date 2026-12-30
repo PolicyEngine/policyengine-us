@@ -122,18 +122,14 @@
     wa_child_care_subsidies: 4_800
 
 - name: December 2022 keeps the full monthly unit before the modeled rates start.
-  period: 2022-12
+  period: 2022
   absolute_error_margin: 0.05
   input:
     <<: *one
-    people:
-      p1: {age: 30, employment_income: {2022: 12_000}, weekly_hours_worked_before_lsr: {2022: 40}}
-      c1: {<<: *ten, childcare_attending_days_per_month: {2022: 10}}
-    spm_units:
-      s1: {members: [p1, c1], spm_unit_pre_subsidy_childcare_expenses: {2022: 60_000}}
+    people: {p1: *worker, c1: *ten}
   output:
     # 22 x $40 for December alone.
-    wa_wccc: 880
+    wa_wccc: {2022-12: 880}
 
 - name: Only the first household enters ten days.
   period: 2026
