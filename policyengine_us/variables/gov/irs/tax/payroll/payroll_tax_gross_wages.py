@@ -7,8 +7,8 @@ class payroll_tax_gross_wages(Variable):
     label = "Gross wages and salaries for payroll taxes"
     documentation = (
         "Federal payroll-tax wages under IRC §3121(a), including elective "
-        "401(k)/403(b) deferrals and Colorado and Maryland FAMLI employee "
-        "contributions paid by the employer."
+        "401(k)/403(b) deferrals and the FAMLI employee contributions paid "
+        "by the employer: Maryland's, and Colorado's from 2026."
     )
 
     definition_period = YEAR
