@@ -208,3 +208,102 @@
   output:
     is_aca_marketplace_enrollee: true
     used_aca_ptc: 5_016.4
+
+# 26 U.S.C. 36B(b)(1) adds up the coverage months, and (c)(2)(B)(i) leaves out
+# each month in which the person is eligible for the Medicaid Buy-In. $50,000
+# is 319% of the 2025 guideline for one ($15,650), so the contribution is
+# 0.0996 x $50,000 = $4,980 a year, or $415 a month.
+- name: A Mississippi worker keeps the credit for the entered Marketplace months before a December Buy-In.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 50_000
+    ms_wd_eligible: {2026-12: true}
+    slcsp:
+      2026-01: 715
+      2026-02: 715
+      2026-03: 715
+      2026-04: 715
+      2026-05: 715
+      2026-06: 715
+      2026-07: 715
+      2026-08: 715
+      2026-09: 715
+      2026-10: 715
+      2026-11: 715
+      2026-12: 0
+    monthly_selected_marketplace_plan_premium_proxy:
+      2026-01: 715
+      2026-02: 715
+      2026-03: 715
+      2026-04: 715
+      2026-05: 715
+      2026-06: 715
+      2026-07: 715
+      2026-08: 715
+      2026-09: 715
+      2026-10: 715
+      2026-11: 715
+      2026-12: 0
+  output:
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: true
+    is_aca_marketplace_enrollee: true
+    # 11 x ($715 - $415).
+    used_aca_ptc: 3_300
+
+- name: A Mississippi worker without entered premiums gets eleven twelfths of the credit before a December Buy-In.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 50_000
+    ms_wd_eligible: {2026-12: true}
+    slcsp: 7_200
+  output:
+    # $7,200 - $4,980 = $2,220, and $2,220 x 11/12 = $2,035.
+    aca_ptc: 2_220
+    used_aca_ptc: 2_035
+
+- name: A Mississippi worker eligible for the Buy-In from February gets one month of credit even after declining it from July.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 50_000
+    ms_wd_eligible:
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+    takes_up_medicaid_buy_in: {2026-07: false}
+    slcsp: 7_200
+  output:
+    # Five months bought, eleven months eligible.
+    medicaid_coverage_months_if_enrolled: 5
+    # $2,220 x 1/12.
+    used_aca_ptc: 185
+
+- name: A Mississippi worker eligible for the Buy-In all year gets no credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 50_000
+    ms_wd_eligible: true
+    slcsp: 7_200
+  output:
+    is_aca_marketplace_enrollee: false
+    used_aca_ptc: 0
