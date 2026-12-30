@@ -12,8 +12,8 @@ from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_parent
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
-    is_parent_of_child_in_spm_unit,
     linked_child_count,
+    possible_parent,
 )
 
 
@@ -90,9 +90,12 @@ def dependent_caretakers(spm_unit, year, parameters):
 def enrolled(person, period, minor_parent):
     """Full-time students, and minor parents in any school or college.
 
-    HAR 17-798.3-9(b)(3)(D) asks only for enrollment. Another home's entry of
-    full-time study or school leaves both false for a pupil without one, so
-    is_pupil restores the assumption that a minor goes to school.
+    HAR 17-798.3-9(b)(3)(D) asks for enrollment and attendance, full time or
+    not. No entry reports attendance or hours of study, so a minor parent in
+    school is taken to attend, and school sets no limit on the hours of care.
+    Another home's entry of full-time study or school leaves both false for a
+    pupil without one, so is_pupil restores the assumption that a minor goes
+    to school.
     """
     year = period.this_year
     in_school = (
@@ -142,20 +145,17 @@ def activity_eligible(
         first, second = co_resident_parent_indices(person, year)
         in_care = child & (person("childcare_hours_per_week", year) > 0)
         # HAR 17-798.3-9(b)(3)(I) requires a minor parent's own participation in
-        # (A) through (G). The adult applicant's activity cannot stand in for it.
-        # If only the count of own children shows a minor's child, every child
-        # in care with an empty parent entry is theirs. Then (G) needs another
-        # parent of such a child.
-        by_count = minor_parent & (linked_child_count(person, year, in_care) == 0)
+        # (A) through (G). Every child in care is then theirs, so (G) needs an
+        # active person whom such a child names, or a possible parent while
+        # such a child has an empty parent entry.
         open_slot = (person("parent_1_id", year) == 0) | (
             person("parent_2_id", year) == 0
         )
-        other_parent = real_activity & is_parent_of_child_in_spm_unit(
-            person, year, in_care & open_slot
+        other_parent = real_activity & (
+            (linked_child_count(person, year, in_care) > 0)
+            | (possible_parent(person, year) & person.spm_unit.any(in_care & open_slot))
         )
-        available = where(
-            minor_parent, by_count * person.spm_unit.sum(other_parent), available
-        )
+        available = where(minor_parent, person.spm_unit.sum(other_parent), available)
         for parent in (first, second):
             own_parent = where(minor_parent, other_parent[parent], active[parent])
             available = available - (
@@ -163,8 +163,7 @@ def activity_eligible(
             )
         available = available > 0
         # Section 9(b)(3)(G). A dependent can supply the activity only
-        # for the other parent named by the same child in care. A disabled
-        # minor parent needs that other parent, dependent or not.
+        # for the other parent named by the same child in care.
         pair = (
             in_care
             & (first >= 0)
@@ -172,7 +171,7 @@ def activity_eligible(
             & (unit[first] == unit)
             & (unit[second] == unit)
         )
-        supporting = tested & real_activity
+        supporting = dependents & real_activity & ~is_caretaker
         for parent, other in ((first, second), (second, first)):
             qualifies = (
                 pair

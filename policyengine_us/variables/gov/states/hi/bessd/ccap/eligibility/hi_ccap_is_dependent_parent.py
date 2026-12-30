@@ -30,7 +30,7 @@ class hi_ccap_is_dependent_parent(Variable):
     entity = Person
     definition_period = YEAR
     defined_for = StateCode.HI
-    label = "Hawaii CCAP dependent parent subject to the activity test"
+    label = "Hawaii CCAP dependent parent of all children in care"
     reference = (
         "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=16",
         "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=21",
@@ -41,15 +41,20 @@ class hi_ccap_is_dependent_parent(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.hi.bessd.ccap.age
         child = person("age", period) < p.protective_child_limit
-        dependent = ~person("is_tax_unit_head_or_spouse", period)
+        in_care = person("childcare_hours_per_week", period) > 0
+        # HAR 17-798.3-6(b) and -9(b)(3)(I): the adult applies, but a minor
+        # must participate when care is needed for their own child. A minor in
+        # care is the applicant's child in care, who keeps the aid.
+        minor_parent = ~in_care & person.spm_unit.any(child & in_care)
+        dependent = ~person("is_tax_unit_head_or_spouse", period) & (
+            ~child | minor_parent
+        )
         first, second = co_resident_parent_indices(person, period)
         index = np.arange(person.count)
         open_slot = (person("parent_1_id", period) == 0) | (
             person("parent_2_id", period) == 0
         )
-        in_care = person("childcare_hours_per_week", period) > 0
         named_parent = np.zeros(person.count, dtype=bool)
-        named_in_care = np.zeros(person.count, dtype=bool)
         unassigned = np.zeros(person.count, dtype=int)
         other_in_care = np.zeros(person.count, dtype=bool)
         unknown_in_care = np.zeros(person.count, dtype=bool)
@@ -58,7 +63,6 @@ class hi_ccap_is_dependent_parent(Variable):
             minor = (member >= 0) & (member != index) & child[member]
             named = (first[member] == index) | (second[member] == index)
             named_parent |= minor & named
-            named_in_care |= minor & named & in_care[member]
             possible = minor & ~named & open_slot[member]
             unassigned += possible
             unknown_in_care |= possible & in_care[member]
@@ -67,12 +71,9 @@ class hi_ccap_is_dependent_parent(Variable):
         # A partial count cannot identify which of several children is theirs.
         remaining = remaining_own_children(person, period, child)
         covers_all = (unassigned > 0) & (remaining >= unassigned)
-        adult_parent = (
-            (named_parent | covers_all)
+        return (
+            dependent
+            & (named_parent | covers_all)
             & ~other_in_care
             & (~unknown_in_care | covers_all)
         )
-        # HAR 17-798.3-6(b) and -9(b)(3)(I): the adult applies, but the
-        # minor must participate when care is needed for their own child.
-        minor_parent = named_in_care | (covers_all & unknown_in_care)
-        return dependent & where(child, minor_parent, adult_parent)

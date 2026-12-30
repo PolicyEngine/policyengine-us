@@ -25,7 +25,7 @@ class hi_ccap_authorized_activity_hours(Variable):
     def formula_2021_08_06(spm_unit, period, parameters):
         caretakers = activity_caretakers(spm_unit, period.this_year, parameters)
         dependents = dependent_caretakers(spm_unit, period.this_year, parameters)
-        # A working minor parent caps hours alongside the adult applicant.
+        # A working minor parent caps hours when every child in care is theirs.
         # Study hours are unavailable even when a student also works.
         person = spm_unit.members
         limit = parameters(period).gov.states.hi.bessd.ccap.age.minor_age_limit
