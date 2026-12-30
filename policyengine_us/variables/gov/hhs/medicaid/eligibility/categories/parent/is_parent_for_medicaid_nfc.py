@@ -63,6 +63,47 @@ def counts_partly_named_child(person, period, covered):
     return elsewhere & (person("own_children_in_household", period) > explained)
 
 
+def cares_for_deprived_child(person, period, state, deprivation):
+    """North Dakota and Utah allow deprivation through either parent."""
+    # The annual group can be reached in any month. Incapacity is
+    # approximated by disability or blindness, including SSI disability.
+    under_hours = np.logical_or.reduce(
+        [
+            person("medicaid_parent_work_hours", month)
+            < deprivation.unemployed_parent_hours
+            for month in period.get_subperiods(MONTH)
+        ]
+    )
+    incapacitated = any_(person, period, ["is_disabled", "is_blind", "is_ssi_disabled"])
+    aged = (state == "ND") & (person("age", period) >= deprivation.nd_aged_parent_age)
+    ground = under_hours | incapacitated | aged
+
+    # A reported parent outside the home stands for continued absence
+    # or death. An unknown or repeated id does not establish absence.
+    first, second = co_resident_parent_indices(person, period)
+    id1 = person("parent_1_id", period)
+    id2 = person("parent_2_id", period)
+    absent = ((id1 != 0) & (first < 0)) | ((id2 != 0) & (id2 != id1) & (second < 0))
+    linked = ((first >= 0) & ground[first]) | ((second >= 0) & ground[second])
+    # A joint return supplies a proxy for missing parental links. Two
+    # co-resident parents take precedence over the child's filing unit,
+    # including where only one parent claims the child.
+    filer = person("is_tax_unit_head_or_spouse", period) & ~person(
+        "is_tax_unit_dependent", period
+    )
+    proxy = person.tax_unit.any(
+        person("is_single_parent_household", period) | (filer & ground)
+    )
+    incomplete = (first < 0) | (second < 0)
+    deprived = person("is_medicaid_dependent_child", period) & (
+        absent | linked | (incomplete & proxy)
+    )
+    # A dependent caretaker must care for the child who meets the test.
+    return (filer & person.tax_unit.any(deprived)) | (
+        linked_child_count(person, period, deprived) > 0
+    )
+
+
 class is_parent_for_medicaid_nfc(Variable):
     value_type = bool
     entity = Person
@@ -72,6 +113,10 @@ class is_parent_for_medicaid_nfc(Variable):
         "https://www.law.cornell.edu/cfr/text/42/435.110",
         "https://www.law.cornell.edu/cfr/text/42/435.4",
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-R-37-82-701",
+        "https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=25",
+        "https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-35-10.htm",
+        "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345_Parents_and_Caretaker_Relatives_Category.htm",
+        "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-2_Deprivation_of_Support.htm",
     )
 
     def formula(person, period, parameters):
@@ -80,8 +125,15 @@ class is_parent_for_medicaid_nfc(Variable):
         state = person.household("state_code_str", period)
         is_caretaker = person("is_medicaid_caretaker_of_dependent_child", period)
         requires_deprivation = p.requires_deprivation[state].astype(bool)
-        is_single_parent = person("is_single_parent_household", period)
-        qualifies = is_caretaker & (~requires_deprivation | is_single_parent)
+        deprived = person("is_single_parent_household", period)
+        either_parent = np.isin(state, ["ND", "UT"]) & requires_deprivation
+        if (either_parent & is_caretaker).any():
+            deprived = where(
+                either_parent,
+                cares_for_deprived_child(person, period, state, p.deprivation),
+                deprived,
+            )
+        qualifies = is_caretaker & (~requires_deprivation | deprived)
         # Annual parameters use January 1, so Hawaii's November 10, 2016
         # amendment first affects the 2017 calculation.
         needs_enrollment = (state == "HI") & p.dependent_child.hi_requires_enrollment

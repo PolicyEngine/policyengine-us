@@ -1,0 +1,12 @@
+description: North Dakota treats a child as deprived of parental support if a parent has reached this age.
+metadata:
+  label: North Dakota Medicaid parent age for deprivation
+  unit: year
+  period: year
+  reference:
+    - title: North Dakota ACA Medicaid Policy Manual 510-03-35-10, Disability, Incapacity or Age of a parent
+      href: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-35-10.htm
+    - title: North Dakota Administrative Code 75-02-02.1-15(2)
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=20
+values:
+  2014-01-01: 65

@@ -1,0 +1,16 @@
+description: North Dakota and Utah count a child as deprived of support if either parent works fewer than this many hours per month for the Medicaid parent and caretaker relative group.
+metadata:
+  label: Medicaid parent monthly work hours limit for deprivation
+  unit: hour
+  period: month
+  reference:
+    - title: 42 CFR 435.4, dependent child
+      href: https://www.ecfr.gov/current/title-42/section-435.4
+    - title: North Dakota Administrative Code 75-02-02.1-19.1(2) and (3)
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=25
+    - title: North Dakota ACA Medicaid Policy Manual 510-03-35-10
+      href: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-35-10.htm
+    - title: Utah Medicaid Policy Manual 345-2 B.4, deprivation due to unemployment
+      href: https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-2_Deprivation_of_Support.htm
+values:
+  2014-01-01: 100
