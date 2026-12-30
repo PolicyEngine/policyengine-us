@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earned_income import (
+    nv_tanf_on_ssi,
+)
 
 
 class nv_tanf_meets_immigration_requirement(Variable):
@@ -43,13 +46,20 @@ class nv_tanf_standard_unit_size(Variable):
     label = "Nevada TANF unit size for the need and payment standards"
     documentation = (
         "Use the same person-level immigration decision as eligibility. "
-        "The minimum of one applies only to the standards tables."
+        "The minimum of one applies only to the standards tables. "
+        "From November 2024, exclude people receiving SSI. "
+        "From that month, before a birth, count only the pregnant woman "
+        "if there is no dependent child and nobody else has countable income."
     )
     definition_period = MONTH
     reference = (
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/home/features/Chapter_A_1000_12-15-15.pdf#page=2",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-a_1000.pdf#page=2",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=3",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=5",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=6",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=26",
     )
     # No defined_for: it would give units in other states a size of zero, and the
     # standards tables, which are read for every unit, start at size one.
@@ -66,7 +76,26 @@ class nv_tanf_standard_unit_size(Variable):
         outside = person("nv_tanf_exclude_outside_earnings", period)
         # Keep the sole caregiver until the C-140 relative rate is modeled.
         other_adult = nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters)
-        excluded = ~meets_requirement | (outside & spm_unit.project(other_adult))
+        on_ssi = nv_tanf_on_ssi(person, period)
+        excluded = (
+            ~meets_requirement | (outside & spm_unit.project(other_adult)) | on_ssi
+        )
+        if period.start >= (2024, 11, 1):
+            # A-322: before the birth only the needs of the pregnant woman count.
+            pregnant = person("is_pregnant", year)
+            child = person("nv_tanf_is_dependent_child", period)
+            income = person("nv_tanf_gross_earned_income", period) + person(
+                "tanf_gross_unearned_income", period
+            )
+            # How a husband's or partner's income counts isn't settled here, so a
+            # home in which somebody else has countable income keeps its size.
+            others_income = ~pregnant & ~outside & ~on_ssi & (income != 0)
+            only_unborn = (
+                spm_unit.any(pregnant)
+                & ~spm_unit.any(child)
+                & ~spm_unit.any(others_income)
+            )
+            excluded = excluded | (spm_unit.project(only_unborn) & ~pregnant)
         size = spm_unit("spm_unit_size", year) - spm_unit.sum(excluded)
         # The standards tables start at size one.
         return max_(size, 1)

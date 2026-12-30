@@ -1,0 +1,356 @@
+- name: A-323 removes the child receiving SSI
+  period: 2026-01
+  input: &three
+    people:
+      p: &parent {age: {"2026": 35}}
+      a: &older {age: {"2026": 10}}
+      b: &recipient {age: {"2026": 8}, receives_ssi: true}
+    spm_units:
+      s: {members: [p, a, b]}
+    households:
+      h: {members: [p, a, b], state_code: {"2026": NV}}
+  output:
+    # 3 - 1 = 2 eligible people, C-140 pays $320.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 320
+
+- name: The child returns the month SSI stops
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      p: *parent
+      a: *older
+      b: {age: {"2026": 8}, receives_ssi: {2026-01: true, 2026-02: false}}
+  output:
+    # Two people in January ($320), three in February ($386).
+    nv_tanf: {2026-01: 320, 2026-02: 386}
+
+- name: A disabled child receives modeled SSI
+  period: 2026-01
+  input: &separate
+    <<: *three
+    people:
+      p: *parent
+      a: *older
+      b: &disabled {age: {"2026": 8}, is_disabled: {"2026": true}}
+    marital_units:
+      mp: {members: [p]}
+      ma: {members: [a]}
+      mb: {members: [b]}
+  output:
+    # Positive SSI leaves the parent and sibling, $320.
+    nv_tanf: 320
+
+- name: A disabled child who declines SSI remains in the case
+  period: 2026-01
+  input:
+    <<: *separate
+    people:
+      p: *parent
+      a: *older
+      b: {<<: *disabled, takes_up_ssi_if_eligible: {"2026": false}}
+  output:
+    # No SSI, three people receive $386.
+    nv_tanf: 386
+
+- name: A-330 item 7 retains the caregiver of an only child on SSI
+  period: 2026-01
+  input: &two
+    people: {p: *parent, b: *recipient}
+    spm_units:
+      s: {members: [p, b]}
+    households:
+      h: {members: [p, b], state_code: {"2026": NV}}
+  output:
+    # 2 - 1 = 1 caregiver, $254.
+    nv_tanf_standard_unit_size: 1
+    nv_tanf: 254
+
+- name: The child remains when the parent receives SSI
+  period: 2026-01
+  input:
+    <<: *two
+    people:
+      p: &ssi_parent {age: {"2026": 35}, receives_ssi: true}
+      b: &younger {age: {"2026": 8}}
+  output:
+    # One eligible child, $254.
+    nv_tanf: 254
+
+- name: The size floor cannot qualify a family entirely on SSI
+  period: 2026-01
+  input:
+    <<: *two
+    people: {p: *ssi_parent, b: *recipient}
+  output:
+    # 2 - 2 = 0 eligible members, no grant.
+    nv_tanf_eligible: false
+    nv_tanf: 0
+
+- name: A-332 excludes disability insurance of a parent on SSI
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      p: {<<: *ssi_parent, social_security_disability: {"2026": 1200}}
+      a: *older
+      b: *younger
+  output:
+    # Exclude $1,200 / 12 = $100, two children receive $320.
+    nv_tanf: 320
+
+- name: Excluded disability insurance exceeds the payment standard
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      p: {<<: *ssi_parent, social_security_disability: {"2026": 4800}}
+      a: *older
+      b: *younger
+  output:
+    # Exclude $4,800 / 12 = $400, leaving $320 - $0.
+    nv_tanf: 320
+
+- name: A-332 excludes wages of a parent on SSI
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      p: {<<: *ssi_parent, employment_income_before_lsr: {"2026": 3600}}
+      a: *older
+      b: *younger
+  output:
+    # Exclude all $3,600 / 12 = $300, leaving $320 - $0.
+    nv_tanf: 320
+
+- name: A small positive modeled SSI payment excludes the parent
+  period: 2026-01
+  input:
+    <<: *separate
+    people:
+      p: {<<: *parent, is_disabled: {"2026": true}, social_security_disability: {"2026": 12000}}
+      a: *older
+      b: *younger
+  output:
+    # SSI = $994 - ($12,000 / 12 - $20) = $14. Two children get $320.
+    ssi: [14.0000, 0.0000, 0.0000]
+    nv_tanf: 320
+
+- name: No modeled SSI above the income threshold
+  period: 2026-01
+  input:
+    <<: *separate
+    people:
+      p: {<<: *parent, is_disabled: {"2026": true}, social_security_disability: {"2026": 14400}}
+      a: *older
+      b: *younger
+  output:
+    # $1,200 - $20 exceeds $994. TANF = max($386 - $1,200, 0).
+    ssi: [0.0000, 0.0000, 0.0000]
+    nv_tanf: 0
+
+- name: Grandmother receives modeled SSI
+  period: 2026-01
+  input:
+    <<: *separate
+    people: {p: *parent, a: {age: {"2026": 5}}, b: {age: {"2026": 70}}}
+  output:
+    # 3 - 1 grandmother = 2 people, $320.
+    nv_tanf: 320
+
+- name: November 2024 starts the SSI exclusion
+  period: 2024-10
+  input:
+    <<: *three
+    households:
+      h: {members: [p, a, b], state_code: {"2024": NV}}
+    people:
+      p: {age: {"2024": 35}}
+      a: {age: {"2024": 10}}
+      b: {age: {"2024": 8}, receives_ssi: {2024-10: true, 2024-11: true}}
+  output:
+    # Three in October ($386), two from November ($320).
+    nv_tanf: {2024-10: 386, 2024-11: 320}
+
+- name: A-322 pays only for the pregnant woman from month six
+  period: 2026-09
+  input: &couple
+    people:
+      m: &mother
+        age: {"2026": 28}
+        is_pregnant: {"2026": true}
+        current_pregnancy_month:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 1
+          2026-05: 2
+          2026-06: 3
+          2026-07: 4
+          2026-08: 5
+          2026-09: 6
+          2026-10: 7
+          2026-11: 8
+          2026-12: 9
+      h: &husband {age: {"2026": 30}}
+    marital_units:
+      couple: {members: [m, h]}
+    spm_units:
+      s: {members: [m, h]}
+    households:
+      home: {members: [m, h], state_code: {"2026": NV}}
+  output:
+    # No grant in month five. Months six through nine pay 4 x $254 = $1,016.
+    nv_tanf: {2026-08: 0, 2026-09: 254, 2026-12: 254, "2026": 1016}
+
+- name: Preserve the existing budget when the husband earns wages
+  period: 2026-09
+  input:
+    <<: *couple
+    people:
+      m: *mother
+      h: {<<: *husband, employment_income_before_lsr: {"2026": 3600}}
+  output:
+    # $320 - ($3,600 / 12 - $90) = $110.
+    nv_tanf: 110
+
+- name: Only the pregnant woman earns wages
+  period: 2026-09
+  input:
+    <<: *couple
+    people:
+      m: {<<: *mother, employment_income_before_lsr: {"2026": 2400}}
+      h: *husband
+  output:
+    # $254 - ($2,400 / 12 - $90) = $144.
+    nv_tanf: 144
+
+- name: An existing dependent child keeps the whole family in the case
+  period: 2026-09
+  input:
+    people: {m: *mother, h: *husband, c: {age: {"2026": 4}}}
+    marital_units:
+      couple: {members: [m, h]}
+      child: {members: [c]}
+    spm_units:
+      s: {members: [m, h, c]}
+    households:
+      home: {members: [m, h, c], state_code: {"2026": NV}}
+  output:
+    # Two adults plus one child receive $386.
+    nv_tanf: 386
+
+- name: Pregnant woman alone
+  period: 2026-09
+  input:
+    people: {m: *mother}
+    spm_units:
+      s: {members: [m]}
+    households:
+      home: {members: [m], state_code: {"2026": NV}}
+  output:
+    # One person, $254.
+    nv_tanf: 254
+
+- name: The husband's SSI excludes his disability insurance before birth
+  period: 2026-09
+  input:
+    <<: *couple
+    people:
+      m: *mother
+      h:
+        <<: *husband
+        social_security_disability: {"2026": 2400}
+        receives_ssi:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  output:
+    # Exclude $2,400 / 12 = $200 and his needs, leaving $254.
+    nv_tanf: 254
+
+- name: SSI receipt stays within each Nevada case
+  period: 2026-01
+  input:
+    people:
+      p1: *parent
+      a1: *older
+      b1: *recipient
+      p2: *parent
+      a2: *older
+      b2: *younger
+      p3: *parent
+      b3: *recipient
+      p4: *parent
+      b4: *younger
+    spm_units:
+      s1: &s1 {members: [p1, a1, b1]}
+      s2: &s2 {members: [p2, a2, b2]}
+      s3: &s3 {members: [p3, b3]}
+      s4: &s4 {members: [p4, b4]}
+    households:
+      h1: &h1 {<<: *s1, state_code: {"2026": NV}}
+      h2: &h2 {<<: *s2, state_code: {"2026": NV}}
+      h3: &h3 {<<: *s3, state_code: {"2026": NV}}
+      h4: &h4 {<<: *s4, state_code: {"2026": CA}}
+  output:
+    # 3 - 1, 3, 2 - 1 eligible in Nevada. California gets no Nevada grant.
+    nv_tanf: [320, 386, 254, 0]
+
+- name: Reversing households preserves each grant
+  period: 2026-01
+  input:
+    people:
+      p4: *parent
+      b4: *younger
+      p3: *parent
+      b3: *recipient
+      p2: *parent
+      a2: *older
+      b2: *younger
+      p1: *parent
+      a1: *older
+      b1: *recipient
+    spm_units: {s4: *s4, s3: *s3, s2: *s2, s1: *s1}
+    households: {h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  output:
+    # California $0, then Nevada standards for one, three and two.
+    nv_tanf: [0, 254, 386, 320]
+
+- name: November 2024 starts the pregnancy size rule
+  period: 2024-10
+  input:
+    <<: *couple
+    people:
+      m:
+        age: {"2024": 28}
+        is_pregnant: {"2024": true}
+        current_pregnancy_month:
+          2024-01: 0
+          2024-02: 0
+          2024-03: 0
+          2024-04: 1
+          2024-05: 2
+          2024-06: 3
+          2024-07: 4
+          2024-08: 5
+          2024-09: 6
+          2024-10: 7
+          2024-11: 8
+          2024-12: 9
+      h: {age: {"2024": 30}}
+    households:
+      home: {members: [m, h], state_code: {"2024": NV}}
+  output:
+    # Two in October ($320), only the mother in November ($254).
+    nv_tanf: {2024-10: 320, 2024-11: 254}

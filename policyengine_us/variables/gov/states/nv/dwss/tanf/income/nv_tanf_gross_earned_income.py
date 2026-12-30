@@ -120,6 +120,13 @@ class nv_tanf_exclude_outside_earnings(Variable):
         return adult & ~child & ~parent & (outside | determined)
 
 
+def nv_tanf_on_ssi(person, period):
+    # A-323 and A-332, item 5, edition of November 2024.
+    if period.start < (2024, 11, 1):
+        return np.zeros(person.count, dtype=bool)
+    return (person("ssi", period) > 0) | person("receives_ssi", period)
+
+
 class nv_tanf_gross_earned_income(Variable):
     value_type = float
     entity = Person
@@ -153,7 +160,7 @@ class nv_tanf_gross_earned_income(Variable):
         exempt = minor_student & np.logical_not(window_elapsed)
         earnings = nv_tanf_earnings_without_business_losses(person, period)
         outside = person("nv_tanf_exclude_outside_earnings", period)
-        return where(exempt | outside, 0, earnings)
+        return where(exempt | outside | nv_tanf_on_ssi(person, period), 0, earnings)
 
 
 def nv_tanf_earnings_without_business_losses(person, period):

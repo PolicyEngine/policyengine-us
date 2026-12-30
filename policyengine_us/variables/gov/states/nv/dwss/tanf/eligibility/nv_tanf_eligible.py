@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earned_income import (
+    nv_tanf_on_ssi,
+)
 
 
 class nv_tanf_eligible(Variable):
@@ -19,7 +22,7 @@ class nv_tanf_eligible(Variable):
             # A-1010.2.1 allows benefits for the remaining eligible members.
             member = person("nv_tanf_is_assistance_unit_member", period)
             outside = person("nv_tanf_exclude_outside_earnings", period)
-            qualifies = qualifies & member & ~outside
+            qualifies = qualifies & member & ~outside & ~nv_tanf_on_ssi(person, period)
         immigration_eligible = spm_unit.any(qualifies)
 
         # Must meet income eligibility
