@@ -351,8 +351,9 @@
     social_security_birth_month: 7
     social_security_birth_day: 15
   output:
-    # Attains 65 on July 14, one month before the first SSI payment.
+    # Attains 65 on July 14. Under Minn. Stat. 256D.425 subd. 1, the July
+    # wait does not qualify as excess income. SSI and MSA start in August.
     mn_msa_eligible_person:
       2026-06: false
-      2026-07: true
+      2026-07: false
       2026-08: true
