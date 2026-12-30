@@ -164,7 +164,7 @@
     tip_income_deduction: 0
     ga_cash_tip_exclusion: 0
 
-- name: Georgia counts only employee tips from the eligible employer
+- name: Georgia leaves out a service employer and an own service business
   period: 2028
   input:
     <<: *ga_service_employer

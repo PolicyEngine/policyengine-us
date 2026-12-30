@@ -1,14 +1,9 @@
 from policyengine_us.model_api import *
 
 
-def is_sstb_for_tip_income_deduction(person, period):
-    service = person("sstb_self_employment_income", period)
-    # A loss with no other source can only support zero business tips.
-    # Otherwise preserve the job split and separate business limits.
-    sole_loss = (
-        (service < 0)
-        & (person("employment_income", period) <= 0)
-        & (person("self_employment_tip_income", period) != 0)
+def only_business_is_losing_service(person, period):
+    return (
+        (person("sstb_self_employment_income", period) < 0)
         & (person("reported_qualified_business_tips", period) <= 0)
         & (person("self_employment_income", period) <= 0)
         & (person("farm_operations_income", period) <= 0)
@@ -16,6 +11,23 @@ def is_sstb_for_tip_income_deduction(person, period):
         & (person("s_corp_income", period) <= 0)
         & (person("partnership_s_corp_income", period) <= 0)
         & (person("partnership_self_employment_net_earnings", period) <= 0)
+    )
+
+
+def is_sstb_for_tip_income_deduction(person, period):
+    service = person("sstb_self_employment_income", period)
+    wages = max_(
+        person("employment_income", period),
+        max_(
+            person("irs_employment_income", period),
+            person("payroll_tax_gross_wages", period),
+        ),
+    )
+    # A service loss alone does not identify the source of job tips.
+    sole_loss = (
+        only_business_is_losing_service(person, period)
+        & (wages <= 0)
+        & (person("self_employment_tip_income", period) != 0)
     )
     return person("business_is_sstb", period) | (service > 0) | sole_loss
 

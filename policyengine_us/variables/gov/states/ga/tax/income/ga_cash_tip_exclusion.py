@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.deductions.tip_income.tip_income_deduction_occupation_requirement_met import (
     is_sstb_for_tip_income_deduction,
+    only_business_is_losing_service,
 )
 
 
@@ -18,7 +19,7 @@ class ga_cash_tip_exclusion(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        # GA HB463 § 48-7-27(a)(17) (TY 2026-2028): each employee in a
+        # GA HB463 § 48-7-27(a)(17) (TY 2026-2028): each individual in a
         # customarily-tipped occupation may exclude up to $1,750 of cash
         # tips from Georgia taxable income.
         #
@@ -50,17 +51,21 @@ class ga_cash_tip_exclusion(Variable):
             person("tip_income_deduction_occupation_requirement_met", period),
             np.isin(code, codes),
         )
-        # Georgia covers employees. A reported split identifies the job
-        # independently of the worker's own service business.
+        # (17)(D)(i) covers customer tips from both jobs and businesses.
+        # Only the tip-sharing clause is limited to employees.
         business = person("self_employment_tip_income", period)
-        employee = max_(0, tip_income - max_(0, business))
+        business_tips = min_(tip_income, max_(0, business))
+        employee = tip_income - business_tips
         own_service = is_sstb_for_tip_income_deduction(person, period)
-        occupation_eligible = listed & ((business >= 0) | ~own_service)
+        employee = where((business < 0) & own_service, 0, employee)
         # As for federal tips, an amount overrides the all-employers flag.
         amount = person("sstb_employer_tip_income", period)
         excluded = person("tipped_employer_is_sstb", period)
-        eligible = where(amount >= 0, max_(0, employee - amount), employee * ~excluded)
+        job_tips = where(amount >= 0, max_(0, employee - amount), employee * ~excluded)
+        # Georgia imposes no net income limit on ordinary business tips.
+        service = own_service | only_business_is_losing_service(person, period)
+        eligible = job_tips + business_tips * ~service
         not_dependent = ~person("is_tax_unit_dependent", period)
-        qualified_tips = eligible * occupation_eligible * not_dependent
+        qualified_tips = eligible * listed * not_dependent
         cap = parameters(period).gov.states.ga.tax.income.agi.exclusions.tips.cap
         return tax_unit.sum(min_(qualified_tips, cap))
