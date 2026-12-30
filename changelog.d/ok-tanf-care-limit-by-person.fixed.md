@@ -1,0 +1,1 @@
+From June 2013, when care costs are entered by person, Oklahoma TANF deducts each person's own monthly cost up to $175, or $200 for a child under two. In 2026, a parent earning $910 a month who pays $350 a month for a three-year-old and nothing for a seven-year-old gets $864 a year instead of $2,964.
