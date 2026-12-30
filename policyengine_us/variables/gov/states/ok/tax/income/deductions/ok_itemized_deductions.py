@@ -19,7 +19,15 @@ class ok_itemized_deductions(Variable):
     def formula(tax_unit, period, parameters):
         itm_deds_less_salt = tax_unit("itemized_deductions_less_salt", period)
         capped_property_taxes = tax_unit("capped_property_taxes", period)
-        ok_itm_deds = itm_deds_less_salt + capped_property_taxes
+        # 68 O.S. § 2358(A)(23) removes sales or income tax, leaving both
+        # kinds of property tax within the federal SALT cap.
+        cap_left = max_(tax_unit("salt_cap", period) - capped_property_taxes, 0)
+        personal_property_taxes = min_(
+            tax_unit("personal_property_tax_deduction", period), cap_left
+        )
+        ok_itm_deds = (
+            itm_deds_less_salt + capped_property_taxes + personal_property_taxes
+        )
 
         EXEMPT_ITEMS = [
             "medical_expense_deduction",
