@@ -1,0 +1,60 @@
+- name: Only participating Colorado households count the subsidy in health benefits.
+  period: 2024
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    people:
+      declines: {age: 30, immigration_status: UNDOCUMENTED, medicaid_income_level: 1}
+      accepts: {age: 30, immigration_status: UNDOCUMENTED, medicaid_income_level: 1}
+      defaults: {age: 30, immigration_status: UNDOCUMENTED, medicaid_income_level: 1}
+    tax_units:
+      first: {members: [declines], slcsp: 6_000, takes_up_aca_if_eligible: false}
+      second: {members: [accepts], slcsp: 6_000, takes_up_aca_if_eligible: true}
+      third: {members: [defaults], slcsp: 6_000}
+    households:
+      first: {members: [declines], state_code: CO}
+      second: {members: [accepts], state_code: CO}
+      third: {members: [defaults], state_code: CO}
+  output:
+    # All qualify for the full benchmark through Colorado. Only the
+    # first declines, and the third retains the default of participation.
+    is_aca_marketplace_enrollee: [false, false, false]
+    co_omnisalud: [6_000, 6_000, 6_000]
+    assigned_co_omnisalud: [0, 6_000, 6_000]
+    healthcare_benefit_value: [0, 6_000, 6_000]
+    household_health_benefits: [0, 6_000, 6_000]
+
+- name: The health coverage value still reflects take-up with health benefits disabled.
+  period: 2024
+  input:
+    gov.simulation.include_health_benefits_in_net_income: false
+    people:
+      declines: {age: 30, immigration_status: UNDOCUMENTED, medicaid_income_level: 1}
+      accepts: {age: 30, immigration_status: UNDOCUMENTED, medicaid_income_level: 1}
+    tax_units:
+      first: {members: [declines], slcsp: 6_000, takes_up_aca_if_eligible: false}
+      second: {members: [accepts], slcsp: 6_000, takes_up_aca_if_eligible: true}
+    households:
+      first: {members: [declines], state_code: CO}
+      second: {members: [accepts], state_code: CO}
+  output:
+    # Only the second receives the benchmark. Neither includes it in net income.
+    assigned_co_omnisalud: [0, 6_000]
+    healthcare_benefit_value: [0, 6_000]
+    household_health_benefits: [0, 0]
+
+- name: A participating mixed-status couple qualifies through one spouse.
+  period: 2024
+  input:
+    people:
+      citizen: {age: 30, immigration_status: CITIZEN, medicaid_income_level: 1}
+      spouse: {age: 35, immigration_status: CITIZEN, medicaid_income_level: 1}
+      eligible: {age: 32, immigration_status: UNDOCUMENTED, medicaid_income_level: 1}
+    tax_units:
+      single: {members: [citizen], slcsp: 6_000}
+      couple: {members: [spouse, eligible], slcsp: 9_600}
+    households:
+      single: {members: [citizen], state_code: CO}
+      couple: {members: [spouse, eligible], state_code: CO}
+  output:
+    # No eligible member gives zero. One eligible spouse gives the unit benchmark.
+    assigned_co_omnisalud: [0, 9_600]
