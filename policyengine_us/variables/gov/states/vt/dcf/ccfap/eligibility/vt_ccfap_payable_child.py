@@ -41,6 +41,5 @@ class vt_ccfap_payable_child(Variable):
         )
         return payable & (
             ~blocked
-            | supplied
             | unit.project(override | unit("vt_ccfap_categorically_exempt", period))
         )

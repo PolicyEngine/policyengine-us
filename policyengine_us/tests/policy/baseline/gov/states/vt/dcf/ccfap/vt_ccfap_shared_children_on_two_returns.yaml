@@ -1,0 +1,175 @@
+# CCFAP II B 1 requires a service need for each resident caretaker.
+# At $24,000 there is no family share. Licensed center rates are
+# $495 x 52 = $25,740 for the infant and $204 x 52 = $10,608 at 20 hours.
+- name: Both adults report both children despite incomplete links
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &shared
+    people: &people
+      worker: &worker {age: 35, employment_income: 24_000, person_id: 1, own_children_in_household: 2}
+      infant: &infant {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1}
+      other: &other {age: 33, person_id: 2, own_children_in_household: 2}
+      older: &older {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 2}
+    tax_units: &returns
+      first: {members: [worker, infant]}
+      second: {members: [other, older]}
+    spm_units: &units
+      home: {members: [worker, infant, other, older], spm_unit_assets: 0}
+    households: &homes
+      home: {members: [worker, infant, other, older], state_code: VT}
+  output:
+    # Neither child qualifies, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: Each adult reports one child and each child names one parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &separate
+    <<: *shared
+    people: &one_each
+      <<: *people
+      worker: &one_worker {<<: *worker, own_children_in_household: 1}
+      other: &one_other {<<: *other, own_children_in_household: 1}
+  output:
+    # $25,740 + $0.
+    vt_child_care_subsidies: 25_740
+
+- name: Each filer reports one child without parent links
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people: &unlinked
+      worker: *one_worker
+      infant: &baby {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      other: *one_other
+      older: &student {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER}
+  output:
+    # $25,740 + $0.
+    vt_child_care_subsidies: 25_740
+
+- name: Two returns alone cannot rule out shared children
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people: &unknown
+      worker: {age: 35, employment_income: 24_000, person_id: 1}
+      infant: *baby
+      other: {age: 33, person_id: 2}
+      older: *student
+  output:
+    # $0 + $0 as on main. Reporting one own child each gives $25,740.
+    vt_child_care_subsidies: 0
+
+- name: The infant names a second parent outside the home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *unknown
+      infant: {<<: *infant, parent_2_id: 99}
+      older: *older
+  output:
+    # $25,740 + $0.
+    vt_child_care_subsidies: 25_740
+
+- name: Only the older child is shared
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *people
+      other: *one_other
+      older: {<<: *older, parent_2_id: 1}
+  output:
+    # $25,740 + $0.
+    vt_child_care_subsidies: 25_740
+
+- name: The two caretakers are spouses
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    marital_units:
+      couple: {members: [worker, other]}
+      baby: {members: [infant]}
+      student: {members: [older]}
+  output:
+    # CDD.1110 A.1.a.ii includes the spouse, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: Shared children before unrelated children in another home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *people
+      w: *one_worker
+      i: *baby
+      o: *one_other
+      c: *student
+    tax_units:
+      <<: *returns
+      third: {members: [w, i]}
+      fourth: {members: [o, c]}
+    spm_units:
+      <<: *units
+      separate: {members: [w, i, o, c], spm_unit_assets: 0}
+    households:
+      <<: *homes
+      separate: {members: [w, i, o, c], state_code: VT}
+  output:
+    # $0 + $0 and $25,740 + $0.
+    vt_child_care_subsidies: [0, 25_740]
+
+- name: Unrelated children before shared children in another home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *unlinked
+      w: *worker
+      i: *infant
+      o: *other
+      c: *older
+    tax_units:
+      <<: *returns
+      third: {members: [w, i]}
+      fourth: {members: [o, c]}
+    spm_units:
+      <<: *units
+      shared: {members: [w, i, o, c], spm_unit_assets: 0}
+    households:
+      <<: *homes
+      shared: {members: [w, i, o, c], state_code: VT}
+  output:
+    # $25,740 + $0 and $0 + $0.
+    vt_child_care_subsidies: [25_740, 0]
+
+- name: A positive decision cannot qualify the only child attending care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people:
+      <<: *one_each
+      infant: {<<: *infant, childcare_hours_per_week: 0}
+      older: &approved {<<: *older, childcare_hours_per_week: 40, vt_ccfap_eligible_child: true}
+  output:
+    # No infant hours and no service need for the $371 x 52, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: A positive decision cannot add the older child to infant care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people:
+      <<: *one_each
+      older: *approved
+  output:
+    # $25,740 + $0, excluding $371 x 52 = $19,292.
+    vt_child_care_subsidies: 25_740
