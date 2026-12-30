@@ -84,9 +84,12 @@ def family_budget(person, period, parameters):
         - max_(person("ssi_rental_income", period), 0),
         0,
     )
+    reduced_cap = person(
+        "ny_medicaid_excess_income_care_payer_part_time_or_partial_month", period
+    )
     care = min_(
         max_(person("ny_medicaid_excess_income_care_expense", period), 0),
-        p.care_limit.calc(age),
+        p.care_limit.calc(age) - reduced_cap * p.care_limit_reduction,
     )
     premium = max_(person("medicaid_eligibility_health_insurance_premiums", period), 0)
     partnership = person("ny_medicaid_excess_income_partnership_policyholder", period)
