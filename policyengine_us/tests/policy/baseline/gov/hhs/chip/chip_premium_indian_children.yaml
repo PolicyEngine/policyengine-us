@@ -288,3 +288,285 @@
       younger: *younger_exempt
   output:
     chip_premium: 0.0000  # No chargeable children, $0 × 12
+
+- name: Alabama charges both enrolled children.
+  period: 2026
+  input: &al
+    people: *neither
+    tax_units: &income250
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.50}
+    households:
+      home: {members: [a, b], state_code: AL}
+  output:
+    al_chip_premium: 208.0000  # 2 × $104
+
+- name: Alabama charges only the other enrolled child.
+  period: 2026
+  input: {<<: *al, people: *one}
+  output:
+    al_chip_premium: 104.0000  # 1 × $104
+
+- name: Alabama exempts both enrolled children.
+  period: 2026
+  input: {<<: *al, people: *both}
+  output:
+    al_chip_premium: 0.0000  # 0 × $104
+
+- name: Alabama treats explicit false like an omitted entry.
+  period: 2026
+  input:
+    <<: *al
+    people: {a: *explicit_false, b: *explicit_false}
+  output:
+    al_chip_premium: 208.0000  # 2 × $104
+
+- name: Massachusetts charges both children.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &ma
+    people: *neither
+    tax_units:
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.75}
+    households:
+      home: {members: [a, b], state_code: MA}
+  output:
+    ma_chip_premium: 739.2000  # 2 × $30.80 × 12
+
+- name: Massachusetts charges only the other child.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *ma, people: *one}
+  output:
+    ma_chip_premium: 369.6000  # 1 × $30.80 × 12
+
+- name: Massachusetts exempts both children.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *ma, people: *both}
+  output:
+    ma_chip_premium: 0.0000  # 0 × $30.80 × 12
+
+- name: Missouri charges one family premium across both schedules.
+  period: 2026
+  input: &mo
+    people: *neither
+    tax_units: *income250
+    households:
+      home: {members: [a, b], state_code: MO}
+  output:
+    mo_chip_premium: 2406.0000  # 6 × $198 + 6 × $203
+
+- name: Missouri keeps the family premium for the other child.
+  period: 2026
+  input: {<<: *mo, people: *one}
+  output:
+    mo_chip_premium: 2406.0000  # 6 × $198 + 6 × $203
+
+- name: Missouri exempts both children across both schedules.
+  period: 2026
+  input: {<<: *mo, people: *both}
+  output:
+    mo_chip_premium: 0.0000  # No chargeable child, 12 × $0
+
+- name: Alabama caps four children's fees.
+  period: 2026
+  input: &al_four
+    people: &four {a: *child, b: *child, c: *child, d: *child}
+    tax_units:
+      unit: {members: [a, b, c, d], tax_unit_medicaid_income_level: 2.50}
+    households:
+      home: {members: [a, b, c, d], state_code: AL}
+  output:
+    al_chip_premium: 312.0000  # min(4 × $104, $312)
+
+- name: Alabama reaches the maximum with one of four exempt.
+  period: 2026
+  input:
+    <<: *al_four
+    people: &four_one {<<: *four, a: *exempt}
+  output:
+    al_chip_premium: 312.0000  # 3 × $104 = $312
+
+- name: Alabama falls below the maximum with two of four exempt.
+  period: 2026
+  input:
+    <<: *al_four
+    people: &four_two {<<: *four_one, b: *exempt}
+  output:
+    al_chip_premium: 208.0000  # 2 × $104
+
+- name: Massachusetts caps four children's premiums.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &ma_four
+    people: *four
+    tax_units:
+      unit: {members: [a, b, c, d], tax_unit_medicaid_income_level: 2.75}
+    households:
+      home: {members: [a, b, c, d], state_code: MA}
+  output:
+    ma_chip_premium: 1108.8000  # min(4 × $30.80, $92.40) × 12
+
+- name: Massachusetts reaches the maximum with one of four exempt.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *ma_four, people: *four_one}
+  output:
+    ma_chip_premium: 1108.8000  # 3 × $30.80 = $92.40 per month × 12
+
+- name: Massachusetts falls below the maximum with two of four exempt.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *ma_four, people: *four_two}
+  output:
+    ma_chip_premium: 739.2000  # 2 × $30.80 × 12
+
+- name: Alabama determines both children's fees from wages.
+  period: 2026
+  input: &al_wages
+    people: &al_people
+      parent: {<<: *wi_parent, employment_income: 50000}
+      older: *older
+      younger: *younger
+    tax_units: *return
+    households:
+      home: {members: [parent, older, younger], state_code: AL}
+  output:
+    chip_premium: 208.0000  # $50,000 / $27,320 ≈ 183% FPL, 2 × $104
+
+- name: Alabama charges one child when eligibility comes from wages.
+  period: 2026
+  input:
+    <<: *al_wages
+    people: {<<: *al_people, older: *older_exempt}
+  output:
+    chip_premium: 104.0000  # 1 × $104
+
+- name: Alabama exempts both children when eligibility comes from wages.
+  period: 2026
+  input:
+    <<: *al_wages
+    people: {<<: *al_people, older: *older_exempt, younger: *younger_exempt}
+  output:
+    chip_premium: 0.0000  # 0 × $104
+
+- name: Massachusetts determines both children's premiums from wages.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &ma_wages
+    people: &ma_people
+      parent: {<<: *wi_parent, employment_income: 70000}
+      older: *older
+      younger: *younger
+    tax_units: *return
+    households:
+      home: {members: [parent, older, younger], state_code: MA}
+  output:
+    chip_premium: 739.2000  # $70,000 / $27,320 ≈ 256.2% FPL, 2 × $30.80 × 12
+
+- name: Massachusetts charges one child when eligibility comes from wages.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *ma_wages
+    people: {<<: *ma_people, older: *older_exempt}
+  output:
+    chip_premium: 369.6000  # 1 × $30.80 × 12
+
+- name: Massachusetts exempts both children when eligibility comes from wages.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *ma_wages
+    people: {<<: *ma_people, older: *older_exempt, younger: *younger_exempt}
+  output:
+    chip_premium: 0.0000  # 0 × $30.80 × 12
+
+- name: Missouri determines the family premium from wages.
+  period: 2026
+  input: &mo_wages
+    people: &mo_people
+      parent: {<<: *wi_parent, employment_income: 64000}
+      older: *older
+      younger: *younger
+    tax_units: *return
+    households:
+      home: {members: [parent, older, younger], state_code: MO}
+  output:
+    # $64,000 / $27,320 ≈ 234.3% FPL. The 5% income cap is $3,200.
+    chip_premium: 3036.0000  # 6 × $250 + 6 × $256
+
+- name: Missouri keeps the family premium for one child eligible from wages.
+  period: 2026
+  input:
+    <<: *mo_wages
+    people: {<<: *mo_people, older: *older_exempt}
+  output:
+    chip_premium: 3036.0000  # 6 × $250 + 6 × $256
+
+- name: Missouri exempts both children when eligibility comes from wages.
+  period: 2026
+  input:
+    <<: *mo_wages
+    people: {<<: *mo_people, older: *older_exempt, younger: *younger_exempt}
+  output:
+    chip_premium: 0.0000  # No chargeable child, 12 × $0
+
+- name: Alabama exempts only the first family.
+  period: 2026
+  input: &al_pair
+    people: *four_two
+    tax_units: &pair250
+      first: {members: [a, b], tax_unit_medicaid_income_level: 2.50}
+      second: {members: [c, d], tax_unit_medicaid_income_level: 2.50}
+    households:
+      first: {members: [a, b], state_code: AL}
+      second: {members: [c, d], state_code: AL}
+  output:
+    al_chip_premium: [0.0000, 208.0000]  # [0, 2] × $104
+
+- name: Alabama exempts only the second family.
+  period: 2026
+  input:
+    <<: *al_pair
+    people: &second_exempt {a: *child, b: *child, c: *exempt, d: *exempt}
+  output:
+    al_chip_premium: [208.0000, 0.0000]  # [2, 0] × $104
+
+- name: Massachusetts exempts only the first family.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &ma_pair
+    people: *four_two
+    tax_units:
+      first: {members: [a, b], tax_unit_medicaid_income_level: 2.75}
+      second: {members: [c, d], tax_unit_medicaid_income_level: 2.75}
+    households:
+      first: {members: [a, b], state_code: MA}
+      second: {members: [c, d], state_code: MA}
+  output:
+    ma_chip_premium: [0.0000, 739.2000]  # [0, 2] × $30.80 × 12
+
+- name: Massachusetts exempts only the second family.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *ma_pair, people: *second_exempt}
+  output:
+    ma_chip_premium: [739.2000, 0.0000]  # [2, 0] × $30.80 × 12
+
+- name: Missouri exempts only the first family.
+  period: 2026
+  input: &mo_pair
+    people: *four_two
+    tax_units: *pair250
+    households:
+      first: {members: [a, b], state_code: MO}
+      second: {members: [c, d], state_code: MO}
+  output:
+    mo_chip_premium: [0.0000, 2406.0000]  # [0, 1] × (6 × $198 + 6 × $203)
+
+- name: Missouri exempts only the second family.
+  period: 2026
+  input: {<<: *mo_pair, people: *second_exempt}
+  output:
+    mo_chip_premium: [2406.0000, 0.0000]  # [1, 0] × (6 × $198 + 6 × $203)
