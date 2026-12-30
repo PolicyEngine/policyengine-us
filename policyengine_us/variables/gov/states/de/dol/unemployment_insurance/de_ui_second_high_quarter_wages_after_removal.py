@@ -22,9 +22,7 @@ class de_ui_second_high_quarter_wages_after_removal(Variable):
 
     value_type = float
     entity = Person
-    label = (
-        "Delaware UI second highest quarter of wages left after the law removes any"
-    )
+    label = "Delaware UI second highest quarter of wages left after the law removes any"
     unit = USD
     definition_period = YEAR
     default_value = 0
