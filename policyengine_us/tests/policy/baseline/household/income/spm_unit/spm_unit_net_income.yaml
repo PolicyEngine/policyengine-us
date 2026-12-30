@@ -42,6 +42,7 @@
     free_school_meals: 0
     reduced_price_school_meals: 0
     tanf: 0
+    la_general_relief: 0 # Keep the ABP 392 cash grant outside the six payments.
     high_efficiency_electric_home_rebate: 0
     residential_efficiency_electrification_rebate: 0
     unemployment_compensation: 0

@@ -453,6 +453,8 @@ FORMULA_READS = {
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": f"{INCOME_TEST}; {RECEIPT}",
+    # Cash reduces the grant and is never added to it.
+    "la_general_relief_base_amount": f"{INCOME_TEST} and {RECEIPT}",
     "la_oss": OFFSET,
     "ma_state_supplement": f"{SPLITS} and {INCOME_TEST}",
     "md_paa": OFFSET,
@@ -571,6 +573,16 @@ RULED_READS = {
     "in_ssp_rcap": {"ssi"},
     "in_ssp_sapn": {"ssi"},
     "ks_tanf": {"child_support_received", "ssi"},
+    # Aid identifies case members and earnings determine deductions only.
+    "la_general_relief_base_amount": {
+        "ca_capi",
+        "ca_capi_person",
+        "excess_advance_ptc_repayment",  # Subtracted in withholding.
+        "self_employment_income",
+        "ssi",
+        "sstb_self_employment_income",
+        "tanf",
+    },
     "la_oss": {"ssi"},
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
@@ -694,6 +706,8 @@ READS_BY_COMPUTED_NAME = {
     "hi_oss",
     "ia_ssa",
     "ks_tanf",
+    # Both cash source lists determine reductions, never additions.
+    "la_general_relief_base_amount",
     "ma_state_supplement",
     "id_tafi",
     # It asks whether rent and housing_assistance are inputs, by a name that
