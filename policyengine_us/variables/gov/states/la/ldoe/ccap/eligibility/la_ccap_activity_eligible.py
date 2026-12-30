@@ -84,9 +84,19 @@ def idle_claimed_parents(person, period, hours, required, estimated):
     # training or study, work without usual hours, and a disability.
     unsettled = np.zeros(person.count, dtype=bool)
     unsettled |= person("is_in_work_program", period)
+    unsettled |= person("is_snap_work_program_participant", period)
     unsettled |= person("weekly_snap_work_program_hours", year) > 0
+    unsettled |= person("medicaid_community_engagement_work_program_hours", year) > 0
+    unsettled |= (
+        person(
+            "medicaid_community_engagement_less_than_half_time_education_hours",
+            year,
+        )
+        > 0
+    )
     for name in (
         "is_full_time_student",
+        "is_snap_employment_training_student",
         "is_full_time_college_student",
         "is_part_time_college_student",
         "is_in_secondary_school",

@@ -1,0 +1,230 @@
+# LAC 28:CLXV.509.A.5.a.iv counts training and education toward 20 hours
+# per week. At $24,000 / 12 = $2,000 a month, this family pays no fee.
+- name: Case 1, claimed parent in SNAP employment and training.
+  # Training may meet the requirement. 22 days x $31.50 = $693.
+  period: 2026-06
+  input: &training
+    people: &family
+      grandparent: &grandparent
+        person_id: {2026: 1}
+        age: {2026: 50}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        tax_unit_role_input: {2026: HEAD}
+      parent: &student
+        <<: &parent
+          person_id: {2026: 2}
+          parent_1_id: {2026: 1}
+          age: {2026: 25}
+          weekly_hours_worked_before_lsr: {2026: 0}
+          tax_unit_role_input: {2026: DEPENDENT}
+        is_snap_employment_training_student: {2026: true}
+      child: &child
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        age: {2026: 4}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+        tax_unit_role_input: {2026: DEPENDENT}
+    tax_units: {a: &a {members: [grandparent, parent, child]}}
+    spm_units: {a: *a}
+    households: {a: &ha {<<: *a, state_code: {2026: LA}}}
+  output: &paid
+    la_ccap_activity_eligible: true
+    la_ccap: 693.0000
+
+- name: Case 2, monthly SNAP work program participation.
+  # Participation can cover 20 hours a week. 22 x $31.50 = $693.
+  period: 2026-06
+  input:
+    <<: *training
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        is_snap_work_program_participant: {2026-06: true}
+  output: *paid
+
+- name: Case 3, Medicaid work program.
+  # 87 x 12 / 52 = 20.08 hours per week, above 20.
+  period: 2026-06
+  input:
+    <<: *training
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        medicaid_community_engagement_work_program_hours: {2026: 87}
+  output: *paid
+
+- name: Case 4, Medicaid education.
+  # 87 x 12 / 52 = 20.08 hours per week, above 20.
+  period: 2026-06
+  input:
+    <<: *training
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        medicaid_community_engagement_less_than_half_time_education_hours: {2026: 87}
+  output: *paid
+
+- name: Case 5, no training entry.
+  # Zero hours of work and no indication of training to reach 20.
+  period: 2026-06
+  input: &idle
+    <<: *training
+    people: &idle_family {<<: *family, parent: *parent}
+  output: &denied
+    la_ccap_activity_eligible: false
+    la_ccap: 0.0000
+
+- name: Case 6, all four entries false or zero.
+  # No training indicated, so 0 < 20 hours.
+  period: 2026-06
+  input:
+    <<: *training
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        is_snap_employment_training_student: {2026: false}
+        is_snap_work_program_participant: {2026-06: false}
+        medicaid_community_engagement_work_program_hours: {2026: 0}
+        medicaid_community_engagement_less_than_half_time_education_hours: {2026: 0}
+  output: *denied
+
+- name: Case 7, general work program.
+  # As before, training might cover 20 hours. 22 x $31.50 = $693.
+  period: 2026-06
+  input:
+    <<: *training
+    people:
+      <<: *family
+      parent: {<<: *parent, is_in_work_program: {2026-06: true}}
+  output: *paid
+
+- name: Case 8, one monthly hour reported to Medicaid.
+  # Other training may be missing, so retain 22 x $31.50 = $693.
+  period: 2026-06
+  input:
+    <<: *training
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        medicaid_community_engagement_work_program_hours: {2026: 1}
+  output: *paid
+
+- name: Case 9, only the grandparent trains.
+  # The named parent still has 0 < 20 hours.
+  period: 2026-06
+  input:
+    <<: *idle
+    people:
+      <<: *idle_family
+      grandparent:
+        <<: *grandparent
+        is_snap_employment_training_student: {2026: true}
+  output: *denied
+
+- name: Case 10, training in March 2025.
+  # Before the April edition, the claimed parent is outside the check.
+  period: 2025-03
+  input: &training25
+    people: &family25
+      grandparent:
+        person_id: {2025: 1}
+        age: {2025: 50}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked_before_lsr: {2025: 40}
+        tax_unit_role_input: {2025: HEAD}
+      parent:
+        <<: &parent25
+          person_id: {2025: 2}
+          parent_1_id: {2025: 1}
+          age: {2025: 25}
+          weekly_hours_worked_before_lsr: {2025: 0}
+          tax_unit_role_input: {2025: DEPENDENT}
+        is_snap_employment_training_student: {2025: true}
+      child:
+        person_id: {2025: 3}
+        parent_1_id: {2025: 2}
+        age: {2025: 4}
+        childcare_hours_per_week: {2025: 40}
+        pre_subsidy_childcare_expenses: {2025: 15_600}
+        tax_unit_role_input: {2025: DEPENDENT}
+    tax_units: {a: *a}
+    spm_units: {a: *a}
+    households: {a: {<<: *a, state_code: {2025: LA}}}
+  output: {la_ccap_activity_eligible: true}
+
+- name: Case 11, training in April 2025.
+  # The claimed parent may meet the new check through training.
+  period: 2025-04
+  input: *training25
+  output: {la_ccap_activity_eligible: true}
+
+- name: Case 12, no training in March 2025.
+  # The claimed parent check starts the following month.
+  period: 2025-03
+  input: &idle25
+    <<: *training25
+    people: {<<: *family25, parent: *parent25}
+  output: {la_ccap_activity_eligible: true}
+
+- name: Case 13, no training in April 2025.
+  # The claimed parent now needs 20 hours and has zero.
+  period: 2025-04
+  input: *idle25
+  output: {la_ccap_activity_eligible: false}
+
+- name: Case 14, training true, omitted and false in separate households.
+  # Only the first parent shows training, so only that home gets 22 x $31.50.
+  period: 2026-06
+  input:
+    people:
+      <<: *family
+      g2: &g2 {<<: *grandparent, person_id: {2026: 4}}
+      p2: &p2 {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}}
+      c2: &c2 {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: &g3 {<<: *grandparent, person_id: {2026: 7}}
+      p3: &p3
+        <<: *parent
+        person_id: {2026: 8}
+        parent_1_id: {2026: 7}
+        is_snap_employment_training_student: {2026: false}
+      c3: &c3 {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+    tax_units: &forward
+      a: *a
+      b: &b {members: [g2, p2, c2]}
+      c: &c {members: [g3, p3, c3]}
+    spm_units: *forward
+    households:
+      a: *ha
+      b: &hb {<<: *b, state_code: {2026: LA}}
+      c: &hc {<<: *c, state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: [true, false, false]
+    la_ccap: [693.0000, 0.0000, 0.0000]
+
+- name: Case 15, the same three households in reverse.
+  # Only the last parent shows training. The other two have 0 < 20 hours.
+  period: 2026-06
+  input:
+    people:
+      g3: *g3
+      p3: *p3
+      c3: *c3
+      g2: *g2
+      p2: *p2
+      c2: *c2
+      grandparent: *grandparent
+      parent: *student
+      child: *child
+    tax_units: &reverse {c: *c, b: *b, a: *a}
+    spm_units: *reverse
+    households: {c: *hc, b: *hb, a: *ha}
+  output:
+    la_ccap_activity_eligible: [false, false, true]
+    la_ccap: [0.0000, 0.0000, 693.0000]
