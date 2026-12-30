@@ -143,7 +143,12 @@ def coverage_family_selected_plan_premium(
             for month in months
         ]
     monthly_premiums = max_(0, np.stack(monthly_premiums))
-    annual_proxy = monthly_premiums.sum(axis=0)
+    if monthly:
+        # Callers match the entered months with the months left after family
+        # Medicaid, so a supplied annual premium belongs to those months.
+        annual_proxy = monthly_premiums[monthly_supplied].sum(axis=0)
+    else:
+        annual_proxy = monthly_premiums.sum(axis=0)
     allocated_share = 0
     allocated_months = {}
     for month, monthly_premium in zip(months, monthly_premiums):

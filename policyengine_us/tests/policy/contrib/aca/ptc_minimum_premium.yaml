@@ -1137,3 +1137,34 @@
     # Equal benchmarks allocate 8 x 450. May and June each cap at 300.
     aca_ptc_coverage_family_premium: 3600
     used_aca_ptc: 3270  # 2 x 300 + 6 x (450 - 5)
+
+- name: The minimum comes out of the entered months when the Medicaid months are blank
+  period: 2025
+  absolute_error_margin: 0.002
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      flat_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      flat_younger: {age: 4}
+      flat_older: {age: 10}
+      rising_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      rising_younger: {age: 4}
+      rising_older: {age: 10}
+    tax_units:
+      flat:
+        members: [flat_parent, flat_younger, flat_older]
+        slcsp: {2025-01: 900, 2025-02: 900, 2025-03: 900, 2025-04: 900, 2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+        monthly_selected_marketplace_plan_premium_proxy: &paid_from_may {2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+        selected_marketplace_plan_premium_proxy: 7_200
+      rising:
+        members: [rising_parent, rising_younger, rising_older]
+        slcsp: {2025-01: 300, 2025-02: 300, 2025-03: 300, 2025-04: 300, 2025-05: 300, 2025-06: 300, 2025-07: 1100, 2025-08: 1100, 2025-09: 1100, 2025-10: 1100, 2025-11: 1100, 2025-12: 1100}
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        selected_marketplace_plan_premium_proxy: 7_200
+    households:
+      flat: {members: [flat_parent, flat_younger, flat_older], state_code: TX}
+      rising: {members: [rising_parent, rising_younger, rising_older], state_code: TX}
+  output:
+    # 8 x (900 - 5) = 7,160, and 2 x 300 + 6 x (900 - 5) = 5,970.
+    used_aca_ptc: [7_160, 5_970]
