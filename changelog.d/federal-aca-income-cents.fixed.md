@@ -1,3 +1,0 @@
-Calculate Form 8962 income separately for each return using dollars and cents. In 2027, a Marketplace-eligible Hawaii couple with five children and $76,528.19 of wages keeps $22,354.64 of credit on $24,000 premiums, avoiding an $826.50 loss beside an unrelated return with an entered deduction.
-
-Apply the 400% income ceiling before dropping percentage decimals. With the same premiums, a Texas family of five qualifies for $8,187.62 at $154,720 and nothing one cent above. When stored entries cannot identify a single cent, keep the existing income comparison. Correct the Texas family-of-three test expectation at $74,856.81 to $4,955.97 after a $7,044.03 contribution.
