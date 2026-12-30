@@ -414,8 +414,8 @@
     households:
       unit_1: {members: [parent_4, pupil_4], state_code: {2026: NM}}
   output:
-    # 5 months at $439.
-    nm_works: 2195
+    # 27-2B-3(E)(3) NMSA. The services last all year. 12 months at $439.
+    nm_works: 5268
 
 - name: Special education June exit beside a July start
   period: 2026
@@ -435,8 +435,8 @@
       unit_1: {members: [parent_4, pupil_4], state_code: {2026: NM}}
       unit_2: {members: [parent_5, pupil_5], state_code: {2026: NM}}
   output:
-    # 5 and 6 months at $439.
-    nm_works: [2195, 2634]
+    # 12 and 6 months at $439.
+    nm_works: [5268, 2634]
 
 - name: May through December exits stay in effect independently
   period: 2026
@@ -666,3 +666,41 @@
   output:
     # Three people with no income.
     nm_works: 549
+
+- name: Special education services decide at 20 with or without high school
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 45, person_id: 1}
+      services_end_in_june:
+        age: 20
+        parent_1_id: 1
+        is_in_secondary_school: true
+        nm_works_high_school_enrolled: {2026-01: 1, 2026-06: 0}
+        has_individualized_education_program: true
+        nm_works_receives_special_education: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      parent_2: {age: 45, person_id: 2}
+      services_without_high_school:
+        age: 20
+        parent_1_id: 2
+        is_in_secondary_school: false
+        has_individualized_education_program: true
+        nm_works_receives_special_education: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      parent_3: {age: 45, person_id: 3}
+      high_school_without_services:
+        age: 20
+        parent_1_id: 3
+        is_in_secondary_school: true
+        has_individualized_education_program: true
+    tax_units: &three_pairs
+      first: {members: [parent_1, services_end_in_june]}
+      second: {members: [parent_2, services_without_high_school]}
+      third: {members: [parent_3, high_school_without_services]}
+    spm_units: *three_pairs
+    households:
+      first: {members: [parent_1, services_end_in_june], state_code: NM}
+      second: {members: [parent_2, services_without_high_school], state_code: NM}
+      third: {members: [parent_3, high_school_without_services], state_code: NM}
+  output:
+    # 27-2B-3(E)(3) NMSA. 5 x $439, 12 x $439 and nothing at 20 without services.
+    nm_works: [2195, 5268, 0]

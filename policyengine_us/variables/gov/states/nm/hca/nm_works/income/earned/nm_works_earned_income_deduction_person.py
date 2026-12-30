@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_benefit_group_member import (
+    parents_in_unit,
+)
 from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_has_qualifying_caretaker import (
     only_child_at_home,
 )
@@ -26,26 +29,27 @@ class nm_works_earned_income_deduction_person(Variable):
         gross_earned = person("nm_works_earned_income_person", period)
 
         spm_unit = person.spm_unit
+        year = period.this_year
         member = person("nm_works_benefit_group_member", period)
-        filer = person("is_tax_unit_head_or_spouse", period.this_year)
-        member_count = spm_unit.sum(member)
-
-        # A qualifying pupil may also file. In a two-member case a link
-        # to the other participant settles which filer is the parent.
-        child = person("nm_works_dependent_child_eligible", period)
-        first, second = co_resident_parent_indices(person, period.this_year)
+        child = member & person("nm_works_dependent_child_eligible", period)
+        counted = child & only_child_at_home(person, period)
+        parent = member & (
+            parents_in_unit(person, year, child) | (~counted & spm_unit.any(counted))
+        )
+        first, second = co_resident_parent_indices(person, year)
         units = spm_unit.reference_entity.members_entity_id
-        first_in_case = (first >= 0) & member[first] & (units[first] == units)
-        second_in_case = (second >= 0) & member[second] & (units[second] == units)
-        linked = first_in_case | second_in_case
-        # Filers outside the case don't count, unless a child in the case
-        # names two parents in it. One of them can be on the other's return.
-        two_parents = spm_unit.any(child & member & first_in_case & second_in_case)
-        adult_count = spm_unit.sum(filer & (member | two_parents))
-        identified = child & member & (linked | only_child_at_home(person, period))
-        single = (member_count == 2) & spm_unit.any(identified)
+        has_own_parent = ((first >= 0) & member[first] & (units[first] == units)) | (
+            (second >= 0) & member[second] & (units[second] == units)
+        )
+        # A pupil may file, and one parent may be on the other's return. So
+        # count the parents if everybody else in the case is an eligible child
+        # and no parent lives there with their own parent. Otherwise count filers.
+        open_role = member & where(parent, has_own_parent, ~child)
+        settled = spm_unit.any(parent) & ~spm_unit.any(open_role)
+        filers = spm_unit.sum(member & person("is_tax_unit_head_or_spouse", year))
+        adult_count = where(settled, spm_unit.sum(parent), filers)
         pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
-        adult_count = where(pregnancy_only, member_count, where(single, 1, adult_count))
+        adult_count = where(pregnancy_only, spm_unit.sum(member), adult_count)
 
         # Flat deduction depends on single vs two-parent
         single_parent_flat = p.single_parent.amount
