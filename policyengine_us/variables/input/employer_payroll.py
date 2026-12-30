@@ -28,11 +28,15 @@ def route_payroll_overrides(situation):
                 for name in person.keys() & _PAYROLL_OVERRIDE_NAMES.keys():
                     person[_PAYROLL_OVERRIDE_NAMES[name]] = person.pop(name)
     axes = situation.get("axes")
-    if isinstance(axes, list):
+    if isinstance(axes, (list, tuple)):
+        routed_axes = []
         for parallel in axes:
+            group = []
             for axis in parallel:
                 name = axis["name"]
-                axis["name"] = _PAYROLL_OVERRIDE_NAMES.get(name, name)
+                group.append({**axis, "name": _PAYROLL_OVERRIDE_NAMES.get(name, name)})
+            routed_axes.append(group)
+        situation["axes"] = routed_axes
 
 
 def payroll_value(person, period, name, estimate):

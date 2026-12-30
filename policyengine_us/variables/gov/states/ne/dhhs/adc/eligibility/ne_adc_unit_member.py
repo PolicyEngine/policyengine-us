@@ -3,8 +3,8 @@ from policyengine_core.periods import instant
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_immigration_status_eligible import (
-    _former_refugee_or_asylee,
     _military_connection,
+    _prior_status_exception,
 )
 
 
@@ -55,7 +55,7 @@ class ne_adc_meets_residency_wait(Variable):
         ).gov.usda.snap.eligibility.waiting_period.exceptions.qualifying_quarters
         passed |= person("snap_alien_qualifying_quarters", period) >= quarters
         if np.any(~passed):
-            passed |= _former_refugee_or_asylee(person, period) | _military_connection(
+            passed |= _prior_status_exception(person, period) | _military_connection(
                 person, period, parameters
             )
         return passed

@@ -9,7 +9,7 @@ class in_ccdf_max_rate_per_child(Variable):
     definition_period = MONTH
     defined_for = "in_ccdf_eligible_child"
     reference = (
-        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=37"
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=41"
     )
 
     def formula(person, period, parameters):
