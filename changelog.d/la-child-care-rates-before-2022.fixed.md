@@ -1,0 +1,1 @@
+From January 2016 through January 2022, Louisiana child care assistance now uses the maximum daily rates in effect at the time instead of the February 2022 rates. In 2020, a parent earning $24,000 in wages with a four-year-old in full-time center care gets $5,808 instead of $8,316 a year, or $6,600 instead of $17,952 with an infant.
