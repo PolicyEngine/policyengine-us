@@ -1,0 +1,1 @@
+On joint returns, the 2020 Recovery Rebate Credit now counts an eligible spouse without a tax role or an eligible absent spouse reported with YES. Enter NO if the absent spouse was ineligible and a relative without a role could be mistaken for that spouse. Leaving the answer blank in that case can overstate the credit by up to $1,800 in 2020 or $1,400 in 2021.
