@@ -1,0 +1,19 @@
+- name: Before the student limit of 1999 an entered General Assistance child is outside the unit.
+  period: 1998-01
+  input:
+    people:
+      adult: {age: {1998: 40}, is_tax_unit_head: {1998: true}, is_tax_unit_spouse: {1998: false}}
+      child: {age: {1998: 7}, is_tax_unit_head: {1998: false}, is_tax_unit_spouse: {1998: false}, is_tax_unit_dependent: {1998: true}, is_related_to_head_or_spouse: {1998: false}, dc_gac_eligible_child: true}
+    marital_units:
+      m1: {members: [adult]}
+      m2: {members: [child]}
+    tax_units:
+      t1: {members: [adult, child]}
+    spm_units:
+      s1: {members: [adult, child]}
+    households:
+      h1: {members: [adult, child], state_code: {1998: DC}}
+  output:
+    # D.C. Code § 4-205.05a(a) and § 4-205.15(a), (d): an unrelated child in the
+    # General Assistance for Children unit isn't in the unit of the adult.
+    dc_tanf_is_assistance_unit_member: [true, false]
