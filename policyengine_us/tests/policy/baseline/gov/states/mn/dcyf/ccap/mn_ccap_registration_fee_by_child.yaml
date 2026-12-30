@@ -1,0 +1,253 @@
+# DHS-6443D pp. 1, 5-8. Hennepin allows two fees per child.
+- name: Siblings exchange family and legal nonlicensed care in July
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      parent: &parent
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 18_000
+      first: &first
+        <<: &child
+          age: 0
+          childcare_hours_per_week: 45
+          mn_ccap_quality_rating: NONE
+        mn_ccap_provider_type:
+          <<: &family_first
+            2026-01: FAMILY_CHILD_CARE
+            2026-02: FAMILY_CHILD_CARE
+            2026-03: FAMILY_CHILD_CARE
+            2026-04: FAMILY_CHILD_CARE
+            2026-05: FAMILY_CHILD_CARE
+            2026-06: FAMILY_CHILD_CARE
+          2026-07: LEGAL_NON_LICENSED
+          2026-08: LEGAL_NON_LICENSED
+          2026-09: LEGAL_NON_LICENSED
+          2026-10: LEGAL_NON_LICENSED
+          2026-11: LEGAL_NON_LICENSED
+          2026-12: LEGAL_NON_LICENSED
+      second: &second
+        <<: *child
+        mn_ccap_provider_type:
+          2026-01: LEGAL_NON_LICENSED
+          2026-02: LEGAL_NON_LICENSED
+          2026-03: LEGAL_NON_LICENSED
+          2026-04: LEGAL_NON_LICENSED
+          2026-05: LEGAL_NON_LICENSED
+          2026-06: LEGAL_NON_LICENSED
+          <<: &family_last
+            2026-07: FAMILY_CHILD_CARE
+            2026-08: FAMILY_CHILD_CARE
+            2026-09: FAMILY_CHILD_CARE
+            2026-10: FAMILY_CHILD_CARE
+            2026-11: FAMILY_CHILD_CARE
+            2026-12: FAMILY_CHILD_CARE
+    spm_units:
+      unit: &unit
+        members: [parent, first, second]
+        mn_ccap_enrolled: false
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 36_000
+        mn_ccap_registration_fee: &fees
+          2026-01: 230
+          2026-03: 230
+          2026-07: 230
+          2026-09: 230
+    households:
+      home: &mn
+        members: [parent, first, second]
+        state_code: MN
+        county: HENNEPIN_COUNTY_MN
+  output:
+    # First child 2 * 230, then second child 2 * 230 = 920.
+    mn_ccap_registration_fee_paid: &paid
+      2026-01: 230.0000
+      2026-03: 230.0000
+      2026-07: 230.0000
+      2026-09: 230.0000
+
+- name: Siblings exchange family and license-exempt care in July
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      first: &exempt_later
+        <<: *child
+        mn_ccap_provider_type:
+          <<: *family_first
+          2026-07: LICENSE_EXEMPT
+          2026-08: LICENSE_EXEMPT
+          2026-09: LICENSE_EXEMPT
+          2026-10: LICENSE_EXEMPT
+          2026-11: LICENSE_EXEMPT
+          2026-12: LICENSE_EXEMPT
+      second:
+        <<: *child
+        mn_ccap_provider_type:
+          <<: *family_last
+          2026-01: LICENSE_EXEMPT
+          2026-02: LICENSE_EXEMPT
+          2026-03: LICENSE_EXEMPT
+          2026-04: LICENSE_EXEMPT
+          2026-05: LICENSE_EXEMPT
+          2026-06: LICENSE_EXEMPT
+  output:
+    # Each child reaches 2 * max(230, 150), so 4 * 230 = 920.
+    mn_ccap_registration_fee_paid: *paid
+
+- name: Only one sibling uses family care throughout the year
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      first: &family {<<: *child, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+      second: &relative {<<: *child, mn_ccap_provider_type: LEGAL_NON_LICENSED}
+  output:
+    # 2 * 230 + 0 = 460, exhausted in March.
+    mn_ccap_registration_fee_paid: {2026-01: 230.0000, 2026-03: 230.0000, 2026-07: 0.0000, 2026-09: 0.0000}
+
+- name: A fifth fee exceeds both children's combined maximum
+  period: 2026
+  input:
+    <<: *home
+    spm_units:
+      unit:
+        <<: *unit
+        mn_ccap_registration_fee: {<<: *fees, 2026-11: 230}
+  output:
+    # 4 * 230 = 920 leaves 0 for November.
+    mn_ccap_registration_fee_paid: {<<: *paid, 2026-11: 0.0000}
+
+- name: September charge one cent over the remaining balance
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit:
+        <<: *unit
+        mn_ccap_registration_fee: {<<: *fees, 2026-09: 230.01}
+  output:
+    # 920 - 3 * 230 = 230 left for September.
+    mn_ccap_registration_fee_paid: *paid
+
+- name: September charge one cent under the remaining balance
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit:
+        <<: *unit
+        mn_ccap_registration_fee: {<<: *fees, 2026-09: 229.99}
+  output:
+    # 3 * 230 + 229.99 = 919.99.
+    mn_ccap_registration_fee_paid: {<<: *paid, 2026-09: 229.9900}
+
+- name: No fee until after the siblings exchange providers
+  period: 2026
+  input:
+    <<: *home
+    spm_units:
+      unit:
+        <<: *unit
+        mn_ccap_registration_fee: {2026-07: 230, 2026-09: 230}
+  output:
+    # Only the second child contributes 2 * 230 = 460.
+    mn_ccap_registration_fee_paid: {2026-07: 230.0000, 2026-09: 230.0000}
+
+- name: One child moves from family care to license-exempt care
+  period: 2026
+  input:
+    people: {parent: *parent, first: *exempt_later}
+    spm_units:
+      unit:
+        <<: *unit
+        members: [parent, first]
+        spm_unit_pre_subsidy_childcare_expenses: 18_000
+        mn_ccap_registration_fee: {2026-02: 230, 2026-07: 150}
+    households:
+      home: {<<: *mn, members: [parent, first]}
+  output:
+    # 230 + 150 = 380 within the earlier 2 * 230 maximum.
+    mn_ccap_registration_fee_paid: {2026-02: 230.0000, 2026-07: 150.0000}
+
+- name: January 2025 does not consume the February maximum
+  period: 2025
+  input: &prior
+    <<: *home
+    people: {parent: *parent, first: *family, second: *relative}
+    spm_units:
+      unit:
+        <<: *unit
+        mn_ccap_registration_fee: {2025-01: 500, 2025-02: 500}
+  output:
+    # January passes through 500, February pays min(500, 2 * 230).
+    mn_ccap_registration_fee_paid: {2025-01: 500.0000, 2025-02: 460.0000}
+
+- name: All twelve months of 2024 retain uncapped fees
+  period: 2024
+  input:
+    <<: *prior
+    spm_units:
+      unit: {<<: *unit, mn_ccap_registration_fee: 1200}
+  output:
+    # 1,200 / 12 = 100 each month, including after the fifth payment.
+    mn_ccap_registration_fee_paid:
+      2024-01: 100.0000
+      2024-02: 100.0000
+      2024-03: 100.0000
+      2024-04: 100.0000
+      2024-05: 100.0000
+      2024-06: 100.0000
+      2024-07: 100.0000
+      2024-08: 100.0000
+      2024-09: 100.0000
+      2024-10: 100.0000
+      2024-11: 100.0000
+      2024-12: 100.0000
+
+- name: Only the first of two homes exchanges providers
+  period: 2026
+  input:
+    people:
+      <<: *people
+      adult: *parent
+      baby: *family
+      sibling: *relative
+    spm_units:
+      one: *unit
+      two: &fixed {<<: *unit, members: [adult, baby, sibling]}
+    households:
+      one: *mn
+      two: &other {<<: *mn, members: [adult, baby, sibling]}
+  output:
+    # First home 4 * 230 = 920, second home 2 * 230 = 460.
+    mn_ccap_registration_fee_paid:
+      2026-01: [230.0000, 230.0000]
+      2026-03: [230.0000, 230.0000]
+      2026-07: [230.0000, 0.0000]
+      2026-09: [230.0000, 0.0000]
+
+- name: Only the second of two homes exchanges providers
+  period: 2026
+  input:
+    people:
+      adult: *parent
+      baby: *family
+      sibling: *relative
+      parent: *parent
+      first: *first
+      second: *second
+    spm_units: {one: *fixed, two: *unit}
+    households: {one: *other, two: *mn}
+  output:
+    # First home 2 * 230 = 460, second home 4 * 230 = 920.
+    mn_ccap_registration_fee_paid:
+      2026-01: [230.0000, 230.0000]
+      2026-03: [230.0000, 230.0000]
+      2026-07: [0.0000, 230.0000]
+      2026-09: [0.0000, 230.0000]
