@@ -1,3 +1,10 @@
+## [2.300.3] - 2026-12-30
+
+### Fixed
+
+- Correct South Carolina’s 2025 SALT addback to exclude real estate taxes owed by a dependent when the model can tell who filed. A couple itemizing $32,000 with $1,000 in real estate taxes of their own and $5,000 owed by their child keeps a $30,000 deduction instead of $31,500. The $1,500 difference is a reduction in the deduction. The change in tax owed depends on the couple’s taxable income.
+
+
 ## [2.300.2] - 2026-12-30
 
 ### Fixed
