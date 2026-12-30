@@ -155,7 +155,7 @@
   period: 2026
   input:
     people:
-      # Property tax of 1,300 is above every maximum rebate, so the income band
+      # Property tax of 1,300 is above every standard rebate, so the income band
       # decides each result. It is under 15% of each income, so outside
       # Philadelphia, Pittsburgh and Scranton no supplemental rebate is due.
       band_1_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
