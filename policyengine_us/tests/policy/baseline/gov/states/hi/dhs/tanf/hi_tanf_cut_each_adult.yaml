@@ -1,0 +1,283 @@
+# HAR 17-678-3.01(b)(1) and 17-656.1-2. Floor the standard before the cut.
+# In 2026, floor(1,590 x .62) = 985 and floor(1,265 x .62) = 784.
+- name: An exempt adult spouse still counts after two full months
+  period: 2026
+  input: &couple
+    people: &three
+      parent: &teen {age: 17, is_parent: true}
+      spouse: {age: 20, hi_tanf_work_exempt: true}
+      child: {age: 2}
+    marital_units:
+      parents: {members: [parent, spouse]}
+      kid: {members: [child]}
+    spm_units:
+      unit: {members: [parent, spouse, child], hi_tanf_full_months_received: 2}
+    households:
+      home: {members: [parent, spouse, child], state_code: HI}
+  output:
+    hi_tanf: 9_456  # 12 x floor(985 x .8)
+
+- name: Disability excuses the spouse from work but the spouse still counts
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *three
+      spouse: {age: 20, is_disabled: true}
+  output:
+    hi_tanf: 9_456  # 12 x 788
+
+- name: One full month with an exempt spouse
+  period: 2026
+  input:
+    <<: *couple
+    spm_units:
+      unit: {members: [parent, spouse, child], hi_tanf_full_months_received: 1}
+  output:
+    hi_tanf: 11_820  # 12 x 985
+
+- name: No full months with an exempt spouse
+  period: 2026
+  input:
+    <<: *couple
+    spm_units:
+      unit: {members: [parent, spouse, child], hi_tanf_full_months_received: 0}
+  output:
+    hi_tanf: 11_820  # 12 x 985
+
+- name: Adult spouse required to work
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *three
+      spouse: {age: 20}
+  output:
+    hi_tanf: 9_456  # 12 x 788
+
+- name: Both minor parents attend school
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *three
+      spouse: {age: 17, is_parent: true}
+  output:
+    hi_tanf: 11_820  # 12 x 985
+
+- name: One minor parent left school
+  period: 2026
+  input:
+    <<: *couple
+    people: &one_student
+      <<: *three
+      parent: {<<: *teen, is_in_k12_school: true}
+      spouse: {<<: *teen, is_in_k12_school: false}
+  output:
+    hi_tanf: 9_456  # 12 x 788
+
+- name: The minor parent who left school is exempt from work
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *one_student
+      spouse: {<<: *teen, is_in_k12_school: false, hi_tanf_work_exempt: true}
+  output:
+    hi_tanf: 9_456  # 12 x 788
+
+- name: SSI excludes the spouse from the grant
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *three
+      spouse: {age: 20, receives_ssi: true}
+  output:
+    hi_tanf: 9_408  # 12 x 784
+
+- name: A single minor parent attends school
+  period: 2026
+  input: &single
+    people:
+      parent: *teen
+      child: {age: 2}
+    marital_units:
+      adult: {members: [parent]}
+      kid: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child], hi_tanf_full_months_received: 2}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    hi_tanf: 9_408  # 12 x 784
+
+- name: Nobody in the grant must work
+  period: 2026
+  input:
+    <<: *single
+    people:
+      parent: {age: 30, hi_tanf_work_exempt: true}
+      child: {age: 0}
+  output:
+    hi_tanf: 9_408  # 12 x 784
+
+# Before March 2025, floor(1,265 x .48) = 607 and floor(607 x .8) = 485.
+- name: Part-time enrollment qualifies in 2022
+  period: 2022
+  input: &part_time
+    <<: *single
+    people:
+      parent: &student {<<: *teen, hi_tanf_part_time_secondary_student: true}
+      child: &baby {age: 1}
+  output:
+    hi_tanf: 7_284  # 12 x 607
+
+- name: Part-time enrollment qualifies on both sides of October 2023
+  period: 2023
+  input: *part_time
+  output:
+    hi_tanf: 7_284  # 9 x 607 + 3 x 607
+
+- name: Explicit K-12 enrollment with less than full-time attendance
+  period: 2022
+  input:
+    <<: *single
+    people:
+      parent: {<<: *teen, is_in_k12_school: true, is_full_time_student: false}
+      child: *baby
+  output:
+    hi_tanf: 7_284  # 12 x 607
+
+- name: Explicit secondary enrollment with less than full-time attendance
+  period: 2022
+  input:
+    <<: *single
+    people:
+      parent: {<<: *teen, is_in_secondary_school: true, is_full_time_student: false}
+      child: *baby
+  output:
+    hi_tanf: 7_284  # 12 x 607
+
+- name: No enrollment entry and full-time status denied
+  period: 2022
+  input:
+    <<: *single
+    people:
+      parent: &unknown {<<: *teen, is_full_time_student: false}
+      child: *baby
+  output:
+    hi_tanf: 5_820  # 12 x 485
+
+- name: Parent left K-12 school
+  period: 2022
+  input:
+    <<: *single
+    people:
+      parent: {<<: *teen, is_in_k12_school: false}
+      child: *baby
+  output:
+    hi_tanf: 5_820  # 12 x 485
+
+- name: Default school attendance at age 17
+  period: 2022
+  input:
+    <<: *single
+    people:
+      parent: *teen
+      child: *baby
+  output:
+    hi_tanf: 7_284  # 12 x 607
+
+- name: August retains the prior treatment of part-time attendance
+  period: 2009-08
+  input: &early_single
+    <<: *single
+    people:
+      parent: &early_parent
+        age: {2009: 17}
+        is_parent: {2009: true}
+        hi_tanf_part_time_secondary_student: {2009: true}
+        tanf_gross_earned_income: 0
+        tanf_gross_unearned_income: 0
+      child: &early_child {age: {2009: 1}, tanf_gross_earned_income: 0, tanf_gross_unearned_income: 0}
+    households:
+      home: {members: [parent, child], state_code: {2009: HI}}
+  output:
+    hi_tanf_payment_standard: 485  # floor(607 x .8)
+
+- name: September is the first full month with part-time protection
+  period: 2009-09
+  input: *early_single
+  output:
+    hi_tanf_payment_standard: 607  # floor(1,265 x .48)
+
+- name: August retains the prior treatment of an exempt spouse
+  period: 2009-08
+  input: &early_couple
+    <<: *couple
+    people:
+      parent: {age: {2009: 17}, is_parent: {2009: true}, tanf_gross_earned_income: 0, tanf_gross_unearned_income: 0}
+      spouse: {age: {2009: 20}, hi_tanf_work_exempt: true, tanf_gross_earned_income: 0, tanf_gross_unearned_income: 0}
+      child: {<<: *early_child, age: {2009: 2}}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2009: HI}}
+  output:
+    hi_tanf_payment_standard: 763  # floor(1,590 x .48)
+
+- name: September counts the exempt spouse
+  period: 2009-09
+  input: *early_couple
+  output:
+    hi_tanf_payment_standard: 610  # floor(763 x .8)
+
+- name: A child's K-12 entry cannot enroll another family's parent
+  period: 2022
+  input: &mixed
+    people:
+      pupil: *student
+      first: *baby
+      uncertain: *unknown
+      second: *baby
+      older: &adult {age: 40}
+      third: &schoolchild {age: 8, is_in_k12_school: true}
+    marital_units:
+      a: {members: [pupil]}
+      b: {members: [first]}
+      c: {members: [uncertain]}
+      d: {members: [second]}
+      e: {members: [older]}
+      f: {members: [third]}
+    spm_units:
+      a: &a {members: [pupil, first], hi_tanf_full_months_received: 2}
+      b: &b {members: [uncertain, second], hi_tanf_full_months_received: 2}
+      c: &c {members: [older, third], hi_tanf_full_months_received: 2}
+    families: &groups
+      a: &fa {members: [pupil, first]}
+      b: &fb {members: [uncertain, second]}
+      c: &fc {members: [older, third]}
+    tax_units: *groups
+    households:
+      a: &ha {<<: *fa, state_code: HI}
+      b: &hb {<<: *fb, state_code: HI}
+      c: &hc {<<: *fc, state_code: HI}
+  output:
+    hi_tanf: [7_284, 5_820, 5_820]  # 12 x [607, 485, 485]
+
+- name: Enrollment stays local when the three homes run in reverse order
+  period: 2022
+  input:
+    <<: *mixed
+    people:
+      older: *adult
+      third: *schoolchild
+      uncertain: *unknown
+      second: *baby
+      pupil: *student
+      first: *baby
+    spm_units: {c: *c, b: *b, a: *a}
+    families: &reverse {c: *fc, b: *fb, a: *fa}
+    tax_units: *reverse
+    households: {c: *hc, b: *hb, a: *ha}
+  output:
+    hi_tanf: [5_820, 5_820, 7_284]  # 12 x [485, 485, 607]

@@ -22,6 +22,8 @@ class hi_tanf_payment_standard(Variable):
     # HAR 17-678-3.01 and 17-678-5, PDF pages 7-8
     reference = (
         "https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7",
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/678-.pdf#page=6",
+        "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=4",
         "https://humanservices.hawaii.gov/wp-content/uploads/2024/12/Hawaii_TANF_State_Plan_Signed_Certified-Eff_20231001.pdf#page=82",
     )
     defined_for = StateCode.HI
@@ -37,16 +39,40 @@ class hi_tanf_payment_standard(Variable):
             "is_in_secondary_school", year
         )
         part_time = person("hi_tanf_part_time_secondary_student", year)
-        if period.start < (2023, 10, 1):
-            enrolled = in_school & full_time_student(person, period) & ~part_time
-        else:
+        if period.start >= (2023, 10, 1):
             enrolled = in_school | part_time
+        else:
+            enrolled = in_school & full_time_student(person, period) & ~part_time
+            if period.start >= (2009, 9, 1):
+                # HAR 17-656.1-2 counts every enrolled pupil as full-time.
+                # Use the parent's own K-12 entry here. A false full-time
+                # flag alone can also mean the parent has left school.
+                own = has_entry(person, "is_in_k12_school", period)
+                enrolled = (
+                    enrolled
+                    | part_time
+                    | person("is_in_secondary_school", year)
+                    | (own & person("is_in_k12_school", year))
+                )
         student_parent = minor_parent & enrolled
         work = person("hi_tanf_work_eligible_person", period)
         entered = has_entry(person, "hi_tanf_work_eligible_person", period)
         if np.any(entered) and not np.all(entered):
             work = where(entered, work, computed_work_eligibility(person, period))
-        work_eligible = spm_unit.any(member & work & ~student_parent)
+        working = member & work
+        if period.start < (2009, 9, 1):
+            work_eligible = spm_unit.any(working & ~student_parent)
+        else:
+            # Each adult in the grant must be a minor parent in school.
+            # Adults include minor heads and people 18 or older who are
+            # no longer dependent children, even if exempt from work.
+            grown = (person("age_in_month", period) >= 18) & ~person(
+                "hi_tanf_child_eligible", period
+            )
+            adult = member & (work | minor_parent | grown)
+            work_eligible = spm_unit.any(working) & spm_unit.any(
+                adult & ~student_parent
+            )
         months = spm_unit("hi_tanf_full_months_received", period)
         # Pregnancy alone qualifies only from month nine (HAR 17-656.1-15(e)).
         new_pregnancy = spm_unit("hi_tanf_pregnancy_only", period) & ~is_enrolled(
