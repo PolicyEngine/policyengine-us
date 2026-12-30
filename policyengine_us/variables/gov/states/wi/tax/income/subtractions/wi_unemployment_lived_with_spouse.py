@@ -52,7 +52,11 @@ class wi_unemployment_lived_with_spouse(Variable):
                 simulation, "_ltss_builder_input", None
             )
             records = (situation or {}).get("tax_units")
-            if records and tax_unit.count % len(records) == 0:
+            # A later array answers every return, even if its values match
+            # the original answers with blanks filled in as false.
+            later = getattr(simulation.get_holder(name), "_ltss_set_inputs", None) or ()
+            replaced = any(set_period == period for _, set_period in later)
+            if records and not replaced and tax_unit.count % len(records) == 0:
                 default = (
                     getattr(simulation, "_ltss_builder_default_period", None)
                     or simulation.default_input_period
