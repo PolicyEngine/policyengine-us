@@ -1,1 +1,0 @@
-Restored other workers’ and employers’ covered-wage overrides on Python tuple chart axes. Varying the first record now preserves the second Oregon worker’s $13.44 transit tax in 2019 and the second Massachusetts employer’s $4,200 paid leave contribution in 2026. List charts and tax rates are unchanged.

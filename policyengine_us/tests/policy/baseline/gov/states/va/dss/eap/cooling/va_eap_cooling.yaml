@@ -198,3 +198,127 @@
     va_eap: 406.91
     va_eap_cooling: 365
     liheap: 771.91
+
+- name: July and August disability and the unpaid electric account.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      unknown: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      paid: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      small: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      below: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      cap: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      above: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      omitted: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      annual: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      settled: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      partial: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 536.5, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      august: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+      no_balance: {age: 40, meets_ssi_disability_criteria: true, employment_income: 12000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 536.5, 2026-09: 536.5, 2026-10: 536.5, 2026-11: 536.5, 2026-12: 536.5}}
+    marital_units:
+      unknown: {members: [unknown]}
+      paid: {members: [paid]}
+      small: {members: [small]}
+      below: {members: [below]}
+      cap: {members: [cap]}
+      above: {members: [above]}
+      omitted: {members: [omitted]}
+      annual: {members: [annual]}
+      settled: {members: [settled]}
+      partial: {members: [partial]}
+      august: {members: [august]}
+      no_balance: {members: [no_balance]}
+    spm_units:
+      unknown: {members: [unknown], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200, va_eap_cooling_balance: -1}
+      paid: {members: [paid], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200, va_eap_cooling_balance: 0}
+      small: {members: [small], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200, va_eap_cooling_balance: 80}
+      below: {members: [below], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200, va_eap_cooling_balance: 364.99}
+      cap: {members: [cap], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200, va_eap_cooling_balance: 365}
+      above: {members: [above], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200, va_eap_cooling_balance: 365.01}
+      omitted: {members: [omitted], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200}
+      annual: {members: [annual], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 360}
+      settled: {members: [settled], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 360, va_eap_cooling_balance: 0}
+      partial: {members: [partial], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 360, va_eap_cooling_balance: 80}
+      august: {members: [august], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200, va_eap_cooling_balance: 100}
+      no_balance: {members: [no_balance], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200}
+    households:
+      unknown: {members: [unknown], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      paid: {members: [paid], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      small: {members: [small], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      below: {members: [below], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      cap: {members: [cap], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      above: {members: [above], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      omitted: {members: [omitted], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      annual: {members: [annual], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      settled: {members: [settled], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      partial: {members: [partial], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      august: {members: [august], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      no_balance: {members: [no_balance], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # July counts $1,000 - $50 = $950 below $1,995. J.6 caps
+    # the outstanding bill at $365. Only a bill supports August alone.
+    va_eap_cooling: [365, 0, 80, 364.99, 365, 365, 365, 360, 0, 80, 100, 0]
+
+- name: The 2023 maximum caps the actual balance.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      bill0: {age: 61, ssi: 0}
+      bill1: {age: 61, ssi: 0}
+      bill2: {age: 61, ssi: 0}
+      bill3: {age: 61, ssi: 0}
+      bill4: {age: 61, ssi: 0}
+    marital_units:
+      bill0: {members: [bill0]}
+      bill1: {members: [bill1]}
+      bill2: {members: [bill2]}
+      bill3: {members: [bill3]}
+      bill4: {members: [bill4]}
+    spm_units:
+      bill0: {members: [bill0], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200, va_eap_cooling_balance: 599.99}
+      bill1: {members: [bill1], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200, va_eap_cooling_balance: 600}
+      bill2: {members: [bill2], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 1200, va_eap_cooling_balance: 600.01}
+      bill3: {members: [bill3], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 360, va_eap_cooling_balance: 0}
+      bill4: {members: [bill4], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 360, va_eap_cooling_balance: 80}
+    households:
+      bill0: {members: [bill0], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      bill1: {members: [bill1], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      bill2: {members: [bill2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      bill3: {members: [bill3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      bill4: {members: [bill4], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    va_eap_cooling: [599.99, 600, 600, 0, 80]
+
+- name: Before the first supported bill season keep the annual expense.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 61, ssi: 0}
+    marital_units:
+      older: {members: [older]}
+    spm_units:
+      older: {members: [older], has_cooling_expense: true, pre_subsidy_electricity_expense: 360, va_eap_cooling_balance: 0}
+    households:
+      older: {members: [older], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # The historical proxy is min(360, 600).
+    va_eap_cooling: 360
+
+- name: Before the dated wage rules retain the annual wage proxy.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 61, ssi: 0, employment_income: 12000, va_eap_cooling_wages: {2024-05: 5000, 2024-06: 5000, 2024-07: 5000}}
+    marital_units:
+      older: {members: [older]}
+    spm_units:
+      older: {members: [older], has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+    households:
+      older: {members: [older], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # 1,000 - 50 passes, so the entire $125 bill is payable.
+    va_eap_cooling: 125
