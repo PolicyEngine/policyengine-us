@@ -1033,3 +1033,84 @@
       second_child:
         ssi_unearned_income_deemed_from_ineligible_parent_monthly: 0
         ca_capi_person: 618.27
+
+- name: California-only medical placement counts the other spouse's individual shelter support.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident: &resident
+        age: 72
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ca_in_medical_care_facility: true
+      home: &home
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_receives_outside_shelter_support: true
+      resident2: *resident
+      cash: {<<: *home, social_security: 6_000}
+      resident3: *resident
+      actual: {<<: *home, ssi_shelter_support_value: 100}
+      resident4: *resident
+      both: {<<: *home, social_security: 6_000, ssi_shelter_support_value: 100}
+      resident5: *resident
+      above: {<<: *home, ssi_shelter_support_value: 400}
+      resident6: *resident
+      none: {<<: *home, ssi_receives_outside_shelter_support: false}
+      supported: {<<: *resident, ssi_receives_outside_shelter_support: true}
+      other: {<<: *home, ssi_receives_outside_shelter_support: false}
+    marital_units:
+      one: {members: [resident, home]}
+      two: {members: [resident2, cash]}
+      three: {members: [resident3, actual]}
+      four: {members: [resident4, both]}
+      five: {members: [resident5, above]}
+      six: {members: [resident6, none]}
+      seven: {members: [supported, other]}
+    households:
+      one: {members: [resident, home], state_code: CA}
+      two: {members: [resident2, cash], state_code: CA}
+      three: {members: [resident3, actual], state_code: CA}
+      four: {members: [resident4, both], state_code: CA}
+      five: {members: [resident5, above], state_code: CA}
+      six: {members: [resident6, none], state_code: CA}
+      seven: {members: [supported, other], state_code: CA}
+  output:
+    # Each resident gets 30 + 32. At home, subtract cash plus support
+    # less the 20 exclusion from 1,233.94. The cap is 994 / 3 + 20 =
+    # 351.33, leaving 902.61 or 402.61 with 500 cash. Actual support of
+    # 100 leaves 1,153.94 or 653.94. Resident-only support does not count.
+    ca_capi_person: [62, 902.61, 62, 402.61, 62, 1_153.94, 62, 653.94, 62, 902.61, 62, 1_233.94, 62, 1_233.94]
+
+- name: A separated CAPI spouse's rebuttal belongs to the selected income month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      patient:
+        age: 72
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ca_in_medical_care_facility: true
+      partner:
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_receives_outside_shelter_support:
+          2026-01: true
+          2026-02: false
+        ssi_shelter_support_value:
+          2026-01: 100
+          2026-02: 0
+    marital_units:
+      couple: {members: [patient, partner]}
+    households:
+      household: {members: [patient, partner], state_code: CA}
+  output:
+    # March counts January's 100 - 20, April counts no February support.
+    ca_capi_person:
+      2026-03: [62, 1_153.94]
+      2026-04: [62, 1_233.94]

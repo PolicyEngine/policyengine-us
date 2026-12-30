@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_su
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_larger,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_applies import (
+    individual_support,
+)
 from policyengine_us.model_api import *
 
 
@@ -41,18 +44,34 @@ class ssi_in_kind_support_and_maintenance_monthly(Variable):
         # Only share amounts covered by the presumed value rule (416.1140(a)(1),
         # 416.1147(c)). By convention each entry represents the whole amount,
         # so use the larger entry when the spouses report different values.
-        actual = person("ssi_shelter_support_value", period)
-        # The value comes from the month whose shelter ssi_pmv_applies counts.
-        second_month = (
-            person("ssi_in_kind_support_month", period.this_year)
-            == SSIInKindSupportMonth.SECOND_MONTH_BEFORE
-        )
-        if np.any(second_month):
-            for month, selected in _support_periods(person, period, second_month):
-                actual = where(
-                    selected, person("ssi_shelter_support_value", month), actual
-                )
+        actual = _support_value(person, period)
         actual_value = _ssi_couple_larger(person, period, where(pmv_applies, actual, 0))
-        has_actual = actual_value > 0
-        ism_value = where(has_actual, min_(pmv_amount, actual_value), pmv_amount)
-        return pmv_applies * ism_value
+        return _capped_support(pmv_applies, pmv_amount, actual_value)
+
+
+def individual_ism(person, period, parameters):
+    """Individual PMV when a state separates spouses SSI computes jointly."""
+    _, applies = individual_support(person, period, parameters)
+    p = parameters(period).gov.ssa.ssi
+    cap = (
+        p.amount.individual * p.income.ism.pmv_fbr_fraction
+        + p.income.exclusions.general
+    )
+    return _capped_support(applies, cap, _support_value(person, period))
+
+
+def _support_value(person, period):
+    actual = person("ssi_shelter_support_value", period)
+    # The value comes from the month whose shelter ssi_pmv_applies counts.
+    second_month = (
+        person("ssi_in_kind_support_month", period.this_year)
+        == SSIInKindSupportMonth.SECOND_MONTH_BEFORE
+    )
+    if np.any(second_month):
+        for month, selected in _support_periods(person, period, second_month):
+            actual = where(selected, person("ssi_shelter_support_value", month), actual)
+    return actual
+
+
+def _capped_support(applies, cap, actual):
+    return applies * where(actual > 0, min_(cap, actual), cap)
