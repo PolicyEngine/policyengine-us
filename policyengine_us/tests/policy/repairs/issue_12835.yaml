@@ -1,0 +1,90 @@
+- name: Ohio two beneficiaries with an uneven split
+  period: 2025
+  input:
+    state_code: OH
+    investment_in_529_plan_indv: 8000
+    count_529_contribution_beneficiaries: 2
+    oh_529_plan_contributions_above_cap: 3000
+  output:
+    # min(7000, 4000) + min(1000, 4000). Carry 3000 forward.
+    oh_529_plan_deduction: 5000
+    oh_529_plan_deduction_person: 5000
+
+- name: Ohio spouses share a beneficiary
+  period: 2025
+  input:
+    people:
+      a: {age: 41, investment_in_529_plan_indv: 3000, count_529_contribution_beneficiaries: 1}
+      b: {age: 40, investment_in_529_plan_indv: 3000, count_529_contribution_beneficiaries: 1}
+    tax_unit:
+      members: [a, b]
+      oh_529_plan_contributions_above_cap: 2000
+    household: {state_code: OH}
+  output:
+    # One 4000 limit, allocated equally because each paid half.
+    oh_529_plan_deduction: 4000
+    oh_529_plan_deduction_person: [2000, 2000]
+
+- name: Ohio prior contributions use the same annual limit
+  period: 2025
+  input:
+    people:
+      a: {age: 40, oh_529_plan_carryforward: 3000, count_529_contribution_beneficiaries: 1}
+    household: {state_code: OH}
+    axes:
+      - - {name: investment_in_529_plan_indv, period: 2025, min: 999, max: 1001, count: 3}
+  output:
+    # min(3000 + current contribution, 4000).
+    oh_529_plan_deduction: [3999, 4000, 4000]
+    oh_529_plan_deduction_person: [3999, 4000, 4000]
+
+- name: Delaware refund origin is specific to each filer
+  period: 2025
+  input:
+    people:
+      a: {age: 40, salt_refund_income: 600, de_taxable_refund_income: 600}
+      b: {age: 40, salt_refund_income: 600, de_taxable_refund_income: 0}
+      c: {age: 40, salt_refund_income: 600, de_taxable_refund_income: 200}
+      d: {age: 40, salt_refund_income: 600}
+      e: {age: 10, is_tax_unit_dependent: true, salt_refund_income: 600, de_taxable_refund_income: 600}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+      fourth: {members: [d, e]}
+    household: {state_code: DE}
+  output:
+    # Only the Delaware part of 600 counts. Unknown retains 600, dependent gets zero.
+    de_subtractions: [600, 0, 200, 600, 0]
+
+- name: Delaware subtraction cannot exceed the taxable refund
+  period: 2021
+  input: {state_code: DE, salt_refund_income: 600, de_taxable_refund_income: 700}
+  output:
+    # min(700, 600) under the earlier schedule.
+    de_subtractions: 600
+
+- name: Arkansas uses the acquisition debt ceiling before TCJA on both schedules
+  period: 2025
+  input:
+    state_code: AR
+    ar_agi_indiv: 100000
+    first_home_mortgage_origination_year: 2020
+    first_home_mortgage_balance: 1000000
+    home_mortgage_interest: 40000
+  output:
+    # Federal 40000 x 750000 / 1000000. Arkansas allows all 40000.
+    interest_deduction: 30000
+    ar_itemized_deductions_joint: 40000
+    ar_itemized_deductions_indiv: 40000
+
+- name: Arkansas still caps debt over one million
+  period: 2025
+  input:
+    state_code: AR
+    first_home_mortgage_origination_year: 2020
+    first_home_mortgage_balance: 1250000
+    home_mortgage_interest: 40000
+  output:
+    # 40000 x 1000000 / 1250000.
+    ar_itemized_deductions_joint: 32000

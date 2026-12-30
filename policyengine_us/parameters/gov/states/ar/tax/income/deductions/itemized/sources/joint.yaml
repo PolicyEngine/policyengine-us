@@ -8,7 +8,7 @@ values:
     - ar_gambling_loss_deduction
     - real_estate_taxes
     - ar_charitable_deduction_joint
-    - interest_deduction
+    - ar_interest_deduction
     - ar_casualty_loss_deduction_joint
 metadata:
   unit: list

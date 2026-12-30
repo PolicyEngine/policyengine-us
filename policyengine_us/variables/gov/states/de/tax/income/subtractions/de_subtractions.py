@@ -1,6 +1,36 @@
 from policyengine_us.model_api import *
 
 
+class de_taxable_refund_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Delaware portion of taxable state and local tax refunds"
+    unit = USD
+    definition_period = YEAR
+    defined_for = StateCode.DE
+    default_value = -1
+    documentation = (
+        "Enter zero for refunds entirely from outside Delaware. An unknown "
+        "origin (-1) retains the assumption that all refunds are from Delaware."
+    )
+    reference = "https://delcode.delaware.gov/title30/c011/sc02/index.html"
+
+
+class de_refund_subtraction(Variable):
+    value_type = float
+    entity = Person
+    label = "Delaware income tax refund included in federal AGI"
+    unit = USD
+    definition_period = YEAR
+    defined_for = StateCode.DE
+    reference = "https://delcode.delaware.gov/title30/c011/sc02/index.html"
+
+    def formula(person, period, parameters):
+        refunds = person("salt_refund_income", period)
+        portion = person("de_taxable_refund_income", period)
+        return where(portion < 0, refunds, min_(portion, max_(0, refunds)))
+
+
 class de_subtractions(Variable):
     value_type = float
     entity = Person

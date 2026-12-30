@@ -16,7 +16,14 @@ class oh_529_plan_deduction_person(Variable):
     def formula(person, period, parameters):
         # Allocate the return's deduction among the filer contributors.
         filer = ~person("is_tax_unit_dependent", period)
-        contribution_amount = person("investment_in_529_plan_indv", period) * filer
+        contribution_amount = (
+            add(
+                person,
+                period,
+                ["investment_in_529_plan_indv", "oh_529_plan_carryforward"],
+            )
+            * filer
+        )
         total_contributions = person.tax_unit.sum(contribution_amount)
         total_deduction = person.tax_unit("oh_529_plan_deduction", period)
         contributions_rate = np.zeros_like(total_contributions)
