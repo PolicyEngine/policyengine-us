@@ -24,7 +24,7 @@ class il_ctc(Variable):
         # 35 ILCS 5/244(d) gives "qualifying child" its IRC 152 meaning, not
         # an allowable dependent, so a filer who can be claimed as a dependent
         # elsewhere still counts their own qualifying child.
-        qualifying_child = person("is_qualifying_child_dependent", period)
+        qualifying_child = person("is_irs_qualifying_child", period)
         eligible_child = qualifying_child & (age < p.age_limit)
         eligible_child_present = tax_unit.any(eligible_child)
         state_eitc = tax_unit("il_eitc", period)

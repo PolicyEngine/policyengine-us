@@ -1,1 +1,2 @@
 Count each filer's capital gains total or components consistently in the EITC investment income test, gross income and loss deductions.
+Exclude unrelated dependents from the Illinois child tax credit and the 2022 and 2023 Colorado child tax credit.

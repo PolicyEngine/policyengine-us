@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
+    fails_child_relationship_test,
+)
 
 
 class co_ctc_qualifying_child(Variable):
@@ -24,4 +27,10 @@ class co_ctc_qualifying_child(Variable):
         filer_is_dependent = person.tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        return is_dependent & (age < p.age_threshold) & ~filer_is_dependent
+        # Colorado waives the SSN requirement, but retains IRC 152(c)(2).
+        return (
+            is_dependent
+            & (age < p.age_threshold)
+            & ~filer_is_dependent
+            & ~fails_child_relationship_test(person, period)
+        )

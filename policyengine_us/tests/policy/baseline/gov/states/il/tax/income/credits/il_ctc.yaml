@@ -64,7 +64,7 @@
   output:
     il_ctc: 20
 
-- name: Illinois child credit follows dependency and age, not federal CTC child rules
+- name: Illinois counts a qualifying child under 12 even without federal CTC eligibility
   period: 2024
   input:
     people:
@@ -293,3 +293,30 @@
   output:
     il_eitc: 68
     il_ctc: 27.2
+
+- name: An unrelated dependent cannot qualify the filer for the Illinois credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 35, employment_income: 8000}
+      child: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    households:
+      home: {members: [head, child], state_code: IL}
+  output:
+    # $8,000 x 7.65% x 20% = $122.40, but no qualifying child.
+    il_eitc: 122.4
+    il_ctc: 0
+
+- name: A placed child recorded as related qualifies through age 11
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 35, employment_income: 8000}
+      child: {age: 11, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+    households:
+      home: {members: [head, child], state_code: IL}
+  output:
+    # $8,000 x 34% x 20% x 40%.
+    il_ctc: 217.6
