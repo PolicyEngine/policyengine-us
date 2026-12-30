@@ -1,0 +1,135 @@
+- name: Oregon payment excludes a pregnant dependent claimed by her father
+  # 28,000 / 15,650 -> 178%. (7,652.09 x 1.188 - 28,000 x .0554)
+  # x .9454 x .95 = 6,771.44. The teen's 18,000 - 500 belongs elsewhere.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &linked
+    people:
+      mother: &mother {age: 41, is_tax_unit_head: true, employment_income: 28000, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false, takes_up_basic_health_program_if_eligible: true}
+      child:
+        <<: &child {age: 17, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 2, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: true}
+        is_pregnant: true
+        employment_income: 18000
+        short_term_capital_gains: -500
+      father: &father {age: 43, is_tax_unit_head: true, employment_income: 70000}
+    tax_units:
+      listed: {members: [mother, child], tax_unit_id: 1}
+      other: {members: [father], tax_unit_id: 2}
+    households:
+      home: {members: [mother, child], state_code: OR}
+      away: {members: [father], state_code: OR}
+  output:
+    people:
+      mother: {is_basic_health_program_eligible: true}
+    tax_units:
+      listed: {aca_magi: 28000, basic_health_program: 6771.44}
+
+- name: Minnesota keeps the listed teenager in the mother's household
+  # 30,000 falls between 133% and 200% for either one or two people.
+  period: 2026
+  input:
+    <<: *linked
+    people:
+      mother: {<<: *mother, employment_income: 30000}
+      child: *child
+      father: *father
+    households:
+      home: {members: [mother, child], state_code: MN}
+      away: {members: [father], state_code: MN}
+  output:
+    people:
+      mother: {is_basic_health_program_eligible: true}
+
+- name: Oregon includes the mother at twice the one-person guideline
+  # 2 x 15,960 = 31,920. Do not subtract the child twice.
+  period: 2026
+  input: &oregon
+    <<: *linked
+    people:
+      mother: {<<: *mother, age: 35, employment_income: 31920}
+      child: &young {<<: *child, age: 8}
+      father: *father
+  output:
+    people:
+      mother: {is_basic_health_program_eligible: true}
+
+- name: Oregon excludes the mother one cent above twice the one-person guideline
+  period: 2026
+  input:
+    <<: *oregon
+    people:
+      mother: {<<: *mother, age: 35, employment_income: 31920.01}
+      child: *young
+      father: *father
+  output:
+    people:
+      mother: {is_basic_health_program_eligible: false}
+
+- name: New York includes a couple with one child at 250 percent in 2024
+  # 2.5 x 25,820 = 64,550.
+  period: 2024
+  input: &three
+    people:
+      head: {<<: *mother, employment_income: 64550}
+      spouse: &spouse {age: 36, is_tax_unit_spouse: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      child: &dependent {age: 8, is_tax_unit_dependent: true, is_medicaid_eligible: true}
+    tax_units:
+      joint: {members: [head, spouse, child], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, child], state_code: NY}
+  output: &covered
+    people:
+      head: {is_basic_health_program_eligible: true}
+      spouse: {is_basic_health_program_eligible: true}
+
+- name: New York excludes the couple one cent above 250 percent in 2024
+  period: 2024
+  input:
+    <<: *three
+    people:
+      head: {<<: *mother, employment_income: 64550.01}
+      spouse: *spouse
+      child: *dependent
+  output:
+    people:
+      head: {is_basic_health_program_eligible: false}
+      spouse: {is_basic_health_program_eligible: false}
+
+- name: New York covers a couple with two children in 2026
+  # 60,000 / 33,000 is about 182%, within both states' limits.
+  period: 2026
+  input: &four
+    people:
+      head: {<<: *mother, employment_income: 60000}
+      spouse: *spouse
+      child: *dependent
+      sibling: {<<: *dependent, age: 5}
+    tax_units:
+      joint: {members: [head, spouse, child, sibling], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, child, sibling], state_code: NY}
+  output: *covered
+
+- name: Oregon covers a couple with two children in 2026
+  period: 2026
+  input:
+    <<: *four
+    households:
+      home: {members: [head, spouse, child, sibling], state_code: OR}
+  output: *covered
+
+- name: Oregon subtracts the claimed child once from an entered listed size
+  # An entered two still includes the child. 31,920.01 exceeds twice 15,960.
+  period: 2026
+  input:
+    <<: *oregon
+    people:
+      mother: {<<: *mother, age: 35, employment_income: 31920.01}
+      child: *young
+      father: *father
+    tax_units:
+      listed: {members: [mother, child], tax_unit_id: 1, aca_tax_family_size: 2}
+      other: {members: [father], tax_unit_id: 2, aca_tax_family_size: 1}
+  output:
+    people:
+      mother: {is_basic_health_program_eligible: false}

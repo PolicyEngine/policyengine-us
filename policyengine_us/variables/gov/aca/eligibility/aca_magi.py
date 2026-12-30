@@ -21,7 +21,8 @@ class aca_magi(Variable):
         "1.36B-1(e)(1)): the taxpayer's modified AGI, both spouses' on a "
         "joint return, plus the modified AGI of other tax family members "
         "required to file. Use medicaid_magi unless a dependent falls outside "
-        "the tax family. Exclude that dependent before flooring the total at "
+        "the tax family, including a listed dependent claimed by another "
+        "known tax unit. Exclude that dependent before flooring the total at "
         "zero. Then add the Alaska energy relief that medicaid_magi leaves "
         "out, for the filers and for each dependent in the tax family who "
         "must file. A supplied medicaid_magi should leave that relief out too. "
@@ -42,7 +43,9 @@ class aca_magi(Variable):
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         dependent = ~person("is_aca_filer", period)
-        family = person("is_aca_tax_family_member", period)
+        family = person("is_aca_tax_family_member", period) & ~person(
+            "is_aca_dependent_claimed_elsewhere", period
+        )
         needs_exclusion = tax_unit.any(dependent & ~family)
         income = tax_unit("medicaid_magi", period)
         if needs_exclusion.any():

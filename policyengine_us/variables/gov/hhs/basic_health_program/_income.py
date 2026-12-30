@@ -172,7 +172,8 @@ def tax_family_income(tax_unit, period, parameters, side, own, gains):
     signed = tax_unit.sum((filer | files) * person("medicaid_magi_person", period))
     stored = tax_unit("aca_magi", period)
     stored = where(stored > 0, stored, min_(signed, 0))
-    # aca_magi still includes dependents claimed on other returns.
+    # Use the signed sum even if supplied ACA income includes a dependent
+    # claimed elsewhere. Calculated aca_magi already excludes that dependent.
     stored = where(tax_unit.any(elsewhere), signed, stored)
     matches = np.abs(total - stored) < STORED_ERROR
     return where(matches, total, side * UNSETTLED)
@@ -198,8 +199,12 @@ def with_claims(person, period, own, brought):
 def tax_family_size(person, period, *, own_rules=False):
     """The people of 26 CFR 1.36B-1(d), without expected children."""
     own = person.tax_unit("aca_tax_family_size", period)
+    tax_unit = person.tax_unit.reference_entity
+    if not has_input_for_period(person.simulation, "aca_tax_family_size", period):
+        # Restore the listed count before applying the program's own rules.
+        excluded = person("is_aca_dependent_claimed_elsewhere", period)
+        own = own + tax_unit.project(tax_unit.sum(excluded))
     if not own_rules:
-        tax_unit = person.tax_unit.reference_entity
         elsewhere = dependents_claimed_elsewhere(person, period)
         own = own - tax_unit.project(tax_unit.sum(elsewhere))
     return with_claims(person, period, own, np.ones(person.count))

@@ -281,7 +281,9 @@ def household_income(tax_unit, period, parameters, side):
     """aca_magi before its zero floor, added in 64 bits from stored entries."""
     person = tax_unit.members
     dependent = magi_dependents(person, period)
-    family = person("is_aca_tax_family_member", period)
+    family = person("is_aca_tax_family_member", period) & ~person(
+        "is_aca_dependent_claimed_elsewhere", period
+    )
     # 26 USC 36B(d)(2)(B): section 911 amounts, exempt interest and the
     # Social Security benefits left out of AGI.
     interest = cents(person, period, "tax_exempt_interest_income", side)

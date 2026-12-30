@@ -1,0 +1,386 @@
+# 26 CFR 1.36B-1(d)(2), (e)(1). Form 8962 line 5 drops fractional
+# percentage points. Compare dollars before truncation at the upper limit.
+- name: Texas mother one cent below the 2026 floor
+  # 15,649.99 / 15,650 -> 99%, no credit.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &tx
+    people: &family
+      mother: &mother
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 15649.99
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      child: &linked
+        <<: &child {age: 8, is_tax_unit_dependent: true, is_medicaid_eligible: true, is_chip_eligible: false, is_basic_health_program_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+        medicaid_claiming_tax_unit_id: 2
+      father: &father {<<: *mother, age: 43, employment_income: 40000}
+    tax_units: &returns
+      listed: &listed {members: [mother, child], tax_unit_id: 1, tax_unit_is_filer: true, slcsp: 9600}
+      other: &other {members: [father], tax_unit_id: 2, tax_unit_is_filer: true, slcsp: 9600}
+    households:
+      home: {members: [mother, child], state_code: TX}
+      away: {members: [father], state_code: TX}
+  output:
+    is_aca_dependent_claimed_elsewhere: [false, true, false]
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 15649.99, aca_magi_fraction: 0.99, aca_ptc: 0}
+
+- name: Texas mother at the floor
+  # 9,600 - 15,650 x .021 = 9,271.35.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *family, mother: {<<: *mother, employment_income: 15650}}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 15650, aca_magi_fraction: 1, aca_ptc: 9271.35}
+
+- name: Texas mother one cent above the floor
+  # 9,600 - 15,650.01 x .021 rounds to 9,271.35.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *family, mother: {<<: *mother, employment_income: 15650.01}}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 15650.01, aca_magi_fraction: 1, aca_ptc: 9271.35}
+
+- name: Texas mother between the one and two person floors
+  # 9,600 - 18,000 x .021 = 9,222.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &low {<<: *tx, people: {<<: *family, mother: &low_mother {<<: *mother, employment_income: 18000}}}
+  output:
+    tax_units:
+      listed: &single {aca_tax_family_size: 1, aca_magi: 18000, aca_magi_fraction: 1.15, aca_ptc: 9222}
+
+- name: Texas mother at the former two-person floor
+  # 9,600 - 21,150 x .0326 = 8,910.51.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *family, mother: {<<: *mother, employment_income: 21150}}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 21150, aca_magi_fraction: 1.35, aca_ptc: 8910.51}
+
+- name: Texas mother at 287 percent
+  # 9,600 - 45,000 x .0956 = 5,298.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &middle {<<: *tx, people: &mid_family {<<: *family, mother: {<<: *mother, employment_income: 45000}}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 45000, aca_magi_fraction: 2.87, aca_ptc: 5298}
+
+- name: Texas mother claims only the younger sibling
+  # 45,000 / 21,150 -> 212%. 9,600 - 45,000 x .0704 = 6,432.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: {<<: *mid_family, sibling: {<<: *child, age: 5}}
+    tax_units: {<<: *returns, listed: {<<: *listed, members: [mother, child, sibling]}}
+    households:
+      home: {members: [mother, child, sibling], state_code: TX}
+      away: {members: [father], state_code: TX}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 2, aca_magi: 45000, aca_magi_fraction: 2.12, aca_ptc: 6432}
+
+- name: Texas teen required to file on wages
+  # Exclude 20,000. 9,600 - 40,000 x .0859 = 6,164.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *tx
+    people:
+      <<: &forty {<<: *family, mother: {<<: *mother, employment_income: 40000}}
+      child: {<<: &teen {<<: *linked, age: 17}, employment_income: 20000}
+  output: &forty_result
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 40000, aca_magi_fraction: 2.55, aca_ptc: 6164}
+
+- name: Texas mother one cent below the ceiling
+  # 9,600 - 62,599.99 x .0996 rounds to 3,365.04.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *family, mother: {<<: *mother, employment_income: 62599.99}}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 62599.99, aca_magi_fraction: 3.99, aca_ptc: 3365.04}
+
+- name: Texas mother exactly at the ceiling
+  # 9,600 - 62,600 x .0996 = 3,365.04.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *family, mother: {<<: *mother, employment_income: 62600}}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 62600, aca_magi_fraction: 4, aca_ptc: 3365.04}
+
+- name: Texas mother one cent above the ceiling
+  # 62,600.01 > 4 x 15,650 despite the displayed 400%.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *family, mother: {<<: *mother, employment_income: 62600.01}}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 62600.01, aca_magi_fraction: 4, aca_ptc: 0}
+
+- name: Texas mother at 298 percent in 2025
+  # 9,600 - 45,000 x .0592 = 6,936.
+  period: 2025
+  absolute_error_margin: 0.005
+  input: *middle
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 45000, aca_magi_fraction: 2.98, aca_ptc: 6936}
+
+- name: Texas mother above 400 percent before the ceiling returns
+  # 9,600 - 70,000 x .085 = 3,650.
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &high {<<: *tx, people: &high_family {<<: *family, mother: {<<: *mother, employment_income: 70000}}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 70000, aca_magi_fraction: 4.64, aca_ptc: 3650}
+
+# Below, at and above the filing threshold, the mother's income remains
+# 40,000. In each case 9,600 - 40,000 x .0859 = 6,164.
+- name: Teen interest one cent below filing threshold
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *forty, child: {<<: *teen, taxable_interest_income: 1349.99}}}
+  output: *forty_result
+
+- name: Teen interest exactly at filing threshold
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *forty, child: {<<: *teen, taxable_interest_income: 1350}}}
+  output: *forty_result
+
+- name: Teen interest one cent above filing threshold
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *forty, child: {<<: *teen, taxable_interest_income: 1350.01}}}
+  output: *forty_result
+
+- name: Texas policy still prices both enrollees
+  # 13,200 - 45,000 x .0956 = 8,898. The child's 3,600 still belongs on the other return.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &both
+    <<: *tx
+    people: {<<: *mid_family, child: &market {<<: *linked, is_medicaid_eligible: false}}
+    tax_units: &both_returns {<<: *returns, listed: {<<: *listed, slcsp: 13200}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 45000, aca_magi_fraction: 2.87, aca_ptc: 8898}
+
+- name: Texas policy with two enrollees above the restored ceiling
+  # 70,000 > 62,600. The father's benchmark still lacks 3,600.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *both, people: {<<: *high_family, child: *market}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 70000, aca_magi_fraction: 4.47, aca_ptc: 0}
+
+- name: Texas child alone on the policy
+  # The benchmark remains here for now. 3,600 - 18,000 x .021 = 3,222.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *tx
+    people: {<<: *family, mother: {<<: *low_mother, is_medicaid_eligible: true}, child: *market}
+    tax_units: {<<: *returns, listed: {<<: *listed, slcsp: 3600}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 18000, aca_magi_fraction: 1.15, aca_ptc: 3222}
+
+- name: Ohio child on the mother's policy in 2025
+  # 8,821.50 - 51,000 x .0695 = 5,277.
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &oh
+    people: {<<: *family, mother: {<<: *mother, employment_income: 51000}, child: *market}
+    tax_units: {<<: *returns, listed: {<<: *listed, slcsp: 8821.50}}
+    households:
+      home: {members: [mother, child], state_code: OH}
+      away: {members: [father], state_code: OH}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 51000, aca_magi_fraction: 3.38, aca_ptc: 5277}
+
+- name: Ohio child on the mother's policy in 2026
+  # 10,209.11 - 51,000 x .0996 = 5,129.51.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *oh, tax_units: {<<: *returns, listed: {<<: *listed, slcsp: 10209.11}}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 51000, aca_magi_fraction: 3.25, aca_ptc: 5129.51}
+
+- name: Oregon teen with interest and a loss on the policy
+  # 11,445.11 - 39,000 x .0432 = 9,760.31 including the teen's 3,708.
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &or
+    people:
+      mother: {<<: *mother, employment_income: 39000}
+      child: {<<: *market, age: 17, taxable_interest_income: 2000, short_term_capital_gains: -3000.01}
+      father: {<<: *father, employment_income: 43300}
+    tax_units: {<<: *returns, listed: {<<: *listed, slcsp: 11445.11}}
+    households:
+      home: {members: [mother, child], state_code: OR}
+      away: {members: [father], state_code: OR}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 39000, aca_magi_fraction: 2.58, aca_ptc: 9760.31}
+
+- name: Oregon teen with interest off the policy
+  # 7,652.09 - 32,000 x .0675 = 5,492.09.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &or_single
+    <<: *or
+    people: {<<: *family, mother: {<<: *mother, employment_income: 32000}, child: {<<: *teen, taxable_interest_income: 10000}}
+    tax_units: {<<: *returns, listed: {<<: *listed, slcsp: 7652.09}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 32000, aca_magi_fraction: 2.04, aca_ptc: 5492.09}
+
+- name: Oregon teen's net loss cannot lower the mother's contribution
+  # 7,652.09 - 42,000 x .0899 = 3,876.29.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *or_single
+    people: {<<: *family, mother: {<<: *mother, employment_income: 42000}, child: {<<: *teen, taxable_interest_income: 2000, short_term_capital_gains: -3000}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 42000, aca_magi_fraction: 2.68, aca_ptc: 3876.29}
+
+- name: Oregon mother enrolled in Basic Health has no Marketplace credit
+  # 28,000 / 15,650 -> 178%. Basic Health covers the mother and Medicaid covers the teen.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *or
+    people:
+      <<: *family
+      mother: {<<: *mother, age: 41, employment_income: 28000, is_basic_health_program_eligible: true}
+      child: {<<: *teen, is_pregnant: true, employment_income: 18000, short_term_capital_gains: -500}
+    tax_units: {<<: *returns, listed: {<<: *listed, slcsp: 0}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 28000, aca_magi_fraction: 1.78, aca_ptc: 0}
+
+# Without a known different claimant, 18,000 / 21,150 -> 85%, below the floor.
+- name: No claim entry
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: &plain {mother: *low_mother, child: *child, father: *father}}
+  output: &unchanged
+    is_aca_dependent_claimed_elsewhere: [false, false, false]
+    tax_units:
+      listed: &two {aca_tax_family_size: 2, aca_magi: 18000, aca_magi_fraction: 0.85, aca_ptc: 0}
+
+- name: Website stores zero for everyone
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *tx
+    people:
+      mother: {<<: *low_mother, medicaid_claiming_tax_unit_id: 0}
+      child: {<<: *child, medicaid_claiming_tax_unit_id: 0}
+      father: {<<: *father, medicaid_claiming_tax_unit_id: 0}
+  output: *unchanged
+
+- name: Link names the listing return
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *plain, child: {<<: *child, medicaid_claiming_tax_unit_id: 1}}}
+  output: *unchanged
+
+- name: Link names an absent return
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *tx, people: {<<: *plain, child: {<<: *child, medicaid_claiming_tax_unit_id: 99}}}
+  output: *unchanged
+
+- name: Teen filing separately is not a listed dependent
+  # 18,000 / 15,650 -> 115%. The separate filer's link cannot reduce her own size.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *tx
+    people: {<<: *plain, child: {<<: *teen, is_tax_unit_dependent: false, is_tax_unit_head: true, employment_income: 20000}}
+    tax_units:
+      <<: *returns
+      listed: {<<: *listed, members: [mother]}
+      teen_return: {members: [child], tax_unit_id: 3}
+  output:
+    is_aca_dependent_claimed_elsewhere: [false, false, false]
+    tax_units:
+      listed: *single
+      teen_return: {aca_tax_family_size: 1, aca_magi: 20000}
+
+- name: Child entered directly on the father's return
+  # 9,600 - 18,000 x .021 and 13,200 - 40,000 x .0607.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: {<<: *plain, child: *market}
+    tax_units:
+      listed: {<<: *listed, members: [mother]}
+      other: {<<: *other, members: [father, child], slcsp: 13200}
+    households:
+      home: {members: [mother, child, father], state_code: TX}
+  output:
+    is_aca_dependent_claimed_elsewhere: [false, false, false]
+    tax_units:
+      listed: *single
+      other: {aca_tax_family_size: 2, aca_magi: 40000, aca_magi_fraction: 1.89, aca_ptc: 10772}
+
+- name: Linked family beside an unrelated family with entered Medicaid MAGI
+  # Rebuild 18,000 for the linked return only. Next door keep the entered
+  # 18,000 rather than rebuilding 45,000, so the family stays below 100%.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: *low_mother
+      child: *linked
+      father: *father
+      neighbor: {<<: *mother, employment_income: 45000}
+      neighbor_child: *child
+    tax_units:
+      listed: {<<: *listed, medicaid_magi: 45000}
+      other: {<<: *other, medicaid_magi: 40000}
+      separate: {<<: *listed, members: [neighbor, neighbor_child], tax_unit_id: 3, medicaid_magi: 18000}
+    households:
+      home: {members: [mother, child, father], state_code: TX}
+      unrelated: {members: [neighbor, neighbor_child], state_code: TX}
+  output:
+    tax_units:
+      listed: *single
+      separate: *two
+
+- name: Child-only benchmark loses more of the child's premium at 210 percent
+  # 3,600 - 33,000 x .0697 = 1,299.90, down from 2,121.60 at 156%.
+  # Moving the child to the father's return gives him the full 3,600 increase.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *tx
+    people:
+      <<: *family
+      mother: {<<: *mother, employment_income: 33000, is_aca_eshi_eligible: true}
+      child: *market
+    tax_units: {<<: *returns, listed: {<<: *listed, slcsp: 3600}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 33000, aca_magi_fraction: 2.10, aca_ptc: 1299.90}
