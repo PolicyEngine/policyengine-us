@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     counted_part,
     round_snap_amount,
@@ -64,7 +67,18 @@ def dependent_care_deduction(spm_unit, period, parameters, rounding):
             )
             other_subsidies = (annual - state_annual) / MONTHS_IN_YEAR
             paid = max_(gross - other_subsidies - state_annual * month_share, 0)
-            childcare = where(in_state, paid, childcare)
+            # Keep the yearly average if the entered payments can't be placed. A
+            # payment above the level bill shows that the bill isn't level. In a
+            # month that only another family entered, the engine stores $0.
+            placed = in_state
+            for month in year.get_subperiods(MONTH):
+                if has_input_for_period(simulation, monthly_aid, month):
+                    placed = (
+                        placed
+                        & reported(spm_unit, monthly_aid, month)
+                        & (spm_unit(monthly_aid, month) <= gross + 0.01)
+                    )
+            childcare = where(placed, paid, childcare)
     expenses = childcare + spm_unit("care_expenses", period)
     share = spm_unit("snap_expense_counted_share", period)
     counted = counted_part(expenses, share, rounding.amount)
@@ -86,7 +100,8 @@ class snap_dependent_care_deduction(Variable):
         "is supplied, the model assumes level bills and assigns effective "
         "Tennessee and South Carolina subsidies (up to the effective aggregate "
         "subsidy) to bills in the modeled payment months, or evenly if there "
-        "is no schedule. "
+        "is no schedule, if an entered payment is above the level monthly bill "
+        "or if only another family in the run entered a payment for a month. "
         "See 7 CFR 273.10(d)(1)–(3) for reimbursement, billing and averaging. "
         "The model divides a supplied annual child care deduction over the year."
     )
