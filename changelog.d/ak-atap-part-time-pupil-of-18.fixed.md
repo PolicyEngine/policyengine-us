@@ -1,1 +1,1 @@
-Alaska Temporary Assistance no longer treats an 18-year-old pupil as a qualifying child when `is_full_time_student` is entered as false for that pupil. A parent with no income whose only child is such a pupil now receives $0 instead of $9,852 a year.
+Alaska Temporary Assistance no longer pays a family that qualified only through an 18-year-old pupil with `is_full_time_student` entered as false. A parent with no income whose only child is such a pupil now receives $0 instead of $9,852 a year.
