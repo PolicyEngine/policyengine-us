@@ -62,7 +62,7 @@
   output:
     id_iccp: 11100
 
-# $75,143.51 exceeds $75,143.50 but fits under $77,877.41. 3 x $925.
+# $75,143.51 exceeds $75,143.50 but fits under $77,877.408. 3 x $925.
 - name: One cent over the September limit
   period: 2026
   input:
@@ -71,21 +71,21 @@
   output:
     id_iccp: 2775
 
-# $40,000 + $37,877.41 equals the October limit. 3 x $925.
+# $40,000 + $37,877.40 is the highest whole-cent income under $77,877.408. 3 x $925.
 - name: At the October limit
   period: 2026
   input:
     <<: *home
-    people: {<<: *people, father: {<<: *father, employment_income: 37877.41}}
+    people: {<<: *people, father: {<<: *father, employment_income: 37877.40}}
   output:
     id_iccp: 2775
 
-# $77,877.42 exceeds both limits. 0 x $925.
+# $40,000 + $37,877.41 exceeds $77,877.408. 0 x $925.
 - name: One cent over the October limit
   period: 2026
   input:
     <<: *home
-    people: {<<: *people, father: {<<: *father, employment_income: 37877.42}}
+    people: {<<: *people, father: {<<: *father, employment_income: 37877.41}}
   output:
     id_iccp: 0
 
