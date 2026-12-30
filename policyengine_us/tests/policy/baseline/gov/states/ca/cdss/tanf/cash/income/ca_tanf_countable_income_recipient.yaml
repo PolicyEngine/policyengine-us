@@ -278,3 +278,68 @@
     # ($1,000 - $600) x 50% = $200 a month. ($930 - $200) x 12 = $8,760.
     ca_tanf_countable_income_recipient: [2_400, 7_440]
     ca_tanf: [8_760, 3_720]
+
+- name: CAPI excludes only the recipient's income and leaves four people in the grant.
+  period: 2025
+  input:
+    people:
+      recipient:
+        age: 68
+        ssi: 0
+        ca_state_supplement_person: 0
+        ca_capi_person: 1_200
+        social_security_retirement: 6_000
+        social_security_disability: 3_600
+        employment_income: 2_400
+      caretaker: {age: 35, employment_income: 1_200}
+      child: {age: 5}
+      sibling: {age: 8}
+    households:
+      home: {members: [recipient, caretaker, child, sibling], state_code: CA, county_fips: "06001"}
+  output:
+    # MPP 44-133.21 leaves only the other adult's $100/month,
+    # below the $600 disregard. Four-person MAP is payable in full.
+    ca_tanf_assistance_unit_size: 4
+    ca_tanf_earned_income: 1_200
+    ca_tanf_db_unearned_income: 0
+    ca_tanf_other_unearned_income: 0
+    ca_tanf_countable_income_recipient: 0
+    ca_tanf: 16_992
+
+- name: December CAPI leaves eleven months of income while another family has zero CAPI.
+  period: 2025
+  input:
+    people:
+      first:
+        age: 35
+        ca_capi_person: {2025-12: 100}
+        social_security_retirement: 6_000
+      second:
+        age: 35
+        ca_capi_person: 0
+        social_security_retirement: 6_000
+    spm_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first], state_code: CA}
+      b: {members: [second], state_code: CA}
+  output:
+    # $500 times 11 and 12 months respectively.
+    ca_tanf_other_unearned_income: [5_500, 6_000]
+    ca_tanf_countable_income_recipient: [5_500, 6_000]
+
+- name: SSI still excludes the member and directly supplied unit income stands.
+  period: 2025
+  input:
+    people:
+      recipient: {age: 68, ssi: 900, ca_capi_person: 100}
+      worker: {age: 35}
+    spm_units:
+      unit: {members: [recipient, worker], ca_tanf_other_unearned_income: 720}
+    households:
+      home: {members: [recipient, worker], state_code: CA}
+  output:
+    # MPP 82-832.1(d) leaves one member. The unit reported $60 x 12.
+    ca_tanf_assistance_unit_size: 1
+    ca_tanf_countable_income_recipient: 720
