@@ -21,6 +21,7 @@ def spenddown_budgets(person, period, parameters):
     state = person.household("state_code_str", period)
     length = np.ones(person.count, dtype=int)
     active = np.zeros(person.count, dtype=bool)
+    window = np.zeros(person.count, dtype=int)
     elect = person("medicaid_family_medically_needy_elect_six_months", period)
     for code, mask, p in schedules(person, months[0], parameters):
         n = (
@@ -30,6 +31,8 @@ def spenddown_budgets(person, period, parameters):
         )
         length = np.where(mask, n, length)
         active = active | mask
+        if "retroactive_months" in p:
+            window = np.where(mask, p.retroactive_months, window)
     if not active.any():
         return
     first = np.maximum(
@@ -93,24 +96,9 @@ def spenddown_budgets(person, period, parameters):
             )
             net[i] = np.where(omit, 0, net[i])
             bills[i] = np.where(omit, 0, bills[i])
-    wa = state == "WA"
-    if wa.any():
-        # WAC 182-519-0110(3)–(6). The requested months form their
-        # own budget. No projection to a full three- or six-month term.
-        window = parameters(
-            period
-        ).gov.hhs.medicaid.eligibility.categories.medically_needy.family.WA.retroactive_months
-        retro = np.stack(
-            [
-                wa
-                & (n < first)
-                & (n >= first - window)
-                & person("medicaid_family_medically_needy_retroactive", month)
-                for n, month in enumerate(months, 1)
-            ]
-        )
-        retro_due = np.maximum(np.round(np.where(retro, net, 0).sum(axis=0), 2), 0)
-        retro_paid = np.zeros(person.count)
+    retro = retroactive_budget(
+        person, period, parameters, state, first, window, net, bills
+    )
     due = np.zeros(person.count)
     paid = np.zeros(person.count)
     pay_in = np.isin(state, ["KS", "MT", "UT", "WA"]) | ((state == "MN") & ~elect)
@@ -145,12 +133,13 @@ def spenddown_budgets(person, period, parameters):
             cash = np.maximum(cash - credit, 0)
         paid = np.where(start, 0, paid) + current + np.where(pay_in, cash, 0)
         regular = active & (i + 1 >= first)
-        if wa.any() and retro[i].any():
-            retro_paid += np.where(retro[i], current + cash, 0)
+        if retro is not None:
+            selected, retro_due, retro_paid = retro
+            regular = regular | selected[i]
             yield (
-                regular | retro[i],
-                np.where(retro[i], retro_due, due),
-                np.round(np.where(retro[i], retro_paid, paid), 2),
+                regular,
+                np.where(selected[i], retro_due[i], due),
+                np.where(selected[i], retro_paid[i], np.round(paid, 2)),
                 start,
             )
         else:
@@ -165,6 +154,9 @@ def family_coverage(person, period, parameters, through_month=None):
     ar = state == "AR"
     wi = state == "WI"
     wi_met = np.zeros(person.count, dtype=bool)
+    ga = state == "GA"
+    if ga.any():
+        peachcare = person("ga_medicaid_medically_needy_peachcare_eligible", period)
     va = state == "VA"
     if va.any():
         va_policy = parameters(
@@ -210,6 +202,8 @@ def family_coverage(person, period, parameters, through_month=None):
                 & (paid >= due)
                 & person("medicaid_family_medically_needy_financially_eligible", month)
             )
+            if ga.any():
+                qualifies = qualifies & ~(ga & child & peachcare)
             if wi.any():
                 # BadgerCare Plus 17.3.1 protects an admitted child to
                 # the end of the deductible period. Retest on renewal.
@@ -271,3 +265,60 @@ def family_coverage(person, period, parameters, through_month=None):
             return covered, any_direct
         count = count + covered
     return count, any_direct
+
+
+def retroactive_budget(person, period, parameters, state, first, window, net, bills):
+    """Return only the separate pre-application periods within this year."""
+    if not ((window > 0) & (first > 1)).any():
+        return None
+    months = period.get_subperiods(MONTH)
+    number = np.arange(1, len(months) + 1)[:, None]
+    prior = (number < first) & (number >= first - window)
+    selected = prior & np.stack(
+        [person("medicaid_family_medically_needy_retroactive", m) for m in months]
+    )
+    if not selected.any():
+        return None
+
+    ia = state == "IA"
+    if ia.any():
+        # 441 IAC 75.8 and 76.13(3). Start at the first covered service
+        # and include the remaining months before application. An adult
+        # caretaker alone does not qualify for family retroactive coverage.
+        groups = parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
+        eligible = person("is_pregnant", period) | np.stack(
+            [person("monthly_age", m) < groups.child.age_limit.IA for m in months]
+        )
+        started = np.maximum.accumulate(selected & eligible, axis=0)
+        selected = np.where(ia, prior & started & eligible, selected)
+    # M1330.200 evaluates the entire prior period for a first application
+    # when a covered service was received in any of the prior months.
+    selected = np.where(state == "VA", prior & selected.any(axis=0), selected)
+    # Maryland MA Manual 900.3 considers only months with incurred costs.
+    md = state == "MD"
+    selected &= ~md | (bills > 0)
+
+    # Georgia PAMMS 2671 budgets each month separately. Washington
+    # WAC 182-519-0110(3)–(6) aggregates just the requested months.
+    ga = state == "GA"
+    total = np.where(selected, net, 0).sum(axis=0)
+    due = np.maximum(np.round(np.where(ga, net, total), 2), 0)
+    credits = np.where(selected, bills, 0)
+    wa = state == "WA"
+    if wa.any():
+        for i, month in enumerate(months):
+            if (wa & selected[i]).any():
+                cash = np.maximum(
+                    person("medicaid_family_medically_needy_pay_in", month), 0
+                )
+                credits[i] += np.where(wa & selected[i], cash, 0)
+    # Iowa grants the whole certification period once the bills meet
+    # the liability. Other multi-month budgets start when bills suffice.
+    paid = np.where(ga, credits, np.cumsum(credits, axis=0))
+    paid = np.round(np.where(ia, credits.sum(axis=0), paid), 2)
+    # COMAR 10.09.24.09B(4)(c),(e) requires expenses strictly above
+    # positive excess income only for a retroactive spenddown.
+    selected &= ~md | (due == 0) | (paid > due)
+    return selected, due, paid

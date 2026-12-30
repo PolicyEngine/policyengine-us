@@ -73,3 +73,16 @@ support_exclusion:
         href: https://www.legis.iowa.gov/docs/iac/chapter/441.41.pdf#page=23
   values:
     2026-01-01: 50
+
+retroactive_months:
+  description: Iowa allows up to this many months immediately before application in a family Medicaid spenddown determination.
+  metadata:
+    unit: month
+    label: Iowa family Medicaid retroactive spenddown period limit
+    reference:
+      - title: Iowa 441 IAC 75.8(1), (6)(e) and (7)(e), retroactive certification period
+        href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=20
+      - title: Iowa 441 IAC 76.13(3), retroactive enrollment
+        href: https://www.legis.iowa.gov/docs/iac/chapter/441.76.pdf
+  values:
+    2026-01-01: 3

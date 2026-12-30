@@ -175,3 +175,14 @@ support_exclusion:
         href: https://www.dmas.virginia.gov/media/xwseehc2/m07-7-1-25.pdf#page=56
   values:
     2026-01-01: 50
+
+retroactive_months:
+  description: Virginia allows up to this many months immediately before application in a family Medicaid spenddown determination.
+  metadata:
+    unit: month
+    label: Virginia family Medicaid retroactive spenddown period limit
+    reference:
+      - title: Virginia DMAS M1330.200, retroactive spenddown budget period
+        href: https://www.dmas.virginia.gov/media/eqyfiboa/m13-10-1-24.pdf
+  values:
+    2026-01-01: 3

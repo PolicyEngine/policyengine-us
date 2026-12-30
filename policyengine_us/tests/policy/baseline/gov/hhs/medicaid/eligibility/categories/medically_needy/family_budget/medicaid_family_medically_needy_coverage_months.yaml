@@ -1,0 +1,156 @@
+- name: MD separate requested June retro month with July application, June bill of 650
+  period: 2026
+  input:
+    state_code: MD
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income: 12000
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_retroactive:
+      2026-06: true
+    medicaid_family_medically_needy_expenses:
+      2026-06: 650
+  output:
+    medicaid_family_medically_needy_coverage_months: 0
+
+- name: MD separate requested June retro month with July application, June bill of 651
+  period: 2026
+  input:
+    state_code: MD
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income: 12000
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_retroactive:
+      2026-06: true
+    medicaid_family_medically_needy_expenses:
+      2026-06: 651
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: GA separate requested June retro month with July application, June bill of 792
+  period: 2026
+  input:
+    state_code: GA
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income: 12000
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_retroactive:
+      2026-06: true
+    medicaid_family_medically_needy_expenses:
+      2026-06: 792
+    has_esi: true
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: GA separate requested June retro month with July application, June bill of 791
+  period: 2026
+  input:
+    state_code: GA
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income: 12000
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_retroactive:
+      2026-06: true
+    medicaid_family_medically_needy_expenses:
+      2026-06: 791
+    has_esi: true
+  output:
+    medicaid_family_medically_needy_coverage_months: 0
+
+- name: MD current six month spenddown exactly met July
+  period: 2026
+  input:
+    state_code: MD
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income: 12000
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_expenses:
+      2026-07: 3900
+  output:
+    medicaid_family_medically_needy_coverage_months: 6
+
+- name: IA initial July application after three requested prior months and an April bill
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income: 12000
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_retroactive:
+      2026-04: true
+      2026-05: true
+      2026-06: true
+    medicaid_family_medically_needy_expenses:
+      2026-04: 1551
+  output:
+    medicaid_family_medically_needy_coverage_months: 3
+
+- name: VA initial July application after three requested prior months and an April bill
+  period: 2026
+  input:
+    state_code: VA
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income: 6000
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_retroactive:
+      2026-04: true
+      2026-05: true
+      2026-06: true
+    medicaid_family_medically_needy_expenses:
+      2026-04: 271
+  output:
+    medicaid_family_medically_needy_coverage_months: 9
+
+- name: Iowa counts both prior months when care begins in May and the last bill arrives in June
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income: 12000
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_retroactive:
+      2026-05: true
+    medicaid_family_medically_needy_expenses:
+      2026-05: 500
+      2026-06: 534
+  output:
+    medicaid_family_medically_needy_coverage_months: 2
+
+- name: Iowa excludes a nonpregnant caretaker from the family retroactive period
+  period: 2026
+  input:
+    state_code: IA
+    age: 33
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income: 12000
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_retroactive:
+      2026-05: true
+    medicaid_family_medically_needy_expenses:
+      2026-05: 500
+      2026-06: 534
+    is_medically_needy_caretaker_for_medicaid: true
+  output:
+    medicaid_family_medically_needy_coverage_months: 0
+
+- name: Virginia uses all three prior months even with a single June service
+  period: 2026
+  input:
+    state_code: VA
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income: 6000
+    medicaid_family_medically_needy_budget_size: 1
+    medicaid_family_medically_needy_retroactive:
+      2026-06: true
+    medicaid_family_medically_needy_expenses:
+      2026-06: 100
+  output:
+    medicaid_family_medically_needy_coverage_months: 0

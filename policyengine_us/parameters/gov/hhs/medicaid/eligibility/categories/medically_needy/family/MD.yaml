@@ -56,3 +56,18 @@ resources:
     - 2500
     - 3000
     - 100
+
+retroactive_months:
+  description: Maryland allows up to this many months immediately before application in a family Medicaid spenddown determination.
+  metadata:
+    unit: month
+    label: Maryland family Medicaid retroactive spenddown period limit
+    reference:
+      - title: Maryland COMAR 10.09.24.04H, retroactive eligibility period
+        href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.04
+      - title: Maryland COMAR 10.09.24.09B and C, prior and current spenddown
+        href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.09
+      - title: Maryland Medical Assistance Manual 900.3, requested months and covered expenses
+        href: https://health.maryland.gov/mmcp/Medicaid%20Manual/Section%20900-%20Determining%20Finanicial%20Eligib.%20For%20Non-Institutionalized%20Persons.pdf#page=13
+  values:
+    2026-01-01: 3
