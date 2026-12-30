@@ -36,7 +36,16 @@ class ma_tafdc_teen_parent_deemed_income(Variable):
         # a stepparent.
         excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
         dependent = person("is_tax_unit_dependent", period.this_year)
-        family_size = spm_unit.sum(excluded & (deeming_parent | dependent))
+        year = period.this_year
+        on_parents_return = person.tax_unit.any(deeming_parent)
+        # Read both entries: once somebody enters the first one, everybody
+        # without an entry of it reads false.
+        claimable = person("claimable_as_dependent_on_another_return", year) | person(
+            "claimed_as_dependent_on_another_return", year
+        )
+        family_size = spm_unit.sum(
+            excluded & where(on_parents_return, deeming_parent | dependent, claimable)
+        )
         state_group = spm_unit.household("state_group_str", period.this_year)
         monthly_fpg = fpg(family_size, state_group, period, parameters) / MONTHS_IN_YEAR
         # Per 106 CMR 704.320(B), the income is deemed only in the months the
