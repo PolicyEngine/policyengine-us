@@ -12,8 +12,8 @@ def receives_need_based_aid(person, period):
 
     NOTE: 20 CFR 416.1123(e)(2) counts the part of a veterans benefit that
     is paid for a dependent as the dependent's own income. No entry holds
-    that part, so nothing changes for a parent or spouse with a VA payment,
-    though a VA pension based on need is on the list, too.
+    that part, so the income of a parent or spouse with a VA payment is still
+    deemed, though a VA pension based on need is on the list, too.
     """
     year = period.this_year
     has_va_payment = person("receives_veterans_pension", year) | (
