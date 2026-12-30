@@ -22,6 +22,13 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 # With more people in doubt than this, there are too many combinations to try.
 MOST_IN_DOUBT = 6
 
+# Each of these states works out its grant for its own list of members.
+TANF_CASE_MEMBER = {
+    "MO": "mo_tanf_is_assistance_unit_member",
+    "MS": "ms_tanf_is_assistance_unit_member",
+    "SD": "sd_tanf_is_assistance_unit_member",
+}
+
 
 def passes_if_parent(spm_unit, period, parameters, outside):
     """Whether an Arkansas household can get SNAP if an unshown parent lives in it.
@@ -186,7 +193,8 @@ class meets_snap_categorical_eligibility(Variable):
         all_members_receive_ssi = spm_unit.all(receives_ssi)
         # 7 CFR 273.2(j)(2)(i)(A) and (E): a household is categorically eligible
         # when "all members" receive cash assistance or SSI. TANF is modeled for
-        # the whole SPM unit except in Kansas and Arkansas. Arkansas TEA counts
+        # the whole SPM unit except in Kansas, Arkansas, Missouri, Mississippi
+        # and South Dakota. Arkansas TEA counts
         # only in the months that have one, and somebody outside the TEA unit
         # receives nothing. Entered TANF counts for everybody in a month without a
         # qualifying child, because nothing shows whom it covers. So does TEA in a
@@ -250,6 +258,24 @@ class meets_snap_categorical_eligibility(Variable):
                 | receives_ssi
                 | person("is_snap_excluded_member", period)
             )
+        # 7 CFR 273.2(j)(2)(i)(A) and (E): cash aid for a part of the home isn't enough.
+        # Somebody outside the case with no SSI has neither. A person whom SNAP leaves
+        # out doesn't count, and a case without any listed member says nothing.
+        # Even if the list misses someone, a grant covering all three people
+        # ends below SNAP's $2,888 gross limit through September 2026
+        # ($1,565.10 in MO, $1,074 in MS and $930 of wages in SD).
+        # SNAP still excludes everyone's savings in a home receiving cash aid here.
+        state = spm_unit.household("state_code_str", period)
+        for code, case_member in TANF_CASE_MEMBER.items():
+            here = receives_tanf_cash & (state == code)
+            if here.any():
+                member = person(case_member, period)
+                outside_case = (
+                    ~member & ~receives_ssi & ~person("is_snap_excluded_member", period)
+                )
+                without_cash = without_cash | (
+                    here & spm_unit.any(member) & spm_unit.any(outside_case)
+                )
         receives_qualifying_benefit = (
             all_members_receive_ssi
             | (receives_tanf_cash & ~without_cash)
