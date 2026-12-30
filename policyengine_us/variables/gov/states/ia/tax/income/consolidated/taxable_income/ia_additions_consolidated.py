@@ -8,6 +8,6 @@ class ia_additions_consolidated(Variable):
     unit = USD
     definition_period = YEAR
     reference = "https://www.legis.iowa.gov/docs/code/422.7.pdf"
-    defined_for = StateCode.IA
+    defined_for = "ia_return_income_required"
 
     adds = "gov.states.ia.tax.income.taxable_income.additions"
