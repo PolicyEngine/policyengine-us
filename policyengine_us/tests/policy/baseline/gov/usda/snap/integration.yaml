@@ -382,8 +382,9 @@
   # Two people aged 40, each alone, with $1,609 a month from a federal disability
   # pension, $1,600 in rent, $145 in medical costs and no utility bills. Only the
   # first has a permanent disability, so only the first is a disabled member (7
-  # U.S.C. 2012(j)(3)). Both are entered as meeting the work rules, to show the
-  # deductions alone. Indiana has no standard medical deduction and keeps cents.
+  # U.S.C. 2012(j)(3)). Both are entered as meeting the work rules for adults
+  # without dependents, to show the deductions alone. Indiana has no standard
+  # medical deduction and keeps cents.
   input:
     people:
       permanent:
@@ -399,6 +400,7 @@
           2026: 19_200
         other_medical_expenses:
           2026: 1_740
+        meets_snap_abawd_work_requirements: true
       not_permanent:
         age:
           2026: 40
@@ -410,14 +412,13 @@
           2026: 19_200
         other_medical_expenses:
           2026: 1_740
+        meets_snap_abawd_work_requirements: true
     spm_units:
       spm_unit_1:
         members: [permanent]
-        meets_snap_work_requirements: true
         snap_utility_allowance_type: NONE
       spm_unit_2:
         members: [not_permanent]
-        meets_snap_work_requirements: true
         snap_utility_allowance_type: NONE
     households:
       household_1:
