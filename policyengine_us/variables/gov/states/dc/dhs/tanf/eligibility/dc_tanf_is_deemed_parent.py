@@ -9,6 +9,14 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def with_spouse(person, period, parent):
+    """The parents, and their spouses on the same return or in the same marriage."""
+    filer = person("is_tax_unit_head_or_spouse", period.this_year)
+    couple = parent & filer
+    married = (person.marital_unit.nb_persons() == 2) & person.marital_unit.any(couple)
+    return parent | (filer & (person.tax_unit.any(couple) | married))
+
+
 def parent_of_paid_child(person, period, excluded=None):
     year = period.this_year
     member = person("dc_tanf_is_assistance_unit_member", period)
@@ -31,7 +39,14 @@ def parent_of_paid_child(person, period, excluded=None):
         & single_return
         & ~person.spm_unit.any(other_adult)
     )
-    return person.spm_unit.any(paid) & (parent | reported)
+    parent = person.spm_unit.any(paid) & (parent | reported)
+    if excluded is None:
+        return parent
+    # For POWER a spouse of the parent counts as a parent too, unless the child
+    # names the parents. Otherwise the spouse's pay would count nowhere.
+    return parent | (
+        person.spm_unit.any(unlinked) & with_spouse(person, period, parent)
+    )
 
 
 class dc_tanf_is_deemed_parent(Variable):

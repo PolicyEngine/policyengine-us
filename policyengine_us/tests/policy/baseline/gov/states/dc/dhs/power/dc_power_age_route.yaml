@@ -1,0 +1,135 @@
+# D.C. Code § 4-205.72a(a)(5) is for "a parent or caretaker who is 60 years of age or
+# older" and heads the assistance unit. Under § 4-205.15(d) another relative isn't in
+# the unit while a parent lives in the home.
+- name: A grandparent of 62 does not qualify beside the child's own parents
+  # The grandparent files separately. One parent gets $1,440 / 12 = $120 of unemployment
+  # pay. Neither parent is 60 or incapacitated, so the family is due $0. With the
+  # grandparent as head it was 4 - 1 = 3 people at $803 a month, 12 x $803 = $9,636.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandparent: {age: 62}
+      parent: {age: 39, is_parent: true}
+      spouse: {age: 37, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 1_440}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [grandparent, parent, spouse, child]}
+    tax_units:
+      family: {members: [parent, spouse, child]}
+      other: {members: [grandparent]}
+    households:
+      family: {members: [grandparent, parent, spouse, child], state_code: DC}
+  output:
+    dc_power_head_or_spouse_eligible: {2026-04: [false, false, false, false]}
+    dc_power: {2026-04: 0, 2026: 0}
+
+- name: Parents, their spouses and caretakers without a parent at home qualify at 60
+  # 1. The home above: $0. The last home is the same one.
+  # 2. The child names both parents, and the grandparent has a count of one child: $0.
+  # 3. and 4. A caretaker of 60 with the child gets $629 for two, one of 59 gets $0.
+  # 5. The caretaker of 60 is entered as not the head of the unit: $0.
+  # 6. The child names the parents of 62 and 39, who file separately. The younger one
+  #    gets $120 of unemployment pay and is out of the unit: $629 for two.
+  # 7. Nobody says whether the husband of 62 is a parent. His wife is: $803 for three.
+  # 8. and 9. An incapacitated parent gets $629 for two, and $0 if entered as not the
+  #    head of the unit.
+  # 10. The home above without any entry about parents: $0.
+  # 11. The home above with a count of one child for each of the three adults: $0.
+  # 12. Only one adult claims the child, and nobody says who is a parent. The other
+  #     adult of 62 can be one: $803 for three.
+  # Families 3 to 9 and 12 don't take up TANF.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandparent0: {age: {2026: 62}}
+      parent0: {age: {2026: 39}, is_parent: {2026: true}}
+      spouse0: {age: {2026: 37}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_440}}
+      child0: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent1: {age: {2026: 62}, own_children_in_household: {2026: 1}, person_id: {2026: 1}}
+      parent1: {age: {2026: 39}, is_parent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      spouse1: {age: {2026: 37}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_440}, person_id: {2026: 3}}
+      child1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 3}}
+      caretaker2: {age: {2026: 60}}
+      child2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      caretaker3: {age: {2026: 59}}
+      child3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      caretaker4: {age: {2026: 60}, dc_power_is_assistance_unit_head: 0}
+      child4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent5: {age: {2026: 62}, person_id: {2026: 5}}
+      partner5: {age: {2026: 39}, person_id: {2026: 6}, unemployment_compensation: {2026: 1_440}}
+      child5: {age: {2026: 8}, person_id: {2026: 7}, parent_1_id: {2026: 5}, parent_2_id: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      husband6: {age: {2026: 62}}
+      mother6: {age: {2026: 40}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}}
+      child6: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent7: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      child7: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent8: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, dc_power_is_assistance_unit_head: 0}
+      child8: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent9: {age: {2026: 62}}
+      parent9: {age: {2026: 39}}
+      spouse9: {age: {2026: 37}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_440}}
+      child9: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent10: {age: {2026: 62}, own_children_in_household: {2026: 1}}
+      parent10: {age: {2026: 39}, own_children_in_household: {2026: 1}}
+      spouse10: {age: {2026: 37}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_440}, own_children_in_household: {2026: 1}}
+      child10: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      adult11: {age: {2026: 62}}
+      partner11: {age: {2026: 39}}
+      child11: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent12: {age: {2026: 62}}
+      parent12: {age: {2026: 39}, is_parent: {2026: true}}
+      spouse12: {age: {2026: 37}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_440}}
+      child12: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family0: {members: [grandparent0, parent0, spouse0, child0]}
+      family1: {members: [grandparent1, parent1, spouse1, child1]}
+      family2: {members: [caretaker2, child2], takes_up_tanf_if_eligible: {2026: false}}
+      family3: {members: [caretaker3, child3], takes_up_tanf_if_eligible: {2026: false}}
+      family4: {members: [caretaker4, child4], takes_up_tanf_if_eligible: {2026: false}}
+      family5: {members: [parent5, partner5, child5], takes_up_tanf_if_eligible: {2026: false}}
+      family6: {members: [husband6, mother6, child6], takes_up_tanf_if_eligible: {2026: false}}
+      family7: {members: [parent7, child7], takes_up_tanf_if_eligible: {2026: false}}
+      family8: {members: [parent8, child8], takes_up_tanf_if_eligible: {2026: false}}
+      family9: {members: [grandparent9, parent9, spouse9, child9]}
+      family10: {members: [grandparent10, parent10, spouse10, child10]}
+      family11: {members: [adult11, partner11, child11], takes_up_tanf_if_eligible: {2026: false}}
+      family12: {members: [grandparent12, parent12, spouse12, child12]}
+    tax_units:
+      family0: {members: [parent0, spouse0, child0]}
+      other0: {members: [grandparent0]}
+      family1: {members: [parent1, spouse1, child1]}
+      other1: {members: [grandparent1]}
+      family2: {members: [caretaker2, child2]}
+      family3: {members: [caretaker3, child3]}
+      family4: {members: [caretaker4, child4]}
+      family5: {members: [parent5]}
+      other5: {members: [partner5, child5]}
+      family6: {members: [husband6, mother6, child6]}
+      family7: {members: [parent7, child7]}
+      family8: {members: [parent8, child8]}
+      family9: {members: [parent9, spouse9, child9]}
+      other9: {members: [grandparent9]}
+      family10: {members: [parent10, spouse10, child10]}
+      other10: {members: [grandparent10]}
+      family11: {members: [adult11]}
+      other11: {members: [partner11, child11]}
+      family12: {members: [parent12, spouse12, child12]}
+      other12: {members: [grandparent12]}
+    households:
+      family0: {members: [grandparent0, parent0, spouse0, child0], state_code: {2026: DC}}
+      family1: {members: [grandparent1, parent1, spouse1, child1], state_code: {2026: DC}}
+      family2: {members: [caretaker2, child2], state_code: {2026: DC}}
+      family3: {members: [caretaker3, child3], state_code: {2026: DC}}
+      family4: {members: [caretaker4, child4], state_code: {2026: DC}}
+      family5: {members: [parent5, partner5, child5], state_code: {2026: DC}}
+      family6: {members: [husband6, mother6, child6], state_code: {2026: DC}}
+      family7: {members: [parent7, child7], state_code: {2026: DC}}
+      family8: {members: [parent8, child8], state_code: {2026: DC}}
+      family9: {members: [grandparent9, parent9, spouse9, child9], state_code: {2026: DC}}
+      family10: {members: [grandparent10, parent10, spouse10, child10], state_code: {2026: DC}}
+      family11: {members: [adult11, partner11, child11], state_code: {2026: DC}}
+      family12: {members: [grandparent12, parent12, spouse12, child12], state_code: {2026: DC}}
+  output:
+    dc_power: [0, 0, 629, 0, 0, 629, 803, 629, 0, 0, 0, 803, 0]

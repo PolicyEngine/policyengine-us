@@ -1,0 +1,114 @@
+# D.C. Code § 4-205.72(d)(3) leaves out a person who receives unemployment pay. An entry
+# for all twelve months shows when it comes. A twelfth of the year counts otherwise.
+- name: Unemployment pay from January to June and TANF from July leave no POWER
+  # $1,200 - $504 = $696 of the spouse's pay is above the $629 for two people. From July
+  # the family gets TANF. A twelfth of the year, $600, would leave 6 x $533 = $3,198.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 32, person_id: 1, is_parent: true, is_incapable_of_self_care: true}
+      spouse: {age: 30, person_id: 2, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 7_200, monthly_unemployment_compensation: {2026-01: 1_200, 2026-02: 1_200, 2026-03: 1_200, 2026-04: 1_200, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, spouse, child], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    tax_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      family: {members: [parent, spouse, child], state_code: DC}
+  output:
+    dc_power_unemployment_received: {2026-06: [false, true, false], 2026-07: [false, false, false]}
+    dc_power_countable_income: {2026-06: 696, 2026-07: 0}
+    dc_power: {2026-06: 0, 2026-07: 0, 2026: 0}
+
+- name: Unemployment pay by month counts only for a person with all twelve months entered
+  # 1. The home above without TANF: nothing until June, then $803 for three people,
+  #    6 x $803 = $4,818. The last home is the same one.
+  # 2. Only the year's $7,200: $629 - ($600 - $504) = $533, and 12 x $533 = $6,396.
+  # 3. The same with six of the twelve months entered: $6,396.
+  # 4. $900 in every month: $629 - ($900 - $504) = $233, and 12 x $233 = $2,796.
+  # 5. $1,132.99 leaves $629 - $628.99 = $0.01 until June: 6 x $0.01 + $4,818 = $4,818.06.
+  # 6. $1,133 leaves $629 - $629 = $0 until June: $4,818.
+  # 7. $1,200 in April only: nothing in April and 11 x $803 = $8,833.
+  # 8. The home above with TANF from July: $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: 32, person_id: 1, is_parent: true, is_incapable_of_self_care: true}
+      spouse0: {age: 30, person_id: 2, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 7_200, monthly_unemployment_compensation: {2026-01: 1_200, 2026-02: 1_200, 2026-03: 1_200, 2026-04: 1_200, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child0: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      parent1: {age: 32, person_id: 4, is_parent: true, is_incapable_of_self_care: true}
+      spouse1: {age: 30, person_id: 5, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 7_200}
+      child1: {age: 8, person_id: 6, parent_1_id: 4, parent_2_id: 5, is_tax_unit_dependent: true}
+      parent2: {age: 32, person_id: 7, is_parent: true, is_incapable_of_self_care: true}
+      spouse2: {age: 30, person_id: 8, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 7_200, monthly_unemployment_compensation: {2026-01: 1_200, 2026-02: 1_200, 2026-03: 1_200, 2026-04: 1_200, 2026-05: 1_200, 2026-06: 1_200}}
+      child2: {age: 8, person_id: 9, parent_1_id: 7, parent_2_id: 8, is_tax_unit_dependent: true}
+      parent3: {age: 32, person_id: 10, is_parent: true, is_incapable_of_self_care: true}
+      spouse3: {age: 30, person_id: 11, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 10_800, monthly_unemployment_compensation: {2026-01: 900, 2026-02: 900, 2026-03: 900, 2026-04: 900, 2026-05: 900, 2026-06: 900, 2026-07: 900, 2026-08: 900, 2026-09: 900, 2026-10: 900, 2026-11: 900, 2026-12: 900}}
+      child3: {age: 8, person_id: 12, parent_1_id: 10, parent_2_id: 11, is_tax_unit_dependent: true}
+      parent4: {age: 32, person_id: 13, is_parent: true, is_incapable_of_self_care: true}
+      spouse4: {age: 30, person_id: 14, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 6_797.94, monthly_unemployment_compensation: {2026-01: 1_132.99, 2026-02: 1_132.99, 2026-03: 1_132.99, 2026-04: 1_132.99, 2026-05: 1_132.99, 2026-06: 1_132.99, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child4: {age: 8, person_id: 15, parent_1_id: 13, parent_2_id: 14, is_tax_unit_dependent: true}
+      parent5: {age: 32, person_id: 16, is_parent: true, is_incapable_of_self_care: true}
+      spouse5: {age: 30, person_id: 17, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 6_798, monthly_unemployment_compensation: {2026-01: 1_133, 2026-02: 1_133, 2026-03: 1_133, 2026-04: 1_133, 2026-05: 1_133, 2026-06: 1_133, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child5: {age: 8, person_id: 18, parent_1_id: 16, parent_2_id: 17, is_tax_unit_dependent: true}
+      parent6: {age: 32, person_id: 19, is_parent: true, is_incapable_of_self_care: true}
+      spouse6: {age: 30, person_id: 20, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 1_200, monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 1_200, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child6: {age: 8, person_id: 21, parent_1_id: 19, parent_2_id: 20, is_tax_unit_dependent: true}
+      parent7: {age: 32, person_id: 22, is_parent: true, is_incapable_of_self_care: true}
+      spouse7: {age: 30, person_id: 23, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 7_200, monthly_unemployment_compensation: {2026-01: 1_200, 2026-02: 1_200, 2026-03: 1_200, 2026-04: 1_200, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child7: {age: 8, person_id: 24, parent_1_id: 22, parent_2_id: 23, is_tax_unit_dependent: true}
+      parent8: {age: 32, person_id: 25, is_parent: true, is_incapable_of_self_care: true}
+      spouse8: {age: 30, person_id: 26, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 7_200, monthly_unemployment_compensation: {2026-01: 1_200, 2026-02: 1_200, 2026-03: 1_200, 2026-04: 1_200, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child8: {age: 8, person_id: 27, parent_1_id: 25, parent_2_id: 26, is_tax_unit_dependent: true}
+    spm_units:
+      family0: {members: [parent0, spouse0, child0]}
+      family1: {members: [parent1, spouse1, child1]}
+      family2: {members: [parent2, spouse2, child2]}
+      family3: {members: [parent3, spouse3, child3]}
+      family4: {members: [parent4, spouse4, child4]}
+      family5: {members: [parent5, spouse5, child5]}
+      family6: {members: [parent6, spouse6, child6]}
+      family7: {members: [parent7, spouse7, child7], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      family8: {members: [parent8, spouse8, child8]}
+    tax_units:
+      family0: {members: [parent0, spouse0, child0]}
+      family1: {members: [parent1, spouse1, child1]}
+      family2: {members: [parent2, spouse2, child2]}
+      family3: {members: [parent3, spouse3, child3]}
+      family4: {members: [parent4, spouse4, child4]}
+      family5: {members: [parent5, spouse5, child5]}
+      family6: {members: [parent6, spouse6, child6]}
+      family7: {members: [parent7, spouse7, child7]}
+      family8: {members: [parent8, spouse8, child8]}
+    households:
+      family0: {members: [parent0, spouse0, child0], state_code: DC}
+      family1: {members: [parent1, spouse1, child1], state_code: DC}
+      family2: {members: [parent2, spouse2, child2], state_code: DC}
+      family3: {members: [parent3, spouse3, child3], state_code: DC}
+      family4: {members: [parent4, spouse4, child4], state_code: DC}
+      family5: {members: [parent5, spouse5, child5], state_code: DC}
+      family6: {members: [parent6, spouse6, child6], state_code: DC}
+      family7: {members: [parent7, spouse7, child7], state_code: DC}
+      family8: {members: [parent8, spouse8, child8], state_code: DC}
+  output:
+    dc_power: {2026-01: [0, 533, 533, 233, 0.01, 0, 803, 0, 0], 2026-07: [803, 533, 533, 233, 803, 803, 803, 0, 803], 2026: [4_818, 6_396, 6_396, 2_796, 4_818.06, 4_818, 8_833, 0, 4_818]}
+
+- name: Default values entered for everybody at home change nothing
+  # As without the entries: 12 x ($629 - ($600 - $504)) = $6,396.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, person_id: 1, is_parent: true, is_incapable_of_self_care: true, monthly_unemployment_compensation: {2026: -1}, dc_power_is_assistance_unit_head: -1}
+      spouse: {age: 30, person_id: 2, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 7_200, monthly_unemployment_compensation: {2026: -1}, dc_power_is_assistance_unit_head: -1}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true, monthly_unemployment_compensation: {2026: -1}, dc_power_is_assistance_unit_head: -1}
+    spm_units:
+      family: {members: [parent, spouse, child]}
+    tax_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      family: {members: [parent, spouse, child], state_code: DC}
+  output:
+    dc_power: {2026: 6_396}

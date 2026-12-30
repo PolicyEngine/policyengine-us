@@ -152,3 +152,31 @@
     dc_tanf: [0, 0]
     dc_power_countable_income: [300, 480]
     dc_power: [449, 269]
+
+- name: Half-siblings whose fathers get unemployment pay and SSI
+  # Both fathers are out of the unit: $803 for the mother and two children. The first
+  # father's $1,200 / 12 = $100 is below $504. The second deems $7,488 / 12 - $504 = $120.
+  # The mother's $4,080 / 12 - $160 = $180 counts in full: $803 - $180 - $120 = $503.
+  # The state plan takes two thirds of it off: $803 - $60 - $120 = $623. The model leaves
+  # that out in POWER if somebody is out of the unit for unemployment pay.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, person_id: {2026: 1}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 4_080}, ssi: 0}
+      father_a: {age: {2026: 33}, person_id: {2026: 2}, unemployment_compensation: {2026: 1_200}, ssi: 0}
+      father_b: {age: {2026: 34}, person_id: {2026: 3}, pension_income: {2026: 7_488}, receives_ssi: true, ssi: 0}
+      child_a: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+      child_b: {age: {2026: 6}, person_id: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 3}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+    spm_units:
+      family: {members: [mother, father_a, father_b, child_a, child_b]}
+    tax_units:
+      family: {members: [mother, child_a, child_b]}
+      other: {members: [father_a]}
+      third: {members: [father_b]}
+    households:
+      family: {members: [mother, father_a, father_b, child_a, child_b], state_code: {2026: DC}}
+  output:
+    dc_power_assistance_unit_size: 3
+    dc_power_countable_income: 300
+    dc_power: 503

@@ -1,4 +1,18 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    entered_pay,
+)
+
+
+def unemployment_pay(person, period):
+    """The month's own pay for a person with an entry for all twelve months.
+
+    For everybody else a twelfth of the year's pay counts, as in TANF.
+    """
+    name = "monthly_unemployment_compensation"
+    entered = entered_pay(person, period.this_year, name)
+    average = person("total_unemployment_compensation", period)
+    return where(entered, person(name, period), average)
 
 
 class dc_power_unemployment_received(Variable):
@@ -10,5 +24,4 @@ class dc_power_unemployment_received(Variable):
     defined_for = StateCode.DC
 
     def formula(person, period, parameters):
-        # A twelfth of the year's pay counts in every month, as in TANF.
-        return person("total_unemployment_compensation", period) > 0
+        return unemployment_pay(person, period) > 0

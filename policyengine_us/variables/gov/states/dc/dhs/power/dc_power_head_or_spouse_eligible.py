@@ -2,10 +2,17 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_receives_ssi,
 )
+from policyengine_us.variables.gov.states.dc.dhs.tanf.eligibility.dc_tanf_is_deemed_parent import (
+    with_spouse,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    is_parent_of_child_in_spm_unit,
+    linked_child_count,
+)
 
 
 def power_routes(person, period, parameters):
-    """Who is a young parent, and who qualifies by incapacity at home or by age."""
+    """Who is a young parent, who qualifies by incapacity at home, and who by age."""
     p = parameters(period).gov.states.dc.dhs.power.age_threshold
     spm_unit = person.spm_unit
     is_parent = person("is_parent", period)
@@ -20,7 +27,27 @@ def power_routes(person, period, parameters):
     has_minor_child = spm_unit.any(person("dc_pap_eligible_child", period))
     parent_with_incapacitated = is_parent & has_minor_child & has_incapable_of_self_care
     young_parent = (is_pregnant | is_parent) & (age < p.younger)
-    return young_parent, parent_with_incapacitated | (age >= p.older)
+    return young_parent, parent_with_incapacitated, age >= p.older
+
+
+def parent_or_caretaker(person, period):
+    """A parent, their spouse, or an adult in a home without the child's parent.
+
+    Another relative isn't in the unit while a parent lives in the home
+    (4-205.15(d)), so can't head it as a caretaker.
+    """
+    year = period.this_year
+    home = person.spm_unit
+    child = person("dc_pap_eligible_child", period)
+    parent = ~child & is_parent_of_child_in_spm_unit(person, year, child)
+    # A count of own children can be of the child's parent. So beside a couple who
+    # claims the child, only the child's parent ids make a third adult a parent.
+    filer = person("is_tax_unit_head_or_spouse", year)
+    claims = filer & person.tax_unit.any(child)
+    couple = claims & (person.tax_unit.sum(filer) == 2)
+    linked = linked_child_count(person, year, child) > 0
+    relative = home.any(couple) & ~claims & ~linked
+    return ~relative & (with_spouse(person, period, parent) | ~home.any(parent))
 
 
 class dc_power_head_or_spouse_eligible(Variable):
@@ -34,12 +61,14 @@ class dc_power_head_or_spouse_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        young_parent, other_route = power_routes(person, period, parameters)
+        young_parent, incapacity, older = power_routes(person, period, parameters)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        return head_or_spouse & (young_parent | other_route)
+        return head_or_spouse & (young_parent | incapacity | older)
 
     def formula_2016_10_01(person, period, parameters):
-        young_parent, other_route = power_routes(person, period, parameters)
+        young_parent, incapacity, older = power_routes(person, period, parameters)
+        # 4-205.72a(a)(5) names a parent or caretaker.
+        other_route = incapacity | (older & parent_or_caretaker(person, period))
         # Pregnant or parenting teen who heads the assistance unit (4-205.72a(a)(3)).
         # Preserve the tax head or spouse route when the administrative
         # record is incomplete. A reported denial overrides that fallback.
@@ -49,17 +78,14 @@ class dc_power_head_or_spouse_eligible(Variable):
         exemption = person("dc_power_teen_home_living_exempt", period)
         plan = person("dc_power_teen_meets_work_plan", period)
         teen_parent = young_parent & (
-            (
-                head_or_spouse
-                & (head != 0)
-                & (school != 0)
-                & (exemption != 0)
-                & (plan != 0)
-            )
+            (head_or_spouse & (school != 0) & (exemption != 0) & (plan != 0))
             | ((head == 1) & (school == 1) & (exemption == 1) & (plan == 1))
         )
 
-        # The other modeled routes use the tax-unit head or spouse.
-        return (teen_parent | (head_or_spouse & other_route)) & ~dc_tanf_receives_ssi(
-            person, period
+        # The other modeled routes use the tax-unit head or spouse. Every route
+        # is for the head of the unit, so an entered 0 rules each of them out.
+        return (
+            (teen_parent | (head_or_spouse & other_route))
+            & (head != 0)
+            & ~dc_tanf_receives_ssi(person, period)
         )

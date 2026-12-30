@@ -25,14 +25,15 @@ class dc_tanf_deemed_parent_income(Variable):
         )
 
 
-def deemed_parent_income(person, period, parameters):
+def deemed_parent_income(person, period, parameters, change=0):
+    """change is what the month's unearned income adds to the average TANF counts."""
     p = parameters(period).gov.states.dc.dhs.tanf
     earnings = max_(
         person("dc_tanf_gross_earned_income", period)
         - p.income.deductions.deemed_parent_earnings,
         0,
     )
-    unearned = person("dc_tanf_gross_unearned_income", period)
+    unearned = person("dc_tanf_gross_unearned_income", period) + change
     # TANF already includes support for the children in the unit calculation.
     support = person("child_support_received", period)
     size = 1 + _outside_dependents(person, period)
