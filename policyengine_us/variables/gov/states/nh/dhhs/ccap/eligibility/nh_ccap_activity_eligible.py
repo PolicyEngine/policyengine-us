@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
+    medicaid_step_parent_index,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_enrollment_status import (
     NHCCAPEnrollmentStatus,
 )
@@ -41,6 +44,12 @@ def activity_parents(spm_unit, period):
     first, second = co_resident_parent_indices(person, year)
     parents = linked_child_count(person, year, care) > 0
     n_parents = (first >= 0).astype(int) + (second >= 0)
+    # He-C 6910.03(al) counts a resident stepparent even when the
+    # child names an absent natural parent in the other slot.
+    step = medicaid_step_parent_index(person, year)
+    has_step = care & (step >= 0)
+    parents[step[has_step]] = True
+    n_parents += has_step
     one = person("parent_1_id", year)
     two = person("parent_2_id", year)
     open_slot = (one == 0) | (two == 0) | (one == two)
@@ -51,6 +60,7 @@ def activity_parents(spm_unit, period):
     outside = ((first >= 0) & (units[first] != units)) | (
         (second >= 0) & (units[second] != units)
     )
+    outside |= has_step & (units[step] != units)
     settled = (
         reliable_ids(person, year)
         & (n_parents > 0)

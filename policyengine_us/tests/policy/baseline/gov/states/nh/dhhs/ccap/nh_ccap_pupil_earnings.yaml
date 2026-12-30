@@ -947,3 +947,190 @@
   output:
     # $27,320 x 1.38 = $37,701.60. $37,701.6005 x .07 / 51.96 = $50.79.
     nh_ccap_cost_share: [5, 50.79]
+
+# He-C 6910.03(al) and 6910.07(i), (q). The resident stepparent
+# counts even when both natural parents are named and one lives away.
+- name: An idle resident stepparent fails the activity test in 2026
+  period: 2026
+  input: &step_home
+    people:
+      mother: &mother40 {age: 35, person_id: 1, employment_income: 40000, weekly_hours_worked_before_lsr: 40}
+      child: &absent_father {<<: *care14560, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      partner: &idle34 {age: 34, person_id: 3, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+    marital_units:
+      couple: {members: [mother, partner]}
+      minor: {members: [child]}
+    tax_units: &joint_step
+      family: {members: [mother, child, partner]}
+    spm_units: *joint_step
+    households:
+      home: {members: [mother, child, partner], state_code: NH}
+  output:
+    nh_ccap: 0
+
+- name: An idle resident stepparent fails the activity test in 2024
+  period: 2024
+  input: *step_home
+  output:
+    nh_ccap: 0
+
+- name: An idle resident stepparent fails the activity test in 2025
+  period: 2025
+  input: *step_home
+  output:
+    nh_ccap: 0
+
+- name: A resident stepparent working 12 hours limits care to part time
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *step_home
+    people:
+      mother: *mother40
+      child: *absent_father
+      partner: &short_week {<<: *idle34, employment_income: 8000, weekly_hours_worked_before_lsr: 12}
+  output:
+    # Form 2533. $108.39 x 52 - $48,000 x 7% x 52 / 51.96.
+    nh_ccap: 2273.69
+
+- name: A resident stepparent working 40 hours allows full-time care
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *step_home
+    people:
+      mother: *mother40
+      child: *absent_father
+      partner: &full_week {<<: *short_week, weekly_hours_worked_before_lsr: 40}
+  output:
+    # $14,560 - $48,000 x 7% x 52 / 51.96.
+    nh_ccap: 11197.41
+
+- name: An unmarried partner on a separate return need not work
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *step_home
+    marital_units:
+      mother: {members: [mother]}
+      minor: {members: [child]}
+      partner: {members: [partner]}
+    tax_units:
+      parent: {members: [mother, child]}
+      partner: {members: [partner]}
+  output:
+    # $14,560 - $40,000 x 7% x 52 / 51.96.
+    nh_ccap: 11757.84
+
+- name: A stepparent also named by a second child in care must work
+  period: 2026
+  input:
+    people:
+      mother: *mother40
+      child: *absent_father
+      partner: *idle34
+      sibling: {<<: *absent_father, person_id: 4, parent_2_id: 3}
+    marital_units:
+      couple: {members: [mother, partner]}
+      minor: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units: &step_four
+      family: {members: [mother, child, partner, sibling]}
+    spm_units: *step_four
+    households:
+      home: {members: [mother, child, partner, sibling], state_code: NH}
+  output:
+    nh_ccap: 0
+
+- name: Without parent IDs an idle spouse still fails activity
+  period: 2026
+  input:
+    <<: *step_home
+    people:
+      mother: *mother40
+      child: &no_parent_ids {<<: *care14560, person_id: 2}
+      partner: *idle34
+  output:
+    nh_ccap: 0
+
+- name: Without parent IDs two full-time workers still receive full-time care
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *step_home
+    people:
+      mother: *mother40
+      child: *no_parent_ids
+      partner: *full_week
+  output:
+    nh_ccap: 11197.41
+
+- name: A cohabiting spouse on a separate return must meet activity
+  period: 2026
+  input:
+    <<: *step_home
+    tax_units:
+      parent: {members: [mother, child]}
+      spouse: {members: [partner], cohabitating_spouses: true}
+  output:
+    nh_ccap: 0
+
+- name: An idle spouse affects only the married family listed first
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: *mother40
+      child: *absent_father
+      partner: *idle34
+      other_mother: &other_mother {<<: *mother40, person_id: 11}
+      other_child: &other_child {<<: *absent_father, person_id: 12, parent_1_id: 11, parent_2_id: 199}
+      other_partner: &other_partner {<<: *idle34, person_id: 13}
+    marital_units:
+      couple: &married {members: [mother, partner]}
+      minor: &minor {members: [child]}
+      single: &single {members: [other_mother]}
+      other_minor: &other_minor {members: [other_child]}
+      partner: &single_partner {members: [other_partner]}
+    tax_units:
+      joint: &joint_family {members: [mother, child, partner]}
+      single: &single_family {members: [other_mother, other_child]}
+      partner: *single_partner
+    spm_units:
+      married: *joint_family
+      unmarried: &unmarried_family {members: [other_mother, other_child, other_partner]}
+    households:
+      married: &married_home {<<: *joint_family, state_code: NH}
+      unmarried: &unmarried_home {<<: *unmarried_family, state_code: NH}
+  output:
+    nh_ccap: [0, 11757.84]
+
+- name: An idle spouse affects only the married family listed last
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      other_mother: *other_mother
+      other_child: *other_child
+      other_partner: *other_partner
+      mother: *mother40
+      child: *absent_father
+      partner: *idle34
+    marital_units:
+      single: *single
+      other_minor: *other_minor
+      partner: *single_partner
+      couple: *married
+      minor: *minor
+    tax_units:
+      single: *single_family
+      partner: *single_partner
+      joint: *joint_family
+    spm_units:
+      unmarried: *unmarried_family
+      married: *joint_family
+    households:
+      unmarried: *unmarried_home
+      married: *married_home
+  output:
+    nh_ccap: [11757.84, 0]
