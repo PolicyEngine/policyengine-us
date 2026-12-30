@@ -14,11 +14,12 @@ class is_separated_under_decree(Variable):
     informal separation, so is_separated alone keeps the married reading
     for the EITC and Income-Contingent Repayment. Only the EITC marital test
     (IRC 32(d)), New Jersey's separate-filer rule, Wisconsin's unemployment
-    compensation subtraction, the Income-Contingent Repayment table for a
-    borrower claimed as a dependent, and SSI's test of whether a spouse in
-    the armed forces who lived apart all year counts as living at home read
-    this input. The federal EITC test reads it only from 2021. Filing status
-    and other rules do not read it yet.
+    compensation subtraction, Idaho TAFI's test of whether a child ever
+    married, the Income-Contingent Repayment table for a borrower claimed as
+    a dependent, and SSI's test of whether a spouse in the armed forces who
+    lived apart all year counts as living at home read this input. The
+    federal EITC test reads it only from 2021. Filing status and other rules
+    do not read it yet.
     """
     definition_period = YEAR
     default_value = False
