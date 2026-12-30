@@ -1,0 +1,217 @@
+# 1 TAC § 372.408(a)(1) and Texas Works Handbook A-1341, A-1425.3.
+- name: February's payment lets the family use only Part B in March.
+  period: 2026
+  input: &home
+    people:
+      parent: &rising
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        tx_tanf_gross_earned_income: &wages
+          2026-01: 121
+          2026-02: 121
+          2026-03: 500
+          2026-04: 500
+          2026-05: 280
+          2026-06: 280
+          2026-07: 280
+          2026-08: 280
+          2026-09: 280
+          2026-10: 280
+          2026-11: 280
+          2026-12: 280
+      child: &child {age: 5}
+    spm_units: {unit: {members: &pair [parent, child]}}
+    tax_units: {unit: {members: *pair}}
+    households: {unit: {members: *pair, state_code: TX}}
+  output:
+    # Floor 10% of (121 - 120) and (500 - 120) to 0 and 38.
+    # From May count 280 - 120 = 160. 2×331 + 2×293 + 5×171 + 3×176.
+    tx_regular_tanf: &paid
+      2026: 2631
+      2026-01: 331
+      2026-02: 331
+      2026-03: 293
+      2026-04: 293
+      2026-05: 171
+      2026-06: 171
+      2026-07: 171
+      2026-08: 171
+      2026-09: 171
+      2026-10: 176
+      2026-11: 176
+      2026-12: 176
+    tx_tanf: 2631
+
+- name: Full-year enrollment already gives the family the recipient test.
+  period: 2026
+  input:
+    <<: *home
+    spm_units: {unit: {members: *pair, is_tanf_enrolled: true}}
+  output:
+    # Same four deductions and 2×331 + 2×293 + 5×171 + 3×176.
+    tx_regular_tanf: *paid
+
+- name: Without an earlier payment the family must pass Part A through April.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &late
+        <<: *rising
+        tx_tanf_gross_earned_income: {<<: *wages, 2026-01: 500, 2026-02: 500}
+      child: *child
+  output:
+    # 380 × 2/3 > 163. From May count 160 × 10% for four months.
+    # 4×315 + 171 + 3×176.
+    tx_regular_tanf:
+      2026: 1959
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 315
+      2026-08: 315
+      2026-09: 171
+      2026-10: 176
+
+- name: June is the fourth month after February and July follows a paid June.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *rising
+        tx_tanf_gross_earned_income: &gap
+          2026-01: 121
+          2026-02: 121
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+          2026-06: 500
+          2026-07: 500
+          2026-08: 500
+          2026-09: 500
+          2026-10: 500
+          2026-11: 500
+          2026-12: 500
+      child: *child
+  output:
+    # 1,880 - 1,400 = 480 > 163. June and July count 38, August counts
+    # 380 > 163. 2×331 + 2×(331 - 38).
+    tx_regular_tanf:
+      2026: 1248
+      2026-01: 331
+      2026-02: 331
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 293
+      2026-07: 293
+      2026-08: 0
+
+- name: July is the fifth month after February when June also fails Part B.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *rising
+        tx_tanf_gross_earned_income: {<<: *gap, 2026-06: 2000}
+      child: *child
+  output:
+    # 480 > 163 through June, then 380 × 2/3 > 163 in Part A. Only 2×331.
+    tx_regular_tanf:
+      2026: 662
+      2026-01: 331
+      2026-02: 331
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+
+- name: Excess resources prevent payment throughout the year.
+  period: 2026
+  input:
+    <<: *home
+    spm_units: {unit: {members: *pair, spm_unit_cash_assets: 1_500}}
+  output:
+    # $1,500 exceeds the resource limit in all twelve months. 12×0.
+    tx_regular_tanf: {2026: 0, 2026-01: 0, 2026-03: 0, 2026-05: 0, 2026-10: 0}
+
+- name: Annual wages of $3,000 pass the applicant test every month.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 3_000}
+      child: *child
+  output:
+    # 3,000/12 - 120 = 130. Count 13 through April. 4×318 + 5×201 + 3×206.
+    tx_regular_tanf: {2026: 2895, 2026-01: 318, 2026-04: 318, 2026-05: 201, 2026-10: 206}
+
+- name: Annual wages of $6,000 fail the applicant test every month.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 6_000}
+      child: *child
+  output:
+    # (6,000/12 - 120) × 2/3 > 163. No first payment, so 12×0.
+    tx_regular_tanf: {2026: 0, 2026-01: 0, 2026-04: 0, 2026-05: 0, 2026-10: 0}
+
+- name: Each family has its own payment history.
+  period: 2026
+  input:
+    people:
+      p1: *rising
+      c1: *child
+      p2: *late
+      c2: *child
+      p3: &steady
+        <<: *rising
+        tx_tanf_gross_earned_income:
+          2026-01: 250
+          2026-02: 250
+          2026-03: 250
+          2026-04: 250
+          2026-05: 250
+          2026-06: 250
+          2026-07: 250
+          2026-08: 250
+          2026-09: 250
+          2026-10: 250
+          2026-11: 250
+          2026-12: 250
+      c3: *child
+    spm_units:
+      one: &one {members: &m1 [p1, c1]}
+      two: &two {members: &m2 [p2, c2]}
+      three: &three {members: &m3 [p3, c3]}
+    tax_units: {one: *one, two: *two, three: *three}
+    households:
+      one: &h1 {members: *m1, state_code: TX}
+      two: &h2 {members: *m2, state_code: TX}
+      three: &h3 {members: *m3, state_code: TX}
+  output:
+    # 2×331 + 2×293 + 5×171 + 3×176, 4×315 + 171 + 3×176, 4×318 + 5×201 + 3×206.
+    tx_regular_tanf:
+      2026: [2631, 1959, 2895]
+      2026-03: [293, 0, 318]
+      2026-05: [171, 315, 201]
+
+- name: Reversing the families preserves their payment histories.
+  period: 2026
+  input:
+    people: {p3: *steady, c3: *child, p2: *late, c2: *child, p1: *rising, c1: *child}
+    spm_units: {three: *three, two: *two, one: *one}
+    tax_units: {three: *three, two: *two, one: *one}
+    households: {three: *h3, two: *h2, one: *h1}
+  output:
+    # 4×318 + 5×201 + 3×206, 4×315 + 171 + 3×176, 2×331 + 2×293 + 5×171 + 3×176.
+    tx_regular_tanf:
+      2026: [2895, 1959, 2631]
+      2026-03: [318, 0, 293]
+      2026-05: [201, 315, 171]

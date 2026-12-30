@@ -6,6 +6,8 @@ from policyengine_us.variables.gov.states.tx.tanf.eligibility.tx_tanf_recognizab
     unearned_annual_cents,
 )
 
+RECIPIENT_MONTHS = 4
+
 
 def printed_limit(spm_unit, month, parameters):
     """The recognizable needs amount of C-111, a quarter of budgetary needs
@@ -69,11 +71,22 @@ class tx_tanf_four_month_grant(Variable):
         # One loop from January to this month. A formula that asks itself
         # about the month before can go too deep for the engine.
         used = np.zeros(spm_unit.members.count)
+        last_paid = np.full(spm_unit.count, -np.inf)
         months = period.this_year.get_subperiods(MONTH)
-        for month in months[: period.start.month]:
+        for number, month in enumerate(months[: period.start.month]):
             deducts, income = part_b(spm_unit, month, parameters, used)
             limit = printed_limit(spm_unit, month, parameters)
-            paid = spm_unit("tx_tanf_eligible", month) & (income <= limit)
+            # § 372.408(a)(1): the applicant's tests are for families without
+            # TANF "during the four months before". The loop knows the months
+            # that it has paid itself.
+            recipient = number - last_paid <= RECIPIENT_MONTHS
+            eligible = spm_unit("tx_tanf_eligible", month) | (
+                recipient
+                & spm_unit("tx_tanf_has_qualifying_child", month)
+                & spm_unit("tx_tanf_resources_eligible", month)
+            )
+            paid = eligible & (income <= limit)
+            last_paid = where(paid, number, last_paid)
             used = used + (deducts & spm_unit.project(paid))
         # The last turn of the loop was this month.
         grant = spm_unit("tx_tanf_payment_standard", period) - np.floor(income)

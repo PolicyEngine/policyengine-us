@@ -11,7 +11,7 @@ class tx_regular_tanf(Variable):
         "https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits",
         "https://www.hhs.texas.gov/handbooks/texas-works-handbook/c-110-tanf",
     )
-    defined_for = "tx_tanf_eligible"
+    defined_for = StateCode.TX
 
     def formula(spm_unit, period, parameters):
         payment_standard = spm_unit("tx_tanf_payment_standard", period)
@@ -25,9 +25,10 @@ class tx_regular_tanf(Variable):
         # Apply minimum grant rule
         grant = max_(capped_benefit, p.minimum_grant)
 
-        # Without reported months, A-1425.3's four months start in January.
+        # Without reported months, A-1425.3's four months start in January, and
+        # tx_tanf_four_month_grant makes its own tests.
         return where(
             spm_unit("tx_tanf_four_month_deduction_applies", period),
             spm_unit("tx_tanf_four_month_grant", period),
-            grant,
+            where(spm_unit("tx_tanf_eligible", period), grant, 0),
         )
