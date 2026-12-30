@@ -193,7 +193,7 @@
     is_209b_ssi_recipient_for_medicaid: false
     is_ssi_recipient_for_medicaid: true
 
-- name: Case 17, a prior Medicaid report applies only to its own section 1619 period and person.
+- name: Case 17, one prior Medicaid report covers the same worker in the next month of section 1619(b) status.
   period: 2026
   input:
     people:
@@ -202,18 +202,17 @@
         is_disabled: true
         employment_income: 30_000
         medicaid_ltss_has_section_1619b_ssi_status:
-          2025-02: true
-          2026-03: true
-        was_medicaid_eligible_before_section_1619:
-          2025-02: true
+          2025-12: true
+          2026-01: true
       person2:
         age: 41
         is_disabled: true
         employment_income: 30_000
         medicaid_ltss_has_section_1619b_ssi_status:
-          2026-03: true
+          2025-12: true
+          2026-01: true
         was_medicaid_eligible_before_section_1619:
-          2026-03: true
+          2025-12: true
     marital_units:
       first: {members: [person1]}
       second: {members: [person2]}
@@ -221,8 +220,8 @@
       household: {members: [person1, person2], state_code: CT}
   output:
     was_medicaid_eligible_before_section_1619:
-      2026-02: [false, false]
-      2026-03: [false, true]
+      2025-12: [false, true]
+      2026-01: [false, true]
     is_ssi_recipient_for_medicaid: [false, true]
 
 - name: Case 18, reaching age 65 does not end a continuing disabled worker's section 1619(a) protection.
@@ -267,7 +266,7 @@
     ssi_engaged_in_sga: false
     is_ssi_recipient_for_medicaid: false
 
-- name: Case 21, a January payment cannot support continuation reported only for a month without SSI.
+- name: Case 21, a November SSI payment cannot establish Medicaid continuation when prior eligibility is first reported in December.
   period: 2026
   input:
     state_code: CT
@@ -277,9 +276,9 @@
     ssi_section_1619a_continuing_recipient: true
     is_209b_ssi_recipient_income_eligible_for_medicaid: false
     ssi:
-      2026-01: 136.50
-      2026-02: 0
+      2026-11: 136.50
+      2026-12: 0
     was_medicaid_eligible_before_section_1619:
-      2026-02: true
+      2026-12: true
   output:
     is_ssi_recipient_for_medicaid: false

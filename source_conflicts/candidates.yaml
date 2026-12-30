@@ -44524,7 +44524,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12529
   state: open
-  note: The input reports eligibility for the reference month of the most recent continuous period. Cases 13, 14 and 17 in is_ssi_recipient_for_medicaid.yaml distinguish prior eligibility from a missing or expired report.
+  note: Cases 13 and 14 in is_ssi_recipient_for_medicaid.yaml compare workers with and without prior Medicaid eligibility. Case 17 shows that a single report carries forward for the same worker while section 1619(b) status continues.
 - id: us:medicaid-section-1619a-sga-equality
   program: medicaid
   years:
