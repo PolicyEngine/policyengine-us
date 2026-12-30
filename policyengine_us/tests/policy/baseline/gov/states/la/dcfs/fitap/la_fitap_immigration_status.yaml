@@ -1,0 +1,303 @@
+# LAC 67:III.1223(A), 1229(G) and manual C-120/C-122-FITAP.
+- name: Undocumented parent and citizen child
+  period: 2026
+  input: &pair
+    people:
+      parent: &parent {person_id: 1, age: 30, immigration_status: UNDOCUMENTED}
+      child: &child {person_id: 2, age: 5}
+    tax_units:
+      family: {members: [parent, child]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: LA}
+  output:
+    la_fitap: 2928 # 12 x 244 for the child alone.
+    la_fitap_flat_grant: {"2026-01": 244} # One recipient.
+
+- name: Permanent resident parent
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *parent, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      child: *child
+  output: {la_fitap: 4512} # 12 x 376 for two.
+
+- name: Status omitted for both
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: &citizen {person_id: 1, age: 30}
+      child: *child
+  output: {la_fitap: 4512} # 12 x 376 for two default citizens.
+
+- name: Neither person has qualifying status
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: {<<: *child, immigration_status: UNDOCUMENTED}
+  output: {la_fitap: 0} # No eligible recipient.
+
+- name: Undocumented parent's wages count
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: &worker {<<: *parent, employment_income_before_lsr: 14_400}
+      child: *child
+  output: {la_fitap: 768} # 12 x (244 - (1200 - 120 - 900)).
+
+- name: Parent's wages leave the minimum payment
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *parent, employment_income_before_lsr: 15_048}
+      child: *child
+  output: {la_fitap: 120} # 12 x (244 - (1254 - 1020)) = 12 x 10.
+
+- name: Parent's wages leave one dollar below minimum
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *parent, employment_income_before_lsr: 15_060}
+      child: *child
+  output: {la_fitap: 0} # 244 - (1255 - 1020) = 9 < 10.
+
+- name: One of two parents lacks status
+  period: 2026
+  input: &trio
+    people:
+      parent: &mother {<<: *citizen, age: 35}
+      child: *child
+      other: &other {person_id: 3, age: 33, immigration_status: UNDOCUMENTED}
+    tax_units:
+      family: {members: [parent, other, child]}
+    marital_units:
+      couple: {members: [parent, other]}
+      c: {members: [child]}
+    spm_units:
+      family: {members: [parent, child, other], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child, other], state_code: LA}
+  output: {la_fitap: 4512} # 12 x 376 for one parent and child.
+
+- name: Undocumented sibling
+  period: 2026
+  input: &siblings
+    <<: *trio
+    people: &children
+      parent: *mother
+      child: *child
+      other: &sibling {<<: *other, age: 12}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      o: {members: [other]}
+  output: {la_fitap: 4512} # 12 x 376 for two.
+
+- name: Support belongs to undocumented sibling
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *children
+      other: {<<: *sibling, child_support_received: 1_200}
+  output: {la_fitap: 4512} # 12 x 376, excluding 1200 / 12 in support.
+
+- name: Support belongs to citizen child
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *children
+      child: {<<: *child, child_support_received: 1_200}
+  output: {la_fitap: 3312} # 12 x (376 - 1200 / 12).
+
+- name: Working sibling aged 17
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *children
+      other: &teen {<<: *other, age: 17, employment_income_before_lsr: 14_400}
+  output: {la_fitap: 4512} # 12 x 376, excluding 1200 - 1020 in wages.
+
+- name: Working sibling aged 18 without school entry
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *children
+      other: {<<: *teen, age: 18}
+  output: {la_fitap: 4512} # 12 x 376, excluding 1200 - 1020 in wages.
+
+- name: Teen mother heads the return
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      # A minor is not inferred to head her own return.
+      parent: {<<: *worker, age: 17, is_tax_unit_head: true}
+      child: &baby {<<: *child, age: 1}
+  output: {la_fitap: 768} # 12 x (244 - (1200 - 1020)).
+
+- name: Teen mother identified by baby
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *worker, age: 17}
+      child: {<<: *baby, parent_1_id: 1}
+  output: {la_fitap: 768} # 12 x (244 - 180) including mother's wages.
+
+- name: Grandmother raising child with both parents elsewhere
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: &grandma {<<: *worker, age: 60}
+      child: &away {<<: *child, age: 8, parent_1_id: 98, parent_2_id: 99}
+  output: {la_fitap: 2928} # 12 x 244, excluding grandmother's wages.
+
+- name: Grandmother could be parent without IDs
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *grandma
+      child: &eight {<<: *child, age: 8}
+  output: {la_fitap: 768} # 12 x (244 - 180) for possible parent.
+
+- name: Grandmother could be parent with one absent ID
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *grandma
+      child: {<<: *eight, parent_1_id: 98}
+  output: {la_fitap: 768} # 12 x (244 - 180) for possible parent.
+
+- name: Separate filer could be father
+  period: 2026
+  input: &separate
+    <<: *siblings
+    people: &adults
+      parent: *mother
+      child: &ten {<<: *child, age: 10}
+      other: {<<: *teen, age: 38}
+    tax_units:
+      family: {members: [parent, child]}
+      filer: {members: [other]}
+  output: {la_fitap: 2352} # 12 x (376 - 180) for possible father.
+
+- name: Both IDs rule out separate filer
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *adults
+      child: {<<: *ten, parent_1_id: 1, parent_2_id: 99}
+  output: {la_fitap: 4512} # 12 x 376, excluding separate filer's wages.
+
+- name: Month before status exclusion
+  period: 2017
+  input: *pair
+  output:
+    la_fitap: {"2017-12": 188} # Earlier two-person grant.
+
+- name: First month of status exclusion
+  period: 2018
+  input: *pair
+  output:
+    la_fitap: {"2018-01": 122} # One-person grant before 2022.
+
+- name: Four independent families with different status and parent links
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: *child
+      c: &c {<<: *citizen, person_id: 3, employment_income_before_lsr: 14_400}
+      d: &d {<<: *child, person_id: 4}
+      e: &e {<<: *mother, person_id: 5}
+      f: &f {<<: *child, person_id: 6}
+      g: &g {<<: *teen, person_id: 7}
+      h: &h {<<: *grandma, person_id: 8}
+      i: &i {<<: *away, person_id: 9}
+    tax_units:
+      one: &ab {members: [a, b]}
+      two: &cd {members: [c, d]}
+      three: &efg {members: [e, f, g]}
+      four: &hi {members: [h, i]}
+    marital_units:
+      ma: &ma {members: [a]}
+      mb: &mb {members: [b]}
+      mc: &mc {members: [c]}
+      md: &md {members: [d]}
+      me: &me {members: [e]}
+      mf: &mf {members: [f]}
+      mg: &mg {members: [g]}
+      mh: &mh {members: [h]}
+      mi: &mi {members: [i]}
+    spm_units:
+      one: &one {<<: *ab, is_tanf_enrolled: true}
+      two: &two {<<: *cd, is_tanf_enrolled: true}
+      three: &three {<<: *efg, is_tanf_enrolled: true}
+      four: &four {<<: *hi, is_tanf_enrolled: true}
+    households:
+      one: &home1 {<<: *ab, state_code: LA}
+      two: &home2 {<<: *cd, state_code: LA}
+      three: &home3 {<<: *efg, state_code: LA}
+      four: &home4 {<<: *hi, state_code: LA}
+  output:
+    la_fitap: [2928, 2352, 4512, 2928] # 12 x [244, 376 - 180, 376, 244].
+
+- name: Four independent families in reverse order
+  period: 2026
+  input:
+    people:
+      h: *h
+      i: *i
+      e: *e
+      f: *f
+      g: *g
+      c: *c
+      d: *d
+      a: *parent
+      b: *child
+    tax_units:
+      four: *hi
+      three: *efg
+      two: *cd
+      one: *ab
+    marital_units:
+      mh: *mh
+      mi: *mi
+      me: *me
+      mf: *mf
+      mg: *mg
+      mc: *mc
+      md: *md
+      ma: *ma
+      mb: *mb
+    spm_units:
+      four: *four
+      three: *three
+      two: *two
+      one: *one
+    households:
+      four: *home4
+      three: *home3
+      two: *home2
+      one: *home1
+  output:
+    la_fitap: [2928, 4512, 2352, 2928] # 12 x [244, 376, 376 - 180, 244].

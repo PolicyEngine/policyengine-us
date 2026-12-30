@@ -11,6 +11,7 @@ class la_fitap_flat_grant(Variable):
         "https://www.doa.la.gov/media/owxdvnsb/0002.pdf#page=174",
         # Printed pages 15 and 19–20.
         "https://www.doa.la.gov/media/oq1j3hys/67.docx",
+        "https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-67-SS-III-1223",
         "https://public.powerdms.com/LADCFS/documents/398424",
     )
     defined_for = StateCode.LA
@@ -21,6 +22,12 @@ class la_fitap_flat_grant(Variable):
         left_out = person("la_fitap_ssi_recipient_excluded", period) | person(
             "la_fitap_outside_filing_unit", period
         )
+        # Manual C-120-FITAP, in force since October 1, 2017. The model follows
+        # this page from January 2018, as la_fitap_outside_filing_unit does.
+        if period.start.year >= 2018:
+            left_out = left_out | ~person(
+                "is_citizen_or_legal_immigrant", period.this_year
+            )
         filing_unit_size = size - spm_unit.sum(left_out).astype(int)
         # The flat grant table starts at one member.
         grant = _flat_grant_for_size(max_(filing_unit_size, 1), period, parameters)
