@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories._ordinary_child import (
     ordinary_child_gap,
+    protected_child_groups,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.child_buy_in._child_award import (
     award_in_effect,
@@ -31,6 +32,7 @@ class medicaid_category_monthly(Variable):
         "https://www.law.cornell.edu/cfr/text/42/435.831",
         "https://www.law.cornell.edu/cfr/text/42/435.916",
         "https://www.law.cornell.edu/cfr/text/42/435.926",
+        "https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-410-200-0135",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-107",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-107",
         "https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100",
@@ -70,7 +72,20 @@ class medicaid_category_monthly(Variable):
         retained = active & ~person("takes_up_medicaid_buy_in", period)
         if retained.any():
             retained &= award_in_effect(person, period)
-        if not (gap | retained).any():
+        # OAR 410-200-0135(2)(e) forbids reducing existing coverage.
+        # A worker or spenddown determination in one month cannot displace
+        # protected child coverage. Explicit monthly decisions take priority.
+        protected = []
+        if (worker | needy).any():
+            continuing = (worker | needy) & person(
+                "or_medicaid_child_continuous_eligible", period
+            )
+            protected = list(
+                protected_child_groups(
+                    person, year, MedicaidCategory, covered, continuing
+                )
+            )
+        if not protected and not (gap | retained).any():
             return annual
         months = (
             person("medicaid_medically_needy_coverage_months", year)
@@ -91,9 +106,11 @@ class medicaid_category_monthly(Variable):
         if child_fallback.any():
             child_fallback &= person("medicaid_child_buy_in_active", period)
         return select(
-            [candidate & qualifies, child_fallback, gap]
+            [mask for mask, _ in protected]
+            + [candidate & qualifies, child_fallback, gap]
             + [annual == value for value in group],
-            [
+            [category for _, category in protected]
+            + [
                 MedicaidCategory.MEDICALLY_NEEDY,
                 MedicaidCategory.CHILD_DISABILITY_BUY_IN,
                 MedicaidCategory.NONE,

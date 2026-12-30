@@ -6,7 +6,7 @@ class or_medicaid_child_continuous_months(Variable):
     entity = Person
     definition_period = YEAR
     defined_for = StateCode.OR
-    label = "Months of protected Oregon ordinary child Medicaid eligibility"
+    label = "Months of protected Oregon child Medicaid eligibility"
     reference = (
         "https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-410-200-0135"
     )

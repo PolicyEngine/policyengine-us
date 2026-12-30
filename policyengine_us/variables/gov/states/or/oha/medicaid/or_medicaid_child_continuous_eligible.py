@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories._ordinary_child import (
+    prior_oregon_expansion_child,
+)
 
 
 class or_medicaid_child_continuous_eligible(Variable):
@@ -8,15 +11,18 @@ class or_medicaid_child_continuous_eligible(Variable):
     defined_for = StateCode.OR
     label = "Protected by Oregon continuous child Medicaid eligibility"
     documentation = (
-        "Applies to ordinary Medicaid children after a confirmed determination. "
+        "Applies to MAGI Medicaid and Medicaid expansion CHIP children after approval. "
         "Before the end of the sixth birthday month, an explicitly reported "
-        "prior Oregon ordinary child category and enrollment establish prior "
+        "prior Oregon child category and enrollment establish prior "
         "coverage absent a reported interruption. Older children need a "
         "certification date. Report monthly decisions for multiple changes."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-410-200-0135",
         "https://www.oregon.gov/oha/HSD/OHP/Pages/Continuous-Eligibility.aspx",
+        "https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-410-200-0410",
+        # Oregon Medicaid state plan, PDF page 11.
+        "https://www.medicaid.gov/medicaid/spa/downloads/OR-24-0006.pdf#page=11",
     )
 
     def formula_2026(person, period, parameters):
@@ -71,6 +77,7 @@ class or_medicaid_child_continuous_eligible(Variable):
                     | (previous == group.YOUNG_CHILD)
                     | (previous == group.OLDER_CHILD)
                 )
+                protected |= young & prior_oregon_expansion_child(person, year)
                 protected |= (
                     young
                     & ordinary

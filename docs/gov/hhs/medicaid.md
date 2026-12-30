@@ -263,6 +263,10 @@ Report a confirmed infant, young child or older child determination for its exac
 
 Report the first month after an early closure in `or_medicaid_child_termination_month` for death, leaving the state, voluntary termination or an agency finding of erroneous approval. Income changes do not end protection. Use monthly category decisions for multiple periods in one year, unresolved verifications, assumed newborn eligibility and changes to a different program.
 
+Oregon continues protection for a previously enrolled [Medicaid expansion CHIP child](https://www.medicaid.gov/medicaid/spa/downloads/OR-24-0006.pdf#page=11) on the same terms. Protected months take priority over a worker offer or spenddown. A reported monthly category records a different agency decision.
+
+For the annual ACA minimum essential coverage indicator, a covered child buy-in month counts even when the annual Medicaid category is medically needy. A confirmed [Iowa MKSN](https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=16) award can run concurrently with spenddown. A favorable screening alone in a spenddown month does not establish a separate award.
+
 ### Medicaid buy-ins for children with disabilities
 
 Starting in 2026, the model checks five [Family Opportunity Act](https://www.law.cornell.edu/uscode/text/42/1396a#cc) groups after existing Medicaid routes. A child needs an SSI disability finding but does not have to receive SSI, work or pass an SSI resource test. Enter the employer's share of an available family plan in `medicaid_child_buy_in_employer_share` and report enrollment in `medicaid_child_buy_in_insured`. Report these facts in each applicable month. A missing month assumes no employer offer or private coverage. An offer covering at least half of premiums requires participation.
