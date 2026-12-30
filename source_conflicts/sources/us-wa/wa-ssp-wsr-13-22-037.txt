@@ -1,0 +1,8 @@
+Source: https://lawfilesext.leg.wa.gov/law/wsr/2013/22/13-22-037.htm
+Extracted selected passages from official HTML using pandoc -f html -t plain --wrap=none, removing outer table padding.
+
+WAC 388-478-0055 How much do I get from my state supplemental payments (SSP)?
+(((2))) (3) The monthly SSP ((rates)) rate standards for eligible persons under WAC 388-474-0012 and individuals residing in an institution are:
+| Medical institution | Monthly SSP Rate |   |
+| Individual          | $27.28           |   |
+(4) We may adjust the SSP rate standards at the end of the calendar year to comply with WAC 388-478-0057.

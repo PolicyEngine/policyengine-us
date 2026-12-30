@@ -28561,6 +28561,56 @@ candidates:
     statute-first rule decides it. The department's $751 maximum fits only the $25-plus-57% formula that Secs. 52d
     and 52e also enact, and its trust fund report, submitted January 31, 2026, says the $60 rider "will be replaced
     by a $25 increase to all weekly benefit amounts in the new system".
+- id: us-wa:ssp-institutional-2018
+  program: ssp
+  years:
+    from: 2018
+    to: 2018
+    type: calendar
+  question: Did a Washington SSI recipient in a medical institution receive the $27.28 printed in the 2018 SSP rule or $28.43 under the funded personal needs allowance?
+  sources:
+  - kind: regulation
+    citation: WSR 13-22-037, WAC 388-478-0055(3) and (4), effective December 1, 2013
+    url: https://lawfilesext.leg.wa.gov/law/wsr/2013/22/13-22-037.htm
+  - kind: regulation
+    citation: WSR 18-24-032, amendment to WAC 388-478-0055(3), effective January 1, 2019
+    url: https://lawfilesext.leg.wa.gov/law/wsr/2018/24/18-24-032.htm
+  - kind: guidance
+    citation: Washington DSHS ESA Briefing Book SFY 2018, Program Descriptions, SSP item 5, PDF page 36
+    url: https://www.dshs.wa.gov/sites/default/files/2026-05/2018Program_Descriptions.pdf#page=36
+  - kind: statute
+    citation: Washington Laws of 2017 chapter 270, SB 5118 section 2
+    url: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/Senate/5118.SL.htm
+  - kind: statute
+    citation: Washington Laws of 2017, third special session, SSB 5883 section 207(10)
+    url: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/Senate/5883-S.SL.htm
+  - kind: guidance
+    citation: 2017 Legislative Budget Notes, Economic Services Administration item 2, PDF page 228
+    url: https://fiscal.wa.gov/lbns/2017LBN.pdf#page=228
+  - kind: regulation
+    citation: WSR 17-23-039, WAC 182-513-1105(5), (6) and (8), effective January 1, 2018
+    url: https://lawfilesext.leg.wa.gov/law/wsr/2017/23/17-23-039.htm
+  - kind: guidance
+    citation: Washington Apple Health Income and Resource Standards, January 2018, All other PNA Medical Institution
+    url: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20180101.pdf#page=1
+  - kind: guidance
+    citation: Washington DSHS fiscal note for SB 5118, State Supplemental Payment, PDF page 4
+    url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=47566#page=4
+  - kind: guidance
+    citation: Washington DSHS final fiscal note for SHB 2651, section II.C.2, PDF page 3
+    url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=3
+  readings:
+    statute: SB 5118 conditions the allowance adjustment on funding. The Legislature funded adjustments for institutional SSP clients. The Apple Health chart gives $58.43 and the DSHS fiscal note identifies $28.43 as the SSP after subtracting $30 in federal SSI.
+    other: The SSP rule in effect during 2018 gives $27.28. The 2019 amendment replaces that amount with $40. The 2018 ESA briefing book also prints $27.28.
+  example: A medical institution resident receiving $30 in federal SSI in January 2018 gets $57.28 in combined payments under the printed SSP table or $58.43 under the DSHS fiscal note.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/wa/dshs/ssp/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14163
+  state: unreviewed
+  note: The model retains the published $27.28 SSP pending review. The statute requires a funded personal needs allowance adjustment but does not specify a separate SSP dollar amount. DSHS expressly linked the two amounts in WAC 388-478-0055(5) from 2021.
 - id: us-wa:ssp-institutional-allowance
   program: ssp
   years:
@@ -28605,8 +28655,14 @@ candidates:
   - kind: guidance
     citation: Washington DSHS ESA Briefing Book SFY 2023, Program Descriptions, SSP items 2 and 5, PDF page 46
     url: https://www.dshs.wa.gov/sites/default/files/2026-05/2023Program_Descriptions.pdf#page=46
+  - kind: guidance
+    citation: Washington DSHS fiscal note for SB 5118, State Supplemental Payment, PDF page 4
+    url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=47566#page=4
+  - kind: guidance
+    citation: Washington DSHS final fiscal note for SHB 2651, section II.C.2, PDF page 3
+    url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=3
   readings:
-    statute: The Legislature funded personal needs allowance adjustments. WAC 388-478-0055(5) links the medical institution SSP to the funded allowance less federal SSI. DSHS explicitly instructs its eligibility system to use this calculation in July 2022.
+    statute: The Legislature funded personal needs allowance adjustments. WAC 388-478-0055(5) links the medical institution SSP to the funded allowance less federal SSI. DSHS fiscal notes for SB 5118 and SHB 2651 assign any funded allowance increase to the SSP share. In July 2022 DSHS explicitly instructs its eligibility system to apply that calculation.
     other: The table in WAC 388-478-0055(3) and the ESA program descriptions for state fiscal years 2021 through 2023 list $40. Subsection (5) permits an adjustment subject to funding.
   example: An SSI recipient receiving $30 in a medical institution in January 2022 gets $42.05 under the $72.05 allowance calculation or $40 under the table. In July 2022 the explicit DSHS calculation is $75.36 minus $30, or $45.36.
   pe_us:

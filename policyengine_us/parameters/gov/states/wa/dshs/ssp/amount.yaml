@@ -30,6 +30,10 @@ metadata:
       href: https://lawfilesext.leg.wa.gov/law/wsr/2008/16/08-16-067.htm
     - title: WSR 13-22-037 (eff. 2013-12-01)
       href: https://lawfilesext.leg.wa.gov/law/wsr/2013/22/13-22-037.htm
+    - title: Washington SB 5118 (2017) section 2, funded personal needs allowance adjustments
+      href: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/Senate/5118.SL.htm
+    - title: Washington DSHS fiscal note for SHB 2651, section II.C.2, 2018 allowance and state share
+      href: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=3
     - title: WSR 18-24-032 (eff. 2019-01-01)
       href: https://lawfilesext.leg.wa.gov/law/wsr/2018/24/18-24-032.htm
     - title: WSR 20-23-053 (eff. 2021-01-01)
@@ -93,6 +97,8 @@ MEDICAL_INSTITUTION:
   2006-08-28: 23.68
   2007-11-26: 25.45
   2008-09-01: 27.28
+  # Use the published SSP table through 2018. The DSHS fiscal note
+  # for SHB 2651 instead reports $28.43 for the 2018 state share.
   2019-01-01: 40
   2021-01-01: 41.12
   2022-01-01: 42.05
