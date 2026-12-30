@@ -1,0 +1,1 @@
+Florida cash aid again recognizes a high school student as a caretaker when a child count shows the student is a parent or when an 18-year-old student cares for a younger child. At the highest shelter tier with no income, each eligible family of two gets $2,892 for 2026 instead of $0.

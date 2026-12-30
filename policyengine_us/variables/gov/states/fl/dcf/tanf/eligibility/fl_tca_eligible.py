@@ -40,7 +40,24 @@ class fl_tca_eligible(Variable):
         named = np.zeros(members.count, dtype=bool)
         for parent in co_resident_parent_indices(members, period):
             named |= minor_child & (parent >= 0) & (unit[parent] == unit)
-        caretaker = ~minor_child | named | can_be_parent(members, period, minor_child)
+        # Somebody within the age limits can still be the one with whom another
+        # child lives: a parent whom a child count shows, or an adult caretaker
+        # relative of 18 or more (section 414.0252(11)) beside a younger child.
+        shown_parent = (members("own_children_in_household", period.this_year) > 0) & (
+            members.spm_unit.sum(minor_child) > minor_child
+        )
+        adult_age = parameters(
+            period
+        ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        of_age = members("age_in_month", period) >= adult_age
+        adult_relative = of_age & members.spm_unit.any(minor_child & ~of_age)
+        caretaker = (
+            ~minor_child
+            | named
+            | can_be_parent(members, period, minor_child)
+            | shown_parent
+            | adult_relative
+        )
         shares_unit = (people_in_unit(spm_unit, period) > 1) & spm_unit.any(caretaker)
         split = young_family_is_split(members, period, parameters)
         residence = young_family_is_split(members, period, parameters, residence=True)
