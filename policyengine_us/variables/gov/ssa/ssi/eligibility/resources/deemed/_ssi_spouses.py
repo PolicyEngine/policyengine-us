@@ -63,7 +63,10 @@ def _ssi_established_spouse_indices(person, period, first, second):
         )
         spouse = np.where(shown, member, spouse)
         candidates += shown
-    return np.where(candidates == 1, spouse, -1)
+    # POMS SI 01310.140 B.1.b and SI 00835.060 B.7 treat spouses
+    # without a residence as individuals for both deeming and payment.
+    housed = ~household("is_homeless", period)
+    return np.where(housed & (candidates == 1), spouse, -1)
 
 
 def _ssi_spouse_index(person, period):
@@ -258,6 +261,7 @@ def _ssi_established_marriage(person, period, *, co_resident=False):
             )
             if co_resident:
                 shown &= household[safe] == household
+                shown &= ~person.household("is_homeless", period)
             candidates += shown
         married |= candidates == 1
     return married

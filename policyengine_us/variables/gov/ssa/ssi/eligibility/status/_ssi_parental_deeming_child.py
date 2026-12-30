@@ -11,4 +11,7 @@ def _ssi_parental_deeming_child(person, period):
         person("is_child", year)
         & ~_ssi_is_married(person, year)
         & ~person("is_household_head", year)
+        # POMS SI 01310.140 B.1.b requires a shared residence.
+        # The annual flag excludes people receiving free shelter all month.
+        & ~person.household("is_homeless", year)
     )
