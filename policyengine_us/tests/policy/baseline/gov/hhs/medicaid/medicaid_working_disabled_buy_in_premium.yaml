@@ -229,3 +229,36 @@
         medicaid_coverage_months_if_enrolled: 7
         medicaid: 7_000
     medicaid_working_disabled_buy_in_premium: 94
+
+# Countable earnings are ($4,500 - $50 - $65) / 2 = $2,192.50 a month. The
+# premium is 5% of that, rounded down to $109.
+- name: A Mississippi worker with advance payments for January pays for the Buy-In months from February.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &advance_payment_worker
+    state_code: MS
+    age: 40
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    weekly_hours_worked: 40
+    hours_worked_last_week: 40
+    employment_income_before_lsr: 54_000
+    aca_advance_ptc_paid_on_eligible_estimate: true
+    takes_up_medicaid_buy_in: {2026-01: false, 2026-02: true}
+  output:
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: false
+    is_aca_marketplace_enrollee: true
+    medicaid_working_disabled_buy_in_premium_person: {2026-01: 0, 2026-02: 109}
+    # 11 x $109.
+    medicaid_working_disabled_buy_in_premium: 1_199
+
+- name: A Mississippi worker with advance payments who declined no month pays no Buy-In premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *advance_payment_worker
+    takes_up_medicaid_buy_in: true
+  output:
+    medicaid_enrolled: false
+    medicaid_working_disabled_buy_in_premium: 0
