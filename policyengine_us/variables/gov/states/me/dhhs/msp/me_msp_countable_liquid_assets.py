@@ -27,7 +27,9 @@ class me_msp_countable_liquid_assets(Variable):
     observation under the same period. Supply the same combined amount for
     both spouses and a value for every person in the simulation for each
     reported month. Omitted entries default to zero. An explicit annual SSI
-    resource total is treated as liquid savings when components are absent.
+    resource total is treated as liquid savings when components are absent. A
+    zero balance for the whole year does not replace that total unless the bank
+    account, stock and bond balances are all entered.
     """
     reference = (
         "https://legislature.maine.gov/statutes/22/title22sec3174-AA.html",

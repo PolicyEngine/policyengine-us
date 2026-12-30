@@ -1,1 +1,1 @@
-Corrected state Medicare Savings Program resource waivers, Maine’s historical monthly asset test and exclusions, and Indiana and Rhode Island spousal resource budgets.
+Corrected state Medicare Savings Program resource waivers, Maine’s historical monthly asset test and exclusions, Indiana and Rhode Island spousal resource budgets, and Rhode Island’s count of parents. Added Medicare Part A and Part B premiums for 2001 to 2014.

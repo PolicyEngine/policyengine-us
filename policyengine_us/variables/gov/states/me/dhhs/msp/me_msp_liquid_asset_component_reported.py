@@ -11,7 +11,9 @@ class me_msp_liquid_asset_component_reported(Variable):
     )
     documentation = (
         "Internal marker for a reported account, stock or bond balance, including "
-        "zero. Uses the same observation period as the underlying balances."
+        "a zero for a month. A zero for the whole year counts only when all three "
+        "balances are entered. Uses the same observation period as the underlying "
+        "balances."
     )
 
     def formula(person, period, parameters):

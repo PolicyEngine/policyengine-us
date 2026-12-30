@@ -14,6 +14,10 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spo
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    linked_child_count,
+)
 
 
 def ri_msp_resource_test(person, period, parameters, deem_spouse):
@@ -43,6 +47,31 @@ def ri_msp_resource_test(person, period, parameters, deem_spouse):
             total, parents, pool = _ssi_parental_resource_pool(
                 person, period.this_year, resources
             )
+            # 20 CFR 416.1202(b)(1) counts both parents at home, married or not.
+            # The shared pool misses one whom no id names, such as a parent who
+            # files separately. A child who lives with only two other people,
+            # each with a child of their own at home, has both as parents,
+            # unless one is old enough to be the other's parent.
+            year = period.this_year
+            household = person.household
+            age = person("age", year)
+            parent = ~applicant & (
+                (person("own_children_in_household", year) > 0)
+                | (linked_child_count(person, year, applicant) > 0)
+            )
+            both_parents = (
+                (household.nb_persons() == 3)
+                & (household.sum(parent) == 2)
+                & (
+                    household.max(where(parent, age, 0))
+                    - household.min(where(parent, age, np.inf))
+                    < PARENT_AGE_GAP
+                )
+            )
+            total = where(both_parents, household.sum(parent * resources), total)
+            parents = where(both_parents, 2, parents)
+            # Only this child shares these parents.
+            pool = where(both_parents, person.count + np.arange(person.count), pool)
             reserve = parameters(period).gov.ssa.ssi.eligibility.resources.limit
             excess = max_(
                 total - where(parents > 1, reserve.couple, reserve.individual), 0

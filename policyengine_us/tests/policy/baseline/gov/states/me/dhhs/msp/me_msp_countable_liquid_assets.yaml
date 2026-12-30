@@ -66,3 +66,34 @@
       2023-10: [false, false, false]
       2023-11: [true, true, false]
       2023-12: [false, false, false]
+
+- name: A zero bank balance for the whole year does not replace aggregate resources in Maine.
+  period: 2023
+  input:
+    people:
+      applicant:
+        age: 68
+        bank_account_assets: 0
+        ssi_countable_resources: 100_000
+    households:
+      home: {members: [applicant], state_code: ME}
+  output:
+    # $100,000 - $8,000 = $92,000, above $50,000.
+    me_msp_countable_liquid_assets: {2023-01: 92_000, 2023-11: 92_000}
+    msp_asset_eligible: {2023-01: false, 2023-11: false}
+
+- name: Zero bank, stock and bond balances for the whole year show that Maine aggregate resources are not liquid.
+  period: 2023
+  input:
+    people:
+      applicant:
+        age: 68
+        bank_account_assets: 0
+        stock_assets: 0
+        bond_assets: 0
+        ssi_countable_resources: 100_000
+    households:
+      home: {members: [applicant], state_code: ME}
+  output:
+    me_msp_countable_liquid_assets: {2023-01: 0, 2023-11: 0}
+    msp_asset_eligible: {2023-01: true, 2023-11: true}

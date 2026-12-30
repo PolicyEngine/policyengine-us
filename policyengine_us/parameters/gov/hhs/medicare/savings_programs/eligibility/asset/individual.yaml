@@ -1,5 +1,8 @@
 description: The Department of Health and Human Services limits resources to this amount for individuals under the Medicare Savings Programs.
 values:
+  # No limit was found for years before 1989. The 2010 amount stands in so that
+  # those years still calculate.
+  0000-01-01: 6_600
   1989-01-01: 4_000
   2010-01-01: 6_600
   2011-01-01: 6_680

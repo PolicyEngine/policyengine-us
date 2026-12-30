@@ -12,6 +12,8 @@ metadata:
       type: nearest
       interval: 0.1
   reference:
+    - title: 2015 Medicare Trustees Report, Table III.C2, standard premiums from 2001 to 2014
+      href: https://www.cms.gov/research-statistics-data-and-systems/statistics-trends-and-reports/reportstrustfunds/downloads/tr2015.pdf#page=86
     - title: Medicare Part B premium rates beginning January 1, 2015 (79 FR 61314)
       href: https://www.govinfo.gov/content/pkg/FR-2014-10-10/pdf/2014-24248.pdf#page=1
     - title: Medicare Part B premium rates beginning January 1, 2016 (80 FR 70811)
@@ -47,6 +49,20 @@ metadata:
     - title: Medicare Part B premium rates, deductible and income-related monthly adjustment amounts beginning January 1, 2027 (91 FR 74570)
       href: https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23601.pdf#page=11
 values:
+  2001-01-01: 50
+  2002-01-01: 54
+  2003-01-01: 58.7
+  2004-01-01: 66.6
+  2005-01-01: 78.2
+  2006-01-01: 88.5
+  2007-01-01: 93.5
+  2008-01-01: 96.4
+  2009-01-01: 96.4
+  2010-01-01: 110.5
+  2011-01-01: 115.4
+  2012-01-01: 99.9
+  2013-01-01: 104.9
+  2014-01-01: 104.9
   2015-01-01: 104.90
   2016-01-01: 121.80
   2017-01-01: 134.00

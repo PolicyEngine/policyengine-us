@@ -85,3 +85,22 @@
       household: {members: [person1, person2], state_code: CT}
   output:
     ct_msp_qi_only_resource_waiver_applies: [false, true]
+
+- name: Connecticut's QI-only waiver pays the published 2008 Part B premium every month.
+  period: 2008
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 68
+    is_medicare_eligible: true
+    is_premium_free_part_a: true
+    medicare_enrolled: true
+    immigration_status: CITIZEN
+    is_medicaid_eligible: false
+    ssi_countable_resources: 37_000
+    msp_fpg: 10_400
+    msp_countable_income: 9_600
+  output:
+    base_part_b_premium: 1_156.80  # $96.40 x 12
+    msp_benefit_value: {2008-01: 96.40, 2008-12: 96.40}
+    msp_part_b_premium_coverage: 1_156.80

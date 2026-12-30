@@ -281,3 +281,101 @@
         # The lawful-residence option protects the sibling through October.
         # Both children keep a share of ($18,000 - $2,000) / 2 = $8,000.
         msp_asset_eligible: {2026-09: true, 2026-10: true}
+
+# 20 CFR 416.1202(b)(1) sets aside the couple limit when both parents live with
+# the child, married or not.
+- name: Rhode Island sets aside the couple reserve for unmarried parents when only one parent ID is entered.
+  period: 2026
+  input:
+    people:
+      father:
+        age: 45
+        person_id: 101
+        own_children_in_household: 1
+        bank_account_assets: 12_000
+      mother:
+        age: 43
+        person_id: 102
+        own_children_in_household: 1
+      child:
+        age: 15
+        person_id: 103
+        parent_1_id: 101
+        is_medicare_eligible: true
+    marital_units:
+      father_unit: {members: [father]}
+      mother_unit: {members: [mother]}
+      child_unit: {members: [child]}
+    tax_units:
+      father_return: {members: [father, child]}
+      mother_return: {members: [mother]}
+    households:
+      home: {members: [father, mother, child], state_code: RI}
+  output:
+    people:
+      child:
+        # $12,000 less the $3,000 couple reserve is $9,000, within $9,950.
+        msp_asset_eligible: {2026-05: true}
+
+- name: Rhode Island counts both unmarried parents who file separately without parent IDs.
+  period: 2026
+  input:
+    people:
+      father:
+        age: 45
+        own_children_in_household: 1
+        bank_account_assets: 8_000
+      mother:
+        age: 43
+        own_children_in_household: 1
+        bank_account_assets: 4_951
+      child:
+        age: 15
+        is_medicare_eligible: true
+    marital_units:
+      father_unit: {members: [father]}
+      mother_unit: {members: [mother]}
+      child_unit: {members: [child]}
+    tax_units:
+      father_return: {members: [father, child]}
+      mother_return: {members: [mother]}
+    households:
+      home: {members: [father, mother, child], state_code: RI}
+  output:
+    people:
+      child:
+        # $8,000 + $4,951 - $3,000 = $9,951, one dollar above $9,950.
+        msp_asset_eligible: {2026-05: false}
+
+- name: Rhode Island keeps the individual reserve for a parent who lives with their own mother.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 36
+        person_id: 101
+        own_children_in_household: 1
+        bank_account_assets: 12_000
+      grandmother:
+        age: 60
+        person_id: 102
+        own_children_in_household: 1
+      child:
+        age: 15
+        person_id: 103
+        parent_1_id: 101
+        is_medicare_eligible: true
+    marital_units:
+      parent_unit: {members: [parent]}
+      grandmother_unit: {members: [grandmother]}
+      child_unit: {members: [child]}
+    tax_units:
+      parent_return: {members: [parent, child]}
+      grandmother_return: {members: [grandmother]}
+    households:
+      home: {members: [parent, grandmother, child], state_code: RI}
+  output:
+    people:
+      child:
+        # The grandmother's own child is the parent. $12,000 - $2,000 = $10,000.
+        msp_asset_eligible: {2026-05: false}

@@ -44,16 +44,26 @@ def complete_me_msp_asset_observations(situation, default_period, parameters):
     if not isinstance(people, dict) or not isinstance(households, dict):
         return
 
-    # A zero component is an observation, even if the person also supplies
-    # aggregate SSI resources. Preserve presence before Core fills sparse rows.
+    # A zero reported for a month is an observation, even if the person also
+    # supplies aggregate SSI resources. Preserve presence before Core fills sparse
+    # rows. A zero for the whole year leaves open whether the rest of the aggregate
+    # is liquid, unless the person enters all three balances.
     for person in people.values():
         if not isinstance(person, dict) or "ssi_countable_resources" not in person:
             continue
+        balances = [
+            {
+                str(date): value
+                for date, value in _values(person.get(name), default_period).items()
+                if value is not None
+            }
+            for name in ASSET_INPUTS
+        ]
         supplied = {
             date: True
-            for name in ASSET_INPUTS
-            for date, value in _values(person.get(name), default_period).items()
-            if value is not None
+            for entries in balances
+            for date, value in entries.items()
+            if value != 0 or len(date) > 4 or all(date in other for other in balances)
         }
         if supplied:
             person["me_msp_liquid_asset_component_reported"] = supplied
