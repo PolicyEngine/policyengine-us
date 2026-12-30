@@ -22,11 +22,12 @@ class ok_ccs_enrolled(Variable):
         "renewal if the family has no entry in that month (OAC 340:40-9-1(b)) "
         "and the family's income was never over the Appendix C-4 limit between "
         "the two. If the family left the program and applies again in that "
-        "month, enter false for it. False entered for the family in a month "
-        "between the two also means that it left, whatever other families "
-        "enter. So does false "
-        "entered for the whole year of the approval, even if the family was new "
-        "then. If such a family renews, enter true in the month it renews. "
+        "month, enter false for it, which counts from that month on. False "
+        "entered for the family in a month between the two also means that it "
+        "left, whatever other families enter. So does false entered for the "
+        "whole year of the approval, even if the family was new then, unless "
+        "the approval was in December. If such a family renews, enter true in "
+        "the month it renews. "
         "A month recorded 12 months after an approval is no renewal either if no "
         "income counted at the approval for a child in or adopted from foster "
         "care and that has ended, for example because an adopted child turned "
@@ -53,7 +54,8 @@ class ok_ccs_enrolled(Variable):
         "But in a month with an entry, the model stores false from then on "
         "for families without one. If a family's renewal is not recorded "
         "12 months after an approval, enter true again for it in each such "
-        "month while it is still enrolled. After a refusal, enter false."
+        "month while it is still enrolled. Enter false after a refusal, and "
+        "after two months in a row over the Appendix C-4 limit."
     )
     defined_for = StateCode.OK
     reference = (

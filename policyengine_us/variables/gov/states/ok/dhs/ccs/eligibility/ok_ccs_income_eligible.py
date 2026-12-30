@@ -117,6 +117,8 @@ def _follow_records(spm_unit, period, parameters):
     # exemption in the last recorded month, and income has met the limit since.
     open_on_income = np.zeros(spm_unit.count, dtype=bool)
     months_since = np.zeros(spm_unit.count)
+    months_over = np.zeros(spm_unit.count)
+    in_effect = parameters.gov.states.ok.dhs.ccs.income.smi_rate.in_effect
     for month in _months_followed(period, parameters):
         recorded = spm_unit("ok_ccs_certified_assets", month) >= 0
         months_since = months_since + 1
@@ -140,6 +142,12 @@ def _follow_records(spm_unit, period, parameters):
         within_12_months = ~recorded & (months_since < MONTHS_IN_YEAR)
         approved = approved & within_12_months
         refused = refused & within_12_months
+        if in_effect(month.start):
+            # A case closed for more than 30 days needs a new application (OAC
+            # 340:40-3-1(a)(1)(B)). Two months in a row over the chart limit end
+            # the approval. Before the shares, the family could enter again at
+            # the same limit.
+            approved = approved & (months_over < 2)
         renews = renewal_due | (enrolled & ~refused)
         if month.start == period.start:
             return approved, renews
@@ -166,6 +174,7 @@ def _follow_records(spm_unit, period, parameters):
             if over.any():
                 over = over & ~income_test_waived(spm_unit, month)
             closed = closed | over
+            months_over = where(over, months_over + 1, 0)
 
 
 class ok_ccs_income_eligible(Variable):

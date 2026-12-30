@@ -1070,3 +1070,74 @@
     tax_units: *one_tax_unit
     households: *one_household
   output: *january_only
+
+# $5,200 is over the $4,649 within an approval, so the month is not paid and the
+# case closes (OAC 340:40-9-2(f)). Other months have $42,000 / 12 = $3,500. The
+# copay is $223 from $3,093 a month and $210 at $2,900.
+- name: Case 41, income over the limit in March and April ends C's approval.
+  period: 2027-02
+  absolute_error_margin: 0.01
+  input:
+    people: *one_family
+    spm_units:
+      c: {<<: *family_c, ok_ccs_countable_income: {2027-03: 5_200, 2027-04: 5_200}}
+    tax_units: *one_tax_unit
+    households: *one_household
+  output:
+    # From May C needs a new application (OAC 340:40-3-1(a)(1)(B)), and $3,500 is
+    # over the $3,008 to enter. January and February: 2 x $281 = $562.
+    ok_ccs: {2027-01: 281, 2027-02: 281, 2027-03: 0, 2027-04: 0, 2027-05: 0, 2027-12: 0, 2027: 562}
+
+- name: Case 42, income over the limit in March alone does not end C's approval.
+  period: 2027-02
+  absolute_error_margin: 0.01
+  input:
+    people: *one_family
+    spm_units:
+      c: {<<: *family_c, ok_ccs_countable_income: {2027-03: 5_200}}
+    tax_units: *one_tax_unit
+    households: *one_household
+  output:
+    # C can reopen its case within 30 days (OAC 340:40-9-2(g)). 11 x $281 = $3,091.
+    ok_ccs: {2027-02: 281, 2027-03: 0, 2027-04: 281, 2027-12: 281, 2027: 3_091}
+
+- name: Case 43, C applies again in May after two months over the limit.
+  period: 2027-02
+  absolute_error_margin: 0.01
+  input:
+    people: *one_family
+    spm_units:
+      c:
+        <<: *family_c
+        ok_ccs_certified_assets: {2026-02: 0, 2027-02: 0, 2027-05: 0}
+        ok_ccs_countable_income: {2027-03: 5_200, 2027-04: 5_200, 2027-05: 2_900}
+    tax_units: *one_tax_unit
+    households: *one_household
+  output:
+    # $2,900 <= $3,008 to enter. 16 x $31.50 - $210 = $294 from May, also at
+    # $3,500, because the copay cannot rise before the next renewal.
+    # 2 x $281 + 8 x $294 = $2,914.
+    ok_ccs: {2027-02: 281, 2027-04: 0, 2027-05: 294, 2027-06: 294, 2027-12: 294, 2027: 2_914}
+
+- name: Case 44, two months over the limit before February 2027 count only if the family is still over in January.
+  period: 2027-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_families
+    spm_units:
+      november_and_december:
+        <<: *family_c
+        ok_ccs_certified_assets: &one_october {2026-10: 0}
+        ok_ccs_countable_income: {2026-11: 5_200, 2026-12: 5_200, 2027-01: 3_500}
+      december_and_january:
+        <<: *family_c
+        members: [parent_2, child_2]
+        ok_ccs_certified_assets: *one_october
+        ok_ccs_countable_income: {2026-11: 3_500, 2026-12: 5_200, 2027-01: 5_200}
+  output:
+    # In January 2027 the limit to enter is still $4,649, so the first family can
+    # enter again at $3,500. In February the second must meet the $3,008 to enter.
+    ok_ccs:
+      2027-01: [281, 0]
+      2027-02: [281, 0]
+      2027-09: [281, 0]

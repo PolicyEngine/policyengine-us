@@ -859,3 +859,49 @@
     ok_ccs_income_eligible:
       2027-02: [false, false, true, false, false]
       2027-03: [false, false, true, false, false]
+
+- name: Case 32, two months in a row over 85 percent of the median end an approval.
+  period: 2027-05
+  input:
+    people:
+      parent_1: *parent_36
+      child_1: *child_4
+      parent_2: *parent_36
+      child_2: *child_4
+      parent_3: *parent_36
+      child_3: {age: {2026: 3, 2027: 4}, ok_ccs_financial_exemption: {2027-03: NONPARENT_CARETAKER, 2027-04: NONPARENT_CARETAKER, 2027-05: NONE}}
+    spm_units:
+      one_dollar_over_in_april:
+        members: [parent_1, child_1]
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: {2026-02: 3_500, 2027-02: 3_500, 2027-03: 4_650, 2027-04: 4_650, 2027-05: 3_500, 2027-06: 3_008, 2027-12: 3_009}
+      at_the_limit_in_april:
+        members: [parent_2, child_2]
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: {2026-02: 3_500, 2027-02: 3_500, 2027-03: 4_650, 2027-04: 4_649, 2027-05: 3_500, 2027-06: 3_008, 2027-12: 3_009}
+      no_income_test:
+        members: [parent_3, child_3]
+        ok_ccs_certified_assets: *recorded_12_months_later
+        ok_ccs_activity_eligible: *active
+        ok_ccs_countable_income: {2026-02: 3_500, 2027-02: 3_500, 2027-03: 4_650, 2027-04: 4_650, 2027-05: 3_500, 2027-06: 3_008, 2027-12: 3_009}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2026: OK, 2027: OK}}
+      household_2: {members: [parent_2, child_2], state_code: {2026: OK, 2027: OK}}
+      household_3: {members: [parent_3, child_3], state_code: {2026: OK, 2027: OK}}
+  output:
+    # All three renew in February 2027 at $3,500 <= $3,829. $4,650 is over the
+    # $4,649 within an approval, so the case closes (OAC 340:40-9-2(f)). The first
+    # family is over in March and April. Its case is closed for more than 30 days,
+    # and it needs a new application (OAC 340:40-3-1(a)(1)(B)): $3,500 and $3,009
+    # are over the $3,008 to enter. The second is over in March alone, and its case
+    # can be reopened (OAC 340:40-9-2(g)). The caretaker exemption waives the third
+    # family's income test in March and April, so its case stays open.
+    ok_ccs_income_eligible:
+      2027-02: [true, true, true]
+      2027-03: [false, false, false]
+      2027-04: [false, true, false]
+      2027-05: [false, true, true]
+      2027-06: [true, true, true]
+      2027-12: [false, true, true]
