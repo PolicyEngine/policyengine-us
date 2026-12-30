@@ -161,7 +161,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      p0_0: {age: 42, employment_income: 59000, is_disabled: true, meets_ssi_disability_criteria: true, medicaid_medically_needy_medical_expenses: 29000, medicaid_transitional_coverage_months: 5}
+      p0_0: {age: 42, employment_income: 59000, medicaid_transitional_coverage_months: 5}
       p0_1: {age: 6}
     tax_units:
       h0: {members: [p0_0, p0_1]}
@@ -171,6 +171,28 @@
     aca_ptc: 5372.27
     used_aca_ptc: 3133.82
     ma_connector_care: 3657.10
+
+- name: Massachusetts CommonHealth covers a disabled worker after transitional coverage
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0_0: {age: 42, employment_income: 59000, is_disabled: true, meets_ssi_disability_criteria: true, medicaid_medically_needy_medical_expenses: 29000, medicaid_transitional_coverage_months: 5}
+      p0_1: {age: 6}
+    tax_units:
+      h0: {members: [p0_0, p0_1]}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: MA}
+  output:
+    people:
+      p0_0:
+        medicaid_worker_buy_in_eligible: {2026-06: true}
+        is_aca_medicaid_mec_eligible: true
+    tax_units:
+      h0:
+        aca_ptc: 0
+        used_aca_ptc: 0
+        ma_connector_care: 0
 
 - name: Texas spouses with equal counts on one plan
   period: 2026
