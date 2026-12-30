@@ -487,11 +487,9 @@
         filing_status: {2014: SINGLE, 2016: JOINT}
         adjusted_gross_income: {2014: 83_000}
   output:
-    tax_units:
-      unit:
-        # $83,000 + $1,000 on the filer's own return stays below $85,000.
-        medicare_irmaa_magi_two_years_prior: 84_000
-        medicare_irmaa_filing_status: SINGLE
+    # $83,000 + $1,000 on the filer's own return stays below $85,000.
+    medicare_irmaa_magi_two_years_prior: 84_000
+    medicare_irmaa_filing_status: SINGLE
     people:
       enrollee:
         # A new enrollee pays $121.80 x 12 with no income-related addition.
