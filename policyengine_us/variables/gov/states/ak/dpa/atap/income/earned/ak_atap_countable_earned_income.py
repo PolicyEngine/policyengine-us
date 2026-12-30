@@ -30,6 +30,9 @@ class ak_atap_countable_earned_income(Variable):
         if (allowance > 0).any():
             excluded = _excluded_spouse(person, period, parameters)
             balance = max_(balance - where(excluded, allowance, 0), 0)
+        outside = person("ak_atap_outside_grown_child", period)
+        pupil = person("ak_atap_pupil_earnings_disregarded", period)
+        balance = where(outside | pupil, 0, balance)
         person_countable = spm_unit.sum(balance)
         childcare_deduction = spm_unit("ak_atap_childcare_deduction", period)
         return max_(person_countable - childcare_deduction, 0)
