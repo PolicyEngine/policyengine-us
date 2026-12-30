@@ -1,0 +1,1 @@
+Iowa's child care fees from July 2022 through June 2024 now follow the income charts for those years, so a parent of two earning $32,000 with one child in care gets $5,731 in 2023 instead of $6,186. From July 2022 through June 2023, the weekly work requirement was 28 hours, so a parent working 30 hours a week and earning $25,000 gets $3,418 in 2023 instead of $0.
