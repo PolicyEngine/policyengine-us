@@ -165,7 +165,7 @@ def net_income(person, period, parameters, earned, unearned):
     irwe = person("medicaid_ltss_impairment_related_work_expenses", period)
     bwe = person("medicaid_ltss_blind_work_expenses", period)
     deduct_after = np.isin(
-        person.household("state_code_str", period.this_year), ["NM", "NV"]
+        person.household("state_code_str", period.this_year), ["NM", "NV", "OR"]
     )
     return _apply_ssi_exclusions_monthly(
         earned,

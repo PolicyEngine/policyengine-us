@@ -44934,7 +44934,7 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_budget.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12600
-  state: ruled
+  state: open
   note: The controlling plan specifies the personal income, resource and SSI tests without a separate cash-payment
     band. Keep the SSI disability requirement and do not add a minimum monthly award.
 - id: us-pa:medicaid-worker-financial-rules
@@ -44966,6 +44966,6 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_budget.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12600
-  state: ruled
+  state: open
   note: Use the statutory definitions, including the minimum wage requirement for Workers with Job Success.
     The separate basic resource test includes equality.
