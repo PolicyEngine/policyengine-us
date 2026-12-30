@@ -1,2 +1,1 @@
 Hawaii child care subsidies now distinguish foster placements from a caretaker’s own children and exclude the earnings of minors enrolled at least half time.
-Hawaii now also checks a dependent minor parent’s activity and work hours when every child in care is the minor’s. A minor parent in school, full time or part time, is taken to attend and passes the activity test. A disabled minor parent qualifies through the child’s other parent.

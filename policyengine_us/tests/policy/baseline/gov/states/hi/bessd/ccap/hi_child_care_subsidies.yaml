@@ -170,3 +170,33 @@
   output:
     # Exhibit II: 12 x (600 - 8% x 4,500) vs 12 x (600 - 9% x 4,800).
     hi_child_care_subsidies: [2_880, 2_016]
+
+- name: A placed foster child whose care is entered in monthly hours
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *licensed}
+      placed: &monthly_care
+        age: 4
+        immigration_status: CITIZEN
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        hi_ccap_foster_placement: PLACED
+        hi_ccap_monthly_care_hours: {2022-01: 130, 2022-02: 130, 2022-03: 130, 2022-04: 130, 2022-05: 130, 2022-06: 130, 2022-07: 130, 2022-08: 130, 2022-09: 130, 2022-10: 130, 2022-11: 130, 2022-12: 130}
+      b: {<<: *licensed}
+      at_home: {age: 4, immigration_status: CITIZEN, hi_ccap_foster_placement: PLACED}
+      own: {<<: *monthly_care, hi_ccap_foster_placement: NOT_PLACED}
+    tax_units:
+      t1: {members: [a, placed]}
+      t2: {members: [b, at_home, own]}
+    spm_units:
+      s1: {<<: *bill, members: [a, placed]}
+      s2: {<<: *bill, members: [b, at_home, own]}
+    households:
+      h1: {members: [a, placed], state_code: HI}
+      h2: {members: [b, at_home, own], state_code: HI}
+  output:
+    # HAR 17-798.3-9(b)(1)(A). $7,000 is over the ceiling for two people
+    # (4,749) and three (5,867). Care of 130 hours for the foster child waives
+    # it: 12 x min(600, 600) = 7,200. The second foster child needs no care.
+    hi_child_care_subsidies: [7_200, 0]

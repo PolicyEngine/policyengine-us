@@ -58,13 +58,16 @@ class hi_ccap_income_eligible(Variable):
             & family_members(person, year, parameters)
             & person("is_licensed_foster_parent", period)
         )
+        # As in hi_ccap, monthly hours alone show care too.
+        in_care = (person("childcare_hours_per_week", year) > 0) | (
+            person("hi_ccap_monthly_care_hours", period) > 0
+        )
         # Keep the protective-services proxy only for an unreported child.
         placement = person("hi_ccap_foster_placement", period)
         foster_care_needed = where(
             placement == HICCAPFosterPlacement.UNKNOWN,
             person("receives_or_needs_protective_services", year),
-            (placement == HICCAPFosterPlacement.PLACED)
-            & (person("childcare_hours_per_week", year) > 0),
+            (placement == HICCAPFosterPlacement.PLACED) & in_care,
         )
         child_in_care = spm_unit.any(
             (person("age", year) < p.protective_child_limit) & foster_care_needed

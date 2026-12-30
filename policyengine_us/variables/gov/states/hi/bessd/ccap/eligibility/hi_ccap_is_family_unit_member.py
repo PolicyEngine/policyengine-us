@@ -66,8 +66,7 @@ def calculated_family(person, period, parameters):
     )
     remaining = remaining_own_children(person, period, child)
     linked = linked | (filer & (remaining > 0) & spm_unit.any(child & open_slot))
-    # A minor's activity requirement does not replace the adult applicant.
-    linked = linked | (~child & person("hi_ccap_is_dependent_parent", period))
+    linked = linked | person("hi_ccap_is_dependent_parent", period)
     caretaker = linked | (filer & person.tax_unit.any(child))
     # A caretaker's spouse who files apart is a parent or stepparent.
     caretaker = caretaker | (filer & person.marital_unit.any(caretaker))
