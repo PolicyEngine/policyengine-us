@@ -1762,3 +1762,24 @@
       teenager_2:
         ca_wdp_income_eligible: false
         ca_wdp_ssi_ssp_income_eligible: false
+
+- name: A child's support does not reduce the worker's alimony
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_disabled: true
+        employment_income: 6_000
+        alimony_income: 18_000
+        child_support_received: 7_200
+      child: {age: 10, child_support_for_beneficiary: 7_200}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    people:
+      parent:
+        # $18,000 - 12 × $20 = $17,760 exceeds the single standard.
+        ca_wdp_ssi_ssp_income_eligible: false

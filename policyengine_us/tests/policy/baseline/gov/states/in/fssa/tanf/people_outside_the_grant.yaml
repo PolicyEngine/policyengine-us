@@ -1295,3 +1295,29 @@
     in_tanf_caretaker_only: true
     in_tanf_participating_size: 1
     in_tanf_payment_standard: 139
+
+- name: Indiana counts support held by an SSI parent for the child
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, child_support_received: 13_200}
+      child: {age: 12, child_support_for_beneficiary: 13_200}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IN}
+  output:
+    in_tanf: 0
+
+- name: Indiana counts support paid directly to the child of an SSI parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 66}
+      child: {age: 12, child_support_received: 13_200}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IN}
+  output:
+    in_tanf: 0
