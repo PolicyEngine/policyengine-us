@@ -8,6 +8,10 @@ from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disab
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
     _ssi_couple_total,
@@ -56,12 +60,35 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         )
         earned_income = max_(0, person("ssi_marital_earned_income", period) - exclusion)
 
-        # A couple's unearned income is combined as SSI combines it. It holds
-        # the interest and dividends SSI excludes where the state counts them.
-        # A supplied ssi_marital_unearned_income is used as given.
-        total_unearned_income = medicaid_senior_or_disabled_marital_unearned_income(
-            person, period
-        ) + add(
+        couple_computation = person("ssi_couple_computation_applies", period)
+        state = person.household("state_code_str", period)
+        p = parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income
+        individual = p.disregard.individual[state]
+        income_disregard = where(
+            couple_computation, p.disregard.couple[state], individual
+        )
+        marital = medicaid_senior_or_disabled_marital_unearned_income(person, period)
+        # UPM 5030.15 A and 5045.10 E. A supplied marital total does
+        # not identify either spouse's share, so retain the couple
+        # disregard for that entry. Core pads other rows with zeros.
+        separate = couple_computation & np.isin(state, p.disregard.per_member)
+        if separate.any():
+            name = "ssi_marital_unearned_income"
+            if monthly_input(person, period, name) is not None:
+                if has_input_for_period(person.simulation, name, period):
+                    separate &= ~has_entry(person, name, period)
+                else:
+                    # A reform neutralized or abolished the marital amount.
+                    separate = person.filled_array(False)
+        if separate.any():
+            own = person("medicaid_senior_or_disabled_unearned_income", period)
+            applied = _ssi_couple_total(person, period, max_(own - individual, 0))
+            marital = where(separate, applied, marital)
+            # The shared exclusions must not deduct the disregard again.
+            income_disregard = where(separate, 0, income_disregard)
+        total_unearned_income = marital + add(
             person,
             period,
             [
@@ -70,16 +97,6 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             ],
         )
 
-        couple_computation = person("ssi_couple_computation_applies", period)
-        state = person.household("state_code_str", period)
-        p = parameters(
-            period
-        ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income
-        income_disregard = where(
-            couple_computation,
-            p.disregard.couple[state],
-            p.disregard.individual[state],
-        )
         personal_countable = (
             _apply_medicaid_optional_senior_or_disabled_exclusions(
                 earned_income * MONTHS_IN_YEAR,

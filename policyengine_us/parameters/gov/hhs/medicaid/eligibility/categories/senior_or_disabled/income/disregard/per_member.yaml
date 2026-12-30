@@ -1,0 +1,14 @@
+description: These states apply the Medicaid unearned income disregard separately to each aged, blind or disabled spouse before combining income.
+values:
+  0000-01-01: []
+  2007-01-01:
+    - CT
+metadata:
+  unit: list
+  period: year
+  label: Medicaid senior or disabled states with individual unearned income disregards for spouses
+  reference:
+    - title: Connecticut Uniform Policy Manual 5030.15 A and B - Unearned income disregards
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5030_15.doc
+    - title: Connecticut Uniform Policy Manual 5045.10 C and E - Applied income
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5045_10.doc

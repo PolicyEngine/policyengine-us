@@ -53,11 +53,9 @@ CA:
 CO:
   2015-01-01: 20
 CT:
-  # UPM 5030.15 A subtracts the individual disregard from each unit member's
-  # own unearned income. The model subtracts this couple value (2 x the
-  # individual standard from 2024) from the couple's combined unearned income,
-  # so it deducts too much when a spouse has less unearned income than the
-  # individual disregard (issue 10458). It rises each January 1.
+  # UPM 5030.15 A applies the individual disregard to each spouse.
+  # Keep this approximation for a supplied marital total without a split
+  # and for the separate calculation of income deemed from a spouse.
   2015-01-01: 339
   2023-01-01: 818
   2024-01-01: 1_022
