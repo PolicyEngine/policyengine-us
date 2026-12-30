@@ -17,4 +17,12 @@ class ssi_countable_resources(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0501140000",  # POMS SI 01140.000 - Types of Countable Resources
     )
 
-    adds = "gov.ssa.ssi.eligibility.resources.countable"
+    dtype = np.float64
+
+    def formula(person, period, parameters):
+        sources = parameters(period).gov.ssa.ssi.eligibility.resources.countable
+        # Recover each balance's cents before adding across asset types.
+        cents = np.zeros(person.count, dtype=np.float64)
+        for source in sources:
+            cents += np.rint(person(source, period).astype(np.float64) * 100)
+        return cents / 100
