@@ -39,13 +39,11 @@ class ok_stc_gross_income(Variable):
         # every member's income.
         person = tax_unit.members
         deferred = add(person, period, p.deferred_income_sources)
-        # ok_gross_income counts the care benefits in box 10 of Form W-2. A
-        # dependent's IRA deduction can also come out of taxable care benefits
-        # that box 10 doesn't hold, such as last year's benefits used this
-        # year (Form 2441 line 13). The household received those too.
-        box_10 = max_(person("dependent_care_employer_benefits", period), 0)
-        benefits_outside_box_10 = person("is_tax_unit_dependent", period) * max_(
-            dependent_line_1e(person, period, parameters) - box_10, 0
+        # A dependent's directly supplied taxable amount can exceed the
+        # reimbursements already counted in ok_gross_income.
+        received = person("dependent_care_benefits_received", period)
+        extra_benefits = person("is_tax_unit_dependent", period) * max_(
+            dependent_line_1e(person, period, parameters) - received, 0
         )
-        household_deferred = person.household.sum(deferred - benefits_outside_box_10)
+        household_deferred = person.household.sum(deferred - extra_benefits)
         return max_(0, income - tax_unit.value_from_first_person(household_deferred))

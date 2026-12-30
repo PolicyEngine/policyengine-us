@@ -1923,3 +1923,27 @@
   output:
     # MI-1040CR lines 14 and 19: $18,000 wages + $13,000 gain.
     mi_household_resources: 31_000
+
+- name: Michigan counts the spouse's reimbursement but leaves out the dependent's benefits.
+  period: 2025
+  input:
+    people:
+      head: {age: 35, employment_income: 10_000}
+      spouse:
+        age: 36
+        employment_income: 18_000
+        dependent_care_employer_benefits: 5_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 2_000
+      child:
+        age: 16
+        employment_income: 300
+        dependent_care_employer_benefits: 300
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [head, spouse, child], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, child], state_code: MI}
+  output:
+    # MI-1040CR lines 14 and 25: 10,000 + 13,000 + (5,000 - 2,000).
+    dependent_care_benefits_received: [0, 3_000, 300]
+    mi_household_resources: 26_000

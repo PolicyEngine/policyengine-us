@@ -78,8 +78,9 @@ values:
     # from dependent care and/or medical care spending accounts" (page 32).
     # irs_employment_income leaves out all employer dependent care benefits
     # (W-2 box 10), both the part IRC 129 excludes and the taxable part
-    # (Form 1040 line 1e), so the whole amount enters here once.
-    - dependent_care_employer_benefits
+    # (Form 1040 line 1e), so count the reimbursement once, after
+    # forfeitures and amounts carried forward.
+    - dependent_care_benefits_received
     # MI-1040CR line 26, veterans' benefits and workers' compensation.
     - veterans_benefits
     - workers_compensation

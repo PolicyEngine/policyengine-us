@@ -774,3 +774,39 @@
     # 15,000 + 5,000 = 20,000 <= 20,000: 1 * 40 = 40.
     ok_gross_income: 20_000
     ok_stc: 40
+
+- name: Oklahoma counts reimbursements after each person's forfeiture, including dependents.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 28_000
+        dependent_care_employer_benefits: 5_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 2_000
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        employment_income: 500
+        dependent_care_employer_benefits: 500
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 500
+        taxable_dependent_care_benefits_reported: 300
+    households:
+      home: {members: [head, child], state_code: OK}
+  output:
+    # Box 1 wages 23,000 + 3,000 received + child's reported 300 once.
+    dependent_care_benefits_received: [3_000, 300]
+    ok_gross_income: 26_300
+    ok_stc_gross_income: 26_300
+
+- name: Oklahoma floors an excessive forfeiture at zero on the earlier schedule.
+  period: 2021
+  input:
+    state_code: OK
+    age: 35
+    employment_income: 28_000
+    dependent_care_employer_benefits: 5_000
+    dependent_care_employer_benefits_forfeited_or_carried_forward: 6_000
+  output:
+    # 23,000 wages + max(5,000 - 6,000, 0).
+    ok_gross_income: 23_000

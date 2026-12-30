@@ -1533,3 +1533,36 @@
   output:
     nd_renters_refund_income: [29_000, 29_000, 29_000, 30_000, 30_000]
     nd_renters_refund: [40, 45, 600, 400, 400]
+
+- name: North Dakota includes taxable benefits above the recipient's own payroll deductions.
+  period: 2025
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 30_000
+        taxable_dependent_care_benefits_reported: 1_000
+      second:
+        age: 40
+        employment_income: 30_000
+        dependent_care_employer_benefits: 600
+        taxable_dependent_care_benefits_reported: 1_000
+      third:
+        age: 40
+        employment_income: 30_000
+        dependent_care_employer_benefits: 1_000
+        taxable_dependent_care_benefits_reported: 1_000
+      fourth: {age: 40, employment_income: 30_000}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [third]}
+      d: {members: [fourth]}
+    households:
+      a: {members: [first], state_code: ND}
+      b: {members: [second], state_code: ND}
+      c: {members: [third], state_code: ND}
+      d: {members: [fourth], state_code: ND}
+  output:
+    # Box 1 wages plus line 26: restore 1,000, 400, 0 and 0 beyond gross wages.
+    nd_renters_refund_income: [31_000, 30_400, 30_000, 30_000]

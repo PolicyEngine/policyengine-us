@@ -98,6 +98,17 @@ class nd_renters_refund_income(Variable):
         # Market income before losses: each person's components, each at
         # zero or more.
         person = tax_unit.members
+        # The federal exclusion helper restores taxable care benefits only
+        # up to each person's payroll deductions. Count the rest as income
+        # under NDCC 57-02-08.1(5)(c), including a dependent's own line 26.
+        payroll_gap = max_(
+            person("employment_income", period)
+            - person("irs_employment_income", period),
+            0,
+        )
+        extra_benefits = tax_unit.sum(
+            max_(person("taxable_dependent_care_benefits", period) - payroll_gap, 0)
+        )
         income_before_losses = 0
         for component in p.market_income_components:
             income_before_losses = income_before_losses + max_(
@@ -165,6 +176,7 @@ class nd_renters_refund_income(Variable):
         )
         return max_(
             add(tax_unit, period, p.income_sources)
+            + extra_benefits
             + net_losses
             - person_exclusions
             - deducted_exclusions

@@ -5,8 +5,9 @@ values:
     # Form 538-S line 1 counts wages "including nontaxable income from your
     # W-2s", and its definition names "a dependent care reimbursement
     # account" (2025 Form 511 packet, pages 50 and 52). Box 1 wages
-    # (irs_employment_income) leave these benefits out.
-    - dependent_care_employer_benefits
+    # (irs_employment_income) leave these benefits out. Only amounts
+    # received count, so omit forfeitures and amounts carried forward.
+    - dependent_care_benefits_received
     # 68 O.S. 5012 and 2904(3) count income "whether such income was taxable
     # or nontaxable for federal or state income tax purposes" and exclude
     # only gifts, so wages deferred to a 401(k) or 403(b) plan count in the
@@ -101,7 +102,7 @@ values:
     # The 2021 list (see the comments there), plus the Oklahoma earned
     # income credit received.
     - irs_employment_income
-    - dependent_care_employer_benefits
+    - dependent_care_benefits_received
     - traditional_401k_contributions
     - traditional_403b_contributions
     - pre_tax_health_insurance_premiums
