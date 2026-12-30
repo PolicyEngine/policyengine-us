@@ -37,6 +37,7 @@ def california_income(spm_unit, period, parameters):
     person = spm_unit.members
     dependent = person("is_tax_unit_dependent", period)
     total = np.zeros(person.count, dtype=np.int64)
+    taxed_railroad = np.zeros(person.count, dtype=np.int64)
     for source in parameters(period).gov.irs.gross_income.sources:
         amount = cents(max_(0, add(person, period, [source])))
         if source in DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES:
@@ -50,6 +51,8 @@ def california_income(spm_unit, period, parameters):
                 gains += cents(max_(0, person("short_term_capital_gains", period)))
                 own = max_(amount, gains)
             amount = where(dependent, own, amount)
+        if "railroad" in source:
+            taxed_railroad += amount
         total += amount
     total -= cents(person("excluded_medicaid_waiver_payments", period))
     gross = entered(person, "irs_gross_income", period)
@@ -83,6 +86,10 @@ def california_income(spm_unit, period, parameters):
         - cents(person("irs_employment_income", period))
         - cents(where(dependent, 0, taxed_care)),
     )
+    # Railroad Retirement benefits are pensions. A taxable part that the
+    # federal list holds is in the total already.
+    railroad = cents(person("railroad_benefits", period))
+    untaxed += max_(0, railroad - taxed_railroad)
     for source in (
         "tax_exempt_pension_income",
         "tax_exempt_interest_income",
@@ -93,6 +100,9 @@ def california_income(spm_unit, period, parameters):
         "general_assistance",
         "financial_assistance",
         "excluded_medicaid_waiver_payments",
+        "gi_cash_assistance",
+        "educational_assistance",
+        "tax_exempt_strike_benefits",
     ):
         untaxed += max_(0, cents(person(source, period)))
     extra = spm_unit.sum(untaxed)
@@ -152,8 +162,10 @@ class is_lifeline_income_eligible(Variable):
         "adds pre-tax payroll deductions, untaxed Social Security, alimony and "
         "disability benefits, tax-exempt "
         "pensions and interest, child support received, workers' compensation, "
-        "veterans and survivor benefits, general and financial assistance, and "
-        "excluded Medicaid waiver payments to calculated or entered taxable income."
+        "veterans and survivor benefits, general and financial assistance, "
+        "excluded Medicaid waiver payments, untaxed railroad pensions, "
+        "guaranteed-income payments, educational grants and strike pay given "
+        "as a gift to calculated or entered taxable income."
     )
     definition_period = YEAR
     reference = (

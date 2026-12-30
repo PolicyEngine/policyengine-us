@@ -1,0 +1,195 @@
+- name: California railroad pensions at both 2025 limits and the separate federal test
+  period: 2025
+  input:
+    people:
+      # $22,000 + $2,300 = $24,300 > $24,200, so $0.
+      a: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22000, railroad_benefits: 2300}
+      # $22,000 + $1,400 = $23,400, so 12 x $19 = $228.
+      b: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22000, railroad_benefits: 1400}
+      # $23,400.01 exceeds January's limit by a cent, so 7 x $19 = $133.
+      c: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22000, railroad_benefits: 1400.01}
+      # $22,000 + $2,200 = June's $24,200 limit, so 7 x $19 = $133.
+      d: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22000, railroad_benefits: 2200}
+      # $24,200.01 exceeds June's limit by a cent, so $0.
+      e: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22000, railroad_benefits: 2200.01}
+      # $30,000 exceeds both limits but federal income $20,000 <= $21,127.50, so 12 x $19.
+      f: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 20000, railroad_benefits: 10000}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+      td: {members: [d]}
+      te: {members: [e]}
+      tf: {members: [f]}
+    families:
+      fa: {members: [a]}
+      fb: {members: [b]}
+      fc: {members: [c]}
+      fd: {members: [d]}
+      fe: {members: [e]}
+      ff: {members: [f]}
+    spm_units:
+      sa: {members: [a], snap: 0, broadband_cost: 600}
+      sb: {members: [b], snap: 0, broadband_cost: 600}
+      sc: {members: [c], snap: 0, broadband_cost: 600}
+      sd: {members: [d], snap: 0, broadband_cost: 600}
+      se: {members: [e], snap: 0, broadband_cost: 600}
+      sf: {members: [f], snap: 0, broadband_cost: 600}
+    households:
+      ha: {members: [a], state_code: CA, is_on_tribal_land: false}
+      hb: {members: [b], state_code: CA, is_on_tribal_land: false}
+      hc: {members: [c], state_code: CA, is_on_tribal_land: false}
+      hd: {members: [d], state_code: CA, is_on_tribal_land: false}
+      he: {members: [e], state_code: CA, is_on_tribal_land: false}
+      hf: {members: [f], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [0.0000, 228.0000, 133.0000, 133.0000, 0.0000, 228.0000]
+
+- name: California railroad pension between the two 2026 limits
+  period: 2026
+  input:
+    people:
+      a: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 23000, railroad_benefits: 1300}
+    tax_units:
+      ta: {members: [a]}
+    families:
+      fa: {members: [a]}
+    spm_units:
+      sa: {members: [a], snap: 0, broadband_cost: 600}
+    households:
+      ha: {members: [a], state_code: CA, is_on_tribal_land: false}
+  output:
+    # $24,200 < $23,000 + $1,300 <= $24,600, so 7 x $19.
+    lifeline: 133.0000
+
+- name: California guaranteed income, grants and strike gifts
+  period: 2025
+  input:
+    people:
+      # Each of the first three adds $3,500 to $22,000, giving $25,500 > $24,200.
+      a: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22000, gi_cash_assistance: 3500}
+      b: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22000, educational_assistance: 3500}
+      c: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22000, strike_benefits: 3500, tax_exempt_strike_benefits: 3500}
+      # $22,000 + $2,000 taxable + $1,500 gift = $25,500 > $24,200.
+      d: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22000, strike_benefits: 3500, tax_exempt_strike_benefits: 1500}
+      # $22,000 <= $23,400, so 12 x $19.
+      e: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22000, railroad_benefits: 0, gi_cash_assistance: 0, educational_assistance: 0, tax_exempt_strike_benefits: 0}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+      td: {members: [d]}
+      te: {members: [e]}
+    families:
+      fa: {members: [a]}
+      fb: {members: [b]}
+      fc: {members: [c]}
+      fd: {members: [d]}
+      fe: {members: [e]}
+    spm_units:
+      sa: {members: [a], snap: 0, broadband_cost: 600}
+      sb: {members: [b], snap: 0, broadband_cost: 600}
+      sc: {members: [c], snap: 0, broadband_cost: 600}
+      sd: {members: [d], snap: 0, broadband_cost: 600}
+      se: {members: [e], snap: 0, broadband_cost: 600}
+    households:
+      ha: {members: [a], state_code: CA, is_on_tribal_land: false}
+      hb: {members: [b], state_code: CA, is_on_tribal_land: false}
+      hc: {members: [c], state_code: CA, is_on_tribal_land: false}
+      hd: {members: [d], state_code: CA, is_on_tribal_land: false}
+      he: {members: [e], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [0.0000, 0.0000, 0.0000, 0.0000, 228.0000]
+
+- name: California two-person limits include a dependent parent's pension
+  period: 2025
+  input:
+    people:
+      # $29,000 + $2,700 = January's $31,700 limit, so 12 x $19.
+      a: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29000, gi_cash_assistance: 2700}
+      child_a: {age: 8, medicaid_enrolled: false, ssi: 0}
+      # $29,000 + $3,600.01 exceeds June's $32,600 limit by a cent.
+      b: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29000, gi_cash_assistance: 3600.01}
+      child_b: {age: 8, medicaid_enrolled: false, ssi: 0}
+      # $29,000 + $4,000 = $33,000 > $32,600.
+      c: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29000, tax_unit_role_input: HEAD}
+      parent: {age: 70, medicaid_enrolled: false, ssi: 0, railroad_benefits: 4000, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      ta: {members: [a, child_a]}
+      tb: {members: [b, child_b]}
+      tc: {members: [c, parent]}
+    families:
+      fa: {members: [a, child_a]}
+      fb: {members: [b, child_b]}
+      fc: {members: [c, parent]}
+    spm_units:
+      sa: {members: [a, child_a], snap: 0, broadband_cost: 600}
+      sb: {members: [b, child_b], snap: 0, broadband_cost: 600}
+      sc: {members: [c, parent], snap: 0, broadband_cost: 600}
+    households:
+      ha: {members: [a, child_a], state_code: CA, is_on_tribal_land: false}
+      hb: {members: [b, child_b], state_code: CA, is_on_tribal_land: false}
+      hc: {members: [c, parent], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228.0000, 0.0000, 0.0000]
+
+- name: California pension only in the first household
+  period: 2025
+  input:
+    people:
+      a: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22000, railroad_benefits: 2300}
+      b: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22000}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+    families:
+      fa: {members: [a]}
+      fb: {members: [b]}
+    spm_units:
+      sa: {members: [a], snap: 0, broadband_cost: 600}
+      sb: {members: [b], snap: 0, broadband_cost: 600}
+    households:
+      ha: {members: [a], state_code: CA, is_on_tribal_land: false}
+      hb: {members: [b], state_code: CA, is_on_tribal_land: false}
+  output:
+    # $24,300 > $24,200, while $22,000 <= $23,400 gives 12 x $19.
+    lifeline: [0.0000, 228.0000]
+
+- name: California pension only in the second household
+  period: 2025
+  input:
+    people:
+      a: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22000}
+      b: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22000, railroad_benefits: 2300}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+    families:
+      fa: {members: [a]}
+      fb: {members: [b]}
+    spm_units:
+      sa: {members: [a], snap: 0, broadband_cost: 600}
+      sb: {members: [b], snap: 0, broadband_cost: 600}
+    households:
+      ha: {members: [a], state_code: CA, is_on_tribal_land: false}
+      hb: {members: [b], state_code: CA, is_on_tribal_land: false}
+  output:
+    # $22,000 <= $23,400 gives 12 x $19, while $24,300 > $24,200.
+    lifeline: [228.0000, 0.0000]
+
+- name: Texas uses its own income test for a railroad pensioner
+  period: 2025
+  input:
+    people:
+      a: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22000, railroad_benefits: 2300}
+    tax_units:
+      ta: {members: [a]}
+    families:
+      fa: {members: [a]}
+    spm_units:
+      sa: {members: [a], snap: 0, broadband_cost: 600}
+    households:
+      ha: {members: [a], state_code: TX, is_on_tribal_land: false}
+  output:
+    # Texas compares $22,000 with 150% x $15,650 = $23,475.
+    is_lifeline_income_eligible: true

@@ -1,0 +1,1 @@
+California LifeLine's own income limits now count railroad pensions, guaranteed-income payments, grants for school and strike pay given as a gift. In 2025, one person with $22,000 in wages and a $2,300 railroad pension receives $0 a year instead of $228.
