@@ -138,7 +138,7 @@ def test_illinois_aabd_electricity_allowance_with_california_care_household():
     )
 
 
-def test_snap_counts_calculated_ohio_cash_in_each_payment_month():
+def test_snap_counts_a_twelfth_of_calculated_ohio_cash_in_each_month():
     # Inspect the TANF component before SNAP applies its own cents rule.
     from policyengine_core.periods import period
     from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income import (
@@ -180,9 +180,10 @@ def test_snap_counts_calculated_ohio_cash_in_each_payment_month():
             ]
         )
 
-    # ACT 295 gives $623 - ($1,477 - $250) / 2 = $9.50.
+    # ACT 295 gives $623 - ($1,477 - $250) / 2 = $9.50. Average the 11 paid
+    # months under 7 CFR 273.10(c)(2)(i), (3)(i): 11 x $9.50 / 12 = $8.7083.
     cash = monthly_cash()
-    expected = np.where(np.arange(1, 13)[:, None] == withheld_months, 0, 9.50)
+    expected = np.full((12, len(withheld_months)), 104.50 / 12)
     np.testing.assert_allclose(cash, expected)
     np.testing.assert_allclose(cash.sum(axis=0), 104.50)
     sim.set_input("tanf", 2025, np.full(len(withheld_months), 120))

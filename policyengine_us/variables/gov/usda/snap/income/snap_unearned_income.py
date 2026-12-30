@@ -1,9 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.variables.gov.states.oh.odjfs.owf.oh_owf_withheld_with_take_up import (
-    calculated_owf_units,
-    payment_entered,
-)
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     tanf_income_this_month,
 )
@@ -42,17 +38,6 @@ def unit_income(spm_unit, period, parameters, source):
     # leaves out keeps the twelfth too (see ca_tanf_has_other_adult).
     year = period.this_year
     simulation = spm_unit.simulation
-    # OAC 5101:1-23-40(E) can leave a month unpaid. Under 7 CFR
-    # 273.10(c)(2)(i), count calculated cash after withholding and proration.
-    ohio = calculated_owf_units(spm_unit, year, parameters)
-    if ohio.any():
-        for month in year.get_subperiods(MONTH):
-            ohio = ohio & ~payment_entered(spm_unit, "oh_owf", month)
-        # Use one basis throughout the year, including when a reform
-        # changes the total or the available entries are incomplete.
-        grants = add(spm_unit, year, ["oh_owf"])
-        by_month = ohio & is_calculated(spm_unit("tanf", year), grants)
-        amount = where(by_month, spm_unit("oh_owf", period), amount)
     if any(
         has_input_for_period(simulation, total, year)
         for total in ("tanf", "tanf_if_takes_up")
