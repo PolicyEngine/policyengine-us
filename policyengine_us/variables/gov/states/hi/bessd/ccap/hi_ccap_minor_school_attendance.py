@@ -18,11 +18,11 @@ class hi_ccap_minor_school_attendance(Variable):
         "least half time. The earnings then don't count as family income, "
         "also during vacations if the child goes back afterwards. Without an "
         "answer, a full-time student and a part-time college student count "
-        "as at least half time."
+        "as at least half time. The answer counts from September 2021. "
+        "Earlier months use full-time enrollment only."
     )
     definition_period = YEAR
     defined_for = StateCode.HI
     reference = (
         "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=30",
-        "https://humanservices.hawaii.gov/bessd/files/2013/01/HAR-17-798.2-Child-Care-Services-Rules.pdf#page=24",
     )

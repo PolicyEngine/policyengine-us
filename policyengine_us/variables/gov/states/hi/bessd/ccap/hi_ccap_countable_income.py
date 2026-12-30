@@ -31,10 +31,12 @@ class hi_ccap_countable_income(Variable):
         gross = add(spm_unit, period, p.income.countable_income.sources)
         # HAR 17-798.3-11(8) (17-798.2-11(8) before August 6, 2021): exclude
         # the earnings of minor household members who are at least half-time
-        # students. Without an attendance answer, use full-time enrollment
-        # or part-time college enrollment.
+        # students. is_full_time_student is the available proxy for a
+        # minor's at-least-half-time enrollment.
         person = spm_unit.members
-        is_minor_student = minor_student(person, period.this_year, p)
+        is_minor_student = (
+            person("age", period.this_year) < p.age.minor_age_limit
+        ) & person("is_full_time_student", period.this_year)
         minor_student_earnings = spm_unit.sum(
             is_minor_student
             * (
@@ -54,7 +56,7 @@ class hi_ccap_countable_income(Variable):
 def minor_student(person, year, p):
     """Children under 18 who study at least half time.
 
-    HAR 17-798.3-11(8), and 17-798.2-11(8) before August 6, 2021. An answer
+    HAR 17-798.3-11(8), in force since August 6, 2021. An answer
     for the child decides. Without one, the general student entries do.
     """
     attendance = person("hi_ccap_minor_school_attendance", year)
