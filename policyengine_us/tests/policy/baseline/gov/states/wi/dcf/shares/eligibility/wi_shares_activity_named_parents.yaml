@@ -389,3 +389,123 @@
   # The same idle adult now fails last.
   output:
     wi_shares_activity_eligible: [true, true, true, true, false]
+
+- name: Case 12a, dependent parent with farm profit.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: &farmer {<<: *idle, farm_operations_income: {2026: 1_200}}
+  # ($36,000 + $1,200) / $27,320 = 136.2% FPL. $1,000 - $1.47 x 152 = $776.56.
+  output: {wi_shares_activity_eligible: true, wi_shares: 776.5600}
+
+- name: Case 12b, dependent parent with a farm loss.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, farm_operations_income: {2026: -1_200}}
+  # The loss shows work. ($36,000 - $1,200) / $27,320 = 127.4% FPL.
+  # $1,000 - $1.22 x 152 = $814.56.
+  output: {wi_shares_activity_eligible: true, wi_shares: 814.5600}
+
+- name: Case 12c, dependent parent with zero farm income.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, farm_operations_income: {2026: 0}}
+  # No hours or farm profit or loss, so no overlapping activity and $0 aid.
+  output: *denied
+
+- name: Case 12d, dependent farmer without recorded hours and January TANF.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &farm_year
+    <<: *family
+    people: &farm_people
+      worker: {<<: *worker, employment_income: {2026: 18_000}}
+      other: &annual_farmer
+        age: {2026: 34}
+        person_id: {2026: 2}
+        tax_unit_role_input: {2026: DEPENDENT}
+        farm_operations_income: {2026: 1_200}
+      child: *linked
+    spm_units:
+      family:
+        <<: *group
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  # $18,000 + $1,200 < $27,320, so no copay. $1,000 is below both
+  # $1,338.75 and $1,330.53. Farm work covers all 12 months x $1,000.
+  output: {wi_shares: 12_000.0000}
+
+- name: Case 12e, farmer filing alone without recorded hours and January TANF.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *farm_year
+    people:
+      <<: *farm_people
+      other: {<<: *annual_farmer, tax_unit_role_input: {2026: HEAD}}
+    tax_units:
+      parent: *parent_return
+      farmer: *alone
+  # Filing separately leaves $19,200 below $27,320. With no copay,
+  # 12 months of farm work give 12 x $1,000 = $12,000.
+  output: {wi_shares: 12_000.0000}
+
+- name: Case 13a, farm profit in the first of two homes.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *worker
+      a2: *farmer
+      a3: *linked
+      b1: *worker
+      b2: *idle
+      b3: *linked
+    tax_units: {a: *a, b: *b}
+    spm_units: {a: *a, b: *b}
+    households: {a: *ha, b: *hb}
+  # The farm home gets $1,000 - $1.47 x 152 = $776.56. No overlap gives $0.
+  output:
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [776.5600, 0.0000]
+
+- name: Case 13b, farm profit in the second of two homes.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      b1: *worker
+      b2: *idle
+      b3: *linked
+      a1: *worker
+      a2: *farmer
+      a3: *linked
+    tax_units: {b: *b, a: *a}
+    spm_units: {b: *b, a: *a}
+    households: {b: *hb, a: *ha}
+  # The idle home gets $0 first. The farm home gets $1,000 - $1.47 x 152.
+  output:
+    wi_shares_activity_eligible: [false, true]
+    wi_shares: [0.0000, 776.5600]
