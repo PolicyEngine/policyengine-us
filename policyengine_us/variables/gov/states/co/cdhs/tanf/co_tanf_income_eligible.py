@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.co.cdhs.tanf.income.co_tanf_countable_
     support_decisions,
 )
 from policyengine_us.variables.gov.states.co.cdhs.tanf.income.co_tanf_countable_gross_unearned_income import (
+    annual_entry,
     other_unearned_income,
 )
 from policyengine_us.variables.gov.states.co.cdhs.tanf.income.co_tanf_current_child_support_received import (
@@ -25,8 +26,7 @@ class co_tanf_income_eligible(Variable):
 
 
 def eligible_months(spm_unit, period, parameters):
-    """Return payable months and whether the opening segment passed."""
-    simulation = spm_unit.simulation
+    """Return payable months and the decisions for pre-exclusion deductions."""
     total = "co_tanf_countable_gross_unearned_income"
     support = "co_tanf_countable_child_support"
     equality = parameters(
@@ -36,22 +36,17 @@ def eligible_months(spm_unit, period, parameters):
         spm_unit, period, parameters
     )
     earlier, before, earlier_equality = renewal
-    if has_input_for_period(simulation, total, period) or has_input_for_period(
-        simulation, support, period
-    ):
-        opening = final = earlier = cents(spm_unit(total, period))
-    else:
-        other = other_unearned_income(spm_unit, period, parameters)
-        opening = opening + other
-        final = final + other
-        earlier = earlier + other
+    supplied, amount = annual_entry(spm_unit, total, period)
+    entered, override = annual_entry(spm_unit, support, period)
+    other = other_unearned_income(spm_unit, period, parameters)
     earned = cents(spm_unit("co_tanf_countable_earned_income_need", period))
     need = cents(spm_unit("co_tanf_need_standard", period))
     gross = spm_unit("co_tanf_countable_gross_earned_income", period)
     # Section 3.606.1.J.4 remains strict even for fully disregarded wages.
     no_earnings = (gross <= 0) & (earned <= 0)
 
-    def passes(unearned, allow_equality):
+    def passes(decision, allow_equality):
+        unearned = where(supplied, amount, other + where(entered, override, decision))
         income = np.round(earned + unearned, 2)
         return (income < need) | ((income == need) & no_earnings & allow_equality)
 
@@ -61,4 +56,4 @@ def eligible_months(spm_unit, period, parameters):
     months = (
         first * before + middle * (elapsed - before) + last * (MONTHS_IN_YEAR - elapsed)
     )
-    return months, first
+    return months, (first, before, middle)
