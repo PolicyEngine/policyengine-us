@@ -1,8 +1,10 @@
 """Explicit, serializable selection of the canonical SPM forecast.
 
 The calculator owns measurement formulas. The country owns model construction,
-input handling and policy resources. Geography is never inferred from a missing
-county: callers must explicitly select national or a particular metropolitan area.
+input handling and policy resources. Thresholds and poverty require a county
+code unless callers select national or metropolitan geography. Household
+housing caps also accept an entered county name and otherwise use national
+measurement when the code is missing.
 """
 
 import copyreg
@@ -291,6 +293,7 @@ class CountyRequiringSPMProvider(PolicyEngineSPMProvider):
         # repr of what was actually supplied, and ``record_county_input_types``
         # replaces a year's entries outright, so correcting an input clears it.
         object.__setattr__(self, "_untyped_counties", {})
+        object.__setattr__(self, "_national_geographies", {})
 
     def snapshot(self, *, copy_receipts=False):
         snapshot = super().snapshot(copy_receipts=copy_receipts)
@@ -298,7 +301,32 @@ class CountyRequiringSPMProvider(PolicyEngineSPMProvider):
             # A new simulation re-reads its own inputs; only a clone, which
             # keeps this simulation's holders, inherits what they held.
             snapshot._untyped_counties.update(self._untyped_counties)
+            snapshot._national_geographies.update(deepcopy(self._national_geographies))
         return snapshot
+
+    def calculate_national_unit(self, *, year, adults, children, tenure):
+        """Measure one unit nationally with this provider's forecast settings."""
+        national = CountyRequiringSPMProvider(
+            forecast=self.forecast,
+            scenario=self.scenario,
+            geography_kind="national",
+            county_vintage=self.county_vintage,
+            as_of=self.as_of,
+        )
+        result = national.calculate_unit(
+            year=year, adults=adults, children=children, tenure=tenure
+        )
+        self.year_metadata(year)
+        (geography,) = national.provenance()["geographies"]
+        self._national_geographies[(year, tenure)] = geography
+        return result
+
+    def provenance(self):
+        result = super().provenance()
+        result["geographies"].extend(
+            deepcopy(list(self._national_geographies.values()))
+        )
+        return result
 
     def record_county_input_types(self, year, values):
         """Replace this year's record of counties not supplied as text.
@@ -357,6 +385,34 @@ class CountyRequiringSPMProvider(PolicyEngineSPMProvider):
         )
 
 
+@lru_cache(maxsize=1)
+def _fips_by_county_name():
+    from policyengine_us.tools.geography.county_helpers import county_str_by_fips
+
+    return {name: code for code, name in county_str_by_fips().items()}
+
+
+def _fill_entered_counties(unit, period, mask, counties):
+    """Resolve only same-period inputs, never a calculated default county."""
+    from policyengine_us.tools.general import has_input_for_period
+
+    for variable in ("county", "county_str"):
+        if not has_input_for_period(unit.simulation, variable, period):
+            continue
+        names = unit.household(variable, period)
+        if variable == "county":
+            names = names.decode_to_str()
+        states = unit.household("state_code", period).decode_to_str()[mask]
+        codes = _fips_by_county_name()
+        for i, (name, state) in enumerate(zip(names[mask], states)):
+            if counties[i] not in (None, "", b""):
+                continue
+            if isinstance(name, bytes):
+                name = name.decode()
+            if name in codes and name.endswith(f"_{state}"):
+                counties[i] = codes[name]
+
+
 def masked_policyengine_amount(unit, period, field, mask):
     """Return canonical float64 amounts for the units selected by ``mask``.
 
@@ -364,10 +420,9 @@ def masked_policyengine_amount(unit, period, field, mask):
     population, so a resource formula that only needs the SPM housing portion
     for units with housing assistance to cap would otherwise demand SPM
     geography and composition from units that never use them. Evaluate the
-    selected units only, through the same provider path, so the county and
-    composition requirements, the typed errors and the receipts attach to
-    exactly the units whose result depends on the measurement. Unselected
-    units return 0.0 and record nothing.
+    selected units only. For household caps a blank code permits an entered
+    county name or, failing that, national measurement. Datasets still need
+    codes. Unselected units return 0.0 and record nothing.
     """
     import numpy as np
 
@@ -395,20 +450,32 @@ def masked_policyengine_amount(unit, period, field, mask):
         )
     tenures = np.asarray(unit("spm_unit_tenure_type", period).decode_to_str())[mask]
     if bound.geography_kind == "county":
-        counties = np.asarray(unit.household("county_fips", period))[mask]
+        counties = np.asarray(unit.household("county_fips", period), dtype=object)[mask]
+        if not unit.simulation.is_over_dataset and any(
+            c in (None, "", b"") for c in counties
+        ):
+            _fill_entered_counties(unit, period, mask, counties)
     else:
         counties = [None] * len(adults)
-    rows = [
-        bound._amounts(
-            int(period.start.year),
-            int(a),
-            int(k),
-            str(t).lower(),
-            None if c is None else (c.decode() if isinstance(c, bytes) else str(c)),
-        )
-        for a, k, t, c in zip(adults, children, tenures, counties)
-    ]
-    result[mask] = [row[index] for row in rows]
+    year = int(period.start.year)
+    national = {}
+    rows = []
+    for a, k, t, c in zip(adults, children, tenures, counties):
+        county = None if c is None else (c.decode() if isinstance(c, bytes) else str(c))
+        key = (int(a), int(k), str(t).lower())
+        if (
+            bound.geography_kind == "county"
+            and not county
+            and not unit.simulation.is_over_dataset
+        ):
+            if key not in national:
+                national[key] = bound.calculate_national_unit(
+                    year=year, adults=key[0], children=key[1], tenure=key[2]
+                )[field]
+            rows.append(national[key])
+        else:
+            rows.append(bound._amounts(year, *key, county)[index])
+    result[mask] = rows
     return result
 
 

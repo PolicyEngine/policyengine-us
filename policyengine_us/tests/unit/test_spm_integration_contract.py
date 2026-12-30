@@ -294,14 +294,19 @@ def test_general_income_with_housing_assistance_is_independent_of_spm(variable):
     np.testing.assert_array_equal(*results)
 
 
-def test_spm_resources_with_housing_assistance_still_require_geography():
+def test_spm_resources_with_housing_assistance_use_national_amount_without_county():
     situation = household(earnings=24_000)
-    with pytest.raises(SPMInputError) as error:
-        Simulation(situation=situation).calculate("spm_unit_net_income", YEAR)
-    assert error.value.code == "SPM_GEOGRAPHY_REQUIRED"
+    local = Simulation(situation=situation)
     national = Simulation(situation=situation, spm={"geography_kind": "national"})
     assistance = national.calculate("housing_assistance", YEAR)[0]
     capped = national.calculate("spm_unit_capped_housing_subsidy", YEAR)[0]
+    # 30% of $24,000 leaves $28,800 in aid from $36,000 rent. The 2024
+    # national cap counts min(28,800, 7,825.5513 - 7,200) = $625.5513.
+    assert local.calculate("spm_unit_capped_housing_subsidy", YEAR)[0] == capped
+    np.testing.assert_array_equal(
+        local.calculate("spm_unit_net_income", YEAR),
+        national.calculate("spm_unit_net_income", YEAR),
+    )
     assert 0 < capped < assistance
     assert np.all(np.isfinite(national.calculate("spm_unit_net_income", YEAR)))
     assert str(YEAR) in national.spm_provenance()["years"]
@@ -380,12 +385,14 @@ def test_housing_cap_evaluates_only_assisted_units_in_a_mixed_population():
     assert receipt["geography"]["area_id"] == "31080"
 
 
-def test_assisted_unit_without_county_fails_closed_in_a_mixed_population():
-    """An unassisted neighbour does not relax the requirement for the assisted unit."""
+def test_assisted_unit_without_county_uses_national_amount_in_a_mixed_population():
     simulation = Simulation(situation=two_household_population(assisted_county=None))
-    with pytest.raises(SPMInputError) as error:
-        simulation.calculate("spm_unit_capped_housing_subsidy", YEAR)
-    assert error.value.code == "SPM_GEOGRAPHY_REQUIRED"
+    # A's 2024 national cap is $7,825.5513 - 30% of $6,000 = $6,025.5513,
+    # above the entire award. B has no award.
+    assert list(simulation.calculate("spm_unit_capped_housing_subsidy", YEAR)) == [
+        5_000.0000,
+        0.0000,
+    ]
 
 
 @pytest.mark.parametrize(
@@ -616,3 +623,79 @@ def test_cpuc_excludes_the_housing_assistance_a_household_reports_receiving():
     assert bool(simulation.calculate("ca_care_income_eligible", YEAR)[0])
     assert bool(simulation.calculate("ca_care_eligible", YEAR)[0])
     assert simulation.calculate("ca_care", YEAR)[0] == pytest.approx(0.325 * 1_800)
+
+
+def test_household_cap_national_precision_and_lazy_geography(monkeypatch):
+    from policyengine_core.periods import period
+    from policyengine_us.spm import create_spm_provider, masked_policyengine_amount
+
+    simulation = Simulation(situation=household(earnings=24_000))
+    original = simulation.calculate
+
+    def calculate(variable, *args, **kwargs):
+        assert variable not in {"county", "county_str", "first_county_in_state"}
+        return original(variable, *args, **kwargs)
+
+    monkeypatch.setattr(simulation, "calculate", calculate)
+    raw = masked_policyengine_amount(
+        simulation.populations["spm_unit"], period(YEAR), "housing_portion", [True]
+    )
+    national = create_spm_provider({"geography_kind": "national"})
+    # 39,219.893902 / 3**0.7 * 0.4305200747 = $7,825.5513 before storage.
+    assert raw.dtype == np.float64
+    assert (
+        raw[0]
+        == national.calculate_unit(year=YEAR, adults=1, children=0, tenure="renter")[
+            "housing_portion"
+        ]
+    )
+    assert round(raw[0], 4) == 7_825.5513
+    with pytest.raises(SPMInputError) as error:
+        simulation.calculate("spm_unit_spm_threshold", YEAR)
+    assert error.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+
+def test_household_cap_national_provenance_is_local_to_simulation():
+    simulation = Simulation(situation=household(earnings=24_000))
+    simulation.calculate("spm_unit_capped_housing_subsidy", YEAR)
+    record = simulation.spm_provenance()
+    assert str(YEAR) in record["years"]
+    (receipt,) = record["geographies"]
+    assert receipt["geography"]["kind"] == "national"
+    assert receipt["geography"]["status"] == "explicit_national"
+    assert receipt["county_assignment"] is None
+    assert simulation.clone().spm_provenance() == record
+    fresh = Simulation(
+        tax_benefit_system=simulation.tax_benefit_system, situation=household()
+    )
+    assert fresh.spm_provenance()["years"] == {}
+    assert fresh.spm_provenance()["geographies"] == []
+
+
+def test_household_cap_dataset_still_requires_county():
+    from policyengine_us.tests.core.test_spm_system import small_dataset
+
+    source = small_dataset()
+    source.household["county_fips"] = ""
+    source.spm_unit["housing_assistance"] = [0, 5_000]
+    simulation = Simulation(dataset=source)
+    with pytest.raises(SPMInputError) as error:
+        simulation.calculate("spm_unit_capped_housing_subsidy", YEAR)
+    assert error.value.code == "SPM_GEOGRAPHY_REQUIRED"
+
+
+@pytest.mark.parametrize(
+    "county,code",
+    [
+        (6037, "SPM_GEOGRAPHY_REQUIRED"),
+        (36061, "SPM_GEOGRAPHY_REQUIRED"),
+        ("6037", "SPM_GEOGRAPHY_REQUIRED"),
+        ("99999", "SPM_GEOGRAPHY_UNAVAILABLE"),
+    ],
+)
+def test_household_cap_rejects_invalid_county(county, code):
+    simulation = Simulation(situation=household(county=county))
+    simulation.set_input("housing_assistance", YEAR, [5_000])
+    with pytest.raises(SPMInputError) as error:
+        simulation.calculate("spm_unit_capped_housing_subsidy", YEAR)
+    assert error.value.code == code

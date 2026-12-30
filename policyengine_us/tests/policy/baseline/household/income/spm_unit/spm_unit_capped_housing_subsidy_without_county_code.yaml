@@ -1,0 +1,166 @@
+# 2024 renter reference for two adults and two children:
+# 39,219.893902 * 0.4305200747 = 16,884.9517 nationally, * 1.6 = 27,015.9226 in LA.
+- name: Los Angeles FIPS
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &family
+    people: &people
+      a1: {age: 40}
+      a2: {age: 40}
+      a3: {age: 10}
+      a4: {age: 8}
+    spm_units:
+      a: &unit
+        members: &a [a1, a2, a3, a4]
+        spm_unit_tenure_type: RENTER
+        is_eligible_for_housing_assistance: true
+        takes_up_housing_assistance_if_eligible: true
+        hud_hap: 30_000
+        hud_ttp: 10_000
+    households:
+      a: &la {members: *a, state_code: CA, county_fips: "06037"}
+  output:
+    spm_unit_capped_housing_subsidy: 17_015.9226  # 27,015.9226 - 10,000
+
+- name: California alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &state
+    <<: *family
+    households:
+      a: &ca {members: *a, state_code: CA}
+  output:
+    spm_unit_capped_housing_subsidy: 6_884.9517  # 16,884.9517 - 10,000
+
+- name: Los Angeles enum
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    households:
+      a: &named {<<: *ca, county: LOS_ANGELES_COUNTY_CA}
+  output:
+    spm_unit_capped_housing_subsidy: 17_015.9226  # 27,015.9226 - 10,000
+
+- name: Los Angeles text
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    households:
+      a: {<<: *ca, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    spm_unit_capped_housing_subsidy: 17_015.9226  # 27,015.9226 - 10,000
+
+- name: Los Angeles code takes precedence over Alameda name
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    households:
+      a: {<<: *la, county: ALAMEDA_COUNTY_CA}
+  output:
+    spm_unit_capped_housing_subsidy: 17_015.9226  # 27,015.9226 - 10,000
+
+- name: Award below national cap
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *state
+    spm_units:
+      a: {<<: *unit, hud_hap: 5_000}
+  output:
+    spm_unit_capped_housing_subsidy: 5_000.0000  # min(5,000, 6,884.9517)
+
+- name: Award just below national cap
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *state
+    spm_units:
+      a: {<<: *unit, hud_hap: 6_884}
+  output:
+    spm_unit_capped_housing_subsidy: 6_884.0000  # min(6,884, 6,884.9517)
+
+- name: Award just above national cap
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *state
+    spm_units:
+      a: {<<: *unit, hud_hap: 6_886}
+  output:
+    spm_unit_capped_housing_subsidy: 6_884.9517  # min(6,886, 6,884.9517)
+
+- name: Tenant payment just above national housing portion
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *state
+    spm_units:
+      a: {<<: *unit, hud_ttp: 16_885}
+  output:
+    spm_unit_capped_housing_subsidy: 0.0000  # max(16,884.9517 - 16,885, 0)
+
+- name: Tenant payment just below national housing portion
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *state
+    spm_units:
+      a: {<<: *unit, hud_ttp: 16_884}
+  output:
+    spm_unit_capped_housing_subsidy: 0.9517  # 16,884.9517 - 16,884
+
+- name: Code, state, name and no aid in one calculation
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people: &all_people
+      <<: *people
+      b1: {age: 40}
+      b2: {age: 40}
+      b3: {age: 10}
+      b4: {age: 8}
+      c1: {age: 40}
+      c2: {age: 40}
+      c3: {age: 10}
+      c4: {age: 8}
+      d1: {age: 40}
+      d2: {age: 40}
+      d3: {age: 10}
+      d4: {age: 8}
+    spm_units:
+      a: *unit
+      b: &unit_b {<<: *unit, members: &b [b1, b2, b3, b4]}
+      c: &unit_c {<<: *unit, members: &c [c1, c2, c3, c4]}
+      d: &unit_d {<<: *unit, members: &d [d1, d2, d3, d4], hud_hap: 0}
+    households:
+      a: *la
+      b: &home_b {<<: *ca, members: *b}
+      c: &home_c {<<: *named, members: *c}
+      d: &home_d {<<: *ca, members: *d}
+  output:
+    # LA, national and LA less 10,000 each, then zero award.
+    spm_unit_capped_housing_subsidy: [17_015.9226, 6_884.9517, 17_015.9226, 0.0000]
+
+- name: Reverse order leaves each cap unchanged
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people: *all_people
+    spm_units: {d: *unit_d, c: *unit_c, b: *unit_b, a: *unit}
+    households: {d: *home_d, c: *home_c, b: *home_b, a: *la}
+  output:
+    # Zero award, then LA, national and LA less 10,000 each.
+    spm_unit_capped_housing_subsidy: [0.0000, 17_015.9226, 6_884.9517, 17_015.9226]
+
+- name: An Ohio county cannot identify a California home
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    households:
+      a: {<<: *ca, county: FRANKLIN_COUNTY_OH}
+  output:
+    spm_unit_capped_housing_subsidy: 6_884.9517  # 16,884.9517 - 10,000

@@ -72,8 +72,9 @@ public-housing or reduced-rent status, with these declared assumptions:
 The model retains its existing HUD program-family approximation, including
 family income and utility treatment. These allocation variables do not alter
 HUD eligibility, payments or utility allowances. Zero-award households need no
-SPM geography for their zero housing resource. In assisted households, every
-SPM unit receiving an allocated share needs a valid county and adult composition.
+SPM geography for their zero housing resource. Every unit receiving a share
+needs a valid adult composition. Household calculations can value that share
+without a county code as described below.
 
 ## Measurement configuration
 
@@ -84,15 +85,23 @@ must match the installed artifact. The default scenario is the artifact's declar
 default; the default county vintage is `"2020"`.
 
 County geography is the default for both household and population calculations.
-A local household must supply a valid `county_fips`. State alone does not identify
-an SPM area. Missing counties raise `SPM_GEOGRAPHY_REQUIRED`; invalid or unavailable
-counties raise `SPM_GEOGRAPHY_UNAVAILABLE`. There is no first-county, congressional
-district or national fallback in SPM measurement.
+Under this default, thresholds and poverty results require a valid `county_fips`.
+Missing or malformed codes raise `SPM_GEOGRAPHY_REQUIRED`. Unavailable counties
+raise `SPM_GEOGRAPHY_UNAVAILABLE`. SPM never substitutes the first county in a
+state or a congressional district.
+
+For the housing cap in a household calculation, an entered code takes priority.
+With a blank code, the cap uses a same-year `county` or `county_str` input that
+matches the household's state. Without a matching name it uses the national
+housing amount, a rough estimate that can differ substantially from local costs.
+`spm_provenance()` lists that national geography with status `explicit_national`
+and no county assignment. Dataset runs still require a code for each assisted
+unit, even when a county name is present.
 
 These geography errors occur only when calculating an SPM measurement or a
 dependent SPM resource, such as the housing-assistance cap for units allocated
 housing assistance; units with no allocation are capped at zero without consulting the
-measurement. A state-only tax request can still run. SPM reads the input-only `county_fips` variable and ignores any
+measurement. A state-only tax request can still run. SPM ignores any
 county inferred or cached by other tax or benefit formulas. Geography and
 composition errors are `SPMInputError` instances with `code` and `to_dict()`.
 
@@ -122,8 +131,9 @@ pass it explicitly; it should return structured validation errors when requested
 local inputs are missing. This selection affects SPM measurement, not the
 geography inputs used by other benefit programs.
 
-`geography_id` applies only to a fixed metro selection; county mode uses each
-household's observed `county_fips`. `as_of` is an ISO calendar date constraining
+`geography_id` applies only to a fixed metro selection. County mode uses each
+household's observed `county_fips` with the housing cap exception above.
+`as_of` is an ISO calendar date constraining
 the artifact's information date. Configuration accepts no external forecast path
 or consumer-side extrapolation policy.
 

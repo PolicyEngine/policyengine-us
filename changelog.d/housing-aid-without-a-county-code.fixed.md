@@ -1,0 +1,1 @@
+SPM net income now counts housing aid in household calculations with a missing county code. The cap uses an entered county name that matches the state or, without one, a national estimate. For a renter earning $24,000 in 2024 with $28,800 in aid and a $7,200 tenant payment, the national estimate counts $625.55 per year compared with $5,320.88 in Los Angeles County.
