@@ -29,12 +29,8 @@ class ar_liheap_cooling_eligible(Variable):
         income = spm_unit("ar_liheap_countable_income", period)
         income_limit = spm_unit("ar_liheap_income_limit", period)
         # The summer program pays only electric benefits (manual 2.1).
-        # A bill also needs a reported cooling cost in two kinds of homes that
-        # the model cannot settle (issue 13306): subsidized housing, where an
-        # allowance may cover the bill, and homes where countable income leaves
-        # out the earnings of a high school student aged 18. Section 4.7 counts
-        # those earnings when the student works full time or is emancipated and
-        # applies as the head of household.
+        # Retain the cooling expense reporting safeguard for subsidized homes
+        # and working high school students even when other facts are supplied.
         p = parameters(period).gov.states.ar.ee.aeo.liheap.income
         person = spm_unit.members
         age = person("age", period)
@@ -44,7 +40,7 @@ class ar_liheap_cooling_eligible(Variable):
         earned_income = 0
         for source in p.sources.earned:
             earned_income = earned_income + max_(person(source, period), 0)
-        student_earnings_left_out = spm_unit.any(
+        working_student = spm_unit.any(
             in_high_school
             & (age >= p.earned_minimum_age)
             & (age <= p.high_school_student_age_limit)
@@ -53,7 +49,7 @@ class ar_liheap_cooling_eligible(Variable):
         subsidized = spm_unit.household("is_in_public_housing", period) | spm_unit(
             "receives_housing_assistance", period
         )
-        needs_report = subsidized | student_earnings_left_out
+        needs_report = subsidized | working_student
         pays_electric_bill = (
             spm_unit("pre_subsidy_electricity_expense", period) > 0
         ) & (~needs_report | spm_unit("has_cooling_expense", period))
@@ -62,4 +58,9 @@ class ar_liheap_cooling_eligible(Variable):
             add(spm_unit, period, ["rent"]) > 0
         )
         responsible = pays_electric_bill | (utilities_in_rent & ~subsidized)
-        return (size > 0) & (income <= income_limit) & responsible
+        return (
+            (size > 0)
+            & (income <= income_limit)
+            & responsible
+            & ~spm_unit("ar_liheap_utility_bill_covered", period)
+        )

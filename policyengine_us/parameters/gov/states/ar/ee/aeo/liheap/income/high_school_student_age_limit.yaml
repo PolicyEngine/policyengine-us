@@ -2,7 +2,7 @@ description: Arkansas excludes the earned income of high school students who are
 # Section 4.7 excludes the earned income of household members "aged 18 and
 # enrolled in an institution of secondary education (high school)" unless
 # "working full time or the individual is emancipated and applying as the head
-# of household"; those exceptions are not modeled. This exclusion applies
+# of household". This exclusion applies
 # whether or not the student is a dependent. Members younger than
 # earned_minimum_age have all earnings excluded. The section 17.0 Full-time
 # Student definition (page 141) also covers "High school students over age

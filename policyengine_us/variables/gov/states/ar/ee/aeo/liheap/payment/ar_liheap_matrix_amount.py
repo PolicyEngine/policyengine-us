@@ -59,8 +59,14 @@ class ar_liheap_matrix_amount(Variable):
         # the printed lower bounds are inclusive: $70 starts the second band.
         band = p.income_band.calc(max_(income, 0)).astype(int)
         size_group = p.household_size_group.calc(max_(size, 1)).astype(int)
-        fuel = spm_unit("heating_type", period)
-        fuels = fuel.possible_values
+        primary = spm_unit("heating_type", period)
+        fuels = primary.possible_values
+        secondary = spm_unit("ar_liheap_elected_secondary_fuel", period)
+        options = secondary.possible_values
+        # Section 6.1 changes the full winter payment only. A second bill
+        # without a request does not change the primary schedule.
+        no_election = (secondary == options.UNSPECIFIED) | (secondary == options.NONE)
+        fuel = where(no_election, primary, secondary)
         # FY2025 cells follow AEO's matrices headed "(20% OVER BASE)", posted
         # before the season (the electric file, whose PDF metadata reads October
         # 7, 2024, is byte-identical to a December 6, 2024 Wayback capture), not
@@ -70,11 +76,13 @@ class ar_liheap_matrix_amount(Variable):
         # from $0 to $2,250. The top rows differ.
         amount = select(
             [
-                fuel == fuels.ELECTRICITY,
-                fuel == fuels.NATURAL_GAS,
-                fuel == fuels.PROPANE,
-                (fuel == fuels.FUEL_OIL) | (fuel == fuels.KEROSENE),
-                (fuel == fuels.WOOD) | (fuel == fuels.COAL) | (fuel == fuels.OTHER),
+                fuel == fuels.ELECTRICITY.index,
+                fuel == fuels.NATURAL_GAS.index,
+                fuel == fuels.PROPANE.index,
+                (fuel == fuels.FUEL_OIL.index) | (fuel == fuels.KEROSENE.index),
+                (fuel == fuels.WOOD.index)
+                | (fuel == fuels.COAL.index)
+                | (fuel == fuels.OTHER.index),
             ],
             [
                 p.matrix.electricity[band][size_group],
