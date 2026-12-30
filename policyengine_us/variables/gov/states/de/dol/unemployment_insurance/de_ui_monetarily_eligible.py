@@ -44,9 +44,9 @@ class de_ui_monetarily_eligible(Variable):
     each meet those conditions, and the two are compared to catch typing
     errors. The highest quarter, the second-highest and the total left can't be
     larger than the full record's. Neither can what is left in the other two
-    quarters, beyond what rounding in storage can explain. In a full record of
-    less than $16,384 that explains nothing, and a cent too much is refused. In
-    a larger one, wages left that are a cent too high can pass, and the larger
+    quarters, beyond what rounding in storage can explain. From a full record of
+    about $16,000, or $12,000 if the amounts grew into a later year, that can
+    explain a cent, so wages left that are a cent too high can pass. The larger
     the amounts, the further off they can be.
 
     These are input-consistency checks, not statutory tests. They do not catch
