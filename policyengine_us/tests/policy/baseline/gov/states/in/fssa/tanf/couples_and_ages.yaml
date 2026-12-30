@@ -1,0 +1,224 @@
+# FSSA 3450.45.05 and 3450.45.10.05: income of a parent or stepparent outside the grant
+# counts after $90 and the grant for the people left out, $248 for one person and
+# $409 for two in January 2026.
+- name: Two parents outside the grant alone, without tax or marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_father: {age: {2026: 35}, immigration_status: {2026: UNDOCUMENTED}}
+      a_mother: {age: {2026: 31}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_child0: {age: {2026: 4}}
+      a_child1: {age: {2026: 7}}
+    spm_units:
+      a: {members: [a_father, a_mother, a_child0, a_child1]}
+    households:
+      a: {members: [a_father, a_mother, a_child0, a_child1], state_code: {2026: IN}}
+  output:
+    # $600 - $90 - $409 = $101, and $409 - $101 = $308.
+    in_tanf: 308
+
+- name: The same parents beside another family, without tax or marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_father: {age: {2026: 35}, immigration_status: {2026: UNDOCUMENTED}}
+      a_mother: {age: {2026: 31}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_child0: {age: {2026: 4}}
+      a_child1: {age: {2026: 7}}
+      z_parent: {age: {2026: 55}}
+      z_child0: {age: {2026: 6}}
+    spm_units:
+      a: {members: [a_father, a_mother, a_child0, a_child1]}
+      z: {members: [z_parent, z_child0]}
+    households:
+      a: {members: [a_father, a_mother, a_child0, a_child1], state_code: {2026: IN}}
+      z: {members: [z_parent, z_child0], state_code: {2026: IN}}
+  output:
+    # The other family changes nothing.
+    in_tanf: [308, 409]
+
+- name: A grown son of 20 without status alone, without tax or marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      b_mother: {age: {2026: 40}}
+      b_son: {age: {2026: 20}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      b_child0: {age: {2026: 4}}
+      b_child1: {age: {2026: 7}}
+    spm_units:
+      b: {members: [b_mother, b_son, b_child0, b_child1]}
+    households:
+      b: {members: [b_mother, b_son, b_child0, b_child1], state_code: {2026: IN}}
+  output:
+    # He is 20 years younger than the mother, so ages alone make no couple of them.
+    in_tanf: 513
+
+- name: The same son beside another family, without tax or marital units
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      b_mother: {age: {2026: 40}}
+      b_son: {age: {2026: 20}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      b_child0: {age: {2026: 4}}
+      b_child1: {age: {2026: 7}}
+      z_parent: {age: {2026: 55}}
+      z_child0: {age: {2026: 6}}
+    spm_units:
+      b: {members: [b_mother, b_son, b_child0, b_child1]}
+      z: {members: [z_parent, z_child0]}
+    households:
+      b: {members: [b_mother, b_son, b_child0, b_child1], state_code: {2026: IN}}
+      z: {members: [z_parent, z_child0], state_code: {2026: IN}}
+  output:
+    # The other family changes nothing.
+    in_tanf: [513, 409]
+
+- name: The children name only a father elsewhere, and either adult at home can be the mother
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_citizen: {age: {2026: 38}, person_id: {2026: 1}}
+      a_mother: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000, person_id: {2026: 2}}
+      a_child0: {age: {2026: 1}, person_id: {2026: 3}, parent_1_id: {2026: 91}}
+      a_child1: {age: {2026: 10}, person_id: {2026: 4}, parent_1_id: {2026: 91}}
+      b_citizen: {age: {2026: 38}, person_id: {2026: 11}}
+      b_mother: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600, person_id: {2026: 12}}
+      b_child0: {age: {2026: 1}, person_id: {2026: 13}, parent_1_id: {2026: 91}}
+      b_child1: {age: {2026: 10}, person_id: {2026: 14}, parent_1_id: {2026: 91}}
+    marital_units:
+      a_citizen: {members: [a_citizen]}
+      a_mother: {members: [a_mother]}
+      a_child0: {members: [a_child0]}
+      a_child1: {members: [a_child1]}
+      b_citizen: {members: [b_citizen]}
+      b_mother: {members: [b_mother]}
+      b_child0: {members: [b_child0]}
+      b_child1: {members: [b_child1]}
+    tax_units:
+      a: {members: [a_citizen, a_mother, a_child0, a_child1]}
+      b: {members: [b_citizen, b_mother, b_child0, b_child1]}
+    spm_units:
+      a: {members: [a_citizen, a_mother, a_child0, a_child1]}
+      b: {members: [b_citizen, b_mother, b_child0, b_child1]}
+    households:
+      a: {members: [a_citizen, a_mother, a_child0, a_child1], state_code: {2026: IN}}
+      b: {members: [b_citizen, b_mother, b_child0, b_child1], state_code: {2026: IN}}
+  output:
+    # $2,000 - $90 - $248 = $1,662, above $513. $513 - $262 = $251.
+    in_tanf: [0, 251]
+
+- name: An entered marriage counts whatever the ages
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_husband: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      a_wife: {age: {2026: 30}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      a_child0: {age: {2026: 4}}
+      a_child1: {age: {2026: 7}}
+      b_husband: {age: {2026: 49}, immigration_status: {2026: UNDOCUMENTED}}
+      b_wife: {age: {2026: 30}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      b_child0: {age: {2026: 4}}
+      b_child1: {age: {2026: 7}}
+    marital_units:
+      a_couple: {members: [a_husband, a_wife]}
+      a_child0: {members: [a_child0]}
+      a_child1: {members: [a_child1]}
+      b_couple: {members: [b_husband, b_wife]}
+      b_child0: {members: [b_child0]}
+      b_child1: {members: [b_child1]}
+    tax_units:
+      a: {members: [a_husband, a_wife, a_child0, a_child1]}
+      b: {members: [b_husband, b_wife, b_child0, b_child1]}
+    spm_units:
+      a: {members: [a_husband, a_wife, a_child0, a_child1]}
+      b: {members: [b_husband, b_wife, b_child0, b_child1]}
+    households:
+      a: {members: [a_husband, a_wife, a_child0, a_child1], state_code: {2026: IN}}
+      b: {members: [b_husband, b_wife, b_child0, b_child1], state_code: {2026: IN}}
+  output:
+    # $600 - $90 - $409 = $101, and $409 - $101 = $308.
+    # At 49 the husband is 45 years older than the younger child.
+    in_tanf: [308, 308]
+
+- name: A stepparent deducts support paid outside the home whatever the ages
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_wife: {age: {2026: 48}, person_id: {2026: 1}}
+      a_husband: {age: {2026: 30}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600, person_id: {2026: 2}, child_support_expense: {2026: 1_200}}
+      a_child0: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 91}}
+      a_child1: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 91}}
+      b_wife: {age: {2026: 49}, person_id: {2026: 11}}
+      b_husband: {age: {2026: 30}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600, person_id: {2026: 12}, child_support_expense: {2026: 1_200}}
+      b_child0: {age: {2026: 4}, person_id: {2026: 13}, parent_1_id: {2026: 91}}
+      b_child1: {age: {2026: 7}, person_id: {2026: 14}, parent_1_id: {2026: 91}}
+    marital_units:
+      a_couple: {members: [a_wife, a_husband]}
+      a_child0: {members: [a_child0]}
+      a_child1: {members: [a_child1]}
+      b_couple: {members: [b_wife, b_husband]}
+      b_child0: {members: [b_child0]}
+      b_child1: {members: [b_child1]}
+    tax_units:
+      a: {members: [a_wife, a_husband, a_child0, a_child1]}
+      b: {members: [b_wife, b_husband, b_child0, b_child1]}
+    spm_units:
+      a: {members: [a_wife, a_husband, a_child0, a_child1]}
+      b: {members: [b_wife, b_husband, b_child0, b_child1]}
+    households:
+      a: {members: [a_wife, a_husband, a_child0, a_child1], state_code: {2026: IN}}
+      b: {members: [b_wife, b_husband, b_child0, b_child1], state_code: {2026: IN}}
+  output:
+    # $600 - $90 - $248 - $100 = $162, and $513 - $162 = $351.
+    in_tanf: [351, 351]
+
+- name: Another home's tax roles don't change whose income counts
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_citizen: {age: {2026: 38}}
+      a_mother: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      a_child0: {age: {2026: 1}}
+      a_child1: {age: {2026: 10}}
+      b_father: {age: {2026: 38}}
+      b_mother: {age: {2026: 36}}
+      b_uncle: {age: {2026: 33}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      b_child0: {age: {2026: 4}}
+      b_child1: {age: {2026: 7}}
+      z_first: {age: {2026: 45}}
+      z_second: {age: {2026: 43}, is_tax_unit_spouse: {2026: true}}
+    marital_units:
+      a_citizen: {members: [a_citizen]}
+      a_mother: {members: [a_mother]}
+      a_child0: {members: [a_child0]}
+      a_child1: {members: [a_child1]}
+      b_couple: {members: [b_father, b_mother]}
+      b_uncle: {members: [b_uncle]}
+      b_child0: {members: [b_child0]}
+      b_child1: {members: [b_child1]}
+      z_couple: {members: [z_first, z_second]}
+    tax_units:
+      a: {members: [a_citizen, a_mother, a_child0, a_child1]}
+      b: {members: [b_father, b_mother, b_uncle, b_child0, b_child1]}
+      z: {members: [z_first, z_second]}
+    spm_units:
+      a: {members: [a_citizen, a_mother, a_child0, a_child1]}
+      b: {members: [b_father, b_mother, b_uncle, b_child0, b_child1]}
+      z: {members: [z_first, z_second]}
+    households:
+      a: {members: [a_citizen, a_mother, a_child0, a_child1], state_code: {2026: IN}}
+      b: {members: [b_father, b_mother, b_uncle, b_child0, b_child1], state_code: {2026: IN}}
+      z: {members: [z_first, z_second], state_code: {2026: IN}}
+  output:
+    # a: $2,000 - $90 - $248 = $1,662, above $513.
+    # b: the parents are a couple, so the uncle stays out. Four people get $617.
+    # z: a couple without children gets nothing.
+    in_tanf: [0, 617, 0]

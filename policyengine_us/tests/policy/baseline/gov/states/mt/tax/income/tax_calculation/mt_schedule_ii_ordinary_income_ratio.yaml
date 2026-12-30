@@ -1,0 +1,218 @@
+# Form WMRE Parts II and III and Form 2 Schedule II, ordinary income line 18.
+- name: Resident receipts and overrides apply independently to unrelated returns
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mover: &mover
+        age: 45
+        employment_income: 54_000
+        military_retirement_pay: 36_000
+        mt_military_retirement_pay_while_resident: 6_000
+      full: &full
+        age: 45
+        employment_income: 54_000
+        military_retirement_pay: 36_000
+      none_received: {<<: *full, mt_military_retirement_pay_while_resident: 0}
+      cent: {<<: *full, mt_military_retirement_pay_while_resident: 0.01}
+      below: {<<: *full, mt_military_retirement_pay_while_resident: 35_999.99}
+      annual: {<<: *full, mt_military_retirement_pay_while_resident: 36_000}
+      above: {<<: *full, mt_military_retirement_pay_while_resident: 36_000.01}
+      excess: {<<: *full, mt_military_retirement_pay_while_resident: 40_000}
+      unknown: {<<: *full, mt_military_retirement_pay_while_resident: -1}
+      negative: {<<: *full, mt_military_retirement_pay_while_resident: -0.01}
+      override: {<<: *mover}
+      gain: {<<: *mover, long_term_capital_gains: 10_000}
+      joint: {<<: *mover}
+      spouse: {age: 45, military_retirement_pay: 36_000}
+      both:
+        <<: *mover
+        military_retirement_pay_survivors: 12_000
+        mt_military_survivor_benefits_while_resident: 2_000
+      survivor:
+        age: 45
+        employment_income: 54_000
+        military_retirement_pay_survivors: 12_000
+        mt_military_survivor_benefits_while_resident: 2_000
+    tax_units:
+      mover: {members: [mover]}
+      full: {members: [full]}
+      none_received: {members: [none_received]}
+      cent: {members: [cent]}
+      below: {members: [below]}
+      annual: {members: [annual]}
+      above: {members: [above]}
+      excess: {members: [excess]}
+      unknown: {members: [unknown]}
+      negative: {members: [negative]}
+      override: {members: [override], mt_schedule_ii_ordinary_income_ratio: 0.5}
+      gain: {members: [gain]}
+      joint: {members: [joint, spouse]}
+      both: {members: [both]}
+      survivor: {members: [survivor]}
+    households:
+      mover: {members: [mover], state_name: MT}
+      full: {members: [full], state_name: MT}
+      none_received: {members: [none_received], state_name: MT}
+      cent: {members: [cent], state_name: MT}
+      below: {members: [below], state_name: MT}
+      annual: {members: [annual], state_name: MT}
+      above: {members: [above], state_name: MT}
+      excess: {members: [excess], state_name: MT}
+      unknown: {members: [unknown], state_name: MT}
+      negative: {members: [negative], state_name: MT}
+      override: {members: [override], state_name: MT}
+      gain: {members: [gain], state_name: MT}
+      joint: {members: [joint, spouse], state_name: MT}
+      both: {members: [both], state_name: MT}
+      survivor: {members: [survivor], state_name: MT}
+  output:
+    # Half the capped receipts. Only the head records the joint exemption.
+    mt_military_retirement_exemption: [3_000, 18_000, 0, 0.005, 17_999.995, 18_000, 18_000, 18_000, 18_000, 18_000, 3_000, 3_000, 21_000, 0, 4_000, 1_000]
+    # 3,554.60 * 60/90 or 3,724.10 * 54/90. The gain adds the full 410.
+    # Joint: 3,421.60 * 96/126. Both: 4,176.10 * 62/102. Survivor: 2,311.60 * 56/66.
+    mt_income_tax_before_non_refundable_credits_joint: [2_369.73, 2_707.10, 2_234.46, 2_234.46, 2_707.10, 2_707.10, 2_707.10, 2_707.10, 2_707.10, 2_707.10, 1_777.30, 2_779.73, 2_606.93, 2_538.41, 1_961.36]
+
+- name: Schedule II also applies to wages alone and caps the ratio at one
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      blank: &worker {age: 45, employment_income: 54_000}
+      unknown: {<<: *worker}
+      negative: {<<: *worker}
+      zero: {<<: *worker}
+      cent: {<<: *worker}
+      half: {<<: *worker}
+      below: {<<: *worker}
+      one: {<<: *worker}
+      above: {<<: *worker}
+    tax_units:
+      blank: {members: [blank]}
+      unknown: {members: [unknown], mt_schedule_ii_ordinary_income_ratio: -1}
+      negative: {members: [negative], mt_schedule_ii_ordinary_income_ratio: -0.01}
+      zero: {members: [zero], mt_schedule_ii_ordinary_income_ratio: 0}
+      cent: {members: [cent], mt_schedule_ii_ordinary_income_ratio: 0.01}
+      half: {members: [half], mt_schedule_ii_ordinary_income_ratio: 0.5}
+      below: {members: [below], mt_schedule_ii_ordinary_income_ratio: 0.99}
+      one: {members: [one], mt_schedule_ii_ordinary_income_ratio: 1}
+      above: {members: [above], mt_schedule_ii_ordinary_income_ratio: 1.01}
+    households:
+      blank: {members: [blank], state_name: MT}
+      unknown: {members: [unknown], state_name: MT}
+      negative: {members: [negative], state_name: MT}
+      zero: {members: [zero], state_name: MT}
+      cent: {members: [cent], state_name: MT}
+      half: {members: [half], state_name: MT}
+      below: {members: [below], state_name: MT}
+      one: {members: [one], state_name: MT}
+      above: {members: [above], state_name: MT}
+  output:
+    mt_military_retirement_exemption: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    mt_income_tax_before_non_refundable_credits_joint: [1_781.30, 1_781.30, 1_781.30, 0, 17.81, 890.65, 1_763.49, 1_781.30, 1_781.30]
+
+- name: A 2024 mover receives all pension payments before moving
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    state_name: MT
+    age: 45
+    employment_income: 95_000
+    military_retirement_pay: 82_000
+    mt_military_retirement_pay_while_resident: 0
+  output:
+    mt_military_retirement_exemption: 0
+    # 9,335.60 * 95/177
+    mt_income_tax_before_non_refundable_credits_joint: 5_010.63
+
+- name: The 2023 tax ignores resident receipts and the Schedule II entry
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    state_name: MT
+    age: 45
+    employment_income: 54_000
+    military_retirement_pay: 36_000
+    mt_military_retirement_pay_while_resident: 6_000
+    mt_military_survivor_benefits_while_resident: 0
+    mt_schedule_ii_ordinary_income_ratio: 0.5
+  output:
+    mt_military_retirement_exemption: 0
+    mt_income_tax_before_non_refundable_credits_joint: 4_845.25
+
+- name: Neither receipts nor an explicit ratio carry into 2027
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_name: {2026: MT, 2027: MT}
+    age: {2026: 45, 2027: 46}
+    employment_income: {2026: 54_000, 2027: 54_000}
+    military_retirement_pay: {2026: 36_000, 2027: 36_000}
+    mt_military_retirement_pay_while_resident: {2026: 6_000}
+    mt_military_survivor_benefits_while_resident: {2026: 0}
+    mt_schedule_ii_ordinary_income_ratio: {2026: 0.5}
+  output:
+    mt_schedule_ii_ordinary_income_ratio: {2026: 0.5, 2027: -1}
+    mt_military_survivor_benefits_while_resident: {2026: 0, 2027: -1}
+    mt_military_retirement_exemption: {2026: 3_000, 2027: 18_000}
+    mt_income_tax_before_non_refundable_credits_joint: {2026: 1_777.30, 2027: 2_603.80}
+
+- name: A September parent needs the ratio to exclude wages earned elsewhere
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      receipts: &parent
+        age: 45
+        employment_income: 19_000
+        military_retirement_pay: 16_000
+        mt_military_retirement_exemption_residency_date: "2026-09-01"
+        mt_military_retirement_pay_while_resident: 4_000
+      first_child: {age: 7}
+      allocated: {<<: *parent}
+      second_child: {age: 7}
+    tax_units:
+      receipts: {members: [receipts, first_child]}
+      allocated:
+        members: [allocated, second_child]
+        mt_schedule_ii_ordinary_income_ratio: 0.295238
+        mt_military_retirement_wage_income_adjustment: -12_666.67
+    households:
+      receipts: {members: [receipts, first_child], state_name: MT}
+      allocated: {members: [allocated, second_child], state_name: MT}
+  output:
+    mt_military_retirement_exemption: [2_000, 0, 2_000, 0]
+    # 415.95 * 23/35 versus 415.95 * (19/3 + 4)/35.
+    mt_income_tax_before_non_refundable_credits_joint: [273.34, 122.80]
+
+- name: A spouse's pension start distinguishes the fifth eligible year from the sixth
+  period: 2029
+  absolute_error_margin: 0.005
+  input:
+    people:
+      omitted: &head
+        age: 51
+        employment_income: 52_000
+        military_retirement_pay: 32_000
+        mt_military_retirement_exemption_residency_date: "2029-09-01"
+        mt_military_retirement_pay_while_resident: 8_000
+      unknown: &spouse
+        age: 49
+        military_retirement_pay: 24_000
+        mt_military_retirement_exemption_residency_date: "2021-04-01"
+      later: {<<: *head}
+      fifth: {<<: *spouse, mt_military_retirement_start_date: "2025-12-31"}
+      earlier: {<<: *head}
+      sixth: {<<: *spouse, mt_military_retirement_start_date: "2024-01-01"}
+    tax_units:
+      omitted: {members: [omitted, unknown]}
+      later: {members: [later, fifth]}
+      earlier: {members: [earlier, sixth]}
+    households:
+      omitted: {members: [omitted, unknown], state_name: MT}
+      later: {members: [later, fifth], state_name: MT}
+      earlier: {members: [earlier, sixth], state_name: MT}
+  output:
+    mt_military_retirement_exemption: [4_000, 0, 16_000, 0, 4_000, 0]
+    # 3,261.80 or 2,697.80 times 84/108.
+    mt_income_tax_before_non_refundable_credits_joint: [2_536.96, 2_098.29, 2_536.96]
