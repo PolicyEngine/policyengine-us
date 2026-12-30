@@ -26,54 +26,45 @@ def situation(*wages):
     return data
 
 
-# DSSM 4004.2 and 4008. Need = 75% of $21,640 / 12 = $1,352.50.
-# Drop cents from half the gap, capped at $270 ($324 from October).
-# At $1,210, month 13 leaves $1,120 countable, so $116 x 12 = $1,392.
-# Starting at 1 gives four capped grants and eight at ($1,352.50 - $1,090)
-# / 2 rounded down, or 4 x $270 + 8 x $131 = $2,128.
-# At $1,800, ($1,800 - $90 - $30) x 2/3 = $1,120. Starting at 3
-# leaves two grants of $116, then countable wages exceed need.
+# DSSM 4004.2 and 4008. Need for two is $1,352.50 through September
+# 2026 and $1,353 from October. Drop cents from half the gap. Count
+# 2/3 of wages over $120 for four months, then all wages over $120
+# for eight months. From month 13 only the $90 work expense remains.
 @pytest.mark.parametrize(
-    "wage, period, month, expected",
+    "wage, updates, expected",
     [
-        (1_210, "2026-01", 13, 1_392),
-        (1_210, "2026", 13, 1_392),
-        (1_210, "2026", 1, 2_128),
-        (1_800, "2026", 3, 232),
-        (1_380, "2026-01", 13, 372),  # ($1,352.50 - $1,290) / 2 -> $31 x 12.
+        # $866 then $1,299 countable. 4 x $243 + 5 x $26 + 3 x $27.
+        (1_419, [("2026-08", 8)], 1_183),
+        # $868 then $1,302 countable. 4 x $242 + 8 x $25.
+        (1_422, [("2026-02", 2), ("2026-03", 3)], 1_168),
+        # $840 then $1,260 countable. 4 x $256 + 8 x $46.
+        (1_380, [("2026-02", 2)], 1_392),
     ],
 )
-def test_record_added_after_build(wage, period, month, expected):
+def test_annual_value_returning_after_update_does_not_restart_cycle(
+    wage, updates, expected
+):
     simulation = Simulation(situation=situation(wage))
-    simulation.set_input(CYCLE, period, np.array([month, 0]))
+    simulation.set_input(CYCLE, "2026", np.array([1, 0]))
+    for period, month in updates:
+        simulation.set_input(CYCLE, period, np.array([month, 0]))
     assert simulation.calculate("de_tanf", 2026).tolist() == [expected]
 
 
-@pytest.mark.parametrize(
-    "records, expected",
-    [([13, 0, 0, 0], [1_392, 2_128]), ([0, 0, 13, 0], [2_128, 1_392])],
-)
-def test_one_late_record_only_affects_its_family(records, expected):
-    simulation = Simulation(situation=situation(1_210, 1_210))
-    simulation.set_input(CYCLE, "2026-01", np.array(records))
-    assert simulation.calculate("de_tanf", 2026).tolist() == expected
-
-
-def test_household_record_takes_priority_over_possible_padding():
-    data = situation(1_800, 1_210)
-    data["people"]["parent_0"][CYCLE] = {"2026-01": 1}
+def test_december_start_does_not_restart_in_january():
+    data = situation(1_380)
+    data["people"]["parent_0"]["employment_income_before_lsr"][2025] = 12 * 1_380
+    data["spm_units"]["family_0"]["receives_tanf"]["2025-12"] = True
     simulation = Simulation(situation=data)
-    simulation.set_input(CYCLE, "2026-01", np.array([1, 0, 13, 0]))
-    # The first family gets 4 x $116. The second gets $2,128 because its
-    # stored 13 could be padding. Entering 13 in that household's own row
-    # settles it and gives the manual's $1,392.
-    assert simulation.calculate("de_tanf", 2026).tolist() == [464, 2_128]
+    simulation.set_input(CYCLE, "year:2025-12:1", np.array([1, 0]))
+    # Month 13 in December 2026 leaves $1,290 countable.
+    # January to December pays 3 x $256 + 8 x $46 + $31.
+    assert simulation.calculate("de_tanf", 2026).tolist() == [1_167]
 
 
-def test_record_supplied_by_axis():
-    data = situation(1_210)
-    data["axes"] = [
-        [dict(name=CYCLE, period="2026-01", index=0, min=1, max=13, count=2)]
-    ]
-    simulation = Simulation(situation=data)
-    assert simulation.calculate("de_tanf", 2026).tolist() == [2_128, 1_392]
+def test_february_update_does_not_restart_either_family():
+    simulation = Simulation(situation=situation(1_380, 1_380))
+    simulation.set_input(CYCLE, "2026", np.array([1, 0, 1, 0]))
+    simulation.set_input(CYCLE, "2026-02", np.array([2, 0, 0, 0]))
+    # The second worker has no update. Each gets 4 x $256 + 8 x $46.
+    assert simulation.calculate("de_tanf", 2026).tolist() == [1_392, 1_392]

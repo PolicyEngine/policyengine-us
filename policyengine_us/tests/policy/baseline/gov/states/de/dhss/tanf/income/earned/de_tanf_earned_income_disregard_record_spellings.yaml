@@ -1,4 +1,6 @@
-# DSSM 4004.2 and 4008. Need for two = 75% of $21,640 / 12 = $1,352.50.
+# DSSM 4004.2 and 4008. Need for two is 75% of $21,640 / 12 = $1,352.50
+# through September 2026. The published $1,353 from October gives the
+# same whole-dollar grants in these homes.
 # Pay half the gap up to $270 ($324 from October), dropping cents and
 # paying nothing below $10. At month 13 only the $90 work expense remains.
 - name: A January period with an explicit size records exhaustion
@@ -188,3 +190,76 @@
         <<: *family
         is_tanf_enrolled: {2026: false}
   output: {de_tanf: 0}
+
+- name: A year starting in April records exhaustion in April
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: {2026: 16_560}
+        de_tanf_earned_income_disregard_month: {"year:2026-04:1": 13}
+      child: *child
+    spm_units:
+      family:
+        <<: *family
+        receives_tanf:
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  # $1,380 - $90 = $1,290. Half the $62.50 or $63 gap gives 9 x $31.
+  output: {de_tanf: 279}
+
+- name: Exhaustion in December carries into the next year of receipt
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: {2025: 16_560, 2026: 16_560}
+        de_tanf_earned_income_disregard_month: {"month:2025-12:1": 13}
+      child: *child
+    spm_units:
+      family:
+        <<: *family
+        receives_tanf: {2025-12: true, 2026: true}
+  # No break in receipt, so the same $31 applies for all 12 months.
+  output: {de_tanf: 372}
+
+- name: A January enrollment correction applies only to the first family
+  period: 2026
+  input:
+    people:
+      parent_a: &worker {age: *age, employment_income_before_lsr: {2026: 14_520}}
+      child_a: *child
+      parent_b: *worker
+      child_b: *child
+    spm_units:
+      family_a: &corrected
+        <<: *a
+        is_tanf_enrolled: {"month:2026-01:1": false}
+      family_b: *b
+    households: {home_a: *ha, home_b: *hb}
+  # January pays nothing to the applicant. Then 4 x $270 + 7 x $131.
+  # The other family gets 4 x $270 + 8 x $131 ($1,210 - $120 = $1,090).
+  output: {de_tanf: [1_997, 2_128]}
+
+- name: Reversing the families keeps the January correction with its family
+  period: 2026
+  input:
+    people:
+      parent_b: *worker
+      child_b: *child
+      parent_a: *worker
+      child_a: *child
+    spm_units: {family_b: *b, family_a: *corrected}
+    households: {home_b: *hb, home_a: *ha}
+  output: {de_tanf: [2_128, 1_997]}
