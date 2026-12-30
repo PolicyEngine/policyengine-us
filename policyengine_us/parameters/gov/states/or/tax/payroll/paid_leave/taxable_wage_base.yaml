@@ -1,4 +1,4 @@
-description: Oregon limits Paid Leave contributions to this amount of each worker's annual wages before adopting the Social Security wage base.
+description: Oregon limits Paid Leave contributions to this amount of a worker's annual wages from one employer before adopting the Social Security wage base.
 values:
   0000-01-01: null
   2023-01-01: 132_900
