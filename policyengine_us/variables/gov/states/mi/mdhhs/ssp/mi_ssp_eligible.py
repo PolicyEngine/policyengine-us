@@ -21,8 +21,6 @@ class mi_ssp_eligible(Variable):
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/248.pdf#page=2",
         "https://www.ecfr.gov/current/title-20/section-416.2025#p-416.2025(b)(4)",
         "https://secure.ssa.gov/poms.nsf/lnx/0502005001",
-        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=4",
-        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=2",
     )
 
     def formula(person, period, parameters):

@@ -8,10 +8,10 @@ class ssi_medical_facility_rate_due_to_combined_coverage(Variable):
     definition_period = MONTH
     label = "SSI medical facility rate depends on combined insurance coverage"
     documentation = (
-        "Private insurance is decisive for the federal rate. A state "
-        "supplement that treats residents of Medicaid-majority facilities "
-        "differently reads ssi_state_supplement_living_arrangement, which "
-        "leaves these children out."
+        "Private insurance is decisive for the federal rate. The supplements "
+        "that SSA pays read ssi_state_supplement_living_arrangement, which "
+        "leaves these children out of the facility arrangement in private "
+        "facilities."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/20/416.414",

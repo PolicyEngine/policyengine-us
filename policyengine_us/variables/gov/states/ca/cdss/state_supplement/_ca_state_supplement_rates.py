@@ -14,11 +14,14 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living
 def ca_in_title_xix_facility(person, period):
     """Whether a person lives in a Title XIX medical facility (MPP 49-050.26).
 
-    Reads both the California input and SSI's living arrangement.
+    Reads both the California input and SSI's living arrangement. The yearly
+    input doesn't count for a child whose $30 rate in a private facility
+    depends on private insurance (POMS SI SF01415.110 A).
     """
     arrangement = person("ssi_state_supplement_living_arrangement", period)
-    return person("ca_in_medical_care_facility", period.this_year) | (
-        arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+    return ~supplement_ignores_limit(person, period) & (
+        person("ca_in_medical_care_facility", period.this_year)
+        | (arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY)
     )
 
 

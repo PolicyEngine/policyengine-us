@@ -20,7 +20,7 @@ class al_ssp_gross_income_limit(Variable):
     def formula_1995_01_01(person, period, parameters):
         p = parameters(period).gov.states.al.dhr.ssp.gross_income_limit
         couple = person("al_ssp_non_ssi_couple", period)
-        arrangement = person("ssi_state_supplement_living_arrangement", period)
+        arrangement = person("ssi_federal_living_arrangement", period)
         reduced = arrangement == arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
         return where(
             couple,

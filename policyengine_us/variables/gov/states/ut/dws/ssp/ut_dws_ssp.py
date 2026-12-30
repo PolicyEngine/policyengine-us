@@ -33,7 +33,7 @@ class ut_dws_ssp(Variable):
 
     def formula(person, period, parameters):
         another_household = (
-            person("ssi_state_supplement_living_arrangement", period)
+            person("ssi_federal_living_arrangement", period)
             == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD
         )
         return _ut_dws_ssp_amount(person, period, parameters, another_household)

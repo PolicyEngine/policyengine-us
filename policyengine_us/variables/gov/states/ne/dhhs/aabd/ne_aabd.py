@@ -29,14 +29,14 @@ class ne_aabd(Variable):
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ne.pdf#page=1",
     )
 
-    def formula(person, period, parameters):
+    def formula(person, period):
         # Per 469 NAC 3-006.01A1, AABD-PMT fills the gap between the state
         # standard of need and the federal SSI benefit rate. NE's parameters
         # store the FULL standard of need (e.g., $1,236/mo for Assisted
         # Living 2021), so the formula subtracts the federal SSI rate to
         # arrive at the state supplement portion.
         standard_of_need = person("ne_aabd_standard_of_need", period)
-        federal_ssi = person("ssi_amount_if_eligible_before_combined_limit", period)
+        federal_ssi = person("ssi_amount_if_eligible", period)
         # 469 NAC 3-006.01A(1)(d) and 3-006.01A1 (July 8, 2014).
         # The first documented standard is January 2015.
         if period.start.year >= 2015:
@@ -45,7 +45,7 @@ class ne_aabd(Variable):
 
     def formula_2021_01_01(person, period, parameters):
         need = annual_need_cents(person, period, parameters)
-        federal = person("ssi_amount_if_eligible_before_combined_limit", period)
+        federal = person("ssi_amount_if_eligible", period)
         available = spouse_offset(person, period) + extra_income(
             person, period, parameters
         )

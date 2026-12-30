@@ -48,12 +48,22 @@ class ny_ssp_living_arrangement(Variable):
     def formula(person, period, parameters):
         la = NYSSPLivingArrangement
         care = person("ny_ssp_care_setting", period)
-        federal = person("ssi_state_supplement_living_arrangement", period)
+        federal = person("ssi_federal_living_arrangement", period)
         medical = federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         in_facility = person("ssi_lives_in_medical_treatment_facility", period)
         designated = care == NYSSPCareSetting.DEVELOPMENTAL_OR_MENTAL_HEALTH_FACILITY
-        excluded = (care == NYSSPCareSetting.EXCLUDED) | (
-            (in_facility | designated) & ~medical
+        # A child whose $30 rate depends on private insurance gets nothing in a
+        # public facility (Social Services Law 209(1)(d); POMS SI 00520.011 F.4).
+        # NOTE: elsewhere 18 NYCRR 398-3.2(d) asks that Medicaid pay at least half.
+        # No input holds that share, so all these children count as medical.
+        private_insurance = person(
+            "ssi_medical_facility_rate_due_to_combined_coverage", period
+        )
+        public = person("ssi_in_public_institution_full_month", period)
+        excluded = (
+            (care == NYSSPCareSetting.EXCLUDED)
+            | ((in_facility | designated) & ~medical)
+            | (private_insurance & public)
         )
         other = federal == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD
         joint = person("ssi_couple_computation_applies", period)

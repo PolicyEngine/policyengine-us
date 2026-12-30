@@ -2,7 +2,9 @@
 
 SSA pays a child who is limited to $30 only because of private insurance the
 state supplement "that would apply to them if they were not subject to the
-$30 payment limit" (POMS SI 00520.011 C.6 and F.4).
+$30 payment limit" (POMS SI 00520.011 C.6 and F.4). This is for supplements
+that SSA pays. A state that pays its own follows its own rule and reads the
+actual SSI figures.
 """
 
 from policyengine_us.model_api import *

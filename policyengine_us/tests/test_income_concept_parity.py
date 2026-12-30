@@ -431,6 +431,7 @@ FORMULA_READS = {
     "ca_state_supplement_person": OFFSET,
     "capital_gains_behavioral_response": CAPITAL_GAINS,
     "co_oap": OFFSET,
+    "co_state_supplement": OFFSET,
     "co_tanf": OFFSET,
     "ct_tfa": INCOME_TEST,
     "de_ssp": SPLITS,
@@ -449,6 +450,7 @@ FORMULA_READS = {
         "checks only whether the household entered id_tafi_grant_standard "
         "itself and adds no income"
     ),
+    "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": f"{INCOME_TEST}; {RECEIPT}",
     "la_oss": OFFSET,
@@ -514,7 +516,7 @@ RULED_READS = {
         "ssi",
         "ssi_if_takes_up",
     },
-    "al_ssp": {"employment_income"},
+    "al_ssp": {"employment_income", "ssi"},
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
@@ -535,6 +537,7 @@ RULED_READS = {
         "sstb_self_employment_income_behavioral_response",
     },
     "co_oap": {"ssi"},
+    "co_state_supplement": {"ssi"},
     # Through support_decisions, which tests the support at each renewal.
     "co_tanf": {"child_support_received"},
     "ct_tfa": {"child_support_received"},
@@ -560,19 +563,18 @@ RULED_READS = {
     "hi_oss": {
         "self_employment_income",
         "social_security",
-        # The branch preserves Social Security source inputs for the budget months.
-        "social_security_dependents",
-        "social_security_disability",
-        "social_security_retirement",
-        "social_security_survivors",
         "ssi",
         "sstb_self_employment_income",
     },
-    "ia_ssa": {"ssi_if_takes_up"},
+    "ia_ssa": {"ssi", "ssi_if_takes_up"},
+    "ia_ssa_federal": {"ssi"},
+    "in_ssp_rcap": {"ssi"},
+    "in_ssp_sapn": {"ssi"},
     "ks_tanf": {"child_support_received", "ssi"},
     "la_oss": {"ssi"},
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
+    "mn_msa_person": {"ssi"},
     "mo_ssp": {
         "employment_income",
         "employment_income_before_lsr",
@@ -581,6 +583,7 @@ RULED_READS = {
         "self_employment_income",
         "self_employment_income_before_lsr",
         "social_security",
+        "ssi",
         "sstb_self_employment_income",
         "sstb_self_employment_income_before_lsr",
         "total_unemployment_compensation",
@@ -606,19 +609,16 @@ RULED_READS = {
     },
     "ny_safety_net_assistance_for_benefits": {"ny_ssp", "ssi"},
     "ny_ssp": {"ssi"},
-    "or_ssp": {"veterans_benefits"},
+    "or_ssp": {"ssi", "veterans_benefits"},
     "or_tanf": {"child_support_received"},
     "pa_ssp": {"ssi"},
     # Reduced-price meals calculate free meals first, so that a branch that
     # supplies them drops the value, and test whether a caller supplied them.
     "reduced_price_school_meals": {"free_school_meals"},
     "ri_ssp": {"ssi"},
-    "sc_ssi_state_supplement": {
-        "social_security_dependents",
-        "social_security_disability",
-        "social_security_retirement",
-        "social_security_survivors",
-    },
+    "sc_ssi_state_supplement": {"ssi"},
+    "sd_ssp_care": {"ssi"},
+    "sd_ssp_independent": {"ssi"},
     # The allotment before eligibility, less its federal part, is the state
     # supplement, which the formula takes out of the normal allotment.
     "snap_emergency_allotment": {
@@ -642,7 +642,7 @@ RULED_READS = {
     "wa_rca": {"child_support_received", "ssi"},
     "wa_sfa": {"child_support_received", "ssi"},
     "wa_tanf": {"child_support_received", "ssi"},
-    "wi_cts": {"wi_ssp_regular"},
+    "wi_cts": {"ssi", "wi_ssp_regular"},
 }
 # Ruled formulas that read a variable by a name they compute, in their own text
 # or a helper's: capital_gains_behavioral_response reads the response
@@ -702,8 +702,6 @@ READS_BY_COMPUTED_NAME = {
     "ne_aabd",
     "mo_ssp",
     "reduced_price_school_meals",
-    # The pre-limit branch reads the individual SC income budget by name.
-    "sc_ssi_state_supplement",
     "sd_ssp_independent",
     "social_security_dependents",
     "social_security_disability",

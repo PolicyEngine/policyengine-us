@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
-    before_combined_limit,
-)
 
 
 class sc_ssi_state_supplement_eligible(Variable):
@@ -23,10 +20,8 @@ class sc_ssi_state_supplement_eligible(Variable):
         in_facility = person("is_in_residential_care_facility", period)
         p = parameters(period).gov.states.sc.scdhhs.ssi_state_supplement
         nil = p.net_income_limit
-        countable_income = before_combined_limit(
-            person, period, "sc_ssi_state_supplement_countable_income"
-        )
-        ssi = person("ssi_before_combined_limit", period)
+        countable_income = person("sc_ssi_state_supplement_countable_income", period)
+        ssi = person("ssi", period)
         income_eligible = (countable_income + ssi) < nil
         # 126-920(A)(6): the home has a participation agreement with the state.
         has_agreement = person("sc_ssi_state_supplement_facility_has_agreement", period)

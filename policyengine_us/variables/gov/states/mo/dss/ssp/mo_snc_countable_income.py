@@ -47,7 +47,7 @@ def annual_snc_income_cents(person, period):
     income = (
         cents(person("market_income", year))
         + cents(person("social_security", year))
-        + 12 * cents(person("ssi_before_combined_limit", period))
+        + 12 * cents(person("ssi", period))
     )
     # A recovery lowers railroad income only in the month the board withholds it,
     # and never below zero.

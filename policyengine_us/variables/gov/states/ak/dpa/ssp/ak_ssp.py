@@ -40,7 +40,7 @@ class ak_ssp(Variable):
         federal_part = where(
             (claim_type == claim_type_values.COUPLE_ONE_ELIGIBLE) | deemed_individual,
             individual_rate,
-            person("ssi_amount_if_eligible_before_combined_limit", period),
+            person("ssi_amount_if_eligible", period),
         )
         income = person("ak_ssp_countable_income", period)
         both = claim_type == claim_type_values.COUPLE_BOTH_ELIGIBLE
@@ -62,9 +62,7 @@ class ak_ssp(Variable):
         # Preserve the existing institutional payment calculation while
         # 7 AAC 40.395 and DPA 452-5 remain unreconciled.
         institutional = max_(
-            0,
-            payment_standard
-            - max_(0, -person("uncapped_ssi_before_combined_limit", period)),
+            0, payment_standard - max_(0, -person("uncapped_ssi", period))
         )
         state_supplement = where(
             assisted | medical, institutional, supplement

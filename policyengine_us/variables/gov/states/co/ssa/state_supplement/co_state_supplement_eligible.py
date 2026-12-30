@@ -15,13 +15,18 @@ class co_state_supplement_eligible(Variable):
         # "receiving SSI due to a disability or blindness". 3.548(A)
         # calculates grants "on an individual basis with just one client per
         # case", so each member of an SSI couple qualifies on their own.
-        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
-            "receives_ssi", period
-        )
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         is_disabled = person("is_ssi_disabled", period.this_year)
         is_blind = person("is_blind", period.this_year)
         disabled_or_blind = is_disabled | is_blind
         age = person("age", period.this_year)
         p = parameters(period).gov.states.co.ssa.state_supplement
         in_age_range = p.age_range.calc(age)
-        return disabled_or_blind & receives_ssi & in_age_range
+        # 3.548(D), (F): a resident of a hospital or nursing home can get only a
+        # personal needs allowance of at most $79, which isn't modeled, not the
+        # grant that would fill the standard above SSI's $30.
+        # NOTE: adult residents still get the grant.
+        child_in_facility = person(
+            "ssi_medical_facility_rate_applies", period
+        ) & person("is_child", period.this_year)
+        return disabled_or_blind & receives_ssi & in_age_range & ~child_in_facility

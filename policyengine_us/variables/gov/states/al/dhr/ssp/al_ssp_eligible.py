@@ -39,7 +39,7 @@ class al_ssp_eligible(Variable):
 
     def formula(person, period):
         payment_category = person("al_ssp_payment_category", period)
-        receives_ssi = person("uncapped_ssi_before_combined_limit", period) > 0
+        receives_ssi = person("uncapped_ssi", period) > 0
         grandfathered = person("al_ssp_grandfathered", period)
         return _ssi_linked_eligibility(
             person, period, payment_category, receives_ssi

@@ -28,10 +28,8 @@ class in_ssp_sapn(Variable):
             _ssi_couple_total(person, period.this_year, eligible.astype(int)) == 2
         )
         is_couple = joint_claim & both_eligible
-        ssi_monthly = person("ssi_before_combined_limit", period)
-        countable_income = person(
-            "ssi_countable_income_monthly_before_combined_limit", period
-        )
+        ssi_monthly = person("ssi", period)
+        countable_income = person("ssi_countable_income_monthly", period)
         max_individual = p.sapn.amount.individual
         max_couple = p.sapn.amount.couple
         pna = p.personal_needs_allowance

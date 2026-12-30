@@ -169,9 +169,9 @@ class ma_state_supplement(Variable):
     )
 
     def formula(person, period, parameters):
-        uncapped_ssi = person("uncapped_ssi_before_combined_limit", period)
+        uncapped_ssi = person("uncapped_ssi", period)
         maximum_ss = person("ma_maximum_state_supplement", period)
-        federal_amount = person("ssi_amount_if_eligible_before_combined_limit", period)
+        federal_amount = person("ssi_amount_if_eligible", period)
         state_supplement = _supplement_after_income(
             maximum_ss, federal_amount, uncapped_ssi
         )
@@ -185,9 +185,7 @@ class ma_state_supplement(Variable):
             # couple rate. The individual computation caps the deemed payment.
             couple_rate = 2 * _ma_state_supplement_rate(person, period, parameters, "2")
             deemed_rate = max_(maximum_ss, couple_rate.astype(maximum_ss.dtype))
-            deemed_ssi = federal_amount - person(
-                "ssi_countable_income_monthly_before_combined_limit", period
-            )
+            deemed_ssi = federal_amount - person("ssi_countable_income_monthly", period)
             individual_fbr = parameters(period).gov.ssa.ssi.amount.individual
             individual_amount = ssi_living_arrangement_amount(
                 person, period, parameters, individual_fbr

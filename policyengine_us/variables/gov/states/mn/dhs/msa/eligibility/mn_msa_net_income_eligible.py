@@ -48,7 +48,7 @@ class mn_msa_net_income_eligible(Variable):
         LA = arrangement.possible_values
         is_couple = LA.is_couple(arrangement)
         is_medicaid_facility = arrangement == LA.MEDICAID_FACILITY
-        ssi = person("ssi_before_combined_limit", period)
+        ssi = person("ssi", period)
         receives_ssi = ssi > 0
         # Somebody with an ineligible spouse is on the individual FBR (Combined
         # Manual 0020.21 and 0029.06.03). SSI can hold the couple rate during
@@ -58,7 +58,6 @@ class mn_msa_net_income_eligible(Variable):
         unsettled = effective_arrangement(person, period) == LA.UNSETTLED
         ssi_fbr = where(
             ~unsettled
-            & ~person("ssi_medical_facility_rate_due_to_combined_coverage", period)
             & (~is_couple | person("is_ssi_spousal_deeming_applies_monthly", period)),
             ssi_living_arrangement_amount(
                 person,
@@ -66,7 +65,7 @@ class mn_msa_net_income_eligible(Variable):
                 parameters,
                 parameters(period).gov.ssa.ssi.amount.individual,
             ),
-            person("ssi_amount_if_eligible_before_combined_limit", period),
+            person("ssi_amount_if_eligible", period),
         )
         p = parameters(period).gov.ssa.ssi.income.exclusions
         disregard = where(is_medicaid_facility, 0, p.general)
@@ -84,7 +83,7 @@ class mn_msa_net_income_eligible(Variable):
             [
                 "ssi_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
-                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
         )
 
@@ -99,7 +98,7 @@ class mn_msa_net_income_eligible(Variable):
         )
         # CM 0020.21 and 20 CFR 416.414: Minnesota can recognize a
         # facility stay even when federal SSI still uses a community rate.
-        federal = person("ssi_state_supplement_living_arrangement", period)
+        federal = person("ssi_federal_living_arrangement", period)
         state_only_facility = (
             is_medicaid_facility
             & ~unsettled
@@ -130,7 +129,7 @@ class mn_msa_net_income_eligible(Variable):
             [
                 "ssi_unearned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
-                "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
         )
         couple_earned = _ssi_couple_total(person, period.this_year, annual_earned)

@@ -27,11 +27,8 @@ from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_standard_of_need 
 
 def ssi_receipt(person, period):
     # The SSI budgeting route uses reported or computed
-    # SSI receipt. A child whose $30 limit comes from private insurance keeps
-    # the supplement that applies without it (SI 00520.011 C.6).
-    return (person("ssi_before_combined_limit", period) > 0) | person(
-        "receives_ssi", period
-    )
+    # SSI receipt.
+    return (person("ssi", period) > 0) | person("receives_ssi", period)
 
 
 def ssi_budget(person, period, parameters):
@@ -59,8 +56,8 @@ def ssi_budget(person, period, parameters):
         )
         & person("takes_up_ssi_if_eligible", year)
         & (
-            person("ssi_countable_income_monthly_before_combined_limit", period)
-            < person("ssi_amount_if_eligible_before_combined_limit", period)
+            person("ssi_countable_income_monthly", period)
+            < person("ssi_amount_if_eligible", period)
         )
     )
 

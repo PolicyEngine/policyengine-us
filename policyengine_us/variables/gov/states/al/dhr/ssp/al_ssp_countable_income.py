@@ -36,9 +36,7 @@ class al_ssp_countable_income(Variable):
             max_(person("al_ssp_needs_based_income", period), 0), unearned
         )
         other_unearned = unearned - needs_based
-        in_kind = person(
-            "ssi_in_kind_support_and_maintenance_monthly_before_combined_limit", period
-        )
+        in_kind = person("ssi_in_kind_support_and_maintenance_monthly", period)
 
         # Apply one set of exclusions to the budget unit's income.
         unit_earned = earned + where(couple, earned[spouse], 0)

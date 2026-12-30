@@ -37,7 +37,7 @@ class mi_ssp_person(Variable):
         )
         # A negative monthly uncapped SSI is the excess countable income
         # remaining after the federal benefit rate. It reduces the supplement.
-        uncapped_ssi = person("uncapped_ssi_before_combined_limit", period)
+        uncapped_ssi = person("uncapped_ssi", period)
         reduction = max_(0, -uncapped_ssi)
         return max_(0, base_amount - reduction)
 

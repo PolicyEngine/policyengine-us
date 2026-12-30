@@ -201,3 +201,42 @@
     # Code A, not code C: $239.94, not $239.94 + $128.87 = $368.81.
     ssi: [0, 30]
     ca_state_supplement_person: [0, 239.94]
+
+- name: The yearly facility input doesn't bring code J to a child in a private facility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Medicaid 40% and private insurance 20% of the cost.
+      private: &flagged
+        age: 12
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        ca_in_medical_care_facility: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_private_insurance_helps_pay_majority_of_care: true
+      # Medicaid 51%.
+      medicaid:
+        <<: *flagged
+        ssi_medicaid_pays_majority_of_care: true
+      parent_1: &flagged_parent
+        age: 40
+        own_children_in_household: 1
+      parent_2: *flagged_parent
+    marital_units:
+      first: {members: [private]}
+      second: {members: [medicaid]}
+      third: {members: [parent_1]}
+      fourth: {members: [parent_2]}
+    tax_units: &flagged_units
+      first: {members: [private, parent_1]}
+      second: {members: [medicaid, parent_2]}
+    spm_units: *flagged_units
+    households:
+      first: {members: [private, parent_1], state_code: CA}
+      second: {members: [medicaid, parent_2], state_code: CA}
+  output:
+    # 12 x $30 = $360 each. Code A: 12 x $239.94 = $2,879.28, together $3,239.28.
+    # Code J: 12 x $32 = $384, together $744.
+    ssi: [360, 360, 0, 0]
+    ca_state_supplement_person: [2_879.28, 384, 0, 0]

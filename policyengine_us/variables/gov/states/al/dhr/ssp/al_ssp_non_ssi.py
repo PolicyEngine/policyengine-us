@@ -2,9 +2,7 @@ from policyengine_us.model_api import *
 
 
 def receives_ssi(person, period):
-    return (person("ssi_before_combined_limit", period) > 0) | person(
-        "al_ssp_ssi_payment_suspended", period
-    )
+    return (person("ssi", period) > 0) | person("al_ssp_ssi_payment_suspended", period)
 
 
 class al_ssp_non_ssi(Variable):
@@ -28,6 +26,6 @@ class al_ssp_non_ssi(Variable):
             covered_care
             & person("al_ssp_grandfathered", period)
             & person("is_ssi_eligible", period)
-            & (person("uncapped_ssi_before_combined_limit", period) <= 0)
+            & (person("uncapped_ssi", period) <= 0)
             & ~receives_ssi(person, period)
         )

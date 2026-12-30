@@ -17,8 +17,5 @@ class il_aabd_gross_unearned_income(Variable):
     def formula(person, period, parameters):
         sources = parameters(period).gov.states.il.dhs.aabd.income.sources.unearned
         # Budget receipts by source. A loss cannot offset support or pensions.
-        receipts = 0
-        for source in sources:
-            name = "ssi_before_combined_limit" if source == "ssi" else source
-            receipts = receipts + max_(person(name, period), 0)
-        return receipts
+        receipts = [max_(person(source, period), 0) for source in sources]
+        return sum(receipts)

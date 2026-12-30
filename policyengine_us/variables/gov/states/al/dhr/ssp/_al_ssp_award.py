@@ -13,9 +13,7 @@ def _annual_cents(amount):
 
 
 def _in_kind_cents(person, period):
-    in_kind = person(
-        "ssi_in_kind_support_and_maintenance_monthly_before_combined_limit", period
-    )
+    in_kind = person("ssi_in_kind_support_and_maintenance_monthly", period)
     return _annual_cents(in_kind.astype(np.float64) * MONTHS_IN_YEAR)
 
 
@@ -58,7 +56,7 @@ def _gross_income_cents(person, period, parameters):
 def _nursing_award(person, period, parameters):
     p = parameters(period).gov.states.al.dhr.ssp.mandatory_nursing
     program = person("al_ssp_1973_nursing_program", period)
-    ssi = person("ssi_before_combined_limit", period)
+    ssi = person("ssi", period)
     mandatory = where(
         ssi > 0,
         where(
@@ -91,18 +89,12 @@ def _non_ssi_award(person, period, parameters, standard):
     p = parameters(period).gov.ssa.ssi.amount
     couple = person("al_ssp_non_ssi_couple", period)
     spouse = np.maximum(_ssi_spouse_index(person, period), 0)
-    # A child whose $30 federal rate depends on private insurance gets the
-    # supplement that would apply without that limit (POMS SI 00520.011 F.4).
-    fbr = where(
-        person("ssi_medical_facility_rate_due_to_combined_coverage", period),
-        person("ssi_amount_if_eligible_before_combined_limit", period),
-        ssi_living_arrangement_amount(
-            person, period, parameters, where(couple, p.couple, p.individual)
-        ),
+    fbr = ssi_living_arrangement_amount(
+        person, period, parameters, where(couple, p.couple, p.individual)
     )
     chart = parameters(period).gov.states.al.dhr.ssp
     published = where(couple, chart.reduced_couple_fbr, chart.reduced_individual_fbr)
-    arrangement = person("ssi_state_supplement_living_arrangement", period)
+    arrangement = person("ssi_federal_living_arrangement", period)
     reduced = arrangement == arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
     fbr = where(reduced & (published > 0), published, fbr)
     countable = person("al_ssp_countable_income", period).astype(np.float64)

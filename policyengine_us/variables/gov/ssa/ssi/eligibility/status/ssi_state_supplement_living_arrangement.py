@@ -11,7 +11,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living
 class ssi_state_supplement_living_arrangement(Variable):
     value_type = Enum
     entity = Person
-    label = "SSI living arrangement for state supplements"
+    label = "SSI living arrangement for state supplements that SSA pays"
     documentation = (
         "The federal living arrangement, except for a child whose $30 rate "
         "depends on private insurance. Medicaid doesn't pay most of that "
