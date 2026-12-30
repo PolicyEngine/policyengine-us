@@ -40,8 +40,7 @@ class id_itemized_deductions(Variable):
         # there is nothing to add back. Idaho Form 39R instructions
         # ("Do not include foreign taxes as a subtraction, since they're
         # claimed as part of the Idaho itemized deduction, if allowable")
-        # are consistent with no unconditional addback here. The contrary
-        # Form 40 line 14 instruction is recorded in source_conflicts.
+        # are consistent with no unconditional addback here.
         id_salt_ded = tax_unit("id_salt_deduction", period)
         itemized_ded = tax_unit(itemized, period)
         if entered_final.all():
