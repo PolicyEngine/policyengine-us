@@ -6,7 +6,6 @@ from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import
     ssi_living_arrangement_amount,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_income,
     _ssi_couple_total,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
@@ -14,11 +13,20 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 )
 
 
+def _ak_ssp_joint_budget(person, period):
+    # Federal SSI still combines two facility residents under 416.414(b)(2).
+    # APA 460-2 A requires an individual budget for each resident.
+    arrangement = person("ssi_federal_living_arrangement", period)
+    medical = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+    return person("ssi_couple_computation_applies", period) & ~medical
+
+
 def _ak_ssp_cash_budgets(person, period, parameters, received=None):
     """Return available cash and the cash budget for the SSI payment cap."""
     claim_type = person("ak_ssp_claim_type", period)
     one_eligible = claim_type == claim_type.possible_values.COUPLE_ONE_ELIGIBLE
-    couple_computation = person("ssi_couple_computation_applies", period)
+    couple_computation = _ak_ssp_joint_budget(person, period)
+    pooled = person("ssi_couple_computation_applies", period) & ~couple_computation
 
     # 7 AAC 40.320 excludes in-kind support from the cash budget.
     # Keep cents from each annual source until the joint budget is rounded.
@@ -92,10 +100,14 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
     unearned = monthly_income(
         "ssi_marital_unearned_income", "ssi_unearned_income", unearned=True
     )
+    # A federal marital amount cannot identify either resident's share.
+    # Use each person's own sources before applying the exclusions.
+    earned = where(pooled, yearly_average("ssi_earned_income"), earned)
+    unearned = where(pooled, yearly_average("ssi_unearned_income", True), unearned)
     # Keep the original budget amounts for SSI's own exclusions.
     budget_earned, budget_unearned = earned, unearned
-    student = _ssi_couple_income(
-        person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
+    student = budget(
+        person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)
     )
     earned = max_(0, earned - student)
     unearned = unearned + person(
@@ -158,6 +170,18 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             differs(budget_earned, yearly_average("ssi_earned_income"))
             | differs(budget_unearned, yearly_average("ssi_unearned_income", True))
         )
+        # APA 452-5 C uses the comparable individual SSI benefit. Compute
+        # it independently of federal overrides entered for other families.
+        separate = pooled | (medical & deeming & ~one_eligible)
+        if np.any(separate):
+            participates = person("is_ssi_eligible", period) & person(
+                "takes_up_ssi_if_eligible", year
+            )
+            award = where(participates, max_(0, individual), 0)
+            if parameters(period).gov.ssa.ssi.abolish_ssi:
+                award = 0
+            received = where(separate, award, received)
+            replaced &= ~separate
         # A couple's combined income can be entered for one spouse only.
         replaced = budget(replaced.astype(int)) > 0
         if np.any(replaced) and not any(
@@ -220,8 +244,10 @@ class ak_ssp_countable_income(Variable):
     )
 
     def formula(person, period, parameters):
-        people_in_budget = where(person("ssi_couple_computation_applies", period), 2, 1)
-        received = _ssi_couple_income(person, period, "ssi")
+        joint = _ak_ssp_joint_budget(person, period)
+        people_in_budget = where(joint, 2, 1)
+        ssi = person("ssi", period)
+        received = where(joint, _ssi_couple_total(person, period.this_year, ssi), ssi)
         cash, _ = _ak_ssp_cash_budgets(person, period, parameters, received)
         budget = np.floor(max_(0, cash) + 0.5)
         return where(
