@@ -15,8 +15,9 @@ class nd_ui_weekly_benefit_amount(Variable):
 
     Most claims use nd_ui_high_quarter_wages, nd_ui_second_high_quarter_wages
     and nd_ui_third_high_quarter_wages. A claimant who falls short of
-    nd_ui_meets_requalifying_test loses some wages (§ 52-06-04(2)), so that
-    claim uses the three inputs of the same names that end in "after_removal".
+    nd_ui_meets_requalifying_test loses any wages earned between the end of the
+    earlier base period and the earlier filing (§ 52-06-04(2)), so that claim
+    uses the three inputs of the same names that end in "after_removal".
 
     The result is never below the $43 minimum. Below it the law pays nothing,
     which nd_ui_monetarily_eligible checks. So a claimant with no wages left

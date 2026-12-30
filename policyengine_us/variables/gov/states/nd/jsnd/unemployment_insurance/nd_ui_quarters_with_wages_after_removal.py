@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class nd_ui_quarters_with_wages_after_removal(Variable):
     documentation = """
     Number of base-period quarters that still hold wages after N.D.C.C.
-    § 52-06-04(2) takes some away. The "Wages left" part of nd_ui says which
+    § 52-06-04(2) takes any away. The "Wages left" part of nd_ui says which
     wages to take out.
 
     Used only for a claimant who falls short of nd_ui_meets_requalifying_test.
@@ -18,7 +18,7 @@ class nd_ui_quarters_with_wages_after_removal(Variable):
 
     value_type = int
     entity = Person
-    label = "North Dakota UI quarters with wages left after the law removes some"
+    label = "North Dakota UI quarters with wages left after the law removes any"
     definition_period = YEAR
     default_value = 0
     defined_for = StateCode.ND

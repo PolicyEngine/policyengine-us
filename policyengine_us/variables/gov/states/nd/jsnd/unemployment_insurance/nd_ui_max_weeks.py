@@ -10,10 +10,10 @@ class nd_ui_max_weeks(Variable):
     wages to the highest quarter's (N.D.C.C. § 52-06-05). nd_ui caps the
     dollars, not the weeks, so partial payments can run longer.
 
-    A claimant who falls short of nd_ui_meets_requalifying_test loses some
-    wages (§ 52-06-04(2)), so that claim uses
-    nd_ui_base_period_wages_after_removal and
-    nd_ui_high_quarter_wages_after_removal. The ratio can rise when wages are
+    A claimant who falls short of nd_ui_meets_requalifying_test loses any wages
+    earned between the end of the earlier base period and the earlier filing
+    (§ 52-06-04(2)), so that claim uses nd_ui_base_period_wages_after_removal
+    and nd_ui_high_quarter_wages_after_removal. The ratio can rise when wages are
     taken out, and so can the weeks.
 
     The formula adds a millionth to the ratio, so that rounding does not put a

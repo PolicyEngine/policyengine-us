@@ -13,10 +13,12 @@ class nd_ui_base_period_wages(Variable):
     - Insured work is employment for employers that the state's law covers.
       nd_ui lists what the law leaves out of employment and of wages. Enter
       gross pay, and do not stop at the yearly taxable wage limit.
-    - Put pay in the quarter in which it was paid. An exception: back pay
-      awarded under a state or federal statute goes to "the quarters with
-      respect to which" it was paid (§ 52-01-01(31)), which the model reads as
-      the quarters it covers.
+    - Put pay in the quarter in which it was paid. An exception: to decide
+      insured status, back pay awarded under a state or federal statute goes to
+      "the quarters with respect to which" it was paid (§ 52-01-01(31)), which
+      the model reads as the quarters it covers. The model's choice is to keep
+      it there for the benefit amounts too, and to leave other back pay in the
+      quarter in which it was paid.
     - Pay at irregular intervals, or not based on a fixed period of time, such
       as a late commission: the same section says that, to decide whether the
       wages are enough, it "must be allocated to weeks or quarters in

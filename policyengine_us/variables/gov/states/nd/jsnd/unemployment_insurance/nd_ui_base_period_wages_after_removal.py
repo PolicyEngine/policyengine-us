@@ -3,7 +3,7 @@ from policyengine_us.model_api import *
 
 class nd_ui_base_period_wages_after_removal(Variable):
     documentation = """
-    Total base-period wages left after N.D.C.C. § 52-06-04(2) takes some away.
+    Total base-period wages left after N.D.C.C. § 52-06-04(2) takes any away.
     Enter the amount left, not the amount taken out. The "Wages left" part of
     nd_ui says which wages to take out.
 
@@ -19,7 +19,7 @@ class nd_ui_base_period_wages_after_removal(Variable):
 
     value_type = float
     entity = Person
-    label = "North Dakota UI base-period wages left after the law removes some"
+    label = "North Dakota UI base-period wages left after the law removes any"
     unit = USD
     definition_period = YEAR
     default_value = 0

@@ -14,7 +14,8 @@ class nd_ui(Variable):
     equal to at least ten times the individual's current weekly benefit amount"
     (N.D.C.C. § 52-06-04(2)). So a claimant with an earlier benefit year who
     earns ten times the amount keeps all the wages. One who falls short loses
-    some, and the claim rests on the wages left.
+    any earned from the day after the earlier base period ended to the day the
+    earlier claim was filed, and the claim rests on the wages left.
 
     A second rule covers a claimant whose earlier year paid benefits. The model
     asks for pay from some work since that year began, because federal law
@@ -93,8 +94,11 @@ class nd_ui(Variable):
       nd_ui_monetarily_eligible lists the entries that the model refuses.
     - Severance, vacation pay and bonuses: the law does not say when they are
       earned. The model's choice is to treat severance as earned on the day the
-      job ended, and the others when the work that they reward was done. Back
-      pay belongs to the weeks it covers.
+      job ended, and the others when the work that they reward was done.
+    - Back pay: the law does not settle when it is earned for this test. The
+      model's choice is to count it in the weeks it covers. § 52-01-01(31)
+      gives a rule for quarters only to decide insured status, and only for
+      back pay awarded under a state or federal statute.
 
     Which earlier year, and which weekly benefit amount:
     - The earlier year is the latest one set up under North Dakota law before
@@ -150,9 +154,9 @@ class nd_ui(Variable):
       the first claim" instead. The model follows the statute, which counts
       from the filing.
     - Leave out severance from a job that ended by the day the earlier claim
-      was filed, which is the model's choice. Back pay counts if the weeks it
-      covers are after that filing. If it is the only pay since an earlier year
-      that paid benefits, see the next part.
+      was filed, which is the model's choice. Counting back pay if the weeks it
+      covers are after that filing is the model's choice too. If back pay is
+      the only pay since an earlier year that paid benefits, see the next part.
     - Wages to leave out: pay for work up to the day the earlier claim was
       filed, even if it was paid later; self-employment income; and work that
       § 52-01-01(17) and (18) leave out of employment on the terms they set,
@@ -219,8 +223,12 @@ class nd_ui(Variable):
       began for work done before it does not count, and neither do back pay,
       vacation pay, separation pay and disability pay. Leave them out of this
       input. If a claimant who was paid in the earlier year has only such pay
-      since, enter zero in both wage inputs. For the ten-times test that is the
-      model's choice.
+      since, enter zero in both inputs for pay since that year. For the
+      ten-times test that is the model's choice. The model then pays nothing,
+      as it should without work. But it shows that test as missed, and the
+      weekly benefit amount for the wages left, even if such pay would have met
+      the test. A claimant who has some pay for work too can enter both inputs
+      as these notes say.
 
     Claims that continue past January 1, and later claims. Each calendar year
     is worked out on its own. The model charges a new waiting week and gives a
@@ -286,9 +294,9 @@ class nd_ui(Variable):
     amount caps calendar-year benefits.
 
     Microsimulation limitation: the wage, quarter, weekly-earnings and
-    claim-history inputs default to 0 or false and are not imputed. The default
-    dataset imputes weeks_unemployed, but without wages this program is inert
-    in dataset runs unless those direct inputs are supplied.
+    claim-history inputs default to 0 or false and are not imputed, so this
+    program is inert in dataset runs unless those direct inputs are supplied. A
+    dataset can impute weeks_unemployed, but weeks without wages pay nothing.
     """
 
     value_type = float

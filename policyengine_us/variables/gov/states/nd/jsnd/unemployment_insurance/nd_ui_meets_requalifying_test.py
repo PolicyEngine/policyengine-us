@@ -19,8 +19,9 @@ class nd_ui_meets_requalifying_test(Variable):
     nd_ui_monetarily_eligible checks.
 
     A claimant who meets the test keeps all the base-period wages. One who
-    falls short loses those earned between the end of the earlier base period
-    and the filing of the earlier claim, and the claim rests on the wages left.
+    falls short loses any earned from the day after the earlier base period
+    ended to the day the earlier claim was filed, and the claim rests on the
+    wages left.
     nd_ui says what to enter.
     """
 

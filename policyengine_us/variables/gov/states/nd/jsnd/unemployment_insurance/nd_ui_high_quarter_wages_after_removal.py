@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class nd_ui_high_quarter_wages_after_removal(Variable):
     documentation = """
     Highest total wages in one base-period quarter, counting only the wages
-    left after N.D.C.C. § 52-06-04(2) takes some away. This can be a different
+    left after N.D.C.C. § 52-06-04(2) takes any away. This can be a different
     quarter from the one in nd_ui_high_quarter_wages. The "Wages left" part of
     nd_ui says which wages to take out.
 
@@ -21,7 +21,7 @@ class nd_ui_high_quarter_wages_after_removal(Variable):
     value_type = float
     entity = Person
     label = (
-        "North Dakota UI highest quarter of the wages left after the law removes some"
+        "North Dakota UI highest quarter of the wages left after the law removes any"
     )
     unit = USD
     definition_period = YEAR

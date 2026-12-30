@@ -21,9 +21,10 @@ class nd_ui_monetarily_eligible(Variable):
     highest quarter's, and a weekly benefit amount of at least $43 (N.D.C.C.
     § 52-06-04(1)(b) and (2)).
 
-    A claimant who falls short of nd_ui_meets_requalifying_test loses some
-    wages under the same section. All three tests then use the wages left,
-    entered in the five inputs whose names end in "after_removal". As the model
+    A claimant who falls short of nd_ui_meets_requalifying_test loses any wages
+    earned between the end of the earlier base period and the earlier filing,
+    under the same section. All three tests then use the wages left, entered in
+    the five inputs whose names end in "after_removal". As the model
     reads the law, the full record need not meet the three tests, and a
     claimant who meets the requalifying test keeps the full record, even if it
     is the one that fails.
@@ -45,15 +46,15 @@ class nd_ui_monetarily_eligible(Variable):
       when wages are taken out. A quarter that is gone must have held at least
       a cent.
     These are not statutory tests. They do not catch every record that could
-    not happen, and passing them does not show that the right wages were taken
-    out.
+    not happen. They take the full record as possible and do not check that it
+    is. Passing them does not show that the right wages were taken out.
 
     The fourth quarter is the total less the other three, so the rounding of
     each amount adds up in it. The checks allow for the most that storing the
     amounts can put them off, before and after they grow into a later year. So
     these checks refuse a real record only if incomes fell and some quarter held
     only a cent or a few. In exchange, entries that are off by a cent can pass
-    once the full total is about $16,384 or more, or about $8,192 after growth
+    once the full total is about $12,000 or more, or about $5,000 after growth
     if a quarter disappears. Larger wages can be further off.
 
     The 1.5-times test has no allowance. When a total is above $131,072, a
