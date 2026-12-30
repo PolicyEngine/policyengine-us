@@ -20,6 +20,13 @@ metadata:
     href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/7000/7200-Deductions-from-Income.htm
   - title: Kansas KEESM 7430.4, Standards for Budgetary Requirements
     href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/7000/7400-Standards-for-Budgetary-Requirements.htm
+student_age_limit:
+  description: Kansas exempts all earnings of qualifying students meeting Social Security disability criteria below this age.
+  metadata:
+    unit: year
+    label: Kansas Working Healthy disabled student age limit
+  values:
+    2026-01-01: 22
 minor_age:
   description: Kansas separates a Working Healthy applicant from parental assistance plans beginning at this age.
   metadata:

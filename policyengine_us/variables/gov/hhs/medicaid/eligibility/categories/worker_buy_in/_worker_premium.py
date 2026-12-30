@@ -24,6 +24,10 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_bu
 )
 
 
+from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
+    _shares_parent_id,
+    _shares_co_resident_parent,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_parent_indices,
 )
@@ -39,6 +43,8 @@ def minnesota_family(person, period, p, spouse, active):
     age = person("age_in_month", period)
     young = age < p.dependent_age
     first, second = medicaid_parent_indices(person, year)
+    parent_1 = person("parent_1_id", year)
+    parent_2 = person("parent_2_id", year)
     ids = np.arange(person.count)
     linked = has_parent_ids(person, year)
     expected = person("current_pregnancies", year)
@@ -53,9 +59,10 @@ def minnesota_family(person, period, p, spouse, active):
         stepchild = (spouse >= 0) & (
             (first[member] == spouse) | (second[member] == spouse)
         )
-        sibling = (
-            (first >= 0) & ((first[member] == first) | (second[member] == first))
-        ) | ((second >= 0) & ((first[member] == second) | (second[member] == second)))
+        # A shared parent can live elsewhere.
+        sibling = _shares_parent_id(
+            parent_1, parent_2, member
+        ) | _shares_co_resident_parent(first, second, member)
         # Without parent links use the nuclear family as the relationship proxy.
         relative = np.where(
             young,
