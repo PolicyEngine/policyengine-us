@@ -50,33 +50,6 @@ def claimed_spouse_index(person, period):
     return spouse
 
 
-def resident_parent_on_return(person, period):
-    """Match a presumed parent to the actual co-resident head or spouse.
-
-    Apply the split-return age presumption before asking who files. This
-    keeps residence independent of the claim and avoids a claim cycle.
-    """
-    spouse = claimed_spouse_index(person, period)
-    filer = person("is_tax_unit_head_or_spouse", period)
-    reported = person.tax_unit.any(filer & person("is_parent", period))
-    presume = (spouse >= 0) & ~reported & ~reported[spouse]
-    age = person("age", period)
-    home = person.household.reference_entity.members_entity_id
-    parent = unlinked_parent(person, period)
-    resident = np.full(person.count, -1, dtype=int)
-    matches = np.zeros(person.count, dtype=int)
-    for member in group_member_indices(person.tax_unit):
-        match = (
-            (member >= 0)
-            & filer[member]
-            & (home == home[member])
-            & (parent[member] | (presume & (age[member] >= age + PARENT_AGE_GAP)))
-        )
-        resident = np.where(match, member, resident)
-        matches += match
-    return np.where((matches == 1) & ~has_parent_ids(person, period), resident, -1)
-
-
 def _shared_child(person, period, in_law_unit, spouse):
     """Identify the sole remaining child of an otherwise excluded filer."""
     reported = person("own_children_in_household", period)
@@ -218,7 +191,6 @@ def medicaid_non_filer_fallback_sum(person, period, values, spouse_sum, income=F
     claimed_spouse = np.where(spouse < 0, claimed_spouse_index(person, period), -1)
     total = total + np.where(claimed_spouse >= 0, values[claimed_spouse], 0)
     spouse = np.where(claimed_spouse >= 0, claimed_spouse, spouse)
-    resident = resident_parent_on_return(person, period)
     is_in_law = in_law_rule(person, period)
 
     if income:
@@ -228,8 +200,7 @@ def medicaid_non_filer_fallback_sum(person, period, values, spouse_sum, income=F
 
     for member in group_member_indices(person.family):
         included = (member >= 0) & (member != own) & (member != spouse)
-        presumed = (claimed_spouse >= 0) & (resident == member) & ~parent[member]
-        relative_parent = child & (parent[member] | presumed) & ~is_in_law(member, own)
+        relative_parent = child & parent[member] & ~is_in_law(member, own)
         relative_child = child[member] & ~relative_parent & ~is_in_law(own, member)
         if income:
             # Exclude direct members before netting the remaining parents;
@@ -257,7 +228,7 @@ def medicaid_non_filer_fallback_sum(person, period, values, spouse_sum, income=F
                 where=remaining_count > 0,
             )
             amount = np.where(
-                relative_parent & ~presumed, parent_share, np.maximum(0, values[member])
+                relative_parent, parent_share, np.maximum(0, values[member])
             )
         else:
             amount = values[member]
@@ -369,8 +340,6 @@ def medicaid_non_filer_member_sum(person, period, values):
     child = person("medicaid_non_filer_child_age_eligible", period)
     unlinked_child = child & ~has_parent_ids(person, period)
     unlinked_parents = unlinked_parent(person, period)
-    resident = resident_parent_on_return(person, period)
-    split = claimed_spouse_index(person, period) >= 0
     first, second = medicaid_parent_indices(person, period)
     family = person.family.reference_entity.members_entity_id
 
@@ -407,7 +376,7 @@ def medicaid_non_filer_member_sum(person, period, values):
             named_by_applicant
             | (
                 unlinked_child
-                & (unlinked_parents[member] | (split & (resident == member)))
+                & unlinked_parents[member]
                 & same_family
                 & ~is_in_law(member, own_index)
             )

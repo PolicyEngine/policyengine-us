@@ -330,7 +330,6 @@
 
 - name: A parent who doesn't file counts their own child, not the child's spouse.
   # Parent B's household under (f)(3) is parent B and B: $11,564.
-  # Parent B files no return, so nobody claims B. Both use (f)(3).
   period: 2025
   input:
     <<: *one_parent_each
@@ -343,7 +342,7 @@
       return_a: {members: [parent_a, a], tax_unit_is_filer: true}
       return_b: {members: [parent_b, b], tax_unit_is_filer: false}
   output:
-    medicaid_uses_non_filer_rules: [false, false, true, true]
+    medicaid_uses_non_filer_rules: [false, false, false, true]
     medicaid_household_size: [2, 3, 3, 2]
     medicaid_household_income: [43_727, 55_291, 27_291, 11_564]
 
@@ -622,7 +621,6 @@
     medicaid_household_income: [0, 0, 36_000, 36_000]
 
 - name: The same home with a spouse of 18, whose parent is in the household whether they file or not.
-  # (f)(3) includes the resident parent even though no return claims A.
   period: 2025
   input:
     <<: *one_does_not_file
@@ -630,7 +628,7 @@
       <<: *no_return_for_a
       a: {age: 18, employment_income: 9_305, tax_unit_role_input: DEPENDENT}
   output:
-    medicaid_claimed_by_parent_in_tax_unit: [false, false, true, false]
+    medicaid_claimed_by_parent_in_tax_unit: [false, true, true, false]
     medicaid_household_size: [2, 3, 3, 2]
     medicaid_household_income: [0, 0, 36_000, 36_000]
 
@@ -666,8 +664,9 @@
     medicaid_household_size: [1, 2, 3, 2, 2, 3, 3, 2]
     medicaid_household_income: [0, 9_305, 45_305, 36_000, 28_000, 28_000, 36_000, 36_000]
 
-- name: Ohio non-filer's married child counts a parent and spouse but no adult sibling.
-  # (f)(3) and (4) exclude the 22-year-old and their $17,000.
+- name: Ohio still counts the adult sibling on the married child's return.
+  # Under 19 A keeps the parent's tax household plus B, including the
+  # sibling's $17,000. The non-filer rule in (f)(3) would omit the sibling.
   period: 2025
   input: &older_sibling
     people: &sibling_people
@@ -688,11 +687,12 @@
       unit: *five_people
     households:
       household: {<<: *five_people, state_code: OH}
-  output: &three_zero
+  output: &with_adult_sibling
     people:
-      a: {medicaid_claimed_by_parent_in_tax_unit: false, medicaid_household_size: 3, medicaid_household_income: 0}
+      a: {medicaid_claimed_by_parent_in_tax_unit: true, medicaid_household_size: 4, medicaid_household_income: 17_000}
 
-- name: Ohio excludes the adult sibling with both parents named too.
+- name: Ohio still counts the adult sibling when both spouses name their parents.
+  # The same four people include $17,000 that (f)(3) would leave out.
   period: 2025
   input:
     <<: *older_sibling
@@ -702,7 +702,7 @@
       b: {<<: *young_b, person_id: 3, parent_1_id: 4}
       parent_b: {<<: *other_parent, person_id: 4}
       sibling: {<<: *older, person_id: 5, parent_1_id: 1}
-  output: *three_zero
+  output: *with_adult_sibling
 
 - name: Ohio's younger sibling is the only child left for both parents.
   # Each names one of two children. Both parents and both siblings count
@@ -754,34 +754,35 @@
     people:
       a: {medicaid_household_size: 3, medicaid_household_income: 29_600, is_medicaid_eligible: true, medicaid: 9_081.44}
 
-- name: California counts earnings with a named absent parent.
+- name: California counts earnings with two named absent parents.
   # Without parental membership (d)(2)(i) leaves $29,600 + $11,471.
   period: 2025
   input:
     <<: *aunt_home
     people:
       <<: *aunt_people
-      b: {<<: *niece, parent_1_id: 999}
+      b: {<<: *niece, parent_1_id: 999, parent_2_id: 998}
   output:
     people:
       a: {medicaid_household_size: 3, medicaid_household_income: 41_071, medicaid: 0}
 
-- name: New York infers a resident parent for a married dependent without IDs.
+- name: New York cannot establish parental residence from a claim alone.
   absolute_error_margin: 0.01
   # NY 13 OHIP/ADM-03 III.B.1(g), $31,539 + $907 + $1,300 + $1,500.
   period: 2023
-  input:
+  # Without a named resident parent A cannot use the 155% pathway.
+  input: &ny_claim
     <<: *one_parent_each
     people:
-      parent_a: {age: 54, employment_income: 31_539, tax_unit_role_input: HEAD}
-      a: {age: 20, employment_income: 907, tax_unit_role_input: DEPENDENT}
-      b: {age: 22, employment_income: 1_300, taxable_interest_income: 1_500, tax_unit_role_input: DEPENDENT}
-      parent_b: {age: 42, employment_income: 28_643, tax_unit_role_input: HEAD}
+      parent_a: &ny_p {age: 54, employment_income: 31_539, tax_unit_role_input: HEAD}
+      a: &ny_a {age: 20, employment_income: 907, tax_unit_role_input: DEPENDENT}
+      b: &ny_b {age: 22, employment_income: 1_300, taxable_interest_income: 1_500, tax_unit_role_input: DEPENDENT}
+      parent_b: &ny_q {age: 42, employment_income: 28_643, tax_unit_role_input: HEAD}
     households: &ny_home
       household: {<<: *all_four, state_code: NY}
   output:
     people:
-      a: {medicaid_household_size: 3, medicaid_household_income: 35_246, is_young_adult_for_medicaid_nfc: true, is_medicaid_eligible: true, medicaid: 7_886.31}
+      a: {medicaid_household_size: 3, medicaid_household_income: 35_246, is_young_adult_for_medicaid_nfc: false, is_medicaid_eligible: false, medicaid: 0}
 
 - name: New York counts a full-time student aged 20 with a non-filing parent.
   # S10 NY-13-0055-MM3 p. 6. $33,500 / $26,650 is below 155%.
@@ -1005,8 +1006,9 @@
       sibling: {medicaid_household_size: 4, medicaid_household_income: 43_727}
       another: {medicaid_household_size: 4, medicaid_household_income: 43_727}
 
-- name: A sibling's absent parent ID leaves the presumed resident parent in Ohio.
-  # The non-filing parent adds $2,400 and one expected child, once each.
+- name: Ohio still counts the adult sibling with an absent parent ID.
+  # Four people plus one expected child. The non-filer rule would omit
+  # the sibling's $17,000 from $2,400 + $17,000.
   period: 2025
   input:
     <<: *older_sibling
@@ -1016,4 +1018,19 @@
       sibling: {<<: *older, parent_1_id: 999}
   output:
     people:
-      a: {medicaid_household_size: 4, medicaid_household_pregnancies: 1, medicaid_household_income: 2_400}
+      a: {medicaid_household_size: 5, medicaid_household_pregnancies: 1, medicaid_household_income: 19_400}
+
+- name: New York confirms a resident parent when each spouse names their parent.
+  # NY 13 OHIP/ADM-03 III.B.1(g). The same $35,246 is below 155% for three.
+  absolute_error_margin: 0.01
+  period: 2023
+  input:
+    <<: *ny_claim
+    people:
+      parent_a: {<<: *ny_p, person_id: 1}
+      a: {<<: *ny_a, person_id: 2, parent_1_id: 1}
+      b: {<<: *ny_b, person_id: 3, parent_1_id: 4}
+      parent_b: {<<: *ny_q, person_id: 4}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 35_246, is_young_adult_for_medicaid_nfc: true, is_medicaid_eligible: true, medicaid: 7_886.31}
