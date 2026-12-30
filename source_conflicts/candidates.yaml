@@ -12788,7 +12788,7 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicare/savings_programs/income/_msp_guidelines.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12381
-  state: ruled
+  state: open
   note: >-
     Include the ceiling under 130 CMR 519.011 after rounding it up to the
     next dollar under 130 CMR 520.009(B). Federal law permits a less restrictive income
