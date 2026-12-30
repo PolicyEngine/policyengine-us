@@ -1,0 +1,1 @@
+Since 2021, Louisiana's school readiness credit requires a care expense for a child under six. A parent with $10,000 in wages who pays $2,000 for an eight-year-old and has a four-year-old in free five-star care now gets $0 instead of $700 in 2024.
