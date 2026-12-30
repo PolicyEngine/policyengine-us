@@ -26864,6 +26864,48 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-tx:tanf-applicant-one-third-screen
+  program: tanf
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Must Texas TANF applicants also pass a separate one-third earnings screen?
+  sources:
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.408(a)(2)
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-408
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.409
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-409
+  - kind: manual
+    citation: Texas Works Handbook A-1341 and A-1341.1
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - kind: manual
+    citation: Texas Works Handbook A-1425.2 and A-1425.3, revision 15-4, effective October 1, 2015
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - kind: form
+    citation: Texas HHSC Form H1101, TANF Worksheet, page 3, Step 4
+    url: https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1101/H1101.pdf#page=3
+  readings:
+    statute: Section 372.408(a)(2) allows income at or below the recognizable needs amount after
+      section 372.409 deductions. Neither regulation imposes a separate one-third screen.
+    other: The handbook and worksheet require applicants to show unmet need after a one-third
+      earnings deduction in Part A before testing available deductions in Part B.
+  example: In 2026 a couple with one child earning $5,149 annually fails Part A because $3,709 / 18
+    exceeds $206. The model pays $0. Under the regulation alone, $3,709 / 120 is about $30.91
+    with the 90% deduction. For a January application with four unused deductions, dropping cents
+    under A-1341.1 gives four payments of $418 less $30, totaling $1,552.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/tx/tanf/eligibility/tx_tanf_recognizable_needs_test.py
+    - policyengine_us/variables/gov/states/tx/tanf/income/earned/tx_tanf_part_a_earned_income_after_disregard_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10971
+  state: unreviewed
+  note: The regulation has higher authority than the handbook and form. The model retains the
+    extra applicant screen from October 2015 pending resolution. Grant amounts and duration
+    remain under issue 12900, separate from the wider limit question in issue 11346.
 - id: us-tx:tanf-recognizable-needs-equality
   program: tanf
   years:
