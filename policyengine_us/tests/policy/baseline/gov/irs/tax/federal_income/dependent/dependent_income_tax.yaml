@@ -654,3 +654,137 @@
     dependent_unearned_income: [0, 2_800]
     dependent_standard_deduction: [0, 5_850]
     dependent_income_tax: [0, 0]
+
+- name: Form 8615 loss leaves one cent of taxable earnings
+  period: 2025
+  input: &loss_return
+    people:
+      parent: &loss_parent {age: 48, is_tax_unit_head: true, employment_income: 65_000}
+      student: &loss_student
+        age: 17
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_000
+        qualified_medicaid_waiver_payments: 3_000
+        taxable_interest_income: 10_000
+        traditional_ira_contributions_desired: 5_000
+        ira_active_participant: false
+        self_employment_income: -1_999.99
+    tax_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: TX}
+  output:
+    # Taxable wages and IRA deduction both equal 5,000 - 3,000.
+    # AGI = 2,000 - 1,999.99 + 10,000 - 2,000. Line 1 = 8,000.01 - 0.01.
+    dependent_traditional_ira_deduction: [0, 2_000.0000]
+    dependent_unearned_income: [0, 8_000.0000]
+
+- name: Form 8615 loss equals taxable wages
+  period: 2025
+  input:
+    <<: *loss_return
+    people:
+      parent: *loss_parent
+      student: {<<: *loss_student, self_employment_income: -2_000}
+  output:
+    # Line 1 = (2,000 - 2,000 + 10,000 - 2,000) - 0.
+    dependent_traditional_ira_deduction: [0, 2_000.0000]
+    dependent_unearned_income: [0, 8_000.0000]
+
+- name: Form 8615 loss exceeds taxable wages by one cent
+  period: 2025
+  input:
+    <<: *loss_return
+    people:
+      parent: *loss_parent
+      student: {<<: *loss_student, self_employment_income: -2_000.01}
+  output:
+    # Line 1 = (2,000 - 2,000.01 + 10,000 - 2,000) - 0.
+    dependent_traditional_ira_deduction: [0, 2_000.0000]
+    dependent_unearned_income: [0, 7_999.9900]
+
+- name: Form 8615 loss exceeds taxable wages but leaves some waiver wages
+  period: 2025
+  input:
+    <<: *loss_return
+    people:
+      parent: *loss_parent
+      student: {<<: *loss_student, self_employment_income: -4_000}
+  output:
+    # Line 1 = (2,000 - 4,000 + 10,000 - 2,000) - 0.
+    dependent_traditional_ira_deduction: [0, 2_000.0000]
+    dependent_unearned_income: [0, 6_000.0000]
+
+- name: Form 8615 loss uses up all wages including waiver pay
+  period: 2025
+  input:
+    <<: *loss_return
+    people:
+      parent: *loss_parent
+      student: &full_loss {<<: *loss_student, self_employment_income: -5_000}
+  output:
+    # AGI = 2,000 - 5,000 + 10,000 - 2,000. Earned income is zero.
+    dependent_traditional_ira_deduction: [0, 2_000.0000]
+    dependent_adjusted_gross_income: [0, 5_000.0000]
+    dependent_unearned_income: [0, 5_000.0000]
+    # Net = 5,000 - 2,700. Tax = 2,300 * 12% + 1,350 * 10%.
+    dependent_net_unearned_income: [0, 2_300.0000]
+    dependent_income_tax: [0, 411.0000]
+
+- name: Form 8615 loss exceeds all wages including waiver pay
+  period: 2025
+  input:
+    <<: *loss_return
+    people:
+      parent: *loss_parent
+      student: {<<: *loss_student, self_employment_income: -6_000}
+  output:
+    # Line 1 = (2,000 - 6,000 + 10,000 - 2,000) - 0.
+    dependent_traditional_ira_deduction: [0, 2_000.0000]
+    dependent_unearned_income: [0, 4_000.0000]
+
+- name: Form 8615 loss uses up all wages without waiver pay
+  period: 2025
+  input:
+    <<: *loss_return
+    people:
+      parent: *loss_parent
+      student: &ordinary_loss {<<: *full_loss, qualified_medicaid_waiver_payments: 0}
+  output:
+    # All wages support the IRA. Line 1 = 5,000 - 5,000 + 10,000 - 5,000.
+    dependent_traditional_ira_deduction: [0, 5_000.0000]
+    dependent_unearned_income: [0, 5_000.0000]
+
+- name: Form 8615 loss with waiver pay in only the first family
+  period: 2025
+  input: &two_loss_returns
+    people:
+      parent: *loss_parent
+      student: *full_loss
+      other_parent: *loss_parent
+      other_student: *ordinary_loss
+    tax_units:
+      unit: {members: [parent, student]}
+      other_unit: {members: [other_parent, other_student]}
+    households:
+      home: {members: [parent, student], state_code: TX}
+      other_home: {members: [other_parent, other_student], state_code: TX}
+  output:
+    # Each deduction cancels taxable wages. Both have 10,000 - 5,000.
+    dependent_traditional_ira_deduction: [0, 2_000.0000, 0, 5_000.0000]
+    dependent_unearned_income: [0, 5_000.0000, 0, 5_000.0000]
+
+- name: Form 8615 loss with waiver pay in only the second family
+  period: 2025
+  input:
+    <<: *two_loss_returns
+    people:
+      parent: *loss_parent
+      student: *ordinary_loss
+      other_parent: *loss_parent
+      other_student: *full_loss
+  output:
+    # Both have 10,000 - 5,000 after deducting 5,000 and 2,000 respectively.
+    dependent_traditional_ira_deduction: [0, 5_000.0000, 0, 2_000.0000]
+    dependent_unearned_income: [0, 5_000.0000, 0, 5_000.0000]

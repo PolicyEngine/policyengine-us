@@ -36,11 +36,12 @@ class dependent_unearned_income(Variable):
             if "taxable_strike_benefits" in sources
             else 0
         )
+        # The worksheet still counts the waiver pay that adjusted gross income
+        # leaves out. Take it off before a business loss is held at zero.
         earned_income = max_(
             person("standard_deduction_worksheet_earned_income_person", period)
-            - strike,
+            - strike
+            - waiver_pay_outside_dependent_agi(person, period, parameters),
             0,
         )
-        # The worksheet still counts the excluded wages as earned income.
-        agi = agi + waiver_pay_outside_dependent_agi(person, period, parameters)
         return max_(0, agi - earned_income)
