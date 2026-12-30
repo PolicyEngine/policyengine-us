@@ -21,11 +21,14 @@ class ia_medical_expense_deduction(Variable):
         p = parameters(period).gov
         iowa_floor = p.states.ia.tax.income.deductions.itemized.medical_expense_floor
         federal_floor = p.irs.deductions.itemized.medical.floor
-        expenses = tax_unit("itemized_medical_expenses", period)
         federal_agi = tax_unit("positive_agi", period)
-        # Apply the change to the federal deduction, so a supplied federal
-        # deduction without its expenses carries through unchanged.
+        federal_deduction = tax_unit("medical_expense_deduction", period)
+        # In 2017–2019 a positive deduction implies expenses above the federal
+        # floor under 26 USC § 213(a), even if only some bills were supplied.
+        if iowa_floor > federal_floor:
+            gap = (iowa_floor - federal_floor) * federal_agi.astype(np.float64)
+            return max_(federal_deduction.astype(np.float64) - gap, 0)
+        expenses = tax_unit("itemized_medical_expenses", period)
         above_iowa_floor = max_(expenses - iowa_floor * federal_agi, 0)
         above_federal_floor = max_(expenses - federal_floor * federal_agi, 0)
-        federal_deduction = tax_unit("medical_expense_deduction", period)
         return max_(federal_deduction + above_iowa_floor - above_federal_floor, 0)
