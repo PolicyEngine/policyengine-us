@@ -10,6 +10,7 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically
     schedules,
     listed,
     family_total,
+    family_earnings,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
@@ -36,19 +37,7 @@ class medicaid_family_medically_needy_income(Variable):
         year = period.this_year
         state = person.household("state_code_str", year)
         magi = np.isin(state, ["DC", "IL", "KS", "KY", "LA", "ME", "VT", "WI"])
-        # Active Schedule F and K-1 earnings are separate from self-employment income.
-        earned = max_(
-            add(
-                person,
-                period,
-                [
-                    "ssi_earned_income",
-                    "farm_operations_income",
-                    "partnership_self_employment_net_earnings",
-                ],
-            ),
-            0,
-        )
+        earned = family_earnings(person, period)
         other = max_(person("ssi_gross_unearned_income", period), 0)
         support = max_(person("child_support_received", period), 0)
         size = budget_value(
