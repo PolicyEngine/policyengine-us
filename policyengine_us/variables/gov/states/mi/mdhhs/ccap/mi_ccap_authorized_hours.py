@@ -1,7 +1,51 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
+    linked_child_count,
 )
+
+
+def _stepparents_and_others(person, year, in_care, head_or_spouse):
+    """Identify stepparents and separate filers with no parental ties."""
+    unit = person.spm_unit
+    units = unit.reference_entity.members_entity_id
+    adult = person("age", year) >= 18
+    first, second = co_resident_parent_indices(person, year)
+    named = np.zeros(person.count, dtype=bool)
+    at_home = np.zeros(person.count, dtype=bool)
+    for index in (first, second):
+        valid = in_care & (index >= 0) & (units[index] == units) & adult[index]
+        named[index[valid]] = True
+        at_home |= valid
+
+    # A missing parent ID can stand for another adult in the home.
+    id_1 = person("parent_1_id", year)
+    id_2 = person("parent_2_id", year)
+    complete = (id_1 != 0) & (id_2 != 0) & (id_1 != id_2) & at_home
+    settled = unit.any(in_care) & ~unit.any(in_care & ~complete)
+    couple = person.marital_unit
+    with_parent = couple.any(named)
+    spouse = (
+        adult
+        & ~named
+        & (couple.nb_persons() == 2)
+        & with_parent
+        & ~couple("is_couple_inferred_from_ages", year)
+    )
+    other = (
+        head_or_spouse
+        & settled
+        & (first < 0)
+        & (second < 0)
+        & (linked_child_count(person, year) == 0)
+        & (person("own_children_in_household", year) == 0)
+        & ~named
+        & ~with_parent
+        & ~person.tax_unit.any(named)
+        & ~person.tax_unit("cohabitating_spouses", year)
+    )
+    return spouse, other
 
 
 class mi_ccap_authorized_hours(Variable):
@@ -43,19 +87,23 @@ class mi_ccap_authorized_hours(Variable):
                 # Children with different parents still share one maximum
                 # across their parents, including adult tax dependents.
                 year = period.this_year
-                outside = person("mi_ccap_is_outside_program_group", period)
+                in_care = person("mi_ccap_child_in_care", period)
+                spouse, other = _stepparents_and_others(
+                    person, year, in_care, is_head_or_spouse
+                )
+                outside = person("mi_ccap_is_outside_program_group", period) | other
                 linked_parent = (
                     person("age", year) >= 18
-                ) & is_parent_of_child_in_spm_unit(
-                    person, year, person("mi_ccap_child_in_care", period)
-                )
-                parent = ~outside & (is_head_or_spouse | linked_parent)
+                ) & is_parent_of_child_in_spm_unit(person, year, in_care)
                 # Work hours cannot measure school or protective services.
                 # Keep the unit maximum if any parent's hours are incomplete.
                 measured = (
                     (weekly_hours > 0)
                     & ~person("is_full_time_student", year)
                     & ~person("receives_or_needs_protective_services", year)
+                )
+                parent = ~outside & (
+                    is_head_or_spouse | linked_parent | (spouse & measured)
                 )
                 # A parent may be a dependent on the return of a relative
                 # who left the program group.

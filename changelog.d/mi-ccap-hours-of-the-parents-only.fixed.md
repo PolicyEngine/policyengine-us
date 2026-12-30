@@ -1,0 +1,1 @@
+From April 2026, Michigan child care aid excludes the work hours of a nonparent at home and counts a stepparent’s hours even when a grandparent claims the couple, though an unidentified guardian or foster parent could lose up to $14,976 a year.
