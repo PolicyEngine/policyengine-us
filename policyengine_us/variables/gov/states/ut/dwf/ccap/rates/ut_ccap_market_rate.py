@@ -35,11 +35,17 @@ def _approved_hours(person, period, parameters, care_hours):
     able = client & ~person("is_disabled", year)
     work = _qualifying_work_hours(person, period, parameters)
     employee = client & ~_has_business_work(person, period) & (work > 0)
-    limit = where(
-        unit.any(able),
-        unit.min(where(able & employee, work, np.inf)),
-        unit.max(where(employee, work, 0)),
+    # Spouses share the need for care. Adults who aren't married to each
+    # other may each have their own children. The inputs used here don't
+    # say whose child it is, so take the longer job across marital units.
+    # This covers at least the hours worked by the client caring for that child.
+    couple = person.marital_unit
+    within = where(
+        couple.any(able),
+        couple.min(where(able & employee, work, np.inf)),
+        couple.max(where(employee, work, 0)),
     )
+    limit = unit.max(within)
     # Training hours and previously certified need are unavailable.
     student = person("is_full_time_student", year) | person(
         "is_part_time_college_student", year

@@ -40,6 +40,22 @@
       disabled: {age: {2026: 35}, own_children_in_household: {2026: 1}, is_disabled: {2026: true}}
       working: *worker
       d: *child
+    marital_units:
+      parents: {members: [first, second]}
+      other: {members: [other]}
+      a: {members: [a]}
+      middle: {members: [middle]}
+      b: {members: [b]}
+      full: {members: [full]}
+      c: {members: [c]}
+      couple: {members: [disabled, working]}
+      d: {members: [d]}
+    tax_units:
+      parents: {members: [first, second, a]}
+      other: {members: [other]}
+      tier3: {members: [middle, b]}
+      tier4: {members: [full, c]}
+      incapacity: {members: [disabled, working, d]}
     spm_units:
       two: {members: [first, second, other, a]}
       tier3: {members: [middle, b]}
@@ -135,6 +151,11 @@
       employee: *worker
       owner: {<<: *owner, weekly_hours_worked_before_lsr: {2026: 40}}
       child: *child
+    marital_units: &business_marital_units
+      parents: {members: [employee, owner]}
+      child: {members: [child]}
+    tax_units: &business_tax_units
+      family: {members: [employee, owner, child]}
     spm_units:
       family: {members: [employee, owner, child]}
     households:
@@ -150,6 +171,8 @@
       employee: {<<: *worker, weekly_hours_worked_before_lsr: {2026: 40}}
       owner: {<<: *owner, weekly_hours_worked_before_lsr: {2026: 15}}
       child: *child
+    marital_units: *business_marital_units
+    tax_units: *business_tax_units
     spm_units:
       family: {members: [employee, owner, child]}
     households:
@@ -157,3 +180,179 @@
   output:
     # min(40 job, 40 care) = 40 hours, the full $900 licensed center cap.
     ut_ccap_market_rate: [0, 0, 900]
+
+- name: Separate returns for the twins' parent, another parent and an aunt in a different home
+  period: 2026
+  input:
+    people:
+      first: &twins_parent
+        age: {2025: 35, 2026: 35}
+        employment_income: {2025: 16_000, 2026: 16_000}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+        own_children_in_household: {2025: 2, 2026: 2}
+      second: &second_parent
+        age: {2025: 33, 2026: 33}
+        employment_income: {2025: 7_000, 2026: 7_000}
+        weekly_hours_worked_before_lsr: {2025: 15, 2026: 15}
+        own_children_in_household: {2025: 1, 2026: 1}
+      twin1: &full_care
+        age: {2025: 3, 2026: 3}
+        childcare_hours_per_week: {2025: 40, 2026: 40}
+        pre_subsidy_childcare_expenses: {2025: 12_000, 2026: 12_000}
+      twin2: *full_care
+      third: &short_care
+        age: {2025: 3, 2026: 3}
+        childcare_hours_per_week: {2025: 15, 2026: 15}
+        pre_subsidy_childcare_expenses: {2025: 3_600, 2026: 3_600}
+      aunt: &aunt
+        age: {2025: 35, 2026: 35}
+        employment_income: {2025: 16_000, 2026: 16_000}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+      adult: &adult
+        age: {2025: 33, 2026: 33}
+        employment_income: {2025: 7_000, 2026: 7_000}
+        weekly_hours_worked_before_lsr: {2025: 15, 2026: 15}
+      niece: *full_care
+      single: &single
+        <<: *aunt
+        own_children_in_household: {2025: 1, 2026: 1}
+        weekly_hours_worked_before_lsr: {2025: 20, 2026: 20}
+      child: *full_care
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      twin1: {members: [twin1]}
+      twin2: {members: [twin2]}
+      third: {members: [third]}
+      aunt: {members: [aunt]}
+      adult: {members: [adult]}
+      niece: {members: [niece]}
+      single: {members: [single]}
+      child: {members: [child]}
+    tax_units:
+      first: {members: [first, twin1, twin2]}
+      second: {members: [second, third]}
+      aunt: {members: [aunt, niece]}
+      adult: {members: [adult]}
+      single: {members: [single, child]}
+    spm_units:
+      parents: &parents_home {members: [first, second, twin1, twin2, third]}
+      relatives: &aunt_home {members: [aunt, adult, niece]}
+      separate: &single_home {members: [single, child]}
+    households:
+      parents: {<<: *parents_home, state_code: &ut {2025: UT, 2026: UT}}
+      relatives: {<<: *aunt_home, state_code: *ut}
+      separate: {<<: *single_home, state_code: *ut}
+  output:
+    # Each twin and the niece get $900. The short bill is $300 < $516.
+    # The single parent's 20 hours limit care from November 2025:
+    # 10 * 900 + 2 * 618, then 9 * 618 + 3 * 516.
+    ut_ccap:
+      2025: [25200.0000, 10800.0000, 10236.0000]
+      2026: [25200.0000, 10800.0000, 7110.0000]
+    ut_ccap_market_rate:
+      2026-10: [0, 0, 900.0000, 900.0000, 516.0000, 0, 0, 900.0000, 0, 516.0000]
+
+- name: Separate returns in reverse household order with the twins linked to their parent
+  period: 2026
+  input:
+    people:
+      single: *single
+      child: *full_care
+      aunt: *aunt
+      adult: *adult
+      niece: *full_care
+      first: {<<: *twins_parent, person_id: {2026: 1}}
+      second: {<<: *second_parent, person_id: {2026: 2}}
+      twin1: {<<: *full_care, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      twin2: {<<: *full_care, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      third: {<<: *short_care, person_id: {2026: 5}, parent_1_id: {2026: 2}}
+    marital_units:
+      single: {members: [single]}
+      child: {members: [child]}
+      aunt: {members: [aunt]}
+      adult: {members: [adult]}
+      niece: {members: [niece]}
+      first: {members: [first]}
+      second: {members: [second]}
+      twin1: {members: [twin1]}
+      twin2: {members: [twin2]}
+      third: {members: [third]}
+    tax_units:
+      single: {members: [single, child]}
+      aunt: {members: [aunt, niece]}
+      adult: {members: [adult]}
+      first: {members: [first, twin1, twin2]}
+      second: {members: [second, third]}
+    spm_units:
+      separate: *single_home
+      relatives: *aunt_home
+      parents: *parents_home
+    households:
+      separate: {<<: *single_home, state_code: *ut}
+      relatives: {<<: *aunt_home, state_code: *ut}
+      parents: {<<: *parents_home, state_code: *ut}
+  output:
+    ut_ccap:
+      2025: [10236.0000, 10800.0000, 25200.0000]
+      2026: [7110.0000, 10800.0000, 25200.0000]
+
+- name: Separate returns with one child each and different care bills
+  period: 2026
+  input:
+    people:
+      first: {<<: *twins_parent, own_children_in_household: {2025: 1, 2026: 1}}
+      second: *second_parent
+      child: *full_care
+      third: *short_care
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      child: {members: [child]}
+      third: {members: [third]}
+    tax_units:
+      first: {members: [first, child]}
+      second: {members: [second, third]}
+    spm_units:
+      family: &one_each {members: [first, second, child, third]}
+    households:
+      home: {<<: *one_each, state_code: *ut}
+  output:
+    # 12 * (900 + 300) in each year.
+    ut_ccap: {2025: 14400.0000, 2026: 14400.0000}
+
+# Keep main's full rate on purpose when unmarried clients may have
+# different children. A longer job below 32 hours still limits care.
+- name: Separate returns with 40 and 15 hours of work
+  period: 2026-10
+  input: &unmarried
+    people: &unmarried_people
+      first: {<<: *worker, weekly_hours_worked_before_lsr: {2026: 40}}
+      second: {<<: *worker, weekly_hours_worked_before_lsr: {2026: 15}}
+      other: {age: {2026: 55}}
+      a: *child
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      other: {members: [other]}
+      a: {members: [a]}
+    tax_units:
+      first: {members: [first, a]}
+      second: {members: [second]}
+      other: {members: [other]}
+    spm_units:
+      two: {members: [first, second, other, a]}
+    households:
+      home: {members: [first, second, other, a], state_code: {2026: UT}}
+  output:
+    ut_ccap_market_rate: [0, 0, 0, 900.0000]
+
+- name: Separate returns with 30 and 15 hours of work
+  period: 2026-10
+  input:
+    <<: *unmarried
+    people:
+      <<: *unmarried_people
+      first: {<<: *worker, weekly_hours_worked_before_lsr: {2026: 30}}
+  output:
+    ut_ccap_market_rate: [0, 0, 0, 718.0000]

@@ -1,1 +1,1 @@
-Limit Utah child care payments from November 2025 to the care hours supported by parents' jobs, excluding parents with business work from the hours comparison.
+Limit Utah child care payments from November 2025 to the care hours supported by the job of a single parent or the shorter job of married parents. Parents with business work and parents who aren't married to each other keep the earlier result, up to $4,608 a year too much for a child of three in 2027.
