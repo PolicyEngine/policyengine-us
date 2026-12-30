@@ -364,3 +364,164 @@
       home: {<<: *group, state_code: OK}
   output:
     tx_regular_tanf: 0.0000  # Outside Texas for all 12 months
+
+- name: Certified group with grandmother filing separately
+  period: 2026
+  input: &grand_home
+    people: &grand_people
+      <<: *people
+      g: &grandmother {age: 60, person_id: 5, tax_unit_role_input: HEAD}
+    marital_units:
+      <<: *single
+      grandmother: &alone {members: [g]}
+    tax_units:
+      parents: *group
+      grandmother: *alone
+    spm_units:
+      extended: &extended {<<: *family, members: [a, b, c, g]}
+    households:
+      extended: &extended_home {<<: *texas, members: [a, b, c, g]}
+  output:
+    tx_regular_tanf: 5037.0000  # 9 * 418 + 3 * 425
+
+- name: Certified group with grandmother and two siblings
+  period: 2026
+  input:
+    people:
+      <<: *grand_people
+      d: *sibling
+    marital_units:
+      <<: *four_single
+      grandmother: *alone
+    tax_units:
+      parents: *four
+      grandmother: *alone
+    spm_units:
+      extended: {<<: *family, members: [a, b, c, d, g]}
+    households:
+      extended: {<<: *texas, members: [a, b, c, d, g]}
+  output:
+    tx_regular_tanf: 5661.0000  # 9 * 470 + 3 * 477
+
+- name: Certified group excludes grandmother receiving SSI
+  period: 2026
+  input:
+    <<: *grand_home
+    people:
+      <<: *grand_people
+      g: {<<: *grandmother, ssi: 7_200}
+  output:
+    tx_regular_tanf: 5037.0000  # 9 * 418 + 3 * 425
+
+- name: Certified group with grandmother and undocumented parent
+  period: 2026
+  input:
+    <<: *grand_home
+    people:
+      <<: *grand_people
+      a: {<<: *head, immigration_status: UNDOCUMENTED}
+  output:
+    tx_regular_tanf: 3987.0000  # 9 * 331 + 3 * 336
+
+- name: Certified group with a stepparent as head
+  period: 2026
+  input: &step_home
+    people: &step_people
+      a: &step_head {<<: *head, age: 40}
+      w: {age: 39, person_id: 5, tax_unit_role_input: SPOUSE}
+      b: {<<: *claimed, age: 24}
+      c: {<<: *child, age: 3, parent_1_id: 5}
+    marital_units:
+      <<: *single
+      first: {members: [a, w]}
+    tax_units:
+      joint: &step_group {members: [a, w, b, c]}
+    spm_units:
+      family: {<<: [*step_group, *family]}
+    households:
+      home: {<<: [*step_group, *texas]}
+  output:
+    tx_regular_tanf: 5037.0000  # 9 * 418 + 3 * 425
+
+- name: Certified group excludes an undocumented stepparent
+  period: 2026
+  input:
+    <<: *step_home
+    people:
+      <<: *step_people
+      a: {<<: *step_head, immigration_status: UNDOCUMENTED}
+  output:
+    tx_regular_tanf: 5037.0000  # 9 * 418 + 3 * 425
+
+- name: Certified group parent flags before age thresholds begin
+  period: 2009
+  input: *home
+  output:
+    tx_tanf_eligible_parent:
+      2009-06: [true, false, false]
+
+- name: Certified group parent flags after age thresholds begin
+  period: 2010
+  input: *home
+  output:
+    tx_tanf_eligible_parent:
+      2010-06: [true, true, false]
+
+- name: Certified group with grandmother followed by unrelated linked parents
+  period: 2026
+  input:
+    people:
+      <<: *grand_people
+      x: &other_head {<<: *head, person_id: 11}
+      y: &other_claimed {<<: *claimed, person_id: 12}
+      z: &other_child {<<: *child, person_id: 13, parent_1_id: 11, parent_2_id: 12}
+    marital_units:
+      <<: *single
+      grandmother: *alone
+      x_unit: {members: [x]}
+      y_unit: {members: [y]}
+      z_unit: {members: [z]}
+    tax_units:
+      parents: *group
+      grandmother: *alone
+      linked: &other_group {members: [x, y, z]}
+    spm_units:
+      extended: *extended
+      linked: &linked_family {<<: [*other_group, *family]}
+    households:
+      extended: *extended_home
+      linked: &linked_home {<<: [*other_group, *texas]}
+  output:
+    tx_regular_tanf: [5037.0000, 5037.0000]  # Each gets 9 * 418 + 3 * 425
+
+- name: Certified group with linked parents followed by unrelated family with grandmother
+  period: 2026
+  input:
+    people:
+      x: *other_head
+      y: *other_claimed
+      z: *other_child
+      a: *head
+      b: *claimed
+      c: *child
+      g: *grandmother
+    marital_units:
+      x_unit: {members: [x]}
+      y_unit: {members: [y]}
+      z_unit: {members: [z]}
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+      grandmother: *alone
+    tax_units:
+      linked: *other_group
+      parents: *group
+      grandmother: *alone
+    spm_units:
+      linked: *linked_family
+      extended: *extended
+    households:
+      linked: *linked_home
+      extended: *extended_home
+  output:
+    tx_regular_tanf: [5037.0000, 5037.0000]  # Each gets 9 * 418 + 3 * 425
