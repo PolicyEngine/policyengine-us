@@ -59,10 +59,12 @@ def il_tanf_grant_earnings_budget(spm_unit, period, parameters):
     # Under 89 Ill. Adm. Code 112.130/112.150 and PM 04-01-04 / WAG 10-04-02,
     # SSI recipients are excluded from TANF need and diversion budgeting.
     receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    outside = person("il_tanf_disability_excluded_parent", period)
     excluded_parent = (
         person("il_tanf_adult_in_filing_unit", period)
         & ~person("il_tanf_payment_eligible_parent", period)
         & ~receives_ssi
+        & ~outside
     )
     gross_excluded_earnings = spm_unit.sum(
         excluded_parent * il_tanf_budgeted_earnings(person, period)
@@ -85,7 +87,7 @@ def il_tanf_grant_earnings_budget(spm_unit, period, parameters):
         # PM 08-01-02-c gives each worker a deduction. WAG 10-02-04
         # drops the cents from each deduction.
         earnings = il_tanf_budgeted_earnings(person, period)
-        adult = person("il_tanf_adult_in_filing_unit", period)
+        adult = person("il_tanf_adult_in_filing_unit", period) & ~outside
         worker_disregards = spm_unit.sum(
             (adult & ~excluded_parent) * np.floor(rate * max_(earnings, 0))
         )

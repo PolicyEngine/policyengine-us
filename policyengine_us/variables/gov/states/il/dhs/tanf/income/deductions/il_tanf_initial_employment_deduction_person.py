@@ -115,6 +115,8 @@ class il_tanf_initial_employment_deduction_person(Variable):
             max_(p.rate * fpg - payment_level, 0),
         )
         is_employed = gross_earned_income > 0
-        ied_eligible_person = is_employed & adult
+        ied_eligible_person = (
+            is_employed & adult & ~person("il_tanf_disability_excluded_parent", period)
+        )
         uncapped_ied = ied_eligible_person * initial_employment_deduction
         return max_(min_(gross_earned_income, uncapped_ied), 0)
