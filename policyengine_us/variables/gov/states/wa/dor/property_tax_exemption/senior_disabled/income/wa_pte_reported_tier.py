@@ -11,6 +11,7 @@ from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_d
     property_tax_exemption_tier,
 )
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.wa_pte_categorical_eligible import (
+    qualifies_as_survivor,
     qualifies_by_disability,
 )
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.wa_pte_eligible import (
@@ -92,8 +93,13 @@ class wa_pte_reported_tier(Variable):
         age = person("wa_pte_assessment_year_age", period)
         # The shared age parameter is expressed at the end of the collection year.
         senior = np.isfinite(age) & (age >= p.age_threshold - 1)
-        categorical = senior | qualifies_by_disability(
-            person, period, p.veteran, read=assessment_year_fact
+        survivor = qualifies_as_survivor(person, period, age, p.survivor_age_threshold)
+        categorical = (
+            senior
+            | survivor
+            | qualifies_by_disability(
+                person, period, p.veteran, read=assessment_year_fact
+            )
         )
         # Former RCW 84.36.381(2) asks who owns the residence, not who heads the
         # tax return, so an entered claimant replaces the default. By default a

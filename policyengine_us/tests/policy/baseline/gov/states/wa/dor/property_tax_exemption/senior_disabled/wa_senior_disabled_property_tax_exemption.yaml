@@ -874,3 +874,169 @@
   output:
     # Without a valuation only the estimated 30% levy share can be priced.
     wa_senior_disabled_property_tax_exemption: 2_400
+
+- name: King County continuation depends on age at death and the late claimant's exemption.
+  period: 2024
+  input:
+    people:
+      spouse:
+        age: 58
+        wa_pte_assessment_year_age: 57
+        wa_pte_partner_death_year: 2023
+        wa_pte_late_partner_received_exemption: true
+        real_estate_taxes: 5_000
+        assessed_property_value: 500_000
+      partner:
+        age: 61
+        wa_pte_assessment_year_age: 60
+        wa_pte_partner_death_year: 2023
+        wa_pte_late_partner_received_exemption: true
+        real_estate_taxes: 5_000
+        assessed_property_value: 500_000
+      too_young:
+        age: 58
+        wa_pte_assessment_year_age: 57
+        wa_pte_partner_death_year: 2022
+        wa_pte_late_partner_received_exemption: true
+        real_estate_taxes: 5_000
+        assessed_property_value: 500_000
+      nonrecipient:
+        age: 61
+        wa_pte_assessment_year_age: 60
+        wa_pte_partner_death_year: 2023
+        wa_pte_late_partner_received_exemption: false
+        real_estate_taxes: 5_000
+        assessed_property_value: 500_000
+    tax_units:
+      a:
+        members: [spouse]
+        adjusted_gross_income: 25_000
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 25_000
+        wa_pte_assessor_approved_value: 500_000
+      b:
+        members: [partner]
+        adjusted_gross_income: 25_000
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 25_000
+        wa_pte_assessor_approved_value: 500_000
+      c:
+        members: [too_young]
+        adjusted_gross_income: 25_000
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 25_000
+        wa_pte_assessor_approved_value: 500_000
+      d:
+        members: [nonrecipient]
+        adjusted_gross_income: 25_000
+        wa_pte_owner_occupant: true
+        wa_pte_reported_combined_disposable_income: 25_000
+        wa_pte_assessor_approved_value: 500_000
+    households:
+      a:
+        members: [spouse]
+        state_code: WA
+        county: KING_COUNTY_WA
+      b:
+        members: [partner]
+        state_code: WA
+        county: KING_COUNTY_WA
+      c:
+        members: [too_young]
+        state_code: WA
+        county: KING_COUNTY_WA
+      d:
+        members: [nonrecipient]
+        state_code: WA
+        county: KING_COUNTY_WA
+  output:
+    # Ages at death are 57, 60, 56 and 60. Only the first two continue.
+    # Tier one exempts 60% of 500,000 and 1,500 + 60% of 3,500 in tax.
+    wa_senior_disabled_property_tax_exemption: [3_600, 3_600, 0, 0]
+    wa_pte_additional_regular_tax_exempt_assessed_value: [300_000, 300_000, 0, 0]
+
+- name: Disability retirement beginning after filing does not qualify for collection in 2024.
+  period: 2024
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 45
+    social_security_disability:
+      2023: 0
+      2024: 12_000
+    real_estate_taxes: 5_000
+    assessed_property_value: 500_000
+    adjusted_gross_income: 25_000
+  output:
+    # No 2023 disability award and age 44 at filing, so no exemption.
+    wa_senior_disabled_property_tax_exemption: 0
+
+- name: A filing-year report for one family makes another family's blank count as zero.
+  period: 2024
+  input:
+    people:
+      former_recipient:
+        age: 45
+        social_security_disability:
+          2023: 12_000
+          2024: 0
+        real_estate_taxes: 5_000
+        assessed_property_value: 500_000
+      collection_only:
+        age: 45
+        social_security_disability:
+          2024: 12_000
+        real_estate_taxes: 5_000
+        assessed_property_value: 500_000
+    families:
+      first:
+        members: [former_recipient]
+      second:
+        members: [collection_only]
+    tax_units:
+      first:
+        members: [former_recipient]
+        adjusted_gross_income: 25_000
+      second:
+        members: [collection_only]
+        adjusted_gross_income: 25_000
+    households:
+      first:
+        members: [former_recipient]
+        state_code: WA
+        county: KING_COUNTY_WA
+      second:
+        members: [collection_only]
+        state_code: WA
+        county: KING_COUNTY_WA
+  output:
+    # Filing-year SSDI qualifies the first owner for 1,500 + 0.60 * 3,500.
+    # The second owner's missing 2023 entry is indistinguishable from zero.
+    wa_senior_disabled_property_tax_exemption: [3_600, 0]
+
+- name: The collection-only family qualifies when calculated alone.
+  period: 2024
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 45
+    social_security_disability: 12_000
+    real_estate_taxes: 5_000
+    assessed_property_value: 500_000
+    adjusted_gross_income: 25_000
+  output:
+    # With no 2023 entries, 2024 SSDI qualifies the owner for 1,500 + 0.60 * 3,500.
+    wa_senior_disabled_property_tax_exemption: 3_600
+
+- name: No disability benefits reported for either year.
+  period: 2024
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 45
+    real_estate_taxes: 5_000
+    assessed_property_value: 500_000
+    adjusted_gross_income: 25_000
+  output:
+    # No senior or disability eligibility, so the entire bill remains payable.
+    wa_senior_disabled_property_tax_exemption: 0
