@@ -1,0 +1,206 @@
+# The other parent claims the child under 26 USC 152(c)(4) or (e).
+# No credit under 26 USC 24(h)(4)(A): 10,852 + 22% x (180,000 - 29,200
+# - 94,300) = 23,282. The separate family always pays 5,441 - 2,000 = 3,441.
+- name: Another return claims the resident 18-year-old without pay
+  period: 2024
+  input: &together
+    people: &people
+      filer: &filer {age: 46, employment_income: 180_000}
+      spouse: &spouse {age: 43}
+      teen: &claimed {age: 18, claimed_as_dependent_on_another_return: true}
+      parent: &parent {age: 39, employment_income: 70000}
+      child: &child {age: 8, is_tax_unit_dependent: true}
+    marital_units: &marriages
+      couple: {members: [filer, spouse]}
+      teen: {members: [teen]}
+      parent: &single {members: [parent]}
+      child: &minor {members: [child]}
+    tax_units:
+      couple: &joint {members: [filer, spouse, teen], filing_status: JOINT}
+      other: &other {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: &home {members: [filer, spouse, teen], state_name: TX}
+      other: &second {members: [parent, child], state_name: TX}
+  output:
+    income_tax: [23282.0000, 3441.0000]
+
+# No child credit. The blank still includes wages: 23,282 + 22% x 1,200
+# = 23,546. By law the child's wages are separate and tax is 23,282.
+- name: Another return claims the resident working 16-year-old
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: *people
+      teen: &working_claimed {<<: *claimed, age: 16, employment_income: 1_200}
+  output:
+    income_tax: [23546.0000, 3441.0000]
+
+# No other dependent credit. Including wages gives 23,282 + 22% x 1,200
+# = 23,546 instead of the statutory 23,282.
+- name: Another return claims the resident working 17-year-old
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: *people
+      teen: {<<: *working_claimed, age: 17}
+  output:
+    income_tax: [23546.0000, 3441.0000]
+
+# At 18 the other dependent credit gives 23,282 - 500 = 22,782.
+- name: No claim entry for the 18-year-old without pay
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: *people
+      teen: {age: 18}
+  output:
+    income_tax: [22782.0000, 3441.0000]
+
+# A false claim leaves the same credit: 23,282 - 500 = 22,782.
+- name: No other return claims the 18-year-old without pay
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: *people
+      teen: {age: 18, claimed_as_dependent_on_another_return: false}
+  output:
+    income_tax: [22782.0000, 3441.0000]
+
+# The child's wages stay separate and 23,282 - 2,000 = 21,282.
+- name: No claim entry for the working 16-year-old
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: *people
+      teen: &working {age: 16, employment_income: 1_200}
+  output:
+    income_tax: [21282.0000, 3441.0000]
+
+# A false claim leaves the child credit: 23,282 - 2,000 = 21,282.
+- name: No other return claims the working 16-year-old
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: *people
+      teen: {<<: *working, claimed_as_dependent_on_another_return: false}
+  output:
+    income_tax: [21282.0000, 3441.0000]
+
+# At 17 only the other dependent credit applies: 23,282 - 500 = 22,782.
+- name: No claim entry for the working 17-year-old
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: *people
+      teen: {<<: *working, age: 17}
+  output:
+    income_tax: [22782.0000, 3441.0000]
+
+# No credit. The model still includes wages: 23,282 + 22% x 1,200
+# = 23,546 instead of the statutory 23,282.
+- name: Another return claims the working 16-year-old who lived elsewhere
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: *people
+      teen: {<<: *working_claimed, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+  output:
+    income_tax: [23546.0000, 3441.0000]
+
+# The explicit exclusion gives 23,282 - 0 = 23,282.
+- name: The couple explicitly excludes the claimed 18-year-old
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: *people
+      teen: {<<: *claimed, is_tax_unit_dependent: false}
+  output:
+    income_tax: [23282.0000, 3441.0000]
+
+# Preserve the starting result for a child without pay, including the
+# existing excess child credit: 1,616 - 2,000 - 3,049.656 = -3,433.656.
+- name: A mother raises a child without pay whom the father claims
+  period: 2024
+  input:
+    people:
+      mother: {age: 35, employment_income: 30_000}
+      kid: {age: 10, claimed_as_dependent_on_another_return: true}
+      parent: *parent
+      child: *child
+    marital_units:
+      mother: {members: [mother]}
+      kid: {members: [kid]}
+      parent: *single
+      child: *minor
+    tax_units:
+      mother: {members: [mother, kid]}
+      other: *other
+    households:
+      mother: {members: [mother, kid], state_name: TX}
+      other: *second
+  output:
+    income_tax: [-3433.6560, 3441.0000]
+
+# Only the second couple gets the credit: 23,282 and 23,282 - 2,000 = 21,282.
+- name: The couple with the claimed child comes first
+  period: 2024
+  input:
+    people:
+      <<: *people
+      adult: *filer
+      partner: *spouse
+      earner: *working
+    marital_units:
+      <<: *marriages
+      pair: &pair {members: [adult, partner]}
+      earner: &alone {members: [earner]}
+    tax_units:
+      couple: *joint
+      pair: &return {members: [adult, partner, earner], filing_status: JOINT}
+      other: *other
+    households:
+      home: *home
+      pair: &third {members: [adult, partner, earner], state_name: TX}
+      other: *second
+  output:
+    income_tax: [23282.0000, 21282.0000, 3441.0000]
+
+# Reverse the couples: 23,282 - 2,000 = 21,282 and 23,282 - 0 = 23,282.
+- name: The couple with the claimed child comes second
+  period: 2024
+  input:
+    people:
+      adult: *filer
+      partner: *spouse
+      earner: *working
+      filer: *filer
+      spouse: *spouse
+      teen: *claimed
+      parent: *parent
+      child: *child
+    marital_units:
+      pair: *pair
+      earner: *alone
+      couple: {members: [filer, spouse]}
+      teen: {members: [teen]}
+      parent: *single
+      child: *minor
+    tax_units:
+      pair: *return
+      couple: *joint
+      other: *other
+    households:
+      pair: *third
+      home: *home
+      other: *second
+  output:
+    income_tax: [21282.0000, 23282.0000, 3441.0000]

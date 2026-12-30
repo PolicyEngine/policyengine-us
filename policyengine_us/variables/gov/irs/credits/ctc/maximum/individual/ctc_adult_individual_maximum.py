@@ -55,12 +55,9 @@ class ctc_adult_individual_maximum(Variable):
                 (person("age", period) < age_limit)
                 | person("is_permanently_and_totally_disabled", period)
             ) & ~fails_child_relationship_test(person, period)
-            # Another return's dependent who lived elsewhere for more than half
-            # the year is not this one's (26 USC 152(c) and (e)).
-            # tools/tax_unit_roles.py reads the same two entries.
-            elsewhere = person(
-                "claimed_as_dependent_on_another_return", period
-            ) & ~person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
+            # Whoever claims the child takes the credit, also if the child
+            # lived here (26 USC 152(c)(4) and (e)).
+            elsewhere = person("claimed_as_dependent_on_another_return", period)
             claimable = claimable | (
                 restored
                 & ~elsewhere

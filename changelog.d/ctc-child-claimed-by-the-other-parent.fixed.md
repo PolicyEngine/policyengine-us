@@ -1,0 +1,1 @@
+A couple no longer gets the $500 credit for other dependents or the child tax credit for a child claimed on another return when someone else in the calculation has a dependent entry and the child's entry is blank.

@@ -235,10 +235,10 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                         for name in members
                         if _has_pay(people[name], year, default_period)
                     )
-                # Two spouses fill both places of a filer, so a related minor with
-                # pay on their return counts as their dependent. For an unrelated
-                # one the income limit of 26 USC 152(d)(1)(B) decides, so the blank
-                # stays.
+                # Both spouses file, so a related minor with pay counts as their
+                # dependent unless another return claims the child. Leave the
+                # entry blank for unrelated earners because the income limit
+                # of 26 USC 152(d)(1)(B) decides.
                 may_file = earners
                 if _couple_files(
                     members,
@@ -257,6 +257,16 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                                 year,
                                 default_period,
                                 True,
+                                True,
+                            )
+                        )
+                        or _is_true(
+                            _value_in_year(
+                                people[name],
+                                "claimed_as_dependent_on_another_return",
+                                year,
+                                default_period,
+                                False,
                                 True,
                             )
                         )
