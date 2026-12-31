@@ -87,10 +87,14 @@ class nm_medical_care_expense_deduction(Variable):
             # ceiling on returns with no payer information. The federal
             # subtotal is already net of dependent payments, so apply this
             # as a separate ceiling, never a subtraction from that subtotal.
+            # A dependent can have paid for care that doesn't count here, so
+            # the ceiling never falls below the filers' own care.
             supplied = _supplied_returns(tax_unit, period, payer)
             paid = max_(tax_unit(payer, period), 0)
             eligible_care = tax_unit.sum(max_(care - not_counted, 0))
-            noninsurance = where(supplied, max_(eligible_care - paid, 0), own_care)
+            noninsurance = where(
+                supplied, max_(eligible_care - paid, own_care), own_care
+            )
         expenses = min_(expenses, where(agi > 0, counted, noninsurance))
         # The first rate is for an AGI "not over" its limit, so also for zero
         # and a loss. The brackets start over 0, so look those up at $1.

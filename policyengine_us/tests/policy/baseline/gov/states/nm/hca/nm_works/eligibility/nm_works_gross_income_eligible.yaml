@@ -210,3 +210,34 @@
   output:
     # $2,278.01 < $33,000 * 0.85 / 12 = $2,337.50.
     nm_works_gross_income_eligible: true
+
+- name: A poverty guideline that one home supplies leaves the other homes their own.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 35}}
+      b: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      c: {age: {2026: 6}}
+      d: {age: {2026: 35}}
+      e: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      f: {age: {2026: 6}}
+      g: {age: {2026: 35}}
+      h: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      i: {age: {2026: 6}}
+    tax_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+    spm_units:
+      first: {members: [a, b, c], nm_works_gross_income: 1_532.82}
+      second: {members: [d, e, f], nm_works_gross_income: 1_532.84}
+      third: {members: [g, h, i], nm_works_gross_income: 1_532.82, tanf_fpg: 2_276.67}
+    households:
+      first: {members: [a, b, c], state_code: {2026: NM}}
+      second: {members: [d, e, f], state_code: {2026: NM}}
+      third: {members: [g, h, i], state_code: {2026: NM}}
+  output:
+    # Only the third home supplies a guideline, $27,320 / 12 = $2,276.67.
+    # Each home has one member fewer than people: $27,320 - $5,680 = $21,640.
+    # The limit is $21,640 x 85% / 12 = $1,532.8333 for all three.
+    nm_works_gross_income_eligible: [true, false, true]
