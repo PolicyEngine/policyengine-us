@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class mi_interest_dividends_capital_gains_deduction(Variable):
@@ -40,6 +43,14 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
         # Schedule 1 line 28 worksheet, line 3, subtracts the full line 27
         # retirement deduction. Military retirement is deducted separately.
         pension = tax_unit("mi_pension_benefit", period)
+        if has_input_for_period(tax_unit.simulation, "mi_pension_benefit", period):
+            # Core stores zero for a return that enters nothing when another one
+            # enters this amount. Filers born before 1946 are in tier one.
+            pension = where(
+                reported(tax_unit, "mi_pension_benefit", period),
+                pension,
+                tax_unit("mi_retirement_benefits_deduction_tier_one", period),
+            )
         military = person("mi_military_retirement_subtraction", period)
         elderly_disabled_credit = tax_unit("elderly_disabled_credit", period)
 
