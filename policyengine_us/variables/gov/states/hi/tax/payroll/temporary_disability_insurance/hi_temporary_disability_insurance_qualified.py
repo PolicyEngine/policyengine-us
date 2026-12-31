@@ -82,8 +82,7 @@ class hi_temporary_disability_insurance_qualified(Variable):
         "hours, and there zero weeks or zero hours mean the value went "
         "unreported, so that part of the test passes. The second tests the "
         "previous year's wages, weeks worked and usual weekly hours, and it "
-        "needs all three on file. Positive covered pay can reach the minimum "
-        "with evenly distributed current wages before the last payroll. "
+        "needs all three on file. "
         "Current NOT_COVERED overrides both tests. "
         "A single year of inputs leaves the previous "
         "year at zero, so a worker with a short year and no history on file "
@@ -121,27 +120,15 @@ class hi_temporary_disability_insurance_qualified(Variable):
         passes_in_year = meets_wages & meets_weeks & meets_hours
         # The previous year passes only on positive evidence, because zero
         # there means no history on file. Weeks and hours count all work, so
-        # that year's wages must be positive: a year of military
+        # that year's wages must also clear the minimum: a year of military
         # basic pay or self-employment holds no Hawaii covered wages.
         last_year = period.last_year
         weeks_last_year = person("weeks_worked", last_year)
         hours_last_year = person("weekly_hours_worked_before_lsr", last_year)
         wages_last_year = previous_year_wages(person, period, parameters)
-        # Recover cents separately before combining float32 amounts. Compare
-        # after multiplying by weeks so the last payroll is excluded exactly.
-        prior_cents = round_(wages_last_year.astype(float) * 100)
-        current_cents = round_(wages.astype(float) * 100)
-        clears_by_last_payroll = (
-            (prior_cents > 0)
-            & (weeks > 1)
-            & (
-                current_cents * (weeks - 1)
-                >= (p.minimum_wages * 100 - prior_cents) * weeks
-            )
-        )
         passes_last_year = (
             previous_year_covered_employment(person, last_year)
-            & ((wages_last_year >= p.minimum_wages) | clears_by_last_payroll)
+            & (wages_last_year >= p.minimum_wages)
             & (weeks_last_year >= p.minimum_weeks)
             & (hours_last_year >= p.minimum_weekly_hours)
         )

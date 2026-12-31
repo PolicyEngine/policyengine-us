@@ -392,23 +392,10 @@ def test_previous_year_history_only_adds_workers_who_clear_it(year, batch):
 
     in_hawaii = np.array([worker["state"] == "HI" for worker, _, _, _ in batch])
 
-    def clears_wage_test(worker, prior):
-        # HRS 392-43(b)(1) excludes the payroll charged. With w even
-        # payrolls, (w - 1) / w of net wages precedes the last one.
-        if prior >= 400:
-            return True
-        w = worker["weeks"]
-        if prior <= 0 or w <= 1:
-            return False
-        net = worker["wages"] - worker["premiums"] - worker["military"]
-        if year >= 2006 or worker["deferral_kind"].startswith("traditional_"):
-            net -= worker["deferral"]
-        return prior + max(net, 0) * (w - 1) / w >= 400
-
     clears = np.array(
         [
-            clears_wage_test(worker, wages) and weeks >= 14 and hours >= 20
-            for worker, wages, weeks, hours in batch
+            wages >= 400 and weeks >= 14 and hours >= 20
+            for _, wages, weeks, hours in batch
         ]
     )
     assert (with_history[in_hawaii] == (alone | clears)[in_hawaii]).all()
@@ -720,53 +707,96 @@ def test_prior_exclusion_without_state_waits_for_wages():
     assert sim.calculate(CONTRIBUTION, "2003") == pytest.approx([0.10, 2.10, 21.0819])
 
 
-def test_short_year_after_historical_deferral():
-    workers = [
-        dict(
-            wages=900 * n,
-            weeks=n,
-            hours=40,
-            previous_wages=10000,
-            previous_weeks=52,
-            previous_hours=40,
-        )
-        for n in (1, 10)
-    ]
-    sim = simulate(2015, workers, state_payroll_premium_deduction_share=1)
-    desired = "traditional_401k_contributions_desired"
-    sim.set_input(desired, "2014", np.array([9700, 9700]))
-    sim.set_input(desired, "2015", np.zeros(2))
-    # $300 alone fails. $300 + 9 * $900 qualifies the full $9,000
-    # under the annual proxy. Payroll withholding would be $40.50.
-    assert sim.calculate(QUALIFIED, "2015").tolist() == [False, True]
-    assert sim.calculate(CONTRIBUTION, "2015") == pytest.approx([0, 45])
+@pytest.mark.parametrize(
+    "prior_pay, hours, owed",
+    [(300, 16, 0), (399.99, 16, 0), (400, 16, 104), (300, 20, 104)],
+)
+def test_low_covered_pay_beside_self_employment(prior_pay, hours, owed):
+    # Last year's 52 weeks of 40 hours were a sole proprietor's, plus one short
+    # shift for prior_pay. HRS 392-43(b)(1) needs 14 weeks of 20 paid hours in
+    # covered work, so nothing is due at 16 hours a week now. From $400 the
+    # annual test takes the weeks entered as covered. At 20 hours this year
+    # passes alone: $20,800 * .005 = $104.
+    worker = dict(
+        wages=20_800,
+        weeks=52,
+        hours=hours,
+        previous_wages=prior_pay,
+        previous_weeks=52,
+        previous_hours=40,
+    )
+    sim = simulate(2026, [worker], state_payroll_premium_deduction_share=1)
+    assert sim.calculate(CONTRIBUTION, "2026") == pytest.approx([owed])
 
 
-def test_prior_cents_and_one_earlier_payroll_by_worker():
-    # Only the first $100 precedes the last payroll. $299.99 falls
-    # one cent short. Once qualified both weeks count ($200 * .005).
-    cases = [(299.99, 0), (300, 1), (300.01, 1), (399, 1), (0, 0)]
-    for batch in (*([case] for case in cases), cases, cases[::-1]):
-        workers = [
-            dict(
-                wages=200,
-                weeks=2,
-                hours=40,
-                previous_wages=pay,
-                previous_weeks=52,
-                previous_hours=40,
-            )
-            for pay, _ in batch
-        ]
-        sim = simulate(
-            2003,
-            workers,
-            state_payroll_premium_deduction_share=1,
-            hi_temporary_disability_insurance_covered_employment="UNKNOWN",
+@pytest.mark.parametrize("batch", ["a", "b", "z", "ab", "ba", "az", "za"])
+def test_an_earlier_years_weeks_start_no_wait(batch):
+    # Uncovered work for 14 weeks in 2025, $20,384 of covered pay in 2026.
+    # Home b enters 52 weeks for 2026: (52 - 14) * $392 * .005 = $74.48.
+    # Home a enters none and z enters the default. Their weeks are unknown, so
+    # all pay counts, as without history: $20,384 * .005 = $101.92.
+    weeks = {"a": {}, "b": {"2026": 52}, "z": {"2026": 0}}
+    owed = {"a": 101.92, "b": 74.48, "z": 101.92}
+    people = {
+        home: {
+            "age": {"2026": 40},
+            "employment_income": {"2025": 9_000, "2026": 20_384},
+            "weeks_worked": {"2025": 14, **weeks[home]},
+            "weekly_hours_worked_before_lsr": {"2025": 40, "2026": 20},
+            COVERAGE: {"2025": "NOT_COVERED"},
+        }
+        for home in batch
+    }
+    homes = {
+        home: {"members": [home], "state_code": {"2025": "HI", "2026": "HI"}}
+        for home in batch
+    }
+    sim = Simulation(
+        tax_benefit_system=SYSTEM, situation={"people": people, "households": homes}
+    )
+    assert sim.calculate(CONTRIBUTION, "2026") == pytest.approx(
+        [owed[home] for home in batch], abs=TOLERANCE
+    )
+
+
+@pytest.mark.parametrize("entry", ["state_code", "state_name"])
+@pytest.mark.parametrize(
+    "start, state, owed",
+    [
+        ("2025-01", "HI", 140),
+        ("2025-02", "HI", 140),
+        ("2025-07", "HI", 140),
+        ("2025-01", "TX", 42),
+        ("2025-07", "TX", 140),
+    ],
+)
+def test_state_from_a_later_month_counts_as_it_does_alone(entry, start, state, owed):
+    # Each home has 20 weeks at $600 in 2025 and 20 at $1,400 in 2026.
+    # Covered history: 20 * $1,400 * .005 = $140. A year in Texas waits 14
+    # weeks: 6 * $1,400 * .005 = $42. Core gives calendar 2025 no state when
+    # the entry starts after January, and without one the history is covered.
+    dates = {"a": {"2025-01": "HI"}, "b": {start: state}}
+    due = {"a": 140, "b": owed}
+    for batch in ("a", "b", "ab", "ba"):
+        people = {
+            home: {
+                "age": {"2026": 40},
+                "employment_income": {"2025": 12_000, "2026": 28_000},
+                "weeks_worked": {"2025": 20, "2026": 20},
+                "weekly_hours_worked_before_lsr": {"2025": 40, "2026": 40},
+            }
+            for home in batch
+        }
+        homes = {
+            home: {"members": [home], entry: {**dates[home], "2026": "HI"}}
+            for home in batch
+        }
+        sim = Simulation(
+            tax_benefit_system=SYSTEM, situation={"people": people, "households": homes}
         )
-        expected = [amount for _, amount in batch]
-        assert sim.calculate(QUALIFIED, "2003").tolist() == list(map(bool, expected))
-        assert sim.calculate(CONTRIBUTION, "2003") == pytest.approx(expected)
+        assert sim.calculate(CONTRIBUTION, "2026") == pytest.approx(
+            [due[home] for home in batch], abs=TOLERANCE
+        ), batch
 
 
 @pytest.mark.parametrize("year", [2004, 2026])

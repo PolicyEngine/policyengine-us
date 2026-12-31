@@ -4321,9 +4321,14 @@ def _normalize_household_states(people, households, default_period, axes=None):
         for _, hh_name, _, states, names, fips, swept_dates in rows
     }
     if record_only:
+        # Core stores a state that starts after January from that month on, so
+        # it fills no calendar year.
         for hh_name, home_dates in given.items():
             given[hh_name] = {
-                str(year) for date in home_dates for year in covered_years(date)
+                str(year)
+                for date in home_dates
+                if period(date).start.month == 1
+                for year in covered_years(date)
             }
     dates = set().union(*given.values())
     some_blank = any(home_dates != dates for home_dates in given.values())

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.hi.tax.payroll.temporary_disability_insurance.hi_temporary_disability_insurance_qualified import (
+    has_input,
     previous_year_covered_employment,
 )
 
@@ -15,9 +16,10 @@ class hi_temporary_disability_insurance_taxable_wages(Variable):
         "when weeks worked went unreported. An even weekly wage reaches the "
         "largest amount the weekly cap allows, so this amount is an upper limit "
         "for a worker with one employer who passes the annual qualification "
-        "test. With reported weeks and uncovered prior employment, only "
-        "payrolls after both minimums have been reached count. Assume even "
-        "weekly pay after exclusions."
+        "test. With weeks entered for this year and uncovered prior "
+        "employment, only payrolls after both minimums have been reached "
+        "count, at even weekly pay after exclusions. Pay that rises during "
+        "such a year can owe more."
     )
     definition_period = YEAR
     unit = USD
@@ -43,8 +45,9 @@ class hi_temporary_disability_insurance_taxable_wages(Variable):
         waiting_weeks = max_(q.minimum_weeks, weeks_for_pay)
         remaining = max_(counted_weeks - waiting_weeks, 0)
         weekly = min_(wages / counted_weeks, p.maximum_weekly_wage_base)
-        capped_wages = where(
-            prior_covered | (weeks == 0), capped_wages, weekly * remaining
-        )
+        # Without an entry for this year, Core carries an earlier year's weeks.
+        weeks_entered = has_input(person.simulation, "weeks_worked", period)
+        counts_all = prior_covered | (weeks == 0) | (not weeks_entered)
+        capped_wages = where(counts_all, capped_wages, weekly * remaining)
         qualified = person("hi_temporary_disability_insurance_qualified", period)
         return where(qualified, capped_wages, 0)
