@@ -14,7 +14,8 @@ class ms_self_employed_health_insurance_adjustment(Variable):
         "80-105 line 58). The head's and spouse's own amounts take priority "
         "and determine their shares proportionally. Without own amounts, "
         "the head or spouse with business earnings takes the whole deduction "
-        "if they are the only possible owner. Otherwise each takes half."
+        "if they are the only possible owner and earned at least that much. "
+        "Otherwise each takes half."
     )
     definition_period = YEAR
     reference = (
@@ -30,4 +31,5 @@ class ms_self_employed_health_insurance_adjustment(Variable):
             "self_employed_health_insurance_ald",
             "self_employed_health_insurance_ald_person",
             "self_employed_health_insurance_earned_income_limit",
+            "self_employed_health_insurance_plan_business",
         )

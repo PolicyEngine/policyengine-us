@@ -341,3 +341,155 @@
       b: *small
   # Each takes 2,000. The head pays 51,400 * .044.
   output: *unknown
+
+# Half the SE tax on 4,000 is 4,000 * .9235 * .153 / 2 = 282.59, so the
+# business earns 3,717.41, or 3,718 in whole dollars.
+- name: Only a deduction up to the business earnings belongs to the sole owner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *wages
+      b: &both_jobs {age: 43, employment_income: 4_000, self_employment_income: 4_000}
+      c: *wages
+      d: *both_jobs
+      e: *wages
+      f: *both_jobs
+      g: *wages
+      h: *both_jobs
+    tax_units:
+      health_within: {members: [a, b], self_employed_health_insurance_ald: 3_718}
+      health_above: {members: [c, d], self_employed_health_insurance_ald: 3_719}
+      retirement_within: {members: [e, f], self_employed_pension_contribution_ald: 3_718}
+      retirement_above: {members: [g, h], self_employed_pension_contribution_ald: 3_719}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+      gh: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: MS}
+      second: {members: [c, d], state_code: MS}
+      third: {members: [e, f], state_code: MS}
+      fourth: {members: [g, h], state_code: MS}
+  output:
+    # 3,719 / 2 = 1,859.50 each. The second column stays below 10,000, so the
+    # tax is 53,400 * .044 or (53,400 - 1,859.50) * .044.
+    ms_self_employed_health_insurance_adjustment: [0.0000, 3718.0000, 1859.5000, 1859.5000, 0.0000, 0.0000, 0.0000, 0.0000]
+    ms_self_employed_retirement_adjustment: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 3718.0000, 1859.5000, 1859.5000]
+    ms_income_tax_before_credits_unit: [2349.6000, 2267.7820, 2349.6000, 2267.7820]
+
+- name: A profit offset by another business's loss leaves a second owner possible
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &offset {age: 45, employment_income: 76_600, sstb_self_employment_income: 12_000, self_employment_income: -15_000}
+      b: {age: 43, employment_income: 4_500, self_employment_income: 2_000}
+    tax_units:
+      unit: {members: [a, b], self_employed_health_insurance_ald: 6_000}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MS}
+  output:
+    # b earns 2,000 - 141.30, less than 6,000. Each takes 3,000.
+    # (76,600 - 3,000 - 3,000 - 16,600 - 10,000) * .044
+    ms_self_employed_health_insurance_adjustment: [3000.0000, 3000.0000]
+    ms_income_tax_before_credits_unit: 1936.0000
+
+- name: The offset profit counts even if the other business earns enough
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *offset
+      b: *small
+  output:
+    # b earns 9,000 - 635.83, more than 4,000. Either may have the plan.
+    # (73,600 - 2,000 - 16,600 - 10,000) * .044
+    ms_self_employed_health_insurance_adjustment: [2000.0000, 2000.0000]
+    ms_income_tax_before_credits_unit: 1980.0000
+
+- name: Naming the plan's business makes a spouse a possible owner
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &named {age: 45, employment_income: 76_000, self_employed_health_insurance_plan_business: S_CORPORATION}
+      b: &contractor {age: 43, employment_income: 4_500, self_employment_income: 4_000}
+    tax_units:
+      unit: &insured {members: [a, b], self_employed_health_insurance_ald: 3_000}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MS}
+  output:
+    # Each takes 1,500. (76,000 - 1,500 - 16,600 - 10,000) * .05
+    ms_self_employed_health_insurance_adjustment: [1500.0000, 1500.0000]
+    ms_income_tax_before_credits_unit: 2395.0000
+
+- name: Naming the retirement plan's business makes a spouse a possible owner
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, employment_income: 76_000, partnership_income: 24_000, s_corp_income: -24_000, self_employed_pension_plan_business: PARTNERSHIP}
+      b: *contractor
+    tax_units:
+      unit: {members: [a, b], self_employed_pension_contribution_ald: 3_000}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MS}
+  output:
+    # Each takes 1,500. (76,000 - 1,500 - 16,600 - 10,000) * .05
+    ms_self_employed_retirement_adjustment: [1500.0000, 1500.0000]
+    ms_income_tax_before_credits_unit: 2395.0000
+
+- name: A named plan in one family leaves the other family's owner alone
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *named
+      b: *contractor
+      c: *owner
+      d: *worker
+    tax_units:
+      named: *insured
+      sole: &sole_insured {members: [c, d], self_employed_health_insurance_ald: 4_000}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: MS}
+      second: {members: [c, d], state_code: MS}
+  output:
+    # 47,900 * .05, then (74,348.18 - 4,000 - 16,600 - 10,000) * .05.
+    ms_self_employed_health_insurance_adjustment: [1500.0000, 1500.0000, 4000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: [2395.0000, 2187.4090]
+
+- name: The family with the named plan comes second
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      c: *owner
+      d: *worker
+      a: *named
+      b: *contractor
+    tax_units:
+      sole: *sole_insured
+      named: *insured
+    marital_units:
+      cd: {members: [c, d]}
+      ab: {members: [a, b]}
+    households:
+      second: {members: [c, d], state_code: MS}
+      first: {members: [a, b], state_code: MS}
+  output:
+    # The same two amounts, 43,748.18 * .05 and 47,900 * .05.
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000, 1500.0000, 1500.0000]
+    ms_income_tax_before_credits_unit: [2187.4090, 2395.0000]
