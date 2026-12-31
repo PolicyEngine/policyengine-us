@@ -1586,3 +1586,23 @@
     # $2,802 - $2,800 = $2, raised to the $5 minimum.
     nd_renters_refund_income: [70_000, 70_001, 70_000]
     nd_renters_refund: [600, 0, 5]
+
+- name: A taxable Roth conversion leaves the 2024 refund unchanged.
+  period: 2024
+  input: &conversion_home
+    people:
+      renter: {age: 71, employment_income_before_lsr: 29_000, rent: 8_000, taxable_roth_conversions: 11_600}
+    tax_units:
+      return: {members: [renter], itemized_medical_expenses: 0}
+    households:
+      home: {members: [renter], state_code: ND}
+  output:
+    # 20% of $8,000 less 4% of $29,000 is $440, capped at $400.
+    nd_renters_refund: 400
+
+- name: A taxable Roth conversion counts in the 2025 refund.
+  period: 2025
+  input: *conversion_home
+  output:
+    # 4% of $40,600 is $1,624, more than the $1,600 rent share.
+    nd_renters_refund: 0
