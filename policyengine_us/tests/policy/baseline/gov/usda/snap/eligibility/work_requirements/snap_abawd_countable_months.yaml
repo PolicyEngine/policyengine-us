@@ -1280,7 +1280,7 @@
       2025-11: [0, 0, 0, 0]
       2025: [0, 2044, 2926, 2926]
 
-- name: Case 56, Age 55 in January 2025 with another reason why the autumn didn't count.
+- name: Case 56, Age 55 in January 2025 with a child, veteran status, homelessness or an area waiver.
   period: 2025
   input:
     people:
@@ -1339,16 +1339,18 @@
         state_code: VA
         county_fips: "51590"
   output:
-    # A child under 18, veteran status, homelessness and Danville's area waiver
-    # (July 2024 to June 2025) each kept the limit off in autumn 2024. So
-    # August to October 2025 are the first countable months.
+    # A child under 18, veteran status and Danville's area waiver (July 2024 to
+    # June 2025) each kept the limit off in autumn 2024. So August to October
+    # 2025 are the first countable months.
     # Parent and child: 9 x $536 + $546 + 2 x $298 for the child = $5,966.
-    # The others: 9 x $292 + $298 = $2,926.
+    # Veteran and Danville: 9 x $292 + $298 = $2,926.
+    # Homelessness in January doesn't show the autumn, when age 54 was covered.
+    # So three months count as used: 7 x $292 = $2,044.
     snap:
-      2025-08: [536, 292, 292, 292]
-      2025-10: [546, 298, 298, 298]
+      2025-08: [536, 292, 0, 292]
+      2025-10: [546, 298, 0, 298]
       2025-11: [298, 0, 0, 0]
-      2025: [5966, 2926, 2926, 2926]
+      2025: [5966, 2926, 2044, 2926]
 
 - name: Case 57, Age 53 with no entry between two homes that enter their count.
   period: 2024
@@ -1400,3 +1402,285 @@
       2024-09: [291, 291, 291]
       2024-10: [292, 0, 0]
       2024: [3495, 2619, 2619]
+
+# An exemption in January settles the count only if it shows the autumn too.
+
+- name: Case 58, Homelessness from January 2025 after three countable months in autumn 2024.
+  period: 2025
+  input:
+    age: {2024: 54, 2025: 55}
+    is_homeless: {2024: false, 2025: true}
+    snap_abawd_countable_months_used: {2024: 0}
+    state_code: {2024: TX, 2025: TX}
+  output:
+    # 2024: 9 x $291 while age 54 is outside the limit + 3 x $292 for October to
+    # December, the three countable months = $3,495.
+    # 2025: 7 x $292 = $2,044, then P.L. 119-21 covers age 55 from August.
+    snap:
+      2024-12: 292
+      2024: 3495
+      2025-07: 292
+      2025-08: 0
+      2025: 2044
+
+- name: Case 59, Homelessness in January 2025 with and without an entered count.
+  period: 2025
+  input:
+    people:
+      blank:
+        age: 40
+      none_used:
+        age: 40
+        snap_abawd_countable_months_used: 0
+    spm_units:
+      blank_unit:
+        members: [blank]
+      none_used_unit:
+        members: [none_used]
+    tax_units:
+      blank_unit:
+        members: [blank]
+      none_used_unit:
+        members: [none_used]
+    families:
+      blank_unit:
+        members: [blank]
+      none_used_unit:
+        members: [none_used]
+    households:
+      blank_unit:
+        members: [blank]
+        state_code: TX
+        is_homeless: true
+      none_used_unit:
+        members: [none_used]
+        state_code: TX
+        is_homeless: true
+  output:
+    # The first may have lost the home in January, so three months count as
+    # used: 7 x $292 = $2,044. For somebody homeless in autumn 2024 too, the law
+    # gives the second amount, 9 x $292 + $298 = $2,926. An entered 0 says so.
+    snap:
+      2025-07: [292, 292]
+      2025-08: [0, 292]
+      2025-10: [0, 298]
+      2025-11: [0, 0]
+      2025: [2044, 2926]
+
+- name: Case 60, Unemployment pay in January 2025 beside a child or veteran status.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 55
+        unemployment_compensation: 100
+        weeks_unemployed: 4
+        unemployment_compensation_start_month: 1
+      child:
+        age: 15
+      veteran:
+        age: 40
+        is_veteran: true
+        unemployment_compensation: 100
+        weeks_unemployed: 4
+        unemployment_compensation_start_month: 1
+      adult:
+        age: 40
+        unemployment_compensation: 100
+        weeks_unemployed: 4
+        unemployment_compensation_start_month: 1
+    spm_units:
+      parent_unit:
+        members: [parent, child]
+        tanf: 0
+      veteran_unit:
+        members: [veteran]
+      adult_unit:
+        members: [adult]
+    tax_units:
+      parent_unit:
+        members: [parent, child]
+      veteran_unit:
+        members: [veteran]
+      adult_unit:
+        members: [adult]
+    families:
+      parent_unit:
+        members: [parent, child]
+      veteran_unit:
+        members: [veteran]
+      adult_unit:
+        members: [adult]
+    households:
+      parent_unit:
+        members: [parent, child]
+        state_code: TX
+      veteran_unit:
+        members: [veteran]
+        state_code: TX
+      adult_unit:
+        members: [adult]
+        state_code: TX
+  output:
+    # $100 in January is below the standard deduction of $204, so nothing counts.
+    # The child and veteran status kept the limit off in autumn 2024 too. As in
+    # Case 56: 9 x $536 + $546 + 2 x $298 = $5,966 and 9 x $292 + $298 = $2,926.
+    # The third adult has only the pay: $292 for January.
+    snap:
+      2025-01: [536, 292, 292]
+      2025-02: [536, 292, 0]
+      2025-10: [546, 298, 0]
+      2025-11: [298, 0, 0]
+      2025: [5966, 2926, 292]
+
+- name: Case 61, Unemployment pay in January 2026 beside a child of 13 or veteran status.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        unemployment_compensation: 100
+        weeks_unemployed: 4
+        unemployment_compensation_start_month: 1
+      child:
+        age: 14
+        monthly_age:
+          2026-01: 13
+          2026-02: 13
+          2026-03: 13
+          2026-04: 13
+          2026-05: 13
+          2026-06: 13
+      veteran:
+        age: 40
+        is_veteran: true
+        unemployment_compensation: 100
+        weeks_unemployed: 4
+        unemployment_compensation_start_month: 1
+    spm_units:
+      parent_unit:
+        members: [parent, child]
+        tanf: 0
+      veteran_unit:
+        members: [veteran]
+    tax_units:
+      parent_unit:
+        members: [parent, child]
+      veteran_unit:
+        members: [veteran]
+    families:
+      parent_unit:
+        members: [parent, child]
+      veteran_unit:
+        members: [veteran]
+    households:
+      parent_unit:
+        members: [parent, child]
+        state_code: TX
+      veteran_unit:
+        members: [veteran]
+        state_code: TX
+  output:
+    # The child turns 14 in July. As in Case 48: 9 x $546 + 3 x $306 = $5,832.
+    # P.L. 119-21 ended the veteran's exception in July 2025, so August to
+    # December 2025 count: $298 for January.
+    snap:
+      2026-01: [546, 298]
+      2026-02: [546, 0]
+      2026-09: [546, 0]
+      2026-10: [306, 0]
+      2026: [5832, 298]
+
+- name: Case 62, A birthday in June 2024 shows the age in the October before.
+  period: 2024
+  input:
+    people:
+      turns_54:
+        age: 54
+        monthly_age:
+          2024-01: 53
+          2024-02: 53
+          2024-03: 53
+          2024-04: 53
+          2024-05: 53
+      turns_53:
+        age: 53
+        monthly_age:
+          2024-01: 52
+          2024-02: 52
+          2024-03: 52
+          2024-04: 52
+          2024-05: 52
+      blank:
+        age: 53
+    spm_units:
+      turns_54_unit:
+        members: [turns_54]
+      turns_53_unit:
+        members: [turns_53]
+      blank_unit:
+        members: [blank]
+    tax_units:
+      turns_54_unit:
+        members: [turns_54]
+      turns_53_unit:
+        members: [turns_53]
+      blank_unit:
+        members: [blank]
+    families:
+      turns_54_unit:
+        members: [turns_54]
+      turns_53_unit:
+        members: [turns_53]
+      blank_unit:
+        members: [blank]
+    households:
+      turns_54_unit:
+        members: [turns_54]
+        state_code: TX
+      turns_53_unit:
+        members: [turns_53]
+        state_code: TX
+      blank_unit:
+        members: [blank]
+        state_code: TX
+  output:
+    # The first was 53 in October 2023, outside the limit. October to December
+    # 2024 are the countable months: 9 x $291 + 3 x $292 = $3,495.
+    # The second was 52, inside it, with three used months. From June to
+    # September age 53 is outside: 4 x $291 = $1,164.
+    # The third has no birthday entered: 9 x $291 = $2,619 as in Case 54.
+    snap:
+      2024-01: [291, 0, 291]
+      2024-06: [291, 291, 291]
+      2024-10: [292, 0, 0]
+      2024: [3495, 1164, 2619]
+
+- name: Case 63, A child of 17 in Anchorage doesn't settle the count.
+  period: 2027-11
+  input:
+    people:
+      parent:
+        age: {2027: 40}
+      child:
+        age: {2027: 17}
+    spm_units:
+      parent_unit:
+        members: [parent, child]
+    tax_units:
+      parent_unit:
+        members: [parent, child]
+    families:
+      parent_unit:
+        members: [parent, child]
+    households:
+      parent_unit:
+        members: [parent, child]
+        state_code: {2027: AK}
+        county_fips: {2027: "02020"}
+  output:
+    # The child was 15 when P.L. 119-21 covered the parent from August to
+    # October 2025. Those three months are in the 36-month period, and Alaska's
+    # exemption window ended on October 31, 2027.
+    has_snap_abawd_household_child: [false, false]
+    meets_snap_abawd_work_requirements: [false, true]
