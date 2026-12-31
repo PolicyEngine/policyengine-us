@@ -84,6 +84,76 @@
         ca_non_refundable_credits: 1_204.0
         # Credit stack exceeds liability -> capped at 0 (liability-limited).
         ca_income_tax_before_refundable_credits: 0.0
+- name: ca_cdcc_hoh_70000_top_of_43_percent_tier (ca)
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        is_disabled: false
+        immigration_status_str: CITIZEN
+        employment_income_before_lsr: 70_000
+        long_term_capital_gains_before_response: 0
+        rent: 0
+        was_in_foster_care: false
+        is_full_time_student: false
+        ssi_countable_resources: 0
+        co_care_worker_credit_eligible_care_worker: false
+      child1:
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_disabled: false
+        immigration_status_str: CITIZEN
+        employment_income_before_lsr: 0
+        long_term_capital_gains_before_response: 0
+        rent: 0
+        was_in_foster_care: false
+        is_full_time_student: false
+        ssi_countable_resources: 0
+        co_care_worker_credit_eligible_care_worker: false
+    households:
+      household:
+        members: &id005
+        - head
+        - child1
+        state_code: CA
+        zip_code: '90001'
+        county_str: LOS_ANGELES_COUNTY_CA
+    spm_units:
+      spm_unit:
+        members: *id005
+        childcare_expenses: 3_000
+    tax_units:
+      tax_unit:
+        members: *id005
+        tax_unit_is_joint: false
+    families:
+      family:
+        members: *id005
+    marital_units:
+      mu_head:
+        members:
+        - head
+      mu_child1:
+        members:
+        - child1
+  output:
+    tax_units:
+      tax_unit:
+        # Federal CDCC (2026 amended structure): the first phase-out floors at
+        # 35%, and AGI is below the second phase-out's 75,000 start;
+        # 3,000 x 0.35 = 1,050.
+        cdcc: 1_050.0
+        # CA AGI 70,000 is "over $40,000 but not over $70,000" under R&TC
+        # 17052.6(b)(2), so the 43% tier applies (binding at the 70k
+        # threshold): ca_cdcc = 1,050 x 0.43 = 451.50.
+        ca_cdcc: 451.5
 - name: ca_cdcc_hoh_74000_fully_usable (ca)
   period: 2026
   absolute_error_margin: 0.1
