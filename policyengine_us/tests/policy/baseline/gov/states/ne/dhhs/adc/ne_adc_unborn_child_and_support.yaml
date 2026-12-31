@@ -224,3 +224,113 @@
       home: {members: [adult], state_code: NE}
   output:
     ne_adc: {2026-05: 0, 2026-06: 493, 2026-09: 493, 2026-10: 0, 2026: 1972}
+
+- name: Pregnancy spouse test with separate marital units and inferred roles
+  period: 2026
+  input:
+    people:
+      woman: &worker
+        age: 27
+        immigration_status: CITIZEN
+        employment_income: 3804
+        is_pregnant: true
+        current_pregnancy_month: &months
+          2026-04: 1
+          2026-05: 2
+          2026-06: 3
+          2026-07: 4
+          2026-08: 5
+          2026-09: 6
+          2026-10: 7
+          2026-11: 8
+          2026-12: 9
+      man: &partner {age: 23, immigration_status: CITIZEN}
+    tax_units: &joint
+      unit: {members: [woman, man]}
+    marital_units: &separate
+      first: {members: [woman]}
+      second: {members: [man]}
+    spm_units: *joint
+    households: &home
+      home: {members: [woman, man], state_code: NE}
+  output:
+    # $3,804 / 12 × 50% = $158.50 leaves $738.50, above the payment cap.
+    # Mother and unborn child, September–December. 4 × floor($897 × 55%) = $1,972.
+    ne_adc: 1972
+
+- name: Pregnancy spouse test with the younger adult pregnant
+  period: 2026
+  input:
+    people:
+      man: {age: 27, immigration_status: CITIZEN, employment_income: 3804}
+      woman: {<<: *partner, is_pregnant: true, current_pregnancy_month: *months}
+    tax_units: *joint
+    marital_units: *separate
+    spm_units: *joint
+    households: *home
+  output:
+    # The older earner is outside her marital unit. 4 × floor($897 × 55%) = $1,972.
+    ne_adc: 1972
+
+- name: Pregnancy spouse test with an explicit adult dependent
+  period: 2026
+  input:
+    people:
+      woman: {<<: *worker, tax_unit_role_input: HEAD}
+      man: {<<: *partner, tax_unit_role_input: DEPENDENT}
+    tax_units: *joint
+    marital_units: *separate
+    spm_units: *joint
+    households: *home
+  output:
+    # The adult dependent adds no spouse. 4 × floor($897 × 55%) = $1,972.
+    ne_adc: 1972
+
+- name: Pregnancy spouse test with a shared marital unit
+  period: 2026
+  input:
+    people:
+      woman: *worker
+      man: *partner
+    tax_units: *joint
+    marital_units: *joint
+    spm_units: *joint
+    households: *home
+  output:
+    # Both spouses and the unborn child. 4 × floor($1,067 × 55%) = $2,344.
+    ne_adc: 2344
+
+- name: Pregnancy spouse test with marital units inferred from explicit roles
+  period: 2026
+  input:
+    people:
+      woman: {<<: *worker, is_tax_unit_head: true}
+      man: {<<: *partner, is_tax_unit_spouse: true}
+    tax_units: *joint
+    spm_units: *joint
+    households: *home
+  output:
+    # Entered roles form one marital unit. 4 × floor($1,067 × 55%) = $2,344.
+    ne_adc: 2344
+
+- name: Pregnancy spouse test keeps unmarried and married households independent
+  period: 2026
+  input:
+    people:
+      woman: *worker
+      man: *partner
+      wife: *worker
+      husband: *partner
+    tax_units: &returns
+      unmarried: {members: [woman, man]}
+      married: {members: [wife, husband]}
+    marital_units:
+      <<: *separate
+      couple: {members: [wife, husband]}
+    spm_units: *returns
+    households:
+      unmarried: {members: [woman, man], state_code: NE}
+      married: {members: [wife, husband], state_code: NE}
+  output:
+    # Four months at $493 for two and $586 for three.
+    ne_adc: [1972, 2344]

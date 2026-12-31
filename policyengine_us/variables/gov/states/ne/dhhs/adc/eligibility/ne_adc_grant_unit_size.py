@@ -34,12 +34,6 @@ class ne_adc_grant_unit_size(Variable):
         # 468 NAC 2-007.01. Without another dependent child, include
         # only the pregnant members and their spouses with the unborn.
         has_child = spm_unit.any(members & dependent_child(person, period, parameters))
-        head = person("is_tax_unit_head", period.this_year)
-        spouse = person("is_tax_unit_spouse", period.this_year)
-        couple = (
-            person.marital_unit.any(pregnant)
-            | (head & person.tax_unit.any(spouse & pregnant))
-            | (spouse & person.tax_unit.any(head & pregnant))
-        )
+        couple = person.marital_unit.any(pregnant)
         adults = spm_unit.sum(included & couple)
         return where((unborn > 0) & ~has_child, adults, size) + unborn
