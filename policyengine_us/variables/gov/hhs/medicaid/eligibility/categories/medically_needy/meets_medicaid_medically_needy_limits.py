@@ -65,11 +65,12 @@ def meets_limits(
     medical_expenses,
     premium_removed=None,
     couple_only=False,
+    before_bills=False,
 ):
     """premium_removed: the Part B premium already taken out of medical_expenses.
 
     couple_only leaves out the one-person tests of a Pennsylvania couple that a
-    care home separates.
+    care home separates. before_bills deducts nobody's medical expenses.
     """
     in_category = person("is_in_medicaid_medically_needy_category", period)
     is_aged_blind_or_disabled = person("is_ssi_aged_blind_disabled", period)
@@ -84,6 +85,8 @@ def meets_limits(
     # not the tax filing unit.
     marital_unit = person.marital_unit
     parental_expense_share = person("medicaid_parental_medical_expense_share", period)
+    if before_bills:
+        medical_expenses = parental_expense_share = np.zeros(person.count)
     uses_couple_standard = person(
         "medicaid_medically_needy_uses_couple_standard", period
     )
@@ -161,7 +164,12 @@ def meets_limits(
         return np.logical_or.reduce(
             [
                 pa_spouse_within_medically_needy_limits(
-                    person, month, parameters, spouse_costs, premium_removed
+                    person,
+                    month,
+                    parameters,
+                    spouse_costs,
+                    premium_removed,
+                    before_bills,
                 )
                 for month in period.get_subperiods(MONTH)
             ]
@@ -170,7 +178,7 @@ def meets_limits(
     spouse_costs_decide = one_person_test(spouse_costs=True)
     own_test = (
         any_month(person, period, ["is_pa_spouse_within_medically_needy_limits"])
-        if premium_removed is None
+        if premium_removed is None and not before_bills
         else one_person_test(spouse_costs=False)
     )
     couple_test_counts = spouse_costs_decide | (
