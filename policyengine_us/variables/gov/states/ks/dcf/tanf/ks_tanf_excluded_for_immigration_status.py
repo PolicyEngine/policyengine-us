@@ -9,6 +9,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     group_member_indices,
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
+    possible_parent,
 )
 
 
@@ -18,6 +19,16 @@ def tanf_children(person, period, parameters):
     p = parameters(age_date).gov.hhs.tanf.cash.eligibility.age_limit
     student = person("is_in_secondary_school", period)
     return person("age", period) < where(student, p.student, p.non_student)
+
+
+def parent_of_child(person, period, child):
+    parent = is_parent_of_child_in_spm_unit(person, period, child)
+    # A child may name only the parent who lives elsewhere. The only adult at
+    # home who enters a child of their own is then the other parent.
+    only_adult = ~child & (person.spm_unit.sum(~child) == 1)
+    return parent | (
+        only_adult & person.spm_unit.any(child) & possible_parent(person, period)
+    )
 
 
 def claims_unlinked_child(person, period, unlinked_child):
@@ -45,6 +56,7 @@ class ks_tanf_excluded_for_immigration_status(Variable):
     defined_for = StateCode.KS
     reference = (
         "https://content.dcf.ks.gov/ees/keesm/current/keesm4110.htm#4111",
+        "https://content.dcf.ks.gov/ees/keesm/soc_rev_51_11-11.html",
         "https://content.dcf.ks.gov/ees/keesm/current/keesm4113.htm#4113",
         "https://content.dcf.ks.gov/ees/keesm/current/keesm6500.htm#6510",
         "https://content.dcf.ks.gov/ees/keesm/current/keesm6500.htm#6520",
@@ -58,7 +70,7 @@ class ks_tanf_excluded_for_immigration_status(Variable):
             return lacks_status
 
         child = tanf_children(person, period, parameters)
-        parent = is_parent_of_child_in_spm_unit(person, period, child)
+        parent = parent_of_child(person, period, child)
         filer = person("is_tax_unit_head_or_spouse", period)
         if period.start.year < FIRST_MODELED_YEAR:
             # Federal filing status needs tax rules that start in 2015.
@@ -84,8 +96,12 @@ class ks_tanf_excluded_for_immigration_status(Variable):
             spouse |= filer & same_unit & joint & responsible[other]
 
         # KEESM 4111(4) applies in either direction across separate returns.
+        # Revision 51 added partners on November 1, 2011, so 2012 is the first
+        # full year with the rule.
         head = person("is_household_head", period)
-        partner = person("is_unmarried_partner_of_household_head", period)
+        partner = person("is_unmarried_partner_of_household_head", period) & (
+            period.start.year >= 2012
+        )
         parent = parent | presumed_parent
         couple = np.zeros(person.count, dtype=bool)
         for other in group_member_indices(person.household):

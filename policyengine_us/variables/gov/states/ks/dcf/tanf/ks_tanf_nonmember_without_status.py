@@ -11,6 +11,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     group_member_indices,
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
+    possible_parent,
 )
 
 
@@ -51,7 +52,10 @@ class ks_tanf_nonmember_without_status(Variable):
 
         child = tanf_children(person, period, parameters)
         linked = has_parent_ids(person, period)
-        parent = is_parent_of_child_in_spm_unit(person, period, child)
+        # Somebody who enters a child of their own may be the parent.
+        parent = is_parent_of_child_in_spm_unit(
+            person, period, child
+        ) | possible_parent(person, period)
         alone = ~person.spm_unit.any(parent | person("is_pregnant", period))
         caregiver = alone & (
             (person.spm_unit.any(child) & ~person.spm_unit.any(child & ~linked))
@@ -78,4 +82,9 @@ class ks_tanf_nonmember_without_status(Variable):
             "bond_assets",
         ):
             empty &= person(name, period) == 0
+        # Income entered by month doesn't reach the yearly sources.
+        for month in period.get_subperiods(MONTH):
+            for name in ("tanf_gross_earned_income", "tanf_gross_unearned_income"):
+                if has_input_for_period(person.simulation, name, month):
+                    empty &= person(name, month) == 0
         return candidate & (known | empty)

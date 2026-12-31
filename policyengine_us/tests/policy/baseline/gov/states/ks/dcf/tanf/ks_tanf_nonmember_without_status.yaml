@@ -199,3 +199,207 @@
   output:
     ks_tanf_excluded_for_immigration_status: [false, false, true, false, false, false, false, false, false]
     ks_tanf_nonmember_without_status: [false, false, false, false, false, false, false, false, false]
+
+- name: A lone father's own child count names him when the child names only the mother elsewhere
+  period: 2026
+  input:
+    people:
+      f1: &father {age: 35, person_id: 1, own_children_in_household: 1, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true, employment_income_before_lsr: 18000}
+      k1: &absent {<<: *child, person_id: 3, parent_1_id: 9}
+      u1: &lone_uncle {<<: *father, own_children_in_household: 0}
+      k2: *absent
+      f2: {<<: *father, employment_income_before_lsr: 1200}
+      k3: *absent
+      u2: {<<: *lone_uncle, employment_income_before_lsr: 1200}
+      k4: *absent
+      f3: *father
+      aunt: {age: 40, person_id: 2, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true}
+      k5: *absent
+    tax_units:
+      a: {members: [f1, k1]}
+      b: {members: [u1, k2]}
+      c: {members: [f2, k3]}
+      d: {members: [u2, k4]}
+      e: {members: [f3, k5]}
+      separate: {members: [aunt]}
+    spm_units:
+      a: {members: [f1, k1]}
+      b: {members: [u1, k2]}
+      c: {members: [f2, k3]}
+      d: {members: [u2, k4]}
+      e: {members: [f3, aunt, k5]}
+    households:
+      a: {<<: *allen, members: [f1, k1]}
+      b: {<<: *allen, members: [u1, k2]}
+      c: {<<: *allen, members: [f2, k3]}
+      d: {<<: *allen, members: [u2, k4]}
+      e: {<<: *allen, members: [f3, aunt, k5]}
+  output:
+    # With one child counted the adult is the parent, and with none a relative.
+    ks_tanf_excluded_for_immigration_status: [true, false, false, false, true, false, false, false, false, false, false]
+    ks_tanf_nonmember_without_status: [false, false, true, false, false, false, true, false, false, true, false]
+    # Table II for one is $168. The father's $1,500 a month leaves $0 and his
+    # $100 leaves 12 x $68 = $816. The uncles' wages don't count, 12 x $168.
+    # Beside his sister the father stays a member with $1,500 of wages, over
+    # the gross income limit, as before.
+    ks_tanf: [0, 2016, 816, 2016, 0]
+
+- name: An uncle's false entry leaves a father's own child count in other homes
+  period: 2026
+  input:
+    people:
+      f1: *father
+      k1: *absent
+      u1: {<<: *uncle, employment_income_before_lsr: 18000}
+      c1: *child
+      f2: {<<: *father, employment_income_before_lsr: 1200}
+      k2: *absent
+    tax_units: &three
+      a: {members: [f1, k1]}
+      b: {members: [u1, c1]}
+      c: {members: [f2, k2]}
+    spm_units: *three
+    households:
+      a: {<<: *allen, members: [f1, k1]}
+      b: {<<: *allen, members: [u1, c1]}
+      c: {<<: *allen, members: [f2, k2]}
+  output:
+    # $0, 12 x $168 and 12 x ($168 - $100), the same as in homes of their own.
+    ks_tanf: [0, 2016, 816]
+
+- name: A partner's business loss does not reduce the partner's wages
+  period: 2026
+  input:
+    people:
+      m1: *head
+      c1: *linked
+      b1: {<<: *partner, employment_income_before_lsr: 4800, self_employment_income_before_lsr: -9600}
+      m2: *head
+      c2: *linked
+      b2: {<<: *partner, employment_income_before_lsr: 1200, self_employment_income_before_lsr: -9600}
+      m3: *head
+      c3: *linked
+      b3: {<<: *partner, self_employment_income_before_lsr: -9600}
+    tax_units: *split
+    spm_units: *units
+    households: *homes
+  output:
+    # K.A.R. 30-4-111(c)(2). 12 x max(0, $263 less $400, $100 or $0).
+    ks_tanf: [0, 1956, 3156]
+
+- name: A member's business or rental loss does not reduce other income
+  period: 2026
+  input:
+    people:
+      m1: &alone {<<: *mother, parent_1_id: 0}
+      c1: *linked
+      m2: {<<: *alone, employment_income_before_lsr: 4800, self_employment_income_before_lsr: -9600}
+      c2: *linked
+      m3: {<<: *alone, miscellaneous_income: 1200, rental_income: -2400}
+      c3: *linked
+    tax_units: &pairs
+      a: {members: [m1, c1]}
+      b: {members: [m2, c2]}
+      c: {members: [m3, c3]}
+    spm_units: *pairs
+    households:
+      a: {<<: *allen, members: [m1, c1]}
+      b: {<<: *allen, members: [m2, c2]}
+      c: {<<: *allen, members: [m3, c3]}
+  output:
+    # Table I for two is $309. Wages of $400 count as 0.4 x ($400 - $90) = $124,
+    # so 12 x $185 = $2,220. Other income of $100 counts in full, 12 x $209.
+    ks_tanf: [3708, 2220, 2508]
+
+- name: Pay entered by month keeps an unidentified adult in the grant in that home only
+  period: 2026
+  input:
+    people:
+      m1: &citizen {<<: *mother, parent_1_id: 0, person_id: 0}
+      c1: *child
+      a1: &unnamed {age: 32, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true}
+      m2: *citizen
+      c2: *child
+      a2:
+        <<: *unnamed
+        tanf_gross_earned_income: &by_month
+          2026-01: 800
+          2026-02: 800
+          2026-03: 800
+          2026-04: 800
+          2026-05: 800
+          2026-06: 800
+          2026-07: 800
+          2026-08: 800
+          2026-09: 800
+          2026-10: 800
+          2026-11: 800
+          2026-12: 800
+      m3: *citizen
+      c3: *child
+      a3: {<<: *unnamed, tanf_gross_unearned_income: *by_month}
+      m4: *citizen
+      c4: *child
+      a4: *unnamed
+    tax_units:
+      a: {members: [m1, c1]}
+      b: {members: [m2, c2]}
+      c: {members: [m3, c3]}
+      d: {members: [m4, c4]}
+      first: {members: [a1]}
+      second: {members: [a2]}
+      third: {members: [a3]}
+      fourth: {members: [a4]}
+    spm_units:
+      a: {members: [m1, c1, a1]}
+      b: {members: [m2, c2, a2]}
+      c: {members: [m3, c3, a3]}
+      d: {members: [m4, c4, a4]}
+    households:
+      a: {<<: *allen, members: [m1, c1, a1]}
+      b: {<<: *allen, members: [m2, c2, a2]}
+      c: {<<: *allen, members: [m3, c3, a3]}
+      d: {<<: *allen, members: [m4, c4, a4]}
+  output:
+    ks_tanf_nonmember_without_status: [false, false, true, false, false, false, false, false, false, false, false, true]
+    # Unpaid adults leave, 12 x $263. For three members 30% of the 2026
+    # guideline of $27,320 is $683 a month, below $800, so the grant is $0.
+    ks_tanf: [3156, 0, 0, 3156]
+
+- name: In December 2011 the rule for live-in partners does not apply yet
+  period: 2011-12
+  input:
+    people:
+      mother: {age: {2011: 32}, person_id: {2011: 2}, immigration_status_str: {2011: CITIZEN}, is_tax_unit_head: {2011: true}, is_household_head: {2011: true}, ssi: {2011-12: 0}}
+      child: {age: {2011: 8}, person_id: {2011: 3}, parent_1_id: {2011: 2}, immigration_status_str: {2011: CITIZEN}, is_tax_unit_dependent: {2011: true}, ssi: {2011-12: 0}}
+      partner: {age: {2011: 32}, person_id: {2011: 1}, immigration_status_str: {2011: UNDOCUMENTED}, is_tax_unit_head: {2011: true}, is_unmarried_partner_of_household_head: {2011: true}, employment_income_before_lsr: {2011: 4800}, ssi: {2011-12: 0}}
+    tax_units:
+      a: {members: [mother, child]}
+      b: {members: [partner]}
+    spm_units:
+      a: {members: [mother, child, partner], childcare_expenses: {2011: 0}}
+    households:
+      a: {members: [mother, child, partner], state_code: {2011: KS}, county: {2011: ALLEN_COUNTY_KS}}
+  output:
+    ks_tanf_excluded_for_immigration_status: {2011: [false, false, false]}
+    # Table I for three less 0.4 x ($400 - $90), so $386 - $124 = $262.
+    ks_tanf: 262
+
+- name: From January 2012 a live-in partner's wages count in full
+  period: 2012-01
+  input:
+    people:
+      mother: {age: {2012: 32}, person_id: {2012: 2}, immigration_status_str: {2012: CITIZEN}, is_tax_unit_head: {2012: true}, is_household_head: {2012: true}, ssi: {2012-01: 0}}
+      child: {age: {2012: 8}, person_id: {2012: 3}, parent_1_id: {2012: 2}, immigration_status_str: {2012: CITIZEN}, is_tax_unit_dependent: {2012: true}, ssi: {2012-01: 0}}
+      partner: {age: {2012: 32}, person_id: {2012: 1}, immigration_status_str: {2012: UNDOCUMENTED}, is_tax_unit_head: {2012: true}, is_unmarried_partner_of_household_head: {2012: true}, employment_income_before_lsr: {2012: 1200}, ssi: {2012-01: 0}}
+    tax_units:
+      a: {members: [mother, child]}
+      b: {members: [partner]}
+    spm_units:
+      a: {members: [mother, child, partner], childcare_expenses: {2012: 0}}
+    households:
+      a: {members: [mother, child, partner], state_code: {2012: KS}, county: {2012: ALLEN_COUNTY_KS}}
+  output:
+    ks_tanf_excluded_for_immigration_status: {2012: [false, false, true]}
+    # KEESM revision 51. Table II for two less $100 a month, $263 - $100.
+    ks_tanf: 163

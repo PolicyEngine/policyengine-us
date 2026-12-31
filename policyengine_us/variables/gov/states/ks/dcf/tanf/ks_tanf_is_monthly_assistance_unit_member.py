@@ -10,6 +10,8 @@ class ks_tanf_is_monthly_assistance_unit_member(Variable):
         "The Kansas TANF tests, standard and grant read this variable, not the "
         "yearly ks_tanf_is_assistance_unit_member. For a lone relative claiming "
         "a child without parent IDs, enter is_parent as false for the relative. "
+        "For a lone parent whose child names only a parent elsewhere, enter "
+        "own_children_in_household. "
         "Otherwise use person_id and parent_1_id or parent_2_id to link the child "
         "to the parent and the parent to a grandparent, or give siblings a shared "
         "parent ID. Enter is_household_head for one partner and "

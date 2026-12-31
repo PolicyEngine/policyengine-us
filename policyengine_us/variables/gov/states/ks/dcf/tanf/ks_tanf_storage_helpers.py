@@ -25,7 +25,9 @@ def gross_cents(person, period, parameters, kind):
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources[kind]:
-        total += annual_cents(person, source, period)
+        # A loss doesn't reduce other income (K.A.R. 30-4-111(c)(2) and KEESM
+        # 7122). KEESM 6313 treats rental property as self-employment.
+        total += np.maximum(annual_cents(person, source, period), 0)
     return total
 
 
