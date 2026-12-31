@@ -14,7 +14,7 @@ def own_business_tips(person, period, tips):
     With no reported split, assign as much as possible to wages first.
     """
     reported = person("self_employment_tip_income", period)
-    has_business = person("is_self_employed", period) | np.any(
+    business_income = np.any(
         [
             person(source, period) != 0
             for source in (
@@ -29,6 +29,7 @@ def own_business_tips(person, period, tips):
         ],
         axis=0,
     )
+    has_business = person("is_self_employed", period) | business_income
     wages = max_(0, person("employment_income", period))
     relief = person("tip_income_sstb_transition_relief_applies", period)
     if np.any(relief):
@@ -36,12 +37,9 @@ def own_business_tips(person, period, tips):
             person("irs_employment_income", period),
             person("payroll_tax_gross_wages", period),
         )
-        # IRS or payroll wages alone cannot assign tips to a job beside
-        # a loss. Keep the ordinary wage allocation until a split is entered.
-        loss = (person("sstb_self_employment_income", period) < 0) | (
-            person("self_employment_income", period) < 0
-        )
-        wages = where(relief & ~loss, max_(wages, other_wages), wages)
+        # IRS or payroll wages alone cannot assign tips to a job beside a profit
+        # or loss. Keep the ordinary wage allocation until a split is entered.
+        wages = where(relief & ~business_income, max_(wages, other_wages), wages)
     return where(
         reported >= 0,
         min_(reported, tips),

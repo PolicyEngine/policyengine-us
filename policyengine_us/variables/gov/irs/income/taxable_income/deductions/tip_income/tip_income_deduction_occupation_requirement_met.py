@@ -24,10 +24,13 @@ def is_sstb_for_tip_income_deduction(person, period):
         ),
     )
     # A service loss alone does not identify the source of job tips.
+    split = person("self_employment_tip_income", period)
+    all_from_business = (split < 0) | (split >= person("tip_income", period))
     sole_loss = (
         only_business_is_losing_service(person, period)
         & (wages <= 0)
-        & (person("self_employment_tip_income", period) != 0)
+        & (split != 0)
+        & all_from_business
     )
     return person("business_is_sstb", period) | (service > 0) | sole_loss
 

@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.irs.income.taxable_income.deductions.tip_inco
     is_sstb_for_tip_income_deduction,
     only_business_is_losing_service,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class ga_cash_tip_exclusion(Variable):
@@ -45,16 +48,21 @@ class ga_cash_tip_exclusion(Variable):
         tip_income = person("tip_income", period)
         code = person("treasury_tipped_occupation_code", period)
         codes = parameters(period).gov.irs.deductions.tip_income.listed_occupation_codes
-        # A caller may report occupation eligibility instead of a code.
+        # A caller may report occupation eligibility instead of a code. An
+        # entered false leaves out that person's tips under a listed code too.
+        requirement = "tip_income_deduction_occupation_requirement_met"
+        met = person(requirement, period)
         listed = where(
             code == 0,
-            person("tip_income_deduction_occupation_requirement_met", period),
-            np.isin(code, codes),
+            met,
+            np.isin(code, codes) & (met | ~reported(person, requirement, period)),
         )
         # (17)(D)(i) covers customer tips from both jobs and businesses.
         # Only the tip-sharing clause is limited to employees.
         business = person("self_employment_tip_income", period)
-        business_tips = min_(tip_income, max_(0, business))
+        # This amount leaves out tips from a specified service business.
+        qualified = max_(0, person("reported_qualified_business_tips", period))
+        business_tips = min_(tip_income, where(business < 0, qualified, business))
         employee = tip_income - business_tips
         own_service = is_sstb_for_tip_income_deduction(person, period)
         employee = where((business < 0) & own_service, 0, employee)
@@ -83,7 +91,9 @@ class ga_cash_tip_exclusion(Variable):
         # If both businesses lost money, the entries cannot identify which
         # paid the tips. Keep them unless the loss is solely from service.
         service = own_service | only_business_is_losing_service(person, period)
-        eligible = job_tips + business_tips * ~service
+        eligible = job_tips + where(
+            service, min_(business_tips, qualified), business_tips
+        )
         not_dependent = ~person("is_tax_unit_dependent", period)
         qualified_tips = eligible * listed * not_dependent
         cap = parameters(period).gov.states.ga.tax.income.agi.exclusions.tips.cap
