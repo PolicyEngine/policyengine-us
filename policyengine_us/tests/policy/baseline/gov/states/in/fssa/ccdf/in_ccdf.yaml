@@ -757,7 +757,7 @@
     # Manual §2.6: $1 * 52/12 once per case, limited to covered care.
     in_ccdf: [0.01, 0, 4.333333, 0, 2, 0, 0]
 
-- name: A part-time voucher pays half of the $1 minimum.
+- name: A part-time voucher keeps half of the $1 minimum.
   period: 2026-11
   absolute_error_margin: 0.001
   input:
@@ -840,3 +840,37 @@
   output:
     # Half of 1,000 - 100 is 450. The second charge, 300 a month, leaves 200.
     in_ccdf: [450, 200]
+
+- name: A full-time voucher in the family keeps the whole $1 minimum.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      full_time:
+        in_ccdf_max_rate_per_child: 100
+      part_time:
+        in_ccdf_max_rate_per_child: 100
+        in_ccdf_has_part_time_voucher: true
+      no_voucher:
+        in_ccdf_max_rate_per_child: 0
+      other_part_time:
+        in_ccdf_max_rate_per_child: 100
+        in_ccdf_has_part_time_voucher: true
+    spm_units:
+      both_kinds:
+        members: [full_time, part_time]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 300
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6_000}
+      part_time_only:
+        members: [no_voucher, other_part_time]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 300
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 6_000}
+    households:
+      household:
+        members: [full_time, part_time, no_voucher, other_part_time]
+        state_code: {2026: IN}
+  output:
+    # $1 * 52/12 a month, and half of it.
+    in_ccdf: [4.333333, 2.166667]

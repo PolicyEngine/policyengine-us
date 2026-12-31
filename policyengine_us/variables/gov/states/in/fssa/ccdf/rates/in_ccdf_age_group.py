@@ -55,10 +55,14 @@ def calculated_age_group(person, period, parameters):
     )
     if p.kindergarten_ends_at_school_start:
         # From October 4, 2026, only a child who hasn't started school, and
-        # only until August. Without an entry, a child of six is in school.
+        # only until August of the year that the child turns six. Without an
+        # entry, a child of six is in school.
+        months_since_six = np.round(age_months - p.preschool_max_months)
+        turned_six_this_year = months_since_six < month
         kindergarten = (
             kindergarten
             & (school_status == statuses.NOT_STARTED)
+            & turned_six_this_year
             & (month < p.school_start_month)
         )
     on_break = p.school_break.start_month <= month <= p.school_break.end_month

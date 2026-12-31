@@ -783,8 +783,9 @@
         age: {2026: 2}
         in_ccdf_eligible_child: true
         in_ccdf_provider_type: LICENSED_CENTER
+      # One year old for the year, and under a year at the authorization.
       entered_infant:
-        age: {2026: 0.5}
+        age: {2026: 1}
         in_ccdf_eligible_child: true
         in_ccdf_provider_type: LICENSED_CENTER
         in_ccdf_age_group: INFANT

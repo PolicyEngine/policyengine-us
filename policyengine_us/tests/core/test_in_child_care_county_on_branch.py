@@ -35,3 +35,37 @@ def test_a_county_added_on_a_branch_replaces_the_ceiling(year, variable):
     branch.set_input(variable, year, np.array([value], dtype=object))
     ceiling = branch.calculate("in_ccdf_max_rate_per_child", month)
     assert ceiling[0] == pytest.approx(after, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "regions, ceilings",
+    [
+        # Infants in a licensed center, weekly: urban 411, mixed 387, rural 369.
+        (None, (1_677, 1_781)),
+        (["MIXED", "RURAL"], (1_677, 1_599)),
+        (["URBAN", "MIXED"], (1_781, 1_677)),
+    ],
+)
+def test_county_groups_set_on_a_branch_hold_for_every_child(regions, ceilings):
+    month = "2026-01"
+    infant = {
+        "age": {2026: 0},
+        "in_ccdf_provider_type": {month: "LICENSED_CENTER"},
+        "in_ccdf_eligible_child": {month: True},
+    }
+    people = {"entered": {**infant, "in_ccdf_rate_region": {month: "MIXED"}}}
+    people["left_out"] = infant
+    home = {
+        "members": list(people),
+        "state_code": {2026: "IN"},
+        "county": {2026: "MARION_COUNTY_IN"},
+    }
+    simulation = Simulation(
+        situation={"people": people, "households": {"household": home}}
+    )
+    branch = simulation.get_branch("with_regions")
+    if regions:
+        values = np.array(regions, dtype=object)
+        branch.set_input("in_ccdf_rate_region", month, values)
+    result = branch.calculate("in_ccdf_max_rate_per_child", month)
+    assert result.tolist() == pytest.approx(ceilings, abs=0.01)
