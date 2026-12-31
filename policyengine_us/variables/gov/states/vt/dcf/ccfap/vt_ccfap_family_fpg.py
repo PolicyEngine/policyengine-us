@@ -9,7 +9,10 @@ class vt_ccfap_family_fpg(Variable):
     unit = USD
     defined_for = StateCode.VT
     label = "Poverty guideline for the Vermont CCFAP family"
-    reference = "https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1110-Income-Eligibility-and-Household-Size.pdf#page=3"
+    reference = (
+        "https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1110-Income-Eligibility-and-Household-Size.pdf#page=3",
+        "https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1",
+    )
 
     def formula(spm_unit, period, parameters):
         guideline = spm_unit("spm_unit_fpg", period)
@@ -18,7 +21,9 @@ class vt_ccfap_family_fpg(Variable):
             return guideline
 
         year = period.this_year
-        size = max_(spm_unit("spm_unit_size", year) - outside, 1)
+        # Families of two use the schedule's column for three.
+        smallest = parameters(period).gov.states.vt.dcf.ccfap.income.min_family_size
+        size = max_(spm_unit("spm_unit_size", year) - outside, smallest)
         state_group = spm_unit.household("state_group_str", year)
         family_guideline = fpg(size, state_group, year, parameters) / MONTHS_IN_YEAR
         return where(outside > 0, family_guideline, guideline)

@@ -1,5 +1,7 @@
 # Monthly income = annual income / 12. Monthly share and subsidy are
-# the weekly share and (495 - share) times 52 / 12, except in April 2025.
+# the weekly share and (495 - share) times 52 / 12, except in April 2025
+# and November 2024. The schedule starts with "Family Size of 3 or less",
+# so a mother and infant use the guideline for three, 27,320 in 2026.
 - name: Grandmother files separately from mother and infant
   period: 2026-04
   absolute_error_margin: 0.01
@@ -38,11 +40,11 @@
       unit: {members: [mother, adult, infant]}
     households:
       home: {members: [mother, adult, infant], state_code: {2026: VT}}
-  # 45,000 / 21,640 = 2.08, share 75, subsidy 420 weekly.
+  # 45,000 / 27,320 = 1.65, no share, full 495 weekly.
   output: &two
     vt_ccfap_countable_income: 3750
-    vt_ccfap_family_share: 325
-    vt_ccfap: 1820
+    vt_ccfap_family_share: 0
+    vt_ccfap: 2145
 
 - name: Grandmother on the same return is not a dependent
   period: 2026-04
@@ -51,7 +53,7 @@
     <<: *home
     tax_units: &joint
       filer: {members: [mother, adult, infant]}
-  # 45,000 / 21,640 = 2.08, leaving 495 - 75 = 420 weekly.
+  # 45,000 / 27,320 = 1.65, no share, full 495 weekly.
   output: *two
 
 - name: Grandmother's earnings would put the home above the limit
@@ -62,10 +64,10 @@
     people:
       <<: *people
       adult: {<<: *grandmother, employment_income: {2026: 120_000}}
-  # Exclude 120,000. At 45,000 / 21,640 = 2.08 the share is 75.
+  # Exclude 120,000. 45,000 / 27,320 = 1.65, no share.
   output: *two
 
-- name: Excluding grandmother's retirement income also reduces family size
+- name: Excluding grandmother's retirement income keeps the schedule for three
   period: 2026-04
   absolute_error_margin: 0.01
   input:
@@ -76,20 +78,20 @@
         age: {2026: 58}
         person_id: {2026: 2}
         social_security_retirement: {2026: 6000}
-  # 45,000 / 21,640 = 2.08 replaces 51,000 / 27,320 = 1.87. Share rises to 75.
+  # 45,000 / 27,320 = 1.65 replaces 51,000 / 27,320 = 1.87. Share falls from 50 to 0.
   output: *two
 
-- name: Exactly 175 percent of the two-person guideline
+- name: Exactly 175 percent of the three-person guideline
   period: 2026-04
   absolute_error_margin: 0.01
   input:
     <<: *home
     people:
       <<: *people
-      mother: {<<: *mother, employment_income: {2026: 37_870}}
-  # 37,870 = 1.75 x 21,640. Full 495 x 52 / 12 is payable.
+      mother: {<<: *mother, employment_income: {2026: 47_810}}
+  # 47,810 = 1.75 x 27,320. Full 495 x 52 / 12 is payable.
   output:
-    vt_ccfap_countable_income: 3155.83
+    vt_ccfap_countable_income: 3984.17
     vt_ccfap_family_share: 0
     vt_ccfap: 2145
 
@@ -100,10 +102,10 @@
     <<: *home
     people:
       <<: *people
-      mother: {<<: *mother, employment_income: {2026: 37_873}}
-  # 37,873 / 21,640 = 1.75014, leaving 495 - 50 = 445 weekly.
+      mother: {<<: *mother, employment_income: {2026: 47_813}}
+  # 47,813 / 27,320 = 1.75011, leaving 495 - 50 = 445 weekly.
   output:
-    vt_ccfap_countable_income: 3156.08
+    vt_ccfap_countable_income: 3984.42
     vt_ccfap_family_share: 216.67
     vt_ccfap: 1928.33
 
@@ -129,7 +131,7 @@
     people:
       <<: *people
       mother: {<<: *mother, age: {2026: 18}}
-  # 45,000 / 21,640 = 2.08, share 75, subsidy 420 weekly.
+  # 45,000 / 27,320 = 1.65, no share, full 495 weekly.
   output: *two
 
 - name: Both parents named and the father lives elsewhere
@@ -147,7 +149,7 @@
         person_id: {2026: 2}
         employment_income: {2026: 45_000}
       infant: {<<: *infant, parent_2_id: {2026: 90}}
-  # 20,000 < 21,640, share 0, full 495 weekly.
+  # 20,000 < 27,320, share 0, full 495 weekly.
   output: &low
     vt_ccfap_countable_income: 1666.67
     vt_ccfap_family_share: 0
@@ -194,7 +196,7 @@
         childcare_days_per_week: {2026: 5}
         childcare_hours_per_day: {2026: 8}
         pre_subsidy_childcare_expenses: {2026: 25_740}
-  # Only 20,000 counts, below 21,640, so all 495 weekly is payable.
+  # Only 20,000 counts, below 27,320, so all 495 weekly is payable.
   output: *low
 
 - name: Mother's spouse can count despite the absent father
@@ -292,11 +294,11 @@
         pre_subsidy_childcare_expenses: {2025: 25_740}
     households:
       home: {members: [mother, adult, infant], state_code: {2025: VT}}
-  # 45,000 / 21,150 = 2.13, (471 - 75) x 52 / 12 = 1,716.
+  # 45,000 / 26,650 = 1.69, no share, 471 x 52 / 12 = 2,041.
   output:
     vt_ccfap_countable_income: 3750
-    vt_ccfap_family_share: 325
-    vt_ccfap: 1716
+    vt_ccfap_family_share: 0
+    vt_ccfap: 2041
 
 - name: Missing IDs alone preserve the whole unit
   period: 2026-04
@@ -353,11 +355,11 @@
       h1: {members: [m1, a1, i1], state_code: {2026: VT}}
       h2: {members: [m2, a2, i2], state_code: {2026: VT}}
       h3: {members: [m3, a3, i3], state_code: {2026: VT}}
-  # Ratios 2.08, 2.38 and 3.11 leave 420, 395 and 320 weekly.
+  # Ratios 1.65, 2.38 and 3.11 leave 495, 395 and 320 weekly.
   output:
     vt_ccfap_countable_income: [3750, 5416.67, 7083.33]
-    vt_ccfap_family_share: [325, 433.33, 758.33]
-    vt_ccfap: [1820, 1711.67, 1386.67]
+    vt_ccfap_family_share: [0, 433.33, 758.33]
+    vt_ccfap: [2145, 1711.67, 1386.67]
 
 - name: Reverse the homes and their people
   period: 2026-04
@@ -382,11 +384,11 @@
       h3: {members: [m3, a3, i3], state_code: {2026: VT}}
       h2: {members: [m2, a2, i2], state_code: {2026: VT}}
       h1: {members: [m1, a1, i1], state_code: {2026: VT}}
-  # Ratios 3.11, 2.38 and 2.08 leave 320, 395 and 420 weekly.
+  # Ratios 3.11, 2.38 and 1.65 leave 320, 395 and 495 weekly.
   output:
     vt_ccfap_countable_income: [7083.33, 5416.67, 3750]
-    vt_ccfap_family_share: [758.33, 433.33, 325]
-    vt_ccfap: [1386.67, 1711.67, 1820]
+    vt_ccfap_family_share: [758.33, 433.33, 0]
+    vt_ccfap: [1386.67, 1711.67, 2145]
 
 - name: Explicit zeros supply no evidence of parenthood
   period: 2026-04
@@ -411,3 +413,223 @@
         own_children_in_household: {2026: 0}
   # 85,000 / 27,320 = 3.11, leaving 495 - 175 weekly.
   output: *three
+
+- name: Grandmother without income
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: &idle {age: {2026: 58}, person_id: {2026: 2}}
+  # 45,000 / 27,320 = 1.65 with or without her, full 495 weekly.
+  output: *two
+
+- name: Mother names only one of two married grandparents
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input: &grandparents
+    people:
+      <<: *people
+      adult: *idle
+      other: &grandfather {age: {2026: 60}, person_id: {2026: 4}, employment_income: {2026: 60_000}}
+    tax_units:
+      filer: {members: [mother, infant]}
+      separate: {members: [adult, other]}
+    marital_units:
+      mother: {members: [mother]}
+      couple: {members: [adult, other]}
+      infant: {members: [infant]}
+    families:
+      family: {members: [mother, adult, other, infant]}
+    spm_units:
+      unit: {members: [mother, adult, other, infant]}
+    households:
+      home: {members: [mother, adult, other, infant], state_code: {2026: VT}}
+  # Neither grandparent counts. 45,000 / 27,320 = 1.65, full 495 weekly.
+  output: *two
+
+- name: Husband of a grandmother who is a reported guardian
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandparents
+    people:
+      <<: *people
+      adult: {<<: *idle, employment_income: {2026: 20_000}, vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER}
+      other: {<<: *grandfather, employment_income: {2026: 40_000}}
+  # 45,000 + 20,000 + 40,000 = 105,000. 105,000 / 33,000 = 3.18,
+  # leaving 495 - 175 weekly.
+  output:
+    vt_ccfap_countable_income: 8750
+    vt_ccfap_family_share: 758.33
+    vt_ccfap: 1386.67
+
+- name: Mother's partner beside a linked grandmother could be the father
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandparents
+    people:
+      <<: *people
+      other: &boyfriend {age: {2026: 32}, person_id: {2026: 5}, employment_income: {2026: 20_000}}
+    tax_units:
+      filer: {members: [mother, infant]}
+      separate: {members: [adult]}
+      partner: {members: [other]}
+    marital_units:
+      <<: *single
+      partner: {members: [other]}
+  # Only the grandmother's 40,000 leaves. 65,000 / 27,320 = 2.38,
+  # leaving 495 - 100 weekly.
+  output: *couple
+
+- name: Married grandparents and a partner in two homes together
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input: &two_homes
+    people:
+      m1: *mother
+      a1: *idle
+      g1: *grandfather
+      i1: *infant
+      m2: *mother
+      a2: *grandmother
+      p2: *boyfriend
+      i2: *infant
+    tax_units:
+      t1: {members: [m1, i1]}
+      s1: {members: [a1, g1]}
+      t2: {members: [m2, i2]}
+      s2: {members: [a2]}
+      r2: {members: [p2]}
+    marital_units:
+      m1: {members: [m1]}
+      c1: {members: [a1, g1]}
+      i1: {members: [i1]}
+      m2: {members: [m2]}
+      a2: {members: [a2]}
+      p2: {members: [p2]}
+      i2: {members: [i2]}
+    families:
+      f1: {members: [m1, a1, g1, i1]}
+      f2: {members: [m2, a2, p2, i2]}
+    spm_units:
+      u1: {members: [m1, a1, g1, i1]}
+      u2: {members: [m2, a2, p2, i2]}
+    households:
+      h1: {members: [m1, a1, g1, i1], state_code: {2026: VT}}
+      h2: {members: [m2, a2, p2, i2], state_code: {2026: VT}}
+  # Ratios 1.65 and 2.38 leave 495 and 395 weekly, as for each home alone.
+  output:
+    vt_ccfap_countable_income: [3750, 5416.67]
+    vt_ccfap_family_share: [0, 433.33]
+    vt_ccfap: [2145, 1711.67]
+
+- name: The same two homes in the other order
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_homes
+    people:
+      m2: *mother
+      a2: *grandmother
+      p2: *boyfriend
+      i2: *infant
+      m1: *mother
+      a1: *idle
+      g1: *grandfather
+      i1: *infant
+    spm_units:
+      u2: {members: [m2, a2, p2, i2]}
+      u1: {members: [m1, a1, g1, i1]}
+    households:
+      h2: {members: [m2, a2, p2, i2], state_code: {2026: VT}}
+      h1: {members: [m1, a1, g1, i1], state_code: {2026: VT}}
+  # Ratios 2.38 and 1.65 leave 395 and 495 weekly.
+  output:
+    vt_ccfap_countable_income: [5416.67, 3750]
+    vt_ccfap_family_share: [433.33, 0]
+    vt_ccfap: [1711.67, 2145]
+
+# Schedule from October 6, 2024: a family of three or fewer can have up to
+# $12,372 a month, 575 percent of 25,820 / 12. Infant center rate 471.
+- name: Excluded adult without income leaves the 2024 limit in place
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input: &fall
+    people: &fall_people
+      mother: &fall_mother {age: {2024: 30}, employment_income: {2024: 120_000}}
+      adult:
+        age: {2024: 40}
+        vt_ccfap_primary_caretaker_status: NOT_PRIMARY_CARETAKER
+      infant:
+        age: {2024: 1}
+        is_tax_unit_dependent: {2024: true}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {2024: 5}
+        childcare_hours_per_day: {2024: 8}
+        pre_subsidy_childcare_expenses: {2024: 25_740}
+    tax_units:
+      filer: {members: [mother, infant]}
+      separate: {members: [adult]}
+    marital_units: *single
+    families:
+      family: {members: [mother, adult, infant]}
+    spm_units:
+      unit: {members: [mother, adult, infant]}
+    households:
+      home: {members: [mother, adult, infant], state_code: {2024: VT}}
+  # 120,000 / 25,820 = 4.65, share 325, (471 - 325) x 52 / 12 = 632.67.
+  output:
+    vt_ccfap_countable_income: 10_000
+    vt_ccfap_family_share: 1408.33
+    vt_ccfap: 632.67
+
+- name: Mother at the 2024 limit beside an excluded adult
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *fall
+    people:
+      <<: *fall_people
+      mother: {<<: *fall_mother, employment_income: {2024: 148_464}}
+  # 148,464 / 12 = 12,372. Share 425, (471 - 425) x 52 / 12 = 199.33.
+  output:
+    vt_ccfap_countable_income: 12_372
+    vt_ccfap_family_share: 1841.67
+    vt_ccfap: 199.33
+
+- name: Mother one dollar a month over the 2024 limit beside an excluded adult
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *fall
+    people:
+      <<: *fall_people
+      mother: {<<: *fall_mother, employment_income: {2024: 148_476}}
+  # 148,476 / 12 = 12,373.
+  output:
+    vt_ccfap_countable_income: 12_373
+    vt_ccfap: 0
+
+- name: Excluded worker who turned eighteen before the month
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input:
+    <<: *fall
+    people:
+      <<: *fall_people
+      mother: {<<: *fall_mother, employment_income: {2024: 60_000}}
+      adult:
+        age: {2024: 17}
+        monthly_age: 18
+        is_tax_unit_dependent: {2024: false}
+        employment_income: {2024: 30_000}
+        vt_ccfap_primary_caretaker_status: NOT_PRIMARY_CARETAKER
+  # The worker's 30,000 leaves once. 60,000 / 25,820 = 2.32, share 100,
+  # (471 - 100) x 52 / 12 = 1,607.67.
+  output:
+    vt_ccfap_countable_income: 5_000
+    vt_ccfap_family_share: 433.33
+    vt_ccfap: 1607.67

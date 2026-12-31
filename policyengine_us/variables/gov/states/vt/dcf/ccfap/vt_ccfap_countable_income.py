@@ -34,7 +34,9 @@ class vt_ccfap_countable_income(Variable):
             gross_income = where(spm_unit.any(outside), family_income, gross_income)
         earned_sources = [source for source in p.sources if source in p.earned_sources]
         earnings = add(person, period, earned_sources)
-        excluded_earnings = spm_unit.sum(where(is_minor & ~is_caretaker, earnings, 0))
+        excluded_earnings = spm_unit.sum(
+            where(is_minor & ~is_caretaker & ~outside, earnings, 0)
+        )
 
         support_paid = person("vt_ccfap_child_support_paid", period)
         deductible_support = spm_unit.sum(

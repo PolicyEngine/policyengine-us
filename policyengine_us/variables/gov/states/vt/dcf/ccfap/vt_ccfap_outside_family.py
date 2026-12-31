@@ -45,6 +45,7 @@ class vt_ccfap_outside_family(Variable):
         row = np.arange(person.count)
         named_parent = person.filled_array(False)
         needs_spouse_check = person.filled_array(False)
+        married = person.marital_unit.nb_persons() == 2
         shown = person.spm_unit.any(child)
         for other in group_member_indices(person.spm_unit):
             is_child = (other >= 0) & child[other]
@@ -52,8 +53,10 @@ class vt_ccfap_outside_family(Variable):
             named = parent[other]
             grandparent = sole_parent[other] & ~child[named]
             grandparent &= (first[named] == row) | (second[named] == row)
-            shown &= ~is_child | grandparent | both_named[other]
             needs_spouse_check |= is_child & ~grandparent
+            # A grandparent's spouse is ruled out like the grandparent.
+            grandparent |= married & person.marital_unit.any(is_child & grandparent)
+            shown &= ~is_child | grandparent | both_named[other]
 
         spouse = person.marital_unit.any(named_parent | reported)
         shown &= ~(needs_spouse_check & spouse)
