@@ -246,7 +246,9 @@
       home: {members: [parent, pupil], state_code: MT}
   output:
     eitc: 0
-    household_net_income: 20_608.0000
+    # SNAP takes a pupil entered in high school as exempt from the time limit
+    # (7 CFR 273.7(b)(1)(viii), 7 U.S.C. 2015(o)(3)), so the grant is for two people.
+    household_net_income: 22_390.0000
 
 - name: School months - five full-time months meet IRC 152(f)(2)
   period: 2026
