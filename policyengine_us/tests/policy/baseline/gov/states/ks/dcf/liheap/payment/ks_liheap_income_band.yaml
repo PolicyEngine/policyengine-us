@@ -1,7 +1,8 @@
 # Kansas LIEAP one-month income band (KS_BenefitMatrix_2026.pdf rows;
 # KEESM 13230 uses income of the application month). Monthly income =
 # annual countable income / 12. Bands: 1 = 0-899, 2 = 900-1,199,
-# 3 = 1,200-1,699, 4 = 1,700 and over.
+# 3 = 1,200-1,699, 4 = 1,700 and over. From FY2027, 3 = 1,200-1,899 and
+# 4 = 1,900 and over (https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf).
 # KEESM sections refer to the October 2024 and January 2026 editions:
 # https://content.dcf.ks.gov/ees/KEESM/Robo10-24/Robo_10_01_24/ and
 # https://content.dcf.ks.gov/ees/KEESM/Robo01-26/Robo_01_01_26/ (keesm<section>.htm).
@@ -209,3 +210,14 @@
   output:
     # max(-5,000, 0) / 12 = 0 -> band 1 (0-899).
     ks_liheap_income_band: 1
+
+- name: Case 12, FY2027 band 3 runs through 1,899 per month and band 4 starts at 1,900.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [KS, KS, KS]
+    ks_liheap_countable_income: [20_400, 22_788, 22_800]
+  output:
+    # 20,400 / 12 = 1,700 and 22,788 / 12 = 1,899 -> "1,200 - 1,899".
+    # 22,800 / 12 = 1,900 -> "1,900 & over".
+    ks_liheap_income_band: [3, 3, 4]

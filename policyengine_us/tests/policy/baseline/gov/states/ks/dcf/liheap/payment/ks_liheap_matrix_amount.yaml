@@ -618,3 +618,73 @@
     # 1,800/mo -> 1,700 & over; KS_BenefitMatrix_2025.pdf p.3 (100%) other,
     # House, size 1-4 = 594
     ks_liheap_matrix_amount: 594
+
+# FY2027 cells from the published matrix, which has one table per fuel:
+# https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf
+# Monthly incomes: 9,600 / 12 = 800 (band 1), 13,200 / 12 = 1,100 (band 2),
+# 21,600 / 12 = 1,800 (band 3), 22,800 / 12 = 1,900 and 24,000 / 12 = 2,000 (band 4).
+- name: Case 26, FY2027 natural gas matrix amounts in every income band, dwelling type and size group.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [KS, KS, KS, KS, KS, KS, KS, KS]
+    ks_liheap_household_size: [1, 5, 1, 5, 1, 5, 1, 5]
+    ks_liheap_countable_income: [9_600, 9_600, 13_200, 13_200, 21_600, 21_600, 22_800,
+      24_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    ks_liheap_utility_rate_tier: [A, J, C, G, E, H, B, I]
+    ks_liheap_dwelling_type: [HOUSE_MODULAR_MOBILE, TRAILER_OTHER, DUPLEX, APARTMENT,
+      HOUSE_MODULAR_MOBILE, DUPLEX, APARTMENT, TRAILER_OTHER]
+  output:
+    # FY2027 matrix p.1.
+    ks_liheap_matrix_amount: [412, 292, 382, 351, 484, 515, 175, 166]
+
+- name: Case 27, FY2027 electricity matrix amounts in every income band, dwelling type and size group.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [KS, KS, KS, KS, KS, KS, KS, KS]
+    ks_liheap_household_size: [1, 5, 1, 5, 1, 5, 1, 5]
+    ks_liheap_countable_income: [9_600, 9_600, 13_200, 13_200, 21_600, 21_600, 22_800,
+      24_000]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY]
+    ks_liheap_utility_rate_tier: [A, J, C, G, E, H, B, I]
+    ks_liheap_dwelling_type: [HOUSE_MODULAR_MOBILE, TRAILER_OTHER, DUPLEX, APARTMENT,
+      HOUSE_MODULAR_MOBILE, DUPLEX, APARTMENT, TRAILER_OTHER]
+  output:
+    # FY2027 matrix p.2.
+    ks_liheap_matrix_amount: [545, 378, 524, 510, 712, 718, 240, 222]
+
+- name: Case 28, FY2027 propane matrix amounts in every income band, dwelling type and size group.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [KS, KS, KS, KS, KS, KS, KS, KS]
+    ks_liheap_household_size: [1, 5, 1, 5, 1, 5, 1, 5]
+    ks_liheap_countable_income: [9_600, 9_600, 13_200, 13_200, 21_600, 21_600, 22_800,
+      24_000]
+    heating_type: [PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE, PROPANE,
+      PROPANE]
+    ks_liheap_utility_rate_tier: [A, J, C, G, E, H, B, I]
+    ks_liheap_dwelling_type: [HOUSE_MODULAR_MOBILE, TRAILER_OTHER, DUPLEX, APARTMENT,
+      HOUSE_MODULAR_MOBILE, DUPLEX, APARTMENT, TRAILER_OTHER]
+  output:
+    # FY2027 matrix p.3.
+    ks_liheap_matrix_amount: [367, 249, 293, 269, 377, 378, 144, 117]
+
+- name: Case 29, FY2027 other fuel matrix amounts in every income band, dwelling type and size group.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [KS, KS, KS, KS, KS, KS, KS, KS]
+    ks_liheap_household_size: [1, 5, 1, 5, 1, 5, 1, 5]
+    ks_liheap_countable_income: [9_600, 9_600, 13_200, 13_200, 21_600, 21_600, 22_800,
+      24_000]
+    heating_type: [WOOD, FUEL_OIL, KEROSENE, COAL, OTHER, WOOD, FUEL_OIL, KEROSENE]
+    ks_liheap_dwelling_type: [HOUSE_MODULAR_MOBILE, TRAILER_OTHER, DUPLEX, APARTMENT,
+      HOUSE_MODULAR_MOBILE, DUPLEX, APARTMENT, TRAILER_OTHER]
+  output:
+    # FY2027 matrix p.4.
+    ks_liheap_matrix_amount: [545, 164, 368, 296, 436, 395, 191, 115]

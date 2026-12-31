@@ -1,18 +1,20 @@
 description: Kansas provides at most this annual benefit to eligible households under the Low Income Energy Assistance Program.
-# The FY2025 and FY2026 maximums equal or exceed every matrix cell, so they do not
-# bind. The FY2027 maximum limits the 12 carried FY2026 cells above it until Kansas
-# publishes its FY2027 matrix. The plan form requires the minimum and maximum
-# benefits to be shown in the payment matrix.
+# Each year's maximum equals or exceeds every matrix cell, so it does not bind.
+# FY2027 uses the highest amount on the benefit matrix, $1,514 (electricity, range
+# J, house, five or more people). Four electric cells are above the $1,226 maximum
+# estimated in Section 2.6 of the FY2027 plan.
 values:
   2024-10-01: 2_232
   2025-10-01: 4_301
-  2026-10-01: 1_226
+  2026-10-01: 1_514
 
 metadata:
   unit: currency-USD
   period: year
   label: Kansas LIEAP maximum benefit
   reference:
+    - title: Kansas LIEAP FY2027 Benefit Matrix, Electricity (highest amount)
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf#page=2
     - title: Kansas LIHEAP FY2027 State Plan, Section 2.6 (minimum benefit $55, maximum benefit $1,226)
       href: https://liheapch.acf.gov/docs/2027/state-plans/KS_Plan_2027.pdf#page=9
     - title: Kansas LIHEAP FY2026 State Plan, Section 2.6 (minimum benefit $130, maximum benefit $4,301)

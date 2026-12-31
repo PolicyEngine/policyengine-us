@@ -9974,6 +9974,37 @@ candidates:
     no other taxpayer may claim (IRC 151(d)(2)) and each dependent child under 18, counting children only outside
     a claimable filer (IRC 152(b)(1), with the claimant filing exception); the same child count opens the child
     route.
+- id: us-ks:liheap-fy2027-maximum-benefit
+  program: liheap
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Does Kansas LIEAP pay the FY2027 benefit matrix amounts above $1,226, the maximum benefit in the FY2027
+    state plan?
+  sources:
+  - kind: plan
+    citation: Kansas LIHEAP FY2027 State Plan, Section 2.6
+    url: https://liheapch.acf.gov/docs/2027/state-plans/KS_Plan_2027.pdf#page=9
+  - kind: guidance
+    citation: FFY2027 LIEAP Benefit Matrix, Electricity
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf#page=2
+  readings:
+    statute: No statute is supplied. Section 2.6 describes "estimated benefit levels" with a $55 minimum and a $1,226
+      maximum, and asks that both be shown in the payment matrix.
+    other: The matrix prints $1,254, $1,267, $1,362 and $1,514 for four electric cells. Its lowest amount is $64.
+  example: A five-person family with $800 of monthly income, heating a house with electricity in rate range J,
+    receives $1,514 under the matrix and $1,226 under the plan maximum.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ks/dcf/liheap/payment/max_benefit.yaml
+    - policyengine_us/variables/gov/states/ks/dcf/liheap/ks_liheap.py
+    prs: []
+  state: open
+  note: PE-US pays the matrix amounts in full, because the matrix sets each household's benefit and the plan calls its
+    figures estimates. Neither plan figure appears on the matrix. The matrix file was created October 3, 2026, and the
+    plan was submitted October 5, 2026.
 - id: us-ks:medicaid-parent-dependent-child-age
   program: medicaid
   years:

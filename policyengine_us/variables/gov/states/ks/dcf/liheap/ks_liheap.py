@@ -5,11 +5,12 @@ class ks_liheap(Variable):
     value_type = float
     entity = SPMUnit
     label = "Kansas LIEAP"
-    documentation = "Annual Kansas Low Income Energy Assistance Program (LIEAP) heating benefit: the benefit matrix amount, subject to the minimum and maximum benefits. Verified for FY2025-2026. FY2027 uses the FY2026 matrix within the FY2027 plan's minimum and maximum; earlier results use model parameter backfilling and are unverified historical estimates."
+    documentation = "Annual Kansas Low Income Energy Assistance Program (LIEAP) heating benefit: the benefit matrix amount, subject to the minimum and maximum benefits. Verified for FY2025-2027. Earlier results use model parameter backfilling and are unverified historical estimates."
     unit = USD
     definition_period = YEAR
     defined_for = "ks_liheap_eligible"
     reference = (
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf#page=1",
         "https://liheapch.acf.gov/docs/2027/state-plans/KS_Plan_2027.pdf#page=9",
         "https://liheapch.acf.gov/docs/2026/state-plans/KS_Plan_2026.pdf#page=9",
         "https://content.dcf.ks.gov/ees/KEESM/Robo10-24/Robo_10_01_24/keesm13400.htm",

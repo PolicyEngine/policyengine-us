@@ -271,9 +271,11 @@
         ks_liheap_eligible: false
         ks_liheap: 0
 
-# FY2027: the state plan's Section 2.6 reports a $55 minimum and a $1,226 maximum
-# (https://liheapch.acf.gov/docs/2027/state-plans/KS_Plan_2027.pdf#page=9). Kansas has
-# not published its FY2027 matrix, so the FY2026 cells carry forward within that range.
+# FY2027: the benefit matrix pays $64 to $1,514
+# (https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf).
+# The state plan's Section 2.6 estimated a $55 minimum and a $1,226 maximum
+# (https://liheapch.acf.gov/docs/2027/state-plans/KS_Plan_2027.pdf#page=9). The matrix
+# amounts are paid in full, so the maximum is the matrix's highest amount.
 - name: Case 7, FY2026 minimum raises low cells and the FY2026 maximum does not bind.
   period: 2026
   absolute_error_margin: 0.01
@@ -293,8 +295,8 @@
     ks_liheap_eligible: [true, true, true, true, true]
     ks_liheap_matrix_amount: [54, 55, 75, 1_226, 1_682]
   output:
-    ks_liheap: [55, 55, 75, 1_226, 1_226]
-- name: Case 9, FY2027 propane trailer in the top income band is paid its 75 cell.
+    ks_liheap: [55, 55, 75, 1_226, 1_514]
+- name: Case 9, FY2027 propane trailer at 1,800 a month is paid its band 3 cell of 73.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -318,11 +320,11 @@
   output:
     # 21,600 is within 150% of the 2026 guideline: 1.5 x 15,960 = 23,940.
     ks_liheap_eligible: true
-    # 21,600 / 12 = 1,800 -> 1,700 & over, tier A, Trailer/Other, size 1-4 = 75
-    ks_liheap_matrix_amount: 75
-    # FY2026 raises this cell to 130 (integration Case 9).
-    ks_liheap: 75
-- name: Case 10, FY2027 maximum limits the largest electric cell for a five-person family.
+    # 21,600 / 12 = 1,800 -> 1,200-1,899, tier A, Trailer/Other, size 1-4 = 73
+    ks_liheap_matrix_amount: 73
+    # FY2026 raises its cell to 130 (integration Case 9).
+    ks_liheap: 73
+- name: Case 10, FY2027 pays the largest electric cell in full for a five-person family.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -353,6 +355,6 @@
         state_code: KS
   output:
     ks_liheap_eligible: true
-    # 9,600 / 12 = 800 -> 0-899, tier J, House/Modular/Mobile, size 5 and over = 1,682
-    ks_liheap_matrix_amount: 1_682
-    ks_liheap: 1_226
+    # 9,600 / 12 = 800 -> 0-899, tier J, House/Modular/Mobile, size 5 and over = 1,514
+    ks_liheap_matrix_amount: 1_514
+    ks_liheap: 1_514

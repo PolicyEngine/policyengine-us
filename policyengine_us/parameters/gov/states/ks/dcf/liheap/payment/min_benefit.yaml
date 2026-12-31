@@ -7,8 +7,8 @@ description: Kansas provides at least this annual benefit to eligible households
 # do not by themselves establish a schedule error. The plan's estimated
 # $4,301 maximum remains unexplained by either the adjusted matrix or its
 # $2,102 unadjusted maximum. No adjustment is inferred from that difference.
-# The FY2027 plan reports $55 and $1,226. Kansas has not published its FY2027
-# matrix, so FY2027 carries the FY2026 cells within that range. See max_benefit.
+# The FY2027 plan reports a $55 minimum. The lowest amount on the FY2027 matrix is
+# $64, so the minimum does not bind.
 values:
   2024-10-01: 100
   2025-10-01: 130

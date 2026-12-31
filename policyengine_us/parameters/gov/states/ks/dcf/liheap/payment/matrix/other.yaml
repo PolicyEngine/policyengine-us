@@ -6,30 +6,38 @@ description: Kansas provides this annual benefit to households heating primarily
     1:
       2024-10-01: 848
       2025-10-01: 639
+      2026-10-01: 545
     2:
       2024-10-01: 970
       2025-10-01: 731
+      2026-10-01: 658
   DUPLEX:
     1:
       2024-10-01: 636
       2025-10-01: 479
+      2026-10-01: 409
     2:
       2024-10-01: 728
       2025-10-01: 548
+      2026-10-01: 493
   APARTMENT:
     1:
       2024-10-01: 424
       2025-10-01: 319
+      2026-10-01: 273
     2:
       2024-10-01: 485
       2025-10-01: 365
+      2026-10-01: 329
   TRAILER_OTHER:
     1:
       2024-10-01: 212
       2025-10-01: 160
+      2026-10-01: 136
     2:
       2024-10-01: 243
       2025-10-01: 183
+      2026-10-01: 164
 
 # Income band 2: one-month income $900 to $1,199
 2:
@@ -37,92 +45,116 @@ description: Kansas provides this annual benefit to households heating primarily
     1:
       2024-10-01: 763
       2025-10-01: 575
+      2026-10-01: 491
     2:
       2024-10-01: 873
       2025-10-01: 658
+      2026-10-01: 592
   DUPLEX:
     1:
       2024-10-01: 572
       2025-10-01: 431
+      2026-10-01: 368
     2:
       2024-10-01: 655
       2025-10-01: 493
+      2026-10-01: 444
   APARTMENT:
     1:
       2024-10-01: 382
       2025-10-01: 287
+      2026-10-01: 245
     2:
       2024-10-01: 437
       2025-10-01: 329
+      2026-10-01: 296
   TRAILER_OTHER:
     1:
       2024-10-01: 191
       2025-10-01: 144
+      2026-10-01: 123
     2:
       2024-10-01: 218
       2025-10-01: 164
+      2026-10-01: 148
 
-# Income band 3: one-month income $1,200 to $1,699
+# Income band 3: one-month income $1,200 to $1,699, or to $1,899 from FY2027
 3:
   HOUSE_MODULAR_MOBILE:
     1:
       2024-10-01: 678
       2025-10-01: 511
+      2026-10-01: 436
     2:
       2024-10-01: 776
       2025-10-01: 585
+      2026-10-01: 526
   DUPLEX:
     1:
       2024-10-01: 509
       2025-10-01: 383
+      2026-10-01: 327
     2:
       2024-10-01: 582
       2025-10-01: 439
+      2026-10-01: 395
   APARTMENT:
     1:
       2024-10-01: 339
       2025-10-01: 256
+      2026-10-01: 218
     2:
       2024-10-01: 388
       2025-10-01: 292
+      2026-10-01: 263
   TRAILER_OTHER:
     1:
       2024-10-01: 170
       2025-10-01: 128
+      2026-10-01: 109
     2:
       2024-10-01: 194
       2025-10-01: 146
+      2026-10-01: 132
 
-# Income band 4: one-month income $1,700 and over
+# Income band 4: one-month income $1,700 and over, or $1,900 and over from FY2027
 4:
   HOUSE_MODULAR_MOBILE:
     1:
       2024-10-01: 594
       2025-10-01: 447
+      2026-10-01: 382
     2:
       2024-10-01: 679
       2025-10-01: 512
+      2026-10-01: 460
   DUPLEX:
     1:
       2024-10-01: 445
       2025-10-01: 335
+      2026-10-01: 286
     2:
       2024-10-01: 509
       2025-10-01: 384
+      2026-10-01: 345
   APARTMENT:
     1:
       2024-10-01: 297
       2025-10-01: 224
+      2026-10-01: 191
     2:
       2024-10-01: 340
       2025-10-01: 256
+      2026-10-01: 230
   TRAILER_OTHER:
     1:
       2024-10-01: 148
       2025-10-01: 112
+      2026-10-01: 95
     2:
       2024-10-01: 170
       2025-10-01: 128
+      2026-10-01: 115
 
 metadata:
   propagate_metadata_to_children: true
@@ -138,6 +170,8 @@ metadata:
     - Dwelling type
     - Household size group
   reference:
+    - title: Kansas LIEAP FY2027 Benefit Matrix, Other fuels
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf#page=4
     - title: Kansas LIEAP FY2026 Benefit Matrix, Other fuels (Benefit Adjustment @ 80% table)
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/KS_BenefitMatrix_2026.pdf#page=4
     - title: Kansas LIEAP FY2025 Benefit Matrix, Other fuels (Ben Adj 100.0%)

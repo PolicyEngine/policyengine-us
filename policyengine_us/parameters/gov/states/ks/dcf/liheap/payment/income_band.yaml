@@ -14,6 +14,7 @@ brackets:
       2024-10-01: 3
   - threshold:
       2024-10-01: 1_700
+      2026-10-01: 1_900
     amount:
       2024-10-01: 4
 
@@ -24,6 +25,8 @@ metadata:
   period: month
   label: Kansas LIEAP one-month income band
   reference:
+    - title: Kansas LIEAP FY2027 Benefit Matrix (one-month income rows 0-899, 900-1,199, 1,200-1,899, 1,900 and over)
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf#page=1
     - title: Kansas LIEAP FY2026 Benefit Matrix (one-month income rows 0-899, 900-1,199, 1,200-1,699, 1,700 and over)
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/KS_BenefitMatrix_2026.pdf#page=1
     - title: Kansas LIEAP FY2025 Benefit Matrix
