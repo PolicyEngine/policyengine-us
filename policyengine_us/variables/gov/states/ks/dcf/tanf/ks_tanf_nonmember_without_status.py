@@ -53,9 +53,8 @@ class ks_tanf_nonmember_without_status(Variable):
         child = tanf_children(person, period, parameters)
         linked = has_parent_ids(person, period)
         # Somebody who enters a child of their own may be the parent.
-        parent = is_parent_of_child_in_spm_unit(
-            person, period, child
-        ) | possible_parent(person, period)
+        possible = possible_parent(person, period)
+        parent = is_parent_of_child_in_spm_unit(person, period, child) | possible
         alone = ~person.spm_unit.any(parent | person("is_pregnant", period))
         caregiver = alone & (
             (person.spm_unit.any(child) & ~person.spm_unit.any(child & ~linked))
@@ -65,7 +64,13 @@ class ks_tanf_nonmember_without_status(Variable):
             )
         )
         linked_parent = is_parent_of_child_in_spm_unit(person, period, child & linked)
-        known = caregiver | relative_of_parent(person, period, linked_parent)
+        # A relative with a child of their own may be the parent of a child who
+        # names only somebody elsewhere.
+        first, second = co_resident_parent_indices(person, period)
+        elsewhere = child & linked & (first < 0) & (second < 0)
+        own_child = possible & person.spm_unit.any(elsewhere)
+        relative = relative_of_parent(person, period, linked_parent) & ~own_child
+        known = caregiver | relative
         if not (candidate & ~known).any():
             return candidate
 

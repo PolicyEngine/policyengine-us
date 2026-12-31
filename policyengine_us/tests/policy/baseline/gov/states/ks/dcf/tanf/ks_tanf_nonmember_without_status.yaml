@@ -403,3 +403,86 @@
     ks_tanf_excluded_for_immigration_status: {2012: [false, false, true]}
     # KEESM revision 51. Table II for two less $100 a month, $263 - $100.
     ks_tanf: 163
+
+- name: A sister who enters a child of her own is not taken for a relative
+  period: 2024
+  input:
+    people:
+      m1: &first {age: 35, person_id: 1, parent_1_id: 9, own_children_in_household: 1, immigration_status_str: CITIZEN, is_tax_unit_head: true}
+      c1: &hers {<<: *child, person_id: 2, parent_1_id: 1}
+      s1: &second {age: 32, person_id: 3, parent_2_id: 9, own_children_in_household: 1, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true, employment_income_before_lsr: 9600}
+      d1: &elsewhere {<<: *child, person_id: 4, parent_2_id: 10}
+      m2: *first
+      c2: *hers
+      s2: {<<: *second, employment_income_before_lsr: 0}
+      d2: *elsewhere
+      m3: *first
+      c3: *hers
+      s3: *second
+      d3: {<<: *elsewhere, parent_1_id: 3}
+      m4: *first
+      c4: *hers
+      s4: {<<: *second, own_children_in_household: 0}
+    tax_units:
+      a: {members: [m1, c1]}
+      b: {members: [m2, c2]}
+      c: {members: [m3, c3]}
+      d: {members: [m4, c4]}
+      first: {members: [s1, d1]}
+      second: {members: [s2, d2]}
+      third: {members: [s3, d3]}
+      fourth: {members: [s4]}
+    spm_units:
+      a: {members: [m1, c1, s1, d1]}
+      b: {members: [m2, c2, s2, d2]}
+      c: {members: [m3, c3, s3, d3]}
+      d: {members: [m4, c4, s4]}
+    households:
+      a: {<<: *allen, members: [m1, c1, s1, d1]}
+      b: {<<: *allen, members: [m2, c2, s2, d2]}
+      c: {<<: *allen, members: [m3, c3, s3, d3]}
+      d: {<<: *allen, members: [m4, c4, s4]}
+  output:
+    ks_tanf_nonmember_without_status: [false, false, false, false, false, false, true, false, false, false, false, false, false, false, true]
+    # The sister may be the second child's mother, and her $800 a month is over
+    # 30% of the 2024 guideline of $31,200 for four, $780. Without pay she
+    # leaves 12 x $349 for three. Named as the mother, her pay counts in full.
+    # A sister without a child leaves with her pay, 12 x $263 for two.
+    ks_tanf: [0, 4188, 0, 3156]
+
+- name: The partner of a grandmother who claims the child is not the parent's partner
+  period: 2026
+  input:
+    people:
+      g1: &claimant {age: 56, person_id: 1, own_children_in_household: 1, immigration_status_str: CITIZEN, is_tax_unit_head: true, is_household_head: true}
+      m1: &resident_mother {age: 26, person_id: 2, parent_1_id: 1, own_children_in_household: 1, immigration_status_str: CITIZEN, is_tax_unit_dependent: true}
+      k1: &no_ids {<<: *child, person_id: 3}
+      p1: &boyfriend {age: 54, person_id: 4, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true, is_unmarried_partner_of_household_head: true, employment_income_before_lsr: 4800}
+      g2: *claimant
+      m2: *resident_mother
+      k2: *no_ids
+      p2: {<<: *boyfriend, employment_income_before_lsr: 0}
+      m3: {<<: *claimant, age: 32}
+      k3: *no_ids
+      p3: *boyfriend
+    tax_units:
+      a: {members: [g1, m1, k1]}
+      b: {members: [g2, m2, k2]}
+      c: {members: [m3, k3]}
+      first: {members: [p1]}
+      second: {members: [p2]}
+      third: {members: [p3]}
+    spm_units:
+      a: {members: [g1, m1, k1, p1]}
+      b: {members: [g2, m2, k2, p2]}
+      c: {members: [m3, k3, p3]}
+    households:
+      a: {<<: *allen, members: [g1, m1, k1, p1]}
+      b: {<<: *allen, members: [g2, m2, k2, p2]}
+      c: {<<: *allen, members: [m3, k3, p3]}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, false, false, false, false, false, false, false, false, false, true]
+    # The mother lives here, so the grandmother's partner keeps the previous
+    # treatment, 12 x ($454 - 0.4 x ($400 - $90)). Without pay he leaves
+    # 12 x $349. The only possible parent's partner counts in full.
+    ks_tanf: [3960, 4188, 0]

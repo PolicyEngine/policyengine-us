@@ -103,12 +103,17 @@ class ks_tanf_excluded_for_immigration_status(Variable):
             period.start.year >= 2012
         )
         parent = parent | presumed_parent
+        # A relative can claim a child whose parent lives here too. The partner
+        # rule follows a parent named by ID or the only possible parent.
+        linked_child = child & has_parent_ids(person, period)
+        named = is_parent_of_child_in_spm_unit(person, period, linked_child)
+        partnered = parent & (named | (person.spm_unit.sum(parent) == 1))
         couple = np.zeros(person.count, dtype=bool)
         for other in group_member_indices(person.household):
             same_unit = (other >= 0) & (other != rows) & (units[other] == units)
             couple |= (
                 same_unit
-                & parent[other]
+                & partnered[other]
                 & ((head & partner[other]) | (partner & head[other]))
             )
         return (child | parent | spouse | couple) & lacks_status
