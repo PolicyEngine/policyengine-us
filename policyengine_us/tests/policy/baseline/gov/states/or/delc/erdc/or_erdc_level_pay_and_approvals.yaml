@@ -184,7 +184,7 @@
   output:
     or_erdc: 10320
 
-# 107.5 x $15.05 and $15.55 give $1,617.875 and $1,671.625, cut to cents. 12 x $860.
+# 107.5 x $15.05 and $15.55 give $1,617.875 and $1,671.625. The next cents reach them. 12 x $860.
 - name: Monthly pay meets both whole-cent thresholds
   period: 2026
   absolute_error_margin: 0.01
@@ -196,23 +196,23 @@
         employment_income: {2026: 19737}
         weekly_hours_worked_before_lsr: {2026: 25}
         or_erdc_countable_earned_income: &thresholds
-          2026-01: 1617.87
-          2026-02: 1617.87
-          2026-03: 1617.87
-          2026-04: 1617.87
-          2026-05: 1617.87
-          2026-06: 1617.87
-          2026-07: 1671.62
-          2026-08: 1671.62
-          2026-09: 1671.62
-          2026-10: 1671.62
-          2026-11: 1671.62
-          2026-12: 1671.62
+          2026-01: 1617.88
+          2026-02: 1617.88
+          2026-03: 1617.88
+          2026-04: 1617.88
+          2026-05: 1617.88
+          2026-06: 1617.88
+          2026-07: 1671.63
+          2026-08: 1671.63
+          2026-09: 1671.63
+          2026-10: 1671.63
+          2026-11: 1671.63
+          2026-12: 1671.63
       child: *child
   output:
     or_erdc: 10320
 
-# 6 x $860 + 6 x $1,671.61 / $15.55 x 1.25 x $4.
+# 6 x $860 + 6 x $1,671.62 / $15.55 x 1.25 x $4.
 - name: One cent below the whole-cent July threshold
   period: 2026
   absolute_error_margin: 0.01
@@ -223,15 +223,15 @@
         <<: *boundary
         or_erdc_countable_earned_income:
           <<: *thresholds
-          2026-07: 1671.61
-          2026-08: 1671.61
-          2026-09: 1671.61
-          2026-10: 1671.61
-          2026-11: 1671.61
-          2026-12: 1671.61
+          2026-07: 1671.62
+          2026-08: 1671.62
+          2026-09: 1671.62
+          2026-10: 1671.62
+          2026-11: 1671.62
+          2026-12: 1671.62
       child: *child
   output:
-    or_erdc: 8384.9711
+    or_erdc: 8384.9904
 
 # OAR 414-175-0075(10). (11 x 230 + 215) x $5 - 12 x $10.
 - name: No November approval during a yearly approval
