@@ -25,16 +25,16 @@ class ks_529_plan_subtraction(Variable):
         )
         if period.start.year >= 2021:
             # A blank count implies one beneficiary for the filers' payments.
-            # Exclude contributions made by dependents in that case.
+            # Exclude contributions made by dependents in that case. Core stores
+            # 0 for a return without an amount when another return has one.
             members = tax_unit.members
             dependent = members("is_tax_unit_dependent", period)
-            dependent_total = tax_unit.sum(
-                members("investment_in_529_plan_indv", period) * dependent
-            )
+            paid = members("investment_in_529_plan_indv", period)
+            total = where(contributions > 0, contributions, tax_unit.sum(paid))
             contributions = where(
                 beneficiaries > 0,
                 contributions,
-                max_(contributions - dependent_total, 0),
+                max_(total - tax_unit.sum(paid * dependent), 0),
             )
             beneficiaries = max_(beneficiaries, 1)
         cap = p.cap[filing_status] * beneficiaries

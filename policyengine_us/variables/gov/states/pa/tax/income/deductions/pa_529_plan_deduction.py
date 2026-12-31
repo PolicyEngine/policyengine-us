@@ -11,12 +11,8 @@ class pa_529_plan_deduction_person(Variable):
     defined_for = StateCode.PA
 
     def formula(person, period, parameters):
-        # A return-level amount replaces the individual entries, even if
-        # the two totals match. It cannot be attributed to either spouse.
         simulation = person.simulation
-        if has_input_for_period(
-            simulation, "investment_in_529_plan", period
-        ) or has_input_for_period(simulation, "pa_529_plan_deduction", period):
+        if has_input_for_period(simulation, "pa_529_plan_deduction", period):
             return 0
 
         p = parameters(period).gov.states.pa.tax.income.deductions.plan_529
@@ -29,7 +25,17 @@ class pa_529_plan_deduction_person(Variable):
         if period.start.year >= 2021:
             beneficiaries = max_(beneficiaries, 1)
         dependent = person("is_tax_unit_dependent", period)
-        return min_(contributions, p.cap * beneficiaries) * ~dependent
+        deduction = min_(contributions, p.cap * beneficiaries) * ~dependent
+        if not has_input_for_period(simulation, "investment_in_529_plan", period):
+            return deduction
+        # With a count, a return-level amount replaces the individual entries,
+        # even if the two totals match. Without one, the entries still show who
+        # paid, unless they add up to more. Core stores 0 for a return without
+        # an amount when another return in the simulation has one.
+        total = person.tax_unit("investment_in_529_plan", period)
+        more = np.round(person.tax_unit.sum(contributions) - total, 2) > 0
+        replaced = (person.tax_unit.sum(count) > 0) | (more & (total > 0))
+        return where(replaced, 0, deduction)
 
 
 class pa_529_plan_deduction(Variable):
@@ -60,7 +66,10 @@ class pa_529_plan_deduction(Variable):
                 )
                 total = where(count > 0, total, max_(total - dependent_total, 0))
                 count = max_(count, 1)
-            return min_(total, p.cap * count)
+            by_filer = tax_unit_non_dep_add(
+                tax_unit, period, ["pa_529_plan_deduction_person"]
+            )
+            return max_(min_(total, p.cap * count), by_filer)
 
         # The per-contributor cap applies even when line 9 cannot be split.
         return tax_unit_non_dep_add(tax_unit, period, ["pa_529_plan_deduction_person"])

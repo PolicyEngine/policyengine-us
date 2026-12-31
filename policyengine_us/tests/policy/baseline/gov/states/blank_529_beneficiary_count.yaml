@@ -342,3 +342,147 @@
     # min(0, cap) = 0 in either state.
     pa_529_plan_deduction: [0, 0, 0, 0]
     ks_529_plan_subtraction: [0, 0, 0, 0]
+
+- name: PA return amount that only repeats the payment of a spouse without income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 41, employment_income: 68000, investment_in_529_plan_indv: 0}
+      b: {age: 40, employment_income: 0, investment_in_529_plan_indv: 19000}
+      c: {age: 41, employment_income: 68000, investment_in_529_plan_indv: 0}
+      d: {age: 40, employment_income: 0, investment_in_529_plan_indv: 1200}
+    tax_units:
+      one: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 19000}
+      two: {members: [c, d], filing_status: JOINT, investment_in_529_plan: 1200}
+    households:
+      home1: {members: [a, b], state_code: PA}
+      home2: {members: [c, d], state_code: PA}
+  output:
+    # Line 10 stops at what each spouse would report alone, here 0.
+    # 68000 * 3.07% = 2087.60.
+    pa_tax_deductions: [0, 0]
+    pa_income_tax_before_forgiveness: [2087.60, 2087.60]
+
+- name: PA return amount beside the entries of both spouses or of one
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 41, employment_income: 68000, investment_in_529_plan_indv: 850}
+      b: {age: 40, employment_income: 0, investment_in_529_plan_indv: 19000}
+      c: {age: 41, employment_income: 68000}
+      d: {age: 40, employment_income: 0, investment_in_529_plan_indv: 1200}
+      e: {age: 41, employment_income: 50000, investment_in_529_plan_indv: 19000}
+      f: {age: 40, employment_income: 50000, investment_in_529_plan_indv: 19000}
+    tax_units:
+      one: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 19850}
+      two: {members: [c, d], filing_status: JOINT, investment_in_529_plan: 1500}
+      three: {members: [e, f], filing_status: JOINT, investment_in_529_plan: 38000}
+    households:
+      home1: {members: [a, b], state_code: PA}
+      home2: {members: [c, d], state_code: PA}
+      home3: {members: [e, f], state_code: PA}
+  output:
+    # 850 + 0, 1500 - 1200 and 2 * 19000.
+    # 67150, 67700 and 62000 at 3.07%.
+    pa_tax_deductions: [850, 300, 38000]
+    pa_income_tax_before_forgiveness: [2061.505, 2078.39, 1903.40]
+
+- name: PA spouse with income just under and just over the payment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 41, employment_income: 68000}
+      b: {age: 40, employment_income: 1199, investment_in_529_plan_indv: 1200}
+      c: {age: 41, employment_income: 68000}
+      d: {age: 40, employment_income: 1201, investment_in_529_plan_indv: 1200}
+    tax_units:
+      one: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 1200}
+      two: {members: [c, d], filing_status: JOINT, investment_in_529_plan: 1200}
+    households:
+      home1: {members: [a, b], state_code: PA}
+      home2: {members: [c, d], state_code: PA}
+  output:
+    # min(1200, 1199) and min(1200, 1201).
+    pa_tax_deductions: [1199, 1200]
+
+- name: PA return amount below the individual entries replaces them
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50000, investment_in_529_plan_indv: 10000}
+    tax_units:
+      unit: {members: [a], investment_in_529_plan: 4000}
+    households:
+      home: {members: [a], state_code: PA}
+  output:
+    # min(4000, 19000), as with a count of one.
+    pa_529_plan_deduction: 4000
+
+- name: PA individual payment before another home's return amount
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+      b: {age: 40, employment_income: 60000}
+    tax_units:
+      one: {members: [a]}
+      two: {members: [b], investment_in_529_plan: 2000}
+    households:
+      home1: {members: [a], state_code: PA}
+      home2: {members: [b], state_code: PA}
+  output:
+    # Each home gets what it gets alone.
+    pa_529_plan_deduction: [10000, 2000]
+
+- name: PA individual payment after another home's return amount
+  period: 2025
+  input:
+    people:
+      b: {age: 40, employment_income: 60000}
+      a: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+    tax_units:
+      two: {members: [b], investment_in_529_plan: 2000}
+      one: {members: [a]}
+    households:
+      home2: {members: [b], state_code: PA}
+      home1: {members: [a], state_code: PA}
+  output:
+    pa_529_plan_deduction: [2000, 10000]
+
+- name: KS individual payment before another home's return amount
+  period: 2026
+  input:
+    people:
+      a: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+      b: {age: 40, employment_income: 60000}
+      c: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 1000}
+      d: {age: 10, is_tax_unit_dependent: true, investment_in_529_plan_indv: 1500}
+    tax_units:
+      one: {members: [a], filing_status: SINGLE}
+      two: {members: [b], filing_status: SINGLE, investment_in_529_plan: 2000}
+      three: {members: [c, d], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home1: {members: [a], state_code: KS}
+      home2: {members: [b], state_code: KS}
+      home3: {members: [c, d], state_code: KS}
+  output:
+    # min(10000, 3000), min(2000, 3000) and 2500 - 1500.
+    ks_529_plan_subtraction: [3000, 2000, 1000]
+
+- name: KS individual payment after another home's return amount
+  period: 2026
+  input:
+    people:
+      b: {age: 40, employment_income: 60000}
+      a: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+    tax_units:
+      two: {members: [b], filing_status: SINGLE, investment_in_529_plan: 2000}
+      one: {members: [a], filing_status: SINGLE}
+    households:
+      home2: {members: [b], state_code: KS}
+      home1: {members: [a], state_code: KS}
+  output:
+    ks_529_plan_subtraction: [2000, 3000]
