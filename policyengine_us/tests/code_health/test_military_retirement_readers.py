@@ -327,9 +327,11 @@ PENSION_EXCEPTIONS = {
     ),
     "gov/states/tx/tdhca/ceap/income/sources.yaml": PensionException(
         {"2023-10-01"},
-        "42 U.S.C. 8622(5) defines the LIHEAP household as one economic unit that buys "
-        "energy in common, excluding a separately renting sibling's pension, which the "
-        "formula counts",
+        "From 2024, tx_ceap_countable_income_person adds military_retirement_income "
+        "from other_pension_sources.yaml in homes with one tax return. Homes with "
+        "more returns keep sources.yaml alone because 42 U.S.C. 8622(5) defines "
+        "the household as one economic unit buying energy in common, excluding "
+        "a separately renting sibling's pension.",
     ),
     "gov/states/tx/fpp/income/sources/unearned.yaml": PensionException(
         {"2016-07-01"},
