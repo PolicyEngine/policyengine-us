@@ -2,9 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_209b_ssi_recipient_for_medicaid import (
     meets_209b_medicaid_criteria,
 )
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_engaged_in_sga import (
-    earnings_exceed_ssi_sga,
-)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
     other_medicaid_buy_in,
 )
@@ -23,10 +20,7 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=20",
         "https://www.law.cornell.edu/uscode/text/42/1395v#d",
         "https://www.ecfr.gov/current/title-42/section-407.40#p-407.40(c)",
-        "https://www.law.cornell.edu/uscode/text/42/1382h#b",
-        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502302010#d",
         "https://secure.ssa.gov/poms.NSF/lnx/0502302015",
-        "https://www.ecfr.gov/current/title-42/section-435.121#p-435.121(b)",
         "https://www.ecfr.gov/current/title-42/section-408.28",
         "https://secure.ssa.gov/poms.nsf/lnx/0600815001",
     )
@@ -39,14 +33,11 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "and SSI recipients must also meet the requirements of a Section "
         "209(b) state if applicable, since 42 CFR "
         "407.42(b)(1)(i) includes SSI recipients covered as categorically "
-        "needy. A month of section 1619(b) status counts as SSI receipt for "
-        "Medicaid (42 U.S.C. 1382h(b)(1)), so 42 CFR 407.42(b)(1)(ii) places "
-        "it in the same group. In a 209(b) state, a section 1619(a) or (b) "
-        "individual also stays covered when reported eligible for Medicaid "
-        "in the month before first qualifying under section 1619 (42 U.S.C. "
-        "1382h(b)(3)). In all-group states, coverage also applies to optional "
-        "senior or disabled Medicaid, medically needy eligibility without "
-        "the standard premium, and the Pennsylvania supplement group. "
+        "needy. 42 CFR 407.42(b)(1)(ii) adds the months in which section "
+        "1619 status keeps Medicaid. In all-group states, coverage also "
+        "applies to optional senior or disabled Medicaid, medically needy "
+        "eligibility without the standard premium, and the Pennsylvania "
+        "supplement group. "
         "Unmodeled deemed groups include disabled adult children. "
         "Any income-related adjustment remains with the enrollee."
     )
@@ -85,25 +76,9 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         # 42 USC 1395v(d)(2)(C) and (d)(3)(A): buy-in coverage runs month by
         # month while the person receives SSI.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        # 42 USC 1382h(b)(1) treats a section 1619(b) month as SSI receipt for
-        # Medicaid, which 42 CFR 407.42(b)(1)(ii) places in buy-in group 1.
-        section_1619b = person("medicaid_ltss_has_section_1619b_ssi_status", period)
-        # Continuing disability-based status can persist past age 65.
-        section_1619a = (
-            receives_ssi
-            & person("meets_ssi_disability_criteria", year)
-            & person("ssi_section_1619a_continuing_recipient", year)
-            & earnings_exceed_ssi_sga(person, year, parameters)
+        protected = person("keeps_medicaid_under_section_1619", period) & (
+            applies | (classified == classifications.SECTION_1634)
         )
-        # 42 USC 1382h(b)(3): in a 209(b) state, a section 1619(a) or (b)
-        # individual stays on Medicaid if eligible for it in the month before
-        # first qualifying under section 1619.
-        protected_state = (is_covered & covered_classification) | (
-            (classified == classifications.SECTION_209B)
-            & applies
-            & person("was_medicaid_eligible_before_section_1619", period)
-        )
-        protected = (section_1619a | section_1619b) & protected_state
         covered = (receives_ssi & ssi_medicaid_state) | protected
         buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
         all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
