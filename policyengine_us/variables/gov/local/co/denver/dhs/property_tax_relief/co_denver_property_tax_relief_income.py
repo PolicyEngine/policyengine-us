@@ -26,13 +26,23 @@ def filers_dependent(person, period, parameters):
     """A dependent of a filer, by this home's own entries."""
     name = "is_tax_unit_dependent"
     head = person("is_tax_unit_head", period)
-    filer = head | person("is_tax_unit_spouse", period)
+    spouse = person("is_tax_unit_spouse", period)
+    by_age = _dependent_by_age(person, period, parameters)
+    # The head's marital partner is a spouse even if under 18.
+    partner = (person.marital_unit.nb_persons() == 2) & person.marital_unit.any(head)
+    # Without a named spouse, count a possible spouse's income unless
+    # age or disability rules them out under the tax-unit spouse test.
+    dependent_candidate = (
+        person.tax_unit.any(spouse)
+        | by_age
+        | person("is_permanently_and_totally_disabled", period)
+    )
     # Another home's role inputs can leave this return without a head.
     # In that case even the oldest adult can be inferred as a spouse.
     inferred = where(
         person.tax_unit.any(head),
-        ~filer,
-        _dependent_by_age(person, period, parameters),
+        ~head & ~spouse & ~partner & dependent_candidate,
+        by_age,
     )
     return where(reported(person, name, period), person(name, period), inferred)
 
