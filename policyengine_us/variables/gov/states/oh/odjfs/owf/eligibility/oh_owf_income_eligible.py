@@ -30,8 +30,9 @@ def participation_history(spm_unit, period, parameters):
             # The return itself is tested by oh_owf_received_tanf_recently.
             admitted[in_month & (ceased > admitted)] = blank
             if month.start < period.start:
-                eligible = in_month & spm_unit("oh_owf_eligible", month)
-                admitted[eligible] = applied[eligible]
+                # An application that was turned down starts nothing.
+                in_month = in_month & spm_unit("oh_owf_eligible", month)
+                admitted[in_month] = applied[in_month]
         seen |= in_month
 
     continuing = admitted != blank
