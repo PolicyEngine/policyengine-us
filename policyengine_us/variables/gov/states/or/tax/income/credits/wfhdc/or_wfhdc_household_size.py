@@ -19,12 +19,15 @@ class or_wfhdc_household_size(Variable):
         size = tax_unit("tax_unit_size", period)
         if not p.unrelated_dependents_in_household:
             # Schedule OR-WFHDC, line 14: a dependent who isn't related by blood,
-            # marriage or adoption counts only as a qualifying individual.
+            # marriage or adoption counts only as a qualifying individual. Under
+            # 26 USC 21(b)(1) and 152(c)(2), that is someone who can't care for
+            # themselves. A partner's child under 13 isn't one.
             person = tax_unit.members
             left_out = (
                 person("is_tax_unit_dependent", period)
                 & ~person("is_related_to_head_or_spouse", period)
-                & ~person("or_wfhdc_qualifying_individual", period)
+                & ~person("is_disabled", period)
+                & ~person("is_incapable_of_self_care", period)
             )
             size = size - tax_unit.sum(left_out)
         # ORS 315.264(3)
