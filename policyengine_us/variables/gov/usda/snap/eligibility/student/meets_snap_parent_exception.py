@@ -30,7 +30,9 @@ class snap_under_six_care(Variable):
         "entered, and other months are NOT_STATED. In Georgia (§ 3245), only a "
         "parent can claim while a parent of the child lives at home. Enter "
         "the child's parent IDs too. Without an ID naming the student, YES "
-        "doesn't displace another student's claim. The separate full-time "
+        "doesn't displace another student's claim. While one ID is blank in "
+        "Georgia, a tax dependent's YES leaves the claim with the parent on "
+        "the child's record, even one who enters NO. The separate full-time "
         "single-parent exception requires a tax unit head or spouse in the "
         "model. See 7 CFR 273.5(b)(8) and (10) and 273.11(d)."
     )
@@ -102,6 +104,7 @@ class meets_snap_parent_exception(Variable):
         cap = p.child_care_claim_cap
         caps_per_household = cap.per_household[state].astype(bool)
         caps_per_child = cap.per_child[state].astype(bool)
+        parents_only = cap.parents_only[state].astype(bool)
         needs_claim = is_higher_ed_student & ~person(
             "meets_snap_non_parent_student_exception", period
         )
@@ -111,8 +114,9 @@ class meets_snap_parent_exception(Variable):
         answered = reported(person, "snap_under_six_care", period)
         named = answered & (care == SnapUnderSixCare.YES) & is_higher_ed_student
         declines = answered & (care == SnapUnderSixCare.NO)
-        caregiver = (is_parent | named) & ~declines
-        eligible_caregiver = caregiver & immigration_eligible
+        dependent_claims = spm_unit.any(
+            named & ~is_parent & immigration_eligible & needs_claim
+        )
 
         # Parent ids can show a child's only parent in the SNAP household. An id
         # of 0 means unknown, so this takes both ids: one names an unmarried
@@ -177,6 +181,19 @@ class meets_snap_parent_exception(Variable):
                 & settled
             )
         is_single_parent = is_parent_of(single_parent_child, only_parent)
+        # In Georgia a dependent who says YES may be the parent behind a blank id
+        # or a relative, who can't claim beside a parent. The recorded parent
+        # keeps the claim until the id is entered, so NO has no effect there.
+        is_unsettled = (
+            parents_only
+            & dependent_claims
+            & is_young_child
+            & has_unknown_parent
+            & (unit[only_parent] == unit)
+        )
+        declines = declines & ~is_parent_of(is_unsettled, only_parent)
+        caregiver = (is_parent | named) & ~declines
+        eligible_caregiver = caregiver & immigration_eligible
         claimant = eligible_caregiver & needs_claim
         filing_claimant = is_parent & immigration_eligible & needs_claim
         is_exempt_parent = filing_claimant & is_full_time_student & is_single_parent
@@ -330,7 +347,6 @@ class meets_snap_parent_exception(Variable):
         # with a child on the own return who has none. Otherwise another student can
         # be the unknown parent or have parental control. The member order decides
         # between such students.
-        parents_only = cap.parents_only[state].astype(bool)
         has_known_parent_in_unit = (
             (parent_1_id != 0)
             & (parent_2_id != 0)
@@ -395,17 +411,19 @@ class meets_snap_parent_exception(Variable):
         # Exception 5; care of children 6-11 without adequate care is not modeled.
         exception_5 = (young_child_count > 0) & gets_claim
         # Exception 8: single parent enrolled full-time, child under 12. One
-        # filer stands for a single parent, but not for a child whose ids name
-        # two parents in the unit when one of them claims care.
+        # filer stands for a single parent, but not of a child under six when a
+        # dependent claims care. A child whose ids name two parents in the unit
+        # has no single parent either when one of them claims a child under six.
         two_parents_care = (
-            is_young_child
-            & is_in_unit(parent_1)
+            is_in_unit(parent_1)
             & is_in_unit(parent_2)
             & (named[parent_1] | named[parent_2])
+            & (young_child_count > 0)
         )
+        has_other_carer = two_parents_care | (is_young_child & dependent_claims)
         exception_8 = is_full_time_student & (
             is_single_parent
-            | ((parent_count == 1) & spm_unit.any(is_child & ~two_parents_care))
+            | ((parent_count == 1) & spm_unit.any(is_child & ~has_other_carer))
         )
         return ((caregiver | may_be_single_parent) & exception_5) | (
             is_parent & exception_8
