@@ -18,9 +18,13 @@ class ky_fayette_occupational_tax(Variable):
         in_fayette = county == "FAYETTE_COUNTY_KY"
         rate = parameters(period).gov.local.ky.fayette.tax.income.occupational.rate
         person = tax_unit.members
+        # The fee is on net profits whatever the trade is, so the profit of a
+        # specified service trade counts too. A loss from it takes nothing
+        # off other earnings.
         earnings = max_(
             person("employment_income", period)
-            + person("self_employment_income", period),
+            + person("self_employment_income", period)
+            + max_(person("sstb_self_employment_income", period), 0),
             0,
         )
         return where(in_fayette, tax_unit.sum(earnings), 0) * rate

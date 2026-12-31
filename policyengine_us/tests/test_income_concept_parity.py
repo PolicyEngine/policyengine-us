@@ -223,6 +223,7 @@ CENSUS_EXCLUDED = {
     # Discounts and rebates.
     "acp": DISCOUNT,
     "ebb": DISCOUNT,
+    "lifeline": DISCOUNT,
     "ca_care": DISCOUNT,
     "ca_fera": DISCOUNT,
     "ca_la_ez_save": DISCOUNT,
@@ -269,6 +270,7 @@ CBO_EXCLUDED = {
     "categories",
     "acp": OUTSIDE_CBO,
     "ebb": OUTSIDE_CBO,
+    "lifeline": OUTSIDE_CBO,
     "ca_care": OUTSIDE_CBO,
     "ca_fera": OUTSIDE_CBO,
     "ca_la_ez_save": OUTSIDE_CBO,
@@ -422,11 +424,12 @@ HOUSING_TEST = (
     "child support included, to test for a housing allowance"
 )
 FORMULA_READS = {
-    "used_aca_ptc": "a tax credit paid to the insurer",
+    "ak_atap": COUNTS,
     "ak_ssp": SPLITS,
     "al_ssp": INCOME_TEST,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
+    "ca_la_expectant_parent_payment": COUNTS,
     "ca_la_infant_supplement": COUNTS,
     "ca_state_supplement_person": f"{OFFSET} and {RECEIPT}",
     "capital_gains_behavioral_response": CAPITAL_GAINS,
@@ -462,7 +465,7 @@ FORMULA_READS = {
     "mn_msa_person": INCOME_TEST,
     "mo_ssp": OFFSET,
     "mt_ssp": f"{SPLITS} and {RECEIPT}",
-    "nd_tanf": SUPPORT_PAID,
+    "nd_tanf": f"{SUPPORT_PAID}; {INCOME_TEST}",
     "ne_aabd": f"{OFFSET}, {SPLITS}, {INCOME_TEST} and {RECEIPT}",
     "nh_ssp": SPLITS,
     "nj_ssp": f"{SPLITS} and {RECEIPT}",
@@ -492,7 +495,12 @@ FORMULA_READS = {
     "sstb_self_employment_income_behavioral_response": REMAINDER,
     "ssi_if_takes_up": RECEIPT,
     "tn_ff": COUNTS,
+    "used_aca_ptc": (
+        "adds up the same credit month by month, each at most that month's "
+        "premium, and adds no income or other benefit"
+    ),
     "ut_dws_ssp": SPLITS,
+    "ut_fep": f"{INCOME_TEST} and {RECEIPT}",
     "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
     "vt_aabd_federal": f"{SPLITS} and {RECEIPT}",
     "wa_rca": f"{INCOME_TEST} and {RECEIPT}",
@@ -643,6 +651,7 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
+    "ut_fep": {"ssi", "ssi_if_takes_up"},
     "vt_aabd_ep": {"ssi", "ssi_if_takes_up"},
     # Washington's grants are a payment standard less countable income. ssi only
     # shows who gets SSI, and child_support_received only separates the adults'
@@ -715,7 +724,13 @@ READS_BY_COMPUTED_NAME = {
     "social_security_disability",
     "social_security_retirement",
     "social_security_survivors",
+    # Its names are the premium entries it looks for, the monthly amounts behind
+    # California's credit and the enrollment flag that the coverage family's
+    # premium takes as an argument.
     "used_aca_ptc",
+    # It reads each income source on TANF's federal lists to the cent, only to
+    # test income and lower the grant.
+    "ut_fep",
     "wa_rca",
     "wa_sfa",
     "wa_tanf",

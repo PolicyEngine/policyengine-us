@@ -1,7 +1,8 @@
 import numpy as np
 
 from policyengine_core.data_storage.store_history import next_sequence_number
-from policyengine_us.model_api import MONTH, where
+from policyengine_core.periods import period as to_period
+from policyengine_us.model_api import MONTH, YEAR, where
 from policyengine_us.tools.part_d_lis_payment_inputs import payment_allocation
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
     monthly_input,
@@ -30,36 +31,52 @@ def _entered_status(person, period, name="is_ssi_aged_blind_disabled"):
     if not people:
         return True  # A directly supplied vector covers the population.
     default = getattr(simulation, "_ltss_builder_default_period", None)
-    # A yearly entry covers each month of a monthly variable.
-    covers = (str(period), str(period.this_year))
+
+    def covers(key):
+        # A yearly entry covers each month of a monthly variable. Core accepts more than
+        # one spelling of a month, and reads the first day of a month as that month.
+        known = to_period(str(key))
+        return known == period.this_year or (
+            known.unit != YEAR and known.start == period.start
+        )
+
     entered = []
     for row in people.values():
         value = row.get(name)
-        if isinstance(value, dict):
-            entered.append(
-                any(str(k) in covers and v is not None for k, v in value.items())
+        entries = value if isinstance(value, dict) else {default: value}
+        entered.append(
+            any(
+                covers(k) for k, v in entries.items() if k is not None and v is not None
             )
-        else:
-            entered.append(value is not None and str(default) in covers)
+        )
     if not any(entered):
         return True
     # Axes repeat the original population in situation order.
     return np.tile(entered, person.count // len(entered))
 
 
-def _receipt_by(person, month):
-    """The latest receipt that each person's household entered by this month."""
+def _received_by(person, month):
+    """Whether each person's last entry by this month, payment or report, is SSI."""
     simulation = person.simulation
-    holder = simulation.get_holder("receives_ssi")
-    receipt = person("receives_ssi", month)
-    # Core stores false for everybody who leaves out a month that another household
-    # enters. Only a false of their own ends the receipt they entered before it.
-    entries = holder.get_input_periods(simulation.branch_name)
-    for entry in sorted(entries, key=lambda known: known.start):
-        if entry.start <= month.start:
-            own = _entered_status(person, entry, "receives_ssi")
-            receipt = person("receives_ssi", entry) | (receipt & np.logical_not(own))
-    return receipt
+    received = person.filled_array(False)
+    # A report comes after the payment for its month, which can be a share of a yearly
+    # total. The month itself is always checked, so that Core notices a later entry.
+    entries = [
+        (entry.start, name == "receives_ssi", name, entry)
+        for name in ("ssi", "receives_ssi")
+        for entry in {
+            month,
+            *simulation.get_holder(name).get_input_periods(simulation.branch_name),
+        }
+        if entry.start <= month.start and entry.size == 1
+    ]
+    for _, _, name, entry in sorted(entries):
+        # Core stores zero or false for everybody who leaves out a month that another
+        # household enters. Only an entry of their own changes the answer.
+        own = _entered_status(person, entry, name)
+        if np.any(own):
+            received = where(own, person(name, entry) > 0, received)
+    return received
 
 
 def _entered_payment(person, month):
@@ -99,23 +116,24 @@ def ssi_age_attainment_month(person, period, parameters):
     )
     if np.any(tested):
         # Reported SSI before an age claim can be paid shows an older claim.
-        # So does SSI for the December before, also as a share of that year's total:
-        # only a January 1 birthday can explain it by age, and that one is paid all
-        # year anyway.
-        december = year.first_month.offset(-1)
-        payment, _ = _entered_payment(person, december)
-        tested &= ~(_receipt_by(person, december) | (payment > 0))
+        # So does SSI in the last entry before this year, also as a share of a yearly
+        # total: only a January 1 birthday can explain it by age, and that one is paid
+        # all year anyway.
+        tested &= ~_received_by(person, year.first_month.offset(-1))
         total, most, yearly = 0, 0, False
         for month in year.get_subperiods(MONTH):
             p = parameters(month).gov.ssa.ssi
             waits = p.payment_starts_month_after_eligibility
             earlier = month.start.month < attained + waits
             payment, share = _entered_payment(person, month)
+            payment = payment.astype(np.float64)
             # A share of this year's total doesn't show receipt in its month.
             paid = (payment > 0) & ~share
             tested &= ~(earlier & (person("receives_ssi", month) | paid))
-            total = total + payment.astype(np.float64)
-            most = most + where(earlier, 0, p.amount.individual)
+            total = total + payment
+            # A share can be up to the full rate. A payment for the month is known.
+            known = where(share, p.amount.individual, payment)
+            most = most + where(earlier, 0, known)
             yearly = yearly | share
         # A yearly total above the most that an age claim pays shows an older one.
         tested &= ~(yearly & (np.rint(total * 100) > np.rint(most * 100)))

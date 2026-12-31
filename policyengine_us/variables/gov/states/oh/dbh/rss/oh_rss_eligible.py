@@ -33,9 +33,8 @@ class oh_rss_eligible(Variable):
     def formula(person, period, parameters):
         return _meets_rss_requirements(person, period, parameters, use_enrollment=True)
 
-    # Paragraph (C) requires a determination in both August 2016 and
-    # December 2020. We assume continuity because the June 2018 edition
-    # could not be opened.
+    # Paragraph (C) of 5160:1-5-01 requires a determination in the August
+    # 2016, June 2018 and December 2020 editions. A blank is an estimate.
     def formula_2016_08_01(person, period, parameters):
         return _meets_rss_requirements(person, period, parameters, use_enrollment=False)
 

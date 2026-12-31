@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class sc_ui_monetarily_eligible(Variable):
@@ -22,13 +26,16 @@ class sc_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.sc.dew.unemployment_insurance.eligibility
-        high_quarter = person("sc_ui_high_quarter_wages", period)
-        base_period = person("sc_ui_base_period_wages", period)
+        # Compare whole cents: float32 dollars can land on the wrong side of a limit.
+        high_quarter = whole_cents(person("sc_ui_high_quarter_wages", period))
+        base_period = whole_cents(person("sc_ui_base_period_wages", period))
         # § 41-27-310: all three requirements must be met. Positive wages
         # and the 1.5x high-quarter test imply wages in at least two quarters.
-        meets_high_quarter = high_quarter >= p.min_high_quarter_wages
-        meets_base_period = base_period >= p.min_base_period_wages
-        meets_multiplier = base_period >= high_quarter * p.base_period_wages_multiplier
+        meets_high_quarter = high_quarter >= p.min_high_quarter_wages * 100
+        meets_base_period = base_period >= p.min_base_period_wages * 100
+        meets_multiplier = reaches_multiple(
+            base_period, p.base_period_wages_multiplier, high_quarter
+        )
         # § 41-35-50: wages since an earlier paid benefit year began.
         meets_requalifying_test = person("sc_ui_meets_requalifying_test", period)
         return (
