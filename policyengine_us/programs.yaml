@@ -1536,7 +1536,7 @@ programs:
         full_name: Florida Low Income Home Energy Assistance Program
         variable: fl_liheap
         parameter_prefix: gov.states.fl.commerce.liheap
-        notes: Regular Home Energy benefit for FY2025-FY2026, covering heating and also households that pay their own electricity bill for cooling; FY2026 limits use 60% of state median income for every size, departing from contract wording for large households and from the printed size-13 row. Crisis, weatherization and equipment assistance are out of scope.
+        notes: Regular Home Energy benefit for FY2025-FY2027, covering heating and also households that pay their own electricity bill for cooling; limits from FY2026 use 60% of state median income for every size, departing from contract wording for large households and from the FY2026 matrix's size-13 row. Crisis, weatherization and equipment assistance are out of scope.
       - state: IL
         status: partial
         name: Illinois LIHEAP
@@ -1819,8 +1819,8 @@ programs:
         full_name: Washington Low Income Home Energy Assistance Program
         variable: wa_liheap
         parameter_prefix: gov.states.wa.commerce.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating from reported annual heating costs, with the $250 minimum when heat is included in rent. Washington has no regular cooling payment, and cooling help comes only through crisis, in-kind equipment and weatherization, which are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating from reported annual heating costs, with the $250 minimum when heat is included in rent. Washington has no regular cooling payment, and cooling help comes only through crisis, in-kind equipment and weatherization, which are out of scope.
       - state: WI
         status: partial
         name: Wisconsin WHEAP
@@ -1851,7 +1851,7 @@ programs:
         full_name: Idaho Low Income Home Energy Assistance Program
         variable: id_liheap
         parameter_prefix: gov.states.id.dhw.liheap
-        notes: FY2026 regular heating; burden bands use the PY2007 heating-cost table, whose FY2026 currency is unconfirmed, so no year is verified. Idaho has no regular cooling payment, and cooling help comes only through crisis and weatherization; crisis, weatherization and equipment assistance are out of scope.
+        notes: FY2026-FY2027 regular heating; burden bands use the PY2007 heating-cost table, whose current use is unconfirmed, so no year is verified. Idaho has no regular cooling payment, and cooling help comes only through crisis and weatherization; crisis, weatherization and equipment assistance are out of scope.
 
   # --- SSA programs ---
   - id: ssi
