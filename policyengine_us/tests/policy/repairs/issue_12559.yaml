@@ -101,3 +101,73 @@
     eitc_child_count: 0
   output:
     vt_eitc: 0  # 0 × 1
+
+- name: One return's entered counts leave the children of the others alone
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      counted: {age: 35}
+      parent_a: {age: 35}
+      minor_a: {age: 10, is_tax_unit_dependent: true}
+      parent_b: {age: 35}
+      minor_b: {age: 10, is_tax_unit_dependent: true}
+      parent_c: {age: 55}
+      son: {age: 30, is_tax_unit_dependent: true}
+    tax_units:
+      count_only: &count_only
+        members: [counted]
+        eitc: 4_573
+        tax_unit_child_dependents: 1
+        tax_unit_count_dependents: 1
+      enters_count: &enters_count {members: [parent_a, minor_a], eitc: 4_573, eitc_child_count: 1}
+      blank: &blank {members: [parent_b, minor_b], eitc: 4_573}
+      grown: &grown {members: [parent_c, son], eitc: 434}
+    households:
+      count_only: &home1 {members: [counted], state_code: VT}
+      enters_count: &home2 {members: [parent_a, minor_a], state_code: VT}
+      blank: &home3 {members: [parent_b, minor_b], state_code: VT}
+      grown: &home4 {members: [parent_c, son], state_code: VT}
+  output:
+    # 4,573 × 0.38 for one child, entered as a count or as a person, and
+    # 434 × 1 for the parent whose son is too old.
+    vt_eitc: [1_737.74, 1_737.74, 1_737.74, 434]
+
+- name: The same four returns in reverse order
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_c: {age: 55}
+      son: {age: 30, is_tax_unit_dependent: true}
+      parent_b: {age: 35}
+      minor_b: {age: 10, is_tax_unit_dependent: true}
+      parent_a: {age: 35}
+      minor_a: {age: 10, is_tax_unit_dependent: true}
+      counted: {age: 35}
+    tax_units: {grown: *grown, blank: *blank, enters_count: *enters_count, count_only: *count_only}
+    households: {grown: *home4, blank: *home3, enters_count: *home2, count_only: *home1}
+  output:
+    vt_eitc: [434, 1_737.74, 1_737.74, 1_737.74]
+
+- name: An entered zero counts for the return that enters it
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: {age: 35}
+      minor_a: {age: 10, is_tax_unit_dependent: true}
+      parent_b: {age: 35}
+      minor_b: {age: 10, is_tax_unit_dependent: true}
+      counted: {age: 55}
+    tax_units:
+      enters_zero: {members: [parent_a, minor_a], eitc: 434, eitc_child_count: 0}
+      blank: {members: [parent_b, minor_b], eitc: 4_573}
+      older_child: {members: [counted], eitc: 434, eitc_child_count: 0, tax_unit_child_dependents: 1}
+    households:
+      enters_zero: {members: [parent_a, minor_a], state_code: VT}
+      blank: {members: [parent_b, minor_b], state_code: VT}
+      older_child: {members: [counted], state_code: VT}
+  output:
+    # 434 × 1 twice, because no child qualifies, and 4,573 × 0.38.
+    vt_eitc: [434, 1_737.74, 434]
