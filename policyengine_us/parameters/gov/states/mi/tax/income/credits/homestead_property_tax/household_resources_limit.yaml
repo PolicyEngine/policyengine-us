@@ -3,6 +3,12 @@ metadata:
   unit: currency-USD
   period: year
   label: Michigan homestead property tax credit household resources limit
+  calculated:
+    function: policyengine_us.parameter_calculations.states:michigan_household_resources_limit
+    inputs:
+      - gov.states.mi.tax.income.credits.homestead_property_tax.reduction.start
+      - gov.states.mi.tax.income.credits.homestead_property_tax.reduction.rate
+      - gov.states.mi.tax.income.credits.homestead_property_tax.reduction.increment
   reference:
     - title: Michigan Income Tax Act 206.520 - (8)
       href: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-520

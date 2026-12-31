@@ -58,6 +58,20 @@ metadata:
   unit: currency-USD
   period: year
   label: Earnings test exempt amount (year of FRA)
+  uprating:
+    index:
+      parameter: gov.ssa.nawi
+      read:
+        years_before: 2
+    grow_from:
+      base:
+        period: 2002
+        value: 30_000
+    rounding:
+      type: nearest
+      interval: 120
+    limits:
+      minimum: previous_value
   reference:
     - title: 42 U.S.C. § 403(f)(8)(D)
       href: https://uscode.house.gov/us/usc/t42/s403/#f-8-D

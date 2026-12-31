@@ -58,30 +58,28 @@ values:
   2023-01-01: 160_200
   2024-01-01: 168_600
   2025-01-01: 176_100
-  # Official SSA determinations.
+  # Official SSA determinations. Later years grow by 42 U.S.C. 430(b) on
+  # the projected NAWI in parameters/gov/ssa/nawi.yaml.
   2026-01-01: 184_500
   2027-01-01: 192_300
-  # Forecasts apply 42 U.S.C. 430(b) to the projected NAWI in
-  # parameters/gov/ssa/nawi.yaml, which follows CBO's February 2026 CBB
-  # growth from the published 2025 NAWI:
-  # CBB(Y) = 60_600 * NAWI(Y-2) / 22_935.42, rounded to the nearest $300.
-  # The levels sit above CBO's tp_ss_max_earnings (2036: 260_400 against
-  # 258_600), because NAWI grows from SSA's published 2025 value; only CBO's
-  # growth is used.
-  2028-01-01: 199_200 # 60_600 * 75_428.91 / 22_935.42 = 199_298.38
-  2029-01-01: 206_700 # 60_600 * 78_286.07 / 22_935.42 = 206_847.57
-  2030-01-01: 214_200 # 60_600 * 81_028.94 / 22_935.42 = 214_094.78
-  2031-01-01: 221_400 # 60_600 * 83_771.81 / 22_935.42 = 221_342.00
-  2032-01-01: 228_600 # 60_600 * 86_514.68 / 22_935.42 = 228_589.21
-  2033-01-01: 236_400 # 60_600 * 89_486.12 / 22_935.42 = 236_440.36
-  2034-01-01: 243_900 # 60_600 * 92_343.28 / 22_935.42 = 243_989.55
-  2035-01-01: 252_000 # 60_600 * 95_429.00 / 22_935.42 = 252_142.64
-  2036-01-01: 260_400 # 60_600 * 98_514.73 / 22_935.42 = 260_295.76
 metadata:
   unit: currency-USD
   period: year
   label: Social Security earnings cap
-  uprating: gov.ssa.nawi
+  uprating:
+    index:
+      parameter: gov.ssa.nawi
+      read:
+        years_before: 2
+    grow_from:
+      base:
+        period: 1994
+        value: 60_600
+    rounding:
+      type: nearest
+      interval: 300
+    limits:
+      minimum: previous_value
   reference:
     - title: 42 U.S.C. § 430(b)
       href: https://uscode.house.gov/us/usc/t42/s430/#b

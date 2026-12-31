@@ -44,6 +44,17 @@ metadata:
   unit: currency-USD
   period: month
   label: Federal maximum Medicaid LTSS monthly maintenance needs allowance
+  calculated:
+    function: policyengine_us.parameter_calculations.medicare_and_medicaid:spousal_impoverishment_standard
+    inputs:
+      - gov.bls.cpi.cpi_u_nsa_september
+      - gov.bls.cpi.cpi_u
+      - gov.hhs.medicaid.eligibility.long_term_care.financial.federal.indexing.base_year
+      - gov.hhs.medicaid.eligibility.long_term_care.financial.federal.indexing.reference_month
+      - gov.hhs.medicaid.eligibility.long_term_care.financial.federal.indexing.percentage_rounding_interval
+      - gov.hhs.medicaid.eligibility.long_term_care.financial.federal.mmmna.maximum_base
+    arguments:
+      base: gov.hhs.medicaid.eligibility.long_term_care.financial.federal.mmmna.maximum_base
   reference:
     - title: "42 USC § 1396r-5(d)(3)(C), (f)(2)(A) (1989)"
       href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm

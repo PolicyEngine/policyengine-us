@@ -30,9 +30,6 @@ from policyengine_core.parameters.operations.get_parameter import get_parameter
 from policyengine_core.reforms import Reform
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
-from policyengine_us.parameters.uprating_extensions import (
-    CURRENT_LAW_PAYROLL_CAP_COPIES,
-)
 from policyengine_us.reforms.ssa import (
     TRUSTEES_2026_ADJUSTED_CPI as ACPI,
     TRUSTEES_2026_AVERAGE_WAGE_INDEX as AWI,
@@ -47,16 +44,14 @@ from policyengine_us.reforms.ssa import (
 from policyengine_us.reforms.ssa.trustees_2025 import (
     TRUSTEES_2025_SOI_INCOME_UPRATING_PARAMETERS,
 )
-from policyengine_us.reforms.ssa.trustees_2026 import (
-    _rederive_reader,
-    apply_trustees_2026_path_readers,
-    trustees_2026_path_readers,
-)
 from policyengine_us.reforms.ssa.trustees_core_thresholds import (
     TRUSTEES_CORE_THRESHOLD_ASSUMPTION,
     _iter_updatable_parameters,
 )
 from policyengine_us.system import system
+from policyengine_us.tools.current_law_payroll_cap import (
+    CURRENT_LAW_PAYROLL_CAP_COPIES,
+)
 from policyengine_us.tools.social_security_benefit_levers import cola_events
 
 NAWI = "gov.ssa.nawi"
@@ -566,29 +561,6 @@ def test_a_short_end_year_keeps_the_cbo_income_totals(end_year):
             )
 
 
-def test_the_tree_has_the_expected_readers():
-    """A new reader of either path needs a look before it joins the reach."""
-
-    def reads(parameter, path):
-        uprating = parameter.metadata.get("uprating")
-        if isinstance(uprating, dict):
-            uprating = uprating.get("parameter")
-        return uprating == path
-
-    parameters = [
-        parameter
-        for parameter in system.parameters.get_descendants()
-        if isinstance(parameter, Parameter)
-    ]
-    for path, readers in ((UPRATING, UPRATING_READERS), (NAWI, NAWI_READERS)):
-        found = {p.name for p in parameters if reads(p, path)} - {CAP}
-        assert found == set(readers)
-    assert {
-        path: sorted(p.name for p in found)
-        for path, found in trustees_2026_path_readers(system.parameters).items()
-    } == {NAWI: sorted(NAWI_READERS), UPRATING: sorted(UPRATING_READERS)}
-
-
 @lru_cache(maxsize=None)
 def _stated(path):
     """A reader's last value in its YAML file, its date and its uprating."""
@@ -861,71 +833,6 @@ def test_paths_hold_their_end_year_value():
             assert _value(tree, path, year) == pytest.approx(tr_path(year), rel=1e-12)
         for year in (2061, 2100, 2150):
             assert _value(tree, path, year) == _value(tree, path, 2060)
-
-
-def _tree_with_reader(values, **uprating):
-    return _small_tree(
-        gov={
-            "ssa": {
-                "nawi": {"values": _series(NAWI, 2034)},
-                "uprating": {"values": _series(UPRATING, 2036)},
-                "reader": {
-                    "values": values,
-                    "metadata": {"uprating": {"parameter": UPRATING, **uprating}},
-                },
-            }
-        }
-    )
-
-
-@pytest.mark.parametrize(
-    "values, uprating, message",
-    [
-        ({"2028-01-01": 100}, {}, "states a value"),
-        (
-            {"2026-01-01": 100},
-            {
-                "at_defined_interval": {
-                    "start": "0000-10-01",
-                    "end": "0001-10-01",
-                    "enactment": "0002-01-01",
-                }
-            },
-            "cadence",
-        ),
-        (
-            {"2026-01-01": 100},
-            {"base": {"period": 2026, "value": 100, "floor": True}},
-            "statutory base",
-        ),
-    ],
-)
-def test_a_reader_outside_the_rule_stops_the_assumption(values, uprating, message):
-    tree = _tree_with_reader(values, **uprating)
-    with pytest.raises(ValueError, match=message):
-        apply_trustees_2026_path_readers(tree)
-
-
-@pytest.mark.parametrize("path", [NAWI, UPRATING])
-def test_rederive_reader_refuses_a_base_mode_reader(path):
-    """Base mode projects from a statutory base, not from the last stated
-    value, so re-deriving it as core's chained uprating would be wrong."""
-    tree = _tree_with_reader(
-        {"2026-01-01": 100}, base={"period": 2026, "value": 100, "floor": True}
-    )
-    reader = tree.gov.ssa.reader
-    reader.metadata["uprating"]["parameter"] = path
-    before = [(value.instant_str, value.value) for value in reader.values_list]
-    with pytest.raises(ValueError, match="from a statutory base year"):
-        _rederive_reader(
-            reader,
-            get_parameter(tree, path),
-            last_unchanged_year=2027,
-            end_year=2100,
-        )
-    assert [(value.instant_str, value.value) for value in reader.values_list] == (
-        before
-    )
 
 
 YEARS = st.integers(1990, 2150)

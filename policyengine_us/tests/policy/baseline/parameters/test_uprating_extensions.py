@@ -27,14 +27,10 @@ from policyengine_us.tools.default_uprating import (
 from policyengine_us.tools.per_capita_uprating import per_capita_path
 from policyengine_us.parameters.uprating_extensions import (
     LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS,
-    adjust_part_d_lis_resource_limit_for_inflation,
     get_average_for_12_months_ending_august,
     get_irs_cola,
     get_irs_cola_denominator,
     get_irs_cpi,
-    get_september_cpi_u_values,
-    round_social_security_amount,
-    round_social_security_payroll_cap,
     set_irs_c_cpi_u_index,
 )
 
@@ -453,6 +449,21 @@ def test_data_year_amounts_are_unuprated_inputs():
         variable = system.variables[name]
         assert variable.is_input_variable(), name
         assert variable.uprating is None, name
+
+
+def round_social_security_amount(amount: float, increment: int) -> float:
+    """Round as SSA rounds an automatic determination: to the nearest
+    ``increment``, with halves rounding up."""
+    quotient = amount / increment
+    floored = math.floor(quotient)
+    if quotient - floored < 0.5:
+        return floored * increment
+    return (floored + 1) * increment
+
+
+def round_social_security_payroll_cap(amount: float) -> float:
+    """42 U.S.C. 430(b): the contribution and benefit base, to $300."""
+    return round_social_security_amount(amount, 300)
 
 
 def test_ssa_nawi_and_payroll_cap_extend_to_2100():
@@ -1673,19 +1684,14 @@ def test_educator_expense_cap_base_mode_rounds_the_base_increase_to_nearest_50()
 def test_msp_asset_limits_follow_september_cpi(kind, published):
     asset = PARAMETERS.gov.hhs.medicare.savings_programs.eligibility.asset
     limit = getattr(asset, kind)
-    cpi = PARAMETERS.gov.bls.cpi
-    previous = limit("2026-01-01")
+    # The value for each year is the CPI-U of the September before it.
+    september = PARAMETERS.gov.bls.cpi.cpi_u_nsa_september_spliced
     # 336.940 / 324.800 gives $10,321.90 and $15,467.29 before rounding.
     # Rounding the growth rate to 3.7% would give the couple only $15,460.
-    assert (
-        adjust_part_d_lis_resource_limit_for_inflation(
-            previous, *get_september_cpi_u_values(cpi, 2027)
-        )
-        == published
-    )
     assert limit("2027-01-01") == published
-    for year in range(2028, 2101):
-        prior, current = get_september_cpi_u_values(cpi, year)
+    for year in range(2027, 2101):
+        prior = september(f"{year - 1}-01-01")
+        current = september(f"{year}-01-01")
         previous = limit(f"{year - 1}-01-01")
         value = limit(f"{year}-01-01")
         assert value >= previous, year

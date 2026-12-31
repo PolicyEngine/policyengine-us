@@ -3,6 +3,14 @@ metadata:
   unit: currency-USD
   period: year
   label: Medicaid acute wraparound per community non-LTSS Medicare dual enrollee
+  calculated:
+    function: policyengine_us.parameter_calculations.medicare_and_medicaid:medicaid_per_enrollee
+    inputs:
+      - calibration.gov.hhs.cms.medicaid_spending_per_enrollee
+      - calibration.gov.hhs.cms.nhe_per_capita
+    arguments:
+      first_year: 2013
+      last_year: 2100
   reference:
   # Derived directly from MedPAC and MACPAC Data Book: Beneficiaries Dually
   # Eligible for Medicare and Medicaid (December 2025), Exhibit 18 (FFS
@@ -20,8 +28,8 @@ metadata:
   # Enrollment-weighted CY 2022 national non-LTSS acute wraparound across both
   # full-benefit cohorts: ($8.162B + $10.665B) / (1.140M + 3.082M) =
   # $18.827B / 4.222M = $4,459.2610..., rounded to $4,459.26.
-  # Projected backward (2013-2021) and forward (2023-2100) in
-  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth
+  # Projected backward (2013-2021) and forward (2023-2100) by medicaid_per_enrollee
+  # via unwinding-bridged CMS NHE medical-cost growth
   # (yielding $4,749.51 in FY 2023, which added to $1,839 Medicare premiums
   # gives $6,588.51 total FY 2023 national non-LTSS Medicare dual wraparound).
   # Design scope: by design (matching the non-LTSS Medicare-dual wraparound

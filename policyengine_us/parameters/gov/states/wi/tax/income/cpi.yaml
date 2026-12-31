@@ -1,0 +1,21 @@
+description: Wisconsin increases its standard deduction and income tax bracket amounts by the change in this Consumer Price Index since their base years, under Wis. Stat. 71.05(22)(dt) and 71.06(2e).
+values:
+  # Calculated (wisconsin_cpi): for each tax year, the not seasonally
+  # adjusted CPI-U for August of the year before. An August after the last
+  # observation is a forecast, interpolated toward CBO's projections.
+  2000-01-01: null
+metadata:
+  unit: /1
+  label: Wisconsin income tax cost-of-living index
+  economy: false
+  calculated:
+    function: policyengine_us.parameter_calculations.indexes:wisconsin_cpi
+    inputs:
+      - gov.bls.cpi.cpi_u_nsa
+    arguments:
+      first_year: 2000
+  reference:
+    - title: Wis. Stat. § 71.05(22)(dt)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/22/dt
+    - title: Wis. Stat. § 71.06(2e)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/06/2e

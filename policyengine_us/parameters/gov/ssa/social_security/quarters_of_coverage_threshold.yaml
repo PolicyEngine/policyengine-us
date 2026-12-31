@@ -54,6 +54,20 @@ metadata:
   unit: currency-USD
   period: year
   label: Quarter of coverage threshold
+  uprating:
+    index:
+      parameter: gov.ssa.nawi
+      read:
+        years_before: 2
+    grow_from:
+      base:
+        period: 1978
+        value: 250
+    rounding:
+      type: nearest
+      interval: 10
+    limits:
+      minimum: previous_value
   reference:
     - title: 42 U.S.C. § 413(d)(2)
       href: https://uscode.house.gov/us/usc/t42/s413/#d-2

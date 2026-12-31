@@ -5,8 +5,8 @@ metadata:
     - filing_status
   period: year
   unit: currency-USD
-  # Wisconsin indexes from statutory bases using prior-August NSA CPI-U.
-  uprating: null
+  # Wisconsin indexes from statutory bases using prior-August NSA CPI-U
+  # (gov.states.wi.tax.income.cpi); each status states its base.
   propagate_metadata_to_children: true
   reference:
     - title: Wisconsin Statutes 71.01(5m) - Head of household includes qualifying surviving spouses
@@ -41,9 +41,20 @@ SINGLE:
     2025-01-01: 13_560
     2026-01-01: 13_960
   metadata:
-    wisconsin_indexing:
-      base: 7_200
-      base_year: 1999
+    uprating:
+      index:
+        parameter: gov.states.wi.tax.income.cpi
+        read:
+          years_before: 0
+      grow_from:
+        base:
+          period: 2000
+          value: 7_200
+      rounding:
+        type: nearest
+        interval: 10
+      limits:
+        minimum: previous_value
 JOINT:
   values:
     2021-01-01: 20_730
@@ -53,9 +64,20 @@ JOINT:
     2025-01-01: 25_110
     2026-01-01: 25_840
   metadata:
-    wisconsin_indexing:
-      base: 19_010
-      base_year: 2015
+    uprating:
+      index:
+        parameter: gov.states.wi.tax.income.cpi
+        read:
+          years_before: 0
+      grow_from:
+        base:
+          period: 2016
+          value: 19_010
+      rounding:
+        type: nearest
+        interval: 10
+      limits:
+        minimum: previous_value
 SURVIVING_SPOUSE:
   # Wis. Stat. 71.01(5m) includes qualifying surviving spouses in head of household.
   # Keep these values and the indexing base equal to HEAD_OF_HOUSEHOLD. The formula
@@ -68,9 +90,20 @@ SURVIVING_SPOUSE:
     2025-01-01: 17_520
     2026-01-01: 18_030
   metadata:
-    wisconsin_indexing:
-      base: 9_300
-      base_year: 1999
+    uprating:
+      index:
+        parameter: gov.states.wi.tax.income.cpi
+        read:
+          years_before: 0
+      grow_from:
+        base:
+          period: 2000
+          value: 9_300
+      rounding:
+        type: nearest
+        interval: 10
+      limits:
+        minimum: previous_value
 SEPARATE:
   values:
     2021-01-01: 9_850
@@ -80,9 +113,20 @@ SEPARATE:
     2025-01-01: 11_930
     2026-01-01: 12_280
   metadata:
-    wisconsin_indexing:
-      base: 9_030
-      base_year: 2015
+    uprating:
+      index:
+        parameter: gov.states.wi.tax.income.cpi
+        read:
+          years_before: 0
+      grow_from:
+        base:
+          period: 2016
+          value: 9_030
+      rounding:
+        type: nearest
+        interval: 10
+      limits:
+        minimum: previous_value
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 14_470
@@ -92,6 +136,17 @@ HEAD_OF_HOUSEHOLD:
     2025-01-01: 17_520
     2026-01-01: 18_030
   metadata:
-    wisconsin_indexing:
-      base: 9_300
-      base_year: 1999
+    uprating:
+      index:
+        parameter: gov.states.wi.tax.income.cpi
+        read:
+          years_before: 0
+      grow_from:
+        base:
+          period: 2000
+          value: 9_300
+      rounding:
+        type: nearest
+        interval: 10
+      limits:
+        minimum: previous_value

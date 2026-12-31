@@ -56,6 +56,20 @@ values:
   2027-01-01: 2_950
 metadata:
   label: Blind Substantial Gainful Activity limit
+  uprating:
+    index:
+      parameter: gov.ssa.nawi
+      read:
+        years_before: 2
+    grow_from:
+      base:
+        period: 1994
+        value: 930
+    rounding:
+      type: nearest
+      interval: 10
+    limits:
+      minimum: previous_value
   unit: currency-USD
   period: monthly
   reference:

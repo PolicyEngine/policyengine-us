@@ -76,22 +76,20 @@ Security, more interest and more assets):
 
 from importlib.metadata import version
 from itertools import permutations
-from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import pytest
 from policyengine_core.data import Dataset
 from policyengine_core.errors import SituationParsingError
-from policyengine_core.parameters import ParameterNode
 
 from policyengine_us import Microsimulation, Simulation
-from policyengine_us.parameters.uprating_extensions import (
-    adjust_part_d_lis_resource_limit_for_inflation,
-    extend_part_d_lis_resource_limits,
-    get_september_cpi_u_values,
-)
 from policyengine_us.system import system
+from policyengine_us.tests.core._parameter_trees import (
+    grown,
+    metadata_in_file,
+    tree_from_data,
+)
 
 P = system.parameters
 LIS = P.gov.hhs.medicare.part_d.low_income_subsidy
@@ -238,43 +236,6 @@ def test_typed_septembers_match_the_parameter():
         ), year
 
 
-def test_september_values_skip_non_september_instants():
-    # A non-September instant (such as a backdated first value) is no BLS
-    # September, so 2017, which needs Septembers 2015 and 2016, reads both
-    # from the model's series.
-    cpi = ParameterNode(
-        data={
-            "cpi_u_nsa_september": {
-                "values": {"2015-01-01": 237.945, "2016-09-01": 241.428}
-            },
-            "cpi_u": {"values": {"2015-09-01": 200.0, "2016-09-01": 210.0}},
-        }
-    )
-    assert get_september_cpi_u_values(cpi, 2017) == (200.0, 210.0)
-
-
-def test_september_values_fall_back_to_the_model_septembers():
-    # September 2025 is not published, so both Septembers come from the
-    # model's monthly series, September each year rather than a neighbouring
-    # month or the published 2024 value.
-    cpi = ParameterNode(
-        data={
-            "cpi_u_nsa_september": {"values": {"2024-09-01": 300.0}},
-            "cpi_u": {
-                "values": {
-                    "2024-08-01": 199.0,
-                    "2024-09-01": 200.0,
-                    "2024-10-01": 201.0,
-                    "2025-08-01": 205.0,
-                    "2025-09-01": 210.0,
-                    "2025-10-01": 220.0,
-                }
-            },
-        }
-    )
-    assert get_september_cpi_u_values(cpi, 2026) == (200.0, 210.0)
-
-
 @pytest.mark.parametrize("kind", KINDS)
 def test_resource_limits_follow_the_cpi_rule(kind):
     limit = _limit(kind)
@@ -289,8 +250,11 @@ def test_resource_limits_follow_the_cpi_rule(kind):
 @pytest.mark.parametrize("kind", KINDS)
 def test_projected_resource_limits_follow_the_projected_cpi(kind):
     limit = _limit(kind)
+    # The value at each January is the CPI-U of the September before it.
+    september = P.gov.bls.cpi.cpi_u_nsa_september_spliced
     for year in range(LAST_SEPTEMBER + 2, 2101):
-        prior, current = get_september_cpi_u_values(P.gov.bls.cpi, year)
+        prior = september(f"{year - 1}-01-01")
+        current = september(f"{year}-01-01")
         expected = _round_to_10(limit(f"{year - 1}-01-01") * max(current / prior, 1))
         assert limit(f"{year}-01-01") == expected, year
     # The projection is not flat over the Trustees' window.
@@ -304,12 +268,7 @@ def test_published_2026_limits_need_the_unrounded_ratio():
     # the same rule; the model's couple limit builds on the formula's 2025
     # amount, $20 above CMS's (see the couple limit's parameter file).
     for kind in KINDS:
-        assert (
-            adjust_part_d_lis_resource_limit_for_inflation(
-                CMS_2025[kind], 315.301, 324.800
-            )
-            == CMS_2026[kind]
-        )
+        assert _grown_limit(CMS_2025[kind], 315.301, 324.800) == CMS_2026[kind]
     assert _limit("individual")("2026-01-01") == CMS_2026["individual"]
     assert _limit("couple")("2026-01-01") == CMS_2026["couple"] + 20
 
@@ -334,87 +293,7 @@ def test_published_2026_limits_need_the_unrounded_ratio():
     ],
 )
 def test_adjustment_rounds_to_the_nearest_10(prior_limit, prior, current, expected):
-    assert (
-        adjust_part_d_lis_resource_limit_for_inflation(prior_limit, prior, current)
-        == expected
-    )
-
-
-def _synthetic_tree(nsa_septembers, model_septembers):
-    def values(data):
-        return {"values": data}
-
-    return ParameterNode(
-        data={
-            "gov": {
-                "hhs": {
-                    "medicare": {
-                        "part_d": {
-                            "low_income_subsidy": {
-                                "eligibility": {
-                                    "resources": {
-                                        "limit": {
-                                            "individual": values(
-                                                {"2025-01-01": 16_100}
-                                            ),
-                                            "couple": values(
-                                                {
-                                                    "2025-01-01": 32_150,
-                                                    "2026-01-01": 33_120,
-                                                }
-                                            ),
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "bls": {
-                    "cpi": {
-                        "cpi_u_nsa_september": values(nsa_septembers),
-                        "cpi_u": values(model_septembers),
-                    }
-                },
-            }
-        }
-    )
-
-
-def test_extension_on_a_synthetic_tree():
-    nsa = {"2024-09-01": 315.301, "2025-09-01": 324.8, "2026-09-01": 336.94}
-    nsa["2027-09-01"] = 330.0  # a fall
-    nsa["2028-09-01"] = 340.0
-    # The model's series (CBO annual averages for projected months) differs
-    # from the published one, so a year that reads it shows which series it
-    # used.
-    model = {date: 0.99 * value for date, value in nsa.items()}
-    model["2029-09-01"] = 0.99 * 350.0
-    parameters = _synthetic_tree(nsa, model)
-    extend_part_d_lis_resource_limits(parameters, end_year=2031)
-    limits = parameters.gov.hhs.medicare.part_d.low_income_subsidy.eligibility
-    limits = limits.resources.limit
-    individual = {y: limits.individual(f"{y}-01-01") for y in range(2025, 2036)}
-    couple = {y: limits.couple(f"{y}-01-01") for y in range(2025, 2036)}
-    # 2026: published Septembers 2024 and 2025; the YAML's 2026 couple stands.
-    assert individual[2026] == 16_590
-    assert couple[2026] == 33_120
-    # 2027: published 2025 and 2026.
-    assert individual[2027] == _round_to_10(16_590 * 336.94 / 324.8)
-    assert couple[2027] == _round_to_10(33_120 * 336.94 / 324.8)
-    # 2028: the published index fell, so the limits stay.
-    assert individual[2028] == individual[2027]
-    assert couple[2028] == couple[2027]
-    # 2029: published 2027 and 2028.
-    assert individual[2029] == _round_to_10(individual[2028] * 340.0 / 330.0)
-    # 2030: September 2029 is not published, so both Septembers come from
-    # the model's series (0.99 x 350 / (0.99 x 340), not 0.99 x 350 / 340).
-    assert individual[2030] == _round_to_10(individual[2029] * 350.0 / 340.0)
-    # 2031: the model's series holds flat after its last month.
-    assert individual[2031] == individual[2030]
-    # After the end year the last value holds.
-    assert individual[2035] == individual[2031]
-    assert couple[2035] == couple[2031]
+    assert _grown_limit(prior_limit, prior, current) == expected
 
 
 def test_amount_positive_and_below_spending():
@@ -1186,3 +1065,176 @@ def test_zero_months_clear_a_yearly_msp_total(msp_carryover_simulation):
     for month in range(1, 13):
         simulation.set_input("msp", f"2025-{month:02d}", [0])
     assert _second_half_and_current_year(simulation) == (False, False)
+
+
+LIMIT_FILES = "gov/hhs/medicare/part_d/low_income_subsidy/eligibility/resources/limit"
+SEPTEMBER_INDEX_FILE = "gov/bls/cpi/cpi_u_nsa_september_spliced.yaml"
+
+
+def _lis_tree(individual, couple, cpi):
+    """The two limits, with the metadata their files state, on a tree whose
+    ``gov.bls.cpi`` holds ``cpi``."""
+    return tree_from_data(
+        {
+            "gov": {
+                "hhs": {
+                    "medicare": {
+                        "part_d": {
+                            "low_income_subsidy": {
+                                "eligibility": {
+                                    "resources": {
+                                        "limit": {
+                                            kind: {
+                                                "values": values,
+                                                "metadata": metadata_in_file(
+                                                    f"{LIMIT_FILES}/{kind}.yaml"
+                                                ),
+                                            }
+                                            for kind, values in (
+                                                ("individual", individual),
+                                                ("couple", couple),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "bls": {"cpi": cpi},
+            }
+        }
+    )
+
+
+def _grown_limit(prior_limit, prior_september, current_september):
+    """A limit of ``prior_limit`` in 2025, grown into 2026 by the rule its
+    file states, when September CPI-U goes from ``prior_september`` to
+    ``current_september``."""
+    tree = _lis_tree(
+        individual={"2025-01-01": prior_limit},
+        couple={"2025-01-01": prior_limit},
+        cpi={
+            "cpi_u_nsa_september_spliced": {
+                "values": {
+                    "2025-01-01": prior_september,
+                    "2026-01-01": current_september,
+                }
+            }
+        },
+    )
+    limits = grown(tree).gov.hhs.medicare.part_d.low_income_subsidy
+    return limits.eligibility.resources.limit.individual("2026-01-01")
+
+
+def _september_index(published, model):
+    """The September CPI-U index, calculated from ``published`` Septembers
+    and the model's CPI-U series ``model``."""
+    tree = tree_from_data(
+        {
+            "gov": {
+                "bls": {
+                    "cpi": {
+                        "cpi_u_nsa_september": {"values": published},
+                        "cpi_u": {"values": model},
+                        "cpi_u_nsa_september_spliced": {
+                            "values": {"1989-01-01": None},
+                            "metadata": metadata_in_file(SEPTEMBER_INDEX_FILE),
+                        },
+                    }
+                }
+            }
+        }
+    )
+    return grown(tree).gov.bls.cpi.cpi_u_nsa_september_spliced
+
+
+def test_september_index_skips_non_september_instants():
+    # A non-September instant (such as a backdated first value) is no BLS
+    # September, so 2016, which reads September 2015, takes the model's
+    # change from September 2015 to the published September 2016.
+    index = _september_index(
+        published={
+            "2014-09-01": 230.0,
+            "2015-01-01": 237.945,
+            "2016-09-01": 241.428,
+        },
+        # The 2017 projection makes the model series, and so the index, run
+        # to 2017.
+        model={
+            "2014-09-01": 190.0,
+            "2015-09-01": 200.0,
+            "2016-09-01": 210.0,
+            "2017-02-01": 215.0,
+        },
+    )
+    assert index("2015-01-01") == 230.0
+    assert index("2016-01-01") == pytest.approx(241.428 * 200 / 210, rel=1e-12)
+    assert index("2017-01-01") == 241.428
+
+
+def test_september_index_grows_from_the_last_published_september():
+    # September 2025 is not published, so the index grows the published
+    # September 2024 by the model's change between the two Septembers, not
+    # a neighbouring month's.
+    index = _september_index(
+        published={"2023-09-01": 290.0, "2024-09-01": 300.0},
+        model={
+            "2024-08-01": 199.0,
+            "2024-09-01": 200.0,
+            "2024-10-01": 201.0,
+            "2025-08-01": 205.0,
+            "2025-09-01": 210.0,
+            "2025-10-01": 220.0,
+            "2026-02-01": 220.0,
+        },
+    )
+    assert index("2025-01-01") == 300.0
+    assert index("2026-01-01") == pytest.approx(300.0 * 210 / 200, rel=1e-12)
+
+
+def test_limits_grow_on_a_synthetic_tree():
+    published = {"2024-09-01": 315.301, "2025-09-01": 324.8, "2026-09-01": 336.94}
+    published["2027-09-01"] = 330.0  # a fall
+    published["2028-09-01"] = 340.0
+    # The model's series (CBO annual averages for projected months) differs
+    # from the published one, so a year that reads it shows which series it
+    # used.
+    model = {date: 0.99 * value for date, value in published.items()}
+    model["2029-09-01"] = 0.99 * 350.0
+    model["2031-02-01"] = 0.99 * 350.0
+    tree = _lis_tree(
+        individual={"2025-01-01": 16_100},
+        couple={"2025-01-01": 32_150, "2026-01-01": 33_120},
+        cpi={
+            "cpi_u_nsa_september": {"values": published},
+            "cpi_u": {"values": model},
+            "cpi_u_nsa_september_spliced": {
+                "values": {"1989-01-01": None},
+                "metadata": metadata_in_file(SEPTEMBER_INDEX_FILE),
+            },
+        },
+    )
+    limits = grown(tree).gov.hhs.medicare.part_d.low_income_subsidy
+    limits = limits.eligibility.resources.limit
+    individual = {y: limits.individual(f"{y}-01-01") for y in range(2025, 2036)}
+    couple = {y: limits.couple(f"{y}-01-01") for y in range(2025, 2036)}
+    # 2026: published Septembers 2024 and 2025; the YAML's 2026 couple stands.
+    assert individual[2026] == 16_590
+    assert couple[2026] == 33_120
+    # 2027: published 2025 and 2026.
+    assert individual[2027] == _round_to_10(16_590 * 336.94 / 324.8)
+    assert couple[2027] == _round_to_10(33_120 * 336.94 / 324.8)
+    # 2028: the published index fell, so the limits stay.
+    assert individual[2028] == individual[2027]
+    assert couple[2028] == couple[2027]
+    # 2029: published 2027 and 2028.
+    assert individual[2029] == _round_to_10(individual[2028] * 340.0 / 330.0)
+    # 2030: September 2029 is not published, so the growth is the model's
+    # (0.99 x 350 / (0.99 x 340)).
+    assert individual[2030] == _round_to_10(individual[2029] * 350.0 / 340.0)
+    # 2031: the model's series holds flat after its last September.
+    assert individual[2031] == individual[2030]
+    # After the index's last year the last value holds.
+    assert individual[2035] == individual[2031]
+    assert couple[2035] == couple[2031]

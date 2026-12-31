@@ -4,12 +4,40 @@ from decimal import Decimal, ROUND_HALF_UP
 
 import pytest
 
-from policyengine_core.parameters import ParameterNode
-from policyengine_us.parameters.uprating_extensions import (
-    extend_medicaid_spousal_impoverishment_standards,
-    get_cms_spousal_impoverishment_multiplier,
+from policyengine_core.parameters.operations.get_parameter import get_parameter
+
+from policyengine_us.parameter_calculations.medicare_and_medicaid import (
+    CPI_U,
+    CPI_U_NSA_SEPTEMBER,
+    SPOUSAL_BASE_YEAR,
+    SPOUSAL_REFERENCE_MONTH,
+    SPOUSAL_ROUNDING_INTERVAL,
+    spousal_impoverishment_multiplier,
 )
 from policyengine_us.system import system
+from policyengine_us.tests.core._parameter_trees import (
+    grown,
+    metadata_in_file,
+    tree_from_data,
+)
+
+FEDERAL_FILES = "gov/hhs/medicaid/eligibility/long_term_care/financial/federal"
+
+
+def get_cms_spousal_impoverishment_multiplier(parameters, year):
+    """The cumulative CPI-U multiplier for ``year``, read from the tree
+    ``parameters``."""
+    paths = (
+        CPI_U_NSA_SEPTEMBER,
+        CPI_U,
+        SPOUSAL_BASE_YEAR,
+        SPOUSAL_REFERENCE_MONTH,
+        SPOUSAL_ROUNDING_INTERVAL,
+    )
+    return spousal_impoverishment_multiplier(
+        {path: get_parameter(parameters, path) for path in paths}, year
+    )
+
 
 FEDERAL = (
     system.parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
@@ -86,12 +114,32 @@ def test_unpublished_standards_use_january_cpi_u_projections():
     assert FEDERAL.csra.minimum("2027-01-01") > FEDERAL.csra.minimum("2026-01-01")
 
 
-def _parameters(published_maximum=False, minimum_base=12_000, rounding_interval=0.1):
+def _standard(name, values):
+    """A standard's values, with the metadata its file states."""
+    return {
+        "values": values,
+        "metadata": metadata_in_file(f"{FEDERAL_FILES}/{name}.yaml"),
+    }
+
+
+def _parameters(
+    published_maximum=False,
+    minimum_base=12_000,
+    rounding_interval=0.1,
+    published_2020=False,
+):
+    """A small tree of the federal standards and their inputs, not grown."""
+    minimum = {"2026-01-01": 32_532}
     maximum = {"2026-01-01": 162_660}
+    mmmna_maximum = {"2026-01-01": 4_066.5}
     if published_maximum:
         maximum["2027-01-01"] = 200_000
-    return ParameterNode(
-        data={
+    if published_2020:
+        minimum["2020-01-01"] = 25_728
+        maximum["2020-01-01"] = 128_640
+        mmmna_maximum["2020-01-01"] = 3_216
+    return tree_from_data(
+        {
             "gov": {
                 "hhs": {
                     "medicaid": {
@@ -113,10 +161,12 @@ def _parameters(published_maximum=False, minimum_base=12_000, rounding_interval=
                                             },
                                         },
                                         "csra": {
-                                            "minimum": {
-                                                "values": {"2026-01-01": 32_532}
-                                            },
-                                            "maximum": {"values": maximum},
+                                            "minimum": _standard(
+                                                "csra/minimum", minimum
+                                            ),
+                                            "maximum": _standard(
+                                                "csra/maximum", maximum
+                                            ),
                                             "minimum_base": {
                                                 "values": {"1989-01-01": minimum_base}
                                             },
@@ -125,9 +175,9 @@ def _parameters(published_maximum=False, minimum_base=12_000, rounding_interval=
                                             },
                                         },
                                         "mmmna": {
-                                            "maximum": {
-                                                "values": {"2026-01-01": 4_066.5}
-                                            },
+                                            "maximum": _standard(
+                                                "mmmna/maximum", mmmna_maximum
+                                            ),
                                             "maximum_base": {
                                                 "values": {"1989-01-01": 1_500}
                                             },
@@ -151,6 +201,7 @@ def _parameters(published_maximum=False, minimum_base=12_000, rounding_interval=
                                 "2025-09-01": 300,
                                 "2026-09-01": 312,
                                 "2027-09-01": 324.48,
+                                "2028-02-01": 330.0,
                             }
                         },
                     }
@@ -166,8 +217,8 @@ def test_projection_normalizes_to_the_last_published_nsa_level():
     # 182.0% gives multiplier 2.820.
     assert get_cms_spousal_impoverishment_multiplier(parameters, 2027) == 2.820
     assert get_cms_spousal_impoverishment_multiplier(parameters, 2026) == 2.711
-    extend_medicaid_spousal_impoverishment_standards(parameters, end_year=2030)
-    federal = parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
+    federal = grown(parameters).gov.hhs.medicaid.eligibility
+    federal = federal.long_term_care.financial.federal
     assert federal.csra.minimum("2027-01-01") == 33_840
     assert federal.csra.maximum("2027-01-01") == 169_200
     assert federal.mmmna.maximum("2027-01-01") == 4_230
@@ -178,18 +229,15 @@ def test_projection_normalizes_to_the_last_published_nsa_level():
     assert get_cms_spousal_impoverishment_multiplier(
         direct_params, 2027
     ) == pytest.approx(324.8 * (312 / 300) / 119.8)
-    extend_medicaid_spousal_impoverishment_standards(direct_params, end_year=2027)
-    direct_fed = (
-        direct_params.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
-    )
+    direct_fed = grown(direct_params).gov.hhs.medicaid.eligibility
+    direct_fed = direct_fed.long_term_care.financial.federal
     assert direct_fed.csra.maximum("2027-01-01") == pytest.approx(169_177.96)
 
 
 @pytest.mark.parametrize("published_maximum", [False, True])
 def test_each_standard_respects_its_own_published_coverage(published_maximum):
-    parameters = _parameters(published_maximum)
-    extend_medicaid_spousal_impoverishment_standards(parameters, end_year=2030)
-    federal = parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
+    federal = grown(_parameters(published_maximum)).gov.hhs.medicaid.eligibility
+    federal = federal.long_term_care.financial.federal
     expected_maximum = 200_000 if published_maximum else 169_200
     assert federal.csra.maximum("2027-01-01") == expected_maximum
     assert federal.csra.minimum("2027-01-01") == 33_840
@@ -198,23 +246,19 @@ def test_each_standard_respects_its_own_published_coverage(published_maximum):
 
 
 def test_historical_published_standards_are_preserved():
-    parameters = _parameters()
-    federal = parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
+    federal = grown(_parameters(published_2020=True)).gov.hhs.medicaid.eligibility
+    federal = federal.long_term_care.financial.federal
     published = (
         (federal.csra.minimum, 25_728),
         (federal.csra.maximum, 128_640),
         (federal.mmmna.maximum, 3_216),
     )
     for parameter, value in published:
-        parameter.update(period="year:2020-01-01:1", value=value)
-    extend_medicaid_spousal_impoverishment_standards(parameters, end_year=2030)
-    for parameter, value in published:
         assert parameter("2020-01-01") == value
 
 
 def test_projection_reads_reformed_statutory_bases():
-    parameters = _parameters(minimum_base=13_000)
-    extend_medicaid_spousal_impoverishment_standards(parameters, end_year=2027)
-    federal = parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
+    federal = grown(_parameters(minimum_base=13_000)).gov.hhs.medicaid.eligibility
+    federal = federal.long_term_care.financial.federal
     assert federal.csra.minimum("2027-01-01") == 36_660
     assert federal.csra.maximum("2027-01-01") == 169_200

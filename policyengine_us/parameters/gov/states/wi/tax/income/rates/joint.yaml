@@ -43,10 +43,20 @@ brackets:
         2025-01-01: 19_580
         2026-01-01: 20_150
       metadata:
-        uprating: null
-        wisconsin_indexing:
-          base: 19_580
-          base_year: 2024
+        uprating:
+          index:
+            parameter: gov.states.wi.tax.income.cpi
+            read:
+              years_before: 0
+          grow_from:
+            base:
+              period: 2025
+              value: 19_580
+          rounding:
+            type: nearest
+            interval: 10
+          limits:
+            minimum: previous_value
     rate:
       2021-01-01: 0.0465
       2023-01-01: 0.044
@@ -59,10 +69,20 @@ brackets:
         2025-01-01: 67_300
         2026-01-01: 69_260
       metadata:
-        uprating: null
-        wisconsin_indexing:
-          base: 67_300
-          base_year: 2024
+        uprating:
+          index:
+            parameter: gov.states.wi.tax.income.cpi
+            read:
+              years_before: 0
+          grow_from:
+            base:
+              period: 2025
+              value: 67_300
+          rounding:
+            type: nearest
+            interval: 10
+          limits:
+            minimum: previous_value
     rate:
       2021-01-01: 0.053
   - threshold:
@@ -74,9 +94,19 @@ brackets:
         2025-01-01: 431_060
         2026-01-01: 443_630
       metadata:
-        uprating: null
-        wisconsin_indexing:
-          base: 431_060
-          base_year: 2024
+        uprating:
+          index:
+            parameter: gov.states.wi.tax.income.cpi
+            read:
+              years_before: 0
+          grow_from:
+            base:
+              period: 2025
+              value: 431_060
+          rounding:
+            type: nearest
+            interval: 10
+          limits:
+            minimum: previous_value
     rate:
       2021-01-01: 0.0765

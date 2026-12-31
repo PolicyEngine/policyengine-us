@@ -20,12 +20,15 @@ brackets:
   # 3.7% applies to each dollar above $4,700.
   - threshold:
       values:
-        2026-01-01: 4_700
+        # Act 1 of 2026's amount for 2026, dated 2025: 26-51-201(d) adjusts
+        # it from 2026 on (arkansas_bracket_bound), starting from it.
+        2025-01-01: 4_700
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     rate:
       2026-01-01: 0.037

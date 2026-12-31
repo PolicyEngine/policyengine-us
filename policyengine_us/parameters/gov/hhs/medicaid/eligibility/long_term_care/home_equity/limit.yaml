@@ -4,16 +4,20 @@ values:
   2026-01-01: 1_130_000
   # CMS published 2027 standards on November 24, 2026 ($780,000 min / $1,172,000
   # max in cib11242026.pdf p. 3). Under statute-first conflict
-  # us:medicaid-ltss-home-equity-indexing-cms-vs-statute, 2027 is projected in
-  # parameters/uprating_extensions.py (extend_medicaid_home_equity_limits) from
-  # the statutory $750,000 base under 42 USC 1396p(f)(1)(C) ($1,170,000),
-  # matching RuleSpec (us/statutes/42/1396p/f.yaml).
+  # us:medicaid-ltss-home-equity-indexing-cms-vs-statute, 2027 takes the
+  # agricultural limit, projected from the statutory $750,000 base under 42
+  # USC 1396p(f)(1)(C) ($1,170,000), matching RuleSpec
+  # (us/statutes/42/1396p/f.yaml).
   2028-01-01: 1_000_000
 
 metadata:
   unit: currency-USD
   period: year
   label: Medicaid long-term care non-agricultural home equity limit
+  calculated:
+    function: policyengine_us.parameter_calculations.medicare_and_medicaid:home_equity_non_agricultural_limit
+    inputs:
+      - gov.hhs.medicaid.eligibility.long_term_care.home_equity.agricultural_limit
   reference:
     - title: Updated 2025 SSI and Spousal Impoverishment Standards, CMCS Informational Bulletin, May 28, 2025
       href: https://www.medicaid.gov/federal-policy-guidance/downloads/cib05282025.pdf#page=2

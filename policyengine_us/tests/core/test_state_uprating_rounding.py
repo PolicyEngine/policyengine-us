@@ -4,18 +4,15 @@ from decimal import ROUND_FLOOR, ROUND_HALF_DOWN, ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from math import floor, isinf
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
-from policyengine_core.parameters import Parameter, ParameterNode, load_parameter_file
-from policyengine_us.parameters.uprating_extensions import (
-    extend_vt_cpi_u_indexed_amounts,
-    extend_wi_cpi_u_indexed_amounts,
-    get_irs_cpi,
-    round_wi_amount,
+from policyengine_core.parameters import ParameterNode, load_parameter_file
+from policyengine_core.parameters.operations.uprate_parameters import (
+    uprate_parameters,
 )
 from policyengine_us.system import system as SYSTEM
+from policyengine_us.tests.core._parameter_trees import file_data
 
 
 PARAMETER_DIR = Path(__file__).parents[2] / "parameters"
@@ -43,62 +40,6 @@ def _wi_independent_indexed_amount(base, index, base_index, prior):
     unrounded = Decimal(str(base)) * Decimal(str(index)) / Decimal(str(base_index))
     rounded = int(unrounded.quantize(Decimal("1E1"), rounding=ROUND_HALF_UP))
     return max(prior, rounded)
-
-
-def _raw_state_indexing_parameters(*states, cpi=None):
-    """Use published source trees so the extensions actually generate new years."""
-    state_nodes = {
-        state: SimpleNamespace(
-            tax=SimpleNamespace(
-                income=ParameterNode(
-                    f"gov.states.{state}.tax.income",
-                    directory_path=str(
-                        PARAMETER_DIR / f"gov/states/{state}/tax/income"
-                    ),
-                )
-            )
-        )
-        for state in states
-    }
-    return SimpleNamespace(
-        gov=SimpleNamespace(
-            bls=SimpleNamespace(
-                cpi=SYSTEM.parameters.gov.bls.cpi.clone() if cpi is None else cpi
-            ),
-            states=SimpleNamespace(**state_nodes),
-        )
-    )
-
-
-def _indexed_state_values(parameters, years):
-    indexed = []
-    states = parameters.gov.states
-    if hasattr(states, "vt"):
-        tax = states.vt.tax.income
-        standard = tax.deductions.standard
-        indexed.extend(standard.base.children.values())
-        indexed.extend((standard.additional, tax.exemption.personal))
-        for status in (
-            "single",
-            "head_of_household",
-            "joint",
-            "surviving_spouse",
-            "separate",
-        ):
-            scale = getattr(tax.rates, status)
-            indexed.extend(bracket.threshold for bracket in scale.brackets[1:])
-    if hasattr(states, "wi"):
-        indexed.extend(
-            parameter
-            for parameter in states.wi.tax.income.get_descendants()
-            if isinstance(parameter, Parameter)
-            and parameter.metadata.get("wisconsin_indexing")
-        )
-    return {
-        (parameter.name, year): parameter(f"{year}-01-01")
-        for parameter in indexed
-        for year in years
-    }
 
 
 def _nearest_100_half_down(amount):
@@ -384,81 +325,6 @@ def test_wi_income_tax_thresholds_use_published_then_rounded_values(
     assert _thresholds(scale, "2027-01-01") == expected_2027
 
 
-def test_state_indexes_do_not_follow_federal_chained_cpi():
-    baseline = _raw_state_indexing_parameters("vt", "wi")
-    refreshed = _raw_state_indexing_parameters("vt", "wi")
-    refreshed.gov.bls.cpi.c_cpi_u.update(period="month:2026-08-01:1", value=9_999)
-    assert get_irs_cpi(refreshed, 2026) != get_irs_cpi(baseline, 2026)
-
-    for parameters in (baseline, refreshed):
-        extend_vt_cpi_u_indexed_amounts(parameters, 2028)
-        extend_wi_cpi_u_indexed_amounts(parameters, 2028)
-    # 2026 and 2027 have NSA observations; Vermont's 2027 window still
-    # estimates the missing October 2025 value. 2028 uses the documented
-    # unchained state forecast proxies, which must also be independent.
-    assert _indexed_state_values(refreshed, (2026, 2027, 2028)) == (
-        _indexed_state_values(baseline, (2026, 2027, 2028))
-    )
-
-
-@pytest.mark.parametrize(
-    ("amount", "expected"),
-    (
-        ("4.999", 0),
-        ("5", 10),
-        ("15", 20),
-        ("25", 30),
-        ("1004.999", 1_000),
-        ("1005", 1_010),
-    ),
-)
-def test_wi_half_ten_rounds_up(amount, expected):
-    assert round_wi_amount(Decimal(amount)) == expected
-
-
-def test_wi_indexed_amounts_never_decrease():
-    nsa = Parameter(
-        "cpi_u_nsa",
-        data={
-            "1999-08-01": 167.1,
-            "2015-08-01": 238.316,
-            "2024-08-01": 314.796,
-            "2025-08-01": 323.976,
-            "2026-08-01": 300,
-            "2027-08-01": 290,
-        },
-    )
-    parameters = _raw_state_indexing_parameters(
-        "wi", cpi=SimpleNamespace(cpi_u_nsa=nsa)
-    )
-    indexed = [
-        parameter
-        for parameter in parameters.gov.states.wi.tax.income.get_descendants()
-        if isinstance(parameter, Parameter)
-        and "base" in parameter.metadata.get("wisconsin_indexing", {})
-    ]
-    assert indexed
-    published = {parameter.name: parameter("2026-01-01") for parameter in indexed}
-    assert nsa("2027-08-01") < nsa("2026-08-01") < nsa("2025-08-01")
-    extend_wi_cpi_u_indexed_amounts(parameters, 2028)
-
-    for parameter in indexed:
-        rule = parameter.metadata["wisconsin_indexing"]
-        base_index = nsa(f"{rule['base_year']}-08-01")
-        prior = published[parameter.name]
-        for year in (2027, 2028):
-            current_index = nsa(f"{year - 1}-08-01")
-            unrounded = (
-                Decimal(str(rule["base"]))
-                * Decimal(str(current_index))
-                / Decimal(str(base_index))
-            )
-            # Every statutory candidate falls below its published anchor,
-            # so equality proves that the no-decrease clause actually binds.
-            assert unrounded < prior, (parameter.name, year)
-            assert parameter(f"{year}-01-01") == prior, (parameter.name, year)
-
-
 def test_wa_working_families_tax_credit_amounts_round_to_five_dollars():
     scale = SYSTEM.parameters.gov.states.wa.tax.income.credits.working_families_tax_credit.amount
 
@@ -587,3 +453,118 @@ def test_az_joint_standard_deduction_is_twice_the_single_amount():
     for year in range(2025, 2101):
         period = f"{year}-01-01"
         assert amount.JOINT(period) == 2 * amount.SINGLE(period), year
+
+
+def _uprating_blocks(node):
+    """Every ``uprating`` mapping in a loaded parameter file, at any depth."""
+    if isinstance(node, dict):
+        uprating = node.get("uprating")
+        if isinstance(uprating, dict):
+            yield uprating
+        for child in node.values():
+            yield from _uprating_blocks(child)
+    elif isinstance(node, list):
+        for child in node:
+            yield from _uprating_blocks(child)
+
+
+@pytest.mark.parametrize("state", ["vt", "wi"])
+def test_state_indexes_do_not_follow_federal_chained_cpi(state):
+    """Vermont and Wisconsin index their amounts by the unchained CPI-U (32
+    V.S.A. 5822(b), Wis. Stat. 71.06(2e)), never by the chained CPI-U that
+    federal amounts follow. Each state's index is a calculated parameter, and
+    core gives a calculation only the inputs it declares."""
+    state_index = f"gov.states.{state}.tax.income.cpi"
+    calculated = SYSTEM.parameters.get_child(state_index).metadata["calculated"]
+    inputs = calculated["inputs"] if isinstance(calculated, dict) else calculated.inputs
+    assert "gov.bls.cpi.c_cpi_u" not in inputs
+    assert set(inputs) <= {
+        "gov.bls.cpi.cpi_u_nsa",
+        "gov.bls.cpi.tax_year_projection.cpi_u",
+    }
+    indexes = {
+        block["index"]["parameter"]
+        for file in (PARAMETER_DIR / f"gov/states/{state}/tax/income").rglob("*.yaml")
+        for block in _uprating_blocks(file_data(str(file.relative_to(PARAMETER_DIR))))
+        if "index" in block
+    }
+    assert indexes == {state_index}
+
+
+def _wisconsin_growth(base_period, base_value, never_lower=True):
+    """Wisconsin's rule, as its files state it: the base amount times the
+    index over its base-year value, to the nearest $10 with halves up, and
+    (with ``never_lower``) never lower than the year before (Wis. Stat.
+    71.05(22)(dt), 71.06(2e))."""
+    growth = {
+        "index": {"parameter": "index", "read": {"years_before": 0}},
+        "grow_from": {"base": {"period": base_period, "value": base_value}},
+        "rounding": {"type": "nearest", "interval": 10},
+    }
+    if never_lower:
+        growth["limits"] = {"minimum": "previous_value"}
+    return growth
+
+
+def _grown_amount(uprating, index_values, law_values):
+    """An amount that grows by ``uprating`` on a tree of its own."""
+    root = ParameterNode(
+        data={
+            "index": {"values": index_values},
+            "amount": {"values": law_values, "metadata": {"uprating": uprating}},
+        }
+    )
+    uprate_parameters(root)
+    return root.amount
+
+
+@pytest.mark.parametrize(
+    ("amount", "expected"),
+    (
+        ("4.999", 0),
+        ("5", 10),
+        ("15", 20),
+        ("25", 30),
+        ("1004.999", 1_000),
+        ("1005", 1_010),
+    ),
+)
+def test_wi_half_ten_rounds_up(amount, expected):
+    """An index that doesn't change leaves the base amount, rounded. The
+    base amount is the law value in the base year, so the year-before
+    minimum is left out: it would keep the unrounded base amount."""
+    grown = _grown_amount(
+        _wisconsin_growth(2001, float(amount), never_lower=False),
+        {"2001-01-01": 1.0, "2002-01-01": 1.0},
+        {"2001-01-01": float(amount)},
+    )
+    assert grown("2002-01-01") == expected
+
+
+def test_wisconsin_growth_is_the_files_rule():
+    """The rule the two tests below grow by is the one the Wisconsin
+    standard deduction maximum's file states, apart from the index's name."""
+    data = file_data("gov/states/wi/tax/income/deductions/standard/max.yaml")
+    stated = data["SINGLE"]["metadata"]["uprating"]
+    assert stated["index"]["parameter"] == "gov.states.wi.tax.income.cpi"
+    rule = _wisconsin_growth(
+        stated["grow_from"]["base"]["period"], stated["grow_from"]["base"]["value"]
+    )
+    assert {**stated, "index": rule["index"]} == rule
+
+
+def test_wi_indexed_amounts_never_decrease():
+    """When the index falls, the published amount stays."""
+    grown = _grown_amount(
+        _wisconsin_growth(2016, 10_000),
+        {
+            "2016-01-01": 100.0,
+            "2026-01-01": 130.0,
+            "2027-01-01": 120.0,
+            "2028-01-01": 110.0,
+        },
+        {"2016-01-01": 10_000, "2026-01-01": 13_000},
+    )
+    # 10,000 x 120 / 100 = 12,000 and 10,000 x 110 / 100 = 11,000.
+    assert grown("2027-01-01") == 13_000
+    assert grown("2028-01-01") == 13_000

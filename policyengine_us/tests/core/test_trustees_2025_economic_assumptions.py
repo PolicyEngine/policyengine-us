@@ -25,7 +25,7 @@ from policyengine_core.parameters.operations.get_parameter import get_parameter
 from policyengine_core.reforms import Reform
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
-from policyengine_us.parameters.uprating_extensions import (
+from policyengine_us.tools.current_law_payroll_cap import (
     CURRENT_LAW_PAYROLL_CAP_COPIES,
 )
 from policyengine_us.reforms.ssa import apply_trustees_2025_economic_assumptions

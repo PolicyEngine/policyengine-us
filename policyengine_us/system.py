@@ -36,9 +36,6 @@ from policyengine_us.tools.parameters import (
 )
 from policyengine_us.reforms import create_structural_reforms_from_parameters
 from policyengine_us.variables.input.employer_payroll import route_payroll_overrides
-from policyengine_us.parameters.uprating_extensions import (
-    CURRENT_LAW_PAYROLL_CAP_COPIES,
-)
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
 )
@@ -55,6 +52,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
 from .tools.alaska_pfd_inputs import record_alaska_pfd_input_sources
+from .tools.current_law_payroll_cap import add_current_law_payroll_cap_copies
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
@@ -3368,6 +3366,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         self.add_variables(*build_policyengine_variables())
         self.load_parameters(COUNTRY_DIR / "parameters")
         self.add_abolition_parameters()
+        add_current_law_payroll_cap_copies(self.parameters)
         self.parameters = set_irs_uprating_parameter(self.parameters)
         self.parameters = homogenize_parameter_structures(
             self.parameters, self.variables
@@ -3389,18 +3388,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         self.parameters = backdate_parameters(
             self.parameters, first_instant=f"{FIRST_MODELED_YEAR}-01-01"
         )
-
-        # Preserve the processed current-law path before user reforms can
-        # remove/change the payroll cap. Owners' draw can keep this ceiling
-        # independently or explicitly select no ceiling; the employer payroll
-        # tax response holds employer cost at current-law taxes on it.
-        for path, label in CURRENT_LAW_PAYROLL_CAP_COPIES.items():
-            copy = self.parameters.gov.irs.payroll.social_security.cap.clone()
-            copy.name = path
-            copy.metadata.update(label=label, economy=False)
-            copy.metadata.pop("uprating", None)
-            parent, _, child = path.rpartition(".")
-            self.parameters.get_child(parent).add_child(child, copy)
 
         # Nothing above depends on the reform. A system built without one
         # records its policy as it stands here, before the structural reforms,

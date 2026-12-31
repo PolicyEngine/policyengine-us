@@ -13,57 +13,88 @@ import pytest
 from policyengine_core.parameters import ParameterNode
 from policyengine_core.periods import instant
 
-from policyengine_us.parameters.uprating_extensions import (
-    AR_INCOME_TAX_INDEX,
-    extend_ar_income_tax_uprating,
-    get_ar_cost_of_living_adjustment,
-    get_ar_cpi,
-    round_ar_income_tax_bound,
+from policyengine_us.parameter_calculations.states import (
+    arkansas_cost_of_living_adjustment,
+    arkansas_cpi,
+    round_arkansas_bound,
 )
 from policyengine_us.system import system
+from policyengine_us.tests.core._parameter_trees import (
+    grown,
+    metadata_in_file,
+    tree_from_data,
+)
 
-BOUND_METADATA = {
-    "uprating": {
-        "parameter": AR_INCOME_TAX_INDEX,
-        "rounding": {"type": "nearest", "interval": 100},
-    }
-}
+AR_FILES = "gov/states/ar/tax/income"
+# A bound's metadata, as the high-income threshold's file states it.
+BOUND_METADATA = metadata_in_file(f"{AR_FILES}/rates/main/high_income/threshold.yaml")
 
 
-def synthetic_parameters(annual_levels, bounds=None):
-    """CPI-U windows from September 2024, one level per twelve months."""
+def get_ar_cpi(parameters, year):
+    """Arkansas's CPI for calendar ``year``, read from the tree
+    ``parameters``."""
+    return arkansas_cpi(parameters.gov.bls.cpi.cpi_u, year)
+
+
+def get_ar_cost_of_living_adjustment(parameters, year):
+    """Arkansas's capped adjustment for ``year``, read from the tree
+    ``parameters``."""
+    return arkansas_cost_of_living_adjustment(
+        parameters.gov.bls.cpi.cpi_u,
+        parameters.gov.states.ar.tax.income.uprating_cap,
+        year,
+    )
+
+
+def synthetic_parameters(annual_levels, bounds=None, cpi_overrides=None):
+    """A grown tree of CPI-U and the Arkansas index and bounds.
+
+    CPI-U holds one level per twelve months from September 2024, with the
+    months in ``cpi_overrides`` replaced. Each bound in ``bounds`` holds its
+    statutory value, dated 2025 as the files date Act 1 of 2026's amounts,
+    with the metadata a bound's file states.
+    """
     monthly = {}
     for offset, level in enumerate(annual_levels):
         start = instant(f"{2024 + offset}-09-01")
         for month in range(12):
             monthly[str(start.offset(month, "month"))] = level
+    monthly.update(cpi_overrides or {})
     main = {
-        name: {"values": {"2026-01-01": base}, "metadata": BOUND_METADATA}
+        name: {"values": {"2025-01-01": base}, "metadata": BOUND_METADATA}
         for name, base in (bounds or {}).items()
     }
-    # A parameter with an earlier history and a non-Arkansas index.
+    # A parameter with an earlier history and a parameter with no Arkansas
+    # calculation.
     main["unindexed"] = {"values": {"2026-01-01": 25_000}}
     main["history"] = {
-        "values": {"2025-01-01": 5_600, "2026-01-01": 5_600},
+        "values": {"2024-01-01": 5_500, "2025-01-01": 5_600},
         "metadata": BOUND_METADATA,
     }
-    return ParameterNode(
-        data={
-            "gov": {
-                "bls": {"cpi": {"cpi_u": {"values": monthly}}},
-                "states": {
-                    "ar": {
-                        "tax": {
-                            "income": {
-                                "uprating": {"values": {"2014-01-01": 1}},
-                                "uprating_cap": {"values": {"2014-01-01": 0.03}},
-                                "rates": {"main": main},
+    return grown(
+        tree_from_data(
+            {
+                "gov": {
+                    "bls": {"cpi": {"cpi_u": {"values": monthly}}},
+                    "states": {
+                        "ar": {
+                            "tax": {
+                                "income": {
+                                    "uprating": {
+                                        "values": {"2014-01-01": 1},
+                                        "metadata": metadata_in_file(
+                                            f"{AR_FILES}/uprating.yaml"
+                                        ),
+                                    },
+                                    "uprating_cap": {"values": {"2014-01-01": 0.03}},
+                                    "rates": {"main": main},
+                                }
                             }
                         }
-                    }
-                },
+                    },
+                }
             }
-        }
+        )
     )
 
 
@@ -115,18 +146,16 @@ def ar_2025_nsa_parameters():
 
 
 def test_ar_cpi_averages_september_through_august():
-    parameters = synthetic_parameters((100, 100))
-    cpi = parameters.gov.bls.cpi.cpi_u
     # An IRS-style August-July window would include the first poison month
     # and miss August 2026. The following September must also be excluded.
-    cpi.update(period="month:2024-08-01:1", value=200)
-    cpi.update(period="month:2026-08-01:1", value=124)
-    cpi.update(period="month:2026-09-01:1", value=500)
+    parameters = synthetic_parameters(
+        (100, 100),
+        cpi_overrides={"2024-08-01": 200, "2026-08-01": 124, "2026-09-01": 500},
+    )
 
     assert get_ar_cpi(parameters, 2025) == pytest.approx(100)
     # 11 months at 100 and August 2026 at 124: 1,224 / 12 = 102.
     assert get_ar_cpi(parameters, 2026) == pytest.approx(102)
-    extend_ar_income_tax_uprating(parameters, end_year=2026)
     # Tax year 2026 takes calendar 2026's adjustment: 102 / 100 - 1 = 2%.
     assert parameters.gov.states.ar.tax.income.uprating("2026-01-01") == pytest.approx(
         1.02
@@ -140,8 +169,6 @@ def test_ar_cpi_averages_september_through_august():
 def test_ar_index_applies_the_increase_if_any_and_cap(current_level, expected_index):
     parameters = synthetic_parameters((100, current_level))
 
-    extend_ar_income_tax_uprating(parameters, end_year=2026)
-
     index = parameters.gov.states.ar.tax.income.uprating
     assert index("2025-01-01") == 1
     assert index("2026-01-01") == pytest.approx(expected_index)
@@ -150,13 +177,11 @@ def test_ar_index_applies_the_increase_if_any_and_cap(current_level, expected_in
 def test_ar_index_compounds_each_year_from_the_preceding_index():
     parameters = synthetic_parameters((100, 104, 106.08))
 
-    extend_ar_income_tax_uprating(parameters, end_year=2028)
-
     index = parameters.gov.states.ar.tax.income.uprating
     # Four percent is capped in 2026, then 106.08 / 104 = 2% in 2027.
     assert index("2026-01-01") == pytest.approx(1.03)
     assert index("2027-01-01") == pytest.approx(1.03 * 1.02)
-    # The window after August 2027 repeats 106.08, so 2028 adds nothing.
+    # CPI-U ends in August 2027, so 2028 holds 2027's index.
     assert index("2028-01-01") == pytest.approx(1.03 * 1.02)
     assert index("2029-01-01") == pytest.approx(index("2028-01-01"))
 
@@ -175,7 +200,7 @@ def test_ar_index_compounds_each_year_from_the_preceding_index():
     ),
 )
 def test_ar_bounds_round_to_nearest_100_with_ties_down(amount, expected):
-    assert round_ar_income_tax_bound(amount, 100) == expected
+    assert round_arkansas_bound(amount, 100) == expected
 
 
 def test_ar_index_rounds_each_bound_from_the_preceding_rounded_bound():
@@ -183,8 +208,6 @@ def test_ar_index_rounds_each_bound_from_the_preceding_rounded_bound():
         (100, 104, 106.08),
         bounds={"tie": 25_000, "row": 5_600, "threshold": 94_700, "top": 4_700},
     )
-
-    extend_ar_income_tax_uprating(parameters, end_year=2028)
 
     main = parameters.gov.states.ar.tax.income.rates.main
     # 2026: 25,000 x 1.03 = 25,750 -> 25,700 (tie down);
@@ -207,9 +230,10 @@ def test_ar_index_rounds_each_bound_from_the_preceding_rounded_bound():
     # Earlier years keep the statutory value, whether or not the parameter
     # has a history before 2026.
     assert main.tie("2025-01-01") == 25_000
+    assert main.history("2024-01-01") == 5_500
     assert main.history("2025-01-01") == 5_600
     assert main.history("2026-01-01") == 5_800
-    # A parameter not indexed by the Arkansas index is untouched.
+    # A parameter with no Arkansas calculation is untouched.
     assert main.unindexed("2027-01-01") == 25_000
 
 
@@ -289,7 +313,7 @@ def test_ar_window_reproduces_dfa_cards(year, ar_2025_nsa_parameters):
         # https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxBrackets.pdf
         assert published == [5_600, 11_200, 16_000, 26_400, 94_700]
     predicted = [
-        round_ar_income_tax_bound(bound * (1 + adjustment), 100) for bound in previous
+        round_arkansas_bound(bound * (1 + adjustment), 100) for bound in previous
     ]
     assert predicted == published
 
@@ -305,5 +329,5 @@ def test_ar_capped_years_reproduce_dfa_cards(year):
     assert get_ar_cost_of_living_adjustment(system.parameters, year) == 0.03
     previous = card_bounds(year - 1)[:5]
     published = card_bounds(year)[:5]
-    predicted = [round_ar_income_tax_bound(bound * 1.03, 100) for bound in previous]
+    predicted = [round_arkansas_bound(bound * 1.03, 100) for bound in previous]
     assert predicted == published

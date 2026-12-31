@@ -1,0 +1,1 @@
+Remove from `policyengine_us/parameters/uprating_extensions.py` the functions that extended the amounts that now state their growth in their parameter files, and the 2026 Trustees reform's functions that recalculated the payroll cap and wage-indexed amounts after it changed the national average wage index.

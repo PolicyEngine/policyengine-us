@@ -1,0 +1,24 @@
+description: Federal programs that index by September prices take the not seasonally adjusted Consumer Price Index for All Urban Consumers for September of the year before from this series.
+values:
+  # Calculated (september_cpi_u_spliced): each published September stands.
+  # A later September is the last published one grown by the change in the
+  # model's CPI-U between the two Septembers, so the level difference between
+  # the seasonally adjusted forecast and the published series isn't counted
+  # as inflation.
+  1989-01-01: null
+metadata:
+  unit: /1
+  label: CPI-U, not seasonally adjusted, September of the year before
+  economy: false
+  calculated:
+    function: policyengine_us.parameter_calculations.indexes:september_cpi_u_spliced
+    inputs:
+      - gov.bls.cpi.cpi_u_nsa_september
+      - gov.bls.cpi.cpi_u
+  reference:
+    - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0)
+      href: https://data.bls.gov/timeseries/CUUR0000SA0
+    - title: 42 U.S.C. § 1396p(f)(1)(C)
+      href: https://www.law.cornell.edu/uscode/text/42/1396p#f_1
+    - title: 42 U.S.C. § 1395w-114(a)(3)(E)(i)
+      href: https://uscode.house.gov/us/usc/t42/s1395w-114/#a-3-E-i

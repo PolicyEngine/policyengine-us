@@ -2,7 +2,6 @@
 description: Vermont provides this standard deduction based on filing status.
 metadata:
   propagate_metadata_to_children: true
-  uprating: null
   label: Vermont standard deduction
   period: year
   unit: currency-USD
@@ -30,6 +29,22 @@ JOINT:
     2023-01-01: 14_050
     2024-01-01: 14_850
     2025-01-01: 15_300
+  metadata:
+    uprating:
+      index:
+        parameter: gov.states.vt.tax.income.cpi
+        read:
+          years_before: 0
+      grow_from:
+        base:
+          period: 2018
+          value: 12_000
+      rounding:
+        type: downwards
+        interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 9_500
@@ -37,6 +52,22 @@ HEAD_OF_HOUSEHOLD:
     2023-01-01: 10_550
     2024-01-01: 11_100
     2025-01-01: 11_450
+  metadata:
+    uprating:
+      index:
+        parameter: gov.states.vt.tax.income.cpi
+        read:
+          years_before: 0
+      grow_from:
+        base:
+          period: 2018
+          value: 9_000
+      rounding:
+        type: downwards
+        interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 12_700
@@ -44,6 +75,22 @@ SURVIVING_SPOUSE:
     2023-01-01: 14_050
     2024-01-01: 14_850
     2025-01-01: 15_300
+  metadata:
+    uprating:
+      index:
+        parameter: gov.states.vt.tax.income.cpi
+        read:
+          years_before: 0
+      grow_from:
+        base:
+          period: 2018
+          value: 12_000
+      rounding:
+        type: downwards
+        interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 SINGLE:
   values:
     2021-01-01: 6_350
@@ -51,6 +98,22 @@ SINGLE:
     2023-01-01: 7_000
     2024-01-01: 7_400
     2025-01-01: 7_650
+  metadata:
+    uprating:
+      index:
+        parameter: gov.states.vt.tax.income.cpi
+        read:
+          years_before: 0
+      grow_from:
+        base:
+          period: 2018
+          value: 6_000
+      rounding:
+        type: downwards
+        interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 SEPARATE:
   values:
     2021-01-01: 6_350
@@ -58,3 +121,19 @@ SEPARATE:
     2023-01-01: 7_000
     2024-01-01: 7_400
     2025-01-01: 7_650
+  metadata:
+    uprating:
+      index:
+        parameter: gov.states.vt.tax.income.cpi
+        read:
+          years_before: 0
+      grow_from:
+        base:
+          period: 2018
+          value: 6_000
+      rounding:
+        type: downwards
+        interval: 50
+        applies_to: increase
+      limits:
+        minimum: base

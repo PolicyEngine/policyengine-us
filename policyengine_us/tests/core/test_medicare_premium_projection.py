@@ -75,7 +75,6 @@ Invariants:
 """
 
 import math
-from types import SimpleNamespace
 
 import pytest
 from hypothesis import given
@@ -83,20 +82,25 @@ from hypothesis import strategies as st
 from policyengine_core.parameters import ParameterNode
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 
-from policyengine_us.parameters.uprating_extensions import (
+from policyengine_us.parameter_calculations.medicare_and_medicaid import (
     MEDICARE_IRMAA_APPLICABLE_PERCENTAGES,
     MEDICARE_IRMAA_TOP_FIRST_INDEXED_YEAR,
-    extend_medicare_irmaa_thresholds,
-    extend_medicare_part_a_deductible,
-    extend_medicare_part_a_premiums,
-    extend_medicare_part_d_irmaa_amounts,
-    get_cpi_u_average_for_12_months_ending_august,
-    get_medicare_irmaa_thresholds,
-    get_medicare_irmaa_unmarried_amounts,
-    get_medicare_part_d_irmaa_amount,
+    medicare_irmaa_thresholds,
+    medicare_irmaa_unmarried_amounts,
+    medicare_part_d_irmaa_amount,
     round_half_up,
 )
+from policyengine_us.parameters.uprating_extensions import (
+    get_cpi_u_average_for_12_months_ending_august,
+)
 from policyengine_us.system import system
+from policyengine_us.tests.core._parameter_trees import (
+    data_at,
+    file_data,
+    grown,
+    tree_from_data,
+    values_of,
+)
 
 PARAMETERS = system.parameters
 MEDICARE = PARAMETERS.gov.hhs.medicare
@@ -121,6 +125,14 @@ TRUSTEES_TABLE_YEARS = range(2027, LAST_TRUSTEES_YEAR + 1)
 
 def _at(parameter, year):
     return parameter(f"{year}-01-01")
+
+
+def _unmarried_amounts(cpi, year):
+    """The unmarried IRMAA amounts for ``year`` from the ``gov.bls.cpi`` node
+    ``cpi``."""
+    return medicare_irmaa_unmarried_amounts(
+        cpi.cpi_u, cpi.tax_year_projection.cpi_u, year
+    )
 
 
 def _series(path, year):
@@ -299,7 +311,7 @@ def test_part_d_formula_reproduces_cms_published_amounts(year):
         for bracket, percentage in zip(
             brackets, MEDICARE_IRMAA_APPLICABLE_PERCENTAGES[status]
         ):
-            assert get_medicare_part_d_irmaa_amount(
+            assert medicare_part_d_irmaa_amount(
                 base_premium, percentage, 0.255
             ) == pytest.approx(_at(bracket.amount, year), abs=1e-9)
 
@@ -386,7 +398,7 @@ def test_part_d_irmaa_follows_the_statute(year, status):
         _brackets(MEDICARE.part_d, status)[1:],
         MEDICARE_IRMAA_APPLICABLE_PERCENTAGES[status],
     ):
-        assert _at(bracket.amount, year) == get_medicare_part_d_irmaa_amount(
+        assert _at(bracket.amount, year) == medicare_part_d_irmaa_amount(
             base_premium, percentage, base_percent
         )
 
@@ -423,38 +435,28 @@ def test_round_half_up_sends_ties_up():
     assert round_half_up(563.2, 1) == 563
 
 
-def _deductible_tree(series_values):
-    """The Part A deductible as loaded from YAML through the last announced
-    year, under a root whose Trustees deductible series is ``series_values``."""
-    values = {
-        v.instant_str: v.value
-        for v in MEDICARE.part_a.deductible.values_list
-        if v.instant_str <= f"{LAST_ANNOUNCED_YEAR}-12-31"
-    }
-    part_a = ParameterNode(
-        "gov.hhs.medicare.part_a", data={"deductible": {"values": values}}
-    )
-    cms = ParameterNode(
-        CMS, data={"medicare_part_a_deductible": {"values": series_values}}
-    )
-    root = SimpleNamespace(
-        gov=SimpleNamespace(
-            hhs=SimpleNamespace(medicare=SimpleNamespace(part_a=part_a))
-        ),
-        calibration=SimpleNamespace(gov=SimpleNamespace(hhs=SimpleNamespace(cms=cms))),
-    )
-    return root, part_a.deductible
-
-
 def test_projected_deductible_rounds_a_midpoint_up():
     """42 U.S.C. 1395e(b)(1) sends an amount midway between two multiples of
     $4 to the higher one. No Trustees year lands on a midpoint, so a small
     series puts 2028 at $1,778, midway between $1,776 and $1,780, where
     rounding half to even would give $1,776."""
-    root, deductible = _deductible_tree(
-        {"2027-01-01": 1_776, "2028-01-01": 1_778, "2029-01-01": 1_785}
+    tree = tree_from_data(
+        data_at(
+            {
+                "gov.hhs.medicare.part_a.deductible": file_data(
+                    "gov/hhs/medicare/part_a/deductible.yaml"
+                ),
+                DEDUCTIBLE_SERIES: {
+                    "values": {
+                        "2027-01-01": 1_776,
+                        "2028-01-01": 1_778,
+                        "2029-01-01": 1_785,
+                    }
+                },
+            }
+        )
     )
-    extend_medicare_part_a_deductible(root, end_year=2029)
+    deductible = grown(tree).gov.hhs.medicare.part_a.deductible
     assert _at(deductible, LAST_ANNOUNCED_YEAR) == 1_776
     assert _at(deductible, 2028) == 1_780
     assert _at(deductible, 2029) == 1_784
@@ -592,7 +594,7 @@ def test_threshold_rules_reproduce_the_published_scales(year):
     """Rebuilding each published year's scales from its unmarried amounts
     reproduces every filing status's published thresholds."""
     lower = tuple(float(a) for a in CMS_UNMARRIED_AMOUNTS[year])
-    rebuilt = get_medicare_irmaa_thresholds(lower, 500_000.0)
+    rebuilt = medicare_irmaa_thresholds(lower, 500_000.0)
     for status in ALL_STATUSES:
         assert _thresholds(MEDICARE.part_b, status, year) == list(rebuilt[status])
 
@@ -602,7 +604,7 @@ def test_threshold_rules_reproduce_the_published_scales(year):
 
 @pytest.mark.parametrize("year", sorted(CMS_UNMARRIED_AMOUNTS))
 def test_cpi_schedule_reproduces_published_thresholds(year):
-    lower, top = get_medicare_irmaa_unmarried_amounts(PARAMETERS, year)
+    lower, top = _unmarried_amounts(PARAMETERS.gov.bls.cpi, year)
     published = CMS_UNMARRIED_AMOUNTS[year]
     assert top == 500_000
     if year <= 2024:
@@ -616,7 +618,7 @@ def test_cpi_schedule_reproduces_published_thresholds(year):
 
 def test_cpi_schedule_starts_in_2020():
     with pytest.raises(ValueError):
-        get_medicare_irmaa_unmarried_amounts(PARAMETERS, 2019)
+        _unmarried_amounts(PARAMETERS.gov.bls.cpi, 2019)
 
 
 def test_amounts_do_not_fall_when_cpi_u_falls():
@@ -641,9 +643,8 @@ def test_amounts_do_not_fall_when_cpi_u_falls():
             "tax_year_projection": {"cpi_u": {"values": {"2028-01-01": 250}}},
         },
     )
-    root = SimpleNamespace(gov=SimpleNamespace(bls=SimpleNamespace(cpi=cpi)))
     for year in (2027, 2028):
-        lower, top = get_medicare_irmaa_unmarried_amounts(root, year)
+        lower, top = _unmarried_amounts(cpi, year)
         for adjusted, amount in zip(lower, (85_000, 107_000, 133_500, 160_000)):
             # At most the rounding step up to the nearest $1,000.
             assert amount <= adjusted < amount + 1_000
@@ -653,54 +654,43 @@ def test_amounts_do_not_fall_when_cpi_u_falls():
 # 8. Precedence of published amounts.
 
 
+def _bracket_values(entry):
+    """The dated values of a bracket's threshold or amount in file data."""
+    return entry["values"] if "values" in entry else entry
+
+
 def _medicare_tree_with_2028_values():
-    """The IRMAA scales as loaded from YAML, with a 2028 value added to each
-    bracket, under a root that shares the system's CPI-U and Trustees
-    series."""
-    data = {}
+    """The IRMAA scales as their files state them, with a 2028 value added to
+    each bracket, and the system's CPI-U and Trustees series."""
+    entries = {}
     for program in ("part_b", "part_d"):
-        node = getattr(MEDICARE, program).irmaa
-        data[program] = {"irmaa": {}}
-        for status, scale in node.children.items():
-            brackets = []
-            for index, bracket in enumerate(scale.brackets):
-                entry = {}
+        for status in ALL_STATUSES:
+            data = file_data(f"gov/hhs/medicare/{program}/irmaa/{status}.yaml")
+            system_brackets = _brackets(getattr(MEDICARE, program), status)
+            for index, (bracket, system_bracket) in enumerate(
+                zip(data["brackets"], system_brackets)
+            ):
+                # A stand-in for a CMS announcement: last year's value plus
+                # $1, which no projection produces. The first tier pays no
+                # adjustment in any year.
                 for field in ("threshold", "amount"):
-                    parameter = getattr(bracket, field)
-                    values = {
-                        v.instant_str: v.value
-                        for v in parameter.values_list
-                        if v.instant_str <= f"{LAST_ANNOUNCED_YEAR}-12-31"
-                    }
-                    # A stand-in for a CMS announcement: last year's value
-                    # plus $1, which no projection produces. The first tier
-                    # pays no adjustment in any year.
-                    if field == "threshold" or index > 0:
-                        last = values[f"{LAST_ANNOUNCED_YEAR}-01-01"]
-                        values["2028-01-01"] = last + 1
-                    entry[field] = {"values": values}
-                brackets.append(entry)
-            data[program]["irmaa"][status] = {
-                "metadata": {"type": "single_amount"},
-                "brackets": brackets,
-            }
-    data["part_d"]["base_beneficiary_premium_percent"] = {
-        "values": {"2006-01-01": 0.255, "2030-01-01": 0.2}
-    }
-    medicare = ParameterNode("gov.hhs.medicare", data=data)
-    root = SimpleNamespace(
-        gov=SimpleNamespace(
-            hhs=SimpleNamespace(medicare=medicare), bls=PARAMETERS.gov.bls
-        ),
-        calibration=PARAMETERS.calibration,
-    )
-    return root, medicare
+                    if field in bracket and (field == "threshold" or index > 0):
+                        last = _at(getattr(system_bracket, field), LAST_ANNOUNCED_YEAR)
+                        _bracket_values(bracket[field])["2028-01-01"] = last + 1
+            entries[f"gov.hhs.medicare.{program}.irmaa.{status}"] = data
+    for path in (
+        "gov.bls.cpi.cpi_u",
+        "gov.bls.cpi.tax_year_projection.cpi_u",
+        PART_B_SERIES,
+        PART_D_SERIES,
+        "gov.hhs.medicare.part_d.base_beneficiary_premium_percent",
+    ):
+        entries[path] = values_of(get_parameter(PARAMETERS, path))
+    return grown(tree_from_data(data_at(entries))).gov.hhs.medicare
 
 
 def test_published_values_take_precedence_and_later_years_follow_the_statute():
-    root, medicare = _medicare_tree_with_2028_values()
-    extend_medicare_irmaa_thresholds(root, end_year=2031)
-    extend_medicare_part_d_irmaa_amounts(root, end_year=2031)
+    medicare = _medicare_tree_with_2028_values()
     for program in ("part_b", "part_d"):
         for status in ALL_STATUSES:
             built = _brackets(getattr(medicare, program), status)
@@ -727,59 +717,43 @@ def test_published_values_take_precedence_and_later_years_follow_the_statute():
 
 
 def _part_a_tree_with_2028_values(full_2028=640, reduced_2028=353):
-    """The Part A premiums as loaded from YAML through the last announced
-    year, plus a stand-in CMS announcement for 2028 that no projection
-    produces (None leaves that premium unannounced), under a root that shares
-    the system's Trustees series."""
-    data = {}
-    for name in ("full_premium", "reduced_premium"):
-        parameter = getattr(MEDICARE.part_a, name)
-        values = {
-            v.instant_str: v.value
-            for v in parameter.values_list
-            if v.instant_str <= f"{LAST_ANNOUNCED_YEAR}-12-31"
-        }
-        data[name] = {"values": values}
-    if full_2028 is not None:
-        data["full_premium"]["values"]["2028-01-01"] = full_2028
-    if reduced_2028 is not None:
-        data["reduced_premium"]["values"]["2028-01-01"] = reduced_2028
-    part_a = ParameterNode("gov.hhs.medicare.part_a", data=data)
-    root = SimpleNamespace(
-        gov=SimpleNamespace(
-            hhs=SimpleNamespace(medicare=SimpleNamespace(part_a=part_a))
-        ),
-        calibration=PARAMETERS.calibration,
-    )
-    return root, part_a
+    """The Part A premiums as their files state them, plus a stand-in CMS
+    announcement for 2028 that no projection produces (None leaves that
+    premium unannounced), and the system's Trustees series."""
+    entries = {PART_A_SERIES: values_of(get_parameter(PARAMETERS, PART_A_SERIES))}
+    for name, value_2028 in (
+        ("full_premium", full_2028),
+        ("reduced_premium", reduced_2028),
+    ):
+        data = file_data(f"gov/hhs/medicare/part_a/{name}.yaml")
+        if value_2028 is not None:
+            data["values"]["2028-01-01"] = value_2028
+        entries[f"gov.hhs.medicare.part_a.{name}"] = data
+    return grown(tree_from_data(data_at(entries))).gov.hhs.medicare.part_a
 
 
 def test_published_part_a_premiums_take_precedence_and_later_years_grow_from_them():
-    root, part_a = _part_a_tree_with_2028_values()
-    extend_medicare_part_a_premiums(root, end_year=2031)
+    part_a = _part_a_tree_with_2028_values()
     assert _at(part_a.full_premium, 2028) == 640
     assert _at(part_a.reduced_premium, 2028) == 353
-    for year in (2029, 2031):
+    for year in (2029, 2031, END_YEAR):
         full = round_half_up(
             640 / _series(PART_A_SERIES, 2028) * _series(PART_A_SERIES, year), 1
         )
         assert _at(part_a.full_premium, year) == full
         assert _at(part_a.reduced_premium, year) == round_half_up(0.55 * full, 1)
-    assert _at(part_a.full_premium, 2100) == _at(part_a.full_premium, 2031)
 
 
 def test_reduced_part_a_premium_is_projected_from_its_own_last_published_year():
     """A year CMS published for only one of the two premiums keeps that
     published value, and the other premium is projected for it."""
     # The full premium is announced for 2028 and the reduced one is not.
-    root, part_a = _part_a_tree_with_2028_values(reduced_2028=None)
-    extend_medicare_part_a_premiums(root, end_year=2031)
+    part_a = _part_a_tree_with_2028_values(reduced_2028=None)
     assert _at(part_a.full_premium, 2028) == 640
     # 0.55 * 640 = 352.
     assert _at(part_a.reduced_premium, 2028) == 352
     # The reduced premium is announced for 2028 and the full one is not.
-    root, part_a = _part_a_tree_with_2028_values(full_2028=None)
-    extend_medicare_part_a_premiums(root, end_year=2031)
+    part_a = _part_a_tree_with_2028_values(full_2028=None)
     assert _at(part_a.reduced_premium, 2028) == 353
     for year in (2029, 2031):
         full = _at(part_a.full_premium, year)

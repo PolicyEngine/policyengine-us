@@ -54,15 +54,18 @@ from pathlib import Path
 
 import pytest
 import yaml
-from policyengine_core.parameters import ParameterNode
 from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
-from policyengine_us.parameters.uprating_extensions import (
+from policyengine_us.parameter_calculations.medicare_and_medicaid import (
     ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH,
-    extend_aca_required_contribution_percentage,
 )
 from policyengine_us.system import system
+from policyengine_us.tests.core._parameter_trees import (
+    grown,
+    metadata_in_file,
+    tree_from_data,
+)
 
 PARAMETERS = system.parameters
 RCP = PARAMETERS.gov.aca.required_contribution_percentage
@@ -186,15 +189,23 @@ TRUSTEES_2050_EXCESS = Fraction(1_043, 1_036) - 1
 TRUSTEES_2100_EXCESS = Fraction(1_041, 1_037) - 1
 
 
-def _synthetic_tree(initial_values, final_values, phi_values, gdp_values):
-    return ParameterNode(
-        "root",
-        data={
+def _table(name, values, last_year):
+    """A table's values, with the metadata its file states, calculated
+    through ``last_year``."""
+    metadata = metadata_in_file(f"gov/aca/required_contribution_percentage/{name}.yaml")
+    metadata["calculated"]["arguments"]["last_year"] = last_year
+    return {"values": values, "metadata": metadata}
+
+
+def _synthetic_tree(initial_values, final_values, phi_values, gdp_values, last_year):
+    """The two tables and the CMS series on a small tree, not grown."""
+    return tree_from_data(
+        {
             "gov": {
                 "aca": {
                     "required_contribution_percentage": {
-                        "initial": {"values": initial_values},
-                        "final": {"values": final_values},
+                        "initial": _table("initial", initial_values, last_year),
+                        "final": _table("final", final_values, last_year),
                     }
                 }
             },
@@ -210,7 +221,7 @@ def _synthetic_tree(initial_values, final_values, phi_values, gdp_values):
                     }
                 }
             },
-        },
+        }
     )
 
 
@@ -372,9 +383,9 @@ def test_exact_half_basis_point_rounds_up_even_with_repeating_denominators(
         final_values={"2027-01-01": [0.0200, 0.0600]},
         phi_values={"2026-01-01": phi_pair[0], "2027-01-01": phi_pair[1]},
         gdp_values={"2026-01-01": gdp_pair[0], "2027-01-01": gdp_pair[1]},
+        last_year=2028,
     )
-    extend_aca_required_contribution_percentage(tree, end_year=2028)
-    rcp = tree.gov.aca.required_contribution_percentage
+    rcp = grown(tree).gov.aca.required_contribution_percentage
     assert rcp.initial("2028-01-01") == [0.0201, 0.0401]
     assert rcp.final("2028-01-01") == [0.0201, 0.0602]
 
@@ -388,17 +399,16 @@ def test_glide_exact_half_basis_point_rounds_up_without_float_drift():
         final_values={"2035-01-01": [0.0518]},
         phi_values={"2033-01-01": 1_036, "2034-01-01": 1_043},
         gdp_values={"2033-01-01": 1, "2034-01-01": 1},
+        last_year=2036,
     )
-    extend_aca_required_contribution_percentage(tree, end_year=2036)
-    rcp = tree.gov.aca.required_contribution_percentage
+    rcp = grown(tree).gov.aca.required_contribution_percentage
     assert rcp.initial("2036-01-01") == [0.0522]
     assert rcp.final("2036-01-01") == [0.0522]
 
 
-def test_reextending_already_projected_tree_preserves_published_anchor():
-    # Extending through 2028 and then through 2029 must keep splicing from
-    # the published 2027 anchor (10.47% in 2029), not re-anchor on rounded
-    # 2028 (which would drift to 10.48%).
+def test_projection_splices_from_the_published_anchor():
+    # 2029 splices from the published 2027 table (10.47%), not from the
+    # rounded 2028 table (which would drift to 10.48%).
     phi_values = {
         f"{year}-01-01": CMS_PHI_EXCLUDING_MEDIGAP[year] for year in (2026, 2027, 2028)
     }
@@ -407,34 +417,9 @@ def test_reextending_already_projected_tree_preserves_published_anchor():
     }
     base = {"2027-01-01": [0.0215, 0.0323, 0.043, 0.0678, 0.0866, 0.1022]}
     base_final = {"2027-01-01": [0.0215, 0.043, 0.0678, 0.0866, 0.1022, 0.1022]}
-
-    stepwise = _synthetic_tree(base, base_final, phi_values, gdp_values)
-    extend_aca_required_contribution_percentage(stepwise, end_year=2028)
-    extend_aca_required_contribution_percentage(stepwise, end_year=2029)
-
-    direct = _synthetic_tree(base, base_final, phi_values, gdp_values)
-    extend_aca_required_contribution_percentage(direct, end_year=2029)
-
-    s_rcp = stepwise.gov.aca.required_contribution_percentage
-    d_rcp = direct.gov.aca.required_contribution_percentage
-    for year in (2027, 2028, 2029):
-        assert s_rcp.initial(f"{year}-01-01") == d_rcp.initial(f"{year}-01-01")
-        assert s_rcp.final(f"{year}-01-01") == d_rcp.final(f"{year}-01-01")
-    assert s_rcp.final("2029-01-01")[-1] == 0.1047
-
-    # Calling with an earlier end_year does not truncate existing later projections.
-    extend_aca_required_contribution_percentage(stepwise, end_year=2028)
-    assert s_rcp.final("2029-01-01")[-1] == 0.1047
-
-    # Calling again on a clone with a bounded 2029 reform leaves the reform intact.
-    reformed_clone = stepwise.clone()
-    c_rcp = reformed_clone.gov.aca.required_contribution_percentage
-    c_rcp.final.update(
-        period="year:2029-01-01:1",
-        value=[0.0, 0.02, 0.04, 0.06, 0.085, 0.085],
-    )
-    extend_aca_required_contribution_percentage(reformed_clone, end_year=2029)
-    assert c_rcp.final("2029-01-01")[-1] == 0.085
+    tree = _synthetic_tree(base, base_final, phi_values, gdp_values, last_year=2029)
+    rcp = grown(tree).gov.aca.required_contribution_percentage
+    assert rcp.final("2029-01-01")[-1] == 0.1047
 
 
 def test_newly_published_year_takes_precedence_and_reanchors_later_years():
@@ -451,27 +436,25 @@ def test_newly_published_year_takes_precedence_and_reanchors_later_years():
         },
         phi_values={"2026-01-01": 9_000, "2027-01-01": 10_000, "2028-01-01": 11_000},
         gdp_values={"2026-01-01": 90_000, "2027-01-01": 100_000, "2028-01-01": 100_000},
+        last_year=2029,
     )
-    extend_aca_required_contribution_percentage(tree, end_year=2029)
-    rcp = tree.gov.aca.required_contribution_percentage
+    rcp = grown(tree).gov.aca.required_contribution_percentage
     assert rcp.initial("2028-01-01") == [0.0250]
     assert rcp.final("2028-01-01") == [0.1000]
     assert rcp.initial("2029-01-01") == [0.0275]
     assert rcp.final("2029-01-01") == [0.1100]
 
 
-def test_zero_cms_value_is_rejected_before_mutating_targets():
+def test_zero_cms_value_is_rejected():
     tree = _synthetic_tree(
         initial_values={"2027-01-01": [0.0215]},
         final_values={"2027-01-01": [0.1022]},
         phi_values={"2026-01-01": 9_222, "2027-01-01": 9_659},
         gdp_values={"2026-01-01": 93_752, "2027-01-01": 0},
+        last_year=2028,
     )
-    with pytest.raises(ValueError, match="positive and finite"):
-        extend_aca_required_contribution_percentage(tree, end_year=2028)
-    rcp = tree.gov.aca.required_contribution_percentage
-    assert len(rcp.initial.values_list) == 1
-    assert len(rcp.final.values_list) == 1
+    with pytest.raises(ValueError, match="must be a positive, finite"):
+        grown(tree)
 
 
 def test_omitted_interior_cms_year_is_rejected_without_carry_forward():
@@ -482,28 +465,24 @@ def test_omitted_interior_cms_year_is_rejected_without_carry_forward():
         final_values={"2027-01-01": [0.1022]},
         phi_values={"2026-01-01": 9_222, "2028-01-01": 10_135},
         gdp_values={"2026-01-01": 93_752, "2027-01-01": 97_171, "2028-01-01": 100_528},
+        last_year=2029,
     )
     with pytest.raises(
-        ValueError, match="missing an explicit observation on 2027-01-01"
+        ValueError, match="on 2027-01-01 must be a positive, finite, explicit"
     ):
-        extend_aca_required_contribution_percentage(tree, end_year=2029)
-    rcp = tree.gov.aca.required_contribution_percentage
-    assert len(rcp.initial.values_list) == 1
-    assert len(rcp.final.values_list) == 1
+        grown(tree)
 
 
-def test_invalid_final_rate_is_rejected_before_mutating_initial():
+def test_invalid_final_rate_is_rejected():
     tree = _synthetic_tree(
         initial_values={"2027-01-01": [0.0215]},
         final_values={"2027-01-01": [-0.01]},
         phi_values={"2026-01-01": 9_222, "2027-01-01": 9_659},
         gdp_values={"2026-01-01": 93_752, "2027-01-01": 97_171},
+        last_year=2028,
     )
     with pytest.raises(ValueError, match="invalid rate"):
-        extend_aca_required_contribution_percentage(tree, end_year=2028)
-    rcp = tree.gov.aca.required_contribution_percentage
-    assert len(rcp.initial.values_list) == 1
-    assert len(rcp.final.values_list) == 1
+        grown(tree)
 
 
 def test_already_covered_end_year_leaves_parameter_untouched():
@@ -512,9 +491,9 @@ def test_already_covered_end_year_leaves_parameter_untouched():
         final_values={"2027-01-01": [0.1022]},
         phi_values={"2026-01-01": 9_222, "2027-01-01": 9_659},
         gdp_values={"2026-01-01": 93_752, "2027-01-01": 97_171},
+        last_year=2027,
     )
-    extend_aca_required_contribution_percentage(tree, end_year=2027)
-    rcp = tree.gov.aca.required_contribution_percentage
+    rcp = grown(tree).gov.aca.required_contribution_percentage
     assert len(rcp.initial.values_list) == 1
     assert len(rcp.final.values_list) == 1
 

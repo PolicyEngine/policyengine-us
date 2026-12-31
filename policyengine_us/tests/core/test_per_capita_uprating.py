@@ -4,6 +4,7 @@ national totals they follow instead of counting population growth twice."""
 import copy
 import gc
 import importlib
+import math
 import pickle
 import sys
 import types
@@ -26,9 +27,6 @@ from policyengine_us.data.economic_assumptions import (
     MICRODATA_UPRATING_OVERRIDES,
     _resolve_uprating_parameter,
     extend_single_year_dataset,
-)
-from policyengine_us.parameters.uprating_extensions import (
-    round_social_security_amount,
 )
 from policyengine_us.reforms.ssa import apply_trustees_2025_economic_assumptions
 from policyengine_us.model_api import YEAR, Person, Variable
@@ -435,10 +433,9 @@ def test_trustees_wage_indexed_amounts_follow_the_trustees_nawi():
             )
     nawi = parameters.gov.ssa.nawi
     for year in (2036, 2040, 2100):
-        assert trustees["bend_point_1"](f"{year}-01-01") == (
-            round_social_security_amount(
-                180 * nawi(f"{year - 2}-01-01") / nawi("1977-01-01"), 1
-            )
+        # 42 U.S.C. 415(a)(1)(B): to the nearest dollar, halves up.
+        assert trustees["bend_point_1"](f"{year}-01-01") == math.floor(
+            180 * nawi(f"{year - 2}-01-01") / nawi("1977-01-01") + 0.5
         )
     assert trustees["wage_base"]("2036-01-01") != baseline["wage_base"]("2036-01-01")
 

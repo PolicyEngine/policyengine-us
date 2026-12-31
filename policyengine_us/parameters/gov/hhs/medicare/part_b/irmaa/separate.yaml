@@ -9,8 +9,7 @@ metadata:
   # follows the Medicare Trustees' projected standard Part B premium: 42
   # U.S.C. 1395r(i)(3)(A) makes each a fixed multiple of the same
   # unsubsidized premium amount. The thresholds are indexed to CPI-U under
-  # 1395r(i)(5); see extend_medicare_irmaa_thresholds in
-  # uprating_extensions.py.
+  # 1395r(i)(5) (irmaa_threshold).
   reference:
     - title: 42 U.S.C. § 1395r(i)(3)(C)(iii)
       href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVIII-partB-sec1395r.htm
@@ -44,11 +43,18 @@ metadata:
       href: https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23601.pdf#page=11
 brackets:
   - threshold:
-      2015-01-01: 0
-      2024-01-01: 0
-      2025-01-01: 0
-      2026-01-01: 0
-      2027-01-01: 0
+      values:
+        2015-01-01: 0
+        2024-01-01: 0
+        2025-01-01: 0
+        2026-01-01: 0
+        2027-01-01: 0
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
       2015-01-01: 0
       2024-01-01: 0
@@ -56,20 +62,27 @@ brackets:
       2026-01-01: 0
       2027-01-01: 0
   - threshold:
-      # The 65% tier before 2018 and the 80% tier from 2018.
-      2015-01-01: 85_001
-      2016-01-01: 85_001
-      2017-01-01: 85_001
-      2018-01-01: 85_001
-      2019-01-01: 85_001
-      2020-01-01: 87_001
-      2021-01-01: 88_001
-      2022-01-01: 91_001
-      2023-01-01: 97_001
-      2024-01-01: 103_001
-      2025-01-01: 106_001
-      2026-01-01: 109_001
-      2027-01-01: 112_001
+      values:
+        # The 65% tier before 2018 and the 80% tier from 2018.
+        2015-01-01: 85_001
+        2016-01-01: 85_001
+        2017-01-01: 85_001
+        2018-01-01: 85_001
+        2019-01-01: 85_001
+        2020-01-01: 87_001
+        2021-01-01: 88_001
+        2022-01-01: 91_001
+        2023-01-01: 97_001
+        2024-01-01: 103_001
+        2025-01-01: 106_001
+        2026-01-01: 109_001
+        2027-01-01: 112_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
       values:
         2015-01-01: 167.80
@@ -92,23 +105,30 @@ brackets:
             type: nearest
             interval: 0.1
   - threshold:
-      # The 80% tier before 2018 and the 85% tier from 2019. Married filing
-      # separately reduces each individual dollar amount by the $85,000
-      # threshold (42 U.S.C. 1395r(i)(3)(C)(iii)); in 2018 the 65% tier then
-      # ended at $75,000, below the threshold, so only the 80% tier applied.
-      2015-01-01: 129_001
-      2016-01-01: 129_001
-      2017-01-01: 129_001
-      2018-01-01: .inf
-      2019-01-01: 415_000
-      2020-01-01: 413_000
-      2021-01-01: 412_000
-      2022-01-01: 409_000
-      2023-01-01: 403_000
-      2024-01-01: 397_000
-      2025-01-01: 394_000
-      2026-01-01: 391_000
-      2027-01-01: 388_000
+      values:
+        # The 80% tier before 2018 and the 85% tier from 2019. Married filing
+        # separately reduces each individual dollar amount by the $85,000
+        # threshold (42 U.S.C. 1395r(i)(3)(C)(iii)); in 2018 the 65% tier then
+        # ended at $75,000, below the threshold, so only the 80% tier applied.
+        2015-01-01: 129_001
+        2016-01-01: 129_001
+        2017-01-01: 129_001
+        2018-01-01: .inf
+        2019-01-01: 415_000
+        2020-01-01: 413_000
+        2021-01-01: 412_000
+        2022-01-01: 409_000
+        2023-01-01: 403_000
+        2024-01-01: 397_000
+        2025-01-01: 394_000
+        2026-01-01: 391_000
+        2027-01-01: 388_000
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
       values:
         # 2018 repeats the 80% tier amount; its threshold is unreachable.

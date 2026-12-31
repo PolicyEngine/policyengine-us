@@ -3,6 +3,14 @@ metadata:
   unit: currency-USD
   period: year
   label: Medicaid benefit spending per institutional LTSS enrollee
+  calculated:
+    function: policyengine_us.parameter_calculations.medicare_and_medicaid:medicaid_per_enrollee
+    inputs:
+      - calibration.gov.hhs.cms.medicaid_spending_per_enrollee
+      - calibration.gov.hhs.cms.nhe_per_capita
+    arguments:
+      first_year: 2013
+      last_year: 2100
   reference:
   # MACPAC MACStats (Feb 2026), Exhibit 20 (file page 65, printed page 53),
   # Exhibit 14 (file page 51), and Exhibit 21 (file page 66), FY 2023, sha256
@@ -22,7 +30,7 @@ metadata:
   # ($888,616.55M * 0.126) / (98,655.96k * 0.017) = $66,759.44, rounded to
   # $66,759.
   # Projected backward from FY 2023 (2013-2022) and forward from FY 2024
-  # (2025-2100) in uprating_extensions.py via unwinding-bridged CMS NHE
+  # (2025-2100) by medicaid_per_enrollee via unwinding-bridged CMS NHE
   # medical-cost growth.
   - title: "EXHIBIT 20. Distribution of Medicaid Enrollment and Benefit Spending by Users and Non-Users of Long-Term Services and Supports, FY 2023 | MACPAC #page 51,65-66"
     href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=51

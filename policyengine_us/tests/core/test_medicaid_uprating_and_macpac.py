@@ -27,17 +27,18 @@ from pathlib import Path
 import numpy as np
 import pytest
 import yaml
-from policyengine_core.parameters import ParameterNode
 from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
 from policyengine_us.data.economic_assumptions import MICRODATA_UPRATING_OVERRIDES
+from policyengine_us.parameter_calculations.medicare_and_medicaid import (
+    MEDICAID_UNWINDING_BRIDGE_YEARS,
+)
 from policyengine_us.parameters.uprating_extensions import (
     HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
-    MEDICAID_UNWINDING_BRIDGE_YEARS,
-    extend_medicaid_totals,
 )
 from policyengine_us.system import system
+from policyengine_us.tests.core._parameter_trees import grown, tree_from_data
 
 PARAMETERS = system.parameters
 CMS = PARAMETERS.calibration.gov.hhs.cms
@@ -690,6 +691,22 @@ def test_reform_override_of_per_enrollee_anchor_isolated_from_baseline():
     assert MEDICAID.per_enrollee.new_adult.NJ("2026-01-01") == baseline_nj_2026
 
 
+def _medicaid_total_growth(*inputs, with_spending_per_enrollee):
+    return {
+        "calculated": {
+            "function": (
+                "policyengine_us.parameter_calculations.medicare_and_medicaid"
+                ":medicaid_total"
+            ),
+            "inputs": list(inputs),
+            "arguments": {
+                "with_spending_per_enrollee": with_spending_per_enrollee,
+                "last_year": 2027,
+            },
+        }
+    }
+
+
 def _minimal_medicaid_tree(
     spending_nj=None,
     enrollment_nj=None,
@@ -697,9 +714,12 @@ def _minimal_medicaid_tree(
     nhe_pc=None,
     population=None,
 ):
-    return ParameterNode(
-        "",
-        data={
+    """New Jersey's Medicaid totals, grown through 2027 from small series."""
+    population_path = "calibration.gov.census.populations.total"
+    medicaid_pe_path = "calibration.gov.hhs.cms.medicaid_spending_per_enrollee"
+    nhe_path = "calibration.gov.hhs.cms.nhe_per_capita"
+    return tree_from_data(
+        {
             "calibration": {
                 "gov": {
                     "census": {
@@ -740,12 +760,24 @@ def _minimal_medicaid_tree(
                             "totals": {
                                 "spending": {
                                     "NJ": {
-                                        "values": spending_nj or {"2024-01-01": 1_000.0}
+                                        "values": spending_nj
+                                        or {"2024-01-01": 1_000.0},
+                                        "metadata": _medicaid_total_growth(
+                                            population_path,
+                                            medicaid_pe_path,
+                                            nhe_path,
+                                            with_spending_per_enrollee=True,
+                                        ),
                                     }
                                 },
                                 "enrollment": {
                                     "NJ": {
-                                        "values": enrollment_nj or {"2024-01-01": 100.0}
+                                        "values": enrollment_nj
+                                        or {"2024-01-01": 100.0},
+                                        "metadata": _medicaid_total_growth(
+                                            population_path,
+                                            with_spending_per_enrollee=False,
+                                        ),
                                     }
                                 },
                             }
@@ -753,16 +785,17 @@ def _minimal_medicaid_tree(
                     },
                 }
             }
-        },
+        }
     )
 
 
-def test_extend_medicaid_totals_preserves_future_entry_and_re_extension():
-    # Pre-existing 2026-01-01 override is preserved, 2025 gets the bridge, and 2027 re-anchors.
-    tree = _minimal_medicaid_tree(
-        spending_nj={"2024-01-01": 1_000.0, "2026-01-01": 2_000.0}
+def test_medicaid_totals_keep_later_entries_and_grow_from_them():
+    # A 2026-01-01 entry stays, 2025 gets the bridge, and 2027 grows from 2026.
+    tree = grown(
+        _minimal_medicaid_tree(
+            spending_nj={"2024-01-01": 1_000.0, "2026-01-01": 2_000.0}
+        )
     )
-    extend_medicaid_totals(tree, end_year=2027)
     sp = tree.calibration.gov.hhs.medicaid.totals.spending.NJ
     assert sp("2024-01-01") == 1_000.0
     assert sp("2025-01-01") == pytest.approx(
@@ -773,12 +806,13 @@ def test_extend_medicaid_totals_preserves_future_entry_and_re_extension():
         2_000.0 * (13_230.0 / 12_600.0) * (103.0 / 102.0), rel=1e-12
     )
 
-    # Pre-existing mid-year override (2026-07-01) preserves uncovered Januarys (2025, 2026-01-01),
-    # keeps 2026-07-01 intact, and projects 2027 from the mid-year override.
-    mid_tree = _minimal_medicaid_tree(
-        spending_nj={"2024-01-01": 1_000.0, "2026-07-01": 2_000.0}
+    # A mid-year entry (2026-07-01) leaves the Januarys before it to the
+    # projection, stays from its date, and 2027 grows from it.
+    mid_tree = grown(
+        _minimal_medicaid_tree(
+            spending_nj={"2024-01-01": 1_000.0, "2026-07-01": 2_000.0}
+        )
     )
-    extend_medicaid_totals(mid_tree, end_year=2027)
     sp_mid = mid_tree.calibration.gov.hhs.medicaid.totals.spending.NJ
     expected_2025 = 1_000.0 * (15_900.0 / 15_000.0) * (101.0 / 100.0)
     expected_2026_h1 = (
@@ -793,35 +827,18 @@ def test_extend_medicaid_totals_preserves_future_entry_and_re_extension():
         2_000.0 * (13_230.0 / 12_600.0) * (103.0 / 102.0), rel=1e-12
     )
 
-    # Sequential extension with a distant future override (2028) must not insert
-    # a 2027 rollback that corrupts a later extension through 2027.
-    t_staged = _minimal_medicaid_tree(
-        spending_nj={"2024-01-01": 1_000.0, "2028-01-01": 2_000.0}
+    # A later entry keeps its metadata.
+    t_meta = grown(
+        _minimal_medicaid_tree(
+            spending_nj={
+                "2024-01-01": 1_000.0,
+                "2026-01-01": {
+                    "value": 2_000.0,
+                    "metadata": {"reference": "custom-ref"},
+                },
+            }
+        )
     )
-    extend_medicaid_totals(t_staged, end_year=2026)
-    extend_medicaid_totals(t_staged, end_year=2027)
-    t_direct = _minimal_medicaid_tree(
-        spending_nj={"2024-01-01": 1_000.0, "2028-01-01": 2_000.0}
-    )
-    extend_medicaid_totals(t_direct, end_year=2027)
-    assert t_staged.calibration.gov.hhs.medicaid.totals.spending.NJ(
-        "2027-01-01"
-    ) == pytest.approx(
-        t_direct.calibration.gov.hhs.medicaid.totals.spending.NJ("2027-01-01"),
-        rel=1e-12,
-    )
-    assert t_staged.calibration.gov.hhs.medicaid.totals.spending.NJ("2028-01-01") == (
-        2_000.0
-    )
-
-    # Filling a gap (2025) preserves an existing 2026-01-01 entry and its metadata.
-    t_meta = _minimal_medicaid_tree(
-        spending_nj={
-            "2024-01-01": 1_000.0,
-            "2026-01-01": {"value": 2_000.0, "metadata": {"reference": "custom-ref"}},
-        }
-    )
-    extend_medicaid_totals(t_meta, end_year=2026)
     entry_2026 = next(
         v
         for v in t_meta.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list
@@ -830,30 +847,19 @@ def test_extend_medicaid_totals_preserves_future_entry_and_re_extension():
     assert entry_2026.value == 2_000.0
     assert entry_2026.metadata.get("reference") == "custom-ref"
 
-    # Sequential extension (2026 then 2027) matches single-pass extension to 2027.
-    t1 = _minimal_medicaid_tree()
-    extend_medicaid_totals(t1, end_year=2026)
-    extend_medicaid_totals(t1, end_year=2027)
-    t2 = _minimal_medicaid_tree()
-    extend_medicaid_totals(t2, end_year=2027)
-    assert t1.calibration.gov.hhs.medicaid.totals.spending.NJ(
-        "2027-01-01"
-    ) == pytest.approx(
-        t2.calibration.gov.hhs.medicaid.totals.spending.NJ("2027-01-01"), rel=1e-12
-    )
 
-
-def test_extend_medicaid_totals_handles_single_active_leaf_both_directions():
-    # Only spending needs extension (enrollment already populated through 2027).
-    t_spend_only = _minimal_medicaid_tree(
-        enrollment_nj={
-            "2024-01-01": 100.0,
-            "2025-01-01": 101.0,
-            "2026-01-01": 102.0,
-            "2027-01-01": 103.0,
-        }
+def test_medicaid_totals_grow_each_series_on_its_own():
+    # Only spending needs values (enrollment is populated through 2027).
+    t_spend_only = grown(
+        _minimal_medicaid_tree(
+            enrollment_nj={
+                "2024-01-01": 100.0,
+                "2025-01-01": 101.0,
+                "2026-01-01": 102.0,
+                "2027-01-01": 103.0,
+            }
+        )
     )
-    extend_medicaid_totals(t_spend_only, end_year=2027)
     assert t_spend_only.calibration.gov.hhs.medicaid.totals.spending.NJ(
         "2027-01-01"
     ) == pytest.approx(
@@ -861,61 +867,31 @@ def test_extend_medicaid_totals_handles_single_active_leaf_both_directions():
         rel=1e-12,
     )
 
-    # Only enrollment needs extension (spending already populated through 2027).
-    t_enroll_only = _minimal_medicaid_tree(
-        spending_nj={
-            "2024-01-01": 1_000.0,
-            "2025-01-01": 1_100.0,
-            "2026-01-01": 1_200.0,
-            "2027-01-01": 1_300.0,
-        }
+    # Only enrollment needs values (spending is populated through 2027).
+    t_enroll_only = grown(
+        _minimal_medicaid_tree(
+            spending_nj={
+                "2024-01-01": 1_000.0,
+                "2025-01-01": 1_100.0,
+                "2026-01-01": 1_200.0,
+                "2027-01-01": 1_300.0,
+            }
+        )
     )
-    extend_medicaid_totals(t_enroll_only, end_year=2027)
     assert t_enroll_only.calibration.gov.hhs.medicaid.totals.enrollment.NJ(
         "2027-01-01"
     ) == pytest.approx(100.0 * (103.0 / 100.0), rel=1e-12)
 
 
-def test_extend_medicaid_totals_validates_atomically():
-    # Missing 2027 in medicaid_spending_per_enrollee must raise without mutating enrollment.
+def test_medicaid_totals_refuse_missing_and_overflowing_values():
+    # A missing 2027 Medicaid spending per enrollee stops the calculation.
     tree = _minimal_medicaid_tree(
         medicaid_pe={"2024-01-01": 10_000.0, "2025-01-01": 12_000.0}
     )
     with pytest.raises(ValueError, match="medicaid_spending_per_enrollee"):
-        extend_medicaid_totals(tree, end_year=2027)
-    assert len(tree.calibration.gov.hhs.medicaid.totals.enrollment.NJ.values_list) == 1
-    assert len(tree.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list) == 1
+        grown(tree)
 
-    # Positive spending paired with zero enrollment must raise without mutating either series.
-    zero_en_tree = _minimal_medicaid_tree(enrollment_nj={"2024-01-01": 0.0})
-    with pytest.raises(ValueError, match="zero enrollment"):
-        extend_medicaid_totals(zero_en_tree, end_year=2027)
-    assert (
-        len(zero_en_tree.calibration.gov.hhs.medicaid.totals.enrollment.NJ.values_list)
-        == 1
-    )
-    assert (
-        len(zero_en_tree.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list)
-        == 1
-    )
-
-    # Temporary mid-year zero enrollment (e.g. Jul-Sep = 0, Oct = 100) must be rejected.
-    mid_zero_tree = _minimal_medicaid_tree(
-        enrollment_nj={
-            "2024-01-01": 100.0,
-            "2025-01-01": 100.0,
-            "2025-07-01": 0.0,
-            "2025-10-01": 100.0,
-        }
-    )
-    with pytest.raises(ValueError, match="zero enrollment"):
-        extend_medicaid_totals(mid_zero_tree, end_year=2025)
-    assert (
-        len(mid_zero_tree.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list)
-        == 1
-    )
-
-    # Overflow during compounding must raise atomically before mutating enrollment or spending.
+    # So does a projection that overflows.
     overflow_tree = _minimal_medicaid_tree(
         spending_nj={"2024-01-01": 1e308},
         nhe_pc={
@@ -926,15 +902,7 @@ def test_extend_medicaid_totals_validates_atomically():
         },
     )
     with pytest.raises(ValueError, match="finite"):
-        extend_medicaid_totals(overflow_tree, end_year=2027)
-    assert (
-        len(overflow_tree.calibration.gov.hhs.medicaid.totals.enrollment.NJ.values_list)
-        == 1
-    )
-    assert (
-        len(overflow_tree.calibration.gov.hhs.medicaid.totals.spending.NJ.values_list)
-        == 1
-    )
+        grown(overflow_tree)
 
     # Bridge years constant is immutable and covers 2024 and 2025.
     assert MEDICAID_UNWINDING_BRIDGE_YEARS == frozenset({2024, 2025})
@@ -942,3 +910,14 @@ def test_extend_medicaid_totals_validates_atomically():
         2050: 0.043,
         2100: 0.041,
     }
+
+
+def test_medicaid_enrollment_is_positive_wherever_spending_is():
+    """Spending per enrollee divides by enrollment, so a state with spending
+    has enrollment in every year through 2100."""
+    totals = system.parameters.calibration.gov.hhs.medicaid.totals
+    for state, spending in totals.spending.children.items():
+        enrollment = totals.enrollment.children[state]
+        for year in range(2020, 2101):
+            if spending(f"{year}-01-01") > 0:
+                assert enrollment(f"{year}-01-01") > 0, (state, year)

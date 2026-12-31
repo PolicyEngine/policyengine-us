@@ -3,6 +3,18 @@ metadata:
   unit: currency-USD
   period: year
   label: Michigan homestead property tax credit cap
+  # Each year after the last published one adjusts the year before's
+  # amount by the change in the preceding calendar year's average CPI-U,
+  # rounded to the nearest $100 (MCL 206.520).
+  uprating:
+    index:
+      parameter: gov.hhs.fpg_uprating
+      read:
+        years_before: 0
+    grow_from: previous_rounded_value
+    rounding:
+      type: nearest
+      interval: 100
   reference:
   - title: 2022 MI-1040 Instructions
     href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2022/BOOK_MI-1040.pdf#page=29
