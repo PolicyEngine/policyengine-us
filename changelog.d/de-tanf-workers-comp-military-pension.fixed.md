@@ -1,0 +1,1 @@
+Delaware cash aid now counts a parent's workers' compensation, disability pay from a job and military pension as unearned income. For a parent with two children and $24,000 in workers' compensation, the 2026 grant falls from $4,257 to $0.

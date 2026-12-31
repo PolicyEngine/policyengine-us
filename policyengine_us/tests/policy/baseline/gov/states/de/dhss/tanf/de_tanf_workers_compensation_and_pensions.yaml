@@ -1,0 +1,380 @@
+# DSSM 4004.1, 4005 and 4008. No disregard applies to these payments.
+# An applicant needs income below the payment standard. For three people
+# the full 2026 grant is 9 * 338 + 3 * 405 = 4,257.
+- name: Workers' compensation exceeds both standards
+  period: 2026
+  input: &home
+    people: &people
+      parent: &high {age: 35, workers_compensation: 24_000}
+      older: &older {age: 8}
+      younger: &younger {age: 6}
+    tax_units: {return: {members: [parent, older, younger]}}
+    households: {home: {members: [parent, older, younger], state_code: DE}}
+  output:
+    # 24,000 / 12 = 2,000 > 405.
+    de_tanf: 0
+
+- name: Workers' compensation one dollar below the January standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, workers_compensation: 4_044}}
+  output:
+    # 4,044 / 12 = 337 < 338, so all twelve months qualify.
+    de_tanf: 4_257
+
+- name: Workers' compensation equals the January standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: &equal {age: 35, workers_compensation: 4_056}}
+  output:
+    # 4,056 / 12 = 338. Only October through December pay 3 * 405.
+    de_tanf: 1_215
+
+- name: Workers' compensation one dollar below the October standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, workers_compensation: 4_848}}
+  output:
+    # 4,848 / 12 = 404, between 338 and 405. Pay 3 * 405.
+    de_tanf: 1_215
+
+- name: Workers' compensation equals the October standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, workers_compensation: 4_860}}
+  output:
+    # 4,860 / 12 = 405. No month has a higher standard.
+    de_tanf: 0
+
+- name: Disability pay exceeds both standards
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, disability_benefits: 24_000}}
+  output:
+    # 24,000 / 12 = 2,000 > 405.
+    de_tanf: 0
+
+- name: Disability pay equals the January standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, disability_benefits: 4_056}}
+  output:
+    # 4,056 / 12 = 338. Only the last 3 * 405 qualify.
+    de_tanf: 1_215
+
+- name: Military pension exceeds both standards
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, military_retirement_pay: 24_000}}
+  output:
+    # 24,000 / 12 = 2,000 > 405.
+    de_tanf: 0
+
+- name: Military pension equals the January standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, military_retirement_pay: 4_056}}
+  output:
+    # 4,056 / 12 = 338. Pay 3 * 405.
+    de_tanf: 1_215
+
+- name: Ordinary pension exceeds both standards
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, pension_income: 24_000}}
+  output:
+    # 24,000 / 12 = 2,000 > 405.
+    de_tanf: 0
+
+- name: Ordinary pension equals the January standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, pension_income: 4_056}}
+  output:
+    # 4,056 / 12 = 338. Pay 3 * 405.
+    de_tanf: 1_215
+
+- name: Only wages get the work expense deduction
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35, employment_income_before_lsr: 3_000, workers_compensation: 2_400}
+  output:
+    # 250 - 90 + 200 = 360, between 338 and 405. Pay 3 * 405.
+    de_tanf: 1_215
+
+- name: Disability pay and workers' compensation together reach the limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35, workers_compensation: 2_028, disability_benefits: 2_028}
+  output:
+    # 169 + 169 = 338. Pay 3 * 405.
+    de_tanf: 1_215
+
+- name: The spouse receives military pay and neither child names the spouse
+  period: 2026
+  input: &couple
+    people: &four
+      parent: &identified {age: 35, person_id: 1}
+      spouse: {age: 36, person_id: 2, military_retirement_pay: 24_000}
+      older: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      younger: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 9}
+    tax_units: {return: {members: [parent, spouse, older, younger]}}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      first: {members: [older]}
+      second: {members: [younger]}
+    households: {home: {members: [parent, spouse, older, younger], state_code: DE}}
+  output:
+    # 24,000 / 12 = 2,000 exceeds both 407 and 488 for four.
+    de_tanf: 0
+
+- name: The spouse receives an ordinary pension
+  period: 2026
+  input:
+    <<: *couple
+    people: {<<: *four, spouse: {age: 36, person_id: 2, pension_income: 24_000}}
+  output:
+    # 24,000 / 12 = 2,000 > 488.
+    de_tanf: 0
+
+- name: Grandfather files separately and nobody supplies parent IDs
+  period: 2026
+  input: &extended
+    people:
+      parent: &plain {age: 35}
+      grandfather: &grandfather {age: 62, military_retirement_pay: 30_000}
+      older: *older
+      younger: *younger
+    tax_units:
+      return: {members: [parent, older, younger]}
+      separate: {members: [grandfather]}
+    marital_units:
+      adult: {members: [parent]}
+      senior: {members: [grandfather]}
+      first: {members: [older]}
+      second: {members: [younger]}
+    households: {home: {members: [parent, older, younger, grandfather], state_code: DE}}
+  output:
+    # The model includes four people but excludes his pension. 9 * 407 + 3 * 488.
+    de_tanf: 5_127
+
+- name: Grandfather files separately and the children name the parent
+  period: 2026
+  input:
+    <<: *extended
+    people: &linked
+      parent: *identified
+      grandfather: {<<: *grandfather, person_id: 2}
+      older: {age: 8, person_id: 3, parent_1_id: 1}
+      younger: {age: 6, person_id: 4, parent_1_id: 1}
+  output:
+    # Neither child names the grandfather. Keep 9 * 407 + 3 * 488.
+    de_tanf: 5_127
+
+- name: Grandfather's one child is the grown parent
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      <<: *linked
+      parent: {<<: *identified, parent_1_id: 2}
+      grandfather: {<<: *grandfather, person_id: 2, own_children_in_household: 1}
+  output:
+    # 1 own child - 1 grown child = 0. Keep 9 * 407 + 3 * 488.
+    de_tanf: 5_127
+
+- name: A grandmother raising grandchildren reports disability pay
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 62, disability_benefits: 24_000, is_grandparent_raising_grandchild: true}
+  output:
+    # The flag prevents treating the filer as a parent. Keep 9 * 338 + 3 * 405.
+    de_tanf: 4_257
+
+- name: A reported total covers workers' compensation
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &complete
+        <<: *high
+        tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+  output:
+    # 100 < 338 every month. Pay 9 * 338 + 3 * 405.
+    de_tanf: 4_257
+
+- name: October 2011 is the first modeled grant
+  period: 2011-10
+  input: &early
+    people:
+      parent: {age: {2011: 35}, workers_compensation: {2011: 24_000}}
+      older: {age: {2011: 8}}
+      younger: {age: {2011: 6}}
+    tax_units: {return: {members: [parent, older, younger]}}
+    # The list of child care subsidy programs starts in 2021.
+    spm_units: {family: {members: [parent, older, younger], childcare_expenses: {2011: 0}}}
+    households: {home: {members: [parent, older, younger], state_code: {2011: DE}}}
+  output:
+    # 24,000 / 12 = 2,000 > 338.
+    de_tanf: 0
+
+- name: September 2011 keeps the earlier unearned income calculation
+  period: 2011-09
+  input: *early
+  output:
+    # No shared source contributes before the October start.
+    de_tanf_gross_unearned_income: [0.0000, 0.0000, 0.0000]
+
+- name: No income
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: *plain}
+  output:
+    # Zero income gives 9 * 338 + 3 * 405.
+    de_tanf: 4_257
+
+- name: Ohio retains the shared list
+  period: 2026
+  input:
+    <<: *home
+    households: {home: {members: [parent, older, younger], state_code: OH}}
+  output:
+    # Ohio ACT 297 gives three people 12 * 640 with no counted income.
+    oh_owf: 7_680.0000
+
+- name: An entered total affects only its own family
+  period: 2026
+  input:
+    people:
+      p1: *high
+      a1: *older
+      b1: *younger
+      p2: *equal
+      a2: *older
+      b2: *younger
+      p3: *plain
+      a3: *older
+      b3: *younger
+      g: *grandfather
+      p4: *complete
+      a4: *older
+      b4: *younger
+      p5: *plain
+      a5: *older
+      b5: *younger
+      p6: *high
+      a6: *older
+      b6: *younger
+    tax_units:
+      t1: &u1 {members: [p1, a1, b1]}
+      t2: &u2 {members: [p2, a2, b2]}
+      t3: &t3 {members: [p3, a3, b3]}
+      tg: &tg {members: [g]}
+      t4: &u4 {members: [p4, a4, b4]}
+      t5: &u5 {members: [p5, a5, b5]}
+      t6: &u6 {members: [p6, a6, b6]}
+    marital_units: &singles
+      m1: {members: [p1]}
+      m2: {members: [p2]}
+      m3: {members: [p3]}
+      mg: *tg
+      m4: {members: [p4]}
+      m5: {members: [p5]}
+      m6: {members: [p6]}
+      ma1: {members: [a1]}
+      mb1: {members: [b1]}
+      ma2: {members: [a2]}
+      mb2: {members: [b2]}
+      ma3: {members: [a3]}
+      mb3: {members: [b3]}
+      ma4: {members: [a4]}
+      mb4: {members: [b4]}
+      ma5: {members: [a5]}
+      mb5: {members: [b5]}
+      ma6: {members: [a6]}
+      mb6: {members: [b6]}
+    spm_units:
+      u1: *u1
+      u2: *u2
+      u3: &u3 {members: [p3, a3, b3, g]}
+      u4: *u4
+      u5: *u5
+      u6: *u6
+    households:
+      h1: &h1 {<<: *u1, state_code: DE}
+      h2: &h2 {<<: *u2, state_code: DE}
+      h3: &h3 {<<: *u3, state_code: DE}
+      h4: &h4 {<<: *u4, state_code: DE}
+      h5: &h5 {<<: *u5, state_code: DE}
+      h6: &h6 {<<: *u6, state_code: OH}
+  output:
+    # 2,000 fails, 338 gets 3 * 405, four get 9 * 407 + 3 * 488,
+    # 100 and zero each get 9 * 338 + 3 * 405. Ohio pays 12 * 640.
+    de_tanf: [0, 1_215, 5_127, 4_257, 4_257, 0]
+    oh_owf: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 7_680.0000]
+
+- name: The same six families in reverse order
+  period: 2026
+  input:
+    people:
+      p6: *high
+      a6: *older
+      b6: *younger
+      p5: *plain
+      a5: *older
+      b5: *younger
+      p4: *complete
+      a4: *older
+      b4: *younger
+      p3: *plain
+      a3: *older
+      b3: *younger
+      g: *grandfather
+      p2: *equal
+      a2: *older
+      b2: *younger
+      p1: *high
+      a1: *older
+      b1: *younger
+    tax_units: {t6: *u6, t5: *u5, t4: *u4, tg: *tg, t3: *t3, t2: *u2, t1: *u1}
+    marital_units: *singles
+    spm_units: {u6: *u6, u5: *u5, u4: *u4, u3: *u3, u2: *u2, u1: *u1}
+    households: {h6: *h6, h5: *h5, h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  output:
+    # Ohio pays 12 * 640. Two full three-person grants, one full four-person
+    # grant, 3 * 405 at the first limit and zero above both limits.
+    de_tanf: [0, 4_257, 4_257, 5_127, 1_215, 0]
+    oh_owf: [7_680.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Without IDs the grandfather filing for everyone looks like a parent
+  period: 2026
+  input:
+    <<: *extended
+    tax_units: {return: {members: [grandfather, parent, older, younger]}}
+    people: {grandfather: *grandfather, parent: *plain, older: *older, younger: *younger}
+    households: {home: {members: [grandfather, parent, older, younger], state_code: DE}}
+  output:
+    # Known limitation. The filer proxy counts 30,000 / 12 = 2,500 > 488.
+    # A grandfather outside the unit should leave 9 * 338 + 3 * 405 for three.
+    de_tanf: 0
