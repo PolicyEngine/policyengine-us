@@ -4,7 +4,7 @@ from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     custodial_applicants,
     dependent_children,
     qualified_applicants,
-    reported_false,
+    reported_values,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
@@ -27,7 +27,12 @@ class wi_works_unsubsidized_hours(Variable):
         "hours set the Community Service Job payment. With positive weeks_worked, "
         "months explicitly marked false for wi_works_in_unsubsidized_employment "
         "have zero hours if all weeks fit in the remaining months. Those months "
-        "share the hours equally. Otherwise use the annual average. "
+        "use usual hours with all twelve answers, or share hours equally "
+        "with partial answers. If weeks do not fit, use the annual average. "
+        "Even twelve answers do not show how many usual hours are subsidized "
+        "or when they change. People with both kinds of work or changing "
+        "hours should report their unsubsidized weekly hours in this "
+        "variable for each month. "
         "Zero weeks worked means not reported and keeps usual "
         "hours. Only without parent links do claimants count first, because "
         "own_children_in_household also counts adult children. Other custodial "
@@ -49,17 +54,24 @@ class wi_works_unsubsidized_hours(Variable):
         # False may also mean subsidized work. Only redistribute weeks
         # when the entire job could fit outside the reported months.
         months = period.this_year.get_subperiods(MONTH)
-        excluded = np.stack(
+        reports = np.stack(
             [
-                reported_false(person, "wi_works_in_unsubsidized_employment", month)
+                reported_values(person, "wi_works_in_unsubsidized_employment", month)
                 for month in months
             ]
         )
+        excluded = np.equal(reports, False)
+        complete = (excluded | np.equal(reports, True)).all(axis=0)
         available = MONTHS_IN_YEAR - excluded.sum(axis=0)
         capacity = WEEKS_IN_YEAR * available
         worked = weeks * MONTHS_IN_YEAR
-        fits = (weeks > 0) & (available < MONTHS_IN_YEAR) & (worked <= capacity)
+        fits = (
+            (weeks > 0)
+            & (complete | (available < MONTHS_IN_YEAR))
+            & (worked <= capacity)
+        )
         active_hours = min_(usual_hours, usual_hours * worked / max_(capacity, 1))
+        active_hours = where(complete, usual_hours, active_hours)
         adjusted = where(excluded[period.start.month - 1], 0, max_(0, active_hours))
         hours = where(fits, adjusted, hours)
         custodial = custodial_applicants(person, period, parameters)
