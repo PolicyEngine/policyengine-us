@@ -1,3 +1,66 @@
+## [2.301.7] - 2026-12-31
+
+### Fixed
+
+- California's Working Disabled Program counts reported January pay beside another household's yearly SSI earnings if at most one later month is missing or no more than $0.50 of wages remains. When January was unpaid or the yearly entry erased its payment, the one missing month gets any balance above $0.50. Several missing months with more than $0.50 left over, a range over monthly SSI earnings and January pay set in Python code after the household was built keep the earlier January estimate. This can restore 12 modeled months when a payment starts coverage or remove 12 when an unpaid January had counted as work.
+
+
+## [2.301.6] - 2026-12-31
+
+### Changed
+
+- Skip the child care programs in childcare_expenses when no one has a child care bill. Amounts stay the same for every household that enters nothing below zero.
+
+### Fixed
+
+- Alabama Family Assistance now counts irregular wages in the months entered and shares only the wages that are left among the blank months, keeps an entered zero at zero and excludes each person's positive monthly gross unearned receipts below $1 from 2021 (Payment Manual §3230(G)(5)). In 2026, reporting all $1,200 in January raises a two-person family's yearly grant to $3,344, up $770 alone or $700 beside a February earner. Receipts of $0.99 each month restore $12 a year, or $120 at the minimum grant. From January 2021, a dependent child's wages don't count with reported full-time school, or with reported school and more than 0 but fewer than 40 reported hours of work a week, even if the child files separately and is claimed on another return (rule 660-2-2-.30(3), §§3210(I), 3230(H)). A pupil with a child on their own return still counts as the parent. With $5,040 in pupil wages and $12 December interest, the 2026 grant rises $3,526 to $3,636. Blank months keep a twelfth of the annual pay if the worker enters no month or has self-employment income. Enter all twelve months to give the exact pay schedule, and spread contract pay over the months of the contract.
+- Massachusetts child care assistance uses the family's parent roster when supplied. Otherwise caregivers count as before for wages, deductions, activity, family size and fees, except a dependent reported as the filer's or spouse's parent with exactly one child. A narrower rule applies to prizes. A dependent grandmother whose only child is the filer still counts toward family size. Excluding her prize restores $11,804.20 of 2026 aid. A student parent with a $12,000 prize receives $13,200 with a roster naming only the student, compared with $11,348.19 without it.
+
+  Enter monthly net income when it varies. It counts only for the family that enters it. Since July 2024, the 7% fee cap adds back the applying parents' deductible payments once. If those payments change during the year, enter the parents' own monthly income too (`ma_ccfa_countable_income_person`), and the cap uses it if it is higher. Entering the roster to exclude a sibling's payments cuts annual fees by $420 in the example. Using monthly income instead of annual average wages cuts them by $210.
+
+  Enter the decision date each month. A $12,000 lump sum contributes $1,000 monthly through month twelve, with no thirteenth $1,000 share. A new decision checks the preceding 28 days. For 2026 and later authorizations, continuous enrollment with the same date preserves approved activity and the lowest fee so far when another parent arrives. A gap, renewal or the end of month twelve ends that protection. A fresh assessment tests the new parent's activity. A parent who arrives counts in the family's income and size from that month on if a parent ID, a count of own children or the parent roster names that parent. An entered yearly size holds only while the parents stay the same. During the authorization the fee can only fall, so a fee waived at the start stays at zero. With a $13,200 bill and a jobless parent arriving in February 2026, annual aid is $11,743.32.
+
+  When two unmarried adults with a child each live together, both count as before. One parent ID per child leaves open whether the second adult also parents the child in care. Enter `ma_ccfa_is_parent` for the parents of the children in care and `ma_ccfa_family_size` if another family's children live there too. In 2026 a worker earning $36,000 with a $9,600 bill then receives $8,695.91 instead of $0 beside an adult without a job or $6,409.06 beside one earning $36,000. A stepparent counts under 606 CMR 10.02, so a $24,000 prize reduces aid from $8,204.20 to $5,200.03. Changes in aid can affect SNAP, tax credits and net income. Losing SNAP can also end categorical eligibility for Head Start, whose value is outside net income by default.
+
+  Some limits remain. With a roster alone, an unsupported sibling can inflate a student parent's family size ($9,150.18 instead of $8,695.91). A grandparent living with a student parent counts until the roster is entered. The grandparent's $48,000 of wages lower aid from $9,600 to $8,763.31. Authorizations starting before 2026 lack fee and activity protection. With a December 2025 start and a jobless parent arriving in July, the family receives $3,719.53 in 2026.
+
+
+## [2.301.5] - 2026-12-31
+
+### Fixed
+
+- Cap the federal Marketplace credit separately for each paid month when the number of months with a positive entered premium equals the months left after part-year family Medicaid. The plan's yearly premium, and the coverage family's part of it, then leave out the months without an entry, so the net premium has no estimates for Medicaid months. If a home also enters the year's premium total, all of it belongs to the months with a positive entered premium. If a home enters `aca_ptc`, `aca_ptc_for_marketplace_months` or `aca_ptc_coverage_family_premium` for the year, the yearly cap and the estimates stay instead. California keeps its own monthly credit from 2027. Six Medicaid months alone do not identify which six months the family paid for coverage. In the 2025 Texas example, the annual credit used falls from $7,200 to $6,000 under current law and from $7,160 to $5,970 with the January 2026 CARE Act draft §5(a)(1) minimum enabled. On a shared policy, the cap uses the family's share before subtracting any minimum.
+
+
+## [2.301.4] - 2026-12-31
+
+### Fixed
+
+- Maryland joint returns for 2021–2025 now assign identifiable losses to the spouse who incurred them under Tax-General § 10-207(r) and Worksheet 13D, lines 1–7. For a 2024 couple earning $100,000 and $2,000 with a $15,000 loss for the lower earner, removing the $1,200 excess subtraction increases annual state income tax before credits by $57. Returns with unclear ownership, or with spouses' amounts that the model can't match to the return, keep the previous calculation.
+
+
+## [2.301.3] - 2026-12-31
+
+### Fixed
+
+- DC child care subsidies now respect an explicit noncaregiver answer from a teen filer. This prevents an erroneous $11,838 annualized subsidy for a toddler attending ten days a month at $98.65 per day. With one parent slot open and no answer, the filer may still be the second parent. A directly entered unit income waiver still overrides the calculation.
+- Illinois Benefit Access now uses support reported for the preceding calendar year and that year's income when the claimant and any spouse fill in at least the same income entries for both years. Missing support or incomplete income records retain the corresponding grant-year estimate. A dependent's entered AGI now accounts for identified Social Security equivalent Tier I benefits and the effect of excluded 2020 unemployment on taxable Social Security. Illinois doesn't add the excluded unemployment back to income. In 2026 these corrections can change each claimant's annual Chicago transit benefits by $420, between $480 and $900.
+
+
+## [2.301.2] - 2026-12-31
+
+### Fixed
+
+- Correct Louisiana income tax for 2021–24 when exemptions exceed the first bracket. Both versions of R.S. 47:295(B) in [Act 395 of 2021, pp. 5–6](https://www.legis.la.gov/legis/ViewDocument.aspx?d=1235793#page=5) apply exemptions from the lowest bracket upward. Exemptions stay entirely at the first rate through $12,500 for single, separate and head of household returns or $25,000 for joint and qualifying surviving spouse returns. In 2024, a head of household earning $30,375 with five children saves $24.75 because the last $1,500 of the $14,000 exemption saves 3.5% instead of 1.85%. Tax before nonrefundable credits falls from $597.875 to $573.125. The [2024 IT-540 table, pp. 18 and 24](https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20%282024%29D18%20INSTRUCTIONS.pdf#page=24) shows $608 with four children and $573 with five. Above eight exemptions, the table subtracts $1,000 from table income per extra exemption and uses column eight. The model counts each allowance once and follows the statute when the shortcut gives a different rate.
+- Nebraska child care subsidy now uses a later reported age under 13 to establish age at renewal and counts children in care by month. For two siblings in 2026, a missing February age followed by age 12 in March restores $700, raising the annual payment from $1,700 to $2,400.
+
+  In-home care now uses reported attendance above zero, up to the authorization, and keeps each sibling's own schedule. Enter an authorization that covers several children for each of them. In 2025, three hours of care under a 36-hour authorization reduce a $5,200 payment by $3,094 to $2,106. Restoring a sibling's 40-hour week alongside a 15-hour authorization raises $10,530 by $17,550 to $28,080.
+- Limit self-employed plan deductions to employer contributions and deductible deferrals. Enter gross deferrals across all businesses in `self_employed_pension_elective_deferrals` (zero for employer money alone, other negatives except -1 count as zero). Omission or -1 keeps the unused-room assumption and cannot identify a SEP. Enter the designated Roth share in `self_employed_pension_roth_elective_deferrals` (default zero, with required Roth catch-ups still excluded). Include only deductible amounts in `self_employed_pension_contributions_desired`. Gross deferrals still use shared room and count for the saver's credit. Form 7206 line 9 uses only deductible deferrals.
+
+  For a $50,000 farm with zero deferrals in 2026, a $20,000 deduction falls to $9,293.52. In 2025, with $30,000 each in wages and shop profit and $21,500 deferred at work, identifying all $2,000 of own-plan deferrals as Roth reduces a $6,000 deduction to $5,576.11. See [2025 IRS Publication 560, Deduction Worksheet, page 39](https://www.irs.gov/pub/irs-prior/p560--2025.pdf#page=39) and IRC §§ 402(g), 404, 414(v) and 415.
+- From October 2024, West Virginia child care recipients whose income rose during enrollment and who qualify for the manual’s §4.7.1 exception can continue through 85% of state median income. Set `wv_ccap_enrolled` to true for those months. A blank or false answer keeps the §3.2.1 and Appendix A intake limit, the lower of 185% of poverty and 85% of state median income. In 2026, a parent earning $38,400 with a four-year-old in Tier II center care for 20 days a month at $8,520 a year receives $6,300 with continuation and $0 at intake.
+
+
 ## [2.301.1] - 2026-12-30
 
 ### Fixed
