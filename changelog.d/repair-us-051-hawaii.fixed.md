@@ -1,1 +1,1 @@
-Hawaii child care subsidies now distinguish foster placements from a caretaker’s own children and exclude the earnings of minors enrolled at least half time.
+Hawaii child care subsidies now distinguish foster placements from a caretaker’s own children and exclude the earnings of minors whom the new entry `hi_ccap_is_at_least_half_time_student` shows enrolled at least half time.
