@@ -1,3 +1,11 @@
+## [2.302.13] - 2026-12-31
+
+### Fixed
+
+- Restored Marketplace premium tax credits when aged, blind or disabled people qualify for Medicaid only by spending down income on medical care. Both 2028 Connecticut projections (one disabled filer and one blind filer) regain $19,569.06 each and keep Medicaid. The model approximates spend-down with annual expenses. Medically needy coverage available without a spend-down can still qualify as minimum essential coverage and bar the credit.
+  People who otherwise qualify for a Basic Health Program or child CHIP keep the previous coverage test, and months of family Medicaid reduce the credit when all Marketplace enrollees on the return have the same coverage span.
+
+
 ## [2.302.12] - 2026-12-31
 
 ### Fixed
