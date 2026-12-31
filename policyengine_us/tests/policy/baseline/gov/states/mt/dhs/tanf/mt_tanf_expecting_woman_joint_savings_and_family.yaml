@@ -1,0 +1,270 @@
+# TANF 001: one person gets $425, with limits of $859 gross and $365 countable.
+# TANF 402-1 counts savings that she can use. The limit is $3,000.
+- name: Equal halves of a married couple are a joint account
+  period: 2026-01
+  input: &couple
+    people:
+      woman: &half {age: 28, is_pregnant: true, current_pregnancy_month: 7, is_tax_unit_head: true, bank_account_assets: 2_000}
+      husband: &his_half {age: 30, is_tax_unit_spouse: true, bank_account_assets: 2_000}
+    marital_units:
+      couple: {members: [woman, husband]}
+    tax_units:
+      joint: {members: [woman, husband]}
+    spm_units:
+      home: {members: [woman, husband]}
+    households:
+      home: {members: [woman, husband], state_code: MT}
+  output:
+    # $2,000 + $2,000 = $4,000 > $3,000.
+    mt_tanf_countable_resources: 4000.0000
+    mt_tanf: 0.0000
+
+- name: Equal halves exactly at the limit
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *half, bank_account_assets: 1_500}
+      husband: {<<: *his_half, bank_account_assets: 1_500}
+  output:
+    # $1,500 + $1,500 = $3,000 meets the limit.
+    mt_tanf_countable_resources: 3000.0000
+    mt_tanf: 425.0000
+
+- name: Equal halves one dollar over the limit
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *half, bank_account_assets: 1_500.50}
+      husband: {<<: *his_half, bank_account_assets: 1_500.50}
+  output:
+    # $1,500.50 + $1,500.50 = $3,001 > $3,000.
+    mt_tanf_countable_resources: 3001.0000
+    mt_tanf: 0.0000
+
+- name: Different balances of a married couple are two accounts
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *half
+      husband: {<<: *his_half, bank_account_assets: 2_001}
+  output:
+    # Only her $2,000 counts.
+    mt_tanf_countable_resources: 2000.0000
+    mt_tanf: 425.0000
+
+- name: Equal balances of unmarried parents are two accounts
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *half
+      husband: {age: 30, is_tax_unit_head: true, bank_account_assets: 2_000}
+    marital_units:
+      hers: {members: [woman]}
+      his: {members: [husband]}
+    tax_units:
+      hers: {members: [woman]}
+      his: {members: [husband]}
+  output:
+    # Only her $2,000 counts.
+    mt_tanf_countable_resources: 2000.0000
+    mt_tanf: 425.0000
+
+- name: A joint account beside a home where only he has savings
+  period: 2026-01
+  input:
+    people:
+      a: *half
+      b: *his_half
+      c: &no_savings {age: 28, is_pregnant: true, current_pregnancy_month: 7, is_tax_unit_head: true}
+      d: &saver {age: 30, is_tax_unit_spouse: true, bank_account_assets: 4_000}
+    marital_units: &pairs
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units: *pairs
+    spm_units: *pairs
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+  output:
+    # $4,000 counts in the first home, and $4,000 - $4,000 in the second.
+    mt_tanf_countable_resources: [4000.0000, 0.0000]
+    mt_tanf: [0.0000, 425.0000]
+
+- name: The same homes in reverse order
+  period: 2026-01
+  input:
+    people:
+      c: *no_savings
+      d: *saver
+      a: *half
+      b: *his_half
+    marital_units: &reversed_pairs
+      second: {members: [c, d]}
+      first: {members: [a, b]}
+    tax_units: *reversed_pairs
+    spm_units: *reversed_pairs
+    households:
+      second: {members: [c, d], state_code: MT}
+      first: {members: [a, b], state_code: MT}
+  output:
+    mt_tanf_countable_resources: [0.0000, 4000.0000]
+    mt_tanf: [425.0000, 0.0000]
+
+- name: Her own child support comes off, with paid hours
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: &payer {<<: *no_savings, weekly_hours_worked: 35, employment_income_before_lsr: 7_200, child_support_expense: 5_040}
+      husband: &earner {age: 30, is_tax_unit_spouse: true, weekly_hours_worked: 35, employment_income_before_lsr: 6_720}
+  output:
+    # ($600 - $200) x 75% = $300 of hers and $560 - $90 - $464 = $6 of his.
+    # $306 - $420 is below zero, so she gets the full $425.
+    mt_tanf: 425.0000
+
+- name: Her own child support comes off without paid hours
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *no_savings, employment_income_before_lsr: 7_200, child_support_expense: 2_400}
+      husband: {age: 30, is_tax_unit_spouse: true, employment_income_before_lsr: 6_720}
+  output:
+    # $425 - ($300 + $6 - $200) = $319.
+    mt_tanf: 319.0000
+
+- name: No child support leaves her countable income whole
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *no_savings, employment_income_before_lsr: 7_200}
+      husband: {age: 30, is_tax_unit_spouse: true, employment_income_before_lsr: 6_720}
+  output:
+    # $425 - ($300 + $6) = $119.
+    mt_tanf: 119.0000
+
+- name: Alimony that he pays comes off his deemed income
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *no_savings
+      husband: &divorced {age: 30, is_tax_unit_spouse: true, employment_income_before_lsr: 13_944, child_support_expense: 2_915.88, alimony_expense: 4_440}
+  output:
+    # $1,162 - $90 - $464 - $242.99 - $370 is below zero.
+    mt_tanf: 425.0000
+
+- name: One dollar of alimony brings deemed income under the limit
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *no_savings
+      husband: {<<: *divorced, alimony_expense: 12}
+  output:
+    # $1,162 - $90 - $464 - $242.99 - $1 = $364.01 < $365. $425 - $364.01.
+    mt_tanf: 60.9900
+
+- name: Without alimony his deemed income is one cent over the limit
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *no_savings
+      husband: {<<: *divorced, alimony_expense: 0}
+  output:
+    # $1,162 - $90 - $464 - $242.99 = $365.01 > $365.
+    mt_tanf: 0.0000
+
+- name: Her mother's income doesn't count beside a home with the father
+  period: 2026-01
+  input:
+    people:
+      woman: &daughter {<<: *no_savings, person_id: 1, parent_1_id: 2}
+      mother: &mother {age: 50, is_tax_unit_head: true, person_id: 2, employment_income_before_lsr: 13_200, child_support_expense: 3_000}
+      other: &expecting {<<: *no_savings, person_id: 3}
+      father: &father {age: 30, is_tax_unit_head: true, person_id: 4, employment_income_before_lsr: 8_400}
+    marital_units: &singles
+      woman: {members: [woman]}
+      mother: {members: [mother]}
+      other: {members: [other]}
+      father: {members: [father]}
+    tax_units: *singles
+    spm_units: &homes
+      first: {members: [woman, mother]}
+      second: {members: [other, father]}
+    households:
+      first: {members: [woman, mother], state_code: MT}
+      second: {members: [other, father], state_code: MT}
+  output:
+    # Manual 603-1 deems the income of the spouse or the father only.
+    # $425, and $425 - ($700 - $90 - $464) = $279.
+    mt_tanf: [425.0000, 279.0000]
+
+- name: The home with the father comes first
+  period: 2026-01
+  input:
+    people:
+      other: *expecting
+      father: *father
+      woman: *daughter
+      mother: *mother
+    marital_units: &reversed_singles
+      other: {members: [other]}
+      father: {members: [father]}
+      woman: {members: [woman]}
+      mother: {members: [mother]}
+    tax_units: *reversed_singles
+    spm_units:
+      second: {members: [other, father]}
+      first: {members: [woman, mother]}
+    households:
+      second: {members: [other, father], state_code: MT}
+      first: {members: [woman, mother], state_code: MT}
+  output:
+    # $425 - ($700 - $90 - $464) = $279, and $425.
+    mt_tanf: [279.0000, 425.0000]
+
+- name: Her grown son's income doesn't count
+  period: 2026-01
+  input:
+    people:
+      woman: {<<: *no_savings, age: 41, person_id: 1}
+      son: {age: 20, is_tax_unit_head: true, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 8_400}
+    marital_units: &two
+      woman: {members: [woman]}
+      son: {members: [son]}
+    tax_units: *two
+    spm_units:
+      home: {members: [woman, son]}
+    households:
+      home: {members: [woman, son], state_code: MT}
+  output:
+    # The full $425 for one person.
+    mt_tanf: 425.0000
+
+- name: His own mother in the next unit doesn't change what he brings
+  period: 2026-01
+  input:
+    people:
+      woman: *expecting
+      father: {<<: *father, parent_1_id: 5}
+      his_mother: {age: 55, is_tax_unit_head: true, person_id: 5}
+    marital_units: &three
+      woman: {members: [woman]}
+      father: {members: [father]}
+      his_mother: {members: [his_mother]}
+    tax_units: *three
+    spm_units:
+      first: {members: [woman, father]}
+      second: {members: [his_mother]}
+    households:
+      home: {members: [woman, father, his_mother], state_code: MT}
+  output:
+    # $425 - ($700 - $90 - $464) = $279. His mother has no case.
+    mt_tanf: [279.0000, 0.0000]

@@ -34,7 +34,11 @@ class mt_tanf_countable_resources(Variable):
             # A total entered for the unit doesn't say whose savings they are.
             explained = np.abs(spm_unit.sum(own) - cash_assets) < 0.005
             hers = spm_unit.sum(where(beside, 0, own))
-            cash_assets = where(spm_unit.any(beside) & explained, hers, cash_assets)
+            # Equal halves of a married couple show a joint account that she can use.
+            married = spm_unit.any(beside & (person.marital_unit.nb_persons() == 2))
+            joint = married & (np.abs(spm_unit.sum(own) - 2 * hers) < 0.015)
+            his_own = spm_unit.any(beside) & explained & ~joint
+            cash_assets = where(his_own, hers, cash_assets)
         vehicle_count = spm_unit.household("household_vehicles_owned", period.this_year)
         vehicle_value = spm_unit.household("household_vehicles_value", period.this_year)
 
