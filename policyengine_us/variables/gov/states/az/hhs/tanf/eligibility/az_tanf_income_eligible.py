@@ -1,7 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
+    has_parent_ids,
+    linked_child_count,
+    possible_parent,
 )
 
 
@@ -10,41 +15,50 @@ def annual_cents(population, name, year):
 
 
 def gross_cents(person, period, parameters, kind):
-    """Annual cents per person, using a monthly report when supplied."""
+    """Annual cents per person, using their own monthly report when supplied."""
     monthly = f"tanf_gross_{kind}_income"
-    reports = person.get_holder(monthly).get_input_periods(
-        person.simulation.branch_name
-    )
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
     names = getattr(sources, kind, ())
-    if period in reports or not names:
-        reported = person(monthly, period).astype(np.float64)
-        return np.rint(reported * 100) * MONTHS_IN_YEAR
-    return sum(annual_cents(person, name, period.this_year) for name in names)
+    annual = sum(annual_cents(person, name, period.this_year) for name in names)
+    # One person's report makes Core store zero for everybody without one.
+    own_report = reported(person, monthly, period)
+    if names and not np.any(own_report):
+        return annual
+    report = np.rint(person(monthly, period).astype(np.float64) * 100)
+    return where(own_report | (not names), report * MONTHS_IN_YEAR, annual)
 
 
 def outside_needy_family(person, period, children):
     """The household head's unmarried partner, beside a nonapplying relative.
 
     A.R.S. § 46-101(16) counts the dependent child, parents, nonparent
-    relatives and their spouses. A partner is left out only if every child
-    who applies stands on the return of another adult, who is then taken for
-    the relative. A child marked as unrelated to that adult keeps everybody
-    in, because the partner may be the relative.
+    relatives and their spouses. A partner is left out only if everybody else
+    stands on the return of an adult who claims a child who applies, and who
+    is then taken for the relative. Anybody else may be the partner's family
+    or the couple's own child. A partner with a child at home, a parent ID or
+    a grandchild in their care may be a relative too. A kinship foster child's
+    aid doesn't depend on the family (§ 46-292(R)), so a home with one keeps
+    everybody in until the two grants are separate.
     """
     year = period.this_year
     partner = person("is_unmarried_partner_of_household_head", year)
     if not np.any(partner):
         return partner
-    filer = person("is_tax_unit_head_or_spouse", year) & ~children
-    with_relative = person.tax_unit.any(filer & ~partner) & person(
-        "is_related_to_head_or_spouse", year
+    filer = person("is_tax_unit_head_or_spouse", year) & ~children & ~partner
+    with_relative = (
+        person.tax_unit.any(filer)
+        & person.tax_unit.any(children)
+        & person("is_related_to_head_or_spouse", year)
+        & ~person("az_tanf_kinship_foster_child", period)
     )
-    unclear = person.spm_unit.any(children & ~with_relative)
-    parent = np.zeros(person.count, dtype=bool)
-    for index in co_resident_parent_indices(person, year):
-        parent[index[children & (index >= 0)]] = True
-    return partner & ~parent & ~unclear
+    unclear = person.spm_unit.any(~partner & ~with_relative)
+    possible_relative = (
+        possible_parent(person, year)
+        | (linked_child_count(person, year) > 0)
+        | has_parent_ids(person, year)
+        | person("is_grandparent_raising_grandchild", year)
+    )
+    return partner & ~possible_relative & ~unclear
 
 
 class az_tanf_income_eligible(Variable):
