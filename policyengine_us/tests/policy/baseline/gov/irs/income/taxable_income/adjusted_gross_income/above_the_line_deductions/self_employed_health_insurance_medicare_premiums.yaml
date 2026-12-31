@@ -290,3 +290,98 @@
   output:
     # 12 x $185, $0 reported, $6,000 total, 12 x $185.
     self_employed_health_insurance_ald_person: [2_220.0000, 0, 6_000.0000, 2_220.0000]
+
+- name: A partner's own small business limits an unreimbursed premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &partner
+    state_code: TX
+    age: 67
+    is_self_employed: true
+    self_employment_income: 1_000
+    partnership_self_employment_net_earnings: 52_000
+    medicare_part_b_premiums_reported: 2_220
+  output:
+    # The partnership reimburses nothing, so Form 7206 line 13 is the own
+    # business's $1,000 x .92935225 = $929.35225.
+    self_employed_health_insurance_ald: 929.3523
+
+- name: A partner's own business one dollar short of covering the premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *partner, self_employment_income: 2_388}
+  output:
+    # $2,388 x .92935225 = $2,219.293173.
+    self_employed_health_insurance_ald: 2_219.2932
+
+- name: A partner's own business just covers the premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *partner, self_employment_income: 2_389}
+  output:
+    # min($2,220, $2,389 x .92935225 = $2,220.22).
+    self_employed_health_insurance_ald: 2_220.0000
+
+- name: Retirement savings in the partner's own business lower the limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *partner
+    self_employment_income: 3_000
+    self_employed_pension_contribution_ald_person: 2_700
+    self_employed_pension_plan_business: SCHEDULE_C
+  output:
+    # Form 7206 lines 4 to 10. $3,000 x .92935225 - $2,700 = $88.05675.
+    self_employed_health_insurance_ald: 88.0568
+
+- name: A spouse on a separate return has a plan open to the family
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &couple
+    people:
+      first: *payer
+      second: &offer {age: 60, is_self_employed: false, offered_esi: true, esi_family_coverage_offered: true}
+    tax_units: &two_returns
+      one: {members: [first]}
+      two: {members: [second]}
+    marital_units:
+      married: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: TX}
+  output:
+    # Section 162(l)(2)(B) bars all 12 months, whatever the filing status.
+    self_employed_health_insurance_ald_person: [0, 0]
+
+- name: A separately filing spouse's plan covers only the employee
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      first: *payer
+      second: {<<: *offer, esi_family_coverage_offered: false}
+  output:
+    # The owner can't join, so 12 x $185 counts.
+    self_employed_health_insurance_ald_person: [2_220.0000, 0]
+
+- name: A separately filing owner whom the spouse's family plan excludes
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      first: {<<: *payer, esi_family_coverage_eligible: false}
+      second: {<<: *offer, esi_family_coverage_eligible: true}
+  output:
+    # The owner can't join, so 12 x $185 counts.
+    self_employed_health_insurance_ald_person: [2_220.0000, 0]
+
+- name: A housemate's family plan does not bar the owner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    marital_units: *two_returns
+  output:
+    # The two aren't married, so 12 x $185 counts.
+    self_employed_health_insurance_ald_person: [2_220.0000, 0]
