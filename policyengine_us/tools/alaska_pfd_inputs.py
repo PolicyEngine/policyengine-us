@@ -1,3 +1,5 @@
+from numbers import Integral
+
 from policyengine_core.periods import period
 
 from policyengine_us.tools.general import has_input_for_period
@@ -12,9 +14,37 @@ STATUS_INPUT_SOURCE = "ak_pfd_status_input_source"
 DOMICILE_INPUT_SOURCE = "ak_pfd_domicile_input_source"
 
 
+def _domicile_axis_sources(axes, default_period):
+    # Core repeats the original people in each chart cell. Even the false
+    # endpoint is an answer, but only for the person targeted by the axis.
+    sources = {}
+    for dimension in axes or ():
+        if not isinstance(dimension, (list, tuple)):
+            continue
+        for axis in dimension:
+            if not isinstance(axis, dict) or axis.get("name") not in DOMICILE_INPUTS:
+                continue
+            index = axis.get("index", 0)
+            if not isinstance(index, Integral) or isinstance(index, bool):
+                continue
+            year = axis.get("period")
+            if year is None:
+                year = default_period
+            if year is None:
+                continue
+            try:
+                year = period(year)
+            except (TypeError, ValueError):
+                continue  # Core validates the original axis.
+            if year.unit == "year" and year.size == 1:
+                sources.setdefault(index, {})[str(year)] = 1
+    return sources
+
+
 def record_alaska_pfd_input_sources(situation, default_period):
     """Record which alias each row supplied before Core fills omitted rows."""
     result = situation.copy()
+    domicile_axes = _domicile_axis_sources(situation.get("axes"), default_period)
     for plural, aliases, source_variable in (
         ("households", STATE_INPUTS, STATE_INPUT_SOURCE),
         ("people", STATUS_INPUTS, STATUS_INPUT_SOURCE),
@@ -25,7 +55,7 @@ def record_alaska_pfd_input_sources(situation, default_period):
             continue
 
         updated = entities.copy()
-        for name, entity in entities.items():
+        for index, (name, entity) in enumerate(entities.items()):
             if not isinstance(entity, dict):
                 continue
             sources = {}
@@ -42,6 +72,8 @@ def record_alaska_pfd_input_sources(situation, default_period):
                         continue  # Core validates the original input.
                     if year.unit == "year" and year.size == 1:
                         sources.setdefault(str(year), source)
+            if source_variable == DOMICILE_INPUT_SOURCE and index in domicile_axes:
+                sources.update(domicile_axes[index])
             if sources:
                 updated[name] = {**entity, source_variable: sources}
         result[plural] = updated

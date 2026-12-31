@@ -56,7 +56,7 @@
     sc_ccap_income_eligible: true
     sc_ccap_eligible: true
 
-- name: Case 2, income one dollar above 85 percent SMI threshold.
+- name: Case 2, income below the printed two-person monthly limit.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -85,9 +85,47 @@
         members: [person1, person2]
         state_code: SC
   output:
-    # Monthly countable = 56,744 / 12 = 4,728.667
-    # Monthly 85% SMI through September 2025 = 4,728.618
-    # 4,728.667 > 4,728.618 -> ineligible
+    # January 2025 manual, pp. 182-183. $56,744 / 12 = $4,728.67,
+    # below the printed $4,729 limit for two people.
+    sc_ccap_income_eligible:
+      2025-09: true
+    sc_ccap_eligible:
+      2025-09: true
+    # The $1,000 monthly bill exceeds the rural full-time level C center
+    # cap for age three. After the fee, ($127 - $20) * 52 / 12 = $463.67.
+    sc_ccap:
+      2025-09: 463.67
+
+- name: Case 2a, income above the printed two-person monthly limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 56_749
+        immigration_status: CITIZEN
+        weekly_hours_worked: 30
+      person2:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 30
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: SC
+  output:
+    # $56,749 / 12 = $4,729.08, above the printed $4,729 limit.
     sc_ccap_income_eligible:
       2025-09: false
     sc_ccap_eligible:
