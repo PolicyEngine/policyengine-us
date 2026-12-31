@@ -787,11 +787,7 @@ def _january_pay(person, period, months, stored, estimate):
     # Pay set after the build isn't in the original rows, so they no longer
     # tell which month is missing.
     replacements = getattr(holder, "_ltss_set_inputs", ())
-    if any(
-        (branch, date) in replacements
-        for branch in sim._get_visible_branch_names()
-        for date in (period.first_month, period)
-    ):
+    if any(date in (period.first_month, period) for _, date in replacements):
         return fallback, None
 
     situation = getattr(sim, "situation_input", None) or getattr(
