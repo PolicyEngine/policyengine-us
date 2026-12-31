@@ -28,7 +28,8 @@ def excess_shelter_expense_deduction(
     counted_cost = spm_unit("snap_counted_housing_cost", period)
     # Where every bill counts at the same share, a state that rounds to cents rounds
     # that part of the whole cost once.
-    _, total_cost = snap_housing_costs(spm_unit, period)
+    interest, _, other_costs = snap_housing_costs(spm_unit, period)
+    total_cost = spm_unit.sum(interest) + other_costs
     expense_share = spm_unit("snap_expense_counted_share", period)
     counted_cost = where(
         is_calculated(counted_cost, total_cost * expense_share),

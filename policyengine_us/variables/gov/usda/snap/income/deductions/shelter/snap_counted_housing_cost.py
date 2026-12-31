@@ -10,7 +10,7 @@ from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import
 
 
 def snap_housing_costs(spm_unit, period):
-    """Monthly bills by payer and total shelter costs before utilities."""
+    """Monthly interest and other bills by payer, and all costs except that interest."""
     person = spm_unit.members
     year = period.this_year
     # A total entered for one home fills the other homes' housing_cost
@@ -33,10 +33,8 @@ def snap_housing_costs(spm_unit, period):
         entered_amount(person("home_mortgage_interest", year)),
         0,
     )
-    paid = (
-        entered_amount(person("rent", year))
-        + entered_amount(person("real_estate_taxes", year))
-        + interest
+    paid = entered_amount(person("rent", year)) + entered_amount(
+        person("real_estate_taxes", year)
     )
     total = (
         spm_unit.sum(paid)
@@ -46,7 +44,7 @@ def snap_housing_costs(spm_unit, period):
     )
     if direct.any():
         total = where(direct, entered_amount(spm_unit("housing_cost", year)), total)
-    return paid / MONTHS_IN_YEAR, total / MONTHS_IN_YEAR
+    return tuple(cost / MONTHS_IN_YEAR for cost in (interest, paid, total))
 
 
 class snap_counted_housing_cost(Variable):
@@ -64,7 +62,8 @@ class snap_counted_housing_cost(Variable):
         "mortgage, child care or another bill and nobody has said who pays that "
         "one, rent and property tax are split evenly like it. Rent and property "
         "tax count for the person they are entered for, so enter them for the "
-        "ineligible member if that member pays them or is billed for them. Utility "
+        "ineligible member if that member pays them or is billed for them. Mortgage "
+        "interest always counts for the person it is entered for. Utility "
         "bills that count without an allowance (snap_actual_utility_expense) are added later "
         "and don't change how rent counts."
     )
@@ -83,11 +82,12 @@ class snap_counted_housing_cost(Variable):
         person = spm_unit.members
         # Only expenses "either paid by or billed to the ineligible members"
         # are prorated (7 CFR 273.11(c)(2)(iii)).
-        paid, total = snap_housing_costs(spm_unit, period)
+        interest, paid, total = snap_housing_costs(spm_unit, period)
+        share = exact_share(person("snap_payer_counted_share", period))
+        # The interest is entered for its payer, whoever pays the other bills.
+        counted_interest = spm_unit.sum(interest * share)
         paid_by_members = spm_unit.sum(paid)
-        counted = spm_unit.sum(
-            paid * exact_share(person("snap_payer_counted_share", period))
-        )
+        counted = spm_unit.sum(paid * share)
         payer_share = counted / where(paid_by_members > 0, paid_by_members, 1)
         # The other costs, and a total that is entered directly, name no payer.
         no_payer_share = spm_unit("snap_expense_counted_share", period)
@@ -103,4 +103,8 @@ class snap_counted_housing_cost(Variable):
         payer_is_known = spm_unit("snap_shared_bill_payer_is_known", period)
         split_evenly = has_shared_bill & ~payer_is_known
         payer_share = where(split_evenly, no_payer_share, payer_share)
-        return no_payer_share * total + (payer_share - no_payer_share) * has_payer
+        return (
+            counted_interest
+            + no_payer_share * total
+            + (payer_share - no_payer_share) * has_payer
+        )
