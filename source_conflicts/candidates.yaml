@@ -15757,6 +15757,36 @@ candidates:
   note: An October 2026 ruling followed the chart; under the later statute-first rule the code follows RSMo
     143.171(2)(1). The section 1341 credit is outside the statutory exceptions and is not added back, so it reduces
     the deduction.
+- id: us-mo:combined-return-income-percentage-rounding
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: On a combined return, does each spouse's share of Missouri taxable income use the exact ratio of the
+    spouse's Missouri AGI to combined Missouri AGI, or the Line 7 percentage rounded to the nearest whole percent?
+  sources:
+  - kind: statute
+    citation: RSMo § 143.031.2
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=143.031
+  - kind: instructions
+    citation: 2026 MO-1040 instructions, Line 7 income percentages, PDF p.7
+    url: https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf#page=7
+  readings:
+    statute: Each spouse's taxable income is the same proportion of combined taxable income as the spouse's
+      Missouri AGI is of combined Missouri AGI.
+    other: Line 7 rounds each spouse's percentage to the nearest whole percent (84.3 to 84, 97.5 to 98), and the
+      two must total 100.
+  example: In 2026 spouses with Missouri AGI split 97.5% and 2.5% have $50,000 of combined taxable income. The
+    statute gives $48,750 and $1,250; the instructions' 98% and 2% give $49,000 and $1,000. Both smaller amounts
+    fall in the 0% bracket, so the instructions' split adds $250 at the 4.7% top rate, $11.75 of tax.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/tax/income/taxable_income/mo_taxable_income.py
+    prs: []
+  state: unreviewed
+  note: Rounding changes tax only when a spouse's share of taxable income falls below the top bracket's start.
+    Only the 2026 instructions were checked; earlier years' Line 7 wording was not.
 - id: us-mo:liheap-110-percent-poverty-floor
   program: liheap
   years:

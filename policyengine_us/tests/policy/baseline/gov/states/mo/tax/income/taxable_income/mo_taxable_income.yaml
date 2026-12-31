@@ -89,3 +89,20 @@
     # They add their columns on Line 6 to get 15,000. Without deductions,
     # spouse 2 reports all 15,000 as taxable income on Line 26.
     mo_taxable_income: [0, 15_000]
+
+- name: Long-term care and military deductions reduce taxable income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 60_000
+    mo_federal_income_tax_deduction: 0
+    tax_unit_itemizes: false
+    standard_deduction: 15_000
+    mo_itemized_deductions: 0
+    mo_long_term_care_insurance_deduction: 2_000
+    mo_military_income_deduction: 10_000
+    filing_status: SINGLE
+    state_code: MO
+  output:
+    # Lines 14, 16 and 18: 60,000 - 15,000 - 2,000 - 10,000 = 33,000
+    mo_taxable_income: 33_000
