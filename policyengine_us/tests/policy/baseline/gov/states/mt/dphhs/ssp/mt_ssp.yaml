@@ -544,3 +544,38 @@
     # 20 CFR 416.1205 includes $3,000. Each eligible spouse gets
     # $110.50 / 2 = $55.25 at zero income (SI 01415.058 H.2.b).
     mt_ssp: [1, 1, 0, 0, 0, 0, 55.25, 55.25, 55.25, 55.25, 0, 0]
+
+# POMS SI 01415.049 H.2.a and SI 01415.051 H.2.b.
+- name: Montana pays a foster care resident the individual rate in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MT
+    age: 65
+    mt_ssp_payment_category: FOSTER_CARE
+  output:
+    mt_ssp: 52.75
+
+- name: Montana splits the $193 group home rate between spouses in 2019.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+      second:
+        age: 70
+        mt_ssp_payment_category: ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      joint:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: MT
+  output:
+    mt_ssp: [96.50, 96.50]

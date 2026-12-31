@@ -9,7 +9,8 @@ class ia_cca_in_home_half_days_per_week(Variable):
     default_value = -1
     defined_for = StateCode.IA
     documentation = """
-    Count overlapping half days once across children. A value of -1 leaves
+    Enter each child's bill on that child. Count distinct half days for
+    covered children only, counting overlap once. A value of -1 leaves
     the schedule unknown, so the longest child's schedule is used. A single
     entry cannot allocate care between two applications in the same unit.
     """
