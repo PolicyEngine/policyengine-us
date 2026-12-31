@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    identified_parent,
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class wy_ccap_activity_eligible(Variable):
@@ -40,18 +44,32 @@ class wy_ccap_activity_eligible(Variable):
         # Supplied roles can identify a minor as a head or spouse. Filing
         # alone while living with an adult does not establish care and
         # control of a child. Minor parents count regardless of tax role.
-        is_minor = person("is_child", period.this_year)
-        is_minor_parent = is_minor & person("is_parent", period.this_year)
+        year = period.this_year
+        is_minor = person("is_child", year)
+        is_minor_parent = is_minor & identified_parent(person, year)
+        is_head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+        hours = person("weekly_hours_worked_before_lsr", year)
+        disabled = person("is_disabled", year)
+        # Manual §701.C requires both parents to participate. Preserve the
+        # activity test when tax roles omit an idle, nonexempt adult parent.
+        omitted_idle_parent = (
+            ~is_minor
+            & ~is_head_or_spouse
+            & is_parent_of_child_in_spm_unit(
+                person, year, person("wy_ccap_eligible_child", period)
+            )
+            & (hours == 0)
+            & ~disabled
+        )
         minor_filing_alone = (
             is_minor
             & (person.tax_unit.nb_persons() == 1)
-            & person.spm_unit.any(person("is_adult", period.this_year))
+            & person.spm_unit.any(person("is_adult", year))
+            & ~person.spm_unit.any(omitted_idle_parent)
         )
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         is_caretaker = (is_head_or_spouse & ~minor_filing_alone) | is_minor_parent
-        hours = person("weekly_hours_worked_before_lsr", period.this_year)
         working = is_caretaker & (hours > 0)
-        waived = is_caretaker & person("is_disabled", period.this_year)
+        waived = is_caretaker & disabled
         idle = is_caretaker & ~working & ~waived
         # Every non-disabled caretaker must work, and at least one caretaker
         # must work, so a unit whose only caretakers are idle and disabled
@@ -60,5 +78,5 @@ class wy_ccap_activity_eligible(Variable):
         any_caretaker_works = spm_unit.sum(working) > 0
         work_eligible = every_able_caretaker_works & any_caretaker_works
         tanf_enrolled = spm_unit("is_tanf_enrolled", period)
-        fallback = spm_unit("meets_ccdf_activity_test", period.this_year)
+        fallback = spm_unit("meets_ccdf_activity_test", year)
         return work_eligible | tanf_enrolled | fallback

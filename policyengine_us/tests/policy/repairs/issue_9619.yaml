@@ -176,3 +176,136 @@
   output:
     # No adult lives here. Keep the filer's $6,000 / 12.
     wi_shares_countable_income: {2026-06: 500}
+
+- name: ga_caps_family_fee, mixed homes preserve the minor parent waiver.
+  period: 2026
+  input:
+    people: &mixed
+      grandmother: &worker {age: 55, employment_income: 36_000, weekly_hours_worked_before_lsr: 40}
+      baby: &baby {age: 2}
+      teen: &young_parent {age: 17, weekly_hours_worked_before_lsr: 0, tax_unit_role_input: HEAD, own_children_in_household: 1}
+      neighbor: &neighbor {age: 40, employment_income: 36_000, weekly_hours_worked_before_lsr: 40, is_parent: true}
+      neighbor_child: *baby
+    tax_units: &three_returns
+      first: &first {members: [grandmother, baby]}
+      second: &second {members: [teen]}
+      third: &third {members: &neighbors [neighbor, neighbor_child]}
+    spm_units: &both
+      family: &family {members: &kin [grandmother, baby, teen]}
+      other_family: *third
+    households:
+      home: &ga_home {members: *kin, state_code: GA}
+      other_home: &ga_other {members: *neighbors, state_code: GA}
+  output:
+    # §9.5.1 waives the teen's fee. Floor($36,000 × 7% / 52) × 52 / 12 = $208.
+    ga_caps_family_fee: {2026-06: [0.0000, 208.0000]}
+
+- name: ga_caps_family_fee, mixed homes with the explicit parent first.
+  period: 2026
+  input:
+    people: &reversed
+      neighbor: *neighbor
+      neighbor_child: *baby
+      grandmother: *worker
+      baby: *baby
+      teen: *young_parent
+    tax_units: &returns_reversed {third: *third, first: *first, second: *second}
+    spm_units: &both_reversed {other_family: *third, family: *family}
+    households: {other_home: *ga_other, home: *ga_home}
+  output:
+    # $48 weekly × 52 / 12, then the §9.5.1 waiver.
+    ga_caps_family_fee: {2026-06: [208.0000, 0.0000]}
+
+- name: wy_ccap_activity_eligible, mixed homes preserve the idle minor parent's role.
+  period: 2026
+  input:
+    people: *mixed
+    tax_units: *three_returns
+    spm_units: *both
+    households:
+      home: &wy_home {members: *kin, state_code: WY}
+      other_home: &wy_other {members: *neighbors, state_code: WY}
+  output:
+    # §701.C requires activity from both caretakers. Only the neighbor qualifies.
+    wy_ccap_activity_eligible: {2026-06: [false, true]}
+
+- name: wy_ccap_activity_eligible, mixed homes with the explicit parent first.
+  period: 2026
+  input:
+    people: *reversed
+    tax_units: *returns_reversed
+    spm_units: *both_reversed
+    households: {other_home: *wy_other, home: *wy_home}
+  output:
+    # The working neighbor qualifies. The idle minor parent fails §701.C.
+    wy_ccap_activity_eligible: {2026-06: [true, false]}
+
+- name: wy_ccap_activity_eligible, mixed tax roles include the idle second parent.
+  period: 2026
+  input:
+    people: &wy_people
+      parent: {age: 35, person_id: 1, employment_income: 34_380, weekly_hours_worked_before_lsr: 40, tax_unit_role_input: HEAD}
+      second_parent: {age: 34, person_id: 2, weekly_hours_worked_before_lsr: 0, tax_unit_role_input: DEPENDENT}
+      toddler: {age: 2, person_id: 3, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT}
+      teen: {age: 15, person_id: 4, weekly_hours_worked_before_lsr: 0, tax_unit_role_input: HEAD}
+    marital_units: &wy_marriages
+      a: {members: [parent]}
+      b: {members: [second_parent]}
+      c: {members: [toddler]}
+      d: {members: [teen]}
+    tax_units: &wy_returns
+      first: {members: [parent, second_parent, toddler]}
+      second: {members: [teen]}
+    spm_units: {family: {members: &wy_four [parent, second_parent, toddler, teen]}}
+    households: {home: {members: *wy_four, state_code: WY}}
+  output:
+    # §701.C requires both parents to participate, even when one is claimed.
+    wy_ccap_activity_eligible: {2026-06: false}
+
+- name: wi_shares_countable_income, mixed homes preserve a linked minor parent's earnings.
+  period: 2026
+  input:
+    people:
+      grandmother: *worker
+      baby: &linked_baby {age: 2, parent_1_id: 10}
+      teen: &linked_teen {age: 17, person_id: 10, employment_income: 6_000, tax_unit_role_input: HEAD}
+      neighbor: *neighbor
+      neighbor_child: *baby
+    tax_units: *three_returns
+    spm_units: *both
+    households:
+      home: &wi_home {members: *kin, state_code: WI}
+      other_home: &wi_other {members: *neighbors, state_code: WI}
+  output:
+    # §6.3 does not exclude the parent's wages. $42,000 / 12 and $36,000 / 12.
+    wi_shares_countable_income: {2026-06: [3500.0000, 3000.0000]}
+
+- name: wi_shares_countable_income, mixed homes with the explicit parent first.
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      neighbor_child: *baby
+      grandmother: *worker
+      baby: *linked_baby
+      teen: *linked_teen
+    tax_units: *returns_reversed
+    spm_units: *both_reversed
+    households: {other_home: *wi_other, home: *wi_home}
+  output:
+    # $36,000 / 12, then ($36,000 + $6,000) / 12 under §6.3.
+    wi_shares_countable_income: {2026-06: [3000.0000, 3500.0000]}
+
+- name: wy_ccap_activity_eligible, mixed tax roles with one hour of work by the second parent.
+  period: 2026
+  input:
+    people:
+      <<: *wy_people
+      second_parent: {age: 34, person_id: 2, weekly_hours_worked_before_lsr: 1, tax_unit_role_input: DEPENDENT}
+    marital_units: *wy_marriages
+    tax_units: *wy_returns
+    spm_units: {family: {members: *wy_four}}
+    households: {home: {members: *wy_four, state_code: WY}}
+  output:
+    # Chapter 1 §8(e)(i) sets no minimum hours. Both parents work.
+    wy_ccap_activity_eligible: {2026-06: true}

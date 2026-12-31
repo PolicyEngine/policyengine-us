@@ -4,6 +4,9 @@ from policyengine_us.variables.gov.states.ga.decal.caps.income._countable_income
     CENTS_PER_DOLLAR,
     annual_countable_income_cents,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    identified_parent,
+)
 
 
 class ga_caps_family_fee(Variable):
@@ -49,7 +52,7 @@ class ga_caps_family_fee(Variable):
         minor_filing_alone = (
             person("is_child", period.this_year)
             & (person.tax_unit.nb_persons() == 1)
-            & ~person("is_parent", period.this_year)
+            & ~identified_parent(person, period.this_year)
             & person.spm_unit.any(person("is_adult", period.this_year))
         )
         has_minor_parent = spm_unit.any(

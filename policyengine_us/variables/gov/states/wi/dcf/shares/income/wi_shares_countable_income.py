@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    identified_parent,
+)
 
 
 class wi_shares_countable_income(Variable):
@@ -24,7 +27,7 @@ class wi_shares_countable_income(Variable):
         minor_filing_alone = (
             person("is_child", period.this_year)
             & (person.tax_unit.nb_persons() == 1)
-            & ~person("is_parent", period.this_year)
+            & ~identified_parent(person, period.this_year)
             & person.spm_unit.any(person("is_adult", period.this_year))
         )
         is_dependent = (
