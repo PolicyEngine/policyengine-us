@@ -21,11 +21,13 @@ class is_federal_chip_immigration_status_eligible(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/8/1611#a",
         "https://www.law.cornell.edu/uscode/text/8/1613",
+        "https://uscode.house.gov/us/usc/t8/s1641/#b-8",
         "https://www.law.cornell.edu/uscode/text/42/1397gg#e_1_Q",
         "https://www.law.cornell.edu/uscode/text/42/1397gg#e_1_R",
         "https://downloads.cms.gov/cmsgov/archived-downloads/smdl/downloads/sho10006.pdf#page=2",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/SHO-12-002.pdf#page=1",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho21007.pdf#page=17",
+        # PDF pages 6, 24
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=6",
     )
 
@@ -43,8 +45,17 @@ class is_federal_chip_immigration_status_eligible(Variable):
         )
         years_since_entry = person("years_since_us_entry", period)
         past_five_year_bar = years_since_entry >= medicaid.five_year_bar_years
-        federally_eligible_status = citizen | (
-            qualified_status & (bar_exempt_status | past_five_year_bar)
+        # Residents under a Compact of Free Association are qualified aliens for
+        # CHIP from March 9, 2024 (8 USC 1641(b)(8)), with no five-year bar
+        # (1613(b)(3)). 42 USC 1396b(v)(5)(B)(iv) keeps them from October 2026.
+        cofa_resident = (status == status.possible_values.COFA_RESIDENT) & np.isin(
+            status_str,
+            parameters(period).gov.dhs.immigration.qualified_noncitizen_status,
+        )
+        federally_eligible_status = (
+            citizen
+            | cofa_resident
+            | (qualified_status & (bar_exempt_status | past_five_year_bar))
         )
         # The lawfully residing option reaches CHIP only for a group the state
         # elected in both CHIP and Medicaid.
