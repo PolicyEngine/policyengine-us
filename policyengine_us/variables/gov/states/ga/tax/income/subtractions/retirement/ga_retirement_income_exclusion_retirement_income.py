@@ -57,7 +57,10 @@ class ga_retirement_income_exclusion_retirement_income(Variable):
             where=balance > 0,
         )
         other_retirement_income = (
-            add(person, period, p.sources) + remaining_military_pay - taxable_bonds
+            add(person, period, p.sources)
+            + remaining_military_pay
+            + person("ga_retirement_exclusion_line_13_s_corp_income", period)
+            - taxable_bonds
         )
         countable_other_retirement_income = max_(0, other_retirement_income)
         return countable_earned_income + countable_other_retirement_income

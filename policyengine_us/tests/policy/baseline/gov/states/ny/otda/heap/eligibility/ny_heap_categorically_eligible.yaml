@@ -267,3 +267,125 @@
     # The manual (page 37) asks for "an active recipient" of Code A SSI "at the
     # time of application".
     ny_heap_categorically_eligible: [true, true, false, false]
+
+- name: Case 11, a March foster arrival preserves January SSI Code A.
+  period: 2026
+  input:
+    people:
+      alone:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_dependent: false
+        employment_income: 21600
+        ssi:
+          2026-01: 136.5
+          2026-02: 136.5
+          2026-03: 136.5
+          2026-04: 136.5
+          2026-05: 136.5
+          2026-06: 136.5
+          2026-07: 136.5
+          2026-08: 136.5
+          2026-09: 136.5
+          2026-10: 136.5
+          2026-11: 136.5
+          2026-12: 136.5
+        is_citizen_or_legal_immigrant: true
+        ssi_federal_living_arrangement:
+          2026-01: OWN_HOUSEHOLD
+          2026-02: OWN_HOUSEHOLD
+          2026-03: OWN_HOUSEHOLD
+          2026-04: OWN_HOUSEHOLD
+          2026-05: OWN_HOUSEHOLD
+          2026-06: OWN_HOUSEHOLD
+          2026-07: OWN_HOUSEHOLD
+          2026-08: OWN_HOUSEHOLD
+          2026-09: OWN_HOUSEHOLD
+          2026-10: OWN_HOUSEHOLD
+          2026-11: OWN_HOUSEHOLD
+          2026-12: OWN_HOUSEHOLD
+      alone_child:
+        age: 4
+        is_citizen_or_legal_immigrant: true
+        ssi: 0
+        is_in_foster_care:
+          2026-01: false
+          2026-02: false
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      shared:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_dependent: false
+        employment_income: 21600
+        ssi:
+          2026-01: 136.5
+          2026-02: 136.5
+          2026-03: 136.5
+          2026-04: 136.5
+          2026-05: 136.5
+          2026-06: 136.5
+          2026-07: 136.5
+          2026-08: 136.5
+          2026-09: 136.5
+          2026-10: 136.5
+          2026-11: 136.5
+          2026-12: 136.5
+        is_citizen_or_legal_immigrant: true
+        ssi_federal_living_arrangement:
+          2026-01: OWN_HOUSEHOLD
+          2026-02: OWN_HOUSEHOLD
+          2026-03: OWN_HOUSEHOLD
+          2026-04: OWN_HOUSEHOLD
+          2026-05: OWN_HOUSEHOLD
+          2026-06: OWN_HOUSEHOLD
+          2026-07: OWN_HOUSEHOLD
+          2026-08: OWN_HOUSEHOLD
+          2026-09: OWN_HOUSEHOLD
+          2026-10: OWN_HOUSEHOLD
+          2026-11: OWN_HOUSEHOLD
+          2026-12: OWN_HOUSEHOLD
+      shared_child:
+        age: 4
+        is_citizen_or_legal_immigrant: true
+        ssi: 0
+        is_in_foster_care:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+    tax_units:
+      alone_home: {members: [alone, alone_child]}
+      shared_home: {members: [shared, shared_child]}
+    spm_units:
+      alone_home: {members: [alone, alone_child], heating_type: NATURAL_GAS, gas_expense: 1200, snap: 0, tanf: 0}
+      shared_home: {members: [shared, shared_child], heating_type: NATURAL_GAS, gas_expense: 1200, snap: 0, tanf: 0}
+    households:
+      alone_home: {members: [alone, alone_child], state_code: NY}
+      shared_home: {members: [shared, shared_child], state_code: NY}
+  output:
+    # $21,600 + 12 x $136.50 = $23,238. Floor $1,936.50 to $1,936, then x 12.
+    # Above $1,695 for one, Code A supplies Tier I. With a resident child,
+    # $1,936 is within $2,291 for two. Both get $400 + $35 + $61.
+    ny_heap_household_size: [1, 2]
+    ny_heap_countable_income: [23232, 23232]
+    ny_heap_categorically_eligible: [true, false]
+    ny_heap_tier_one: [true, true]
+    ny_heap_vulnerable: [true, true]
+    ny_heap: [496, 496]
