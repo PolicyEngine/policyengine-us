@@ -1513,7 +1513,7 @@
     people:
       child: {is_chip_eligible_child: true}
 
-- name: New York DACA child qualifies at the full-premium enrollment limit
+- name: New York DACA child qualifies at 405 percent FPL
   period: 2025
   input:
     <<: *ny_family
