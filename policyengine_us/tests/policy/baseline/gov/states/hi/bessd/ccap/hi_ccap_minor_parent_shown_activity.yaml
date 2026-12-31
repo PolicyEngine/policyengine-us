@@ -1,0 +1,217 @@
+# HAR 17-798.3-9(b)(3)(A), (D), (E) and (I). At 30 x 52 / 12 = 130 hours,
+# each $7,200 / 12 = $600 bill fits the registered family rate ($600 at
+# age four, $650 at age one). $24,000 / 12 = $2,000 is below the Exhibit II
+# zero-fee ceiling of $2,468 for four people.
+- name: An out-of-school minor parent with no activity or TANF
+  period: 2026
+  input: &base
+    people: &people
+      g: &applicant {age: 45, person_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 24_000, weekly_hours_worked_before_lsr: 30}
+      m: &minor {age: 17, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT, is_in_k12_school: false}
+      o: &own
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        pre_subsidy_childcare_expenses: 7_200
+      b: &baby {<<: *own, age: 1, person_id: 4, parent_1_id: 2}
+    tax_units:
+      t: &family {members: [g, m, o, b]}
+    spm_units:
+      s: &unit {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 14_400, takes_up_tanf_if_eligible: false}
+    households:
+      h: &home {<<: *family, state_code: HI}
+  # Only the four-year-old qualifies, 12 x $600.
+  output: &one {hi_child_care_subsidies: 7_200.0000}
+
+- name: Four-year college attendance shows study
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &college {<<: *minor, four_year_college_student: true}}
+  # Study preserves both bills, 12 x $1,200.
+  output: &both {hi_child_care_subsidies: 14_400.0000}
+
+- name: Monthly hours show work
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, monthly_hours_worked: 130}}
+  # Work preserves both bills, 12 x $1,200.
+  output: *both
+
+- name: Hours last week show work
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, hours_worked_last_week: 30}}
+  # 30 hours of work cover both bills, 12 x $1,200.
+  output: *both
+
+- name: Explicit false college status and zero hours show no activity
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m: {<<: *minor, four_year_college_student: false, monthly_hours_worked: 0, hours_worked_last_week: 0}
+  # Only the four-year-old qualifies, 12 x $600.
+  output: *one
+
+- name: First-to-Work is possible only in the six months with TANF
+  period: 2026
+  input:
+    <<: *base
+    spm_units:
+      s:
+        <<: &take {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 14_400, takes_up_tanf_if_eligible: true}
+        hi_ccap_tanf_income:
+          2026-01: 100
+          2026-02: 100
+          2026-03: 100
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  # $2,000 + $100 still has no fee. Pay 6 x $1,200 + 6 x $600.
+  output:
+    hi_child_care_subsidies: 10_800.0000
+    hi_ccap:
+      2026-06: 1_200.0000
+      2026-07: 600.0000
+
+- name: The idle minor parent's baby is the only child in care
+  period: 2026
+  input:
+    people: {g: *applicant, m: *minor, b: *baby}
+    tax_units:
+      t: {members: &three [g, m, b]}
+    spm_units:
+      s: {<<: *unit, members: *three, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      h: {<<: *home, members: *three}
+  # No eligible bill, 12 x $0.
+  output: {hi_child_care_subsidies: 0.0000}
+
+- name: Calculated Hawaii TANF allows for First-to-Work all year
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, g: &low {<<: *applicant, employment_income_before_lsr: 12_000}}
+    spm_units: {s: *take}
+  # $12,000 / 12 plus monthly TANF stays below $2,468. Pay 12 x $1,200.
+  output: *both
+
+- name: Full-time college student alone
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &student {<<: *minor, is_full_time_college_student: true}}
+  # Study preserves both bills, 12 x $1,200.
+  output: *both
+
+- name: Minor with wages alone
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &worker {<<: *minor, employment_income_before_lsr: 4_800}}
+  # ($24,000 + $4,800) / 12 = $2,400, so no fee on 12 x $1,200.
+  output: *both
+
+- name: College student before another home reporting full-time study
+  period: 2026
+  input: &first
+    people: {g: *applicant, m: *student, o: *own, b: *baby, x: &other_student {age: 30, is_full_time_student: true}}
+    tax_units: {t: *family, u: &other {members: [x]}}
+    spm_units: {s: *unit, v: &other_unit {<<: *other, takes_up_tanf_if_eligible: false}}
+    households: {h: *home, w: &other_home {<<: *other, state_code: HI}}
+  # The student keeps 12 x $1,200. The other home has no care bill.
+  output: &first_paid {hi_child_care_subsidies: [14_400.0000, 0.0000]}
+
+- name: College student after another home reporting full-time study
+  period: 2026
+  input: &last
+    people: {x: *other_student, g: *applicant, m: *student, o: *own, b: *baby}
+    tax_units: {u: *other, t: *family}
+    spm_units: {v: *other_unit, s: *unit}
+    households: {w: *other_home, h: *home}
+  # No bill first, then 12 x $1,200.
+  output: &last_paid {hi_child_care_subsidies: [0.0000, 14_400.0000]}
+
+- name: Working minor before another home entering employment income directly
+  period: 2026
+  input:
+    <<: *first
+    people: {g: *applicant, m: *worker, o: *own, b: *baby, x: &earner {age: 30, employment_income: 20_000}}
+  # The minor's wages still show work, 12 x $1,200 then $0.
+  output: *first_paid
+
+- name: Working minor after another home entering employment income directly
+  period: 2026
+  input:
+    <<: *last
+    people: {x: *earner, g: *applicant, m: *worker, o: *own, b: *baby}
+  # No bill first, then 12 x $1,200 for the working minor's home.
+  output: *last_paid
+
+- name: Idle minor, college student and TANF recipient together
+  period: 2026
+  input:
+    people:
+      g: *applicant
+      m: *minor
+      o: *own
+      b: *baby
+      g2: *applicant
+      m2: *college
+      o2: *own
+      b2: *baby
+      g3: *low
+      m3: *minor
+      o3: *own
+      b3: *baby
+    tax_units:
+      t: *family
+      t2: &family2 {members: &second [g2, m2, o2, b2]}
+      t3: &family3 {members: &third [g3, m3, o3, b3]}
+    spm_units:
+      s: *unit
+      s2: &unit2 {<<: *unit, members: *second}
+      s3: &unit3 {<<: *take, members: *third}
+    households:
+      h: *home
+      h2: &home2 {<<: *home, members: *second}
+      h3: &home3 {<<: *home, members: *third}
+  # One, two and two bills at 12 x $600 each.
+  output: {hi_child_care_subsidies: [7_200.0000, 14_400.0000, 14_400.0000]}
+
+- name: TANF recipient, college student and idle minor together
+  period: 2026
+  input:
+    people:
+      g3: *low
+      m3: *minor
+      o3: *own
+      b3: *baby
+      g2: *applicant
+      m2: *college
+      o2: *own
+      b2: *baby
+      g: *applicant
+      m: *minor
+      o: *own
+      b: *baby
+    tax_units: {t3: *family3, t2: *family2, t: *family}
+    spm_units: {s3: *unit3, s2: *unit2, s: *unit}
+    households: {h3: *home3, h2: *home2, h: *home}
+  # Two, two and one bills at 12 x $600 each.
+  output: {hi_child_care_subsidies: [14_400.0000, 14_400.0000, 7_200.0000]}
