@@ -176,7 +176,7 @@
   output: {tx_regular_tanf: {2026-01: 286.0000}}
 
 - <<: *annual
-  name: April 2015 counts all excess wages of the declining worker.
+  name: October 2015 counts all excess wages of the declining worker.
   period: 2015
   input:
     <<: *couple
@@ -184,15 +184,15 @@
       <<: *family
       worker:
         <<: *worker
-        tx_tanf_disregard_months_used: {2015-01: 0, 2015-02: 1, 2015-03: 2, 2015-04: 3, 2015-05: 4, 2015-06: 4, 2015-07: 4, 2015-08: 4, 2015-09: 4, 2015-10: 4, 2015-11: 4, 2015-12: 4}
+        tx_tanf_disregard_months_used: {2015-01: 0, 2015-02: 0, 2015-03: 0, 2015-04: 0, 2015-05: 0, 2015-06: 0, 2015-07: 0, 2015-08: 0, 2015-09: 0, 2015-10: 0, 2015-11: 1, 2015-12: 2}
       spouse: &early_decline
         <<: *declined
         tx_tanf_disregard_unavailable: {2015-01: true, 2015-02: true, 2015-03: true, 2015-04: true, 2015-05: true, 2015-06: true, 2015-07: true, 2015-08: true, 2015-09: true, 2015-10: true, 2015-11: true, 2015-12: true}
   # 317 - floor(8.95 + 183.79).
-  output: {tx_regular_tanf: {2015-04: 125.0000}}
+  output: {tx_regular_tanf: {2015-10: 125.0000}}
 
 - <<: *annual
-  name: April 2015 countable income also determines need.
+  name: October 2015 countable income also determines need.
   period: 2015
   input:
     <<: *couple
@@ -200,7 +200,7 @@
       <<: *early
       spouse: {<<: *early_decline, employment_income: 3840}
   # 8.95 + 200 = 208.95 exceeds 206.
-  output: {tx_regular_tanf: {2015-04: 0.0000}}
+  output: {tx_regular_tanf: {2015-10: 0.0000}}
 
 - <<: *annual
   name: Declining worker earns one cent below the work expense deduction.
@@ -308,7 +308,7 @@
     <<: *separate
     people:
       <<: *siblings
-      older: {<<: *older, age: 18}
+      older: {<<: *older, age: 18, is_full_time_student: false}
   # One parent, 4 x (331 - 23).
   output: *one
 
@@ -498,3 +498,278 @@
     households: {d: *hd, c: *hc, b: *hb, a: *ha}
   # 418 - 23, 331 - 23, 418 - 132, 418 - 192.
   output: {tx_regular_tanf: {2026-01: [395.0000, 308.0000, 286.0000, 226.0000]}}
+
+# Texas Works Handbook A-1425.3 took effect in October 2015.
+- <<: *annual
+  name: April 2015 keeps the applicant calculation for a couple.
+  period: 2015
+  input:
+    <<: *couple
+    people: &before
+      <<: *early
+      worker:
+        <<: *worker
+        tx_tanf_disregard_months_used: &counts_2015 {2015-01: 0, 2015-02: 1, 2015-03: 2, 2015-04: 3, 2015-05: 4, 2015-06: 4, 2015-07: 4, 2015-08: 4, 2015-09: 4, 2015-10: 4, 2015-11: 4, 2015-12: 4}
+  # (89.50 + 183.79) x .67 = 183.1043. 317 - 183.1043.
+  output: {tx_regular_tanf: {2015-04: 133.8957}}
+
+- <<: *annual
+  name: April 2015 keeps the applicant calculation with higher pay.
+  period: 2015
+  input:
+    <<: *couple
+    people:
+      <<: *before
+      spouse: {<<: *early_decline, employment_income: 3840}
+  # (89.50 + 200) x .67 = 193.965. 317 - 193.965.
+  output: {tx_regular_tanf: {2015-04: 123.0350}}
+
+- <<: *annual
+  name: Four uses from January 2015 leave a lone parent's year as before.
+  period: 2015
+  input: &lone
+    people:
+      parent: &lone_parent {age: 45, immigration_status: CITIZEN, employment_income: 4200, tx_tanf_disregard_months_used: *counts_2015}
+      child: *child
+    tax_units:
+      family: {members: &pair [parent, child]}
+    spm_units:
+      unit: {members: *pair}
+    households:
+      home: {members: *pair, state_code: TX}
+  # 230 x .67 = 154.10. 9 x (250 - 154.10). From October 230 exceeds 163.
+  output: {tx_regular_tanf: 863.1000}
+
+- <<: *annual
+  name: A paid September 2015 keeps the third and a paid October has the 90 percent.
+  period: 2015
+  input:
+    <<: *lone
+    people:
+      parent:
+        <<: *lone_parent
+        tx_tanf_disregard_months_used: {2015-01: 0, 2015-02: 0, 2015-03: 0, 2015-04: 0, 2015-05: 0, 2015-06: 0, 2015-07: 0, 2015-08: 0, 2015-09: 0, 2015-10: 1, 2015-11: 2, 2015-12: 2}
+      child: *child
+  # 250 - 230 x .67, then 250 - 230 x .10.
+  output: {tx_regular_tanf: {2015-09: 95.9000, 2015-10: 227.0000}}
+
+# A-221 and A-1424. Two parents whose income lies between the need limits of
+# three people (206) and four people (231).
+- <<: *annual
+  name: An 18-year-old without a school answer stays in the family.
+  input: &near_limit
+    people: &seniors
+      mother:
+        age: 45
+        immigration_status: CITIZEN
+        person_id: 1
+        tx_tanf_gross_unearned_income: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 1000, 2026-08: 1000, 2026-09: 1000, 2026-10: 210, 2026-11: 210, 2026-12: 210}
+      father: {age: 47, immigration_status: CITIZEN, person_id: 2}
+      older: &senior {age: 18, immigration_status: CITIZEN, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      younger: {<<: *child, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      couple: {members: [mother, father]}
+      sibling: {members: [older]}
+      minor: {members: [younger]}
+    tax_units:
+      joint: {members: [mother, father, younger]}
+      single: {members: [older]}
+    spm_units:
+      unit: {members: &all_four [mother, father, older, younger]}
+    households:
+      home: {members: *all_four, state_code: TX}
+  # The grant for a student is that of two parents and two children.
+  # 1,000 exceeds every limit. 210 is below 231. 3 x (477 - 210).
+  output: &four_people {tx_regular_tanf: 801.0000}
+
+- <<: *annual
+  name: An 18-year-old who answers that they are not a student is grown.
+  input:
+    <<: *near_limit
+    people:
+      <<: *seniors
+      older: {<<: *senior, is_full_time_student: false}
+  # Two parents and one child. 210 exceeds 206.
+  output: &no_grant {tx_regular_tanf: 0.0000}
+
+- <<: *annual
+  name: A 19-year-old without a school answer is grown.
+  input:
+    <<: *near_limit
+    people:
+      <<: *seniors
+      older: {<<: *senior, age: 19}
+  # Two parents and one child. 210 exceeds 206.
+  output: *no_grant
+
+- <<: *annual
+  name: A grown child whom the parents can claim stays in the family.
+  input:
+    <<: *near_limit
+    people:
+      <<: *seniors
+      older: {<<: *senior, age: 20, claimable_as_dependent_on_another_return: true}
+  # By A-1424 the child's needs of 313 come off the parents' 210, which gives
+  # 3 x 425 = 1,275. The model has no such deduction yet, so the amount stays
+  # at 3 x (477 - 210), nearer than the 0 without the child.
+  output: *four_people
+
+- <<: *annual
+  name: Claims and school answers affect only the reporting family.
+  input:
+    people:
+      e1: &e1 {<<: *parent, person_id: 51}
+      e2: &e2 {<<: *older, person_id: 52, parent_1_id: 51, claimed_as_dependent_on_another_return: true}
+      e3: &e3 {<<: *younger, person_id: 53, parent_1_id: 51}
+      f1: &f1 {<<: *parent, person_id: 61}
+      f2: &f2 {<<: *older, age: 18, person_id: 62, parent_1_id: 61}
+      f3: &f3 {<<: *younger, person_id: 63, parent_1_id: 61}
+      g1: &g1 {<<: *parent, person_id: 71}
+      g2: &g2 {<<: *older, age: 18, person_id: 72, parent_1_id: 71, is_full_time_student: false, claimable_as_dependent_on_another_return: false}
+      g3: &g3 {<<: *younger, person_id: 73, parent_1_id: 71}
+    marital_units:
+      e1: &me1 {members: [e1]}
+      e2: &me2 {members: [e2]}
+      e3: &me3 {members: [e3]}
+      f1: &mf1 {members: [f1]}
+      f2: &mf2 {members: [f2]}
+      f3: &mf3 {members: [f3]}
+      g1: &mg1 {members: [g1]}
+      g2: &mg2 {members: [g2]}
+      g3: &mg3 {members: [g3]}
+    tax_units:
+      e: &te {members: [e1, e3]}
+      es: *me2
+      f: &tf {members: [f1, f3]}
+      fs: *mf2
+      g: &tg {members: [g1, g3]}
+      gs: *mg2
+    spm_units:
+      e: &e {members: [e1, e2, e3]}
+      f: &f {members: [f1, f2, f3]}
+      g: &g {members: [g1, g2, g3]}
+    households:
+      e: &he {<<: *e, state_code: TX}
+      f: &hf {<<: *f, state_code: TX}
+      g: &hg {<<: *g, state_code: TX}
+  # 418 - 23 where the older child stays, 331 - 23 where they are grown.
+  output: {tx_regular_tanf: {2026-01: [395.0000, 395.0000, 308.0000]}}
+
+- <<: *annual
+  name: Claims and school answers in the reverse household order.
+  input:
+    people:
+      g1: *g1
+      g2: *g2
+      g3: *g3
+      f1: *f1
+      f2: *f2
+      f3: *f3
+      e1: *e1
+      e2: *e2
+      e3: *e3
+    marital_units:
+      g1: *mg1
+      g2: *mg2
+      g3: *mg3
+      f1: *mf1
+      f2: *mf2
+      f3: *mf3
+      e1: *me1
+      e2: *me2
+      e3: *me3
+    tax_units:
+      g: *tg
+      gs: *mg2
+      f: *tf
+      fs: *mf2
+      e: *te
+      es: *me2
+    spm_units: {g: *g, f: *f, e: *e}
+    households: {g: *hg, f: *hf, e: *he}
+  # 331 - 23, then 418 - 23 twice.
+  output: {tx_regular_tanf: {2026-01: [308.0000, 395.0000, 395.0000]}}
+
+# An entry holds until the worker's next one, whatever another family enters.
+- <<: *annual
+  name: A decline entered for January holds through blank months.
+  input:
+    <<: *couple
+    people:
+      worker: &steady {age: 35, immigration_status: CITIZEN, employment_income: 2880, tx_tanf_disregard_months_used: *counts}
+      spouse: &sparse
+        age: 32
+        immigration_status: CITIZEN
+        employment_income: 2940
+        tx_tanf_disregard_unavailable: {2026-01: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      child: *child
+  # 120 x .10 + 125 = 137. 4 x (418 - 137). From May 245 exceeds 206.
+  output: {tx_regular_tanf: 1124.0000}
+
+- <<: *annual
+  name: Another family's February answer leaves the decline in place.
+  input: &with_neighbor
+    people:
+      worker: *steady
+      spouse: *sparse
+      child: *child
+      neighbor: &neighbor {age: 30, immigration_status: CITIZEN, employment_income: 1440, tx_tanf_disregard_unavailable: {2026-02: false}}
+      infant: &infant {age: 3, immigration_status: CITIZEN}
+    marital_units: &with_neighbor_marital
+      couple: {members: [worker, spouse]}
+      minor: {members: [child]}
+      neighbor: {members: [neighbor]}
+      infant: {members: [infant]}
+    tax_units: &couple_first
+      couple: {members: &couple_members [worker, spouse, child]}
+      other: {members: &other_members [neighbor, infant]}
+    spm_units: *couple_first
+    households:
+      couple: &couple_home {members: *couple_members, state_code: TX}
+      other: &other_home {members: *other_members, state_code: TX}
+  # 4 x (418 - 137). The neighbor's 120 is all work expense, 9 x 331 + 3 x 336.
+  output: {tx_regular_tanf: [1124.0000, 3987.0000]}
+
+- <<: *annual
+  name: Another family's February answer comes first.
+  input:
+    people:
+      neighbor: *neighbor
+      infant: *infant
+      worker: *steady
+      spouse: *sparse
+      child: *child
+    marital_units: *with_neighbor_marital
+    tax_units: &other_first
+      other: {members: *other_members}
+      couple: {members: *couple_members}
+    spm_units: *other_first
+    households:
+      other: *other_home
+      couple: *couple_home
+  # 9 x 331 + 3 x 336, then 4 x (418 - 137).
+  output: {tx_regular_tanf: [3987.0000, 1124.0000]}
+
+- <<: *annual
+  name: A decline entered for the whole year holds beside another family's month.
+  input:
+    <<: *with_neighbor
+    people:
+      worker: *steady
+      spouse: {age: 32, immigration_status: CITIZEN, employment_income: 2940, tx_tanf_disregard_unavailable: {2026: true}}
+      child: *child
+      neighbor: *neighbor
+      infant: *infant
+  # 418 - 137 in February too.
+  output: {tx_regular_tanf: {2026-02: [281.0000, 331.0000]}}
+
+- <<: *annual
+  name: Four uses entered for January alone still exhaust the second worker's deduction.
+  input:
+    <<: *couple
+    people:
+      worker: *steady
+      spouse: {age: 32, immigration_status: CITIZEN, employment_income: 2940, tx_tanf_disregard_months_used: {2026-01: 4}}
+      child: *child
+  # 418 - (120 x .10 + 125).
+  output: {tx_regular_tanf: {2026-01: 281.0000, 2026-02: 281.0000, 2026-04: 281.0000}}
