@@ -6,6 +6,7 @@ from policyengine_us.tools.geography.county_helpers import (
 )
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled._claim_year_report import (
     claim_year_report,
+    reported_income,
 )
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.income.wa_pte_tier import (
     property_tax_exemption_tier,
@@ -117,13 +118,7 @@ class wa_pte_reported_tier(Variable):
         assessed_value = claim_year_report(
             tax_unit, "wa_pte_assessor_approved_value", period
         )
-        income = claim_year_report(
-            tax_unit, "wa_pte_reported_combined_disposable_income", period
-        )
-        # Only negative zero marks an omitted report. A loss or ordinary zero counts.
-        has_reported_income = np.isfinite(income) & (
-            (income != 0) | ~np.signbit(income)
-        )
+        income, has_reported_income = reported_income(tax_unit, period)
 
         fips = tax_unit.household("county_fips", period).astype(str)
         reported_county = (

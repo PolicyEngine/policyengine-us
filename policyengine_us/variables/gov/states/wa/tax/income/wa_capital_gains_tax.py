@@ -35,9 +35,13 @@ def capital_gains_deductions(tax_unit, period, gains, p):
     reported = (combined((share >= 0) & (share <= 1)) == 2) & np.isclose(
         combined(share), 1
     )
-    equal = (combined(gains) == 2 * gains) & (combined(share >= 0) == 0)
-    shared = tax_unit.any(linked) & (reported | equal)
-    fraction = where(shared, where(reported, share, 0.5), 1)
+    # RCW 82.87.060(1) gives spouses one standard deduction. Without reported
+    # shares, divide it by their gains so that none of it is lost.
+    gains = max_(gains, 0).astype(np.float64)
+    couple_gains = combined(gains)
+    by_gains = gains / where(couple_gains > 0, couple_gains, 1)
+    shared = tax_unit.any(linked)
+    fraction = where(shared, where(reported, share, by_gains), 1)
     standard = p.deductions.standard * fraction
     pooled = shared & p.combine_activity
     qualified = where(pooled, combined(gifts), gifts)

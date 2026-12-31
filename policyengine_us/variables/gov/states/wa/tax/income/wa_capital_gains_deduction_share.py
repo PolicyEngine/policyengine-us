@@ -12,7 +12,7 @@ class wa_capital_gains_deduction_share(Variable):
     documentation = (
         "For two separate returns linked by a marital unit, enter the fraction "
         "of shared deductions allocated to each return. Shares must add to one. "
-        "Without shares the model splits deductions equally for equal gains "
-        "and retains independent estimates for unequal gains."
+        "Without a share on both returns the model divides the deductions in "
+        "proportion to each return's gains."
     )
     reference = "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87.120"

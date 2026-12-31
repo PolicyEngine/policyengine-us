@@ -453,3 +453,145 @@
   output:
     # 7% of 500,000 - 145,000 for each spouse, and of 500,000 - 290,000 for the other filer.
     wa_capital_gains_tax: [24_850, 24_850, 14_700]
+
+- name: Spouses with unequal gains share the 2026 standard deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 500_000}
+      b: {age: 45, long_term_capital_gains: 400_000}
+    marital_units:
+      spouses: {members: [a, b]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    # RCW 82.87.120(4)(a) combines them. 7% × (900,000 - 290,000) is 42,700, and
+    # 5/9 and 4/9 of the deduction leave 5/9 and 4/9 of the tax.
+    wa_capital_gains_tax: [23_722.2222, 18_977.7778]
+
+- name: Spouses with unequal gains share the 2025 standard deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 500_000}
+      b: {age: 45, long_term_capital_gains: 400_000}
+    marital_units:
+      spouses: {members: [a, b]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    # RCW 82.87.060(1): 7% × (900,000 - 278,000) is 43,540, divided 5 to 4.
+    wa_capital_gains_tax: [24_188.8889, 19_351.1111]
+
+- name: A spouse without gains leaves the whole deduction to the other
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 400_000}
+      b: {age: 45, long_term_capital_gains: 0}
+    marital_units:
+      spouses: {members: [a, b]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    # 7% × (400,000 - 290,000).
+    wa_capital_gains_tax: [7_700, 0]
+
+- name: Unequal gains at and just above the shared 2026 deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 200_000}
+      b: {age: 45, long_term_capital_gains: 90_000}
+      c: {age: 45, long_term_capital_gains: 200_000}
+      d: {age: 45, long_term_capital_gains: 90_100}
+    marital_units:
+      at: {members: [a, b]}
+      above: {members: [c, d]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+      c: {members: [c], filing_status: SEPARATE}
+      d: {members: [d], filing_status: SEPARATE}
+    households:
+      home: {members: [a, b, c, d], state_code: WA}
+  output:
+    # 290,000 - 290,000 leaves nothing. 7% × 100 is 7, divided 2,000 to 901.
+    wa_capital_gains_tax: [0, 0, 4.8259, 2.1741]
+
+- name: Spouses without shares before spouses who enter them
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 500_000}
+      b: {age: 45, long_term_capital_gains: 400_000}
+      c: {age: 45, long_term_capital_gains: 750_000}
+      d: {age: 45, long_term_capital_gains: 250_000}
+    marital_units:
+      no_shares: {members: [a, b]}
+      shares: {members: [c, d]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+      c: {members: [c], filing_status: SEPARATE, wa_capital_gains_deduction_share: 0.75}
+      d: {members: [d], filing_status: SEPARATE, wa_capital_gains_deduction_share: 0.25}
+    households:
+      home: {members: [a, b, c, d], state_code: WA}
+  output:
+    # 42,700 divided 5 to 4, and 7% × (1,000,000 - 290,000) = 49,700 divided 3 to 1.
+    wa_capital_gains_tax: [23_722.2222, 18_977.7778, 37_275, 12_425]
+
+- name: Spouses without shares after spouses who enter them
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      c: {age: 45, long_term_capital_gains: 750_000}
+      d: {age: 45, long_term_capital_gains: 250_000}
+      a: {age: 45, long_term_capital_gains: 500_000}
+      b: {age: 45, long_term_capital_gains: 400_000}
+    marital_units:
+      shares: {members: [c, d]}
+      no_shares: {members: [a, b]}
+    tax_units:
+      c: {members: [c], filing_status: SEPARATE, wa_capital_gains_deduction_share: 0.75}
+      d: {members: [d], filing_status: SEPARATE, wa_capital_gains_deduction_share: 0.25}
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+    households:
+      home: {members: [c, d, a, b], state_code: WA}
+  output:
+    # 42,700 divided 5 to 4, and 7% × (1,000,000 - 290,000) = 49,700 divided 3 to 1.
+    wa_capital_gains_tax: [37_275, 12_425, 23_722.2222, 18_977.7778]
+
+- name: A share on only one return leaves the deductions divided by gains
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 500_000}
+      b: {age: 45, long_term_capital_gains: 500_000}
+    marital_units:
+      spouses: {members: [a, b]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, wa_capital_gains_deduction_share: 0.7}
+      b: {members: [b], filing_status: SEPARATE}
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    # Half of 7% × (1,000,000 - 290,000) each.
+    wa_capital_gains_tax: [24_850, 24_850]

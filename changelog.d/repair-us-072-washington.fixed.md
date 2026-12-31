@@ -1,2 +1,2 @@
-Washington property tax relief now accounts for surviving spouses and domestic partners.
-Washington capital gains tax now accepts qualifying gifts and shares deductions between linked separate returns with equal gains or reported allocation shares. In 2026 two spouses on separate returns with $470,000 of gains each owe $45,500 together instead of $25,200.
+Washington property tax relief now accounts for surviving spouses and domestic partners who own and occupy the home, tests the claimant who is entered, and uses the assessment year's income if it is entered.
+Washington capital gains tax now accepts qualifying gifts and shares deductions between the separate returns of spouses and registered domestic partners. In 2026 two spouses on separate returns with $470,000 of gains each owe $45,500 together instead of $25,200.

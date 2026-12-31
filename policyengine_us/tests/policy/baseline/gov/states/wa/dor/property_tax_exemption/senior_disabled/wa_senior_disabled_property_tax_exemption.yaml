@@ -1026,3 +1026,172 @@
   output:
     # RCW 84.36.381(3)(a)(i) tests retirement at the time of filing.
     wa_senior_disabled_property_tax_exemption: 0
+
+- name: Only the entered claimant has to meet the age or survivor test
+  period: 2024
+  input:
+    people:
+      widow1: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 6_000, assessed_property_value: 500_000}
+      owner1: {age: 30, is_tax_unit_dependent: true, wa_pte_claimant: true}
+      widow2: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 6_000, assessed_property_value: 500_000, wa_pte_claimant: true}
+      child2: {age: 30, is_tax_unit_dependent: true}
+      child3: {age: 40}
+      owner3: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 6_000, assessed_property_value: 500_000}
+      widow4: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 6_000, assessed_property_value: 500_000}
+    tax_units:
+      first: {members: [widow1, owner1], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true}
+      second: {members: [widow2, child2], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true}
+      third: {members: [child3, owner3], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true}
+      fourth: {members: [widow4], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true}
+    households:
+      home1: {members: [widow1, owner1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [widow2, child2], state_code: WA, county: KING_COUNTY_WA}
+      home3: {members: [child3, owner3], state_code: WA, county: KING_COUNTY_WA}
+      home4: {members: [widow4], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # The first claimant is 30 and no survivor. Each other home saves 30% of 6,000
+    # and 6,000 × 70% × 300,000 / 500,000, so 1,800 + 2,520.
+    wa_senior_disabled_property_tax_exemption: [0, 4_320, 4_320, 4_320]
+
+- name: A survivor who rents or moved away beside one who owns and occupies the home
+  period: 2024
+  input:
+    people:
+      leaves: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 6_000}
+      owns: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 6_000}
+    tax_units:
+      leaves_unit: {members: [leaves], adjusted_gross_income: 25_000, wa_pte_owner_occupant: false}
+      owns_unit: {members: [owns], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true}
+    households:
+      leaves_home: {members: [leaves], state_code: WA, county: KING_COUNTY_WA}
+      owns_home: {members: [owns], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # Without a valuation the owner saves 30% of 6,000. The other pays the tax
+    # but doesn't own and occupy the home.
+    wa_senior_disabled_property_tax_exemption: [0, 1_800]
+
+- name: A survivor who owns and occupies the home beside one who doesn't
+  period: 2024
+  input:
+    people:
+      owns: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 6_000}
+      leaves: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 6_000}
+    tax_units:
+      owns_unit: {members: [owns], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true}
+      leaves_unit: {members: [leaves], adjusted_gross_income: 25_000, wa_pte_owner_occupant: false}
+    households:
+      owns_home: {members: [owns], state_code: WA, county: KING_COUNTY_WA}
+      leaves_home: {members: [leaves], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # Without a valuation the owner saves 30% of 6,000. The other pays the tax
+    # but doesn't own and occupy the home.
+    wa_senior_disabled_property_tax_exemption: [1_800, 0]
+
+- name: A survivor whose ownership is not entered
+  period: 2024
+  input:
+    people:
+      widow: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 6_000}
+    tax_units:
+      unit: {members: [widow], adjusted_gross_income: 25_000}
+    households:
+      home: {members: [widow], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # The survivor rule needs an owner who occupies the home.
+    wa_senior_disabled_property_tax_exemption: 0
+
+- name: Reported income of the assessment year decides a survivor's tier
+  period: 2024
+  input:
+    people:
+      p0: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      p1: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      p2: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      p3: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      p4: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      p5: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+    tax_units:
+      u0: {members: [p0], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true, wa_pte_reported_combined_disposable_income: 90_000}
+      u1: {members: [p1], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true, wa_pte_reported_combined_disposable_income: 84_001}
+      u2: {members: [p2], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true, wa_pte_reported_combined_disposable_income: 84_000}
+      u3: {members: [p3], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true, wa_pte_reported_combined_disposable_income: 72_000}
+      u4: {members: [p4], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true, wa_pte_reported_combined_disposable_income: 60_000}
+      u5: {members: [p5], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true, wa_pte_reported_combined_disposable_income: 0}
+    households:
+      h0: {members: [p0], state_code: WA, county: KING_COUNTY_WA}
+      h1: {members: [p1], state_code: WA, county: KING_COUNTY_WA}
+      h2: {members: [p2], state_code: WA, county: KING_COUNTY_WA}
+      h3: {members: [p3], state_code: WA, county: KING_COUNTY_WA}
+      h4: {members: [p4], state_code: WA, county: KING_COUNTY_WA}
+      h5: {members: [p5], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # King County limits are 60,000, 72,000 and 84,000. The bill is 5,000 on 500,000.
+    # Tier 3 saves 30%, 1,500. Tier 2 adds 70,000 × 0.7%, 490. Tier 1 adds
+    # 300,000 × 0.7%, 2,100.
+    wa_senior_disabled_property_tax_exemption: [0, 0, 1_500, 1_990, 3_600, 3_600]
+
+- name: A survivor who reports income comes before one who doesn't
+  period: 2024
+  input:
+    people:
+      reports: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      estimates: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+    tax_units:
+      reports_unit: {members: [reports], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true, wa_pte_reported_combined_disposable_income: 90_000}
+      estimates_unit: {members: [estimates], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true}
+    households:
+      reports_home: {members: [reports], state_code: WA, county: KING_COUNTY_WA}
+      estimates_home: {members: [estimates], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # 90,000 is above 84,000. Without a report 25,000 of current income counts,
+    # 1,500 + 2,100.
+    wa_senior_disabled_property_tax_exemption: [0, 3_600]
+
+- name: A survivor who reports income comes after one who doesn't
+  period: 2024
+  input:
+    people:
+      estimates: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      reports: {age: 58, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+    tax_units:
+      estimates_unit: {members: [estimates], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true}
+      reports_unit: {members: [reports], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true, wa_pte_reported_combined_disposable_income: 90_000}
+    households:
+      estimates_home: {members: [estimates], state_code: WA, county: KING_COUNTY_WA}
+      reports_home: {members: [reports], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # 90,000 is above 84,000. Without a report 25,000 of current income counts,
+    # 1,500 + 2,100.
+    wa_senior_disabled_property_tax_exemption: [3_600, 0]
+
+- name: A senior's reported assessment income replaces this year's estimate
+  period: 2024
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      b: {age: 70, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+    tax_units:
+      u1: {members: [a], adjusted_gross_income: 25_000, wa_pte_reported_combined_disposable_income: 90_000}
+      u2: {members: [b], adjusted_gross_income: 90_000, wa_pte_reported_combined_disposable_income: 25_000}
+    households:
+      h1: {members: [a], state_code: WA, county: KING_COUNTY_WA}
+      h2: {members: [b], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # RCW 84.36.383(2) counts the assessment year's income, 90,000 and 25,000.
+    wa_senior_disabled_property_tax_exemption: [0, 3_600]
+
+- name: Survivors who enter their facts for each collection year keep the exemption
+  period: 2025
+  input:
+    people:
+      two_years: {age: {2024: 58, 2025: 59}, wa_pte_partner_death_year: {2024: 2023, 2025: 2023}, wa_pte_late_partner_received_exemption: {2024: true, 2025: true}, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      one_year: {age: 59, wa_pte_partner_death_year: 2023, wa_pte_late_partner_received_exemption: true, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+    tax_units:
+      u1: {members: [two_years], adjusted_gross_income: 25_000, wa_pte_owner_occupant: {2024: true, 2025: true}}
+      u2: {members: [one_year], adjusted_gross_income: 25_000, wa_pte_owner_occupant: true}
+    households:
+      h1: {members: [two_years], state_code: WA, county: KING_COUNTY_WA}
+      h2: {members: [one_year], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # Both were 57 in 2023, 59 - 2. Each saves 1,500 + 2,100.
+    wa_senior_disabled_property_tax_exemption: [3_600, 3_600]

@@ -2,11 +2,15 @@ from policyengine_us.model_api import *
 
 
 def qualifies_as_survivor(person, period, assessment_age, threshold):
+    # WAC 458-16A-130(2)(d) and (4)(a): a survivor continues the exemption on a
+    # home they own and occupy. Paying the property tax alone doesn't show that.
+    owner_occupant = person.tax_unit("wa_pte_owner_occupant", period)
     death = person("wa_pte_partner_death_year", period)
     recipient = person("wa_pte_late_partner_received_exemption", period)
     years_since_death = period.last_year.start.year - death
     return (
-        recipient
+        owner_occupant
+        & recipient
         & (death > 0)
         & (years_since_death >= 0)
         & np.isfinite(assessment_age)
