@@ -92,7 +92,9 @@ class ca_tanf_grant_before_minimum(Variable):
         # changed, applies evenly to each month.
         # The MAP of a unit that counts another adult is too high already. Leave out
         # the increase there and preserve the earlier income rounding tolerance.
-        has_other_adult = spm_unit("ca_tanf_has_other_adult", year)
+        # Without a child the cap below settles who is in the AU.
+        pregnant_only = spm_unit("ca_tanf_pregnant_person_only", year)
+        has_other_adult = spm_unit("ca_tanf_has_other_adult", year) & ~pregnant_only
         maximum_payment = spm_unit("ca_tanf_maximum_payment", year) / MONTHS_IN_YEAR
         if not is_set_directly(spm_unit, year, "ca_tanf_maximum_payment"):
             january_maximum = monthly_maximum_payment(
@@ -130,7 +132,7 @@ class ca_tanf_grant_before_minimum(Variable):
         grant = min_(benefit, maximum_aid)
         # Without a child the pregnant person forms an AU of one (MPP 82-836.1).
         # Pay the lesser of the family grant and the AU cap (MPP 44-315.35-.38).
-        alone = spm_unit("ca_tanf_pregnant_person_only", year) & (au_size > 1)
+        alone = pregnant_only & (au_size > 1)
         if not alone.any() or is_set_directly(
             spm_unit, year, "ca_tanf_maximum_payment"
         ):

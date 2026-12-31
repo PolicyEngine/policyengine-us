@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_maximum_payment import (
-    is_set_directly,
+from policyengine_us.tools.general import reform_changed_variable
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 
 
@@ -16,24 +17,31 @@ def others_needs_count(spm_unit, year, parameters):
         "ca_tanf_other_unearned_income",
         "ca_tanf_countable_income_recipient",
     )
-    if any(is_set_directly(spm_unit, year, name) for name in totals):
-        # A family total doesn't identify whose income it is.
-        return spm_unit.filled_array(True)
+    system = spm_unit.simulation.tax_benefit_system
+    # A family total doesn't identify whose income it is.
+    only_total = sum(
+        reported(spm_unit, name, year) | reform_changed_variable(system, name, year)
+        for name in totals
+    )
     person = spm_unit.members
     other = person("ca_tanf_is_assistance_unit_member", year) & ~person(
         "is_pregnant", year
     )
     p = parameters(year).gov.states.ca.cdss.tanf.cash.income.sources
-    unearned = [*p.db_unearned, *p.other_unearned, *p.pension]
-    income = add(person, year, ["ca_tanf_earned_income_person", *unearned])
+    sources = [*p.earned, *p.db_unearned, *p.other_unearned, *p.pension]
+    # A business loss doesn't offset other income (MPP 44-113.212).
+    has_income = sum(
+        add(person, year, [source]) > 0
+        for source in ("ca_tanf_earned_income_person", *sources)
+    )
     eligible = person("ca_tanf_immigration_status_eligible_person", year)
-    return spm_unit.any(other & ((income > 0) | ~eligible))
+    return (only_total > 0) | spm_unit.any(other & ((has_income > 0) | ~eligible))
 
 
 class ca_tanf_pregnant_person_only(Variable):
     value_type = bool
     entity = SPMUnit
-    label = "CalWORKs unit is one pregnant person without an eligible child"
+    label = "CalWORKs unit is one pregnant person in a home without a child"
     documentation = (
         "In a home without a child and with exactly one pregnant person who "
         "qualifies for CalWORKs, that person forms a one-person assistance unit."
@@ -44,6 +52,7 @@ class ca_tanf_pregnant_person_only(Variable):
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=25",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=53",
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=38",
     )
 
     # First full year after the July and October 2014 manual revisions.
