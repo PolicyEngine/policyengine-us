@@ -9,9 +9,9 @@ class dc_ui_high_quarter_wages_after_removal(Variable):
     left" part of dc_ui says which wages to take out.
 
     Used only for a claimant who falls short of dc_ui_meets_requalifying_test.
-    Left at zero, that claimant gets nothing, unless the total left is all of
-    dc_ui_base_period_wages. If the law takes nothing away,
-    enter the amount in dc_ui_high_quarter_wages here too.
+    Left at zero, it counts as blank. The model then works it out if the other
+    entries settle what the claim pays, as dc_ui explains, and otherwise refuses the
+    claim.
 
     For a claim that continues past January 1, enter the same amount again for
     the new year. Left out, it grows with incomes, and so can the weekly

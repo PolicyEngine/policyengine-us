@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
-from policyengine_us.variables.gov.states._ui_wages_left import read_wages_left
+from policyengine_us.variables.gov.states._ui_wages_left import infer_wages_left
 
 
 class dc_ui_weekly_benefit_amount(Variable):
@@ -30,12 +29,14 @@ class dc_ui_weekly_benefit_amount(Variable):
         p = parameters(period).gov.states.dc.does.unemployment_insurance
         # A claimant who falls short of the requalifying test keeps only some wages.
         meets_test = person("dc_ui_meets_requalifying_test", period)
-        total_left, high_left = read_wages_left(
+        most_high_quarter = p.wba.max_amount * p.wba.divisor
+        total_left, high_left, _ = infer_wages_left(
             person,
             period,
             "dc_ui_base_period_wages",
             "dc_ui_high_quarter_wages",
-            in_single_precision=True,
+            "dc_ui_quarters_with_wages",
+            gives_the_most=lambda high_quarter: high_quarter >= most_high_quarter,
         )
         high_quarter_wages = where(
             meets_test,
@@ -51,16 +52,12 @@ class dc_ui_weekly_benefit_amount(Variable):
         weekly_benefit = min_(
             np.floor(high_quarter_wages / p.wba.divisor), p.wba.max_amount
         )
-        high_quarter_for_test = min_(
-            high_quarter_wages, p.wba.max_amount * p.wba.divisor
+        required_wages = p.eligibility.base_period_wages_multiplier * min_(
+            high_quarter_wages, most_high_quarter
         )
-        # In whole cents, so that wages exactly at the multiple have no shortfall.
-        required_cents = np.round(
-            p.eligibility.base_period_wages_multiplier
-            * whole_cents(high_quarter_for_test),
-            6,
-        )
-        shortfall = max_(required_cents - whole_cents(base_period_wages), 0) / 100
+        # Rounding to a millionth of a dollar removes float64 noise, so that wages
+        # exactly at the multiple have no shortfall, as entered or grown.
+        shortfall = max_(np.round(required_wages - base_period_wages, 6), 0)
         reduction = where(
             shortfall == 0,
             0,

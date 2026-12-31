@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     reaches_multiple_as_stored,
 )
 from policyengine_us.variables.gov.states._ui_wages_left import (
+    infer_wages_left,
     read_wages_left,
     ui_wages_left_fit,
 )
@@ -231,3 +232,63 @@ def test_growth_does_not_move_wages_across_a_multiple(factor):
             wages = np.array([total + cents / 100]) * factor
             other = np.array([high]) * factor
             assert reaches_multiple_as_stored(wages, multiple, other)[0] == reached
+
+
+# 5 cents in the highest quarter give the most in this small example.
+MOST = 5
+
+
+def _small_records():
+    """Every record of three quarters up to 7 cents and all that can be left of it."""
+    amounts = range(8)
+    for full in product(amounts, repeat=3):
+        if list(full) != sorted(full, reverse=True) or not full[0]:
+            continue
+        for left in product(*(range(cents + 1) for cents in full)):
+            if any(left):
+                yield full, left
+
+
+@pytest.mark.parametrize("factor", [0.97, 1.0, 1.0311716632, 1.3])
+@pytest.mark.parametrize("blank", ["high", "quarters", "both"])
+def test_inferred_wages_left_never_pay_what_the_real_ones_do_not(blank, factor):
+    records = list(_small_records())
+    full = np.array([r[0] for r in records])
+    left = np.array([r[1] for r in records])
+
+    def dollars(cents):
+        return cents / 100 * factor
+
+    high, quarters = left.max(axis=1), (left > 0).sum(axis=1)
+    values = {
+        "total": dollars(full.sum(axis=1)),
+        "high": dollars(full.max(axis=1)),
+        "quarters": (full > 0).sum(axis=1),
+        "total_after_removal": dollars(left.sum(axis=1)),
+        "high_after_removal": dollars(high) * (blank == "quarters"),
+        "quarters_after_removal": quarters * (blank == "high"),
+    }
+    most = dollars(MOST) - 1e-9
+    _, high_left, quarters_left = infer_wages_left(
+        lambda name, period: values[name],
+        2026,
+        "total",
+        "high",
+        "quarters",
+        gives_the_most=lambda wages: wages >= most,
+    )
+    lost_nothing = (full == left).all(axis=1)
+    known = high_left > 0
+    # A highest quarter that is worked out gives what the real one gives.
+    same = np.minimum(high_left, most) - np.minimum(dollars(high), most)
+    assert np.abs(same[known]).max() < 1e-9
+    # Two quarters are never found where one is left.
+    paid = known & (quarters_left >= 2)
+    assert (quarters[paid] >= 2).all()
+    # A claim is refused only if the entries don't settle it.
+    owed = quarters >= 2
+    lost = full.sum(axis=1) - left.sum(axis=1)
+    unsure_of_high = (blank != "quarters") & (full.max(axis=1) - lost < MOST)
+    may_be_one_quarter = (blank == "both") & (left.sum(axis=1) <= full.max(axis=1))
+    settled = lost_nothing | ~(unsure_of_high | may_be_one_quarter)
+    assert paid[owed & settled].all()

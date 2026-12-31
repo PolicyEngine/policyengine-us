@@ -9,6 +9,8 @@ legal test, and a pair of records that passes need not be possible.
 
 read_wages_left reads that second record. If its total is the full total, the law
 took nothing away, and the full record supplies any other figure left blank.
+infer_wages_left goes further, for states that count the quarters with wages. It fills
+a blank figure if the entries settle what the claim pays.
 
 Sort each record's quarters from most wages to least. Taking wages out can't
 raise any place in that order: no quarter gains wages, so for every amount
@@ -29,8 +31,11 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     nearest_cents,
 )
 
+# The most cents by which float64 can move a sum of amounts under $1 billion.
+_NOISE = 1e-4
 
-def read_wages_left(person, period, total, *others, in_single_precision=False):
+
+def read_wages_left(person, period, total, *others):
     """The wages left, in the order of the names: the total, then the others.
 
     The names are the inputs of the full base-period record. The wages left are in
@@ -42,21 +47,14 @@ def read_wages_left(person, period, total, *others, in_single_precision=False):
     full record supplies it. Any other entry stays as it is, for ui_wages_left_fit and
     the state's own tests to check.
 
-    In single precision, two totals that differ by a cent or more can be stored alike
+    Delaware stores these wages in single precision. Then two totals that differ by a
+    cent or more can be stored alike
     if they are above $131,072, as entered or once grown. So can totals above $65,536
-    that carry into a year in which incomes fell. In D.C., Delaware and Kansas that is
-    enough: with so much pay a few cents can't move a claimant, unless they were a
-    whole quarter. one_quarter_may_be_left catches that where the number of
-    quarters counts. It needs every cent, so D.C. and Kansas store the wages in double
-    precision and ask for the comparison in_single_precision.
+    that carry into a year in which incomes fell.
     """
     full_total = person(total, period)
     total_left = person(f"{total}_after_removal", period)
-    if in_single_precision:
-        same_total = np.float32(total_left) == np.float32(full_total)
-    else:
-        same_total = total_left == full_total
-    nothing_lost = (total_left > 0) & same_total
+    nothing_lost = (total_left > 0) & (total_left == full_total)
     others_left = [
         np.where(nothing_lost & (left == 0), person(name, period), left)
         for name, left in (
@@ -66,15 +64,63 @@ def read_wages_left(person, period, total, *others, in_single_precision=False):
     return [total_left, *others_left]
 
 
-def one_quarter_may_be_left(total_left, high_quarter_left, quarters_left_entered):
-    """Whether the number of quarters left is blank and may be one.
+def infer_wages_left(person, period, total, high_quarter, quarters, gives_the_most):
+    """The wages left: the total, the highest quarter and the number of quarters.
 
-    total_left and high_quarter_left are what read_wages_left gives, in double
-    precision. It doesn't see that a quarter of a few cents was lost from a total above
-    $131,072, so a blank number of quarters still counts that quarter. But if the total
-    left is no more than the highest quarter, that quarter may hold all of it.
+    total, high_quarter and quarters name the inputs of the full base-period record. The
+    two in dollars must be in double precision, so that every cent counts, as entered or
+    grown. A figure left at zero is taken as blank. The total itself always counts as
+    entered. A blank one of the others is worked out where these facts allow:
+
+    - If the total left is the full total, nothing was lost, and the full record
+      supplies both.
+    - The highest quarter can't have lost more than the total did. gives_the_most says
+      whether a highest quarter is so large that a larger one would change nothing. If
+      it still is after that loss, its exact amount doesn't matter. It then counts as
+      the most it can be: the full record's, or less if the total left is too small for
+      that quarter and a cent in each other one.
+    - Two or more quarters have wages if the total left is more than the highest one.
+      The number is then the most there can be, with a cent or more in each.
+
+    Otherwise the figure stays blank or the number of quarters is one, and the state's
+    own tests refuse the claim. So a claim with both figures blank is refused if the
+    total left is no more than the full record's highest quarter: that quarter may hold
+    all of it.
     """
-    return (quarters_left_entered == 0) & (total_left <= high_quarter_left)
+    full_total = person(total, period)
+    full_high = person(high_quarter, period)
+    full_quarters = person(quarters, period)
+    total_left = person(f"{total}_after_removal", period)
+    high_left = person(f"{high_quarter}_after_removal", period)
+    quarters_left = person(f"{quarters}_after_removal", period)
+
+    lost = full_total - total_left
+    is_entered = (total_left > 0) & (lost >= 0)
+    nothing_lost = is_entered & (lost == 0)
+
+    least_high = np.maximum(full_high - lost, 0)
+    # A cent shrinks when incomes fall, so the lower limit has to hold here too.
+    most_high = np.maximum(
+        least_high,
+        np.minimum(full_high, total_left - np.maximum(quarters_left - 1, 0) / 100),
+    )
+    high_left = np.where(
+        is_entered & (high_left == 0) & (nothing_lost | gives_the_most(least_high)),
+        np.where(nothing_lost, full_high, most_high),
+        high_left,
+    )
+
+    # A cent grows with incomes, so count the cents outside the highest quarter to the
+    # nearest one, but at least one if there is anything.
+    cents_outside = (total_left - high_left) * 100
+    others = np.where(cents_outside > _NOISE, np.maximum(np.round(cents_outside), 1), 0)
+    others = np.minimum(others, np.maximum(full_quarters - 1, 0))
+    quarters_left = np.where(
+        is_entered & (quarters_left == 0) & (high_left > 0),
+        np.where(nothing_lost, full_quarters, 1 + others),
+        quarters_left,
+    )
+    return total_left, high_left, quarters_left
 
 
 def ui_wages_left_fit(

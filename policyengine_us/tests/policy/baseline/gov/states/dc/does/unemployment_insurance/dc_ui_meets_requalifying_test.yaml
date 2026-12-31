@@ -9884,10 +9884,11 @@
     # the highest quarter is still 3,600 and there are still two quarters. floor(3,600 /
     # 26) = 138, 5,600 is above 1.5 x 3,600 = 5,400, and seven of the eight weeks are
     # paid: 7 x 138 = 966. The fifth lost a dollar and entered what is left: the same
-    # 138. With a dollar lost and a figure blank, the model does not work out what is
-    # left, even where it could, and the claim gets nothing. Nor does it with 3,500 as
-    # the highest quarter of the same total, which would leave more in the other quarter
-    # than was there, or with no total.
+    # 138. So does the seventh without the number of quarters: 5,599 is more than 3,600,
+    # so there are two. With a dollar lost and the highest quarter blank, that quarter
+    # can be 3,600 or 3,599, which the entries don't settle, and the model refuses the
+    # claim. It also does with 3,500 as the highest quarter of the same total, which would
+    # leave more in the other quarter than was there, and with no total.
     dc_ui_meets_requalifying_test:
       - false
       - false
@@ -9906,11 +9907,11 @@
       - true
       - true
       - false
+      - true
       - false
       - false
       - false
-      - false
-    dc_ui: [966, 966, 966, 966, 966, 0, 0, 0, 0, 0]
+    dc_ui: [966, 966, 966, 966, 966, 0, 966, 0, 0, 0]
 
 - name: Case 66, the ceiling of a claim that began last year stays the same.
   period: 2019
