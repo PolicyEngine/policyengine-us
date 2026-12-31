@@ -1,3 +1,164 @@
+## [2.303.0] - 2026-12-31
+
+### Added
+
+- Add inputs for a capital loss carryover by origin: a person's own, or one from a terminated estate or trust (Schedule K-1 (Form 1041), box 11, codes C and D). `long_term_capital_loss_carryover` still takes an amount without its origin, and formulas read the sum. Arizona's property tax credit now adds back short-term carryovers too: a single renter aged 70 in 2025, with $5,000 of rent and a $1,200 short-term gain left after a $3,200 carryover, gets $0 instead of $502.
+
+### Fixed
+
+- Arizona's property tax credit counts a person's short-term and long-term gains when someone else in the same calculation enters `capital_gains` directly. Before, it counted $0, so a single owner aged 70 with a $6,000 gain and $800 of property tax in 2025 got $502 instead of $0. It also adds gains and household income in whole cents. Before, a single owner whose $1,400.20 of wages, $1,652.70 long-term gain and $698.10 carryover make exactly $3,751, where the credit ends, got $56 instead of $0.
+
+
+## [2.302.15] - 2026-12-31
+
+### Fixed
+
+- From September 2023, Colorado CCAP closes continuing authorized care at the first month above 85% of state median income. A successful application, review or approval reopens the case. Care reported after a month without authorized care counts as a new authorization. Monthly care reports alone no longer pay $2,742 in 2026 for the Denver family earning $6,800 a month. Earlier months are unchanged.
+
+  Report a new application even if another family applies that month. After a December denial or income closure with uninterrupted care, omitting a successful January application can cost a Denver family $12,060 in 2026. Wages count in equal parts over the year. For a July raise from $3,200 to $11,000 a month with care authorized through June, enter monthly `co_ccap_countable_income` to get $4,722 for the year.
+
+  From October 2025, enter each child's monthly `co_ccap_adams_after_school_authorization` for after-school care alone at Adams County tier 1 or 2 centers. With days but no hours, PART_TIME or FULL_TIME sets the unit. Without either hours or a decision, the full-day estimate remains. Reported hours control day length, including part time through five hours. Only matching DISABILITY_PART_TIME or DISABILITY_FULL_TIME approvals replace $22.95 with $41.06 or $74.66. Disability alone does not establish approval. Missing days and months before October 2025 keep the previous estimates.
+
+  Increasing an existing bill cannot lower aid at fixed rates, days and fees. Adding a cent of regular care a month can switch the daily rate from $22.95 to $20.53, reducing aid by $464.64 a year for 16 short days a month.
+
+
+## [2.302.14] - 2026-12-31
+
+### Fixed
+
+- California's $200 infant supplement increase for a parenting support plan can cover part of a month. A 19-year-old in supervised independent living with one child whose plan is approved on June 16, 2025, can enter 0.5 for June and gets $1,000 for the month instead of $900 or $1,100.
+- Include excluded foreign income in the Pell Grant income test beginning with the 2026–27 award year and deny the award when reported non-federal grants and scholarships cover attendance costs. The grant funding rule has no effect unless the student reports non-federal aid.
+- From 2022 on, Texas energy aid counts the two largest fuel bills, including propane, heating oil, wood and coal, and covers all billing months when any qualifying entry shows a member’s disability. In 2026, a single 35-year-old with $6,000 in wages, $1,200 in electricity bills and $1,800 in propane bills gets $1,500 instead of $600.
+- From benefit year 2018, households recorded outside Virginia the previous year receive no Virginia fuel aid, reducing a worker's 2026 benefit from $308.15 to $0 on $15,000 of wages.
+  A home that moved to Virginia before it applied enters Virginia for that year.
+  From summer 2023, the model pays no cooling assistance for electric bills of $0.99 or less, under a Virginia rule of May 2022.
+  For benefit years 2022 through 2025, rounding each member's monthly income to whole dollars raises 2023 fuel aid from $0 to $291.62 for a worker earning $20,381 and lowers it from $291.62 to $0 for two workers earning $13,734 and $13,722.
+
+
+## [2.302.13] - 2026-12-31
+
+### Fixed
+
+- Restored Marketplace premium tax credits when aged, blind or disabled people qualify for Medicaid only by spending down income on medical care. Both 2028 Connecticut projections (one disabled filer and one blind filer) regain $19,569.06 each and keep Medicaid. The model approximates spend-down with annual expenses. Medically needy coverage available without a spend-down can still qualify as minimum essential coverage and bar the credit.
+  People who otherwise qualify for a Basic Health Program or child CHIP keep the previous coverage test, and months of family Medicaid reduce the credit when all Marketplace enrollees on the return have the same coverage span.
+
+
+## [2.302.12] - 2026-12-31
+
+### Fixed
+
+- Allowed a reported count of claimable dependents to correct the needs allowance for stepparents in Missouri Temporary Assistance.
+- SNAP now counts a Pennsylvania family's wages in the months entered while it receives TANF if the family enters the same monthly amounts as TANF earnings and an adult has wages in every month. The yearly average stays if a member gets unemployment pay, is 65 or older, or is blind or disabled under SSI's rules, or if a TANF amount is entered. In 2026, a parent and child earning $300 a month through June and $4,000 a month from July get $2,646 in SNAP for the year instead of $753. Without the separate TANF earnings entry, nothing changes.
+
+
+## [2.302.11] - 2026-12-31
+
+### Fixed
+
+- D.C. TANF no longer keeps a person on SSI in the assistance unit because of unexplained savings when the listed accounts cover the family's entered total. A parent with $3,401 in the bank, a child and a grandparent on SSI with no savings now gets $0 instead of $9,636 a year because the limit for the parent and child is $3,000. The payment stays the same if any part of the total is unlisted.
+- From 2016, Kentucky K-TAP excludes a marked stepparent's earnings while they receive SSI or state supplementation, raising one two-person group's 2026 grant from $0 to $3,516. K-TAP now uses a marked stepparent's reported monthly earnings, raising the 2024 grant from $0 to $4,950 for a group whose stepparent reports all wages in January and zero in every other month. Reporting $1,208 a month without annual wages reduces the 2026 grant from $3,516 to $0.
+- From 2022 onward, the model applies the maximum rent of Los Angeles County’s General Relief housing subsidy, $575 a month for one person or $1,150 for a couple, if nobody else is in the SPM unit. A person living alone with $600 in monthly rent loses $5,700 a year in rent aid and keeps $1,200 more of the cash grant.
+- Wisconsin's school property tax credit and homestead credit count rent entered for one kind only, with or without heat, when it covers all of the person's rent. For example, entering only $5,600 of rent with heat gives a school credit of $134.40 in 2025 instead of $0.
+- Massachusetts TAFDC now uses the care payer’s reported work hours and available earnings for dependent care deductions and accepts each earner's number of months of full earnings disregard, spread evenly over the year.
+  Without reported hours the deduction keeps its earlier estimate.
+- Missouri child care subsidies now use the fee tier entered for an enrolled family to determine the state's funding share until a new tier or a reset is entered. From July 2026 a Level 3 tier no longer sets the share.
+  Missouri Supplemental Aid to the Blind now applies earned income exemptions to partnership profit reported as self-employment earnings.
+- Include the Colorado FAMLI employee share paid by an employer in federal income and deductible state income taxes from 2025 and in federal payroll wages from 2026.
+
+
+## [2.302.10] - 2026-12-31
+
+### Fixed
+
+- Children and 18-year-old secondary school pupils who live alone no longer receive CalWORKs unless pregnant, because California's manual requires a caretaker relative in the home. In Los Angeles County in 2025, the model previously paid a pupil living alone $8,808 a year.
+- CalWORKs now counts net rent from property as earnings in most homes with one tax return. A parent with two children in Los Angeles and $24,000 in annual net rent receives $5,763 in 2026 instead of $14,163.
+- Iowa FIP now keeps each barred dependent's income for that child's needs in an unmarried companion's budget from July 2010. In the 2026 example with $300 of monthly Social Security for one child and none for the other, the family receives $444 a year in FIP. SNAP falls by $135, so annual net income rises by $309.
+
+  Use the yearly person entry `ia_fip_separate_application` and supply parent IDs and marital units. In the 2026 examples, `SSI_CHILD` on the applying parent changes $660 to $984 a year. An unmarried minor whose parent is off FIP can report `MINOR_PARENT`. The choice has no effect if a parent of the minor or that parent's spouse lives in the home and has income that month, unless the person with income is excluded for SSI. Either spouse with children of their own and no shared dependent child can report `SPOUSE`. Each example pays $4,332 a year. Mark `CHILD_ONLY` on each niece applying separately with absent parents identified by ID. One gets $2,196 a year and two get $4,332 together. One grant cannot represent two independently paid groups. Without the choice and supporting links, the previous grouping remains.
+
+  Report a sole aunt outside the grant as `EXCLUDED_RELATIVE` in `ia_fip_reported_caretaker_role`. Her niece gets $2,196 annually versus $3,420 if the aunt is presumed to be a parent. Enter only ordered support actually paid for children living elsewhere, including arrears. For a stepparent the payments count without an order too. Omit payments for children now home even with both parents present. The annual differences in the two examples are $4,152 with one parent on SSI and $3,528 with neither on SSI. The expense alone cannot identify the child.
+- From July 2025, Idaho child care assistance excludes an aunt when the father's own-child count fits only the child in care. In 2026, an enrolled Ada County family with a three-year-old, a mother earning $40,000, a father earning $20,000 and an aunt earning $36,500 receives $11,100 instead of $0.
+- Kentucky households that answer for all twelve months whether they have qualifying energy assistance now get SNAP's heating allowance in the months with it, even with an electricity or fuel bill (921 KAR 3:020, Section 6(5)). A renter of 70 with $1,250 a month in Social Security, $650.50 of rent with heat included and a $70 monthly electricity bill gets $1,737 in 2026 instead of $324.
+- Missouri child care awards starting in July 2026 or later now also continue until the reported renewal month while income stays at or below 85% of state median income. The model now uses the chart’s printed limit, $6,499.10 a month for three people. A parent and infant with an August award and $1,000 a month in care get $800 more in 2026 when monthly pay rises from $3,500 to $4,000 in November.
+- Free the memory of each further child care application in Oregon after it is calculated, so that large simulations with Oregon need less memory.
+- - Keep SNAP for the first three countable months of adults who newly come under the time limit, for example through the higher age limit of Public Law 119-21 or the end of an area waiver.
+- SNAP now gives a parent three months without a work test after the youngest child reaches the age limit even if the parent was also exempt from work registration in January, for example through unemployment pay. A Texas parent whose child turns 14 in July 2026 gets $5,832 with the child for the year instead of $5,088.
+- Tennessee and New Mexico child care assistance now counts profit from a specified service business, such as a law, health or consulting practice. A Tennessee parent earning $90,000 from such a practice with a $12,000 annual child care bill for a four-year-old no longer receives $11,112 in assistance in 2026. Losses from these businesses leave assistance unchanged.
+- An electric stove and a heat pump clothes dryer now share one $840 cap under the home electrification rebate. Tax returns in one home share each item’s cap and the $14,000 total cap. A family buying both appliances can receive up to $840 instead of $1,680, and two partners splitting the cost of a $12,000 heat pump can receive up to $8,000 instead of $12,000.
+- SNAP now counts a partner’s share of partnership profit as self-employment income and as earnings in the 30-hour work test. In Mississippi in 2026, a parent with two children and $24,000 in annual partnership profit receives $4,482 instead of $9,489.
+- From 2025 on, Virginia, Ohio and Vermont no longer give a personal exemption for a claimed adult relative who fails the federal income or support test for a dependent. In 2025, losing one exemption raises annual tax before credits by up to $463.75 in Vermont and up to $53.48 in Virginia. In Ohio it is mostly $52 to $66, and about $342 more if taxable income passes $26,050. A child aged 19 to 23 still counts if the family leaves the full-time student question unanswered.
+- Correct New Mexico's projected low-income comprehensive tax rebate and child income tax credit amounts using September CPI-U, rounding down to whole dollars and preserving the previous year's minimum.
+- Utah's child tax credit now shows zero before 2024, with no change to income tax owed.
+- Virginia energy assistance now uses the state's income limit of 130 percent of the federal poverty guideline for fuel assistance through benefit year 2021 and cooling assistance through summer 2020. A 62-year-old retiree in Fairfax County with $18,000 in Social Security retirement income now receives $0 instead of $384.61 in estimated fuel assistance for 2021.
+- For tax years 2012 through 2024, the model now denies West Virginia's homestead excess property tax credit to owners who report a co-owner over the income limit. For a single 45-year-old owner with $45,000 in wages and $2,500 in property tax in 2024, reporting such a co-owner reduces the credit from $700 to $0.
+
+
+## [2.302.9] - 2026-12-31
+
+### Fixed
+
+- Use the Illinois HBWD monthly premium table in every month, correcting six premiums by one dollar and applying the $79 premium required by the regulation before April 2022 as well.
+- Use Iowa’s 215% poverty standard plus the five-point disregard for pregnancy Medicaid from April 2025.
+- Restore Kentucky's state supplementation care standards and personal needs allowances for 2017 through 2025.
+
+
+## [2.302.8] - 2026-12-31
+
+### Changed
+
+- Update Florida LIHEAP to the FY2027 payment matrix, with a $250 older adult addition and a $100 addition for an energy burden above 14%.
+- Update Idaho LIHEAP heating benefits to the FY2027 benefit chart.
+- Update Washington LIHEAP heating benefits to the FY2027 worksheet constants and household adjusters.
+
+### Fixed
+
+- Keep every cent of North Dakota's and South Dakota's unemployment insurance wages, so that a claimant exactly at a wage test, or at a line between two numbers of weeks in North Dakota, reaches it and one a cent short does not, if the wages are entered for that year. Use Delaware's maximum weekly benefit of the day the benefit year began, if that day is entered. Turn a minimum or threshold that a reform sets in cents into whole cents before comparing wages with it in Alaska, Arizona, California, Idaho, New York, South Carolina and Wyoming. In D.C., accept pay of ten times the highest possible earlier weekly amount when that amount is not entered. In Delaware, D.C., Kansas, North Dakota and South Dakota, take any other figure left blank from the full record when the total of the wages left equals the full total.
+- Round Washington LIHEAP heating benefits up to a whole dollar, as the state's worksheet does.
+
+
+## [2.302.7] - 2026-12-31
+
+### Fixed
+
+- Compute `ss_pia` for workers who turned 62 in 1983 or later with the bend points of that year and every cost-of-living increase since, honor an entered January 1 birthday, year of eligibility, worker computation year or, before 62, year of disability, keep one family's entered birth year out of another family's basic amount and full retirement age, and store the early claiming rates at full precision. The 2021 to 2023 reduction for a pension from work without Social Security also uses the year of turning 62, and it no longer reaches workers first eligible before 1986. `ss_aime` works out average indexed earnings from entered earnings under 42 U.S.C. 415(b), except that it counts all entered wages and self-employment income as covered: it uses the same year of eligibility, also counts earnings before age 22 and after 62, takes nothing off the wages for a business loss, rounds each indexed year to the cent, divides by the lawful number of years for a disabled worker, and cuts the average to the dollar. Earnings entered for years before 2015 no longer stop a calculation under a reform. Neither looks at a year after 2200, the last year of the Social Security calculator.
+
+
+## [2.302.6] - 2026-12-31
+
+### Fixed
+
+- Oklahoma's faculty preceptor credit no longer counts an award or a carryover in later years left blank. An award of $835 entered only for 2026 previously counted as $861.03 in 2027.
+
+
+## [2.302.5] - 2026-12-31
+
+### Fixed
+
+- When the two people in a marital unit each head their own tax return, one without a qualifying child no longer gets the federal earned income credit, even if the filing status says single. Spouses earning $9,000 each in 2026 now get $0 instead of $664 each. The filing requirement treats such a person with gross income as married filing separately. Give unmarried people separate marital units or set `is_separated_under_decree` on either spouse to report a decree that makes both unmarried for tax purposes.
+
+
+## [2.302.4] - 2026-12-31
+
+### Changed
+
+- Start Contrib alongside Baseline on ready pull requests, rebalance Contrib and microsimulation tests, and allow up to 14 Rest shards.
+
+
+## [2.302.3] - 2026-12-31
+
+### Fixed
+
+- For Washington's senior property tax exemption, enter an unmarried partner's Social Security in `wa_pte_cotenant_disposable_income` with the partner's other income. Since 2.301.24, a partner entered with `is_related_to_head_or_spouse: false` is off the owner's federal return, so the estimate no longer adds those benefits by itself.
+
+
+## [2.302.2] - 2026-12-31
+
+### Fixed
+
+- Medicaid and ACA now test a married dependent's combined income with an unclaimed spouse and ignore the claiming parent's spouse-itemization flag. In 2025, a parent earning $40,000 who claims a child earning $17,000 has annual household income of $40,000 instead of $57,000 when the child lives with a spouse who has no income and files no return.
+  For a spouse who files separately, enter `filing_status: SEPARATE`, `tax_unit_is_filer: true` or `would_file_taxes_voluntarily: true`. Without one of them or an advance premium tax credit entered for the spouse, the model can leave out the dependent's income, such as $20,700 a year in 2025.
+
+
 ## [2.302.1] - 2026-12-31
 
 ### Fixed
