@@ -1,0 +1,1 @@
+From 2021, Alabama's itemized deductions count city, county, and occupational taxes reported through the optional `al_city_county_occupational_tax` entry. A single worker with $60,000 in wages and $600 in such taxes pays $30 less in Alabama income tax a year. Without the entry, nothing changes.
