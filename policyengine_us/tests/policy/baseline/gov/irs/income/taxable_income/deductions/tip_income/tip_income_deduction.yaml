@@ -2360,7 +2360,7 @@
     # min(1,200, 0) = 0.
     tip_income_deduction: 0
 
-- name: Without the split, an entry of zero keeps the model's own limit.
+- name: Without wages the reported zero replaces the business limit even without a split.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -2372,9 +2372,9 @@
     reported_qualified_business_tips: 0
     state_code: TX
   output:
-    # min(1,200, 900 - (900 × 92.35% × 15.3% / 2)) = 836.42, as without the entry.
-    # If a job paid the tips, the law allows 1,200.
-    tip_income_deduction: 836.42
+    # All tips are business tips. The section 224(c) sum of zero replaces
+    # 900 - 63.58 of deductible SE tax, so min(1,200, 0) = 0.
+    tip_income_deduction: 0
 
 - name: With the split, a job's tips count in full next to an own business.
   period: 2025
@@ -2638,7 +2638,7 @@
     taxable_income: 73_350
     income_tax: 9_313.50
 
-- name: Without a split zero reported tips leave farm profit available to a losing business.
+- name: A reported zero keeps farm profit from covering a losing business's tips without a split.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -2653,8 +2653,8 @@
     state_code: LA
   output:
     # Section 224(c) allows zero for the losing business and no farm tips.
-    # Without a split, the shared limit is 5,000 - 4,500 × 92.35% × 15.3% / 2.
-    tip_income_deduction: 4_682.09
+    # With no wages the entered sum of zero replaces 5,000 - 317.91 of deductible SE tax.
+    tip_income_deduction: 0
 
 # In the next eight cases a job pays the tips next to the person's own consulting.
 # The entries don't show the employer. 26 U.S.C. 224(d)(2)(B) allows $0 if it is a
@@ -2800,3 +2800,73 @@
     # The final list of April 2026 adds code 810 for years from 2025 on (91 FR 19056).
     # Retail trade employs 56% and other services 35%, together 91%.
     tip_income_deduction: 1_900
+
+- name: A driver reports zero qualifying tips while two other couples leave the amounts unknown
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      driver: &loss_driver
+        age: 40
+        treasury_tipped_occupation_code: 802
+        employment_income: 0
+        self_employment_income: -1_000
+        farm_operations_income: 5_000
+        tip_income: 500
+        reported_qualified_business_tips: 0
+      spouse: &earner {age: 40, employment_income: 60_000}
+      unknown: {<<: *loss_driver, self_employment_tip_income: -1, reported_qualified_business_tips: -1}
+      second: *earner
+      omitted:
+        age: 40
+        treasury_tipped_occupation_code: 802
+        employment_income: 0
+        self_employment_income: -1_000
+        farm_operations_income: 5_000
+        tip_income: 500
+      third: *earner
+    tax_units:
+      a: {members: [driver, spouse], filing_status: JOINT}
+      b: {members: [unknown, second], filing_status: JOINT}
+      c: {members: [omitted, third], filing_status: JOINT}
+    households:
+      first_home: {members: [driver, spouse], state_code: TX}
+      second_home: {members: [unknown, second], state_code: TX}
+      third_home: {members: [omitted, third], state_code: TX}
+  output:
+    tip_income_deduction: [0, 500, 500]
+    qbi_tip_income_exclusion: [0, 0, 500, 0, 500, 0]
+    # Half SE tax = 4,000 × 92.35% × 15.3% / 2 = 282.59.
+    # Only the first driver rules out farm tips. The others lose 500 from QBI.
+    qualified_business_income: [3_717.41, 0, 3_217.41, 0, 3_217.41, 0]
+    qualified_business_income_deduction: [743.48, 643.48, 643.48]
+    # 63,717.41 less 31,500, deductible tips and 20% of QBI.
+    taxable_income: [31_473.93, 31_073.93, 31_073.93]
+    # 2,385 + 12% of taxable income over 23,850.
+    income_tax: [3_299.87, 3_251.87, 3_251.87]
+
+- name: Farm tips qualify but driving tips from a losing business do not
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      unknown: &farmer
+        age: 40
+        treasury_tipped_occupation_code: 802
+        self_employment_income: -1_200
+        farm_operations_income: 7_200
+        tip_income: 600
+      driver: {<<: *farmer, reported_qualified_business_tips: 0}
+      farm: {<<: *farmer, self_employment_tip_income: 600, reported_qualified_business_tips: 600}
+      loss: {<<: *farmer, self_employment_tip_income: 600, reported_qualified_business_tips: 0}
+    tax_units:
+      a: {members: [unknown]}
+      b: {members: [driver]}
+      c: {members: [farm]}
+      d: {members: [loss]}
+  output:
+    # Without either entry the farm can cover all 600.
+    tip_income_deduction: [600, 0, 600, 0]
+    qbi_tip_income_exclusion: [600, 0, 600, 0]
+    # 6,000 less 6,000 × 92.35% × 15.3% / 2 = 5,576.11 before tips.
+    qualified_business_income: [4_976.11, 5_576.11, 4_976.11, 5_576.11]

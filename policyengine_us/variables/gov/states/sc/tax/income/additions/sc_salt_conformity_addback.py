@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    filer_real_estate_taxes,
+)
 
 
 class sc_salt_conformity_addback(Variable):
@@ -22,10 +25,8 @@ class sc_salt_conformity_addback(Variable):
         prior_cap = parameters(
             "2024-12-31"
         ).gov.irs.deductions.itemized.salt_and_real_estate.cap[filing_status]
-        property_taxes = add(
-            tax_unit,
-            period,
-            ["real_estate_taxes", "personal_property_tax_deduction"],
+        property_taxes = filer_real_estate_taxes(tax_unit, period) + tax_unit(
+            "personal_property_tax_deduction", period
         )
         federal_salt = tax_unit("salt_deduction", period)
         allowed_property_taxes = min_(max_(0, property_taxes), prior_cap)

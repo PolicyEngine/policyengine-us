@@ -1766,3 +1766,226 @@
     meets_medicaid_adult_group_child_coverage_requirement: [false, true]
     is_adult_for_medicaid: [false, false]
     aca_ptc: 4_276.20
+
+- name: Ohio claimant lives apart from an uninsured child claimed on the return.
+  # 42 CFR 435.119(c)(1) reaches only the resident parent. The child's
+  # $52,400 exceeds $45,672, a child's limit for two. The claimant's $17,800 is
+  # below poverty, so 435.603(i) lets the child enroll, but nobody enrolled them.
+  period: 2026
+  input: &away
+    people: &split_people
+      resident: {age: 40, person_id: 1, employment_income: 52_400, tax_unit_role_input: HEAD}
+      claimant: &claimant {age: 41, person_id: 2, employment_income: 17_800, tax_unit_role_input: HEAD}
+      teen: &teen {age: 18, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_full_time_student: false, tax_unit_role_input: DEPENDENT, takes_up_medicaid_if_eligible: false}
+    tax_units: &split_returns
+      first: &first {members: [resident]}
+      second: &second {members: [claimant, teen]}
+    marital_units: &singles
+      resident: *first
+      claimant: &alone {members: [claimant]}
+      teen: &teen_alone {members: [teen]}
+    families: &split_families
+      local: &local {members: [resident, teen]}
+      away: *alone
+    spm_units: *split_families
+    households: &split_homes
+      local: &local_home {<<: *local, state_code: OH}
+      away: &away_home {<<: *alone, state_code: OH}
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true, true]
+    # MACPAC Exhibit 22 (Ohio new adult, FY 2024), grown by CMS NHE
+    # Table 1 for 2025 and Table 17 for 2026.
+    # $8,748.18 x 16,486 / 15,474 x 13,082 / 12,442 = $9,799.7357 ($9,799.74).
+    medicaid: [0.0000, 9_799.7357, 0.0000]
+
+- name: Ohio claimant qualifies one cent below the two-person limit.
+  period: 2026
+  input:
+    <<: *away
+    people:
+      <<: *split_people
+      claimant: {<<: *claimant, employment_income: 29_879.99}
+  output: &eligible_claimant
+    people:
+      claimant: {is_medicaid_eligible: true}
+
+- name: Ohio claimant qualifies at the two-person limit.
+  period: 2026
+  input:
+    <<: *away
+    people:
+      <<: *split_people
+      claimant: {<<: *claimant, employment_income: 29_880}
+  output: *eligible_claimant
+
+- name: Ohio claimant exceeds the two-person limit by one cent.
+  period: 2026
+  input:
+    <<: *away
+    people:
+      <<: *split_people
+      claimant: {<<: *claimant, employment_income: 29_880.01}
+  output:
+    people:
+      claimant: {is_medicaid_eligible: false}
+
+- name: Ohio claimant and joint filer both live apart from the uninsured child.
+  # $17,800 is below $37,704 for three.
+  period: 2026
+  input:
+    people:
+      <<: *split_people
+      spouse: {age: 39, person_id: 4, tax_unit_role_input: SPOUSE}
+    tax_units:
+      first: *first
+      second: {members: [claimant, spouse, teen], filing_status: JOINT}
+    marital_units:
+      resident: *first
+      couple: &couple {members: [claimant, spouse]}
+      teen: *teen_alone
+    families: &joint_families
+      local: *local
+      away: *couple
+    spm_units: *joint_families
+    households:
+      local: *local_home
+      away: {<<: *couple, state_code: OH}
+  output:
+    people:
+      claimant: &joint_result {meets_medicaid_adult_group_child_coverage_requirement: true, is_medicaid_eligible: true}
+      spouse: *joint_result
+
+- name: Ohio claimant also has an uninsured younger child at home.
+  period: 2026
+  input:
+    people:
+      <<: *split_people
+      younger: {age: 10, person_id: 4, parent_1_id: 2, tax_unit_role_input: DEPENDENT, takes_up_medicaid_if_eligible: false}
+    tax_units:
+      first: *first
+      second: {members: [claimant, teen, younger]}
+    marital_units:
+      <<: *singles
+      younger: {members: [younger]}
+    families: &younger_families
+      local: *local
+      away: &with_younger {members: [claimant, younger]}
+    spm_units: *younger_families
+    households:
+      local: *local_home
+      away: {<<: *with_younger, state_code: OH}
+  output: &uninsured
+    people:
+      claimant: {meets_medicaid_adult_group_child_coverage_requirement: false}
+
+- name: Ohio claimant lives with the uninsured teenager.
+  period: 2026
+  input:
+    <<: *away
+    people:
+      <<: *split_people
+      teen: {<<: *teen, takes_up_medicaid_if_eligible: false}
+    families: *split_returns
+    spm_units: *split_returns
+    households:
+      local: {<<: *first, state_code: OH}
+      away: {<<: *second, state_code: OH}
+  output: *uninsured
+
+- name: Ohio claimant lives with an uninsured ten-year-old in a separate example.
+  period: 2026
+  input:
+    people: &other_people
+      parent: {age: 35, person_id: 5, employment_income: 24_000, tax_unit_role_input: HEAD}
+      child: {age: 10, person_id: 6, parent_1_id: 5, tax_unit_role_input: DEPENDENT, takes_up_medicaid_if_eligible: false}
+    tax_units: &other_family
+      other: &pair {members: [parent, child]}
+    marital_units: &other_singles
+      parent: {members: [parent]}
+      child: {members: [child]}
+    families: *other_family
+    spm_units: *other_family
+    households: &other_home
+      other: {<<: *pair, state_code: OH}
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+
+- name: Ohio claimant before an unrelated parent with an uninsured child.
+  period: 2026
+  input:
+    people:
+      <<: [*other_people, *split_people]
+    tax_units:
+      <<: [*other_family, *split_returns]
+    marital_units:
+      <<: [*other_singles, *singles]
+    families: &together
+      <<: [*other_family, *split_families]
+    spm_units: *together
+    households:
+      <<: [*other_home, *split_homes]
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true, true, false, true]
+
+- name: Ohio claimant after an unrelated parent with an uninsured child.
+  period: 2026
+  input:
+    people:
+      <<: [*split_people, *other_people]
+    tax_units:
+      <<: [*split_returns, *other_family]
+    marital_units:
+      <<: [*singles, *other_singles]
+    families: &reversed
+      <<: [*split_families, *other_family]
+    spm_units: *reversed
+    households:
+      <<: [*split_homes, *other_home]
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true, false, true, true]
+
+- name: Ohio child with the claimant below poverty enrolls, which also meets the resident's requirement.
+  # 42 CFR 435.603(i): $52,400 at home exceeds $45,672, but $17,800 < $21,640.
+  period: 2026
+  input:
+    <<: *away
+    people:
+      <<: *split_people
+      teen: {<<: *teen, takes_up_medicaid_if_eligible: true}
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true, true]
+    # Child, FY 2024: $4,767.07 x 16,486 / 15,474 x 13,082 / 12,442 = 5_340.0851.
+    medicaid: [0.0000, 9_799.7357, 5_340.0851]
+
+- name: Ohio claimant's uninsured student alone in a household is away at school.
+  # Nobody else lives there, so the claim rests on living with the claimant
+  # (26 U.S.C. 152(c)(1)(B)). $22,032 < $25,000 <= $29,880.
+  period: 2026
+  input: &campus
+    people: &campus_people
+      claimant: {<<: *claimant, employment_income: 25_000}
+      student: &student {age: 18, person_id: 3, parent_1_id: 2, is_full_time_student: true, tax_unit_role_input: DEPENDENT, takes_up_medicaid_if_eligible: false}
+    tax_units:
+      return: {members: [claimant, student]}
+    marital_units: &campus_homes
+      claimant: *alone
+      student: &dorm {members: [student]}
+    families: *campus_homes
+    spm_units: *campus_homes
+    households:
+      claimant: *away_home
+      student: {<<: *dorm, state_code: OH}
+  output:
+    people:
+      claimant: {meets_medicaid_adult_group_child_coverage_requirement: false, is_medicaid_eligible: false}
+
+- name: Ohio claimant whose student at school has Medicaid qualifies.
+  period: 2026
+  input:
+    <<: *campus
+    people:
+      <<: *campus_people
+      student: {<<: *student, takes_up_medicaid_if_eligible: true}
+  output:
+    people:
+      claimant: {meets_medicaid_adult_group_child_coverage_requirement: true, is_medicaid_eligible: true}
