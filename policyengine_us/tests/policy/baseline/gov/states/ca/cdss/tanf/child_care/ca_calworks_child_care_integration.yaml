@@ -572,8 +572,9 @@
         county: {2019: LOS_ANGELES_COUNTY_CA}
   output:
     # 24 hours * 52 / 12 = 104 a month at 3.34: 347.36. The first bill is 300.
-    # 15 * 52 / 12 = 65 hours: 217.10.
-    ca_calworks_child_care_payment: [0, 300, 347.36, 0, 0, 217.10]
+    # 15 hours without days can be one long day: 52 / 12 * 36.37, less than
+    # 65 hours at 3.34.
+    ca_calworks_child_care_payment: [0, 300, 347.36, 0, 0, 157.60]
 
 - name: Hours a day follow from the hours a week and the days when they aren't entered.
   period: 2026-01
@@ -614,3 +615,36 @@
     # Long days are paid by the day, up to 14 a month: 52 / 12 * 73.99, three
     # and two times that. Four days a week are more: 227.58 * 52 / 12.
     ca_calworks_child_care_payment: [0, 320.62, 961.87, 986.18, 641.25, 986.18]
+
+- name: Short days entered as daily care are paid by the hour.
+  period: 2019-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2019: 30}}
+      three_visits:
+        age: {2019: 3}
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: DAILY
+        childcare_hours_per_day: {2019: 3}
+        childcare_days_per_week: {2019: 3}
+        pre_subsidy_childcare_expenses: {2019: 6_240}
+      one_shift:
+        age: {2019: 3}
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: HOURLY
+        childcare_hours_per_day: {2019: 9}
+        childcare_hours_per_week: {2019: 9}
+        pre_subsidy_childcare_expenses: {2019: 9_360}
+    spm_units:
+      spm_unit:
+        members: [parent, three_visits, one_shift]
+        ca_calworks_child_care_eligible: {2019: true}
+    households:
+      household:
+        members: [parent, three_visits, one_shift]
+        state_code: {2019: CA}
+        county: {2019: LOS_ANGELES_COUNTY_CA}
+  output:
+    # 39 hours a month at 3.34, and 52 / 12 days at 36.37.
+    ca_calworks_child_care_payment: [0, 130.26, 157.60]

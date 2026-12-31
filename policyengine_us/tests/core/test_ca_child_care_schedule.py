@@ -1,0 +1,214 @@
+"""One California child care schedule gives one payment, however it is entered.
+
+Hours a day, days a week, hours a week and days a month can each be entered or
+left out. Wherever the entries settle the schedule, the payment is the same.
+"""
+
+from itertools import combinations
+
+import pytest
+
+from policyengine_us import Simulation
+
+ENTRIES = {
+    "childcare_hours_per_day": lambda days, hours: hours,
+    "childcare_hours_per_week": lambda days, hours: days * hours,
+    "childcare_days_per_week": lambda days, hours: days,
+    "childcare_attending_days_per_month": lambda days, hours: days * 52 / 12,
+}
+DAYS = {"childcare_days_per_week", "childcare_attending_days_per_month"}
+
+
+def settles(names):
+    """Two of hours a day, hours a week and days settle the schedule."""
+    return len(set(names) - DAYS) + bool(set(names) & DAYS) >= 2
+
+
+WAYS = [
+    names
+    for count in (2, 3, 4)
+    for names in combinations(ENTRIES, count)
+    if settles(names)
+]
+UNITS = ("HOURLY", "DAILY", "WEEKLY", "MONTHLY")
+
+# Ceilings for a child of three in Los Angeles County. A center since 2022: 14.11
+# an hour, 73.99 a day, 309.93 or 227.58 a week and 1,253.26 or 793.85 a month,
+# full-time or part-time. License-exempt care in 2019: 3.34, 36.37, 150.18 a week
+# and 606.60 a month, with no part-time ceiling by the week or month.
+# Each schedule is (days a week, hours a day), with the amounts for UNITS.
+WEEK_PART, WEEK_FULL = 227.58 * 52 / 12, 309.93 * 52 / 12
+CASES = {
+    # By the hour: under 25 hours a week and five a day.
+    ("2026-02", "CHILD_CARE_CENTER"): {
+        (3, 3): (550.29, 550.29, WEEK_PART, 793.85),
+        (2, 5.9): (WEEK_PART, WEEK_PART, WEEK_PART, 793.85),
+        (2, 6): (641.25, 641.25, WEEK_PART, 793.85),
+        (1, 9): (320.62, 320.62, WEEK_PART, 793.85),
+        (4, 6): (WEEK_PART, WEEK_PART, WEEK_PART, 793.85),
+        (5, 5): (WEEK_FULL, 1_253.26, WEEK_FULL, 1_253.26),
+    },
+    # By the hour: under 30 hours a week and six a day.
+    ("2023-02", "CHILD_CARE_CENTER"): {
+        (3, 3): (550.29, 550.29, WEEK_PART, 793.85),
+        (2, 5.9): (721.49, 721.49, WEEK_PART, 793.85),
+        (2, 6): (641.25, 641.25, WEEK_PART, 793.85),
+        (1, 9): (320.62, 320.62, WEEK_PART, 793.85),
+        (4, 6): (WEEK_PART, WEEK_PART, WEEK_PART, 793.85),
+        (5, 5): (1_528.58, 1_528.58, WEEK_PART, 793.85),
+    },
+    # 12.19 an hour, 67.37 a day, 1,124.28 or 727.62 a month. Weeks as above.
+    ("2019-02", "CHILD_CARE_CENTER"): {
+        (3, 3): (475.41, 475.41, WEEK_PART, 727.62),
+        (2, 5.9): (623.32, 623.32, WEEK_PART, 727.62),
+        (2, 6): (583.87, 583.87, WEEK_PART, 727.62),
+        (1, 9): (291.94, 291.94, WEEK_PART, 727.62),
+        (4, 6): (WEEK_PART, WEEK_PART, WEEK_PART, 727.62),
+        (5, 5): (1_320.58, 1_320.58, WEEK_PART, 727.62),
+    },
+    # 8.59 an hour, 38.98 a day, 171.69 or 124.79 a week, 704.34 or 483.36 a month.
+    ("2026-02", "LICENSE_EXEMPT"): {
+        (3, 3): (335.01, 335.01, 540.76, 483.36),
+        (2, 5.9): (540.76, 540.76, 540.76, 483.36),
+        (2, 6): (337.83, 337.83, 540.76, 483.36),
+        (1, 9): (168.91, 168.91, 540.76, 483.36),
+        (4, 6): (540.76, 540.76, 540.76, 483.36),
+        (5, 5): (743.99, 704.34, 743.99, 704.34),
+    },
+    ("2023-02", "LICENSE_EXEMPT"): {
+        (3, 3): (335.01, 335.01, 540.76, 483.36),
+        (2, 5.9): (439.24, 439.24, 540.76, 483.36),
+        (2, 6): (337.83, 337.83, 540.76, 483.36),
+        (1, 9): (168.91, 168.91, 540.76, 483.36),
+        (4, 6): (540.76, 540.76, 540.76, 483.36),
+        (5, 5): (930.58, 930.58, 540.76, 483.36),
+    },
+    # Part-time care is paid for its hours: 39, 51.13, 52, 39, 104 and 108.33.
+    ("2019-02", "LICENSE_EXEMPT"): {
+        (3, 3): (130.26, 130.26, 130.26, 130.26),
+        (2, 5.9): (170.79, 170.79, 170.79, 170.79),
+        (2, 6): (315.21, 315.21, 173.68, 173.68),
+        (1, 9): (157.60, 157.60, 130.26, 130.26),
+        (4, 6): (347.36, 347.36, 347.36, 347.36),
+        (5, 5): (361.83, 361.83, 361.83, 361.83),
+    },
+}
+
+
+def payments(month, provider, children):
+    """Each child's monthly payment, for a bill above every ceiling."""
+    year = int(month[:4])
+    people, units, spm_units, households = {}, {}, {}, {}
+    for i, (unit, entries) in enumerate(children):
+        members = [f"parent_{i}", f"child_{i}"]
+        people[members[0]] = {"age": {year: 30}}
+        people[members[1]] = {
+            "age": {year: 3},
+            "ca_calworks_child_care_provider_category": {year: provider},
+            "ca_calworks_child_care_time_category": {year: unit},
+            "pre_subsidy_childcare_expenses": {year: 120_000},
+            **{
+                name: value if isinstance(value, dict) else {year: value}
+                for name, value in entries.items()
+            },
+        }
+        units[f"unit_{i}"] = {"members": members}
+        spm_units[f"unit_{i}"] = {
+            "members": members,
+            "ca_calworks_child_care_eligible": {year: True},
+        }
+        households[f"unit_{i}"] = {
+            "members": members,
+            "state_code": {year: "CA"},
+            "county": {year: "LOS_ANGELES_COUNTY_CA"},
+        }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "tax_units": units,
+            "families": units,
+            "marital_units": units,
+            "spm_units": spm_units,
+            "households": households,
+        }
+    )
+    return simulation.calculate("ca_calworks_child_care_payment", month)[1::2]
+
+
+@pytest.mark.parametrize("month, provider", CASES)
+def test_every_way_of_entering_a_schedule_gives_the_same_payment(month, provider):
+    children, expected, names = [], [], []
+    for schedule, amounts in CASES[month, provider].items():
+        entries = {name: value(*schedule) for name, value in ENTRIES.items()}
+        for unit, amount in zip(UNITS, amounts):
+            for way in WAYS:
+                known = {name: entries[name] for name in way}
+                # A zero for one of the others counts as blank.
+                zeros = {name: 0 for name in ENTRIES if name not in way}
+                zeros.pop("childcare_hours_per_week", None)
+                for variant in (known, {**known, **zeros}):
+                    children.append((unit, variant))
+                    expected.append(amount)
+                    names.append((schedule, unit, variant))
+    for name, amount, payment in zip(
+        names, expected, payments(month, provider, children)
+    ):
+        assert payment == pytest.approx(amount, abs=0.01), name
+
+
+def test_only_the_hours_a_week_give_the_lowest_amount():
+    # 4 * 52 / 12 * 14.11. Ten and 24 hours can be one long day: 52 / 12 * 73.99.
+    # From 25 hours the full-time week holds for any days.
+    hours_and_amounts = {4: 244.57, 10: 320.62, 24: 320.62, 25: WEEK_FULL}
+    children = [
+        (unit, {"childcare_hours_per_week": hours})
+        for unit in ("HOURLY", "WEEKLY")
+        for hours in hours_and_amounts
+    ]
+    by_the_hour = list(hours_and_amounts.values())
+    by_the_week = [WEEK_PART, WEEK_PART, WEEK_PART, WEEK_FULL]
+    assert payments("2026-02", "CHILD_CARE_CENTER", children) == pytest.approx(
+        by_the_hour + by_the_week, abs=0.01
+    )
+
+
+def test_an_entry_that_leaves_the_schedule_open():
+    children = [
+        ("HOURLY", {"childcare_days_per_week": 2}),
+        ("HOURLY", {"childcare_hours_per_day": 8}),
+        ("DAILY", {"childcare_hours_per_day": 8}),
+        ("DAILY", {"childcare_days_per_week": 2}),
+        # Days a month without hours count as days long enough for daily care.
+        ("DAILY", {"childcare_attending_days_per_month": 2 * 52 / 12}),
+    ]
+    assert payments("2026-02", "CHILD_CARE_CENTER", children) == pytest.approx(
+        [0, 0, 0, 0, 641.25], abs=0.01
+    )
+
+
+def test_newer_entries_outrank_those_of_an_earlier_year():
+    by_day, by_week = "childcare_hours_per_day", "childcare_hours_per_week"
+    days, month_days = "childcare_days_per_week", "childcare_attending_days_per_month"
+    cases = [
+        # Three days of three hours replace full days: 9 * 52 / 12 * 14.11.
+        (
+            "HOURLY",
+            {by_day: {2025: 8}, days: {2025: 5, 2026: 3}, by_week: {2026: 9}},
+            550.29,
+        ),
+        # New hours that don't fit the old days: 4 * 52 / 12 * 14.11.
+        ("HOURLY", {by_day: {2025: 8}, days: {2025: 5}, by_week: {2026: 4}}, 244.57),
+        # No care in 2025 doesn't end care that starts in 2026, and the other way round.
+        ("WEEKLY", {by_day: {2025: 0}, days: {2026: 5}}, WEEK_FULL),
+        ("DAILY", {by_day: {2025: 8}, month_days: {2025: 20}, days: {2026: 0}}, 0),
+        # The same days, entered by the week in 2026 and by the month before.
+        ("DAILY", {month_days: {2025: 13}, days: {2026: 3}}, 961.87),
+        # Nothing new: 12 hours a week in two days, and 15 hours a week.
+        ("HOURLY", {by_week: {2025: 12}, days: {2025: 2}}, 641.25),
+        ("MONTHLY", {by_week: {2025: 15}}, 793.85),
+    ]
+    children = [(unit, entries) for unit, entries, _ in cases]
+    expected = [amount for *_, amount in cases]
+    assert payments("2026-02", "CHILD_CARE_CENTER", children) == pytest.approx(
+        expected, abs=0.01
+    )

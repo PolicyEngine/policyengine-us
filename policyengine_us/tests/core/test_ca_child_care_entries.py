@@ -72,6 +72,32 @@ HOMES = {
         ],
         {"county": "SANTA_CLARA_COUNTY_CA"},
     ),
+    "hours_and_days_of_2021": (
+        [
+            {
+                "age": 8,
+                CATEGORY: "MONTHLY",
+                "childcare_days_per_week": {2021: 5},
+                "childcare_hours_per_day": {2021: 3},
+            }
+        ],
+        {},
+    ),
+    "hours_a_week_of_2021": (
+        [{"age": 8, CATEGORY: "MONTHLY", "childcare_hours_per_week": {2021: 15}}],
+        {},
+    ),
+    "days_a_month_of_2021": (
+        [
+            {
+                "age": 3,
+                CATEGORY: "HOURLY",
+                "childcare_hours_per_week": 12,
+                "childcare_attending_days_per_month": {2021: 4},
+            }
+        ],
+        {},
+    ),
     "one_long_day": (
         [
             {
@@ -175,6 +201,13 @@ def alone():
 
 def test_every_home_gets_a_payment(alone):
     assert all(max(amounts) > 0 for amounts in alone.values())
+
+
+def test_entries_of_an_earlier_year_still_hold(alone):
+    # The part-time monthly ceiling, and four days of 73.99.
+    assert alone["hours_and_days_of_2021"][1] == pytest.approx(501.85, abs=0.01)
+    assert alone["hours_a_week_of_2021"][1] == pytest.approx(501.85, abs=0.01)
+    assert alone["days_a_month_of_2021"][1] == pytest.approx(295.96, abs=0.01)
 
 
 @pytest.mark.parametrize(

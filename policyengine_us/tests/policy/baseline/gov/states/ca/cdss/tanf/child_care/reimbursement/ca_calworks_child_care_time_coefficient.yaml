@@ -13,7 +13,7 @@
   period: 2023-01
   input:
     ca_calworks_child_care_time_category: DAILY
-    childcare_hours_per_day: 5
+    childcare_hours_per_day: 6
     childcare_attending_days_per_month: 10
     childcare_days_per_week: 3
     state_code: CA
