@@ -44,3 +44,91 @@
     # (D.C. Code 4-205.10), and then nothing is left to pay.
     dc_tanf_income_eligible: [true, true, false]
     dc_tanf: [1, 0, 0]
+
+- name: Case 3, a grandparent's SSI and disability pension leave the family's grant alone.
+  # Two parents and a child. The grandparent gets $425 of SSI and a $600 disability
+  # pension a month and isn't in the unit (D.C. Code 4-205.15(e)(1)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 8, is_tax_unit_dependent: true}
+      second_parent: {age: 37, is_parent: true}
+      grandparent: {age: 62, ssi: 5_100, disability_benefits: 7_200}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [second_parent]}
+      return3: {members: [grandparent]}
+    spm_units:
+      unit1: {members: [parent, child, second_parent, grandparent], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [parent, child, second_parent, grandparent], state_code: DC}
+  output:
+    # $803 a month for three people.
+    dc_tanf_countable_disability_benefits: [0, 0, 0, 0]
+    dc_tanf: 9_636
+
+- name: Case 4, a disability pension counts only for people whom the entries put in the unit.
+  # 1: a grandparent of 62 with an own tax return and a $600 monthly pension.
+  # 2: a grandparent who claims the child, has an $800 pension, and whose grandchild
+  # names two other people as parents.
+  # 3: a second parent with an own tax return and a $600 pension, shown by the count
+  # of own children.
+  # 4: two sisters who each claim a child. One has an $800 pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35}
+      child1: {age: 8, is_tax_unit_dependent: true}
+      grandparent1: {age: 62, disability_benefits: 7_200}
+      grandparent2: {age: 62, disability_benefits: 9_600, person_id: 21}
+      child2: {age: 8, is_tax_unit_dependent: true, person_id: 22, parent_1_id: 91, parent_2_id: 92}
+      parent3: {age: 35, own_children_in_household: 1}
+      child3: {age: 8, is_tax_unit_dependent: true}
+      second_parent3: {age: 37, own_children_in_household: 1, disability_benefits: 7_200}
+      sister4: {age: 35, disability_benefits: 9_600}
+      child4: {age: 8, is_tax_unit_dependent: true}
+      other_sister4: {age: 33}
+      other_child4: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [parent1, child1]}
+      return2: {members: [grandparent1]}
+      return3: {members: [grandparent2, child2]}
+      return4: {members: [parent3, child3]}
+      return5: {members: [second_parent3]}
+      return6: {members: [sister4, child4]}
+      return7: {members: [other_sister4, other_child4]}
+    spm_units:
+      unit1: {members: [parent1, child1, grandparent1], dc_tanf_meets_work_requirements: true}
+      unit2: {members: [grandparent2, child2], dc_tanf_meets_work_requirements: true}
+      unit3: {members: [parent3, child3, second_parent3], dc_tanf_meets_work_requirements: true}
+      unit4: {members: [sister4, child4, other_sister4, other_child4], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [parent1, child1, grandparent1], state_code: DC}
+      home2: {members: [grandparent2, child2], state_code: DC}
+      home3: {members: [parent3, child3, second_parent3], state_code: DC}
+      home4: {members: [sister4, child4, other_sister4, other_child4], state_code: DC}
+  output:
+    # The pension counts in the third home alone: $803 - $600 = $203 a month.
+    # The others keep the payment for everybody at home: $803, $629 and $983. By law
+    # the grandparents aren't in the unit unless they ask, and the sisters are two
+    # units: $629, $504 and $629 + $0.
+    dc_tanf: [9_636, 7_548, 2_436, 11_796]
+
+- name: Case 5, a pregnant filer's disability pension counts without a child at home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 30, is_pregnant: true, disability_benefits: 2_400}
+    tax_units:
+      return1: {members: [filer]}
+    spm_units:
+      unit1: {members: [filer], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [filer], state_code: DC}
+  output:
+    # $504 - $200 = $304 a month.
+    dc_tanf: 3_648
