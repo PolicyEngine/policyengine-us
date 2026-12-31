@@ -1,0 +1,73 @@
+# Iowa Code 422.7(19)(a)(3); 2026 IA 1040 Expanded Instructions p.63,
+# condition 3: the surviving spouse of an individual who would have qualified
+# on the basis of age (55 or older) qualifies for the survivor benefits.
+
+- name: Surviving spouse whose deceased spouse would have turned 55 qualifies
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        is_surviving_spouse: true
+        deceased_spouse_age: 55
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    # 55 >= 55
+    ia_pension_exclusion_survivor_eligible: true
+    ia_pension_exclusion_eligible: true
+
+- name: Deceased spouse would have been 54, just under the minimum age
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        is_surviving_spouse: true
+        deceased_spouse_age: 54
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    # 54 < 55
+    ia_pension_exclusion_survivor_eligible: false
+    ia_pension_exclusion_eligible: false
+
+- name: Deceased spouse age does not count for a filer who is not a surviving spouse
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        is_surviving_spouse: false
+        deceased_spouse_age: 70
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    ia_pension_exclusion_survivor_eligible: false
+    ia_pension_exclusion_eligible: false
+
+- name: A dependent does not qualify as a surviving spouse
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+      child:
+        age: 17
+        is_surviving_spouse: true
+        deceased_spouse_age: 60
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    ia_pension_exclusion_survivor_eligible: [false, false]

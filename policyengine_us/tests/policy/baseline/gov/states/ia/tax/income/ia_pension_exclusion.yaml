@@ -233,3 +233,96 @@
         state_code: IA
   output:
     ia_pension_exclusion: 10_000
+
+- name: Surviving spouse under 55 excludes only the survivor benefits
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        is_surviving_spouse: true
+        deceased_spouse_age: 56
+        taxable_pension_income: 10_000
+        pension_survivors: 6_000
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    # Iowa Code 422.7(19)(c)(2): min(10,000 pension, 6,000 survivor) = 6,000
+    ia_pension_exclusion: 6_000
+
+- name: Survivor benefits above the taxable pension are limited to the pension
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        is_surviving_spouse: true
+        deceased_spouse_age: 56
+        taxable_pension_income: 10_000
+        pension_survivors: 12_000
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    # min(10,000, 12,000) = 10,000
+    ia_pension_exclusion: 10_000
+
+- name: Surviving spouse aged 55 excludes the whole pension
+  period: 2026
+  input:
+    people:
+      head:
+        age: 55
+        is_surviving_spouse: true
+        deceased_spouse_age: 56
+        taxable_pension_income: 10_000
+        pension_survivors: 6_000
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    # Condition 1 (age 55) covers all 10,000, not only the survivor benefits.
+    ia_pension_exclusion: 10_000
+
+- name: Surviving spouse of someone who would have been 54 gets no exclusion
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        is_surviving_spouse: true
+        deceased_spouse_age: 54
+        taxable_pension_income: 10_000
+        pension_survivors: 6_000
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    ia_pension_exclusion: 0
+
+- name: Before 2023 the survivor exclusion stays within the $6,000 cap
+  period: 2022
+  input:
+    people:
+      head:
+        age: 50
+        is_surviving_spouse: true
+        deceased_spouse_age: 60
+        taxable_pension_income: 10_000
+        pension_survivors: 8_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    # min(min(10,000, 8,000), 6,000 single cap) = 6,000
+    ia_pension_exclusion: 6_000

@@ -125,25 +125,39 @@ for state_code, state_name in [
             },
         }[state_code][var_code]
 
+        attributes = dict(
+            value_type=float,
+            entity=TaxUnit,
+            label=f"{state_name} {var_label}",
+            unit=USD,
+            definition_period=YEAR,
+            defined_for=getattr(StateCode, state_code.upper()),
+            formula=lambda tax_unit, period, parameters, indiv=indiv_var, joint=joint_var: (
+                where(
+                    tax_unit(
+                        f"{indiv.split('_')[0]}_files_separately",  # Get state code from the variable name
+                        period,
+                    ),
+                    add(tax_unit, period, [indiv]),
+                    add(tax_unit, period, [joint]),
+                )
+            ),
+        )
+        if state_code == "ia" and var_code == "taxable_income":
+            # From 2023 the IA 1040 starts from federal taxable income, and
+            # line 4 (Iowa taxable income) is ia_taxable_income_consolidated.
+            # The separate and joint columns above belong to the 2021-2022
+            # return.
+            attributes["reference"] = (
+                # 2026 IA 1040 Expanded Instructions, line 4 (PDF page 10)
+                "https://revenue.iowa.gov/media/4687/download?inline#page=10",
+            )
+            attributes["formula_2023"] = lambda tax_unit, period, parameters: tax_unit(
+                "ia_taxable_income_consolidated", period
+            )
+
         globals()[f"{state_code}_{var_code}"] = type(
             f"{state_code}_{var_code}",
             (Variable,),
-            dict(
-                value_type=float,
-                entity=TaxUnit,
-                label=f"{state_name} {var_label}",
-                unit=USD,
-                definition_period=YEAR,
-                defined_for=getattr(StateCode, state_code.upper()),
-                formula=lambda tax_unit, period, parameters, indiv=indiv_var, joint=joint_var: (
-                    where(
-                        tax_unit(
-                            f"{indiv.split('_')[0]}_files_separately",  # Get state code from the variable name
-                            period,
-                        ),
-                        add(tax_unit, period, [indiv]),
-                        add(tax_unit, period, [joint]),
-                    )
-                ),
-            ),
+            attributes,
         )
