@@ -4,7 +4,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
+    _co_resident_spouse_index,
 )
 
 
@@ -46,12 +46,15 @@ def state_couple_total(person, year, values):
     Larger default groups instead use SSI's identified
     spouse pair, so an unrelated adult cannot enter the spouse's budget.
     Callers apply their own medical-separation, entry-month or care conditions;
-    this helper does not change federal SSI's co-residence test.
+    this helper does not change federal SSI's co-residence test. Unlike SSI,
+    it keeps spouses without a residence together.
     """
+    values = np.asarray(values, dtype=float)
+    spouse = _co_resident_spouse_index(person, year)
     return where(
         _state_retained_pair(person, year),
         person.marital_unit.sum(values),
-        _ssi_couple_total(person, year, values),
+        values + where(spouse >= 0, values[np.maximum(spouse, 0)], 0),
     )
 
 

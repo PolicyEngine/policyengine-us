@@ -308,3 +308,19 @@
     # Housed on SSI: $1,492 - ($1,491 - $20) = $21.
     ssi: [994, 994, 994, 0, 745.50, 745.50, 994, 0]
     nh_ssp: [0, 0, 518, 0, 10.50, 10.50, 518, 0]
+
+- name: Missouri pools the savings of homeless spouses when nobody enters marital units
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 45, is_blind: true, ssi_countable_resources: 9_000.23, mo_ssp_living_arrangement: SAB}
+      spouse: {age: 45, ssi_countable_resources: 3_137.33}
+      relative: {age: 40, ssi_countable_resources: 50_000, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [claimant, spouse, relative]}
+    households:
+      group: {members: [claimant, spouse, relative], state_code: MO, is_homeless: true}
+  output:
+    # RSMo 208.010 counts the spouses' property together. $9,000.23 + $3,137.33
+    # is one cent above the couple limit of $12,137.55. The relative stays out.
+    mo_ssp_resource_eligible: [false, true, true]
