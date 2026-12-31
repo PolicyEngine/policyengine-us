@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
+    dependent_spouse_residence,
+)
 from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
     dependent_uses_separate_loss_limit,
 )
@@ -100,8 +103,9 @@ class medicaid_person_is_required_to_file(Variable):
         "Publication 501, Table 1, note ** does not settle this choice. If "
         "none of this applies, a claimed couple need not file. They share a "
         "home if both are in one household, unless dependent_lives_with_spouse "
-        "is false for both. An entry anywhere makes missing entries false "
-        "throughout the run (policyengine-core #810). With two homes, "
+        "is false for both. Each person's answer counts, including false. "
+        "For an omitted answer, use that person's marital unit and "
+        "separation status. With two homes, "
         "Social Security counts as for "
         "spouses who lived apart all year. A spouse entered as is_separated "
         "counts as unmarried in this rule, so only each person's own limits "
@@ -266,7 +270,7 @@ class medicaid_person_is_required_to_file(Variable):
             # the year.
             home = person.household.reference_entity.members_entity_id
             apart = (person.marital_unit.sum(home) != 2 * home) | ~(
-                person.marital_unit.any(person("dependent_lives_with_spouse", period))
+                person.marital_unit.any(dependent_spouse_residence(person, period))
             )
             # A section 6017 return defeats (C) for the other spouse.
             # Only if that spouse has gross income must they file in turn,

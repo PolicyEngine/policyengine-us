@@ -88,10 +88,16 @@ def california_income(spm_unit, period, parameters):
         "tax_exempt_interest_income",
         "child_support_received",
         "workers_compensation",
+        "ca_state_disability_insurance",
+        "pfml_benefits",
+        "railroad_benefits",
         "veterans_benefits",
         "survivor_benefits",
         "general_assistance",
         "financial_assistance",
+        "gi_cash_assistance",
+        "educational_assistance",
+        "strike_benefits_excluded_from_gross_income",
         "excluded_medicaid_waiver_payments",
     ):
         untaxed += max_(0, cents(person(source, period)))
@@ -152,7 +158,9 @@ class is_lifeline_income_eligible(Variable):
         "adds pre-tax payroll deductions, untaxed Social Security, alimony and "
         "disability benefits, tax-exempt "
         "pensions and interest, child support received, workers' compensation, "
-        "veterans and survivor benefits, general and financial assistance, and "
+        "state disability insurance, paid leave, railroad, veterans and survivor "
+        "benefits, general, financial and guaranteed-income assistance, "
+        "educational assistance, strike pay meant as a gift, and "
         "excluded Medicaid waiver payments to calculated or entered taxable income."
     )
     definition_period = YEAR

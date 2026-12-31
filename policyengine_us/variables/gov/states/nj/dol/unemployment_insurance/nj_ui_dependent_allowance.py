@@ -29,7 +29,7 @@ class nj_ui_dependent_allowance(Variable):
         p = parameters(period).gov.states.nj.dol.unemployment_insurance
         base_weeks = person("nj_ui_base_weeks", period)
         maximum = claim_amount(
-            person, period, parameters, lambda ui: ui.wba.max_amount, first_year=2014
+            person, period, parameters, lambda ui: ui.wba.max_amount, first_year=2013
         )
         # The § 43:21-3(c)(1) rate, computed as in nj_ui_weekly_benefit_amount.
         wages = max_(person("nj_ui_base_period_wages", period), 0)

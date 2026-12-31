@@ -41,18 +41,18 @@
       f10: {members: [p10_0]}
       f11: {members: [p11_0]}
     spm_units:
-      s0: {members: [p0_0], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0], snap: 0, broadband_cost: 600}
-      s4: {members: [p4_0], snap: 0, broadband_cost: 600}
-      s5: {members: [p5_0], snap: 0, broadband_cost: 600}
-      s6: {members: [p6_0], snap: 0, broadband_cost: 600}
-      s7: {members: [p7_0], snap: 0, broadband_cost: 600}
-      s8: {members: [p8_0], snap: 0, broadband_cost: 600}
-      s9: {members: [p9_0], snap: 0, broadband_cost: 600}
-      s10: {members: [p10_0], snap: 0, broadband_cost: 600}
-      s11: {members: [p11_0], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0], snap: 0, phone_cost: 600}
+      s6: {members: [p6_0], snap: 0, phone_cost: 600}
+      s7: {members: [p7_0], snap: 0, phone_cost: 600}
+      s8: {members: [p8_0], snap: 0, phone_cost: 600}
+      s9: {members: [p9_0], snap: 0, phone_cost: 600}
+      s10: {members: [p10_0], snap: 0, phone_cost: 600}
+      s11: {members: [p11_0], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0], state_code: CA, is_on_tribal_land: false}
@@ -111,13 +111,13 @@
       f5: {members: [p5_0, p5_1, p5_2]}
       f6: {members: [p6_0, p6_1, p6_2]}
     spm_units:
-      s0: {members: [p0_0, p0_1, p0_2], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1, p1_2], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0, p2_1, p2_2], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0, p3_1, p3_2], snap: 0, broadband_cost: 600}
-      s4: {members: [p4_0, p4_1, p4_2], snap: 0, broadband_cost: 600}
-      s5: {members: [p5_0, p5_1, p5_2], snap: 0, broadband_cost: 600}
-      s6: {members: [p6_0, p6_1, p6_2], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1, p0_2], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2], snap: 0, phone_cost: 600}
+      s6: {members: [p6_0, p6_1, p6_2], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1, p0_2], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1, p1_2], state_code: CA, is_on_tribal_land: false}
@@ -172,12 +172,12 @@
       f4: {members: [p4_0, p4_1, p4_2, p4_3]}
       f5: {members: [p5_0, p5_1, p5_2, p5_3]}
     spm_units:
-      s0: {members: [p0_0, p0_1, p0_2, p0_3], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1, p1_2, p1_3], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0, p2_1, p2_2, p2_3], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0, p3_1, p3_2, p3_3], snap: 0, broadband_cost: 600}
-      s4: {members: [p4_0, p4_1, p4_2, p4_3], snap: 0, broadband_cost: 600}
-      s5: {members: [p5_0, p5_1, p5_2, p5_3], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1, p0_2, p0_3], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2, p1_3], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2, p2_3], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2, p3_3], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2, p4_3], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2, p5_3], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1, p0_2, p0_3], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1, p1_2, p1_3], state_code: CA, is_on_tribal_land: false}
@@ -244,13 +244,13 @@
       f5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4]}
       f6: {members: [p6_0, p6_1, p6_2, p6_3, p6_4]}
     spm_units:
-      s0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4], snap: 0, broadband_cost: 600}
-      s4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4], snap: 0, broadband_cost: 600}
-      s5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4], snap: 0, broadband_cost: 600}
-      s6: {members: [p6_0, p6_1, p6_2, p6_3, p6_4], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4], snap: 0, phone_cost: 600}
+      s6: {members: [p6_0, p6_1, p6_2, p6_3, p6_4], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4], state_code: CA, is_on_tribal_land: false}
@@ -287,12 +287,12 @@
       f4: {members: [p4_0]}
       f5: {members: [p5_0]}
     spm_units:
-      s0: {members: [p0_0], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0], snap: 0, broadband_cost: 600}
-      s4: {members: [p4_0], snap: 0, broadband_cost: 600}
-      s5: {members: [p5_0], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0], state_code: CA, is_on_tribal_land: false}
@@ -334,12 +334,12 @@
       f4: {members: [p4_0, p4_1]}
       f5: {members: [p5_0, p5_1]}
     spm_units:
-      s0: {members: [p0_0, p0_1], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0, p2_1], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0, p3_1], snap: 0, broadband_cost: 600}
-      s4: {members: [p4_0, p4_1], snap: 0, broadband_cost: 600}
-      s5: {members: [p5_0, p5_1], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
@@ -387,12 +387,12 @@
       f4: {members: [p4_0, p4_1, p4_2]}
       f5: {members: [p5_0, p5_1, p5_2]}
     spm_units:
-      s0: {members: [p0_0, p0_1, p0_2], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1, p1_2], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0, p2_1, p2_2], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0, p3_1, p3_2], snap: 0, broadband_cost: 600}
-      s4: {members: [p4_0, p4_1, p4_2], snap: 0, broadband_cost: 600}
-      s5: {members: [p5_0, p5_1, p5_2], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1, p0_2], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1, p0_2], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1, p1_2], state_code: CA, is_on_tribal_land: false}
@@ -446,12 +446,12 @@
       f4: {members: [p4_0, p4_1, p4_2, p4_3]}
       f5: {members: [p5_0, p5_1, p5_2, p5_3]}
     spm_units:
-      s0: {members: [p0_0, p0_1, p0_2, p0_3], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1, p1_2, p1_3], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0, p2_1, p2_2, p2_3], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0, p3_1, p3_2, p3_3], snap: 0, broadband_cost: 600}
-      s4: {members: [p4_0, p4_1, p4_2, p4_3], snap: 0, broadband_cost: 600}
-      s5: {members: [p5_0, p5_1, p5_2, p5_3], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1, p0_2, p0_3], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2, p1_3], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2, p2_3], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2, p3_3], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2, p4_3], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2, p5_3], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1, p0_2, p0_3], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1, p1_2, p1_3], state_code: CA, is_on_tribal_land: false}
@@ -511,12 +511,12 @@
       f4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4]}
       f5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4]}
     spm_units:
-      s0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4], snap: 0, broadband_cost: 600}
-      s4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4], snap: 0, broadband_cost: 600}
-      s5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4], state_code: CA, is_on_tribal_land: false}
@@ -542,8 +542,8 @@
       f0: {members: [p0_0, p0_1]}
       f1: {members: [p1_0, p1_1]}
     spm_units:
-      s0: {members: [p0_0, p0_1], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1], state_code: WY, is_on_tribal_land: false}
@@ -565,15 +565,15 @@
       f0: {members: [p0_0, p0_1]}
       f1: {members: [p1_0, p1_1]}
     spm_units:
-      s0: {members: [p0_0, p0_1], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1], state_code: WY, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
   output:
     lifeline: [0, 228]
 
-- name: Seven months of service at $15 or $50 per month
+- name: Yearly bills of $180 and $600 count for seven eligible months
   period: 2025
   input:
     people:
@@ -588,8 +588,8 @@
       f0: {members: [p0_0, p0_1]}
       f1: {members: [p1_0, p1_1]}
     spm_units:
-      s0: {members: [p0_0, p0_1], snap: 0, broadband_cost: 180}
-      s1: {members: [p1_0, p1_1], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 180}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
@@ -622,10 +622,10 @@
       m2: {members: [p2_0, p2_1]}
       m3: {members: [p3_0, p3_1]}
     spm_units:
-      s0: {members: [p0_0], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0, p2_1], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0, p3_1], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
@@ -665,12 +665,12 @@
       f4: {members: [p4_0, p4_1]}
       f5: {members: [p5_0, p5_1]}
     spm_units:
-      s0: {members: [p0_0, p0_1], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0, p2_1], snap: 0, broadband_cost: 600}
-      s3: {members: [p3_0, p3_1], snap: 0, broadband_cost: 600}
-      s4: {members: [p4_0, p4_1], snap: 0, broadband_cost: 600}
-      s5: {members: [p5_0, p5_1], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
@@ -700,9 +700,9 @@
       f1: {members: [p1_0, p1_1]}
       f2: {members: [p2_0, p2_1]}
     spm_units:
-      s0: {members: [p0_0, p0_1], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1], snap: 0, broadband_cost: 600}
-      s2: {members: [p2_0, p2_1], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
@@ -725,8 +725,8 @@
       f0: {members: [p0_0, p0_1]}
       f1: {members: [p1_0, p1_1]}
     spm_units:
-      s0: {members: [p0_0, p0_1], snap: 0, broadband_cost: 600}
-      s1: {members: [p1_0, p1_1], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
     households:
       h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
@@ -752,9 +752,9 @@
       f1: {members: [p1_0, p1_1]}
       f2: {members: [p2_0, p2_1]}
     spm_units:
-      s0: {members: [p0_0, p0_1], snap: 0, broadband_cost: 600, fcc_fpg_ratio: 1.4}
-      s1: {members: [p1_0, p1_1], snap: 0, broadband_cost: 600, fcc_fpg_ratio: 1.4}
-      s2: {members: [p2_0, p2_1], snap: 0, broadband_cost: 600, fcc_fpg_ratio: 1.4}
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600, fcc_fpg_ratio: 1.4}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600, fcc_fpg_ratio: 1.4}
+      s2: {members: [p2_0, p2_1], snap: 0, phone_cost: 600, fcc_fpg_ratio: 1.4}
     households:
       h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
@@ -778,8 +778,8 @@
       m0: {members: [p0_0]}
       m1: {members: [p1_0]}
     spm_units:
-      s0: {members: [p0_0], snap: 0, broadband_cost: 600, fcc_fpg_ratio: 0}
-      s1: {members: [p1_0], snap: 0, broadband_cost: 600}
+      s0: {members: [p0_0], snap: 0, phone_cost: 600, fcc_fpg_ratio: 0}
+      s1: {members: [p1_0], snap: 0, phone_cost: 600}
     households:
       home: {members: [p0_0, p1_0], state_code: CA, is_on_tribal_land: false}
   output:
@@ -822,16 +822,16 @@
       fjanuary: {members: [below_january]}
       fjune: {members: [below_june]}
     spm_units:
-      sa: {members: [a], snap: 0, broadband_cost: 600}
-      sb: {members: [b], snap: 0, broadband_cost: 600}
-      sc: {members: [c], snap: 0, broadband_cost: 600}
-      sd: {members: [d], snap: 0, broadband_cost: 600}
-      se: {members: [e], snap: 0, broadband_cost: 600}
-      sg: {members: [g], snap: 0, broadband_cost: 600}
-      sk: {members: [k], snap: 0, broadband_cost: 600}
-      sl: {members: [l], snap: 0, broadband_cost: 600}
-      sjanuary: {members: [below_january], snap: 0, broadband_cost: 600}
-      sjune: {members: [below_june], snap: 0, broadband_cost: 600}
+      sa: {members: [a], snap: 0, phone_cost: 600}
+      sb: {members: [b], snap: 0, phone_cost: 600}
+      sc: {members: [c], snap: 0, phone_cost: 600}
+      sd: {members: [d], snap: 0, phone_cost: 600}
+      se: {members: [e], snap: 0, phone_cost: 600}
+      sg: {members: [g], snap: 0, phone_cost: 600}
+      sk: {members: [k], snap: 0, phone_cost: 600}
+      sl: {members: [l], snap: 0, phone_cost: 600}
+      sjanuary: {members: [below_january], snap: 0, phone_cost: 600}
+      sjune: {members: [below_june], snap: 0, phone_cost: 600}
     households:
       ha: {members: [a], state_code: CA, is_on_tribal_land: false}
       hb: {members: [b], state_code: CA, is_on_tribal_land: false}
@@ -856,7 +856,7 @@
     people:
       adult: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 25000, traditional_401k_contributions_desired: 2000}
     spm_units:
-      unit: {members: [adult], snap: 0, broadband_cost: 600}
+      unit: {members: [adult], snap: 0, phone_cost: 600}
     households:
       home: {members: [adult], state_code: CA, is_on_tribal_land: false}
   output:
@@ -874,7 +874,7 @@
     families:
       family: {members: [parent, child]}
     spm_units:
-      unit: {members: [parent, child], snap: 0, broadband_cost: 600}
+      unit: {members: [parent, child], snap: 0, phone_cost: 600}
     households:
       home: {members: [parent, child], state_code: CA, is_on_tribal_land: false}
   output:
@@ -893,7 +893,7 @@
     families:
       family: {members: [parent, child]}
     spm_units:
-      unit: {members: [parent, child], snap: 0, broadband_cost: 600}
+      unit: {members: [parent, child], snap: 0, phone_cost: 600}
     households:
       home: {members: [parent, child], state_code: CA, is_on_tribal_land: false}
   output:
@@ -911,7 +911,7 @@
     families:
       family: {members: [parent, child]}
     spm_units:
-      unit: {members: [parent, child], snap: 0, broadband_cost: 600}
+      unit: {members: [parent, child], snap: 0, phone_cost: 600}
     households:
       home: {members: [parent, child], state_code: CA, is_on_tribal_land: false}
   output:
@@ -925,7 +925,7 @@
     people:
       adult: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 27000, traditional_401k_contributions: 5000}
     spm_units:
-      unit: {members: [adult], snap: 0, broadband_cost: 600}
+      unit: {members: [adult], snap: 0, phone_cost: 600}
     households:
       home: {members: [adult], state_code: CA, is_on_tribal_land: false}
   output:
@@ -945,8 +945,8 @@
       fa: {members: [a]}
       fb: {members: [b]}
     spm_units:
-      sa: {members: [a], snap: 0, broadband_cost: 600}
-      sb: {members: [b], snap: 0, broadband_cost: 600}
+      sa: {members: [a], snap: 0, phone_cost: 600}
+      sb: {members: [b], snap: 0, phone_cost: 600}
     households:
       ha: {members: [a], state_code: CA, is_on_tribal_land: false}
       hb: {members: [b], state_code: CA, is_on_tribal_land: false}
@@ -967,8 +967,8 @@
       fb: {members: [b]}
       fa: {members: [a]}
     spm_units:
-      sb: {members: [b], snap: 0, broadband_cost: 600}
-      sa: {members: [a], snap: 0, broadband_cost: 600}
+      sb: {members: [b], snap: 0, phone_cost: 600}
+      sa: {members: [a], snap: 0, phone_cost: 600}
     households:
       hb: {members: [b], state_code: CA, is_on_tribal_land: false}
       ha: {members: [a], state_code: CA, is_on_tribal_land: false}

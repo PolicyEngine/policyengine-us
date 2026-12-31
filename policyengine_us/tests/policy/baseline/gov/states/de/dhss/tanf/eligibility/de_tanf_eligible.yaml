@@ -207,3 +207,71 @@
     # Two people with no income: min($1,352.50 * 50%, $270) = $270.
     de_tanf_eligible: [true, true, false, false]
     de_tanf: [270, 270, 0, 0]
+
+- name: Case 11, a student of 18 must attend full time and graduate before 19.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}}
+      part_time_a:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        de_tanf_meets_student_rule: false
+        employment_income_before_lsr: {2026: 7_800}
+      parent_b: {age: {2026: 40}}
+      part_time_b: {age: {2026: 18}, is_in_secondary_school: {2026: true}, de_tanf_meets_student_rule: false}
+      parent_c: {age: {2026: 40}}
+      student_c: {age: {2026: 18}, is_in_secondary_school: {2026: true}, employment_income_before_lsr: {2026: 7_800}}
+      parent_d: {age: {2026: 40}}
+      part_time_d: {age: {2026: 17}, is_in_secondary_school: {2026: true}, de_tanf_meets_student_rule: false}
+    spm_units:
+      unit_a: {members: [parent_a, part_time_a]}
+      unit_b: {members: [parent_b, part_time_b]}
+      unit_c: {members: [parent_c, student_c]}
+      unit_d: {members: [parent_d, part_time_d]}
+    households:
+      home_a: {members: [parent_a, part_time_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, part_time_b], state_code: {2026: DE}}
+      home_c: {members: [parent_c, student_c], state_code: {2026: DE}}
+      home_d: {members: [parent_d, part_time_d], state_code: {2026: DE}}
+  output:
+    # DSSM 3027.1. The first two families have no child. The third student meets
+    # the rule, and the wages of $650 don't count. The rule doesn't apply under 18.
+    # Two people with no countable income: min($1,353 * 50%, $324) = $324.
+    de_tanf_eligible: [false, false, true, true]
+    de_tanf: [0, 0, 324, 324]
+
+- name: Case 12, a younger child qualifies the family of a part-time student of 18.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 45}}
+      part_time_a:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        de_tanf_meets_student_rule: false
+        employment_income_before_lsr: {2026: 7_800}
+      sister_a: {age: {2026: 10}}
+      parent_b: {age: {2026: 45}}
+      part_time_b: {age: {2026: 18}, is_in_secondary_school: {2026: true}, de_tanf_meets_student_rule: false}
+      sister_b: {age: {2026: 10}}
+      parent_c: {age: {2026: 45}}
+      student_c: {age: {2026: 18}, is_in_secondary_school: {2026: true}, employment_income_before_lsr: {2026: 7_800}}
+      sister_c: {age: {2026: 10}}
+    spm_units:
+      unit_a: {members: [parent_a, part_time_a, sister_a]}
+      unit_b: {members: [parent_b, part_time_b, sister_b]}
+      unit_c: {members: [parent_c, student_c, sister_c]}
+    households:
+      home_a: {members: [parent_a, part_time_a, sister_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, part_time_b, sister_b], state_code: {2026: DE}}
+      home_c: {members: [parent_c, student_c, sister_c], state_code: {2026: DE}}
+  output:
+    # DSSM 3028.1: the unit is the child, siblings under 18 and the parents. The
+    # part-time student isn't in it, so the $650 of wages doesn't count.
+    # Two people: min($1,353 * 50%, $324) = $324. The full-time student is in the
+    # unit. Three people: min($1,708 * 50%, $405) = $405.
+    de_tanf_gross_income: [0, 0, 0]
+    de_tanf_net_income_eligible: [true, true, true]
+    de_tanf_eligible: [true, true, true]
+    de_tanf: [324, 324, 405]

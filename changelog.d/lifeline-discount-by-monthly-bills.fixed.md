@@ -1,1 +1,1 @@
-From 2025 on, Lifeline limits each month's discount to the bills a household enters for that month. A Californian with $22,000 in wages and a single $228 bill in January 2025 gets $19 instead of $228.
+From 2025 on, Lifeline limits each month's discount to the bills a household enters for that month. A Californian with $20,000 in wages and a single $228 internet bill in January 2025 gets $19 instead of $228. With $22,000 in wages, above the federal limit, California gives a discount for a phone and not for internet service, so that home still gets $0.

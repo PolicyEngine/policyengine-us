@@ -1,6 +1,12 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.me.dhhs.tanf._maine_tanf_standard import (
     chart_amount,
+)
+from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_support_ties_known import (
+    dependent_children,
+    support_rows,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
     returns_with_shared_needs,
@@ -68,6 +74,43 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     if earned is not None:
         income = income + earned
     available = np.bincount(group, weights=where(responsible, income, 0))
-    return np.bincount(
+    by_return = np.bincount(
         units[first], weights=min_(need, available), minlength=spm_unit.count
+    )
+    # July is the first full month after Rule 118A took effect June 4.
+    if period.start.date < date(2024, 6, 4):
+        return by_return
+    known = spm_unit("me_tanf_support_ties_known", period.this_year)
+    if not np.any(known):
+        return by_return
+    at_home = _support_at_home(
+        spm_unit, period, parameters, member, supported & known[units], income
+    )
+    return where(known, at_home, by_return)
+
+
+def _support_at_home(spm_unit, period, parameters, member, supported, income):
+    """IV B(4)(a) groups dependents by the adults who owe them support."""
+    units = spm_unit.members_entity_id
+    gov = parameters(period).gov
+    limit = gov.hhs.tanf.cash.eligibility.age_limit
+    person = spm_unit.members
+    dependent = dependent_children(person, period, limit)
+    adult = person("age_in_month", period) >= limit.non_student
+    rows, spouse, _ = support_rows(
+        spm_unit, period.this_year, adult, member, supported, dependent
+    )
+    valid = rows[:, -1] >= 0
+    if not np.any(valid):
+        return np.zeros(spm_unit.count)
+    groups, index, size = np.unique(
+        rows[valid], axis=0, return_inverse=True, return_counts=True
+    )
+    child_only = np.bincount(index, weights=spouse[valid]) == 0
+    tanf = gov.states.me.dhhs.tanf
+    need = chart_amount(tanf, tanf.standard_of_need, size, child_only)
+    group_unit = units[groups[:, -1]]
+    available = np.where(groups >= 0, max_(income[groups], 0), 0).sum(axis=1)
+    return np.bincount(
+        group_unit, weights=min_(need, available), minlength=spm_unit.count
     )
