@@ -899,3 +899,67 @@
   output:
     # Urban licensed center: 144 * 52 / 12 and 54 * 52 / 12.
     in_ccdf_max_rate_per_child: [624, 234]
+
+# Indiana pays the rate of the provider's county.
+- name: The provider's county comes before the family's on the county sheets.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_marion:
+        age: {2024: 4}
+        in_ccdf_eligible_child: true
+        childcare_provider_county: {2024: MARION_COUNTY_IN}
+      not_entered:
+        age: {2024: 4}
+        in_ccdf_eligible_child: true
+      in_illinois:
+        age: {2024: 4}
+        in_ccdf_eligible_child: true
+        childcare_provider_county: {2024: COOK_COUNTY_IL}
+    households:
+      household:
+        members: [in_marion, not_entered, in_illinois]
+        state_code: {2024: IN}
+        county: {2024: JASPER_COUNTY_IN}
+  output:
+    # Marion's sheet prints 231/week and Jasper's 264, each times 52 / 12.
+    in_ccdf_max_rate_per_child: [1_001, 1_144, 1_144]
+
+- name: The provider's county decides the county group unless the group is entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_marion:
+        age: 4
+        in_ccdf_eligible_child: true
+        childcare_provider_county: MARION_COUNTY_IN
+      not_entered:
+        age: 4
+        in_ccdf_eligible_child: true
+      group_entered:
+        age: 4
+        in_ccdf_eligible_child: true
+        childcare_provider_county: MARION_COUNTY_IN
+        in_ccdf_rate_region: RURAL
+    households:
+      household:
+        members: [in_marion, not_entered, group_entered]
+        state_code: IN
+        county: JASPER_COUNTY_IN
+  output:
+    # Urban 203/week and rural 184, each times 52 / 12.
+    in_ccdf_max_rate_per_child: [879.67, 797.33, 797.33]
+
+- name: A provider's county is enough for a family with no county entered.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: IN}
+    age: {2024: 4}
+    in_ccdf_eligible_child: true
+    childcare_provider_county: {2024: JASPER_COUNTY_IN}
+  output:
+    # 264 * 52 / 12 on Jasper's sheet.
+    in_ccdf_max_rate_per_child: 1_144

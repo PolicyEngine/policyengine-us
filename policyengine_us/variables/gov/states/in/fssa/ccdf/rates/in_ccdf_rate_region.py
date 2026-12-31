@@ -1,8 +1,8 @@
 from importlib import import_module
 
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.geographic.county.county_str import (
-    entered_county_str,
+from policyengine_us.variables.household.expense.childcare.childcare_provider_county import (
+    childcare_county_str,
 )
 
 entry_or_calculated = import_module(
@@ -30,14 +30,14 @@ class in_ccdf_rate_region(Variable):
     )
 
     def formula_2025_10_01(person, period, parameters):
-        # Rates follow the provider's county. Use the family's county unless
-        # the provider's region is supplied for this child.
+        # Rates follow the provider's county, or the family's if the provider's
+        # isn't entered.
         return INCCDFRateRegion.encode(household_region(person, period, parameters))
 
 
 def household_region(person, period, parameters):
     # The mixed group stands for a household with no county entered.
-    county = entered_county_str(person.household, period)
+    county = childcare_county_str(person, period)
     # The groups began on October 5, 2025.
     effective = max(str(period.start), "2025-10-05")
     p = parameters(effective).gov.states["in"].fssa.ccdf.rates.rate_region

@@ -2,8 +2,8 @@ from importlib import import_module
 
 from policyengine_us.model_api import *
 from policyengine_us.tools.geography.county_helpers import county_has_state_suffix
-from policyengine_us.variables.household.demographic.geographic.county.county_str import (
-    entered_county_str,
+from policyengine_us.variables.household.expense.childcare.childcare_provider_county import (
+    childcare_county_str,
 )
 
 provider_region = import_module(
@@ -22,11 +22,11 @@ class in_ccdf_max_rate_per_child(Variable):
     definition_period = MONTH
     defined_for = "in_ccdf_eligible_child"
     documentation = (
-        "Through October 4, 2025, Indiana published one rate sheet per county, "
-        "and the model reads the household's in place of the provider's. A "
-        "household with no county entered reads Marion County's sheet, as one "
-        "with an UNKNOWN county does. October 2025 weighs that sheet and the "
-        "schedule by county group by days, 4 and 27."
+        "Through October 4, 2025, Indiana published one rate sheet per county. "
+        "The model reads the provider's county, or the family's if the provider's "
+        "isn't entered. With neither, or an UNKNOWN county, it reads Marion "
+        "County's sheet. October 2025 weighs that sheet and the schedule by "
+        "county group by days, 4 and 27."
     )
     reference = (
         "https://www.in.gov/fssa/carefinder/files/MarionReimbRateCCDF.pdf#page=1",
@@ -38,7 +38,7 @@ class in_ccdf_max_rate_per_child(Variable):
         p = parameters(period).gov.states["in"].fssa.ccdf.rates
         # defined_for doesn't stop the lookup from running for households in
         # other states, and the table lists Indiana's 92 counties only.
-        county = entered_county_str(person.household, period)
+        county = childcare_county_str(person, period)
         in_indiana = county_has_state_suffix(county, "IN")
         county = np.where(in_indiana, county, "MARION_COUNTY_IN")
         rate_category = person("in_ccdf_county_rate_category", period)
