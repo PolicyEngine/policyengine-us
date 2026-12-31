@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input imp
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_eligible_apart_from_means,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def _monthly_source(person, period, name):
@@ -62,8 +65,10 @@ class il_aabd_cash_status_eligible_person(Variable):
         "The monthly amounts count if they add up to the corresponding annual "
         "amount. Net self-employment earnings stay averaged over the year. A "
         "person with both wages and a business keeps averages for all income. "
-        "With monthly amounts, a blind worker under 65 also takes off "
-        "il_aabd_expense_exemption_person. "
+        "For a blind worker under 65, enter a positive "
+        "il_aabd_expense_exemption_person for each month with wages. "
+        "Otherwise that month keeps average income. Monthly expenses "
+        "do not reduce averaged wages. "
         "For the Illinois budget, enter monthly il_aabd_gross_earned_income, "
         "il_aabd_gross_unearned_income and il_aabd_expense_exemption_person."
     )
@@ -136,33 +141,36 @@ class il_aabd_cash_status_eligible_person(Variable):
             wages, wage_history = _own_month(
                 person, period, "ssi_earned_income", "ssi_marital_earned_income"
             )
-            earned = where(business | (student > 0), earned, wages)
+            # 20 CFR 416.1112(c)(8) excludes a blind worker's expenses of
+            # earning wages. Without a positive entry for this worker, keep
+            # average income for the working month.
+            p = parameters(period).gov.ssa.ssi
+            blind = person("is_blind", year) & (
+                person("age", year) < p.eligibility.aged_threshold
+            )
+            name = "il_aabd_expense_exemption_person"
+            expenses = where(reported(person, name, period), person(name, period), 0)
+            unknown = blind & (wages > 0) & (expenses <= 0)
+            earned = where(business | (student > 0) | unknown, earned, wages)
             other, other_history = _own_month(
                 person, period, "ssi_unearned_income", "ssi_marital_unearned_income"
             )
             average = _monthly_source(person, period, "ssi_unearned_income")
-            unearned += where(mixed, 0, other - average)
+            unearned += where(mixed | unknown, 0, other - average)
             # The federal support amount already reflects the income month
             # and any lower actual value, but may use the couple ceiling.
-            p = parameters(period).gov.ssa.ssi
             rate = p.amount.individual
             ceiling = rate * p.income.ism.pmv_fbr_fraction + p.income.exclusions.general
             unearned += min_(support, ceiling)
-            # 20 CFR 416.1112(c)(8): a blind worker under 65 takes off the
-            # expenses of earning the wages. Estimate them if none are entered.
-            blind = person("is_blind", year) & (
-                person("age", year) < p.eligibility.aged_threshold
-            )
-            sources = parameters(period).gov.states.il.dhs.aabd.income.exemption.sources
-            expenses = person("il_aabd_expense_exemption_person", period)
-            expenses = where(expenses > 0, expenses, add(person, period, sources))
             countable = _apply_ssi_exclusions_monthly(
                 max_(earned - student, 0),
                 unearned,
                 parameters,
                 period,
                 blind_work_expense=where(
-                    blind & (wage_history | other_history), expenses, 0
+                    blind & (wage_history | other_history) & ~mixed & (student <= 0),
+                    max_(expenses, 0),
+                    0,
                 ),
             )
             # 20 CFR 416.503: even one payable cent bars a refusal.

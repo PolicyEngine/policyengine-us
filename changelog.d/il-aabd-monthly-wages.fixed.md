@@ -1,1 +1,3 @@
 Illinois AABD cash aid now tests a declined SSI claim month by month when the spouse has no income and the couple's monthly entries add up to the person's annual income. In 2024, a 70-year-old with free shelter, a $623 monthly pension and monthly wages of $80 that fall to $20 in December gets $2,202.97 a year instead of $0. A blind worker of 30 with free shelter, whose monthly wages fall from $1,800 to $1,190 in July and work expenses from $100 to $90, gets $537.90 instead of $2,845.80.
+
+For a blind worker under 65, the SSI test keeps average income in a working month without a positive expense entry for that worker. Monthly expenses do not reduce average wages when the worker also has business income or receives the student earnings exclusion.

@@ -434,8 +434,7 @@
       fourth: &home_d {<<: *fourth, state_code: IL, county_str: COOK_COUNTY_IL}
   output:
     # 11 x 200.27, 0, 6 x 89.65 and 6 x (307.11 + 415.89). The second
-    # worker's payroll tax of 15660 x 6.2% / 12 = 80.91 leaves
-    # 991.83 - 80.91 = 910.92 at most, so SSI stays payable.
+    # worker's average counts 314.33 + (1305 - 65) / 2 = 934.33, below 943.
     il_aabd: [2202.97, 0, 537.90, 4338]
 
 - name: The same four households in reverse order
@@ -715,3 +714,164 @@
     il_aabd_cash_status_eligible_person:
       2024-01: [true, false]
       2024-07: [false, false]
+
+- name: Blind worker with seasonal wages and no reported expenses
+  period: 2024
+  input:
+    <<: *couple
+    people:
+      claimant: &seasonal
+        <<: *no_expenses
+        employment_income: 8520
+        ssi_marital_earned_income: &first_half
+          2024-01: 1420
+          2024-02: 1420
+          2024-03: 1420
+          2024-04: 1420
+          2024-05: 1420
+          2024-06: 1420
+        il_aabd_gross_earned_income: *first_half
+      spouse: *spouse
+  output:
+    # Payroll tax alone leaves 314.33 + (1420 - 65) / 2 - 88.04 = 903.79.
+    # SSI is payable, as it is with average wages of 8520 / 12 = 710.
+    il_aabd: 0.0000
+
+- name: Blind worker with seasonal wages beside a household reporting withholding
+  period: 2024
+  input: &with_neighbor
+    people:
+      a: *seasonal
+      sa: *spouse
+      b: &withholding {<<: *seasonal, il_withheld_income_tax: 285}
+      sb: *spouse
+    marital_units: *by_age
+    tax_units: *by_age
+    spm_units: *by_age
+    households:
+      first: *home_a
+      second: *home_b
+  output:
+    # Both workers have at least 1420 x 6.2% in work expenses, as above.
+    il_aabd: [0.0000, 0.0000]
+
+- name: Blind worker with seasonal wages after a household reporting withholding
+  period: 2024
+  input:
+    <<: *with_neighbor
+    people:
+      a: *withholding
+      sa: *spouse
+      b: *seasonal
+      sb: *spouse
+  output:
+    # Reversing the order leaves both below the 943 SSI limit.
+    il_aabd: [0.0000, 0.0000]
+
+- name: Blind worker with seasonal wages whose payroll tax varies by month
+  period: 2024
+  input:
+    <<: *couple
+    people:
+      claimant: &higher_seasonal
+        <<: *seasonal
+        employment_income: 9000
+        ssi_marital_earned_income: &higher_first_half
+          2024-01: 1500
+          2024-02: 1500
+          2024-03: 1500
+          2024-04: 1500
+          2024-05: 1500
+          2024-06: 1500
+        il_aabd_gross_earned_income: *higher_first_half
+      spouse: *spouse
+  output:
+    # 314.33 + (1500 - 65) / 2 - 1500 x 6.2% = 938.83, below 943.
+    # The average also leaves SSI payable at 314.33 + (750 - 65) / 2 = 656.83.
+    il_aabd: 0.0000
+
+- name: Blind worker with seasonal wages and reported expenses
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *higher_seasonal
+        il_aabd_expense_exemption_person:
+          2024-01: 80
+          2024-02: 80
+          2024-03: 80
+          2024-04: 80
+          2024-05: 80
+          2024-06: 80
+      spouse: *spouse
+  output:
+    # SSI counts 314.33 + 717.50 - 80 = 951.83, then only 314.33.
+    # Illinois pays 6 x (822.15 - ((1500 - 85) / 2 - 25 - 80)).
+    il_aabd: 1317.9000
+
+- name: Blind worker with seasonal wages and expenses beside net business income
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *seasonal
+        employment_income: 19800
+        self_employment_income: 1200
+        ssi_marital_earned_income: &with_profits
+          2024-01: 1850
+          2024-02: 1850
+          2024-03: 1850
+          2024-04: 1850
+          2024-05: 1850
+          2024-06: 1850
+          2024-07: 1650
+          2024-08: 1650
+          2024-09: 1650
+          2024-10: 1650
+          2024-11: 1650
+          2024-12: 1650
+        il_aabd_gross_earned_income: *with_profits
+        il_aabd_expense_exemption_person:
+          2024-01: 240
+          2024-02: 240
+          2024-03: 240
+          2024-04: 240
+          2024-05: 240
+          2024-06: 240
+          2024-07: 150
+          2024-08: 150
+          2024-09: 150
+          2024-10: 150
+          2024-11: 150
+          2024-12: 150
+      spouse: *spouse
+  output:
+    # Including 1200 / 12 in profits, SSI counts 314.33 + (1850 - 65) / 2
+    # - 240 = 966.83, then 956.83. The average also exceeds 943.
+    # Illinois pays 822.15 - ((1850 - 85) / 2 - 25 - 240) = 204.65,
+    # then 214.65. Six months of each give 6 x (204.65 + 214.65).
+    il_aabd: 2515.8000
+
+- name: Blind worker with seasonal wages and expenses around zero
+  period: 2024
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *higher_seasonal
+        il_aabd_expense_exemption_person:
+          2024-01: -0.01
+          2024-02: 0
+          2024-03: 0.01
+      spouse: *spouse
+  output:
+    # Without a positive expense the average counts 656.83. In March
+    # 314.33 + (1500 - 65) / 2 - 0.01 = 1031.82, above 943.
+    il_aabd_cash_status_eligible_person:
+      2024-01: [false, false]
+      2024-02: [false, false]
+      2024-03: [true, false]
