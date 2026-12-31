@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.dependent_adjusted_gross_income import (
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     waiver_pay_outside_dependent_agi,
 )
 

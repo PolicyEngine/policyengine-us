@@ -3,21 +3,6 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
     dependent_income_and_deductions,
 )
-from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
-    care_benefits_are_open,
-)
-
-
-def waiver_pay_outside_dependent_agi(person, period, parameters):
-    """Schedule 1 line 8s for a dependent whose care benefits are settled."""
-    if "irs_employment_income" not in parameters(period).gov.irs.gross_income.sources:
-        return person.filled_array(0)
-    dependent = person("is_tax_unit_dependent", period)
-    return where(
-        dependent & ~care_benefits_are_open(person, period, parameters),
-        person("excluded_medicaid_waiver_payments", period),
-        0,
-    )
 
 
 class dependent_adjusted_gross_income(Variable):
@@ -77,9 +62,4 @@ class dependent_adjusted_gross_income(Variable):
         # dependent_income_and_deductions leaves out line 1e.
         if "taxable_dependent_care_benefits" in sources:
             agi = agi + person("taxable_dependent_care_benefits", period)
-        excluded = waiver_pay_outside_dependent_agi(person, period, parameters)
-        return where(
-            excluded > 0,
-            np.round(np.float64(agi) - np.float64(excluded), 2),
-            agi,
-        )
+        return agi

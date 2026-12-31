@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     dependent_income_and_deductions,
+    waiver_pay_outside_dependent_agi,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_social_security import (
     dependent_taxable_social_security_amount,
@@ -43,11 +44,19 @@ def dependent_traditional_ira_deduction_amount(
             else ira_compensation_without_line_1e(person, period)
         )
         compensation = where(is_open, previous, compensation)
+    # IRC 408(o)(5) lets excluded waiver pay support nondeductible contributions,
+    # those to a Roth IRA included (IRS Pub. 4491, page 17-7). So it counts for
+    # what can be paid in. IRC 219(b)(1)(B) keeps it out of the limit below.
+    payable = compensation
+    if supplied_amount(person, "ira_compensation", period) is None:
+        payable = compensation + waiver_pay_outside_dependent_agi(
+            person, period, parameters
+        )
     # The spousal rule never reaches a dependent, so their contributions
     # are figured on their own limit. This avoids the filer's filing
     # status, which itself depends on who is a dependent.
     contributions = traditional_ira_contributions_without_spousal_rule(
-        person, period, min_(dollar_limit, compensation)
+        person, period, min_(dollar_limit, payable)
     )
     active = person("ira_active_participant", period)
     lives_with_spouse = person("dependent_lives_with_spouse", period)

@@ -1799,7 +1799,7 @@
     dependent_traditional_ira_deduction: [0, 4_000]
     dependent_adjusted_gross_income: [0, 0]
 
-- name: Equal IRA requests split the remaining 4,000 equally
+- name: Equal IRA requests split all 5,000 of pay equally
   period: 2025
   input:
     <<: *student_return
@@ -1810,10 +1810,13 @@
         traditional_ira_contributions_desired: 3_000
         roth_ira_contributions_desired: 3_000
   output:
-    dependent_traditional_ira_deduction: [0, 2_000]
-    dependent_adjusted_gross_income: [0, 2_000]
+    # IRC 408(o)(5): the 1,000 of waiver pay supports part of the Roth
+    # contribution. 5,000 / 2 = 2,500 each, below the 4,000 of taxable pay.
+    # AGI = 5,000 - 1,000 - 2,500.
+    dependent_traditional_ira_deduction: [0, 2_500]
+    dependent_adjusted_gross_income: [0, 1_500]
 
-- name: Paid Roth contribution uses all 2,000 of includible compensation
+- name: A paid Roth contribution uses the waiver pay first
   period: 2025
   input:
     <<: *student_return
@@ -1826,8 +1829,10 @@
         traditional_ira_contributions_desired: 3_500
         roth_ira_contributions: 2_000
   output:
-    dependent_traditional_ira_deduction: [0, 0]
-    dependent_adjusted_gross_income: [0, 2_000]
+    # 3,500 - 2,000 paid into the Roth IRA leaves 1,500, below the 2,000 of
+    # taxable pay. AGI = 3,500 - 1,500 - 1,500.
+    dependent_traditional_ira_deduction: [0, 1_500]
+    dependent_adjusted_gross_income: [0, 500]
 
 - name: Prior compensation and unanswered line 26 preserve the full deduction
   period: 2025

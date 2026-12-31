@@ -655,6 +655,10 @@
     dependent_standard_deduction: [0, 5_850]
     dependent_income_tax: [0, 0]
 
+# In these loss cases the model's line 1 is adjusted gross income less earned
+# income, held at zero. IRC 1(g)(4)(A)(i) takes the income that isn't earned,
+# here the 10,000 of interest, without the IRA deduction or the loss. The model
+# doesn't do that yet, with or without waiver pay.
 - name: Form 8615 loss leaves one cent of taxable earnings
   period: 2025
   input: &loss_return
