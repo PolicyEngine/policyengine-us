@@ -254,3 +254,113 @@
       2026-12: [0, 448]
       # 1 × $448 and 2 × $448.
       2026: [448, 896]
+
+- name: The due date of the ended pregnancy does not hold back a later one.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2026-04-01"
+    current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # January 1 is 90 days before April 1. The February zero ends that pregnancy.
+      2026-01: 436
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      # The later pregnancy has no due date, so months seven through nine count.
+      2026-10: 448
+      2026-11: 448
+      2026-12: 448
+      # $436 + 3 × $448.
+      2026: 1780
+
+- name: A later due date 90 days after October 1 pays from October.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: {2026-01: "2026-04-01", 2026-10: "2026-12-30"}
+    current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # October, November and December start 90, 59 and 29 days before December 30.
+      2026-01: 436
+      2026-02: 0
+      2026-10: 448
+      2026-11: 448
+      2026-12: 448
+      # $436 + 3 × $448.
+      2026: 1780
+
+- name: A later due date 91 days after October 1 pays from November.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: {2026-01: "2026-04-01", 2026-10: "2026-12-31"}
+    current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # October 1 is 91 days before December 31, November 1 is 60 days before it.
+      2026-01: 436
+      2026-02: 0
+      2026-10: 0
+      2026-11: 448
+      2026-12: 448
+      # $436 + 2 × $448.
+      2026: 1332
+
+- name: Another family's due date does not bring back the date of an ended pregnancy.
+  period: 2026
+  input:
+    people:
+      again: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}}
+      other: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-03: "2026-05-15"}}
+    spm_units:
+      first: {members: [again]}
+      second: {members: [other]}
+    households:
+      first: {members: [again], state_code: ME}
+      second: {members: [other], state_code: ME}
+  output:
+    me_tanf:
+      # March 1, April 1 and May 1 are 75, 44 and 14 days before May 15.
+      2026-01: [436, 0]
+      2026-02: [0, 0]
+      2026-03: [0, 436]
+      2026-04: [0, 436]
+      2026-05: [0, 436]
+      2026-10: [448, 0]
+      2026-12: [448, 0]
+      # $436 + 3 × $448, and 3 × $436.
+      2026: [1780, 1308]
+
+- name: The other family's due date comes first in the calculation.
+  period: 2026
+  input:
+    people:
+      other: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-03: "2026-05-15"}}
+      again: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}}
+    spm_units:
+      first: {members: [other]}
+      second: {members: [again]}
+    households:
+      first: {members: [other], state_code: ME}
+      second: {members: [again], state_code: ME}
+  output:
+    me_tanf:
+      # The same dates and months as above, with the families exchanged.
+      2026-01: [0, 436]
+      2026-02: [0, 0]
+      2026-03: [436, 0]
+      2026-04: [436, 0]
+      2026-05: [436, 0]
+      2026-10: [0, 448]
+      2026-12: [0, 448]
+      # 3 × $436, and $436 + 3 × $448.
+      2026: [1308, 1780]

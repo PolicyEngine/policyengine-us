@@ -47,15 +47,15 @@ class me_tanf_pregnancy_due_date_eligible(Variable):
         # Take each person's last due date and last month of pregnancy since January
         # of last year, so that an entry for one month counts for the later ones.
         blank = np.datetime64(date.min)
-        due_date, last_entry, months_since = blank, 0, 0
-        ended = False
+        due_date, last_date, last_entry, months_since = blank, blank, 0, 0
         for months_ago in reversed(range(MONTHS_IN_YEAR + period.start.month)):
             earlier = period.offset(-months_ago, MONTH)
             value, has_entry = _possible_entry(
                 person, "me_tanf_expected_delivery_date", earlier, blank
             )
-            new_due_date = has_entry & (value != due_date)
-            due_date = where(has_entry, value, due_date)
+            new_due_date = has_entry & (value != last_date)
+            last_date = where(has_entry, value, last_date)
+            due_date = where(new_due_date, value, due_date)
             # The same month of pregnancy again in the same year may be carried over,
             # so it doesn't count as another entry, whoever else is in the simulation.
             name = "current_pregnancy_month"
@@ -71,7 +71,8 @@ class me_tanf_pregnancy_due_date_eligible(Variable):
             if np.any(own_zero):
                 own_zero = own_zero & _reported_zero(person, earlier)
             is_new = has_entry & ~(same_year & (value == last_entry))
-            ended = (ended | own_zero) & ~is_new & ~new_due_date
+            # An ended pregnancy's due date doesn't count for a later one.
+            due_date = where(own_zero & ~new_due_date, blank, due_date)
             last_entry = where(own_zero, 0, where(is_new, value, last_entry))
             months_since = where(is_new, 0, months_since + 1)
         reported_receipt = person.spm_unit("me_tanf_benefit_receipt_date", period)
@@ -94,4 +95,5 @@ class me_tanf_pregnancy_due_date_eligible(Variable):
         last_month = p.pregnancy_month.max - (months_since > 0)
         late_month = (month >= p.pregnancy_month.min) & (month <= last_month)
         no_due_date = due_date == blank
-        return is_pregnant & ~ended & where(no_due_date, late_month, due_soon)
+        by_month = (last_entry > 0) & late_month
+        return is_pregnant & where(no_due_date, by_month, due_soon)

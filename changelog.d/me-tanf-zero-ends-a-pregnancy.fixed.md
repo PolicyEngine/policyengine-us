@@ -1,1 +1,1 @@
-Maine TANF no longer pays for a pregnancy after the month from which the family enters a zero in `current_pregnancy_month`.
+Maine TANF no longer pays for a pregnancy from the month in which the family enters a zero in `current_pregnancy_month` after a month of pregnancy in the same year. The due date of that pregnancy no longer counts for a later one.
