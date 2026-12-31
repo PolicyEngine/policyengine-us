@@ -974,7 +974,7 @@
     takes_up_ssi_if_eligible: false
     ssi_countable_resources: 2_000
   output:
-    # On January 1 the strict test still applies. $2,000 < $2,000 is false.
+    # On January 1 the limit is still $1,500. $2,000 < $1,500 is false.
     is_optional_senior_or_disabled_for_medicaid: false
 
 - name: Ohio Medicaid at $2,000 without SSI or RSS in 2017
