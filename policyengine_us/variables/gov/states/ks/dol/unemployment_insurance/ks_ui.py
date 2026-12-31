@@ -65,7 +65,8 @@ class ks_ui(Variable):
     - If a claimant falls short and the total left is blank, the model takes it
       that no wages are left and pays nothing. If the law takes nothing away,
       enter the full total again as the total left. The other two figures can
-      then stay blank. If wages were lost, enter all three. Above $131,072 a total
+      then stay blank, in every year of the claim. If wages were lost, enter all
+      three. Above $131,072 a total
       that is a few cents short can count as the full one, so enter all three
       there too.
     - Enter the wages left even if the claim would fail the 30-times test with
