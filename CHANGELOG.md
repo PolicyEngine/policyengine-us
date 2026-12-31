@@ -1,3 +1,11 @@
+## [2.301.12] - 2026-12-31
+
+### Fixed
+
+- Montana TANF now counts an 18-year-old dependent in full-time equivalent training even while attending high school part time. With secondary enrollment set to true and K–12 set to false, the model takes an explicit full-time student entry as training, but not an inferred value. If K–12 is blank, the full-time entry shows no training in months of part-time high school. Beside part-time high school, a full-time college student counts only in months confirmed as training. Use `mt_tanf_full_time_equivalent_training` to confirm individual months. A month entered as false with the household is not training. In 2026 a parent and qualifying student with $75 in monthly countable income receive $6,000 for the year. Training alone still leaves wages countable because the earnings exclusion requires school attendance. That exclusion now applies from July 2009, no longer only from 2023.
+- Fixed federal child and dependent care credit earnings when an entered zero hides a business loss if the wages are entered. With $5,000 of pay including $3,000 of taxable care benefits, 2021 losses of $5,500 or $4,000 reduce the refundable credit from $1,500 to $0 or $500, corrections of $1,500 and $1,000. A personal care earnings entry of $20,000 alone now raises the 2025 potential credit by $1,050 on $3,000 of care, with $0 payable without tax liability. Reporting $20,000 of wages through `employment_income` gives $960 potential because wages also count toward AGI. In 2021, entering only those care earnings gives $4,000 on $8,000 of care even if omitted interest would put the parent over the income limit. Entering $20,000 of wages and $425,000 of `taxable_interest_income` gives $0. Restoring the other adult’s omitted earnings can restore a $1,000 exclusion and lower a couple’s credit by $200 to $500 a year, with possible changes to taxes, the premium tax credit, the earned income credit, Medicaid, CHIP, WIC and state care credits. Before 2013 the exclusion keeps its prior result unless that adult’s own adjusted earnings are entered too. Head or spouse earnings entered for January no longer count as $0 for other families, and combined earnings entered for January now count when other families leave them out.
+
+
 ## [2.301.11] - 2026-12-31
 
 ### Fixed
