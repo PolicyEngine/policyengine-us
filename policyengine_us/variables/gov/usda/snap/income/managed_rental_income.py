@@ -8,7 +8,8 @@ class managed_rental_income(Variable):
     label = "Net rent from managed properties"
     documentation = (
         "Part of rental_income covered by rental_management_hours_per_week. "
-        "Omit when the hours apply to all rent. Enter zero if none qualifies."
+        "Omit when the hours apply to all rent. Enter zero if none qualifies "
+        "or if the managed properties make a loss."
     )
     default_value = -1
     unit = USD

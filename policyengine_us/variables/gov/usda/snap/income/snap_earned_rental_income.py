@@ -17,5 +17,7 @@ class snap_earned_rental_income(Variable):
         hours = person("rental_management_hours_per_week", period)
         rent = max_(person("rental_income", period), 0)
         managed = person("managed_rental_income", period)
-        amount = where(managed == -1, rent, clip(managed, 0, rent))
+        # -1 stands for no answer. When somebody else enters an amount for an
+        # earlier year, uprating moves that -1 as well, so test for its sign.
+        amount = where(managed < 0, rent, min_(managed, rent))
         return where(hours >= threshold, amount, 0)

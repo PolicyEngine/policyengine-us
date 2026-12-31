@@ -51,3 +51,22 @@
     snap_earned_income: [0, 1_000, 400, 0, 1_000]
     snap_unearned_income: [1_000, 0, 600, 0, 0]
     snap_gross_income: [1_000, 1_000, 1_000, 0, 1_000]
+
+- name: Case 4, another household's managed rent of an earlier year leaves a blank answer blank.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NE, NE]
+    age: [45, 45]
+    meets_snap_work_requirements_person: [true, true]
+    rental_income:
+      2027: [12_000, 12_000]
+    rental_management_hours_per_week:
+      2027: [20, 20]
+    managed_rental_income:
+      2026: [12_000, -1]
+    tanf: [0, 0]
+  output:
+    # The second person didn't answer, so the hours apply to all rent.
+    snap_rental_income: [0, 0]
+    snap_earned_income: [1_000, 1_000]
