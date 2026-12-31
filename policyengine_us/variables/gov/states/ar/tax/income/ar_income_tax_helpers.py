@@ -87,3 +87,45 @@ def marginal_tax(rate_scale, income):
         upper = thresholds[i + 1] if i + 1 < len(thresholds) else np.inf
         tax += rate * np.clip(income - lower, 0, upper - lower)
     return tax
+
+
+def low_income_table_income(tax_unit, period):
+    """Adjusted gross income of a return that uses the low income tax table.
+
+    Whoever uses the exemption for military or employment related retirement
+    income doesn't qualify for the table. A filer may leave the exemption out to
+    use the table, so the table reads income without it. A spouse's loss can make
+    the total negative; the tax base cannot be.
+    """
+    income = add(
+        tax_unit,
+        period,
+        [
+            "ar_agi_joint",
+            "ar_capped_retirement_or_disability_benefits_exemption_person",
+        ],
+    )
+    return max_(income, 0)
+
+
+def lists_additional_tax_credit(period, parameters):
+    """Whether Arkansas has the additional tax credit, on its list from 2022."""
+    credits = parameters(period).gov.states.ar.tax.income.credits
+    # Early years have no list.
+    listed = getattr(credits, "non_refundable", None)
+    name = "ar_additional_tax_credit_for_qualified_individuals"
+    return listed is not None and name in listed
+
+
+def joint_additional_tax_credit(tax_unit, period, parameters, income):
+    """Additional tax credit for qualified individuals at this joint net income."""
+    p = parameters(
+        period
+    ).gov.states.ar.tax.income.credits.additional_tax_credit_for_qualified_individuals
+    filing_status = tax_unit("filing_status", period)
+    joint = filing_status == filing_status.possible_values.JOINT
+    multiplier = where(joint, p.joint_multiplier, 1)
+    excess = max_(income - p.reduction.start, 0)
+    increments = np.ceil(excess / max_(p.reduction.increment, 1))
+    reduction = increments * p.reduction.amount
+    return max_(p.max_amount - reduction, 0) * multiplier

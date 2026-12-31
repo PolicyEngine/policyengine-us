@@ -8,6 +8,10 @@ REFORMS_ROOT = REPO / "reforms"
 
 
 REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
+    # Looks the name up in Arkansas's list of credits. It doesn't read the amount.
+    "ar_additional_tax_credit_for_qualified_individuals": {
+        "variables/gov/states/ar/tax/income/ar_income_tax_helpers.py",
+    },
     "de_non_refundable_eitc": {
         "variables/gov/states/de/tax/income/credits/eitc/de_eitc.py",
         "variables/gov/states/de/tax/income/credits/eitc/refundability_calculation/de_income_tax_if_claiming_non_refundable_eitc.py",
