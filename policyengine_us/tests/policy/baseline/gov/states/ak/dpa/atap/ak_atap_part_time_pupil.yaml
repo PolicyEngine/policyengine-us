@@ -242,3 +242,86 @@
     # No qualifying child, so $0 instead of 1,857 × 821 / 1,857 = $821.
     ak_atap_eligible: false
     ak_atap: 0.0000
+
+- name: A chart that varies the pupil's entered part-time answer
+  period: 2026
+  input:
+    <<: *home
+    axes:
+      - - name: is_full_time_student
+          index: 1
+          period: 2026
+          count: 2
+          min: 0
+          max: 1
+  output:
+    # Part time, no dependent child, so $0. Full time, 12 × $821 = $9,852.
+    ak_atap: [0, 9_852]
+
+- name: A part-time pupil who turns 18 in December
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil:
+        <<: *part_time
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+  output:
+    # A child by age for eleven months, 11 × $821 = $9,031. Nobody qualifies in December.
+    ak_atap_eligible: {2026-11: true, 2026-12: false}
+    ak_atap: 9_031
+
+- name: A part-time pupil with a yearly age of 17 who turns 18 in July
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil:
+        <<: *part_time
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+  output:
+    # A child by age for six months, 6 × $821 = $4,926. Nobody qualifies from July.
+    ak_atap_eligible: {2026-06: true, 2026-07: false}
+    ak_atap: 4_926
+
+- name: A monthly age counts only for the first family's pupil
+  period: 2026-01
+  input:
+    people:
+      parent: *parent
+      pupil: &seventeen {<<: *part_time, monthly_age: 17}
+      second: *second
+      eighteen: &eighteen {<<: *part_time, person_id: 4, parent_1_id: 3}
+    tax_units: &two_units
+      a: {members: [parent, pupil]}
+      b: {members: [second, eighteen]}
+    spm_units: *two_units
+    households:
+      a: {members: [parent, pupil], state_code: AK}
+      b: {members: [second, eighteen], state_code: AK}
+  output:
+    # At 17 the first pupil qualifies, 1,908 × 821 / 1,908 = $821. The second pupil's
+    # yearly age of 18 leaves no dependent child, so $0.
+    ak_atap: [821, 0]
+
+- name: A monthly age counts only for the last family's pupil in reverse order
+  period: 2026-01
+  input:
+    people:
+      second: *second
+      eighteen: *eighteen
+      parent: *parent
+      pupil: *seventeen
+    tax_units: &two_reversed
+      b: {members: [second, eighteen]}
+      a: {members: [parent, pupil]}
+    spm_units: *two_reversed
+    households:
+      b: {members: [second, eighteen], state_code: AK}
+      a: {members: [parent, pupil], state_code: AK}
+  output:
+    # No dependent child in the first family, so $0. The last gets 1,908 × 821 / 1,908 = $821.
+    ak_atap: [0, 821]
