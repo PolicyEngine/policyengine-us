@@ -1,3 +1,12 @@
+## [2.302.9] - 2026-12-31
+
+### Fixed
+
+- Use the Illinois HBWD monthly premium table in every month, correcting six premiums by one dollar and applying the $79 premium required by the regulation before April 2022 as well.
+- Use Iowa’s 215% poverty standard plus the five-point disregard for pregnancy Medicaid from April 2025.
+- Restore Kentucky's state supplementation care standards and personal needs allowances for 2017 through 2025.
+
+
 ## [2.302.8] - 2026-12-31
 
 ### Changed
