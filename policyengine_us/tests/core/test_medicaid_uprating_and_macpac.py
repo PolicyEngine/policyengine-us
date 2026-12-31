@@ -5,10 +5,10 @@ Tests the Medicaid cost parameter foundation:
   and Table 1 Row 35 (``nhe_per_capita``), plus their 2035-2100 Medicare Trustees
   long-range health spending glide.
 - Unwinding-bridged post-2024 uprating of ``calibration.gov.hhs.medicaid.totals``
-  (``spending`` and ``enrollment``) in ``extend_medicaid_totals``, verifying that
-  both single-household and dataset modes grow per-enrollee Medicaid costs at the
-  same CMS NHE medical-cost path while preserving all authored 2020-2024 anchors
-  and honoring reform overrides.
+  (``spending`` and ``enrollment``) by the calculated parameter
+  ``medicaid_total``, verifying that both single-household and dataset modes
+  grow per-enrollee Medicaid costs at the same CMS NHE medical-cost path while
+  preserving all authored 2020-2024 anchors and honoring reform overrides.
 - MACPAC MACStats FY2022, FY2023 (Feb 2026 edition) and FY2024 (Dec 2026
   edition), Exhibits 14 & 21: eligibility-group spending, enrollment, and
   national per-capita tables across
@@ -16,9 +16,9 @@ Tests the Medicaid cost parameter foundation:
 
 Why Python: verifies exhaustive CMS NHE transcription, multi-decade closed-form
 glide arithmetic through 2100, raw-YAML anchor preservation across all 51 states,
-dataset-mode weight-scaling consistency, atomic validation guards, and reform
-isolation on minimal parameter trees without rebuilding the full tax-benefit
-system.
+dataset-mode weight-scaling consistency, validation of the series a
+calculation reads, and reform isolation on minimal parameter trees without
+rebuilding the full tax-benefit system.
 """
 
 import math
@@ -913,11 +913,18 @@ def test_medicaid_totals_refuse_missing_and_overflowing_values():
 
 
 def test_medicaid_enrollment_is_positive_wherever_spending_is():
-    """Spending per enrollee divides by enrollment, so a state with spending
-    has enrollment in every year through 2100."""
+    """Spending per enrollee divides by enrollment, so the two tables list
+    the same states, and a state with spending has enrollment on every date
+    either of its values changes, mid-year dates included, through 2100."""
     totals = system.parameters.calibration.gov.hhs.medicaid.totals
+    assert set(totals.spending.children) == set(totals.enrollment.children)
     for state, spending in totals.spending.children.items():
         enrollment = totals.enrollment.children[state]
-        for year in range(2020, 2101):
-            if spending(f"{year}-01-01") > 0:
-                assert enrollment(f"{year}-01-01") > 0, (state, year)
+        change_dates = {
+            entry.instant_str
+            for entry in (*spending.values_list, *enrollment.values_list)
+            if entry.instant_str <= "2100-12-31"
+        }
+        for date in sorted(change_dates):
+            if spending(date) > 0:
+                assert enrollment(date) > 0, (state, date)

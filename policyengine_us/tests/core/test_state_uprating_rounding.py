@@ -12,7 +12,13 @@ from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
 from policyengine_us.system import system as SYSTEM
-from policyengine_us.tests.core._parameter_trees import file_data
+from policyengine_us.tests.core._parameter_trees import (
+    data_at,
+    file_data,
+    grown,
+    metadata_in_file,
+    tree_from_data,
+)
 
 
 PARAMETER_DIR = Path(__file__).parents[2] / "parameters"
@@ -351,6 +357,40 @@ def test_wa_millionaires_standard_deduction_uses_biennial_schedule():
         1_070_000,
         1_070_000,
     )
+
+
+def test_wa_millionaires_standard_deduction_grows_from_a_later_law_value():
+    """A deduction published for 2030 is the one the October 2031
+    adjustment increases, for 2032."""
+    deduction = "gov.states.wa.tax.income.millionaires_tax.deductions.standard"
+    tree = tree_from_data(
+        data_at(
+            {
+                "gov.bls.cpi.cpi_w": {
+                    "values": {
+                        "2028-09-01": 100,
+                        "2029-09-01": 110,
+                        "2030-09-01": 110,
+                        "2031-09-01": 121,
+                        "2032-09-01": 121,
+                        # The 2033 projection makes the series run to 2033.
+                        "2033-02-01": 121,
+                    }
+                },
+                deduction: {
+                    "values": {"2028-01-01": 1_000_000, "2030-01-01": 1_200_000},
+                    "metadata": metadata_in_file(
+                        "gov/states/wa/tax/income/millionaires_tax/deductions/standard.yaml"
+                    ),
+                },
+            }
+        )
+    )
+    grown_deduction = grown(tree).get_child(deduction)
+    assert grown_deduction("2030-01-01") == 1_200_000
+    assert grown_deduction("2031-01-01") == 1_200_000
+    # 121 / 110 = 1.1: 1,200,000 x 1.1 = 1,320,000.
+    assert grown_deduction("2032-01-01") == 1_320_000
 
 
 def test_me_standard_deductions_published_2026():

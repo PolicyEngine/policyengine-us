@@ -31,6 +31,14 @@ from policyengine_us.reforms.ssa import (
     trustees_2026_economic_assumptions_reform,
 )
 from policyengine_us.system import system
+from policyengine_us.tests.core._parameter_trees import (
+    data_at,
+    metadata_in_file,
+    tree_from_data,
+)
+from policyengine_us.tools.current_law_payroll_cap import (
+    add_current_law_payroll_cap_copies,
+)
 
 PARAMETERS = Path(__file__).parents[2] / "parameters"
 
@@ -391,7 +399,9 @@ def test_published_amounts_stay(path, year, amount):
 
 def _one_percent_more_a_year(path, first_year=2027):
     """A reform that raises an index by 1% a year, compounded, from
-    ``first_year`` to the index's last dated year."""
+    ``first_year`` to the index's last dated year. The last year's value has
+    no end date, so the years after it read it too, as they read the law's
+    last value."""
     last_year = max(
         int(entry.instant_str[:4])
         for entry in get_parameter(system.parameters, path).values_list
@@ -400,7 +410,8 @@ def _one_percent_more_a_year(path, first_year=2027):
     for year in range(first_year, last_year + 1):
         value = _value(system.parameters, path, year)
         factor = 1.01 ** (year - first_year + 1)
-        changes[f"{year}-01-01.{year}-12-31"] = value * factor
+        end = "onward" if year == last_year else f"{year}-12-31"
+        changes[f"{year}-01-01.{end}"] = value * factor
     return changes
 
 
@@ -512,3 +523,31 @@ def test_ceilings_in_each_run(run):
         for year in range(1937, LAST_YEAR + 1):
             assert _value(tree, copy, year) == expected[year], (copy, year)
         assert _value(tree, copy, 2060) == pin_2060
+
+
+def test_a_change_to_the_caps_growth_block_leaves_the_copies():
+    """Each copy has its own growth block, so a change made in place to the
+    cap's block after the copies are made keeps the copies on current law."""
+    tree = tree_from_data(
+        data_at(
+            {
+                CAP: {
+                    "values": {"1994-01-01": 60_600},
+                    "metadata": metadata_in_file(
+                        "gov/irs/payroll/social_security/cap.yaml"
+                    ),
+                },
+                "gov.contrib.ssa.owners_draw.placeholder": {
+                    "values": {"2000-01-01": 0}
+                },
+                "gov.simulation.employer_payroll_tax_incidence.placeholder": {
+                    "values": {"2000-01-01": 0}
+                },
+            }
+        )
+    )
+    add_current_law_payroll_cap_copies(tree)
+    get_parameter(tree, CAP).metadata["uprating"]["index"]["parameter"] = "other"
+    for copy in CAP_COPIES:
+        uprating = get_parameter(tree, copy).metadata["uprating"]
+        assert uprating["index"]["parameter"] == "gov.ssa.nawi", copy

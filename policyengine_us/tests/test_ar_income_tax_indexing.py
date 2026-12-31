@@ -46,13 +46,16 @@ def get_ar_cost_of_living_adjustment(parameters, year):
     )
 
 
-def synthetic_parameters(annual_levels, bounds=None, cpi_overrides=None):
+def synthetic_parameters(
+    annual_levels, bounds=None, cpi_overrides=None, index_values=None
+):
     """A grown tree of CPI-U and the Arkansas index and bounds.
 
     CPI-U holds one level per twelve months from September 2024, with the
     months in ``cpi_overrides`` replaced. Each bound in ``bounds`` holds its
-    statutory value, dated 2025 as the files date Act 1 of 2026's amounts,
-    with the metadata a bound's file states.
+    statutory value, dated 2025 as the files date Act 1 of 2026's amounts, or
+    the dated values given, with the metadata a bound's file states. The
+    index's law values are ``index_values``, 1 from 2014 if not given.
     """
     monthly = {}
     for offset, level in enumerate(annual_levels):
@@ -61,7 +64,10 @@ def synthetic_parameters(annual_levels, bounds=None, cpi_overrides=None):
             monthly[str(start.offset(month, "month"))] = level
     monthly.update(cpi_overrides or {})
     main = {
-        name: {"values": {"2025-01-01": base}, "metadata": BOUND_METADATA}
+        name: {
+            "values": base if isinstance(base, dict) else {"2025-01-01": base},
+            "metadata": BOUND_METADATA,
+        }
         for name, base in (bounds or {}).items()
     }
     # A parameter with an earlier history and a parameter with no Arkansas
@@ -81,7 +87,7 @@ def synthetic_parameters(annual_levels, bounds=None, cpi_overrides=None):
                             "tax": {
                                 "income": {
                                     "uprating": {
-                                        "values": {"2014-01-01": 1},
+                                        "values": index_values or {"2014-01-01": 1},
                                         "metadata": metadata_in_file(
                                             f"{AR_FILES}/uprating.yaml"
                                         ),
@@ -184,6 +190,29 @@ def test_ar_index_compounds_each_year_from_the_preceding_index():
     # CPI-U ends in August 2027, so 2028 holds 2027's index.
     assert index("2028-01-01") == pytest.approx(1.03 * 1.02)
     assert index("2029-01-01") == pytest.approx(index("2028-01-01"))
+
+
+def test_ar_index_grows_from_a_later_law_value():
+    parameters = synthetic_parameters(
+        (100, 104, 106.08), index_values={"2014-01-01": 1, "2026-01-01": 1.05}
+    )
+    index = parameters.gov.states.ar.tax.income.uprating
+    assert index("2026-01-01") == 1.05
+    # 106.08 / 104 = 2% in 2027, applied to the 2026 law value.
+    assert index("2027-01-01") == pytest.approx(1.05 * 1.02)
+
+
+def test_ar_bound_grows_from_a_later_published_card():
+    """A bound published for a year after the first adjustment, as DFA's 2026
+    card would be, is the one the next year adjusts."""
+    parameters = synthetic_parameters(
+        (100, 104, 106.08),
+        bounds={"card": {"2025-01-01": 5_600, "2026-01-01": 5_700}},
+    )
+    card = parameters.gov.states.ar.tax.income.rates.main.card
+    assert card("2026-01-01") == 5_700
+    # 5,700 x 1.02 = 5,814, to the nearest $100.
+    assert card("2027-01-01") == 5_800
 
 
 @pytest.mark.parametrize(

@@ -33,6 +33,12 @@ from policyengine_us.parameters.uprating_extensions import (
     get_irs_cpi,
     set_irs_c_cpi_u_index,
 )
+from policyengine_us.tests.core._parameter_trees import (
+    data_at,
+    grown,
+    metadata_in_file,
+    tree_from_data,
+)
 
 
 PARAMETERS = system.parameters
@@ -526,11 +532,43 @@ def test_social_security_payroll_cap_formula_matches_known_values():
     assert expected_2027_cap == payroll_cap("2027-01-01")
 
 
-def test_social_security_payroll_cap_rounds_150_ties_up():
-    """42 U.S.C. 430(b): a multiple of $150 (but not of $300) rounds up."""
-    assert round_social_security_payroll_cap(60_450) == 60_600
-    assert round_social_security_payroll_cap(60_150) == 60_300
-    assert round_social_security_payroll_cap(60_449.99) == 60_300
+def _cap_grown_from_1994(nawi_1993):
+    """The payroll cap grown for 1995 by the growth block its file states,
+    from the 1994 base of $60,600 and a NAWI of 404 in 1992 and
+    ``nawi_1993`` in 1993."""
+    tree = tree_from_data(
+        data_at(
+            {
+                "gov.ssa.nawi": {
+                    "values": {"1992-01-01": 404, "1993-01-01": nawi_1993}
+                },
+                "gov.irs.payroll.social_security.cap": {
+                    "values": {"1994-01-01": 60_600},
+                    "metadata": metadata_in_file(
+                        "gov/irs/payroll/social_security/cap.yaml"
+                    ),
+                },
+            }
+        )
+    )
+    return grown(tree).gov.irs.payroll.social_security.cap("1995-01-01")
+
+
+@pytest.mark.parametrize(
+    "nawi_1993, expected",
+    (
+        # 60,600 x 405 / 404 = 60,750, midway between $60,600 and $60,900.
+        (405, 60_900),
+        # 60,600 x 409 / 404 = 61,350, midway between $61,200 and $61,500.
+        (409, 61_500),
+        # 60,600 x 404.99 / 404 = 60,748.50, just under the midpoint.
+        (404.99, 60_600),
+    ),
+)
+def test_social_security_payroll_cap_rounds_150_ties_up(nawi_1993, expected):
+    """42 U.S.C. 430(b): an amount midway between multiples of $300 rounds
+    up, which rounding halves to even would not do for 60,750 or 61,350."""
+    assert _cap_grown_from_1994(nawi_1993) == expected
 
 
 def test_social_security_parameters_include_latest_official_2026_values():

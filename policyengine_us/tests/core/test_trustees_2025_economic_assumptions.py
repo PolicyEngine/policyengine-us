@@ -3,9 +3,10 @@ the payroll cap, or only its owners' draw copy, leaves the benefit wage base
 on the assumption's path.
 
 A built system applies its reform set twice, so the assumption's second pass
-runs after a policy's first. The assumption extends the wage base from the
-wage base's own values, and the owners' draw copy from the draw copy's own
-values, so the wage base reads neither the payroll cap nor the draw copy.
+runs after a policy's first. The assumption writes only its NAWI path. The
+wage base and the owners' draw copy each grow from their own values by the
+growth block in their metadata, so the wage base reads neither the payroll
+cap nor the draw copy.
 
 Cost: the module builds two systems, the assumption alone and the assumption
 plus a cap-only policy, keeping only the values its tests compare, and copies

@@ -415,8 +415,8 @@ def _wage_indexed_amounts(parameters):
 
 
 def test_trustees_wage_indexed_amounts_follow_the_trustees_nawi():
-    """The scenario re-derives the wage base and the other wage-indexed
-    amounts from its own cap and NAWI (#10452). The Trustees NAWI first
+    """Under the scenario, the wage base and the other wage-indexed amounts
+    grow from its NAWI by their growth blocks (#10452). The Trustees NAWI first
     differs from CBO's in 2034, which sets the 2036 amounts, so earlier years
     match the baseline."""
     parameters = _trustees_parameters()
