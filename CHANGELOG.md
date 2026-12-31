@@ -1,3 +1,21 @@
+## [2.301.23] - 2026-12-31
+
+### Fixed
+
+- Fixed SNAP charts that vary the energy assistance answer in Kentucky and Georgia. A chart with one point can omit the maximum. A monthly answer still overrides the yearly answer for that month only. For a Kentucky renter with qualifying assistance in January 2026 and $80 a month in water and sewage bills, varying the yearly answer now shows $705 and $1,737 in annual SNAP, correcting a $1,032 understatement at the second point. Calculations without a chart on this answer keep their amounts.
+- New Jersey's veteran exemption no longer depends on which spouse is listed first when the veteran is marked with `is_veteran` and an entry shows that the two are a couple. Under N.J.S.A. 54A:3-1(b)(7), a joint return gets one exemption, worth $6,000 from 2019. At $60,000 of joint wages in 2026, a couple whose qualifying veteran is listed second pays $147 less tax. A spouse listed second whose discharge wasn't under honorable circumstances now gets it too, although the statute excludes them, which understates annual tax by up to $645 and can add to the child tax credit. An `is_veteran` answer in one household no longer changes another household's exemption.
+- Use the supplied birth month and optional day to time individual age-based SSI claims and selected state benefits. For a person with no other income who first qualifies by turning 65 on February 15, 2026, annual SSI falls from $11,928 to $9,940 because payments begin in March. SNAP and family cash aid can change with it. Somebody who got SSI for a disability before 65 should enter the disability or that SSI to keep all twelve payments. Illinois excludes the waiting month from AABD cash assistance unless the person receives SSI or income rules it out, and earlier months can qualify for adult Medicaid.
+
+
+## [2.301.22] - 2026-12-31
+
+### Fixed
+
+- For tax years 2015 through 2024, Kansas's food sales tax credit now recognizes a filer or spouse entered as permanently and totally disabled at any age. In 2022, a single filer aged 35 with $20,000 of interest who was disabled all year gets $125 instead of $0, and a couple aged 55 and 45 filing jointly gets $250 instead of $0 if the first earns $30,000 and the second, who has no earnings, was disabled all year. This way to the credit needs a Social Security number for each filer and dependent on the return. The law asks for a disability that lasted the whole tax year. The model assumes that it did unless the new yes-or-no input `ks_fstc_disability_lasted_all_year` is entered as false for that year. Then that disability doesn't count.
+- From October 2024, Missouri child care aid leaves a child out of the split of the family's bill if the child is marked as off the bill or has an entered charge of $0, as long as another child in care is left. A Howard County family earning $39,972 with a $30,000 bill for its infant gets $16,600 for 2025 instead of $11,100. A Warren County family paying only for its eight-year-old gets $2,956.80 for 2026 instead of $11,956.80.
+- From 2015 through 2019, Hawaii child care aid now uses the income limits, family shares and maximum rates in effect at the time. In 2015, a parent of two earning $43,500 with one child in full-time family child care that costs at least $600 a month receives $720 instead of $6,768.
+
+
 ## [2.301.21] - 2026-12-31
 
 ### Fixed

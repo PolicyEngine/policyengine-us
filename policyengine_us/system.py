@@ -1813,6 +1813,16 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_str: (1 if p_str in supplied else 0) for p_str in all_periods
                     }
 
+            # Core stores a month's answer to this yearly question for its year.
+            # Enter it there, so that another person's yearly answer keeps it.
+            for p_data in people.values():
+                answers = p_data.get("is_veteran") if isinstance(p_data, dict) else None
+                for k in list(answers) if isinstance(answers, dict) else []:
+                    pk = _parse_period(k)
+                    if pk is not None and pk.unit in ("month", "day"):
+                        answer, year = answers.pop(k), str(pk.start.year)
+                        if answers.get(year) is None:
+                            answers[year] = answer
             # Record answers before sparse boolean inputs default to false.
             _mark_explicit_sparse_inputs("is_veteran", "nj_veteran_status_entered")
             _mark_explicit_sparse_inputs(
