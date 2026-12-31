@@ -3,9 +3,6 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
     own_gross_income,
 )
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
-)
 
 
 class ctc_phase_in_relevant_earnings(Variable):
@@ -36,11 +33,12 @@ class ctc_phase_in_relevant_earnings(Variable):
         in_pr = tax_unit("has_home_in_puerto_rico_for_federal_credits", period)
         # Gross income can't be worked out for earlier years.
         modeled = period.start.year >= FIRST_MODELED_YEAR
-        # An entered line 18a amount already leaves exempt pay out. Beside it,
-        # families that left the line blank hold zero, which needs no cap.
+        # Entered earned income already leaves exempt pay out (section
+        # 32(c)(2)(A)). Beside it, families that left it blank hold zero,
+        # which needs no cap.
         entered = has_input_for_period(
             tax_unit.simulation, "actc_earned_income", period
-        )
+        ) or has_input_for_period(tax_unit.simulation, "eitc_earned_income", period)
         if modeled and in_pr.any() and not entered:
             exempt = tax_unit("puerto_rico_income", period)
             taxable = np.zeros_like(earnings)
@@ -52,12 +50,18 @@ class ctc_phase_in_relevant_earnings(Variable):
                     own_gross_income(person, period, parameters),
                     person("irs_gross_income", period),
                 )
-                gross = tax_unit.sum(gross * on_federal_return(person, period))
+                # Waiver pay that a filer elects to count isn't in gross income.
+                elected = person("excluded_medicaid_waiver_payments", period) - person(
+                    "actc_excluded_medicaid_waiver_payments", period
+                )
+                gross = tax_unit.sum(
+                    (gross + elected) * on_federal_return(person, period)
+                )
                 # Section 32(c)(2)(A) counts only earnings in gross income.
                 gross = max_(earnings, gross)
-                # Earned income that a family entered holds no exempt pay.
-                net = reported(tax_unit, "eitc_earned_income", period)
-                taxable = where(exempt > 0, max_(0, gross - exempt * ~net), 0)
-            earnings = where(in_pr, min_(earnings, taxable), earnings)
+                taxable = where(exempt > 0, max_(0, gross - exempt), 0)
+            # Keep the precision that families elsewhere have on their own.
+            capped = min_(earnings, taxable).astype(earnings.dtype)
+            earnings = where(in_pr, capped, earnings)
         earnings_over_threshold = max_(0, earnings - ctc.refundable.phase_in.threshold)
         return earnings_over_threshold * ctc.refundable.phase_in.rate

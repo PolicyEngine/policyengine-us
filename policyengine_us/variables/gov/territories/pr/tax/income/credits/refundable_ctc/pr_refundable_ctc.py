@@ -2,9 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.credits.earned_income.eitc_earned_income import (
     earned_income_before_medicaid_waiver_exclusion,
 )
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
-)
 
 
 class pr_refundable_ctc(Variable):
@@ -64,18 +61,20 @@ class pr_refundable_ctc(Variable):
             # eitc_earned_income is zero beside another family that enters it.
             line_18a = tax_unit("actc_earned_income", period)
             pay = earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
-            # IRS wages are zero too for people who left them blank beside an
-            # entry. Work theirs out from their own pay.
+            pay = pay - tax_unit_non_dep_sum(
+                "actc_excluded_medicaid_waiver_payments", tax_unit, period
+            )
+            # IRS wages, and with them excluded waiver pay, are zero too for
+            # people who left them blank beside an entry. Count their own pay.
             person = tax_unit.members
             wages = person("employment_income", period)
             wages = wages - person("pre_tax_contributions", period)
-            missing = max_(0, wages - person("irs_employment_income", period))
-            blank = ~reported(person, "irs_employment_income", period)
-            pay = pay + tax_unit.sum(
-                missing * blank * on_federal_return(person, period)
+            waiver = person("qualified_medicaid_waiver_payments", period) * ~person(
+                "elects_medicaid_waiver_payments_in_actc_earned_income", period
             )
-            pay = pay - tax_unit_non_dep_sum(
-                "actc_excluded_medicaid_waiver_payments", tax_unit, period
+            blank = person("irs_employment_income", period) == 0
+            pay = pay + tax_unit.sum(
+                max_(0, wages - waiver) * blank * on_federal_return(person, period)
             )
             taxed = taxed | ((line_18a > 0) & (line_18a >= np.floor(pay)))
         unused = max_(0, ctc - tax_unit("ctc_limiting_tax_liability", period))

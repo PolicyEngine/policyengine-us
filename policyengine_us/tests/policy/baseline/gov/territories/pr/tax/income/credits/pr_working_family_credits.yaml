@@ -1351,3 +1351,80 @@
     # Local pay is exempt, so payroll tax counts: 7.65% x $12,000 = $918.
     ctc_phase_in_relevant_earnings: [2_625, 0, 2_625]
     refundable_ctc: [2_625, 918, 2_625]
+
+- name: Entered earned income counts in full with no exempt income entered
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_parent: {age: 40, employment_income: 12_000}
+      first_child: {age: 8}
+      blank_parent: {age: 40}
+      blank_child_1: {age: 9}
+      blank_child_2: {age: 8}
+      zero_parent: {age: 40}
+      zero_child_1: {age: 9}
+      zero_child_2: {age: 8}
+      at_parent: {age: 40}
+      at_child: {age: 8}
+      above_parent: {age: 40}
+      above_child: {age: 8}
+      last_parent: {age: 40, employment_income: 12_000}
+      last_child: {age: 8}
+    tax_units:
+      first: {members: [first_parent, first_child]}
+      blank: {members: [blank_parent, blank_child_1, blank_child_2], eitc_earned_income: 20_000}
+      zero: {members: [zero_parent, zero_child_1, zero_child_2], eitc_earned_income: 20_000, puerto_rico_income: 0}
+      at: {members: [at_parent, at_child], eitc_earned_income: 2_500}
+      above: {members: [above_parent, above_child], eitc_earned_income: 2_510}
+      last: {members: [last_parent, last_child]}
+    households:
+      first: {members: [first_parent, first_child], state_code: PR}
+      blank: {members: [blank_parent, blank_child_1, blank_child_2], state_code: PR}
+      zero: {members: [zero_parent, zero_child_1, zero_child_2], state_code: PR}
+      at: {members: [at_parent, at_child], state_code: PR}
+      above: {members: [above_parent, above_child], state_code: PR}
+      last: {members: [last_parent, last_child], state_code: PR}
+  output:
+    # Earned income is only what gross income includes (26 U.S.C. 32(c)(2)(A)(i)):
+    # 15% x ($20,000 - $2,500) = $2,625, 15% x $0 = $0 and 15% x $10 = $1.50.
+    # Local pay is exempt, so payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [0, 2_625, 2_625, 0, 1.5, 0]
+    refundable_ctc: [918, 2_625, 2_625, 0, 1.5, 918]
+
+- name: Medicaid waiver pay counts beside exempt income if the parent elects it
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_parent: {age: 40, employment_income: 20_000, qualified_medicaid_waiver_payments: 10_000, elects_medicaid_waiver_payments_in_actc_earned_income: true, rental_income: 10_000}
+      at_child_1: {age: 9}
+      at_child_2: {age: 8}
+      above_parent: {age: 40, employment_income: 20_000, qualified_medicaid_waiver_payments: 10_000, elects_medicaid_waiver_payments_in_actc_earned_income: true, rental_income: 10_000}
+      above_child_1: {age: 9}
+      above_child_2: {age: 8}
+      declined_parent: {age: 40, employment_income: 20_000, qualified_medicaid_waiver_payments: 10_000, elects_medicaid_waiver_payments_in_actc_earned_income: false, rental_income: 10_000}
+      declined_child_1: {age: 9}
+      declined_child_2: {age: 8}
+      local_parent: {age: 40, employment_income: 20_000, qualified_medicaid_waiver_payments: 10_000, elects_medicaid_waiver_payments_in_actc_earned_income: true}
+      local_child_1: {age: 9}
+      local_child_2: {age: 8}
+    tax_units:
+      at: {members: [at_parent, at_child_1, at_child_2], puerto_rico_income: 10_000}
+      above: {members: [above_parent, above_child_1, above_child_2], puerto_rico_income: 10_005}
+      declined: {members: [declined_parent, declined_child_1, declined_child_2], puerto_rico_income: 10_000}
+      local: {members: [local_parent, local_child_1, local_child_2], puerto_rico_income: 10_000}
+    households:
+      at: {members: [at_parent, at_child_1, at_child_2], state_code: PR}
+      above: {members: [above_parent, above_child_1, above_child_2], state_code: PR}
+      declined: {members: [declined_parent, declined_child_1, declined_child_2], state_code: PR}
+      local: {members: [local_parent, local_child_1, local_child_2], state_code: PR}
+  output:
+    # $10,000 of wages, $10,000 of elected waiver pay and $10,000 of rent, less $10,000 of
+    # exempt rent, cover all pay: 15% x ($20,000 - $2,500) = $2,625.
+    # Less $10,005 they leave $19,995: 15% x ($19,995 - $2,500) = $2,624.25.
+    # Without the election only the $10,000 of wages count: 15% x ($10,000 - $2,500) = $1,125.
+    # With $10,000 of exempt pay and no rent only the waiver pay counts: $1,125 again.
+    # Payroll tax of 7.65% x $20,000 = $1,530 is above $1,125.
+    ctc_phase_in_relevant_earnings: [2_625, 2_624.25, 1_125, 1_125]
+    refundable_ctc: [2_625, 2_624.25, 1_530, 1_530]
