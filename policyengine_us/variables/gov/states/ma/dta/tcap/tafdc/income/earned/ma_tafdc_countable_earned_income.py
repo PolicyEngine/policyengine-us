@@ -11,30 +11,39 @@ class ma_tafdc_countable_earned_income(Variable):
     defined_for = StateCode.MA
 
     def formula(person, period, parameters):
-        # Keep the annual disregard calculation, then include its monthly
-        # share only in months when the person belongs to the unit.
-        year = period.this_year
-        p = parameters(year).gov.states.ma.dta.tcap.tafdc.earned_income_disregard
-        total_earned_income = person("ma_tcap_gross_earned_income", year)
-        # fully disregard for 6 months
+        # This variable is used for the TAFDC benefit amount calculation.
+        # Earned income is fully disregarded for six months. PolicyEngine does
+        # not track which months those are, so each month counts the share of
+        # the year outside them: over a year this equals six fully disregarded
+        # months and six partially disregarded ones, and each month uses that
+        # month's earnings and deductions.
+        p = parameters(period).gov.states.ma.dta.tcap.tafdc.earned_income_disregard
+        total_earned_income = person("ma_tcap_gross_earned_income", period)
         full_disregard_eligible = person(
-            "ma_tafdc_full_earned_income_disregard_eligible", year
+            "ma_tafdc_full_earned_income_disregard_eligible", period.this_year
         )
-        full_disregard = (
-            total_earned_income - total_earned_income * p.full_disregard.percentage
-        ) * p.full_disregard.applicable_months
-        remaining_months = MONTHS_IN_YEAR - p.full_disregard.applicable_months
-        # The partially disregarded earned income is either applied for 6 months if the unit received
-        # the full disregard or for the entire year if the unit did not receive the full disregard.
-        partially_disregarded_income = (
-            person("ma_tafdc_partially_disregarded_earned_income", year)
-            / MONTHS_IN_YEAR
+        partially_disregarded_income = person(
+            "ma_tafdc_partially_disregarded_earned_income", period
         )
-        last_6_months = partially_disregarded_income * remaining_months
-        first_6_months = where(
+        full_disregard_share = p.full_disregard.applicable_months / MONTHS_IN_YEAR
+        fully_disregarded_income = total_earned_income * (
+            1 - p.full_disregard.percentage
+        )
+        # The partially disregarded earned income applies for the remaining
+        # months if the unit receives the full disregard, or for every month if
+        # it does not.
+        countable_earned_income = where(
             full_disregard_eligible,
-            full_disregard,
-            partially_disregarded_income * p.full_disregard.applicable_months,
+            fully_disregarded_income * full_disregard_share
+            + partially_disregarded_income * (1 - full_disregard_share),
+            partially_disregarded_income,
         )
-        member = person("ma_tafdc_assistance_unit_member", period)
-        return where(member, (first_6_months + last_6_months) / MONTHS_IN_YEAR, 0)
+        # Per 106 CMR 704.236, the income of a teen parent's parents is deemed
+        # to the teen parent's filing unit instead of counted directly, so this
+        # is zero for a member left out of a teen parent's unit in the month.
+        # It is zero as well in months when an unrelated child is outside the
+        # unit.
+        in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
+            "ma_tafdc_excluded_from_teen_parent_unit", period
+        )
+        return countable_earned_income * in_unit

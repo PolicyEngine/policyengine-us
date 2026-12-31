@@ -1,6 +1,9 @@
 from policyengine_core.errors import ParameterNotFoundError
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    individual_gross_income,
+)
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     dependent_positive_income,
@@ -9,7 +12,7 @@ from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
 
 def gross_income_with_dependents(person, period, parameters, excluded_sources=()):
     dependent = person("is_tax_unit_dependent", period)
-    filer_income = person("irs_gross_income", period)
+    filer_income = individual_gross_income(person, period, parameters)
     # A dependent can also be an inferred head, for whom
     # dependent_gross_income would return zero.
     own = dependent_positive_income(person, period, parameters, excluded_sources)

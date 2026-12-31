@@ -2,11 +2,13 @@
 
 from .marital_units import (
     _ADULT_AGE,
+    _Ambiguous,
     _LeaveToCore,
     _dated_values,
     _enum_name,
     _is_true,
     _membership,
+    _supplied_roles,
     _to_age_number,
     _value_in_year,
 )
@@ -15,6 +17,7 @@ _HEAD = "is_tax_unit_head"
 _SPOUSE = "is_tax_unit_spouse"
 _DEPENDENT = "is_tax_unit_dependent"
 _ROLE = "tax_unit_role_input"
+_ROLE_FLAGS = {"HEAD": _HEAD, "SPOUSE": _SPOUSE, "DEPENDENT": _DEPENDENT}
 _INPUTS = (_HEAD, _SPOUSE, _DEPENDENT, _ROLE, "age", "monthly_age", "is_child")
 _PAY = (
     "employment_income",
@@ -28,7 +31,7 @@ _PAY = (
 
 
 def complete_missing_tax_unit_roles(situation, default_period=None):
-    """Restore a lone head and minor dependents only in years with partial flags."""
+    """Complete declared roles and unambiguous gaps in existing flag arrays."""
     if not isinstance(situation, dict):
         return situation
     for key in ("people", "tax_units", "households", "marital_units"):
@@ -57,7 +60,7 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                 for start, _ in _dated_values(person, variable, default_period)
                 if start is not None
             }
-            for variable in (_HEAD, _DEPENDENT)
+            for variable in (_HEAD, _SPOUSE, _DEPENDENT)
         }
         if not any(years.values()):
             return situation
@@ -76,7 +79,7 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
         }
 
         changed = {}
-        for year in years[_HEAD] | years[_DEPENDENT]:
+        for year in set().union(*years.values()):
             inputs = {
                 name: {
                     variable: value
@@ -107,6 +110,29 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
             }
             additions = {}
             for unit, members in units.items():
+                if unit is not None and unit[0] == "supplied":
+                    try:
+                        roles = _supplied_roles(members, inputs)
+                    except _Ambiguous:
+                        # Leave partial or malformed lists to tax_unit_roles_supplied.
+                        roles = None
+                    if roles and all(role in _ROLE_FLAGS for role in roles.values()):
+                        # A return has one head and one spouse. A true flag of
+                        # another member names them before the roles do.
+                        named = {
+                            flag
+                            for flag in (_HEAD, _SPOUSE)
+                            if any(_is_true(inputs[name].get(flag)) for name in members)
+                        }
+                        for name, role in roles.items():
+                            flag = _ROLE_FLAGS[role]
+                            if (
+                                year in years[flag]
+                                and flag not in inputs[name]
+                                and flag not in named
+                            ):
+                                additions.setdefault(flag, {})[name] = True
+                        continue
                 # An adult without pay may be the couple's relative.
                 if (
                     len(members) == 1

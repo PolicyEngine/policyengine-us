@@ -1,0 +1,405 @@
+# One adult at 200% of the poverty line with a benchmark plan of $688 a month and
+# a contribution of 6.78%: 12 * (688 - 31,920 * 0.0678 / 12) = 6,091.824.
+# Before the repair, the first five cases stopped with a circular definition.
+- name: The Texas adult in a run with California does not buy at full price
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &texas_does_not_buy
+    people:
+      a: &enrollee {age: 40, is_aca_ptc_eligible: true, is_aca_marketplace_enrollee: true}
+      b: *enrollee
+    tax_units:
+      a:
+        <<: &adult {tax_unit_is_filer: true, aca_fpg: 15_960, aca_magi: 31_920, slcsp: 8_256, aca_required_contribution_percentage: 0.0678}
+        members: [a]
+        takes_up_unsubsidized_aca_marketplace: true
+      b:
+        <<: *adult
+        members: [b]
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: TX}
+  output: &both_adults
+    assigned_aca_ptc: [6_091.824, 6_091.824]
+    used_aca_ptc: [6_091.824, 6_091.824]
+    enrolls_in_aca_marketplace: [true, true]
+
+- name: The Texas adult in a run with California does not buy at full price in 2028
+  period: 2028
+  absolute_error_margin: 0.01
+  input: *texas_does_not_buy
+  output: *both_adults
+
+- name: The California adult in a run with Texas does not buy at full price
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &california_does_not_buy
+    people:
+      a: *enrollee
+      b: *enrollee
+    tax_units:
+      a:
+        <<: *adult
+        members: [a]
+        takes_up_unsubsidized_aca_marketplace: false
+      b:
+        <<: *adult
+        members: [b]
+        takes_up_unsubsidized_aca_marketplace: true
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: TX}
+  output: *both_adults
+
+- name: The California adult in a run with Texas does not buy at full price in 2028
+  period: 2028
+  absolute_error_margin: 0.01
+  input: *california_does_not_buy
+  output: *both_adults
+
+- name: A Texas adult without a credit who does not buy at full price leaves California alone
+  # No credit and no purchase at full price: no enrollment and nothing used.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *enrollee
+      b: {age: 40, is_aca_ptc_eligible: false, is_aca_marketplace_enrollee: true}
+    tax_units:
+      a:
+        <<: *adult
+        members: [a]
+      b:
+        <<: *adult
+        members: [b]
+        aca_magi: 79_800
+        takes_up_unsubsidized_aca_marketplace: false
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: TX}
+  output:
+    assigned_aca_ptc: [6_091.824, 0]
+    used_aca_ptc: [6_091.824, 0]
+    enrolls_in_aca_marketplace: [true, false]
+
+- name: One adult in every state and D.C. in one run for 2026, the Texas adult does not buy at full price
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &every_state
+    people:
+      al: *enrollee
+      ak: *enrollee
+      az: *enrollee
+      ar: *enrollee
+      ca: *enrollee
+      co: *enrollee
+      ct: *enrollee
+      de: *enrollee
+      dc: *enrollee
+      fl: *enrollee
+      ga: *enrollee
+      hi: *enrollee
+      id: *enrollee
+      il: *enrollee
+      in: *enrollee
+      ia: *enrollee
+      ks: *enrollee
+      ky: *enrollee
+      la: *enrollee
+      me: *enrollee
+      md: *enrollee
+      ma: *enrollee
+      mi: *enrollee
+      mn: *enrollee
+      ms: *enrollee
+      mo: *enrollee
+      mt: *enrollee
+      ne: *enrollee
+      nv: *enrollee
+      nh: *enrollee
+      nj: *enrollee
+      nm: *enrollee
+      ny: *enrollee
+      nc: *enrollee
+      nd: *enrollee
+      oh: *enrollee
+      ok: *enrollee
+      or: *enrollee
+      pa: *enrollee
+      ri: *enrollee
+      sc: *enrollee
+      sd: *enrollee
+      tn: *enrollee
+      tx: *enrollee
+      ut: *enrollee
+      vt: *enrollee
+      va: *enrollee
+      wa: *enrollee
+      wv: *enrollee
+      wi: *enrollee
+      wy: *enrollee
+    tax_units:
+      al: {<<: *adult, members: [al]}
+      ak: {<<: *adult, members: [ak]}
+      az: {<<: *adult, members: [az]}
+      ar: {<<: *adult, members: [ar]}
+      ca: {<<: *adult, members: [ca]}
+      co: {<<: *adult, members: [co]}
+      ct: {<<: *adult, members: [ct]}
+      de: {<<: *adult, members: [de]}
+      dc: {<<: *adult, members: [dc]}
+      fl: {<<: *adult, members: [fl]}
+      ga: {<<: *adult, members: [ga]}
+      hi: {<<: *adult, members: [hi]}
+      id: {<<: *adult, members: [id]}
+      il: {<<: *adult, members: [il]}
+      in: {<<: *adult, members: [in]}
+      ia: {<<: *adult, members: [ia]}
+      ks: {<<: *adult, members: [ks]}
+      ky: {<<: *adult, members: [ky]}
+      la: {<<: *adult, members: [la]}
+      me: {<<: *adult, members: [me]}
+      md: {<<: *adult, members: [md]}
+      ma: {<<: *adult, members: [ma]}
+      mi: {<<: *adult, members: [mi]}
+      mn: {<<: *adult, members: [mn]}
+      ms: {<<: *adult, members: [ms]}
+      mo: {<<: *adult, members: [mo]}
+      mt: {<<: *adult, members: [mt]}
+      ne: {<<: *adult, members: [ne]}
+      nv: {<<: *adult, members: [nv]}
+      nh: {<<: *adult, members: [nh]}
+      nj: {<<: *adult, members: [nj]}
+      nm: {<<: *adult, members: [nm]}
+      ny: {<<: *adult, members: [ny]}
+      nc: {<<: *adult, members: [nc]}
+      nd: {<<: *adult, members: [nd]}
+      oh: {<<: *adult, members: [oh]}
+      ok: {<<: *adult, members: [ok]}
+      or: {<<: *adult, members: [or]}
+      pa: {<<: *adult, members: [pa]}
+      ri: {<<: *adult, members: [ri]}
+      sc: {<<: *adult, members: [sc]}
+      sd: {<<: *adult, members: [sd]}
+      tn: {<<: *adult, members: [tn]}
+      tx: {<<: *adult, members: [tx], takes_up_unsubsidized_aca_marketplace: false}
+      ut: {<<: *adult, members: [ut]}
+      vt: {<<: *adult, members: [vt]}
+      va: {<<: *adult, members: [va]}
+      wa: {<<: *adult, members: [wa]}
+      wv: {<<: *adult, members: [wv]}
+      wi: {<<: *adult, members: [wi]}
+      wy: {<<: *adult, members: [wy]}
+    households:
+      al: {members: [al], state_code: AL}
+      ak: {members: [ak], state_code: AK}
+      az: {members: [az], state_code: AZ}
+      ar: {members: [ar], state_code: AR}
+      ca: {members: [ca], state_code: CA}
+      co: {members: [co], state_code: CO}
+      ct: {members: [ct], state_code: CT}
+      de: {members: [de], state_code: DE}
+      dc: {members: [dc], state_code: DC}
+      fl: {members: [fl], state_code: FL}
+      ga: {members: [ga], state_code: GA}
+      hi: {members: [hi], state_code: HI}
+      id: {members: [id], state_code: ID}
+      il: {members: [il], state_code: IL}
+      in: {members: [in], state_code: IN}
+      ia: {members: [ia], state_code: IA}
+      ks: {members: [ks], state_code: KS}
+      ky: {members: [ky], state_code: KY}
+      la: {members: [la], state_code: LA}
+      me: {members: [me], state_code: ME}
+      md: {members: [md], state_code: MD}
+      ma: {members: [ma], state_code: MA}
+      mi: {members: [mi], state_code: MI}
+      mn: {members: [mn], state_code: MN}
+      ms: {members: [ms], state_code: MS}
+      mo: {members: [mo], state_code: MO}
+      mt: {members: [mt], state_code: MT}
+      ne: {members: [ne], state_code: NE}
+      nv: {members: [nv], state_code: NV}
+      nh: {members: [nh], state_code: NH}
+      nj: {members: [nj], state_code: NJ}
+      nm: {members: [nm], state_code: NM}
+      ny: {members: [ny], state_code: NY}
+      nc: {members: [nc], state_code: NC}
+      nd: {members: [nd], state_code: ND}
+      oh: {members: [oh], state_code: OH}
+      ok: {members: [ok], state_code: OK}
+      or: {members: [or], state_code: OR}
+      pa: {members: [pa], state_code: PA}
+      ri: {members: [ri], state_code: RI}
+      sc: {members: [sc], state_code: SC}
+      sd: {members: [sd], state_code: SD}
+      tn: {members: [tn], state_code: TN}
+      tx: {members: [tx], state_code: TX}
+      ut: {members: [ut], state_code: UT}
+      vt: {members: [vt], state_code: VT}
+      va: {members: [va], state_code: VA}
+      wa: {members: [wa], state_code: WA}
+      wv: {members: [wv], state_code: WV}
+      wi: {members: [wi], state_code: WI}
+      wy: {members: [wy], state_code: WY}
+  output:
+    assigned_aca_ptc: &every_credit [6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824, 6_091.824]
+    used_aca_ptc: *every_credit
+
+- name: One adult in every state and D.C. in one run for 2027, the Texas adult does not buy at full price
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *every_state
+  output:
+    assigned_aca_ptc: *every_credit
+    used_aca_ptc: *every_credit
+
+- name: One adult in every state and D.C. in one run for 2028, the Texas adult does not buy at full price
+  period: 2028
+  absolute_error_margin: 0.01
+  input: *every_state
+  output:
+    assigned_aca_ptc: *every_credit
+    used_aca_ptc: *every_credit
+
+- name: Six months of family Medicaid leave six months of California credit
+  # 6 * 507.652 = 3,045.912. The state subsidy still counts the whole year,
+  # as for every state: 12 * (688 - 140.448 - 507.652) = 478.80.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &six_medicaid_months
+    state_code: CA
+    age: 40
+    is_medicaid_eligible: false
+    medicaid_transitional_coverage_months: 6
+    is_aca_ptc_eligible: true
+    is_aca_marketplace_enrollee: true
+    tax_unit_is_filer: true
+    aca_fpg: 15_960
+    aca_magi: 31_920
+    slcsp: 8_256
+  output:
+    aca_ptc: 6_091.824
+    assigned_aca_ptc: 3_045.912
+    used_aca_ptc: 3_045.912
+    marketplace_net_premium: 1_082.088  # 6 * 688 - 3,045.912
+    ca_premium_subsidy: 478.80
+
+- name: One month of family Medicaid leaves eleven months of California credit
+  # 11 * 507.652 = 5,584.172.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *six_medicaid_months
+    medicaid_transitional_coverage_months: 1
+  output:
+    assigned_aca_ptc: 5_584.172
+    used_aca_ptc: 5_584.172
+
+- name: A yearly plan premium pays for the months outside family Medicaid
+  # 3,120 / 6 = 520 a month, above the monthly credit of 507.652.
+  # 6 * 507.652 = 3,045.912 and 3,120 - 3,045.912 = 74.088.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *six_medicaid_months
+    selected_marketplace_plan_premium_proxy: 3_120
+  output:
+    aca_ptc: 6_091.824
+    assigned_aca_ptc: 3_045.912
+    used_aca_ptc: 3_045.912
+    marketplace_net_premium: 74.088
+
+- name: Months entered without a premium are not taken off again for family Medicaid
+  # Premiums from January to June, and six months of family Medicaid:
+  # 6 * 507.652 = 3,045.912, not half of it.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &premiums_to_june
+    <<: *six_medicaid_months
+    monthly_selected_marketplace_plan_premium_proxy:
+      2027-01: 688
+      2027-02: 688
+      2027-03: 688
+      2027-04: 688
+      2027-05: 688
+      2027-06: 688
+      2027-07: 0
+      2027-08: 0
+      2027-09: 0
+      2027-10: 0
+      2027-11: 0
+      2027-12: 0
+  output:
+    assigned_aca_ptc: 3_045.912
+    used_aca_ptc: 3_045.912
+
+- name: More family Medicaid than months without a premium leaves the rest
+  # Premiums in six months, nine months of family Medicaid: 3 * 507.652 = 1,522.956.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *premiums_to_june
+    medicaid_transitional_coverage_months: 9
+  output:
+    assigned_aca_ptc: 1_522.956
+    used_aca_ptc: 1_522.956
+
+- name: A cheaper California plan does not make the benchmark plan look dearer
+  # The stored draw of 0.55 is below the reference take-up of 60%. The net price
+  # of the benchmark plan hasn't changed, so the adult still takes up coverage.
+  # The plan costs $450 a month: 12 * min(450, 507.652) = 5,400.
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 31_920
+    slcsp: 8_256
+    selected_marketplace_plan_benchmark_ratio: 0.65406977
+    aca_take_up_draw: 0.55
+    aca_take_up_reference_probability: 0.6
+    aca_take_up_reference_net_premium_share: 0.0678
+    aca_take_up_reference_coshare: 0.2621337
+  output:
+    effective_takes_up_aca: true
+    used_aca_ptc: 5_400
+
+- name: The family's yearly premium limits the credit, and a home that left it out keeps its own
+  # A pays $5,400 for the year: min(450, 507.652) * 12 = 5,400 and no state
+  # subsidy. B left the premium out and counts as buying the $688 benchmark plan.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *enrollee
+      b: *enrollee
+    tax_units:
+      a:
+        <<: *adult
+        members: [a]
+        aca_ptc_coverage_family_premium: 5_400
+      b:
+        <<: *adult
+        members: [b]
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: CA}
+  output:
+    used_aca_ptc: [5_400, 6_091.824]
+    ca_premium_subsidy: [0, 478.80]
+
+- name: The default of the monthly family premium entered for the year changes nothing
+  # -1 for the year is -1 / 12 a month, which is still no answer.
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 31_920
+    slcsp: 8_256
+    monthly_enrolled_coverage_family_premium: -1
+  output:
+    used_aca_ptc: 6_091.824
+    ca_premium_subsidy: 478.80

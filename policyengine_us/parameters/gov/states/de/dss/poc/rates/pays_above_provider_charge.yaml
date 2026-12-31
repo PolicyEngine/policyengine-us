@@ -1,0 +1,17 @@
+description: Delaware pays the state rate above a provider's charge under Purchase of Care, if this is true.
+
+metadata:
+  unit: bool
+  period: year
+  label: Delaware Purchase of Care pays state rate above provider charge
+  reference:
+    - title: Delaware Purchase of Care Provider Handbook, January 25, 2023, pages 55 and 72
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/PurchaseofCareProviderHandbook_FINAL1_25_2023.pdf#page=55
+    - title: Delaware Purchase of Care Billing Guidance for June 2024, June 18, 2024
+      href: https://www.mychildde.org/purchase-of-care-billing-guidance-for-june-2024/
+    - title: Delaware CCDF Plan FFY 2025-2027, sections 4.3.3 and 4.3.4
+      href: https://mychildde.org/wp-content/uploads/4.15.26-ACF-118-CCDF-FFY-2025-2027-For-Delaware.pdf#page=58
+
+values:
+  2023-01-25: false
+  2024-07-01: true

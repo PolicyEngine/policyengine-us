@@ -138,7 +138,10 @@ def tafdc_comes_first(person, period):
     tafdc_cents = np.rint(person.spm_unit("ma_tafdc_if_claimed", period) * 100)
     report = person("ma_eaedc_reported_assistance_unit_membership", period)
     included = report == report.possible_values.INCLUDED
-    return parent & (tafdc_cents > 0) & ~included
+    # When a teen parent has their own TAFDC unit, the teen parent's parents
+    # are not in it (106 CMR 704.236), so they cannot get TAFDC there.
+    left_out = person("ma_tafdc_excluded_from_teen_parent_unit", period)
+    return parent & (tafdc_cents > 0) & ~included & ~left_out
 
 
 def one_person_applicants(person, period):
