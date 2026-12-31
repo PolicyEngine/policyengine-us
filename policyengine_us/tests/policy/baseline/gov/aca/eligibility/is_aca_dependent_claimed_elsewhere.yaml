@@ -346,8 +346,9 @@
       other: {aca_tax_family_size: 2, aca_magi: 40000, aca_magi_fraction: 1.89, aca_ptc: 10772}
 
 - name: Linked family beside an unrelated family with entered Medicaid MAGI
-  # Rebuild 18,000 for the linked return only. Next door keep the entered
-  # 18,000 rather than rebuilding 45,000, so the family stays below 100%.
+  # Both returns keep the entered total and not the wages, because the linked
+  # child has no income. 9,600 - 45,000 x .0956 = 5,298. Next door the
+  # entered 18,000 leaves the family of two below 100%.
   period: 2026
   absolute_error_margin: 0.005
   input:
@@ -366,7 +367,7 @@
       unrelated: {members: [neighbor, neighbor_child], state_code: TX}
   output:
     tax_units:
-      listed: *single
+      listed: {aca_tax_family_size: 1, aca_magi: 45000, aca_magi_fraction: 2.87, aca_ptc: 5298}
       separate: *two
 
 - name: Child-only benchmark loses more of the child's premium at 210 percent
@@ -384,3 +385,111 @@
   output:
     tax_units:
       listed: {aca_tax_family_size: 1, aca_magi: 33000, aca_magi_fraction: 2.10, aca_ptc: 1299.90}
+
+# An entered medicaid_magi stands for the listing return. It loses only
+# what the linked child added to it.
+- name: Entered Medicaid MAGI without wages in 2025
+  # 21,500 / 15,060 -> 142%, expected contribution 0. Full 9,600.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *tx
+    people: &total_only {<<: *family, mother: &no_wages {<<: *mother, employment_income: 0}}
+    tax_units: {<<: *returns, listed: {<<: *listed, medicaid_magi: 21500}}
+  output:
+    tax_units:
+      listed: {aca_tax_family_size: 1, aca_magi: 21500, aca_magi_fraction: 1.42, aca_ptc: 9600}
+
+- name: Entered Medicaid MAGI without wages in 2026
+  # 36,000 / 15,650 -> 230%. 9,600 - 36,000 x .077 = 6,828.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *tx
+    people: *total_only
+    tax_units: {<<: *returns, listed: &entered_total {<<: *listed, medicaid_magi: 36000}}
+  output:
+    tax_units:
+      listed: &from_36000 {aca_tax_family_size: 1, aca_magi: 36000, aca_magi_fraction: 2.30, aca_ptc: 6828}
+
+- name: Entered Medicaid MAGI includes a linked teen's wages
+  # The teen must file on 20,000 > 16,100. 56,000 - 20,000 = 36,000.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *tx
+    people: {<<: *total_only, child: {<<: *teen, employment_income: 20000}}
+    tax_units: {<<: *returns, listed: {<<: *listed, medicaid_magi: 56000}}
+  output:
+    tax_units:
+      listed: *from_36000
+
+- name: Entered total beside a linked family with wages only
+  # Both mothers have 36,000, one as a total and one as wages.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &pair
+    people:
+      mother: *no_wages
+      child: *linked
+      father: *father
+      neighbor: &earner {<<: *mother, employment_income: 36000}
+      neighbor_child: &neighbor_linked {<<: *linked, medicaid_claiming_tax_unit_id: 4}
+      neighbor_father: *father
+    tax_units:
+      listed: *entered_total
+      other: *other
+      neighbor_listed: &neighbor_listed {<<: *listed, members: [neighbor, neighbor_child], tax_unit_id: 3}
+      neighbor_other: &neighbor_other {<<: *other, members: [neighbor_father], tax_unit_id: 4}
+    households:
+      home: {members: [mother, child], state_code: TX}
+      away: {members: [father], state_code: TX}
+      neighbor_home: {members: [neighbor, neighbor_child], state_code: TX}
+      neighbor_away: {members: [neighbor_father], state_code: TX}
+  output: &pair_result
+    tax_units:
+      listed: *from_36000
+      neighbor_listed: *from_36000
+
+- name: Linked family with wages only before the entered total
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *pair
+    people:
+      neighbor: *earner
+      neighbor_child: *neighbor_linked
+      neighbor_father: *father
+      mother: *no_wages
+      child: *linked
+      father: *father
+    tax_units:
+      neighbor_listed: *neighbor_listed
+      neighbor_other: *neighbor_other
+      listed: *entered_total
+      other: *other
+    households:
+      neighbor_home: {members: [neighbor, neighbor_child], state_code: TX}
+      neighbor_away: {members: [neighbor_father], state_code: TX}
+      home: {members: [mother, child], state_code: TX}
+      away: {members: [father], state_code: TX}
+  output: *pair_result
+
+- name: Linked child stays on the listing return for 2014
+  # The filing test has no amounts before 2015, so the income of a linked
+  # child could not be taken off. Size and income stay as listed.
+  # The filing status is entered, because the model can't work it out for 2014.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people: *total_only
+    tax_units:
+      listed: {<<: *listed, filing_status: SINGLE, medicaid_magi: 21500}
+      other: {<<: *other, filing_status: SINGLE, medicaid_magi: 40000}
+    households:
+      home: {members: [mother, child], state_code: TX}
+      away: {members: [father], state_code: TX}
+  output:
+    is_aca_dependent_claimed_elsewhere: [false, false, false]
+    tax_units:
+      listed: {aca_tax_family_size: 2, aca_magi: 21500}

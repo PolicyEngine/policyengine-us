@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
     household_energy_relief,
-    magi_household_income,
     signed_magi_household_income,
 )
 
@@ -26,8 +25,8 @@ class aca_magi(Variable):
         "zero. Then add the Alaska energy relief that medicaid_magi leaves "
         "out, for the filers and for each dependent in the tax family who "
         "must file. A supplied medicaid_magi should leave that relief out too. "
-        "It doesn't carry over where a dependent falls outside the tax family, "
-        "so supply aca_magi itself there. On a complete joint return an adult "
+        "Where a dependent falls outside the tax family, it loses only the "
+        "income entered for that dependent. On a complete joint return an adult "
         "nonfiler explicitly entered as a nondependent contributes neither "
         "Alaska payment. A blank answer cannot establish that exclusion. "
         "This adjustment does not remove other income or unpack supplied totals. "
@@ -49,11 +48,12 @@ class aca_magi(Variable):
         needs_exclusion = tax_unit.any(dependent & ~family)
         income = tax_unit("medicaid_magi", period)
         if needs_exclusion.any():
-            income = where(
-                needs_exclusion,
-                magi_household_income(tax_unit, period, parameters, family),
-                income,
-            )
+            own = signed_magi_household_income(tax_unit, period, parameters, family)
+            # A supplied total loses only what the excluded dependents added.
+            listed = signed_magi_household_income(tax_unit, period, parameters)
+            supplied = tax_unit("aca_base_income_entered", period)
+            own = where(supplied, income - (listed - own), own)
+            income = where(needs_exclusion, max_(0, own), income)
 
         # IRC 36B(d)(2) and 26 CFR 1.36B-1(d), (e). An inferred false
         # alone cannot distinguish an outsider from a family member.
