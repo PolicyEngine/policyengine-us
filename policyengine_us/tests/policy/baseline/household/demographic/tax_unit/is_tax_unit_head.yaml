@@ -253,3 +253,94 @@
     # leaves the unit without a spouse.
     is_tax_unit_head: [true, false, false]
     is_tax_unit_spouse: [false, false, false]
+
+- name: A 17-year-old filing alone has the same taxable wages as an 18-year-old.
+  period: 2025
+  input:
+    people:
+      minor: {age: 17, employment_income_before_lsr: 16_000}
+      adult: {age: 18, employment_income_before_lsr: 16_000}
+    tax_units:
+      first: {members: [minor]}
+      second: {members: [adult]}
+    households:
+      first: {members: [minor], state_code: TX}
+      second: {members: [adult], state_code: TX}
+  output:
+    is_tax_unit_head: [true, true]
+    adjusted_gross_income: [16_000, 16_000]
+    # Issue #12680: ($16,000 - $15,750) * 10% = $25 each.
+    income_tax: [25, 25]
+    # Both are under 25 without a qualifying child (26 USC 32(c)(1)(A)(ii)).
+    eitc: [0, 0]
+
+- name: A 17-year-old parent can claim the EITC for a qualifying child.
+  period: 2025
+  input:
+    people:
+      parent: {age: 17, employment_income_before_lsr: 16_000}
+      baby: {age: 1}
+    households:
+      home: {members: [parent, baby], state_code: TX}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    adjusted_gross_income: 16_000
+    # 26 USC 32(c)(1)(A)(i): no childless age test. At $16,000 the
+    # one-child credit reaches its $4,328 maximum (#12680).
+    eitc: 4_328
+    # No taxable income. $0 - $4,328 EITC - $1,700 refundable CTC.
+    income_tax: -6_028
+
+- name: The older sibling heads a minor-only unit but remains a dependent with an adult.
+  period: 2025
+  input:
+    people:
+      younger: {age: 15}
+      older: {age: 17}
+      teen: {age: 17}
+      adult: {age: 19}
+    tax_units:
+      siblings: {members: [younger, older]}
+      mixed: {members: [teen, adult]}
+    households:
+      first: {members: [younger, older]}
+      second: {members: [teen, adult]}
+  output:
+    is_tax_unit_head: [false, true, false, true]
+    is_tax_unit_spouse: [false, false, false, false]
+    is_tax_unit_dependent: [true, false, true, false]
+
+- name: Skip declared dependents and leave a unit of declared minor dependents without a head.
+  period: 2025
+  input:
+    people:
+      older: {age: 17, is_tax_unit_dependent: true}
+      younger: {age: 15, is_tax_unit_dependent: false}
+      only: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      siblings: {members: [older, younger]}
+      dependent: {members: [only]}
+  output:
+    is_tax_unit_head: [false, true, false]
+    is_tax_unit_spouse: [false, false, false]
+
+- name: Supplied roles can give the younger minor the head role.
+  period: 2025
+  input:
+    people:
+      older: {age: 17, tax_unit_role_input: DEPENDENT}
+      younger: {age: 15, tax_unit_role_input: HEAD}
+  output:
+    is_tax_unit_head: [false, true]
+    is_tax_unit_spouse: [false, false]
+
+- name: A direct head input overrides the age order without creating a spouse.
+  period: 2025
+  input:
+    people:
+      older: {age: 17}
+      younger: {age: 15, is_tax_unit_head: true}
+  output:
+    is_tax_unit_head: [false, true]
+    is_tax_unit_spouse: [false, false]
