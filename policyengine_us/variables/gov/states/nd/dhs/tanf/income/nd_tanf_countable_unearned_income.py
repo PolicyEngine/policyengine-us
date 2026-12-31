@@ -37,6 +37,7 @@ def unearned_by_person(person, period):
         person.simulation, "nd_tanf_child_support_received", period
     )
     if mixed is not None and not entered:
+        own_support = counted_support
         # Move partly excluded support only if all receipts belong to children
         # whose income counts in this grant.
         counted_support = allocate_support(
@@ -47,6 +48,12 @@ def unearned_by_person(person, period):
             mixed,
             ~outside & ~failed,
         )
+        # An exclusion can stand on the child. What the child's own support
+        # doesn't use up covers the support that moves to the child.
+        excluded = person("nd_tanf_excluded_child_support", period)
+        unused = max_(excluded - max_(support, 0), 0)
+        moved = max_(counted_support - own_support, 0)
+        counted_support = counted_support - min_(unused, moved)
     own_income = where(outside, 0, gross - support + counted_support)
     income = own_income + person("nd_tanf_stepparent_income", period)
     return where(failed, 0, income)

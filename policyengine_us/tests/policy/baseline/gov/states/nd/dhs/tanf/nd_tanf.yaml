@@ -1949,3 +1949,124 @@
   output:
     # The second family gets $739. 3 x ($366 + $739) + 9 x ($126 + $739).
     nd_tanf: 11_100
+
+# A parent on SSI holds $360 a month for the child of 8. An agency paid it out, so
+# it doesn't count for the grant of $366, whoever the exclusion is entered for.
+- name: North Dakota leaves out held support when the exclusion is entered for the child
+  period: 2026
+  input: &nd_held
+    people:
+      parent: &nd_holder {age: 67, child_support_received: 4_320}
+      child: &nd_held_child {age: 8, child_support_for_beneficiary: 4_320, nd_tanf_excluded_child_support: *nd_monthly_360}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    nd_tanf: 4_392  # 12 x $366
+
+- name: North Dakota leaves out held support when the exclusion is entered for the parent
+  period: 2026
+  input:
+    <<: *nd_held
+    people:
+      parent: {<<: *nd_holder, nd_tanf_excluded_child_support: *nd_monthly_360}
+      child: {age: 8, child_support_for_beneficiary: 4_320}
+  output:
+    nd_tanf: 4_392  # 12 x $366
+
+- name: North Dakota counts the half of held support that the child's exclusion doesn't cover
+  period: 2026
+  input:
+    <<: *nd_held
+    people:
+      parent: *nd_holder
+      child: {<<: *nd_held_child, nd_tanf_excluded_child_support: *nd_monthly_180}
+  output:
+    nd_tanf: 2_772  # 3 x $366 + 9 x ($366 - $180)
+
+# The state pays no grant under $10.
+- name: North Dakota pays $10 when $356 of held support is left
+  period: 2026
+  input:
+    <<: *nd_held
+    people:
+      parent: *nd_holder
+      child:
+        <<: *nd_held_child
+        nd_tanf_excluded_child_support: {2026-01: 4, 2026-02: 4, 2026-03: 4, 2026-04: 4, 2026-05: 4, 2026-06: 4, 2026-07: 4, 2026-08: 4, 2026-09: 4, 2026-10: 4, 2026-11: 4, 2026-12: 4}
+  output:
+    nd_tanf: 1_188  # 3 x $366 + 9 x ($366 - $356)
+
+- name: North Dakota pays nothing from April when $357 of held support is left
+  period: 2026
+  input:
+    <<: *nd_held
+    people:
+      parent: *nd_holder
+      child:
+        <<: *nd_held_child
+        nd_tanf_excluded_child_support: {2026-01: 3, 2026-02: 3, 2026-03: 3, 2026-04: 3, 2026-05: 3, 2026-06: 3, 2026-07: 3, 2026-08: 3, 2026-09: 3, 2026-10: 3, 2026-11: 3, 2026-12: 3}
+  output:
+    nd_tanf: 1_098  # 3 x $366. $366 - $357 = $9 is under $10.
+
+- name: North Dakota leaves out held support beside a second family in the home
+  period: 2026
+  input:
+    people:
+      parent: {<<: *nd_holder, person_id: 1}
+      child: {<<: *nd_held_child, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      other_parent: {age: 36, person_id: 3}
+      other_child: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      home: {members: [parent, child, other_parent, other_child]}
+    households:
+      home: {members: [parent, child, other_parent, other_child], state_code: ND}
+  output:
+    nd_tanf: 13_260  # 12 x ($366 + $739)
+
+- name: North Dakota keeps an exclusion with its own home, before and after another one
+  period: 2026
+  input:
+    people:
+      parent1: *nd_holder
+      child1: &nd_no_exclusion {age: 8, child_support_for_beneficiary: 4_320}
+      parent2: *nd_holder
+      child2: *nd_held_child
+      parent3: *nd_holder
+      child3: *nd_no_exclusion
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      parent2: {members: [parent2]}
+      child2: {members: [child2]}
+      parent3: {members: [parent3]}
+      child3: {members: [child3]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    households:
+      home1: {members: [parent1, child1], state_code: ND}
+      home2: {members: [parent2, child2], state_code: ND}
+      home3: {members: [parent3, child3], state_code: ND}
+  output:
+    # Without an exclusion 3 x $366: from April $366 - $360 = $6 is under $10.
+    nd_tanf: [1_098, 4_392, 1_098]
