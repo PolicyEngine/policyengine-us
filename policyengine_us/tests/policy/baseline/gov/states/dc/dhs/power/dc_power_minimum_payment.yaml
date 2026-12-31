@@ -89,10 +89,10 @@
   input:
     <<: *single
     people:
-      parent1: {<<: *parent, interest_income: 6_612}
+      parent1: {<<: *parent, interest_income: 6_948}
       child1: *child
   output:
-    dc_power: 183.0000 # $560 - $551 = $9 withheld for 9 months, then 3 x ($612 - $551).
+    dc_power: 99.0000 # $588 - $579 = $9 withheld for 9 months, then 3 x ($612 - $579).
 
 - name: A withheld POWER grant leaves the next family's full grant intact
   period: 2026
