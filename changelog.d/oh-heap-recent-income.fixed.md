@@ -1,0 +1,1 @@
+Ohio HEAP now drops the cents of the last-30-days income entry before annualizing it. Households whose 30-day entry is just above the printed limit but whose whole-dollar amount is at or below it remain eligible; for example, one person with $2,295.99 still receives $184 and $2,296.00 does not, and eight people are eligible through $8,017.99 but not at $8,018.00.

@@ -75,9 +75,12 @@ class oh_liheap_countable_income(Variable):
         # The 2026-2027 Guidelines (page 8) print 30-day limits that are the
         # annual limits x 30 / 365: $97,546 a year and $8,017.48 in 30 days.
         # Page 8 also says that "whole dollar amounts are to be used without
-        # rounding", so round to cents, then drop them. That keeps a household at a printed
-        # 30-day limit eligible.
+        # rounding". Drop the cents of the 30-day entry before annualising,
+        # then drop the cents of the annualized amount. That keeps a household
+        # at a printed 30-day limit eligible without rounding up over it.
         annualized = np.floor(
-            np.round(recent.astype(np.float64) * DAYS_IN_YEAR / p.recent_income_days, 2)
+            np.floor(recent.astype(np.float64))
+            * DAYS_IN_YEAR
+            / p.recent_income_days
         )
         return where(recent >= 0, min_(annual, annualized), annual)

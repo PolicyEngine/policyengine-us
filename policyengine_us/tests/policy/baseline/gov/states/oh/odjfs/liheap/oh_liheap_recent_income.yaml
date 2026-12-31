@@ -27,22 +27,23 @@
     oh_liheap: [197, 197, 184, 197]
 
 # The 2026-2027 Guidelines, page 7, print $27,930 for 12 months and $2,295.62 for 30 days.
-# 2,295.62 x 365 / 30 = 27,930.04. Eight cents more make 27,931.02.
-- name: Case 3, the printed 30-day limit is eligible and a dollar a year more is not.
+# Page 8 says whole dollar amounts are used without rounding: drop the cents of the
+# 30-day entry first (2,295.xx -> 2,295), so every cents value below 2,296 stays eligible.
+- name: Case 3, the printed 30-day limit is eligible and the next whole dollar is not.
   period: 2027
   input:
-    state_code: [OH, OH, OH]
-    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
-    age: [35, 35, 35]
-    employment_income: [40_000, 40_000, 40_000]
-    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
-    heating_expense: [1_200, 1_200, 1_200]
-    oh_liheap_recent_income: [2_295.61, 2_295.62, 2_295.70]
+    state_code: [OH, OH, OH, OH, OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
+    age: [35, 35, 35, 35, 35, 35]
+    employment_income: [40_000, 40_000, 40_000, 40_000, 40_000, 40_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [1_200, 1_200, 1_200, 1_200, 1_200, 1_200]
+    oh_liheap_recent_income: [2_295.61, 2_295.62, 2_295.69, 2_295.70, 2_295.99, 2_296.00]
   output:
-    oh_liheap_income_limit: [27_930, 27_930, 27_930]
-    oh_liheap_countable_income: [27_929, 27_930, 27_931]
-    oh_liheap_eligible: [true, true, false]
-    oh_liheap: [184, 184, 0]
+    oh_liheap_income_limit: [27_930, 27_930, 27_930, 27_930, 27_930, 27_930]
+    oh_liheap_countable_income: [27_922, 27_922, 27_922, 27_922, 27_922, 27_934]
+    oh_liheap_eligible: [true, true, true, true, true, false]
+    oh_liheap: [184, 184, 184, 184, 184, 0]
 
 - name: Case 4, a reported zero affects only the household reporting it.
   period: 2026
@@ -99,3 +100,93 @@
         county: {2026: FRANKLIN_COUNTY_OH, 2027: FRANKLIN_COUNTY_OH}
   output:
     oh_liheap: {2026: 197, 2027: 185}
+
+# The 2026-2027 Guidelines, page 8, print $97,546 for 12 months and $8,017.48 for 30
+# days for eight people. Dropping the cents first keeps 8,017.57 through 8,017.99
+# eligible; 8,018.00 crosses the limit.
+- name: Case 6, eight people just below the whole-dollar 30-day limit are eligible.
+  period: 2027
+  input:
+    people:
+      person1: {age: 35, employment_income: 100_000}
+      person2: {age: 30}
+      person3: {age: 30}
+      person4: {age: 30}
+      person5: {age: 30}
+      person6: {age: 30}
+      person7: {age: 30}
+      person8: {age: 30}
+    spm_units:
+      unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+        oh_liheap_recent_income: 8_017.57
+    households:
+      home:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap_income_limit: 97_546
+    oh_liheap_countable_income: 97_540
+    oh_liheap_eligible: true
+    oh_liheap: 196
+
+- name: Case 7, eight people at the top of the cents window stay eligible.
+  period: 2027
+  input:
+    people:
+      person1: {age: 35, employment_income: 100_000}
+      person2: {age: 30}
+      person3: {age: 30}
+      person4: {age: 30}
+      person5: {age: 30}
+      person6: {age: 30}
+      person7: {age: 30}
+      person8: {age: 30}
+    spm_units:
+      unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+        oh_liheap_recent_income: 8_017.99
+    households:
+      home:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap_income_limit: 97_546
+    oh_liheap_countable_income: 97_540
+    oh_liheap_eligible: true
+    oh_liheap: 196
+
+- name: Case 8, eight people at the next whole dollar are not eligible.
+  period: 2027
+  input:
+    people:
+      person1: {age: 35, employment_income: 100_000}
+      person2: {age: 30}
+      person3: {age: 30}
+      person4: {age: 30}
+      person5: {age: 30}
+      person6: {age: 30}
+      person7: {age: 30}
+      person8: {age: 30}
+    spm_units:
+      unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+        oh_liheap_recent_income: 8_018.00
+    households:
+      home:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap_income_limit: 97_546
+    oh_liheap_countable_income: 97_552
+    oh_liheap_eligible: false
+    oh_liheap: 0
