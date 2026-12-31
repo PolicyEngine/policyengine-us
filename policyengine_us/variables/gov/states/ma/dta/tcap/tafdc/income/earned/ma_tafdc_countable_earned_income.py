@@ -12,11 +12,10 @@ class ma_tafdc_countable_earned_income(Variable):
 
     def formula(person, period, parameters):
         # This variable is used for the TAFDC benefit amount calculation.
-        # Earnings are fully disregarded for up to six months. PolicyEngine does
-        # not track which months those are, so each month counts the share of
-        # the year outside them: over a year this equals six fully disregarded
-        # months and six partially disregarded ones, and each month uses that
-        # month's earnings and deductions.
+        # Spreading the disregard evenly over the year gives the same annual
+        # result as six full and six partial months only when earnings and
+        # deductions are constant. An entry for ma_tafdc_full_disregard_months
+        # replaces the default six months, up to the statutory limit.
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.earned_income_disregard
         total_earned_income = person("ma_tcap_gross_earned_income", period)
         full_disregard_eligible = person(

@@ -9,7 +9,8 @@ class ma_tafdc_full_disregard_months(Variable):
     documentation = (
         "Enter the months of full disregard applicable to this member in the "
         "year, including zero for an exhausted disregard. Leave blank to "
-        "use the standard duration subject to the household income test."
+        "use the standard duration subject to the household income test. "
+        "The model spreads the months evenly over the year."
     )
     default_value = -1
     reference = "https://www.mass.gov/doc/106-cmr-704-transitional-cash-assistance-program-financial-eligibility/download"  # 704.281(A)
