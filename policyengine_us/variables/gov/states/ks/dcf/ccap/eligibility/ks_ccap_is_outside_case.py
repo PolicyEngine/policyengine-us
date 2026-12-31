@@ -37,9 +37,11 @@ class ks_ccap_is_outside_case(Variable):
         units = unit.reference_entity.members_entity_id
         first, second = co_resident_parent_indices(person, year)
         named = np.zeros(person.count, dtype=bool)
-        unlinked = child.copy()
+        # Only a child in this case can identify a parent by ID or tax return.
+        case_child = child & ~outside
+        unlinked = case_child.copy()
         for parent in (first, second):
-            here = child & (parent >= 0) & (units[parent] == units)
+            here = case_child & (parent >= 0) & (units[parent] == units)
             named[parent[here]] = True
             unlinked &= ~here
 
