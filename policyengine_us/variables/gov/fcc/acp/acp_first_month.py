@@ -18,7 +18,9 @@ class acp_first_month(Variable):
     documentation = (
         "January is 1. Income, a yearly benefit, independent school meal "
         "approval or entered eligibility qualifies the household from January. "
-        "Enter 1 if already enrolled in January before the reported benefit began."
+        "Enter 1 if already enrolled in January before the reported benefit began. "
+        "If one household in a run enters it, enter it for every household, "
+        "because a blank then counts as January."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/47/54.1806",
@@ -49,6 +51,7 @@ class acp_first_month(Variable):
             first = min_(first, first_month_of_meals(spm_unit, period, parameters))
         all_year = (
             (spm_unit("fcc_fpg_ratio", period) <= fcc.acp.fpg_limit)
+            | spm_unit("is_lifeline_income_eligible", period)
             | spm_unit("enrolled_in_ebb", period)
             | entered(spm_unit, "lifeline", period)
             | entered(spm_unit, "is_lifeline_eligible", period)

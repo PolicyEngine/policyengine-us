@@ -1,12 +1,13 @@
 # 47 CFR 54.1606(b) and 54.1806(b) require confirmation before service.
 # Count the first qualifying month in full. $720 / 12 - $9.25 = $50.75,
-# enough for either standard cap. The Tribal household pays $100 before Lifeline.
+# enough for either standard cap. The Tribal household pays $110 before Lifeline,
+# so at least $110 - $34.25 = $75.75 is left, with or without the Tribal supplement.
 - name: EBB for November SNAP, Tribal November SNAP, May SNAP, January SNAP, early exit and no SNAP
   period: 2021
   input: &adults
     age: [39, 39, 39, 39, 39, 39]
     employment_income: [48000, 48000, 48000, 48000, 48000, 48000]
-    broadband_cost: [720, 1200, 720, 720, 720, 720]
+    broadband_cost: [720, 1320, 720, 720, 720, 720]
     state_code: [OH, OH, OH, OH, OH, OH]
     is_on_tribal_land: [false, true, false, false, false, false]
     receives_snap:
