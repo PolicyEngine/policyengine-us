@@ -1,1 +1,1 @@
-Hawaii’s supplement for residents of care homes and medical facilities now starts with SSI in the month after a person turns 65. For someone who turns 65 on February 15, 2026, the annual community care supplement is $8,290 instead of $9,119.
+Hawaii’s supplement for residents of care homes and medical facilities now starts with SSI in the month after a person turns 65. Someone who claims by age, has no other income and turns 65 on February 15, 2026 gets $8,290 for the year in community care.
