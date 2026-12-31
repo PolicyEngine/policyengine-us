@@ -42,7 +42,8 @@ def outside_every_unit(person, period, parameters):
         | person("is_in_secondary_school", year)
         | (person("dc_pap_full_time_secondary_student", period) == 1)
     )
-    left_school = child & (person("age", year) >= p.school_attendance) & ~attends
+    age = person("age_in_month", period)
+    left_school = child & (age >= p.school_attendance) & ~attends
     return dc_tanf_receives_ssi(person, period) | left_school
 
 
@@ -94,7 +95,8 @@ class dc_tanf_countable_disability_benefits(Variable):
         "if the home may hold two assistance units. The ids of both natural or "
         "adoptive parents of every child show who the parents are. Without them, "
         "own_children_in_household shows a parent if it covers everybody in the "
-        "household who is at least 15 years younger. With neither, an adult who claims the "
+        "household who is at least 15 years younger, apart from unrelated "
+        "dependents. With neither, an adult who claims the "
         "children is taken for a parent. Only an id shows a parent who is less than "
         "15 years older than one of the children. "
         "General Assistance for Children counts the child's own benefits if no "
@@ -141,7 +143,8 @@ class dc_tanf_countable_disability_benefits(Variable):
 
         # own_children_in_household also counts grown children, and children in another
         # SPM unit of the household. So a count shows a parent only if it covers
-        # everybody in the household who is young enough.
+        # everybody in the household who is young enough, apart from unrelated
+        # dependents.
         younger = np.zeros(person.count)
         unrelated = dc_tanf_unrelated_dependent(person, period)
         for member in household_member_indices(person):
@@ -224,4 +227,6 @@ class dc_tanf_countable_disability_benefits(Variable):
             (home.sum(unrelated_child) == 1)
             | ids_show_one_unit(person, period, unrelated_child, outside)
         )
-        return benefits * ((in_tanf_unit | in_gac_unit) & ~outside)
+        # An unrelated dependent isn't in the TANF unit, pregnant or not.
+        counts = where(unrelated, in_gac_unit, in_tanf_unit) & ~outside
+        return benefits * counts
