@@ -360,3 +360,46 @@
       july: *july
   output:
     wy_ssp: [0, 220]
+
+# Core also takes the first day of a month.
+- name: A prize entered for July 1 ends only July's supplement.
+  period: 2026
+  input:
+    people:
+      winner: {age: 71, gambling_winnings: 36, wy_ssp_monthly_gambling_winnings: {"2026-07-01": 36}}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $20 * 11 months = $220. July has $36 of other income and pays $0.
+    wy_ssp: {2026-01: 20, 2026-06: 20, 2026-07: 0, 2026-08: 20, 2026: 220}
+
+- name: Dates keep each person's own month beside a whole-year entry.
+  period: 2026
+  input:
+    people:
+      date: {age: 71, gambling_winnings: 36, wy_ssp_monthly_gambling_winnings: {"2026-07-01": 36}}
+      unit: {age: 71, gambling_winnings: 36, wy_ssp_monthly_gambling_winnings: {"day:2026-07-01": 36}}
+      noTotal: {age: 71, wy_ssp_monthly_gambling_winnings: {"2026-07-01": 36}}
+      fee: {age: 71, gambling_winnings: 36, wy_ssp_monthly_gambling_winnings: {"2026-07-01": 36}, wy_ssp_gambling_winnings_deductions: {2026-07: 36}}
+      yearly: {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {2026: 12}}
+    households:
+      first: {members: [date], state_code: WY}
+      second: {members: [unit], state_code: WY}
+      third: {members: [noTotal], state_code: WY}
+      fourth: {members: [fee], state_code: WY}
+      fifth: {members: [yearly], state_code: WY}
+  output:
+    # $20 * 11 months = $220. The fee leaves $36 - $36 = $0 in July, so all
+    # twelve months pay $240. The last person has $1 in every month.
+    wy_ssp: [220, 220, 220, 240, 0]
+
+- name: A zero entered for March 1 pays March.
+  period: 2026
+  input:
+    people:
+      winner: {age: 71, gambling_winnings: 18, wy_ssp_monthly_gambling_winnings: {"2026-03-01": 0}}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $18 / 12 = $1.50 of other income in each of the other months.
+    wy_ssp: {2026-02: 0, 2026-03: 20, 2026-04: 0, 2026: 20}
