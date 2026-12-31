@@ -126,19 +126,19 @@
   # Ordinary income of $7,000/month exceeds the limit, zero months.
   output: {nv_ccdp: 0.0000}
 
-- name: The minor parent's earnings equal the two-person limit.
+- name: A minor parent out of school has earnings equal to the two-person limit.
   period: 2026-01
   input:
     <<: *teen_home
-    people: {<<: *family, teen: {<<: *student, employment_income: 28_068}}
+    people: {<<: *family, teen: {<<: *idle_teen, employment_income: 28_068}}
   # $28,068 / 12 = $2,339 qualifies, $600 less zero fee.
   output: {nv_ccdp: 600.0000}
 
-- name: The minor parent's earnings exceed the two-person limit.
+- name: A minor parent out of school has earnings above the two-person limit.
   period: 2026-01
   input:
     <<: *teen_home
-    people: {<<: *family, teen: {<<: *student, employment_income: 28_080}}
+    people: {<<: *family, teen: {<<: *idle_teen, employment_income: 28_080}}
   # $28,080 / 12 = $2,340 exceeds $2,339, no payment.
   output: {nv_ccdp: 0.0000}
 
@@ -217,3 +217,164 @@
     households: {d: *hd, c: *hc, b: *hb, a: *house}
   # Inactivity, 12 x $600, ordinary income over limit, 12 x $600.
   output: {nv_ccdp: [0.0000, 7200.0000, 0.0000, 7200.0000]}
+
+- name: A pupil's wages above the two-person limit do not count.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, adult: *low, teen: &earning_pupil {<<: *student, employment_income: 37_200}}
+  # MS 306.48 exempts the pupil's $3,100/month, so the group has $0. 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: A pupil's survivor benefits count and the wages do not.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, adult: *low, teen: {<<: *student, employment_income: 12_000, social_security_survivors: 18_000}}
+  # Only $18,000 / 12 = $1,500 counts against $2,339. 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: A pupil's survivor benefits equal the two-person limit.
+  period: 2026-01
+  input:
+    <<: *teen_home
+    people: {<<: *family, teen: {<<: *student, employment_income: 12_000, social_security_survivors: 28_068}}
+  # $28,068 / 12 = $2,339 qualifies. The wages stay out, $600.
+  output: {nv_ccdp: 600.0000}
+
+- name: A pupil's survivor benefits exceed the two-person limit.
+  period: 2026-01
+  input:
+    <<: *teen_home
+    people: {<<: *family, teen: {<<: *student, employment_income: 12_000, social_security_survivors: 28_080}}
+  # $28,080 / 12 = $2,340 exceeds $2,339, no payment.
+  output: {nv_ccdp: 0.0000}
+
+- name: An inactive claimant of the toddler does not stop aid for the foster parent's own child.
+  period: 2026
+  input: &split_own
+    people: &split_own_people
+      <<: *split_people
+      teen: {<<: *student, employment_income: 5_000}
+      own: &own_child {<<: *baby, person_id: 5, age: 4, parent_1_id: 1}
+    tax_units: {t: {members: [claimant, teen, toddler]}, u: {members: [adult, own]}}
+    spm_units: {s: &split_five {members: [adult, claimant, teen, toddler, own]}}
+    households: {h: {<<: *house, members: [adult, claimant, teen, toddler, own]}}
+  # The license holder works, so both $600 bills are paid. 12 x $1,200.
+  output: {nv_ccdp: 14400.0000}
+
+- name: Only the foster parent's own child has a bill beside an inactive claimant.
+  period: 2026
+  input:
+    <<: *split_own
+    people: {<<: *split_own_people, toddler: {<<: *baby, pre_subsidy_childcare_expenses: 0}}
+  # The own child's parent works, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: Without a recorded license the own child still qualifies.
+  period: 2026
+  input:
+    <<: *split_own
+    people: {<<: *split_own_people, adult: {<<: *low, is_licensed_foster_parent: false}}
+  # The toddler's claimant has no activity. The own child's parent works, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: The foster parent's own child needs that parent's activity.
+  period: 2026
+  input:
+    <<: *split_own
+    people: {<<: *split_own_people, adult: *idle, claimant: {<<: *claimant, employment_income: 18_000}}
+  # Neither the license holder nor the own child's parent works, zero months.
+  output: {nv_ccdp: 0.0000}
+
+- name: The second minor parent at home has no activity.
+  period: 2026
+  input: &two_parents
+    <<: *split
+    people: &both_people
+      <<: *family
+      adult: *low
+      toddler: {<<: *baby, parent_2_id: 5}
+      partner: &partner {person_id: 5, age: 17, is_in_k12_school: false, is_tax_unit_dependent: true}
+    tax_units: {t: &with_partner {members: [adult, teen, toddler, partner]}}
+    spm_units: {s: *with_partner}
+    households: {h: {<<: *house, members: [adult, teen, toddler, partner]}}
+  # MS 219 and 450.1 ask each minor parent, zero eligible months.
+  output: {nv_ccdp: 0.0000}
+
+- name: The order of the parent IDs does not matter.
+  period: 2026
+  input:
+    <<: *two_parents
+    people: {<<: *both_people, toddler: {<<: *baby, parent_1_id: 5, parent_2_id: 2}}
+  # The same home with the parents named the other way round, zero months.
+  output: {nv_ccdp: 0.0000}
+
+- name: Both minor parents attend school.
+  period: 2026
+  input:
+    <<: *two_parents
+    people: {<<: *both_people, partner: {<<: *partner, is_in_k12_school: true}}
+  # The license holder works and both parents study, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: A neighbor's parent entry leaves the pupil a parent.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      adult: *low
+      parent: &neighbor {person_id: 1, age: 35, employment_income: 18_000, is_parent: true}
+      child: &neighbor_child {<<: *baby, parent_1_id: 1}
+    tax_units: &neighbors {a: *three, b: *b}
+    spm_units: *neighbors
+    households: {a: *house, b: *hb}
+  # Alone each home gets 12 x $600, and so it does here.
+  output: {nv_ccdp: [7200.0000, 7200.0000]}
+
+- name: The neighbor who enters a parent comes first.
+  period: 2026
+  input:
+    people:
+      parent: *neighbor
+      child: *neighbor_child
+      adult: *low
+      teen: *student
+      toddler: *baby
+    tax_units: &neighbors_reversed {b: *b, a: *three}
+    spm_units: *neighbors_reversed
+    households: {b: *hb, a: *house}
+  # The same two homes in the other order, 12 x $600 each.
+  output: {nv_ccdp: [7200.0000, 7200.0000]}
+
+- name: A pupil's exempt wages do not reach a neighbor out of school.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      adult: *low
+      teen: *earning_pupil
+      third: *worker
+      student3: {<<: *idle_teen, employment_income: 37_200}
+      baby3: *baby
+    tax_units: &wages {a: *three, d: *d}
+    spm_units: *wages
+    households: {a: *house, d: *hd}
+  # The pupil's $3,100/month is exempt, 12 x $600. The other teenager's counts.
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: The neighbor out of school comes first.
+  period: 2026
+  input:
+    people:
+      third: *worker
+      student3: {<<: *idle_teen, employment_income: 37_200}
+      baby3: *baby
+      adult: *low
+      teen: *earning_pupil
+      toddler: *baby
+    tax_units: &wages_reversed {d: *d, a: *three}
+    spm_units: *wages_reversed
+    households: {d: *hd, a: *house}
+  # The same two homes in the other order.
+  output: {nv_ccdp: [0.0000, 7200.0000]}
