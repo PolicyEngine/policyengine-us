@@ -1671,3 +1671,258 @@
     # Median Income row binds from size 10 ($11,141.38 for 10). The model's limit
     # for 10 is $11,141.36, two cents below the chart's.
     mo_ccs_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: January award retains Level 3 through December and returns to the chart at January renewal.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30, 2027: 31}
+        employment_income: {2026: 48_000, 2027: 48_000}
+        weekly_hours_worked: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+      child:
+        age: {2026: 1, 2027: 2}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_maximum_daily_benefit: {2026-07: 90, 2026-08: 90, 2026-09: 90, 2026-10: 90, 2026-11: 90, 2026-12: 90}
+    tax_units:
+      family:
+        members: [parent, child]
+    spm_units:
+      family:
+        members: [parent, child]
+        mo_ccs_enrolled: {2026-01: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true, 2027-01: true}
+        mo_ccs_renewal_month: {2026: 202701, 2027-01: 202701}
+        mo_ccs_copay: {2026-07: 80, 2026-08: 80, 2026-09: 80, 2026-10: 80, 2026-11: 80, 2026-12: 80}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21_600}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: MO, 2027: MO}
+  output:
+    # $21,150 x 242% / 12 = $4,265.25, printed $4,265. At 215% the
+    # $3,789.375 top prints as $3,789. The $4,000 award continues until renewal.
+    mo_ccs_income_eligible: {2026-12: true, 2027-01: false}
+    # Six months x (min($21,600 / 12, 20 x $90) - $80) x 50% = $5,160.
+    mo_ccs: {2026-07: 860, 2026-08: 860, 2026-09: 860, 2026-10: 860, 2026-11: 860, 2026-12: 860}
+
+- name: Only an enrolled family with a valid award spanning July keeps the payment.
+  period: 2026-07
+  input:
+    people:
+      active_parent: {age: {2026: 30}, employment_income: {2026: 48_000}, weekly_hours_worked: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      active_child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_maximum_daily_benefit: 90
+      renewing_parent: {age: {2026: 30}, employment_income: {2026: 48_000}, weekly_hours_worked: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      renewing_child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_maximum_daily_benefit: 90
+      unknown_parent: {age: {2026: 30}, employment_income: {2026: 48_000}, weekly_hours_worked: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      unknown_child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_maximum_daily_benefit: 90
+      reset_parent: {age: {2026: 30}, employment_income: {2026: 48_000}, weekly_hours_worked: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      reset_child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_maximum_daily_benefit: 90
+      applicant_parent: {age: {2026: 30}, employment_income: {2026: 48_000}, weekly_hours_worked: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      applicant_child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_maximum_daily_benefit: 90
+      invalid_parent: {age: {2026: 30}, employment_income: {2026: 48_000}, weekly_hours_worked: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      invalid_child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_maximum_daily_benefit: 90
+      later_parent: {age: {2026: 30}, employment_income: {2026: 48_000}, weekly_hours_worked: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      later_child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_maximum_daily_benefit: 90
+      expired_parent: {age: {2026: 30}, employment_income: {2026: 48_000}, weekly_hours_worked: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      expired_child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_maximum_daily_benefit: 90
+    tax_units:
+      active: {members: [active_parent, active_child]}
+      renewing: {members: [renewing_parent, renewing_child]}
+      unknown: {members: [unknown_parent, unknown_child]}
+      reset: {members: [reset_parent, reset_child]}
+      applicant: {members: [applicant_parent, applicant_child]}
+      invalid: {members: [invalid_parent, invalid_child]}
+      later: {members: [later_parent, later_child]}
+      expired: {members: [expired_parent, expired_child]}
+    spm_units:
+      active:
+        members: [active_parent, active_child]
+        mo_ccs_enrolled: true
+        mo_ccs_renewal_month: 202701
+        mo_ccs_copay: 80
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21_600}
+      renewing:
+        members: [renewing_parent, renewing_child]
+        mo_ccs_enrolled: true
+        mo_ccs_renewal_month: 202607
+        mo_ccs_copay: 80
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21_600}
+      unknown:
+        members: [unknown_parent, unknown_child]
+        mo_ccs_enrolled: true
+        mo_ccs_assigned_fee_tier: 10
+        mo_ccs_copay: 80
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21_600}
+      reset:
+        members: [reset_parent, reset_child]
+        mo_ccs_enrolled: true
+        mo_ccs_renewal_month: {2026: -1}
+        mo_ccs_copay: 80
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21_600}
+      applicant:
+        members: [applicant_parent, applicant_child]
+        mo_ccs_enrolled: false
+        mo_ccs_renewal_month: 202701
+        mo_ccs_copay: 80
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21_600}
+      invalid:
+        members: [invalid_parent, invalid_child]
+        mo_ccs_enrolled: true
+        mo_ccs_renewal_month: 202613
+        mo_ccs_copay: 80
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21_600}
+      later:
+        members: [later_parent, later_child]
+        mo_ccs_enrolled: true
+        mo_ccs_renewal_month: 202707
+        mo_ccs_copay: 80
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21_600}
+      expired:
+        members: [expired_parent, expired_child]
+        mo_ccs_enrolled: true
+        mo_ccs_renewal_month: 202606
+        mo_ccs_copay: 80
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21_600}
+    households:
+      active: {members: [active_parent, active_child], state_code: {2026: MO}}
+      renewing: {members: [renewing_parent, renewing_child], state_code: {2026: MO}}
+      unknown: {members: [unknown_parent, unknown_child], state_code: {2026: MO}}
+      reset: {members: [reset_parent, reset_child], state_code: {2026: MO}}
+      applicant: {members: [applicant_parent, applicant_child], state_code: {2026: MO}}
+      invalid: {members: [invalid_parent, invalid_child], state_code: {2026: MO}}
+      later: {members: [later_parent, later_child], state_code: {2026: MO}}
+      expired: {members: [expired_parent, expired_child], state_code: {2026: MO}}
+  output:
+    mo_ccs: [860, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Active award at annual income of $50,999.99.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    spm_unit_size: {2026: 2}
+    mo_ccs_enrolled: true
+    mo_ccs_renewal_month: 202608
+    employment_income: {2026: 50_999.99}
+    hhs_smi: {2026: 60_000}
+  output:
+    # 85% of $60,000 = $51,000 inclusive.
+    mo_ccs_income_eligible: true
+
+- name: Active award at annual income of $51,000.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    spm_unit_size: {2026: 2}
+    mo_ccs_enrolled: true
+    mo_ccs_renewal_month: 202608
+    employment_income: {2026: 51_000}
+    hhs_smi: {2026: 60_000}
+  output:
+    # 85% of $60,000 = $51,000 inclusive.
+    mo_ccs_income_eligible: true
+
+- name: Active award at annual income of $51,000.01.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    spm_unit_size: {2026: 2}
+    mo_ccs_enrolled: true
+    mo_ccs_renewal_month: 202608
+    employment_income: {2026: 51_000.01}
+    hhs_smi: {2026: 60_000}
+  output:
+    # 85% of $60,000 = $51,000 inclusive.
+    mo_ccs_income_eligible: false
+
+- name: Undated enrollment at monthly income of $3,789.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    spm_unit_size: {2026: 2}
+    mo_ccs_enrolled: true
+    mo_ccs_adjusted_income: 3_789
+  output:
+    # The printed Level 2 maximum is $3,789.
+    mo_ccs_income_eligible: true
+
+- name: Undated enrollment at monthly income of $3,789.01.
+  period: 2026-07
+  input:
+    state_code: {2026: MO}
+    spm_unit_size: {2026: 2}
+    mo_ccs_enrolled: true
+    mo_ccs_adjusted_income: 3_789.01
+  output:
+    # The printed Level 2 maximum is $3,789.
+    mo_ccs_income_eligible: false
+
+- name: An August renewal protects only the dated unit in July, even at the median cap.
+  period: 2026-07
+  input:
+    people:
+      a:
+        employment_income: {2026: 51_000}
+      b:
+        employment_income: {2026: 51_000}
+    spm_units:
+      dated:
+        members: [a]
+        spm_unit_size: {2026: 2}
+        hhs_smi: {2026: 60_000}
+        mo_ccs_enrolled: {2026-07: true, 2026-08: true}
+        mo_ccs_renewal_month: {2026-07: 202608, 2026-08: 202608}
+      undated:
+        members: [b]
+        spm_unit_size: {2026: 2}
+        hhs_smi: {2026: 60_000}
+        mo_ccs_enrolled: {2026-07: true, 2026-08: true}
+    households:
+      first: {members: [a], state_code: {2026: MO}}
+      second: {members: [b], state_code: {2026: MO}}
+  output:
+    mo_ccs_income_eligible:
+      2026-07: [true, false]
+      2026-08: [false, false]

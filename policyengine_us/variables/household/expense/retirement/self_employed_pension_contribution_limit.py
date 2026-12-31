@@ -20,9 +20,11 @@ class self_employed_pension_contribution_limit(Variable):
         "earned income after elective deferrals (step 12). The modeled input "
         "does not say which kind of plan the person has, so the limit is the "
         "most a SEP or a qualified defined contribution plan allows: a "
-        "profit-sharing plan with a 401(k) arrangement into which the person "
-        "defers, before tax, all of the elective deferral room that "
-        "deferrals to other employers' 401(k) and 403(b) plans leave. With no "
+        "profit-sharing plan with a 401(k) arrangement. The worksheet "
+        "uses the reported gross deferrals, or all remaining elective "
+        "room if the split is unknown (-1). Designated Roth deferrals "
+        "count toward compensation and annual additions limits before "
+        "being excluded from the deduction. With no "
         "room left, it is the SEP and profit-sharing limit. Catch-up "
         "contributions sit outside the dollar limit. Any catch-up required "
         "to be Roth is excluded from the deduction, and the total never "
@@ -92,7 +94,7 @@ class self_employed_pension_contribution_limit(Variable):
         # step 8 dollar limit, so the model leaves it out; a reform that set
         # the rate times that limit below the dollar limit would need it.
         rate = p.profit_sharing_deduction_rate
-        regular, catch_up = pension_deferral_rooms(person, period)
+        regular, catch_up, roth = pension_deferral_rooms(person, period)
         additions = p.annual_additions
         employer_limit = earned_income * rate / (1 + rate)
         # Steps 10 to 15: employer contributions stay within step 7 and
@@ -104,7 +106,9 @@ class self_employed_pension_contribution_limit(Variable):
             min_(additions, employer_limit + regular),
             (earned_income + regular) / 2,
         )
-        pooled = min_(earned_income, annual_additions + catch_up)
+        # Steps 16–21: apply compensation and additions limits to gross
+        # contributions before excluding designated Roth deferrals once.
+        pooled = max_(0, min_(earned_income, annual_additions + catch_up) - roth)
 
         plan = person("self_employed_pension_plan_business", period)
         separate = person(
@@ -146,7 +150,8 @@ class self_employed_pension_contribution_limit(Variable):
             min_(base + regular, (base + fast + regular) / 2),
             own_cap + partner_cap,
         )
-        return where(separate, min_(earned_income, regular_total + catch_up), pooled)
+        separate_limit = max_(0, min_(earned_income, regular_total + catch_up) - roth)
+        return where(separate, separate_limit, pooled)
 
 
 def pension_annual_additions_bounds(earned_income, reduced_rate, dollar_limit):
@@ -163,7 +168,7 @@ def pension_annual_additions_bounds(earned_income, reduced_rate, dollar_limit):
 
 
 def pension_deferral_rooms(person, period):
-    """Regular and catch-up deferrals left after deferrals to workplace plans."""
+    """Gross regular and catch-up room, and the Roth amount included in them."""
     # Step 9: elective deferrals, up to the section 402(g) room left
     # after deferrals to other employers' plans, which use the regular
     # limit before the catch-up amount.
@@ -193,11 +198,14 @@ def pension_deferral_rooms(person, period):
     )
     catch_up_room = min_(deferral_room, catch_up_limit)
     regular_deferral_room = deferral_room - catch_up_room
-    # Steps 16 to 19: catch-up contributions, outside the dollar limit.
-    # Steps 20 and 21 exclude Roth contributions from the deduction.
-    catch_up_room = where(
-        person("self_employed_pension_roth_catch_up_required", period),
-        0,
-        catch_up_room,
-    )
-    return regular_deferral_room, catch_up_room
+    reported = person("self_employed_pension_elective_deferrals", period)
+    required = person("self_employed_pension_roth_catch_up_required", period)
+    # Without a split, assume only deferrals that could be deducted.
+    available = regular_deferral_room + where(required, 0, catch_up_room)
+    gross = where(reported == -1, available, min_(max_(reported, 0), deferral_room))
+    regular = min_(gross, regular_deferral_room)
+    catch_up = gross - regular
+    # Required Roth catch-ups are part of the reported Roth amount.
+    reported_roth = person("self_employed_pension_roth_elective_deferrals", period)
+    roth = min_(gross, max_(0, min_(reported, reported_roth)))
+    return regular, catch_up, max_(roth, where(required, catch_up, 0))
