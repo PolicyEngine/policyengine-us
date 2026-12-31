@@ -34,7 +34,9 @@ def ineligible_spouse_income_after_support(
     if unearned is None:
         unearned = person("ssi_unearned_income", period)
     if earned is None:
-        earned = person("ssi_earned_income", period)
+        # SI 00820.210 B.2.c takes the claimant's excess business loss off the
+        # spouse's earnings.
+        earned = person("ssi_earned_income_after_spousal_loss", period)
     if support is None:
         # Annual expenses read for a month come back as a twelfth of the year.
         support = add(person, period, ["child_support_expense", "alimony_expense"])

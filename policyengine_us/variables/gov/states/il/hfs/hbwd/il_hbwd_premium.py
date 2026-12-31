@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.hfs._yearly_countable_income import (
-    HBWD_TABLE_START,
     MONTH_TO_YEAR_CENTS,
     yearly_countable_income,
 )
@@ -20,17 +19,12 @@ class il_hbwd_premium(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.hfs.hbwd.premium
-
         earned, _ = yearly_countable_income(person, period, parameters, senior=False)
         unearned = person("il_hbwd_countable_unearned_income", period)
 
-        # Use annual cents for the band starts, including the lower endpoint.
-        thresholds = np.asarray(p.earned.thresholds) * MONTH_TO_YEAR_CENTS
-        band = np.searchsorted(thresholds, earned, side="right")
-        premium = np.asarray([0, *p.earned.amounts])[band] + p.unearned.calc(unearned)
-        if period.start < HBWD_TABLE_START:
-            return premium
-        # Section 120.510(n)(3) specifies a separate amount for the
-        # sixth earned band and third unearned band together.
-        other_band = np.searchsorted(p.unearned.thresholds, unearned, side="right")
-        return where((band == 6) & (other_band == 3), p.exceptional_amount, premium)
+        # Each axis includes the lower endpoint. Retain annual cents for
+        # earnings so a fractional monthly share stays below the next band.
+        starts = np.asarray(p.band_starts)
+        row = np.searchsorted(starts * MONTH_TO_YEAR_CENTS, earned, side="right")
+        column = np.searchsorted(starts, unearned, side="right")
+        return np.asarray(p.matrix)[row, column]
