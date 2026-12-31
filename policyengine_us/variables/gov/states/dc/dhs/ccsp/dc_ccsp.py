@@ -31,8 +31,8 @@ class dc_ccsp(Variable):
         )
         # Manual section 12: the District pays each child's own rate. A free
         # place leaves its rate unused and can't pay for a sibling's care.
-        billed = payable & ~in_free_place(person, period)
-        maximum_payment = spm_unit.sum(where(billed, maximum, 0))
+        free = in_free_place(person, period)
+        maximum_payment = spm_unit.sum(where(payable & ~free, maximum, 0))
         pre_subsidy_childcare_expense = spm_unit(
             "spm_unit_pre_subsidy_childcare_expenses", period
         )
@@ -65,4 +65,7 @@ class dc_ccsp(Variable):
             capped_expense = where(
                 partial & complete, min_(capped_expense, covered), capped_expense
             )
+        # Section 12 pays the rate less the fee, also for a lower price.
+        # Families without a confirmed free place still get at most their bill.
+        capped_expense = where(spm_unit.any(free), maximum_payment, capped_expense)
         return max_(capped_expense - copay, 0)

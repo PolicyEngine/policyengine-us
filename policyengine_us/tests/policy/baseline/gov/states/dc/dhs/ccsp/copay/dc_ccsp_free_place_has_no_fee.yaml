@@ -140,11 +140,12 @@
     households:
       home: {<<: *four, state_code: DC}
   output:
-    # The pupils owe 10 × ($1.85 + $1.92). $8,000 - $452.40 = $7,547.60.
+    # The pupils owe 10 × ($1.85 + $1.92). Section 12 pays both rates, although
+    # the bills are lower. 2 × $4,408.80 - $452.40 = $8,365.20.
     dc_ccsp_is_youngest_child: {2026-01: [false, false, true, false]}
     dc_ccsp_is_second_youngest_child: {2026-01: [false, false, false, true]}
     dc_ccsp_copay: {2026-01: [37.7000]}
-    dc_child_care_subsidies: [7547.6000]
+    dc_child_care_subsidies: [8365.2000]
 
 - name: The October 2024 plan changes the ranking
   period: 2024

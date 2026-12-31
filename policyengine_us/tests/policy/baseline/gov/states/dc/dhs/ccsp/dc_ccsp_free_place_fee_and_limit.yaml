@@ -62,8 +62,8 @@
     spm_units:
       family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 4400}
   output:
-    # The $4,400 bill, less 120 x $1.85 = $222.
-    dc_child_care_subsidies: [4178.0000]
+    # Section 12 pays the rate for a lower price too: $4,408.80, less $222.
+    dc_child_care_subsidies: [4186.8000]
 
 - name: A bill on the mother doesn't make the pupils' places free
   period: 2026
@@ -77,7 +77,7 @@
     spm_units:
       family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 4408.80}
   output:
-    # Both pupils count: $4,408.80 less 120 x ($1.85 + $1.92) = $452.40.
+    # Both pupils count: $4,408.80 less 120 x ($1.85 + $1.92) = $3,956.40.
     dc_ccsp_copay: {2026-01: [37.7000]}
     dc_child_care_subsidies: [3956.4000]
 
