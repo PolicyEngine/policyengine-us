@@ -1,3 +1,0 @@
-Apply Michigan's child care program group rules from October 2024. Grandparents raising one infant at a one-star center can gain up to $16,731 in 2026, and with two infants up to $33,462. Three-generation families with parent IDs can gain January through March payments. A parent with one infant whose grown student no longer counts can lose up to $4,085.25 for those months at a one-star center and up to $5,616 at a five-star center.
-
-Use `is_grandparent_raising_grandchild` for a grandparent raising the child alone or with a spouse, or give two parent IDs that identify nobody at home. A stepparent raising the child alone should give their own ID as one of the two. A guardian who also has a child of their own at home, entered as such, keeps the previous treatment.
