@@ -62,13 +62,17 @@ def arkansas_income_tax_index(inputs: CalculationInputs) -> dict[str, float]:
     months ending August 31 of that year, so tax year Y compares September
     Y-1 through August Y with September Y-2 through August Y-1. DFA's
     2018-2021 cards follow this window (see test_ar_income_tax_indexing.py).
-    Values run to the year of CPI-U's last value.
+    The index compounds from its value in the later of the year before
+    ``AR_FIRST_INDEXED_YEAR`` and its last law value's year. Values run to
+    the year of CPI-U's last value.
     """
     cpi_u = InputSeries.of_input(inputs, CPI_U)
     cap = InputSeries.of_input(inputs, AR_INCOME_TAX_UPRATING_CAP)
-    index = InputSeries.own(inputs)(january(AR_FIRST_INDEXED_YEAR - 1))
+    own = InputSeries.own(inputs)
+    start_year = max(AR_FIRST_INDEXED_YEAR - 1, own.last_year)
+    index = own(january(start_year))
     values = {}
-    for year in range(AR_FIRST_INDEXED_YEAR, cpi_u.last_year + 1):
+    for year in range(start_year + 1, cpi_u.last_year + 1):
         index = index * (1 + arkansas_cost_of_living_adjustment(cpi_u, cap, year))
         values[january(year)] = index
     return values
@@ -103,14 +107,17 @@ def arkansas_bracket_bound(inputs: CalculationInputs) -> dict[str, float]:
     Each year adjusts the bound before it by the year's growth in the
     Arkansas income tax index (``arkansas_income_tax_index``), the capped
     cost-of-living adjustment, and rounds again to ``arguments.interval``.
-    The first adjustment starts from the statutory bound, the parameter's last
-    law value, which its file dates the year before the first adjustment.
+    The adjustments start from the parameter's last law value: the statutory
+    bound, which its file dates the year before the first adjustment, or a
+    bound DFA published for a later year.
     """
     index = InputSeries.of_input(inputs, AR_INCOME_TAX_INDEX)
     interval = inputs.arguments["interval"]
-    bound = InputSeries.own(inputs)(january(AR_FIRST_INDEXED_YEAR))
+    own = InputSeries.own(inputs)
+    start_year = max(AR_FIRST_INDEXED_YEAR - 1, own.last_year)
+    bound = own(january(start_year))
     values = {}
-    for year in range(AR_FIRST_INDEXED_YEAR, index.last_year + 1):
+    for year in range(start_year + 1, index.last_year + 1):
         growth = index(january(year)) / index(january(year - 1))
         bound = round_arkansas_bound(bound * growth, interval)
         values[january(year)] = bound
@@ -260,17 +267,20 @@ def rhode_island_property_tax_relief_amount(
     increase. Core's interior bracket thresholds start one dollar after the
     statutory inclusive endpoints, so ``arguments.offset`` (1 for those, 0
     otherwise) comes off before the adjustment and goes back on after it.
-    Values run to the year of CPI-U's last value.
+    The increases start from the amount in the later of 2022 and the
+    parameter's last law value's year. Values run to the year of CPI-U's last
+    value.
     """
     cpi_u = InputSeries.of_input(inputs, CPI_U)
     offset = inputs.arguments["offset"]
-    prior_year = RI_PROPERTY_TAX_FIRST_INDEXED_YEAR - 1
-    amount = InputSeries.own(inputs)(january(prior_year))
+    own = InputSeries.own(inputs)
+    start_year = max(RI_PROPERTY_TAX_FIRST_INDEXED_YEAR - 1, own.last_year)
+    amount = own(january(start_year))
     prior_cpi = Decimal(
-        str(get_projected_cpi_u_for_month(cpi_u, instant(f"{prior_year - 1}-09-01")))
+        str(get_projected_cpi_u_for_month(cpi_u, instant(f"{start_year - 1}-09-01")))
     )
     values = {}
-    for year in range(RI_PROPERTY_TAX_FIRST_INDEXED_YEAR, cpi_u.last_year + 1):
+    for year in range(start_year + 1, cpi_u.last_year + 1):
         september = instant(f"{year - 1}-09-01")
         current_cpi = Decimal(str(get_projected_cpi_u_for_month(cpi_u, september)))
         # BLS publishes the September 12-month change to one decimal place.
@@ -301,13 +311,21 @@ def washington_millionaires_standard_deduction(
     ESSB 6346, section 316, adjusts the deduction each odd-numbered October,
     beginning in 2029, using the latest CPI-W available on October 1 and its
     value 12 months earlier. The result is rounded to the nearest $1,000,
-    cannot decrease, and applies in the following tax year. Adjustments run
-    to the year before CPI-W's last value.
+    cannot decrease, and applies in the following tax year. The first
+    adjustment calculated is the first that applies after the parameter's
+    last law value, and it increases the amount in effect in its October.
+    Adjustments run to the year before CPI-W's last value.
     """
     cpi_w = InputSeries.of_input(inputs, CPI_W)
-    amount = InputSeries.own(inputs)(january(WA_FIRST_ADJUSTMENT_YEAR - 1))
+    own = InputSeries.own(inputs)
+    amount = None
     values = {}
     for adjustment_year in range(WA_FIRST_ADJUSTMENT_YEAR, cpi_w.last_year, 2):
+        if adjustment_year + 1 <= own.last_year:
+            # A law value applies in that year or later.
+            continue
+        if amount is None:
+            amount = own(january(adjustment_year))
         determination_date = instant(f"{adjustment_year}-10-01")
         latest_cpi_instant = max(
             instant(entry.instant_str)

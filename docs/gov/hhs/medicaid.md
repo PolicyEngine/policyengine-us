@@ -85,7 +85,7 @@ Parameters under `policyengine_us/parameters/calibration/gov/hhs/medicaid/per_en
 
 ### Unwinding-bridged CMS NHE medical-cost uprating
 
-`extend_medicaid_per_enrollee` (`policyengine_us/parameters/uprating_extensions.py`) projects all dollar anchors under `calibration.gov.hhs.medicaid.per_enrollee` across **2013–2100** using CMS National Health Expenditure Projections 2025–2034 (Tables 1 and 17):
+The calculated parameter function `medicaid_per_enrollee` (`policyengine_us/parameter_calculations/medicare_and_medicaid.py`), which each file names in its metadata, projects all dollar anchors under `calibration.gov.hhs.medicaid.per_enrollee` across **2013–2100** using CMS National Health Expenditure Projections 2025–2034 (Tables 1 and 17):
 
 - **2023 and 2024:** hold the MACPAC FY 2023 and FY 2024 figures themselves (the dual acute wraparound, a CY 2022 figure, is projected in both).
 - **2013–2022 and 2025 (unwinding bridge):** uses overall per-capita national health spending growth (`calibration.gov.hhs.cms.nhe_per_capita`, CMS NHE Table 1), avoiding double-counting the 2023–2025 post-PHE unwinding composition jump in aggregate Medicaid spending per enrollee.

@@ -1061,7 +1061,7 @@ candidates:
   pe_us:
     follows: gap-fill
     code:
-    - policyengine_us/parameters/uprating_extensions.py
+    - policyengine_us/parameter_calculations/states.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10324
   state: ruled
@@ -1230,7 +1230,7 @@ candidates:
   pe_us:
     follows: gap-fill
     code:
-    - policyengine_us/parameters/uprating_extensions.py
+    - policyengine_us/parameter_calculations/states.py
     - policyengine_us/parameters/gov/states/ar/tax/income/uprating.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10324
@@ -12371,7 +12371,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/states/la/tax/income/deductions/standard/amount.yaml
     - policyengine_us/parameters/gov/states/la/tax/income/exempt_income/retirement/cap.yaml
-    - policyengine_us/parameters/uprating_extensions.py
+    - policyengine_us/parameter_calculations/states.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9791
   state: unreviewed
@@ -25172,7 +25172,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/uprating_extensions.py
+    - policyengine_us/parameter_calculations/states.py
     - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/max_amount.yaml
     - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/rate/one_person.yaml
     - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/rate/multiple_people.yaml
@@ -37074,7 +37074,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/csra/maximum.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/mmmna/maximum.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/financial/federal/indexing/percentage_rounding_interval.yaml
-    - policyengine_us/parameters/uprating_extensions.py
+    - policyengine_us/parameter_calculations/medicare_and_medicaid.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11754
     - https://github.com/PolicyEngine/policyengine-us/pull/12027
@@ -37129,7 +37129,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/uprating_extensions.py
+    - policyengine_us/parameter_calculations/indexes.py
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/minimum_limit.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/agricultural_limit.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/long_term_care/home_equity/limit.yaml

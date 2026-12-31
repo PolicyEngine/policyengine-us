@@ -7,6 +7,8 @@ values and its uprating metadata, so core grows it from the projected NAWI as
 it grows the cap.
 """
 
+import copy
+
 from policyengine_core.parameters import ParameterNode
 
 CURRENT_LAW_PAYROLL_CAP_COPIES = {
@@ -25,6 +27,9 @@ def add_current_law_payroll_cap_copies(parameters: ParameterNode) -> None:
     for path, label in CURRENT_LAW_PAYROLL_CAP_COPIES.items():
         cap_copy = cap.clone()
         cap_copy.name = path
+        # The clone shares the cap's nested metadata, such as its growth
+        # block; each copy takes its own, so a change to the cap's leaves it.
+        cap_copy.metadata = copy.deepcopy(cap.metadata)
         cap_copy.metadata.update(label=label, economy=False)
         parent_path, _, child_name = path.rpartition(".")
         parameters.get_child(parent_path).add_child(child_name, cap_copy)
