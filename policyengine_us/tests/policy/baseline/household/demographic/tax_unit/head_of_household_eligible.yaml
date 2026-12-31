@@ -1579,3 +1579,87 @@
     # IRC 7703(b)(1) needs the child in the home at any age.
     filing_status: SEPARATE
     standard_deduction: 15_750
+
+- name: A disabled dependent of 70 living elsewhere can be the parent of a filer of 41.
+  period: 2025
+  input:
+    people:
+      filer: {age: 41, is_tax_unit_head: true, employment_income: 50_000}
+      dependent:
+        is_tax_unit_dependent: true
+        age: 70
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, dependent]}
+  output:
+    # IRC 2(b)(1)(B) lets a parent have a separate home. IRC 152(c)(3)(B)
+    # makes the dependent a child at any age, so age decides here too.
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 23_625
+
+- name: A disabled child of 32 living elsewhere is too young to be the parent of a filer of 55.
+  period: 2024
+  input:
+    people:
+      filer: {age: 55, is_tax_unit_head: true, employment_income: 30_000}
+      child:
+        is_tax_unit_dependent: true
+        age: 32
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, child]}
+  output:
+    # IRC 2(b)(1)(A) and 32(c)(3) need a shared home for more than half the year.
+    filing_status: SINGLE
+    standard_deduction: 14_600
+    eitc: 0
+
+- name: A disabled dependent of 90 entered as a grandparent has to live with the filer.
+  period: 2025
+  input:
+    people:
+      filer: {age: 52, is_tax_unit_head: true, employment_income: 50_000}
+      dependent:
+        is_tax_unit_dependent: true
+        age: 90
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, dependent]}
+  output:
+    # IRC 2(b)(1)(B) covers only the filer's father or mother.
+    filing_status: SINGLE
+    standard_deduction: 15_750
+
+- name: A disabled parent living elsewhere doesn't change the result of a family with a disabled child elsewhere.
+  period: 2025
+  input:
+    people:
+      filer1: {age: 41, is_tax_unit_head: true, employment_income: 50_000}
+      dependent1: {age: 70, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+      filer2: {age: 60, is_tax_unit_head: true, employment_income: 50_000}
+      dependent2: {age: 32, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+    tax_units:
+      parent_elsewhere: {members: [filer1, dependent1]}
+      child_elsewhere: {members: [filer2, dependent2]}
+  output:
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+    standard_deduction: [23_625, 15_750]
+
+- name: A disabled child living elsewhere doesn't change the result of a family with a disabled parent elsewhere.
+  period: 2025
+  input:
+    people:
+      filer1: {age: 60, is_tax_unit_head: true, employment_income: 50_000}
+      dependent1: {age: 32, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+      filer2: {age: 41, is_tax_unit_head: true, employment_income: 50_000}
+      dependent2: {age: 70, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+    tax_units:
+      child_elsewhere: {members: [filer1, dependent1]}
+      parent_elsewhere: {members: [filer2, dependent2]}
+  output:
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD]
+    standard_deduction: [15_750, 23_625]

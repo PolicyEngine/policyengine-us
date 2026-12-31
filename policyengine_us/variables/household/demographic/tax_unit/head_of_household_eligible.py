@@ -50,7 +50,6 @@ class head_of_household_eligible(Variable):
         # Many filers don't enter that a dependent is their parent, so age
         # decides: a dependent at least as old as the filer can be the parent,
         # and a younger one can't.
-        is_qualifying_child = is_qualifying_child & lived_with_filer
         age = person("age", period)
         is_head = person("is_tax_unit_head", period)
         head_age = person.tax_unit.max(where(is_head, age, -1))
@@ -60,11 +59,20 @@ class head_of_household_eligible(Variable):
         related_relative &= (
             lived_with_filer | parent_of_filer_or_spouse(person, period) | can_be_parent
         )
+        # The disability rule makes a dependent of any age a child, so a
+        # disabled parent whom nobody entered as one is among the children.
+        can_be_disabled_parent = (
+            is_qualifying_child
+            & ~person("is_qualifying_child_dependent", period)
+            & can_be_parent
+        )
+        is_qualifying_child = is_qualifying_child & lived_with_filer
         # Under IRC 2(b)(1)(A), a newly inferred head marked as a
         # dependent cannot qualify by counting themselves.
         inferred_head = person("inferred_tax_unit_head", period) & is_head_or_spouse
         has_qualifying_person = tax_unit.any(
-            (is_qualifying_child | related_relative) & ~inferred_head
+            (is_qualifying_child | can_be_disabled_parent | related_relative)
+            & ~inferred_head
         )
         # IRC 7703(b) treated-unmarried status supports HoH only through the
         # child-abode path, not the broader qualifying-relative route.
