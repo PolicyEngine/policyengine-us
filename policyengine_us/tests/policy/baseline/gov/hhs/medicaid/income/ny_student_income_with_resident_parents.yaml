@@ -1,0 +1,138 @@
+# 42 CFR 435.603(d)(2)(i) leaves out the income of a child who is in a parent's
+# household and need not file. New York counts full-time students of 19 and 20
+# as children under (f)(3)(iv). (b) counts step parents as parents.
+# In 2025 a single dependent with only wages must file above $15,750.
+
+- name: New York leaves out a student's pay when a child count shows the non-filing second parent.
+  period: 2025
+  input: &unmarried
+    people:
+      first: &first {age: 46, person_id: 1, employment_income: 27_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      second: &second {age: 46, person_id: 2, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      student: &student {age: 20, person_id: 3, parent_1_id: 1, is_full_time_student: true, employment_income: 15_000, tax_unit_role_input: HEAD}
+    tax_units:
+      first: {members: [first], tax_unit_is_filer: true}
+      second: {members: [second], tax_unit_is_filer: false}
+      student: {members: [student], tax_unit_is_filer: false}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      student: {members: [student]}
+    families: &family
+      family: &three {members: [first, second, student]}
+    spm_units: *family
+    households: &ny
+      home: {<<: *three, state_code: NY}
+  output:
+    people:
+      # $27,000 + $0. The second parent has the student, whose $15,000 stays out.
+      student: {medicaid_household_size: 3, medicaid_household_income: 27_000, is_medicaid_eligible: true}
+      second: {medicaid_household_size: 2, medicaid_household_income: 0}
+      first: {medicaid_household_size: 1, medicaid_household_income: 27_000}
+
+- name: New York leaves out the student's pay of exactly the filing threshold.
+  period: 2025
+  input:
+    <<: *unmarried
+    people:
+      first: *first
+      second: *second
+      student: {<<: *student, employment_income: 15_750}
+  output:
+    people:
+      student: {medicaid_household_income: 27_000}
+      second: {medicaid_household_income: 0}
+
+- name: New York counts the student's pay one dollar above the filing threshold.
+  period: 2025
+  input:
+    <<: *unmarried
+    people:
+      first: *first
+      second: *second
+      student: {<<: *student, employment_income: 15_751}
+  output:
+    people:
+      # $27,000 + $15,751, and $0 + $15,751.
+      student: {medicaid_household_income: 42_751}
+      second: {medicaid_household_income: 15_751}
+
+- name: New York gives the same result when the student names both parents.
+  period: 2025
+  input:
+    <<: *unmarried
+    people:
+      first: *first
+      second: *second
+      student: {<<: *student, parent_2_id: 2}
+  output:
+    people:
+      student: {medicaid_household_size: 3, medicaid_household_income: 27_000}
+      second: {medicaid_household_size: 2, medicaid_household_income: 0}
+
+- name: New York leaves out a student's pay when the parent's spouse doesn't file.
+  period: 2025
+  input:
+    <<: *unmarried
+    people:
+      first: {age: 46, person_id: 1, taxable_interest_income: 9_000, tax_unit_role_input: HEAD}
+      second: {age: 45, person_id: 2, tax_unit_role_input: HEAD}
+      student: {<<: *student, employment_income: 14_000}
+    tax_units:
+      first: {members: [first], cohabitating_spouses: true, tax_unit_is_filer: true}
+      second: {members: [second], cohabitating_spouses: true, tax_unit_is_filer: false}
+      student: {members: [student], tax_unit_is_filer: false}
+    marital_units: &couple
+      couple: {members: [first, second]}
+      student: {members: [student]}
+  output:
+    people:
+      # The step parent's household has the couple and the student: $9,000 + $0 + $0.
+      student: {medicaid_household_size: 3, medicaid_household_income: 9_000}
+      second: {medicaid_household_size: 3, medicaid_household_income: 9_000}
+
+- name: New York leaves out a claimed student's pay when the claiming tax unit's ID is entered.
+  period: 2025
+  input: &separate
+    <<: *unmarried
+    people:
+      first: &earner {age: 46, person_id: 1, employment_income: 20_000, tax_unit_role_input: HEAD}
+      second: &other {age: 46, person_id: 2, employment_income: 16_000, tax_unit_role_input: HEAD}
+      student: &claimed {<<: *student, parent_2_id: 2, medicaid_claiming_tax_unit_id: 10, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      first: {members: [first, student], tax_unit_id: 10, cohabitating_spouses: true, tax_unit_is_filer: true}
+      second: &second_return {members: [second], tax_unit_id: 20, cohabitating_spouses: true, tax_unit_is_filer: true}
+    marital_units: *couple
+  output:
+    people:
+      # Both parents under (f)(2)(ii): $20,000 + $16,000.
+      student: {medicaid_household_size: 3, medicaid_household_income: 36_000}
+
+- name: New York leaves out the student's pay when a parent claims them from another tax unit.
+  period: 2025
+  input: &own_unit
+    <<: *separate
+    people:
+      first: *earner
+      second: *other
+      student: {<<: *claimed, tax_unit_role_input: HEAD}
+    tax_units:
+      first: {members: [first], tax_unit_id: 10, cohabitating_spouses: true, tax_unit_is_filer: true}
+      second: *second_return
+      student: {members: [student], tax_unit_id: 30, tax_unit_is_filer: false}
+  output:
+    people:
+      student: {medicaid_household_size: 3, medicaid_household_income: 36_000}
+
+- name: New York counts the student's pay when both parents file and neither claims them.
+  period: 2025
+  input:
+    <<: *own_unit
+    people:
+      first: *earner
+      second: *other
+      student: {<<: *student, parent_2_id: 2}
+  output:
+    people:
+      # Neither parent's tax household has the student: $36,000 + $15,000.
+      student: {medicaid_household_size: 3, medicaid_household_income: 51_000}

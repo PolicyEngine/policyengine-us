@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
+    medicaid_parent_indices,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
     claimed_spouse_index,
 )
@@ -88,8 +91,9 @@ class medicaid_household_income_member(Variable):
         "a dependent under 19 who need not file contributes income only if "
         "two distinct named parents are absent or both of the spouse's parents "
         "have accounted for every child and no other parent is possible. "
-        "New York students aged 19 and 20 need a named resident parent who "
-        "uses non-filer rules or a claim on a parent's filed return. "
+        "New York students aged 19 and 20 who name a resident parent need a "
+        "resident parent or step parent who uses non-filer rules, or a claim "
+        "on a parent's filed return. "
         "Countable income can be negative. "
         "medicaid_household_income floors the household's total."
     )
@@ -102,16 +106,25 @@ class medicaid_household_income_member(Variable):
         # A dependent on a parent's filed return is in that parent's household.
         # Who files can't be worked out before the first modeled year.
         if period.start.year >= FIRST_MODELED_YEAR:
-            first, second = co_resident_parent_indices(person, period)
+            # The same parents as in the household's size, so that a step
+            # parent or a parent shown by a child count has the student too.
+            first, second = medicaid_parent_indices(person, period)
             non_filer = person("medicaid_uses_non_filer_rules", period)
-            parent_uses_non_filer_rules = ((first >= 0) & non_filer[first]) | (
-                (second >= 0) & non_filer[second]
+            files = person("is_tax_unit_head_or_spouse", period) & person.tax_unit(
+                "medicaid_expects_to_file", period
             )
+            tax_unit_id = person.tax_unit("tax_unit_id", period)
+            claimant = person("medicaid_claiming_tax_unit_id", period)
+            known = person("medicaid_has_known_claiming_tax_unit", period)
+
+            def counts_the_student(parent):
+                claims = known & files[parent] & (tax_unit_id[parent] == claimant)
+                return (parent >= 0) & (non_filer[parent] | claims)
+
             in_parents_household &= ~without_resident_parent(person, period)
-            in_parents_household |= (
-                person("medicaid_non_filer_child_age_eligible", period)
-                & parent_uses_non_filer_rules
-            )
+            in_parents_household |= person(
+                "medicaid_non_filer_child_age_eligible", period
+            ) & (counts_the_student(first) | counts_the_student(second))
             in_parents_household |= (
                 person("medicaid_claimed_by_parent_in_tax_unit", period)
                 & person.tax_unit("medicaid_expects_to_file", period)
