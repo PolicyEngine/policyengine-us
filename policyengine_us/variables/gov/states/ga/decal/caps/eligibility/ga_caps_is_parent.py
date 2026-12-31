@@ -49,6 +49,7 @@ class ga_caps_is_parent(Variable):
         )
         # Where no one in the SPM unit reports a child of their own, the filer or
         # spouse on a return that carries one of the family's children stands in.
-        reports_a_child = person.spm_unit.any(person("is_parent", year) | unlinked)
+        linked = linked_child_count(person, year) > 0
+        reports_a_child = person.spm_unit.any(linked | unlinked)
         stand_in = head_or_spouse & person.tax_unit.any(family_child) & ~reports_a_child
         return parent | parent_by_marriage | stand_in

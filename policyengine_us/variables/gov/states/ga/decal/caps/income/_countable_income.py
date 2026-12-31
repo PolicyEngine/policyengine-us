@@ -12,7 +12,7 @@ from policyengine_us.model_api import (
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
-    linked_child_count,
+    possible_parent,
 )
 
 
@@ -49,9 +49,7 @@ def adults_outside_family(person, period):
     own = np.arange(person.count)
     age = person("age", year)
     # Reports a child whom nobody's ids name.
-    reports_child = person("own_children_in_household", year) > linked_child_count(
-        person, year
-    )
+    reports_child = possible_parent(person, year)
     # The parent, or the grown child, of a parent who does so can't be the second
     # parent of a child without ids.
     reporting = parent & reports_child

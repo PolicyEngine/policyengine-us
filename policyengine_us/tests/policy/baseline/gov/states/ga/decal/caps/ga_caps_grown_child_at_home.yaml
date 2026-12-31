@@ -552,3 +552,84 @@
     ga_caps_family_size: {2026-01: [2, 2]}
     ga_caps_countable_income: {2026-01: [1500.0000, 0.0000]}
     ga_child_care_subsidies: [10116.0000, 11000.0000]
+
+- name: A child names the student mother before another home enters is_parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *profit_grandma
+      adult: *student
+      child: &students_child {<<: *linked, parent_1_id: 2}
+      neighbor: *neighbor
+      little: *little
+    tax_units:
+      first: *first_return
+      second: *second_return
+    marital_units:
+      p: *grandma_unit
+      a: *mother_unit
+      c: *child_unit
+      n: *neighbor_unit
+      l: *little_unit
+    spm_units:
+      first: *unit
+      second: *other_unit
+    households:
+      first: *home
+      second: *other_home
+  output:
+    # CAPS §5.4.3 B excludes the grandmother and her profit. Mother and
+    # child have no income or fee. The other pair has 18,000 / 12 per
+    # month and receives 11,000 - 52 * floor(18,000 * .05 / 52).
+    ga_caps_family_size: {2026-01: [2, 2]}
+    ga_caps_countable_income: {2026-01: [0.0000, 1500.0000]}
+    ga_child_care_subsidies: [11000.0000, 10116.0000]
+
+- name: A child names the student mother after another home enters is_parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      neighbor: *neighbor
+      little: *little
+      parent: *profit_grandma
+      adult: *student
+      child: *students_child
+    tax_units:
+      second: *second_return
+      first: *first_return
+    marital_units:
+      n: *neighbor_unit
+      l: *little_unit
+      p: *grandma_unit
+      a: *mother_unit
+      c: *child_unit
+    spm_units:
+      second: *other_unit
+      first: *unit
+    households:
+      second: *other_home
+      first: *home
+  output:
+    # Same pairs reversed. Weekly fees are 17 on 18,000 / 12 and 0 on zero.
+    ga_caps_family_size: {2026-01: [2, 2]}
+    ga_caps_countable_income: {2026-01: [1500.0000, 0.0000]}
+    ga_child_care_subsidies: [10116.0000, 11000.0000]
+
+- name: An 18-year-old reports being a parent when only the other parent is named.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one
+    people:
+      parent: {<<: *identified, age: 23, is_parent: true}
+      adult: {<<: *parent, age: 18, person_id: 2, employment_income: 48_000, is_parent: true}
+      child: *linked
+    tax_units: *separate
+  output:
+    # CAPS §5.4 includes both parents and the child. (18,000 + 48,000) / 12
+    # per month puts annual income above even the March limit of 46,510.
+    ga_caps_family_size: {2026-01: 3}
+    ga_caps_countable_income: {2026-01: 5500.0000}
+    ga_child_care_subsidies: 0.0000
