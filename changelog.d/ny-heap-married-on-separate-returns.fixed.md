@@ -1,1 +1,1 @@
-New York heating aid now recognizes married SSI recipients who file separately and report their marriage without specifying a marital unit. In 2026, such a couple with gas heat, $24,000 in annual wages and $533.50 in monthly SSI receives $496.
+New York heating aid now recognizes married SSI recipients who file separately and report their marriage without specifying a marital unit. In 2026, such a couple with gas heat, $24,000 in annual wages and $533.50 in monthly SSI keeps its $496, also if only one of the two enters the marriage.

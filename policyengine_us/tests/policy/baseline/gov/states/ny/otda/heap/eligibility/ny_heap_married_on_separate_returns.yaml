@@ -103,9 +103,9 @@
     families: *blank
     tax_units: {<<: *separate, first: *reported}
   output:
-    # One entry cannot identify the other spouse. $2,533.50 gives $400 + $35.
-    ny_heap_categorically_eligible: false
-    ny_heap: 435.0000
+    # Nobody else lives there to be the spouse. SSI gives $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
 
 - name: The couple earns just below the maximum.
   period: 2026
@@ -261,3 +261,106 @@
     # At $2,533.50 SSI raises the rent benefit from $45 to $50.
     ny_heap_categorically_eligible: true
     ny_heap: 50.0000
+
+- name: Only one return reports cohabiting spouses above the 2023 maximum.
+  period: 2023
+  input:
+    <<: *married
+    people: {a: *younger, b: {<<: *younger, age: 43}}
+    families: *blank
+    tax_units: {<<: *separate, first: *reported}
+  output:
+    # $43,200 / 12 + $273 = $3,873 > $3,730. SSI gives $500 + $41 + $35.
+    ny_heap_categorically_eligible: true
+    ny_heap: 576.0000
+
+- name: Only one recipient claims SSI as a couple in January.
+  period: 2026
+  input:
+    <<: *married
+    families: *blank
+    people:
+      a: {<<: *first, ssi_couple_computation_applies: {2026-01: true}}
+      b: *second
+  output:
+    # $2,533.50 > $2,291. The joint SSI claim gives $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: One entry of a spouse doesn't make three recipients a couple.
+  period: 2026
+  input:
+    people:
+      a: {<<: *first, ssi_couple_computation_applies: {2026-01: true}}
+      b: *second
+      c: {<<: *first, age: 45}
+    tax_units: {<<: *separate, first: *reported, third: {members: [c]}}
+    families: {family: {members: [a, b, c]}}
+    spm_units: {home: {<<: *gas, members: [a, b, c]}}
+    households: {home: {<<: *ny, members: [a, b, c]}}
+  output:
+    # $2,887 < 3 x ($1,000 + $266.75) = $3,800.25 < $5,611. $400 + $35.
+    ny_heap_categorically_eligible: false
+    ny_heap: 435.0000
+
+- name: A separate couple precedes siblings who enter their marital units.
+  period: 2026
+  input:
+    <<: *two
+    tax_units:
+      first: {members: [a], filing_status: SEPARATE}
+      second: {members: [b], filing_status: SEPARATE}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    families: &unnamed {pair: {members: [a, b]}, siblings: *siblings}
+    marital_units: &single {third: {members: [c]}, fourth: {members: [d]}}
+  output:
+    # Only married people file separately. Both get $400 + $35, the couple $61 more.
+    ny_heap_categorically_eligible: [true, false]
+    ny_heap: [496.0000, 435.0000]
+
+- name: Siblings who enter their marital units precede a separate couple.
+  period: 2026
+  input:
+    people: {c: *first, d: *second, a: *first, b: *second}
+    tax_units:
+      third: {members: [c]}
+      fourth: {members: [d]}
+      first: {members: [a], filing_status: SEPARATE}
+      second: {members: [b], filing_status: SEPARATE}
+    families: {siblings: *siblings, pair: {members: [a, b]}}
+    marital_units: *single
+    spm_units: {other: *other, home: *gas}
+    households: {other: *other_ny, home: *ny}
+  output:
+    # Both get $400 + $35, the couple $61 more.
+    ny_heap_categorically_eligible: [false, true]
+    ny_heap: [435.0000, 496.0000]
+
+- name: A joint claim for the year precedes a couple that claims for January.
+  period: 2026
+  input:
+    <<: *two
+    people:
+      a: &year {<<: *first, ssi_claim_is_joint: true}
+      b: &year_too {<<: *second, ssi_claim_is_joint: true}
+      c: &january {<<: *first, ssi_couple_computation_applies: {2026-01: true}}
+      d: &january_too {<<: *second, ssi_couple_computation_applies: {2026-01: true}}
+    families: *unnamed
+  output:
+    # Each claim shows its couple. Each home gets $400 + $35 + $61.
+    ny_heap_categorically_eligible: [true, true]
+    ny_heap: [496.0000, 496.0000]
+
+- name: A couple that claims for January precedes a joint claim for the year.
+  period: 2026
+  input:
+    people: {c: *january, d: *january_too, a: *year, b: *year_too}
+    tax_units: {third: {members: [c]}, fourth: {members: [d]}, first: {members: [a]}, second: {members: [b]}}
+    families: {siblings: *siblings, pair: {members: [a, b]}}
+    spm_units: {other: *other, home: *gas}
+    households: {other: *other_ny, home: *ny}
+  output:
+    # Each claim shows its couple. Each home gets $400 + $35 + $61.
+    ny_heap_categorically_eligible: [true, true]
+    ny_heap: [496.0000, 496.0000]

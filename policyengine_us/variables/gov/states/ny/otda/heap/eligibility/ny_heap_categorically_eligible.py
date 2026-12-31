@@ -1,4 +1,22 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.marital_units import couples_by_household
+
+
+def _spouse_in_unit(person):
+    """Whether a spouse shares the SPM unit, with each home looked at by itself.
+
+    Marital units that one home enters keep the model from pairing two separate
+    filers in another.
+    """
+    couples = couples_by_household(person.simulation)
+    if couples is None:
+        return np.zeros(person.count, dtype=bool)
+    # A chart repeats the people in the same order.
+    row = np.arange(person.count)
+    place = row % len(couples[0])
+    spouse = couples[0][place]
+    unit = person.spm_unit.reference_entity.members_entity_id
+    return (spouse >= 0) & (unit[row - place + spouse] == unit)
 
 
 class ny_heap_categorically_eligible(Variable):
@@ -21,8 +39,9 @@ class ny_heap_categorically_eligible(Variable):
         "but the recipient or the recipient couple, foster members aside, unless "
         "a recipient counts as living alone under 18 NYCRR 398-4.5(a)(1). Two "
         "recipients count as a couple if they share a return or a marital unit, "
-        "or if is_married, spm_unit_is_married, cohabitating_spouses on both "
-        "returns or a joint SSI claim shows the marriage. "
+        "or if is_married, spm_unit_is_married, cohabitating_spouses on either "
+        "return, either one's joint SSI claim or a filing_status of SEPARATE on "
+        "both returns shows the marriage. "
         "Set ny_ssp_living_arrangement to LIVING_ALONE for a recipient who "
         "prepares most meals separately or has them prepared separately. Recurring "
         "receipt on the application date is approximated; expedited/emergency-only "
@@ -52,22 +71,24 @@ class ny_heap_categorically_eligible(Variable):
             low = spm_unit.min(where(included, unit, np.inf))
             return low == spm_unit.max(where(included, unit, -1))
 
-        # Two recipients can be a couple unless both their returns and their
-        # marital units differ.
+        # Two recipients who share neither a return nor a marital unit are a
+        # couple if an entry shows the marriage. One person's entry is enough,
+        # as the home holds nobody else. The marriage of the family and of the
+        # SPM unit is true by itself if a return has a spouse on it.
         family_id = person.family.reference_entity.members_entity_id
-        # Without marital units each return gets its own. Then an entered marriage
-        # shows the couple: of the family, of the SPM unit, or on both returns.
-        # The first two are true by themselves if a return has a spouse on it.
         role = person("is_tax_unit_spouse", period)
         family_married = person.family("is_married", period) & ~person.family.any(role)
         home_married = spm_unit("spm_unit_is_married", period) & ~spm_unit.any(role)
         cohabiting = person.tax_unit("cohabitating_spouses", period)
-        joint_claim = person("ssi_couple_computation_applies", period.first_month)
+        # Another home's entry for January makes the first one false here.
+        joint_claim = person(
+            "ssi_couple_computation_applies", period.first_month
+        ) | person("ssi_claim_is_joint", period)
         married = (
             home_married
             | (in_one(family_id) & spm_unit.all(excluded | family_married))
-            | spm_unit.all(excluded | cohabiting)
-            | spm_unit.all(excluded | joint_claim)
+            | spm_unit.any(included & (cohabiting | joint_claim))
+            | spm_unit.all(excluded | _spouse_in_unit(person))
         )
         couple = (people == 2) & (in_one(tax_unit) | in_one(marital_unit) | married)
         # 18 NYCRR 398-4.5(a)(1): somebody who lives with others but, for
