@@ -344,7 +344,12 @@ class or_erdc_filing_group_id(Variable):
         "be the father or a grandfather. Or a mother of 30 lists her child, "
         "and the count of a woman of 55 can mean the mother or the child. So "
         "a grandmother with a child count is often in the group. Enter parent "
-        "ids or or_erdc_filing_group_override to separate them."
+        "ids or or_erdc_filing_group_override to separate them. A worker 15 "
+        "years older than a student can be a relative or the child's other "
+        "parent. With separate returns and marital units, name the student "
+        "in parent_1_id and the other parent, if present, in parent_2_id. "
+        "Alternatively give each applicant the same positive group number "
+        "and enter zero for a relative outside the application."
     )
     defined_for = StateCode.OR
     reference = (
@@ -390,8 +395,10 @@ class or_erdc_filing_group_unclear(Variable):
         "number, a child count has more than one reading, someone is entered as "
         "a parent without a child count or an id, a child has no parent "
         "shown at home, or a pregnancy has no spouse entered. The tax filers are "
-        "the caretakers then, and care is paid by their work hours. If several "
-        "of them live there and all have a disability, those hours are zero. "
+        "the caretakers then. With no family entries, school hours can count "
+        "and a working filer with a disability can limit overlap when another "
+        "studies. With ambiguous family entries, work hours apply. If several "
+        "filers live there and all have a disability, those hours are zero. "
         "Care is then only paid when a child count, a parent id or is_parent is "
         "entered, "
         "nobody gets cash assistance, each child in paid care is on the return "

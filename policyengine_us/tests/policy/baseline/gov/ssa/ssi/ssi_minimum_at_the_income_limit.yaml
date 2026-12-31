@@ -25,3 +25,20 @@
     state_code: [OH, OH, OH]
   output:
     ssi_if_takes_up: [0.0009, 1, 1]
+
+- name: The minimum starts with the first payable month, not the month of turning 65
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    social_security_retirement: 12_167.88
+  output:
+    # $994 - ($1,013.99 - $20) = $0.01 a month. None is payable for March
+    # (42 U.S.C. 1382(c)(7)). April's cent rises to $1.
+    ssi:
+      2026-02: 0
+      2026-03: 0
+      2026-04: 1

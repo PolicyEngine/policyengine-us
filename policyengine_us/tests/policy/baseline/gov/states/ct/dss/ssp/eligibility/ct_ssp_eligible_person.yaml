@@ -573,10 +573,10 @@
     households:
       household: {members: [applicant], state_code: CT}
   output:
-    # $994 + $20 - $12,167.944 / 12 is less than $0.005.
-    # SSP = $597.35 - ($12,167.944 / 12 - $562).
+    # $994 + $20 - $12,167.944 / 12 is less than $0.005. SSI raises it to $1
+    # (20 CFR 416.503). SSP = $597.35 - ($12,167.944 / 12 + $1 - $562).
     ct_ssp_eligible_person: true
-    ct_ssp_person: 145.35
+    ct_ssp_person: 144.35
 
 - name: A pension above the pensioner's state need leaves neither spouse eligible.
   period: 2026-01

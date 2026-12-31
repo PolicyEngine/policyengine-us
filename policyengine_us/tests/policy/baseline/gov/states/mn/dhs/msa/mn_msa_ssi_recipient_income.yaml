@@ -172,9 +172,10 @@
       ended: {members: [ended_a, ended_b], state_code: MN}
       above: {members: [above_a, above_b], state_code: MN}
   output:
-    # $1,544 - ($1,563 - $20) = $1, half for each spouse.
-    ssi: [0.50, 0.50, 0, 0, 0, 0]
-    # With $1 of SSI: $1,635 - ($1,544 - $20) = $111.
+    # $1,544 - ($1,563 - $20) = $1, half for each spouse. Each half rises to $1
+    # (20 CFR 416.503).
+    ssi: [1, 1, 0, 0, 0, 0]
+    # With SSI: $1,635 - ($1,544 - $20) = $111.
     # Without SSI: $1,635 - ($1,564 - $20) = $91 and
     # $1,635 - ($1,565 - $20) = $90.
     mn_msa: [111, 91, 90]
