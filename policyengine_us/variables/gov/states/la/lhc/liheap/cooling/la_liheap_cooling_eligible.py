@@ -58,7 +58,13 @@ class la_liheap_cooling_eligible(Variable):
         # A reported current cost, already net of the allowance, goes before the
         # yearly figures. It speaks for the electric bill if no other fuel is billed.
         current = spm_unit("la_liheap_current_monthly_energy_cost", period)
-        only_electric = add(spm_unit, period, p.payment.energy_cost_sources) <= bill
+        # Energy in the rent is part of the current cost, but not of that bill.
+        in_rent = spm_unit("heat_expense_included_in_rent", period) | (
+            spm_unit("la_liheap_energy_cost_included_in_rent", period) > 0
+        )
+        only_electric = ~in_rent & (
+            add(spm_unit, period, p.payment.energy_cost_sources) <= bill
+        )
         exceeds_allowance = where(
             (current >= 0) & only_electric,
             current > 0,

@@ -56,3 +56,18 @@
     # 133% + 5 percentage points = 138%, so 6,000 x 12/12.
     medicaid_category: ADULT
     medicaid_cost: 6_000
+
+- name: Louisiana's medically needy limits cover an expansion adult for all of 2016.
+  period: 2016
+  input:
+    state_code: [LA, LA, LA, LA]
+    age: [40, 40, 40, 40]
+    employment_income_before_lsr: [12_000, 12_000, 12_000, 12_000]
+    meets_medicaid_medically_needy_limits: [false, true, false, false]
+    is_medically_needy_for_medicaid: [false, false, false, true]
+    medicaid_cost_if_enrolled: [6_000, 6_000, 6_000, 6_000]
+  output:
+    # 12,000 / 11,880 = 101%, so all four are in the expansion group from July: 6,000 x 6/12
+    # = 3,000. The other route, by its limits or as an entered answer, keeps 12/12.
+    medicaid_category: [ADULT, ADULT, ADULT, ADULT]
+    medicaid_cost: [3_000, 6_000, 3_000, 6_000]

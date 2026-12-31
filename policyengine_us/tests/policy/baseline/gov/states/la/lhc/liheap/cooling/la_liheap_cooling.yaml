@@ -578,3 +578,24 @@
     # keeps comparing 1,200 with 1,800 of allowance.
     la_liheap: [300, 300, 450, 0, 0, 300]
     la_liheap_cooling: [300, 300, 450, 0, 0, 0]
+
+- name: Beside heat in the rent the current cost does not show that the electric bill exceeds its allowance.
+  period: 2026
+  input:
+    state_code: [LA, LA, LA, LA, LA, LA]
+    age: [35, 35, 35, 35, 35, 35]
+    employment_income_before_lsr: [18_000, 18_000, 18_000, 18_000, 18_000, 18_000]
+    pre_subsidy_electricity_expense: [1_200, 1_200, 1_200, 1_200, 1_200, 1_200]
+    heat_expense_included_in_rent: [true, true, false, true, true, false]
+    la_liheap_energy_cost_included_in_rent: [0, 0, 840, 0, 0, 0]
+    has_cooling_expense: [false, false, false, false, false, false]
+    receives_housing_assistance: [true, true, true, true, true, true]
+    hud_utility_allowance: [1_440, 0, 0, 1_200, 1_199.99, 1_440]
+    la_liheap_current_monthly_energy_cost: [50, 50, 50, 50, 50, 50]
+  output:
+    # First home: 100 of electricity + 70 of heat in the rent - 120 of allowance = 50 a
+    # month, but Section 4.1 C.1 compares the 120 with the 100 of the same utility. With no
+    # allowance entered nothing shows that the bill exceeds it. An allowance of 1,200 equals the
+    # bill, 1,199.99 is below it. The last home has no energy in the rent, so the 50 is
+    # its electric bill. 50 / 1,500 = 3.3% is below 10% and pays 200 for one person.
+    la_liheap_cooling: [0, 0, 0, 0, 200, 200]

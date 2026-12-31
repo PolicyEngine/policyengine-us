@@ -37,6 +37,8 @@ class medicaid_cost(Variable):
                     | person("is_young_adult_for_medicaid", period)
                     | person("is_optional_senior_or_disabled_for_medicaid", period)
                     | person("is_medically_needy_for_medicaid", period)
+                    # The line above is false beside expansion unless entered.
+                    | person("meets_medicaid_medically_needy_limits", period)
                     | person("is_working_disabled_buy_in_for_medicaid", period)
                     | person("is_medicaid_1115_mec_adult", period)
                 )
