@@ -35,6 +35,7 @@ class wv_ccap_countable_income(Variable):
             "employment_income",
             "self_employment_income",
             "farm_operations_income",
+            "wv_ccap_practice_profit",
         )
         has_earnings = np.zeros(person.count, dtype=bool)
         income = np.zeros(person.count)
