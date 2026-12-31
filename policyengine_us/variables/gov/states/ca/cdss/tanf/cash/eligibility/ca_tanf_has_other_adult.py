@@ -27,8 +27,7 @@ def parent_roles(person, period, parameters):
     parent_unknown = child & (
         (person("parent_1_id", period) == 0) | (person("parent_2_id", period) == 0)
     )
-    first, second = co_resident_parent_indices(person, period)
-    for index in (first, second):
+    for index in co_resident_parent_indices(person, period):
         parent[index[child & (index >= 0) & (unit[index] == unit)]] = True
         parent_unknown = parent_unknown & (index < 0)
 
@@ -48,21 +47,7 @@ def parent_roles(person, period, parameters):
     remaining = person("own_children_in_household", period) - linked_child_count(
         person, period
     )
-    # A claimed adult's count can include the filer or spouse. A link to
-    # that adult has already used up one child in linked_child_count.
     filing = person("is_tax_unit_head_or_spouse", period)
-    dependent = adult & person("is_tax_unit_dependent", period) & ~filing
-    if (dependent & (remaining > 0)).any():
-        row = np.arange(person.count)
-        for member in group_member_indices(person.tax_unit):
-            younger_filer = (
-                (member >= 0)
-                & filing[member]
-                & (age - age[member] >= PARENT_AGE_GAP)
-                & (first[member] != row)
-                & (second[member] != row)
-            )
-            remaining = remaining - (dependent & younger_filer)
     local = (person.household.min(where(parent_unknown, unit, np.inf)) == unit) & (
         person.household.max(where(parent_unknown, unit, -np.inf)) == unit
     )
