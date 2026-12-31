@@ -61,6 +61,9 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
        recipient's employment income alone. An unmarried recipient someone
        can claim has no joint threshold, so the limited standard deduction
        still sets that person's section 6012 threshold.
+       If the model infers a joint return for adults in different marital
+       units, the work test uses the single threshold, preserving the prior
+       deduction between the single and head-of-household thresholds.
     4. Self-employment tax returns. Section 6017 requires a return from an
        individual with $400 of net earnings from self-employment. The statute
        names section 6012(a)(1), so that requirement doesn't count here:
@@ -112,7 +115,8 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
             )
         )
         p_irs = parameters(period).gov.irs
-        if p_irs.income.filing_requirement.standard_deduction_rule.applies:
+        section_6012_f = p_irs.income.filing_requirement.standard_deduction_rule.applies
+        if section_6012_f:
             # Section 6012(f): gross income over the standard deduction, and
             # any gross income on a separate return.
             requires_return = employment_income > to_cents(standard_deduction_threshold)
@@ -122,4 +126,28 @@ class id_retirement_benefits_deduction_military_employment_eligible(Variable):
             # return, or one whose standard deduction is zero under section
             # 63(c)(6), has no exception.
             requires_return = employment_income >= to_cents(basic_threshold)
+
+        # An inferred spouse can be an unmarried adult on the same return.
+        tax_unit = person.tax_unit
+        marital_unit = person.marital_unit.reference_entity.members_entity_id
+        head = person("is_tax_unit_head", period)
+        spouse = person("is_tax_unit_spouse", period)
+        head_unit = tax_unit.max(where(head, marital_unit, -1))
+        spouse_unit = tax_unit.max(where(spouse, marital_unit, -1))
+        status = tax_unit("filing_status", period)
+        inferred_unmarried = (
+            (status == status.possible_values.JOINT)
+            & ~tax_unit("tax_unit_roles_supplied", period)
+            & (head_unit >= 0)
+            & (spouse_unit >= 0)
+            & (head_unit != spouse_unit)
+        )
+        single = to_cents(p_irs.deductions.standard.amount.SINGLE)
+        requires_return = where(
+            inferred_unmarried,
+            employment_income > single
+            if section_6012_f
+            else employment_income >= single,
+            requires_return,
+        )
         return p.in_effect & employed & requires_return
