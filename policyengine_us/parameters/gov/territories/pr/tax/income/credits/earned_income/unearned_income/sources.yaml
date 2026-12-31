@@ -1,16 +1,27 @@
 description: Puerto Rico accounts for the following unearned income sources, under the earned income tax credit. 
 values:
-  2023-01-01: 
+  2021-01-01:
   - interest_income
   - dividend_income
   - rental_income
   - capital_gains
-  - child_support_received
+  - partnership_s_corp_income
+  - taxable_retirement_distributions
+  - miscellaneous_income
+  - alimony_income
+  - taxable_unemployment_compensation
+  - illicit_income
+  - estate_income
+  - debt_relief
 metadata:
   unit: list
   period: year
   label: Puerto Rico earned income credit unearned income sources
   reference:
+    - title: Puerto Rico individual return instructions, 2022, Schedule IE, Parts I and II
+      href: https://hacienda.pr.gov/sites/default/files/inst_individuos_2022_10_feb_23_0.pdf#page=67
+    - title: Hacienda Circular Letter 22-02, example 2
+      href: https://hacienda.pr.gov/sites/default/files/publicaciones/2022/01/cc_ri_22-02_credito_por_trabajo_anos_contributivos_2021_en_adelante_signed_27-enero-2022.pdf#page=7
     - title: P.R. Laws tit. 13, § 30211 (6)(e)
       href: https://law.justia.com/codes/puerto-rico/title-thirteen/subtitle-17/part-ii/chapter-1007/subchapter-b/30211/
     - title: Schedule CT Individual, Earned Income Credit, 2023
