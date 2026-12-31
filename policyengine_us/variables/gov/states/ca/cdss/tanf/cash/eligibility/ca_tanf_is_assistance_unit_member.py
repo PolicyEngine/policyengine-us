@@ -9,31 +9,43 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def grown_sibling(person, period, parameters):
-    # MPP 82-820.3. Both siblings must name the same resident parent.
-    # A presumed parent or a parent in another SPM unit isn't evidence.
-    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    age = person("age", period)
-    child = age < where(
-        person("is_in_secondary_school", period), p.student, p.non_student
-    )
-    unit = person.spm_unit.reference_entity.members_entity_id
-    parents = co_resident_parent_indices(person, period)
-    named = np.zeros(person.count, dtype=bool)
-    for index in parents:
-        named[index[child & (index >= 0) & (unit[index] == unit)]] = True
-    shared = np.zeros(person.count, dtype=bool)
-    for index in parents:
-        shared |= (index >= 0) & (unit[index] == unit) & named[index]
+def outside_relatives(person, period, child):
+    """Leave out the grown siblings, grandparents, aunts and uncles of the children.
 
+    MPP 82-820.3 includes none of them, and 42-101 ends childhood at 18 or, in
+    secondary school, at 19. Parent ids must show the relation, and every child
+    must name a parent in the SPM unit. A presumed parent isn't evidence.
+    """
+    unit = person.spm_unit.reference_entity.members_entity_id
+    links = [
+        where((index >= 0) & (unit[index] == unit), index, -1)
+        for index in co_resident_parent_indices(person, period)
+    ]
+
+    def parents_of(people):
+        named = np.zeros(person.count, dtype=bool)
+        for index in links:
+            named[index[people & (index >= 0)]] = True
+        return named
+
+    parent = parents_of(child)
+    grandparent = parents_of(parent)
+    has_link = np.zeros(person.count, dtype=bool)
+    shares_parent = np.zeros(person.count, dtype=bool)
+    for index in links:
+        has_link |= index >= 0
+        shares_parent |= (index >= 0) & (parent | grandparent)[index]
+    has_own_child = person("is_parent", period) | (
+        person("own_children_in_household", period) > 0
+    )
+    relative = grandparent | (shares_parent & ~has_own_child)
     protected = (
         person("ca_tanf_parent_or_spouse", period)
-        | person("is_parent", period)
-        | (person("own_children_in_household", period) > 0)
         | person("is_grandparent_raising_grandchild", period)
         | person("is_pregnant", period)
     )
-    return shared & (age >= p.student) & ~protected
+    every_child_linked = ~person.spm_unit.any(child & ~has_link)
+    return every_child_linked & relative & ~child & ~protected
 
 
 class ca_tanf_is_assistance_unit_member(Variable):
@@ -46,6 +58,7 @@ class ca_tanf_is_assistance_unit_member(Variable):
     reference = (
         # PDF pages 16, 20
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=16",
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/4EAS.pdf#page=43",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=48",
     )
 
@@ -68,5 +81,5 @@ class ca_tanf_is_assistance_unit_member(Variable):
         receives_ssp = without_awards("ca_state_supplement_person", period) > 0
         child, parent, _, _ = parent_roles(person, period, parameters)
         outside = outside_family(person, period, child, parent)
-        outside |= grown_sibling(person, period, parameters)
+        outside |= outside_relatives(person, period, child)
         return ~(receives_ssi | receives_ssp | outside)
