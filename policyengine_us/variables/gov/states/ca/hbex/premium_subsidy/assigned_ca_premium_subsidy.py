@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
-    creditable_premiums,
     monthly_values,
+)
+from policyengine_us.variables.gov.states.ca.hbex.premium_subsidy.ca_premium_subsidy import (
+    subsidy_by_month,
 )
 
 
@@ -30,13 +32,19 @@ class assigned_ca_premium_subsidy(Variable):
         if not (share < 1).any():
             return assigned
 
-        # As in paid_coverage_month_credit, exclude unpriced months only once.
-        # Before 2027 the benchmark stands in for the enrolled plan premium.
+        # Before 2027 each month with a benchmark price has an equal part.
         months = period.get_subperiods(MONTH)
-        premiums = (
-            creditable_premiums(tax_unit, months)
+        monthly = (
+            subsidy_by_month(tax_unit, period)
             if period.start.year >= 2027
-            else monthly_values(tax_unit, months, "aca_ptc_slcsp")
+            else monthly_values(tax_unit, months, "aca_ptc_slcsp") > 0
+        ).astype(float)
+        # Medicaid months have no dates. Leave out those with the least subsidy,
+        # so a month without one isn't taken off a second time.
+        rank = np.arange(len(months))[:, None]
+        kept = np.clip(MONTHS_IN_YEAR * share - rank, 0, 1)
+        paid = (np.sort(monthly, axis=0)[::-1] * kept).sum(axis=0)
+        total = monthly.sum(axis=0)
+        return assigned * np.divide(
+            paid, total, out=share.astype(float), where=total > 0
         )
-        premium_months = max_(1, (premiums > 0).sum(axis=0))
-        return assigned * min_(1, MONTHS_IN_YEAR * share / premium_months)

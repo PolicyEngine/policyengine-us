@@ -221,3 +221,117 @@
   output:
     assigned_aca_ptc: 0
     assigned_ca_premium_subsidy: 114.62  # 1,800 - 5.28% of 31,920
+
+# At 32,460 the family pays 4.30% / 12 = 116.315 a month under federal law and
+# nothing under California's design. A plan of 450 is below the federal credit
+# of 600 - 116.315 = 483.685, so only the 600 plan leaves state assistance.
+- name: Plan price rises in July and six Medicaid months leave six payments
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: &family_people
+      parent: &rising_parent {age: 38, employment_income: 32460, medicaid_transitional_coverage_months: 6}
+      child: {age: 8}
+    tax_units:
+      family: &rising_unit
+        members: [parent, child]
+        slcsp: 7200
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: 450, 2027-02: 450, 2027-03: 450, 2027-04: 450, 2027-05: 450, 2027-06: 450, 2027-07: 600, 2027-08: 600, 2027-09: 600, 2027-10: 600, 2027-11: 600, 2027-12: 600}
+    households: &family_home
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_premium_subsidy: 697.89  # 6 x 0 + 6 x 116.315
+    assigned_ca_premium_subsidy: 697.89  # The six largest months
+
+- name: Five Medicaid months leave more months than the six with a subsidy
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &rising_five
+    people:
+      parent: {<<: *rising_parent, medicaid_transitional_coverage_months: 5}
+      child: {age: 8}
+    tax_units: {family: *rising_unit}
+    households: *family_home
+  output:
+    assigned_ca_premium_subsidy: 697.89  # Seven months left, 6 x 116.315 + 0
+
+- name: Seven Medicaid months leave five of the six months with a subsidy
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *rising_five
+    people:
+      parent: {<<: *rising_parent, medicaid_transitional_coverage_months: 7}
+      child: {age: 8}
+  output:
+    assigned_ca_premium_subsidy: 581.5750  # 5 x 116.315
+
+- name: A benchmark price of one cent in June
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *family_people
+    tax_units:
+      family:
+        members: [parent, child]
+        slcsp: {2027-01: 0, 2027-02: 0, 2027-03: 0, 2027-04: 0, 2027-05: 0, 2027-06: 0.01, 2027-07: 600, 2027-08: 600, 2027-09: 600, 2027-10: 600, 2027-11: 600, 2027-12: 600}
+    households: *family_home
+  output:
+    ca_premium_subsidy: 697.90  # 0.01 + 6 x 116.315
+    assigned_ca_premium_subsidy: 697.89  # The six largest months
+
+- name: Only the premiums paid after Medicaid are entered for a bronze plan
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 40000, medicaid_transitional_coverage_months: 6}
+      child: {age: 8}
+    tax_units:
+      family:
+        members: [parent, child]
+        slcsp: 9373.56
+        lcbp: 6939.12
+        selected_marketplace_plan_category: BRONZE
+        monthly_enrolled_coverage_family_premium: {2027-07: 640, 2027-08: 640, 2027-09: 640, 2027-10: 640, 2027-11: 640, 2027-12: 640}
+    households: *family_home
+  output:
+    # Benchmark 781.13, federal credit 781.13 - 5.99% x 40,000 / 12 = 581.4633.
+    # The bronze quote of 578.26 is below it, so January to June leave nothing.
+    # July to December leave (5.99% - 4.4864%) x 40,000 / 12 = 50.12 each.
+    ca_premium_subsidy: 300.72
+    assigned_ca_premium_subsidy: 300.72
+
+- name: The rising plan price of the first family leaves the second alone
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *rising_parent
+      child: {age: 8}
+      single: *worker
+    tax_units:
+      family: *rising_unit
+      single: &single_unit {members: [single], slcsp: 8256}
+    households:
+      home: &rising_home {members: [parent, child], state_code: CA}
+      other: &single_home {members: [single], state_code: CA}
+  output:
+    assigned_ca_premium_subsidy: [697.89, 478.80]
+
+- name: The rising plan price of the second family leaves the first alone
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: *worker
+      parent: *rising_parent
+      child: {age: 8}
+    tax_units:
+      single: *single_unit
+      family: *rising_unit
+    households:
+      other: *single_home
+      home: *rising_home
+  output:
+    assigned_ca_premium_subsidy: [478.80, 697.89]
