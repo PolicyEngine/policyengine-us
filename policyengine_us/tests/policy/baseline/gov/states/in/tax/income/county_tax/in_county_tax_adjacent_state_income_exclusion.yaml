@@ -143,3 +143,66 @@
         county_str: PERRY_COUNTY_IN
   output:
     in_county_tax_adjacent_state_income_exclusion: 0
+
+- name: Deducted tips from a Kentucky job reduce the exclusion despite the person's own consulting
+  # The federal deduction counts the job's tips even though the person's own
+  # consulting makes a profit, so the proration has to count them too.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 38
+        treasury_tipped_occupation_code: 102
+        employment_income: 40_000
+        sstb_self_employment_income: 10_000
+        tip_income: 1_900
+        self_employment_tip_income: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        in_adjacent_state_locally_taxed_income: 40_000
+        in_adjacent_state_locally_taxed_qualified_tips: 1_900
+    households:
+      household:
+        members: [head]
+        state_code_str: IN
+        state_code: IN
+        county_str: PERRY_COUNTY_IN
+  output:
+    in_tip_income_deduction: 1_900
+    # 40,000 - 1,900 x (1,900 / 1,900) = 38,100.
+    in_county_tax_adjacent_state_income_exclusion: 38_100
+    # 50,000 - 706.48 of self-employment tax deduction - 1,000 - 1,900 - 38,100
+    # = 8,293.52. At 1.4%, the tax is 116.11.
+    in_county_tax: 116.11
+
+- name: Deducted tips from a Kentucky job reduce the exclusion of a person without a business
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 38
+        treasury_tipped_occupation_code: 102
+        employment_income: 50_000
+        tip_income: 1_900
+        self_employment_tip_income: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        in_adjacent_state_locally_taxed_income: 40_000
+        in_adjacent_state_locally_taxed_qualified_tips: 1_900
+    households:
+      household:
+        members: [head]
+        state_code_str: IN
+        state_code: IN
+        county_str: PERRY_COUNTY_IN
+  output:
+    in_tip_income_deduction: 1_900
+    in_county_tax_adjacent_state_income_exclusion: 38_100
+    # 50,000 - 1,000 - 1,900 - 38,100 = 9,000. At 1.4%, the tax is 126.
+    in_county_tax: 126

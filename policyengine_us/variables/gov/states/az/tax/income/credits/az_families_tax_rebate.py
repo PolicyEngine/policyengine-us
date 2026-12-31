@@ -64,8 +64,11 @@ class az_families_tax_rebate(Variable):
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        dependent = person("is_tax_unit_dependent", period) & ~tax_unit.project(
-            filer_is_dependent
+        exempt = person("az_parents_grandparents_exemption", period) > 0
+        dependent = (
+            person("is_tax_unit_dependent", period)
+            & ~tax_unit.project(filer_is_dependent)
+            & ~exempt
         )
         age = person("age", period)
 

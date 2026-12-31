@@ -1,0 +1,63 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    full_time_student,
+    has_entry,
+    in_k12_school,
+    is_enrolled,
+)
+from policyengine_us.variables.gov.states.hi.dhs.tanf.eligibility.hi_tanf_work_eligible_person import (
+    computed_work_eligibility,
+)
+from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
+    full_standard_of_assistance,
+)
+
+
+class hi_tanf_payment_standard(Variable):
+    value_type = float
+    entity = SPMUnit
+    label = "Hawaii TANF standard of assistance for the payment month"
+    unit = USD
+    definition_period = MONTH
+    # HAR 17-678-3.01 and 17-678-5, PDF pages 7-8
+    reference = (
+        "https://humanservices.hawaii.gov/wp-content/uploads/2025/02/17-678_Financial-Assistance-Standards-Adopted-01-26-25.pdf#page=7",
+        "https://humanservices.hawaii.gov/wp-content/uploads/2024/12/Hawaii_TANF_State_Plan_Signed_Certified-Eff_20231001.pdf#page=82",
+    )
+    defined_for = StateCode.HI
+
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.hi.dhs.tanf.standard_of_assistance
+        year = period.this_year
+        person = spm_unit.members
+        member = person("hi_tanf_unit_member", period)
+        minor_parent = person("hi_tanf_independent_minor_parent", period)
+        # State plan p. 82 protects high school or equivalent enrollment.
+        in_school = in_k12_school(person, period) | person(
+            "is_in_secondary_school", year
+        )
+        part_time = person("hi_tanf_part_time_secondary_student", year)
+        if period.start < (2023, 10, 1):
+            enrolled = in_school & full_time_student(person, period) & ~part_time
+        else:
+            enrolled = in_school | part_time
+        student_parent = minor_parent & enrolled
+        work = person("hi_tanf_work_eligible_person", period)
+        entered = has_entry(person, "hi_tanf_work_eligible_person", period)
+        if np.any(entered) and not np.all(entered):
+            work = where(entered, work, computed_work_eligibility(person, period))
+        work_eligible = spm_unit.any(member & work & ~student_parent)
+        months = spm_unit("hi_tanf_full_months_received", period)
+        # Pregnancy alone qualifies only from month nine (HAR 17-656.1-15(e)).
+        new_pregnancy = spm_unit("hi_tanf_pregnancy_only", period) & ~is_enrolled(
+            spm_unit, period
+        )
+        used_full_months = where(
+            months < 0, ~new_pregnancy, months >= p.full_months_before_reduction
+        )
+        need = spm_unit("hi_tanf_standard_of_need", period)
+        return where(
+            used_full_months & work_eligible,
+            spm_unit("hi_tanf_maximum_benefit", period),
+            full_standard_of_assistance(need, p),
+        )

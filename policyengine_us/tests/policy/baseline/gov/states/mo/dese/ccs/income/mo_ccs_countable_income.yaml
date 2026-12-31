@@ -145,3 +145,26 @@
     # Estate income is an enumerated gross income type (5 CSR 25-200.050(20)(F)).
     # 12,000 / 12 = 1,000 monthly.
     mo_ccs_countable_income: 1_000
+
+- name: Case 8, Missouri excludes the railroad back payment and death benefit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        railroad_benefits: 30_000
+        railroad_benefits_retroactive_lump_sum: 12_000
+        railroad_benefits_nonretroactive_lump_sum: 3_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # Manual sec. 5.3(4) and 5.6.2(4) exclude non-recurring lump sums; sec. 5.6.1(4)
+    # excludes Railroad death and burial benefits.
+    # Recurring railroad benefits = 30,000 - 12,000 - 3,000 = 15,000 a year.
+    mo_ccs_countable_income: 1_250

@@ -1,11 +1,24 @@
 description: Indiana provides this regular heating amount per matrix point under the Energy Assistance Program.
 values:
+  2019-10-01: 25
+  2020-10-01: 25
+  2022-10-01: 25
+  2023-10-01: 25
+  2024-10-01: 25
   2025-10-01: 25
 metadata:
   unit: currency-USD
   period: year
   label: Indiana EAP amount per point
   reference:
+    - title: Indiana PY2021 EAP Intake and Operations Manual, Section 8.11
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf
+    - title: Indiana PY2022 EAP Intake and Operations Manual, Section 8.11
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=65
+    - title: Indiana PY2023 EAP Intake and Operations Manual, Section 8.11
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf
+    - title: Indiana PY2024 EAP Intake and Operations Manual, Section 8.11
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf
     - title: Indiana PY2026 EAP Intake and Operations Manual, Section 8.11, page 77
       href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=77
     - title: "Indiana PY2027 EAP Intake and Operations Manual, Section 8.11 #page 71-72"

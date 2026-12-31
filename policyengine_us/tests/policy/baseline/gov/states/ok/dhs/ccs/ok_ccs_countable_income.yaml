@@ -256,3 +256,45 @@
         state_code: OK
   output:
     ok_ccs_countable_income: 700
+
+- name: Case 13, Oklahoma excludes a retroactive railroad annuity award from gross income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        railroad_benefits: 36_000  # $24,000 recurring annuity + $12,000 retroactive award.
+        railroad_benefits_retroactive_lump_sum: 12_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    ok_ccs_gross_income: 2_000
+
+- name: Case 14, Oklahoma excludes a railroad lump-sum death payment from gross income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        railroad_benefits: 27_000  # $24,000 recurring annuity + $3,000 death payment.
+        railroad_benefits_nonretroactive_lump_sum: 3_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    ok_ccs_gross_income: 2_000

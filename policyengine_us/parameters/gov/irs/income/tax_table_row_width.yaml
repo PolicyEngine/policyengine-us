@@ -1,0 +1,33 @@
+description: The IRS sets the tax in the Form 1040 Tax Table in rows of taxable income this wide, at the tax on the middle of each row. A width of zero stands for the tax on the amount itself.
+brackets:
+  - threshold:
+      2022-01-01: 0
+    amount:
+      2022-01-01: 0
+  - threshold:
+      2022-01-01: 25
+    amount:
+      2022-01-01: 25
+  - threshold:
+      2022-01-01: 3_000
+    amount:
+      2022-01-01: 50
+  # From $100,000, the Tax Computation Worksheet replaces the table.
+  - threshold:
+      2022-01-01: 100_000
+    amount:
+      2022-01-01: 0
+metadata:
+  type: single_amount
+  threshold_unit: currency-USD
+  threshold_period: year
+  amount_unit: currency-USD
+  period: year
+  label: Form 1040 Tax Table row width
+  reference:
+    - title: 26 U.S.C. 3 - Tax tables for individuals
+      href: https://uscode.house.gov/us/usc/t26/s3/
+    - title: 2022 Tax and Earned Income Credit Tables
+      href: https://www.irs.gov/pub/irs-prior/i1040tt--2022.pdf#page=3
+    - title: 2022 Form 1040 Instructions, line 16
+      href: https://www.irs.gov/pub/irs-prior/i1040gi--2022.pdf#page=33

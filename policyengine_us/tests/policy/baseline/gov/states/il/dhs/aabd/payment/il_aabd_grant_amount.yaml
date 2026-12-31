@@ -1,0 +1,142 @@
+# The Illinois Department of Human Services lists a grant adjustment of
+# $788.90 a month for 2025, $816.90 from January 1, 2026
+# (WAG 25-06-01, MR #26.02) and $851.90 from January 1, 2027
+# (PM 11-01-07, WAG 11-01-07).
+- name: A renter with only SSI gets $27.58 in December 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {age: 70, rent: 7_200}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        electricity_expense: 1_200
+        gas_expense: 900
+        water_expense: 480
+    tax_units:
+      tax_unit: {members: [person1]}
+    households:
+      household: {members: [person1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_aabd_grant_amount: {2025-12: 788.90}
+    # 788.90 + 62.43 personal allowance + 97 rent + 21.25 utilities
+    # (5.55 electricity + 11.90 gas + 3.80 water) = 969.58.
+    il_aabd_need_standard_person: {2025-12: 969.58}
+    ssi: {2025-12: 967}
+    il_aabd_countable_income: {2025-12: 942} # 967 - 25
+    il_aabd: {2025-12: 27.58} # 969.58 - 942
+
+- name: The same renter gets $28.58 in January 2026
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {age: 70, rent: 7_200}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        electricity_expense: 1_200
+        gas_expense: 900
+        water_expense: 480
+    tax_units:
+      tax_unit: {members: [person1]}
+    households:
+      household: {members: [person1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_aabd_grant_amount: 816.90
+    # 816.90 + 62.43 + 97 + 21.25 = 997.58.
+    il_aabd_need_standard_person: 997.58
+    ssi: 994
+    # SSI rose by 27 and the adjustment by 28, so the aid rises by 1.
+    il_aabd_countable_income: 969 # 994 - 25
+    il_aabd: 28.58 # 997.58 - 969
+
+- name: A couple with $900 and $640 of Social Security a month in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 70, social_security: 10_800}
+      second: {age: 70, social_security: 7_680}
+    spm_units:
+      spm_unit: {members: [first, second]}
+    tax_units:
+      tax_unit: {members: [first, second]}
+    marital_units:
+      marital_unit: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # No SSI: 900 + 640 - 20 = 1,520 exceeds the couple's rate of 1,491.
+    ssi: [0, 0]
+    # Each spouse needs 816.90 + 57.25 = 874.15 a month. The first has
+    # 900 - 25 = 875 and passes on 875 - 874.15 = 0.85. The second has
+    # 640 - 25 = 615 and gets 874.15 - 615 - 0.85 = 258.30.
+    # 12 x 258.30 = 3,099.60. With 788.90 it was 12 x 202.30 = 2,427.60.
+    il_aabd_person: [0, 3_099.60]
+    il_aabd: 3_099.60
+
+- name: Rent of $70 a month lifts the needs above SSI in January 2026, and $68 does not
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      above: {age: 70, rent: 840}
+      below: {age: 70, rent: 816}
+    spm_units:
+      above: {members: [above], electricity_expense: 1_200, gas_expense: 900, water_expense: 480}
+      below: {members: [below], electricity_expense: 1_200, gas_expense: 900, water_expense: 480}
+    tax_units:
+      above: {members: [above]}
+      below: {members: [below]}
+    marital_units:
+      above: {members: [above]}
+      below: {members: [below]}
+    households:
+      above: {members: [above], state_code: IL, county_str: COOK_COUNTY_IL}
+      below: {members: [below], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 816.90 + 62.43 + 21.25 = 900.58, plus rent of 70 or 68.
+    il_aabd_need_standard_person: [970.58, 968.58]
+    # Countable SSI is 994 - 25 = 969: 970.58 - 969 = 1.58, and 968.58 < 969.
+    il_aabd: [1.58, 0]
+
+- name: The same renter still gets $28.58 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {age: 70, rent: 7_200}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        electricity_expense: 1_200
+        gas_expense: 900
+        water_expense: 480
+    tax_units:
+      tax_unit: {members: [person1]}
+    households:
+      household: {members: [person1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_aabd_grant_amount: 851.90
+    # 851.90 + 62.43 + 97 + 21.25 = 1,032.58.
+    il_aabd_need_standard_person: 1_032.58
+    ssi: 1_029
+    # SSI and the adjustment both rose by 35, so the aid stays the same.
+    # With 816.90 the needs would be 997.58, below 1,004, and the aid 0.
+    il_aabd_countable_income: 1_004 # 1,029 - 25
+    il_aabd: 28.58 # 1,032.58 - 1,004
+
+# Illinois DHS WAG 25-06-01 dates the adjustment to March in 2017.
+- name: Illinois keeps the previous grant adjustment through February 2017.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+  output:
+    il_aabd_grant_amount:
+      2017-01: 554.90
+      2017-02: 554.90
+      2017-03: 556.90
+      2017-12: 556.90

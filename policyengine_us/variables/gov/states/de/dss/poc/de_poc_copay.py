@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    monthly_income,
+    monthly_fpg,
+    outside_adults,
+    income_period,
+    reported,
+)
 
 
 class de_poc_copay(Variable):
@@ -9,8 +16,8 @@ class de_poc_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.DE
     reference = (
+        "https://regulations.delaware.gov/api/AdminCode/title16/11000/d4a60754-55cf-4996-beda-0fc4138caea4#page=29",
         "https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/PurchaseofCareProviderHandbook_FINAL1_25_2023.pdf#page=104",
-        "https://regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/11004.shtml",
         "https://web.archive.org/web/20260614012446/https://dhss.delaware.gov/dss/childcr/",
     )
 
@@ -41,32 +48,61 @@ class de_poc_copay(Variable):
                 continue
             start = np.zeros_like(ongoing)
             if month in enrollment:
-                start |= ~spm_unit("de_poc_enrolled", month)
+                start |= reported(spm_unit, "de_poc_enrolled", month) & ~spm_unit(
+                    "de_poc_enrolled", month
+                )
             if month in renewals:
                 start |= spm_unit("de_poc_at_redetermination", month)
-            # A start in an earlier year may have no income entered, which reads
-            # as $0. It then says nothing about the initial fee, so skip it
-            # unless that month's fee was entered.
-            if month.start.year < period.start.year and month not in supplied:
-                start &= spm_unit("de_poc_countable_income", month) > 0
-            if not np.any(ongoing & start):
+            latest = ongoing & start
+            if not np.any(latest):
                 continue
-            initial = (
-                spm_unit("de_poc_copay", month)
-                if month in supplied
-                else _current_fee(spm_unit, month, parameters)
-            )
-            fee = where(ongoing & start, min_(fee, initial), fee)
+            # Even an unknown starting fee ends the previous authorization.
             ongoing = ongoing & ~start
+            if month in supplied:
+                initial = spm_unit("de_poc_copay", month)
+            else:
+                income, known = _starting_income(spm_unit, month, parameters)
+                latest &= known
+                initial = _current_fee(spm_unit, month, parameters, income)
+            fee = where(latest, min_(fee, initial), fee)
             if not np.any(ongoing):
                 break
         # Without an observed application or renewal, retain the current fee.
         return fee
 
 
-def _current_fee(spm_unit, period, parameters):
+def _starting_income(spm_unit, month, parameters):
+    """Each family's countable income in a starting month, and whether it is known."""
+    name = "de_poc_countable_income"
+    sources = parameters(month).gov.states.de.dss.poc.income.countable_income.sources
+    income = spm_unit(name, month)
+    known = reported(spm_unit, name, month)
+    if np.any(known) and not np.all(known):
+        # Once one family enters this amount, Core reads zero for the others.
+        # Add up the income sources of a family that did not enter it.
+        income = where(known, income, monthly_income(spm_unit, month, parameters))
+    known = known | (income != 0)
+    if np.all(known):
+        return income, known
+    # Distinguish entered zero earnings from an empty income history.
+    person = spm_unit.members
+    for source in sources:
+        when = income_period(person, source, month)
+        known |= spm_unit.any(reported(person, source, when))
+    return income, known
+
+
+def _current_fee(spm_unit, period, parameters, countable_income=None):
     p = parameters(period).gov.states.de.dss.poc.copay
-    countable_income = spm_unit("de_poc_countable_income", period)
-    fpg = spm_unit("spm_unit_fpg", period)
+    if countable_income is None:
+        countable_income = spm_unit("de_poc_countable_income", period)
+    income = parameters(period).gov.states.de.dss.poc.income
+    excluded = outside_adults(spm_unit, period, income.countable_income)
+    fpg = monthly_fpg(spm_unit, period, parameters, excluded)
     fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
-    return where(fpl_ratio <= p.waiver_fpl_rate, 0, countable_income * p.rate)
+    # DSSM 11004.7(2)(C) waives the family's copayment.
+    dfs_waiver = spm_unit.any(
+        spm_unit.members("de_poc_has_active_dfs_referral", period)
+    )
+    waived = dfs_waiver | (fpl_ratio <= p.waiver_fpl_rate)
+    return where(waived, 0, countable_income * p.rate)

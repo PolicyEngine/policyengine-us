@@ -1,4 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.ccap.co_ccap_child_in_part_time_care import (
+    FIRST_GRADE_AGE,
+)
+from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_full_time_daily_rate import (
+    rate_county,
+    reports_adams,
+)
+from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_provider_type import (
+    COCCAPProviderType,
+)
+from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_quality_tier import (
+    COCCAPQualityTier,
+)
 
 
 class co_ccap_daily_rate(Variable):
@@ -20,9 +33,40 @@ class co_ccap_daily_rate(Variable):
     def formula(person, period, parameters):
         full_time_rate = person("co_ccap_full_time_daily_rate", period)
         unit = person("co_ccap_care_unit", period)
-        # The county rate plans round each unit's rate half up to the cent: a
+        # For regular care, the county plans round each unit's rate half up to the cent: a
         # $63.50 full-time rate pays $34.93 part time (63.50 x 0.55 = 34.925),
         # where rounding half to even would pay $34.92.
         # Working in whole cents keeps the halves exact.
         cents = np.round(full_time_rate * 100) * np.round(unit * 100) / 100
-        return np.floor(cents + 0.5) / 100
+        regular = np.floor(cents + 0.5) / 100
+
+        # The plan gives one daily ceiling regardless of care unit.
+        p = parameters(period).gov.states.co.ccap.rates
+        rates = p.after_school.TIER_1_2
+        if "ADAMS_COUNTY_CO" not in rates:
+            return regular
+        rate = rates.ADAMS_COUNTY_CO
+        if rate <= 0:
+            return regular
+        year = period.this_year
+        # Without days the model assumes five days a week. Keep the
+        # regular estimate when the actual schedule is unknown.
+        days_reported = (person("childcare_days_per_week", year) > 0) | (
+            person("childcare_attending_days_per_month", year) > 0
+        )
+        after_school = (
+            days_reported
+            & person("is_in_k12_school", year)
+            & (person("age_in_month", period) >= FIRST_GRADE_AGE)
+            & (person("after_school_expenses", year) > 0)
+            & (person("co_ccap_childcare_charges", period) == 0)
+            & (
+                person("co_ccap_provider_type", period)
+                == COCCAPProviderType.LICENSED_CENTER
+            )
+            & (person("co_ccap_quality_tier", period) == COCCAPQualityTier.TIER_1_2)
+        )
+        adams = reports_adams(person, year) & (
+            rate_county(person, period) == "ADAMS_COUNTY_CO"
+        )
+        return where(after_school & adams, rate, regular)

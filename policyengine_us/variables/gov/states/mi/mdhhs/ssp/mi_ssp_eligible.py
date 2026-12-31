@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.ssp._mi_ssp_budget import (
+    care_balance,
+    has_care_cutoff,
+)
 from policyengine_us.variables.gov.states.mi.mdhhs.ssp.mi_ssp_living_arrangement import (
     MISSPLivingArrangement,
 )
@@ -11,8 +15,12 @@ class mi_ssp_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.MI
     reference = (
-        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=4",
-        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=2",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320430",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502005030",
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/660.pdf#page=1",
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/248.pdf#page=2",
+        "https://www.ecfr.gov/current/title-20/section-416.2025#p-416.2025(b)(4)",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502005001",
     )
 
     def formula(person, period, parameters):
@@ -45,3 +53,20 @@ class mi_ssp_eligible(Variable):
         )
         in_qualifying_arrangement = category != MISSPLivingArrangement.NONE
         return arrangement_gate & in_qualifying_arrangement
+
+    def formula_2016(person, period, parameters):
+        eligible = mi_ssp_eligible.formula(person, period, parameters)
+        category = person("mi_ssp_payment_category", period)
+        # The amount variables themselves depend on eligibility.
+        p = parameters(period).gov.states.mi.mdhhs.ssp.payment
+        balance = care_balance(
+            person, period, p.individual[category], p.couple[category]
+        )
+        # Annual wages divided into months can land one float32 step below
+        # an exact cutoff. A supplied monthly budget has no such conversion.
+        supplied = has_input_for_period(
+            person.simulation, "ssi_countable_income_monthly", period
+        ) or has_input_for_period(person.simulation, "uncapped_ssi", period)
+        income = person("ssi_countable_income_monthly", period)
+        tolerance = 0 if supplied else np.spacing(income)
+        return eligible & (~has_care_cutoff(category) | (balance > tolerance))

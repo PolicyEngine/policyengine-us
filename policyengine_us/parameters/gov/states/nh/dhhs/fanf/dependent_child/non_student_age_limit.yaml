@@ -1,0 +1,9 @@
+description: New Hampshire FANF uses this age limit for dependent children who do not qualify for the secondary school extension.
+values:
+  1996-08-02: 18
+metadata:
+  unit: year
+  label: New Hampshire FANF dependent child standard age limit
+  reference:
+    - title: RSA 167:78 VI - Dependent child
+      href: https://gc.nh.gov/rsa/html/xii/167/167-78.htm

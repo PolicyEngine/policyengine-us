@@ -38,3 +38,15 @@
     ri_liheap_income: [0]
   output:
     ri_liheap_income_band: [0]
+
+# FY2027 chart, size 2 tops: 16,230, 21,640, 27,050 and 32,460. The 125% cell follows the
+# rate here (21,640 x 1.25 = 27,050), unlike the FY2026 cell in Case 2.
+# https://liheapch.acf.gov/docs/2027/benefits-matrices/RI_BenefitMatrix_2027.pdf#page=1
+- name: Case 5, FY2027 two person poverty bands match the printed tops.
+  period: 2027
+  input:
+    state_code: [RI, RI, RI, RI, RI, RI, RI, RI]
+    ri_liheap_household_size: [2, 2, 2, 2, 2, 2, 2, 2]
+    ri_liheap_income: [16_230, 16230.01, 21_640, 21640.01, 27_050, 27050.01, 32_460, 32460.01]
+  output:
+    ri_liheap_income_band: [1, 2, 2, 3, 3, 4, 4, 5]

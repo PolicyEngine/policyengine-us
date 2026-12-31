@@ -133,3 +133,122 @@
         county: CHESAPEAKE_CITY_VA
   output:
     va_ccsp_locality_group: GROUP_II
+
+# 8VAC20-790-40(C)(1), family of two in 2026. $21,640 × 150% = $32,460,
+# × 160% = $34,624 and × 185% = $40,034.
+- name: Colonial Heights passes the group II limit at $33,600.
+  period: 2026
+  input: &applicant
+    people: &two
+      parent: &worker {age: 35, employment_income: 33_600, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN}
+      child: {age: 12, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 18}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        va_ccsp_enrolled: false
+        va_ccsp_income_test_waived: false
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: &city {members: [parent, child], state_code: VA, county: COLONIAL_HEIGHTS_CITY_VA}
+  output:
+    va_ccsp_locality_group: GROUP_II
+    va_ccsp_income_eligible:
+      2026-01: true
+
+- name: Williamsburg at $33,600 in group II.
+  period: 2026
+  input:
+    <<: *applicant
+    households:
+      home: {<<: *city, county: WILLIAMSBURG_CITY_VA}
+  output:
+    va_ccsp_locality_group: GROUP_II
+    va_ccsp_income_eligible:
+      2026-01: true
+
+- name: Accomack at $33,600 in group I.
+  period: 2026
+  input:
+    <<: *applicant
+    households:
+      home: {<<: *city, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp_locality_group: GROUP_I
+    va_ccsp_income_eligible:
+      2026-01: false
+
+- name: Williamsburg at $38,400 in group II.
+  period: 2026
+  input:
+    <<: *applicant
+    people:
+      <<: *two
+      parent: {<<: *worker, employment_income: 38_400}
+    households:
+      home: {<<: *city, county: WILLIAMSBURG_CITY_VA}
+  output:
+    va_ccsp_locality_group: GROUP_II
+    va_ccsp_income_eligible:
+      2026-01: false
+
+- name: Accomack at $38,400 in group I.
+  period: 2026
+  input:
+    <<: *applicant
+    people:
+      <<: *two
+      parent: {<<: *worker, employment_income: 38_400}
+    households:
+      home: {<<: *city, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp_locality_group: GROUP_I
+    va_ccsp_income_eligible:
+      2026-01: false
+
+- name: Manassas Park at $38,400 in group III.
+  period: 2026
+  input:
+    <<: *applicant
+    people:
+      <<: *two
+      parent: {<<: *worker, employment_income: 38_400}
+    households:
+      home: {<<: *city, county: MANASSAS_PARK_CITY_VA}
+  output:
+    va_ccsp_locality_group: GROUP_III
+    va_ccsp_income_eligible:
+      2026-01: true
+
+- name: Manassas City at $38,400 in group III.
+  period: 2026
+  input:
+    <<: *applicant
+    people:
+      <<: *two
+      parent: {<<: *worker, employment_income: 38_400}
+    households:
+      home: {<<: *city, county: MANASSAS_CITY_VA}
+  output:
+    va_ccsp_locality_group: GROUP_III
+    va_ccsp_income_eligible:
+      2026-01: true
+    # North Central: 18 × $35 = $630. Fee = min($175, 5% × $3,200) = $160.
+    # 12 × ($630 - $160) = $5,640, previously zero under group I.
+    va_ccsp: 5_640
+
+- name: The three city corrections start in 2024 and leave Chesterfield in II.
+  period: 2023
+  input:
+    state_code:
+      2023: &virginia [VA, VA, VA, VA]
+      2024: *virginia
+    county:
+      2023: &localities [COLONIAL_HEIGHTS_CITY_VA, WILLIAMSBURG_CITY_VA, MANASSAS_CITY_VA, CHESTERFIELD_COUNTY_VA]
+      2024: *localities
+  output:
+    va_ccsp_locality_group:
+      2023: [GROUP_I, GROUP_I, GROUP_I, GROUP_II]
+      2024: [GROUP_II, GROUP_II, GROUP_III, GROUP_II]

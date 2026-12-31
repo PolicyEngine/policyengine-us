@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class wi_property_tax_credit_rent_without_heat(Variable):
     value_type = float
     entity = Person
-    label = "Qualified Wisconsin school credit rent without heat (-1 if unknown)"
+    label = "Qualified Wisconsin rent without heat for the school and homestead credits (-1 if unknown)"
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.WI

@@ -1,6 +1,7 @@
 description: Ohio uses this fuel cost ratio for propane, fuel oil, and kerosene under the Home Energy Assistance Program.
 # The 2024 and 2025 draft workbooks' equal propane and oil/kerosene maximums
-# ($811 and $441) are consistent with the 2023 ratio carrying forward.
+# ($811 and $441) are consistent with the 2023 ratio carrying forward. The
+# FY2026 workbook gives propane and oil or kerosene the same $950 winter cost.
 values:
   2021-01-01: 0.852
   2023-01-01: 1
@@ -15,3 +16,5 @@ metadata:
       href: https://liheapch.acf.gov/docs/2024/benefits-matricies/OH_BenefitMatrix_2024.pdf#page=9
     - title: Ohio 2025 DRAFT LIHEAP Benefit Matrix
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/OH_BenefitMatrix_2026.pdf#page=1
+    - title: Ohio FY2026 LIHEAP Benefit Matrix workbook (draft, October 22, 2025), sheet FORECAST (C38 and C39)
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx

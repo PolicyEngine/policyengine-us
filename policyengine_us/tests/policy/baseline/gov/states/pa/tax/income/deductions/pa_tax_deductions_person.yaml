@@ -1,0 +1,474 @@
+- name: One HSA amount leaves the balance to the other spouse on that return alone
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 60000, health_savings_account_ald_person: 500}
+      a2: {age: 22}
+      b1: {age: 22, employment_income: 60000}
+      b2: {age: 22}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, health_savings_account_ald: 3000}
+      b: {members: [b1, b2], filing_status: JOINT, health_savings_account_ald: 3000}
+    households:
+      a: {members: [a1, a2], state_code: PA}
+      b: {members: [b1, b2], state_code: PA}
+  output:
+    pa_income_tax: [1826.65, 1749.9]
+    pa_hsa_deduction_person: [500, 2500, 0, 0]
+
+- name: Partial spouse HSA, proportional shares, full ownership and one cent remaining
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 60000}
+      a2: {age: 22, health_savings_account_ald_person: 500}
+      b1: {age: 22, employment_income: 60000, health_savings_account_ald_person: 500}
+      b2: {age: 22, health_savings_account_ald_person: 500}
+      c1: {age: 22, employment_income: 60000, health_savings_account_ald_person: 4000}
+      c2: {age: 22}
+      d1: {age: 22, employment_income: 60000}
+      d2: {age: 22, health_savings_account_ald_person: 3000}
+      e1: {age: 22, employment_income: 60000, health_savings_account_ald_person: 2999.99}
+      e2: {age: 22, health_savings_account_ald_person: 0}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, health_savings_account_ald: 3000}
+      b: {members: [b1, b2], filing_status: JOINT, health_savings_account_ald: 3000}
+      c: {members: [c1, c2], filing_status: JOINT, health_savings_account_ald: 3000}
+      d: {members: [d1, d2], filing_status: JOINT, health_savings_account_ald: 3000}
+      e: {members: [e1, e2], filing_status: JOINT, health_savings_account_ald: 3000}
+    households:
+      a: {members: [a1, a2], state_code: PA}
+      b: {members: [b1, b2], state_code: PA}
+      c: {members: [c1, c2], state_code: PA}
+      d: {members: [d1, d2], state_code: PA}
+      e: {members: [e1, e2], state_code: PA}
+  output:
+    pa_income_tax: [1765.25, 1795.95, 1749.9, 1842, 1749.9]
+    pa_hsa_deduction_person: [2500, 500, 1500, 1500, 3000, 0, 0, 3000, 2999.99, 0.01]
+
+- name: Only the unclaimable spouse can deduct the HSA under IRC 223(b)(6)
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 3000, claimed_as_dependent_on_another_return: true, investment_in_529_plan_indv: 3000, count_529_contribution_beneficiaries: 1}
+      a2: {age: 22, employment_income: 3000}
+      b1: {age: 22, employment_income: 6000, claimed_as_dependent_on_another_return: true, able_contributions_person: 5000}
+      b2: {age: 22, employment_income: 5000}
+      c1: {age: 22, employment_income: 6000, claimed_as_dependent_on_another_return: true, able_contributions_person: 5000}
+      c2: {age: 22, employment_income: 5000}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, health_savings_account_ald: 1000}
+      b: {members: [b1, b2], filing_status: JOINT, health_savings_account_ald: 0.02}
+      c: {members: [c1, c2], filing_status: JOINT, health_savings_account_ald: 0.01}
+    households:
+      a: {members: [a1, a2], state_code: PA}
+      b: {members: [b1, b2], state_code: PA}
+      c: {members: [c1, c2], state_code: PA}
+  output:
+    pa_income_tax: [0, 30.7, 30.7]
+    pa_hsa_deduction_person: [0, 1000, 0, 0.02, 0, 0.01]
+
+- name: Only one couple reports additions and the other enters both defaults
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 60000}
+      a2: {age: 22, able_contributions_person: 8000}
+      b1: {age: 22, employment_income: 60000, health_savings_account_ald_person: 0, pa_able_contributions_to_other_programs: 0}
+      b2: {age: 22, able_contributions_person: 8000, health_savings_account_ald_person: 0, pa_able_contributions_to_other_programs: 0}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, pa_other_additions: 1000}
+      b: {members: [b1, b2], filing_status: JOINT, health_savings_account_ald: 3000}
+    households:
+      a: {members: [a1, a2], state_code: PA}
+      b: {members: [b1, b2], state_code: PA}
+  output:
+    pa_income_tax: [1842, 1749.9]
+
+- name: Schedule O allows all possible additions but only up to the contribution
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 60000}
+      a2: {age: 22, able_contributions_person: 8000}
+      b1: {age: 22, employment_income: 60000, able_contributions_person: 8000}
+      b2: {age: 22}
+      c1: {age: 22, employment_income: 60000}
+      c2: {age: 22, investment_in_529_plan_indv: 8000, count_529_contribution_beneficiaries: 1}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, pa_other_additions: 10000}
+      b: {members: [b1, b2], filing_status: JOINT, pa_other_additions: 1000}
+      c: {members: [c1, c2], filing_status: JOINT, pa_other_additions: 1000}
+    households:
+      a: {members: [a1, a2], state_code: PA}
+      b: {members: [b1, b2], state_code: PA}
+      c: {members: [c1, c2], state_code: PA}
+  output:
+    pa_income_tax: [1903.4, 1627.1, 1842]
+
+- name: Direct line 9 of 60000 with spouse ABLE contribution
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 60000}
+      a2: {age: 22, able_contributions_person: 8000}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, pa_total_taxable_income: 60000}
+    households:
+      a: {members: [a1, a2], state_code: PA}
+  output:
+    pa_income_tax: 1842
+    pa_separate_incomes_available: false
+    pa_tax_deductions: 0
+
+- name: Direct line 9 of 62000 with spouse ABLE contribution
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 60000}
+      a2: {age: 22, able_contributions_person: 8000}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, pa_total_taxable_income: 62000}
+    households:
+      a: {members: [a1, a2], state_code: PA}
+  output:
+    pa_income_tax: 1842
+    pa_separate_incomes_available: false
+    pa_tax_deductions: 2000
+
+- name: Direct line 9 of 59000 with spouse ABLE contribution
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 60000}
+      a2: {age: 22, able_contributions_person: 8000}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, pa_total_taxable_income: 59000}
+    households:
+      a: {members: [a1, a2], state_code: PA}
+  output:
+    pa_income_tax: 1565.7
+    pa_separate_incomes_available: false
+    pa_tax_deductions: 8000
+
+- name: Return Treasury interest leaves spouse deductions limited to possible income
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 60000, taxable_interest_income: 1000}
+      a2: {age: 22, able_contributions_person: 8000}
+      b1: {age: 22, employment_income: 60000, taxable_interest_income: 100}
+      b2: {age: 22, health_savings_account_ald_person: 4000}
+      c1: {age: 22, employment_income: 60000, taxable_interest_income: 100}
+      c2: {age: 22, health_savings_account_ald_person: 4000, employment_income: 1000, able_contributions_person: 19000}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, us_govt_interest: 1000}
+      b: {members: [b1, b2], filing_status: JOINT, us_govt_interest: 100, health_savings_account_ald: 4000}
+      c: {members: [c1, c2], filing_status: JOINT, us_govt_interest: 100, health_savings_account_ald: 4000}
+    households:
+      a: {members: [a1, a2], state_code: PA}
+      b: {members: [b1, b2], state_code: PA}
+      c: {members: [c1, c2], state_code: PA}
+  output:
+    pa_income_tax: [1842, 1842, 1842]
+    pa_tax_deductions: [0, 0, 1000]
+
+- name: Subtract other ABLE programs before the annual contributor cap
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 60000, able_contributions_person: 8000, pa_able_contributions_to_other_programs: 8000}
+      b1: {age: 22, employment_income: 60000, able_contributions_person: 8000, pa_able_contributions_to_other_programs: 3000}
+      c1: {age: 22, employment_income: 60000, able_contributions_person: 8000}
+      d1: {age: 22, employment_income: 60000, able_contributions_person: 25000, pa_able_contributions_to_other_programs: 5000}
+      e1: {age: 22, employment_income: 60000, able_contributions_person: 8000, pa_able_contributions_to_other_programs: 9000}
+    tax_units:
+      a: {members: [a1]}
+      b: {members: [b1]}
+      c: {members: [c1]}
+      d: {members: [d1]}
+      e: {members: [e1]}
+    households:
+      a: {members: [a1], state_code: PA}
+      b: {members: [b1], state_code: PA}
+      c: {members: [c1], state_code: PA}
+      d: {members: [d1], state_code: PA}
+      e: {members: [e1], state_code: PA}
+  output:
+    pa_income_tax: [1842, 1688.5, 1596.4, 1258.7, 1842]
+    pa_able_deduction_person: [0, 5000, 8000, 19000, 0]
+
+- name: Other ABLE programs affect only the contributor and their own return
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 22, employment_income: 60000, able_contributions_person: 8000, pa_able_contributions_to_other_programs: 8000}
+      a2: {age: 22, employment_income: 30000, able_contributions_person: 1000}
+      b1: {age: 22, employment_income: 50000}
+      b2: {age: 22, employment_income: 30000, able_contributions_person: 1000}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT}
+      b: {members: [b1, b2], filing_status: JOINT, health_savings_account_ald: 3000}
+    households:
+      a: {members: [a1, a2], state_code: PA}
+      b: {members: [b1, b2], state_code: PA}
+  output:
+    pa_income_tax: [2732.3, 2333.2]
+    pa_able_deduction_person: [0, 1000, 0, 1000]
+
+- name: Schedule SP assigns all remaining tax when the claimable spouse covers even the full addition
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {age: 30, employment_income: 6500, claimable_as_dependent_on_another_return: true, able_contributions_person: 13000}
+      q0: {age: 30, employment_income: 6400}
+      p1: {age: 30, employment_income: 6500, claimable_as_dependent_on_another_return: true, able_contributions_person: 13000}
+      q1: {age: 30, employment_income: 6400}
+      p2: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 8000}
+      q2: {age: 30, employment_income: 5000}
+      p3: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 8000}
+      q3: {age: 30, employment_income: 5000}
+      p4: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 6099.99}
+      q4: {age: 30, employment_income: 5000}
+      p5: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 6100}
+      q5: {age: 30, employment_income: 5000}
+    tax_units:
+      t0: {members: [p0, q0], filing_status: JOINT, pa_other_additions: 100}
+      t1: {members: [q1, p1], filing_status: JOINT, pa_other_additions: 100}
+      t2: {members: [p2, q2], filing_status: JOINT, pa_other_additions: 100}
+      t3: {members: [q3, p3], filing_status: JOINT, pa_other_additions: 100}
+      t4: {members: [p4, q4], filing_status: JOINT, pa_other_additions: 100}
+      t5: {members: [p5, q5], filing_status: JOINT, pa_other_additions: 100}
+    households:
+      h0: {members: [p0, q0], state_code: PA}
+      h1: {members: [p1, q1], state_code: PA}
+      h2: {members: [p2, q2], state_code: PA}
+      h3: {members: [p3, q3], state_code: PA}
+      h4: {members: [p4, q4], state_code: PA}
+      h5: {members: [p5, q5], state_code: PA}
+  output:
+    # Schedule O caps payments at wages plus at most $100. One cent
+    # short leaves the split unknown, so keep the 5000/11000 share.
+    pa_tax_deductions: [6600, 6600, 6100, 6100, 6099.99, 6100]
+    pa_income_tax_before_forgiveness: [196.48, 196.48, 153.5, 153.5, 153.500307, 153.5]
+    pa_tax_forgiveness_eligible_share: [1, 1, 1, 1, 0.45454545, 1]
+    pa_income_tax: [0, 0, 0, 0, 83.72744, 0]
+
+- name: Schedule O assigns a direct line 9 remainder only with both shares and identifiable Treasury interest
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {age: 30, employment_income: 60000, taxable_interest_income: 1000, pa_line_nine_remainder_owned: 0}
+      q0: {age: 30, able_contributions_person: 1500, pa_line_nine_remainder_owned: 2000}
+      p1: {age: 30, employment_income: 60000, taxable_interest_income: 1000, pa_line_nine_remainder_owned: 1000}
+      q1: {age: 30, able_contributions_person: 1500, pa_line_nine_remainder_owned: 1000}
+      p2: {age: 30, employment_income: 60000, taxable_interest_income: 1000, pa_line_nine_remainder_owned: 2000}
+      q2: {age: 30, able_contributions_person: 1500, pa_line_nine_remainder_owned: 0}
+      p3: {age: 30, employment_income: 60000, taxable_interest_income: 1000}
+      q3: {age: 30, able_contributions_person: 1500}
+      p4: {age: 30, employment_income: 60000, taxable_interest_income: 1000, pa_line_nine_remainder_owned: -1}
+      q4: {age: 30, able_contributions_person: 1500, pa_line_nine_remainder_owned: -1}
+      p5: {age: 30, employment_income: 60000, taxable_interest_income: 1000}
+      q5: {age: 30, able_contributions_person: 1500, pa_line_nine_remainder_owned: 2000}
+      p6: {age: 30, employment_income: 60000, taxable_interest_income: 1000, pa_line_nine_remainder_owned: 0}
+      q6: {age: 30, able_contributions_person: 1500, pa_line_nine_remainder_owned: 1999.99}
+      p7: {age: 30, employment_income: 60000, taxable_interest_income: 500, pa_line_nine_remainder_owned: 2000}
+      q7: {age: 30, able_contributions_person: 1500, pa_line_nine_remainder_owned: 0, taxable_interest_income: 500}
+      p8: {age: 30, employment_income: 60000, taxable_interest_income: 1000, us_govt_interest_person: 1000}
+      q8: {age: 30, able_contributions_person: 1500}
+    tax_units:
+      t0: {members: [p0, q0], filing_status: JOINT, us_govt_interest: 1000, pa_total_taxable_income: 62000}
+      t1: {members: [p1, q1], filing_status: JOINT, us_govt_interest: 1000, pa_total_taxable_income: 62000}
+      t2: {members: [p2, q2], filing_status: JOINT, us_govt_interest: 1000, pa_total_taxable_income: 62000}
+      t3: {members: [p3, q3], filing_status: JOINT, us_govt_interest: 1000, pa_total_taxable_income: 62000}
+      t4: {members: [p4, q4], filing_status: JOINT, us_govt_interest: 1000, pa_total_taxable_income: 62000}
+      t5: {members: [p5, q5], filing_status: JOINT, us_govt_interest: 1000, pa_total_taxable_income: 62000}
+      t6: {members: [p6, q6], filing_status: JOINT, us_govt_interest: 1000, pa_total_taxable_income: 62000}
+      t7: {members: [p7, q7], filing_status: JOINT, us_govt_interest: 500, pa_total_taxable_income: 62500}
+      t8: {members: [p8, q8], filing_status: JOINT, us_govt_interest: 1000, pa_total_taxable_income: 62000}
+    households:
+      h0: {members: [p0, q0], state_code: PA}
+      h1: {members: [p1, q1], state_code: PA}
+      h2: {members: [p2, q2], state_code: PA}
+      h3: {members: [p3, q3], state_code: PA}
+      h4: {members: [p4, q4], state_code: PA}
+      h5: {members: [p5, q5], state_code: PA}
+      h6: {members: [p6, q6], state_code: PA}
+      h7: {members: [p7, q7], state_code: PA}
+      h8: {members: [p8, q8], state_code: PA}
+  output:
+    # $62,000 - ($61,000 - $1,000) leaves $2,000. Without a valid
+    # split keep the old limit. In t7 either spouse could own the $500
+    # exclusion. In t8 the earner already excluded $1,000 at person level.
+    pa_tax_deductions: [1500, 1000, 0, 1000, 1000, 1000, 1000, 1500, 1500]
+    pa_income_tax: [1857.35, 1872.70, 1903.40, 1872.70, 1872.70, 1872.70, 1872.70, 1872.70, 1857.35]
+
+- name: Schedule O ownership with pa_total_taxable_income
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: 0}
+      q0: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 4000}
+      p1: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: 4000}
+      q1: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 0}
+      p2: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000}
+      q2: {age: 30, employment_income: 5000}
+      p3: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: -1}
+      q3: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: -1}
+      p4: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000}
+      q4: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 4000}
+      p5: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: 0}
+      q5: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 3999.99}
+      p6: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: 0}
+      q6: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 4000.01}
+      p7: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: 0, taxable_interest_income: 500, us_govt_interest_person: 500}
+      q7: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 4000}
+    tax_units:
+      t0: {members: [p0, q0], filing_status: JOINT, pa_total_taxable_income: 14000}
+      t1: {members: [p1, q1], filing_status: JOINT, pa_total_taxable_income: 14000}
+      t2: {members: [p2, q2], filing_status: JOINT, pa_total_taxable_income: 14000}
+      t3: {members: [p3, q3], filing_status: JOINT, pa_total_taxable_income: 14000}
+      t4: {members: [p4, q4], filing_status: JOINT, pa_total_taxable_income: 14000}
+      t5: {members: [p5, q5], filing_status: JOINT, pa_total_taxable_income: 14000}
+      t6: {members: [p6, q6], filing_status: JOINT, pa_total_taxable_income: 14000}
+      t7: {members: [p7, q7], filing_status: JOINT, pa_total_taxable_income: 14000}
+    households:
+      h0: {members: [p0, q0], state_code: PA}
+      h1: {members: [p1, q1], state_code: PA}
+      h2: {members: [p2, q2], state_code: PA}
+      h3: {members: [p3, q3], state_code: PA}
+      h4: {members: [p4, q4], state_code: PA}
+      h5: {members: [p5, q5], state_code: PA}
+      h6: {members: [p6, q6], state_code: PA}
+      h7: {members: [p7, q7], state_code: PA}
+  output:
+    # Only t0 and t7 cap the payment at $5,000. Tax is 3.07% of
+    # $9,000 times 40%, or 60% with $500 of exempt interest on SP.
+    # Otherwise $5,000 remains taxable at 3.07% times 40%.
+    pa_tax_deductions: [5000, 9000, 9000, 9000, 9000, 9000, 9000, 5000]
+    pa_income_tax_after_forgiveness: [110.52, 61.4, 61.4, 61.4, 61.4, 61.4, 61.4, 165.78]
+
+- name: Schedule O ownership with pa_other_additions
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: 0}
+      q0: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 4000}
+      p1: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: 4000}
+      q1: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 0}
+      p2: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000}
+      q2: {age: 30, employment_income: 5000}
+      p3: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: -1}
+      q3: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: -1}
+      p4: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000}
+      q4: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 4000}
+      p5: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: 0}
+      q5: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 3999.99}
+      p6: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: 0}
+      q6: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 4000.01}
+      p7: {age: 30, employment_income: 5000, claimable_as_dependent_on_another_return: true, able_contributions_person: 9000, pa_line_nine_remainder_owned: 0, taxable_interest_income: 500, us_govt_interest_person: 500}
+      q7: {age: 30, employment_income: 5000, pa_line_nine_remainder_owned: 4000}
+    tax_units:
+      t0: {members: [p0, q0], filing_status: JOINT, pa_other_additions: 4000}
+      t1: {members: [p1, q1], filing_status: JOINT, pa_other_additions: 4000}
+      t2: {members: [p2, q2], filing_status: JOINT, pa_other_additions: 4000}
+      t3: {members: [p3, q3], filing_status: JOINT, pa_other_additions: 4000}
+      t4: {members: [p4, q4], filing_status: JOINT, pa_other_additions: 4000}
+      t5: {members: [p5, q5], filing_status: JOINT, pa_other_additions: 4000}
+      t6: {members: [p6, q6], filing_status: JOINT, pa_other_additions: 4000}
+      t7: {members: [p7, q7], filing_status: JOINT, pa_other_additions: 4000}
+    households:
+      h0: {members: [p0, q0], state_code: PA}
+      h1: {members: [p1, q1], state_code: PA}
+      h2: {members: [p2, q2], state_code: PA}
+      h3: {members: [p3, q3], state_code: PA}
+      h4: {members: [p4, q4], state_code: PA}
+      h5: {members: [p5, q5], state_code: PA}
+      h6: {members: [p6, q6], state_code: PA}
+      h7: {members: [p7, q7], state_code: PA}
+  output:
+    # Only t0 and t7 cap the payment at $5,000. Tax is 3.07% of
+    # $9,000 times 40%, or 60% with $500 of exempt interest on SP.
+    # Otherwise $5,000 remains taxable at 3.07% times 40%.
+    pa_tax_deductions: [5000, 9000, 9000, 9000, 9000, 9000, 9000, 5000]
+    pa_income_tax_after_forgiveness: [110.52, 61.4, 61.4, 61.4, 61.4, 61.4, 61.4, 165.78]
+
+- name: An earner owns the whole direct line 9 remainder without Treasury interest
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {age: 30, employment_income: 60000, pa_line_nine_remainder_owned: 2000}
+      q0: {age: 30, able_contributions_person: 8000, pa_line_nine_remainder_owned: 0}
+    tax_units:
+      t0: {members: [p0, q0], filing_status: JOINT, pa_total_taxable_income: 62000}
+    households:
+      h0: {members: [p0, q0], state_code: PA}
+  output:
+    # The payer has no income. All $62,000 is taxed at 3.07%.
+    pa_tax_deductions: [0]
+    pa_income_tax_after_forgiveness: [1903.4]
+
+- name: Schedule SP keeps personal deductions within one cent of calculated line 10
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 4000.004}
+      q0: {age: 30, employment_income: 5000, able_contributions_person: 1000.004}
+      p1: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 4000.006}
+      q1: {age: 30, employment_income: 5000, able_contributions_person: 1000.006}
+      p2: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 4000}
+      q2: {age: 30, employment_income: 5000, able_contributions_person: 1000}
+      p3: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 6100.004}
+      q3: {age: 30, employment_income: 5000, able_contributions_person: 1000.004}
+    tax_units:
+      t0: {members: [p0, q0], filing_status: JOINT}
+      t1: {members: [p1, q1], filing_status: JOINT}
+      t2: {members: [p2, q2], filing_status: JOINT}
+      t3: {members: [p3, q3], filing_status: JOINT}
+    households:
+      h0: {members: [p0, q0], state_code: PA}
+      h1: {members: [p1, q1], state_code: PA}
+      h2: {members: [p2, q2], state_code: PA}
+      h3: {members: [p3, q3], state_code: PA}
+  output:
+    # The eligible spouse gets full forgiveness. The other pays 3.07%
+    # on $2,000 or $1,999.99, and nothing at the $6,000 limit.
+    pa_tax_deductions: [5000.01, 5000.01, 5000, 7000.01]
+    pa_income_tax_after_forgiveness: [61.4, 61.4, 61.4, 0]
+
+- name: A pooled cent on one return is not rounding on the other
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 4000}
+      q0: {age: 30, employment_income: 5000, able_contributions_person: 1000}
+      p1: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 4000.004}
+      q1: {age: 30, employment_income: 5000, able_contributions_person: 1000.004}
+    tax_units:
+      t0: {members: [p0, q0], filing_status: JOINT, pa_529_plan_deduction: 0.01}
+      t1: {members: [p1, q1], filing_status: JOINT}
+    households:
+      h0: {members: [p0, q0], state_code: PA}
+      h1: {members: [p1, q1], state_code: PA}
+  output:
+    # Only t0 has an unexplained payment, retaining the 6/11 taxable share.
+    pa_tax_deductions: [5000.01, 5000.01]
+    pa_tax_forgiveness_eligible_share: [0.45454545, 0.66666667]

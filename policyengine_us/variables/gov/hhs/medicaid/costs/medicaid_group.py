@@ -46,11 +46,14 @@ class medicaid_group(Variable):
             | person("is_optional_senior_or_disabled_for_medicaid", period)
         )
 
+        transitional = cat == cats.TRANSITIONAL
+        age = person("age", period)
         non_expansion_adult = (
             (cat == cats.PREGNANT)
             | (cat == cats.PARENT)
             | (cat == cats.YOUNG_ADULT)
             | (cat == cats.FORMER_FOSTER_YOUTH)
+            | (transitional & (age >= 19))
         )
 
         # Expansion adult → EXPANSION_ADULT
@@ -62,12 +65,12 @@ class medicaid_group(Variable):
             | (cat == cats.YOUNG_CHILD)
             | (cat == cats.OLDER_CHILD)
             | (cat == cats.OPTIONAL_TARGETED_CHILD)
+            | (transitional & (age < 19))
         )
 
         # Illinois HBI-specific mapping (for those who fail immigration check
         # but are eligible via state-funded HBI program)
         il_hbi_eligible = person("il_hbi_eligible", period)
-        age = person("age", period)
         p_hbi = parameters(period).gov.states.il.hfs.hbi.eligibility
         il_hbi_child = il_hbi_eligible & (age <= p_hbi.child.max_age)
         il_hbi_adult = il_hbi_eligible & (

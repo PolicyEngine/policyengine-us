@@ -52,3 +52,110 @@
   output:
     # Tax Year 2026 Inflation-Adjusted Amounts, page 1: dependent exemption $5,300.
     mn_exemptions: 2 * 5_300
+
+# Through 2018 the filer and the spouse count too. 2018 Form M1 instructions,
+# worksheet for line 5 (page 11): 4,150 each, less 2% for each 2,500 (1,250 on
+# a separate return) or part of it above 190,050 single, 285,050 joint, 237,550
+# head of household and 142,525 separate.
+- name: Minnesota exemptions in 2018 include the filer and the spouse
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 40, employment_income: 85_000}
+      first: {age: 40, employment_income: 60_000}
+      second: {age: 40, employment_income: 35_000}
+      child: {age: 10}
+      sibling: {age: 8}
+      parent: {age: 40, employment_income: 50_000}
+      baby: {age: 3}
+      high: {age: 40, employment_income: 240_000}
+    tax_units:
+      a: {members: [single], filing_status: SINGLE}
+      b: {members: [first, second, child, sibling], filing_status: JOINT}
+      c: {members: [parent, baby], filing_status: HEAD_OF_HOUSEHOLD}
+      d: {members: [high], filing_status: SINGLE}
+    households:
+      a: {members: [single], state_code: MN}
+      b: {members: [first, second, child, sibling], state_code: MN}
+      c: {members: [parent, baby], state_code: MN}
+      d: {members: [high], state_code: MN}
+  output:
+    # 4,150; 4 * 4,150; 2 * 4,150. The last is 49,950 above 190,050: 20 steps,
+    # so 4,150 * (1 - 0.40).
+    mn_exemptions: [4_150, 16_600, 8_300, 2_490]
+
+- name: Minnesota exemptions in 2018 fall by 2% from the first dollar above the limit
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN]
+    filing_status: [SINGLE, SINGLE, SINGLE, SEPARATE, SEPARATE, SEPARATE]
+    adjusted_gross_income: [190_050, 190_051, 192_551, 142_525, 142_526, 143_776]
+  output:
+    # 4,150, then 4,150 * 0.98 and 4,150 * 0.96.
+    mn_exemptions: [4_150, 4_067, 3_984, 4_150, 4_067, 3_984]
+
+- name: A 2018 filer whom a parent can claim has no exemption
+  period: 2018
+  input:
+    age: 19
+    employment_income: 9_000
+    claimable_as_dependent_on_another_return: true
+    state_code: MN
+  output:
+    mn_exemptions: 0
+
+- name: Minnesota exemption amount in 2015
+  period: 2015
+  input:
+    age: 40
+    employment_income: 50_000
+    state_code: MN
+  output:
+    # 2015 Schedule M1M, worksheet for line 2, step 1.
+    mn_exemptions: 4_000
+
+- name: Minnesota exemption amount in 2016
+  period: 2016
+  input:
+    age: 40
+    employment_income: 50_000
+    state_code: MN
+  output:
+    # 2016 Schedule M1M, worksheet for line 2, step 1.
+    mn_exemptions: 4_050
+
+- name: Minnesota exemption amount in 2017
+  period: 2017
+  input:
+    age: 40
+    employment_income: 50_000
+    state_code: MN
+  output:
+    # 2017 Schedule M1M, worksheet for line 2, step 1.
+    mn_exemptions: 4_050
+
+- name: From 2019 only dependents count
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [JOINT, JOINT, SINGLE]
+    tax_unit_dependents: [2, 2, 0]
+    adjusted_gross_income: [100_000, 300_000, 100_000]
+  output:
+    # 2 * 4,250. 300,000 is 8,050 above 291,950: 4 steps, 8,500 * 0.92.
+    mn_exemptions: [8_500, 7_820, 0]
+
+- name: Minnesota exemptions in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    tax_unit_dependents: [1, 1]
+    adjusted_gross_income: [247_300, 250_000]
+  output:
+    # 4,300, and 2 steps above 247,300: 4,300 * 0.96.
+    mn_exemptions: [4_300, 4_128]

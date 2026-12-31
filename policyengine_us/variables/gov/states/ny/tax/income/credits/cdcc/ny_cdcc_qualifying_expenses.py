@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.tax.income.credits.cdcc.ny_cdcc_max import (
+    ny_childcare_expenses,
+)
 from policyengine_us.variables.gov.irs.income.adjusted_earnings import (
     earnings_before_se_tax_deduction,
 )
@@ -24,7 +27,7 @@ class ny_cdcc_qualifying_expenses(Variable):
         # (D)(i) care for qualifying individuals; childcare_expenses already
         # nets out government child care subsidies. (D)(ii)(a) excludes amounts
         # paid from a dependent care account.
-        care = tax_unit("tax_unit_childcare_expenses", period) + add(
+        care = ny_childcare_expenses(tax_unit, period) + add(
             tax_unit, period, ["care_expenses"]
         )
         account = add(tax_unit, period, ["dependent_care_employer_benefits"])

@@ -1,4 +1,4 @@
-# Renter limit = 4-person AMI x HUD moderate income factor for the unit size
+# Through 2024, modeled renter limit = 4-person AMI x HUD moderate income factor for the unit size
 # x 0.25 (one person) or 0.3 (two or more). Denver County 4-person AMI:
 # 125,500 (2023), 130,400 (2024).
 
@@ -41,3 +41,23 @@
   output:
     # 125,500 x 0.8 x 0.3 = 30,120.
     co_denver_property_tax_relief_renter_income_limit: 30_120
+
+# Denver's published 2025 renter income limits (May 2026 application
+# cycle) are the dollar amounts in the city's 30% AMI table.
+- name: Case 5, one person in 2025 at the published 30% AMI limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 1
+    county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_renter_income_limit: 29_450
+
+- name: Case 6, two people in 2025 at the published 30% AMI limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 2
+    county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_renter_income_limit: 33_650

@@ -1,0 +1,142 @@
+- name: Case 1, October retains monthly earnings before the manual revision.
+  period: 2022-10
+  input:
+    state_code: {2022: MD}
+    age: {2022: 35}
+    is_tanf_enrolled: false
+    tanf_gross_earned_income: 650
+  output:
+    # $650 * 80% = $520.
+    md_tca_countable_earned_income: 520
+
+- name: Case 2, November converts monthly earnings.
+  period: 2022-11
+  input:
+    state_code: {2022: MD}
+    age: {2022: 35}
+    is_tanf_enrolled: false
+    tanf_gross_earned_income: 650
+  output:
+    # $650 * 12 / 52 = $150, then $150 * 4 * 80% = $480.
+    md_tca_countable_earned_income: 480
+    md_tca_gross_earned_income: 600
+
+- name: Case 3, manual example 5 drops weekly cents.
+  period: 2025-01
+  input:
+    state_code: MD
+    age: 35
+    employment_income_before_lsr: 10_000
+    is_tanf_enrolled: true
+    ssi: 0
+  output:
+    # $10,000 / 52 gives $192 whole dollars, $768 * 60% = $460.80.
+    md_tca_countable_earned_income: 460.8
+    md_tca_gross_earned_income: 768
+
+- name: Case 4, count young heads and spouses but exclude a minor dependent.
+  period: 2025-01
+  input:
+    people:
+      head:
+        age: 17
+        is_tax_unit_head: true
+        tanf_gross_earned_income: 650
+      spouse:
+        age: 17
+        is_tax_unit_spouse: true
+        tanf_gross_earned_income: 325
+      child:
+        age: 17
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        tanf_gross_earned_income: 130
+    spm_units:
+      unit:
+        members: [head, spouse, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        state_code: MD
+  output:
+    # ($150 + $75) * 4 * 80% = $720.
+    md_tca_countable_earned_income: 720
+
+- name: Case 5, count a nonstudent at 18 and a secondary student at 19.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 40
+      older:
+        age: 19
+        is_full_time_student: true
+        is_in_secondary_school: true
+        tanf_gross_earned_income: 650
+      younger:
+        age: 18
+        is_full_time_student: false
+        is_in_secondary_school: true
+        tanf_gross_earned_income: 325
+    spm_units:
+      unit:
+        members: [parent, older, younger]
+        is_tanf_enrolled: false
+    households:
+      household:
+        state_code: MD
+  output:
+    # ($150 + $75) * 4 * 80% = $720.
+    md_tca_countable_earned_income: 720
+
+- name: Case 6, positive monthly SSI excludes wages and business income.
+  period: 2025-01
+  input:
+    state_code: MD
+    age: 35
+    ssi: 1
+    employment_income_before_lsr: 7_800
+    self_employment_income_before_lsr: 6_240
+  output:
+    # Both sources are excluded, so $0 counts.
+    md_tca_countable_earned_income: 0
+
+- name: Case 7, enrolled self-employed parent.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 35
+        self_employment_income_before_lsr: 6_240
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        state_code: MD
+  output:
+    # $6,240 / 52 * 4 * 50% = $240. $596 - $240 = $356.
+    md_tca_countable_earned_income: 240
+    md_tca_payment_countable_income: 240
+    md_tca: 356
+
+- name: Case 8, applicant with both wages and net profit.
+  period: 2025-01
+  input:
+    state_code: MD
+    age: 35
+    employment_income_before_lsr: 2_600
+    self_employment_income_before_lsr: 6_240
+    is_tanf_enrolled: false
+    md_tca_eligible: true
+    md_tca_maximum_benefit: 596
+    tanf_gross_unearned_income: 20
+  output:
+    # $200 * 80% + $480 * 50% = $400.
+    # Payment counts $120 + $240 + $20 = $380.
+    md_tca_countable_earned_income: 400
+    md_tca_payment_countable_income: 380
+    md_tca: 216

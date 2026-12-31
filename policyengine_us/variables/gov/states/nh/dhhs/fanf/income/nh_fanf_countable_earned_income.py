@@ -18,10 +18,8 @@ class nh_fanf_countable_earned_income(Variable):
     )
     defined_for = StateCode.NH
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve fractions through the strict income test and grant floor.
-        self.dtype = np.float64
+    # Preserve fractions through the strict income test and grant floor.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         # Countable earned income for the benefit amount. Per He-W 654.13(d)
@@ -33,7 +31,7 @@ class nh_fanf_countable_earned_income(Variable):
         # benefits. It is not implemented, because the inputs do not identify
         # the pilot group or the job classification.
         p = parameters(period).gov.states.nh.dhhs.fanf.income.earned_income_disregard
-        gross_earned = fanf_income_sum(spm_unit, period, "tanf_gross_earned_income")
+        gross_earned = fanf_income_sum(spm_unit, period, "nh_fanf_gross_earned_income")
         after_disregard = gross_earned * (1 - p.recipient_rate)
 
         # Child care deduction applies to earned income (He-W 654.02(b)(3))

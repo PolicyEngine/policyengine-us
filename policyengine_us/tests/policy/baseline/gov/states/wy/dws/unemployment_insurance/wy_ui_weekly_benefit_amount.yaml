@@ -111,3 +111,37 @@
   output:
     # floor(0.04 * $26,572) = $1,062, capped at $651 (in force January 1, 2026).
     wy_ui_weekly_benefit_amount: 651
+
+- name: High-quarter wages with a fraction of a cent at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [4_999.9966, 4_999.994]
+  output:
+    # $4,999.9966 counts as $5,000.00: 0.04 * $5,000 = $200. $4,999.994 counts as
+    # $4,999.99: 0.04 * $4,999.99 = $199.9996, rounded down to $199.
+    wy_ui_weekly_benefit_amount: [200, 199]
+
+- name: Four percent of the high quarter at a whole dollar and just below one
+  period: 2026
+  input:
+    state_code: [WY, WY, WY, WY]
+    wy_ui_high_quarter_wages: [1_425, 1_424.99, 1_650, 3_374.9949]
+  output:
+    # 0.04 * $1,425 = $57, and 0.04 * $1,424.99 = $56.9996, rounded down to $56.
+    # 0.04 * $1,650 = $66. Single precision puts $57 just below the whole dollar.
+    # $3,195.07 of 2026 wages grows to about $3,374.9949 in 2028. It counts as $3,374.99:
+    # 0.04 * $3,374.99 = $134.9996, rounded down to $134.
+    wy_ui_weekly_benefit_amount: [57, 56, 66, 134]
+
+- name: 2026 wages carried to 2027, less than a cent below a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [2_899.995, 16_499.994]
+    wy_ui_base_period_wages: [5_053.6177, 23_704.1]
+  output:
+    # $2,812.33 and $16,001.21 of 2026 wages grow to about these amounts. 2,899.995 is
+    # stored just above itself and counts as $2,900.00: 4% is $116. 16,499.994 counts as
+    # $16,499.99: 4% is $659.9996 -> $659.
+    wy_ui_weekly_benefit_amount: [116, 659]

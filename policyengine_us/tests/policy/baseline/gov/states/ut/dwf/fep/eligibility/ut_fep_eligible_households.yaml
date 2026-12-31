@@ -1,0 +1,481 @@
+- name: Parent and child with nonexempt real estate above the resource limit
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        ut_fep_available_real_estate_equity: 2_001
+    households:
+      household:
+        members: [parent, child]
+        state_code: UT
+  output:
+    # R986-200-230: $0 cash + $2,001 equity > $2,000, so the grant is $0.
+    ut_fep_resources_eligible: false
+    ut_fep_eligible: false
+    ut_fep: 0
+
+- name: Pregnancy qualifies a childless adult in the third trimester
+  period: 2024-01
+  input:
+    state_code: UT
+    age: 30
+    is_pregnant: true
+    current_pregnancy_month:
+      2024-01: 4
+      2024-04: 7
+    ut_fep_verified_due_date:
+      2024-01: "2024-07-31"
+      2024-04: "2024-07-31"
+  output:
+    # July minus three calendar months is April. January is too early.
+    # In April, the one-person grant is $383 - $0 = $383.
+    ut_fep_eligible:
+      2024-01: false
+      2024-04: true
+    ut_fep:
+      2024-01: 0
+      2024-04: 383
+
+- name: Pension passes Test 2 and exceeds the September 2022 payment standard
+  period: 2022-09
+  input:
+    people:
+      parent:
+        age:
+          "2022": 30
+        pension_income:
+          "2022": 4_800
+      child:
+        age:
+          "2022": 5
+        is_tax_unit_dependent:
+          "2022": true
+    spm_units:
+      family:
+        members: [parent, child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          "2022": UT
+  output:
+    # DWS Table 1: $4,800 / 12 = $400 < $456 in Test 2.
+    # Under R986-200-239(6), $400 > $399 in September, so the grant is $0.
+    # In October, $400 <= $531 and the grant is $531 - $400 = $131.
+    ut_fep_countable_income: 400
+    ut_fep_net_income_eligible: true
+    ut_fep_eligible:
+      2022-09: false
+      2022-10: true
+    ut_fep:
+      2022-09: 0
+      2022-10: 131
+
+- name: A verified July due date qualifies in April at gestational month six
+  period: 2024-04
+  input:
+    state_code: {"2024": UT}
+    age: {"2024": 30}
+    is_pregnant: {"2024": true}
+    current_pregnancy_month: 6
+    ut_fep_verified_due_date: "2024-07-31"
+  output:
+    # July - 3 months = April. $383 standard - $0 income = $383.
+    ut_fep_eligible: true
+    ut_fep: 383
+
+- name: An unverified pregnancy month does not establish eligibility
+  period: 2024-04
+  input:
+    state_code: {"2024": UT}
+    age: {"2024": 30}
+    is_pregnant: {"2024": true}
+    current_pregnancy_month: 7
+  output:
+    # With zero qualifying children and no verified due date, the grant is $0.
+    ut_fep_eligible: false
+    ut_fep: 0
+
+- name: Only full-time secondary school with verified completion qualifies at age 18
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: {"2024": 30, "2025": 31}
+        is_pregnant: true
+        current_pregnancy_month: 4
+        ut_fep_verified_due_date: "2024-07-31"
+      student:
+        age:
+          "2024": 18
+          "2025": 18
+        is_in_secondary_school:
+          "2024": true
+          "2025": true
+        is_full_time_student:
+          "2024": false
+          "2025": true
+        ut_fep_school_completion_verified:
+          2024-01: NOT_VERIFIED
+          2025-01: NOT_VERIFIED
+          2025-02: VERIFIED
+    spm_units:
+      unit:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code:
+          "2024": UT
+          "2025": UT
+  output:
+    # 18 is not under 18. Part-time or unverified completion gives $0.
+    # Full-time with verified completion before 19 gives $531 - $0 = $531.
+    ut_fep_eligible:
+      2024-01: false
+      2025-01: false
+      2025-02: true
+    ut_fep:
+      2024-01: 0
+      2025-01: 0
+      2025-02: 531
+
+- name: A verified due date qualifies before federal TANF age parameters start
+  period: 2008-01
+  input:
+    state_code: UT
+    age: 30
+    is_pregnant: true
+    ut_fep_verified_due_date: "2008-04-30"
+  output:
+    # April - 3 months = January. The 2008 one-person standard is $288.
+    ut_fep_eligible: true
+    ut_fep: 288
+
+- name: Early pregnancy fails in June 2010
+  period: 2010-06
+  input:
+    state_code: {"2010": UT}
+    age: {"2010": 30}
+    is_pregnant: {"2010": true}
+    current_pregnancy_month: 4
+    ut_fep_verified_due_date: "2010-12-01"
+  output:
+    # December - 3 months = September. June is earlier, so the grant is $0.
+    ut_fep_eligible: false
+    ut_fep: 0
+
+- name: Legally owed support reduces both the September net and payment tests
+  period: 2022-09
+  input:
+    people:
+      parent:
+        age: {"2022": 30}
+        tanf_gross_earned_income: 300
+        pension_income: {"2022": 3_600}
+        child_support_expense: {"2022": 1_200}
+        ut_fep_received_cash_assistance:
+          2022-05: NOT_RECEIVED
+          2022-06: NOT_RECEIVED
+          2022-07: NOT_RECEIVED
+          2022-08: NOT_RECEIVED
+      child:
+        age: {"2022": 5}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2022": UT}
+  output:
+    # The family entered that it took no payment before, so the half doesn't come off.
+    # Test 2: $300 - $100 + $300 - $100 = $400 < $456.
+    # Test 3: ($300 - $100) * 50% + $300 - $100 = $300 <= $399.
+    # The grant is $399 - $300 = $99.
+    ut_fep_test_2_income: 400
+    ut_fep_countable_income: 300
+    ut_fep_net_income_eligible: true
+    ut_fep_eligible: true
+    ut_fep: 99
+
+- name: Test 2 only allows the 50 percent disregard after recent receipt
+  period: 2022-09
+  input:
+    people:
+      parent:
+        age: {"2022": 30, "2023": 31}
+        tanf_gross_earned_income:
+          2022-09: 800
+          2022-10: 800
+          2022-11: 800
+          2023-02: 800
+          2023-03: 800
+        ut_fep_received_cash_assistance:
+          2022-05: NOT_RECEIVED
+          2022-06: NOT_RECEIVED
+          2022-07: NOT_RECEIVED
+          2022-08: NOT_RECEIVED
+          2022-10: RECEIVED
+          2023-01: NOT_RECEIVED
+          2023-02: NOT_RECEIVED
+      child:
+        age: {"2022": 5, "2023": 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {"2022": UT, "2023": UT}
+  output:
+    # No prior receipt in September or October: $800 - $100 = $700 > $456.
+    # October receipt counts in November: $700 * 50% = $350 < $456.
+    # Test 3 uses $350 once, so the grant is $531 - $350 = $181.
+    # February is four months after October. March is five months after it, and
+    # the family entered that it took no payment for January and February.
+    ut_fep_test_2_income:
+      2022-09: 700
+      2022-10: 700
+      2022-11: 350
+      2023-02: 350
+      2023-03: 700
+    ut_fep_net_income_eligible:
+      2022-09: false
+      2022-10: false
+      2022-11: true
+      2023-02: true
+      2023-03: false
+    ut_fep_eligible:
+      2022-09: false
+      2022-10: false
+      2022-11: true
+      2023-02: true
+      2023-03: false
+    ut_fep:
+      2022-09: 0
+      2022-10: 0
+      2022-11: 181
+      2023-02: 181
+      2023-03: 0
+
+- name: A pupil of 18 counts as a child without an answer from the school
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      pupil: {age: 18, is_in_secondary_school: true}
+      other_parent: {age: 41}
+      full_time_pupil:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        ut_fep_school_completion_verified: VERIFIED
+      third_parent: {age: 42}
+      late_pupil:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        ut_fep_school_completion_verified: NOT_VERIFIED
+      fourth_parent: {age: 43}
+      pupil_with_default_entries:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: false
+        ut_fep_school_completion_verified: NOT_STATED
+      fifth_parent: {age: 44}
+      grown_child: {age: 18}
+    spm_units:
+      nothing_stated: {members: [parent, pupil]}
+      verified: {members: [other_parent, full_time_pupil]}
+      not_verified: {members: [third_parent, late_pupil]}
+      default_entries: {members: [fourth_parent, pupil_with_default_entries]}
+      no_school: {members: [fifth_parent, grown_child]}
+    households:
+      nothing_stated: {members: [parent, pupil], state_code: UT}
+      verified: {members: [other_parent, full_time_pupil], state_code: UT}
+      not_verified: {members: [third_parent, late_pupil], state_code: UT}
+      default_entries:
+        members: [fourth_parent, pupil_with_default_entries]
+        state_code: UT
+      no_school: {members: [fifth_parent, grown_child], state_code: UT}
+  output:
+    # $531 for two people, times 12. The answers for one pupil don't reach the
+    # others. "Not verified" and no school leave no child, so those get $0.
+    ut_fep: [6_372, 6_372, 0, 6_372, 0]
+
+- name: A pupil of 18 alone in the calculation counts as a child
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      pupil: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      family: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: UT}
+  output:
+    # $531 * 12
+    ut_fep: 6_372
+
+- name: A payment in December keeps half the wages out for the whole next year
+  period: 2024
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 4_632
+        ut_fep_received_cash_assistance: {2023-12: RECEIVED}
+      second:
+        age: 30
+        employment_income: 4_632
+        ut_fep_received_cash_assistance: {2023-12: RECEIVED}
+      child: {age: 4}
+    spm_units:
+      family: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: UT}
+  output:
+    # $386 a month each. $286 + $286 = $572 isn't below $568. With the half,
+    # $286 is. December counts through April, and each month that the model pays
+    # counts for the next four. $662 - $286 = $376 a month.
+    ut_fep_test_2_income: 3_432
+    ut_fep: 4_512
+
+- name: Rising wages after a payment, beside three other families
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_earned_income:
+          2026-01: 400
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 600
+          2026-08: 700
+          2026-09: 700
+          2026-10: 700
+          2026-11: 800
+          2026-12: 800
+      child: {age: 4}
+      unpaid_parent:
+        age: 30
+        tanf_gross_earned_income:
+          2026-01: 400
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 600
+          2026-08: 700
+          2026-09: 700
+          2026-10: 700
+          2026-11: 800
+          2026-12: 800
+        ut_fep_received_cash_assistance: NOT_RECEIVED
+      unpaid_child: {age: 4}
+      applicant: {age: 30, tanf_gross_earned_income: 8_400}
+      applicant_child: {age: 4}
+      recipient:
+        age: 30
+        tanf_gross_earned_income: 8_400
+        ut_fep_received_cash_assistance: {2025-12: RECEIVED}
+      recipient_child: {age: 4}
+    spm_units:
+      paid: {members: [parent, child]}
+      not_paid: {members: [unpaid_parent, unpaid_child]}
+      new: {members: [applicant, applicant_child]}
+      continuing: {members: [recipient, recipient_child]}
+    households:
+      paid: {members: [parent, child], state_code: UT}
+      not_paid: {members: [unpaid_parent, unpaid_child], state_code: UT}
+      new: {members: [applicant, applicant_child], state_code: UT}
+      continuing: {members: [recipient, recipient_child], state_code: UT}
+  output:
+    # Paid from January: $531 * 12 - ($7,200 - $1,200) / 2 = $3,372.
+    # An entered "not received" wins: only the six months below $556 pay,
+    # $381 + 5 * $331 = $2,036.
+    # $700 a month: $600 isn't below $456 without a payment before, so $0. With one
+    # in December, $300 is, and $531 - $300 = $231 a month.
+    ut_fep: [3_372, 2_036, 0, 2_772]
+
+- name: The half ends when no payment lies in the four months before
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 900
+          2026-03: 900
+          2026-04: 900
+          2026-05: 700
+          2026-06: 900
+          2026-07: 900
+          2026-08: 900
+          2026-09: 900
+          2026-10: 700
+          2026-11: 0
+          2026-12: 700
+        ut_fep_received_cash_assistance: NOT_STATED
+      child: {age: 4}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    # The default, entered for the whole year, changes nothing.
+    # $900 is above the gross limit of $843.60. In May, January's payment is four
+    # months back: $531 - $300 = $231. In October, May's is five months back: $0.
+    # November pays $531 again, so December gets $231.
+    ut_fep:
+      2026-01: 531
+      2026-02: 0
+      2026-05: 231
+      2026-09: 0
+      2026-10: 0
+      2026-11: 531
+      2026-12: 231
+
+- name: Reported TANF receipt counts as an earlier payment
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, tanf_gross_earned_income: 8_400}
+      child: {age: 4}
+      applicant: {age: 30, tanf_gross_earned_income: 8_400}
+      applicant_child: {age: 4}
+      unpaid_parent:
+        age: 30
+        tanf_gross_earned_income: 8_400
+        ut_fep_received_cash_assistance: {2025: NOT_RECEIVED, 2026: NOT_RECEIVED}
+      unpaid_child: {age: 4}
+    spm_units:
+      reported: {members: [parent, child], receives_tanf: true}
+      blank: {members: [applicant, applicant_child], receives_tanf: false}
+      not_paid: {members: [unpaid_parent, unpaid_child], receives_tanf: true}
+    households:
+      reported: {members: [parent, child], state_code: UT}
+      blank: {members: [applicant, applicant_child], state_code: UT}
+      not_paid: {members: [unpaid_parent, unpaid_child], state_code: UT}
+  output:
+    # $700 a month: with an earlier payment, $531 - $300 = $231, times 12. The
+    # website's default, false, says nothing. An entered "not received" wins.
+    ut_fep: [2_772, 0, 0]

@@ -17,7 +17,7 @@ class wa_sfa_immigration_status_eligible(Variable):
     # The 19-20 year old student pathway (WAC 388-400-0010(2)(c)) and the
     # caretaker-relative pathway (2)(d) are modeled separately via
     # wa_sfa_student_pathway_eligible. Not tracked at the moment: nonqualified
-    # statuses other than temporary protected status, T/U-visa and VAWA
+    # statuses other than TPS and DACA, T/U-visa and VAWA
     # survivors of certain crimes, and pregnant women convicted of multi-state
     # fraud.
 

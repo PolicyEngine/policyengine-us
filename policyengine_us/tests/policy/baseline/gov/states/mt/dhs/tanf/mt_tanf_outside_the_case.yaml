@@ -1,0 +1,1788 @@
+- name: Grandmother pays 200 with income 0 and daughter income 400
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, child_support_expense: 2400, alimony_income: 0}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, alimony_income: 4800}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # Support offsets only $0. $400 + $100 > $493.
+    mt_tanf: 0
+
+- name: Grandmother pays 500 with income 0 and daughter income 400
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, child_support_expense: 6000, alimony_income: 0}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, alimony_income: 4800}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # Support offsets only $0. $400 + $100 > $493.
+    mt_tanf: 0
+
+- name: Grandmother pays 200 with income 0 and daughter income 300
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, child_support_expense: 2400, alimony_income: 0}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, alimony_income: 3600}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # Support offsets only $0. $575 - ($300 + $100) = $175.
+    mt_tanf: 175
+
+- name: Grandmother pays 200 with income 200 and daughter income 300
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, child_support_expense: 2400, alimony_income: 2400}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, alimony_income: 3600}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # Support offsets only $200. $575 - ($300 + $100) = $175.
+    mt_tanf: 175
+
+- name: Grandmother pays 200 with income 0 and daughter income 400 and both disabled
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, is_disabled: true, ssi: 0, child_support_expense: 2400, alimony_income: 0}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, is_disabled: true, ssi: 0, alimony_income: 4800}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # Support offsets only $0. $400 + $100 > $493.
+    mt_tanf: 0
+
+- name: Grandmother pays 500 with income 0 and daughter income 400 and both disabled
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, is_disabled: true, ssi: 0, child_support_expense: 6000, alimony_income: 0}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, is_disabled: true, ssi: 0, alimony_income: 4800}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # Support offsets only $0. $400 + $100 > $493.
+    mt_tanf: 0
+
+- name: Grandmother pays 200 with income 0 and daughter income 300 and both disabled
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, is_disabled: true, ssi: 0, child_support_expense: 2400, alimony_income: 0}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, is_disabled: true, ssi: 0, alimony_income: 3600}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # Support offsets only $0. $575 - ($300 + $100) = $175.
+    mt_tanf: 175
+
+- name: Grandmother pays 200 with income 200 and daughter income 300 and both disabled
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, is_disabled: true, ssi: 0, child_support_expense: 2400, alimony_income: 2400}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, is_disabled: true, ssi: 0, alimony_income: 3600}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # Support offsets only $200. $575 - ($300 + $100) = $175.
+    mt_tanf: 175
+
+- name: Both claiming grandparents stay in the modeled case
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, is_disabled: true, ssi: 0, child_support_expense: 2400, alimony_income: 0}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, is_disabled: true, ssi: 0, alimony_income: 4800}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+      grandfather: {age: 57, is_tax_unit_spouse: true, is_disabled: true, ssi: 0}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      daughter: {members: [daughter]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, daughter, child, grandfather]}
+    spm_units:
+      home: {members: [grandmother, daughter, child, grandfather]}
+    households:
+      home: {members: [grandmother, daughter, child, grandfather], state_code: MT}
+  output:
+    # Model counts three. $725 - $500 = $225. For two, $500 > $493.
+    mt_tanf: 225
+
+- name: The unnamed father may be the filer
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      man: {age: 30, is_tax_unit_head: true, child_support_expense: 4800, alimony_income: 3600}
+      partner: {age: 28, is_tax_unit_dependent: true, person_id: 2}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2}
+    tax_units:
+      family: {members: [man, partner, child]}
+    spm_units:
+      home: {members: [man, partner, child]}
+    households:
+      home: {members: [man, partner, child], state_code: MT}
+  output:
+    # $400 offsets all $300, leaving the full $575.
+    mt_tanf: 575
+
+- name: Support of 500 entered for grandmother
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 6000}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $500 exceeds $493 for two and $365 for one.
+    mt_tanf: 0
+
+- name: Support of 500 entered for grandmother disabled
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, is_disabled: true, ssi: 0, child_support_received: 6000}
+      grandfather: {age: 57, is_tax_unit_spouse: true, is_disabled: true, ssi: 0}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $500 exceeds $493 for two and $365 for one.
+    mt_tanf: 0
+
+- name: Support of 300 entered for grandmother
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $575 - $300 = $275.
+    mt_tanf: 275
+
+- name: Support of 300 entered for grandfather
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true}
+      grandfather: {age: 57, is_tax_unit_spouse: true, child_support_received: 3600}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $575 - $300 = $275.
+    mt_tanf: 275
+
+- name: Support of 300 entered for grandmother disabled
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, is_disabled: true, ssi: 0, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true, is_disabled: true, ssi: 0}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $575 - $300 = $275.
+    mt_tanf: 275
+
+- name: Support of 300 entered for grandmother SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, is_disabled: true, ssi: 800, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true, is_disabled: true, ssi: 0}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $575 - $300 = $275.
+    mt_tanf: 275
+
+- name: Support of 300 entered for grandmother working
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true, employment_income_before_lsr: 10800, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $525 or $346 deemed plus $300 exceeds $493. Child alone gets $425 - $300.
+    mt_tanf: 125
+
+- name: Support of 493 entered for grandmother
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 5916}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $575 - $493 = $82.
+    mt_tanf: 82
+
+- name: Support of 493.01 entered for grandmother
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 5916.12}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $493.01 exceeds $493 for two and $365 for one.
+    mt_tanf: 0
+
+- name: Support of 500 entered for grandmother unknown
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 6000}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # Without ids, $725 - $500 = $225.
+    mt_tanf: 225
+
+- name: Support of 500 entered for child
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, child_support_received: 6000}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $500 exceeds $493 for two and $365 for one.
+    mt_tanf: 0
+
+- name: Support of 300 entered for child
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, child_support_received: 3600}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $575 - $300 = $275.
+    mt_tanf: 275
+
+- name: Support of 300 entered for child working
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true}
+      grandfather: {age: 57, is_tax_unit_spouse: true, employment_income_before_lsr: 10800, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, child_support_received: 3600}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $525 or $346 deemed plus $300 exceeds $493. Child alone gets $425 - $300.
+    mt_tanf: 125
+
+- name: Incapacitated adult with brother
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true, care_expenses: 2412}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # Without his care, ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Incapacitated adult with payer
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15, care_expenses: 2412}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # Without his care, ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Incapacitated adult with husband
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      husband: {age: 30, is_incapable_of_self_care: true, is_tax_unit_spouse: true, care_expenses: 2412}
+    marital_units:
+      couple: {members: [mother, husband]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [mother, child, husband]}
+    spm_units:
+      home: {members: [mother, child, husband]}
+    households:
+      home: {members: [mother, child, husband], state_code: MT}
+  output:
+    # $725 - ($675 - $201) = $251.
+    mt_tanf: 251
+
+- name: Incapacitated adult with own return
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_head: true, care_expenses: 2412}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      brother: {members: [brother]}
+    tax_units:
+      family: {members: [mother, child]}
+      other: {members: [brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # Without his care, ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Incapacitated adult with no ids
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true, care_expenses: 2412}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # $575 - ($675 - $201) = $101.
+    mt_tanf: 101
+
+- name: Incapacitated adult with child care
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother], childcare_expenses: 2400}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # $575 - ($675 - $200) = $100.
+    mt_tanf: 100
+
+- name: Incapacitated adult with 199.99
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true, care_expenses: 2399.88}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # Without his care, ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Incapacitated adult with 200
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true, care_expenses: 2400}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # Without his care, ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Child care billed to foster with 15 hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 30, is_tax_unit_head: true, employment_income_before_lsr: 10800, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true}
+      foster: {age: 4, is_tax_unit_dependent: true, is_in_foster_care: true, pre_subsidy_childcare_expenses: 2400}
+    tax_units:
+      family: {members: [mother, child, foster]}
+    spm_units:
+      home: {members: [mother, child, foster], child_care_subsidies: 0}
+    households:
+      home: {members: [mother, child, foster], state_code: MT}
+  output:
+    # ($900 - $200) x 75% = $525 > $493.
+    mt_tanf: 0
+
+- name: Child care billed to foster with 35 hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 30, is_tax_unit_head: true, employment_income_before_lsr: 10800, weekly_hours_worked: 35}
+      child: {age: 8, is_tax_unit_dependent: true}
+      foster: {age: 4, is_tax_unit_dependent: true, is_in_foster_care: true, pre_subsidy_childcare_expenses: 2400}
+    tax_units:
+      family: {members: [mother, child, foster]}
+    spm_units:
+      home: {members: [mother, child, foster], child_care_subsidies: 0}
+    households:
+      home: {members: [mother, child, foster], state_code: MT}
+  output:
+    # ($900 - $200) x 75% = $525 > $493.
+    mt_tanf: 0
+
+- name: Child care billed to child with 15 hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 30, is_tax_unit_head: true, employment_income_before_lsr: 10800, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2400}
+      foster: {age: 4, is_tax_unit_dependent: true, is_in_foster_care: true}
+    tax_units:
+      family: {members: [mother, child, foster]}
+    spm_units:
+      home: {members: [mother, child, foster], child_care_subsidies: 0}
+    households:
+      home: {members: [mother, child, foster], state_code: MT}
+  output:
+    # $575 - ($525 - $200) = $250.
+    mt_tanf: 250
+
+- name: Child care billed to pooled with 15 hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 30, is_tax_unit_head: true, employment_income_before_lsr: 10800, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true}
+      foster: {age: 4, is_tax_unit_dependent: true, is_in_foster_care: true}
+    tax_units:
+      family: {members: [mother, child, foster]}
+    spm_units:
+      home: {members: [mother, child, foster], child_care_subsidies: 0, spm_unit_pre_subsidy_childcare_expenses: 2400}
+    households:
+      home: {members: [mother, child, foster], state_code: MT}
+  output:
+    # $575 - ($525 - $200) = $250.
+    mt_tanf: 250
+
+- name: Child care billed to total with 15 hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 30, is_tax_unit_head: true, employment_income_before_lsr: 10800, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true}
+      foster: {age: 4, is_tax_unit_dependent: true, is_in_foster_care: true}
+    tax_units:
+      family: {members: [mother, child, foster]}
+    spm_units:
+      home: {members: [mother, child, foster], child_care_subsidies: 0, childcare_expenses: 2400}
+    households:
+      home: {members: [mother, child, foster], state_code: MT}
+  output:
+    # $575 - ($525 - $200) = $250.
+    mt_tanf: 250
+
+- name: Child care billed to split with 15 hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 30, is_tax_unit_head: true, employment_income_before_lsr: 10800, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1200}
+      foster: {age: 4, is_tax_unit_dependent: true, is_in_foster_care: true, pre_subsidy_childcare_expenses: 2400}
+    tax_units:
+      family: {members: [mother, child, foster]}
+    spm_units:
+      home: {members: [mother, child, foster], child_care_subsidies: 0}
+    households:
+      home: {members: [mother, child, foster], state_code: MT}
+  output:
+    # One third of $300 counts. $575 - ($525 - $100) = $150.
+    mt_tanf: 150
+
+- name: Foster child in 2014 with 0 hours
+  period: 2014-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2014: 30}, weekly_hours_worked: {2014: 0}}
+      child: {age: {2014: 8}, is_in_foster_care: true}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2014: MT}}
+  output:
+    # No qualifying hours, so $0.
+    mt_tanf: 0
+
+- name: Foster child in 2014 with 35 hours
+  period: 2014-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2014: 30}, weekly_hours_worked: {2014: 35}}
+      child: {age: {2014: 8}, is_in_foster_care: true}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2014: MT}}
+  output:
+    # $10,890 x 33% / 12 = $299.475.
+    mt_tanf: 299.475
+
+- name: Foster child in 2014 with sibling
+  period: 2014-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2014: 30}, weekly_hours_worked: {2014: 0}}
+      child: {age: {2014: 8}, is_in_foster_care: true}
+      sibling: {age: {2014: 6}}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      home: {members: [parent, child, sibling], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2014: MT}}
+  output:
+    # $14,710 x 33% / 12 = $404.525.
+    mt_tanf: 404.525
+
+- name: Only ages given
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      first: {age: 8}
+      second: {age: 6}
+    tax_units:
+      family: {members: [parent, first, second]}
+    spm_units:
+      home: {members: [parent, first, second]}
+    households:
+      home: {members: [parent, first, second], state_code: MT}
+  output:
+    # Three people with no income receive $725.
+    mt_tanf: 725
+
+- name: Working parent with ids
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income_before_lsr: 8400, weekly_hours_worked: 15}
+      child: {age: 8, parent_1_id: 1, parent_2_id: 901}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MT}
+  output:
+    # $575 - ($700 - $200) x 75% = $200.
+    mt_tanf: 200
+
+- name: Explicit zeros give the same family grant
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, child_support_received: 0, child_support_expense: 0, care_expenses: 0, pre_subsidy_childcare_expenses: 0, is_incapable_of_self_care: false, is_in_foster_care: false, ssi: 0, receives_ssi: false}
+      first: {age: 8, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, child_support_received: 0, child_support_expense: 0, care_expenses: 0, pre_subsidy_childcare_expenses: 0, is_incapable_of_self_care: false, is_in_foster_care: false, ssi: 0, receives_ssi: false}
+      second: {age: 6, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, child_support_received: 0, child_support_expense: 0, care_expenses: 0, pre_subsidy_childcare_expenses: 0, is_incapable_of_self_care: false, is_in_foster_care: false, ssi: 0, receives_ssi: false}
+    tax_units:
+      family: {members: [parent, first, second]}
+    spm_units:
+      home: {members: [parent, first, second], childcare_expenses: 0, spm_unit_pre_subsidy_childcare_expenses: 0}
+    households:
+      home: {members: [parent, first, second], state_code: MT}
+  output:
+    # Three people with no income receive $725.
+    mt_tanf: 725
+
+- name: Three unrelated cases keep their separate grants
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother0: {age: 55, person_id: 1, is_tax_unit_head: true, child_support_expense: 2400, alimony_income: 0}
+      daughter0: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, alimony_income: 3600}
+      child0: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+      grandmother1: {age: 55, is_tax_unit_head: true, child_support_received: 3600}
+      grandfather1: {age: 57, is_tax_unit_spouse: true}
+      child1: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+      parent2: {age: 30, is_tax_unit_head: true}
+      first2: {age: 8, is_tax_unit_dependent: true}
+      second2: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      family0: {members: [grandmother0, daughter0, child0]}
+      family1: {members: [grandmother1, grandfather1, child1]}
+      family2: {members: [parent2, first2, second2]}
+    spm_units:
+      home0: {members: [grandmother0, daughter0, child0]}
+      home1: {members: [grandmother1, grandfather1, child1]}
+      home2: {members: [parent2, first2, second2]}
+    households:
+      home0: {members: [grandmother0, daughter0, child0], state_code: MT}
+      home1: {members: [grandmother1, grandfather1, child1], state_code: MT}
+      home2: {members: [parent2, first2, second2], state_code: MT}
+    marital_units:
+      couple1: {members: [grandmother1, grandfather1]}
+      child1: {members: [child1]}
+      grandmother0: {members: [grandmother0]}
+      daughter0: {members: [daughter0]}
+      child0: {members: [child0]}
+      parent2: {members: [parent2]}
+      first2: {members: [first2]}
+      second2: {members: [second2]}
+  output:
+    # $575 - $400, $575 - $300 and $725 - $0.
+    mt_tanf: [175, 275, 725]
+
+- name: A pooled bill in another home does not hide an individual bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother0: {age: 30, is_tax_unit_head: true, employment_income_before_lsr: 10800, weekly_hours_worked: 15}
+      child0: {age: 8, is_tax_unit_dependent: true}
+      foster0: {age: 4, is_tax_unit_dependent: true, is_in_foster_care: true, pre_subsidy_childcare_expenses: 2400}
+      mother1: {age: 30, is_tax_unit_head: true, employment_income_before_lsr: 10800, weekly_hours_worked: 15}
+      child1: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1200}
+      foster1: {age: 4, is_tax_unit_dependent: true, is_in_foster_care: true, pre_subsidy_childcare_expenses: 1200}
+    tax_units:
+      family0: {members: [mother0, child0, foster0]}
+      family1: {members: [mother1, child1, foster1]}
+    spm_units:
+      home0: {members: [mother0, child0, foster0], child_care_subsidies: 0}
+      home1: {members: [mother1, child1, foster1], child_care_subsidies: 0, spm_unit_pre_subsidy_childcare_expenses: 2400}
+    households:
+      home0: {members: [mother0, child0, foster0], state_code: MT}
+      home1: {members: [mother1, child1, foster1], state_code: MT}
+  output:
+    # $525 exceeds $493 in the first. $575 - ($525 - $200) in the second.
+    mt_tanf: [0, 250]
+
+- name: Only a foster child after the 2015 change
+  period: 2015-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2015: 30}, weekly_hours_worked: {2015: 35}}
+      child: {age: {2015: 8}, is_in_foster_care: true}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child], childcare_expenses: {2015: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2015: MT}}
+  output:
+    # The foster child cannot qualify the parent even at 35 hours.
+    mt_tanf: 0
+
+- name: Support before the July 2021 parent link rule
+  period: 2021-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: {2021: 55}, person_id: {2021: 1}, is_tax_unit_head: {2021: true}, child_support_expense: {2021: 2400}, alimony_income: {2021: 0}}
+      daughter: {age: {2021: 28}, person_id: {2021: 2}, parent_1_id: {2021: 1}, is_tax_unit_dependent: {2021: true}, alimony_income: {2021: 3600}}
+      child: {age: {2021: 8}, is_tax_unit_dependent: {2021: true}, parent_1_id: {2021: 2}, social_security_survivors: {2021: 1200}}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child], childcare_expenses: {2021: 0}}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: {2021: MT}}
+  output:
+    # $14,710 x 33% / 12 - ($400 - $200) = $204.525.
+    mt_tanf: 204.525
+
+- name: Support under the July 2021 parent link rule
+  period: 2021-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: {2021: 55}, person_id: {2021: 1}, is_tax_unit_head: {2021: true}, child_support_expense: {2021: 2400}, alimony_income: {2021: 0}}
+      daughter: {age: {2021: 28}, person_id: {2021: 2}, parent_1_id: {2021: 1}, is_tax_unit_dependent: {2021: true}, alimony_income: {2021: 3600}}
+      child: {age: {2021: 8}, is_tax_unit_dependent: {2021: true}, parent_1_id: {2021: 2}, social_security_survivors: {2021: 1200}}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child], childcare_expenses: {2021: 0}}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: {2021: MT}}
+  output:
+    # $400 exceeds $14,710 x 30% / 12.
+    mt_tanf: 0
+
+- name: Support before the July 2023 relative comparison
+  period: 2023-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: {2023: 55}, is_tax_unit_head: {2023: true}, child_support_received: {2023: 3600}}
+      grandfather: {age: {2023: 57}, is_tax_unit_spouse: {2023: true}}
+      child: {age: {2023: 8}, is_tax_unit_dependent: {2023: true}, parent_1_id: {2023: 901}, parent_2_id: {2023: 902}}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child], childcare_expenses: {2023: 0}}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: {2023: MT}}
+  output:
+    # $18,530 x 33% / 12 - $300 = $209.575.
+    mt_tanf: 209.575
+
+- name: Support under the July 2023 relative comparison
+  period: 2023-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: {2023: 55}, is_tax_unit_head: {2023: true}, child_support_received: {2023: 3600}}
+      grandfather: {age: {2023: 57}, is_tax_unit_spouse: {2023: true}}
+      child: {age: {2023: 8}, is_tax_unit_dependent: {2023: true}, parent_1_id: {2023: 901}, parent_2_id: {2023: 902}}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child], childcare_expenses: {2023: 0}}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: {2023: MT}}
+  output:
+    # $575 - $300 = $275.
+    mt_tanf: 275
+
+- name: Both ids exclude the grandmother
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, child_support_expense: 2400, alimony_income: 0}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, alimony_income: 3600}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200, parent_2_id: 901}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # $575 - ($300 + $100) = $175.
+    mt_tanf: 175
+
+- name: The relationship to the named parent is unknown
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, child_support_expense: 2400, alimony_income: 0}
+      daughter: {age: 28, person_id: 2, parent_1_id: 0, is_tax_unit_dependent: true, alimony_income: 3600}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # $575 - ($400 - $200) = $375.
+    mt_tanf: 375
+
+- name: Grandmother earns part of the support she pays
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, person_id: 1, is_tax_unit_head: true, child_support_expense: 2400, alimony_income: 0, employment_income_before_lsr: 4800}
+      daughter: {age: 28, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, alimony_income: 3600}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, social_security_survivors: 1200}
+    tax_units:
+      family: {members: [grandmother, daughter, child]}
+    spm_units:
+      home: {members: [grandmother, daughter, child]}
+    households:
+      home: {members: [grandmother, daughter, child], state_code: MT}
+  output:
+    # ($400 - $200) x 75% = $150. Support offsets $150, leaving $575 - $400.
+    mt_tanf: 175
+
+- name: Support split between spouses
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true, child_support_received: 2400}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # $300 + $200 exceeds $493.
+    mt_tanf: 0
+
+- name: One grandchild on SSI with 300 support
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # ARM 37.78.208(5) excludes the full $300 share. One relative gets $425 - $0.
+    mt_tanf: 425
+
+- name: One grandchild on SSI with 400 support
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 4800}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # ARM 37.78.208(5) excludes the full $400 share. One relative gets $425 - $0.
+    mt_tanf: 425
+
+- name: One grandchild on SSI with 300 support disabled
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, is_disabled: true, ssi: 0, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true, is_disabled: true, ssi: 0}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # ARM 37.78.208(5) excludes the full $300 share. One relative gets $425 - $0.
+    mt_tanf: 425
+
+- name: One grandchild on SSI with 300 support working
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, weekly_hours_worked: 35, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true, weekly_hours_worked: 35}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child]}
+    households:
+      home: {members: [grandmother, grandfather, child], state_code: MT}
+  output:
+    # ARM 37.78.208(5) excludes the full $300 share. One relative gets $425 - $0.
+    mt_tanf: 425
+
+- name: Two grandchildren with one excluded for SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 6000}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # Only one share counts. $575 - $500 / 2 = $325.
+    mt_tanf: 325
+
+- name: Two grandchildren with one excluded for foster
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 6000}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, is_in_foster_care: true}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # Only one share counts. $575 - $500 / 2 = $325.
+    mt_tanf: 325
+
+- name: Support with no named recipient and one grandchild on SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 3600}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # $575 - $300 / 2 = $425. All for the child on SSI gives $575,
+    # all for the other gives $275. Each differs by $1,800 a year.
+    mt_tanf: 425
+
+- name: Support entered for the sibling without SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, child_support_received: 3600}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # The named child keeps the full amount. $575 - $300 = $275.
+    mt_tanf: 275
+
+- name: Two grandchildren without exclusions
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 6000}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # Both shares count. $725 - 2 x $250 = $225.
+    mt_tanf: 225
+
+- name: Support of 985.98 split with a grandchild on SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 11831.76}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # $985.98 / 2 = $492.99. $575 - $492.99 = $82.01.
+    mt_tanf: 82.01
+
+- name: Support of 986 split with a grandchild on SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 11832}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # $986 / 2 = $493. $575 - $493 = $82.
+    mt_tanf: 82
+
+- name: Support of 986.02 split with a grandchild on SSI
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: 55, is_tax_unit_head: true, child_support_received: 11832.24}
+      grandfather: {age: 57, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      second: {age: 6, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+      second: {members: [second]}
+    tax_units:
+      family: {members: [grandmother, grandfather, child, second]}
+    spm_units:
+      home: {members: [grandmother, grandfather, child, second]}
+    households:
+      home: {members: [grandmother, grandfather, child, second], state_code: MT}
+  output:
+    # $986.02 / 2 = $493.01. Above $493, so no grant.
+    mt_tanf: 0
+
+- name: Care of 199.99 entered for the child with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2399.88}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1,100 - $200) x 75% = $675. $575 - ($675 - $199.99) = $99.99 after the cap.
+    mt_tanf: 99.99
+
+- name: Care of 200 entered for the child with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1,100 - $200) x 75% = $675. $575 - ($675 - $200) = $100 after the cap.
+    mt_tanf: 100
+
+- name: Care of 200.01 entered for the child with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400.12}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1,100 - $200) x 75% = $675. $575 - ($675 - $200) = $100 after the cap.
+    mt_tanf: 100
+
+- name: Wages of 1123.99 with child care and the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13487.88, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1123.99 - $200) x 75% - $200 = $492.9925. $575 - $492.9925 = $82.0075.
+    mt_tanf: 82.0075
+
+- name: Wages of 1124 with child care and the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13488, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1124 - $200) x 75% - $200 = $493. $575 - $493 = $82.
+    mt_tanf: 82
+
+- name: Wages of 1124.01 with child care and the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13488.12, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # ($1124.01 - $200) x 75% - $200 = $493.0075. Above $493, so no grant.
+    mt_tanf: 0
+
+- name: Care of 200 recorded for mother with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15, care_expenses: 2400}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # No eligible bill. ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Care of 200 recorded for brother with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true, care_expenses: 2400}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # No eligible bill. ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Care of 200 recorded for foster with the uncle outside
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+      foster: {age: 7, is_tax_unit_dependent: true, parent_1_id: 902, parent_2_id: 903, is_in_foster_care: true, care_expenses: 2400}
+    tax_units:
+      family: {members: [mother, child, brother, foster]}
+    spm_units:
+      home: {members: [mother, child, brother, foster]}
+    households:
+      home: {members: [mother, child, brother, foster], state_code: MT}
+  output:
+    # No eligible bill. ($1,100 - $200) x 75% = $675 > $493.
+    mt_tanf: 0
+
+- name: Two care entries share one child limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, brother]}
+    spm_units:
+      home: {members: [mother, child, brother], childcare_expenses: 2400}
+    households:
+      home: {members: [mother, child, brother], state_code: MT}
+  output:
+    # $200 + $200 capped at $200. $575 - ($675 - $200) = $100.
+    mt_tanf: 100
+
+- name: Only child in paid foster care with pregnancy month omitted
+  period: 2014-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2014: 31}, is_pregnant: {2014: true}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2014: MT}}
+  output:
+    # Month six is not established and there are no paid hours. Grant is $0.
+    mt_tanf: 0
+
+- name: Only child in paid foster care with pregnancy month 5
+  period: 2014-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 5}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2014: MT}}
+  output:
+    # Month six is not established and there are no paid hours. Grant is $0.
+    mt_tanf: 0
+
+- name: Only child in paid foster care with pregnancy month 6
+  period: 2014-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 6}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2014: MT}}
+  output:
+    # ARM 37.78.206(2)(e) applies. $10,890 x 33% / 12 = $299.475.
+    mt_tanf: 299.475
+
+- name: Only child in paid foster care with pregnancy month 7
+  period: 2014-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 7}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2014: MT}}
+  output:
+    # ARM 37.78.206(2)(e) applies. $10,890 x 33% / 12 = $299.475.
+    mt_tanf: 299.475
+
+- name: Pregnant woman with husband and only child in paid foster care
+  period: 2014-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 6}, person_id: {2014: 1}, is_tax_unit_head: {2014: true}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}, parent_1_id: {2014: 1}, parent_2_id: {2014: 2}}
+      husband: {age: {2014: 32}, person_id: {2014: 2}, is_tax_unit_spouse: {2014: true}}
+    tax_units:
+      family: {members: [parent, child, husband]}
+    spm_units:
+      home: {members: [parent, child, husband], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child, husband], state_code: {2014: MT}}
+    marital_units:
+      couple: {members: [parent, husband]}
+      child: {members: [child]}
+  output:
+    # ARM 37.78.206(2)(e) and 37.78.208 count only the pregnant woman.
+    # ARM 37.78.420 uses $10,890 x 33% / 12 = $299.475 for one
+    # instead of $14,710 x 33% / 12 = $404.525 for two.
+    mt_tanf_payment_eligible_parent: [true, false, false]
+    mt_tanf_assistance_unit_size: 1
+    mt_tanf: 299.475
+
+- name: Only child enters paid foster care in December of pregnancy month six
+  period: 2014
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 6}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child], state_code: {2014: MT}}
+  output:
+    # 11 x $404.525 for two plus $299.475 for one = $4,749.25.
+    mt_tanf:
+      2014-01: 404.525
+      2014-02: 404.525
+      2014-03: 404.525
+      2014-04: 404.525
+      2014-05: 404.525
+      2014-06: 404.525
+      2014-07: 404.525
+      2014-08: 404.525
+      2014-09: 404.525
+      2014-10: 404.525
+      2014-11: 404.525
+      2014-12: 299.475
+
+- name: One parent and one child with only ages
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30}
+      first: {age: 8}
+    tax_units:
+      family: {members: [parent, first]}
+    spm_units:
+      home: {members: [parent, first]}
+    households:
+      home: {members: [parent, first], state_code: MT}
+  output:
+    # Two people with no income get $575 - $0.
+    mt_tanf: 575
+
+- name: One parent and one child with explicit defaults
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, child_support_received: 0, child_support_expense: 0, care_expenses: 0, pre_subsidy_childcare_expenses: 0, is_incapable_of_self_care: false, is_in_foster_care: false, ssi: 0, receives_ssi: false, is_pregnant: false, current_pregnancy_month: 0}
+      first: {age: 8, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, child_support_received: 0, child_support_expense: 0, care_expenses: 0, pre_subsidy_childcare_expenses: 0, is_incapable_of_self_care: false, is_in_foster_care: false, ssi: 0, receives_ssi: false, is_pregnant: false, current_pregnancy_month: 0}
+    tax_units:
+      family: {members: [parent, first]}
+    spm_units:
+      home: {members: [parent, first], childcare_expenses: 0, spm_unit_pre_subsidy_childcare_expenses: 0}
+    households:
+      home: {members: [parent, first], state_code: MT}
+  output:
+    # No exclusions or income. $575 - $0 = $575.
+    mt_tanf: 575
+
+- name: Support and care in separate homes leave a third grant alone
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother0: {age: 55, is_tax_unit_head: true, child_support_received: 3600}
+      grandfather0: {age: 57, is_tax_unit_spouse: true}
+      child0: {age: 8, is_tax_unit_dependent: true, parent_1_id: 901, parent_2_id: 902, ssi: 800}
+      mother1: {age: 32, person_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 13200, weekly_hours_worked: 15}
+      child1: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 901, care_expenses: 2400}
+      brother1: {age: 30, is_incapable_of_self_care: true, is_tax_unit_dependent: true}
+      parent2: {age: 30}
+      first2: {age: 8}
+      second2: {age: 6}
+    marital_units:
+      couple0: {members: [grandmother0, grandfather0]}
+      child0: {members: [child0]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      brother1: {members: [brother1]}
+      parent2: {members: [parent2]}
+      first2: {members: [first2]}
+      second2: {members: [second2]}
+    tax_units:
+      family0: {members: [grandmother0, grandfather0, child0]}
+      family1: {members: [mother1, child1, brother1]}
+      family2: {members: [parent2, first2, second2]}
+    spm_units:
+      home0: {members: [grandmother0, grandfather0, child0]}
+      home1: {members: [mother1, child1, brother1]}
+      home2: {members: [parent2, first2, second2]}
+    households:
+      home0: {members: [grandmother0, grandfather0, child0], state_code: MT}
+      home1: {members: [mother1, child1, brother1], state_code: MT}
+      home2: {members: [parent2, first2, second2], state_code: MT}
+  output:
+    # $425 - $0, $575 - ($675 - $200), and $725 - $0 respectively.
+    mt_tanf: [425, 100, 725]
+
+- name: Pregnancy alone with monthly wages of 562.99 and a December foster placement
+  period: 2014-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {employment_income_before_lsr: {2014: 6755.88}, weekly_hours_worked: {2014: 15}, age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 6}, person_id: {2014: 1}, is_tax_unit_head: {2014: true}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}, parent_1_id: {2014: 1}, parent_2_id: {2014: 2}}
+      husband: {age: {2014: 32}, person_id: {2014: 2}, is_tax_unit_spouse: {2014: true}}
+    tax_units:
+      family: {members: [parent, child, husband]}
+    spm_units:
+      home: {members: [parent, child, husband], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child, husband], state_code: {2014: MT}}
+    marital_units:
+      couple: {members: [parent, husband]}
+      child: {members: [child]}
+  output:
+    # ($562.99 - $200) x 75% = $272.2425. The limit is $10,890 x 30% / 12 = $272.25.
+    # $299.475 - $272.2425 = $27.2325.
+    mt_tanf_countable_income: 272.2425
+    mt_tanf: 27.2325
+
+- name: Pregnancy alone with monthly wages of 563.00 and a December foster placement
+  period: 2014-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {employment_income_before_lsr: {2014: 6756}, weekly_hours_worked: {2014: 15}, age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 6}, person_id: {2014: 1}, is_tax_unit_head: {2014: true}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}, parent_1_id: {2014: 1}, parent_2_id: {2014: 2}}
+      husband: {age: {2014: 32}, person_id: {2014: 2}, is_tax_unit_spouse: {2014: true}}
+    tax_units:
+      family: {members: [parent, child, husband]}
+    spm_units:
+      home: {members: [parent, child, husband], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child, husband], state_code: {2014: MT}}
+    marital_units:
+      couple: {members: [parent, husband]}
+      child: {members: [child]}
+  output:
+    # ($563.00 - $200) x 75% = $272.25. The limit is $10,890 x 30% / 12 = $272.25.
+    # $299.475 - $272.25 = $27.225.
+    mt_tanf_countable_income: 272.25
+    mt_tanf: 27.225
+
+- name: Pregnancy alone with monthly wages of 563.01 and a December foster placement
+  period: 2014
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {employment_income_before_lsr: {2014: 6756.12}, weekly_hours_worked: {2014: 15}, age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 6}, person_id: {2014: 1}, is_tax_unit_head: {2014: true}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}, parent_1_id: {2014: 1}, parent_2_id: {2014: 2}}
+      husband: {age: {2014: 32}, person_id: {2014: 2}, is_tax_unit_spouse: {2014: true}}
+    tax_units:
+      family: {members: [parent, child, husband]}
+    spm_units:
+      home: {members: [parent, child, husband], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child, husband], state_code: {2014: MT}}
+    marital_units:
+      couple: {members: [parent, husband]}
+      child: {members: [child]}
+  output:
+    # ($563.01 - $200) x 75% = $272.2575. The limit is $10,890 x 30% / 12 = $272.25.
+    # December fails the one-person income test. Before placement,
+    # $18,530 x 33% / 12 - $272.2575 = $237.3175 for three.
+    # 11 x $237.3175 + $0 = $2,610.4925 for the year.
+    mt_tanf_assistance_unit_size:
+      2014-11: 3
+      2014-12: 1
+    mt_tanf_benefit_standard_eligible:
+      2014-12: false
+    mt_tanf:
+      2014: 2610.4925
+      2014-01: 237.3175
+      2014-02: 237.3175
+      2014-03: 237.3175
+      2014-04: 237.3175
+      2014-05: 237.3175
+      2014-06: 237.3175
+      2014-07: 237.3175
+      2014-08: 237.3175
+      2014-09: 237.3175
+      2014-10: 237.3175
+      2014-11: 237.3175
+      2014-12: 0

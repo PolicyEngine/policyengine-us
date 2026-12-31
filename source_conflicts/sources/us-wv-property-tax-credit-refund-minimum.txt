@@ -1,0 +1,34 @@
+Source: https://code.wvlegislature.gov/11-21-21/
+Retrieved: 2026-12-24
+Extraction: Excerpts for us-wv:property-tax-credit-refund-minimum, copied from the quotations in the comment of 2026-12-24 on https://github.com/PolicyEngine/policyengine-us/pull/10927, whose author read each page that day. The pages were not fetched again for this file, so no page hash is given. Ellipses are the comment's.
+
+W. Va. Code 11-21-21(a)(2):
+shall be allowed a refundable credit against the taxes imposed by this article equal to the amount of ad valorem property taxes paid on up to the first $20,000 of taxable assessed value
+
+W. Va. Code 11-21-21(a)(3), and the same sentence in 11-21-23(b):
+Due to the administrative cost of processing, the refundable credit authorized by this section may not be refunded if less than $10.
+
+W. Va. Code 11-21-21(e):
+taxpayers must calculate the credit authorized in this section prior to calculating the credit authorized in section twenty-three of this article.
+
+Source: https://code.wvlegislature.gov/11-21-23/
+W. Va. Code 11-21-23(a):
+If the refundable credit provided in this section exceeds the amount of taxes imposed by this article, the state Tax Department shall refund that amount to the homeowner.
+
+Source: https://www.wvlegislature.gov/Bill_Text_HTML/2006_SESSIONS/2X/BILLS/SB2001%20ENR.htm
+Enrolled S.B. 2001 (2006, second special session), title:
+authorizing the Tax Commissioner to not provide a refund of the credit if the amount of the refund is less than ten dollars
+
+Source: https://www.wvlegislature.gov/Bill_Text_HTML/2011_SESSIONS/RS/BILLS/HB2949%20SUB%20ENR.htm
+Enrolled Com. Sub. for H.B. 2949 (2011), title:
+allowing those eligible for the homestead exemption to take both the senior citizens' tax credit ... and the refundable tax credit for real property taxes paid in excess of four percent of gross household income
+
+Source: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=27
+2025 IT-140 booklet, physical page 27 (line 25 is line 23 minus line 14):
+LINE 23 PAYMENTS AND REFUNDABLE CREDITS - Add lines 15 through 22.
+Line 28:
+To receive a refund of $2 or less, you must enclose a signed statement with your return
+
+Source: https://www.lincolninst.edu/sites/default/files/gwipp/upload/sources/West%20Virginia/2011/WV_Senior_Citizens_Tax_Credit_by_West_Virginia_State_Tax_Department_docpub_2010_Dec.pdf
+West Virginia State Tax Department, Publication TSD-411 (Rev. December 2010), Lincoln Institute copy (the sentence is absent from the January 2023 and July 2026 revisions):
+this credit will not be refunded if the credit is less than ten dollars.

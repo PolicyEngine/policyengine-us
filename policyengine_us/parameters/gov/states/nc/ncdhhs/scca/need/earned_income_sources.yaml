@@ -1,0 +1,26 @@
+description: North Carolina counts these income sources as employment or self-employment under the Subsidized Child Care Assistance need for care.
+values:
+  2019-03-01:
+    - employment_income
+    - self_employment_income
+    - sstb_self_employment_income
+    - farm_operations_income
+  2024-08-01:
+    - employment_income
+    - self_employment_income
+    - sstb_self_employment_income
+    - farm_operations_income
+    - rental_income
+    - partnership_income
+
+metadata:
+  unit: list
+  period: year
+  label: North Carolina SCCA need for care earned income sources
+  reference:
+    - title: "Subsidized Child Care Assistance Program Policy Manual, Chapter 7, self-employment #page 19,22"
+      href: https://policies.ncdhhs.gov/wp-content/uploads/FINAL-Chapter-7-Family-definition-and-determining-income-eligibility-08-05-24.pdf#page=19
+    - title: 10A NCAC 10 .0905(a) and History Note
+      href: http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2010%20-%20subsidized%20child%20care/10a%20ncac%2010%20.0905.pdf
+    - title: "Subsidized Child Care Assistance Program Policy Manual, Chapter 5, section III.B, child care to support employment #page 5,7-8"
+      href: https://policies.ncdhhs.gov/wp-content/uploads/Chapter-5-CN-25-3-Establishing-Need-and-Plan-of-Care.pdf#page=5

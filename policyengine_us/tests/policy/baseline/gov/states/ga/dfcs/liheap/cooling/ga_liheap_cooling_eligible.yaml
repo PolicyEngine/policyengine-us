@@ -1,5 +1,5 @@
 # Georgia regular cooling eligibility: the heating program's income and household tests
-# (PAMMS chapter 100, page 4; cooling FAQ, page 1) with the household's own cooling cost, or
+# (PAMMS chapter 100, page 4; cooling FAQ, page 1) with an electric bill, a reported cooling cost or
 # unsubsidized rent that includes all utilities (heating's direct payment route), as the
 # energy burden. Wages are Georgia BLS OEWS May 2025 medians: cashiers $29,070 (series
 # OEUS130000000000041201113) and fast food and counter workers $26,920 (series
@@ -41,8 +41,8 @@
     ga_liheap_cooling: 0
 
 # FY2026: a one-person cashier with gas heat and a gas bill receives the Level II gas
-# heating amount, 560, but reports no cooling cost, so the cooling benefit is 0.
-- name: Case 2, a heating recipient without cooling costs receives no cooling benefit.
+# heating amount, 560. The electric bill qualifies for Level II cooling, 400.
+- name: Case 2, an electric bill qualifies a gas heating recipient for cooling.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -67,8 +67,8 @@
   output:
     ga_liheap_eligible: true
     ga_liheap: 560
-    ga_liheap_cooling_eligible: false
-    ga_liheap_cooling: 0
+    ga_liheap_cooling_eligible: true
+    ga_liheap_cooling: 400
 
 # With no income both households pass the income test, so only the qualified member
 # requirement separates them: an undocumented adult alone has Georgia household size 0
@@ -158,3 +158,17 @@
     ga_liheap_cooling_eligible: true
     ga_liheap_cooling: 500
     liheap: 1_000
+
+- name: Case 6, a bill counts even with a utility allowance and a reported cost can qualify alone.
+  period: 2026
+  input:
+    state_code: [GA, GA, GA, GA]
+    age: [35, 35, 35, 35]
+    employment_income_before_lsr: [29_070, 29_070, 29_070, 29_070]
+    gas_expense: [900, 900, 900, 900]
+    pre_subsidy_electricity_expense: [0, 0.01, 0, 1_800]
+    has_cooling_expense: [false, false, true, false]
+    receives_housing_assistance: [false, false, false, true]
+    hud_utility_allowance: [0, 0, 0, 1_800]
+  output:
+    ga_liheap_cooling: [0, 400, 400, 400]

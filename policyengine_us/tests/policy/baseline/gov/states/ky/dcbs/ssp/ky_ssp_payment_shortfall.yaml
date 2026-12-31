@@ -1,0 +1,137 @@
+- name: PCH shortfalls one cent below, at and above the income limit
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, ky_ssp_countable_income: 1124.97, ssi: 485.02}
+      b: {age: 70, ky_ssp_category: PCH, ky_ssp_countable_income: 1124.98, ssi: 485.02}
+      c: {age: 70, ky_ssp_category: PCH, ky_ssp_countable_income: 1124.99, ssi: 485.02}
+    households:
+      first: {members: [a], state_code: KY}
+      second: {members: [b], state_code: KY}
+      third: {members: [c], state_code: KY}
+  output:
+    # 921 KAR 2:015 §4 and MS 1200: $1,610 - $485.02 leaves $1,124.98.
+    ky_ssp_payment_shortfall: [0.01, 0, -0.01]
+    ky_ssp_eligible: [true, false, false]
+    ky_ssp: [0.01, 0, 0]
+    ky_ssp_personal_needs_allowance: [60, 0, 0]
+
+- name: Pooled caretaker limits preserve half of the last cent for each spouse
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      a:
+        age: 70
+        ky_ssp_category: {2026-01: CARETAKER, 2026-02: CARETAKER, 2026-03: CARETAKER}
+        ky_ssp_care_receivers: {2026-01: BOTH, 2026-02: BOTH, 2026-03: BOTH}
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994}
+      b:
+        age: 70
+        ky_ssp_category: {2026-01: CARETAKER, 2026-02: CARETAKER, 2026-03: CARETAKER}
+        ky_ssp_care_receivers: {2026-01: BOTH, 2026-02: BOTH, 2026-03: BOTH}
+        ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0}
+        ky_ssp_countable_income: {2026-01: 611.99, 2026-02: 612, 2026-03: 612.01}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: KY}
+  output:
+    # Section 9(2): ($1,606 - $994 - other income) / 2 per spouse.
+    ky_ssp_payment_shortfall:
+      2026-01: [0.005, 0.005]
+      2026-02: [0, 0]
+      2026-03: [-0.005, -0.005]
+    ky_ssp_eligible:
+      2026-01: [true, true]
+      2026-02: [false, false]
+      2026-03: [false, false]
+
+- name: PCH standard starts in January 2026
+  period: 2026-01
+  input:
+    age: {2025: 70, 2026: 70}
+    state_code: {2025: KY, 2026: KY}
+    ky_ssp_category: {2025-12: PCH, 2026-01: PCH}
+    ssi: {2025-12: 994, 2026-01: 994}
+  output:
+    # Existing schedule before MS 1200 is zero. January pays $1,610 - $994.
+    ky_ssp: {2025-12: 0, 2026-01: 616}
+
+- name: Same-home couples split their combined shortfall in every month
+  period: 2026-02
+  input:
+    people:
+      a:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: PCH, 2026-02: PCH}
+        ssi: {2026-01: 745.50, 2026-02: 745.50}
+      b:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: PCH, 2026-02: PCH}
+        ssi: {2026-01: 645.50, 2026-02: 645.50}
+      c:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: FCH, 2026-02: FCH}
+        ssi: {2026-01: 745.50, 2026-02: 745.50}
+      d:
+        age: {2026: 70}
+        ky_ssp_category: {2026-01: FCH, 2026-02: FCH}
+        ssi: {2026-01: 645.50, 2026-02: 645.50}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: {2026: KY}}
+      second: {members: [c, d], state_code: {2026: KY}}
+  output:
+    # Section 9(2): (2 x $1,610 - $745.50 - $645.50) / 2 per PCH spouse and
+    # (2 x $1,166 - $745.50 - $645.50) / 2 per FCH spouse.
+    ky_ssp:
+      2026-01: [914.50, 914.50, 470.50, 470.50]
+      2026-02: [914.50, 914.50, 470.50, 470.50]
+
+- name: A couple's income in cents that comes to exactly both standards leaves nothing
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, ky_ssp_countable_income: 1124.98, ssi: 485.02}
+      b: {age: 70, ky_ssp_category: PCH, ky_ssp_countable_income: 1124.98, ssi: 485.02}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: KY}
+  output:
+    # 2 x $1,610 - 2 x ($1,124.98 + $485.02).
+    ky_ssp_payment_shortfall: [0, 0]
+    ky_ssp_eligible: [false, false]
+
+- name: Spouses in different arrangements split their combined shortfall
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: PCH, ssi: 745.50}
+      b: {age: 70, ky_ssp_category: FCH, ssi: 745.50}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: KY}
+  output:
+    # Section 9(2): ($1,610 + $1,166 - 2 x $745.50) / 2 per spouse.
+    ky_ssp: [642.50, 642.50]
+
+- name: Income less than a cent below the standard leaves a shortfall
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    age: 70
+    state_code: KY
+    ky_ssp_category: PCH
+    ky_ssp_countable_income: 1609.996
+    ssi: 0
+  output:
+    # $1,610 - $1,609.996.
+    ky_ssp_payment_shortfall: 0.004
+    ky_ssp_eligible: true
+    ky_ssp_personal_needs_allowance: 60

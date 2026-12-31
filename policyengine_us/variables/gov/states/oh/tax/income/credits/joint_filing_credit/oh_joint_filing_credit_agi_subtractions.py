@@ -1,6 +1,23 @@
 from policyengine_us.model_api import *
 
 
+def _exclusions_are_known(person, period):
+    """Joint filers whose Ohio AGI has no unspecified adjustment.
+
+    An amount in oh_other_additions or oh_other_subtractions may be
+    interest, so the exclusion can't be worked out for its owner.
+    """
+    if period.start.year < 2021:
+        return np.zeros(person.count, dtype=bool)
+    status = person.tax_unit("filing_status", period)
+    return (
+        (status == status.possible_values.JOINT)
+        & ~person("is_tax_unit_dependent", period)
+        & (person("oh_other_additions", period) == 0)
+        & (person("oh_other_subtractions", period) == 0)
+    )
+
+
 class oh_joint_filing_credit_agi_subtractions(Variable):
     value_type = float
     entity = Person
@@ -15,11 +32,45 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.oh.tax.income.credits.joint_filing
-        if above_the_line(parameters, period, ["loss_ald"]):
-            return add(person, period, p.agi_subtractions)
-        # A reform repealed the loss deduction, so AGI includes each of these
-        # amounts with no loss taken off (irs_gross_income).
+        deduct_losses = above_the_line(parameters, period, ["loss_ald"])
+        known = _exclusions_are_known(person, period)
+        if period.start.year >= 2021:
+            ohio_interest = max_(
+                0,
+                person("taxable_interest_income", period)
+                - person("us_govt_interest_person", period),
+            )
+
+        if deduct_losses and period.start.year >= 2021:
+            # Match loss_ald_person, including capital losses offsetting gains.
+            tax_unit = person.tax_unit
+            capital_part = max_(
+                0,
+                tax_unit("loss_ald", period)
+                - tax_unit("limited_business_loss", period),
+            )
+            share = filer_share(person, period, person("capital_losses", period))
+            gains = person("capital_gains", period)
+            allowed_loss = capital_part * share
+            business_part = max_(0, person("loss_ald_person", period) - allowed_loss)
+            rent = person("rental_income", period)
+
         included = 0
         for source in p.agi_subtractions:
-            included = included + max_(0, person(source, period))
+            amount = person(source, period)
+            # Without loss_ald, gross income includes only positive amounts.
+            if not deduct_losses:
+                amount = max_(0, amount)
+            if period.start.year >= 2021:
+                if source == "interest_income":
+                    amount = where(known, ohio_interest, amount)
+                elif source == "non_sch_d_capital_gains":
+                    amount = where(known, max_(0, amount), 0)
+                elif deduct_losses and source == "capital_gains":
+                    amount = where(known, max_(gains, 0) - allowed_loss, amount)
+                elif deduct_losses and source == "rental_income":
+                    # Section 461(l) can limit the loss included in AGI.
+                    net_rent = max_(rent, 0) - min_(max_(-rent, 0), business_part)
+                    amount = where(known, net_rent, amount)
+            included = included + amount
         return included

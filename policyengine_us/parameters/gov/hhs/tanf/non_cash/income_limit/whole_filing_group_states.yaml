@@ -1,0 +1,26 @@
+description: These states count everybody in the filing group and all of their income in the gross income test of broad-based categorical eligibility, ineligible members included, under the Supplemental Nutrition Assistance Program.
+# The other states count the members who can get benefits, and the part of an ineligible
+# member's income that counts toward the benefit. Their rules for this test weren't checked.
+values:
+  2014-01-01: []
+  2022-01-01:
+    # "If there are filing group members who are ineligible or disqualified for SNAP (see
+    # OAR 461-160-0410), to determine categorical eligibility, countable income without
+    # proration is compared to the federal poverty level for the number in the filing
+    # group." Every version in force since January 1, 2022 says so. The versions before it
+    # don't mention ineligible members. An ineligible student isn't in the filing group
+    # (OAR 461-110-0370(8)(b)).
+    - OR
+metadata:
+  unit: list
+  period: month
+  label: States counting ineligible members in the SNAP BBCE gross income test
+  reference:
+    - title: Oregon OAR 461-135-0505(2)(a)(C)(ii), effective April 8, 2025
+      href: https://ch461rules.odhs.oregon.gov/rules/461-135-0505.pdf#page=3
+    - title: "Oregon OAR 461-135-0505, earlier versions from January 1, 2014 #page 3,8,13,22,27"
+      href: https://ch461rules.odhs.oregon.gov/historical/461-135-0505_history.pdf#page=22
+    - title: Oregon OAR 461-110-0370(8)(b), filing group, effective January 1, 2020
+      href: https://ch461rules.odhs.oregon.gov/rules/461-110-0370.pdf#page=3
+    - title: Oregon Programs Eligibility Notebook, Combined Standards chart, July 2026
+      href: https://www.oregon.gov/odhs/benefits/open/open-2026-07.pdf#page=213

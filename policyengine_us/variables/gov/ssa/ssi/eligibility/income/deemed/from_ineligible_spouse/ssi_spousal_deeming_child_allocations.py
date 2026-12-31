@@ -51,70 +51,78 @@ class ssi_spousal_deeming_child_allocations(Variable):
     )
 
     def formula(person, period, parameters):
-        allocation = person("ssi_ineligible_child_allocation_monthly", period)
-        # In 416.1160(d), SSA defines an ineligible child as a co-resident
-        # child, not eligible for SSI, of you, of your spouse, or 'of your
-        # parent or of your parent's spouse'. SSA applies that one definition
-        # to spouse deemors (416.1160(c)(2), 416.1163(b)); 'you' is the
-        # claimant (416.1101) and a household is a place of residence
-        # (416.1132(a)). So the claimant's co-resident siblings, half-siblings
-        # and step-siblings count, and the spouse's siblings do not. POMS
-        # SI 01310.140 A lists only the couple's children; this formula
-        # follows the regulation. Parent ids resolve among household members,
-        # so a child who lives elsewhere names no co-resident parent.
-        first, second = co_resident_parent_indices(person, period)
-        spouse = _ssi_spouse_index(person, period)
-        has_spouse = spouse >= 0
-        safe_spouse = np.maximum(spouse, 0)
-        own_index = np.arange(person.count)
-        # A sibling carries one of this person's own parent ids, wherever
-        # that parent lives. A step-sibling's id names the co-resident spouse
-        # of this person's co-resident parent.
-        parent_1 = person("parent_1_id", period)
-        parent_2 = person("parent_2_id", period)
-        parent_spouses = [
-            np.where(slot >= 0, spouse[np.maximum(slot, 0)], -1)
-            for slot in (first, second)
-        ]
-        # Without ids, keep the tax-unit grouping, extended to a spouse who
-        # files separately. In a household with links, the parent-link
-        # contract lets this proxy assign a child only to unlinked parents.
-        tax_unit = person.tax_unit.reference_entity.members_entity_id
-        spouse_tax_unit = np.where(has_spouse, tax_unit[safe_spouse], -1)
-        unlinked = unlinked_parent(person, period)
-        may_presume = ~household_has_parent_ids(person, period) | (
-            unlinked | (has_spouse & unlinked[safe_spouse])
+        return ssi_spousal_child_allocation_total(
+            person, period, person("ssi_ineligible_child_allocation_monthly", period)
         )
-        linked_child = has_parent_ids(person, period)
-        total = np.zeros(person.count)
-        for child in household_member_indices(person):
-            safe = np.maximum(child, 0)
-            named = (first[safe] == own_index) | (second[safe] == own_index)
-            named_spouse = has_spouse & (
-                (first[safe] == spouse) | (second[safe] == spouse)
+
+
+def ssi_spousal_child_allocation_total(person, period, allocation):
+    """Sum the children's monthly allocations from an ineligible spouse's income.
+
+    Callers can supply allocations after applying their program's child
+    definition, as for ssi_parental_child_allocation_total, while keeping the
+    same relationship scope.
+    """
+    # In 416.1160(d), SSA defines an ineligible child as a co-resident
+    # child, not eligible for SSI, of you, of your spouse, or 'of your
+    # parent or of your parent's spouse'. SSA applies that one definition
+    # to spouse deemors (416.1160(c)(2), 416.1163(b)); 'you' is the
+    # claimant (416.1101) and a household is a place of residence
+    # (416.1132(a)). So the claimant's co-resident siblings, half-siblings
+    # and step-siblings count, and the spouse's siblings do not. POMS
+    # SI 01310.140 A lists only the couple's children; this formula
+    # follows the regulation. Parent ids resolve among household members,
+    # so a child who lives elsewhere names no co-resident parent.
+    first, second = co_resident_parent_indices(person, period)
+    spouse = _ssi_spouse_index(person, period)
+    has_spouse = spouse >= 0
+    safe_spouse = np.maximum(spouse, 0)
+    own_index = np.arange(person.count)
+    # A sibling carries one of this person's own parent ids, wherever
+    # that parent lives. A step-sibling's id names the co-resident spouse
+    # of this person's co-resident parent.
+    parent_1 = person("parent_1_id", period)
+    parent_2 = person("parent_2_id", period)
+    parent_spouses = [
+        np.where(slot >= 0, spouse[np.maximum(slot, 0)], -1) for slot in (first, second)
+    ]
+    # Without ids, keep the tax-unit grouping, extended to a spouse who
+    # files separately. In a household with links, the parent-link
+    # contract lets this proxy assign a child only to unlinked parents.
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    spouse_tax_unit = np.where(has_spouse, tax_unit[safe_spouse], -1)
+    unlinked = unlinked_parent(person, period)
+    may_presume = ~household_has_parent_ids(person, period) | (
+        unlinked | (has_spouse & unlinked[safe_spouse])
+    )
+    linked_child = has_parent_ids(person, period)
+    total = np.zeros(person.count)
+    for child in household_member_indices(person):
+        safe = np.maximum(child, 0)
+        named = (first[safe] == own_index) | (second[safe] == own_index)
+        named_spouse = has_spouse & ((first[safe] == spouse) | (second[safe] == spouse))
+        shares_parent = np.zeros(person.count, dtype=bool)
+        for child_id in (parent_1[safe], parent_2[safe]):
+            shares_parent |= (child_id != 0) & (
+                (child_id == parent_1) | (child_id == parent_2)
             )
-            shares_parent = np.zeros(person.count, dtype=bool)
-            for child_id in (parent_1[safe], parent_2[safe]):
-                shares_parent |= (child_id != 0) & (
-                    (child_id == parent_1) | (child_id == parent_2)
+        names_parent_spouse = np.zeros(person.count, dtype=bool)
+        for child_parent in (first[safe], second[safe]):
+            for parent_spouse in parent_spouses:
+                names_parent_spouse |= (child_parent >= 0) & (
+                    child_parent == parent_spouse
                 )
-            names_parent_spouse = np.zeros(person.count, dtype=bool)
-            for child_parent in (first[safe], second[safe]):
-                for parent_spouse in parent_spouses:
-                    names_parent_spouse |= (child_parent >= 0) & (
-                        child_parent == parent_spouse
-                    )
-            # Only a person with a co-resident spouse has income deemed, so
-            # only that person's total takes their siblings.
-            sibling = has_spouse & (shares_parent | names_parent_spouse)
-            presumed = may_presume & (
-                (tax_unit[safe] == tax_unit) | (tax_unit[safe] == spouse_tax_unit)
-            )
-            counts = (
-                (child >= 0)
-                & (child != own_index)
-                & (child != spouse)
-                & where(linked_child[safe], named | named_spouse | sibling, presumed)
-            )
-            total += where(counts, allocation[safe], 0)
-        return total
+        # Only a person with a co-resident spouse has income deemed, so
+        # only that person's total takes their siblings.
+        sibling = has_spouse & (shares_parent | names_parent_spouse)
+        presumed = may_presume & (
+            (tax_unit[safe] == tax_unit) | (tax_unit[safe] == spouse_tax_unit)
+        )
+        counts = (
+            (child >= 0)
+            & (child != own_index)
+            & (child != spouse)
+            & where(linked_child[safe], named | named_spouse | sibling, presumed)
+        )
+        total += where(counts, allocation[safe], 0)
+    return total

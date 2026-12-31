@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.tax.income.deductions.dc_deduction_joint import (
+    dc_itemizes,
+)
 from policyengine_us.variables.gov.states.dc.tax.income.deductions.dc_itemized_deductions import (
     itemized_deductions_at_agi,
 )
@@ -24,7 +27,7 @@ class dc_deduction_separate(Variable):
         added_income = add(
             tax_unit, period, ["dc_separate_disability_exclusion_adjustment"]
         )
-        extra_phase_out = tax_unit("tax_unit_itemizes", period) * (
+        extra_phase_out = dc_itemizes(tax_unit, period) * (
             itemized_deductions_at_agi(tax_unit, period, parameters, dc_agi)
             - itemized_deductions_at_agi(
                 tax_unit, period, parameters, dc_agi + added_income
