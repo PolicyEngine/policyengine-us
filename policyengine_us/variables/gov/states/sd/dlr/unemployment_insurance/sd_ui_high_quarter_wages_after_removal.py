@@ -9,9 +9,9 @@ class sd_ui_high_quarter_wages_after_removal(Variable):
     says which wages to take out.
 
     Used only for a claimant who falls short of sd_ui_meets_requalifying_test.
-    Left at zero, that claimant gets nothing. If the law takes nothing away,
-    enter the amount in sd_ui_high_quarter_wages here too. The model does not
-    hold every cent of an amount above $131,072, as sd_ui explains.
+    Left at zero, that claimant gets nothing, unless the total left is all of
+    sd_ui_base_period_wages. If the law takes nothing away,
+    enter the amount in sd_ui_high_quarter_wages here too.
 
     For a claim that continues past January 1, enter the same amount again for
     the new year. Left out, it grows with incomes, and so can the weekly
@@ -21,6 +21,8 @@ class sd_ui_high_quarter_wages_after_removal(Variable):
     """
 
     value_type = float
+    # Keeps every cent: single precision loses some above $131,072.
+    dtype = np.float64
     entity = Person
     label = (
         "South Dakota UI highest quarter of the wages left after the law removes some"
