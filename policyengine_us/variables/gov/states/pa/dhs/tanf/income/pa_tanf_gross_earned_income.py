@@ -6,6 +6,8 @@ from policyengine_us.variables.gov.states.pa.dhs.tanf.income.pa_tanf_gross_unear
     total_or_parts,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
     linked_child_count,
 )
 
@@ -14,6 +16,13 @@ class pa_tanf_gross_earned_income(Variable):
     value_type = float
     entity = Person
     label = "Pennsylvania TANF gross earned income"
+    documentation = (
+        "Farm profit counts as earnings, with losses treated as zero, when a "
+        "child's parent ID, an own-child count or a tax return identifies the "
+        "farmer as a parent of a child at home or that parent's spouse. "
+        "Without a child, farm profit counts only if nobody else lives with "
+        "the farmer and any spouse."
+    )
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.PA
@@ -33,15 +42,32 @@ class pa_tanf_gross_earned_income(Variable):
             ),
         )
         year = period.this_year
+        age = person("age", year)
         child = person("is_child", year)
-        # A child on either spouse's return, a child count or a parent ID
-        # connects the farmer to the children in the case.
-        parent = (
-            person.marital_unit.any(person.tax_unit.any(child))
-            | (person("own_children_in_household", year) > 0)
-            | (linked_child_count(person, year) > 0)
+        home, couple = person.spm_unit, person.marital_unit
+        # An adult child's link or a count that could refer to an adult
+        # does not establish parenthood of a child in the case.
+        named = linked_child_count(person, year, child) > 0
+        youngest_adult = home.min(where(child, np.inf, age))
+        counted = (person("own_children_in_household", year) > 0) & (
+            youngest_adult > age - PARENT_AGE_GAP
         )
-        in_case = ~child & (parent | ~person.spm_unit.any(child))
+        # Infer a parent from a return only if the child has no parent
+        # at home on record and no other adult could be the parent.
+        first, second = co_resident_parent_indices(person, year)
+        both_away = (person("parent_1_id", year) != 0) & (
+            person("parent_2_id", year) != 0
+        )
+        unnamed = child & (first < 0) & (second < 0) & ~both_away
+        youngest = home.min(where(child, age, np.inf))
+        possible = ~child & (age >= youngest + PARENT_AGE_GAP)
+        alone = couple.any(possible) & (home.sum(possible) == couple.sum(possible))
+        claims = couple.any(person.tax_unit.any(unnamed))
+        in_case = ~child & where(
+            home.any(child),
+            couple.any(named | counted) | (claims & alone),
+            home.nb_persons() == couple.nb_persons(),
+        )
         # 55 Pa. Code 183.22 includes operating a farm. A loss cannot
         # reduce wages or profit from another business.
         farm = where(in_case, max_(0, person("farm_operations_income", period)), 0)
