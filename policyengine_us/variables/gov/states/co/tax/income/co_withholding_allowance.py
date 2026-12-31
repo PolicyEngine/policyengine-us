@@ -7,7 +7,8 @@ class co_withholding_allowance(Variable):
     label = "Colorado annual wage withholding allowance"
     documentation = (
         "Enter the annual DR 1098 allowance for the employee's W-4 election "
-        "($5,500, $8,500 or $11,000 in 2027). Leave blank or zero if unknown. "
+        "($5,500, $8,500 or $11,000 in 2027). It fits one job with steady pay "
+        "all year. Leave blank or zero if unknown. "
         "The tax return filing status does not determine this election."
     )
     unit = USD
