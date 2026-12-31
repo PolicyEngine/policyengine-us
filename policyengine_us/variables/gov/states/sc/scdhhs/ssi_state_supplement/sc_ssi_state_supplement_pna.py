@@ -4,6 +4,26 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
     _apply_ssi_exclusions_monthly,
 )
 
+# Section 103.10 counts this income, but the model's SSI income leaves it out.
+# Parts stand beside their totals: once another resident enters a total,
+# Core stores zero as the total of everybody else.
+OWN_SOURCES = (
+    "farm_operations_income",
+    "partnership_self_employment_net_earnings",
+    "us_govt_interest_person",
+    "interest_income",
+    "taxable_interest_income",
+    "tax_exempt_interest_income",
+    "dividend_income",
+    "ordinary_dividend_income",
+    "qualified_dividend_income",
+    "non_qualified_dividend_income",
+)
+
+
+def _has_any(person, year, sources):
+    return np.any([person(source, year) > 0 for source in sources], axis=0)
+
 
 def _spouse_only_share(person, period, parameters, earned, unearned):
     """Identify a reported federal half attributable solely to the spouse."""
@@ -29,7 +49,15 @@ def _spouse_only_share(person, period, parameters, earned, unearned):
         value, supplied = monthly
         reported = where(supplied, cents(value), reported)
 
-    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    year = period.this_year
+    # Wages by month decide their own months, so read the yearly wages only
+    # when their total is zero.
+    own_source = _has_any(person, year, OWN_SOURCES) | (
+        (person("ssi_earned_income", year) == 0)
+        & _has_any(person, year, parameters(period).gov.ssa.ssi.income.sources.earned)
+    )
+
+    spouse = person("ssi_co_resident_spouse_index", year)
     partner = np.maximum(spouse, 0)
     in_care = person("is_in_residential_care_facility", period)
     # MPPM 403.05 budgets spouses separately. Check the federal split
@@ -48,6 +76,7 @@ def _spouse_only_share(person, period, parameters, earned, unearned):
         & person("ssi_couple_computation_applies", period)
         & (earned == 0)
         & (unearned == 0)
+        & ~own_source
         & ((earned[partner] > 0) | (unearned[partner] > 0))
         & (reported > 0)
         & (reported == reported[partner])
@@ -87,10 +116,5 @@ class sc_ssi_state_supplement_pna(Variable):
 
         earned, unearned = oss_monthly_income(person, period, parameters)
         share = _spouse_only_share(person, period, parameters, earned, unearned)
-        # SSI excludes interest and dividends, but section 103.10 counts
-        # them as the resident's own income even with a matching half.
-        cash = person("ssi_gross_unearned_income", period.this_year) > person(
-            "ssi_unearned_income", period.this_year
-        )
-        has_other_income = (earned > 0) | (unearned > 0) | (countable & (cash | ~share))
+        has_other_income = (earned > 0) | (unearned > 0) | (countable & ~share)
         return where(has_other_income, p.other_income, p.ssi_only)
