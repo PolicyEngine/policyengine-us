@@ -4,7 +4,6 @@ from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
-    has_parent_ids,
 )
 
 
@@ -31,7 +30,8 @@ class me_tanf_has_eligible_child(Variable):
             "me_tanf_pupil_lives_with_relative", year
         )
         # Rule 124A II E(1), E(3)(b). Look throughout the home, including
-        # excluded caretakers. Preserve the proxy when parentage is unknown.
+        # excluded caretakers. Only two parent IDs that name people elsewhere
+        # show that the older minor isn't the parent.
         home = person.household
         alone = (
             (age < age_limit.non_student)
@@ -39,17 +39,14 @@ class me_tanf_has_eligible_child(Variable):
             & person("is_pregnant", year)
         )
         first, second = co_resident_parent_indices(person, year)
-        absent = has_parent_ids(person, year) & (first < 0) & (second < 0)
+        id_1, id_2 = person("parent_1_id", year), person("parent_2_id", year)
+        complete = (id_1 != 0) & (id_2 != 0) & (id_1 != id_2)
+        absent = complete & (first < 0) & (second < 0)
         no_caretaker = (
             (home.nb_persons() == 2)
             & ~home.any(age >= age_limit.non_student)
             & home.any(absent & (age < home.max(age)))
             & ~home.any(reported_caretaker(person, year))
-            # An own-child or is_parent entry makes the older minor the parent.
-            & ~home.any(
-                person("is_parent", year)
-                | (person("own_children_in_household", year) > 0)
-            )
         )
         return spm_unit.any(
             child
