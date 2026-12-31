@@ -285,3 +285,233 @@
   # 2014 precedes the model boundary.
   output:
     medicaid_listed_adult_files_alone: [false, false, false]
+
+# IRC 152(c)(4)(C): only an AGI strictly above the parent's lets the
+# grandparent claim the child. Under 42 CFR 435.603(f)(1), the parent
+# qualifies with the child (25,000 < 29,868), but alone exceeds 22,032.
+- name: Listed parent keeps the child when the grandparent earns less
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: {<<: *grandparent, employment_income: 10000}
+      parent: *parent
+      child: *child
+  output: &parent_with_child
+    people:
+      parent:
+        medicaid_household_size: 2
+        medicaid_household_income: 25000.0000
+        is_medicaid_eligible: true
+
+- name: Listed parent keeps the child one cent below the AGI tie
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: {<<: *grandparent, employment_income: 24999.99}
+      parent: *parent
+      child: *child
+  output: *parent_with_child
+
+- name: Listed parent keeps the child at equal AGI
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: {<<: *grandparent, employment_income: 25000}
+      parent: *parent
+      child: *child
+  output: *parent_with_child
+
+- name: Listed parent files alone one cent above the AGI tie
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: {<<: *grandparent, employment_income: 25000.01}
+      parent: *parent
+      child: *child
+  output:
+    people:
+      parent: {medicaid_household_size: 1, is_medicaid_eligible: false}
+
+- name: Listed parent keeps the child with only child counts and lower grandparent AGI
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: {age: 55, employment_income: 10000, own_children_in_household: 1, is_tax_unit_head: true}
+      parent: {age: 28, employment_income: 25000, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: {age: 5, is_tax_unit_dependent: true}
+  output: *parent_with_child
+
+# Both counts cover both children. Under (f)(2)(ii) and (f)(3) each child
+# counts both parents and the sibling. 40,000 + 25,000 > 53,460 for four.
+# The head claims two children and the second parent files alone.
+- name: Listed parent shares both children despite a fourteen year age gap
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people:
+      first: {<<: *first, age: 44}
+      second: *second
+      child_of_3: *child_of_3
+      child_of_5: *child_of_5
+  output: &shared_children
+    medicaid_household_size: [3, 1, 4, 4]
+    medicaid_household_income: [40000.0000, 25000.0000, 65000.0000, 65000.0000]
+    is_medicaid_eligible: [false, false, false, false]
+
+- name: Listed parent shares both children at the twelve year age gap
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people:
+      first: {<<: *first, age: 42}
+      second: *second
+      child_of_3: *child_of_3
+      child_of_5: *child_of_5
+  output: *shared_children
+
+- name: Listed parent shares both children one year below the age gap
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people:
+      first: {<<: *first, age: 41}
+      second: *second
+      child_of_3: *child_of_3
+      child_of_5: *child_of_5
+  output: *shared_children
+
+- name: Listed parent shares both children one year above the age gap
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people:
+      first: {<<: *first, age: 43}
+      second: *second
+      child_of_3: *child_of_3
+      child_of_5: *child_of_5
+  output: *shared_children
+
+# The unrelated parent's entry cannot change either child's household.
+# The unrelated parent lives alone and earns 40,000 > 22,032.
+- name: Listed parent before a household entering is_parent
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: *second
+      child_of_3: *child_of_3
+      child_of_5: *child_of_5
+      other: &other_parent {age: 50, is_parent: true, is_tax_unit_head: true, employment_income: 40000}
+    marital_units:
+      <<: *unmarried_apart
+      other: &alone {members: [other]}
+    tax_units: &other_last
+      unmarried: *unmarried
+      other: *alone
+    families: *other_last
+    spm_units: *other_last
+    households:
+      unmarried: {<<: *unmarried, state_code: PA}
+      other: {<<: *alone, state_code: PA}
+  output:
+    medicaid_household_size: [3, 1, 4, 4, 1]
+    medicaid_household_income: [40000.0000, 25000.0000, 65000.0000, 65000.0000, 40000.0000]
+    is_medicaid_eligible: [false, false, false, false, false]
+
+- name: Listed parent after a household entering is_parent
+  period: 2026
+  input:
+    people:
+      other: *other_parent
+      first: *first
+      second: *second
+      child_of_3: *child_of_3
+      child_of_5: *child_of_5
+    marital_units:
+      other: *alone
+      first: {members: [first]}
+      second: {members: [second]}
+      child_of_3: {members: [child_of_3]}
+      child_of_5: {members: [child_of_5]}
+    tax_units: &other_first
+      other: *alone
+      unmarried: *unmarried
+    families: *other_first
+    spm_units: *other_first
+    households:
+      other: {<<: *alone, state_code: PA}
+      unmarried: {<<: *unmarried, state_code: PA}
+  output:
+    medicaid_household_size: [1, 3, 1, 4, 4]
+    medicaid_household_income: [40000.0000, 40000.0000, 25000.0000, 65000.0000, 65000.0000]
+    is_medicaid_eligible: [false, false, false, false, false]
+
+# IRC 6012(f) requires more than 14,600 in 2024. Exempt interest counts
+# toward Medicaid income only. Under (f)(3), 14,600 + 7,000 < 28,212 for two.
+- name: Listed parent at the 2024 filing threshold counts the child
+  period: 2024
+  input: &sisters_home
+    people:
+      aunt: &aunt {person_id: 1, age: 32, employment_income: 40000, is_tax_unit_head: true}
+      sister: &sister {person_id: 2, age: 28, employment_income: 14600, tax_exempt_interest_income: 7000, is_tax_unit_dependent: true}
+      child: *child
+    marital_units:
+      aunt: {members: [aunt]}
+      sister: {members: [sister]}
+      child: {members: [child]}
+    tax_units: &sisters
+      unit: &sisters_members {members: [aunt, sister, child]}
+    families: *sisters
+    spm_units: *sisters
+    households:
+      home: {<<: *sisters_members, state_code: PA}
+  output:
+    people:
+      sister:
+        medicaid_household_size: 2
+        medicaid_household_income: 21600.0000
+        is_medicaid_eligible: true
+
+- name: Listed parent one cent below the 2024 filing threshold counts the child
+  period: 2024
+  input:
+    <<: *sisters_home
+    people:
+      aunt: *aunt
+      sister: {<<: *sister, employment_income: 14599.99}
+      child: *child
+  # 21,599.99 < 28,212 for two.
+  output:
+    people:
+      sister: {medicaid_household_size: 2, is_medicaid_eligible: true}
+
+- name: Listed parent one cent above the 2024 filing threshold files alone
+  period: 2024
+  input:
+    <<: *sisters_home
+    people:
+      aunt: *aunt
+      sister: {<<: *sister, employment_income: 14600.01}
+      child: *child
+  # The aunt earns more and claims the child. 21,600.01 > 20,784 for one.
+  output:
+    people:
+      sister: {medicaid_household_size: 1, is_medicaid_eligible: false}
+
+- name: Listed parent one cent above the 2026 filing threshold files alone
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: *grandparent
+      parent: {<<: *parent, employment_income: 16100.01}
+      child: *child
+  # IRC 6012(a)(1) applies from 16,100. 16,100.01 < 22,032 for one.
+  output:
+    people:
+      parent: {medicaid_household_size: 1, is_medicaid_eligible: true}
