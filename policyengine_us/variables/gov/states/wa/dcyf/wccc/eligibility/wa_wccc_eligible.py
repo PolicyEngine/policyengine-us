@@ -36,18 +36,30 @@ def _has_idle_second_parent(spm_unit, period):
         | (person("weekly_hours_worked_before_lsr", year) > 0)
         | (person("hours_worked_last_week", year) > 0)
         | (person("monthly_hours_worked", year) > 0)
+        | (person("weeks_worked", year) > 0)
+        | person("is_self_employed", year)
+        | person("is_federal_work_study_participant", year)
         | (person("weekly_snap_work_program_hours", year) > 0)
-        | person("is_in_work_program", period)
+        | (person("medicaid_community_engagement_work_program_hours", year) > 0)
+        | person("is_snap_workfare_participant", year)
+        # WAC 110-15-0020(2) asks at application and reapplication, so a work
+        # program in one month keeps the aid for the year.
+        | any_month(
+            person, year, ["is_in_work_program", "is_snap_work_program_participant"]
+        )
         | person("is_full_time_student", year)
         | person("is_full_time_college_student", year)
         | person("is_part_time_college_student", year)
         | person("four_year_college_student", year)
         | person("technical_institution_student", year)
         | person("is_snap_work_incentive_student", year)
+        | person("is_snap_employment_training_student", year)
+        | person("is_snap_employment_training_or_work_incentive_student", year)
         | person("is_in_k12_school", year)
         | person("is_in_secondary_school", year)
         | person("is_disabled", year)
         | person("is_permanently_and_totally_disabled", year)
+        | person("is_severely_disabled", year)
         | person("is_incapable_of_self_care", year)
         | person("wa_wccc_high_school_parent", period)
     )
@@ -66,6 +78,7 @@ class wa_wccc_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0015",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0020",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0023",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0045",
     )
 
     def formula(spm_unit, period, parameters):
