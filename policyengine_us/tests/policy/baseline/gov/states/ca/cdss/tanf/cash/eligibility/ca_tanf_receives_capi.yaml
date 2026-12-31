@@ -592,3 +592,85 @@
     spm_units: {second: *neighbor, first: *au_a}
     households: {second: *hd, first: *ha}
   output: *both  # Both children get 9 x 734 + 3 x 747.
+
+- name: 22. CAPI paid in December only, with a pension
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, pension_income: 14_400, ca_capi_person: {2026-12: 53.94}}
+      child: *child
+    spm_units:
+      unit: {<<: *unit, ca_capi: 53.94}
+  output:
+    ca_tanf_receives_capi: [false, false]  # 53.94 - 53.94 leaves nothing for January to November.
+    ca_tanf: 0  # Annual unit unchanged, 1,200 > 947.
+
+- name: 22a. CAPI paid in December only, without a pension
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: &december {<<: *recipient, ca_capi_person: {2026-12: 1_233.94}}
+      child: *child
+    spm_units:
+      unit: {<<: *unit, ca_capi: 1_233.94}
+  output: *full  # Annual unit unchanged, 9 x 930 + 3 x 947.
+
+- name: 22b. The family total also covers the months without a personal amount
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people: {parent: *december, child: *child}
+    spm_units:
+      unit: {<<: *unit, ca_capi: 14_807.28}
+  output: *one  # 14,807.28 - 1,233.94 = 11 x 1,233.94, child gets 9 x 734 + 3 x 747.
+
+- name: 23. The second family's months do not complete the first parent's year
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      a: &late
+        <<: *recipient
+        pension_income: 14_400
+        bank_account_assets: 2_001
+        ca_capi_person: {2026-12: 53.94}
+      ac: *child
+      d: &early
+        <<: *recipient
+        ca_capi_person: {2026-01: 1_233.94, 2026-02: 1_233.94, 2026-03: 1_233.94, 2026-04: 1_233.94, 2026-05: 1_233.94, 2026-06: 1_233.94, 2026-07: 1_233.94, 2026-08: 1_233.94, 2026-09: 1_233.94, 2026-10: 1_233.94, 2026-11: 1_233.94}
+      dc: *child
+    families: *pairs
+    tax_units: *pairs
+    marital_units:
+      a: {members: [a]}
+      ac: {members: [ac]}
+      d: {members: [d]}
+      dc: {members: [dc]}
+    spm_units: {first: *au_a, second: *neighbor}
+    households: {first: *ha, second: *hd}
+  output:
+    ca_tanf_receives_capi: [false, false, true, false]
+    ca_tanf: [0, 8_847]  # As alone: 1,200 > 947, and 9 x 734 + 3 x 747.
+
+- name: 24. The first family's months do not complete the second parent's year
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people: {d: *early, dc: *child, a: *late, ac: *child}
+    families: *reverse
+    tax_units: *reverse
+    marital_units:
+      d: {members: [d]}
+      dc: {members: [dc]}
+      a: {members: [a]}
+      ac: {members: [ac]}
+    spm_units: {second: *neighbor, first: *au_a}
+    households: {second: *hd, first: *ha}
+  output:
+    ca_tanf_receives_capi: [true, false, false, false]
+    ca_tanf: [8_847, 0]  # As alone: 9 x 734 + 3 x 747, and 1,200 > 947.

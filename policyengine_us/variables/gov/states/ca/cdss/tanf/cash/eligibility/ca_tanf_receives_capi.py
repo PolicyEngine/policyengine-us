@@ -13,8 +13,9 @@ class ca_tanf_receives_capi(Variable):
     documentation = (
         "CalWORKs determines membership annually, so only full-year CAPI "
         "receipt excludes a person. Reported personal payments take priority "
-        "over the family total and calculated payments. Enter ca_capi of zero "
-        "for a family that does not receive CAPI."
+        "over the family total and calculated payments, and once they add up to "
+        "the family total, the other months count as unpaid. Enter ca_capi of "
+        "zero for a family that does not receive CAPI."
     )
     definition_period = YEAR
     defined_for = StateCode.CA
@@ -27,11 +28,20 @@ class ca_tanf_receives_capi(Variable):
     def formula(person, period, parameters):
         # As for SSI, disregard nonrecurring railroad awards.
         people = without_railroad_lump_sums(person, period)
-        # Personal CAPI amounts precede the family's resource test.
         unit = person.spm_unit.reference_entity
+        months = period.get_subperiods(MONTH)
+        cents = {
+            month: np.rint(people("ca_capi_person", month).astype(float) * 100)
+            for month in months
+        }
+        own = {month: reported(person, "ca_capi_person", month) for month in months}
+        # Only what personal entries leave of a family total pays other months.
+        entered = unit.sum(sum(cents[month] * own[month] for month in months))
+        total = np.rint(unit("ca_capi", period).astype(float) * 100)
+        # Personal CAPI amounts precede the family's resource test.
         family_paid = where(
             unit.project(reported(unit, "ca_capi", period)),
-            person.spm_unit("ca_capi", period) > 0,
+            unit.project(total > entered),
             people.spm_unit("ca_capi_eligible", period),
         )
         # Calculated CAPI can include people barred by WIC 18938 (#10482).
@@ -41,14 +51,13 @@ class ca_tanf_receives_capi(Variable):
         )
         every_month = np.ones(person.count, dtype=bool)
         known = np.zeros(person.count, dtype=bool)
-        for month in period.get_subperiods(MONTH):
-            cents = np.rint(people("ca_capi_person", month).astype(float) * 100)
-            own = reported(person, "ca_capi_person", month)
+        for month in months:
             # Core fills unreported rows with zero when another person reports
             # a month (#810). Use the remaining months if there are any.
-            missing = ~own & has_input_for_period(
+            missing = ~own[month] & has_input_for_period(
                 person.simulation, "ca_capi_person", month
             )
-            every_month &= missing | ((cents > 0) & (own | calculated))
+            paid = missing | (cents[month] > 0)
+            every_month &= paid & (own[month] | calculated)
             known |= ~missing
         return every_month & known
