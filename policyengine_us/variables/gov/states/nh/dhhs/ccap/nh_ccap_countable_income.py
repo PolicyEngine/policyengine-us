@@ -2,6 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_student_earnings_unsettled import (
     student_earnings_status,
 )
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_assistance_group_member import (
+    assistance_group_member,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 def all_source_income(spm_unit, period, parameters):
@@ -13,14 +19,18 @@ def annual_countable_income(spm_unit, period, parameters):
     p = parameters(period).gov.states.nh.dhhs.ccap.income.countable_income
     person = spm_unit.members
     year = period.this_year
-    member = person("nh_ccap_assistance_group_member", year)
+    # He-C 6910.06(c)(1): a grandparent's income doesn't count when parent ids
+    # show three generations in the home.
+    parent = linked_child_count(person, year) > 0
+    grandparent = linked_child_count(person, year, parent) > 0
+    counted = assistance_group_member(person, year) & ~grandparent
     dependent_student, _ = student_earnings_status(person, year, p)
     # Pool annual sources before prorating. Dividing each member's
     # float32 wages first can push an exact limit into the next step.
     annual = np.zeros(person.count, dtype=np.float64)
     ambiguous = np.zeros(person.count, dtype=bool)
     for source in p.earned_sources + p.sources:
-        amount = where(member, person(source, year), 0)
+        amount = where(counted, person(source, year), 0)
         if source in p.earned_sources:
             amount = where(dependent_student, 0, amount)
         # Adjacent cents can have identical float32 representations.

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_assistance_group_member import (
+    assistance_group_member,
+)
 
 
 class nh_ccap_activity_eligible(Variable):
@@ -17,5 +20,5 @@ class nh_ccap_activity_eligible(Variable):
         is_student = person("is_full_time_student", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
         individually_eligible = is_employed | is_student | is_disabled
-        member = person("nh_ccap_assistance_group_member", period.this_year)
+        member = assistance_group_member(person, period.this_year)
         return spm_unit.sum(member & is_head_or_spouse & ~individually_eligible) == 0
