@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.isbe.eligibility.il_isbe_was_teen_parent_at_first_birth import (
+    isbe_parent,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -32,11 +35,12 @@ class il_pfae_countable_income(Variable):
         # entry of il_pfae_parent_or_guardian_status settles everybody else.
         status = person("il_pfae_parent_or_guardian_status", period)
         statuses = status.possible_values
+        parent = isbe_parent(person, period)
         by_role = (
             person("is_tax_unit_head", period)
             | person("is_tax_unit_spouse", period)
-            | person("is_parent", period)
-        ) & ~is_sibling_of_preschool_child(person, period)
+            | parent
+        ) & ~is_sibling_of_preschool_child(person, period, parent)
         parent_or_guardian = where(
             status == statuses.NOT_ENTERED,
             by_role,
@@ -65,7 +69,7 @@ def to_whole_cents(amount):
     return where(cents.astype(np.float32) == stored, cents, exact)
 
 
-def is_sibling_of_preschool_child(person, period):
+def is_sibling_of_preschool_child(person, period, is_parent):
     """Whether ids name a shared parent in the home, for nobody's parent."""
     first, second = co_resident_parent_indices(person, period)
     preschool = person("il_pfae_age_eligible_child", period)
@@ -78,4 +82,4 @@ def is_sibling_of_preschool_child(person, period):
         sibling |= (
             (member >= 0) & (member != own_index) & preschool[member] & shares_parent
         )
-    return sibling & ~person("is_parent", period)
+    return sibling & ~is_parent

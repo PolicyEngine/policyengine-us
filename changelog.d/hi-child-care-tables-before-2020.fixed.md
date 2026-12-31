@@ -1,0 +1,1 @@
+From 2015 through 2019, Hawaii child care aid now uses the income limits, family shares and maximum rates in effect at the time. In 2015, a parent of two earning $43,500 with one child in full-time family child care that costs at least $600 a month receives $720 instead of $6,768.

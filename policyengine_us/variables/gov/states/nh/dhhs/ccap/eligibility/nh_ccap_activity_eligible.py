@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_step_parent_index,
 )
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_student_earnings_unsettled import (
+    full_time_student,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_enrollment_status import (
     NHCCAPEnrollmentStatus,
 )
@@ -52,6 +55,17 @@ def married_step_parent(person, year):
     return np.where(found, spouse, -1)
 
 
+def shared_child_parent(person, year):
+    """Row of the adult who shares a minor with the one resident parent, or -1."""
+    first, second = co_resident_parent_indices(person, year)
+    shared = (first >= 0) & (second >= 0) & ~person("is_adult", year)
+    partner = np.full(person.count, -1)
+    partner[first[shared]] = second[shared]
+    partner[second[shared]] = first[shared]
+    one_parent = (first >= 0) != (second >= 0)
+    return np.where(one_parent, partner[np.maximum(first, second)], -1)
+
+
 def activity_parents(spm_unit, period):
     """He-C 6910.07(q) uses the same parents for activity and hours."""
     person = spm_unit.members
@@ -67,6 +81,9 @@ def activity_parents(spm_unit, period):
     # child names an absent natural parent in the other slot.
     step = medicaid_step_parent_index(person, year)
     step = np.where(step < 0, married_step_parent(person, year), step)
+    # He-C 6910.07(j) and 6910.10(g)(3): two adults who share a child are one
+    # assistance group, and both must qualify, also if that child has no care.
+    step = np.where(step < 0, shared_child_parent(person, year), step)
     has_step = care & (step >= 0)
     parents[step[has_step]] = True
     n_parents += has_step
@@ -105,7 +122,7 @@ class nh_ccap_activity_eligible(Variable):
         parents = activity_parents(spm_unit, period)
         hours_worked = person("weekly_hours_worked", period.this_year)
         is_employed = hours_worked > 0
-        is_student = person("is_full_time_student", period.this_year)
+        is_student = full_time_student(person, period.this_year)
         is_disabled = person("is_disabled", period.this_year)
         individually_eligible = is_employed | is_student | is_disabled
         return spm_unit.sum(parents & ~individually_eligible) == 0

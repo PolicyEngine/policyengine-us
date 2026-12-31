@@ -1,0 +1,950 @@
+# Annual grants in Allen County. KEESM 4113, 6510, 6520 and Appendix F-5.
+- name: A parent on the child’s return counts even with no parent entry
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+      child11:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 18000
+      child12:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent3:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 18000
+        own_children_in_household: 0
+      child13:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent4:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 18000
+        own_children_in_household: 1
+      child14:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+      family3: {members: [parent3, child13]}
+      family4: {members: [parent4, child14]}
+    spm_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+      family3: {members: [parent3, child13]}
+      family4: {members: [parent4, child14]}
+    households:
+      family1: {members: [parent1, child11], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, child12], state_code: KS, county: ALLEN_COUNTY_KS}
+      family3: {members: [parent3, child13], state_code: KS, county: ALLEN_COUNTY_KS}
+      family4: {members: [parent4, child14], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [true, false, true, false, true, false, true, false]
+    ks_tanf: [2016, 0, 0, 0]
+
+- name: A child identifies a parent by ID
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 18000
+        person_id: 1
+      child1:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+        person_id: 2
+        parent_1_id: 1
+    tax_units:
+      family: {members: [parent, child1]}
+    spm_units:
+      family: {members: [parent, child1]}
+    households:
+      family: {members: [parent, child1], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [true, false]
+    ks_tanf: [0]
+
+- name: An entered parent followed by an unrelated family
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 18000
+        is_parent: true
+      child11:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 18000
+      child12:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+    spm_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+    households:
+      family1: {members: [parent1, child11], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, child12], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [true, false, true, false]
+    ks_tanf: [0, 0]
+
+- name: An unrelated family followed by an entered parent
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 18000
+      child11:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 18000
+        is_parent: true
+      child12:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+    spm_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+    households:
+      family1: {members: [parent1, child11], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, child12], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [true, false, true, false]
+    ks_tanf: [0, 0]
+
+- name: Table II for one pays $168 less full wages and withholds grants below $10
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 1895.99
+      child11:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 1896
+      child12:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent3:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 1896.01
+      child13:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent4:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 2015.99
+      child14:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent5:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 2016
+      child15:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent6:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 2016.01
+      child16:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+      family3: {members: [parent3, child13]}
+      family4: {members: [parent4, child14]}
+      family5: {members: [parent5, child15]}
+      family6: {members: [parent6, child16]}
+    spm_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+      family3: {members: [parent3, child13]}
+      family4: {members: [parent4, child14]}
+      family5: {members: [parent5, child15]}
+      family6: {members: [parent6, child16]}
+    households:
+      family1: {members: [parent1, child11], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, child12], state_code: KS, county: ALLEN_COUNTY_KS}
+      family3: {members: [parent3, child13], state_code: KS, county: ALLEN_COUNTY_KS}
+      family4: {members: [parent4, child14], state_code: KS, county: ALLEN_COUNTY_KS}
+      family5: {members: [parent5, child15], state_code: KS, county: ALLEN_COUNTY_KS}
+      family6: {members: [parent6, child16], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [true, false, true, false, true, false, true, false, true, false, true, false]
+    ks_tanf: [120, 120, 0, 0, 0, 0]
+    ks_tanf_eligible: {2026-06: [true, true, true, true, false, false]}
+    ks_tanf_payment_withheld: {2026-06: [false, false, true, true, false, false]}
+
+- name: Table II for two children pays $263 less full parental wages
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 1200
+      child11:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child21:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 4800
+      child12:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child22:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family1: {members: [parent1, child11, child21]}
+      family2: {members: [parent2, child12, child22]}
+    spm_units:
+      family1: {members: [parent1, child11, child21]}
+      family2: {members: [parent2, child12, child22]}
+    households:
+      family1: {members: [parent1, child11, child21], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, child12, child22], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [true, false, false, true, false, false]
+    ks_tanf: [1956, 0]
+
+- name: Two excluded parents exceed the gross limit for three children
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 40000
+      spouse:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_spouse: true
+      child2:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child3:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child4:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family: {members: [parent, spouse, child2, child3, child4]}
+    spm_units:
+      family: {members: [parent, spouse, child2, child3, child4]}
+    households:
+      family: {members: [parent, spouse, child2, child3, child4], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [true, true, false, false, false]
+    ks_tanf: [0]
+
+- name: Care reduces only the mother’s $44 monthly earnings after disregards
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      spouse1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_spouse: true
+        employment_income_before_lsr: 30000
+      child21:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+        employment_income_before_lsr: 2400
+      spouse2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_spouse: true
+        employment_income_before_lsr: 1200
+      child22:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent3:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+        employment_income_before_lsr: 2400
+      spouse3:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_spouse: true
+        employment_income_before_lsr: 1200
+      child23:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family1: {members: [parent1, spouse1, child21]}
+      family2: {members: [parent2, spouse2, child22]}
+      family3: {members: [parent3, spouse3, child23]}
+    spm_units:
+      family1: {members: [parent1, spouse1, child21]}
+      family2: {members: [parent2, spouse2, child22]}
+      family3: {members: [parent3, spouse3, child23], childcare_expenses: 600}
+    households:
+      family1: {members: [parent1, spouse1, child21], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, spouse2, child22], state_code: KS, county: ALLEN_COUNTY_KS}
+      family3: {members: [parent3, spouse3, child23], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, true, false, false, true, false, false, true, false]
+    ks_tanf: [0, 1428, 1956]
+
+- name: Two members must have gross income strictly below $6492 annually
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+        employment_income_before_lsr: 5900
+      spouse1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_spouse: true
+        employment_income_before_lsr: 591.99
+      child21:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+        employment_income_before_lsr: 5900
+      spouse2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_spouse: true
+        employment_income_before_lsr: 592
+      child22:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent3:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+        employment_income_before_lsr: 5900
+      spouse3:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_spouse: true
+        employment_income_before_lsr: 592.01
+      child23:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family1: {members: [parent1, spouse1, child21]}
+      family2: {members: [parent2, spouse2, child22]}
+      family3: {members: [parent3, spouse3, child23]}
+    spm_units:
+      family1: {members: [parent1, spouse1, child21]}
+      family2: {members: [parent2, spouse2, child22]}
+      family3: {members: [parent3, spouse3, child23]}
+    households:
+      family1: {members: [parent1, spouse1, child21], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, spouse2, child22], state_code: KS, county: ALLEN_COUNTY_KS}
+      family3: {members: [parent3, spouse3, child23], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, true, false, false, true, false, false, true, false]
+    ks_tanf: [636, 0, 0]
+    ks_tanf_gross_income_eligible: {2026-06: [true, false, false]}
+
+- name: A pregnant spouse on a joint return establishes responsibility
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+        is_pregnant: true
+      spouse1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_spouse: true
+        own_children_in_household: 0
+      parent2:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+        is_pregnant: true
+      spouse2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_spouse: true
+        employment_income_before_lsr: 4800
+        own_children_in_household: 0
+    tax_units:
+      family1: {members: [parent1, spouse1]}
+      family2: {members: [parent2, spouse2]}
+    spm_units:
+      family1: {members: [parent1, spouse1]}
+      family2: {members: [parent2, spouse2]}
+    households:
+      family1: {members: [parent1, spouse1], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, spouse2], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, true, false, true]
+    ks_tanf: [2016, 0]
+
+- name: A parent’s savings count through the $3000 limit
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        bank_account_assets: 2999.99
+      child11:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        bank_account_assets: 3000
+      child12:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent3:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        bank_account_assets: 3000.01
+      child13:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+      family3: {members: [parent3, child13]}
+    spm_units:
+      family1: {members: [parent1, child11]}
+      family2: {members: [parent2, child12]}
+      family3: {members: [parent3, child13]}
+    households:
+      family1: {members: [parent1, child11], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, child12], state_code: KS, county: ALLEN_COUNTY_KS}
+      family3: {members: [parent3, child13], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [true, false, true, false, true, false]
+    ks_tanf: [2016, 2016, 0]
+
+- name: A child’s pension counts and the child’s wages remain exempt
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      child11:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child21:
+        age: 8
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      child12:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child22:
+        age: 8
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_dependent: true
+        pension_income: 1200
+      parent3:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      child13:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child23:
+        age: 8
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 4800
+    tax_units:
+      family1: {members: [parent1, child11, child21]}
+      family2: {members: [parent2, child12, child22]}
+      family3: {members: [parent3, child13, child23]}
+    spm_units:
+      family1: {members: [parent1, child11, child21]}
+      family2: {members: [parent2, child12, child22]}
+      family3: {members: [parent3, child13, child23]}
+    households:
+      family1: {members: [parent1, child11, child21], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, child12, child22], state_code: KS, county: ALLEN_COUNTY_KS}
+      family3: {members: [parent3, child13, child23], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, false, true, false, false, true, false, false, true]
+    ks_tanf: [3156, 1956, 3156]
+
+- name: The mother’s brother files separately and retains the member deductions
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      adult1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+      child21:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      adult2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 4800
+      child22:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent3:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      adult3:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 30000
+      child23:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family1: {members: [parent1, child21]}
+      separate1: {members: [adult1]}
+      family2: {members: [parent2, child22]}
+      separate2: {members: [adult2]}
+      family3: {members: [parent3, child23]}
+      separate3: {members: [adult3]}
+    spm_units:
+      family1: {members: [parent1, adult1, child21]}
+      family2: {members: [parent2, adult2, child22]}
+      family3: {members: [parent3, adult3, child23]}
+    households:
+      family1: {members: [parent1, adult1, child21], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, adult2, child22], state_code: KS, county: ALLEN_COUNTY_KS}
+      family3: {members: [parent3, adult3, child23], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, false, false, false, false, false, false, false, false]
+    ks_tanf: [4632, 3144, 0]
+
+- name: An unmarried father on another return needs a parent entry
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      adult1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 4800
+      child21:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      parent2:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      adult2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 4800
+        own_children_in_household: 1
+      child22:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family1: {members: [parent1, child21]}
+      separate1: {members: [adult1]}
+      family2: {members: [parent2, child22]}
+      separate2: {members: [adult2]}
+    spm_units:
+      family1: {members: [parent1, adult1, child21]}
+      family2: {members: [parent2, adult2, child22]}
+    households:
+      family1: {members: [parent1, adult1, child21], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, adult2, child22], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, false, false, false, true, false]
+    ks_tanf: [3144, 0]
+
+- name: An ID identifies a father on another return
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+        person_id: 1
+      adult:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 4800
+        person_id: 2
+      child2:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+        person_id: 3
+        parent_1_id: 2
+    tax_units:
+      family: {members: [parent, child2]}
+      separate: {members: [adult]}
+    spm_units:
+      family: {members: [parent, adult, child2]}
+    households:
+      family: {members: [parent, adult, child2], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, true, false]
+    ks_tanf: [0]
+
+- name: A joint filer is the spouse of the parent named by ID
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+        person_id: 1
+      spouse:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_spouse: true
+        employment_income_before_lsr: 4800
+        person_id: 2
+      child2:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+        person_id: 3
+        parent_1_id: 1
+    tax_units:
+      family: {members: [parent, spouse, child2]}
+    spm_units:
+      family: {members: [parent, spouse, child2]}
+    households:
+      family: {members: [parent, spouse, child2], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, true, false]
+    ks_tanf: [0]
+
+- name: The grandmother’s grant treatment depends on whether the child names the daughter as parent
+  period: 2026
+  input:
+    people:
+      grandmother1:
+        age: 55
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 4800
+      daughter1:
+        age: 25
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child21:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      grandmother2:
+        age: 55
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 4800
+        person_id: 1
+      daughter2:
+        age: 25
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+        person_id: 2
+      child22:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+        person_id: 3
+        parent_1_id: 2
+    tax_units:
+      family1: {members: [grandmother1, daughter1, child21]}
+      family2: {members: [grandmother2, daughter2, child22]}
+    spm_units:
+      family1: {members: [grandmother1, daughter1, child21]}
+      family2: {members: [grandmother2, daughter2, child22]}
+    households:
+      family1: {members: [grandmother1, daughter1, child21], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [grandmother2, daughter2, child22], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [true, false, false, false, false, false]
+    ks_tanf: [0, 3144]
+
+- name: An ID naming a parent outside the home keeps the uncle in the grant
+  period: 2026
+  input:
+    people:
+      uncle1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 4800
+      child11:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      uncle2:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_head: true
+        employment_income_before_lsr: 4800
+        person_id: 1
+      child12:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+        person_id: 2
+        parent_1_id: 9
+    tax_units:
+      family1: {members: [uncle1, child11]}
+      family2: {members: [uncle2, child12]}
+    spm_units:
+      family1: {members: [uncle1, child11]}
+      family2: {members: [uncle2, child12]}
+    households:
+      family1: {members: [uncle1, child11], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [uncle2, child12], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [true, false, false, false]
+    ks_tanf: [0, 2220]
+
+- name: The child age limit is 18 or 19 in secondary school
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      child11:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child21:
+        age: 17
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_dependent: true
+        is_in_secondary_school: false
+      parent2:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      child12:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child22:
+        age: 18
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_dependent: true
+        is_in_secondary_school: false
+      parent3:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      child13:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child23:
+        age: 19
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_dependent: true
+        is_in_secondary_school: false
+      parent4:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      child14:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child24:
+        age: 18
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      parent5:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      child15:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child25:
+        age: 19
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      parent6:
+        age: 32
+        immigration_status_str: CITIZEN
+        is_tax_unit_head: true
+      child16:
+        age: 8
+        immigration_status_str: CITIZEN
+        is_tax_unit_dependent: true
+      child26:
+        age: 20
+        immigration_status_str: UNDOCUMENTED
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+    tax_units:
+      family1: {members: [parent1, child11, child21]}
+      family2: {members: [parent2, child12, child22]}
+      family3: {members: [parent3, child13, child23]}
+      family4: {members: [parent4, child14, child24]}
+      family5: {members: [parent5, child15, child25]}
+      family6: {members: [parent6, child16, child26]}
+    spm_units:
+      family1: {members: [parent1, child11, child21]}
+      family2: {members: [parent2, child12, child22]}
+      family3: {members: [parent3, child13, child23]}
+      family4: {members: [parent4, child14, child24]}
+      family5: {members: [parent5, child15, child25]}
+      family6: {members: [parent6, child16, child26]}
+    households:
+      family1: {members: [parent1, child11, child21], state_code: KS, county: ALLEN_COUNTY_KS}
+      family2: {members: [parent2, child12, child22], state_code: KS, county: ALLEN_COUNTY_KS}
+      family3: {members: [parent3, child13, child23], state_code: KS, county: ALLEN_COUNTY_KS}
+      family4: {members: [parent4, child14, child24], state_code: KS, county: ALLEN_COUNTY_KS}
+      family5: {members: [parent5, child15, child25], state_code: KS, county: ALLEN_COUNTY_KS}
+      family6: {members: [parent6, child16, child26], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, false, true, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false]
+    ks_tanf: [3156, 4632, 4632, 3156, 4632, 4632]

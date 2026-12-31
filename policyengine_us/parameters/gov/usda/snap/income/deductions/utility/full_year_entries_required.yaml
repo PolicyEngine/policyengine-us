@@ -1,0 +1,21 @@
+description: These regions apply their rules on energy assistance, water and sewage bills and actual utility bills only to a household with complete entries under the Supplemental Nutrition Assistance Program.
+values:
+  # The entries are an answer for each month of the calendar year in
+  # has_snap_qualifying_energy_assistance and, beside a bill for electricity or a heating
+  # fuel, entries for has_heating_expense and has_cooling_expense. A home with a member
+  # who can't get SNAP because of immigration status doesn't count as complete. Without
+  # complete entries the household keeps the previous calculation. Regions outside the
+  # list apply their rules without these entries.
+  2010-01-01: []
+  # Starts with the Kentucky rules (standard_with_energy_assistance.yaml).
+  2021-10-01:
+    - KY
+metadata:
+  unit: list
+  period: year
+  label: SNAP regions requiring complete utility entries
+  reference:
+    - title: 921 KAR 3:020, Section 6, effective October 25, 2023
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6
+    - title: Kentucky DCBS Operation Manual Volume II, MS 5500 (effective October 1, 2026, archived December 9, 2026)
+      href: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=219

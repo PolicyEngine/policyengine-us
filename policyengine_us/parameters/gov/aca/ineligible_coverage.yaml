@@ -1,6 +1,8 @@
 description: Coverage and program eligibility sources that prevent ACA Marketplace premium payment.
 values:
   2014-01-01:
+    # The Marketplace formula excludes both NY non-MAGI DACA groups
+    # from this bar and the interview flag's modeled Medicaid enrollment.
     - is_medicaid_eligible
     - is_medicaid_ineligible_due_to_work_requirement
     - is_chip_eligible
