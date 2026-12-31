@@ -1,4 +1,4 @@
-# Manual 603-1 excludes resources owned exclusively by the other adult.
+# Manual 603-1 excludes resources owned exclusively by the spouse or the unborn child's father.
 - name: Only the husband owns the bank account
   period: 2026-01
   input: &couple
