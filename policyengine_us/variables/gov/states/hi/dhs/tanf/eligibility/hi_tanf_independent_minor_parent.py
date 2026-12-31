@@ -23,7 +23,9 @@ class hi_tanf_independent_minor_parent(Variable):
         "A parent under 18 who heads the household or is the head's spouse. By "
         "default, there must be no other adult relative at home except a spouse. "
         "With no adult, known parent or answer for the oldest minor, that minor stands for "
-        "the parent when another child is at least 12 years younger."
+        "the parent when another child is at least 12 years younger. The 20% cut "
+        "looks at each adult. Of two minors, only the one with a true "
+        "is_household_head entry is an adult. Without that entry both parents are."
     )
 
     def formula(person, period, parameters):

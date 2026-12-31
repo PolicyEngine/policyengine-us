@@ -281,3 +281,144 @@
     households: {c: *hc, b: *hb, a: *ha}
   output:
     hi_tanf: [5_820, 5_820, 7_284]  # 12 x [485, 485, 607]
+
+# HAR 17-656.1-2 makes a minor an adult only as the head of household.
+# In 2022, floor(1,590 x .48) = 763 and floor(1,590 x .48 x .8) = 610.
+- name: A minor head in school is the only adult beside a minor spouse who graduated
+  period: 2022
+  input: &headed
+    <<: *couple
+    people: &headed_people
+      parent: &head {<<: *teen, is_household_head: true}
+      spouse: &graduate {<<: *teen, is_in_k12_school: false, hi_tanf_work_exempt: true}
+      child: *baby
+  output:
+    hi_tanf: 9_156  # 12 x 763
+
+- name: The minor head graduated and the minor spouse is in school
+  period: 2022
+  input:
+    <<: *couple
+    people:
+      parent: *teen
+      spouse: {<<: *graduate, is_household_head: true}
+      child: *baby
+  output:
+    hi_tanf: 7_320  # 12 x 610
+
+- name: An entered minor head out of school counts without a parent entry
+  period: 2022
+  input: &unmarried
+    <<: *couple
+    people:
+      parent: *student
+      spouse: {age: 17, is_in_k12_school: false, is_household_head: true}
+      child: *baby
+    marital_units:
+      parent: {members: [parent]}
+      spouse: {members: [spouse]}
+      kid: {members: [child]}
+  output:
+    hi_tanf: 7_320  # 12 x 610
+
+- name: An entered minor head in school keeps the full amount without a parent entry
+  period: 2022
+  input:
+    <<: *unmarried
+    people:
+      parent: *student
+      spouse: {age: 17, is_household_head: true}
+      child: *baby
+  output:
+    hi_tanf: 9_156  # 12 x 763
+
+- name: One family's minor head entry doesn't change a family without one
+  period: 2022
+  input: &two_couples
+    people: &two_couples_people
+      parent: *head
+      spouse: *graduate
+      child: *baby
+      other_parent: *teen
+      other_spouse: *graduate
+      other_child: *baby
+    marital_units: &two_couples_marriages
+      a: {members: [parent, spouse]}
+      b: {members: [child]}
+      c: {members: [other_parent, other_spouse]}
+      d: {members: [other_child]}
+    spm_units:
+      a: &unit_a {members: [parent, spouse, child], hi_tanf_full_months_received: 2}
+      b: &unit_b {members: [other_parent, other_spouse, other_child], hi_tanf_full_months_received: 2}
+    families: &two_families
+      a: &family_a {members: [parent, spouse, child]}
+      b: &family_b {members: [other_parent, other_spouse, other_child]}
+    tax_units: *two_families
+    households: &two_homes
+      a: &home_a {<<: *family_a, state_code: HI}
+      b: &home_b {<<: *family_b, state_code: HI}
+  output:
+    hi_tanf: [9_156, 7_320]  # 12 x [763, 610]
+
+- name: The minor head entry stays local in reverse order
+  period: 2022
+  input:
+    <<: *two_couples
+    spm_units: {b: *unit_b, a: *unit_a}
+    families: &families_reversed {b: *family_b, a: *family_a}
+    tax_units: *families_reversed
+    households: {b: *home_b, a: *home_a}
+  output:
+    hi_tanf: [7_320, 9_156]  # 12 x [610, 763]
+
+# HAR 17-678-3.01(b)(1). A zero for January makes January the first full
+# month, so February is at most the second.
+- name: A missing February after an entered zero keeps the full amount
+  period: 2022
+  input:
+    <<: *couple
+    people:
+      parent: *teen
+      spouse: {age: 20, hi_tanf_work_exempt: {2022-01: true, 2022-02: true, 2022-03: false}}
+      child: {age: 2}
+    spm_units:
+      unit: {members: [parent, spouse, child], hi_tanf_full_months_received: {2022-01: 0, 2022-03: 2}}
+  output:
+    hi_tanf: {2022-01: 763, 2022-02: 763, 2022-03: 610, 2022: 7_626}  # 2 x 763 + 10 x 610
+
+- name: A missing February after an entered one is past both full months
+  period: 2022
+  input:
+    <<: *couple
+    spm_units:
+      unit: {members: [parent, spouse, child], hi_tanf_full_months_received: {2022-01: 1}}
+  output:
+    hi_tanf: {2022-01: 763, 2022-02: 610, 2022: 7_473}  # 763 + 11 x 610
+
+- name: One family's zero doesn't give a family without history a full February
+  period: 2022
+  input: &two_histories
+    <<: *two_couples
+    people:
+      parent: *teen
+      spouse: &excused {age: 20, hi_tanf_work_exempt: true}
+      child: *baby
+      other_parent: *teen
+      other_spouse: *excused
+      other_child: *baby
+    spm_units:
+      a: &history_a {members: [parent, spouse, child], hi_tanf_full_months_received: {2022-01: 0}}
+      b: &history_b {members: [other_parent, other_spouse, other_child]}
+  output:
+    hi_tanf: [7_626, 7_320]  # [2 x 763 + 10 x 610, 12 x 610]
+
+- name: The missing February stays local in reverse order
+  period: 2022
+  input:
+    <<: *two_histories
+    spm_units: {b: *history_b, a: *history_a}
+    families: *families_reversed
+    tax_units: *families_reversed
+    households: {b: *home_b, a: *home_a}
+  output:
+    hi_tanf: [7_320, 7_626]  # [12 x 610, 2 x 763 + 10 x 610]
