@@ -423,3 +423,150 @@
   output:
     # The grandfather heads the first and the last home, the mother the middle one.
     la_ccap: [8_316, 0, 8_316]
+
+# The mother files alone and names only her father, who claims everyone else.
+- name: The entered spouse of a grandfather who heads the household is not the mother's.
+  period: 2026
+  input:
+    <<: *five_at_home
+    tax_units: *mother_files_alone
+    people:
+      mother: *mother_names_father
+      claimed: &entered_spouse
+        <<: *claimed_grandmother
+        own_children_in_household: {2026: 1}
+        is_household_spouse: {2026: true}
+      grandfather: *heading_grandfather
+      child: *named_child
+      other: *brother
+  output:
+    # 12 x 22 x $31.50, as for an entered partner.
+    la_ccap: 8_316
+
+- name: The spouse entry shows the mother's spouse if the mother heads the household.
+  period: 2026
+  input:
+    <<: *five_at_home
+    tax_units: *mother_files_alone
+    people:
+      mother: *heading_mother
+      claimed: *entered_spouse
+      grandfather: *grandfather
+      child: *named_child
+      other: *brother
+  output:
+    # A spouse without work fails the 20 hours of .509.A.5.a.i.
+    la_ccap: 0
+
+# Four generations on the mother's return. Her own mother of 54 names only the
+# grandfather of 76, so the count of the great-grandmother of 74 is unexplained.
+- name: An entered grandparent of the filer is not her partner.
+  period: 2026
+  input:
+    people:
+      mother: &great_granddaughter
+        person_id: {2026: 1}
+        age: {2026: 35}
+        parent_1_id: {2026: 3}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 30}
+      child: &named_infant
+        <<: *named_child
+        age: {2026: 0}
+        pre_subsidy_childcare_expenses: {2026: 24_000}
+      grandmother:
+        person_id: {2026: 3}
+        age: {2026: 54}
+        is_tax_unit_dependent: {2026: true}
+        parent_1_id: {2026: 4}
+      great_grandfather:
+        person_id: {2026: 4}
+        age: {2026: 76}
+        is_tax_unit_dependent: {2026: true}
+      great_grandmother: &elder
+        person_id: {2026: 5}
+        age: {2026: 74}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+        is_grandparent_of_filer_or_spouse: {2026: true}
+    <<: &four_generations
+      marital_units:
+        a: {members: [mother]}
+        b: {members: [child]}
+        c: {members: [grandmother]}
+        d: {members: [great_grandfather]}
+        e: {members: [great_grandmother]}
+      tax_units:
+        a: {members: [mother, child, grandmother, great_grandfather, great_grandmother]}
+      spm_units:
+        home: {members: [mother, child, grandmother, great_grandfather, great_grandmother]}
+      households:
+        home: {members: [mother, child, grandmother, great_grandfather, great_grandmother], state_code: {2026: LA}}
+  output:
+    # An infant's day pays $68. 12 x 22 x $68. The great-grandmother needs no work.
+    la_ccap: 17_952
+
+- name: The same count without the grandparent entry can still be a partner's.
+  period: 2026
+  input:
+    <<: *four_generations
+    people:
+      mother: *great_granddaughter
+      child: *named_infant
+      grandmother:
+        person_id: {2026: 3}
+        age: {2026: 54}
+        is_tax_unit_dependent: {2026: true}
+        parent_1_id: {2026: 4}
+      great_grandfather:
+        person_id: {2026: 4}
+        age: {2026: 76}
+        is_tax_unit_dependent: {2026: true}
+      great_grandmother: {<<: *elder, is_grandparent_of_filer_or_spouse: {2026: false}}
+  output:
+    # A partner without work fails the 20 hours.
+    la_ccap: 0
+
+# The married parents claim the father of the wife's older child, who names only
+# her. §103 counts one spouse, and the head already has one.
+- name: A count shows no further partner beside married parents of the child in care.
+  period: 2026
+  input:
+    people:
+      wife: &married_mother
+        person_id: {2026: 1}
+        age: {2026: 35}
+        own_children_in_household: {2026: 2}
+        employment_income: {2026: 12_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      husband: &married_father
+        person_id: {2026: 3}
+        age: {2026: 36}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 12_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      infant: {<<: *named_infant, parent_2_id: {2026: 3}}
+      older: &wifes_child
+        person_id: {2026: 4}
+        age: {2026: 8}
+        parent_1_id: {2026: 1}
+      dependent: &older_childs_father
+        person_id: {2026: 5}
+        age: {2026: 38}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+    marital_units:
+      a: {members: [wife, husband]}
+      b: {members: [infant]}
+      c: {members: [older]}
+      d: {members: [dependent]}
+    tax_units:
+      a: {members: [wife, husband, infant, older, dependent], filing_status: {2026: JOINT}}
+    spm_units:
+      home: {members: [wife, husband, infant, older, dependent]}
+    households:
+      home: {members: [wife, husband, infant, older, dependent], state_code: {2026: LA}}
+  output:
+    # 20 hours at $11.54 meet the work rule for each parent. $2,000 a month has no
+    # fee. 12 x 22 x $68.
+    la_ccap: 17_952

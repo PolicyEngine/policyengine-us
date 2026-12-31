@@ -50,16 +50,18 @@ class la_ccap_household_role(Variable):
         "explain separately may be a partner, including a stepparent. This count "
         "alone does not identify a partner who shares a parent id with a head, is "
         "married to someone else or, if a parent can care for the child, is entered "
-        "as the partner of a household head who is neither the child's parent nor "
-        "that parent's spouse. Unless exempt, a dependent aged 18 or older "
+        "as the partner or spouse of a household head who is neither the child's "
+        "parent nor that parent's spouse. Unless exempt, a dependent aged 18 or older "
         "must meet the activity rule if the child in care names both the dependent "
         "and the sole head on the same return, or if own_children_in_household "
         "exceeds what parent IDs, other children and a grown child can explain. "
         "This excludes the head's own child, anyone entered as "
         "is_parent_of_filer_or_spouse and, if a parent can care for the child, a "
-        "grandparent whom the parent's own ids name. From 12 to under "
-        "15 years older than the youngest unlinked adult, the count needs a partner "
-        "entry too. A shared "
+        "grandparent whom the parent's own ids name or who is entered as "
+        "is_grandparent_of_filer_or_spouse. Beside two parents who are a couple, the "
+        "count needs a partner entry too. From 12 to under "
+        "15 years older than the youngest unlinked adult, it needs one as well. "
+        "A shared "
         "marital unit or is_household_spouse beside is_household_head can identify "
         "a stepparent at least 15 years older than the parent. A possible partner "
         "counts as in a home that the inputs do not settle, because the rule "
@@ -200,12 +202,13 @@ class la_ccap_household_role(Variable):
         head_remaining = spm_unit.max(where(head & ~may_have_grown_child, remaining, 0))
         available = max_(spm_unit.sum(~grown & unlinked) - head_remaining, 0)
         # An unexplained count alone does not make a sibling or someone
-        # else's spouse a partner. The entered partner of another household head
-        # counts as that person's spouse if a parent can care for the child.
+        # else's spouse a partner. The entered partner or spouse of another
+        # household head is that person's spouse if a parent can care for the child.
         # Otherwise that household head may be the head here. Siblings can name
         # an absent parent in either slot. Compare only co-residents in the same
         # SPM unit.
         partner = person("is_unmarried_partner_of_household_head", year)
+        linked = household_spouse | partner
         parent_1 = person("parent_1_id", year)
         parent_2 = person("parent_2_id", year)
         marital_unit_id = person.marital_unit.reference_entity.members_entity_id
@@ -219,7 +222,7 @@ class la_ccap_household_role(Variable):
                 other & married & (marital_unit_id[row] == marital_unit_id) & ~head[row]
             )
             other_spouse |= (
-                other & partner & household_head[row] & ~head[row] & ~no_able_parent
+                other & linked & household_head[row] & ~head[row] & ~no_able_parent
             )
             for parent_id in (parent_1, parent_2):
                 shared = (parent_id == parent_1[row]) | (parent_id == parent_2[row])
@@ -231,7 +234,6 @@ class la_ccap_household_role(Variable):
         # A possible partner can be shown by a household relationship, a
         # cohabiting spouse on a return, or a shared child shown by ids or
         # counts, including a stepchild.
-        linked = household_spouse | partner
         may_be_household_head = household_head | ~person.household.any(household_head)
         both_parents_home = (parent_rows[0] >= 0) & (parent_rows[1] >= 0)
         shown_partner = (
@@ -323,17 +325,22 @@ class la_ccap_household_role(Variable):
         # A count alone cannot distinguish a partner from the filer's parent,
         # whom an entry or a parent's own parent ids can show. §103 makes a parent
         # who can care for the child the head, even as someone else's dependent.
-        # A child in care can name both parents even when no count is left.
+        # A child in care can name both parents even when no count is left. Beside
+        # two heads who are a couple, a count alone shows no further spouse.
         second_parent = (
             is_parent_of(child & both_parents_home & has_parent_in(head))
             & tax_unit.any(head)
             & (spm_unit.sum(head) == 1)
         )
+        grandparent = person("is_grandparent_of_filer_or_spouse", year)
+        grandparent = grandparent | is_parent_of(head | able_parent)
+        couple_heads = is_one_family(head) & (spm_unit.sum(head) == 2)
+        count_suffices = ~could_be_parent & ~couple_heads
         dependent_partner = (
             grown
-            & ~(parent_of_filer | is_parent_of((head | able_parent) & ~no_able_parent))
+            & ~(parent_of_filer | (grandparent & ~no_able_parent))
             & may_be_partner
-            & (second_parent | (shares_child & (~could_be_parent | shown_partner)))
+            & (second_parent | (shares_child & (count_suffices | shown_partner)))
         )
         return select(
             [
