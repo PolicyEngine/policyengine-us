@@ -1,4 +1,15 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.child_care_subsidy.rates.ne_child_care_subsidy_authorized_weekly_hours import (
+    input_rows,
+)
+
+
+def reports_no_care(person, period):
+    """Whether someone entered zero hours of care a week for the child."""
+    year = period.this_year
+    hours = person("childcare_hours_per_week", year)
+    entered = input_rows(person, "childcare_hours_per_week", year, hours)
+    return entered & (hours == 0)
 
 
 def weekly_care_hours(person, period, parameters):
@@ -10,11 +21,17 @@ def weekly_care_hours(person, period, parameters):
     # When one child's weekly hours are entered, Core gives the others zero
     # and skips the formula that multiplies days by hours.
     scheduled_hours = hours_per_day * person("childcare_days_per_week", year)
-    # Care entered by the month has neither, so average the month's hours.
+    # Days a month are the year's average, so spread them over the average
+    # month. The state does this for monthly care. For weekly care it goes by
+    # the certified week, which this estimates.
     monthly_hours = hours_per_day * person("childcare_attending_days_per_month", year)
     return select(
-        [entered_hours > 0, scheduled_hours > 0],
-        [entered_hours, scheduled_hours],
+        [
+            reports_no_care(person, period),
+            entered_hours > 0,
+            scheduled_hours > 0,
+        ],
+        [0, entered_hours, scheduled_hours],
         default=monthly_hours / p.monthly_care.average_weeks,
     )
 

@@ -88,26 +88,26 @@
   output:
     ca_calworks_child_care_full_time: [true, false, false]
 
-# Payment follows the certified hours, regardless of attendance, from January 9,
-# 2026 through July 1, 2028 (Child Care Bulletin 26-01, page 3).
-- name: Fifteen hours of Stage One care are paid part-time in January 2026.
-  period: 2026-01
+# Payment follows the certified hours, regardless of attendance, from July 1,
+# 2020 through July 1, 2028 (Child Care Bulletin 25-24E, pages 2 and 3).
+- name: Fifteen hours of Stage One care are paid part-time in June 2020.
+  period: 2020-06
   input:
-    state_code: CA
-    age: 8
-    ca_calworks_child_care_eligible: true
-    childcare_hours_per_week: 15
+    state_code: {2020: CA}
+    age: {2020: 8}
+    ca_calworks_child_care_eligible: {2020: true}
+    childcare_hours_per_week: {2020: 15}
   output:
     ca_calworks_child_care_full_time: false
 
-- name: Fifteen hours of Stage One care are paid full-time from February 2026 unless the family asked for part-time care.
-  period: 2026-02
+- name: Fifteen hours of Stage One care are paid full-time from July 2020 unless the family asked for part-time care.
+  period: 2020-07
   input:
-    state_code: {2026: [CA, CA, CA]}
-    age: {2026: [8, 8, 8]}
-    ca_calworks_child_care_eligible: {2026: [true, true, false]}
+    state_code: {2020: [CA, CA, CA]}
+    age: {2020: [8, 8, 8]}
+    ca_calworks_child_care_eligible: {2020: [true, true, false]}
     ca_calworks_child_care_requests_part_time: [false, true, false]
-    childcare_hours_per_week: {2026: [15, 15, 15]}
+    childcare_hours_per_week: {2020: [15, 15, 15]}
   output:
     ca_calworks_child_care_full_time: [true, false, false]
 
@@ -139,5 +139,16 @@
     ca_calworks_child_care_eligible: {2026: true}
     ca_calworks_child_care_time_category: HOURLY
     childcare_hours_per_week: {2026: 15}
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Stage One care with zero hours entered isn't full-time.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 8
+    ca_calworks_child_care_eligible: true
+    childcare_hours_per_week: 0
+    childcare_days_per_week: 5
   output:
     ca_calworks_child_care_full_time: false

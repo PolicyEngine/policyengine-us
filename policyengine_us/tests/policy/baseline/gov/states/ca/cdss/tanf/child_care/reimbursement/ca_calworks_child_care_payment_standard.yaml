@@ -384,3 +384,56 @@
     # Fresno, January 1, 2022, Child Care Centers: Birth to 24 Months, 2
     # through 5 Years twice, School Age.
     ca_calworks_child_care_payment_standard: [1_363.35, 900.62, 900.62, 743.07]
+
+- name: Case 20, a child has the ceiling for ages two through five in the month before the sixth birthday.
+  period: 2026-06
+  input:
+    people:
+      birthday_in_july:
+        age: {2026: 5.5}
+        monthly_age: {2026-06: 5.9}
+        ca_calworks_child_care_provider_category: FAMILY_CHILD_CARE_HOME
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+      no_monthly_age:
+        age: {2026: 5.5}
+        ca_calworks_child_care_provider_category: FAMILY_CHILD_CARE_HOME
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      household:
+        members: [birthday_in_july, no_monthly_age]
+        state_code: {2026: CA}
+        county: {2026: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Los Angeles, January 1, 2022, Family Child Care Homes, 2 through 5 Years.
+    ca_calworks_child_care_payment_standard: [1_006.20, 1_006.20]
+
+- name: Case 21, the same child has the school-age ceiling after the birthday.
+  period: 2026-08
+  input:
+    people:
+      birthday_in_july:
+        age: {2026: 5.5}
+        monthly_age: {2026-08: 6}
+        ca_calworks_child_care_provider_category: FAMILY_CHILD_CARE_HOME
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+      no_monthly_age:
+        age: {2026: 5.5}
+        ca_calworks_child_care_provider_category: FAMILY_CHILD_CARE_HOME
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        ca_calworks_child_care_child_age_eligible: true
+    households:
+      household:
+        members: [birthday_in_july, no_monthly_age]
+        state_code: {2026: CA}
+        county: {2026: LOS_ANGELES_COUNTY_CA}
+  output:
+    # School Age for the first child. Without an age for the month, the second
+    # keeps the age for the year.
+    ca_calworks_child_care_payment_standard: [752.63, 1_006.20]

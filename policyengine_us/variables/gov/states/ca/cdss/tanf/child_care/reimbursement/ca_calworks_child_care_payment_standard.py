@@ -50,7 +50,7 @@ class ca_calworks_child_care_payment_standard(Variable):
             return p.standard[age_group][county][provider][rate_category]
 
         # "2 through 5 Years" runs to the sixth birthday.
-        age = np.floor(person("age", period.this_year))
+        age = np.floor(person("age_in_month", period))
         center = provider == provider.possible_values.CHILD_CARE_CENTER
         school_age_classroom = center & person(
             "ca_calworks_child_care_in_school_age_classroom", period

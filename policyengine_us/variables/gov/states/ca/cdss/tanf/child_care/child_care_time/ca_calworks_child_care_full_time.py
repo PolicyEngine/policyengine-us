@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_time._care_schedule import (
     billed_time_category,
+    reports_no_care,
     weekly_care_hours,
 )
 
@@ -14,7 +15,7 @@ class ca_calworks_child_care_full_time(Variable):
         "monthly care follow the child's hours of care a week. The days and hours "
         "entered stand for the certified schedule, which the state goes by. Stage "
         "One care with no hours entered is full-time from October 2019, and from "
-        "February 2026 with any hours, unless "
+        "July 2020 with any hours, unless "
         "ca_calworks_child_care_requests_part_time is entered. In the other "
         "programs, a child with no hours entered counts as part-time."
     )
@@ -23,7 +24,7 @@ class ca_calworks_child_care_full_time(Variable):
     reference = (
         "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=3",
         "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2019/19-99.pdf#page=5",
-        "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2026/CCB_26-01.pdf#page=4",
+        "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2025/CCB_25-24E.pdf#page=4",
     )
 
     def formula(person, period, parameters):
@@ -40,8 +41,11 @@ class ca_calworks_child_care_full_time(Variable):
             stage_one = person.spm_unit(
                 "ca_calworks_child_care_eligible", period.this_year
             )
-            authorized = stage_one & ~person(
-                "ca_calworks_child_care_requests_part_time", period
+            authorized = (
+                stage_one
+                & person("ca_calworks_child_care_child_age_eligible", period.this_year)
+                & ~person("ca_calworks_child_care_requests_part_time", period)
+                & ~reports_no_care(person, period)
             )
             # Until payment went by the certified hours, a child who attended
             # part-time was paid part-time.
