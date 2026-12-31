@@ -1,1 +1,1 @@
-New Hampshire's child care scholarship leaves a known grandparent's or caretaker's income out also when a working pupil's kinship is open; a parent with $34,500, a grandparent with $30,000 and a pupil with $4,000 of wages get $12,740 instead of $8,201.31 in 2026.
+New Hampshire's child care scholarship leaves a known grandparent's or caretaker's income out also when a working pupil's kinship is open; a parent with $34,500, a grandparent with $30,000 and a pupil with $4,000 of wages get $12,740 instead of $8,201.31 in 2026 for $13,000 of care.
