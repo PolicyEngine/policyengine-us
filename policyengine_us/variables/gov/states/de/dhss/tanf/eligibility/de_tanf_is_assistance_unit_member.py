@@ -99,11 +99,6 @@ def on_ssi(person, period):
     return (person("ssi", period) > 0) | person("receives_ssi", period)
 
 
-def child_on_ssi(person, period):
-    """A child whose own income never counts, whoever is in the unit (DSSM 4006(4))."""
-    return on_ssi(person, period) & person("de_tanf_is_dependent_child", period)
-
-
 def unit_places(person, period, parameters):
     """Who is outside the assistance unit, and whose place the entries leave open.
 
@@ -239,13 +234,14 @@ def calculated_member(person, period, parameters):
     unit = person.spm_unit
     # Without income of these people, a smaller unit can only bring the grant
     # closer to the manual's amount. With it, the result can also be farther
-    # away than when everybody counts. So everybody counts until an entry
-    # settles the open place. The income of a child on SSI never counts, so it
-    # doesn't matter here.
+    # away than when everybody counts. So everybody counts, with their income,
+    # until an entry settles the open place. The income of a child on SSI is no
+    # reason for that, because the child is outside every unit (DSSM 3028.1).
+    child_on_ssi = on_ssi(person, period) & person("de_tanf_is_dependent_child", period)
     has_income = (
         has_tanf_income(person, period, parameters)
         & (left_out | may_mislead)
-        & ~child_on_ssi(person, period)
+        & ~child_on_ssi
     )
     # The months of the disregard don't start again in this family either. Month 1
     # says no more than a blank: everybody with recorded receipt has at least that.
@@ -300,15 +296,6 @@ def is_unit_member(person, period, parameters):
     )
 
 
-def unearned_income_counts(person, period, parameters):
-    """The members, without a child on SSI when everybody counts as a member."""
-    is_member = is_unit_member(person, period, parameters)
-    # Before the first modeled grant, everybody's income counts.
-    if period.start < (2011, 10, 1):
-        return is_member
-    return is_member & ~child_on_ssi(person, period)
-
-
 def counted_child_support(person, period, is_member):
     """Each person's child support that counts for the unit.
 
@@ -354,8 +341,8 @@ class de_tanf_is_assistance_unit_member(Variable):
         "grandparent or an aunt counts. Enter is_unmarried_partner_of_household_head "
         "for a partner on the same tax return. When the entries leave a place in "
         "the unit open (see de_tanf_unit_is_unsettled), everybody in the family "
-        "can count, also a person on SSI and a grown child. The income of a child "
-        "on SSI doesn't count even then."
+        "can count, also a person on SSI and a grown child, and their income "
+        "counts too."
     )
     definition_period = MONTH
     default_value = -1

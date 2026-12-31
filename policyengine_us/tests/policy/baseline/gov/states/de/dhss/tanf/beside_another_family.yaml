@@ -117,12 +117,11 @@
     # The last family enters tanf_gross_unearned_income. Core then gives zero to the others
     # (PolicyEngine/policyengine-core#810), but each gets the same as on its own.
     # The first three children get $500, $337.99 and $338 a month. None of it counts: $3,402.
-    # In the fourth and fifth family the aunt has income, so everybody counts until an entry
-    # settles the unit. The child's $500 still doesn't count. The aunt's $337.99 is below
-    # $338 and $405: 9 * $338 + 3 * $405 = $4,257. Her $338 is only below $405, from October:
-    # 3 * $405 = $1,215.
+    # In the fourth and fifth family the aunt has income, so everybody counts, with their
+    # income, until an entry settles the unit: $337.99 + $500 and $338 + $500, above $338
+    # and $405. By law the parent alone would get $2,532.
     # Last family: $100 is below every limit. 9 * $270 + 3 * $324 = $3,402.
-    de_tanf: [3_402, 3_402, 3_402, 4_257, 1_215, 3_402]
+    de_tanf: [3_402, 3_402, 3_402, 0, 0, 3_402]
 
 - name: The same six families in the other order
   period: 2026
@@ -190,7 +189,7 @@
       home_b: {members: [parent_b, aunt_b, child_b], state_code: DE}
       home_a: {members: [parent_a, aunt_a, child_a], state_code: DE}
   output:
-    de_tanf: [3_402, 1_215, 4_257, 3_402, 3_402, 3_402]
+    de_tanf: [3_402, 0, 0, 3_402, 3_402, 3_402]
 
 - name: Four new months after a month without work
   period: 2026
