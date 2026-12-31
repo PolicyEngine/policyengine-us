@@ -218,3 +218,130 @@
   output:
     # ($19,398 − 120 × [$4.01, $3.77, $0]) / 12 for the three families.
     dc_child_care_subsidies: {2026-01: [1576.4000, 1578.8000, 1616.5000]}
+
+# Policy manual §5.2 lists the families that owe no fee whatever their income.
+# Without a fee ten days a month pay 120 × ($98.65 + $63) = $19,398 a year, $1,616.50
+# a month. $41,100 costs 10 × ($1.85 + $1.92) = $37.70 a month and leaves $1,578.80.
+- name: A family just above 150 percent with a child in Head Start owes no fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people:
+      <<: *people
+      mother: *middle
+      older: &pupil {<<: *older, is_enrolled_in_head_start: true}
+  output:
+    # $41,100 / $27,320 = 150.4%. The exemption replaces the fee of $37.70.
+    dc_ccsp_copay: {2026-01: 0.0000}
+    dc_child_care_subsidies: {2026-01: 1616.5000}
+
+- name: A family at 230.2 percent with a child in Head Start owes no fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 62900}
+      older: *pupil
+  output:
+    # The exemption replaces 10 × ($6.95 + $0.60) = $75.50.
+    dc_ccsp_copay: {2026-01: 0.0000}
+    dc_child_care_subsidies: {2026-01: 1616.5000}
+
+- name: A family that experiences domestic violence owes no fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people:
+      <<: *people
+      mother: {<<: *middle, is_experiencing_domestic_violence: true}
+  output:
+    dc_ccsp_copay: {2026-01: 0.0000}
+    dc_child_care_subsidies: {2026-01: 1616.5000}
+
+- name: Head Start exempts only the first of two unrelated families
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pair
+    people: &pair_people
+      mother1: *middle
+      baby1: *baby
+      older1: *pupil
+      mother2: *middle
+      baby2: *baby
+      older2: *older
+    tax_units:
+      return1: {members: *first}
+      return2: {members: *second}
+    spm_units:
+      family1: {<<: *family, members: *first}
+      family2: {<<: *family, members: *second}
+    households:
+      home1: {members: *first, state_code: DC}
+      home2: {members: *second, state_code: DC}
+  output:
+    dc_ccsp_copay: {2026-01: [0.0000, 37.7000]}
+    dc_child_care_subsidies: {2026-01: [1616.5000, 1578.8000]}
+
+- name: Head Start exempts only the second of two unrelated families
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people: {<<: *pair_people, older1: *older, older2: *pupil}
+  output:
+    dc_ccsp_copay: {2026-01: [37.7000, 0.0000]}
+    dc_child_care_subsidies: {2026-01: [1578.8000, 1616.5000]}
+
+- name: A parent in addiction recovery owes no fee, and an aunt changes nothing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother1: {<<: *middle, is_in_substance_use_treatment_program: true}
+      baby1: *baby
+      older1: *older
+      mother2: *middle
+      baby2: *baby
+      older2: *older
+      aunt2: {age: 25, person_id: 4, is_in_substance_use_treatment_program: true}
+    tax_units:
+      return1: {members: *first}
+      return2: {members: *second}
+      return3: {members: [aunt2]}
+    spm_units:
+      family1: {<<: *family, members: *first}
+      family2: {<<: *family, members: &with_aunt [mother2, baby2, older2, aunt2]}
+    households:
+      home1: {members: *first, state_code: DC}
+      home2: {members: *with_aunt, state_code: DC}
+  output:
+    # The aunt isn't a parent, so the second family stays at 150.4% for three people.
+    dc_ccsp_copay: {2026-01: [0.0000, 37.7000]}
+    dc_child_care_subsidies: {2026-01: [1616.5000, 1578.8000]}
+
+- name: Of two sisters who share a home, the one without a child in Head Start pays
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      sister1: {<<: *mother, employment_income: 22500}
+      pupil1: *pupil
+      sister2: {age: 28, person_id: 4, employment_income: 45000}
+      baby2: {<<: *baby, person_id: 5, parent_1_id: 4}
+    tax_units:
+      return1: {members: [sister1, pupil1]}
+      return2: {members: [sister2, baby2]}
+    spm_units:
+      unit: {<<: *family, members: &sisters [sister1, pupil1, sister2, baby2]}
+    households:
+      home: {members: *sisters, state_code: DC}
+  output:
+    # The second sister is at $45,000 / $21,640 = 207.9%, the whole unit at $67,500 /
+    # $33,000 = 204.5%. Both lie in the row up to 210%: 10 × $4.87 = $48.70 for her
+    # child. $1,616.50 − $48.70 = $1,567.80.
+    dc_ccsp_copay: {2026-01: 48.7000}
+    dc_child_care_subsidies: {2026-01: 1567.8000}

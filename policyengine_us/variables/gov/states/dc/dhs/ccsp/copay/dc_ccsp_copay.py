@@ -53,6 +53,18 @@ class dc_ccsp_copay(Variable):
         waived = child_rule(
             person, period, "dc_ccsp_qualified_need_eligible", "dc_ccsp_child_need"
         )
+        # Manual §5.2 also exempts a family with a child in Head Start or Early Head
+        # Start, with domestic violence, or with a parent in addiction recovery. Another
+        # family in the same unit still pays.
+        year = period.this_year
+        waived = waived | person.tax_unit.any(
+            person("is_enrolled_in_head_start", year)
+            | person("is_experiencing_domestic_violence", year)
+            | (
+                person("dc_ccsp_caregiver", period)
+                & person("is_in_substance_use_treatment_program", period)
+            )
+        )
         countable_income = spm_unit("dc_ccsp_countable_income", period)
         fpg = spm_unit("spm_unit_fpg", period)
         income_eligible = countable_income < fpg * p.exempted_rate
