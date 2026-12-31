@@ -25,11 +25,33 @@ def meets_age_and_status(person, period, parameters):
     return age_eligible & immigration_eligible
 
 
+def may_be_in_first_to_work(spm_unit, period):
+    """Taking part in First-to-Work counts too (section 17-798.3-9(b)(3)(E)). It
+    is for recipients of TANF (section 17-798.3-2), and no entry says who takes
+    part. So a home that gets Hawaii TANF this month isn't tested.
+    """
+    income = spm_unit("hi_ccap_tanf_income", period) > 0
+    own_income = has_entry(spm_unit, "hi_ccap_tanf_income", period, "spm_units")
+    own_tanf = has_entry(spm_unit, "hi_tanf", period, "spm_units")
+    if not np.any(own_income | own_tanf):
+        return income
+    # Another home's entry of either amount leaves zero here. A home without
+    # an entry of its own then goes by take-up and eligibility.
+    receives = where(
+        own_tanf,
+        spm_unit("hi_tanf", period) > 0,
+        spm_unit("hi_tanf_eligible", period),
+    )
+    takes_up = spm_unit("takes_up_tanf_if_eligible", period.this_year)
+    return where(own_income, income, takes_up & receives)
+
+
 def minor_parent_left_school(person, period, parameters):
     """From September 2021, exclude a child whose named parents at home are
     all under 18 if one is reported out of school with no entry showing study,
     training, work, protective services or a disability and the home receives
-    no Hawaii TANF that month (HAR 17-798.3-9(b)(3)(I)).
+    no Hawaii TANF that month (HAR 17-798.3-9(b)(3)(I)). A child under a
+    court-ordered care plan stays (section 17-798.3-9(b)(3)(F)).
     """
     year = period.this_year
     limit = parameters(period).gov.states.hi.bessd.ccap.age.minor_age_limit
@@ -59,22 +81,25 @@ def minor_parent_left_school(person, period, parameters):
         | (person("sstb_self_employment_income", year) > 0)
         | (person("sstb_self_employment_income_before_lsr", year) > 0)
     )
-    excused = person("receives_or_needs_protective_services", year) | person(
-        "is_disabled", year
-    )
-    # Taking part in First-to-Work counts too (section 17-798.3-9(b)(3)(E)).
-    # It is for recipients of TANF (section 17-798.3-2), and no entry says who
-    # takes part. So a home that gets Hawaii TANF this month isn't tested.
-    may_be_in_first_to_work = person.spm_unit("hi_ccap_tanf_income", period) > 0
-    idle = minor & left_school & ~studies & ~works & ~excused & ~may_be_in_first_to_work
-    unit = person.spm_unit.reference_entity.members_entity_id
+    services = person("receives_or_needs_protective_services", year)
+    excused = services | person("is_disabled", year)
+    homes = person.spm_unit.reference_entity
+    unit = homes.members_entity_id
+    first_to_work = may_be_in_first_to_work(homes, period)[unit]
+    idle = minor & left_school & ~studies & ~works & ~excused & ~first_to_work
     has_idle_parent = np.zeros(person.count, dtype=bool)
     has_adult_parent = np.zeros(person.count, dtype=bool)
     for parent in co_resident_parent_indices(person, period):
         in_unit = (parent >= 0) & (unit[parent] == unit)
         has_idle_parent |= in_unit & idle[parent]
         has_adult_parent |= in_unit & ~minor[parent]
-    return has_idle_parent & ~has_adult_parent
+    # Go by the plan's own entries where a child has no answer of its own.
+    has_plan = where(
+        has_entry(person, "hi_ccap_court_ordered_protective_care", period),
+        person("hi_ccap_court_ordered_protective_care", period),
+        services & person.spm_unit("hi_ccap_has_court_ordered_child_care_plan", period),
+    )
+    return has_idle_parent & ~has_adult_parent & ~has_plan
 
 
 class hi_ccap_eligible_child(Variable):
