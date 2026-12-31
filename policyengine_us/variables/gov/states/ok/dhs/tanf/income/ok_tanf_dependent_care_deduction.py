@@ -1,8 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_minors_childcare_charge,
-)
-from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     itemizes_childcare_charges,
 )
 
@@ -20,7 +18,9 @@ class ok_tanf_dependent_care_deduction(Variable):
         "If modeled person-level pre-subsidy costs have no positive total, "
         "the deduction uses the unit's net expense. The included-member cap "
         "applies in either case. From June 2013, enter pre_subsidy_childcare_expenses "
-        "on each dependent receiving care to apply each person's own limit."
+        "on each person receiving care to apply each person's own limit. A charge "
+        "on somebody of 13 or older who can care for themselves is read as the "
+        "family's bill."
     )
     reference = (
         # PDF pages 565-566
@@ -65,53 +65,31 @@ class ok_tanf_dependent_care_deduction(Variable):
             where=total_childcare_expenses > 0,
         )
         childcare_expenses = childcare_expenses * included_share
-        adult_care_expenses = spm_unit.sum(
-            person("care_expenses", period) * member * incapacitated_adult
-        )
+        adult_care = person("care_expenses", period) * member * incapacitated_adult
+        if (period.start.year, period.start.month) >= (2013, 6):
+            # OAC 340:10-3-33(3), amended June 1, 2013, limits the amount paid
+            # for each child or incapacitated adult in the case.
+            adult_care = min_(adult_care, max_deduction_per_person)
+            young = age < 13
+            own_limit = (max_deduction_per_person - adult_care) * member
+            own_limit = own_limit * (dependent | young)
+            # Charges show who is in care if they cover the net bill and each
+            # is for a child under 13 or a dependent unable to care for
+            # themselves. Anybody else can be reporting the family's bill.
+            charge = person("pre_subsidy_childcare_expenses", period)
+            unable = person("is_incapable_of_self_care", period.this_year)
+            in_care = young | (dependent & unable)
+            itemized = (
+                itemizes_childcare_charges(spm_unit, period.this_year)
+                & ~spm_unit.any((charge > 0) & ~in_care)
+                & (childcare_expenses <= spm_unit.sum(charge * member) + 0.01)
+            )
+            # No entry says whose charge a subsidy lowers, so the net bill
+            # counts up to the sum of what can count for each person.
+            own_limit = where(
+                spm_unit.project(itemized), min_(charge, own_limit), own_limit
+            )
+            total_max_deduction = spm_unit.sum(adult_care + own_limit)
+        adult_care_expenses = spm_unit.sum(adult_care)
 
-        # OAC 340:10-3-33(3)(B), amended June 1, 2013.
-        if (period.start.year, period.start.month) < (2013, 6):
-            return min_(childcare_expenses + adult_care_expenses, total_max_deduction)
-
-        return care_deduction_by_person(
-            spm_unit,
-            period,
-            member,
-            dependent,
-            incapacitated_adult,
-            max_deduction_per_person,
-            childcare_expenses,
-            person_childcare_expenses,
-            included_childcare_expenses,
-        )
-
-
-def care_deduction_by_person(
-    spm_unit,
-    period,
-    member,
-    dependent,
-    incapacitated_adult,
-    limit,
-    included_net,
-    charge,
-    included_charges,
-):
-    person = spm_unit.members
-    adult = min_(person("care_expenses", period), limit) * member * incapacitated_adult
-    # A dependent who also receives adult care has one limit for both.
-    remaining = (limit - adult) * member * dependent
-    itemized = itemizes_childcare_charges(spm_unit, period.this_year) & ~spm_unit.any(
-        (charge > 0) & ~dependent
-    )
-    # The net bill already excludes nonmembers, so use the same group
-    # in the denominator to avoid excluding their share twice.
-    net_fraction = np.divide(
-        included_net,
-        included_charges,
-        out=np.zeros_like(included_net),
-        where=included_charges > 0,
-    )
-    individual = spm_unit.sum(min_(charge * spm_unit.project(net_fraction), remaining))
-    pooled = min_(included_net, spm_unit.sum(remaining))
-    return spm_unit.sum(adult) + where(itemized, individual, pooled)
+        return min_(childcare_expenses + adult_care_expenses, total_max_deduction)

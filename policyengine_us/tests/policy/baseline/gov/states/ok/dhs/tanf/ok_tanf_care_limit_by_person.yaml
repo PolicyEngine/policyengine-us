@@ -143,8 +143,8 @@
   output:
     ok_tanf_dependent_care_deduction: {2013-05: 350, 2013-06: 175}
 
-# An entry elsewhere suppresses the upstream split of the pooled bill
-# on main (#14044), so that family's net cost here is zero in either order.
+# Only the family that itemizes is checked here. What a family bill beside
+# it counts for is tested in integration.yaml.
 - name: Itemized family followed by a pooled family
   period: 2026
   input:
@@ -157,8 +157,10 @@
     spm_units: {a: *unit, b: &bill {<<: *pooled, members: *others}}
     households: {a: *house, b: &other_house {<<: *house, members: *others}}
   output:
-    ok_tanf_dependent_care_deduction: {2026-01: [175, 0]}
-    ok_tanf: [864, 0]
+    spm_units:
+      a:
+        ok_tanf_dependent_care_deduction: {2026-01: 175}
+        ok_tanf: 864
 
 - name: Pooled family followed by an itemized family
   period: 2026
@@ -174,8 +176,10 @@
     spm_units: {a: *bill, b: *unit}
     households: {a: *other_house, b: *house}
   output:
-    ok_tanf_dependent_care_deduction: {2026-01: [0, 175]}
-    ok_tanf: [0, 864]
+    spm_units:
+      b:
+        ok_tanf_dependent_care_deduction: {2026-01: 175}
+        ok_tanf: 864
 
 - name: An included dependent receiving both forms of care has one limit
   period: 2026
@@ -195,7 +199,7 @@
     # $100 of adult care leaves $75 for the same person's other $100.
     ok_tanf_dependent_care_deduction: {2026-01: 175}
 
-- name: The net bill follows the shares of the original charges
+- name: A net bill counts up to the children's own limits together
   period: 2026
   input:
     <<: *home
@@ -205,5 +209,254 @@
       older: {<<: *older, pre_subsidy_childcare_expenses: 1_200}
     spm_units: {family: {<<: *unit, childcare_expenses: 3_600}}
   output:
-    # Three quarters of $300 reaches the $175 limit. The rest is $75.
-    ok_tanf_dependent_care_deduction: {2026-01: 250}
+    # $300 is left of bills of $300 and $100. If the subsidy lowers the first
+    # bill, $200 and $100 are paid, and $175 + $100 = $275 counts.
+    ok_tanf_dependent_care_deduction: {2026-01: 275}
+
+# ($880 - $120) / 2 = $380 before care in the cases below. The payment
+# standard is $292 for three people and $361 for four.
+- name: A subsidy can leave the same payment for each child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &earner
+        age: 30
+        is_tax_unit_dependent: false
+        employment_income_before_lsr: 10_560
+        weekly_hours_worked_before_lsr: 25
+      younger: *three_hundred
+      older: {<<: *older, pre_subsidy_childcare_expenses: 1_800}
+    spm_units: {family: {<<: *unit, child_care_subsidies: 1_800}}
+  output:
+    # $300 + $150 - $150 = $300 is below $175 + $150 = $325. If the subsidy
+    # lowers the first bill, the family pays $150 for each child.
+    ok_tanf_dependent_care_deduction: {2026-01: 300}
+    ok_tanf: 2_544  # ($292 - $80) x 12
+
+- name: A net cost above the charges shows that a charge is missing
+  period: 2026
+  input:
+    <<: *home
+    people: &one_charge {parent: *parent, younger: *at_limit, older: *older}
+    spm_units: {family: {<<: *unit, childcare_expenses: 4_200}}
+  output: *both  # $350 paid and one charge of $175
+
+- name: A net cost equal to the charges keeps the child's own limit
+  period: 2026
+  input:
+    <<: *home
+    people: *one_charge
+    spm_units: {family: {<<: *unit, childcare_expenses: 2_100}}
+  output: *single_charge
+
+- name: A net cost ten cents above the charges counts in full
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people: *one_charge
+    spm_units: {family: {<<: *unit, childcare_expenses: 2_101.20}}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 175.10}
+
+- name: A parent claimed as a dependent reports one bill for two children
+  period: 2026
+  input: &generations
+    people: &four_people
+      grandparent: &grandparent {age: 55, is_tax_unit_dependent: false}
+      parent: &claimed_parent
+        <<: *earner
+        is_tax_unit_dependent: true
+        own_children_in_household: 2
+        pre_subsidy_childcare_expenses: 4_080
+      younger: &young_child {age: 3, is_tax_unit_dependent: true}
+      older: *older
+    tax_units:
+      family: &four {members: [grandparent, parent, younger, older]}
+    spm_units:
+      family: {<<: *four, is_tanf_enrolled: false, child_care_subsidies: 0}
+    households:
+      family: {<<: *four, state_code: OK}
+  output:
+    # $170 for each child is below $175.
+    ok_tanf_dependent_care_deduction: {2026-01: 340}
+    ok_tanf: 3_852  # ($361 - $40) x 12
+
+- name: The same bill entered for one child reaches that child's limit
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      grandparent: *grandparent
+      parent: {<<: *earner, is_tax_unit_dependent: true, own_children_in_household: 2}
+      younger: {<<: *young_child, pre_subsidy_childcare_expenses: 4_080}
+      older: *older
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 175}
+    ok_tanf: 1_872  # ($361 - $205) x 12
+
+- name: A parent claimed as a dependent reports the only infant's bill
+  period: 2026
+  input: &with_infant
+    people: &infant_family
+      grandparent: *grandparent
+      parent:
+        <<: *claimed_parent
+        own_children_in_household: 1
+        pre_subsidy_childcare_expenses: 2_400
+      infant: &infant {age: 0, is_tax_unit_dependent: true}
+    tax_units:
+      family: &with_baby {members: [grandparent, parent, infant]}
+    spm_units:
+      family: {<<: *with_baby, is_tanf_enrolled: false, child_care_subsidies: 0}
+    households:
+      family: {<<: *with_baby, state_code: OK}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 200}
+    ok_tanf: 1_344  # ($292 - $180) x 12
+
+- name: A teenage parent reports the infant's bill
+  period: 2026
+  input:
+    <<: *with_infant
+    people:
+      grandparent: {<<: *earner, age: 45}
+      parent: &teen
+        age: 16
+        is_tax_unit_dependent: true
+        own_children_in_household: 1
+        pre_subsidy_childcare_expenses: 2_400
+      infant: *infant
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 200}
+
+- name: A charge for a child of 12 is for the child's own care
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, younger: {<<: *paid, age: 12}}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 175}
+
+- name: A charge on a child of 13 can be the family's bill
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, younger: &thirteen {<<: *paid, age: 13}}
+  output:
+    # Nobody is known to be in care, so the limits stay together at $350.
+    ok_tanf_dependent_care_deduction: {2026-01: 350}
+
+- name: A charge for a child of 13 unable to care for themselves is their own
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      younger: {<<: *thirteen, is_incapable_of_self_care: true}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 175}
+
+- name: A child claimed on another return has a limit of their own
+  period: 2026
+  input: &claimed_elsewhere
+    people:
+      parent: *earner
+      other_parent: &incapacitated
+        age: 35
+        is_tax_unit_dependent: false
+        is_incapable_of_self_care: true
+      child: &claimed_child
+        age: 3
+        is_tax_unit_dependent: false
+        pre_subsidy_childcare_expenses: 1_800
+    tax_units:
+      family: &couple {members: [parent, other_parent, child]}
+    spm_units:
+      family: &couple_unit
+        <<: *couple
+        is_tanf_enrolled: false
+        child_care_subsidies: 0
+    households:
+      family: {<<: *couple, state_code: OK}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 150}
+    ok_tanf: 744  # ($292 - $230) x 12
+
+- name: A child claimed on another return cannot use a parent's unused limit
+  period: 2026
+  input:
+    <<: *claimed_elsewhere
+    people:
+      parent: *earner
+      other_parent: *incapacitated
+      child: {<<: *claimed_child, pre_subsidy_childcare_expenses: 3_600}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 175}
+    ok_tanf: 1_044  # ($292 - $205) x 12
+
+- name: A family bill counts for a child claimed on another return
+  period: 2026
+  input:
+    <<: *claimed_elsewhere
+    people:
+      parent: *earner
+      other_parent: *incapacitated
+      child: {age: 3, is_tax_unit_dependent: false}
+    spm_units:
+      family: {<<: *couple_unit, spm_unit_pre_subsidy_childcare_expenses: 1_800}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 150}
+
+- name: Three families keep their own limits beside each other
+  period: 2026
+  input:
+    people:
+      grandparent: *grandparent
+      parent: *claimed_parent
+      younger: *young_child
+      older: *older
+      worker: *earner
+      partner: *incapacitated
+      child: *claimed_child
+      adult: *parent
+      first: *paid
+      second: *free
+    tax_units:
+      a: &a {members: [grandparent, parent, younger, older]}
+      b: &b {members: [worker, partner, child]}
+      c: &c {members: [adult, first, second]}
+    spm_units:
+      a: &a_unit {<<: *a, is_tanf_enrolled: false, child_care_subsidies: 0}
+      b: &b_unit {<<: *b, is_tanf_enrolled: false, child_care_subsidies: 0}
+      c: &c_unit {<<: *c, is_tanf_enrolled: false, child_care_subsidies: 0}
+    households:
+      a: &a_home {<<: *a, state_code: OK}
+      b: &b_home {<<: *b, state_code: OK}
+      c: &c_home {<<: *c, state_code: OK}
+  output:
+    # The amounts of each family alone: $340, $150 and $175 a month.
+    ok_tanf_dependent_care_deduction: {2026-01: [340, 150, 175]}
+    ok_tanf: [3_852, 744, 864]
+
+- name: Three families keep their own limits in the reverse order
+  period: 2026
+  input:
+    people:
+      adult: *parent
+      first: *paid
+      second: *free
+      worker: *earner
+      partner: *incapacitated
+      child: *claimed_child
+      grandparent: *grandparent
+      parent: *claimed_parent
+      younger: *young_child
+      older: *older
+    tax_units: {c: *c, b: *b, a: *a}
+    spm_units: {c: *c_unit, b: *b_unit, a: *a_unit}
+    households: {c: *c_home, b: *b_home, a: *a_home}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: [175, 150, 340]}
+    ok_tanf: [864, 744, 3_852]
