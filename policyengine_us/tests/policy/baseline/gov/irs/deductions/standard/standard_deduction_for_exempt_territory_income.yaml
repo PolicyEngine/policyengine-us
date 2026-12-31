@@ -347,3 +347,264 @@
     standard_deduction_for_exempt_territory_income: [0.0000, 14_311.1111]
     taxable_income: [57_800.0000, 32_111.1111]
     income_tax_before_credits: [6_440.0000, 3_357.3333]
+
+- name: A long-term gain counts before an equal short-term loss
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 60_000, long_term_capital_gains: 180_000, short_term_capital_gains: -180_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 30_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Publication 570 (2024), p. 31 counts gains, but not losses.
+    # 14,600 × 30,000 / 240,000 excluded. Tax on 30,000 - 12,775 is
+    # 1,160 + 12% × 5,625.
+    standard_deduction_for_exempt_territory_income: 1_825.0000
+    taxable_income: 17_225.0000
+    income_tax_before_credits: 1_835.0000
+
+- name: A short-term gain counts before an equal long-term loss
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 60_000, long_term_capital_gains: -180_000, short_term_capital_gains: 180_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 30_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Publication 570 (2024), p. 31 counts gains, but not losses.
+    # 14,600 × 30,000 / 240,000 excluded. Tax on 30,000 - 12,775 is
+    # 1,160 + 12% × 5,625.
+    standard_deduction_for_exempt_territory_income: 1_825.0000
+    taxable_income: 17_225.0000
+    income_tax_before_credits: 1_835.0000
+
+- name: A gain of 3,000 beside an equal loss and 6,000 of taxable wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, long_term_capital_gains: 3_000, short_term_capital_gains: -3_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 12_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 14,600 × 12,000 / 21,000 excluded. The remaining 6,257.14 covers 6,000.
+    standard_deduction_for_exempt_territory_income: 8_342.8571
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: A gain of 2,380 beside an equal loss and 6,000 of taxable wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, long_term_capital_gains: 2_380, short_term_capital_gains: -2_380}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 12_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 14,600 × 12,000 / 20,380 excluded. The remaining 6,003.34 covers 6,000.
+    standard_deduction_for_exempt_territory_income: 8_596.6634
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: A gain of 2,360 beside an equal loss and 6,000 of taxable wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, long_term_capital_gains: 2_360, short_term_capital_gains: -2_360}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 12_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 14,600 × 12,000 / 20,360 excluded. Tax is 10% × (6,000 - 5,994.8919).
+    standard_deduction_for_exempt_territory_income: 8_605.1081
+    taxable_income: 5.1081
+    income_tax_before_credits: 0.5108
+
+- name: Rent counts before equal expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 60_000, rental_income: 0, expenses_deducted_from_business_and_rental_income: 180_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 30_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross rent is 180,000. 14,600 × 30,000 / 240,000 excluded. Tax on
+    # 30,000 - 12,775 is 1,160 + 12% × 5,625.
+    standard_deduction_for_exempt_territory_income: 1_825.0000
+    taxable_income: 17_225.0000
+    income_tax_before_credits: 1_835.0000
+
+- name: Net rent of 6,000 after 8,000 of expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, rental_income: 6_000, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross rent is 14,000. 14,600 × 18,000 / 32,000 excluded. The remaining
+    # 6,387.50 covers 6,000.
+    standard_deduction_for_exempt_territory_income: 8_212.5000
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Net rent of 6,500 after 8,000 of expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, rental_income: 6_500, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross rent is 14,500. 14,600 × 18,000 / 32,500 excluded. The remaining
+    # 6,513.85 covers 6,500.
+    standard_deduction_for_exempt_territory_income: 8_086.1538
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Net rent of 6,540 after 8,000 of expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, rental_income: 6_540, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross rent is 14,540. 14,600 × 18,000 / 32,540 excluded. Tax is
+    # 10% × (6,540 - 6,523.7861).
+    standard_deduction_for_exempt_territory_income: 8_076.2139
+    taxable_income: 16.2139
+    income_tax_before_credits: 1.6214
+
+- name: A rental loss is not added back twice
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 26_000, rental_income: -2_000, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross rent is 6,000 and gross income 32,000. 14,600 × 18,000 / 32,000
+    # excluded. The remaining 6,387.50 covers 26,000 - 18,000 - 2,000.
+    standard_deduction_for_exempt_territory_income: 8_212.5000
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Side business with a profit of 6,000 after 8,000 of expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, self_employment_income: 6_000, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross receipts are 14,000. 14,600 × 18,000 / 32,000 excluded. The remaining
+    # 6,387.50 covers 6,000 less half of the self-employment tax, 5,576.11.
+    standard_deduction_for_exempt_territory_income: 8_212.5000
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Side business with a profit of 8,000 after 8,000 of expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, self_employment_income: 8_000, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross receipts are 16,000. 14,600 × 18,000 / 34,000 excluded, 6,870.5882
+    # allowed. AGI is 8,000 less half of 8,000 × 0.9235 × 15.3%, 7,434.8180.
+    # The QBI deduction is 20% × 564.2298. Tax is 10% × 80% × 564.2298.
+    standard_deduction_for_exempt_territory_income: 7_729.4118
+    taxable_income: 451.3838
+    income_tax_before_credits: 45.1384
+
+- name: A child's rental expenses leave the parent's share alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 50_000}
+      child: {age: 10, rental_income: 100, expenses_deducted_from_business_and_rental_income: 5_000}
+    tax_units:
+      unit: {members: [head, child], puerto_rico_income: 30_000}
+    households:
+      home: {members: [head, child], state_code: PR}
+  output:
+    # 21,900 × 30,000 / 50,000 excluded. Tax is 10% × (20,000 - 8,760).
+    standard_deduction_for_exempt_territory_income: 13_140.0000
+    taxable_income: 11_240.0000
+    income_tax_before_credits: 1_124.0000
+
+- name: Only the first household enters rental expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 18_000, rental_income: 6_000, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+      b: {age: 40, employment_income: 24_000}
+    tax_units:
+      first: {members: [a], puerto_rico_income: 18_000}
+      second: {members: [b], puerto_rico_income: 18_000}
+    households:
+      home1: {members: [a], state_code: PR}
+      home2: {members: [b], state_code: PR}
+  output:
+    # The landlord excludes 14,600 × 18 / 32 and 6,387.50 covers 6,000. The wage
+    # earner excludes 14,600 × 18 / 24 and owes 10% × (6,000 - 3,650).
+    standard_deduction_for_exempt_territory_income: [8_212.5000, 10_950.0000]
+    taxable_income: [0.0000, 2_350.0000]
+    income_tax_before_credits: [0.0000, 235.0000]
+
+- name: Only the second household enters rental expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 24_000}
+      b: {age: 40, employment_income: 18_000, rental_income: 6_000, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      first: {members: [a], puerto_rico_income: 18_000}
+      second: {members: [b], puerto_rico_income: 18_000}
+    households:
+      home1: {members: [a], state_code: PR}
+      home2: {members: [b], state_code: PR}
+  output:
+    # The landlord excludes 14,600 × 18 / 32 and 6,387.50 covers 6,000. The wage
+    # earner excludes 14,600 × 18 / 24 and owes 10% × (6,000 - 3,650).
+    standard_deduction_for_exempt_territory_income: [10_950.0000, 8_212.5000]
+    taxable_income: [2_350.0000, 0.0000]
+    income_tax_before_credits: [235.0000, 0.0000]
