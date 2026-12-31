@@ -1,0 +1,294 @@
+- name: Home 1, September precedes the first full month of the amended income rule.
+  period: 2022-09
+  input: &home_2022
+    people:
+      parent:
+        age: {2022: 30}
+        employment_income: {2022: 24_000}
+      child:
+        age: {2022: 0.5}
+        sd_cca_provider_type: FAMILY_DAY_CARE
+        childcare_hours_per_week: {2022: 40}
+    spm_units:
+      unit:
+        members: [parent, child]
+        meets_ccdf_activity_test: {2022: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2022: 24_000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2022: SD}
+        county_str: {2022: MINNEHAHA_COUNTY_SD}
+  output:
+    # The model excludes September despite the 172 hours at $3.20.
+    sd_cca: 0.0000
+
+- name: Home 1, October starts hourly payments.
+  period: 2022-10
+  absolute_error_margin: 0.001
+  input: *home_2022
+  output:
+    # 40 * 4.3 = 172 hours at $3.20.
+    sd_cca: 550.4000
+
+- name: Home 2, all twelve months of 2023 use the July 2022 rate.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &home_2023
+    people:
+      parent: &parent
+        age: {2023: 30}
+        employment_income: {2023: 24_000}
+      child: &infant
+        age: {2023: 0.5}
+        sd_cca_provider_type:
+          2023-01: FAMILY_DAY_CARE
+          2023-02: FAMILY_DAY_CARE
+          2023-03: FAMILY_DAY_CARE
+          2023-04: FAMILY_DAY_CARE
+          2023-05: FAMILY_DAY_CARE
+          2023-06: FAMILY_DAY_CARE
+          2023-07: FAMILY_DAY_CARE
+          2023-08: FAMILY_DAY_CARE
+          2023-09: FAMILY_DAY_CARE
+          2023-10: FAMILY_DAY_CARE
+          2023-11: FAMILY_DAY_CARE
+          2023-12: FAMILY_DAY_CARE
+        childcare_hours_per_week: {2023: 40}
+    spm_units:
+      unit: &unit
+        members: [parent, child]
+        meets_ccdf_activity_test: {2023: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 24_000}
+    households:
+      home: &county
+        members: [parent, child]
+        state_code: {2023: SD}
+        county_str: {2023: MINNEHAHA_COUNTY_SD}
+  output:
+    # 12 * 172 * $3.20 = $6,604.80.
+    sd_child_care_subsidies: 6604.8000
+
+- name: Home 3, the rate changes halfway through 2024.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &home_2024
+    people:
+      parent:
+        age: {2024: 30}
+        employment_income: {2024: 24_000}
+      child:
+        age: {2024: 0.5}
+        sd_cca_provider_type:
+          2024-01: FAMILY_DAY_CARE
+          2024-02: FAMILY_DAY_CARE
+          2024-03: FAMILY_DAY_CARE
+          2024-04: FAMILY_DAY_CARE
+          2024-05: FAMILY_DAY_CARE
+          2024-06: FAMILY_DAY_CARE
+          2024-07: FAMILY_DAY_CARE
+          2024-08: FAMILY_DAY_CARE
+          2024-09: FAMILY_DAY_CARE
+          2024-10: FAMILY_DAY_CARE
+          2024-11: FAMILY_DAY_CARE
+          2024-12: FAMILY_DAY_CARE
+        childcare_hours_per_week: {2024: 40}
+    spm_units:
+      unit:
+        members: [parent, child]
+        meets_ccdf_activity_test: {2024: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 24_000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2024: SD}
+        county_str: {2024: MINNEHAHA_COUNTY_SD}
+  output:
+    # 6 * $550.40 + 6 * 172 * $3.80 = $7,224.
+    sd_child_care_subsidies: 7224.0000
+
+- name: Home 4, center care rounds up to the next hour.
+  period: 2023-03
+  absolute_error_margin: 0.001
+  input: &center_home
+    <<: *home_2023
+    people:
+      parent: &center_parent
+        <<: *parent
+        employment_income: {2023: 30_000}
+      child: &preschooler
+        age: {2023: 4}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2023: 45}
+    spm_units:
+      unit: &center_unit
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 12_000}
+  output:
+    # 45 * 4.3 = 193.5, rounded up to 194 hours at $4.30.
+    sd_cca: 834.2000
+
+- name: Home 5, the center bill caps payment.
+  period: 2023-03
+  input:
+    <<: *center_home
+    spm_units:
+      unit:
+        <<: *center_unit
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 6_000}
+  output:
+    # min($834.20, $6,000 / 12) = $500.
+    sd_cca: 500.0000
+
+- name: Home 6, the monthly fee uses whole dollars.
+  period: 2023-03
+  absolute_error_margin: 0.001
+  input:
+    <<: *home_2023
+    people:
+      parent:
+        <<: *parent
+        employment_income: {2023: 40_000}
+      child: *infant
+  output:
+    # ($40,000 * 0.96 - 1.7 * $19,720) * 5% / 12 = $20.32.
+    # $550.40 - $20 = $530.40.
+    sd_cca: 530.4000
+
+- name: Home 7, last eligible cent of wages.
+  period: 2023-03
+  absolute_error_margin: 0.001
+  input:
+    <<: *home_2023
+    people:
+      parent:
+        <<: *parent
+        employment_income: {2023: 42_932.08}
+      child: *infant
+  output:
+    # $42,932.08 * 0.96 = $41,214.7968 <= 2.09 * $19,720.
+    # ($41,214.7968 - $33,524) * 5% / 12 gives a $32 fee. $550.40 - $32.
+    sd_cca: 518.4000
+
+- name: Home 7, one cent more exceeds the limit.
+  period: 2023-03
+  input:
+    <<: *home_2023
+    people:
+      parent: &over_limit
+        <<: *parent
+        employment_income: {2023: 42_932.09}
+      child: *infant
+  output:
+    # $42,932.09 * 0.96 = $41,214.8064 > $41,214.80.
+    sd_cca: 0.0000
+
+- name: Home 8, no care hours.
+  period: 2023-03
+  input:
+    <<: *home_2023
+    people:
+      parent: *parent
+      child:
+        <<: *infant
+        childcare_hours_per_week: {2023: 0}
+  output:
+    # 0 hours * $3.20 = $0.
+    sd_cca: 0.0000
+
+- name: Home 9, interest income without an approved activity.
+  period: 2023-03
+  input:
+    <<: *home_2023
+    people:
+      parent: &inactive
+        age: {2023: 30}
+        interest_income: {2023: 24_000}
+      child: *infant
+    spm_units:
+      unit: &inactive_unit
+        <<: *unit
+        meets_ccdf_activity_test: {2023: false}
+  output:
+    # No approved activity means zero reimbursable hours.
+    sd_cca: 0.0000
+
+- name: Home 10, July 2024 retains the new rate.
+  period: 2024-07
+  absolute_error_margin: 0.001
+  input: *home_2024
+  output:
+    # 172 * $3.80 = $653.60.
+    sd_cca: 653.6000
+
+- name: Home 10, January 2025 retains the July 2024 rate.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2025: 30}
+        employment_income: {2025: 24_000}
+      child:
+        age: {2025: 0.5}
+        sd_cca_provider_type: FAMILY_DAY_CARE
+        childcare_hours_per_week: {2025: 40}
+    spm_units:
+      unit:
+        members: [parent, child]
+        meets_ccdf_activity_test: {2025: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 24_000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: SD}
+        county_str: {2025: MINNEHAHA_COUNTY_SD}
+  output:
+    # 172 * $3.80 = $653.60.
+    sd_cca: 653.6000
+
+- name: Home 11, separate families in the same calculation.
+  period: 2023-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p4: *center_parent
+      c4: *preschooler
+      p7: *over_limit
+      c7: *infant
+      p9: *inactive
+      c9: *infant
+    spm_units:
+      four: &four {<<: *center_unit, members: [p4, c4]}
+      seven: &seven {<<: *unit, members: [p7, c7]}
+      nine: &nine {<<: *inactive_unit, members: [p9, c9]}
+    households:
+      h4: &h4 {<<: *county, members: [p4, c4]}
+      h7: &h7 {<<: *county, members: [p7, c7]}
+      h9: &h9 {<<: *county, members: [p9, c9]}
+  output:
+    # 194 * $4.30 for home 4. Home 7 exceeds the limit and home 9 lacks activity.
+    sd_cca: [834.2000, 0.0000, 0.0000]
+
+- name: Home 11, reversing family order preserves each payment.
+  period: 2023-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p9: *inactive
+      c9: *infant
+      p7: *over_limit
+      c7: *infant
+      p4: *center_parent
+      c4: *preschooler
+    spm_units:
+      nine: *nine
+      seven: *seven
+      four: *four
+    households:
+      h9: *h9
+      h7: *h7
+      h4: *h4
+  output:
+    # No activity, excess income, then 194 * $4.30.
+    sd_cca: [0.0000, 0.0000, 834.2000]
