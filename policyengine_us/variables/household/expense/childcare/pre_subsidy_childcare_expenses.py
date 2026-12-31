@@ -205,7 +205,8 @@ def childcare_charge_allocation(tax_unit, period):
     )
     names_payer = spm_unit.any((charge > 0) & payer)
     usable = (
-        spm_unit.any(charge > 0)
+        # A free place also says who can't be the reason for a family bill.
+        (spm_unit.any(charge > 0) | (spm_unit.any(has_charge) & (gross > 0)))
         & ~names_payer
         & ((gross == entered) | (gross == total))
     )
