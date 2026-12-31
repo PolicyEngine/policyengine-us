@@ -111,3 +111,144 @@
   output:
     # Output from the LA taxtables
     la_income_tax_before_non_refundable_credits: 3_600
+
+- name: 2021 HEAD_OF_HOUSEHOLD with $14,000 exemptions and $30375 taxable income
+  period: 2021
+  input:
+    state_code: LA
+    filing_status: HEAD_OF_HOUSEHOLD
+    la_taxable_income: 30_375
+    la_exemptions: 14_000
+  output:
+    # 4% of the $16,375 above exemptions.
+    la_income_tax_before_non_refundable_credits: 655
+
+- name: 2021 HEAD_OF_HOUSEHOLD with $14,000 exemptions and $12000 taxable income
+  period: 2021
+  input:
+    state_code: LA
+    filing_status: HEAD_OF_HOUSEHOLD
+    la_taxable_income: 12_000
+    la_exemptions: 14_000
+  output:
+    # Exemptions exceed income.
+    la_income_tax_before_non_refundable_credits: 0
+
+- name: 2024 JOINT with $14,000 exemptions and $30375 taxable income
+  period: 2024
+  input:
+    state_code: LA
+    filing_status: JOINT
+    la_taxable_income: 30_375
+    la_exemptions: 14_000
+  output:
+    # 1.85% of $11,000 plus 3.5% of $5,375.
+    la_income_tax_before_non_refundable_credits: 391.625
+
+- name: 2024 Louisiana head of household with 8 dependent children
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_375
+      child1:
+        age: 6
+      child2:
+        age: 7
+      child3:
+        age: 8
+      child4:
+        age: 9
+      child5:
+        age: 10
+      child6:
+        age: 11
+      child7:
+        age: 12
+      child8:
+        age: 13
+    tax_units:
+      unit:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8]
+        state_code: LA
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    la_taxable_income: 30_375
+    la_exemptions: 17_000
+    # IT-540 column eight after one $1,000 adjustment gives 3.5% of ($29,375 - $16,000).
+    la_income_tax_before_non_refundable_credits: 468.125
+
+- name: 2024 Louisiana head of household with 5 dependent children
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_375
+      child1:
+        age: 6
+      child2:
+        age: 7
+      child3:
+        age: 8
+      child4:
+        age: 9
+      child5:
+        age: 10
+    tax_units:
+      unit:
+        members: [parent, child1, child2, child3, child4, child5]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5]
+        state_code: LA
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    la_taxable_income: 30_375
+    la_exemptions: 14_000
+    # $856.875 less $231.25 and 3.5% of $1,500.
+    la_income_tax_before_non_refundable_credits: 573.125
+
+- name: 2024 Louisiana head of household with 4 dependent children
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_375
+      child1:
+        age: 6
+      child2:
+        age: 7
+      child3:
+        age: 8
+      child4:
+        age: 9
+    tax_units:
+      unit:
+        members: [parent, child1, child2, child3, child4]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4]
+        state_code: LA
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    la_taxable_income: 30_375
+    la_exemptions: 13_000
+    # $856.875 less $231.25 and 3.5% of $500.
+    la_income_tax_before_non_refundable_credits: 608.125
+
+- name: 2020 SINGLE with $4,500 exemptions and $20000 taxable income
+  period: 2020
+  input:
+    state_code: LA
+    filing_status: SINGLE
+    la_taxable_income: 20_000
+    la_exemptions: 4_500
+  output:
+    # 2% of $12,500 plus 4% of $7,500 is $550, less 2% of $4,500 in the first bracket.
+    la_income_tax_before_non_refundable_credits: 460
