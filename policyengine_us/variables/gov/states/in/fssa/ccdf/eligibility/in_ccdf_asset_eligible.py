@@ -3,6 +3,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
+    possible_parent,
 )
 
 ACCOUNTS = ["bank_account_assets", "stock_assets", "bond_assets"]
@@ -14,8 +15,9 @@ def _accounts_over_limit(spm_unit, period, limit):
     A child's applicants are the parents at home whom the child's ids name, with
     the other filer of a joint return. If the ids name nobody at home, they are
     the head and spouse of the child's return who live in the family. Without ids
-    somebody of an age between them and the child may be the parent who applies.
-    Then the accounts settle nothing.
+    somebody else may be the parent who applies, by an age between the head's and
+    the child's or by a child they report when the filers report none. Then the
+    accounts settle nothing.
     """
     person = spm_unit.members
     year = period.this_year
@@ -25,7 +27,11 @@ def _accounts_over_limit(spm_unit, period, limit):
     first, second = co_resident_parent_indices(person, year)
     has_parent = (first >= 0) | (second >= 0)
     age = person("age", year)
-    head_age = person.tax_unit("age_head", year)
+    # The stored head age reads 0 once another family enters theirs.
+    head_age = person.tax_unit.max(age * person("is_tax_unit_head", year))
+    reports = possible_parent(person, year)
+    filer_reports = person.tax_unit.any(files & reports)
+    own_row = np.arange(person.count)
     total = np.zeros(person.count)
     unclear = np.zeros(person.count, dtype=bool)
     for other in group_member_indices(person.spm_unit):
@@ -34,12 +40,14 @@ def _accounts_over_limit(spm_unit, period, limit):
             joint = files[other] & files[slot] & (returns[other] == returns[slot])
             parent |= (slot >= 0) & ((other == slot) | joint)
         claims = files[other] & (returns[other] == returns)
-        counts = (other >= 0) & where(has_parent, parent, claims)
+        # A child with a return of their own is not their own applicant.
+        counts = (other >= 0) & (other != own_row) & where(has_parent, parent, claims)
         total += where(counts, accounts[other], 0)
-        between = (age[other] - age >= PARENT_AGE_GAP) & (
-            head_age - age[other] >= PARENT_AGE_GAP
+        may_apply = (age[other] - age >= PARENT_AGE_GAP) & (
+            (head_age - age[other] >= PARENT_AGE_GAP)
+            | (reports[other] & ~filer_reports)
         )
-        unclear |= (other >= 0) & ~has_parent & ~claims & between
+        unclear |= (other >= 0) & ~has_parent & ~claims & may_apply
     child = person("in_ccdf_eligible_child", period)
     # Several accounts can add up to a hair more than their whole cents.
     over = (np.round(total, 2) > limit) & ~unclear
