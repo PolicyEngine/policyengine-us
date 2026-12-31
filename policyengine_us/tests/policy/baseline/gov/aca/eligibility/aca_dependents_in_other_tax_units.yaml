@@ -874,3 +874,194 @@
   output:
     aca_magi: [46350, 6350, 40000, 6349]
     aca_tax_family_size: [2, 0, 2, 0]
+
+- name: A mother who lists a child claimed by the father keeps her family of two beside a linked teen
+  # The father claims the ten-year-old whom the mother lists, and she claims a teen with another
+  # tax unit. Counting both children would give her three people and $24,000 / $25,820 = 92%.
+  # Her family stays at two, as before: $24,000 / $20,440 = 117%, 0% of income, $9,600. By law
+  # she and the teen are two as well (26 CFR 1.36B-1(d)). The father and the child are two:
+  # $28,000 / $20,440 = 136%, $9,600. The second mother's own child isn't claimed elsewhere, so
+  # she has three people, 92% and no credit.
+  period: 2025
+  input:
+    people:
+      mother: {age: 40, is_tax_unit_head: true, employment_income: 24000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      child: {age: 10, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 3, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 5000, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      father: {age: 41, is_tax_unit_head: true, employment_income: 28000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      other_mother: {age: 40, is_tax_unit_head: true, employment_income: 24000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      other_child: {age: 10, is_tax_unit_dependent: true, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      other_teen: {age: 17, is_tax_unit_head: true, employment_income: 5000, medicaid_claiming_tax_unit_id: 4, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      mother: {members: [mother, child], tax_unit_id: 1, slcsp: 9600}
+      teen: {members: [teen], tax_unit_id: 2, slcsp: 0}
+      father: {members: [father], tax_unit_id: 3, slcsp: 9600}
+      other_mother: {members: [other_mother, other_child], tax_unit_id: 4, slcsp: 9600}
+      other_teen: {members: [other_teen], tax_unit_id: 5, slcsp: 0}
+    marital_units:
+      first: {members: [mother]}
+      second: {members: [child]}
+      third: {members: [teen]}
+      fourth: {members: [father]}
+      fifth: {members: [other_mother]}
+      sixth: {members: [other_child]}
+      seventh: {members: [other_teen]}
+    households:
+      first: {members: [mother, child, teen], state_code: TX}
+      second: {members: [father], state_code: TX}
+      third: {members: [other_mother, other_child, other_teen], state_code: TX}
+  output:
+    tax_units:
+      mother:
+        aca_dependents_in_other_tax_units: 0
+        aca_tax_family_size: 2
+        aca_magi: 24000
+        aca_ptc: 9600
+      father:
+        aca_tax_family_size: 2
+        aca_magi: 28000
+        aca_ptc: 9600
+      other_mother:
+        aca_dependents_in_other_tax_units: 1
+        aca_tax_family_size: 3
+        aca_magi: 24000
+        aca_ptc: 0
+
+- name: Blindness doesn't raise the 2026 filing threshold of linked teens
+  # Only age raises the threshold of IRC 6012(a)(1)(A) and (B), so $17,000 of wages needs a return
+  # from $16,100 on: $87,000 for two is above 400% of the line ($84,600), no credit. A cent below
+  # $16,100 needs none: $9,600 less $70,000 x 9.96% gives $2,628.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 70000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      teen: {age: 17, is_blind: true, is_tax_unit_head: true, employment_income: 17000, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      other_parent: {age: 45, is_tax_unit_head: true, employment_income: 70000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      other_teen: {age: 17, is_blind: true, is_tax_unit_head: true, employment_income: 16099.99, medicaid_claiming_tax_unit_id: 3, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      first: {members: [parent], tax_unit_id: 1, slcsp: 9600}
+      second: {members: [teen], tax_unit_id: 2, slcsp: 0}
+      third: {members: [other_parent], tax_unit_id: 3, slcsp: 9600}
+      fourth: {members: [other_teen], tax_unit_id: 4, slcsp: 0}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [teen]}
+      third: {members: [other_parent]}
+      fourth: {members: [other_teen]}
+    households:
+      first: {members: [parent, teen], state_code: TX}
+      second: {members: [other_parent, other_teen], state_code: TX}
+  output:
+    aca_magi: [87000, 17000, 70000, 16099.99]
+    aca_tax_family_size: [2, 0, 2, 0]
+    aca_ptc: [0, 0, 2628, 0]
+
+- name: A neighbor's filing entry leaves the linked teens' own filing test in place
+  # Without an entry the first teen must file at $17,000: $87,000 for two, above $84,600, no
+  # credit. The second teen's own entry says no return: $9,600 - $70,000 x 9.96% = $2,628.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent {age: 45, is_tax_unit_head: true, employment_income: 70000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      teen: &teen {age: 17, is_tax_unit_head: true, employment_income: 17000, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      other_parent: {<<: *parent}
+      other_teen: &no_return {<<: *teen, medicaid_claiming_tax_unit_id: 3, medicaid_person_is_required_to_file: false}
+      neighbor: &neighbor {age: 50, is_tax_unit_head: true, employment_income: 30000, medicaid_person_is_required_to_file: true, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      first: {members: [parent], tax_unit_id: 1, slcsp: 9600}
+      second: {members: [teen], tax_unit_id: 2, slcsp: 0}
+      third: {members: [other_parent], tax_unit_id: 3, slcsp: 9600}
+      fourth: {members: [other_teen], tax_unit_id: 4, slcsp: 0}
+      fifth: {members: [neighbor], tax_unit_id: 5, slcsp: 0}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [teen]}
+      third: {members: [other_parent]}
+      fourth: {members: [other_teen]}
+      fifth: {members: [neighbor]}
+    households:
+      first: {members: [parent, teen], state_code: TX}
+      second: {members: [other_parent, other_teen], state_code: TX}
+      third: {members: [neighbor], state_code: TX}
+  output:
+    aca_magi: [87000, 17000, 70000, 17000, 30000]
+    aca_ptc: [0, 0, 2628, 0, 0]
+
+- name: The neighbor with the filing entry comes first
+  # The homes of the case before in the opposite order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: {<<: *neighbor}
+      other_teen: {<<: *no_return}
+      other_parent: {<<: *parent}
+      teen: {<<: *teen}
+      parent: {<<: *parent}
+    tax_units:
+      fifth: {members: [neighbor], tax_unit_id: 5, slcsp: 0}
+      fourth: {members: [other_teen], tax_unit_id: 4, slcsp: 0}
+      third: {members: [other_parent], tax_unit_id: 3, slcsp: 9600}
+      second: {members: [teen], tax_unit_id: 2, slcsp: 0}
+      first: {members: [parent], tax_unit_id: 1, slcsp: 9600}
+    marital_units:
+      fifth: {members: [neighbor]}
+      fourth: {members: [other_teen]}
+      third: {members: [other_parent]}
+      second: {members: [teen]}
+      first: {members: [parent]}
+    households:
+      third: {members: [neighbor], state_code: TX}
+      second: {members: [other_parent, other_teen], state_code: TX}
+      first: {members: [parent, teen], state_code: TX}
+  output:
+    aca_magi: [30000, 17000, 70000, 17000, 87000]
+    aca_ptc: [0, 0, 2628, 0, 0]
+
+- name: The 2025 filing threshold beside a neighbor's filing entry
+  # From 2018 to 2025 more than the standard deduction needs a return: $15,750, or $17,750 for a
+  # blind teen. At the limit the wages stay out, and a cent above they join the $40,000.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: {age: 50, is_tax_unit_head: true, employment_income: 30000, medicaid_person_is_required_to_file: true}
+      parent1: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      at: {age: 17, is_tax_unit_head: true, employment_income: 15750, medicaid_claiming_tax_unit_id: 2}
+      parent2: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      above: {age: 17, is_tax_unit_head: true, employment_income: 15750.01, medicaid_claiming_tax_unit_id: 4}
+      parent3: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      blind_at: {age: 17, is_blind: true, is_tax_unit_head: true, employment_income: 17750, medicaid_claiming_tax_unit_id: 6}
+      parent4: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      blind_above: {age: 17, is_blind: true, is_tax_unit_head: true, employment_income: 17750.01, medicaid_claiming_tax_unit_id: 8}
+    tax_units:
+      neighbor: {members: [neighbor], tax_unit_id: 1}
+      parent1: {members: [parent1], tax_unit_id: 2}
+      at: {members: [at], tax_unit_id: 3}
+      parent2: {members: [parent2], tax_unit_id: 4}
+      above: {members: [above], tax_unit_id: 5}
+      parent3: {members: [parent3], tax_unit_id: 6}
+      blind_at: {members: [blind_at], tax_unit_id: 7}
+      parent4: {members: [parent4], tax_unit_id: 8}
+      blind_above: {members: [blind_above], tax_unit_id: 9}
+    marital_units:
+      neighbor: {members: [neighbor]}
+      parent1: {members: [parent1]}
+      at: {members: [at]}
+      parent2: {members: [parent2]}
+      above: {members: [above]}
+      parent3: {members: [parent3]}
+      blind_at: {members: [blind_at]}
+      parent4: {members: [parent4]}
+      blind_above: {members: [blind_above]}
+    households:
+      neighbor: {members: [neighbor], state_code: TX}
+      first: {members: [parent1, at], state_code: TX}
+      second: {members: [parent2, above], state_code: TX}
+      third: {members: [parent3, blind_at], state_code: TX}
+      fourth: {members: [parent4, blind_above], state_code: TX}
+  output:
+    aca_magi: [30000, 40000, 15750, 55750.01, 15750.01, 40000, 17750, 57750.01, 17750.01]
+    aca_tax_family_size: [1, 2, 0, 2, 0, 2, 0, 2, 0]

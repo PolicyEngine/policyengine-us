@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    _sum_by_positive_id,
     medicaid_external_claimed_sum,
 )
 from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
@@ -64,18 +65,25 @@ def claimed_in_other_tax_unit(person, period):
     """Whether the credit counts the person in another known tax unit.
 
     The test of who must file has no amounts before 2015. It tests a couple
-    together (IRC 6012(f)(2)) only where they are listed as dependents. So a tax
-    unit that claims anybody with a sign of a spouse has no linked people at all.
+    together (IRC 6012(f)(2)) only where they are listed as dependents. A listed
+    dependent whom another tax unit claims still counts where they are listed. So
+    a tax unit that claims anybody with a sign of a spouse, or lists a dependent
+    whom another one claims, has no linked people at all.
     """
     claiming = person("medicaid_claiming_tax_unit_id", period)
     positive = (claiming > 0) & (period.start.year >= 2015)
     if not positive.any():
         return positive
+    own_id = person.tax_unit("tax_unit_id", period)
     known = person("medicaid_has_known_claiming_tax_unit", period)
+    elsewhere = known & (claiming != own_id)
     signs = medicaid_external_claimed_sum(
         person, period, claiming, has_sign_of_spouse(person, period)
     )
-    return known & (claiming != person.tax_unit("tax_unit_id", period)) & (signs == 0)
+    listed_elsewhere = _sum_by_positive_id(
+        claiming, own_id, elsewhere & ~person("is_aca_filer", period)
+    )
+    return elsewhere & (signs == 0) & (listed_elsewhere == 0)
 
 
 def has_sign_of_spouse(person, period):
