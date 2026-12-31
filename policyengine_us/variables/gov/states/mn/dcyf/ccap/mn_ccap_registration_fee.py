@@ -18,5 +18,5 @@ class mn_ccap_registration_fee(Variable):
         "A yearly entry is split over twelve months. From February 2025, "
         "the model pays up to two maximum fees per child in a calendar year, "
         "added up for the family and based on the home's county. It pays "
-        "nothing while all the family's care is legal nonlicensed."
+        "nothing while every eligible child has a legal nonlicensed provider."
     )
