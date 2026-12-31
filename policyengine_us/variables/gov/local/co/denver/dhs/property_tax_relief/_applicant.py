@@ -1,7 +1,7 @@
 from policyengine_us.model_api import add, MONTH, np, where
-from policyengine_us.variables.gov.states.co.ssa.oap.co_oap import co_oap
+from policyengine_us.variables.gov.states.co.ssa.oap.co_oap import oap_payment
 from policyengine_us.variables.gov.states.co.ssa.state_supplement.co_state_supplement import (
-    co_state_supplement,
+    and_cs_payment,
 )
 
 
@@ -87,9 +87,9 @@ def colorado_payment(person, period, parameters, benefit):
     for month in period.get_subperiods(MONTH):
         if benefit == "co_oap":
             eligible = person("co_oap_eligible_monthly", month)
-            amount = co_oap.formula(person, month, parameters)
+            amount = oap_payment(person, month, parameters)
         else:
             eligible = person("co_state_supplement_eligible", month)
-            amount = co_state_supplement.formula(person, month, parameters)
+            amount = and_cs_payment(person, month, parameters)
         calculated = calculated + where(eligible, amount, 0)
     return where((stored > 0) | reported_zero, stored, calculated)
