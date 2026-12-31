@@ -127,7 +127,7 @@ def _supplied_returns(tax_unit, period, name):
 
     def this_year(key):
         if key is not None:
-            return str(key) == str(period)
+            return to_period(str(key)) == period
         return standard is None or to_period(standard).start.year == period.start.year
 
     def entered(row):

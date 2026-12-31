@@ -196,3 +196,49 @@
   output:
     # 6% gives $180 and $186 less $180. Income over $16,000 or age below 65 disqualifies.
     nm_property_tax_rebate: [0.0000, 6.0000, 0.0000, 0.0000]
+
+- name: A 2024 entry spelled year:2024 beside an undated one leaves 2024 wages above the limit
+  period: 2025
+  input: &spelled
+    people: &three
+      first: {age: {2024: 68}, real_estate_taxes: {2024: 200}, takes_up_ssi_if_eligible: {2024: false}}
+      second: {age: {2024: 68}, real_estate_taxes: {2024: 200}, takes_up_ssi_if_eligible: {2024: false}}
+      third: &wages {<<: *earner, employment_income: {2024: 26_000}}
+    tax_units:
+      one: &by_year {members: [first], filing_status: {2024: SINGLE}, nm_modified_gross_income: {"year:2024": 5_000}}
+      two: &undated {members: [second], filing_status: {2024: SINGLE}, nm_modified_gross_income: 5_000}
+      three: {members: [third], filing_status: {2024: SINGLE}}
+    households: &three_homes
+      a: {members: [first], state_code: {2024: NM}}
+      b: {members: [second], state_code: {2024: NM}}
+      c: {members: [third], state_code: {2024: NM}}
+  output:
+    # $200 - $40 at $5,000. $200 - $20 at $0. $26,000 exceeds $16,000.
+    nm_property_tax_rebate: {2024: [160.0000, 180.0000, 0.0000]}
+
+- name: The return with wages comes first
+  period: 2025
+  input:
+    people:
+      first: *wages
+      second: {age: {2024: 68}, real_estate_taxes: {2024: 200}, takes_up_ssi_if_eligible: {2024: false}}
+      third: {age: {2024: 68}, real_estate_taxes: {2024: 200}, takes_up_ssi_if_eligible: {2024: false}}
+    tax_units:
+      one: {members: [first], filing_status: {2024: SINGLE}}
+      two: *undated
+      three: {<<: *by_year, members: [third]}
+    households: *three_homes
+  output:
+    # $26,000 exceeds $16,000. $200 - $20 at $0. $200 - $40 at $5,000.
+    nm_property_tax_rebate: {2024: [0.0000, 180.0000, 160.0000]}
+
+- name: The same three returns with 2024 wages at the limit
+  period: 2025
+  input:
+    <<: *spelled
+    people:
+      <<: *three
+      third: {<<: *wages, employment_income: {2024: 16_000}}
+  output:
+    # $270 - $180 at $16,000 for the third return.
+    nm_property_tax_rebate: {2024: [160.0000, 180.0000, 90.0000]}
