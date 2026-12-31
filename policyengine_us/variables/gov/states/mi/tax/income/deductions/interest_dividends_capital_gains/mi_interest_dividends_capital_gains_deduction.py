@@ -66,7 +66,7 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
                 person("capital_losses", period),
                 max_(0, -person("capital_gains", period)),
             )
-            losses = tax_unit.sum(~person("is_tax_unit_dependent", period) * held)
+            losses = tax_unit.sum(on_federal_return(person, period) * held)
             allowed = tax_unit("capital_losses_allowed_against_gains", period)
             limited = tax_unit("limited_capital_loss", period)
             income = income + max_(0, losses - allowed - limited)
