@@ -3319,7 +3319,7 @@
     # .27 x 33,400 = 9,018, and 9,018 / 806 = 11 weeks. 8 paid weeks x 806 = 6,448.
     ut_ui: 6_448
 
-- name: Returning claimant in 2025, earlier amount left out, tested on the new amount
+- name: Returning claimant in 2025, earlier amount left out, tested on 2024's maximum
   period: 2025
   input:
     state_code: [UT, UT]
@@ -3327,10 +3327,10 @@
     ut_ui_base_period_wages: [34_800, 34_800]
     ut_ui_quarters_with_wages: [2, 2]
     unemployment_insurance_received_in_prior_benefit_year: [true, true]
-    unemployment_insurance_insured_wages_since_prior_benefit_year: [4_835.99, 4_836]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [4_475.99, 4_476]
     weeks_unemployed: [10, 10]
   output:
-    # Runs before 2026 pay up to 806 and ask for 6 x 806 = 4,836. The maximums from
-    # 2015 to 2025 change neither.
+    # The most an earlier claim could pay a week is 2024's $746: 6 x 746 = 4,476. The new
+    # claim pays up to $777: 9 x 777 = 6,993.
     ut_ui_meets_requalifying_test: [false, true]
-    ut_ui: [0, 7_254]
+    ut_ui: [0, 6_993]
