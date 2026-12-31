@@ -187,12 +187,8 @@ def _payer_of_child_care_is_open(spm_unit, period, parameters):
             continue
         outside = is_outside_by_ids(person, month)
         pays = stepparent_pays_child_care(person, month, stepparent, outside)
-        # An unconfirmed early bill keeps the full budget all year, even
-        # when CCAP paid. The model cannot deduct those bills yet.
-        if month.start.year == 2026 and month.start.month <= 3:
-            care = cost
-        else:
-            care = deductible_child_care(spm_unit, month)
+        # Nothing comes off if CCAP pays a part, so the payer doesn't matter then.
+        care = deductible_child_care(spm_unit, month)
         unknown = (care > 0) & spm_unit.any(earns & stepparent) & ~spm_unit.any(pays)
         # An entry of the stepparent shows that the parent pays.
         unknown = unknown & ~spm_unit.any(entered_stepparent(person, month))
@@ -266,7 +262,7 @@ class nd_tanf_budgets_stepfamily(Variable):
         "payer is known or makes no difference. With one eligible child naming a "
         "resident and an absent parent and two working spouses, confirm the "
         "parent's payment in nd_tanf_parent_paid_for_care. Each cost from January "
-        "through March 2026 requires confirmation even if CCAP paid. "
+        "through March 2026 requires confirmation unless CCAP paid a part. "
         "From April 2026, for wages alone with "
         "no other deductions, confirmation is unnecessary when the stepparent's "
         "excess covers the cost and income passes the test before care. "
@@ -298,7 +294,7 @@ class nd_tanf_budgets_stepfamily(Variable):
     def formula_2026_01_01(spm_unit, period, parameters):
         # Establish membership without applying April's uncapped deduction.
         can = _can_leave_people_out_all_year(spm_unit, period, parameters)
-        cost = spm_unit("nd_tanf_work_child_care_expenses", period)
+        cost = deductible_child_care(spm_unit, period)
         if not np.any(cost > 0):
             return can
         step = is_stepparent_by_ids(spm_unit.members, period, parameters)

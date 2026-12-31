@@ -960,8 +960,9 @@
     # of her wages comes off, not 50%: $474.50 and $464.50. From October 25%: $391.50.
     nd_tanf:
       # Until March the model takes off no care, and he stays a caretaker:
-      # $962 - ($1,758 - $474.66) * 50% = $320.33. 2: $330.55. 3: $414.50. 4: $597.
-      2026-03: [320, 330, 414, 597]
+      # $962 - ($1,758 - $474.66) * 50% = $320.33. 2: $330.55. 4: $597.
+      # 3: CCAP pays a part, so nothing comes off in March either: $167 as in April.
+      2026-03: [320, 330, 167, 597]
       2026-04: [358, 699, 167, 574]
       2026-08: [358, 699, 167, 464]
       2026-11: [358, 699, 167, 391]
@@ -1587,7 +1588,7 @@
   output:
     nd_tanf: {2026: 3_018}
 
-- name: Early care needs confirmation even when CCAP pays the first three bills
+- name: Early care needs confirmation unless CCAP pays a part of the first three bills
   period: 2026
   input: &early_care
     people:
@@ -1645,12 +1646,15 @@
   output:
     # Full budgets start at $962. With April care alone, subtract $353
     # and the counted share of $320 from $739, then add the bill.
+    # 3: CCAP pays until March, so nothing is open. $739 less $298.25 and the
+    # counted share of $470, plus $120 from April: 3 * $205 + 3 * $325 + 3 * $255
+    # + 3 * $208 = $2,979.
     nd_tanf:
-      2026: [4_731, 4_128, 2_982]
-      2026-01: [364, 226, 316]
-      2026-04: [564, 426, 436]
-      2026-07: [384, 378, 242]
-      2026-10: [265, 346, 0]
+      2026: [4_731, 4_128, 2_979]
+      2026-01: [364, 226, 205]
+      2026-04: [564, 426, 325]
+      2026-07: [384, 378, 255]
+      2026-10: [265, 346, 208]
 
 - name: Early care decisions follow each family in reverse order
   period: 2026
@@ -1662,11 +1666,11 @@
       all_year: *all_year_nd
   output:
     nd_tanf:
-      2026: [2_982, 4_128, 4_731]
-      2026-01: [316, 226, 364]
-      2026-04: [436, 426, 564]
-      2026-07: [242, 378, 384]
-      2026-10: [0, 346, 265]
+      2026: [2_979, 4_128, 4_731]
+      2026-01: [205, 226, 364]
+      2026-04: [325, 426, 564]
+      2026-07: [255, 378, 384]
+      2026-10: [208, 346, 265]
 
 - name: Early care of one cent requires confirmation while zero does not
   period: 2026

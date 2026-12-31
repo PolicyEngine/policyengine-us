@@ -1,6 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_stepparent import (
-    is_stepparent_by_ids,
+    second_parent_is_open,
+    spouse_index,
+)
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_meets_deprivation_requirement import (
+    _is_able,
 )
 
 
@@ -48,10 +53,20 @@ class nd_tanf_countable_earned_income_person(Variable):
 
         earned_after_expense = max_(gross_earned - standard_expense, 0)
         used = person("nd_tanf_disregard_months_used", period)
-        # The percentage is not a stepparent disregard. Preserve the calendar
-        # fallback if the unresolved budget still includes that person.
-        if np.any(used >= 0):
-            used = where(is_stepparent_by_ids(person, period, parameters), -1, used)
+        # The percentage is not a stepparent disregard. A stepparent who stays in
+        # an unresolved budget keeps the calendar month. The spouse of a child's
+        # parent is one if the ids say so or both are able: a child of two able
+        # parents has no grant. The ages of _is_able have no value before 2015.
+        if np.any(used >= 0) and period.start.year >= FIRST_MODELED_YEAR:
+            parent = person("nd_tanf_is_known_parent", period)
+            spouse = spouse_index(person, period)
+            child = person("is_person_demographic_tanf_eligible", period) & ~person(
+                "nd_tanf_is_caretaker", period
+            )
+            is_open = person.spm_unit.any(second_parent_is_open(person, period, child))
+            able = _is_able(person, period, parameters)
+            step = ~parent & (spouse >= 0) & parent[spouse]
+            used = where(step & (~is_open | (able & able[spouse])), -1, used)
         month = where(used >= 0, used + 1, period.start.month)
         tlp_rate = p.time_limited_percentage.rate.calc(month)
         tlp_deduction = earned_after_expense * tlp_rate
