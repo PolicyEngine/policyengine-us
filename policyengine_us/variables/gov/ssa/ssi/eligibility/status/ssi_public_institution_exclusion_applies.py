@@ -18,8 +18,14 @@ class ssi_public_institution_exclusion_applies(Variable):
         between_months = person("is_incarcerated", period.offset(-1, "month")) & person(
             "is_incarcerated", period.offset(1, "month")
         )
+        # Full months entered for the year say which of its months are full.
+        entered_full_months = person(
+            "ssi_in_public_institution_full_month", period.this_year, options=[ADD]
+        )
         full_month = person("ssi_in_public_institution_full_month", period) | (
-            person("is_incarcerated", period) & (full_year | between_months)
+            person("is_incarcerated", period)
+            & (entered_full_months == 0)
+            & (full_year | between_months)
         )
         # 416.211(a)(1) applies subject to the medical facility exception in
         # (b) and to 416.212, which continues SSI for a temporary stay.

@@ -171,3 +171,104 @@
   output:
     ssi: 30
     ssi_public_institution_exclusion_applies: false
+
+# 20 CFR 416.211(a)(1) bars a month only if the stay covers all of it. In
+# custody from January 10 to December 20, February to November are full.
+- name: Entered full months settle a year with custody in all twelve months.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: true
+    ssi_in_public_institution_full_month: &ten_months
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 0
+      2026-11: 0
+      2026-12: 994
+      2026: 1_988 # 2 x $994
+
+- name: One entered full month is the only full month of the year.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: true
+    ssi_in_public_institution_full_month: {2026-02: true}
+  output:
+    ssi: 10_934 # 11 x $994
+
+- name: False for every full month leaves the inference from custody.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: true
+    ssi_in_public_institution_full_month: false
+  output:
+    ssi: 0
+
+- name: The spouse at home is single only in the ten entered full months.
+  period: 2026
+  input:
+    people:
+      jailed:
+        age: 72
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: *ten_months
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: AZ}
+  output:
+    # January and December pay $1,491 / 2 = $745.50 each.
+    ssi: [1_491, 11_431] # 2 x $745.50, plus 10 x $994 at home
+
+- name: Entered full months do not reach the next household, first order.
+  period: 2026
+  input:
+    people:
+      ten_full: &ten_full
+        age: 72
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: *ten_months
+      all_year: &all_year {age: 72, is_incarcerated: true}
+    marital_units: &units
+      a: {members: [ten_full]}
+      b: {members: [all_year]}
+    families: *units
+    tax_units: *units
+    spm_units: *units
+    households:
+      a: {members: [ten_full], state_code: AZ}
+      b: {members: [all_year], state_code: AZ}
+  output:
+    ssi: [1_988, 0] # 2 x $994, and custody all year
+
+- name: Entered full months do not reach the next household, second order.
+  period: 2026
+  input:
+    people:
+      all_year: *all_year
+      ten_full: *ten_full
+    marital_units: &reversed
+      b: {members: [all_year]}
+      a: {members: [ten_full]}
+    families: *reversed
+    tax_units: *reversed
+    spm_units: *reversed
+    households:
+      b: {members: [all_year], state_code: AZ}
+      a: {members: [ten_full], state_code: AZ}
+  output:
+    ssi: [0, 1_988]

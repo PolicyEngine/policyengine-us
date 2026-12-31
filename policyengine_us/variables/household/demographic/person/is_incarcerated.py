@@ -10,7 +10,8 @@ class is_incarcerated(Variable):
     Enter each month in custody, or the whole year. A month without an entry counts as no.
     SSI treats a reported month as full when all twelve months of the
     calendar year are reported or both adjacent months are also reported.
-    Use ssi_in_public_institution_full_month for other known full months.
+    If ssi_in_public_institution_full_month is true for a month of the year,
+    only the months reported there are full.
     """
     definition_period = MONTH
     # Count reported months without carrying a true input into later months.
