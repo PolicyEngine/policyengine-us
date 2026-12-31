@@ -159,3 +159,115 @@
     state_code: UT
   output:
     id_long_term_care_premiums_subtraction: 0.0000
+
+- name: Business owner deducts the spouse's premium on the joint return
+  # Line 14 = 4,810 entered. No medical premiums. Line 15 = 5,200 - 4,810.
+  period: 2025
+  input:
+    people:
+      owner: &owner {age: 50, self_employment_income: 100_000, is_self_employed: true}
+      spouse: &insured {age: 62, long_term_health_insurance_premiums: 5_200}
+    tax_units:
+      unit: {members: [owner, spouse], self_employed_health_insurance_ald: 4_810}
+    households: &joint_home
+      home: {members: [owner, spouse], state_code: ID}
+  output:
+    id_long_term_care_premiums_subtraction: 390.0000
+
+- name: Joint deduction takes the spouse's whole premium
+  # Line 15 = 4,000 - 4,000.
+  period: 2025
+  input:
+    people:
+      owner: *owner
+      spouse: {<<: *insured, long_term_health_insurance_premiums: 4_000}
+    tax_units:
+      unit: {members: [owner, spouse], self_employed_health_insurance_ald: 4_000}
+    households: *joint_home
+  output:
+    id_long_term_care_premiums_subtraction: 0.0000
+
+- name: Spouse's premium at the federal age limit
+  # Line 15 = 4,810 - 4,810.
+  period: 2025
+  input:
+    people:
+      owner: *owner
+      spouse: {<<: *insured, long_term_health_insurance_premiums: 4_810}
+    tax_units: &at_limit
+      unit: {members: [owner, spouse], self_employed_health_insurance_ald: 4_810}
+    households: *joint_home
+  output:
+    id_long_term_care_premiums_subtraction: 0.0000
+
+- name: Spouse's premium one dollar over the federal age limit
+  # Line 15 = 4,811 - 4,810.
+  period: 2025
+  input:
+    people:
+      owner: *owner
+      spouse: {<<: *insured, long_term_health_insurance_premiums: 4_811}
+    tax_units: *at_limit
+    households: *joint_home
+  output:
+    id_long_term_care_premiums_subtraction: 1.0000
+
+- name: Joint deduction takes medical premiums before the spouse's premium
+  # Line 14 = 7,810 - 3,000 of medical premiums. Line 15 = 5,200 - 4,810.
+  period: 2025
+  input:
+    people:
+      owner: {<<: *owner, health_insurance_premiums: 3_000}
+      spouse: *insured
+    tax_units:
+      unit: {members: [owner, spouse], self_employed_health_insurance_ald: 7_810}
+    households: *joint_home
+  output:
+    id_long_term_care_premiums_subtraction: 390.0000
+
+- name: Owner's care premium leaves the spouse's medical premium alone
+  # The owner's own deduction took the 4,000, so line 15 = 4,000 - 4,000.
+  # Nothing took the spouse's 3,000, so all of it flows to line 18.
+  period: 2025
+  input:
+    people:
+      owner: {<<: *owner, age: 62, long_term_health_insurance_premiums: 4_000}
+      spouse: {age: 61, health_insurance_premiums: 3_000}
+    tax_units:
+      unit: {members: [owner, spouse]}
+    households: *joint_home
+  output:
+    id_long_term_care_premiums_subtraction: 0.0000
+    id_health_insurance_premiums_subtraction: 3_000.0000
+
+- name: Self-employed dependent parent paid their own premium
+  # The parent deducts part of the 8,200 on their own return, so the parent
+  # paid it. Line 15 = the filer's 1,000.
+  period: 2025
+  input:
+    people:
+      filer: &payer {age: 50, employment_income: 90_000, long_term_health_insurance_premiums: 1_000}
+      parent: &parent
+        age: 76
+        is_tax_unit_dependent: true
+        is_self_employed: true
+        self_employment_income: 4_000
+        long_term_health_insurance_premiums: 8_200
+    tax_units: &with_parent
+      unit: {members: [filer, parent]}
+    households: &parent_home
+      home: {members: [filer, parent], state_code: ID}
+  output:
+    id_long_term_care_premiums_subtraction: 1_000.0000
+
+- name: Dependent parent without a profit deducts nothing
+  # No return deducted the parent's premium. Line 15 = 1,000 + 8,200.
+  period: 2025
+  input:
+    people:
+      filer: *payer
+      parent: {<<: *parent, self_employment_income: 0}
+    tax_units: *with_parent
+    households: *parent_home
+  output:
+    id_long_term_care_premiums_subtraction: 9_200.0000

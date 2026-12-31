@@ -15,30 +15,39 @@ class id_long_term_care_premiums_subtraction(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        # Line 11 includes the full premium, even above the federal age limit.
-        paid = add(tax_unit, period, ["long_term_health_insurance_premiums"])
-
-        # Line 14. Allocate the filers' deduction to medical premiums first,
-        # as in id_qualified_health_insurance_premiums. Dependents take
-        # their own deductions on separate returns.
         person = tax_unit.members
-        dependent = person("is_tax_unit_dependent", period)
-        filer = not_(dependent)
+        filer = not_(person("is_tax_unit_dependent", period))
         own_deduction = max_(
             0, person("self_employed_health_insurance_ald_person", period)
         )
         own_care = person(
             "self_employed_health_insurance_ald_long_term_care_part", period
         )
+        # Section 63-3022Q covers premiums the taxpayer paid. A dependent who
+        # deducts the premium as self-employed is its payer.
+        counted = filer | (own_care <= 0)
+        # Line 11 includes the full premium, even above the federal age limit.
+        premiums = person("long_term_health_insurance_premiums", period)
+        paid = tax_unit.sum(premiums * counted)
+
+        # Line 14. Allocate the filers' deduction to medical premiums first,
+        # as in id_qualified_health_insurance_premiums.
         medical_parts = tax_unit.sum((own_deduction - own_care) * filer)
         deduction = max_(0, tax_unit("self_employed_health_insurance_ald", period))
         filer_care = min_(
             tax_unit.sum(own_care * filer), max_(0, deduction - medical_parts)
         )
-        deducted_elsewhere = filer_care + tax_unit.sum(own_care * dependent)
+        # An entered deduction can also take the spouse's premiums. What
+        # both filers' medical premiums leave of it is long-term care.
+        pooled_care = tax_unit(
+            "itemized_medical_expenses_excluded_long_term_care_premiums", period
+        )
+        deducted_elsewhere = max_(filer_care, pooled_care)
 
         # Line 2 excludes premiums already deducted on line 14.
-        eligible = add(tax_unit, period, ["eligible_long_term_care_premiums"])
+        eligible = tax_unit.sum(
+            person("eligible_long_term_care_premiums", period) * counted
+        )
         schedule_a_care = max_(0, eligible - deducted_elsewhere)
         # Line 12 is line 6 less line 8, the amount used for health insurance.
         medical = tax_unit("id_health_insurance_premiums_medical_deduction", period)
