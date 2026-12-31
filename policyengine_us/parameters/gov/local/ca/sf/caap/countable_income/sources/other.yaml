@@ -15,6 +15,7 @@ values:
     - non_sch_d_capital_gains
     - survivor_benefits
     - strike_benefits
+    - financial_assistance
     - gambling_winnings
     - miscellaneous_income
 metadata:
@@ -24,3 +25,5 @@ metadata:
   reference:
     - title: CAAP Eligibility Manual, Administrative Code section 20.7-21(i)
       href: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=56
+    - title: CAAP Eligibility Manual, section 92-40 (contributions and cash given to the client)
+      href: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=220

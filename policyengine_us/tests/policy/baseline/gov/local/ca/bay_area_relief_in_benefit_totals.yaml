@@ -78,16 +78,16 @@
     people: {a: &gain {<<: *adult, long_term_capital_gains: 30000}, b: *gain, c: *gain}
   output: *zero
 
-- name: Financial assistance reduces San Mateo and Santa Clara by $100 monthly.
+- name: Financial assistance reduces all three grants by $100 monthly.
   period: 2025
   input:
     <<: *singles
     people: {a: &gift {<<: *adult, financial_assistance: 1200}, b: *gift, c: *gift}
   output:
-    ca_sf_caap: [6936, 0, 0]
+    ca_sf_caap: [5736, 0, 0]
     ca_smc_general_assistance: [0, 7584, 0]
     ca_scc_general_assistance: [0, 0, 2916]
-    household_local_benefits: [6936, 7584, 2916]
+    household_local_benefits: [5736, 7584, 2916]
 
 - name: Rental loss cannot offset $1000 monthly unemployment.
   period: 2025

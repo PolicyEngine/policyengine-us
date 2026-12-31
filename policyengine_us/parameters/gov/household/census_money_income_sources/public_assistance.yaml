@@ -32,7 +32,8 @@ values:
     - dc_power
     - ca_sf_caap
     - ca_scc_general_assistance
-    - ca_smc_general_assistance
+    # Leaves out grants that San Mateo County pays to care facilities.
+    - ca_smc_general_assistance_countable_for_snap
 metadata:
   unit: list
   period: year

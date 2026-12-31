@@ -153,6 +153,9 @@ PROPERTY_TAX_RELIEF = (
     "out; this list treats renters' relief the same way"
 )
 CENSUS_EXCLUDED = {
+    "ca_smc_general_assistance": "counts through "
+    "ca_smc_general_assistance_countable_for_snap, without the grants that San "
+    "Mateo County pays to care facilities",
     # Market income.
     "capital_gains": "capital gains",
     "non_sch_d_capital_gains": "capital gains",
@@ -243,6 +246,8 @@ CENSUS_EXCLUDED = {
 # programs, and federal taxes net of refundable credits.
 OUTSIDE_CBO = "not in market income or a program CBO lists"
 CBO_EXCLUDED = {
+    "ca_smc_general_assistance_countable_for_snap": "a part of "
+    "ca_smc_general_assistance, which CBO's means-tested transfers count in full",
     "veterans_benefits": "CBO's categories have not named veterans' benefits "
     "since its report on 2014, published in March 2018; its working paper "
     "2017-09 counted them as means-tested transfers",
