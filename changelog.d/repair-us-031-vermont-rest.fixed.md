@@ -1,1 +1,1 @@
-Fix Vermont's earned income tax credit from 2025 so filers whose only child dependents are qualifying relatives receive the full federal credit.
+From 2025, Vermont's earned income tax credit pays the full federal credit to filers whose child dependents are all too old to be qualifying children, if the children are entered as persons or all dependents are counted.
