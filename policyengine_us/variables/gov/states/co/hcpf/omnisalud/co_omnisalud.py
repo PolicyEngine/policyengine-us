@@ -1,8 +1,17 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import benchmark_premium
-from policyengine_us.variables.gov.states.co.hcpf.omnisalud.eligibility.co_omnisalud_immigration_status_eligible import (
-    lawful_status_without_credit,
-)
+
+
+def age_factors(tax_unit, period, parameters, group):
+    """Sum the premium age factors of a group on the return. Like
+    benchmark_premium, it counts at most three children."""
+    person = tax_unit.members
+    p = parameters(period).gov.aca
+    age = person("age", period.this_year)
+    child = group & (age <= p.slcsp.max_child_age)
+    rank = person.get_rank(tax_unit, -age, condition=child)
+    charged = group & (~child | (rank < p.max_child_count))
+    return tax_unit.sum(charged * person("slcsp_age_curve_multiplier", period))
 
 
 class co_omnisalud(Variable):
@@ -22,8 +31,10 @@ class co_omnisalud(Variable):
     to people with a place in the program. A place is assumed for undocumented
     adults, visa holders and work-authorized asylum applicants, and must be
     entered for the other lawful statuses that lose the federal premium credit.
-    The model uses the second-lowest-cost silver plan as a premium proxy.
-    Starting in 2027 each enrollee pays a monthly contribution.
+    The model uses the second-lowest-cost silver plan as a premium proxy. An
+    entered premium is the price for the Marketplace enrollees on the return.
+    If another member is one, the eligible members' price follows from it by
+    age. Starting in 2027 each enrollee pays a monthly contribution.
     """
 
     def formula(tax_unit, period, parameters):
@@ -34,10 +45,6 @@ class co_omnisalud(Variable):
         enrollees = tax_unit.sum(eligible)
         marketplace = tax_unit.members("is_aca_marketplace_enrollee", period)
         other_coverage = tax_unit.any(marketplace & ~eligible)
-        previously_eligible = tax_unit.any(
-            eligible
-            & ~lawful_status_without_credit(tax_unit.members, period, parameters)
-        )
         subsidy = np.zeros(tax_unit.count)
         for month in period.get_subperiods(MONTH):
             p = parameters(month).gov.states.co.hcpf.omnisalud
@@ -46,17 +53,18 @@ class co_omnisalud(Variable):
             premium = np.zeros(tax_unit.count)
             if has_input_for_period(tax_unit.simulation, "slcsp", month):
                 premium = tax_unit("slcsp", month)
-            use_quote = (premium <= 0) | other_coverage
-            if use_quote.any():
+            if other_coverage.any():
+                # The entered price is for the Marketplace enrollees. For one
+                # plan and area, prices differ by age (45 CFR 147.102(a)).
+                own = age_factors(tax_unit, month, parameters, eligible)
+                policy = age_factors(tax_unit, month, parameters, marketplace)
+                own_price = premium * own / where(policy > 0, policy, 1)
+                premium = where(other_coverage, own_price, premium)
+            missing = premium <= 0
+            if missing.any():
                 quote = benchmark_premium(
                     tax_unit, month, parameters, eligible, eligible
                 )
-                # Without a separate price, preserve the pre-expansion
-                # benefit for mixed returns, including its full premium.
-                fallback = other_coverage & (quote <= 0)
-                if fallback.any():
-                    prior = tax_unit("slcsp", month) * previously_eligible
-                    subsidy += where(fallback, prior, 0)
-                premium = where(use_quote, quote, premium)
+                premium = where(missing, quote, premium)
             subsidy += max_(premium - enrollees * p.monthly_contribution, 0)
         return subsidy
