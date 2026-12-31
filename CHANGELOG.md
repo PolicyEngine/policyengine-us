@@ -1,3 +1,83 @@
+## [2.301.17] - 2026-12-31
+
+### Fixed
+
+- California LifeLine now counts eligible months above the unchanged federal 135% poverty limit. Starting in January 2025, the annual limits for one, two, three and four people are $23,400, $31,700, $40,000 and $48,400, plus $8,400 for each additional person. In June 2025 they rise to $24,200, $32,600, $41,100 and $49,600, plus $8,500. In June 2026 they rise to $24,600, $33,300, $42,100 and $50,800, plus $8,700.
+
+  California counts wages before payroll deductions such as 401(k) contributions, untaxed Social Security, alimony and disability benefits, tax-exempt pensions and interest, child support, workers' compensation, state disability insurance, paid leave, railroad, veterans and survivor benefits, general, financial and guaranteed-income assistance, school grants, strike pay meant as a gift, and excluded Medicaid waiver payments. With a $600 annual phone bill in 2025, two people receive $228 at $29,100 or $133 at $32,000. One person receives $133 at $24,000. When only the state income rule applies, the award covers a phone and not internet service. It is at most the eligible months' share of the year's phone bill, even if the bills came in other months.
+- Apply Alaska's Adult Public Assistance income limits and minimum payment in 2017.
+- Restore DC's 2017 foster care supplement rates.
+- Limit Georgia's SSI supplement to qualifying institutional payments.
+- Apply Hawaii's October 2024 supplement increases and private insurance rules.
+- Date Idaho's AABD payment caps to the rule in force in 2017.
+- Restore Illinois AABD grant adjustments for January and March 2017.
+- Apply Kansas's age and institutional SSI requirements in the payment month.
+- Backdate Maryland's Public Assistance to Adults provider rates.
+- Restore Missouri's 2017–2021 blind assistance income standards.
+- Apply Rhode Island's July 2023 institutional supplement increase.
+- Correct Vermont's historical federally administered AABD supplements.
+- Restore Wisconsin's historical SSI and Caretaker Supplement rates.
+
+
+## [2.301.16] - 2026-12-31
+
+### Fixed
+
+- Hold the FLSA overtime salary thresholds at the levels in 29 CFR part 541 ($684 per week and $107,432 per year) instead of growing them with the wage index after 2024.
+- Correct Hawaii temporary disability insurance contributions from 2000 under HRS 392-4, 392-5(6) and 392-43 and Act 30 of 1999. Mark the current year NOT_COVERED for wholly excluded work such as civilian federal service ($182.71 to $0 on $50,000 in 2003). Mark the prior year separately to override residence. With uncovered prior work and weeks reported for this year, assume even net pay and charge only payrolls after 14 qualifying weeks and $400 ($70.27 to $21.08 on $16,000 over 20 weeks in 2003).
+
+  Missing history does not imply a first job. A home without a state no longer counts as living in California because of a state axis on another household. Neither does a home whose state starts after January, beside one whose state covers the year ($0 to $3 on one $600 week after sufficient prior work).
+- Correct Iowa's historical dependent person and residential care payments.
+- Date Montana's certified care supplement rates to 2017.
+- Backdate New York's SSI supplements and downstate care premiums to 2017.
+- Restore Oklahoma's $41 supplement cap through March 2025.
+
+
+## [2.301.15] - 2026-12-31
+
+### Fixed
+
+- Count both spouses' resources against Colorado Old Age Pension's limit for married clients, which resources must stay below, and leave out the resources and income of a legally separated spouse. Count a vehicle in full for Orange County General Relief when its net value is above $4,650, and leave out one vehicle worth no more than that. Several vehicles entered only as a total count as one. Round sums of stored amounts to whole cents before comparing them with resource limits in SSI, SNAP, medically needy Medicaid, Medicare Savings Programs and many state and county programs.
+- From 2015, count dependents linked from other tax units, and their income if they must file, in the claiming family's premium tax credit, unless one of them shows a sign of a spouse or that family lists a dependent whom another tax unit claims.
+
+
+## [2.301.14] - 2026-12-31
+
+### Fixed
+
+- From January 2023, South Carolina residents in care keep the lower personal needs allowance when both spouses report matching positive federal shares that equal half of one spouse’s income after SSI exclusions and the model finds no income of the other spouse’s own, which includes interest, dividends and active farm or partnership earnings. In 2026, this reduces the nonrecipient’s allowance by up to $240 a year. The payment stays the same. A resident with $10 a month before exclusions and a spouse who alone reports $200 in countable income both keep the higher allowance. A couple total cannot resolve omitted sources or conflicting annual and monthly reports.
+
+
+## [2.301.13] - 2026-12-31
+
+### Fixed
+
+- Restart Delaware TANF's first four earnings disregard months after a month with earnings of $90 or less (an entered zero too, but not a month in which the disregards are denied), let 18-year-old students be marked as part time or graduating on or after the nineteenth birthday, leave SSI recipients and children of 18 or older who don't meet the student rule out of the family size, income and care costs (one who could be a small child's parent stays in), and keep Head Start eligibility for families whose grant is below $10. A family mostly keeps its earlier result while no entry shows who belongs to the assistance unit and the change could move the result away from the manual, for example a second adult who could be the child's other parent. Some can still move, for example a working person of 18 who is a small child's parent, a partner beside a parent on SSI whose child has no second parent id, and a family in which only a child on SSI has income, because that income no longer counts. A parent id or own_children_in_household settles that for a parent and a grown child, and de_tanf_is_assistance_unit_member for a partner or an aunt. Child support that a parent on SSI receives for a child in the unit still counts.
+  When both parents are identified, leave an unrelated unmarried adult out beside a parent on SSI, unless that adult is a grown child's parent. Keep the previous Delaware TANF calculation for a person of 18 or older who is at least 15 years older than a child in the home and could be its parent, an unidentified second adult beside a working grown child, or a payment below the charges entered for children inside and outside the unit, unless the members are entered. Preserve countable income before the first modeled grant. Count a person's own wages and other income when another household in the run enters its total earned or unearned income.
+
+
+## [2.301.12] - 2026-12-31
+
+### Fixed
+
+- Montana TANF now counts an 18-year-old dependent in full-time equivalent training even while attending high school part time. With secondary enrollment set to true and K–12 set to false, the model takes an explicit full-time student entry as training, but not an inferred value. If K–12 is blank, the full-time entry shows no training in months of part-time high school. Beside part-time high school, a full-time college student counts only in months confirmed as training. Use `mt_tanf_full_time_equivalent_training` to confirm individual months. A month entered as false with the household is not training. In 2026 a parent and qualifying student with $75 in monthly countable income receive $6,000 for the year. Training alone still leaves wages countable because the earnings exclusion requires school attendance. That exclusion now applies from July 2009, no longer only from 2023.
+- Fixed federal child and dependent care credit earnings when an entered zero hides a business loss if the wages are entered. With $5,000 of pay including $3,000 of taxable care benefits, 2021 losses of $5,500 or $4,000 reduce the refundable credit from $1,500 to $0 or $500, corrections of $1,500 and $1,000. A personal care earnings entry of $20,000 alone now raises the 2025 potential credit by $1,050 on $3,000 of care, with $0 payable without tax liability. Reporting $20,000 of wages through `employment_income` gives $960 potential because wages also count toward AGI. In 2021, entering only those care earnings gives $4,000 on $8,000 of care even if omitted interest would put the parent over the income limit. Entering $20,000 of wages and $425,000 of `taxable_interest_income` gives $0. Restoring the other adult’s omitted earnings can restore a $1,000 exclusion and lower a couple’s credit by $200 to $500 a year, with possible changes to taxes, the premium tax credit, the earned income credit, Medicaid, CHIP, WIC and state care credits. Before 2013 the exclusion keeps its prior result unless that adult’s own adjusted earnings are entered too. Head or spouse earnings entered for January no longer count as $0 for other families, and combined earnings entered for January now count when other families leave them out.
+
+
+## [2.301.11] - 2026-12-31
+
+### Fixed
+
+- Kansas unemployment insurance now applies the temporary 26-week limit to covered claims from January 1, 2020 through September 4, 2021. A June 2020 claim can receive $9,600 instead of $6,528 in 2020, or $4,488 instead of $408 in 2021 after 15 reduced payments and $4,080 instead of $0 after 16. The ordinary 16 weeks still apply to earlier starts, September 5 starts and 2022 payments. New claims filed from April 5 through December 26, 2020 no longer lose a waiting week: 20 weeks out of work from June 7, 2020 pay $8,160 instead of $6,528.
+
+  Report prior dollars and paid weeks separately. In 2026, $1,632 over eight weeks leaves $3,264 for nine weeks requested, while four full weeks or an unspecified count can still give $3,672. With a $4,080 ceiling, reporting those dollars and weeks or entering prior earnings gives $2,448 instead of the $816 estimate. Reporting stopped earnings gives $2,448 like entering zero, while $307 continuing gives $1,218 and no answer keeps the $1,128 estimate. For a claim from before April 1, 2021 the reported weeks can include the waiting week that Kansas paid later: 25 paid weeks from March 15, 2020 leave $340 in 2021 instead of $1,020. Another family's prior payment no longer makes an exhausted claim pay $10,192 again in 2027. Entering zero in last year's `ks_ui` or this year's `ks_ui_benefits_already_paid_reported` means nothing was paid and still allows $10,192 after the waiting week.
+
+  Claims that began before 2015 use the first available unemployment rate for payments in 2015. From 2026 on, changes in unemployment payments can also change SNAP, SSI, TANF, the premium tax credit, the earned income tax credit and income taxes.
+- Montana's elderly homeowner or renter credit now includes a dependent's taxable care benefits and the IRA deduction they support. In 2025, desired contributions that split $4,600 of compensation equally between traditional and Roth IRAs raise household income from $34,600 to $35,300 and reduce the credit by $690, from $1,150 to $460. With a $36,000 pension and $5,500 of compensation less a $3,500 or $3,500.01 deduction for a desired contribution, the credit falls by $115, from $460 to $345. When a possible exclusion remains unresolved, the benefits stay out of income until parent IDs, Form 2441 line 26 or the taxable amount settle it. The benefits also stay out for everybody in a calculation where someone enters one of 15 calculated amounts, such as `dependent_gross_income` or `traditional_ira_contributions`, and in a home where somebody has an entry behind another above-the-line deduction, such as self-employment income or an owner's or partner's IRA contribution. See MCA 15-30-2337 and 15-30-2340, the 2023 Form 2 instructions on page 51 and 2025 Schedule 2EC.
+- Fixed a rounding error that could deny Rhode Island unemployment insurance when base-period wages were exactly 1.5 times the highest quarter's wages.
+- Utah unemployment insurance now accepts equal quarterly wages when carrying them into a later year makes the rounded total appear too high.
+
+
 ## [2.301.10] - 2026-12-31
 
 ### Fixed
