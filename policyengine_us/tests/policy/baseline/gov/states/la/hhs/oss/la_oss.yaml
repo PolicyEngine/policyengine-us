@@ -380,3 +380,29 @@
     # J-300 counts the full $55 a month, which exceeds $45.
     ssi: 0
     la_oss: 0
+
+- name: Case 23, SSI inside the month's unearned entry counts once.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        medicaid_ltss_reported_gross_unearned_income: 30
+        medicaid_ltss_ssi_income: 30
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        medicaid_ltss_reported_gross_unearned_income: 40
+        medicaid_ltss_ssi_income: 30
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: LA}
+      household2: {members: [person2], state_code: LA}
+  output:
+    # The first person has only SSI, so $45 - $30 = $15. The second also has a
+    # $10 pension, so $45 - $30 - $10 = $5.
+    ssi: [30, 30]
+    la_oss: [15, 5]

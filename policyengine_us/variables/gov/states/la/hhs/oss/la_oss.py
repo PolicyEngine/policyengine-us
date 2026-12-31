@@ -21,6 +21,8 @@ class la_oss(Variable):
         "Gross income spreads evenly over the year unless the month's amount is "
         "entered in medicaid_ltss_reported_gross_earned_income or "
         "medicaid_ltss_reported_gross_unearned_income; enter zero when it stops. "
+        "Give any SSI inside the unearned entry in medicaid_ltss_ssi_income, so "
+        "that it counts once. "
         "Without gross income, SSI countable income stands in for it. SSI's "
         "exclusions make that figure lower than gross income, so the payment "
         "can be too high."
@@ -30,12 +32,21 @@ class la_oss(Variable):
         p = parameters(period).gov.states.la.hhs.oss
         # H-831.6 and J-300 subtract gross income, including SSI. I-1530 counts
         # pensions and seasonal pay in the month received.
-        gross = person("medicaid_ltss_gross_earned_income", period) + person(
-            "medicaid_ltss_gross_unearned_income", period
-        )
-        month_entered = (
+        earned_entered = (
             person("medicaid_ltss_reported_gross_earned_income", period) >= 0
-        ) | (person("medicaid_ltss_reported_gross_unearned_income", period) >= 0)
+        )
+        unearned_entered = (
+            person("medicaid_ltss_reported_gross_unearned_income", period) >= 0
+        )
+        # The month's unearned entry can include SSI, which is subtracted below.
+        entry_ssi = where(
+            unearned_entered, max_(person("medicaid_ltss_ssi_income", period), 0), 0
+        )
+        unearned = max_(
+            person("medicaid_ltss_gross_unearned_income", period) - entry_ssi, 0
+        )
+        gross = person("medicaid_ltss_gross_earned_income", period) + unearned
+        month_entered = earned_entered | unearned_entered
         gross_known = month_entered | (gross > 0)
         # Some records hold only SSI countable income. Use it as an estimate,
         # and don't raise what it leaves to the minimum payment.
