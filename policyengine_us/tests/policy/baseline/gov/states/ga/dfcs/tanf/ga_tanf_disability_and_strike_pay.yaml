@@ -1,0 +1,277 @@
+# Georgia DFCS TANF Chart 1530.1, MT 79, February 2025
+# https://pamms.dhs.ga.gov/dfcs/tanf/1530/
+- name: Disability pay exceeds the gross ceiling
+  period: 2026
+  input: &home
+    people: &three
+      p: &high {age: 35, disability_benefits: 24_000}
+      a: &eight {age: 8}
+      b: &six {age: 6}
+    tax_units: {t: {members: &family [p, a, b]}}
+    spm_units: {s: {members: *family, spm_unit_cash_assets: 500}}
+    households: {h: {members: *family, state_code: GA}}
+  # 24,000 / 12 = 2,000 > 784.
+  output: {ga_tanf: 0.0000}
+
+- name: Disability pay leaves exactly the family maximum
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *three, p: {age: 35, disability_benefits: 1_728}}
+  # 12 × (424 - 1,728 / 12) = 12 × 280.
+  output: {ga_tanf: 3360.0000}
+
+- name: One more dollar a month reduces the grant
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *three, p: {age: 35, disability_benefits: 1_740}}
+  # 12 × (424 - 145) = 3,348.
+  output: {ga_tanf: 3348.0000}
+
+- name: Disability pay reduces the monthly grant to 124
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *three, p: &partial {age: 35, disability_benefits: 3_600}}
+  # 12 × (424 - 300) = 1,488.
+  output: {ga_tanf: 1488.0000}
+
+- name: Disability pay one dollar below need
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *three, p: {age: 35, disability_benefits: 5_076}}
+  # 12 × (424 - 423) = 12.
+  output: {ga_tanf: 12.0000}
+
+- name: Disability pay equals need
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *three, p: {age: 35, disability_benefits: 5_088}}
+  # 5,088 / 12 = 424, so no unmet need.
+  output: {ga_tanf: 0.0000}
+
+- name: Strike benefits exceed the gross ceiling
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *three, p: {age: 35, strike_benefits: 24_000}}
+  # 24,000 / 12 = 2,000 > 784.
+  output: {ga_tanf: 0.0000}
+
+- name: Strike benefits reduce the grant without an earnings disregard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *three, p: {age: 35, strike_benefits: 3_600}}
+  # 12 × (424 - 300) = 1,488.
+  output: {ga_tanf: 1488.0000}
+
+- name: Pension above the ceiling remains included
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *three, p: {age: 35, pension_income: 24_000}}
+  # 24,000 / 12 = 2,000 > 784.
+  output: {ga_tanf: 0.0000}
+
+- name: Smaller pension remains included
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *three, p: {age: 35, pension_income: 3_600}}
+  # 12 × (424 - 300) = 1,488.
+  output: {ga_tanf: 1488.0000}
+
+- name: Only wages receive the earned income disregard
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *three
+      p: {age: 35, employment_income_before_lsr: 4_800, disability_benefits: 1_200}
+  # 12 × (424 - (400 - 250) - 100) = 2,088.
+  output: {ga_tanf: 2088.0000}
+
+- name: Disability and strike benefits count together
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *three
+      p: {age: 35, strike_benefits: 1_800, disability_benefits: 1_800}
+  # 12 × (424 - 150 - 150) = 1,488.
+  output: {ga_tanf: 1488.0000}
+
+- name: The spouse counts even when the second parent lives elsewhere
+  period: 2026
+  input: &couple
+    people: &four
+      p: {age: 35, person_id: 1}
+      q: {age: 36, person_id: 2, disability_benefits: 24_000}
+      a: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      b: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 99}
+    marital_units: {m: {members: [p, q]}, ma: {members: [a]}, mb: {members: [b]}}
+    tax_units: {t: {members: &all [p, q, a, b]}}
+    spm_units: {s: {members: *all, spm_unit_cash_assets: 500}}
+    households: {h: {members: *all, state_code: GA}}
+  # 24,000 / 12 = 2,000 exceeds need. Disability pays $0, like a pension ($0).
+  output: {ga_tanf: 0.0000}
+
+- name: Spouse pension comparison
+  period: 2026
+  input:
+    <<: *couple
+    people: {<<: *four, q: {age: 36, person_id: 2, pension_income: 24_000}}
+  # 24,000 / 12 = 2,000 exceeds four-person need.
+  output: {ga_tanf: 0.0000}
+
+- name: Grandfather files separately without parent IDs
+  period: 2026
+  input: &extended
+    people:
+      p: &adult {age: 35}
+      a: *eight
+      b: *six
+      g: &grand {age: 62, disability_benefits: 24_000}
+    tax_units: {t: {members: *family}, tg: {members: [g]}}
+    spm_units: {s: {members: &ext [p, a, b, g], spm_unit_cash_assets: 500}}
+    households: {h: {members: *ext, state_code: GA}}
+  # No child on his return. Keep the four-person maximum of 12 × 330.
+  output: {ga_tanf: 3960.0000}
+
+- name: Children name only their parent
+  period: 2026
+  input:
+    <<: *extended
+    people: &linked
+      p: {age: 35, person_id: 1}
+      a: {age: 8, person_id: 2, parent_1_id: 1}
+      b: {age: 6, person_id: 3, parent_1_id: 1}
+      g: {<<: *grand, person_id: 4}
+  # Neither child names the grandfather. Keep 12 × 330.
+  output: {ga_tanf: 3960.0000}
+
+- name: The grandfather's one child is the adult parent
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      <<: *linked
+      p: {age: 35, person_id: 1, parent_1_id: 4}
+      g: {<<: *grand, person_id: 4, own_children_in_household: 1}
+  # One child less one linked adult leaves zero minor children. Keep 12 × 330.
+  output: {ga_tanf: 3960.0000}
+
+- name: Grandmother raising grandchildren on her return
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *three, p: {<<: *grand, is_grandparent_raising_grandchild: true}}
+  # The flag prevents parent imputation. Keep 12 × 280.
+  output: {ga_tanf: 3360.0000}
+
+- name: January precedes MT 79
+  period: 2025-01
+  input: &monthly
+    households: {h: {members: *family, state_code: {2025: GA}}}
+    spm_units: {s: {members: *family, spm_unit_cash_assets: {2025: 500}}}
+    tax_units: {t: {members: *family}}
+    people:
+      p: {age: {2025: 35}, disability_benefits: {2025: 24_000}}
+      a: {age: {2025: 8}}
+      b: {age: {2025: 6}}
+  # Keep min(424 - 0, 280) = 280.
+  output: {ga_tanf: 280.0000}
+
+- name: February starts MT 79
+  period: 2025-02
+  input: *monthly
+  # 24,000 / 12 = 2,000 > 784.
+  output: {ga_tanf: 0.0000}
+
+- name: No income
+  period: 2026
+  input: {<<: *home, people: {<<: *three, p: *adult}}
+  # 12 × min(424, 280) = 3,360.
+  output: {ga_tanf: 3360.0000}
+
+- name: Ohio retains its own treatment of disability pay
+  period: 2026
+  input: {<<: *home, households: {h: {members: *family, state_code: OH}}}
+  # No Georgia grant. Ohio's unchanged list leaves 12 × 640 (ACT 297).
+  output: {ga_tanf: 0.0000, oh_owf: 7680.0000}
+
+- name: Five households receive their separate results together
+  period: 2026
+  input:
+    people:
+      p: *high
+      a: *eight
+      b: *six
+      d: *partial
+      e: *eight
+      f: *six
+      i: *adult
+      j: *eight
+      k: *six
+      g: *grand
+      l: *adult
+      m: *eight
+      n: *six
+      o: *high
+      r: *eight
+      s: *six
+    tax_units:
+      t1: &t1 {members: *family}
+      t2: &t2 {members: [d, e, f]}
+      t3: &t3 {members: [i, j, k]}
+      tg: &tg {members: [g]}
+      t4: &t4 {members: [l, m, n]}
+      t5: &t5 {members: [o, r, s]}
+    spm_units:
+      u1: &u1 {<<: *t1, spm_unit_cash_assets: 500}
+      u2: &u2 {<<: *t2, spm_unit_cash_assets: 500}
+      u3: &u3 {members: &big [i, j, k, g], spm_unit_cash_assets: 500}
+      u4: &u4 {<<: *t4, spm_unit_cash_assets: 500}
+      u5: &u5 {<<: *t5, spm_unit_cash_assets: 500}
+    households:
+      h1: &h1 {<<: *t1, state_code: GA}
+      h2: &h2 {<<: *t2, state_code: GA}
+      h3: &h3 {members: *big, state_code: GA}
+      h4: &h4 {<<: *t4, state_code: GA}
+      h5: &h5 {<<: *t5, state_code: OH}
+  # Monthly grants are 0, 424 - 300, 330, 280 and Ohio's 640. Multiply by 12.
+  output:
+    ga_tanf: [0.0000, 1488.0000, 3960.0000, 3360.0000, 0.0000]
+    oh_owf: [0.0000, 0.0000, 0.0000, 0.0000, 7680.0000]
+
+- name: Reversing the households reverses the results
+  period: 2026
+  input:
+    people:
+      o: *high
+      r: *eight
+      s: *six
+      l: *adult
+      m: *eight
+      n: *six
+      i: *adult
+      j: *eight
+      k: *six
+      g: *grand
+      d: *partial
+      e: *eight
+      f: *six
+      p: *high
+      a: *eight
+      b: *six
+    tax_units: {t5: *t5, t4: *t4, t3: *t3, tg: *tg, t2: *t2, t1: *t1}
+    spm_units: {u5: *u5, u4: *u4, u3: *u3, u2: *u2, u1: *u1}
+    households: {h5: *h5, h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  # Multiply Ohio's 640 and Georgia's 280, 330, 424 - 300 and 0 by 12.
+  output:
+    ga_tanf: [0.0000, 3360.0000, 3960.0000, 1488.0000, 0.0000]
+    oh_owf: [7680.0000, 0.0000, 0.0000, 0.0000, 0.0000]

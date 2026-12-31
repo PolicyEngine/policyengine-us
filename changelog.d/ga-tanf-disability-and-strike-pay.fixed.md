@@ -1,0 +1,1 @@
+From February 2025, Georgia cash aid (TANF) counts job-related disability pay and strike benefits received by a parent or their spouse as unearned income. For a parent with two children and $24,000 in disability pay, annual aid in 2026 falls from $3,360 to $0.
