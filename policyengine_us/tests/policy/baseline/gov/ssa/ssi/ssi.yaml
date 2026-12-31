@@ -348,8 +348,10 @@
     social_security_birth_day: 15
     social_security_retirement: 12_167.88
   output:
-    # April pays max(0, 994 - (1,013.99 - 20)) = 0.01. By law it is $1, the smallest
-    # federal payment (20 CFR 416.503), which the model doesn't have yet.
+    # April pays max(0, 994 - (1,013.99 - 20)) = 0.01. Without an entry the state is
+    # California. Its supplement brings the payment above $1, so the cent stays by law
+    # too. In a state without a supplement, $1 is due (20 CFR 416.503), which the model
+    # doesn't have yet.
     ssi:
       2026-01: 0
       2026-02: 0
