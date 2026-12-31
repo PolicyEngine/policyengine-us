@@ -2582,3 +2582,75 @@
       child: {<<: *activity_child, is_disabled: false, is_incapable_of_self_care: false, own_children_in_household: 0}
   # No medical answer overrides the disability, so $600 - $10 = $590.
   output: {co_ccap_subsidy: {2026-01: 590.0000}}
+
+- name: A partner's whole profit counts as pay when box 14 is smaller
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 18_000, partnership_self_employment_net_earnings: 12_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $18,000 / (40 x 52) = $8.65 an hour, although $12,000 alone is $5.77.
+  # $18,000 / 12 = $1,500. 1% of it is the $15 fee. $1,000 - $15 = $985.
+  output: {co_ccap_countable_income: 1_500, co_ccap_eligible_children: 1, co_ccap_subsidy: 985}
+
+- name: Partners one dollar below, at and one dollar above the wage floor
+  period: 2026-01
+  input:
+    people:
+      below: &floor_partner {age: 30, partnership_income: 15_079, partnership_self_employment_net_earnings: 12_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      below_child: *activity_child
+      at: {<<: *floor_partner, partnership_income: 15_080}
+      at_child: *activity_child
+      above: {<<: *floor_partner, partnership_income: 15_081}
+      above_child: *activity_child
+      passive: {<<: *floor_partner, partnership_income: 18_000, passive_partnership_s_corp_income: 3_000}
+      passive_child: *activity_child
+      loss: {<<: *floor_partner, partnership_income: 15_080, partnership_self_employment_net_earnings: -2_000}
+      loss_child: *activity_child
+      second_business: {<<: *floor_partner, partnership_income: 14_080, self_employment_income: 1_000}
+      second_business_child: *activity_child
+    spm_units: &floor_units
+      below: {members: [below, below_child]}
+      at: {members: [at, at_child]}
+      above: {members: [above, above_child]}
+      passive: {members: [passive, passive_child]}
+      loss: {members: [loss, loss_child]}
+      second_business: {members: [second_business, second_business_child]}
+    tax_units: *floor_units
+    households:
+      below: {members: [below, below_child], state_code: CO}
+      at: {members: [at, at_child], state_code: CO}
+      above: {members: [above, above_child], state_code: CO}
+      passive: {members: [passive, passive_child], state_code: CO}
+      loss: {members: [loss, loss_child], state_code: CO}
+      second_business: {members: [second_business, second_business_child], state_code: CO}
+  # The floor is $7.25 x 40 x 52 = $15,080. Without the passive $3,000 the
+  # fourth partner has $15,000. The last one has $14,080 + $1,000 = $15,080.
+  output: {co_ccap_eligible_children: [0, 1, 1, 0, 1, 1]}
+
+- name: Entered hours show that a partner without box 14 works in 2020 too
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: &partner_2020 {age: 30, partnership_income: 15_600, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      paid_child: *activity_child
+      short: {<<: *partner_2020, partnership_income: 14_400}
+      short_child: *activity_child
+    spm_units:
+      paid: {members: [paid, paid_child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      short: {members: [short, short_child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      paid: {members: [paid, paid_child]}
+      short: {members: [short, short_child]}
+    households:
+      paid: {members: [paid, paid_child], state_code: CO, county: DENVER_COUNTY_CO}
+      short: {members: [short, short_child], state_code: CO, county: DENVER_COUNTY_CO}
+  # $15,600 / 2,080 = $7.50 an hour, $14,400 / 2,080 = $6.92, the floor is $7.25.
+  # Countable income has no profit without box 14 before August 14, 2023, so
+  # there is no fee: $7,200 / 12 = $600.
+  output: {co_ccap_eligible_children: [1, 0], co_ccap_subsidy: [600, 0]}

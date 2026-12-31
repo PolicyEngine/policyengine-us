@@ -43,8 +43,8 @@ class co_ccap_child_activity_eligible(Variable):
         "divide. Enter weeks_worked, or the hours and pay of each kind of "
         "work for the month, to test the minimum wage. "
         "A partner's profit without partnership_self_employment_net_earnings "
-        "shows work only from September 2023, if weekly hours are entered and "
-        "the person has no job or other business. "
+        "shows work only if weekly hours are entered and the person has no job "
+        "or other business. With both entries the larger one is the pay. "
         "If a child's parent IDs are missing or name only one parent, "
         "own_children_in_household can show who a parent is. "
         "Beside an active caretaker, a disability excuses a second one in "
@@ -103,14 +103,18 @@ class co_ccap_child_activity_eligible(Variable):
         for source in p.states.co.ccap.activity.earned_income_sources:
             if source != "employment_income":
                 business = business | (person(source, year) != 0)
-        # From August 14, 2023 a partner's profit counts as income without box
-        # 14 of the Schedule K-1 too. The profit alone doesn't show work. It
-        # does beside weekly hours that no job or other business explains.
+        # A partner's profit alone doesn't show work. Box 14 of the Schedule K-1
+        # does, and so do weekly hours that no job or other business explains.
+        # The pay is then the profit, or box 14 if that is more.
         # Pre-response hours avoid a circular labor-supply dependency.
         weekly_hours = person("weekly_hours_worked_before_lsr", year)
-        partner = (weekly_hours > 0) & ~job & ~business & (business_hours < 0)
-        profit_share = person("co_ccap_partnership_income", period) * MONTHS_IN_YEAR
-        earnings = earnings + where(partner, profit_share, 0)
+        box_14 = person("partnership_self_employment_net_earnings", year)
+        partner = (box_14 != 0) | ((weekly_hours > 0) & ~job & ~business)
+        profit_share = person("partnership_income", year) - max_(
+            person("passive_partnership_s_corp_income", year), 0
+        )
+        beyond_box_14 = max_(profit_share - max_(box_14, 0), 0)
+        earnings = earnings + where(partner & (business_hours < 0), beyond_box_14, 0)
         weeks = min_(person("weeks_worked", year), WEEKS_IN_YEAR)
         weeks = where(job & business, 0, weeks)
         annual_hours = weekly_hours * weeks
