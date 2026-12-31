@@ -1257,10 +1257,11 @@
     spm_units: *single_worker
     households: *kansas_worker
   output:
-    # Averaging hours over the year still loses the six working months.
-    snap: 213
+    # 25 hours a week pass the work test in the six months with wages:
+    # 6 x 144 + 3 x 30 + 3 x 41.
+    snap: 1077
 
-- name: Kansas reporting weeks unemployed affects only the reporting household
+- name: Kansas households with and without weeks unemployed
   period: 2026
   input:
     people:
@@ -1276,7 +1277,7 @@
       first: {members: [worker], state_code: KS}
       second: {members: [other], state_code: KS}
   output:
-    snap: [1077, 213]
+    snap: [1077, 1077]
 
 - name: Kansas worker starts work in July at 25 hours without weeks unemployed
   period: 2026
@@ -1307,7 +1308,8 @@
     <<: *july_work
     weeks_unemployed: 26
   output:
-    snap: 900
+    # The unemployment pay exempts to June, and 25 hours a week pass from July.
+    snap: 2085
 
 - name: Kansas worker starts work in July at 10 hours after 26 weeks unemployed
   period: 2026
@@ -1362,3 +1364,208 @@
   output:
     # 8 x (546 - ceil(0.30 x (1100 x 0.80 - 209))), then over limit.
     snap: 2752
+
+- name: Kansas work test reads usual hours in the months with wages in 2024
+  period: 2024
+  input:
+    people:
+      worker: &half_2024
+        age: 44
+        weekly_hours_worked_before_lsr: 22
+        weeks_worked: 26
+        weeks_unemployed: 26
+        employment_income: 4500
+        unemployment_compensation: 5400
+        monthly_employment_income: {2024-01: 750, 2024-02: 750, 2024-03: 750, 2024-04: 750, 2024-05: 750, 2024-06: 750, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+        monthly_unemployment_compensation: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 900, 2024-08: 900, 2024-09: 900, 2024-10: 900, 2024-11: 900, 2024-12: 900}
+      above:
+        <<: *half_2024
+        weekly_hours_worked_before_lsr: 19
+      below:
+        <<: *half_2024
+        weekly_hours_worked_before_lsr: 18
+    tax_units: &three_workers
+      first: {members: [worker]}
+      second: {members: [above]}
+      third: {members: [below]}
+    spm_units: *three_workers
+    households:
+      first: {members: [worker], state_code: KS}
+      second: {members: [above], state_code: KS}
+      third: {members: [below], state_code: KS}
+  output:
+    # 7 CFR 273.24(a)(1)(i) asks for 80 hours a month. 22, 19 and 18 hours a
+    # week x 52 / 12 give 95.3333, 82.3333 and 78. Wages of $750 give
+    # 291 - ceil(0.30 x (750 x 0.80 - 198)) = 170. Unemployment pay of $900
+    # gives 291 - 211 = 80 to September and 292 - 209 = 83 from October.
+    # 6 x 170 + 3 x 80 + 3 x 83 = 1509, and without the working months 489.
+    is_fulfilling_snap_abawd_work_requirement: {2024-06: [true, true, false], 2024-07: [false, false, false]}
+    snap: [1509, 1509, 489]
+
+- name: Kansas worker paid eight months of wages and four of unemployment in 2024
+  period: 2024
+  input:
+    age: 44
+    state_code: KS
+    weekly_hours_worked_before_lsr: 22
+    weeks_worked: 35
+    weeks_unemployed: 17
+    employment_income: 6000
+    unemployment_compensation: 3600
+    monthly_employment_income: {2024-01: 750, 2024-02: 750, 2024-03: 750, 2024-04: 750, 2024-05: 750, 2024-06: 750, 2024-07: 750, 2024-08: 750, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+    monthly_unemployment_compensation: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 0, 2024-08: 0, 2024-09: 900, 2024-10: 900, 2024-11: 900, 2024-12: 900}
+  output:
+    # 8 x 170 + 80 + 3 x 83.
+    snap: 1689
+
+- name: Kansas worker at 22 hours keeps the first months of 2020
+  period: 2020
+  input:
+    age: 35
+    state_code: KS
+    weekly_hours_worked_before_lsr: 22
+    weeks_worked: 26
+    weeks_unemployed: 26
+    employment_income: 4440
+    unemployment_compensation: 4560
+    monthly_employment_income: {2020-01: 740, 2020-02: 740, 2020-03: 740, 2020-04: 740, 2020-05: 740, 2020-06: 740, 2020-07: 0, 2020-08: 0, 2020-09: 0, 2020-10: 0, 2020-11: 0, 2020-12: 0}
+    monthly_unemployment_compensation: {2020-01: 0, 2020-02: 0, 2020-03: 0, 2020-04: 0, 2020-05: 0, 2020-06: 0, 2020-07: 760, 2020-08: 760, 2020-09: 760, 2020-10: 760, 2020-11: 760, 2020-12: 760}
+  output:
+    # January and February: 194 - ceil(0.30 x (740 x 0.80 - 167)) = 66. The
+    # emergency supplement brings each later month to the maximum:
+    # 2 x 66 + 7 x 194 + 3 x 204.
+    snap: 2102
+
+- name: Kansas work exemption reads the pay of the month in 2026
+  period: 2026
+  input:
+    people:
+      worker: &ten_hours
+        age: 35
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 26
+        weeks_unemployed: 26
+        employment_income: 6000
+        unemployment_compensation: 6600
+        monthly_employment_income: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 1100, 2026-08: 1100, 2026-09: 1100, 2026-10: 1100, 2026-11: 1100, 2026-12: 1100}
+      above:
+        <<: *ten_hours
+        employment_income: 5611.50
+        monthly_employment_income: {2026-01: 935.25, 2026-02: 935.25, 2026-03: 935.25, 2026-04: 935.25, 2026-05: 935.25, 2026-06: 935.25, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      below:
+        <<: *ten_hours
+        employment_income: 5611.44
+        monthly_employment_income: {2026-01: 935.24, 2026-02: 935.24, 2026-03: 935.24, 2026-04: 935.24, 2026-05: 935.24, 2026-06: 935.24, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: *three_workers
+    spm_units: *three_workers
+    households:
+      first: {members: [worker], state_code: KS}
+      second: {members: [above], state_code: KS}
+      third: {members: [below], state_code: KS}
+  output:
+    # 7 CFR 273.7(b)(1)(vii): 30 hours at $7.25 are $217.50 a week, and at the
+    # 4.3 weeks a month of 273.10(c)(2)(i) $935.25 a month. $1,000 gives
+    # 298 - ceil(0.30 x (1000 x 0.80 - 209)) = 120 and $935.25 gives 136.
+    # Unemployment pay adds 3 x 30 + 3 x 41 = 213.
+    is_snap_work_registration_exempt_employed: {2026-06: [true, true, false], 2026-07: [false, false, false]}
+    snap: [933, 1029, 213]
+
+- name: Kansas worker enters six months of unemployment pay without weeks
+  period: 2026
+  input:
+    age: 35
+    state_code: KS
+    weekly_hours_worked_before_lsr: 22
+    weeks_worked: 26
+    unemployment_compensation_months: 6
+    employment_income: 5100
+    unemployment_compensation: 4200
+    monthly_employment_income: {2026-01: 850, 2026-02: 850, 2026-03: 850, 2026-04: 850, 2026-05: 850, 2026-06: 850, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 700, 2026-08: 700, 2026-09: 700, 2026-10: 700, 2026-11: 700, 2026-12: 700}
+  output:
+    # 6 x (298 - 142) + 3 x (298 - 148) + 3 x (306 - 145).
+    snap: 1869
+
+- name: Kansas worker without monthly entries keeps the yearly averages beside one with them
+  period: 2026
+  input:
+    people:
+      worker:
+        <<: *july_benefits
+        weeks_unemployed: 26
+      other: &only_yearly
+        age: 35
+        weekly_hours_worked_before_lsr: 25
+        weeks_worked: 26
+        weeks_unemployed: 26
+        employment_income: 5400
+        unemployment_compensation: 6600
+    tax_units: *two_workers
+    spm_units: *two_workers
+    households: &two_kansas_homes
+      first: {members: [worker], state_code: KS}
+      second: {members: [other], state_code: KS}
+  output:
+    # Averages for the second: 298 - ceil(0.30 x (450 x 0.80 + 550 - 209)) = 87
+    # in the six months of unemployment pay. 12.5 hours a week fail the others.
+    snap: [1077, 522]
+
+- name: Kansas worker without monthly entries comes first
+  period: 2026
+  input:
+    people:
+      worker: *only_yearly
+      other:
+        <<: *july_benefits
+        weeks_unemployed: 26
+    tax_units: *two_workers
+    spm_units: *two_workers
+    households: *two_kansas_homes
+  output:
+    snap: [522, 1077]
+
+- name: Kansas months without wages keep a work test that the average over the year meets
+  period: 2026
+  input:
+    people:
+      teacher:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 42
+        employment_income: 15000
+        monthly_employment_income: {2026-01: 1500, 2026-02: 1500, 2026-03: 1500, 2026-04: 1500, 2026-05: 1500, 2026-06: 1500, 2026-07: 0, 2026-08: 0, 2026-09: 1500, 2026-10: 1500, 2026-11: 1500, 2026-12: 1500}
+      partner:
+        age: 36
+        employment_income: 9600
+    tax_units: &couple
+      family: {members: [teacher, partner]}
+    spm_units: *couple
+    households:
+      family: {members: [teacher, partner], state_code: KS}
+  output:
+    # 40 x 42 / 52 = 32.3077 hours a week. A temporary absence from a job that
+    # the person keeps still counts as work under 7 CFR 273.24(b)(2).
+    snap_counts_pay_by_month: true
+    is_fulfilling_snap_abawd_work_requirement: {2026-06: [true, false], 2026-07: [true, false]}
+    is_snap_work_registration_exempt_employed: {2026-06: [true, false], 2026-07: [true, false]}
+
+- name: Kansas marginal tax rate of a worker who starts work in July 2017
+  period: 2017
+  absolute_error_margin: 0.0002
+  input:
+    age: 35
+    state_code: KS
+    weekly_hours_worked_before_lsr: 22
+    weeks_worked: 26
+    weeks_unemployed: 26
+    employment_income: 4860
+    unemployment_compensation: 4200
+    monthly_employment_income: {2017-01: 0, 2017-02: 0, 2017-03: 0, 2017-04: 0, 2017-05: 0, 2017-06: 0, 2017-07: 810, 2017-08: 810, 2017-09: 810, 2017-10: 810, 2017-11: 810, 2017-12: 810}
+    monthly_unemployment_compensation: {2017-01: 700, 2017-02: 700, 2017-03: 700, 2017-04: 700, 2017-05: 700, 2017-06: 700, 2017-07: 0, 2017-08: 0, 2017-09: 0, 2017-10: 0, 2017-11: 0, 2017-12: 0}
+  output:
+    # $1,000 more is $166.67 a working month. SNAP falls from 46 to the minimum
+    # of 16 to September and from 45 to 15 from October, 6 x 30 = 180. Payroll
+    # tax adds 76.50. The federal credit rises from 371.79 to 378.42 and the
+    # state's 17 percent of it by 1.1271: (180 + 76.50 - 6.63 - 1.1271) / 1000.
+    marginal_tax_rate: 0.2487

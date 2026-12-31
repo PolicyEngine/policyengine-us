@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    counted_pay,
+)
+
+# 7 CFR 273.10(c)(2)(i) multiplies weekly pay by 4.3 for a month's pay.
+WEEKS_PER_MONTH = 4.3
 
 
 class is_snap_work_registration_exempt_employed(Variable):
@@ -14,8 +20,9 @@ class is_snap_work_registration_exempt_employed(Variable):
         "273.7(b)(1)(vii)). The exemption also removes the person from the "
         "ABAWD time limit (7 U.S.C. 2015(o)(3)(D)). Hours and earnings are "
         "annual weekly averages (snap_work_requirement_weekly_hours and "
-        "snap_work_requirement_weekly_earnings) applied to every month, so "
-        "the variable is defined monthly for a later monthly allocation. "
+        "snap_work_requirement_weekly_earnings) applied to every month. In a "
+        "month with wages that SNAP counts by month, usual hours or that "
+        "month's pay, at 4.3 weeks a month, also qualify. "
         "Known limitations: averaging misclassifies people near the 30-hour "
         "threshold, and a part-year worker whose annual earnings reach the "
         "minimum wage x 30 hours x 52 weeks is exempt in every month."
@@ -32,10 +39,16 @@ class is_snap_work_registration_exempt_employed(Variable):
         weekly_earnings = person(
             "snap_work_requirement_weekly_earnings", period.this_year
         )
+        # A month with wages that SNAP counts by month also qualifies by itself.
+        pay = counted_pay(person, period, "monthly_employment_income", 0)
+        usual_hours = person("weekly_hours_worked_before_lsr", period.this_year)
+        weekly_hours = where(pay > 0, usual_hours, weekly_hours)
         # 7 U.S.C. 2015(d)(2)(E) uses the same thirty hours in both prongs.
         earnings_threshold = (
             parameters(period).gov.dol.minimum_wage * p.weekly_hours_threshold
         )
-        return (weekly_hours >= p.weekly_hours_threshold) | (
-            weekly_earnings >= earnings_threshold
+        return (
+            (weekly_hours >= p.weekly_hours_threshold)
+            | (weekly_earnings >= earnings_threshold)
+            | (pay >= earnings_threshold * WEEKS_PER_MONTH)
         )
