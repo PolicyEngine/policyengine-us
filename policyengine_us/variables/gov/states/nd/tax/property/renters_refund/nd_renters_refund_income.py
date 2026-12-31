@@ -9,6 +9,9 @@ class nd_renters_refund_income(Variable):
     definition_period = YEAR
     reference = (
         "https://ndlegis.gov/cencode/t57c02.pdf#page=16",
+        # SB 2402 (2009), subsection 5(c): the same definition of income, "from
+        # all sources, including the income of any dependent", in earlier years.
+        "https://ndlegis.gov/assembly/61-2009/regular/bill-text/JCBF0400.pdf#page=3",
         # PDF pages 2, 7 (items 13, 37).
         "https://www.tax.nd.gov/sites/www/files/documents/guidelines/homestead-veterans-renters/credits-for-nd-homeowners-renters-guideline.pdf#page=2",
         # SFN 24777 (10-2025), lines 7 and 8 and the instructions for lines

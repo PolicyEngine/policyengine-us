@@ -2063,7 +2063,7 @@
   input:
     <<: *mi_care_home
     people:
-      parent: {<<: *mi_care_reported, dependent_care_benefits_received: 900}
+      parent: {<<: *mi_care_reported, dependent_care_benefits_received_reported: 900}
       child: {age: 4}
   output:
     mi_household_resources: 50_200.0000
@@ -2073,7 +2073,61 @@
   input:
     <<: *mi_care_home
     people:
-      parent: {<<: *mi_care_reported, dependent_care_benefits_received: 1_200}
+      parent: {<<: *mi_care_reported, dependent_care_benefits_received_reported: 1_200}
       child: {age: 4}
   output:
     mi_household_resources: 50_500.0000
+
+# One home reports $3,300 received, $300 of it from last year. The other home
+# was reimbursed for its whole election of $1,200 and enters no total.
+- name: A Michigan family's reimbursement counts beside a home that reports its total
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 50_400, dependent_care_employer_benefits: 1_200}
+      child: {age: 4}
+      other:
+        age: 35
+        employment_income: 28_000
+        dependent_care_employer_benefits: 5_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 2_000
+        dependent_care_benefits_received_reported: 3_300
+      other_child: {age: 6}
+    tax_units:
+      unit: {members: [parent, child]}
+      other_unit: {members: [other, other_child]}
+    spm_units:
+      unit: {members: [parent, child]}
+      other_unit: {members: [other, other_child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+      other_home: {members: [other, other_child], state_code: MI}
+  output:
+    # Box 1 wages 49,200 + 1,200 = 50,400 and 23,000 + 3,300 = 26,300.
+    mi_household_resources: [50_400, 26_300]
+
+- name: A Michigan home that reports its total comes before a family that doesn't
+  period: 2025
+  input:
+    people:
+      other:
+        age: 35
+        employment_income: 28_000
+        dependent_care_employer_benefits: 5_000
+        dependent_care_employer_benefits_forfeited_or_carried_forward: 2_000
+        dependent_care_benefits_received_reported: 3_300
+      other_child: {age: 6}
+      parent: {age: 35, employment_income: 50_400, dependent_care_employer_benefits: 1_200}
+      child: {age: 4}
+    tax_units:
+      other_unit: {members: [other, other_child]}
+      unit: {members: [parent, child]}
+    spm_units:
+      other_unit: {members: [other, other_child]}
+      unit: {members: [parent, child]}
+    households:
+      other_home: {members: [other, other_child], state_code: MI}
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # Box 1 wages 49,200 + 1,200 = 50,400 and 23,000 + 3,300 = 26,300.
+    mi_household_resources: [26_300, 50_400]

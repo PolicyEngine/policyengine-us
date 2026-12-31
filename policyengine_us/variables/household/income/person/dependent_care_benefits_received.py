@@ -14,8 +14,10 @@ class dependent_care_benefits_received(Variable):
     documentation = (
         "This year's dependent care benefits less amounts forfeited or carried "
         "forward, or the taxable amount if higher. If you also used benefits "
-        "from last year, enter the total received from both years here. "
-        "No other input records the prior-year benefits used."
+        "from last year, enter the total received from both years in "
+        "dependent_care_benefits_received_reported. Supply that rather than "
+        "this variable, because an input here replaces the formula for every "
+        "person in the simulation that year."
     )
     unit = USD
     definition_period = YEAR
@@ -30,4 +32,7 @@ class dependent_care_benefits_received(Variable):
             person("taxable_dependent_care_benefits_reported", period),
         )
         taxable = supplied_amount(person, "taxable_dependent_care_benefits", period)
-        return received if taxable is None else max_(received, taxable)
+        if taxable is not None:
+            received = max_(received, taxable)
+        reported = person("dependent_care_benefits_received_reported", period)
+        return where(reported >= 0, reported, received)
