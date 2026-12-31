@@ -1,0 +1,1 @@
+New Hampshire's old age aid pays half a month's grant for a 65th birthday on the 2nd through the 16th of the month and nothing for a later birthday that month. A person without income who turns 65 on July 15 gets $639 in 2026 instead of $1,143.
