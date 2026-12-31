@@ -16,13 +16,18 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 def lives_with_no_relative(person, period, minor_child):
     """Minor children whom the entries show living with nobody who is a relative.
 
-    is_related_to_head_or_spouse speaks of the filers of the child's own return.
-    So it settles the home only if nobody else there can be the child's relative
-    or parent. Another person at home who is 18 or older, or old enough to be the
-    child's parent, keeps the child eligible.
+    is_related_to_head_or_spouse speaks of the head of the child's own return and
+    the head's husband or wife. So it settles the home only if nobody else there
+    can be the child's relative or parent. Another person at home who is 18 or
+    older, old enough to be the child's parent, or shown as a parent by a child
+    count keeps the child eligible.
     """
     year = period.this_year
     filer = person("is_tax_unit_head_or_spouse", year)
+    # Without entered roles, the model takes a second adult on the return for the
+    # spouse. Outside the head's marital unit, that can be an unmarried partner.
+    head = person("is_tax_unit_head", year)
+    couple = filer & (head | person.marital_unit.any(head))
     first, second = co_resident_parent_indices(person, period)
     has_own_children = person("own_children_in_household", year) > 0
     unrelated = (
@@ -37,16 +42,17 @@ def lives_with_no_relative(person, period, minor_child):
     if not unrelated.any():
         return unrelated
     age = person("age", year)
+    month_age = person("age_in_month", period)
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     own = np.arange(person.count)
     beside_filer = np.zeros(person.count, dtype=bool)
     possible_relative = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
         other = (member >= 0) & (member != own)
-        on_return = other & filer[member] & (tax_unit[member] == tax_unit)
-        grown = (age[member] >= 18) | (age[member] - age >= YOUNGEST_PARENT_AGE)
+        on_return = other & couple[member] & (tax_unit[member] == tax_unit)
+        grown = (month_age[member] >= 18) | (age[member] - age >= YOUNGEST_PARENT_AGE)
         beside_filer |= on_return
-        possible_relative |= other & grown & ~on_return
+        possible_relative |= other & ~on_return & (grown | has_own_children[member])
     return unrelated & beside_filer & ~possible_relative
 
 

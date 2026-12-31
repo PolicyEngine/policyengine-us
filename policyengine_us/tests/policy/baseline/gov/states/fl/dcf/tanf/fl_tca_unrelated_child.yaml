@@ -216,3 +216,98 @@
     households: {h7: *h7, h2: *h2, h1: *h1}
   output:
     fl_tca: [303, 241, 0]  # Three people, two people, no caretaker, each minus $0.
+
+# is_related_to_head_or_spouse says nothing about an unmarried partner.
+- name: An unmarried partner on the return is the parent of both children
+  period: 2026-04
+  input: &partners
+    people:
+      older: &payer {<<: *adult, age: {2026: 32}, fl_tca_is_in_filing_unit: false}
+      partner: &partner {age: {2026: 30}, fl_tca_is_in_filing_unit: true}
+      child: &eight {<<: *friend, fl_tca_is_in_filing_unit: true}
+      other: &six {<<: *eight, age: {2026: 6}}
+    marital_units: &unmarried
+      a: {members: [older]}
+      b: {members: [partner]}
+      c: {members: [child]}
+      d: {members: [other]}
+    tax_units: &four {unit: {members: [older, partner, child, other]}}
+    spm_units: *four
+    households:
+      home: {members: [older, partner, child, other], state_code: {2026: FL}}
+  output:
+    fl_tca: 303  # Parent and two children, $303 - $0.
+
+- name: A husband and wife are both unrelated to the two children
+  period: 2026-04
+  input:
+    <<: *partners
+    marital_units:
+      a: {members: [older, partner]}
+      c: {members: [child]}
+      d: {members: [other]}
+  output:
+    fl_tca: 0  # The entry covers both spouses. No parent or relative, $0.
+
+- name: A husband and wife without entered marital units
+  period: 2026-04
+  input:
+    people: {older: *payer, partner: *partner, child: *eight, other: *six}
+    tax_units: *four
+    spm_units: *four
+    households:
+      home: {members: [older, partner, child, other], state_code: {2026: FL}}
+  output:
+    fl_tca: 0  # The model pairs the two adults on one return, $0.
+
+- name: A child count shows a 17-year-old mother of a five-year-old
+  period: 2026-04
+  input: &young_mother
+    <<: *three
+    people:
+      adult: {age: {2026: 30}}
+      child: &mother
+        <<: *friend
+        age: {2026: 17}
+        is_female: {2026: true}
+        pre_subsidy_rent: {2026: 8_400}
+        own_children_in_household: {2026: 1}
+      other: &five {<<: *friend, age: {2026: 5}}
+    spm_units:
+      adult: {members: [adult]}
+      family: {members: [child, other]}
+  output:
+    fl_tca: [0, 241]  # Mother and child, $241 - $0.
+
+- name: Without the count nothing shows the 17-year-old as the mother
+  period: 2026-04
+  input:
+    <<: *young_mother
+    people:
+      adult: {age: {2026: 30}}
+      child: {<<: *mother, own_children_in_household: {2026: 0}}
+      other: *five
+  output:
+    fl_tca: [0, 0]  # 17 - 5 < 13, no possible parent or relative, $0.
+
+- name: A sibling turns 18 in April beside an unrelated adult
+  period: 2026-04
+  input:
+    <<: *three
+    people:
+      adult: {age: {2026: 30}}
+      child: &pupil_sibling
+        <<: *friend
+        age: {2026: 17}
+        monthly_age: {2026-03: 17, 2026-04: 18}
+        is_full_time_student: {2026: true}
+        is_in_secondary_school: {2026: true}
+        pre_subsidy_rent: {2026: 8_400}
+      other: *friend
+    spm_units:
+      adult: {members: [adult]}
+      family: {members: [child, other]}
+  output:
+    fl_tca:
+      2026-03: [0, 0]  # No adult relative in March, $0.
+      2026-04: [0, 241]  # An adult sibling from April on, $241 - $0.
