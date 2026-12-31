@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_dependent_allocation import (
     dependent_allocation,
 )
@@ -22,11 +25,15 @@ class me_tanf_countable_earned_income(Variable):
     def formula_2019_10_01(spm_unit, period, parameters):
         unearned_part = dependent_allocation(spm_unit, period, parameters)
         # The stored me_tanf_dependent_allocation is a float32, and its noise
-        # could cost a dollar. Keep double precision for the difference.
+        # could cost a dollar. Keep double precision unless it was entered.
         earned = spm_unit.members(
             "me_tanf_earned_income_after_disregard_person", period
         )
-        allocation = dependent_allocation(spm_unit, period, parameters, earned)
+        allocation = where(
+            reported(spm_unit, "me_tanf_dependent_allocation", period),
+            spm_unit("me_tanf_dependent_allocation", period),
+            dependent_allocation(spm_unit, period, parameters, earned),
+        )
         ordinary_income = _income_after_ordinary_disregard(
             spm_unit, period, allocation - unearned_part
         )
@@ -42,7 +49,7 @@ def _compare_step_income(
     if not np.any(disregard > 0):
         return ordinary_income
 
-    gross_income = spm_unit.members("tanf_gross_earned_income", period)
+    gross_income = spm_unit.members("me_tanf_gross_earned_income", period)
     ordinary_person_income = spm_unit.members(
         "me_tanf_earned_income_after_disregard_person", period
     )

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
 
 
 class ma_eaedc_eligible_elderly_present(Variable):
@@ -19,7 +22,7 @@ class ma_eaedc_eligible_elderly_present(Variable):
         age = person("age_in_month", period)
         is_ssi_eligible = person("is_ssi_eligible", period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        elderly = age >= p.elderly
+        elderly = (age >= p.elderly) & ssi_age_reached(person, period, parameters)
 
         incarcerated = person("is_incarcerated", period)
         return spm_unit.any(

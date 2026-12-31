@@ -38,7 +38,7 @@
     # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
     me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
 
-- name: Two distinct absent IDs rule out the older sibling whose own child lives elsewhere.
+- name: Two distinct absent IDs show that nobody at home is the baby sister's caretaker.
   period: 2026
   input:
     people:
@@ -48,8 +48,8 @@
   output:
     me_tanf_minor_maintains_home: [false, false]
     me_tanf_child_only: {2026-01: true}
-    # Existing two-child chart for conflicting entries. 9 * 495 + 3 * 509 = 5,982.
-    me_tanf: {2026-01: 495, 2026-10: 509, 2026: 5_982}
+    # Rule 124A II E(1), E(3)(b). No caretaker, so 12 * 0 = 0.
+    me_tanf: {2026-01: 0, 2026-10: 0, 2026: 0}
 
 - name: An ID naming the resident mother identifies her directly.
   period: 2026
@@ -137,10 +137,11 @@
   output:
     me_tanf_minor_maintains_home: [true, false, false, false]
     me_tanf_child_only: {2026-01: [false, true]}
-    # Parent grant 9 * 686 + 3 * 705 = 8,289. No caretaker for siblings, so 12 * 0 = 0.
-    me_tanf: {2026-01: [686, 0], 2026-10: [705, 0], 2026: [8_289, 0]}
+    # Parent grant 9 * 686 + 3 * 705 = 8,289. One ID leaves the siblings on the
+    # two-child chart: 9 * 495 + 3 * 509 = 5,982.
+    me_tanf: {2026-01: [686, 495], 2026-10: [705, 509], 2026: [8_289, 5_982]}
 
-- name: Siblings first still have no caretaker when a parent reports a baby in another home.
+- name: Siblings first keep their amount when a parent reports a baby in another home.
   period: 2026
   input:
     people:
@@ -160,8 +161,9 @@
   output:
     me_tanf_minor_maintains_home: [false, false, true, false]
     me_tanf_child_only: {2026-01: [true, false]}
-    # No caretaker for siblings, so 12 * 0 = 0. Parent grant 9 * 686 + 3 * 705 = 8,289.
-    me_tanf: {2026-01: [0, 686], 2026-10: [0, 705], 2026: [0, 8_289]}
+    # Two-child chart for the siblings 9 * 495 + 3 * 509 = 5,982. Parent grant
+    # 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: [495, 686], 2026-10: [509, 705], 2026: [5_982, 8_289]}
 
 - name: A brother and sister alone need no explicit denial of parenthood.
   period: 2026
@@ -173,8 +175,9 @@
   output:
     me_tanf_minor_maintains_home: [false, false]
     me_tanf_child_only: {2026-01: true}
-    # No caretaker, so 12 * 0 = 0.
-    me_tanf: {2026-01: 0, 2026-10: 0, 2026: 0}
+    # One ID doesn't say that the brother isn't the parent. Two-child chart:
+    # 9 * 495 + 3 * 509 = 5,982.
+    me_tanf: {2026-01: 495, 2026-10: 509, 2026: 5_982}
 
 - name: A repeated ID names just one absent parent.
   period: 2026

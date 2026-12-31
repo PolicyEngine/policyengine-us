@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
     annual_entry,
+    reported_caretaker,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
@@ -86,18 +87,15 @@ class me_tanf_is_child_in_assistance_unit(Variable):
             | (person("own_children_in_household", year) > 0)
             | (linked_child_count(person, year) > 0)
         )
+        limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        # An answer of false decides nothing: the model itself gives it to every
+        # minor who lives with an adult, a husband or the other parent included.
         caretaker = (
             (oldest & parent)
             | files_for_child
             | parents_raising_child(person, year, age)
+            | (reported_caretaker(person, year) & (age < limits.non_student))
         )
-        maintains = "me_tanf_minor_maintains_home"
-        limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        supplied = annual_entry(person, maintains, year) & (age < limits.non_student)
-        if np.any(supplied):
-            # E(3)(b): a known marriage outweighs an answer of false.
-            wed = caretaker & (couple | (filer & (tax.sum(filer) > 1)))
-            caretaker = where(supplied, wed | person(maintains, year), caretaker)
         # A monthly report of part-time school outweighs the year's answer.
         full_time_secondary = (
             person("me_tanf_is_full_time_student", year)

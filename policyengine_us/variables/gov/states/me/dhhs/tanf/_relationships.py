@@ -111,10 +111,16 @@ def returns_with_shared_needs(person, period, units, member, supported):
     return returns
 
 
-def support_groups(person, period, group, member, supported, adult):
+def support_groups(person, period, group, member, supported, adult, moves):
     """Assign one need to each supported person and identify the payers."""
     year = period.this_year
     partner = supported & spouse_in_unit(person, period, member)
+    # Charge the need of a spouse who `moves` to the participating spouse's
+    # return, even when the two file separately. Nobody else owes that need.
+    other_group = person.marital_unit.sum(group) - group
+    partner_group = np.where(partner & moves, other_group, group).astype(int)
+    spouse = np.bincount(partner_group, partner, minlength=np.max(group) + 1) > 0
+    married = person.marital_unit.any(partner) & ~partner
     dependent = person("me_tanf_is_dependent_child", period)
     caretaker = adult & is_parent_of_child_in_spm_unit(person, year, dependent)
     child = supported & ~partner & dependent & ~caretaker
@@ -149,18 +155,28 @@ def support_groups(person, period, group, member, supported, adult):
     responsible = (
         linked
         | (parent & (np.bincount(group, unnamed)[group] > 0))
-        | (payer & filer & (np.bincount(group, partner)[group] > 0))
+        | (married & spouse[group])
     )
-    spouse = np.bincount(group, partner) > 0
     children = np.bincount(child_group[child_group >= 0], minlength=spouse.size)
-    # Rule 120A IV B(4)(a). Only split a known pair of duties on
-    # separate returns. An unnamed child leaves the original cap intact.
+    # Named parents, and whoever files with them, support the child. A child
+    # without IDs counts for each parent here, and one with a blank ID also for
+    # whoever claims the child.
     returns = person.tax_unit.reference_entity.members_entity_id
-    shared = (duties == 2) & (returns[first] != returns[second])
-    # A blank or repeated ID doesn't say that the other parent lives elsewhere.
     id_1, id_2 = person("parent_1_id", year), person("parent_2_id", year)
-    complete = (id_1 != 0) & (id_2 != 0) & (id_1 != id_2)
-    single = (duties == 1) & complete & ((first < 0) | (second < 0))
+    complete = (id_1 != 0) & (id_2 != 0)
+    own_children = np.zeros(person.count, dtype=int)
+    for other in group_member_indices(person.spm_unit):
+        claims = returns[other] == returns
+        own = ~named[other] | (~complete[other] & claims)
+        for parent in (first[other], second[other]):
+            own |= (parent >= 0) & (returns[parent] == returns)
+        own_children += (other >= 0) & (child_group[other] == group) & own
+    # Rule 120A IV B(4)(a), E(5). Without a supported spouse, limit two parents
+    # on separate returns to their own children only if one of two children is
+    # shared and the other has a single parent here. A blank or repeated ID
+    # doesn't say that the other parent lives elsewhere.
+    shared = (duties == 2) & (returns[first] != returns[second])
+    single = (duties == 1) & complete & (id_1 != id_2) & ((first < 0) | (second < 0))
     split = (
         (children == 2)
         & ~spouse
@@ -168,10 +184,10 @@ def support_groups(person, period, group, member, supported, adult):
         & (np.bincount(child_group[shared], minlength=spouse.size) == 1)
         & (np.bincount(child_group[single], minlength=spouse.size) == 1)
     )
-    sole_parent = np.where(first >= 0, first, second)
-    limited = np.full(spouse.size, -1, dtype=int)
-    limited[child_group[single]] = sole_parent[single]
-    return responsible, children, spouse, np.where(split, limited, -1)
+    own_only = spouse | split
+    # A spouse whose need stays on their own return adds nothing here.
+    married = married & spouse[group]
+    return responsible, children, spouse, own_children, married, own_only
 
 
 def annual_child_support(spm_unit, period):

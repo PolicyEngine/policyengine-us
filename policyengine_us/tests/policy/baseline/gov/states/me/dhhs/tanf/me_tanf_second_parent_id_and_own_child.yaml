@@ -205,7 +205,7 @@
       mother_older: {age: 17, person_id: 1, own_children_in_household: 1}
       mother_baby: {age: 1, person_id: 2, parent_1_id: 9}
       siblings_older: {age: 17, person_id: 1}
-      siblings_baby: {age: 1, person_id: 2, parent_1_id: 9}
+      siblings_baby: {age: 1, person_id: 2, parent_1_id: 9, parent_2_id: 8}
     marital_units:
       mother_older: {members: [mother_older]}
       mother_baby: {members: [mother_baby]}
@@ -222,5 +222,5 @@
       siblings: {members: [siblings_older, siblings_baby], state_code: ME}
   output:
     # Rule 124A II E(1) and E(3)(b). The mother of 17 maintains the home for her baby.
-    # Without the entry nobody there is known to be a caretaker.
+    # The sister's two IDs name people elsewhere, so nobody there is a caretaker.
     me_tanf_has_eligible_child: [true, false]

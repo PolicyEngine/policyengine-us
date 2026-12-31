@@ -77,9 +77,9 @@
       siblings: {members: [brother, sister], state_code: ME}
       family: {members: [parent, child], state_code: ME}
   output:
-    # Rule 124A II E(1), E(3)(b). Only an absent parent is named, so the
-    # siblings get zero. The identified minor parent keeps the two-person maximum.
-    me_tanf: {2026-01: [0, 686], 2026-10: [0, 705]}
+    # The sister's id names somebody who isn't in the home, so nobody there is her
+    # parent. The other child's id names the person of 17.
+    me_tanf: {2026-01: [495, 686], 2026-10: [509, 705]}
 
 - name: One family's entries don't change the chart of another family.
   period: 2026
@@ -357,9 +357,9 @@
       second_minor: {age: 17, rent: 7200, is_pregnant: true, current_pregnancy_month: {2026-04: 1}, me_tanf_expected_delivery_date: {2026-04: "2026-12-30"}}
       fallback_minor: {age: 17, rent: 0, is_pregnant: true, current_pregnancy_month: {2026-04: 1}}
       free_brother: {age: 17, rent: 0, person_id: 1}
-      free_sister: {age: 1, parent_1_id: 9}
+      free_sister: {age: 1, parent_1_id: 9, parent_2_id: 8}
       renting_brother: {age: 17, rent: 7200, person_id: 1}
-      renting_sister: {age: 1, parent_1_id: 9}
+      renting_sister: {age: 1, parent_1_id: 9, parent_2_id: 8}
     tax_units:
       first0: {members: [first_minor]}
       second0: {members: [second_minor]}
