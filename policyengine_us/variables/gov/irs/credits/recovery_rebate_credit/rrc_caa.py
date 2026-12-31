@@ -44,8 +44,9 @@ class rrc_caa(Variable):
         )
         # This prerequisite is a spouse with a valid SSN, whether or not that
         # spouse is an eligible individual; the credit itself needs a filer
-        # who is not a dependent of another taxpayer.
-        filer_has_ssn = tax_unit.any(
+        # who is not a dependent of another taxpayer. An eligible spouse who is
+        # absent or has no tax role is in the adult count only.
+        filer_has_ssn = (adults_with_ssn > 0) | tax_unit.any(
             person("is_tax_unit_head_or_spouse", period)
             & person("has_ssn_valid_for_work", period)
         )

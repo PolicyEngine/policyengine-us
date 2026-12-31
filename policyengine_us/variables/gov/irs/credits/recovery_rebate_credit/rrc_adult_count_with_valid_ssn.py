@@ -41,12 +41,22 @@ class rrc_adult_count_with_valid_ssn(Variable):
             & ~person("is_tax_unit_dependent", period)
             & person("is_related_to_head_or_spouse", period)
         )
+        # A child without a role is a candidate only when another home enters
+        # is_tax_unit_dependent. The 2021 rebate pays the child as much as a
+        # filer, so keep the child there. The 2020 rebates pay less.
+        child = person("is_child", period)
+        if period.start.year == 2020:
+            candidate = candidate & ~child
         remaining = tax_unit.sum(candidate)
         answer = tax_unit("rrc_absent_joint_filer_eligible", period)
-        # NO identifies the second filer as absent, so the relative is someone else.
-        absent_ineligible = (identified == 1) & (answer == answer.possible_values.NO)
-        complete = (identified + remaining == 2) & ~absent_ineligible
-        additional = where(complete, tax_unit.sum(candidate & eligible), 0)
+        # With NO only one listed adult is a filer, so set any others aside.
+        other_adults = where(
+            answer == answer.possible_values.NO,
+            max_(tax_unit.sum(head_or_spouse | (candidate & ~child)) - 1, 0),
+            0,
+        )
+        found = max_(tax_unit.sum(candidate & eligible) - other_adults, 0)
+        additional = where(identified + remaining == 2, found, 0)
         missing = (identified == 1) & (remaining == 0)
         absent = missing & (answer == answer.possible_values.YES)
         return where(joint, min_(count + additional + absent, 2), count)

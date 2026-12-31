@@ -26,7 +26,7 @@
     # and is gone $10,000 above it.
     rrc_arpa: [2_800, 2_800, 1_400, 0]
 
-- name: Surviving spouse in 2020 has the limit of a joint return for the second rebate only
+- name: Surviving spouse in 2020 has the limit of a joint return for both rebates
   period: 2020
   input:
     people:
@@ -55,8 +55,10 @@
   output:
     # 26 USC 6428A(c)(1): 2 x $600 less 5% of the income above $150,000.
     rrc_caa: [1_200, 1_200, 1_200, 700, 0]
-    # 26 USC 6428(c) names no surviving spouse: $1,700 less 5% above $75,000.
-    rrc_cares: [1_700, 450, 0, 0, 0]
+    # 26 USC 6428(c)(1), as Pub. L. 116-260, section 273(a)(1) and (c), amended it
+    # from the start: $1,700 less 5% of the income above $150,000.
+    # $160,000: $1,700 - $500. $174,000: $1,700 - $1,200.
+    rrc_cares: [1_700, 1_700, 1_700, 1_200, 500]
 
 - name: A widowed parent who is head of household keeps that status's limits
   period: 2021

@@ -1,0 +1,150 @@
+# IRC 6428 (first 2020 rebate): $1,200 per eligible filer and $500 per qualifying
+# child. IRC 6428A (second): $600 each. IRC 6428B (2021): $1,400 per eligible
+# filer and per dependent.
+- name: A parent and child on a joint return in 2021 by themselves
+  period: 2021
+  input:
+    people:
+      parent: &parent {age: 40, employment_income: 50000, is_tax_unit_head: true}
+      child: &child {age: 8}
+    tax_units:
+      joint: &joint {members: [parent, child], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'NO'}
+    households:
+      joint: &joint_home {members: [parent, child], state_code: NV}
+  # One eligible filer and one dependent: 2 x $1,400.
+  output:
+    rrc_arpa: 2800
+
+- name: The same parent and child before a home that enters its dependent
+  period: 2021
+  input:
+    people:
+      parent: *parent
+      child: *child
+      other: &other {age: 40, employment_income: 50000, is_tax_unit_head: true}
+      other_child: &other_child {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      joint: *joint
+      single: &single {members: [other, other_child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      joint: *joint_home
+      single: &single_home {members: [other, other_child], state_code: NV}
+  # The other home's entry makes the first child read as no dependent. The first
+  # home still gets 2 x $1,400, and so does the second.
+  output:
+    rrc_arpa: [2800, 2800]
+
+- name: The same parent and child after a home that enters its dependent
+  period: 2021
+  input:
+    people:
+      other: *other
+      other_child: *other_child
+      parent: *parent
+      child: *child
+    tax_units:
+      single: *single
+      joint: *joint
+    households:
+      single: *single_home
+      joint: *joint_home
+  output:
+    rrc_arpa: [2800, 2800]
+
+- name: In 2020 a child without a role isn't the missing spouse
+  period: 2020
+  input:
+    people:
+      parent: &higher {<<: *parent, employment_income: 184000}
+      child: *child
+      other: *other
+      other_child: *other_child
+    tax_units:
+      joint: &blank {members: [parent, child], filing_status: JOINT}
+      single: *single
+    households:
+      joint: *joint_home
+      single: *single_home
+  # 5% x ($184,000 - $150,000) = $1,700 uses up the first home's $1,200 + $500 and
+  # $600 + $600. The other home is under $112,500: $1,200 + $500 and $600 + $600.
+  output:
+    rrc_adult_count_with_valid_ssn: [1, 1]
+    rrc_cares: [0, 1700]
+    rrc_caa: [0, 1200]
+
+- name: The same homes in 2020 in the other order
+  period: 2020
+  input:
+    people:
+      other: *other
+      other_child: *other_child
+      parent: *higher
+      child: *child
+    tax_units:
+      single: *single
+      joint: *blank
+    households:
+      single: *single_home
+      joint: *joint_home
+  output:
+    rrc_adult_count_with_valid_ssn: [1, 1]
+    rrc_cares: [1700, 0]
+    rrc_caa: [1200, 0]
+
+- name: NO leaves one filer when nobody is marked as head or spouse
+  period: 2020
+  input: &unmarked
+    people:
+      survivor: &nobody {age: 56, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      grown_child: &grown_child {<<: *nobody, age: 20}
+      no_number: {<<: *nobody, ssn_card_type: NONE}
+      other_grown_child: *grown_child
+    tax_units:
+      eligible: {members: [survivor, grown_child], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'NO'}
+      ineligible: {members: [no_number, other_grown_child], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'NO'}
+    households:
+      eligible: {members: [survivor, grown_child], state_code: NV}
+      ineligible: {members: [no_number, other_grown_child], state_code: NV}
+  # First return: one of the two eligible people is the filer. Second return: the
+  # survivor has no number and the child isn't a filer.
+  output:
+    rrc_adult_count_with_valid_ssn: [1, 0]
+    rrc_cares: [1200, 0]
+    rrc_caa: [600, 0]
+
+- name: NO leaves one filer in 2021 too when nobody is marked
+  period: 2021
+  input: *unmarked
+  output:
+    rrc_adult_count_with_valid_ssn: [1, 0]
+
+- name: The number of a counted spouse without a role lets the child count
+  period: 2020
+  input:
+    people:
+      absent_yes: &no_ssn {age: 40, employment_income: 50000, is_tax_unit_head: true, ssn_card_type: NONE}
+      child1: &dependent {age: 8, is_tax_unit_dependent: true}
+      absent_no: *no_ssn
+      child2: *dependent
+      listed: *no_ssn
+      spouse: {age: 38}
+      child3: *dependent
+      # This entry makes the listed spouse above read as no spouse.
+      head: {age: 42, is_tax_unit_head: true}
+      wife: {age: 41, is_tax_unit_spouse: true}
+    tax_units:
+      absent_yes: {members: [absent_yes, child1], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
+      absent_no: {members: [absent_no, child2], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'NO'}
+      listed: {members: [listed, spouse, child3], filing_status: JOINT}
+      couple: {members: [head, wife], filing_status: JOINT}
+    households:
+      absent_yes: {members: [absent_yes, child1], state_code: NV}
+      absent_no: {members: [absent_no, child2], state_code: NV}
+      listed: {members: [listed, spouse, child3], state_code: NV}
+      couple: {members: [head, wife], state_code: NV}
+  # IRC 6428(g)(1)(B)-(C) and 6428A(g)(2)-(3): one filer with a number gives
+  # $1,200 + $500 and $600 + $600. Without one the child doesn't count either.
+  output:
+    rrc_adult_count_with_valid_ssn: [1, 0, 1, 2]
+    rrc_cares: [1700, 0, 1700, 2400]
+    rrc_caa: [1200, 0, 1200, 1200]
