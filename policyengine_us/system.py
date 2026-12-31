@@ -4285,6 +4285,7 @@ def _normalize_household_states(people, households, default_period, axes=None):
     swept_names = set()
     swept_periods_by_index = {}
     state_periods = {}
+    record_only = False
     for dimension in axes if isinstance(axes, (list, tuple)) else ():
         if not isinstance(dimension, (list, tuple)):
             continue
@@ -4304,14 +4305,14 @@ def _normalize_household_states(people, households, default_period, axes=None):
                 if ax_period is not None:
                     year = period(ax_period).start.year
                     if state_periods.setdefault(year, ax_period) != ax_period:
-                        return None
+                        record_only = True
             except (ValueError, TypeError):
                 return None
             swept_names.add(ax_name)
             swept_periods_by_index.setdefault(int(ax_index), set()).add(ax_period)
 
     if len(swept_names) > 1:
-        return None
+        record_only = True
     swept_field = next(iter(swept_names), None)
 
     def member_name(value, enum):
@@ -4343,7 +4344,6 @@ def _normalize_household_states(people, households, default_period, axes=None):
 
     rows = []
     code_periods = set()
-    mixed_dates = False
     for index, (hh_name, household) in enumerate(households.items()):
         if not isinstance(household, dict):
             return None
@@ -4357,13 +4357,13 @@ def _normalize_household_states(people, households, default_period, axes=None):
             for date in states.keys() | names.keys() | fips.keys():
                 for year in covered_years(date):
                     if state_periods.setdefault(year, date) != date:
-                        mixed_dates = True
+                        record_only = True
         except (ValueError, TypeError):
             # Leave invalid periods to Core's validation.
             return None
         swept_dates = swept_periods_by_index.get(index, set())
         if swept_dates:
-            # Bail out if a swept household supplies a conflicting higher-level
+            # Leave states to Core if a swept household supplies a higher-level
             # state input on a swept period (or any period when the axis period
             # is unspecified), so we never pop higher-level inputs from fixed
             # households while leaving them on the swept household.
@@ -4375,7 +4375,7 @@ def _normalize_household_states(people, households, default_period, axes=None):
                 else set()
             )
             if higher and (None in swept_dates or (higher & swept_dates)):
-                return None
+                record_only = True
         code_periods.update(states)
         rows.append((index, hh_name, household, states, names, fips, swept_dates))
 
@@ -4390,10 +4390,15 @@ def _normalize_household_states(people, households, default_period, axes=None):
         hh_name: (states.keys() | names.keys() | fips.keys() | swept_dates) - {None}
         for _, hh_name, _, states, names, fips, swept_dates in rows
     }
-    if mixed_dates:
+    if record_only:
+        # Core stores a state that starts after January from that month on, so
+        # it fills no calendar year.
         for hh_name, home_dates in given.items():
             given[hh_name] = {
-                str(year) for date in home_dates for year in covered_years(date)
+                str(year)
+                for date in home_dates
+                if period(date).start.month == 1
+                for year in covered_years(date)
             }
     dates = set().union(*given.values())
     some_blank = any(home_dates != dates for home_dates in given.values())
@@ -4403,7 +4408,7 @@ def _normalize_household_states(people, households, default_period, axes=None):
                 date: date in home_dates for date in sorted(dates)
             }
 
-    if mixed_dates or not code_periods:
+    if record_only or not code_periods:
         if not some_blank:
             return None
         return _include_unlisted_people(people, updated_households)

@@ -197,6 +197,17 @@
     is_aca_tax_family_member: [true, true]
     aca_magi: 68_000
 
+- name: A railroad disability annuity leaves dependency unsettled too
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      son: {<<: *son, railroad_benefits: 12_000, railroad_disability_benefits: 12_000}
+  output:
+    # As with Social Security disability benefits, both listed members stay.
+    is_aca_tax_family_member: [true, true]
+
 - name: Another return claims the son
   period: 2026
   input:

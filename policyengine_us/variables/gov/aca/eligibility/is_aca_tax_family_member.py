@@ -89,10 +89,13 @@ def unclaimable_relative_with_own_cover(person, period, parameters):
     )
     if not listed.any():
         return listed
-    # These answers leave open whose dependent the person is.
+    # These answers leave open whose dependent the person is. Social Security
+    # and the Railroad Retirement Board both pay for disabilities that can keep
+    # a person claimable at any age under section 152(c)(3)(B).
     unsettled = (
         person("is_disabled", period)
         | (person("social_security_disability", period) > 0)
+        | (person("railroad_disability_benefits", period) > 0)
         | person("claimed_as_dependent_on_another_return", period)
         | person("medicaid_has_known_claiming_tax_unit", period)
     )
