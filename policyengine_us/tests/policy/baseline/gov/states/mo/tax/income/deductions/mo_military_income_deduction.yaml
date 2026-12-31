@@ -1,0 +1,81 @@
+# RSMo 143.174 and 143.175; 2026 MO-1040 instructions, Lines 18 and 19
+# (PDF page 8): military pay included in federal AGI is deducted in full.
+- name: Military pay included in federal AGI is deducted
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    military_service_income: 30_000
+    irs_employment_income: 30_000
+  output:
+    mo_military_income_deduction: 30_000
+
+- name: Deduction is limited to wages in federal AGI
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    military_service_income: 30_000
+    irs_employment_income: 20_000
+  output:
+    # min(30,000, 20,000) = 20,000
+    mo_military_income_deduction: 20_000
+
+- name: Combined return adds both spouses
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      head:
+        military_service_income: 10_000
+        irs_employment_income: 10_000
+      spouse:
+        military_service_income: 5_000
+        irs_employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MO
+  output:
+    # 10,000 + min(5,000, 50,000) = 15,000
+    mo_military_income_deduction: 15_000
+
+- name: A dependent's military pay is on the dependent's own return
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      head:
+        age: 45
+        irs_employment_income: 40_000
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        military_service_income: 5_000
+        irs_employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: MO
+  output:
+    mo_military_income_deduction: 0
+
+- name: Not modeled before 2024
+  period: 2023
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    military_service_income: 30_000
+    irs_employment_income: 30_000
+  output:
+    # Line 19 deducted 80% of Guard and reserve pay in 2023, and the input
+    # does not separate it from active duty pay.
+    mo_military_income_deduction: 0

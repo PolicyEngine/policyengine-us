@@ -42,6 +42,8 @@ class mo_taxable_income(Variable):
             + tax_unit("mo_federal_income_tax_deduction", period)
             + tax_unit("mo_pension_and_ss_or_ssd_deduction", period)
             + tax_unit("mo_head_of_household_exemption", period)
+            + tax_unit("mo_long_term_care_insurance_deduction", period)
+            + tax_unit("mo_military_income_deduction", period)
         )
         # Note: There would also be personal and/or dependent exemptions
         # as part of this formula, but they are legally based on eligibility
@@ -56,6 +58,9 @@ class mo_taxable_income(Variable):
         # instructions (page 7), a spouse with negative income uses zero
         # percent and the spouse with positive income uses 100 percent.
         # Use a mask to avoid dividing by zero; default shares remain zero.
+        # RSMo 143.031.2 sets each share as the exact proportion of Missouri
+        # AGI, so the shares are not rounded to whole percents (candidate
+        # us-mo:combined-return-income-percentage-rounding).
         positive_mo_agi = max_(0, mo_agi)
         unit_positive_mo_agi = tax_unit.sum(positive_mo_agi)
         ind_agi_share = np.zeros_like(unit_positive_mo_agi)

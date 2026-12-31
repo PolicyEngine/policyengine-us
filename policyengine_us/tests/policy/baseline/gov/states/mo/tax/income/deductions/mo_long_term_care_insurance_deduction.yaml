@@ -1,0 +1,104 @@
+# RSMo 135.096.1; 2026 MO-1040 instructions, Line 16 worksheet (PDF page 8):
+# A premiums paid; B Schedule A line 4; C Schedule A line 1; D long-term care
+# premiums in C; E = C - D; F = max(0, B - E); G = A - F.
+- name: Non-itemizer deducts all premiums (Line A)
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    long_term_health_insurance_premiums: 3_000
+    tax_unit_itemizes: false
+    medical_expense_deduction: 9_000
+    itemized_medical_expenses: 10_000
+    itemized_medical_expenses_long_term_care_premiums: 2_000
+  output:
+    # Lines B-G are skipped: H = A = 3,000.
+    mo_long_term_care_insurance_deduction: 3_000
+
+- name: Itemizer whose medical deduction includes part of the premiums
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    long_term_health_insurance_premiums: 3_000
+    tax_unit_itemizes: true
+    medical_expense_deduction: 9_000
+    itemized_medical_expenses: 10_000
+    itemized_medical_expenses_long_term_care_premiums: 2_000
+  output:
+    # E = 10,000 - 2,000 = 8,000; F = 9,000 - 8,000 = 1,000; G = 3,000 - 1,000 = 2,000.
+    mo_long_term_care_insurance_deduction: 2_000
+
+- name: Itemizer whose medical deduction equals other medical expenses
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    long_term_health_insurance_premiums: 3_000
+    tax_unit_itemizes: true
+    medical_expense_deduction: 8_000
+    itemized_medical_expenses: 10_000
+    itemized_medical_expenses_long_term_care_premiums: 2_000
+  output:
+    # E = 8,000; F = max(0, 8,000 - 8,000) = 0; G = 3,000.
+    mo_long_term_care_insurance_deduction: 3_000
+
+- name: Itemizer one dollar above other medical expenses
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    long_term_health_insurance_premiums: 3_000
+    tax_unit_itemizes: true
+    medical_expense_deduction: 8_001
+    itemized_medical_expenses: 10_000
+    itemized_medical_expenses_long_term_care_premiums: 2_000
+  output:
+    # F = 8,001 - 8,000 = 1; G = 3,000 - 1 = 2,999.
+    mo_long_term_care_insurance_deduction: 2_999
+
+- name: Itemizer with no medical deduction
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    long_term_health_insurance_premiums: 3_000
+    tax_unit_itemizes: true
+    medical_expense_deduction: 0
+    itemized_medical_expenses: 10_000
+    itemized_medical_expenses_long_term_care_premiums: 2_000
+  output:
+    # F = max(0, 0 - 8,000) = 0; G = 3,000.
+    mo_long_term_care_insurance_deduction: 3_000
+
+- name: Combined return adds both spouses' premiums
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      head:
+        long_term_health_insurance_premiums: 1_500
+      spouse:
+        long_term_health_insurance_premiums: 2_500
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        tax_unit_itemizes: false
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MO
+  output:
+    # A = 1,500 + 2,500 = 4,000.
+    mo_long_term_care_insurance_deduction: 4_000
+
+- name: Not modeled before 2021
+  period: 2020
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    long_term_health_insurance_premiums: 3_000
+    tax_unit_itemizes: false
+  output:
+    mo_long_term_care_insurance_deduction: 0
