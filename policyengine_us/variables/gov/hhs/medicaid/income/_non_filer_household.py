@@ -4,8 +4,10 @@ import numpy as np
 
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_parent_indices,
+    medicaid_step_parent_index,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     has_parent_ids,
     group_member_indices,
     household_has_parent_ids,
@@ -240,6 +242,23 @@ def _spouse_rule(person, period, first, second):
     return is_spouse
 
 
+def _count_is_filled(person, period, first, second):
+    """Whether children matched by a reported count account for all of it.
+
+    ``first`` and ``second`` are medicaid_parent_indices. No other child in
+    the family is then left for the parent whom the count identified.
+    """
+    step = medicaid_step_parent_index(person, period)
+    matched = np.zeros(person.count, dtype=bool)
+    children = np.zeros(person.count, dtype=int)
+    for named, parent in zip(
+        co_resident_parent_indices(person, period), (first, second)
+    ):
+        children += np.bincount(parent[parent >= 0], minlength=person.count)
+        matched[parent[(parent >= 0) & (named < 0) & (step < 0)]] = True
+    return matched & (children >= person("own_children_in_household", period))
+
+
 def medicaid_non_filer_member_sum(person, period, values):
     """Sum ``values`` once over each person's MAGI non-filer household.
 
@@ -264,7 +283,8 @@ def medicaid_non_filer_member_sum(person, period, values):
     inferred step parent. A child-age person without ids is unlinked.
     The original family-level proxy still relates unlinked children
     to each other and to unlinked parents in their family (parents some of
-    whose children no id names). So a parent that a child count reports is
+    whose children no id names, unless matched children fill the count).
+    So a parent that a child count reports is
     never erased, though moving a household onto this rule can remove another
     family's legacy over-count, such as an adult's child-age sibling.
     The proxy leaves out in-laws (in_law_rule).
@@ -282,8 +302,10 @@ def medicaid_non_filer_member_sum(person, period, values):
 
     child = person("medicaid_non_filer_child_age_eligible", period)
     unlinked_child = child & ~has_parent_ids(person, period)
-    unlinked_parents = unlinked_parent(person, period)
     first, second = medicaid_parent_indices(person, period)
+    unlinked_parents = unlinked_parent(person, period) & ~_count_is_filled(
+        person, period, first, second
+    )
     family = person.family.reference_entity.members_entity_id
 
     def unlinked_parent_family(parent):

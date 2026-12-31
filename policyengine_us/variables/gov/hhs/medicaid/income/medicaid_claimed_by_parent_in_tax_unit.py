@@ -37,23 +37,20 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # Under (f)(2)(i), a reported relationship can rebut the presumption
         # that the filer claims their child. Age alone cannot.
-        parent_filer = unlinked_parent(person, period) & head_or_spouse
-        age = person("age", period)
-        partner = person("is_unmarried_partner_of_household_head", period)
-        head = person("is_household_head", period)
+        has_parent_filer_in_tax_unit = (
+            person.tax_unit.any(unlinked_parent(person, period) & head_or_spouse)
+            & person("is_related_to_head_or_spouse", period)
+            & ~person("is_parent_of_filer_or_spouse", period)
+        )
+        # The partner of a filer isn't the filer's child, in full-time study or not.
+        household_head = head_or_spouse & person("is_household_head", period)
         home = person.household.reference_entity.members_entity_id
-        related = person("is_related_to_head_or_spouse", period)
-        parent_of_filer = person("is_parent_of_filer_or_spouse", period)
-        has_parent_filer_in_tax_unit = np.zeros(person.count, dtype=bool)
+        partner_of_filer = np.zeros(person.count, dtype=bool)
         for filer in group_member_indices(person.tax_unit):
-            claims_partner = partner & head[filer] & (home[filer] == home)
-            has_parent_filer_in_tax_unit |= (
-                (filer >= 0)
-                & parent_filer[filer]
-                & related
-                & ~claims_partner
-                & ~parent_of_filer
+            partner_of_filer |= (
+                (filer >= 0) & household_head[filer] & (home[filer] == home)
             )
+        partner_of_filer &= person("is_unmarried_partner_of_household_head", period)
         # When two returns each claim one spouse of a married couple, a filer at
         # least PARENT_AGE_GAP years older is the presumed parent of the spouse
         # they claim, even of one of 19 or older (in_law_rule). If a filer of
@@ -61,6 +58,7 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
         # entered its parents, and only the rule above applies.
         spouse = claimed_spouse_index(person, period)
         shows_parent = person.tax_unit.any(head_or_spouse & person("is_parent", period))
+        age = person("age", period)
         years_older = person.tax_unit.max(where(head_or_spouse, age, 0)) - age
         claims_one_spouse = (
             (spouse >= 0)
@@ -88,10 +86,14 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
                 | person("medicaid_non_filer_child_age_eligible", period)
                 | person.tax_unit("medicaid_expects_to_file", period)
             )
-        inferred_parent = ~claimed_by_in_law & (
-            person("is_qualifying_child_dependent", period)
-            | has_parent_filer_in_tax_unit
-            | claims_one_spouse
+        inferred_parent = (
+            ~claimed_by_in_law
+            & ~partner_of_filer
+            & (
+                person("is_qualifying_child_dependent", period)
+                | has_parent_filer_in_tax_unit
+                | claims_one_spouse
+            )
         )
         # A dependent's own ids name their parents. Parenthood does not depend
         # on residence, so resolve the ids among the members of the claiming
