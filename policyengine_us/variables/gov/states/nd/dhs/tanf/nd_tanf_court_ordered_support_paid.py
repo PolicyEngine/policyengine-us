@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_resources_eligible import (
+    entered_amount,
+)
 
 
 class nd_tanf_court_ordered_support_paid(Variable):
@@ -60,6 +63,7 @@ def deductible_support(person, period, mixed=False, yearly=None):
     usual = max_(add(person, period, ["child_support_expense", "alimony_expense"]), 0)
     answer = answers[period.start.month - 1]
     if yearly is not None:
-        answer = answer * MONTHS_IN_YEAR
+        # Single precision can store a cent amount a trace too low.
+        answer = entered_amount(answer.astype(np.float32)) * MONTHS_IN_YEAR
         usual = max_(yearly, 0)
     return where(complete, answer, where(mixed, 0, usual))

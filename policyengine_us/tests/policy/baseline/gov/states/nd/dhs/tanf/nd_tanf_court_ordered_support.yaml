@@ -287,3 +287,78 @@
   output:
     # 6 * (739 - 500) + 6 * (739 - 700) + 12 * 739.
     nd_tanf: 10_536
+
+# The same two families. The first parent earns $1,080 a month and paid $1,202.40
+# this year. In April $1,080 x 73% x 50% = $394.20 counts, so an ordered $100.20
+# gives $739 - $394.20 + $100.20 = $445.00 exactly. Single precision stores
+# $100.20 a trace too low.
+- name: An answer in cents keeps a separate family's whole dollar
+  period: 2026
+  input:
+    people:
+      a: &cents
+        age: 35
+        person_id: 1
+        employment_income_before_lsr: 12_960
+        child_support_expense: 1_202.40
+        nd_tanf_court_ordered_support_paid: {2026-01: 100.19, 2026-02: 100.19, 2026-03: 100.19, 2026-04: 100.19, 2026-05: 100.19, 2026-06: 100.19, 2026-07: 100.19, 2026-08: 100.19, 2026-09: 100.19, 2026-10: 100.19, 2026-11: 100.19, 2026-12: 100.19}
+      ac: &first_child {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      a2: &second_parent {age: 36, person_id: 3}
+      a2c: &second_child {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      b:
+        <<: *cents
+        nd_tanf_court_ordered_support_paid: {2026-01: 100.20, 2026-02: 100.20, 2026-03: 100.20, 2026-04: 100.20, 2026-05: 100.20, 2026-06: 100.20, 2026-07: 100.20, 2026-08: 100.20, 2026-09: 100.20, 2026-10: 100.20, 2026-11: 100.20, 2026-12: 100.20}
+      bc: *first_child
+      b2: *second_parent
+      b2c: *second_child
+      c:
+        <<: *cents
+        nd_tanf_court_ordered_support_paid: {2026-01: 100.21, 2026-02: 100.21, 2026-03: 100.21, 2026-04: 100.21, 2026-05: 100.21, 2026-06: 100.21, 2026-07: 100.21, 2026-08: 100.21, 2026-09: 100.21, 2026-10: 100.21, 2026-11: 100.21, 2026-12: 100.21}
+      cc: *first_child
+      c2: *second_parent
+      c2c: *second_child
+      d: {age: 35, person_id: 1, employment_income_before_lsr: 12_960, child_support_expense: 1_202.40}
+      dc: *first_child
+      d2: *second_parent
+      d2c: *second_child
+    marital_units:
+      a: {members: [a]}
+      ac: {members: [ac]}
+      a2: {members: [a2]}
+      a2c: {members: [a2c]}
+      b: {members: [b]}
+      bc: {members: [bc]}
+      b2: {members: [b2]}
+      b2c: {members: [b2c]}
+      c: {members: [c]}
+      cc: {members: [cc]}
+      c2: {members: [c2]}
+      c2c: {members: [c2c]}
+      d: {members: [d]}
+      dc: {members: [dc]}
+      d2: {members: [d2]}
+      d2c: {members: [d2c]}
+    tax_units:
+      a: {members: [a, ac]}
+      a2: {members: [a2, a2c]}
+      b: {members: [b, bc]}
+      b2: {members: [b2, b2c]}
+      c: {members: [c, cc]}
+      c2: {members: [c2, c2c]}
+      d: {members: [d, dc]}
+      d2: {members: [d2, d2c]}
+    spm_units:
+      a: {members: [a, ac, a2, a2c]}
+      b: {members: [b, bc, b2, b2c]}
+      c: {members: [c, cc, c2, c2c]}
+      d: {members: [d, dc, d2, d2c]}
+    households:
+      a: {members: [a, ac, a2, a2c], state_code: ND}
+      b: {members: [b, bc, b2, b2c], state_code: ND}
+      c: {members: [c, cc, c2, c2c], state_code: ND}
+      d: {members: [d, dc, d2, d2c], state_code: ND}
+  output:
+    # $444.99, $445.00 and $445.01 in whole dollars, and $739 for the second
+    # family. Without answers the year's $1,202.40 / 12 = $100.20 counts.
+    nd_tanf:
+      2026-04: [1_183, 1_184, 1_184, 1_184]

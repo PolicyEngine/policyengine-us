@@ -8,7 +8,8 @@ class nd_tanf_minor_caretaker_denied_living_apart(Variable):
     documentation = (
         "The state determined that this minor caretaker living without an adult "
         "does not qualify for an exception to the living arrangement requirement. "
-        "The denial counts only for the months in which it is entered. "
+        "The denial counts only for the months in which it is entered, and only "
+        "for a minor who counts as a caretaker: see nd_tanf_is_caretaker. "
         "Leave blank for an unknown decision. Report approval with "
         "nd_tanf_minor_caretaker_may_live_apart."
     )
