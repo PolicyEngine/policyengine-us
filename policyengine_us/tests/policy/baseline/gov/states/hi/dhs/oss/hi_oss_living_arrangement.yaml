@@ -194,3 +194,27 @@
     ssi: {2025-06: 30, 2025-07: 30}
     hi_oss_living_arrangement: {2025-06: NONE, 2025-07: MEDICAID_INSTITUTION}
     hi_oss: {2025-06: 0, 2025-07: 45}
+
+- name: Private insurance ends the medical facility supplement only for a child under 18.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child: {age: 17, meets_ssi_disability_criteria: true, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY, ssi_private_insurance_helps_pay_majority_of_care: true}
+      young_adult: {age: 18, meets_ssi_disability_criteria: true, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY, ssi_private_insurance_helps_pay_majority_of_care: true}
+      older_adult: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY, ssi_private_insurance_helps_pay_majority_of_care: true}
+    marital_units:
+      first: {members: [child]}
+      second: {members: [young_adult]}
+      third: {members: [older_adult]}
+    tax_units:
+      first: {members: [child]}
+      second: {members: [young_adult]}
+      third: {members: [older_adult]}
+    households:
+      household: {members: [child, young_adult, older_adult], state_code: HI}
+  output:
+    # POMS SI SF01415.210 E denies "a child under age 18". SI 01415.057 E.2.a
+    # pays an adult in code D $45.
+    hi_oss_living_arrangement: [NONE, MEDICAID_INSTITUTION, MEDICAID_INSTITUTION]
+    hi_oss: [0, 45, 45]
