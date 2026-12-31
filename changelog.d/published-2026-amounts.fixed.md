@@ -1,0 +1,1 @@
+Add amounts that California, Hawaii, Illinois, Maine, Maryland, New York City, Oregon and South Carolina published for 2026, and the SNAP utility allowances of Florida, New Hampshire and New Jersey from October 2026.

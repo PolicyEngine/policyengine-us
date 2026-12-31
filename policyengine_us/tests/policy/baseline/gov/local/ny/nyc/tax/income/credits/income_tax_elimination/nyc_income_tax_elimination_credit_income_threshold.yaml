@@ -494,3 +494,27 @@
   output:
     # The credit is limited to city taxpayers (§ 1310(h)(1)(B)(i)-(ii)).
     nyc_income_tax_elimination_credit_income_threshold: 0
+
+# 2026 Form IT-270-I, Part 2, line 2:
+# https://www.tax.ny.gov/forms/html-instructions/2026/it/it270i-2026.htm
+- name: Case 40, joint filers with 1 to 8 dependents in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY]
+    in_nyc: [true, true, true, true, true, true, true, true]
+    filing_status: [JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT]
+    tax_unit_dependents: [1, 2, 3, 4, 5, 6, 7, 8]
+  output:
+    nyc_income_tax_elimination_credit_income_threshold: [37_765, 47_580, 55_992, 62_691, 70_218, 77_199, 94_340, 94_340]
+
+- name: Case 41, single filers with 1 to 8 dependents in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY]
+    in_nyc: [true, true, true, true, true, true, true, true]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    tax_unit_dependents: [1, 2, 3, 4, 5, 6, 7, 8]
+  output:
+    nyc_income_tax_elimination_credit_income_threshold: [32_339, 37_801, 47_746, 55_136, 61_518, 67_455, 76_543, 90_705]
