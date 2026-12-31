@@ -1,0 +1,1 @@
+Florida Temporary Cash Assistance now limits estimated rent for unreported months to the annual gross rent left after monthly tenant reports. For a parent and child who owe all $1,200 in January and have no other income or shelter costs, annual assistance falls from $2,892 to $1,979.
