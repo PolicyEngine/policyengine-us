@@ -1,1 +1,0 @@
-For tax years 2012 through 2024, the model now denies West Virginia's homestead excess property tax credit to owners who report a co-owner over the income limit. For a single 45-year-old owner with $45,000 in wages and $2,500 in property tax in 2024, reporting such a co-owner reduces the credit from $700 to $0.
