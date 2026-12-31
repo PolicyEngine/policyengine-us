@@ -29,6 +29,8 @@ class parent_2_id(Variable):
         "medicaid_claiming_tax_unit_id is set, person ids must be distinct "
         "across the whole simulation. An id that matches two members of one "
         "household or tax unit breaks this contract and resolves to neither. "
-        "If both parents live in the home, name both because some programs, "
-        "such as Alaska's child care assistance, count only named parents."
+        "If both parents live in the home, name both. Alaska child care "
+        "assistance also uses own-child counts and parent roles to "
+        "identify shared minors, including children outside care, and "
+        "can retain a possible second parent when a count is missing."
     )

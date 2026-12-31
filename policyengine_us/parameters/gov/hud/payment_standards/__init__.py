@@ -23,6 +23,17 @@ available_payment_standard_years = sorted(
     zip_code_payment_standards["year"].unique().tolist()
 )
 
+# Georgia DCA schedules in chronological order, keyed by month since January 1970.
+ga_dca_schedules = {
+    pd.Period(month, freq="M").ordinal: group.set_index(
+        ["county_fips", "zip_code"]
+    ).drop(columns="effective_month")
+    for month, group in pd.read_csv(
+        FOLDER / "ga_dca_payment_standards.csv",
+        dtype={"county_fips": str, "zip_code": str},
+    ).groupby("effective_month")
+}
+
 
 def nearest_payment_standard_year(year: int) -> int:
     prior_years = [
