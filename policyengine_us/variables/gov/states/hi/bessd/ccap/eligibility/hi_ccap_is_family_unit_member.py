@@ -31,7 +31,9 @@ class hi_ccap_is_family_unit_member(Variable):
         "name a caretaker in the unit as their parent and adults whom a "
         "caretaker names as a parent, with the husband or wife in that "
         "parent's marital unit. It also excludes adults who name the same "
-        "parent in the unit as a caretaker does, with their husband or wife. "
+        "parent in the unit as a caretaker does, with their husband or wife, "
+        "unless one of the two reports a child whom no parent id names or is "
+        "entered as a grandparent raising a grandchild. "
         "An adult whom a caretaker names "
         "stays if another adult is a dependent on the caretaker's return, "
         "or if the named adult is entered as a grandparent raising a "
@@ -119,11 +121,20 @@ def parents_of_candidates(person, year, candidates, child):
 
 
 def siblings_in_unit(person, year, candidates, child):
-    """Adults who name the same parent as a candidate, and their spouses."""
+    """Adults who name the same parent as a candidate, and their spouses.
+
+    The result leaves out a couple in which somebody may be the child's parent or
+    raises a grandchild.
+    """
     parents = parents_of_candidates(person, year, candidates, child)
     sibling = names_parent_in_unit(person, year, parents)
     guessed = person.marital_unit("is_couple_inferred_from_ages", year)
-    return sibling | (person.marital_unit.any(sibling) & ~guessed)
+    couple = person.marital_unit
+    unnamed = person("own_children_in_household", year) > linked_child_count(
+        person, year
+    )
+    stays = unnamed | person("is_grandparent_raising_grandchild", year)
+    return (sibling | (couple.any(sibling) & ~guessed)) & ~couple.any(stays)
 
 
 def named_as_parent_in_unit(person, year, candidates, child):

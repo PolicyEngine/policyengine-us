@@ -348,3 +348,92 @@
   output:
     hi_child_care_subsidies: [2070.0000, 0.0000, 4470.0000]
     hi_ccap_family_size: [3, 4, 2]
+
+# The girl is his. The idle father fails activity in every month.
+- name: Aunt claims the child whom her brother reports
+  period: 2026
+  input:
+    <<: *home
+    people: &reported
+      claimant: {<<: *mother, age: 20, employment_income_before_lsr: 24_000}
+      grandmother: {<<: *grandmother, age: 55}
+      child: {<<: *child, age: 8, is_female: true, parent_1_id: 99}
+      sibling: &father {<<: *brother, age: 35, own_children_in_household: 1, employment_income_before_lsr: 0, weekly_hours_worked_before_lsr: 0}
+  output: {hi_child_care_subsidies: 0.0000, hi_ccap_family_size: 3}
+
+# He is 15 years older, so the count could mean his sister. But she names
+# another parent. Three pay 9% of $4,750. 12 x ($600 - $427.50) = $2,070.
+- name: Working father fifteen years older than the aunt
+  absolute_error_margin: 0.001
+  period: 2026
+  input: &fifteen
+    <<: *home
+    people: &working_father
+      <<: *reported
+      claimant: {<<: *mother, age: 20}
+      sibling: {<<: *brother, age: 35, own_children_in_household: 1}
+  output: *three
+
+# At 14 years the count shows the father directly. 12 x $172.50 = $2,070.
+- name: Working father fourteen years older than the aunt
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    <<: *fifteen
+    people:
+      <<: *working_father
+      sibling: {<<: *brother, age: 34, own_children_in_household: 1}
+  output: *three
+
+# The count means the grown son who names him. 12 x ($600 - $227.50) = $4,470.
+- name: Brother reports only his grown son
+  period: 2026
+  input:
+    people: &older
+      claimant: {<<: *mother, age: 42}
+      grandmother: {<<: *grandmother, age: 64}
+      child: *child
+      sibling: {<<: *brother, age: 46, own_children_in_household: 1}
+      nephew: {age: 20, person_id: 15, parent_1_id: 14, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      <<: *returns
+      other: {members: [sibling, nephew]}
+    spm_units:
+      unit: {<<: *unit, members: [claimant, grandmother, child, sibling, nephew]}
+    households:
+      home: {<<: *house, members: [claimant, grandmother, child, sibling, nephew]}
+  output: *two
+
+# HAR 17-798.3-9(b)(3). Whoever raises the child is a caretaker without work.
+- name: Idle brother raises his grandchild
+  period: 2026
+  input:
+    <<: *home
+    people: &grandfather
+      claimant: {<<: *mother, age: 42}
+      grandmother: {<<: *grandmother, age: 64}
+      child: *child
+      sibling: &idle {<<: *brother, age: 46, employment_income_before_lsr: 0, weekly_hours_worked_before_lsr: 0, is_grandparent_raising_grandchild: true}
+  output: {hi_child_care_subsidies: 0.0000, hi_ccap_family_size: 3}
+
+# The couple stays together, so four count and neither spouse works.
+- name: Idle wife of the brother raises her grandchild
+  period: 2026
+  input:
+    people:
+      <<: *grandfather
+      sibling: {<<: *idle, is_grandparent_raising_grandchild: false}
+      wife: {age: 45, is_female: true, person_id: 15, tax_unit_role_input: SPOUSE, is_grandparent_raising_grandchild: true}
+    tax_units:
+      <<: *returns
+      other: {members: [sibling, wife]}
+    marital_units:
+      couple: {members: [sibling, wife]}
+      m: {members: [claimant]}
+      g: {members: [grandmother]}
+      c: {members: [child]}
+    spm_units:
+      unit: {<<: *unit, members: [claimant, grandmother, child, sibling, wife]}
+    households:
+      home: {<<: *house, members: [claimant, grandmother, child, sibling, wife]}
+  output: {hi_child_care_subsidies: 0.0000, hi_ccap_family_size: 4}
