@@ -749,6 +749,7 @@ READS_BY_COMPUTED_NAME = {
     "ssi_if_takes_up",
     "vt_aabd_ep",
     "vt_aabd_federal",
+    "vt_aabd_state_administered",
 }
 # Helpers that combine a value across people without add or .sum: a
 # couple's total, a spouse's value or a filing unit's total. The scan counts a
