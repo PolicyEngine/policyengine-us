@@ -1,0 +1,189 @@
+# Manual §§3.2.4.3–4, 5.1.2 and 5.2.5.11. Each place costs 8,520 / 12 = $710.
+- name: A retired grandmother files separately from the foster parent
+  period: 2026
+  input: &grand_home
+    people: &grand_people
+      parent: &parent {person_id: 1, age: 45, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      own: &own
+        person_id: 2
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+      foster: &foster {<<: *own, person_id: 3, is_in_foster_care: true}
+      grandmother: &grandmother {person_id: 4, age: 75, social_security: 12_000}
+    tax_units: &returns
+      family: &family {members: [parent, own, foster]}
+      retired: {members: [grandmother]}
+    spm_units: {a: &a {members: [parent, own, foster, grandmother]}}
+    households: {a: &ha {<<: *a, state_code: WV}}
+  # $2,500 for two. 8,520 + 12 x (710 - 20 x 7.25).
+  output: {wv_ccap: 15_300.0000}
+
+- name: A working teenager counts toward size but contributes no wages
+  period: 2026
+  input:
+    people:
+      parent: {<<: *parent, employment_income: 45_000}
+      own: *own
+      foster: *foster
+      teen: {person_id: 4, age: 16, is_tax_unit_dependent: true, employment_income: 6_000, weekly_hours_worked_before_lsr: 10}
+    tax_units: &four {b: &b {members: [parent, own, foster, teen]}}
+    spm_units: *four
+    households: {b: {<<: *b, state_code: WV}}
+  # $3,750 for three. 8,520 + 12 x (710 - 20 x 5.50).
+  output: {wv_ccap: 15_720.0000}
+
+- name: Enrolled parents keep care when the foster child receives Social Security
+  period: 2026
+  input: &enrolled_home
+    people:
+      parent: &continuing {<<: *parent, employment_income: 38_400}
+      own: *own
+      foster: &beneficiary {<<: *foster, social_security: 18_000}
+    tax_units: &three {unit: *family}
+    spm_units: {unit: {<<: *family, wv_ccap_enrolled: true}}
+    households: {unit: {<<: *family, state_code: WV}}
+  # $3,200 < $4,367 and $1,500 < $2,322. 8,520 + 12 x (710 - 20 x 9.25).
+  output: {wv_ccap: 14_820.0000}
+
+- name: New applicants with the same incomes qualify only for foster care
+  period: 2026
+  input: {<<: *enrolled_home, spm_units: *three}
+  # $3,200 > $3,151 and $1,500 < $2,322. Only 12 x 710.
+  output: {wv_ccap: 8_520.0000}
+
+- name: Only the foster child attends at the one-person limit
+  period: 2026
+  input: &alone
+    <<: *enrolled_home
+    people: &alone_people
+      parent: &high {<<: *parent, employment_income: 60_000}
+      own: &absent {<<: *own, childcare_attending_days_per_month: 0}
+      foster: &limit {<<: *foster, social_security: 27_864}
+    spm_units: *three
+  # 27,864 / 12 = 2,322. No fee on 12 x 710.
+  output: {wv_ccap: 8_520.0000}
+
+- name: Only the foster child attends one dollar above the monthly limit
+  period: 2026
+  input:
+    <<: *alone
+    people: {<<: *alone_people, foster: {<<: *foster, social_security: 27_876}}
+  # 27,876 / 12 = 2,323 > 2,322. No eligible place.
+  output: {wv_ccap: 0.0000}
+
+- name: Four separate families keep their own incomes and fees
+  period: 2026
+  input:
+    people:
+      <<: *grand_people
+      pc: &pc {<<: *continuing, person_id: 5}
+      oc: &oc {<<: *own, person_id: 6}
+      fc: &fc {<<: *beneficiary, person_id: 7}
+      pe: &pe {<<: *high, person_id: 8}
+      oe: &oe {<<: *absent, person_id: 9}
+      fe: &fe {<<: *limit, person_id: 10}
+      mother: &mother {<<: *parent, age: 30, person_id: 11}
+      child: &child {<<: *own, person_id: 12}
+    tax_units:
+      <<: *returns
+      c: &c {members: [pc, oc, fc]}
+      e: &e {members: [pe, oe, fe]}
+      m: &m {members: [mother, child]}
+    spm_units: {a: *a, c: &enrolled {<<: *c, wv_ccap_enrolled: true}, e: *e, m: *m}
+    households:
+      a: *ha
+      c: &hc {<<: *c, state_code: WV}
+      e: &he {<<: *e, state_code: WV}
+      m: &hm {<<: *m, state_code: WV}
+  # 12 x (710 + 565), 12 x (710 + 525), 12 x 710, 12 x (710 - 145).
+  output: {wv_ccap: [15_300.0000, 14_820.0000, 8_520.0000, 6_780.0000]}
+
+- name: The four families in reverse order
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      child: *child
+      pe: *pe
+      oe: *oe
+      fe: *fe
+      pc: *pc
+      oc: *oc
+      fc: *fc
+      parent: *parent
+      own: *own
+      foster: *foster
+      grandmother: *grandmother
+    tax_units: {m: *m, e: *e, c: *c, family: *family, retired: {members: [grandmother]}}
+    spm_units: {m: *m, e: *e, c: *enrolled, a: *a}
+    households: {m: *hm, e: *he, c: *hc, a: *ha}
+  # 12 x 565, 12 x 710, 12 x (710 + 525), 12 x (710 + 565).
+  output: {wv_ccap: [6_780.0000, 8_520.0000, 14_820.0000, 15_300.0000]}
+
+- name: A neighbor entering a guideline leaves both own families at size two
+  period: 2026-01
+  input:
+    people:
+      adult: {person_id: {2026: 1}, age: {2026: 35}}
+      p1: &worker {person_id: {2026: 2}, age: {2026: 45}, employment_income: {2026: 37_812}, weekly_hours_worked_before_lsr: {2026: 40}}
+      o1: &young
+        person_id: {2026: 3}
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+      f1: &placed {<<: *young, person_id: {2026: 4}, is_in_foster_care: {2026: true}}
+      p2: {<<: *worker, person_id: {2026: 5}, employment_income: {2026: 39_000}}
+      o2: {<<: *young, person_id: {2026: 6}}
+      f2: {<<: *placed, person_id: {2026: 7}}
+    tax_units:
+      one: &one {members: [adult]}
+      two: &two {members: [p1, o1, f1]}
+      three: &other {members: [p2, o2, f2]}
+    spm_units:
+      one: {<<: *one, spm_unit_size: {2026: 2}, wv_ccap_fpg: 2_000, wv_ccap_countable_income: 3_700}
+      two: {<<: *two, spm_unit_size: {2026: 3}}
+      three: {<<: *other, spm_unit_size: {2026: 3}}
+    households:
+      one: {<<: *one, state_code: {2026: WV}}
+      two: {<<: *two, state_code: {2026: WV}}
+      three: {<<: *other, state_code: {2026: WV}}
+  # 1.85 x 2,000 = 3,700. 37,812 / 12 = 3,151 and 39,000 / 12 = 3,250 > 3,151.
+  output: {wv_ccap_income_eligible: [true, true, false]}
+
+- name: Foster income one cent below the annual limit when only that child attends
+  period: 2026
+  input:
+    <<: *alone
+    people: {<<: *alone_people, foster: {<<: *foster, social_security: 27_863.99}}
+  # 27,863.99 < 12 x 2,322. No fee on 12 x 710.
+  output: {wv_ccap: 8_520.0000}
+
+- name: Foster income one cent above the annual limit when only that child attends
+  period: 2026
+  input:
+    <<: *alone
+    people: {<<: *alone_people, foster: {<<: *foster, social_security: 27_864.01}}
+  # 27,864.01 > 12 x 2,322. No eligible place.
+  output: {wv_ccap: 0.0000}
+
+- name: Own income one cent below the annual limit with a grandmother present
+  period: 2026
+  input:
+    <<: *grand_home
+    people: {<<: *grand_people, parent: {<<: *parent, employment_income: 37_811.99}}
+  # 37,811.99 < 12 x 3,151. 8,520 + 12 x (710 - 20 x 9.25).
+  output: {wv_ccap: 14_820.0000}
+
+- name: Own income one cent above the annual limit with a grandmother present
+  period: 2026
+  input:
+    <<: *grand_home
+    people: {<<: *grand_people, parent: {<<: *parent, employment_income: 37_812.01}}
+  # 37,812.01 > 12 x 3,151. Only the foster child gets 12 x 710.
+  output: {wv_ccap: 8_520.0000}
