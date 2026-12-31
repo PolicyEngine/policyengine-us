@@ -1,3 +1,17 @@
+## [2.301.11] - 2026-12-31
+
+### Fixed
+
+- Kansas unemployment insurance now applies the temporary 26-week limit to covered claims from January 1, 2020 through September 4, 2021. A June 2020 claim can receive $9,600 instead of $6,528 in 2020, or $4,488 instead of $408 in 2021 after 15 reduced payments and $4,080 instead of $0 after 16. The ordinary 16 weeks still apply to earlier starts, September 5 starts and 2022 payments. New claims filed from April 5 through December 26, 2020 no longer lose a waiting week: 20 weeks out of work from June 7, 2020 pay $8,160 instead of $6,528.
+
+  Report prior dollars and paid weeks separately. In 2026, $1,632 over eight weeks leaves $3,264 for nine weeks requested, while four full weeks or an unspecified count can still give $3,672. With a $4,080 ceiling, reporting those dollars and weeks or entering prior earnings gives $2,448 instead of the $816 estimate. Reporting stopped earnings gives $2,448 like entering zero, while $307 continuing gives $1,218 and no answer keeps the $1,128 estimate. For a claim from before April 1, 2021 the reported weeks can include the waiting week that Kansas paid later: 25 paid weeks from March 15, 2020 leave $340 in 2021 instead of $1,020. Another family's prior payment no longer makes an exhausted claim pay $10,192 again in 2027. Entering zero in last year's `ks_ui` or this year's `ks_ui_benefits_already_paid_reported` means nothing was paid and still allows $10,192 after the waiting week.
+
+  Claims that began before 2015 use the first available unemployment rate for payments in 2015. From 2026 on, changes in unemployment payments can also change SNAP, SSI, TANF, the premium tax credit, the earned income tax credit and income taxes.
+- Montana's elderly homeowner or renter credit now includes a dependent's taxable care benefits and the IRA deduction they support. In 2025, desired contributions that split $4,600 of compensation equally between traditional and Roth IRAs raise household income from $34,600 to $35,300 and reduce the credit by $690, from $1,150 to $460. With a $36,000 pension and $5,500 of compensation less a $3,500 or $3,500.01 deduction for a desired contribution, the credit falls by $115, from $460 to $345. When a possible exclusion remains unresolved, the benefits stay out of income until parent IDs, Form 2441 line 26 or the taxable amount settle it. The benefits also stay out for everybody in a calculation where someone enters one of 15 calculated amounts, such as `dependent_gross_income` or `traditional_ira_contributions`, and in a home where somebody has an entry behind another above-the-line deduction, such as self-employment income or an owner's or partner's IRA contribution. See MCA 15-30-2337 and 15-30-2340, the 2023 Form 2 instructions on page 51 and 2025 Schedule 2EC.
+- Fixed a rounding error that could deny Rhode Island unemployment insurance when base-period wages were exactly 1.5 times the highest quarter's wages.
+- Utah unemployment insurance now accepts equal quarterly wages when carrying them into a later year makes the rounded total appear too high.
+
+
 ## [2.301.10] - 2026-12-31
 
 ### Fixed
