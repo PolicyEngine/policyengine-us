@@ -235,3 +235,134 @@
   output:
     # Tax after credits is below $1, so the child generates $0.
     az_families_tax_rebate: 0.0000
+
+- name: A couple without a filing status before a couple with one
+  period: 2021
+  input:
+    people: &without_status
+      <<: *family
+      head: &blank_head {<<: *head, employment_income: 300_000}
+      spouse: *spouse
+      other_head: &high_head {<<: *head, employment_income: 450_000}
+      other_spouse: *spouse
+      child_a: *eight
+      child_b: *eleven
+      child_c: *fourteen
+    tax_units:
+      unit: &blank_unit {members: *members}
+      other: *low_unit
+    households:
+      home: *home
+      other_home: *low_home
+  output:
+    # $300,000 is below $400,000, so 3 x $250. $450,000 leaves no credit.
+    az_families_tax_rebate: [750.0000, 0.0000]
+
+- name: A couple without a filing status after a couple with one
+  period: 2021
+  input:
+    people:
+      other_head: *high_head
+      other_spouse: *spouse
+      child_a: *eight
+      child_b: *eleven
+      child_c: *fourteen
+      head: *blank_head
+      spouse: *spouse
+      first: *eight
+      second: *eleven
+      third: *fourteen
+    tax_units:
+      other: *low_unit
+      unit: *blank_unit
+    households:
+      other_home: *low_home
+      home: *home
+  output:
+    # $450,000 leaves no credit. $300,000 gives 3 x $250.
+    az_families_tax_rebate: [0.0000, 750.0000]
+
+- name: The joint limit for a couple without a filing status beside another return
+  period: 2021
+  input:
+    people:
+      <<: *without_status
+      head: {<<: *head, employment_income: 419_001}
+      other_head: *low_head
+    tax_units:
+      unit: *blank_unit
+      other: *low_unit
+    households:
+      home: *home
+      other_home: *low_home
+  output:
+    # $19,001 above $400,000 gives 20 steps x 5% = 100%. $80,000 gives 3 x $250.
+    az_families_tax_rebate: [0.0000, 750.0000]
+
+- name: Three amounts with cents add up to the last dollar of positive credit
+  period: 2021
+  input:
+    <<: *high
+    people:
+      <<: *family
+      head: {<<: *head, employment_income: 300_000.11, taxable_interest_income: 99.93}
+      spouse: {<<: *spouse, employment_income: 118_899.96}
+  output:
+    # $300,000.11 + $118,899.96 + $99.93 = $419,000.00 leaves $300 x 5% = $15.
+    az_families_tax_rebate: 750.0000
+
+- name: Less than 50 cents above the joint limit rounds down
+  period: 2021
+  input:
+    <<: *high
+    people:
+      <<: *one_earner
+      head: {<<: *head, employment_income: 419_000.25}
+  output:
+    # The return shows $419,000, 19 steps x 5% = 95%.
+    az_families_tax_rebate: 750.0000
+
+- name: Fifty cents above the joint limit rounds up
+  period: 2021
+  input:
+    <<: *high
+    people:
+      <<: *one_earner
+      head: {<<: *head, employment_income: 419_000.5}
+  output:
+    # The return shows $419,001, 20 steps x 5% = 100%.
+    az_families_tax_rebate: 0.0000
+
+- name: Another family's entered credit leaves this family's rebate alone
+  period: 2021
+  input: &entered_credit
+    people:
+      <<: *family
+      other_head: *low_head
+      other_spouse: *spouse
+      child_a: *eight
+      child_b: *eleven
+      child_c: *fourteen
+    tax_units:
+      unit: &credit_unit {<<: *joint, az_dependent_tax_credit_potential: 0}
+      other: *low_unit
+    households:
+      home: *home
+      other_home: *low_home
+  output:
+    # $450,000 leaves no credit. $80,000 gives 3 x $250.
+    az_families_tax_rebate: [0.0000, 750.0000]
+
+- name: Another family's entered credit in the other order
+  period: 2021
+  input:
+    <<: *entered_credit
+    tax_units:
+      other: *low_unit
+      unit: *credit_unit
+    households:
+      other_home: *low_home
+      home: *home
+  output:
+    # $80,000 gives 3 x $250. $450,000 leaves no credit.
+    az_families_tax_rebate: [750.0000, 0.0000]
