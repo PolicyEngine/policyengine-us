@@ -11,6 +11,11 @@ class hi_tanf_pregnant_applicant(Variable):
         "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=18"
     )
     defined_for = StateCode.HI
+    documentation = (
+        "From July 2009, enter current_pregnancy_month for the verified "
+        "claim month. An annual is_pregnant answer alone cannot establish "
+        "when the ninth month begins."
+    )
 
     def formula_2009_07_01(person, period, parameters):
         p = parameters(period).gov.states.hi.dhs.tanf.eligibility
