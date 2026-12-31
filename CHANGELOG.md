@@ -1,3 +1,10 @@
+## [2.302.5] - 2026-12-31
+
+### Fixed
+
+- When the two people in a marital unit each head their own tax return, one without a qualifying child no longer gets the federal earned income credit, even if the filing status says single. Spouses earning $9,000 each in 2026 now get $0 instead of $664 each. The filing requirement treats such a person with gross income as married filing separately. Give unmarried people separate marital units or set `is_separated_under_decree` on either spouse to report a decree that makes both unmarried for tax purposes.
+
+
 ## [2.302.4] - 2026-12-31
 
 ### Changed
