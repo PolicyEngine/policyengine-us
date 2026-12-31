@@ -1,1 +1,1 @@
-DC Schedule I now adds back the full federally deducted loss reported for qualifying unincorporated businesses with gross income over $12,000.
+DC Schedule I now adds back the loss entered for unincorporated businesses that have to file Form D-30, up to the net business loss deducted on the federal return.
