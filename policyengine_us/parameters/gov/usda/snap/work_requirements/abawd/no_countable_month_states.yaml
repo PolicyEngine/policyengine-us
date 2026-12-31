@@ -8,6 +8,8 @@ description: These states assign no countable months toward the Supplemental Nut
 values:
   0000-01-01: []
   2026-01-01:
+    - DC
+  2026-02-01:
     - CA
     - DC
   2026-06-01:

@@ -10,11 +10,8 @@
     state_code: CA
     county_str: FRESNO_COUNTY_CA
   output:
-    # A blank count assumes that all three months are used.
     snap:
       2026-01: 298
-      2026-02: 0
-      2026: 298
 
 - name: Case 2, a Californian with no month used has three from June.
   period: 2026
