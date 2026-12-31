@@ -2,11 +2,14 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
     can_claim_shared_children,
     filers,
-    filers_share_marital_unit,
     weeks_without_other_filer,
+)
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    benefit_year_start_dates,
 )
 from policyengine_us.variables.gov.states.ct.dol.unemployment_insurance.ct_ui_dependent_allowance import (
     capped_allowance,
+    spouse_index,
 )
 
 
@@ -26,7 +29,9 @@ class ct_ui(Variable):
     leave open that the second filer is a parent. Unmarried filers should
     enter separate marital units and both parent IDs for each child.
     A child named to one filer never passes
-    to the other. A disabled or pregnant spouse who also collects counts as a
+    to the other. Children stay on their own return. The two co-resident
+    filers in a marital unit can file separately. With more filers, only
+    a joint pair counts. A disabled or pregnant spouse who also collects counts as a
     nonworking spouse in the weeks in which only the other spouse is paid. The
     model works those weeks out from both filers'
     unemployment_insurance_benefit_year_start_day. If either is blank, it takes
@@ -329,20 +334,35 @@ class ct_ui(Variable):
         disabled_or_pregnant = filer & (
             person("is_disabled", period) | person("is_pregnant", period)
         )
-        other_disabled_or_pregnant = (
-            tax_unit.sum(disabled_or_pregnant) - disabled_or_pregnant > 0
-        )
-        nonworking_spouse = (
-            filer
-            & filers_share_marital_unit(person, period)
-            & other_disabled_or_pregnant
-        )
+        partner = spouse_index(person, period)
+        nonworking_spouse = (partner >= 0) & (paid & disabled_or_pregnant)[partner]
+        returns = tax_unit.reference_entity.members_entity_id
+        separate = nonworking_spouse & (returns != returns[partner])
         single_allowance = capped_allowance(
             person,
             period,
             p.dependents,
-            dependent_allowance + (shared + nonworking_spouse) * p.dependents.amount,
+            dependent_allowance
+            + (where(other_paid, shared, 0) + nonworking_spouse) * p.dependents.amount,
         )
-        extra = where(other_paid, single_allowance - dependent_allowance, 0)
+        extra = single_allowance - dependent_allowance
         single_weeks = weeks_without_other_filer(person, period, paid_weeks)
+        single_weeks = where(
+            separate,
+            weeks_without_separate_spouse(person, period, paid_weeks, partner),
+            single_weeks,
+        )
         return benefits + dependent_allowance * paid_weeks + extra * single_weeks
+
+
+def weeks_without_separate_spouse(person, period, paid_weeks, partner):
+    """Apply weeks_without_other_filer's overlap rule across returns."""
+    days = person("unemployment_insurance_benefit_year_start_day", period)
+    dated = (days != 0) & (days[partner] != 0)
+    elapsed = benefit_year_start_dates(days, period) - np.datetime64(period.start.date)
+    open_days = where(days < 0, -days % 7, 0)
+    begins = where(dated, (elapsed.astype(int) - open_days) / 7, 0)
+    ends = begins + paid_weeks
+    overlap = max_(min_(ends, ends[partner]) - max_(begins, begins[partner]), 0)
+    overlap = where(dated, np.ceil(np.round(overlap, 4)), overlap)
+    return max_(paid_weeks - overlap, 0)

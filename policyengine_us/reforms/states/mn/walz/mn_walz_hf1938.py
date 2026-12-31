@@ -214,9 +214,10 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1cd_21.pdf",
             "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_22_0.pdf",
         )
-        defined_for = StateCode.MN
+        defined_for = "mn_cdcc_eligible"
 
-        def formula(tax_unit, period, parameters):
+        # Inherit the baseline newborn worksheet and caps through 2020.
+        def formula_2021(tax_unit, period, parameters):
             p = parameters(period).gov.states.mn.tax.income.credits.cdcc
             # The pre-2023 credit was the IRC 21 credit (Minn. Stat. 290.067,
             # subd. 1(a)), as in the baseline: IRC 21(e)(2) and (4) for

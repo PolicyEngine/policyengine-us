@@ -1,5 +1,6 @@
-# The monthly copay is 22 times the published amount per eligible child in
-# care, subject to the family cap.
+# From October 2024, the monthly copay is 22 times the published amount per
+# billed child in care, subject to the family cap. With no bills, quote the
+# fee for all eligible children in care.
 - name: Case 1, one toddler in the $2 band five days a week.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -175,3 +176,73 @@
     la_ccap_total_copay: 66
     # min($1,200, $42 x 22 = $924) - $66 = $858.
     la_ccap: 858
+
+- name: Only billed children share the monthly fee within each Louisiana family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &worker
+        age: 30
+        employment_income: 66_000
+        weekly_hours_worked_before_lsr: 40
+      toddler1: &billed
+        age: 2
+        la_ccap_provider_type: TYPE_III_EARLY_LEARNING_CENTER
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 14_400
+      sibling1: {age: 6, childcare_hours_per_week: 15}
+      parent2: *worker
+      toddler2: *billed
+      sibling2: {age: 6, childcare_hours_per_week: 15, pre_subsidy_childcare_expenses: 0}
+      parent3: *worker
+      toddler3: *billed
+      toddler4: *billed
+      parent4: {age: 30, employment_income: 42_000, weekly_hours_worked_before_lsr: 40}
+      child4: {age: 2, childcare_hours_per_week: 15}
+    spm_units: &units
+      omitted: {members: &first [parent1, toddler1, sibling1]}
+      zero: {members: &second [parent2, toddler2, sibling2]}
+      both: {members: &third [parent3, toddler3, toddler4]}
+      quote: {members: &fourth [parent4, child4]}
+    tax_units: *units
+    families: *units
+    households:
+      home1: {members: *first, state_code: LA}
+      home2: {members: *second, state_code: LA}
+      home3: {members: *third, state_code: LA}
+      home4: {members: *fourth, state_code: LA}
+  output:
+    la_ccap_monthly_days:
+      2026-01: [0, 22, 11, 0, 22, 11, 0, 22, 22, 0, 11]
+    la_ccap_copay_days:
+      2026-01: [0, 22, 0, 0, 22, 0, 0, 22, 22, 0, 22]
+    la_ccap_daily_copay:
+      2026-01: [10, 10, 10, 2]
+    # $10 x 22 per billed child, capped at $5,500 x 5.25% = $288.75.
+    # The schedule alone quotes $2 x 22 without generating a subsidy.
+    la_ccap_total_copay:
+      2026-01: [220, 220, 288.75, 44]
+    # min($1,200, $42 x 22) - $220 = $704, plus $0 for free care.
+    # Two bills give 2 x $924 - $288.75 = $1,559.25. Multiply by 12.
+    la_ccap:
+      2026-01: [704, 704, 1_559.25, 0]
+      2026: [8_448, 8_448, 18_711, 0]
+
+- name: Part-time provider days stay at 11 when monthly fees begin in October 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2024: 30}, employment_income: {2024: 42_000}, weekly_hours_worked_before_lsr: {2024: 40}}
+      child: {age: {2024: 2}, childcare_hours_per_week: {2024: 15}, pre_subsidy_childcare_expenses: {2024: 14_400}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2024: LA}}}
+  output:
+    la_ccap_monthly_days: {2024-09: [0, 11], 2024-10: [0, 11]}
+    la_ccap_copay_days: {2024-09: [0, 11], 2024-10: [0, 22]}
+    la_ccap_daily_copay: {2024-09: 3, 2024-10: 3}
+    # $3 x 11 = $33 in September and $3 x 22 = $66 in October.
+    la_ccap_total_copay: {2024-09: 33, 2024-10: 66}
+    # $42 x 11 = $462, less the applicable fee.
+    la_ccap: {2024-09: 429, 2024-10: 396}
