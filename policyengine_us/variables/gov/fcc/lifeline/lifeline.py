@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.fcc.lifeline.is_lifeline_eligible import (
-    categorically_eligible,
-)
 from policyengine_us.variables.gov.fcc.lifeline.is_lifeline_income_eligible import (
     california_months,
     cents,
@@ -18,7 +15,7 @@ class lifeline(Variable):
     definition_period = YEAR
     unit = USD
     defined_for = "is_lifeline_eligible"
-    reference = "https://www.law.cornell.edu/cfr/text/47/54.403"
+    reference = "https://www.ecfr.gov/current/title-47/section-54.403"
 
     def formula(spm_unit, period, parameters):
         # NB: Only one Lifeline benefit is available per SPM unit, per:
@@ -26,7 +23,10 @@ class lifeline(Variable):
         p = parameters(period).gov
         base_amount = p.fcc.lifeline.amount.standard
         household = spm_unit.household
-        is_rural_tribal = and_(household, period, ["is_rural", "is_on_tribal_land"])
+        # 47 CFR 54.403(a)(3) and 54.400(e): Tribal residence, not
+        # rural residence, qualifies eligible households for the supplement.
+        # The rural limit adopted in 2017 never took effect (88 FR 34782).
+        is_on_tribal_land = household("is_on_tribal_land", period)
         state_code = household("state_code_str", period)
 
         # Check for state-specific Lifeline programs
@@ -40,9 +40,16 @@ class lifeline(Variable):
                     base_amount,
                 )
 
+        # Texas expands eligibility to 150% of poverty. Keep existing rural
+        # support, but extend it only under the federal 135% or program test.
+        gets_tribal_supplement = is_on_tribal_land & (
+            (state_code != "TX")
+            | household("is_rural", period)
+            | spm_unit("tx_lifeline_meets_federal_test", period)
+        )
         federal_monthly_amount = (
             base_amount
-            + is_rural_tribal * p.fcc.lifeline.amount.rural_tribal_supplement
+            + gets_tribal_supplement * p.fcc.lifeline.amount.rural_tribal_supplement
         )
         # Get TX supplement for the specific month (now properly defined as MONTH period)
         tx_supplement = spm_unit("tx_lifeline_supplement", period.first_month)
@@ -69,7 +76,9 @@ class lifeline(Variable):
                     & (ratio > np.float32(p.fcc.lifeline.fpg_limit))
                 )
                 if state_only.any():
-                    state_only &= ~categorically_eligible(spm_unit, period, parameters)
+                    state_only &= ~spm_unit(
+                        "is_lifeline_categorically_eligible", period
+                    )
                     # State-only eligibility does not confer the federal Tribal supplement.
                     # Spread annual service charges evenly over eligible months.
                     bill = cents(phone_cost) + cents(spm_unit("broadband_cost", period))
