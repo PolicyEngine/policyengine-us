@@ -28,12 +28,31 @@ def _entered(person, name, year):
     return np.tile(supplied, person.count // len(records)) if any(supplied) else True
 
 
+def attends_full_time(person, year):
+    # A person's own entry decides. Without one, attendance is assumed, also
+    # beside another person's entry, which makes Core store False here.
+    enrolled = (
+        person("is_in_k12_school", year)
+        | person("is_in_secondary_school", year)
+        | person("is_full_time_college_student", year)
+    )
+    out_of_school = ~enrolled & _entered(person, "is_in_k12_school", year)
+    entered = _entered(person, "is_full_time_student", year)
+    return where(entered, person("is_full_time_student", year), ~out_of_school)
+
+
 def dependent_child(person, period, parameters):
     year = period.this_year
     age = person("age_in_month", period)
     secondary = person("is_in_secondary_school", year)
     limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    return age < where(secondary, limits.student, limits.non_student)
+    school_age = parameters(
+        period
+    ).gov.states.ne.dhhs.adc.eligibility.full_time_school_age
+    # 468 NAC 2-007.10(2) and (3).
+    return (age < where(secondary, limits.student, limits.non_student)) & (
+        (age < school_age) | attends_full_time(person, year)
+    )
 
 
 class ne_adc_meets_residency_wait(Variable):
@@ -103,7 +122,9 @@ class ne_adc_unit_member(Variable):
     documentation = (
         "A separate adult filer is a presumed caretaker without family links. "
         "For a grown child, enter the co-resident parent's person_id as the "
-        "filer's parent_1_id or parent_2_id."
+        "filer's parent_1_id or parent_2_id. From age 16 a child counts only in "
+        "full-time school or training. Enter is_full_time_student as false for "
+        "part-time attendance and as true for training outside a school."
     )
     definition_period = MONTH
     reference = "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_468.pdf/223"

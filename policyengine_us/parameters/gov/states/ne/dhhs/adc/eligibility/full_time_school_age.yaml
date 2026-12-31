@@ -1,0 +1,12 @@
+description: Nebraska requires full-time school or training for a dependent child at or above this age under the Aid to Dependent Children program.
+values:
+  # The edition of July 8, 2014 made school no condition of eligibility.
+  2015-07-01: .inf
+  2022-08-29: 16
+metadata:
+  unit: year
+  period: year
+  label: Nebraska ADC minimum age for the full-time school requirement
+  reference:
+    - title: 468 NAC 2-007.10(2) and (3)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/468%20NAC%202%20%2808-29-2022%29.pdf#page=6

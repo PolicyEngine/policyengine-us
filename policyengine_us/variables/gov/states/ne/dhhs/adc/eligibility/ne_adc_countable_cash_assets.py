@@ -12,7 +12,7 @@ class ne_adc_parent_for_assets(Variable):
     entity = Person
     label = "Parent for Nebraska ADC cash asset attribution"
     definition_period = YEAR
-    reference = "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/468%20NAC%202%20%2808-29-2022%29.pdf#page=7"
+    reference = "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/468%20NAC%202%20%2808-29-2022%29.pdf#page=9"
 
     def formula(person, period, parameters):
         parent = person("is_parent", period)
@@ -20,7 +20,10 @@ class ne_adc_parent_for_assets(Variable):
         if not isinstance(entered, np.ndarray):
             return parent
         own = person("own_children_in_household", period) > 0
-        return where(entered, parent, own | (linked_child_count(person, period) > 0))
+        # Savings count for the parent of a child, not of a grown person alone.
+        child = person("is_child", period) | person("is_in_secondary_school", period)
+        linked = linked_child_count(person, period, child) > 0
+        return where(entered, parent, own | linked)
 
 
 class ne_adc_countable_cash_assets(Variable):

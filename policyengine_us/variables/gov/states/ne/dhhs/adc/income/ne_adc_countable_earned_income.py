@@ -20,9 +20,13 @@ class ne_adc_qualifying_child_care_expenses(Variable):
         "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_468.pdf/223#page=35",
     )
 
+    def formula(spm_unit, period, parameters):
+        # A formula stops a one-month input from carrying into later months.
+        return 0
+
 
 def net_after_care(spm_unit, period, gross, rate):
-    # 468 NAC 3-001(A)(iii) and (B)(iii). Recover each source's cents
+    # 468 NAC 3-001(A)(iii) and (B)(iii). Recover the unit's cents
     # before the disregard. Do not round the resulting fractional cents.
     if period.start.year < 2017:
         return gross * (1 - rate)
