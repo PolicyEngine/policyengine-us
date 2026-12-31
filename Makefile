@@ -17,9 +17,9 @@ BATCH := python policyengine_us/tests/test_batched.py
 # overrides --workers below: test_batched.py then runs two batch subprocesses
 # per runner while its memory allows. Local runs keep the counts given here.
 TESTS := policyengine_us/tests
-# Run SPM construction/isolation tests in their own process on the existing
-# Microsimulation CI runner, before the dataset tests. Rest excludes these
-# files and runs every other Python test in REST_PYTHON_GROUPS below.
+# Run SPM construction/isolation tests in their own process on the SPM
+# runner before test_microsim.py. Rest excludes SPM, microsimulation and
+# policy/contrib, which all have separate selectors.
 REST_SPM_TESTS := $(TESTS)/core/test_spm_policy_family.py \
 	$(TESTS)/core/test_spm_simulation_isolation.py \
 	$(TESTS)/core/test_spm_system.py
@@ -191,7 +191,8 @@ test: test-other-python-spm test-other-python-rest test-microsimulation test-pol
 # below keeps Make to one prerequisite at a time even under `make -j` or a
 # -j in MAKEFLAGS, and each target already runs --workers 1 (partners runs
 # two small batches at once), so at most one large batch is resident.
-# test_make_test_matches_ci.py keeps this list in step with CI.
+# test_make_test_matches_ci.py keeps this list in step with CI. List each
+# suite here, not CI's pairs of them, so that a suite missing from a pair shows.
 test-yaml: test-yaml-no-structural-states \
 	test-yaml-no-structural-other-irs \
 	test-yaml-no-structural-other-household \
@@ -210,6 +211,7 @@ test-yaml: test-yaml-no-structural-states \
 	test-yaml-structural-other-shard-2b \
 	test-yaml-structural-other-shard-3 \
 	test-yaml-structural-congress \
+	test-yaml-structural-refundable \
 	test-yaml-variables
 test-yaml-structural:
 	$(BATCH) $(TESTS)/policy/contrib --exclude states
@@ -229,6 +231,18 @@ test-yaml-structural-heavy-shard-3:
 	$(BATCH) $(TESTS)/policy/contrib/states --batches 1 --shard 3/4 --workers 1
 test-yaml-structural-heavy-shard-4:
 	$(BATCH) $(TESTS)/policy/contrib/states --batches 1 --shard 4/4 --workers 1
+# December medians: other-3 took 44 minutes, with the refundable credit files
+# that pair 4 has now, and other-1 took 31.
+# Leave SSA and other-1 separate. Pair each shorter route with a state
+# shard. Keep going after either target fails and propagate the failure.
+test-yaml-structural-pair-1:
+	$(MAKE) --no-print-directory -k test-yaml-structural-heavy-shard-1 test-yaml-structural-other-shard-2a
+test-yaml-structural-pair-2:
+	$(MAKE) --no-print-directory -k test-yaml-structural-heavy-shard-2 test-yaml-structural-other-shard-2b
+test-yaml-structural-pair-3:
+	$(MAKE) --no-print-directory -k test-yaml-structural-heavy-shard-3 test-yaml-structural-congress
+test-yaml-structural-pair-4:
+	$(MAKE) --no-print-directory -k test-yaml-structural-heavy-shard-4 test-yaml-structural-refundable
 test-yaml-structural-other:
 	# Per-subdir so every remaining contrib folder runs in its own subprocess,
 	# instead of stacking ~20 light files into one ~13-min catch-all batch that
@@ -249,12 +263,13 @@ test-yaml-structural-other-shard-2b:
 	$(BATCH) $(TESTS)/policy/contrib/crfb --mode per-file --workers 1
 	$(BATCH) $(TESTS)/policy/contrib/harris --batches 1
 	$(BATCH) $(TESTS)/policy/contrib/treasury --batches 1
-test-yaml-structural-other-shard-3:
+test-yaml-structural-refundable:
 	# refundable_credit_conversion force-applies a reform per case; each distinct
 	# gov.contrib.* combination clones the full tax-benefit system (~5 GB peak/
 	# file). Per-file isolation frees each peak between files; --workers 1 keeps
 	# one peak resident at a time.
 	$(BATCH) $(TESTS)/policy/contrib/refundable_credit_conversion --mode per-file --workers 1
+test-yaml-structural-other-shard-3:
 	# SSA's COLA file measured about 11 GB locally. Override CI's worker setting
 	# as well as the CLI default so each file exits before the next one starts.
 	# SSA moved here from shard 1, which also runs the contrib Python tests:
@@ -369,7 +384,7 @@ test-yaml-no-structural-other-partners:
 # The old single-process test-other run was OOM-killed at ~94% on CI run
 # 28698452678: cumulative RSS from the python tests plus the
 # microsimulation suite in one pytest process exceeded the 16 GB runner.
-# The microsimulation suite stays in its own process/job to bound its peak.
+# Separate pytest processes release their heaps between suites.
 test-other-python:
 	pytest policyengine_us/tests/ --maxfail=0 --ignore=$(TESTS)/policy/contrib --ignore=$(TESTS)/microsimulation
 test-other-python-spm:
@@ -442,8 +457,16 @@ test-other-python-rest-state-eitc-itin:
 	$(call rest_pytest,state-eitc-itin,$(REST_STATE_EITC_ITIN_TESTS))
 test-other-python-rest-remaining:
 	$(call rest_pytest,remaining,$(TESTS)/,$(REST_LISTED_TESTS) $(TESTS)/core $(TESTS)/policy)
-MICROSIMULATION_GROUPS := base social-security-current-law
+# Local callers still get the entire directory. CI pairs the expensive
+# population probe with SPM, in separate serial processes and JUnit files.
 test-microsimulation:
+	$(MAKE) --no-print-directory -k test-microsimulation-compatibility test-dataset
+test-spm-and-dataset:
+	$(MAKE) --no-print-directory -k test-other-python-spm test-dataset
+test-dataset:
+	pytest $(TESTS)/microsimulation/test_microsim.py --maxfail=0 $(if $(findstring --junitxml,$(PYTEST_ADDOPTS)),--junitxml=simulation-dataset.xml)
+MICROSIMULATION_GROUPS := base social-security-current-law
+test-microsimulation-compatibility:
 	@failed=""; for group in $(MICROSIMULATION_GROUPS); do \
 		$(MAKE) --no-print-directory test-microsimulation-$$group || failed="$$failed $$group"; \
 	done; \
@@ -451,7 +474,7 @@ test-microsimulation:
 test-microsimulation-base:
 	# Compatibility checks copy policy for differential/branch isolation. Keep
 	# their heaps separate on this existing runner (local differential peak 7 GB).
-	pytest $(TESTS)/microsimulation --maxfail=0 --ignore=$(TESTS)/microsimulation/test_social_security_current_law.py
+	pytest $(TESTS)/microsimulation --maxfail=0 --ignore=$(TESTS)/microsimulation/test_social_security_current_law.py --ignore=$(TESTS)/microsimulation/test_microsim.py
 test-microsimulation-social-security-current-law:
 	# Only the two probes need a country system. Avoid importing another through
 	# the empty parent conftest in the pytest process that compares their JSON.

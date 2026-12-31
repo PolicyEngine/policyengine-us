@@ -39,13 +39,25 @@ class ne_liheap_cooling_eligible(Variable):
         included = person("is_snap_immigration_status_eligible", period.first_month)
         # 2-003(A) requires a child under 6 who receives ADC. Annual TANF
         # records payment to the unit. Check child coverage month by month.
-        receives_adc = spm_unit("tanf", period) > 0
+        paid = spm_unit("tanf", period)
+        receives_adc = paid > 0
+        # Use monthly grants only when they account for the paid total.
+        # An independently reported annual amount does not date the grant.
+        dated = paid == add(spm_unit, period, ["ne_adc"])
         is_young_child = included & (age < p.adc_child_age_limit)
         months = period.get_subperiods(MONTH)
-        covers_child = [
-            spm_unit.any(is_young_child & covered_by_grant(person, month, parameters))
-            for month in months
-        ]
+        covers_child = []
+        for month in months:
+            # An answer on who is paid settles it for that person.
+            recipient = person("ne_adc_paid_recipient", month)
+            paid_month = ~dated | (spm_unit("ne_adc", month) > 0)
+            covered = where(
+                recipient >= 0,
+                recipient == 1,
+                covered_by_grant(person, month, parameters)
+                & spm_unit.project(paid_month),
+            )
+            covers_child.append(spm_unit.any(is_young_child & covered))
         # A grant withheld under $10 counts as receipt (45 CFR
         # 233.20(a)(3)(viii)(D)) only for children the grant covers. A blank
         # answer beside somebody else's entry counts as a no here.

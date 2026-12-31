@@ -57,7 +57,7 @@ class vt_renter_credit_capital_loss_add_back(Variable):
         parts_supplied = (short_term != 0) | (long_term != 0)
         long_term = where(parts_supplied, long_term, person("capital_gains", period))
         distributions = max_(0, person("schedule_d_capital_gain_distributions", period))
-        carryover = max_(0, person("long_term_capital_loss_carryover", period))
+        carryover = max_(0, person("total_long_term_capital_loss_carryover", period))
         # The long-term gain or loss from sales and exchanges (lines 8 to 12).
         long_term_sales = long_term - distributions + carryover
         gains = max_(0, short_term) + max_(0, long_term_sales) + distributions

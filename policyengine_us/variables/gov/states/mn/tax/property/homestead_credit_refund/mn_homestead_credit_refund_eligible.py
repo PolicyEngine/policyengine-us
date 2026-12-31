@@ -19,7 +19,11 @@ class mn_homestead_credit_refund_eligible(Variable):
         household_income = tax_unit(
             "mn_homestead_credit_refund_household_income", period
         )
-        property_tax = add(tax_unit, period, ["real_estate_taxes"])
+        property_tax = (
+            tax_unit("mn_homestead_credit_refund_property_taxes", period)
+            if period.start.year >= 2023
+            else add(tax_unit, period, ["real_estate_taxes"])
+        )
 
         claimants = tax_unit.members("is_tax_unit_head_or_spouse", period)
         claimant_is_tax_unit_dependent = tax_unit.any(

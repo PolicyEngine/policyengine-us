@@ -1,0 +1,333 @@
+# The state counts money "from whatever source derived, whether taxable or
+# non-taxable" (CPUC, Income-Based Qualification Method). $22,000 of wages
+# exceed the federal limit of 1.35 * $15,650 = $21,127.50. The limit is
+# $23,400 until May (12 * $19 = $228) and $24,200 from June (7 * $19 = $133).
+# The homes have $23,400, $23,400.01, $24,200, $24,200.01 and $25,500.
+- name: California counts state disability insurance
+  period: 2025
+  input:
+    people:
+      p0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, ca_state_disability_insurance: 1_400}
+      p1: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, ca_state_disability_insurance: 1_400.01}
+      p2: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, ca_state_disability_insurance: 2_200}
+      p3: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, ca_state_disability_insurance: 2_200.01}
+      p4: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, ca_state_disability_insurance: 3_500}
+    marital_units:
+      m0: {members: [p0]}
+      m1: {members: [p1]}
+      m2: {members: [p2]}
+      m3: {members: [p3]}
+      m4: {members: [p4]}
+    tax_units:
+      t0: {members: [p0]}
+      t1: {members: [p1]}
+      t2: {members: [p2]}
+      t3: {members: [p3]}
+      t4: {members: [p4]}
+    families:
+      f0: {members: [p0]}
+      f1: {members: [p1]}
+      f2: {members: [p2]}
+      f3: {members: [p3]}
+      f4: {members: [p4]}
+    spm_units:
+      s0: {members: [p0], snap: 0, phone_cost: 600}
+      s1: {members: [p1], snap: 0, phone_cost: 600}
+      s2: {members: [p2], snap: 0, phone_cost: 600}
+      s3: {members: [p3], snap: 0, phone_cost: 600}
+      s4: {members: [p4], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 133, 133, 0, 0]
+
+# The state counts money "from whatever source derived, whether taxable or
+# non-taxable" (CPUC, Income-Based Qualification Method). $22,000 of wages
+# exceed the federal limit of 1.35 * $15,650 = $21,127.50. The limit is
+# $23,400 until May (12 * $19 = $228) and $24,200 from June (7 * $19 = $133).
+# The homes have $23,400, $23,400.01, $24,200, $24,200.01 and $25,500.
+- name: California counts paid family leave
+  period: 2025
+  input:
+    people:
+      p0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, pfml_benefits: 1_400}
+      p1: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, pfml_benefits: 1_400.01}
+      p2: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, pfml_benefits: 2_200}
+      p3: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, pfml_benefits: 2_200.01}
+      p4: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, pfml_benefits: 3_500}
+    marital_units:
+      m0: {members: [p0]}
+      m1: {members: [p1]}
+      m2: {members: [p2]}
+      m3: {members: [p3]}
+      m4: {members: [p4]}
+    tax_units:
+      t0: {members: [p0]}
+      t1: {members: [p1]}
+      t2: {members: [p2]}
+      t3: {members: [p3]}
+      t4: {members: [p4]}
+    families:
+      f0: {members: [p0]}
+      f1: {members: [p1]}
+      f2: {members: [p2]}
+      f3: {members: [p3]}
+      f4: {members: [p4]}
+    spm_units:
+      s0: {members: [p0], snap: 0, phone_cost: 600}
+      s1: {members: [p1], snap: 0, phone_cost: 600}
+      s2: {members: [p2], snap: 0, phone_cost: 600}
+      s3: {members: [p3], snap: 0, phone_cost: 600}
+      s4: {members: [p4], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 133, 133, 0, 0]
+
+# $24,200 is within the limit from June. $24,200.01 and $25,500 are not.
+- name: California counts a grant for school
+  period: 2025
+  input:
+    people:
+      p0: {age: 30, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, educational_assistance: 2_200}
+      p1: {age: 30, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, educational_assistance: 2_200.01}
+      p2: {age: 30, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, educational_assistance: 3_500}
+    marital_units:
+      m0: {members: [p0]}
+      m1: {members: [p1]}
+      m2: {members: [p2]}
+    tax_units:
+      t0: {members: [p0]}
+      t1: {members: [p1]}
+      t2: {members: [p2]}
+    families:
+      f0: {members: [p0]}
+      f1: {members: [p1]}
+      f2: {members: [p2]}
+    spm_units:
+      s0: {members: [p0], snap: 0, phone_cost: 600}
+      s1: {members: [p1], snap: 0, phone_cost: 600}
+      s2: {members: [p2], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [133, 0, 0]
+
+# $24,200 is within the limit from June. $24,200.01 and $25,500 are not.
+- name: California counts a guaranteed-income payment
+  period: 2025
+  input:
+    people:
+      p0: {age: 30, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, gi_cash_assistance: 2_200}
+      p1: {age: 30, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, gi_cash_assistance: 2_200.01}
+      p2: {age: 30, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, gi_cash_assistance: 3_500}
+    marital_units:
+      m0: {members: [p0]}
+      m1: {members: [p1]}
+      m2: {members: [p2]}
+    tax_units:
+      t0: {members: [p0]}
+      t1: {members: [p1]}
+      t2: {members: [p2]}
+    families:
+      f0: {members: [p0]}
+      f1: {members: [p1]}
+      f2: {members: [p2]}
+    spm_units:
+      s0: {members: [p0], snap: 0, phone_cost: 600}
+      s1: {members: [p1], snap: 0, phone_cost: 600}
+      s2: {members: [p2], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [133, 0, 0]
+
+# Strike pay meant as a gift counts too. Taxed strike pay counts once:
+# $22,000 + $2,000 = $24,000 is within the limit from June.
+- name: California counts strike pay once, gift or not
+  period: 2025
+  input:
+    people:
+      p0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, strike_benefits: 2_200, tax_exempt_strike_benefits: 2_200}
+      p1: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, strike_benefits: 3_500, tax_exempt_strike_benefits: 3_500}
+      p2: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, strike_benefits: 2_000, tax_exempt_strike_benefits: 0}
+    marital_units:
+      m0: {members: [p0]}
+      m1: {members: [p1]}
+      m2: {members: [p2]}
+    tax_units:
+      t0: {members: [p0]}
+      t1: {members: [p1]}
+      t2: {members: [p2]}
+    families:
+      f0: {members: [p0]}
+      f1: {members: [p1]}
+      f2: {members: [p2]}
+    spm_units:
+      s0: {members: [p0], snap: 0, phone_cost: 600}
+      s1: {members: [p1], snap: 0, phone_cost: 600}
+      s2: {members: [p2], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [133, 0, 133]
+
+# $24,000 and $24,200 are within the limit from June. $24,200.01 and $24,300
+# are not.
+- name: California counts a railroad pension
+  period: 2025
+  input:
+    people:
+      p0: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, railroad_benefits: 2_000}
+      p1: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, railroad_benefits: 2_200}
+      p2: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, railroad_benefits: 2_200.01}
+      p3: {age: 68, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, railroad_benefits: 2_300}
+    marital_units:
+      m0: {members: [p0]}
+      m1: {members: [p1]}
+      m2: {members: [p2]}
+      m3: {members: [p3]}
+    tax_units:
+      t0: {members: [p0]}
+      t1: {members: [p1]}
+      t2: {members: [p2]}
+      t3: {members: [p3]}
+    families:
+      f0: {members: [p0]}
+      f1: {members: [p1]}
+      f2: {members: [p2]}
+      f3: {members: [p3]}
+    spm_units:
+      s0: {members: [p0], snap: 0, phone_cost: 600}
+      s1: {members: [p1], snap: 0, phone_cost: 600}
+      s2: {members: [p2], snap: 0, phone_cost: 600}
+      s3: {members: [p3], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [133, 133, 0, 0]
+
+# CPUC: a household gets the discount "either on a home phone or on a cell
+# phone". Above the federal limit an internet bill alone gives $0. Of a $120
+# phone bill, $120 for the whole year is below $228. At $24,000 seven months
+# of a $180 phone bill are $180 * 7 / 12 = $105.
+- name: California discounts the phone bill and not the internet bill
+  period: 2025
+  input:
+    people:
+      p0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000}
+      p1: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000}
+      p2: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000}
+      p3: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000}
+      p4: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24_000}
+    marital_units:
+      m0: {members: [p0]}
+      m1: {members: [p1]}
+      m2: {members: [p2]}
+      m3: {members: [p3]}
+      m4: {members: [p4]}
+    tax_units:
+      t0: {members: [p0]}
+      t1: {members: [p1]}
+      t2: {members: [p2]}
+      t3: {members: [p3]}
+      t4: {members: [p4]}
+    families:
+      f0: {members: [p0]}
+      f1: {members: [p1]}
+      f2: {members: [p2]}
+      f3: {members: [p3]}
+      f4: {members: [p4]}
+    spm_units:
+      s0: {members: [p0], snap: 0, broadband_cost: 600}
+      s1: {members: [p1], snap: 0, phone_cost: 0, broadband_cost: 600}
+      s2: {members: [p2], snap: 0, phone_cost: 120, broadband_cost: 600}
+      s3: {members: [p3], snap: 0, phone_cost: 600, broadband_cost: 600}
+      s4: {members: [p4], snap: 0, phone_cost: 180, broadband_cost: 600}
+    households:
+      h0: {members: [p0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [0, 0, 120, 228, 105]
+
+# Each home keeps the amount it has alone.
+- name: California homes with benefits, wages and internet only
+  period: 2025
+  input:
+    people:
+      p0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, ca_state_disability_insurance: 3_500}
+      p1: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24_000}
+      p2: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000}
+    marital_units:
+      m0: {members: [p0]}
+      m1: {members: [p1]}
+      m2: {members: [p2]}
+    tax_units:
+      t0: {members: [p0]}
+      t1: {members: [p1]}
+      t2: {members: [p2]}
+    families:
+      f0: {members: [p0]}
+      f1: {members: [p1]}
+      f2: {members: [p2]}
+    spm_units:
+      s0: {members: [p0], snap: 0, phone_cost: 600}
+      s1: {members: [p1], snap: 0, phone_cost: 600}
+      s2: {members: [p2], snap: 0, broadband_cost: 600}
+    households:
+      h0: {members: [p0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [0, 133, 0]
+
+# The same homes in the opposite order.
+- name: California homes with internet only, wages and benefits
+  period: 2025
+  input:
+    people:
+      p0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000}
+      p1: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24_000}
+      p2: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 22_000, ca_state_disability_insurance: 3_500}
+    marital_units:
+      m0: {members: [p0]}
+      m1: {members: [p1]}
+      m2: {members: [p2]}
+    tax_units:
+      t0: {members: [p0]}
+      t1: {members: [p1]}
+      t2: {members: [p2]}
+    families:
+      f0: {members: [p0]}
+      f1: {members: [p1]}
+      f2: {members: [p2]}
+    spm_units:
+      s0: {members: [p0], snap: 0, broadband_cost: 600}
+      s1: {members: [p1], snap: 0, phone_cost: 600}
+      s2: {members: [p2], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [0, 133, 0]

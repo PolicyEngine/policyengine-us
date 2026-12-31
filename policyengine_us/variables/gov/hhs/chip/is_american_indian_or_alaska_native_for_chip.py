@@ -12,6 +12,11 @@ class is_american_indian_or_alaska_native_for_chip(Variable):
         "Settlement Act, or a person the Secretary of the Interior considers "
         "an Indian for any purpose. 42 CFR 457.535 bars CHIP cost sharing for "
         "these children in every state. Georgia's PeachCare for Kids and "
-        "Iowa's Hawki use this input to exempt them from premiums."
+        "Iowa's Hawki use this input to exempt them from premiums. Texas "
+        "waives the family enrollment fee under Texas Works Handbook D-1810."
     )
-    reference = "https://www.ecfr.gov/current/title-42/section-457.10"
+    reference = (
+        "https://www.ecfr.gov/current/title-42/section-457.10",
+        "https://www.ecfr.gov/current/title-42/section-457.535",
+        "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-1810-general-policy",
+    )
