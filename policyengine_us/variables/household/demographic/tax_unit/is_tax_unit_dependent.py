@@ -35,9 +35,14 @@ class is_tax_unit_dependent(Variable):
         "Only under 18 does a zero in the latest "
         "year entered for a kind of pay end earlier pay, and not on a joint "
         "return with fewer than two adults who aren't dependents. For lone adults "
-        "any nonzero pay through this year counts. A related minor with pay is "
+        "any nonzero pay through this year counts. A related person is "
         "completed as a dependent if two adults in an entered two-person marital "
         "unit, or two people with true head and spouse flags, file the return. "
+        "That covers minors with pay and, on a listed tax unit, adults "
+        "without pay, under 19, or under 24 and full-time students. It leaves out "
+        "anybody claimed elsewhere or with an entered filer support share of at "
+        "most half. A couple entered as the filer's parents isn't taken for "
+        "the filers. "
         "Any other minor with pay needs both head and spouse flags false for "
         "automatic completion. No dependent flag is "
         "added for a child claimed elsewhere who did not live with the filer "
@@ -47,7 +52,7 @@ class is_tax_unit_dependent(Variable):
         "is_tax_unit_dependent: false for other exclusions. Monthly ages alone "
         "cannot settle a yearly role across age 18. For a dependent turning "
         "18, supply age and is_tax_unit_dependent: true. Enter true for "
-        "adult dependents and other dependents with pay."
+        "other adult dependents and other dependents with pay."
     )
 
     def formula(person, period, parameters):

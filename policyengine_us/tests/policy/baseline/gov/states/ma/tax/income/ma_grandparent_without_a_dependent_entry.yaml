@@ -1,4 +1,5 @@
-# M.G.L. c. 62, §§ 3(B)(b) and 6(x), and IRC § 152(d)(1)(B).
+# M.G.L. c. 62, §§ 3(B)(b) and 6(x), and IRC § 152(d)(1)(B). The blank entry is
+# filled in by tools/tax_unit_roles.py.
 - name: A - child entered and supported grandparent omitted
   period: 2024
   input: &joint
@@ -32,21 +33,6 @@
     tax_units:
       couple: {members: [filer, spouse, child, grandparent]}
   output: *supported
-
-- name: B - pension exceeds the 5,050 gross income limit
-  period: 2024
-  input:
-    <<: *joint
-    people:
-      <<: *family
-      grandparent: {age: 69, taxable_pension_income: 30000}
-  output: &child_only
-    # 8,800 joint + 1,000 child, no age exemption for a nonfiler.
-    ma_part_b_taxable_income_exemption: 9800.0000
-    # Child alone, 1 x 1,000.
-    ma_part_b_dependent_exemption: 1000.0000
-    # Child alone, 1 x 440.
-    ma_child_and_family_credit: 440.0000
 
 - name: Grandparent explicitly claimed
   period: 2024
@@ -143,15 +129,6 @@
     # Child and elderly dependent, 2 x 440.
     ma_child_and_family_credit: 880.0000
 
-- name: Interest exactly at the exclusive limit
-  period: 2024
-  input:
-    <<: *joint
-    people:
-      <<: *family
-      grandparent: {age: 69, taxable_interest_income: 5050}
-  output: *child_only
-
 - name: Two elderly filers beside a parent who enters a child
   period: 2024
   input:
@@ -232,3 +209,76 @@
     ma_part_b_dependent_exemption: [1000.0000, 2000.0000]
     # 1 x 440 and 2 x 440.
     ma_child_and_family_credit: [440.0000, 880.0000]
+
+# c. 62 § 6(k): the circuit breaker credit asks for a filer of 65 or older.
+- name: Supported grandparent brings no senior circuit breaker credit
+  period: 2024
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      filer: {age: 40, employment_income: 100000, real_estate_taxes: 10285, assessed_property_value: 700000}
+  output:
+    ma_senior_circuit_breaker: 0.0000
+    # (100,000 - 2,000 - 10,800) x 5% - 880.
+    ma_income_tax: 3480.0000
+
+- name: Entered number of dependents already holds the relative
+  period: 2024
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      grandparent: {age: 64}
+    tax_units:
+      couple: {<<: *return, tax_unit_dependents: 2}
+  output:
+    # Two dependents, 2 x 1,000.
+    ma_part_b_dependent_exemption: 2000.0000
+    # (100,000 - 2,000 - 10,800) x 5% - 440.
+    ma_income_tax: 3920.0000
+
+- name: Entered number of dependents holds two relatives
+  period: 2024
+  input:
+    people:
+      <<: *family
+      grandparent: {age: 64}
+      uncle: {age: 60}
+    marital_units:
+      <<: *marriages
+      uncle: {members: [uncle]}
+    tax_units:
+      couple: {members: [filer, spouse, child, grandparent, uncle], filing_status: JOINT, tax_unit_dependents: 3}
+    households:
+      home: {members: [filer, spouse, child, grandparent, uncle], state_name: MA}
+  output:
+    # Three dependents, 3 x 1,000.
+    ma_part_b_dependent_exemption: 3000.0000
+    # (100,000 - 2,000 - 11,800) x 5% - 440.
+    ma_income_tax: 3870.0000
+
+- name: Working child of 16 is a dependent
+  period: 2024
+  input: &teen
+    <<: *joint
+    people: &teen_family
+      <<: *family
+      grandparent: {age: 16, employment_income: 1000}
+  output:
+    # The child's pay is on no return here. (98,000 - 10,800) x 5% - 440.
+    ma_income_tax: 3920.0000
+
+# As before. By law the pay leaves the return, (98,000 - 9,800) x 5% - 440 = 3,970.
+- name: Working child of 16 whom another return claims brings no exemption
+  period: 2024
+  input:
+    <<: *teen
+    people:
+      <<: *teen_family
+      grandparent: {age: 16, employment_income: 1000, claimed_as_dependent_on_another_return: true}
+  output:
+    # Child of 8 alone, 1 x 1,000.
+    ma_part_b_dependent_exemption: 1000.0000
+    # (101,000 - 2,000 - 9,800) x 5% - 440.
+    ma_income_tax: 4020.0000

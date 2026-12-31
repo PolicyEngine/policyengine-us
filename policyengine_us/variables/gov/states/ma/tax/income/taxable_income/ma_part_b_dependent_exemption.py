@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ma.tax.income._return_dependents import (
-    return_dependents,
-)
 
 
 class ma_part_b_dependent_exemption(Variable):
@@ -19,10 +16,5 @@ class ma_part_b_dependent_exemption(Variable):
 
     def formula(tax_unit, period, parameters):
         tax = parameters(period).gov.states.ma.tax.income
-        person = tax_unit.members
-        _, dependent = return_dependents(person, period, parameters)
-        restored = dependent & ~person("is_tax_unit_dependent", period)
-        count_dependents = tax_unit("tax_unit_dependents", period) + tax_unit.sum(
-            restored
-        )
+        count_dependents = tax_unit("tax_unit_dependents", period)
         return tax.exemptions.dependent * count_dependents

@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ma.tax.income._return_dependents import (
-    return_dependents,
-)
 
 
 class ma_part_b_taxable_income_exemption(Variable):
@@ -25,7 +22,7 @@ class ma_part_b_taxable_income_exemption(Variable):
         personal_exemption = tax.exemptions.personal[filing_status]
         # (1B) and (2B): Blind exemptions.
         blind = person("is_blind", period)
-        dependent, _ = return_dependents(person, period, parameters)
+        dependent = person("is_tax_unit_dependent", period)
         count_blind = tax_unit.sum(~dependent & blind)
         blind_exemption = tax.exemptions.blind * count_blind
         # (1C) and (2C): Aged exemptions.
