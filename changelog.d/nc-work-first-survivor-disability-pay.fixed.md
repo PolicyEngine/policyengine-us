@@ -1,1 +1,0 @@
-For periods starting on or after February 1, 2017, North Carolina Work First counts survivor benefits other than Social Security and disability pay from work as unearned income (for a parent and child, $1,200 a year in recurring survivor benefits lowers the yearly payment from $2,832 to $2,232, and $9,600 a year in recurring disability pay ends it).
