@@ -1,6 +1,7 @@
 description: The IRS increases dollar amounts that the Internal Revenue Code indexes from a stated base year by the change in this C-CPI-U, which holds for each tax year the index for the calendar year before it under 26 U.S.C. 1(f)(3).
 values:
-  # Computed in parameters/uprating_extensions.py (set_irs_c_cpi_u_index):
+  # Calculated by parameter_calculations/statutory_indexes.py
+  # (chained_cpi_index):
   # from calendar year 2016, the C-CPI-U averaged over the 12 months ending
   # August 31 (1(f)(6)(B)); before 2016, the CPI-U over the same months
   # (1(f)(4)) times the 1(f)(3)(B) ratio of the two for 2016. A statute's
@@ -13,8 +14,17 @@ values:
   # indices hold the same value. gov.irs.uprating starts in 2010, after the
   # dependent amounts' 1987 and 1997 base years. After the last window with
   # a BLS observation, both grow at CBO's projected rate for each tax year.
-  1988-01-01: 1
+  1988-01-01: null
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.statutory_indexes:chained_cpi_index
+    inputs:
+      - gov.bls.cpi.c_cpi_u
+      - gov.bls.cpi.tax_year_projection.c_cpi_u
+      - gov.bls.cpi.cpi_u
+      - gov.bls.cpi.tax_year_projection.cpi_u
+    arguments:
+      end_year: 2100
   unit: /1
   label: C-CPI-U for base-year IRS indexing
   reference:

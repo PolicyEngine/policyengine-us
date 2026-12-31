@@ -1,5 +1,10 @@
 description: The Centers for Medicare and Medicaid Services (CMS) sets, and the Medicare Trustees project, this standard monthly Medicare Part A premium per enrollee who has fewer than 30 quarters of Medicare-covered employment.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2035
+      end_year: 2100
   unit: currency-USD
   period: month
   label: Medicare Part A standard monthly premium per enrollee
@@ -38,5 +43,5 @@ values:
   2034-01-01: 862
   2035-01-01: 900
   # 2036 to 2100 grow at the 2034-2035 rate (900 / 862, 4.4% a year) and later
-  # years hold the 2100 value; see set_all_uprating_parameters in
-  # uprating_extensions.py.
+  # years hold the 2100 value; see
+  # grow_at_last_rate in parameter_calculations/long_range.py.

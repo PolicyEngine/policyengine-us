@@ -1,5 +1,10 @@
 description: The Medicare Trustees' reported and projected Part D premium income and enrollment give these Part D premiums from enrollees per Part D enrollee, excluding the income-related monthly adjustment amount.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2035
+      end_year: 2100
   unit: currency-USD
   period: year
   label: Medicare Part D premiums per Part D enrollee, counting retiree drug subsidy beneficiaries as enrollees
@@ -65,4 +70,4 @@ values:
   # 2036 to 2100 grow at the 2034-2035 rate (722.05 / 699.07, 3.3% a year),
   # near the Trustees' 3.1% growth in Part D cost per beneficiary in 2035
   # (Table V.D1, file page 210); later years hold the 2100 value. See
-  # set_all_uprating_parameters in uprating_extensions.py.
+  # grow_at_last_rate in parameter_calculations/long_range.py.

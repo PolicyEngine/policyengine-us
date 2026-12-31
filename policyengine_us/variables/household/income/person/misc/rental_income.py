@@ -16,4 +16,4 @@ class rental_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/uscode/text/26/280A#g"
-    uprating = "calibration.gov.irs.soi.rental_income"
+    uprating = "calibration.gov.irs.soi.rental_income_per_capita"

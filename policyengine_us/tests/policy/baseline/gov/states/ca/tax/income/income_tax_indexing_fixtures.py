@@ -1,9 +1,9 @@
 from policyengine_core.parameters import ParameterNode
+from policyengine_core.parameters.operations.uprate_parameters import (
+    uprate_parameters,
+)
 from policyengine_core.periods import period
 from policyengine_us.model_api import Reform, TaxUnit, Variable, YEAR
-from policyengine_us.parameters.gov.states.ca.income_tax_uprating import (
-    uprate_ca_income_tax_parameters,
-)
 
 
 class ca_published_income_tax_indexing(Variable):
@@ -33,13 +33,28 @@ def set_exemption_with_sparse_cpi(parameters):
                 },
                 "amount": {
                     "values": {"2025-01-01": 1_000},
-                    "metadata": {"ca_indexing_interval": 1},
+                    "metadata": {
+                        "calculated": {
+                            "function": (
+                                "policyengine_us.parameter_calculations."
+                                "california_income_tax:grow_with_california_indexing"
+                            ),
+                            "inputs": [
+                                "gov.states.ca.tax.income.indexing",
+                                "gov.states.ca.cpi",
+                            ],
+                            "arguments": {"interval": 1},
+                        }
+                    },
                 },
             }
         },
     }
-    synthetic = ParameterNode("", data={"gov": {"states": {"ca": synthetic_ca}}})
-    uprate_ca_income_tax_parameters(synthetic)
+    # A file in this package, so the tree may name this package's function.
+    synthetic = ParameterNode(
+        "", data={"gov": {"states": {"ca": synthetic_ca}}}, file_path=__file__
+    )
+    uprate_parameters(synthetic)
     projected = synthetic.gov.states.ca.tax.income.amount
     personal_credit = parameters.gov.states.ca.tax.income.exemptions.amount
     for year in ("2026", "2027"):

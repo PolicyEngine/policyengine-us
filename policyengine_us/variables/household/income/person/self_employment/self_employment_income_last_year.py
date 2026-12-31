@@ -8,7 +8,7 @@ class self_employment_income_last_year(Variable):
     documentation = "Self-employment income in prior year."
     unit = USD
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.self_employment_income"
+    uprating = "calibration.gov.irs.soi.self_employment_income_per_capita"
 
 
 class previous_year_income_available(Variable):

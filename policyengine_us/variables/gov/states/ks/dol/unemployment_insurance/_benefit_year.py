@@ -91,7 +91,7 @@ def weekly_earnings(person, period, parameters=None):
         return earnings
     prior = person(name, period.last_year)
 
-    # Dollar inputs grow with income per person after add_per_capita_uprating.
+    # Dollar inputs grow with adjusted gross income per person.
     def income_index(year):
         return parameters(
             year

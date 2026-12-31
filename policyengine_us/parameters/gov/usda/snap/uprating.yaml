@@ -35,8 +35,14 @@ values:
   2034-10-01: 401.134 # 2034Q2: 333.952 * 397.237 / 330.708
   2035-10-01: 410.188 # 2035Q2: 333.952 * 406.203 / 330.708
   2036-10-01: 419.448 # 2036Q2: 333.952 * 415.373 / 330.708
-  # Values for 2037-2100 are set programmatically in uprating_extensions.py
+  # grow_at_last_rate (metadata.calculated) gives the values for 2037-2100.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2036
+      end_year: 2100
+      month: 10
   unit: currency-USD
   label: SNAP uprating
   economy: false

@@ -13,4 +13,4 @@ class s_corp_income(Variable):
         "expenses_deducted_from_business_and_rental_income."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.partnership_s_corp_income"
+    uprating = "calibration.gov.irs.soi.partnership_s_corp_income_per_capita"

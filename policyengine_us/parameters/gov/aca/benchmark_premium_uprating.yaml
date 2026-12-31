@@ -1,5 +1,11 @@
 description: Uprating factor for Affordable Care Act benchmark (second lowest cost silver plan) premiums based on national average.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2027
+      end_year: 2100
+      growth_years: [2024, 2025]
   unit: currency-USD
   label: ACA benchmark premium uprating
   reference:
@@ -21,6 +27,6 @@ values:
   2025-01-01: 497
   2026-01-01: 625
   2027-01-01: 703
-  # Values for 2028-2100 are set programmatically in uprating_extensions.py.
+  # grow_at_last_rate (metadata.calculated) gives the values for 2028-2100.
   # The published 2026 actual is 25.8% above 2025; the extension treats that
   # as a one-off level shift and keeps long-run growth at the 2024-2025 trend.

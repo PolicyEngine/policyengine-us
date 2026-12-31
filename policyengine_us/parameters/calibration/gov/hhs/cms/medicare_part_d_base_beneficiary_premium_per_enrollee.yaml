@@ -1,5 +1,10 @@
 description: The Centers for Medicare and Medicaid Services (CMS) sets, and the Medicare Trustees project, this Medicare Part D base beneficiary premium per enrollee.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2035
+      end_year: 2100
   unit: currency-USD
   period: month
   label: Medicare Part D base beneficiary premium per enrollee
@@ -45,5 +50,5 @@ values:
   2034-01-01: 75.48
   2035-01-01: 77.81
   # 2036 to 2100 grow at the 2034-2035 rate (77.81 / 75.48, 3.1% a year) and
-  # later years hold the 2100 value; see set_all_uprating_parameters in
-  # uprating_extensions.py.
+  # later years hold the 2100 value; see
+  # grow_at_last_rate in parameter_calculations/long_range.py.

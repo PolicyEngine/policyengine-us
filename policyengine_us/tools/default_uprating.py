@@ -1,7 +1,9 @@
 from policyengine_us.model_api import USD
 
+# CBO's adjusted gross income per person, so that weighted totals of the
+# inputs grow with the national total and population isn't counted twice.
 DEFAULT_DOLLAR_INPUT_UPRATING = (
-    "calibration.gov.cbo.income_by_source.adjusted_gross_income"
+    "calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita"
 )
 
 INPUT_VARIABLES = [

@@ -90,11 +90,13 @@ from policyengine_us.parameters.uprating_extensions import (
     extend_medicare_part_a_deductible,
     extend_medicare_part_a_premiums,
     extend_medicare_part_d_irmaa_amounts,
-    get_cpi_u_average_for_12_months_ending_august,
     get_medicare_irmaa_thresholds,
     get_medicare_irmaa_unmarried_amounts,
     get_medicare_part_d_irmaa_amount,
     round_half_up,
+)
+from policyengine_us.parameter_calculations.price_indexes import (
+    get_cpi_u_average_for_12_months_ending_august,
 )
 from policyengine_us.system import system
 

@@ -1384,8 +1384,14 @@ values:
   2034-02-01: 398.4 # Calendar year 2034 average.
   2035-02-01: 407.3 # Calendar year 2035 average.
   2036-02-01: 416.5 # Calendar year 2036 average.
-  # Values for 2037-2100 are set programmatically in uprating_extensions.py
+  # grow_at_last_rate (metadata.calculated) gives the values for 2037-2100.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2036
+      end_year: 2100
+      month: 2
   unit: currency-USD
   label: CPI-U
   economy: false

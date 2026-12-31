@@ -9,13 +9,11 @@ must be the one a full rebuild produces, and deriving it must leave the default
 system unchanged.
 """
 
-import dataclasses
 import json
 import re
 from copy import copy
 
 import pytest
-from policyengine_core.parameters import ParameterNode
 from policyengine_core.periods import YEAR, instant
 from policyengine_core.reforms import Reform
 from policyengine_core.variables import Variable
@@ -24,14 +22,7 @@ from policyengine_us import Simulation
 from policyengine_us.entities import Person
 from policyengine_us.spm import SHARED_TREE_MARK
 from policyengine_us.system import CountryTaxBenefitSystem, system
-from policyengine_us.tools.per_capita_uprating import (
-    DERIVED_FROM,
-    NATIONAL_TOTAL_MARKER,
-    detached_copy,
-    remove_per_capita_series,
-    restore_child_order,
-    restore_per_capita_series,
-)
+from policyengine_us.tools.per_capita_uprating import NATIONAL_TOTAL_MARKER
 
 SINGLE_STANDARD_DEDUCTION = "gov.irs.deductions.standard.amount.SINGLE"
 # A single $50,000 earner in 2024, as in test_spm_simulation_isolation.py:
@@ -48,20 +39,17 @@ CTC_SWITCH = "gov.contrib.ctc.minimum_refundable.in_effect"
 # start instant before 2024 (see test_reform_backdating.py).
 LINEAR_PHASE_OUT_SWITCH = "gov.contrib.ctc.linear_phase_out.in_effect"
 LINEAR_PHASE_OUT_START_YEAR = 2019
-# A national total that 391 variables uprate by through its per-capita series,
-# and the population series that series divides by.
+# A national total, and the series of it per person that inputs grow with,
+# which core calculates from it and the population series.
 AGI_TOTAL = "calibration.gov.cbo.income_by_source.adjusted_gross_income"
-# Built for parameter uprating, so a full rebuild holds it when it applies a
-# reform; the default build's last step refreshes it, and a derived system
-# restores the earlier version.
 AGI_PER_CAPITA = f"{AGI_TOTAL}_per_capita"
 POPULATION = "calibration.gov.census.populations.total"
 REFORMED_AGI_TOTAL = 3e13
 REFORMED_POPULATION = 4e8
-# The only variables that uprate by this national total are rental_income,
-# rental_income_without_material_participation and nonpassive_rental_income, so
-# re-pointing all three to CPI-U leaves the total's per-capita series unused, and
-# a full rebuild never creates the series.
+# The only variables that grow with this national total's series per person are
+# rental_income, rental_income_without_material_participation and
+# nonpassive_rental_income, so re-pointing all three to CPI-U leaves the series
+# unused.
 RENTAL_INCOME_TOTAL = "calibration.gov.irs.soi.rental_income"
 RENTAL_INCOME_PER_CAPITA = f"{RENTAL_INCOME_TOTAL}_per_capita"
 REFORMED_RENTAL_INCOME_TOTAL = 1e12
@@ -78,7 +66,7 @@ class derived_reform_test_income(Variable):
     entity = Person
     definition_period = YEAR
     label = "Income input added only by the derived-reform test reform"
-    # A national total: the system must point it at the per-capita series.
+    # A national total: the system must point it at the series per person.
     uprating = AGI_TOTAL
 
 
@@ -107,7 +95,7 @@ nonpassive_rental_income_uprated_by_prices.__name__ = "nonpassive_rental_income"
 
 
 class rental_income_with_a_formula(Variable):
-    # Inherits the national-total uprating that ``rental_income`` declares.
+    # Inherits the series per person that ``rental_income`` grows with.
     def formula(person, period, parameters):
         return person("employment_income", period) * 0
 
@@ -130,8 +118,8 @@ def set_population_from_2031(parameters):
 class VariableAndModifierReform(Reform):
     """Reform steps a parameter dictionary does not exercise.
 
-    The modifier changes the population series, so every per-capita series has
-    to be rebuilt from the reformed values.
+    The modifier changes the population series, so core calculates every
+    series per person again from the reformed values.
     """
 
     def apply(self):
@@ -220,7 +208,7 @@ def root_attributes(policy):
 
 
 def build_record_state(policy):
-    """What the build record holds, by value and by object identity."""
+    """What the build record holds, by object identity."""
     build = policy._unreformed_build
     return (
         {
@@ -228,33 +216,7 @@ def build_record_state(policy):
             for name, variable in build.variables_before_reforms.items()
         },
         {name: id(variable) for name, variable in build.variables.items()},
-        {
-            name: (variable.uprating, sorted(variable._explicit_attribute_names))
-            for name, variable in build.total_uprated_variables.items()
-        },
-        build.per_capita_series_added,
-        {
-            path: (
-                [
-                    (entry.instant_str, repr(entry.value))
-                    for entry in series.values_list
-                ],
-                json.dumps(series.metadata, sort_keys=True, default=repr),
-                series.parent,
-            )
-            for path, series in build.per_capita_series_replaced.items()
-        },
-        dict(build.per_capita_parent_child_order),
     )
-
-
-def has_parameter(policy, name):
-    node = policy.parameters
-    for part in name.split("."):
-        node = getattr(node, "children", {}).get(part)
-        if node is None:
-            return False
-    return True
 
 
 def qualified_name(function):
@@ -307,66 +269,42 @@ def test_derived_system_from_an_early_start_instant_matches_a_full_rebuild():
     assert derived_variables != variable_state(system)
 
 
-def test_a_reform_a_full_rebuild_rejects_is_rejected_when_derived():
-    # A full rebuild has no per-capita series yet when it applies the reform;
-    # the system builds them afterwards.
-    reform = {RENTAL_INCOME_PER_CAPITA: {"2026-01-01": 123.0}}
-    error = f"Could not find the parameter {RENTAL_INCOME_PER_CAPITA}"
-    with pytest.raises(ValueError, match=re.escape(error)):
-        CountryTaxBenefitSystem(reform=reform)
-    with pytest.raises(ValueError, match=re.escape(error)):
-        system.derive_reform_system(reform)
-    assert system.can_derive_reform_systems()
-    # Parameter uprating builds some series, AGI per capita among them, before
-    # any reform applies. The build then replaces them, so both builds refuse
-    # a reform's write to one rather than drop it.
-    reform = {AGI_PER_CAPITA: {"2026-01-01": 50_000.0}}
-    error = "Reform the national total instead"
-    with pytest.raises(ValueError, match=error):
-        CountryTaxBenefitSystem(reform=reform)
-    with pytest.raises(ValueError, match=error):
-        system.derive_reform_system(reform)
-    assert system.can_derive_reform_systems()
-
-
-class WritesAgiPerCapitaWhereItDiffers(Reform):
-    """Writes only where the value differs, so applied again it writes nothing."""
-
+class WritesAgiPerCapita(Reform):
     def apply(self):
-        series = self.parameters.get_child(AGI_PER_CAPITA)
-        if series("2026-01-01") != 50_000.0:
-            series.update(start=instant("2026-01-01"), value=50_000.0)
-
-
-class AssignsAgiPerCapita(Reform):
-    """Writes without ``Parameter.update``, which marks nothing modified."""
-
-    def apply(self):
-        def assign(parameters):
-            parameters.get_child(AGI_PER_CAPITA).values_list[0].value = 50_000.0
-            return parameters
-
-        self.modify_parameters(assign)
+        self.parameters.get_child(AGI_PER_CAPITA).update(
+            start=instant("2026-01-01"), value=50_000.0
+        )
 
 
 @pytest.mark.parametrize(
-    "reform", [WritesAgiPerCapitaWhereItDiffers, AssignsAgiPerCapita]
+    "reform, path, value",
+    [
+        (WritesAgiPerCapita, AGI_PER_CAPITA, 50_000.0),
+        (
+            {RENTAL_INCOME_PER_CAPITA: {"2026-01-01": 123.0}},
+            RENTAL_INCOME_PER_CAPITA,
+            123.0,
+        ),
+    ],
+    ids=["reform class", "dictionary"],
 )
-def test_construction_refuses_a_series_write_no_flag_records(reform):
-    """Construction compares the series around each reform it applies, so a
-    write that marks nothing is refused rather than replaced by the per-capita
-    step."""
-    with pytest.raises(ValueError, match="Reform the national total instead"):
-        system.derive_reform_system(reform)
+def test_a_reform_that_writes_a_series_per_person_keeps_its_value(reform, path, value):
+    """A value a reform writes to a calculated series wins over the
+    calculated one, in a derived system as in a full rebuild."""
+    rebuilt = CountryTaxBenefitSystem(reform=reform)
+    derived = system.derive_reform_system(reform)
+    for policy in (rebuilt, derived):
+        series = policy.parameters.get_child(path)
+        assert series("2026-01-01") == series("2030-01-01") == value
+    assert parameter_state(derived) == parameter_state(rebuilt)
+    assert system.parameters.get_child(path)("2026-01-01") != value
     assert system.can_derive_reform_systems()
 
 
-def test_a_formula_on_a_total_uprated_input_derives_like_a_full_rebuild():
-    # The default build re-points rental_income from the national total to
-    # its per-capita series. A full rebuild applies the formula reform before
-    # that step, which re-points only input variables, so the variable keeps
-    # the national total it inherits. A derived system must start the reform
-    # from that total too, not from the default system's per-capita series.
+def test_a_formula_on_an_input_derives_like_a_full_rebuild():
+    # The formula variable inherits the series per person that
+    # ``rental_income``'s file names, in a derived system as in a full
+    # rebuild.
     assert system.variables["rental_income"].uprating == RENTAL_INCOME_PER_CAPITA
     rebuilt = CountryTaxBenefitSystem(reform=RentalIncomeFormulaReform)
     derived = system.derive_reform_system(RentalIncomeFormulaReform)
@@ -374,7 +312,7 @@ def test_a_formula_on_a_total_uprated_input_derives_like_a_full_rebuild():
     assert parameter_state(derived) == parameter_state(rebuilt)
     rental_income = derived.variables["rental_income"]
     assert rental_income.formulas
-    assert rental_income.uprating == RENTAL_INCOME_TOTAL
+    assert rental_income.uprating == RENTAL_INCOME_PER_CAPITA
     assert system.can_derive_reform_systems()
 
 
@@ -490,118 +428,33 @@ def test_a_node_without_a_modified_flag_does_not_stop_the_check(monkeypatch):
     assert system.can_derive_reform_systems()
 
 
-def test_a_restored_series_returns_to_its_place_among_its_siblings():
-    """Refreshing a series deletes it and adds it again, which moves it to
-    the end of its parent's children; a derived tree must put back the
-    order the parent had before the refresh. Removing and restoring series
-    must also keep the parent's attribute for each child in step, since
-    modifiers reach nodes by attribute."""
-    series = {
-        name: {
-            "metadata": {DERIVED_FROM: f"totals.{name.removesuffix('_per_capita')}"},
-            "values": {"2024-01-01": 1.0},
-        }
-        for name in ("a_per_capita", "b_per_capita")
-    }
-    tree = ParameterNode("", data={"totals": series})
-    totals = tree.get_child("totals")
-    order_before = list(totals.children)
-    earlier = detached_copy(totals.children["a_per_capita"])
-    # What ``add_per_capita_uprating`` does when it refreshes a series.
-    refreshed = detached_copy(earlier)
-    del totals.children["a_per_capita"]
-    totals.add_child("a_per_capita", refreshed)
-    assert list(totals.children) != order_before
-
-    restore_per_capita_series(tree, "totals.a_per_capita", earlier)
-    restore_child_order(tree, "totals", order_before)
-
-    assert list(totals.children) == order_before
-    assert totals.children["a_per_capita"] is earlier
-    assert totals.a_per_capita is earlier
-    assert earlier.parent is totals
-    assert refreshed.parent is None
-
-    removed = totals.children["b_per_capita"]
-    remove_per_capita_series(tree, "totals.b_per_capita")
-    assert "b_per_capita" not in totals.children
-    assert "b_per_capita" not in vars(totals)
-    assert removed.parent is None
-
-
-def test_changed_nodes_holding_per_capita_series_are_rebuilt(monkeypatch):
-    """Derivation removes the series the build added and restores those it
-    refreshed, which needs those nodes as the build left them. If they have
-    changed, without anything marked modified, the system is rebuilt rather
-    than derivation failing."""
-    refreshed_series = system.parameters.get_child(AGI_PER_CAPITA)
-    holder = refreshed_series.parent
-    added_series_name = RENTAL_INCOME_PER_CAPITA.rpartition(".")[2]
-    added_series_holder = system.parameters.get_child(RENTAL_INCOME_PER_CAPITA).parent
-    not_derived = detached_copy(refreshed_series)
-    not_derived.metadata = {}
-    changes = [
-        lambda: monkeypatch.setitem(
-            holder.children, "added_after_construction", detached_copy(refreshed_series)
-        ),
-        lambda: monkeypatch.delitem(
-            holder.children, "adjusted_gross_income_per_capita"
-        ),
-        lambda: monkeypatch.setitem(
-            holder.children, "adjusted_gross_income_per_capita", not_derived
-        ),
-        lambda: monkeypatch.delitem(added_series_holder.children, added_series_name),
-    ]
-    for change in changes:
-        change()
-        assert not system.can_derive_reform_systems()
-        monkeypatch.undo()
-        assert system.can_derive_reform_systems()
-
-
-@pytest.mark.parametrize("reform", [{}, COMBINED_REFORM], ids=["empty", "combined"])
-@pytest.mark.parametrize("series", [AGI_PER_CAPITA, RENTAL_INCOME_PER_CAPITA])
-def test_a_marker_written_onto_a_built_per_capita_series_stops_derivation(
-    series, reform, monkeypatch
-):
-    """Derivation restores the earlier version of a series the build
-    refreshed (``AGI_PER_CAPITA``) and removes one it added
-    (``RENTAL_INCOME_PER_CAPITA``) before the per-capita step checks it, so a
-    ``national_total: false`` marker written onto either would not reach the
-    derived system. A metadata edit marks nothing modified, so the system
-    still counts as unchanged; derivation raises instead, before it copies
-    anything, whatever the reform."""
-    sibling = system.parameters.get_child(series)
-    monkeypatch.setattr(
-        sibling, "metadata", {**sibling.metadata, NATIONAL_TOTAL_MARKER: False}
-    )
-    assert system.can_derive_reform_systems()
-    with pytest.raises(ValueError, match=re.escape(f"{series}: a per-capita series")):
-        system.derive_reform_system(reform)
-    assert system.parameters.get_child(series) is sibling
-
-
 SOI = RENTAL_INCOME_TOTAL.rpartition(".")[0]
 
 
 @pytest.mark.parametrize(
     "marked, reform, raises",
     [
+        (RENTAL_INCOME_PER_CAPITA, {}, True),
+        (RENTAL_INCOME_PER_CAPITA, COMBINED_REFORM, False),
         (RENTAL_INCOME_TOTAL, {}, True),
         (RENTAL_INCOME_TOTAL, COMBINED_REFORM, False),
         (SOI, {}, True),
     ],
-    ids=["total, users kept", "total, users moved to CPI-U", "node above, users kept"],
+    ids=[
+        "series, users kept",
+        "series, users moved to CPI-U",
+        "total, users kept",
+        "total, users moved to CPI-U",
+        "node above, users kept",
+    ],
 )
-def test_a_marker_on_a_total_or_above_is_judged_on_the_reformed_system(
-    marked, reform, raises, monkeypatch
-):
-    """A marker on a per-capita series' total, or on a node above it, stays
-    in the tree derivation copies, so the per-capita step judges it against
-    what the reformed system uprates by. While ``rental_income`` uprates by
-    its total, derivation raises there. ``COMBINED_REFORM`` moves the total's
-    only users to CPI-U, so derivation goes ahead and builds no rental-income
-    series."""
+def test_a_marker_is_judged_on_the_reformed_system(marked, reform, raises, monkeypatch):
+    """A ``national_total: false`` marker on a series per person, on its
+    total or on a node above them stays in the tree derivation copies, so
+    the check at the end of construction judges it against what the reformed
+    system grows inputs with. While ``rental_income`` grows with the rental
+    income series, derivation raises. ``COMBINED_REFORM`` moves the series'
+    only users to CPI-U, so derivation goes ahead."""
     node = system.parameters.get_child(marked)
     monkeypatch.setattr(
         node, "metadata", {**(node.metadata or {}), NATIONAL_TOTAL_MARKER: False}
@@ -610,12 +463,13 @@ def test_a_marker_on_a_total_or_above_is_judged_on_the_reformed_system(
     if raises:
         with pytest.raises(
             ValueError,
-            match=re.escape(f"Variable rental_income uprates by {RENTAL_INCOME_TOTAL}"),
+            match=re.escape(
+                f"Variable rental_income uprates by {RENTAL_INCOME_PER_CAPITA}"
+            ),
         ):
             system.derive_reform_system(reform)
     else:
         derived = system.derive_reform_system(reform)
-        assert not has_parameter(derived, RENTAL_INCOME_PER_CAPITA)
         for name in (
             "rental_income",
             "rental_income_without_material_participation",
@@ -623,40 +477,6 @@ def test_a_marker_on_a_total_or_above_is_judged_on_the_reformed_system(
         ):
             assert derived.variables[name].uprating == CPI_U
     assert system.can_derive_reform_systems()
-
-
-def test_a_derived_tree_puts_back_the_recorded_order_of_refreshed_siblings(
-    monkeypatch,
-):
-    """In the current tree each refreshed series is already the last of its
-    siblings, so the recorded and final orders agree. Reversing the recorded
-    order shows that derivation applies it before the reform steps start."""
-    build = system._unreformed_build
-    reversed_orders = {
-        parent_path: tuple(reversed(order))
-        for parent_path, order in build.per_capita_parent_child_order.items()
-    }
-    assert reversed_orders
-    monkeypatch.setattr(
-        system,
-        "_unreformed_build",
-        dataclasses.replace(build, per_capita_parent_child_order=reversed_orders),
-    )
-    orders_at_start = {}
-    finish_build = CountryTaxBenefitSystem._finish_build
-
-    def recording_finish_build(policy, reform, start_instant):
-        orders_at_start.update(
-            (path, tuple(policy.parameters.get_child(path).children))
-            for path in reversed_orders
-        )
-        finish_build(policy, reform, start_instant)
-
-    monkeypatch.setattr(
-        CountryTaxBenefitSystem, "_finish_build", recording_finish_build
-    )
-    system.derive_reform_system({})
-    assert orders_at_start == reversed_orders
 
 
 def test_a_default_system_of_another_class_is_rebuilt(monkeypatch):
@@ -805,12 +625,8 @@ def test_derived_parameters_match_a_full_rebuild(combined_systems):
     derived_parameters = parameter_state(derived)
     assert derived_parameters == rebuilt_parameters
     assert root_attributes(derived) == root_attributes(rebuilt)
-    # Guards: the default system builds the per-capita series that the
-    # re-pointed variables no longer use; the full rebuild does not. The
-    # structural reform's parameter edit took effect. The bracket update
-    # marked the bracket modified.
-    assert has_parameter(system, RENTAL_INCOME_PER_CAPITA)
-    assert RENTAL_INCOME_PER_CAPITA not in rebuilt_parameters
+    # Guards: the structural reform's parameter edit took effect. The bracket
+    # update marked the bracket modified.
     deductions_in_2029 = [
         policy.parameters.get_child(DEDUCTIONS_IF_ITEMIZING)("2029-01-01")
         for policy in (derived, system)
@@ -839,7 +655,6 @@ def test_derived_system_is_a_country_system_like_a_full_rebuild(combined_systems
     # Class attributes such as ``auto_carry_over_input_variables`` and methods
     # such as ``clone`` come from the class, which core's ``Reform`` replaces.
     assert type(derived) is type(rebuilt) is CountryTaxBenefitSystem
-    assert derived._per_capita_uprating_built
     for entity in derived.entities:
         assert entity._tax_benefit_system is derived
     assert derived.person_entity in derived.entities

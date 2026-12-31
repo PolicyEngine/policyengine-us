@@ -15,7 +15,7 @@ class long_term_capital_gains_on_assets_eligible_for_vt_exclusion(Variable):
     )
     unit = USD
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.long_term_capital_gains"
+    uprating = "calibration.gov.irs.soi.long_term_capital_gains_per_capita"
     defined_for = StateCode.VT
     reference = (
         "https://tax.vermont.gov/sites/tax/files/documents/IN-153-2024.pdf#page=2",

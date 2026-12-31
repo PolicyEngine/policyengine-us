@@ -1,0 +1,13 @@
+description: calibration.gov.irs.soi.unemployment_compensation divided by calibration.gov.census.populations.total. Dollar inputs that grow with the national total grow with this series, since household weights grow with population.
+values:
+  2015-01-01: null
+metadata:
+  unit: currency-USD
+  label: SOI unemployment compensation per capita
+  economy: false
+  household: false
+  calculated:
+    function: policyengine_us.parameter_calculations.per_capita:total_per_person
+    inputs:
+      - calibration.gov.irs.soi.unemployment_compensation
+      - calibration.gov.census.populations.total

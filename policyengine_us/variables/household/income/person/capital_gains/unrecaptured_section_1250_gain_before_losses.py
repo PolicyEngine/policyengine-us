@@ -18,7 +18,7 @@ class unrecaptured_section_1250_gain_before_losses(Variable):
         "unrecaptured_section_1250_gain; enter one or the other."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.long_term_capital_gains"
+    uprating = "calibration.gov.irs.soi.long_term_capital_gains_per_capita"
     reference = [
         dict(
             title="26 U.S. Code § 1(h)(6)(A)(i)",

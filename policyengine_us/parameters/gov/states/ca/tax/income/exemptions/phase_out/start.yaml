@@ -41,7 +41,13 @@ HEAD_OF_HOUSEHOLD:
     2025-01-01: 378_310
 metadata:
   propagate_metadata_to_children: true
-  ca_indexing_interval: 1
+  calculated:
+    function: policyengine_us.parameter_calculations.california_income_tax:grow_with_california_indexing
+    inputs:
+      - gov.states.ca.tax.income.indexing
+      - gov.states.ca.cpi
+    arguments:
+      interval: 1
   period: year
   unit: currency-USD
   breakdown:

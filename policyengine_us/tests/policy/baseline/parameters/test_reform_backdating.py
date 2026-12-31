@@ -26,13 +26,12 @@ from pathlib import Path
 
 import pytest
 import yaml
-from policyengine_core.parameters import Parameter
+from policyengine_core.parameters import Parameter, read_uprating
 from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
 from policyengine_us.system import COUNTRY_DIR, CountryTaxBenefitSystem, system
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
-from policyengine_us.tools.per_capita_uprating import DERIVED_FROM
 
 PARAMETERS = COUNTRY_DIR / "parameters"
 
@@ -431,13 +430,17 @@ def perturbed(value):
 
 
 def parameters_others_grow_from():
-    """The name of each parameter that another grows from, and of each national
-    total whose per-capita series another grows from."""
+    """The name of each parameter that another grows from, or that another is
+    calculated from, such as a national total and its series per person."""
     names = set()
     for parameter in system.parameters.get_descendants():
         uprating = parameter.metadata.get("uprating")
-        names.add(uprating.get("parameter") if isinstance(uprating, dict) else uprating)
-        names.add(parameter.metadata.get(DERIVED_FROM))
+        if uprating is not None:
+            rule = read_uprating(uprating, parameter=parameter).rule
+            index = getattr(rule, "index", None)
+            names.add(index.parameter if index is not None else None)
+        calculated = parameter.metadata.get("calculated") or {}
+        names.update(calculated.get("inputs") or ())
     return names - {None}
 
 
@@ -554,18 +557,14 @@ def test_reform_at_construction_matches_afterwards_for_every_parameter(
     every_backdated_parameter,
 ):
     # The differential above, over the whole tree rather than only the
-    # parameters the reform sets. The derived ``<national total>_per_capita``
-    # series are the expected exception: construction rebuilds them from the
-    # reformed totals (``add_per_capita_uprating``), while
-    # ``Reform.from_dict`` sets values through ``Parameter.update`` alone.
+    # parameters the reform sets. Core calculates the calculated series again
+    # after either reform, so they match too.
     _, constructed, applied_afterwards = every_backdated_parameter
     instants = [f"{year}-{day}" for year in CHECKED_YEARS for day in ("01-01", "07-01")]
     checked = 0
     violations = []
     for parameter in constructed.get_descendants():
         if not isinstance(parameter, Parameter):
-            continue
-        if parameter.metadata.get(DERIVED_FROM):
             continue
         checked += 1
         afterwards = applied_afterwards.get_child(parameter.name)

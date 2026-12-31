@@ -22,7 +22,7 @@ class rental_income_without_material_participation(Variable):
     default_value = 0
     # The same index as rental_income, so that the share stays the same when
     # amounts are projected to a later year.
-    uprating = "calibration.gov.irs.soi.rental_income"
+    uprating = "calibration.gov.irs.soi.rental_income_per_capita"
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/199A#i_2_B",
         "https://www.law.cornell.edu/uscode/text/26/469#h",

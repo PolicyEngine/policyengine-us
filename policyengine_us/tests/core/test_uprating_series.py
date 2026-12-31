@@ -14,7 +14,10 @@ from policyengine_us.data.economic_assumptions import (
     get_parameter_last_year,
 )
 from policyengine_us.system import system
-from policyengine_us.tools.per_capita_uprating import DERIVED_FROM, per_capita_path
+from policyengine_us.tools.per_capita_uprating import (
+    PER_CAPITA_FUNCTION,
+    per_capita_path,
+)
 
 EMPLOYMENT = per_capita_path("calibration.gov.irs.soi.employment_income")
 SELF_EMPLOYMENT = per_capita_path("calibration.gov.irs.soi.self_employment_income")
@@ -215,10 +218,13 @@ PARAMETERS_FOLDER = "policyengine_us/parameters/"
 
 
 def _authored_series(uprating):
-    """The authored parameter behind an uprating path: a derived per-capita
-    series names the national total it divides."""
+    """The authored parameter behind an uprating path: for a series per
+    person, the national total it divides."""
     parameter = get_parameter(system.parameters, uprating)
-    return parameter.metadata.get(DERIVED_FROM, uprating)
+    calculated = parameter.metadata.get("calculated") or {}
+    if calculated.get("function") == PER_CAPITA_FUNCTION:
+        return calculated["inputs"][0]
+    return uprating
 
 
 def _series_that_inputs_follow():

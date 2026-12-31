@@ -7,10 +7,8 @@ from policyengine_us.data.dataset_schema import (
     USMultiYearDataset,
 )
 from policyengine_us.tools.per_capita_uprating import (
-    DERIVED_FROM,
     PER_CAPITA_SUFFIX,
     check_no_scoring_only_uprating,
-    check_per_capita_series_is_current,
     is_national_total_path,
     per_capita_path,
 )
@@ -282,12 +280,6 @@ def _apply_single_year_uprating(current, previous, system, history=None):
             if param is None:
                 continue
 
-            derived_from = getattr(param, "metadata", {}).get(DERIVED_FROM)
-            if derived_from:
-                for period in (previous_period, current_period):
-                    check_per_capita_series_is_current(
-                        system.parameters, derived_from, period
-                    )
             prev_val = param(previous_period)
             curr_val = param(current_period)
             if prev_val is None or curr_val is None:
@@ -497,22 +489,24 @@ def _resolve_uprating_parameter(parameters, path, user="A dataset column"):
         if per_capita is None:
             raise ValueError(
                 f"{path} is a national total but {per_capita_path(path)} is "
-                "missing from the parameter tree. Build the system with "
-                "CountryTaxBenefitSystem, or call add_per_capita_uprating."
+                "missing from the parameter tree. Add the series beside the "
+                "total, calculated by total_per_person "
+                "(policyengine_us/parameter_calculations/per_capita.py)."
             )
         return per_capita
     if path.endswith(PER_CAPITA_SUFFIX) and is_national_total_path(
         path[: -len(PER_CAPITA_SUFFIX)], parameters
     ):
-        # An input already pointed at a derived series. If the total is in
-        # the tree but the series is not, refuse rather than skip the column.
+        # A total per person. If the total is in the tree but the series is
+        # not, refuse rather than skip the column.
         series = _resolve_parameter(parameters, path)
         total = path[: -len(PER_CAPITA_SUFFIX)]
         if series is None and _resolve_parameter(parameters, total) is not None:
             raise ValueError(
                 f"{path} is missing from the parameter tree, though {total} is "
-                "in it. Build the system with CountryTaxBenefitSystem, or call "
-                "add_per_capita_uprating."
+                "in it. Add the series beside the total, calculated by "
+                "total_per_person "
+                "(policyengine_us/parameter_calculations/per_capita.py)."
             )
         return series
     return _resolve_parameter(parameters, path)

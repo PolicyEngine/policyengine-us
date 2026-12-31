@@ -3,6 +3,9 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from policyengine_core.parameters.operations.uprate_parameters import (
+    normalize_uprating_metadata,
+)
 from policyengine_core.periods import instant
 
 from policyengine_us.model_api import Reform
@@ -49,12 +52,19 @@ def _round_amount(amount: float, rounding: dict | None) -> float:
     raise ValueError(f"Unsupported rounding type: {rounding_type}")
 
 
+def _uprating_metadata(parameter) -> dict | None:
+    """``parameter``'s uprating block as a mapping with the keys core read
+    before its four-part structure (``parameter``, ``rounding``, ``base``),
+    whichever form the file writes, or None."""
+    uprating = getattr(parameter, "metadata", {}).get("uprating")
+    if uprating is None:
+        return None
+    return normalize_uprating_metadata(uprating)
+
+
 def _uprating_parameter_name(parameter) -> str | None:
-    metadata = getattr(parameter, "metadata", {})
-    uprating = metadata.get("uprating")
-    if isinstance(uprating, dict):
-        return uprating.get("parameter")
-    return uprating
+    uprating = _uprating_metadata(parameter)
+    return None if uprating is None else uprating.get("parameter")
 
 
 def _get_parameter_by_name(parameters, name: str):
@@ -99,8 +109,8 @@ def _statutory_base(parameter) -> float | None:
     That is ``uprating.base.value``, or the parameter's value at
     ``uprating.base.period`` when the block states no value.
     """
-    uprating = getattr(parameter, "metadata", {}).get("uprating")
-    if not isinstance(uprating, dict) or "base" not in uprating:
+    uprating = _uprating_metadata(parameter)
+    if uprating is None or "base" not in uprating:
         return None
     base = uprating["base"]
     value = base.get("value")
@@ -117,9 +127,8 @@ def _apply_wage_growth_to_parameter(
     end_year: int,
     projection_base_year: int,
 ) -> None:
-    metadata = getattr(parameter, "metadata", {})
-    uprating = metadata.get("uprating")
-    rounding = uprating.get("rounding") if isinstance(uprating, dict) else None
+    uprating = _uprating_metadata(parameter)
+    rounding = uprating.get("rounding") if uprating is not None else None
     uprating_name = _uprating_parameter_name(parameter)
     if uprating_name is None:
         return

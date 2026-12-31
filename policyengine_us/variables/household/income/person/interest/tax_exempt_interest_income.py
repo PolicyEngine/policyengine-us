@@ -16,4 +16,4 @@ class tax_exempt_interest_income(Variable):
         "issuer-source data, the default California addback is zero."
     )
     reference = "https://www.law.cornell.edu/uscode/text/26/subtitle-A/chapter-1/subchapter-B/part-III"
-    uprating = "calibration.gov.irs.soi.tax_exempt_interest_income"
+    uprating = "calibration.gov.irs.soi.tax_exempt_interest_income_per_capita"

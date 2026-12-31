@@ -8,7 +8,7 @@ class self_employment_tip_income(Variable):
     unit = USD
     definition_period = YEAR
     default_value = -1
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     documentation = (
         "The part of tip_income received through the person's own businesses. "
         "Reported business income must already include these tips. If you "

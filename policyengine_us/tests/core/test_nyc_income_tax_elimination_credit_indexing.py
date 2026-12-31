@@ -10,10 +10,11 @@ consumers over the twelve months ending August 31 of that year. The statute
 prescribes no rounding.
 
 The model computes the adjustment in
-``parameters/uprating_extensions.py``
-(``get_nyc_income_tax_elimination_credit_cola``), fills the index it rests on
-(``set_nyc_income_tax_elimination_credit_cpi``), and core's base-mode
-uprating projects the thresholds from the statutory 2025 amounts. These tests
+``parameter_calculations/price_indexes.py``
+(``get_nyc_income_tax_elimination_credit_cola``), calculates the index it
+rests on (``nyc_credit_index`` in ``parameter_calculations/statutory_indexes.py``),
+and core's base-mode uprating projects the thresholds from the statutory 2025
+amounts. These tests
 check:
 
 (a) the 2026 thresholds on the live parameters against a factor computed here
@@ -39,15 +40,19 @@ from hypothesis import strategies as st
 
 from policyengine_core.parameters import Parameter, ParameterNode
 
-from policyengine_us.parameters.uprating_extensions import (
+from policyengine_us.parameter_calculations.price_indexes import (
     get_nyc_income_tax_elimination_credit_cola,
     get_or_ctc_cola,
-    set_nyc_income_tax_elimination_credit_cpi,
 )
 from policyengine_us.system import system
 from policyengine_us.tests.core.parameter_trees import built_tree
 
 NYC_CREDITS = system.parameters.gov.local.ny.nyc.tax.income.credits
+# The shipped index's ``calculated`` block, through 2030.
+INDEX_THROUGH_2030 = {
+    **NYC_CREDITS.income_tax_elimination.cpi.metadata["calculated"],
+    "arguments": {"end_year": 2030},
+}
 THRESHOLDS = NYC_CREDITS.income_tax_elimination.income_threshold
 CPI_U = system.parameters.gov.bls.cpi.cpi_u
 
@@ -500,7 +505,12 @@ def _synthetic_threshold_parameters(cpi_values, projection_values, published=Non
                                 "income": {
                                     "credits": {
                                         "income_tax_elimination": {
-                                            "cpi": {"values": {"2025-01-01": 1}},
+                                            "cpi": {
+                                                "values": {"2025-01-01": None},
+                                                "metadata": {
+                                                    "calculated": INDEX_THROUGH_2030
+                                                },
+                                            },
                                             "income_threshold": data,
                                         }
                                     }
@@ -511,8 +521,9 @@ def _synthetic_threshold_parameters(cpi_values, projection_values, published=Non
                 },
             }
         },
+        # A file in this package, so the tree may name this package's function.
+        file_path=__file__,
     )
-    set_nyc_income_tax_elimination_credit_cpi(parameters, end_year=2030)
     built_tree(parameters)
     credit = parameters.gov.local.ny.nyc.tax.income.credits.income_tax_elimination
     return parameters, credit.income_threshold

@@ -12,5 +12,5 @@ class alimony_expense(Variable):
         "instrument are not included."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.alimony_income"
+    uprating = "calibration.gov.irs.soi.alimony_income_per_capita"
     reference = "https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partII-sec71.htm"

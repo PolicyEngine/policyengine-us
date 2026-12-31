@@ -23,4 +23,4 @@ class military_retirement_pay(Variable):
         "https://militarypay.defense.gov/Pay/Retirement/",
         "https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=16",
     )
-    uprating = "calibration.gov.irs.soi.taxable_pension_income"
+    uprating = "calibration.gov.irs.soi.taxable_pension_income_per_capita"

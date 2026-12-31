@@ -43,7 +43,7 @@ from policyengine_core.parameters import Parameter
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 from policyengine_core.parameters.operations.uprate_parameters import project_from_base
 
-from policyengine_us.parameters.uprating_extensions import (
+from policyengine_us.parameter_calculations.price_indexes import (
     get_cpi_u_average_for_12_months_ending_august,
     get_irs_cola,
     get_irs_cpi,

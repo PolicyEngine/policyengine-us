@@ -1,5 +1,10 @@
 description: The Centers for Medicare and Medicaid Services (CMS) sets, and the Medicare Trustees project, this Medicare Part A inpatient hospital deductible per benefit period.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2035
+      end_year: 2100
   unit: currency-USD
   period: year
   label: Medicare Part A inpatient hospital deductible
@@ -38,5 +43,5 @@ values:
   2034-01-01: 2_228
   2035-01-01: 2_296
   # 2036 to 2100 grow at the 2034-2035 rate (2,296 / 2,228, 3.1% a year) and
-  # later years hold the 2100 value; see set_all_uprating_parameters in
-  # uprating_extensions.py.
+  # later years hold the 2100 value; see
+  # grow_at_last_rate in parameter_calculations/long_range.py.

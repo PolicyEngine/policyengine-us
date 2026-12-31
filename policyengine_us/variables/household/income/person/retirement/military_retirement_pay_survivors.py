@@ -24,4 +24,4 @@ class military_retirement_pay_survivors(Variable):
         "https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=16",
         "https://www.irs.gov/publications/p575",
     )
-    uprating = "calibration.gov.irs.soi.taxable_pension_income"
+    uprating = "calibration.gov.irs.soi.taxable_pension_income_per_capita"

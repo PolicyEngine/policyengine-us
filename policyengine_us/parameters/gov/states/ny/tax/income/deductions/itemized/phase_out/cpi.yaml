@@ -1,8 +1,15 @@
 description: CPI-U averaged over the twelve months ending August 31 before each New York tax year.
 values:
   # September 2011 through August 2012, the statutory base window.
-  2013-01-01: 228.14941666666667
+  2013-01-01: null
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.statutory_indexes:ny_itemized_phase_out_index
+    inputs:
+      - gov.bls.cpi.cpi_u
+      - gov.bls.cpi.tax_year_projection.cpi_u
+    arguments:
+      end_year: 2100
   label: New York itemized deduction phase-out CPI-U
   unit: /1
   period: year

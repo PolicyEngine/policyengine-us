@@ -1,5 +1,11 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this direct purchase insurance spending per enrollee, which is the premium per covered person for private plans bought outside an employer, before any premium tax credit.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2034
+      end_year: 2100
+      long_range_growth: health_spending_per_capita
   unit: currency-USD
   label: CMS direct purchase insurance premium per enrollee
   reference:
@@ -48,4 +54,4 @@ values:
   # From 2035, growth glides from the 2033-2034 rate (9_589 / 9_158, 4.7% a
   # year) to the Medicare Trustees' long-range per capita health spending
   # rates (4.3% in 2050, 4.1% in 2100), and later years hold the 2100 value;
-  # see set_all_uprating_parameters in uprating_extensions.py.
+  # see grow_at_last_rate in parameter_calculations/long_range.py.

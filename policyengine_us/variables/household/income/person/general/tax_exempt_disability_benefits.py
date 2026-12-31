@@ -16,7 +16,7 @@ class tax_exempt_disability_benefits(Variable):
         "a plan the employer paid for."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     reference = (
         "https://uscode.house.gov/us/usc/t26/s104/#a-3",
         "https://uscode.house.gov/us/usc/t26/s105/#a",

@@ -8,7 +8,7 @@ class reported_qualified_business_tips(Variable):
     unit = USD
     definition_period = YEAR
     default_value = -1
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     documentation = (
         "The part of a person's business tips that remains after each "
         "business's own limit under 26 USC 224(c). For each business, take the "

@@ -22,6 +22,8 @@ from policyengine_us.parameters.uprating_extensions import (
     adjust_la_amount_for_inflation,
     extend_la_cpi_u_indexed_amounts,
     get_la_cpi_u_percentage_increase,
+)
+from policyengine_us.parameter_calculations.price_indexes import (
     get_projected_cpi_u_for_month,
 )
 from policyengine_us.system import system

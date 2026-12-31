@@ -38,7 +38,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 
-from policyengine_us.parameters.uprating_extensions import (
+from policyengine_us.parameter_calculations.price_indexes import (
     get_average_for_12_months_ending_march,
     get_hsa_cola,
 )

@@ -13,4 +13,4 @@ class keogh_distributions(Variable):
     )
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/uscode/text/26/402#c_1"
-    uprating = "calibration.gov.irs.soi.taxable_pension_income"
+    uprating = "calibration.gov.irs.soi.taxable_pension_income_per_capita"

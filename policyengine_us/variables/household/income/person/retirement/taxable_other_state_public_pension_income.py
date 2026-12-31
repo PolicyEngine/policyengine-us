@@ -13,4 +13,4 @@ class taxable_other_state_public_pension_income(Variable):
         "government plan in another state. Include it in the public pension total."
     )
     default_value = 0
-    uprating = "calibration.gov.irs.soi.taxable_pension_income"
+    uprating = "calibration.gov.irs.soi.taxable_pension_income_per_capita"

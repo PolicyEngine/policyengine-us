@@ -14,7 +14,7 @@ class long_term_capital_gains_on_small_business_stock(Variable):
         "Memo item: long_term_capital_gains already includes it."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.long_term_capital_gains"
+    uprating = "calibration.gov.irs.soi.long_term_capital_gains_per_capita"
     reference = [
         dict(
             title="26 U.S. Code § 1(h)(4)",

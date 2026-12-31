@@ -31,9 +31,14 @@ values:
   2035-01-01: 788.642
   2036-01-01: 813.07
   # 2037 to 2100 grow at the 2035-2036 rate (813.07 / 788.642, 3.1% a year)
-  # and later years hold the 2100 value; see set_all_uprating_parameters in
-  # uprating_extensions.py.
+  # and later years hold the 2100 value; see
+  # grow_at_last_rate in parameter_calculations/long_range.py.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2036
+      end_year: 2100
   unit: /1
   label: CPI-U medical care
   economy: false

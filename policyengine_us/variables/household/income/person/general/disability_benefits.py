@@ -14,4 +14,4 @@ class disability_benefits(Variable):
         "pension input doesn't go here too, because programs add the inputs up."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"

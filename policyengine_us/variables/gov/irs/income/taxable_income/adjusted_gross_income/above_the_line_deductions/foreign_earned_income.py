@@ -45,7 +45,7 @@ class foreign_earned_income_exclusion(Variable):
             )
             index = get_parameter(
                 simulation.tax_benefit_system.parameters,
-                DEFAULT_DOLLAR_INPUT_UPRATING + "_per_capita",
+                DEFAULT_DOLLAR_INPUT_UPRATING,
             )
             before = _uprating_index_value(index, latest.start)
             after = _uprating_index_value(index, period.start)

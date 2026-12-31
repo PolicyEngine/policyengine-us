@@ -59,8 +59,10 @@ from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
 from policyengine_us.parameters.uprating_extensions import (
-    ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH,
     extend_aca_required_contribution_percentage,
+)
+from policyengine_us.parameter_calculations.long_range import (
+    ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH,
 )
 from policyengine_us.system import system
 

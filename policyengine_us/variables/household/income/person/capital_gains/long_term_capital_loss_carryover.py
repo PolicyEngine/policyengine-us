@@ -20,7 +20,7 @@ class long_term_capital_loss_carryover(Variable):
         "unless entered."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.long_term_capital_gains"
+    uprating = "calibration.gov.irs.soi.long_term_capital_gains_per_capita"
     reference = [
         dict(
             title="26 U.S. Code § 1(h)(4)(B)(iii)",
