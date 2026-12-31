@@ -40,4 +40,4 @@ values:
   2024-01-01: 60_700
   2025-01-01: 62_500
   # MCL 206.520(8) projections use prior-calendar-year CPI-U and annual
-  # rounding to the nearest $100 in uprating_extensions.py.
+  # rounding to the nearest $100, as the uprating block above states.

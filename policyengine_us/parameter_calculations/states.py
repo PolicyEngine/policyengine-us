@@ -62,15 +62,15 @@ def arkansas_income_tax_index(inputs: CalculationInputs) -> dict[str, float]:
     months ending August 31 of that year, so tax year Y compares September
     Y-1 through August Y with September Y-2 through August Y-1. DFA's
     2018-2021 cards follow this window (see test_ar_income_tax_indexing.py).
-    The index compounds from its value in the later of the year before
-    ``AR_FIRST_INDEXED_YEAR`` and its last law value's year. Values run to
-    the year of CPI-U's last value.
+    The index compounds from its last law value, from the year after the
+    later of that value's year and the year before ``AR_FIRST_INDEXED_YEAR``.
+    Values run to the year of CPI-U's last value.
     """
     cpi_u = InputSeries.of_input(inputs, CPI_U)
     cap = InputSeries.of_input(inputs, AR_INCOME_TAX_UPRATING_CAP)
     own = InputSeries.own(inputs)
     start_year = max(AR_FIRST_INDEXED_YEAR - 1, own.last_year)
-    index = own(january(start_year))
+    index = own.last_entry.value
     values = {}
     for year in range(start_year + 1, cpi_u.last_year + 1):
         index = index * (1 + arkansas_cost_of_living_adjustment(cpi_u, cap, year))
@@ -115,7 +115,7 @@ def arkansas_bracket_bound(inputs: CalculationInputs) -> dict[str, float]:
     interval = inputs.arguments["interval"]
     own = InputSeries.own(inputs)
     start_year = max(AR_FIRST_INDEXED_YEAR - 1, own.last_year)
-    bound = own(january(start_year))
+    bound = own.last_entry.value
     values = {}
     for year in range(start_year + 1, index.last_year + 1):
         growth = index(january(year)) / index(january(year - 1))
@@ -193,7 +193,7 @@ def louisiana_cpi_u_indexed_amount(inputs: CalculationInputs) -> dict[str, float
     december = InputSeries.of_input(inputs, CPI_U_NSA_DECEMBER)
     cpi_u = InputSeries.of_input(inputs, CPI_U)
     own = InputSeries.own(inputs)
-    amount = own(january(own.last_year))
+    amount = own.last_entry.value
     values = {}
     for year in range(own.last_year + 1, cpi_u.last_year + 1):
         percentage = louisiana_cpi_u_percentage_increase(december, cpi_u, year - 1)
@@ -267,15 +267,15 @@ def rhode_island_property_tax_relief_amount(
     increase. Core's interior bracket thresholds start one dollar after the
     statutory inclusive endpoints, so ``arguments.offset`` (1 for those, 0
     otherwise) comes off before the adjustment and goes back on after it.
-    The increases start from the amount in the later of 2022 and the
-    parameter's last law value's year. Values run to the year of CPI-U's last
-    value.
+    The increases start from the parameter's last law value, from the year
+    after the later of 2022 and that value's year. Values run to the year of
+    CPI-U's last value.
     """
     cpi_u = InputSeries.of_input(inputs, CPI_U)
     offset = inputs.arguments["offset"]
     own = InputSeries.own(inputs)
     start_year = max(RI_PROPERTY_TAX_FIRST_INDEXED_YEAR - 1, own.last_year)
-    amount = own(january(start_year))
+    amount = own.last_entry.value
     prior_cpi = Decimal(
         str(get_projected_cpi_u_for_month(cpi_u, instant(f"{start_year - 1}-09-01")))
     )
@@ -313,7 +313,7 @@ def washington_millionaires_standard_deduction(
     value 12 months earlier. The result is rounded to the nearest $1,000,
     cannot decrease, and applies in the following tax year. The first
     adjustment calculated is the first that applies after the parameter's
-    last law value, and it increases the amount in effect in its October.
+    last law value, and it increases that value.
     Adjustments run to the year before CPI-W's last value.
     """
     cpi_w = InputSeries.of_input(inputs, CPI_W)
@@ -325,7 +325,7 @@ def washington_millionaires_standard_deduction(
             # A law value applies in that year or later.
             continue
         if amount is None:
-            amount = own(january(adjustment_year))
+            amount = own.last_entry.value
         determination_date = instant(f"{adjustment_year}-10-01")
         latest_cpi_instant = max(
             instant(entry.instant_str)

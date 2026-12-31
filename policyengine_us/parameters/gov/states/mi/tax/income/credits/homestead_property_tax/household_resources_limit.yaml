@@ -26,4 +26,5 @@ values:
   2023-01-01: 67_300
   2024-01-01: 69_700
   2025-01-01: 71_500
-  # Future limits follow the MCL 206.520(8) phase-out in uprating_extensions.py.
+  # Future limits follow the MCL 206.520(8) phase-out, calculated by the function
+  # the metadata above names.

@@ -61,9 +61,16 @@ class InputSeries:
     @property
     def last_year(self) -> int:
         """The year of the last dated value."""
+        return int(self.last_entry.instant_str[:4])
+
+    @property
+    def last_entry(self) -> DatedEntry:
+        """The last dated value, which applies from its own date on, whatever
+        day of the year that is. Core grows a parameter from its last law
+        value, so a calculation that continues one starts from this."""
         if not self._dates:
             raise ValueError(f"{self.name} has no dated values.")
-        return int(self._dates[-1][:4])
+        return DatedEntry(self._dates[-1], self._values[-1])
 
 
 def january(year: int) -> str:

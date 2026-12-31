@@ -721,11 +721,12 @@ def aca_required_contribution_percentage(
     gdp = InputSeries.of_input(inputs, ACA_GDP_PER_CAPITA)
     own = InputSeries.own(inputs)
     last_year = inputs.arguments["last_year"]
+    anchor = own.last_entry
     anchor_year = own.last_year
     if anchor_year >= last_year:
         return {}
     base_rates = []
-    for rate in own(january(anchor_year)):
+    for rate in anchor.value:
         if (
             isinstance(rate, bool)
             or not isinstance(rate, (int, float))
@@ -733,7 +734,7 @@ def aca_required_contribution_percentage(
             or rate < 0
         ):
             raise ValueError(
-                f"{inputs.path} on {january(anchor_year)} contains an invalid "
+                f"{inputs.path} on {anchor.instant_str} contains an invalid "
                 f"rate: {rate!r}."
             )
         base_rates.append(Fraction(Decimal(repr(rate))))
