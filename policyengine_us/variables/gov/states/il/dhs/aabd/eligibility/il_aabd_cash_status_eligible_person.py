@@ -24,7 +24,8 @@ def _own_month(person, period, name, combined):
 
     Monthly entries of the couple's combined amount are this person's
     history if they add up to the person's own yearly amount. Otherwise
-    the yearly amount is spread evenly.
+    the yearly amount is spread evenly. The second result marks the people
+    with such a history.
     """
     average = _monthly_source(person, period, name)
     year = period.this_year
@@ -34,13 +35,14 @@ def _own_month(person, period, name, combined):
         if has_input_for_period(person.simulation, combined, month)
     }
     if not entered:
-        return average
+        return average, np.zeros(person.count, dtype=bool)
     total = np.zeros(person.count)
     for cents in entered.values():
         total = total + cents
     annual = np.rint(person(name, year).astype(np.float64) * 100)
     history = (annual > 0) & (total == annual)
-    return where(history, entered.get(period, np.zeros(person.count)) / 100, average)
+    month = entered.get(period, np.zeros(person.count)) / 100
+    return where(history, month, average), history
 
 
 class il_aabd_cash_status_eligible_person(Variable):
@@ -58,7 +60,10 @@ class il_aabd_cash_status_eligible_person(Variable):
         "the person's annual employment_income or pension and the monthly "
         "amounts as ssi_marital_earned_income or ssi_marital_unearned_income. "
         "The monthly amounts count if they add up to the corresponding annual "
-        "amount. Net self-employment earnings stay averaged over the year. "
+        "amount. Net self-employment earnings stay averaged over the year. A "
+        "person with both wages and a business keeps averages for all income. "
+        "With monthly amounts, a blind worker under 65 also takes off "
+        "il_aabd_expense_exemption_person. "
         "For the Illinois budget, enter monthly il_aabd_gross_earned_income, "
         "il_aabd_gross_unearned_income and il_aabd_expense_exemption_person."
     )
@@ -71,6 +76,7 @@ class il_aabd_cash_status_eligible_person(Variable):
         "https://www.ecfr.gov/current/title-20/section-416.202#p-416.202(g)",
         "https://www.law.cornell.edu/cfr/text/20/416.420",
         "https://www.law.cornell.edu/cfr/text/20/416.1111",
+        "https://www.law.cornell.edu/cfr/text/20/416.1112",
         "https://www.ecfr.gov/current/title-20/section-416.503",
         "https://www.ecfr.gov/current/title-20/section-416.1140",
         "https://secure.ssa.gov/poms.nsf/lnx/0500835300",
@@ -120,24 +126,44 @@ class il_aabd_cash_status_eligible_person(Variable):
             business = (person("self_employment_income", year) != 0) | (
                 person("sstb_self_employment_income", year) != 0
             )
-            wages = _own_month(
+            # Wages beside a business can't be told apart by month, so that
+            # person's other income stays averaged too. The student exclusion
+            # is worked out from average wages.
+            mixed = business & (person("employment_income", year) > 0)
+            student = person(
+                "ssi_blind_or_disabled_working_student_exclusion_monthly", period
+            )
+            wages, wage_history = _own_month(
                 person, period, "ssi_earned_income", "ssi_marital_earned_income"
             )
-            earned = where(business, earned, wages)
-            unearned += _own_month(
+            earned = where(business | (student > 0), earned, wages)
+            other, other_history = _own_month(
                 person, period, "ssi_unearned_income", "ssi_marital_unearned_income"
-            ) - _monthly_source(person, period, "ssi_unearned_income")
+            )
+            average = _monthly_source(person, period, "ssi_unearned_income")
+            unearned += where(mixed, 0, other - average)
             # The federal support amount already reflects the income month
             # and any lower actual value, but may use the couple ceiling.
             p = parameters(period).gov.ssa.ssi
             rate = p.amount.individual
             ceiling = rate * p.income.ism.pmv_fbr_fraction + p.income.exclusions.general
             unearned += min_(support, ceiling)
-            student = person(
-                "ssi_blind_or_disabled_working_student_exclusion_monthly", period
+            # 20 CFR 416.1112(c)(8): a blind worker under 65 takes off the
+            # expenses of earning the wages. Estimate them if none are entered.
+            blind = person("is_blind", year) & (
+                person("age", year) < p.eligibility.aged_threshold
             )
+            sources = parameters(period).gov.states.il.dhs.aabd.income.exemption.sources
+            expenses = person("il_aabd_expense_exemption_person", period)
+            expenses = where(expenses > 0, expenses, add(person, period, sources))
             countable = _apply_ssi_exclusions_monthly(
-                max_(earned - student, 0), unearned, parameters, period
+                max_(earned - student, 0),
+                unearned,
+                parameters,
+                period,
+                blind_work_expense=where(
+                    blind & (wage_history | other_history), expenses, 0
+                ),
             )
             # 20 CFR 416.503: even one payable cent bars a refusal.
             payable = where(
