@@ -1,4 +1,4 @@
-# Cumberland licensed center. At these incomes the fee is $0.
+# Cumberland licensed center. At these incomes the fee is $0 in 2026 and 6% of income in 2023.
 - name: Weekly hours for one child and daily hours for another.
   period: 2023-06
   absolute_error_margin: 0.001
@@ -39,8 +39,9 @@
   output:
     # 7 x 5 = 35 hours is full time. The pupil is at home.
     me_ccap_market_rate: [0.0000, 279.0000, 263.0800, 0.0000]
-    # min(26,000, (279 + 263.08) x 52 = 28,188.16) / 12 = 2,166.6667.
-    me_ccap: 2_166.6667
+    # min(26,000, (279 + 263.08) x 52 = 28,188.16) / 12 = 2,166.6667. $26,000 is 87% of the
+    # 2023 guideline of $30,000 for four, so the fee is 6%: 26,000 x 6% / 12 = 130.
+    me_ccap: 2_036.6667
 
 - name: Daily hours reach 30 a week beside a sibling's weekly hours.
   period: 2026-06
@@ -194,3 +195,46 @@
       a2: *full
       b2: *at_home
   output: *each_1300
+
+- name: A 2023 bill below the pooled rates, less the fee
+  period: 2023-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2023: 30}
+        employment_income: {2023: 26_000}
+        weekly_hours_worked_before_lsr: {2023: 35}
+      toddler:
+        age: {2023: 2}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 35}
+      preschooler:
+        age: {2023: 4}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_day: {2023: 7}
+        childcare_days_per_week: {2023: 5}
+      pupil:
+        age: {2023: 8}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 0}
+    tax_units:
+      tax_unit:
+        members: [parent, toddler, preschooler, pupil]
+    spm_units:
+      spm_unit:
+        members: [parent, toddler, preschooler, pupil]
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 21_840}
+    households:
+      household:
+        members: [parent, toddler, preschooler, pupil]
+        state_code: {2023: ME}
+        county_str: {2023: CUMBERLAND_COUNTY_ME}
+  output:
+    # 7 x 5 = 35 hours is full time. The pupil is at home.
+    me_ccap_market_rate: [0.0000, 279.0000, 263.0800, 0.0000]
+    # The bill of $21,840 is under the pooled rates: (21,840 - 1,560) / 12 = 1,690.
+    me_ccap: 1_690.0000
