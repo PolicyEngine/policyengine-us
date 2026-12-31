@@ -9,16 +9,17 @@
     # Recognizable needs = 650 * 0.25 = 162.5
     # Income (100) < recognizable needs (162.5) → Pass
 
-- name: Case 2, income equals recognizable needs fails.
+- name: Case 2, income equals recognizable needs passes.
   period: 2025-01
   input:
     tx_tanf_countable_income: 162.5
     tx_tanf_budgetary_needs: 650
     state_code: TX
   output:
-    tx_tanf_recognizable_needs_test: false
+    tx_tanf_recognizable_needs_test: true
     # Recognizable needs = 650 * 0.25 = 162.5
-    # Income (162.5) ≥ recognizable needs (162.5) → Fail
+    # § 372.408(a)(2) passes income "equal to or less than" it.
+    # Income (162.5) = recognizable needs (162.5) → Pass
 
 - name: Case 3, income exceeds recognizable needs fails.
   period: 2025-01
@@ -330,7 +331,6 @@
     # The model retains cents in the grant: 477 - 230.99 = 246.01.
     tx_tanf_recognizable_needs_test: true
     tx_regular_tanf: 246.01
-
 - name: Part A arithmetic reaches the recognizable-needs calculation
   period: 2025-01
   input:
@@ -344,7 +344,7 @@
     # ($600 - $120) x 2/3 = $320, below the synthetic $1,282 x 25% = $320.50.
     tx_tanf_recognizable_needs_test: true
 
-- name: An exact Part A match to recognizable needs leaves no unmet need
+- name: Income of exactly the recognizable needs amount passes Part A
   period: 2025-01
   input:
     state_code: TX
@@ -355,8 +355,9 @@
     tx_tanf_budgetary_needs: 800
   output:
     # ($420 - $120) x 2/3 = $200, equal to the synthetic $800 x 25% = $200.
+    # § 372.408(a)(2) passes income "equal to or less than" it.
     tx_tanf_part_a_earned_income_after_disregard_person: 200
-    tx_tanf_recognizable_needs_test: false
+    tx_tanf_recognizable_needs_test: true
 
 - name: Applicant recognizable needs applies the October 2015 revision
   period: 2015
@@ -1223,3 +1224,525 @@
     # The family without income gets 9 × $418 + 3 × $425 = $5,037.
     tx_regular_tanf:
       2026: [5037, 0]
+- name: Two workers with seven people pass at the limit and fail with one more cent of yearly wages.
+  period: 2026-10
+  input:
+    people:
+      a1: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_641.20}, person_id: {2026: 1}}
+      a2: &capped_worker {age: {2026: 36}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 22_079.88}, person_id: {2026: 2}}
+      a3: &child4 {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      a4: &child5 {age: {2026: 5}, person_id: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      a5: &child6 {age: {2026: 6}, person_id: {2026: 6}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      a6: &child7 {age: {2026: 7}, person_id: {2026: 7}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      a7: &child8 {age: {2026: 8}, person_id: {2026: 8}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      b1: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_641.21}, person_id: {2026: 1}}
+      b2: *capped_worker
+      b3: *child4
+      b4: *child5
+      b5: *child6
+      b6: *child7
+      b7: *child8
+    tax_units:
+      a: {members: &size_seven_a [a1, a2, a3, a4, a5, a6, a7]}
+      b: {members: &size_seven_b [b1, b2, b3, b4, b5, b6, b7]}
+    spm_units:
+      a: {members: *size_seven_a, is_tanf_enrolled: true}
+      b: {members: *size_seven_b, is_tanf_enrolled: true}
+    households:
+      a: {members: *size_seven_a, state_code: {2026: TX}}
+      b: {members: *size_seven_b, state_code: {2026: TX}}
+  output:
+    # (2,641.20 / 12 - 120) * 0.1 = 10.01 and 22,079.88 / 12 - 120 - 1,400 = 319.99.
+    # They add up to $330, the C-111 amount: 680 - 330 = 350.
+    # With $2,641.21, the first is 10.010083 and the total is above $330.
+    tx_tanf_recognizable_needs_test: [true, false]
+    tx_regular_tanf: [350, 0]
+
+- name: Income may equal a quarter of the budgetary needs, for recipients and applicants.
+  period: 2026-09
+  input:
+    people:
+      # A quarter of the $256 for one child is $64, and so is the October chart amount.
+      a_parent: &earner_below {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 5_963.88}, person_id: {2026: 1}}
+      a_child: &child_of_eight {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      b_parent: &earner_at {<<: *earner_below, employment_income: {2026: 5_964}}
+      b_child: *child_of_eight
+      c_parent: &earner_above {<<: *earner_below, employment_income: {2026: 5_964.12}}
+      c_child: *child_of_eight
+      d_parent: *earner_below
+      d_child: *child_of_eight
+      e_parent: *earner_at
+      e_child: *child_of_eight
+      f_parent: *earner_above
+      f_child: *child_of_eight
+      # A quarter of the $650 for a parent and a child is $162.50.
+      g_parent: &interest_at {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 1_950}, person_id: {2026: 1}}
+      g_child: *child_of_eight
+      h_parent: &interest_above {<<: *interest_at, interest_income: {2026: 1_950.01}}
+      h_child: *child_of_eight
+      i_parent: *interest_at
+      i_child: *child_of_eight
+      j_parent: *interest_above
+      j_child: *child_of_eight
+    tax_units:
+      a: {members: &pair_a [a_parent, a_child]}
+      b: {members: &pair_b [b_parent, b_child]}
+      c: {members: &pair_c [c_parent, c_child]}
+      d: {members: &pair_d [d_parent, d_child]}
+      e: {members: &pair_e [e_parent, e_child]}
+      f: {members: &pair_f [f_parent, f_child]}
+      g: {members: &pair_g [g_parent, g_child]}
+      h: {members: &pair_h [h_parent, h_child]}
+      i: {members: &pair_i [i_parent, i_child]}
+      j: {members: &pair_j [j_parent, j_child]}
+    spm_units:
+      a: {members: *pair_a, is_tanf_enrolled: {2026-09: true, 2026-10: true}}
+      b: {members: *pair_b, is_tanf_enrolled: {2026-09: true, 2026-10: true}}
+      c: {members: *pair_c, is_tanf_enrolled: {2026-09: true, 2026-10: true}}
+      d: {members: *pair_d}
+      e: {members: *pair_e}
+      f: {members: *pair_f}
+      g: {members: *pair_g, is_tanf_enrolled: {2026-09: true, 2026-10: true}}
+      h: {members: *pair_h, is_tanf_enrolled: {2026-09: true, 2026-10: true}}
+      i: {members: *pair_i}
+      j: {members: *pair_j}
+    households:
+      a: {members: *pair_a, state_code: {2026: TX}}
+      b: {members: *pair_b, state_code: {2026: TX}}
+      c: {members: *pair_c, state_code: {2026: TX}}
+      d: {members: *pair_d, state_code: {2026: TX}}
+      e: {members: *pair_e, state_code: {2026: TX}}
+      f: {members: *pair_f, state_code: {2026: TX}}
+      g: {members: *pair_g, state_code: {2026: TX}}
+      h: {members: *pair_h, state_code: {2026: TX}}
+      i: {members: *pair_i, state_code: {2026: TX}}
+      j: {members: *pair_j, state_code: {2026: TX}}
+  output:
+    # § 372.402 passes income "at or below" the limits, for a household that applies or
+    # receives TANF. In a to c and in d to f, monthly wages are $496.99, $497.00 and
+    # $497.01. 497 - 120 - 313 = 64. The first three and g and h receive TANF.
+    # In October a recipient's limit for a parent and a child is the chart's $163, so h
+    # passes. An applicant's limit stays at $162.50.
+    tx_tanf_recognizable_needs_test:
+      2026-09: [true, true, false, true, true, false, true, false, true, false]
+      2026-10: [true, true, false, true, true, false, true, true, true, false]
+    # The largest grants are $130 and $331 in September, $132 and $336 in October. A
+    # recipient's income is rounded down to the dollar.
+    tx_regular_tanf:
+      2026-09: [67, 66, 0, 66.01, 66, 0, 169, 0, 168.5, 0]
+      2026-10: [69, 68, 0, 68.01, 68, 0, 174, 174, 173.5, 0]
+
+- name: Income may equal the limit, and a home without parent ids keeps its earlier result there.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # Unmarried parents with $206 a month: a quarter of the $824 for two parents and a child.
+      a_father: &unearned {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, survivor_benefits: {2026: 1_125}, dividend_income: {2026: 1_052}, interest_income: {2026: 295}}
+      a_mother: &partner {age: {2026: 36}, is_tax_unit_head_or_spouse: {2026: true}}
+      a_child: &their_child {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      b_father: {<<: *unearned, person_id: {2026: 1}}
+      b_mother: {<<: *partner, person_id: {2026: 2}}
+      b_child: &named_child {<<: *their_child, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # One cent a year more.
+      c_father: {<<: *unearned, interest_income: {2026: 295.01}}
+      c_mother: *partner
+      c_child: *their_child
+      d_father: {<<: *unearned, interest_income: {2026: 295.01}, person_id: {2026: 1}}
+      d_mother: {<<: *partner, person_id: {2026: 2}}
+      d_child: *named_child
+      # One cent a year less.
+      e_father: {<<: *unearned, interest_income: {2026: 294.99}}
+      e_mother: *partner
+      e_child: *their_child
+      f_father: {<<: *unearned, interest_income: {2026: 294.99}, person_id: {2026: 1}}
+      f_mother: {<<: *partner, person_id: {2026: 2}}
+      f_child: *named_child
+      # A woman without eligible status and a child earns $760 a month. No ids.
+      g_woman: {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 9_120}}
+      g_child: *their_child
+      # Two workers with a child. No ids.
+      h_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_641.20}}
+      h_father: {age: {2026: 36}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 20_591.88}}
+      h_child: *their_child
+      # One worker with child care costs. No ids.
+      i_mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 21_303.40}}
+      i_father: *partner
+      i_child: *their_child
+      # Other amounts that add up to $206 a month. No ids.
+      j_father: {<<: *unearned, survivor_benefits: {2026: 1_150}, dividend_income: {2026: 1_050}, interest_income: {2026: 272}}
+      j_mother: *partner
+      j_child: *their_child
+      # New applicants with $206 a month after the disregard. No ids.
+      k_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 2_472}}
+      k_mother: *partner
+      k_child: *their_child
+      l_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 4_040}, interest_income: {2026: 730}}
+      l_mother: *partner
+      l_child: *their_child
+    tax_units:
+      a: {members: [a_father, a_child]}
+      a_mother: {members: [a_mother]}
+      b: {members: [b_father, b_child]}
+      b_mother: {members: [b_mother]}
+      c: {members: [c_father, c_child]}
+      c_mother: {members: [c_mother]}
+      d: {members: [d_father, d_child]}
+      d_mother: {members: [d_mother]}
+      e: {members: [e_father, e_child]}
+      e_mother: {members: [e_mother]}
+      f: {members: [f_father, f_child]}
+      f_mother: {members: [f_mother]}
+      g: {members: &woman_and_child [g_woman, g_child]}
+      h: {members: [h_mother, h_child]}
+      h_father: {members: [h_father]}
+      i: {members: [i_mother, i_child]}
+      i_father: {members: [i_father]}
+      j: {members: [j_father, j_child]}
+      j_mother: {members: [j_mother]}
+      k: {members: [k_father, k_child]}
+      k_mother: {members: [k_mother]}
+      l: {members: [l_father, l_child]}
+      l_mother: {members: [l_mother]}
+    spm_units:
+      a: {members: &partners_a [a_father, a_mother, a_child], is_tanf_enrolled: true}
+      b: {members: &partners_b [b_father, b_mother, b_child], is_tanf_enrolled: true}
+      c: {members: &partners_c [c_father, c_mother, c_child], is_tanf_enrolled: true}
+      d: {members: &partners_d [d_father, d_mother, d_child], is_tanf_enrolled: true}
+      e: {members: &partners_e [e_father, e_mother, e_child], is_tanf_enrolled: true}
+      f: {members: &partners_f [f_father, f_mother, f_child], is_tanf_enrolled: true}
+      g: {members: *woman_and_child, is_tanf_enrolled: true}
+      h: {members: &workers [h_mother, h_father, h_child], is_tanf_enrolled: true}
+      i: {members: &with_care [i_mother, i_father, i_child], is_tanf_enrolled: true, childcare_expenses: {2026: 591.40}}
+      j: {members: &partners_j [j_father, j_mother, j_child], is_tanf_enrolled: true}
+      k: {members: &applicants_k [k_father, k_mother, k_child]}
+      l: {members: &applicants_l [l_father, l_mother, l_child]}
+    households:
+      a: {members: *partners_a, state_code: {2026: TX}}
+      b: {members: *partners_b, state_code: {2026: TX}}
+      c: {members: *partners_c, state_code: {2026: TX}}
+      d: {members: *partners_d, state_code: {2026: TX}}
+      e: {members: *partners_e, state_code: {2026: TX}}
+      f: {members: *partners_f, state_code: {2026: TX}}
+      g: {members: *woman_and_child, state_code: {2026: TX}}
+      h: {members: *workers, state_code: {2026: TX}}
+      i: {members: *with_care, state_code: {2026: TX}}
+      j: {members: *partners_j, state_code: {2026: TX}}
+      k: {members: *applicants_k, state_code: {2026: TX}}
+      l: {members: *applicants_l, state_code: {2026: TX}}
+  output:
+    # (1,125 + 1,052 + 295) / 12 = 206, "equal to" the amount in § 372.408(a)(2). The chart
+    # has $206 from October. 418 - 206 = 212, 425 - 206 = 219 and 9 * 212 + 3 * 219 = 2,565.
+    # a passed before as well, because a twelfth of $1,125, $1,052 and $295 in 32-bit adds
+    # up to a little less than $206. One more cent a year is over the limit. With one cent
+    # less, ids let the income round down to 205. Without ids the grant keeps its cents.
+    # g: (760 - 120) * 0.1 = 64 equals the limit in 32-bit too. Until September that did not
+    # pass, and by law it depends on who she is: 0 for a mother, 130 for an aunt. From
+    # October the chart passes it: 132 - 64 = 68.
+    # h: (2,641.20 / 12 - 120) * 0.1 + 20,591.88 / 12 - 120 - 1,400 = 206. That is a little
+    # more in 32-bit until September. From October, wages were read to the cent.
+    # i: 21,303.40 / 12 - 120 - 1,400 - 591.40 / 12 = 206, a little less in 32-bit.
+    # j: a little more than 206 in 32-bit. From October, recipients passed up to two such
+    # steps over the amount.
+    # k: exactly 206, which did not pass for a new applicant in any month.
+    # l: the test takes off a third, (4,040 / 12 - 120) * 2/3 + 730 / 12 = 205.28, below 206.
+    # The grant takes off 33%, (4,040 / 12 - 120) * 0.67 + 730 / 12 = 206.
+    tx_regular_tanf:
+      2026-09: [212, 212, 0, 0, 212.000833, 213, 0, 0, 212, 0, 0, 212]
+      2026-10: [219, 219, 0, 0, 219.000833, 220, 68, 219, 219, 219, 0, 219]
+      2026: [2_565, 2_565, 0, 0, 2_565.01, 2_577, 204, 657, 2_565, 657, 0, 2_565]
+
+- name: The same parents and wages with interest, in 2025.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: {age: {2025: 35}, is_tax_unit_head_or_spouse: {2025: true}, employment_income: {2025: 16_557.60}, interest_income: {2025: 960.24}}
+      mother: {age: {2025: 36}, is_tax_unit_head_or_spouse: {2025: true}}
+      child: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+    tax_units:
+      father: {members: [father, child]}
+      mother: {members: [mother]}
+    spm_units:
+      home: {members: &partners [father, mother, child], is_tanf_enrolled: true}
+    households:
+      home: {members: *partners, state_code: {2025: TX}}
+  output:
+    # (16,557.60 / 12 - 120) * 0.1 + 960.24 / 12 = 125.98 + 80.02 = 206.
+    # 405 - 206 = 199 until September and 418 - 206 = 212 from October.
+    tx_regular_tanf: {2025-09: 199, 2025-10: 212, 2025: 2_427}
+
+- name: Support that a mother collects for two children can bring her to the limit.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_mother: {age: {2025: 33}, is_tax_unit_head_or_spouse: {2025: true}, employment_income: {2025: 1_441}, child_support_received: {2025: 2_849.90}}
+      a_child: &older_child {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      a_ssi_child: &younger_child_on_ssi {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, receives_ssi: true}
+      # The same support, entered on the first child. The child on SSI gets support too.
+      b_mother: {age: {2025: 33}, is_tax_unit_head_or_spouse: {2025: true}, employment_income: {2025: 1_441}}
+      b_child: {<<: *older_child, child_support_received: {2025: 2_849.90}}
+      b_ssi_child: {<<: *younger_child_on_ssi, child_support_received: {2025: 2_849.90}}
+    tax_units:
+      a: {members: &support_a [a_mother, a_child, a_ssi_child]}
+      b: {members: &support_b [b_mother, b_child, b_ssi_child]}
+    spm_units:
+      a: {members: *support_a, is_tanf_enrolled: true}
+      b: {members: *support_b, is_tanf_enrolled: true}
+    households:
+      a: {members: *support_a, state_code: {2025: TX}}
+      b: {members: *support_b, state_code: {2025: TX}}
+  output:
+    # (1,441 / 12 - 120) * 0.1 + 2,849.90 / 12 - 75 = 162.50, a quarter of the $650 for a
+    # mother and a child.
+    # a: the support may be for either child, so the home keeps its earlier result, which
+    # passes, and its cents: 9 * (320 - 162.50) + 3 * (331 - 162.50) = 1,923.
+    # b: the part of the child on SSI does not count, and 162.50 is rounded down to 162:
+    # 9 * (320 - 162) + 3 * (331 - 162) = 1,929.
+    tx_regular_tanf: {2025: [1_923, 1_929]}
+
+- name: A couple's income is rounded down once ids name both as parents.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: &first_earner {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 2_640.03}}
+      a2: &second_earner {age: {2026: 28}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 20_891.88}}
+      a3: &child_of_ten {age: {2026: 10}}
+      a4: *child_of_ten
+      b1: {<<: *first_earner, person_id: {2026: 1}}
+      b2: {<<: *second_earner, person_id: {2026: 2}}
+      b3: {<<: *child_of_ten, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      b4: {<<: *child_of_ten, person_id: {2026: 4}, parent_1_id: {2026: 2}, parent_2_id: {2026: 1}}
+    tax_units:
+      a: {members: &without_ids [a1, a2, a3, a4]}
+      b: {members: &with_ids [b1, b2, b3, b4]}
+    spm_units:
+      a: {members: *without_ids, is_tanf_enrolled: true}
+      b: {members: *with_ids, is_tanf_enrolled: true}
+    households:
+      a: {members: *without_ids, state_code: {2026: TX}}
+      b: {members: *with_ids, state_code: {2026: TX}}
+  output:
+    # The income is 230.99025. A-1341.1 subtracts it "rounded down to the nearest dollar":
+    # 477 - 230 = 247. Without ids, one of them may be a stepparent, who by law isn't in the
+    # certified group, so the grant keeps its cents: 477 - 230.99025.
+    tx_regular_tanf: [246.00975, 247]
+
+- name: A new applicant's wages may leave exactly the limit after a third comes off.
+  period: 2026
+  input:
+    people:
+      # A quarter of the $650 for a parent and a child is $162.50.
+      a_parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 4_365}}
+      a_child: &child_of_nine {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      b_parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 4_365.01}}
+      b_child: *child_of_nine
+      # A quarter of the $824 for two parents and a child is $206. The ids name both parents.
+      c_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 5_148}, person_id: {2026: 1}}
+      c_mother: &named_mother {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      c_child: &child_of_couple {<<: *child_of_nine, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      d_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 5_148.01}, person_id: {2026: 1}}
+      d_mother: *named_mother
+      d_child: *child_of_couple
+      # A quarter of the $925 for two parents and two children is $231.25, and the chart has $231.
+      e_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 2_775}, person_id: {2026: 1}}
+      e_mother: *named_mother
+      e_child: *child_of_couple
+      e_second_child: {<<: *child_of_couple, person_id: {2026: 4}}
+      # Without eligible status, the daughter of 17 is outside the certified group.
+      f_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 4_365}, person_id: {2026: 1}}
+      f_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      f_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+    tax_units:
+      a: {members: &applicants_a [a_parent, a_child]}
+      b: {members: &applicants_b [b_parent, b_child]}
+      c: {members: &applicants_c [c_father, c_mother, c_child]}
+      d: {members: &applicants_d [d_father, d_mother, d_child]}
+      e: {members: &applicants_e [e_father, e_mother, e_child, e_second_child]}
+      f: {members: &applicants_f [f_grandmother, f_daughter, f_baby]}
+    spm_units:
+      a: {members: *applicants_a}
+      b: {members: *applicants_b}
+      c: {members: *applicants_c}
+      d: {members: *applicants_d}
+      e: {members: *applicants_e}
+      f: {members: *applicants_f}
+    households:
+      a: {members: *applicants_a, state_code: {2026: TX}}
+      b: {members: *applicants_b, state_code: {2026: TX}}
+      c: {members: *applicants_c, state_code: {2026: TX}}
+      d: {members: *applicants_d, state_code: {2026: TX}}
+      e: {members: *applicants_e, state_code: {2026: TX}}
+      f: {members: *applicants_f, state_code: {2026: TX}}
+  output:
+    # a: (4,365 / 12 - 120) * 2/3 = 162.50, "equal to" the amount in § 372.408(a)(2).
+    # c: (5,148 / 12 - 120) * 2/3 = 206. One cent of wages a year more is over it (b and d).
+    # e: 2,775 / 12 = 231.25 is above the $231 of C-111.
+    # f: the grandmother is certified beside a young parent. The grant would rise from
+    # nothing if she passed at the limit, so the home keeps its earlier result.
+    tx_tanf_has_unsettled_income:
+      2026-09: [false, false, false, false, false, true]
+    tx_tanf_recognizable_needs_test:
+      2026-09: [true, false, true, false, false, false]
+      2026-10: [true, false, true, false, false, false]
+
+- name: A worker without the 90 percent deduction still has to pass Part B if countable earnings are entered.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # A worker who can't have the 90% deduction. $420 of wages and $5 of interest a month.
+      a_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}, tx_tanf_disregard_unavailable: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      a_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # The same worker with the deduction.
+      b_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}}
+      b_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # Without the deduction, $321 of wages a month.
+      c_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 3_852}, interest_income: {2026: 60}, tx_tanf_disregard_unavailable: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      c_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # One more cent of wages a year.
+      d_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 3_852.01}, interest_income: {2026: 60}, tx_tanf_disregard_unavailable: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      d_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      d_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    tax_units:
+      a: {members: &supplied_a [a_father, a_mother, a_child]}
+      b: {members: &supplied_b [b_father, b_mother, b_child]}
+      c: {members: &supplied_c [c_father, c_mother, c_child]}
+      d: {members: &supplied_d [d_father, d_mother, d_child]}
+    spm_units:
+      a: {members: *supplied_a, tx_tanf_countable_earned_income: {2026-01: 201, 2026-02: 201, 2026-03: 201, 2026-04: 201, 2026-05: 201, 2026-06: 201, 2026-07: 201, 2026-08: 201, 2026-09: 201, 2026-10: 201, 2026-11: 201, 2026-12: 201}}
+      b: {members: *supplied_b, tx_tanf_countable_earned_income: {2026-01: 201, 2026-02: 201, 2026-03: 201, 2026-04: 201, 2026-05: 201, 2026-06: 201, 2026-07: 201, 2026-08: 201, 2026-09: 201, 2026-10: 201, 2026-11: 201, 2026-12: 201}}
+      c: {members: *supplied_c, tx_tanf_countable_earned_income: {2026-01: 134.67, 2026-02: 134.67, 2026-03: 134.67, 2026-04: 134.67, 2026-05: 134.67, 2026-06: 134.67, 2026-07: 134.67, 2026-08: 134.67, 2026-09: 134.67, 2026-10: 134.67, 2026-11: 134.67, 2026-12: 134.67}}
+      d: {members: *supplied_d, tx_tanf_countable_earned_income: {2026-01: 134.67, 2026-02: 134.67, 2026-03: 134.67, 2026-04: 134.67, 2026-05: 134.67, 2026-06: 134.67, 2026-07: 134.67, 2026-08: 134.67, 2026-09: 134.67, 2026-10: 134.67, 2026-11: 134.67, 2026-12: 134.67}}
+    households:
+      a: {members: *supplied_a, state_code: {2026: TX}}
+      b: {members: *supplied_b, state_code: {2026: TX}}
+      c: {members: *supplied_c, state_code: {2026: TX}}
+      d: {members: *supplied_d, state_code: {2026: TX}}
+  output:
+    # The entered earnings are what the grant takes off: (420 - 120) * 0.67 = 201 and
+    # (321 - 120) * 0.67 = 134.67. A quarter of the $824 for two parents and a child is $206.
+    # a: Part A passes at 201 + 5 = 206. Part B (A-1425.3): 420 - 120 + 5 = 305 is over 206.
+    # b: no Part B. 418 - 206 = 212 until September and 425 - 206 = 219 from October.
+    # 9 * 212 + 3 * 219 = 2,565.
+    # c: Part B: 321 - 120 + 5 = 206. 134.67 + 5 = 139.67, 418 - 139.67 = 278.33 and
+    # 425 - 139.67 = 285.33. 9 * 278.33 + 3 * 285.33 = 3,360.96.
+    # d: Part B: 3,852.01 / 12 - 120 + 5 = 206.0008.
+    tx_regular_tanf:
+      2026-09: [0, 212, 278.33, 0]
+      2026-10: [0, 219, 285.33, 0]
+      2026: [0, 2_565, 3_360.96, 0]
+
+- name: Countable earnings entered for one home leave the others on their own test, entered home first.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # The only home that enters its countable earnings.
+      a_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}}
+      a_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # A worker who can't have the 90% deduction, with nothing entered.
+      b_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}, tx_tanf_disregard_unavailable: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      b_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # A worker with $5,149 a year, with nothing entered.
+      c_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_149}}
+      c_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    tax_units:
+      a: {members: &entered_first_a [a_father, a_mother, a_child]}
+      b: {members: &entered_first_b [b_father, b_mother, b_child]}
+      c: {members: &entered_first_c [c_father, c_mother, c_child]}
+    spm_units:
+      a: {members: *entered_first_a, tx_tanf_countable_earned_income: {2026-01: 201, 2026-02: 201, 2026-03: 201, 2026-04: 201, 2026-05: 201, 2026-06: 201, 2026-07: 201, 2026-08: 201, 2026-09: 201, 2026-10: 201, 2026-11: 201, 2026-12: 201}}
+      b: {members: *entered_first_b}
+      c: {members: *entered_first_c}
+    households:
+      a: {members: *entered_first_a, state_code: {2026: TX}}
+      b: {members: *entered_first_b, state_code: {2026: TX}}
+      c: {members: *entered_first_c, state_code: {2026: TX}}
+  output:
+    # a: 201 + 5 = 206 equals the limit. 418 - 206 = 212, and 2,565 for the year as above.
+    # b: Part A passes at (420 - 120) * 2/3 + 5 = 205, and Part B fails at 300 + 5 = 305.
+    # c: Part A fails at (5,149 / 12 - 120) * 2/3 = 206.0556.
+    tx_regular_tanf: {2026-09: [212, 0, 0], 2026: [2_565, 0, 0]}
+
+- name: Countable earnings entered for one home leave the others on their own test, entered home last.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # A worker who can't have the 90% deduction, with nothing entered.
+      b_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}, tx_tanf_disregard_unavailable: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      b_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # A worker with $5,149 a year, with nothing entered.
+      c_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_149}}
+      c_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # The only home that enters its countable earnings.
+      a_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}}
+      a_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    tax_units:
+      b: {members: &entered_last_b [b_father, b_mother, b_child]}
+      c: {members: &entered_last_c [c_father, c_mother, c_child]}
+      a: {members: &entered_last_a [a_father, a_mother, a_child]}
+    spm_units:
+      b: {members: *entered_last_b}
+      c: {members: *entered_last_c}
+      a: {members: *entered_last_a, tx_tanf_countable_earned_income: {2026-01: 201, 2026-02: 201, 2026-03: 201, 2026-04: 201, 2026-05: 201, 2026-06: 201, 2026-07: 201, 2026-08: 201, 2026-09: 201, 2026-10: 201, 2026-11: 201, 2026-12: 201}}
+    households:
+      b: {members: *entered_last_b, state_code: {2026: TX}}
+      c: {members: *entered_last_c, state_code: {2026: TX}}
+      a: {members: *entered_last_a, state_code: {2026: TX}}
+  output:
+    # a: 201 + 5 = 206 equals the limit. 418 - 206 = 212, and 2,565 for the year as above.
+    # b: Part A passes at (420 - 120) * 2/3 + 5 = 205, and Part B fails at 300 + 5 = 305.
+    # c: Part A fails at (5,149 / 12 - 120) * 2/3 = 206.0556.
+    tx_regular_tanf: {2026-09: [0, 0, 212], 2026: [0, 0, 2_565]}
+
+- name: Wages entered by the month count at the limit in a home without parent ids.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # Two parents on TANF with $1,700 of wages a month, and interest around $26 a month.
+      a_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 311.99}, tx_tanf_gross_earned_income: {2026-01: 1_700, 2026-02: 1_700, 2026-03: 1_700, 2026-04: 1_700, 2026-05: 1_700, 2026-06: 1_700, 2026-07: 1_700, 2026-08: 1_700, 2026-09: 1_700, 2026-10: 1_700, 2026-11: 1_700, 2026-12: 1_700}}
+      a_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      b_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 312}, tx_tanf_gross_earned_income: {2026-01: 1_700, 2026-02: 1_700, 2026-03: 1_700, 2026-04: 1_700, 2026-05: 1_700, 2026-06: 1_700, 2026-07: 1_700, 2026-08: 1_700, 2026-09: 1_700, 2026-10: 1_700, 2026-11: 1_700, 2026-12: 1_700}}
+      b_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      c_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 312.01}, tx_tanf_gross_earned_income: {2026-01: 1_700, 2026-02: 1_700, 2026-03: 1_700, 2026-04: 1_700, 2026-05: 1_700, 2026-06: 1_700, 2026-07: 1_700, 2026-08: 1_700, 2026-09: 1_700, 2026-10: 1_700, 2026-11: 1_700, 2026-12: 1_700}}
+      c_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      a: {members: &monthly_wages_a [a_father, a_mother, a_child]}
+      b: {members: &monthly_wages_b [b_father, b_mother, b_child]}
+      c: {members: &monthly_wages_c [c_father, c_mother, c_child]}
+    spm_units:
+      a: {members: *monthly_wages_a, is_tanf_enrolled: true}
+      b: {members: *monthly_wages_b, is_tanf_enrolled: true}
+      c: {members: *monthly_wages_c, is_tanf_enrolled: true}
+    households:
+      a: {members: *monthly_wages_a, state_code: {2026: TX}}
+      b: {members: *monthly_wages_b, state_code: {2026: TX}}
+      c: {members: *monthly_wages_c, state_code: {2026: TX}}
+  output:
+    # 1,700 - 120 - 1,400 = 180. The limit is 206, and the home keeps its earlier result there.
+    # a: 180 + 311.99 / 12 = 205.9992. 418 - 205.9992 = 212.0008 and 425 - 205.9992 = 219.0008.
+    # 9 * 212.000833 + 3 * 219.000833 = 2,565.01.
+    # b: 180 + 26 = 206, which passes from October only: 3 * (425 - 206) = 657.
+    # c: 180 + 312.01 / 12 = 206.0008.
+    tx_tanf_has_unsettled_income: {2026-09: [true, true, true]}
+    tx_regular_tanf:
+      2026-09: [212.000833, 0, 0]
+      2026-10: [219.000833, 219, 0]
+      2026: [2_565.01, 657, 0]

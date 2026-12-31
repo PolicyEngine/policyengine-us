@@ -1,5 +1,12 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.period_branch import has_input
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.tx.tanf.income._stored_countable_income import (
+    annual_cents,
+    part_a_income,
+    stored_countable_income,
+)
 
 
 def cents(amount):
@@ -16,20 +23,16 @@ def gross_annual_cents(person, period, variable, sources):
     annual = 0
     for source in sources:
         annual = annual + cents(person(source, period.this_year))
-    return where(
-        gross == add(person, period, sources),
-        annual,
-        cents(gross) * MONTHS_IN_YEAR,
-    )
+    return where(gross == add(person, period, sources), annual, annual_cents(gross))
 
 
-def annual_deduction(deduction, monthly, annual_cents):
+def annual_deduction(deduction, monthly, yearly_cents):
     # An uncapped deduction can retain a fractional monthly share. A cap or
     # a separately supplied deduction is already a monthly amount.
     return where(
         deduction == monthly.astype(deduction.dtype),
-        annual_cents,
-        cents(deduction) * MONTHS_IN_YEAR,
+        yearly_cents,
+        annual_cents(deduction),
     )
 
 
@@ -40,7 +43,8 @@ def unearned_annual_cents(spm_unit, period, p):
     )
     deduction = spm_unit("tx_tanf_child_support_deduction", period)
     countable = spm_unit("tx_tanf_countable_unearned_income", period)
-    # Preserve a supplied net amount when it differs from the components.
+    # Preserve a supplied net amount when it differs from the components, and one
+    # that has the income left of a disqualified parent in it.
     monthly = spm_unit("tx_tanf_gross_unearned_income", period)
     calculated = max_(monthly - deduction, 0).astype(countable.dtype)
     support = annual_deduction(
@@ -49,27 +53,30 @@ def unearned_annual_cents(spm_unit, period, p):
         spm_unit.sum(cents(person("child_support_received", period.this_year))),
     )
     net = max_(spm_unit.sum(gross) - support, 0)
-    return where(countable == calculated, net, cents(countable) * MONTHS_IN_YEAR)
+    return where(countable == calculated, net, annual_cents(countable))
 
 
 def passes_part_a(spm_unit, period, recognizable_needs, tanf, chart_limit=None):
-    """Whether an applicant has unmet need after 1/3 comes off the earnings.
+    """Whether an applicant passes the test after 1/3 comes off the earnings.
 
     Part A of the recognizable needs test is in the Texas Works Handbook
     (A-1341 and A-1425.2) and on Form H1101, step 4: earnings after the work
-    expense, less 1/3, less dependent care, plus unearned income. Income equal
-    to 25% of budgetary needs leaves no unmet need. C-111 prints that amount in
-    whole dollars, and income above the printed amount doesn't pass either: $231
-    for two parents and two children, where 25% is $231.25. For a parent and
-    child the quarter is $162.50 and the published limit is $163.
+    expense, less 1/3, less dependent care, plus unearned income. § 372.408(a)(2)
+    passes income of exactly 25% of budgetary needs. A home with
+    tx_tanf_has_unsettled_income keeps its earlier result there and fails. C-111
+    prints that amount in whole dollars, and income above the printed amount
+    doesn't pass either: $231 for two parents and two children, where 25% is
+    $231.25. For a parent and child the quarter is $162.50 and the published
+    limit is $163.
     """
-    # Honor supplied values along the countable-income calculation.
-    supplied_countable_income = any(
-        has_input(spm_unit.simulation, variable, period)
-        for variable in (
-            "tx_tanf_countable_income",
-            "tx_tanf_countable_earned_income",
-            "tx_tanf_earned_income_after_disregard_person",
+    person = spm_unit.members
+    # A value supplied along the countable-income calculation decides Part A in the home
+    # that supplied it. Part B still tests a worker who can't have the 90% deduction.
+    supplied = (
+        reported(spm_unit, "tx_tanf_countable_income", period)
+        | reported(spm_unit, "tx_tanf_countable_earned_income", period)
+        | spm_unit.any(
+            reported(person, "tx_tanf_earned_income_after_disregard_person", period)
         )
     )
     # C-111 adds $43 per extra person, not a quarter of the $173 increment.
@@ -93,12 +100,16 @@ def passes_part_a(spm_unit, period, recognizable_needs, tanf, chart_limit=None):
     scale = MONTHS_IN_YEAR * 100
     quarter = recognizable_needs.astype(float) * scale
     ceiling = printed_amount.astype(float) * scale
-    if supplied_countable_income:
-        income = cents(spm_unit("tx_tanf_countable_income", period)) * MONTHS_IN_YEAR
-        return (income < quarter) & (income <= ceiling)
+    unsettled = spm_unit("tx_tanf_has_unsettled_income", period)
+
+    def within_limits(income, multiple=1):
+        # `income` is `multiple` times the income in annual cents.
+        within_quarter = where(
+            unsettled, income < multiple * quarter, income <= multiple * quarter
+        )
+        return within_quarter & (income <= multiple * ceiling)
 
     p = tanf.income
-    person = spm_unit.members
     gross = gross_annual_cents(
         person, period, "tx_tanf_gross_earned_income", p.sources.earned
     )
@@ -110,15 +121,12 @@ def passes_part_a(spm_unit, period, recognizable_needs, tanf, chart_limit=None):
         + spm_unit.sum(cents(person("care_expenses", period.this_year))),
     )
     other = unearned_annual_cents(spm_unit, period, p)
-    fraction = p.disregards.part_a_applicant_fraction
-    earnings = spm_unit.sum(net).astype(np.float64)
-    if abs(fraction - 1 / 3) <= 0.000001:
+    passes_a = where(
+        supplied,
+        within_limits(annual_cents(spm_unit("tx_tanf_countable_income", period))),
         # Compare in thirds of annual cents to avoid rounding the monthly share.
-        part_a = max_(2 * earnings - 3 * care, 0) + 3 * other
-        passes = (part_a < 3 * quarter) & (part_a <= 3 * ceiling)
-    else:
-        part_a = max_(earnings * (1 - fraction) - care, 0) + other
-        passes = (part_a < quarter) & (part_a <= ceiling)
+        within_limits(part_a_income(p, spm_unit.sum(net), care, other), 3),
+    )
 
     # A-1425.3.
     d = p.disregards
@@ -133,7 +141,41 @@ def passes_part_a(spm_unit, period, recognizable_needs, tanf, chart_limit=None):
     earnings = spm_unit.sum(net * 100 - where(barred, 0, disregard))
     part_b = max_(earnings - care * 100, 0) + other * 100
     needs_part_b = spm_unit.any(barred & (net > 0))
-    return passes & (~needs_part_b | (part_b <= ceiling * 100))
+    return passes_a & (~needs_part_b | (part_b <= ceiling * 100))
+
+
+def passes(spm_unit, period, parameters, recognizable_needs, passed_before):
+    """§ 372.402 and § 372.408(a)(2), in force since September 1, 2009: countable income
+    of recipients and applicants may equal the recognizable needs amount.
+
+    At the amount, a home with tx_tanf_has_unsettled_income keeps its earlier result.
+    `passed_before` gives that from the 32-bit income and needs. From October 2015,
+    passes_part_a tests applicants.
+    """
+    countable_income = spm_unit("tx_tanf_countable_income", period)
+    at_amount = np.abs(countable_income - recognizable_needs) < 0.001
+    stored_income = stored_countable_income(spm_unit, period, parameters)
+    # That has the yearly amounts only. An entered monthly amount counts as it is.
+    stored_income = where(
+        np.abs(stored_income - countable_income) < 0.001,
+        stored_income,
+        countable_income.astype(np.float32),
+    )
+    earlier_result = passed_before(stored_income, recognizable_needs.astype(np.float32))
+    return where(
+        at_amount & spm_unit("tx_tanf_has_unsettled_income", period),
+        earlier_result,
+        countable_income <= recognizable_needs,
+    )
+
+
+def below(income, needs):
+    return income < needs
+
+
+def up_to_storage_error(income, needs):
+    # Adding stored amounts can put income of the amount up to two steps over it.
+    return income <= needs.astype(np.float64) + 2 * np.spacing(needs)
 
 
 class tx_tanf_recognizable_needs_test(Variable):
@@ -154,21 +196,21 @@ class tx_tanf_recognizable_needs_test(Variable):
 
     def formula(spm_unit, period, parameters):
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
-        countable_income = spm_unit("tx_tanf_countable_income", period)
         p = parameters(period).gov.states.tx.tanf.needs_standard
 
         recognizable_needs = budgetary_needs * p.recognizable_needs.rate
 
-        return countable_income < recognizable_needs
+        return passes(spm_unit, period, parameters, recognizable_needs, below)
 
     def formula_2015_10_01(spm_unit, period, parameters):
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
-        countable_income = spm_unit("tx_tanf_countable_income", period)
         is_continuing_recipient = spm_unit("tx_tanf_is_continuing_recipient", period)
         p = parameters(period).gov.states.tx.tanf.needs_standard
 
         recognizable_needs = budgetary_needs * p.recognizable_needs.rate
-        recipient_passes = countable_income < recognizable_needs
+        recipient_passes = passes(
+            spm_unit, period, parameters, recognizable_needs, below
+        )
         applicant_passes = passes_part_a(
             spm_unit, period, recognizable_needs, parameters(period).gov.states.tx.tanf
         )
@@ -178,7 +220,6 @@ class tx_tanf_recognizable_needs_test(Variable):
         p = parameters(period).gov.states.tx.tanf.needs_standard.recognizable_needs
         size = spm_unit("tx_tanf_assistance_unit_size", period)
         caretaker_type = spm_unit("tx_tanf_caretaker_type", period)
-        countable_income = spm_unit("tx_tanf_countable_income", period)
         is_continuing_recipient = spm_unit("tx_tanf_is_continuing_recipient", period)
 
         chart = p.chart
@@ -189,11 +230,11 @@ class tx_tanf_recognizable_needs_test(Variable):
             + additional_people * p.additional_person
         )
         # § 372.408(a)(2): countable income may equal the recognizable needs
-        # amount. Adding separately stored income components can put income of
-        # exactly that amount up to two storage steps over it.
-        limit = recognizable_needs.astype(countable_income.dtype)
-        tolerance = 2 * np.spacing(limit)
-        recipient_passes = countable_income <= limit.astype(float) + tolerance
+        # amount, a whole number of dollars. Income keeps its fractions of a cent,
+        # so any fraction above the amount fails.
+        recipient_passes = passes(
+            spm_unit, period, parameters, recognizable_needs, up_to_storage_error
+        )
 
         budgetary_needs = spm_unit("tx_tanf_budgetary_needs", period)
         applicant_passes = passes_part_a(

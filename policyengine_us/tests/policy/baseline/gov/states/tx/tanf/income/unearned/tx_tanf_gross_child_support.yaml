@@ -1,0 +1,313 @@
+# Texas Works Handbook A-1326.2: ongoing child support "is considered as income to the
+# children, even if someone else living in the home receives it".
+- name: Child support counts as the child's income if a parent on SSI collects it.
+  period: 2026-10
+  input:
+    people:
+      a_parent: &parent_with_150 {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, receives_ssi: true, child_support_received: {2026: 1_800}}
+      a_child: &child {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      b_parent: {<<: *parent_with_150, child_support_received: {2026: 1_680}}
+      b_child: *child
+      c_parent: {<<: *parent_with_150, child_support_received: {2026: 1_560}}
+      c_child: *child
+      d_parent: &parent_on_ssi {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, receives_ssi: true}
+      d_child: {<<: *child, child_support_received: {2026: 1_800}}
+      e_parent: *parent_on_ssi
+      e_child: {<<: *child, child_support_received: {2026: 1_680}}
+      f_parent: *parent_on_ssi
+      f_child: {<<: *child, child_support_received: {2026: 1_560}}
+    tax_units:
+      a: {members: &family_a [a_parent, a_child]}
+      b: {members: &family_b [b_parent, b_child]}
+      c: {members: &family_c [c_parent, c_child]}
+      d: {members: &family_d [d_parent, d_child]}
+      e: {members: &family_e [e_parent, e_child]}
+      f: {members: &family_f [f_parent, f_child]}
+    spm_units:
+      a: {members: *family_a, is_tanf_enrolled: true}
+      b: {members: *family_b, is_tanf_enrolled: true}
+      c: {members: *family_c, is_tanf_enrolled: true}
+      d: {members: *family_d, is_tanf_enrolled: true}
+      e: {members: *family_e, is_tanf_enrolled: true}
+      f: {members: *family_f, is_tanf_enrolled: true}
+    households:
+      a: {members: *family_a, state_code: {2026: TX}}
+      b: {members: *family_b, state_code: {2026: TX}}
+      c: {members: *family_c, state_code: {2026: TX}}
+      d: {members: *family_d, state_code: {2026: TX}}
+      e: {members: *family_e, state_code: {2026: TX}}
+      f: {members: *family_f, state_code: {2026: TX}}
+  output:
+    tx_tanf_gross_child_support: [150, 0, 140, 0, 130, 0, 0, 150, 0, 140, 0, 130]
+    # The limit for one child is $64 and the largest grant is $132. 150 - 75 = 75 and
+    # 140 - 75 = 65 are over the limit. 130 - 75 = 55 and 132 - 55 = 77.
+    tx_regular_tanf: [0, 0, 77, 0, 0, 77]
+
+# "When two or more children receive child support from the same father and one child
+# receives Supplemental Security Income, the payment is always prorated."
+- name: Support entered on each child counts, but not the part of a child on SSI.
+  period: 2026-10
+  input:
+    people:
+      a_parent: *parent_on_ssi
+      a_child: {<<: *child, child_support_received: {2026: 1_560}}
+      a_sister: {<<: &sister_on_ssi {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, receives_ssi: true}, child_support_received: {2026: 1_560}}
+      b_parent: &parent_of_two {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}}
+      b_child: {<<: *child, child_support_received: {2026: 1_800}}
+      b_sister: {<<: *sister_on_ssi, child_support_received: {2026: 1_800}}
+      c_parent: *parent_of_two
+      c_child: {<<: *sister_on_ssi, child_support_received: {2026: 1_200}}
+      # The ids show that both are parents of one child, and the mother of the one on SSI.
+      d_mother: {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 41}}
+      d_husband: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 42}}
+      d_child: {<<: *sister_on_ssi, person_id: {2026: 43}, parent_1_id: {2026: 41}, child_support_received: {2026: 3_600}}
+      d_stepchild: {<<: *child, person_id: {2026: 44}, parent_1_id: {2026: 42}, parent_2_id: {2026: 41}}
+    tax_units:
+      a: {members: &with_sister_a [a_parent, a_child, a_sister]}
+      b: {members: &with_sister_b [b_parent, b_child, b_sister]}
+      c: {members: &only_child_on_ssi [c_parent, c_child]}
+      d: {members: &stepfamily [d_mother, d_husband, d_child, d_stepchild]}
+    spm_units:
+      a: {members: *with_sister_a, is_tanf_enrolled: true}
+      b: {members: *with_sister_b, is_tanf_enrolled: true}
+      c: {members: *only_child_on_ssi, is_tanf_enrolled: true}
+      d: {members: *stepfamily, is_tanf_enrolled: true}
+    households:
+      a: {members: *with_sister_a, state_code: {2026: TX}}
+      b: {members: *with_sister_b, state_code: {2026: TX}}
+      c: {members: *only_child_on_ssi, state_code: {2026: TX}}
+      d: {members: *stepfamily, state_code: {2026: TX}}
+  output:
+    # a: 260 / 2 = 130. b: 300 / 2 = 150. c and d: all of it is for the child on SSI.
+    tx_tanf_gross_child_support: [0, 130, 0, 0, 150, 0, 0, 0, 0, 0, 0, 0]
+    # a: 130 - 75 = 55 and 132 - 55 = 77. b: 150 - 75 = 75 and 336 - 75 = 261.
+    # c: the grant for the parent alone. d: for two parents and one child.
+    tx_regular_tanf: [77, 261, 162, 425]
+
+# The handbook splits one payment among the children it covers, and counts arrears as the
+# caretaker's own income. Support entered on an adult shows neither, so the home keeps
+# the ordinary amounts until each child's part is entered on the child.
+- name: Support entered on an adult counts in full, also if a child is on SSI.
+  period: 2026-10
+  input:
+    people:
+      a_parent: {<<: *parent_on_ssi, child_support_received: {2026: 3_120}}
+      a_child: *child
+      a_sister: *sister_on_ssi
+      b_parent: {<<: *parent_of_two, child_support_received: {2026: 3_600}}
+      b_child: *child
+      b_sister: *sister_on_ssi
+      c_parent: {<<: *parent_of_two, child_support_received: {2026: 1_200}}
+      c_child: *sister_on_ssi
+      d_mother: {<<: *parent_of_two, person_id: {2026: 45}, child_support_received: {2026: 3_600}}
+      d_husband: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 46}}
+      d_child: {<<: *sister_on_ssi, person_id: {2026: 47}, parent_1_id: {2026: 45}}
+      d_stepchild: {<<: *child, person_id: {2026: 48}, parent_1_id: {2026: 46}}
+      e_stepfather: &immigrant_stepfather {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 81}, employment_income: {2026: 11_820}, child_support_expense: {2026: 624}}
+      e_mother: {<<: *parent_of_two, person_id: {2026: 82}, child_support_received: {2026: 1_800}}
+      e_child: {<<: *child, person_id: {2026: 83}, parent_1_id: {2026: 82}, parent_2_id: {2026: 89}}
+      e_sister: {<<: *sister_on_ssi, person_id: {2026: 84}, parent_1_id: {2026: 82}, parent_2_id: {2026: 89}}
+      f_stepfather: {<<: *immigrant_stepfather, person_id: {2026: 91}}
+      f_mother: {<<: *parent_of_two, person_id: {2026: 92}}
+      f_child: {<<: *child, person_id: {2026: 93}, parent_1_id: {2026: 92}, parent_2_id: {2026: 99}, child_support_received: {2026: 900}}
+      f_sister: {<<: *sister_on_ssi, person_id: {2026: 94}, parent_1_id: {2026: 92}, parent_2_id: {2026: 99}, child_support_received: {2026: 900}}
+    tax_units:
+      a: {members: *with_sister_a}
+      b: {members: *with_sister_b}
+      c: {members: *only_child_on_ssi}
+      d: {members: *stepfamily}
+      e: {members: &with_stepfather_e [e_stepfather, e_mother, e_child, e_sister]}
+      f: {members: &with_stepfather_f [f_stepfather, f_mother, f_child, f_sister]}
+    spm_units:
+      a: {members: *with_sister_a, is_tanf_enrolled: true}
+      b: {members: *with_sister_b, is_tanf_enrolled: true}
+      c: {members: *only_child_on_ssi, is_tanf_enrolled: true}
+      d: {members: *stepfamily, is_tanf_enrolled: true}
+      e: {members: *with_stepfather_e, is_tanf_enrolled: true}
+      f: {members: *with_stepfather_f, is_tanf_enrolled: true}
+    households:
+      a: {members: *with_sister_a, state_code: {2026: TX}}
+      b: {members: *with_sister_b, state_code: {2026: TX}}
+      c: {members: *only_child_on_ssi, state_code: {2026: TX}}
+      d: {members: *stepfamily, state_code: {2026: TX}}
+      e: {members: *with_stepfather_e, state_code: {2026: TX}}
+      f: {members: *with_stepfather_f, state_code: {2026: TX}}
+  output:
+    tx_tanf_gross_child_support: [260, 0, 0, 300, 0, 0, 100, 0, 300, 0, 0, 0, 0, 150, 0, 0, 0, 0, 75, 0]
+    # a: 260 - 75 = 185, above 64. b: 300 - 75 = 225, above 163. d: 225, above 206.
+    # c: 100 - 75 = 25, and the parent alone gets 162 - 25 = 137.
+    # e: the stepfather keeps the ordinary deductions too. (985 - 120) * 0.1 = 86.50 and
+    # 150 - 75 = 75 leave 336 - 161.50 = 174.50.
+    # f: each child has 75. 985 - 120 - 52 - 650 = 163, the limit, and 336 - 163 = 173.
+    tx_regular_tanf: [0, 0, 137, 0, 174.5, 173]
+
+- name: Support that a parent or grandparent on SSI collects counts, whoever files the return.
+  period: 2026-10
+  input:
+    people:
+      a_father: &father {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}}
+      a_mother: &dependent_mother {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: false}, is_tax_unit_dependent: {2026: true}, receives_ssi: true, child_support_received: {2026: 1_800}}
+      a_toddler: &toddler {age: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      a_child: *child
+      b_father: *father
+      b_mother: {<<: *dependent_mother, child_support_received: {2026: 3_156}}
+      b_toddler: *toddler
+      b_child: *child
+      c_father: *father
+      c_mother: {<<: *dependent_mother, child_support_received: {2026: 3_156.01}}
+      c_toddler: *toddler
+      c_child: *child
+      d_father: *father
+      d_mother: *parent_with_150
+      d_toddler: *toddler
+      d_child: *child
+      e_father: {<<: *father, person_id: {2026: 51}}
+      e_mother: {<<: *parent_with_150, person_id: {2026: 52}}
+      e_toddler: {<<: *toddler, person_id: {2026: 53}, parent_1_id: {2026: 52}, parent_2_id: {2026: 51}}
+      e_child: {<<: *child, person_id: {2026: 54}, parent_1_id: {2026: 52}, parent_2_id: {2026: 59}}
+      f_mother: {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}}
+      f_child: *child
+      f_grandmother: {<<: *parent_with_150, age: {2026: 58}}
+    tax_units:
+      a: {members: &claimed_a [a_father, a_mother, a_toddler, a_child]}
+      b: {members: &claimed_b [b_father, b_mother, b_toddler, b_child]}
+      c: {members: &claimed_c [c_father, c_mother, c_toddler, c_child]}
+      d: {members: [d_father, d_toddler, d_child]}
+      d_other: {members: [d_mother]}
+      e: {members: [e_father, e_toddler, e_child]}
+      e_other: {members: [e_mother]}
+      f: {members: [f_mother, f_child]}
+      f_other: {members: [f_grandmother]}
+    spm_units:
+      a: {members: *claimed_a, is_tanf_enrolled: true}
+      b: {members: *claimed_b, is_tanf_enrolled: true}
+      c: {members: *claimed_c, is_tanf_enrolled: true}
+      d: {members: &own_return_d [d_father, d_mother, d_toddler, d_child], is_tanf_enrolled: true}
+      e: {members: &own_return_e [e_father, e_mother, e_toddler, e_child], is_tanf_enrolled: true}
+      f: {members: &own_return_f [f_mother, f_child, f_grandmother], is_tanf_enrolled: true}
+    households:
+      a: {members: *claimed_a, state_code: {2026: TX}}
+      b: {members: *claimed_b, state_code: {2026: TX}}
+      c: {members: *claimed_c, state_code: {2026: TX}}
+      d: {members: *own_return_d, state_code: {2026: TX}}
+      e: {members: *own_return_e, state_code: {2026: TX}}
+      f: {members: *own_return_f, state_code: {2026: TX}}
+  output:
+    # The father and the two children are certified. The limit is 188 and the largest
+    # grant is 388. 150 - 75 = 75 leaves 313, and 263 - 75 = 188 leaves 200. One more
+    # cent a year is over the limit. The ids in e change nothing.
+    # f: the mother and the child are certified: 336 - 75 = 261.
+    tx_regular_tanf: [313, 200, 0, 313, 313, 261]
+
+- name: Support that a parent on SSI collects as a dependent, over the year.
+  period: 2026
+  input:
+    people:
+      a_father: *father
+      a_mother: *dependent_mother
+      a_toddler: *toddler
+      a_child: *child
+      b_father: *father
+      b_mother: {<<: *dependent_mother, child_support_received: {2026: 3_600}}
+      b_toddler: *toddler
+      b_child: *child
+    tax_units:
+      a: {members: *claimed_a}
+      b: {members: *claimed_b}
+    spm_units:
+      a: {members: *claimed_a, is_tanf_enrolled: true}
+      b: {members: *claimed_b, is_tanf_enrolled: true}
+    households:
+      a: {members: *claimed_a, state_code: {2026: TX}}
+      b: {members: *claimed_b, state_code: {2026: TX}}
+  output:
+    # The largest grant is 382 until September: 382 - 75 = 307, and 9 * 307 + 3 * 313.
+    # 300 - 75 = 225 is over the limit in every month.
+    tx_regular_tanf: {2026-09: [307, 0], 2026: [3_702, 0]}
+
+- name: If a parent on SSI collects support, only the part entered on a child on SSI is left out.
+  period: 2026-10
+  input:
+    people:
+      a_father: {<<: *father, person_id: {2026: 61}}
+      a_mother: {<<: *dependent_mother, person_id: {2026: 62}, child_support_received: {2026: 0}}
+      a_toddler: {<<: *toddler, person_id: {2026: 63}, parent_1_id: {2026: 62}, parent_2_id: {2026: 61}, child_support_received: {2026: 1_560}}
+      a_sister: {<<: *sister_on_ssi, person_id: {2026: 64}, parent_1_id: {2026: 62}, child_support_received: {2026: 1_560}}
+      b_father: *father
+      b_mother: {<<: *dependent_mother, child_support_received: {2026: 3_120}}
+      b_toddler: *toddler
+      b_sister: *sister_on_ssi
+      c_father: {<<: *father, person_id: {2026: 65}}
+      c_mother: {<<: *dependent_mother, person_id: {2026: 66}, child_support_received: {2026: 0}}
+      c_toddler: {<<: *toddler, person_id: {2026: 67}, parent_1_id: {2026: 65}, child_support_received: {2026: 1_560}}
+      c_sister: {<<: *sister_on_ssi, person_id: {2026: 68}, parent_1_id: {2026: 66}, child_support_received: {2026: 1_560}}
+      d_father: {<<: *father, person_id: {2026: 71}}
+      d_mother: {<<: *dependent_mother, person_id: {2026: 72}, child_support_received: {2026: 0}}
+      d_toddler: {<<: *toddler, person_id: {2026: 73}, parent_1_id: {2026: 71}, parent_2_id: {2026: 79}}
+      d_sister: {<<: *sister_on_ssi, person_id: {2026: 74}, parent_1_id: {2026: 72}, child_support_received: {2026: 3_120}}
+    tax_units:
+      a: {members: &shown_a [a_father, a_mother, a_toddler, a_sister]}
+      b: {members: &shown_b [b_father, b_mother, b_toddler, b_sister]}
+      c: {members: &shown_c [c_father, c_mother, c_toddler, c_sister]}
+      d: {members: &shown_d [d_father, d_mother, d_toddler, d_sister]}
+    spm_units:
+      a: {members: *shown_a, is_tanf_enrolled: true}
+      b: {members: *shown_b, is_tanf_enrolled: true}
+      c: {members: *shown_c, is_tanf_enrolled: true}
+      d: {members: *shown_d, is_tanf_enrolled: true}
+    households:
+      a: {members: *shown_a, state_code: {2026: TX}}
+      b: {members: *shown_b, state_code: {2026: TX}}
+      c: {members: *shown_c, state_code: {2026: TX}}
+      d: {members: *shown_d, state_code: {2026: TX}}
+  output:
+    # a and c: half of the 260 is entered on the child on SSI, and the other half counts.
+    # b: it is entered on the mother and doesn't show for whom it is, so all of it counts.
+    # d: all of it is entered on the child on SSI.
+    tx_tanf_gross_child_support: [0, 0, 130, 0, 0, 260, 0, 0, 0, 0, 130, 0, 0, 0, 0, 0]
+    # The father and one child are certified: 336 - 55 = 281. 185 is over the limit of 163.
+    tx_regular_tanf: [281, 0, 281, 336]
+
+- name: The TANF amounts are the same if the model calculates the SSI.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_parent: &disabled_parent {age: {2026: 32}, is_tax_unit_head_or_spouse: {2026: true}, meets_ssi_disability_criteria: {2026: true}, child_support_received: {2026: 1_800}}
+      a_child: *child
+      b_parent: {<<: *disabled_parent, child_support_received: {2026: 1_680}}
+      b_child: *child
+      c_parent: {<<: *disabled_parent, child_support_received: {2026: 1_560}}
+      c_child: *child
+      d_parent: {<<: *disabled_parent, child_support_received: {2026: 0}}
+      d_child: {<<: *child, child_support_received: {2026: 1_560}}
+      d_sister: &disabled_sister {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, meets_ssi_disability_criteria: {2026: true}, child_support_received: {2026: 1_560}}
+      e_parent: {<<: *disabled_parent, child_support_received: {2026: 3_120}}
+      e_child: *child
+      e_sister: {<<: *disabled_sister, child_support_received: {2026: 0}}
+    tax_units:
+      a: {members: &calculated_a [a_parent, a_child]}
+      b: {members: &calculated_b [b_parent, b_child]}
+      c: {members: &calculated_c [c_parent, c_child]}
+      d: {members: &calculated_d [d_parent, d_child, d_sister]}
+      e: {members: &calculated_e [e_parent, e_child, e_sister]}
+    spm_units:
+      a: {members: *calculated_a, is_tanf_enrolled: true}
+      b: {members: *calculated_b, is_tanf_enrolled: true}
+      c: {members: *calculated_c, is_tanf_enrolled: true}
+      d: {members: *calculated_d, is_tanf_enrolled: true}
+      e: {members: *calculated_e, is_tanf_enrolled: true}
+    households:
+      a: {members: *calculated_a, state_code: {2026: TX}}
+      b: {members: *calculated_b, state_code: {2026: TX}}
+      c: {members: *calculated_c, state_code: {2026: TX}}
+      d: {members: *calculated_d, state_code: {2026: TX}}
+      e: {members: *calculated_e, state_code: {2026: TX}}
+  output:
+    # The model takes the support, less $20, off the parent's SSI: 994 - 130 = 864,
+    # 994 - 120 = 874, 994 - 110 = 884 and 994 - 240 = 754. Of a child's own support, a third
+    # doesn't count (42 U.S.C. 1382a(b)(9)): 994 - (130 x 2/3 - 20) = 927.33.
+    ssi: [864, 0, 874, 0, 884, 0, 994, 0, 927.333, 754, 0, 994]
+    tx_tanf_gross_child_support: [150, 0, 140, 0, 130, 0, 0, 130, 0, 260, 0, 0]
+    # d and e: half is for each child. Entered on the parent, all of it counts.
+    tx_regular_tanf: [0, 0, 77, 77, 0]

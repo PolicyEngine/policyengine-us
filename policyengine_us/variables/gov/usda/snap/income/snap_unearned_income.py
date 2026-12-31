@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.general import any_month, has_input_for_period
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     tanf_income_this_month,
 )
@@ -33,8 +33,11 @@ def unit_income(spm_unit, period, parameters, source):
     # 273.10(c)(2)(i) counts income "only in the month it is expected to be received".
     amount = tanf_income_this_month(spm_unit, period, parameters)
     # Count each month's payable CalWORKs grant even when the unit includes
-    # another adult. Keep the twelfth for an entered annual total or a reform
-    # that changes the payment. Other states keep their usual treatment.
+    # another adult, and each month's own grant in Texas. Keep the twelfth for an
+    # entered annual total or a reform that changes the payment. A Texas home keeps it
+    # too where the entries leave open how income counts for Texas TANF in any month: a
+    # twelfth in some months and the month's own grant in the others would count too much
+    # or too little over the year. Other states keep their usual treatment.
     year = period.this_year
     simulation = spm_unit.simulation
     if any(
@@ -51,7 +54,13 @@ def unit_income(spm_unit, period, parameters, source):
         amount = where(
             is_state_total, spm_unit(monthly_grant, period) * takes_up, amount
         )
-    return amount
+    # Texas TANF limits and grants change in October.
+    texas_grants = add(spm_unit, year, ["tx_tanf"]) * takes_up
+    is_texas_total = is_calculated(spm_unit("tanf", year), texas_grants)
+    settled = ~any_month(spm_unit, year, ["tx_tanf_has_unsettled_income"])
+    return where(
+        is_texas_total & settled, spm_unit("tx_tanf", period) * takes_up, amount
+    )
 
 
 def counted_unearned_income(spm_unit, period, parameters, share, rounding):

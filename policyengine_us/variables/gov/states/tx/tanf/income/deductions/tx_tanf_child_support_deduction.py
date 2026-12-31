@@ -13,9 +13,12 @@ class tx_tanf_child_support_deduction(Variable):
     )
     defined_for = StateCode.TX
 
+    # Keep fractions of a cent through the income limit and the grant.
+    dtype = np.float64
+
     def formula(spm_unit, period, parameters):
         # Up to $75/month in child support can be deducted per household
         p = parameters(period).gov.states.tx.tanf.income
-        child_support = spm_unit("child_support_received", period)
+        child_support = add(spm_unit, period, ["tx_tanf_gross_child_support"])
 
         return min_(child_support, p.deductions.child_support)

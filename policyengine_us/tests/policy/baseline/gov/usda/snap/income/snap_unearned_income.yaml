@@ -453,6 +453,250 @@
     # 409 leaves 298 - 60 and 410 leaves 298 - 61. The last two are over the limits.
     snap: [238, 238, 237, 237, 0, 0]
 
+# A Texas family that received TANF in August. The Texas limits that change in October
+# give it $173 a month from October to December and nothing in September.
+- name: SNAP does not count Texas TANF in September when the grants start in October
+  period: 2026-09
+  absolute_error_margin: 0.001
+  input: &texas_family
+    people:
+      parent: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 20_196}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit: {members: [parent, child], is_tanf_enrolled: {2026-08: true}}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: TX}}
+  output:
+    # 7 CFR 273.10(c)(2)(i) counts income "only in the month it is expected to be received".
+    tx_tanf: 0
+    snap_unearned_income: 0
+    # 1,683 * 80% - 209 = 1,137.40, rounded to 1,137. 30% rounds up to 342. 546 - 342.
+    snap: 204
+
+- name: SNAP counts the month's Texas TANF grant in October
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: *texas_family
+  output:
+    # 1,683 - 120 - 1,400 = 163, the limit for a parent and a child. 336 - 163 = 173.
+    tx_tanf: 173
+    snap_unearned_income: 173
+    # 1,346.40 + 173 - 217 = 1,302.40, rounded to 1,302. 30% rounds up to 391. 562 - 391.
+    snap: 171
+
+- name: An entered yearly TANF total still counts a twelfth each month in Texas
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *texas_family
+    spm_units:
+      spm_unit: {members: [parent, child], is_tanf_enrolled: {2026-08: true}, tanf: {2026: 2_400}}
+  output:
+    snap_unearned_income: 200
+
+# The calculated total is 3 * 173 = 519, the amount that the first family enters.
+- name: An entered yearly TANF total counts a twelfth in September if it equals the calculated total
+  period: 2026-09
+  absolute_error_margin: 0.001
+  input: &entered_totals
+    people:
+      a_parent: &worker {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 20_196}}
+      a_child: &child_of_three {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      b_parent: *worker
+      b_child: *child_of_three
+    spm_units:
+      a: {members: &first_family [a_parent, a_child], is_tanf_enrolled: {2026-10: true}, tanf: {2026: 519}}
+      b: {members: &second_family [b_parent, b_child], is_tanf_enrolled: {2026-10: true}, tanf: {2026: 520}}
+    tax_units:
+      a: {members: *first_family}
+      b: {members: *second_family}
+    households:
+      a: {members: *first_family, state_code: {2026: TX}}
+      b: {members: *second_family, state_code: {2026: TX}}
+  output:
+    snap_unearned_income: [43.25, 43.3333]
+    # 1,346.40 + 43.25 - 209 = 1,180.65, rounded to 1,181. 30% rounds up to 355. 546 - 355.
+    snap: [191, 191]
+
+- name: An entered yearly TANF total counts a twelfth in October if it equals the calculated total
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: *entered_totals
+  output:
+    snap_unearned_income: [43.25, 43.3333]
+    # 1,346.40 + 43.25 - 217 = 1,172.65, rounded to 1,173. 30% rounds up to 352. 562 - 352.
+    snap: [210, 210]
+
+- name: SNAP counts the month's Texas TANF once ids settle whose child is on SSI
+  period: 2026-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_father: &immigrant_father {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 10_080}, person_id: {2026: 1}}
+      a_mother: &citizen_mother {age: {2026: 33}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      a_child: &child_of_both {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      a_ssi_child: &child_without_ids {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, person_id: {2026: 4}}
+      b_father: *immigrant_father
+      b_mother: *citizen_mother
+      b_child: *child_of_both
+      b_ssi_child: {<<: *child_without_ids, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    spm_units:
+      a: {members: &open_home [a_father, a_mother, a_child, a_ssi_child], is_tanf_enrolled: {2026-08: true}}
+      b: {members: &settled_home [b_father, b_mother, b_child, b_ssi_child], is_tanf_enrolled: {2026-08: true}}
+    tax_units:
+      a_father: {members: [a_father]}
+      a_mother: {members: [a_mother, a_child, a_ssi_child]}
+      b_father: {members: [b_father]}
+      b_mother: {members: [b_mother, b_child, b_ssi_child]}
+    households:
+      a: {members: *open_home, state_code: {2026: TX}}
+      b: {members: *settled_home, state_code: {2026: TX}}
+  output:
+    # a: no id, so the ordinary deductions: 331 - 72 = 259 in August and 336 - 72 = 264
+    # from October. 482.40 is over the limit for an applicant. (259 + 3 * 264) / 12.
+    # b: 840 - 120 - 650 = 70, for recipients and applicants: 331 - 70 = 261.
+    tx_tanf: [0, 261]
+    snap_unearned_income: [87.5833, 261]
+
+- name: A Texas family that does not take up TANF has none in its SNAP income
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *texas_family
+    spm_units:
+      spm_unit: {members: [parent, child], is_tanf_enrolled: {2026-08: true}, takes_up_tanf_if_eligible: {2026: false}}
+  output:
+    snap_unearned_income: 0
+
+# The entries leave the TANF income open all year in the next two homes, and in some months
+# only in the third. SNAP then counts a twelfth of the year's grants in every month.
+- name: SNAP counts a twelfth of Texas TANF beside a grandmother who is certified for a young parent's baby
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 6_000}}
+      daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+    tax_units:
+      tax_unit: {members: &certified_grandmother [grandmother, daughter, baby]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      daughter: {members: [daughter]}
+      baby: {members: [baby]}
+    spm_units:
+      spm_unit: {members: *certified_grandmother, is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    households:
+      household: {members: *certified_grandmother, state_code: {2026: TX}}
+  output:
+    # A-221 certifies the baby alone, with at most 130 and 132 a month. The model's grants
+    # are higher: (500 - 120) * 0.1 = 38, 331 - 38 = 293 until June and 336 - 38 = 298 in
+    # October, four months after June. For an applicant, (500 - 120) * 2/3 = 253.33 is over
+    # the limit of 162.50. 6 * 293 + 298 = 2,056, and 2,056 / 12 = 171.33.
+    tx_tanf_has_unsettled_income:
+      2026-06: true
+      2026-07: true
+    tx_tanf:
+      2026-06: 293
+      2026-07: 0
+      2026-10: 298
+      2026-11: 0
+      2026: 2_056
+    snap_unearned_income:
+      2026-06: 171.33
+      2026-07: 171.33
+      2026-11: 171.33
+
+- name: SNAP counts a twelfth of Texas TANF all year if a child may be a young parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # No parent ids, so the child of 17 on SSI may be the parent of the child of 5.
+      mother: {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 6_100}}
+      older: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}}
+    tax_units:
+      tax_unit: {members: &recipient_with_cents [mother, older, younger]}
+    marital_units:
+      mother: {members: [mother]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      spm_unit: {members: *recipient_with_cents, is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    households:
+      household: {members: *recipient_with_cents, state_code: {2026: TX}}
+  output:
+    # The wages are 508.33 a month. For a recipient, (508.33 - 120) * 0.1 = 38.83 counts,
+    # until June and again in October. 331 - 38.83 = 292.17 and 336 - 38.83 = 297.17.
+    # For an applicant, (508.33 - 120) * 0.67 = 260.18 is over the limit of 162.50.
+    tx_tanf_has_unsettled_income:
+      2026-06: true
+      2026-07: true
+      2026-10: true
+      2026-11: true
+    tx_tanf:
+      2026-06: 292.17
+      2026-07: 0
+      2026-10: 297.17
+      2026: 2_050.17
+    # 2,050.17 / 12 = 170.85.
+    snap_unearned_income:
+      2026-06: 170.85
+      2026-07: 170.85
+      2026-11: 170.85
+    # 508.33 * 80% + 170.85 - 209 = 368.51, rounded to 369. 30% rounds up to 111. 785 - 111.
+    # From October, 406.67 + 170.85 - 217 = 360.51, rounded to 361, and 109. 808 - 109.
+    # 9 * 674 + 3 * 699. By law it is 8,160, with 293 a month until June and 298 in October.
+    snap:
+      2026-07: 674
+      2026-11: 699
+      2026: 8_163
+
+- name: SNAP counts a twelfth of Texas TANF all year if a home is open only from July
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The mother collects $250 a month for the child of 8. It is entered on her, so it may
+      # be for the child of 6, who gets SSI from July.
+      mother: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, child_support_received: {2026: 3_000}}
+      older: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 90}}
+      younger: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 90}, receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    tax_units:
+      tax_unit: {members: &support_and_later_ssi [mother, older, younger]}
+    marital_units:
+      mother: {members: [mother]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      spm_unit: {members: *support_and_later_ssi, is_tanf_enrolled: true}
+    households:
+      household: {members: *support_and_later_ssi, state_code: {2026: TX}}
+  output:
+    tx_tanf_has_unsettled_income:
+      2026-06: false
+      2026-07: true
+    # 250 - 75 = 175. 382 - 175 = 207 for three until June. From July, 175 is over the
+    # limit for two. 6 * 207 = 1,242.
+    tx_tanf:
+      2026-06: 207
+      2026-07: 0
+      2026: 1_242
+    # 250 + 1,242 / 12 = 353.50.
+    snap_unearned_income:
+      2026-06: 353.50
+      2026-07: 353.50
+    # 353.50 - 209 = 144.50, and 30% rounds up to 44. 785 - 44 = 741. From October,
+    # 353.50 - 217 = 136.50, and 30% rounds up to 42. 808 - 42 = 766.
+    # 9 * 741 + 3 * 766. By law it is 8,970, with 207 until June and nothing from July.
+    snap:
+      2026-06: 741
+      2026-10: 766
+      2026: 8_967
+
 # The CalWORKs maximum for two rises from $927 to $930 in October 2024, and for three from
 # $1,171 to $1,175 (ACL 24-55).
 - name: SNAP counts each month's own CalWORKs grant
