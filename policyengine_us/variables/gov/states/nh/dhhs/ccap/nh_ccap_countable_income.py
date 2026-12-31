@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_activity_eligible import (
+    children_in_care,
+    married_step_parent,
+    reliable_ids,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_student_earnings_unsettled import (
     student_earnings_status,
 )
@@ -9,23 +17,53 @@ def all_source_income(spm_unit, period, parameters):
     return add(spm_unit, period, p.earned_sources + p.sources)
 
 
+def excluded_relatives(person, period):
+    # He-C 6910.06(c)(1) and (5). Trace two resident generations from
+    # children receiving care. A parent of any such child still counts.
+    year = period.this_year
+    care = children_in_care(person, period)
+    parents = linked_child_count(person, year, care) > 0
+    grandparents = linked_child_count(person, year, parents) > 0
+    # He-C 6910.03(al): a stepparent of a child in care is a parent too.
+    step = married_step_parent(person, year)
+    parents[step[care & (step >= 0)]] = True
+    status = person("nh_ccap_caretaker_relative_status", year)
+    caretaker = status == status.possible_values.EXCLUDED
+    raising = person("is_grandparent_raising_grandchild", year)
+    return ~parents & (
+        raising | caretaker | (grandparents & reliable_ids(person, year))
+    )
+
+
 def annual_countable_income(spm_unit, period, parameters):
     p = parameters(period).gov.states.nh.dhhs.ccap.income.countable_income
     person = spm_unit.members
     year = period.this_year
     dependent_student, _ = student_earnings_status(person, year, p)
+    relative = excluded_relatives(person, period)
+    cents = person("nh_ccap_employment_income_cents", year)
+    exact = cents.astype(np.float64) / 100
     # Pool annual sources before prorating. Dividing each member's
     # float32 wages first can push an exact limit into the next step.
     annual = np.zeros(person.count, dtype=np.float64)
     ambiguous = np.zeros(person.count, dtype=bool)
     for source in p.earned_sources + p.sources:
         amount = person(source, year)
-        if source in p.earned_sources:
-            amount = where(dependent_student, 0, amount)
-        # Adjacent cents can have identical float32 representations.
-        ambiguous |= np.abs(np.spacing(amount)) > 0.01
-        annual += np.round(amount.astype(np.float64), 2)
-    return np.round(spm_unit.sum(annual), 2), ~spm_unit.any(ambiguous)
+        excluded = relative | (dependent_student & (source in p.earned_sources))
+        stored = amount.astype(np.float64)
+        nearest = np.round(stored, 2)
+        restored = where(nearest.astype(amount.dtype) == amount, nearest, stored)
+        # Only use evidence that could have produced this very wage.
+        collision = ((nearest - 0.01).astype(amount.dtype) == amount) | (
+            (nearest + 0.01).astype(amount.dtype) == amount
+        )
+        if source == "employment_income":
+            known = collision & (cents != -1) & (exact.astype(amount.dtype) == amount)
+            restored = where(known, exact, restored)
+            collision &= ~known
+        ambiguous |= collision & ~excluded
+        annual += where(excluded, 0, restored)
+    return spm_unit.sum(annual), ~spm_unit.any(ambiguous)
 
 
 def calculated_income(spm_unit, period, parameters):

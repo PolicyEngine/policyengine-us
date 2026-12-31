@@ -107,3 +107,1127 @@
     ssi_countable_income: 0
     # 994 x 12 = 11,928. Counting the interest would give 9,768.
     ssi: 11_928
+
+- name: December 15 birthday leaves no payable months in 2026.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    takes_up_ssi_if_eligible: true
+  output:
+    # Attains 65 on December 14. First payment is due in January 2027.
+    is_ssi_eligible:
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: true
+    ssi:
+      2026: 0
+      2026-12: 0
+
+- name: Birth month timing for March 15.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    # Eligible March 14, paid April through December at 9 x 994.
+    ssi:
+      2026: 8946
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 994
+    is_ssi_eligible:
+      2026-02: false
+      2026-03: true
+    uncapped_ssi:
+      2026-03: 994
+
+- name: Birth month timing for an unknown month.
+  period: 2026
+  input:
+    age: 65
+  output:
+    # 12 payable months x 994. The annual age test applies.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for February 1.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 1
+  output:
+    # 11 payable months x 994. A first-day birthday moves attainment back a month.
+    ssi:
+      2026: 10934
+      2026-01: 0
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for February 2.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 2
+  output:
+    # 10 payable months x 994. Attains 65 on February 1, so payments start in March.
+    ssi:
+      2026: 9940
+      2026-01: 0
+      2026-02: 0
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: false
+      2026-02: true
+
+- name: Birth month timing for February without a day.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 2
+  output:
+    # 10 payable months x 994. A missing day leaves attainment in February.
+    ssi:
+      2026: 9940
+      2026-01: 0
+      2026-02: 0
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: false
+      2026-02: true
+
+- name: Birth month timing for January 1.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 1
+    social_security_birth_day: 1
+  output:
+    # 12 payable months x 994. Attained 65 on December 31 of the previous year.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for January 2.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 1
+    social_security_birth_day: 2
+  output:
+    # 11 payable months x 994. Attains 65 on January 1, so payments start in February.
+    ssi:
+      2026: 10934
+      2026-01: 0
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for age 64.
+  period: 2026
+  input:
+    age: 64
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    # 0 payable months x 994.
+    ssi:
+      2026: 0
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+    is_ssi_eligible:
+      2026-01: false
+      2026-02: false
+
+- name: Birth month timing for age 66.
+  period: 2026
+  input:
+    age: 66
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+  output:
+    # 12 payable months x 994.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for blindness.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    is_blind: true
+  output:
+    # 12 payable months x 994.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for SSI disability.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    is_ssi_disabled: true
+  output:
+    # 12 payable months x 994.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for an entered annual status.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    is_ssi_aged_blind_disabled: true
+  output:
+    # 12 payable months x 994.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for yearly Social Security of 12_167.88.
+  # Three float32 steps near $994 cover the annual-to-monthly conversion.
+  absolute_error_margin: 0.00018310546875
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    social_security_retirement: 12_167.88
+  output:
+    # April pays max(0, 994 - (1,013.99 - 20)) = 0.01. Without an entry the state is
+    # California. Its supplement brings the payment above $1, so the cent stays by law
+    # too. In a state without a supplement, $1 is due (20 CFR 416.503), which the model
+    # doesn't have yet.
+    ssi:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0.01
+
+- name: Birth month timing for yearly Social Security of 12_168.
+  # Three float32 steps near $994 cover the annual-to-monthly conversion.
+  absolute_error_margin: 0.00018310546875
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    social_security_retirement: 12_168
+  output:
+    # April pays max(0, 994 - (1,014 - 20)) = 0.
+    ssi:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+
+- name: Birth month timing for yearly Social Security of 12_168.12.
+  # Three float32 steps near $994 cover the annual-to-monthly conversion.
+  absolute_error_margin: 0.00018310546875
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    social_security_retirement: 12_168.12
+  output:
+    # April pays max(0, 994 - (1,014.01 - 20)) = 0.
+    ssi:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+
+- name: Birth month timing for a nonparticipant.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    takes_up_ssi_if_eligible: false
+  output:
+    # Nine months x 994 available, none received.
+    ssi_if_takes_up: 8946
+    ssi: 0
+
+- name: Birth month timing for attainment in 1995-07.
+  period: 1995
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Before September 1996 pay the individual rate immediately, afterwards wait one month.
+    is_ssi_eligible:
+      1995-07: true
+    ssi:
+      1995-07: 458
+
+- name: Birth month timing for attainment in 1996-08.
+  period: 1996
+  input:
+    age: 65
+    social_security_birth_month: 8
+    social_security_birth_day: 15
+  output:
+    # Before September 1996 pay the individual rate immediately, afterwards wait one month.
+    is_ssi_eligible:
+      1996-08: true
+    ssi:
+      1996-08: 470
+
+- name: September 1996 attainment defers the first payment to October.
+  period: 1996
+  input:
+    age: 65
+    social_security_birth_month: 9
+    social_security_birth_day: 15
+  output:
+    # Before September 1996 pay the individual rate immediately, afterwards wait one month.
+    is_ssi_eligible:
+      1996-09: true
+    ssi:
+      1996-09: 0
+      1996-10: 470
+
+- name: Birth month timing for attainment in 1997-07.
+  period: 1997
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Before September 1996 pay the individual rate immediately, afterwards wait one month.
+    is_ssi_eligible:
+      1997-07: true
+    ssi:
+      1997-07: 0
+      1997-08: 484
+
+- name: Birth month timing differs across two separate households.
+  period: 2026
+  input:
+    people:
+      march:
+        age: 65
+        social_security_birth_month: 3
+        social_security_birth_day: 15
+      unknown:
+        age: 65
+    households:
+      first:
+        members: [march]
+      second:
+        members: [unknown]
+    marital_units:
+      first:
+        members: [march]
+      second:
+        members: [unknown]
+  output:
+    # 9 x 994 and 12 x 994.
+    ssi: [8_946, 11_928]
+
+- name: Birth month timing with a spouse aged 70.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+      spouse:
+        age: 70
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+  output:
+    # Each gets 1,491 / 2 per month for all 12 months.
+    ssi:
+      2026: [8_946, 8_946]
+      2026-06: [745.50, 745.50]
+      2026-07: [745.50, 745.50]
+      2026-08: [745.50, 745.50]
+
+- name: Birth month timing with a spouse aged 50.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+      spouse:
+        age: 50
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+  output:
+    # Only the claimant receives SSI, 5 x 994 from August.
+    ssi:
+      2026: [4_970, 0]
+      2026-06: [0, 0]
+      2026-07: [0, 0]
+      2026-08: [994, 0]
+
+- name: SSI and the federally administered CA supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    ca_state_supplement_person:
+      2026-03: 0
+      2026-04: 239.94
+
+- name: SSI and the federally administered NJ supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    nj_ssp:
+      2026-03: 0
+      2026-04: 31.25
+
+- name: SSI and the federally administered IA supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    ia_ssa_category: FAMILY_LIFE_HOME
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    ia_ssa_federal:
+      2026-03: 0
+      2026-04: 142
+
+- name: SSI and the federally administered VT supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    vt_aabd_federal:
+      2026-03: 0
+      2026-04: 55.68
+
+- name: A household that enters its annual status keeps it through the month test.
+  period: 2026
+  input:
+    people:
+      override:
+        age: 65
+        social_security_birth_month: 12
+        is_ssi_aged_blind_disabled: true
+      february:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+    households:
+      first:
+        members: [override]
+      second:
+        members: [february]
+    marital_units:
+      first:
+        members: [override]
+      second:
+        members: [february]
+  output:
+    # The first claim keeps 12 x $994. Beside it Core stores false for the second
+    # household's blank status (PolicyEngine/policyengine-us#13884), so it gets no
+    # SSI. By law it is due March-December, 10 x $994 = $9,940.
+    ssi:
+      2026: [11_928, 0]
+      2026-02: [994, 0]
+      2026-03: [994, 0]
+
+- name: Couples just below, at and above the couple rate.
+  period: 2026
+  input:
+    people:
+      below_a: {age: 66, social_security_retirement: 18_120}
+      below_b: {age: 70}
+      at_a: {age: 66, social_security_retirement: 18_132}
+      at_b: {age: 70}
+      above_a: {age: 66, social_security_retirement: 25_200}
+      above_b: {age: 70}
+    marital_units:
+      below: {members: [below_a, below_b]}
+      at: {members: [at_a, at_b]}
+      above: {members: [above_a, above_b]}
+    households:
+      below: {members: [below_a, below_b]}
+      at: {members: [at_a, at_b]}
+      above: {members: [above_a, above_b]}
+  output:
+    # The couple rate is $1,491 a month. Below: $18,120 / 12 - $20 = $1,490, so
+    # $1 a month is due, $0.50 x 12 = $6 each. At: $18,132 / 12 - $20 = $1,491.
+    # Above: $25,200 / 12 - $20 = $2,080.
+    ssi: [6, 6, 0, 0, 0, 0]
+
+- name: A couple above the couple rate gets no SSI after a household that enters its status.
+  period: 2026
+  input:
+    people:
+      entered: {age: 70, is_ssi_aged_blind_disabled: true}
+      pensioner: {age: 66, social_security_retirement: 25_200}
+      spouse: {age: 70}
+    marital_units:
+      single: {members: [entered]}
+      couple: {members: [pensioner, spouse]}
+    households:
+      first: {members: [entered]}
+      second: {members: [pensioner, spouse]}
+  output:
+    # 12 x $994 = $11,928. The couple's $25,200 / 12 - $20 = $2,080 exceeds $1,491.
+    ssi: [11_928, 0, 0]
+
+- name: A couple above the couple rate gets no SSI before a household that enters its status.
+  period: 2026
+  input:
+    people:
+      pensioner: {age: 66, social_security_retirement: 25_200}
+      spouse: {age: 70}
+      entered: {age: 70, is_ssi_aged_blind_disabled: true}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+      single: {members: [entered]}
+    households:
+      first: {members: [pensioner, spouse]}
+      second: {members: [entered]}
+  output:
+    # The couple's $25,200 / 12 - $20 = $2,080 exceeds $1,491. 12 x $994 = $11,928.
+    ssi: [0, 0, 11_928]
+
+- name: SSI reported by the month of attainment shows a claim older than age 65.
+  period: 2026
+  input:
+    people:
+      month_before:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {2026-06: true}
+      same_month:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {2026-07: true}
+      month_after:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {2026-08: true}
+      no_report:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+      january:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 15
+        receives_ssi: {2026-01: true}
+    marital_units:
+      first: {members: [month_before]}
+      second: {members: [same_month]}
+      third: {members: [month_after]}
+      fourth: {members: [no_report]}
+      fifth: {members: [january]}
+    households:
+      first: {members: [month_before]}
+      second: {members: [same_month]}
+      third: {members: [month_after]}
+      fourth: {members: [no_report]}
+      fifth: {members: [january]}
+  output:
+    # An age claim is first paid in August, or February for January 15. SSI received
+    # earlier rests on blindness or disability and goes on: 12 x $994 = $11,928.
+    # From August an age claim explains it: 5 x $994 = $4,970.
+    ssi: [11_928, 11_928, 4_970, 4_970, 11_928]
+
+- name: SSI reported in the month of attainment fits an age claim before September 1996.
+  period: 1995
+  input:
+    people:
+      month_before:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {1995-06: true}
+      same_month:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {1995-07: true}
+    marital_units:
+      first: {members: [month_before]}
+      second: {members: [same_month]}
+    households:
+      first: {members: [month_before]}
+      second: {members: [same_month]}
+  output:
+    # An age claim is paid from July. June shows an older claim, 12 x $458 = $5,496.
+    # July doesn't, 6 x $458 = $2,748.
+    ssi: [5_496, 2_748]
+
+- name: Illinois excludes a February 2025 SSI waiting month from AABD cash.
+  period: 2025
+  input:
+    state_code: IL
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+  output:
+    # No SSI receipt or income denial, so no $788.90 + $62.43 grant.
+    # March through December pay 10 x $967. SNAP is 2 x $292 + 7 x $63 + 3 x $70.
+    il_aabd:
+      2025-02: 0
+    ssi: 9_670
+    snap: 1_235
+
+- name: Illinois does not count an AABD grant as income while waiting for SSI.
+  period: 2026
+  input:
+    state_code: IL
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+  output:
+    # 10 x $994 SSI. SNAP is 2 x $298 + 7 x ($298 - ceil(.30 x (994 - 209)))
+    # + 3 x ($306 - ceil(.30 x (994 - 217))) = $1,246.
+    il_aabd:
+      2026-02: 0
+    ssi: 9_940
+    snap: 1_246
+
+- name: Illinois pays no AABD grant to a continuing SSI recipient who turns 65.
+  period: 2026
+  input:
+    state_code: IL
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    receives_ssi: true
+  output:
+    # SSI reported from January shows an older claim, 12 x $994. It exceeds the
+    # AABD standard of about $879 a month.
+    il_aabd:
+      2026-01: 0
+      2026-02: 0
+    ssi: 11_928
+
+- name: Illinois retains the income denial route in the month of attainment.
+  period: 2026
+  input:
+    state_code: IL
+    age: 65
+    social_security_birth_month: 2
+    social_security_retirement: 12_180
+  output:
+    # $994 - ($12,180 / 12 - $20) = -$1 before the payment floor.
+    uncapped_ssi:
+      2026-02: -1
+    il_aabd_non_financial_eligible_person:
+      2026-02: true
+
+- name: South Dakota adult Medicaid precedes December Medicare and January SSI.
+  period: 2026
+  input:
+    state_code: SD
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+  output:
+    # Eleven adult months (January-November), one Medicare month, zero SSI months.
+    ssi: 0
+    is_ssi_recipient_for_medicaid: false
+    is_adult_for_medicaid_nfc: true
+    is_medicare_eligible: true
+    medicaid_enrolled_for_any_month: true
+
+- name: South Dakota keeps SSI and its Medicaid for a continuing recipient who turns 65.
+  period: 2026
+  input:
+    state_code: SD
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    receives_ssi: true
+  output:
+    # SSI reported from January shows an older claim, 12 x $994 = $11,928.
+    ssi: 11_928
+    is_ssi_recipient_for_medicaid: true
+    is_adult_for_medicaid_nfc: false
+
+- name: An SSI payment entered for January shows a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2026-01: 994}
+  output:
+    # A claim based on age is first paid in January 2027. January's payment rests on
+    # blindness or disability and goes on: 12 x $994 = $11,928.
+    ssi: 11_928
+
+- name: An SSI payment entered for the month of attainment shows a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    ssi: {2026-07: 994}
+  output:
+    # A claim based on age is first paid in August: 12 x $994 = $11,928.
+    ssi: 11_928
+
+- name: An SSI payment entered for the month after attainment fits a claim based on age.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    ssi: {2026-08: 994}
+  output:
+    # August through December, 5 x $994 = $4,970.
+    ssi: 4_970
+
+- name: A January payment of one dollar shows a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2026-01: 1}
+  output:
+    # The entered $1 and February through December, 11 x $994: $1 + $10,934 = $10,935.
+    ssi: 10_935
+
+- name: A January payment of zero does not show a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2026-01: 0}
+  output:
+    # Attains 65 on December 14. First payment is due in January 2027.
+    ssi: 0
+
+- name: An entered yearly SSI total does not show a payment for January before age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    ssi: 9_940
+  output:
+    # The total is the 10 x $994 = $9,940 due for March through December. Core stores
+    # a twelfth of it in every month, so January's $828.33 isn't a payment for January.
+    is_ssi_eligible:
+      2026-01: false
+      2026-02: true
+
+- name: A yearly SSI total beside a January payment in another household.
+  period: 2026
+  input:
+    people:
+      yearly:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+        ssi: {2026: 9_940}
+      monthly:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2026-01: 994}
+    marital_units:
+      first: {members: [yearly]}
+      second: {members: [monthly]}
+    households:
+      first: {members: [yearly]}
+      second: {members: [monthly]}
+  output:
+    # The total, 10 x $994 = $9,940, names no month. January's payment does.
+    is_ssi_eligible:
+      2026-01: [false, true]
+      2026-02: [true, true]
+
+- name: A January payment in one household leaves a new claim in a later household alone.
+  period: 2026
+  input:
+    people:
+      continuing:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2026-01: 994}
+      new:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+    marital_units:
+      first: {members: [continuing]}
+      second: {members: [new]}
+    households:
+      first: {members: [continuing]}
+      second: {members: [new]}
+  output:
+    # 12 x $994 = $11,928, and August through December, 5 x $994 = $4,970.
+    ssi: [11_928, 4_970]
+
+- name: A January payment in one household leaves a new claim in an earlier household alone.
+  period: 2026
+  input:
+    people:
+      new:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+      continuing:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2026-01: 994}
+    marital_units:
+      first: {members: [new]}
+      second: {members: [continuing]}
+    households:
+      first: {members: [new]}
+      second: {members: [continuing]}
+  output:
+    # August through December, 5 x $994 = $4,970, and 12 x $994 = $11,928.
+    ssi: [4_970, 11_928]
+
+- name: SSI reported for the December before shows a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 1
+    social_security_birth_day: 2
+    receives_ssi: {2025-12: true}
+  output:
+    # Attains 65 on January 1. A claim based on age is first paid in February, so
+    # December's receipt rests on an older claim: 12 x $994 = $11,928.
+    ssi: 11_928
+
+- name: SSI reported for the December before counts ahead of a household that reports January.
+  period: 2026
+  input:
+    people:
+      december:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        receives_ssi: {2025-12: true}
+      february:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        receives_ssi: {2026-02: true}
+      no_report:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+      january:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {2026-01: true}
+    marital_units:
+      first: {members: [december]}
+      second: {members: [february]}
+      third: {members: [no_report]}
+      fourth: {members: [january]}
+    households:
+      first: {members: [december]}
+      second: {members: [february]}
+      third: {members: [no_report]}
+      fourth: {members: [january]}
+  output:
+    # Receipt in December or January shows an older claim, 12 x $994 = $11,928. A
+    # claim based on age pays from February for a January 2 birthday, 11 x $994 = $10,934.
+    ssi: [11_928, 10_934, 10_934, 11_928]
+
+- name: SSI reported for the December before counts behind a household that reports January.
+  period: 2026
+  input:
+    people:
+      january:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {2026-01: true}
+      december:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        receives_ssi: {2025-12: true}
+    marital_units:
+      first: {members: [january]}
+      second: {members: [december]}
+    households:
+      first: {members: [january]}
+      second: {members: [december]}
+  output:
+    # Both receipts show an older claim, 12 x $994 = $11,928 each.
+    ssi: [11_928, 11_928]
+
+- name: An SSI payment entered for the December before shows a claim older than age 65.
+  period: 2026
+  input:
+    people:
+      paid:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        ssi: {2025-12: 967}
+      not_paid:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        ssi: {2025-12: 0}
+    marital_units:
+      first: {members: [paid]}
+      second: {members: [not_paid]}
+    households:
+      first: {members: [paid]}
+      second: {members: [not_paid]}
+  output:
+    # 12 x $994 = $11,928, and a claim based on age from February, 11 x $994 = $10,934.
+    ssi: [11_928, 10_934]
+
+- name: Reporting no SSI for the year gives the same as leaving it blank.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    receives_ssi: false
+  output:
+    # August through December, 5 x $994 = $4,970.
+    ssi: 4_970
+
+- name: The month test reads the December before the first year of the age limit.
+  period: 1975
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    is_blind: false
+    is_ssi_disabled: false
+    ssi_claim_is_joint: false
+    meets_ssi_resource_test: true
+    is_ssi_qualified_noncitizen: false
+    immigration_status: CITIZEN
+    ssi_in_public_institution_full_month: false
+  output:
+    # Attains 65 on July 14, 1975. Nobody entered SSI for December 1974.
+    is_ssi_eligible:
+      1975-06: false
+      1975-07: true
+
+- name: Texas senior with Schedule C profit receives no SSI or MSP premium coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    state_code: TX
+    self_employment_income: 60_000
+  output:
+    # $60,000 × 0.9235 = $55,410; ($55,410 − 12 × $85)/2 = $27,195.
+    ssi_earned_income: 55_410
+    ssi_countable_income: 27_195
+    ssi: 0
+    msp_eligible: false
+    msp_part_b_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: Texas senior with farm profit receives no SSI or MSP premium coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    state_code: TX
+    farm_operations_income: 60_000
+  output:
+    # $60,000 × 0.9235 = $55,410; ($55,410 − 12 × $85)/2 = $27,195.
+    ssi_earned_income: 55_410
+    ssi_countable_income: 27_195
+    ssi: 0
+    msp_eligible: false
+    msp_part_b_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: Texas senior with partnership earnings receives no SSI or MSP premium coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    state_code: TX
+    partnership_self_employment_net_earnings: 60_000
+  output:
+    # $60,000 × 0.9235 = $55,410; ($55,410 − 12 × $85)/2 = $27,195.
+    ssi_earned_income: 55_410
+    ssi_countable_income: 27_195
+    ssi: 0
+    msp_eligible: false
+    msp_part_b_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: Farm income of an ineligible spouse is deemed to a Texas senior.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 67
+      spouse:
+        age: 60
+        farm_operations_income: 60_000
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: TX
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+    spm_units:
+      spm_unit:
+        members: [applicant, spouse]
+  output:
+    # The spouse has $60,000 × 0.9235 = $55,410 to deem before exclusions.
+    # ($55,410 − 12 × $85)/2 = $27,195 after exclusions.
+    ssi_earned_income: [0, 55_410]
+    ssi_earned_income_deemed_from_ineligible_spouse: [55_410, 0]
+    ssi_income_deemed_from_ineligible_spouse: [27_195, 0]
+    ssi: [0, 0]
+
+- name: Farm earnings that lift a spouse's wages over the SGA amount end the couple computation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        is_tax_unit_head: true
+      spouse:
+        age: 50
+        meets_ssi_disability_criteria: true
+        employment_income: 18_000
+        farm_operations_income: 6_000
+        is_tax_unit_spouse: true
+    tax_units:
+      couple:
+        members: [head, spouse]
+        tax_unit_is_joint: true
+    marital_units:
+      couple:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    # Wages alone are $1,500 a month, under $1,690; with farm earnings the
+    # spouse's work earnings are $2,000, so the spouse is engaged in SGA and is
+    # an ineligible spouse. The SSI budget counts
+    # ($18,000 + $6,000 × 0.9235)/12 = $1,961.75 of monthly earnings.
+    # The head receives $1,491 − ($1,961.75 − $85)/2 = $552.625 monthly.
+    # Counting wages only, the spouses were an eligible couple with
+    # ($1,500 - $85) / 2 = $707.50 of combined countable income, each
+    # receiving ($1,491 - $707.50) / 2 = $391.75 a month, or $4,701 a year.
+    # The individual payment cap of $994 exceeds $552.625.
+    is_ssi_disabled: [false, false]
+    is_ssi_ineligible_spouse: [false, true]
+    ssi: [6_631.50, 0]

@@ -40,12 +40,19 @@ class nv_ccdp_activity_eligible(Variable):
 
 def nv_ccdp_child_activity(spm_unit, period, parameters):
     person = spm_unit.members
-    group = person("nv_ccdp_protective_care_group", period)
-    placed = group > 0
+    year = period.this_year
+    placed = person("nv_ccdp_protective_care_group", period) > 0
     child = nv_ccdp_child_in_month(person, period, parameters)
-    ordinary = _ordinary_activity(spm_unit, period, child & ~placed)
+    foster = person("is_in_foster_care", period)
+    protected = foster | person("receives_or_needs_protective_services", year)
+    # State Plan 2.2.2(h) waives the activity case by case for a child who
+    # receives protective services, wherever the child lives.
+    waiver = (placed | protected) & person(
+        "nv_ccdp_protective_care_activity_waiver", period
+    )
+    ordinary = spm_unit.project(_ordinary_activity(spm_unit, period, child & ~placed))
     if not np.any(placed):
-        return spm_unit.project(ordinary)
+        return ordinary | waiver
 
     # MS 216.4: verify the foster or CPS caretakers' purpose of care.
     # The group is a child placed with a licensed family (MS 216.4.3), so the
@@ -55,16 +62,15 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     licensed = person("is_licensed_foster_parent", period) & ~placed
     claimant = (
         person.tax_unit.any(placed)
-        & person("is_tax_unit_head_or_spouse", period.this_year)
+        & person("is_tax_unit_head_or_spouse", year)
         & ~placed
     )
     caretaker = where(spm_unit.project(spm_unit.any(licensed)), licensed, claimant)
     verified = spm_unit.any(caretaker & active) & ~spm_unit.any(caretaker & ~covered)
-    verified |= spm_unit("meets_ccdf_activity_test", period.this_year)
-    waiver = person("nv_ccdp_protective_care_activity_waiver", period)
-    return where(
-        placed, spm_unit.project(verified) | waiver, spm_unit.project(ordinary)
-    )
+    verified |= spm_unit("meets_ccdf_activity_test", year)
+    # MS 440: a homeless household makes its own self-sufficiency plan.
+    verified |= spm_unit.household("is_homeless", year)
+    return where(placed, spm_unit.project(verified), ordinary) | waiver
 
 
 def _ordinary_activity(spm_unit, period, child):
@@ -109,14 +115,20 @@ def _ordinary_activity(spm_unit, period, child):
     # student/job-search funding-availability limits. Annual earnings mark
     # a caretaker as working in every month of the year.
     person = spm_unit.members
-    minor_parent = _minor_parents(person, period) & (
-        person("nv_ccdp_protective_care_group", period) == 0
-    )
-    needs_parent = child | minor_parent
+    parents = medicaid_parent_indices(person, period.this_year)
     unit = spm_unit.members_entity_id
+    # MS 216.4.3.1: a foster teenager's own child is served with them, so a
+    # placed minor parent counts here only if one of these children names them.
+    named = np.zeros(person.count, dtype=bool)
+    for parent in parents:
+        linked = child & (parent >= 0) & (unit[parent] == unit)
+        named[parent[linked]] = True
+    placed = person("nv_ccdp_protective_care_group", period) > 0
+    minor_parent = _minor_parents(person, period) & (~placed | named)
+    needs_parent = child | minor_parent
     is_linked_parent = np.zeros(person.count, dtype=bool)
     has_linked_parent = np.zeros(person.count, dtype=bool)
-    for parent in medicaid_parent_indices(person, period.this_year):
+    for parent in parents:
         linked = needs_parent & (parent >= 0) & (unit[parent] == unit)
         is_linked_parent[parent[linked]] = True
         has_linked_parent[linked] = True
