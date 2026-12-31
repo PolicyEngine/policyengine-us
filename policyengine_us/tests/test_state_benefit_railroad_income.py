@@ -906,6 +906,7 @@ FEDERAL_GAPS = {
     # 42 CFR 457.315(a) gives CHIP the same household income, over the poverty
     # guideline for CHIP's household size.
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
+    "is_chip_eligible_child": "CHIP test for a child: premiums in 11 states",
     "aca_magi": "ACA MAGI: CA, CO, CT, MA, MD, NM, RI, VT and WA premium help",
     "aca_magi_fraction": "ACA MAGI ratio: CA, CT, MD, NJ and NM premium help",
     # aca_magi reads the federal gross income sources itself for a tax family
