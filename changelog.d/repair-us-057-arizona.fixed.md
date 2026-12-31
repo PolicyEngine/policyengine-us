@@ -1,1 +1,1 @@
-Arizona now subtracts qualifying dependent care expenses less excluded benefits and the federal credit from 2026 onward, without applying federal credit expense limits.
+From 2026, Arizona’s dependent care subtraction counts the full amount working parents paid for care less untaxed employer benefits and the federal credit, without capping expenses at $3,000, $6,000 or the lower earner’s pay, so a single parent with $64,000 in wages and $8,400 in care expenses subtracts $7,350 instead of $1,950.

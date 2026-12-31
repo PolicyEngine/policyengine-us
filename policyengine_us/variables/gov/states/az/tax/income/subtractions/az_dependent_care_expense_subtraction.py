@@ -23,9 +23,14 @@ class az_dependent_care_expense_subtraction(Variable):
         return max_(expenses - federal_credit, 0)
 
     def formula_2026(tax_unit, period, parameters):
-        # A.R.S. 43-1022(34) uses expenses paid or incurred for a qualifying
-        # individual. IRC 21(c) and (d) limit only the federal credit base.
-        expenses = tax_unit("cdcc_qualified_care_expenses", period)
+        # A.R.S. 43-1022(34) removes benefits already excluded from income.
+        # IRC 21(c) and (d) cap only the federal credit base.
+        federal = tax_unit("cdcc_relevant_expenses", period)
         excluded = credit_exclusion(tax_unit, period, parameters)
+        paid = tax_unit("cdcc_qualified_care_expenses", period) - excluded
+        # IRC 21 covers care "necessary for gainful employment". Keep the
+        # federal base when actual or deemed earnings give a zero limit.
+        working = tax_unit("cdcc_credit_earned_income_limit", period) > 0
+        expenses = where(working, max_(paid, federal), federal)
         federal_credit = tax_unit("cdcc", period)
-        return max_(expenses - excluded - federal_credit, 0)
+        return max_(expenses - federal_credit, 0)

@@ -1,14 +1,13 @@
-# HB 4168 (2026): A.R.S. 43-1022(34) subtracts IRC 21 child and dependent
-# care expenses for a qualifying individual that exceed the federal IRC 21
-# credit (CDCC). Remove excluded benefits but do not apply the federal
-# dollar or earned-income limits to Arizona's expense base.
+# From 2026, A.R.S. 43-1022(34) subtracts care paid less excluded benefits
+# and the federal credit, without the federal dollar or earnings limits.
+# A return without actual or deemed earnings keeps the federal expense base.
 
 - name: Case 1, childcare expenses exceed the federal credit.
   absolute_error_margin: 0.01
   period: 2026
   input:
     state_code: AZ
-    cdcc_qualified_care_expenses: 5_000
+    cdcc_relevant_expenses: 5_000
     cdcc: 1_200
   output:
     # max($5,000 - $1,200, 0) = $3,800
@@ -19,7 +18,7 @@
   period: 2026
   input:
     state_code: AZ
-    cdcc_qualified_care_expenses: 1_000
+    cdcc_relevant_expenses: 1_000
     cdcc: 1_500
   output:
     # max($1,000 - $1,500, 0) = $0
@@ -30,7 +29,7 @@
   period: 2026
   input:
     state_code: AZ
-    cdcc_qualified_care_expenses: 0
+    cdcc_relevant_expenses: 0
     cdcc: 0
   output:
     az_dependent_care_expense_subtraction: 0
