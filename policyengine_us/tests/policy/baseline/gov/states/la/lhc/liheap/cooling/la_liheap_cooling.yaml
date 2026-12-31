@@ -533,3 +533,48 @@
     # G has 1,200 - 1,800 = -600. A pays 350 + 100 at 10%.
     la_liheap: [0.0000, 450.0000]
     la_liheap_cooling: [0.0000, 450.0000]
+
+- name: The current cost decides about cooling when only the electric bill speaks for it.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b1: {age: 60}
+      a2: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b2: {age: 60}
+      a3: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b3: {age: 60}
+      a4: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b4: {age: 60}
+      a5: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b5: {age: 60}
+      a6: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b6: {age: 60}
+    marital_units:
+      cent: {members: [a1, b1]}
+      fifty: {members: [a2, b2]}
+      high: {members: [a3, b3]}
+      zero: {members: [a4, b4]}
+      blank: {members: [a5, b5]}
+      gas: {members: [a6, b6]}
+    spm_units:
+      cent: {members: [a1, b1], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY, la_liheap_current_monthly_energy_cost: 0.01}
+      fifty: {members: [a2, b2], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY, la_liheap_current_monthly_energy_cost: 50}
+      high: {members: [a3, b3], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_200, heating_type: ELECTRICITY, la_liheap_current_monthly_energy_cost: 150}
+      zero: {members: [a4, b4], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY, la_liheap_current_monthly_energy_cost: 0}
+      blank: {members: [a5, b5], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY}
+      gas: {members: [a6, b6], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_200, gas_expense: 600, heating_type: NATURAL_GAS, la_liheap_current_monthly_energy_cost: 50}
+    households:
+      cent: {members: [a1, b1], state_code: LA, hud_utility_allowance: 1_800}
+      fifty: {members: [a2, b2], state_code: LA, hud_utility_allowance: 1_800}
+      high: {members: [a3, b3], state_code: LA, hud_utility_allowance: 1_800}
+      zero: {members: [a4, b4], state_code: LA, hud_utility_allowance: 1_800}
+      blank: {members: [a5, b5], state_code: LA, hud_utility_allowance: 1_800}
+      gas: {members: [a6, b6], state_code: LA, hud_utility_allowance: 1_800}
+  output:
+    # Guide 4.1 C: the bill must exceed the allowance. $0.01 and $50 of $1,500 a month are
+    # under 10%, paying 200 + 100 each. 150 / 1,500 = 10% pays 350 + 100. Zero and
+    # 1,800 - 1,800 = 0 pay nothing. Beside a gas bill the $50 can be gas, so cooling
+    # keeps comparing 1,200 with 1,800 of allowance.
+    la_liheap: [300, 300, 450, 0, 0, 300]
+    la_liheap_cooling: [300, 300, 450, 0, 0, 0]

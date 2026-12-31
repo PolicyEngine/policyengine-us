@@ -29,12 +29,17 @@ class medicaid_cost(Variable):
                 # Other routes can cover the months before expansion. Reported
                 # family months have no dates, so retain their existing treatment
                 # when the overlap with expansion cannot be determined.
+                # medicaid_category names ADULT only after every mandatory group,
+                # so just these optional groups are left.
                 alternative = (
-                    person("medicaid_transitional_coverage_fraction", period) > 0
+                    (person("medicaid_transitional_coverage_fraction", period) > 0)
+                    | person("is_transitional_for_medicaid", period)
+                    | person("is_young_adult_for_medicaid", period)
+                    | person("is_optional_senior_or_disabled_for_medicaid", period)
+                    | person("is_medically_needy_for_medicaid", period)
+                    | person("is_working_disabled_buy_in_for_medicaid", period)
+                    | person("is_medicaid_1115_mec_adult", period)
                 )
-                for name in categories.covered:
-                    if name != "is_adult_for_medicaid":
-                        alternative = alternative | person(name, period)
                 months = 0
                 for month in period.get_subperiods(MONTH):
                     p = parameters(month).gov.hhs.medicaid.eligibility.categories

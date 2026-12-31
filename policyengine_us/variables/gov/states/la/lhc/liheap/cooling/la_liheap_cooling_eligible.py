@@ -55,17 +55,22 @@ class la_liheap_cooling_eligible(Variable):
             spm_unit.any(applicant & older) | (allowance < bill),
             where(spm_unit.any(older), ~younger_adult, allowance < bill),
         )
-        pays_electric_bill = (bill > 0) & (
-            ~subsidized | ((allowance > 0) & passes_allowance_test)
+        # A reported current cost, already net of the allowance, goes before the
+        # yearly figures. It speaks for the electric bill if no other fuel is billed.
+        current = spm_unit("la_liheap_current_monthly_energy_cost", period)
+        only_electric = add(spm_unit, period, p.payment.energy_cost_sources) <= bill
+        exceeds_allowance = where(
+            (current >= 0) & only_electric,
+            current > 0,
+            (allowance > 0) & passes_allowance_test,
         )
+        pays_electric_bill = (bill > 0) & (~subsidized | exceeds_allowance)
         responsible = (
             spm_unit("has_cooling_expense", period)
             | pays_electric_bill
             | utilities_in_rent
         )
-        # A reported current cost, already net of the allowance, goes before the
-        # yearly estimate, as in la_liheap_matrix_amount.
-        current = spm_unit("la_liheap_current_monthly_energy_cost", period)
+        # The current cost also replaces the yearly estimate in la_liheap_matrix_amount.
         energy_cost = where(
             current >= 0, current, spm_unit("la_liheap_energy_cost", period)
         )
