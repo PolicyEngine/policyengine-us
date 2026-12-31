@@ -92,13 +92,13 @@ class dc_ui(Variable):
     - Example: a claim filed Monday, February 3, 2025 has a year that began
       February 2 and a base period that ended September 30, 2024. Take out pay
       received from October 1, 2024 to February 1, 2025.
-    - Single precision does not hold every cent above $131,072. The limits that
-      D.C. compares wages with are all far lower, so if every figure is entered,
-      this does not move a claimant across one. But a total left that is a few
-      cents short can count as the full total, and a figure left blank then
-      comes from the full record. So enter every figure, above all the number of
-      quarters. dc_ui_monetarily_eligible allows for the missing cents when it
-      checks the wages left against the full record.
+    - Above $131,072, a total left that is a few cents short can count as the full
+      total, and a figure left blank then comes from the full record. The limits
+      that D.C. compares wages with are all far lower, so this does not move a
+      claimant across one. If the cents may have been the only other quarter and
+      the number of quarters is blank, dc_ui_monetarily_eligible refuses the claim.
+      It also allows for a few cents when it checks the wages left against the full
+      record. Still, enter every figure if wages were lost.
     - If the new year begins six or more calendar quarters after the quarter in
       which the earlier year began, the new base period holds no such pay. In
       the example, that is a new year from July 2026 on.

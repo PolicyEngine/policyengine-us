@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     whole_cents,
 )
 from policyengine_us.variables.gov.states._ui_wages_left import (
+    one_quarter_may_be_left,
     read_wages_left,
     ui_wages_left_fit,
 )
@@ -43,6 +44,8 @@ class dc_ui_monetarily_eligible(Variable):
     pass once the full total is about $16,000 or more, or a little less after
     growth. After growth, they can also pass from about $7,000 if one quarter
     disappears, and at any size if two do. Larger amounts can be further off.
+    If the number of quarters left is blank, the total left must also be larger than
+    the highest quarter, to the cent. Otherwise only one quarter may be left.
     The checks compare the wages left with the full record. They do not check
     whether the full record itself is possible.
     These checks catch entry errors. They are not in the law, and they do not
@@ -72,6 +75,7 @@ class dc_ui_monetarily_eligible(Variable):
             "dc_ui_base_period_wages",
             "dc_ui_high_quarter_wages",
             "dc_ui_quarters_with_wages",
+            in_single_precision=True,
         )
         # The wages that the claim rests on.
         high_used = where(meets_test, high, high_left)
@@ -90,6 +94,11 @@ class dc_ui_monetarily_eligible(Variable):
         ) & ui_wages_left_fit(
             total, total_left, (high,), (high_left,), quarters, quarters_left
         )
+        count_may_be_one = one_quarter_may_be_left(
+            total_left,
+            high_left,
+            person("dc_ui_quarters_with_wages_after_removal", period),
+        )
         # A claimant paid in the earlier year needs covered pay for work since.
         was_paid = person(
             "unemployment_insurance_received_in_prior_benefit_year", period
@@ -103,6 +112,6 @@ class dc_ui_monetarily_eligible(Variable):
             & (total_used >= p.eligibility.min_base_period_wages)
             & (quarters_used >= p.eligibility.min_quarters_with_wages)
             & meets_multiplier_with_tolerance
-            & (meets_test | wages_left_are_possible)
+            & (meets_test | (wages_left_are_possible & ~count_may_be_one))
             & has_worked_since
         )

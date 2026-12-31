@@ -4,7 +4,10 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     reading_error_cents,
     ui_wage_record_fits,
 )
-from policyengine_us.variables.gov.states._ui_wages_left import read_wages_left
+from policyengine_us.variables.gov.states._ui_wages_left import (
+    one_quarter_may_be_left,
+    read_wages_left,
+)
 
 
 class ks_ui_monetarily_eligible(Variable):
@@ -52,6 +55,8 @@ class ks_ui_monetarily_eligible(Variable):
       held only a few cents. For such wages, and for amounts of $131,072 or
       more, it can also let through an entry where a quarter disappears but no
       wages do.
+    - If the number of quarters left is blank, the total left must be larger than
+      the highest quarter, to the cent. Otherwise only one quarter may be left.
     These are input-consistency checks, not statutory tests, and they do not
     catch every record that could not happen.
     """
@@ -80,6 +85,7 @@ class ks_ui_monetarily_eligible(Variable):
             "ks_ui_base_period_wages",
             "ks_ui_high_quarter_wages",
             "ks_ui_quarters_with_wages",
+            in_single_precision=True,
         )
         # The wages that the claim rests on.
         high_used = where(meets_test, high, high_left)
@@ -108,6 +114,11 @@ class ks_ui_monetarily_eligible(Variable):
             & (quarters_lost >= 0)
             & (total_fall - high_fall >= least_other_fall)
         )
+        count_may_be_one = one_quarter_may_be_left(
+            total_left,
+            high_left,
+            person("ks_ui_quarters_with_wages_after_removal", period),
+        )
         # 26 U.S.C. 3304(a)(7): pay for any work since the earlier year began.
         pay_since = max_(
             person(
@@ -122,7 +133,7 @@ class ks_ui_monetarily_eligible(Variable):
         wba = person("ks_ui_weekly_benefit_amount", period)
         return (
             records_fit
-            & (meets_test | left_fits_full)
+            & (meets_test | (left_fits_full & ~count_may_be_one))
             & has_worked_since
             & (total_used >= p.wba_multiplier * wba)
             & (quarters_used >= p.quarters_with_wages)

@@ -30,7 +30,7 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
 )
 
 
-def read_wages_left(person, period, total, *others):
+def read_wages_left(person, period, total, *others, in_single_precision=False):
     """The wages left, in the order of the names: the total, then the others.
 
     The names are the inputs of the full base-period record. The wages left are in
@@ -44,11 +44,19 @@ def read_wages_left(person, period, total, *others):
 
     In single precision, two totals that differ by a cent or more can be stored alike
     if they are above $131,072, as entered or once grown. So can totals above $65,536
-    that carry into a year in which incomes fell.
+    that carry into a year in which incomes fell. In D.C., Delaware and Kansas that is
+    enough: with so much pay a few cents can't move a claimant, unless they were a
+    whole quarter. one_quarter_may_be_left catches that where the number of
+    quarters counts. It needs every cent, so D.C. and Kansas store the wages in double
+    precision and ask for the comparison in_single_precision.
     """
     full_total = person(total, period)
     total_left = person(f"{total}_after_removal", period)
-    nothing_lost = (total_left > 0) & (total_left == full_total)
+    if in_single_precision:
+        same_total = np.float32(total_left) == np.float32(full_total)
+    else:
+        same_total = total_left == full_total
+    nothing_lost = (total_left > 0) & same_total
     others_left = [
         np.where(nothing_lost & (left == 0), person(name, period), left)
         for name, left in (
@@ -56,6 +64,17 @@ def read_wages_left(person, period, total, *others):
         )
     ]
     return [total_left, *others_left]
+
+
+def one_quarter_may_be_left(total_left, high_quarter_left, quarters_left_entered):
+    """Whether the number of quarters left is blank and may be one.
+
+    total_left and high_quarter_left are what read_wages_left gives, in double
+    precision. It doesn't see that a quarter of a few cents was lost from a total above
+    $131,072, so a blank number of quarters still counts that quarter. But if the total
+    left is no more than the highest quarter, that quarter may hold all of it.
+    """
+    return (quarters_left_entered == 0) & (total_left <= high_quarter_left)
 
 
 def ui_wages_left_fit(

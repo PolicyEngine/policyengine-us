@@ -33,7 +33,11 @@ class ks_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         _, high_quarter_left = read_wages_left(
-            person, period, "ks_ui_base_period_wages", "ks_ui_high_quarter_wages"
+            person,
+            period,
+            "ks_ui_base_period_wages",
+            "ks_ui_high_quarter_wages",
+            in_single_precision=True,
         )
         high_quarter_wages = where(
             person("ks_ui_meets_requalifying_test", period),

@@ -10011,3 +10011,87 @@
     # No earlier weekly amount is entered. The model's schedule starts at 425, which it
     # also uses for the years before: 10 x 425 = 4,250 is enough.
     dc_ui_meets_requalifying_test: [false, true, false, true]
+
+- name: Case 68, a quarter of one cent lost from wages above $131,072.
+  period: 2026
+  input:
+    people:
+      quarter_lost_count_blank:
+        dc_ui_high_quarter_wages: 300_000
+        dc_ui_base_period_wages: 300_000.01
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 300_000
+        dc_ui_base_period_wages_after_removal: 300_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      quarter_lost_both_blank:
+        dc_ui_high_quarter_wages: 300_000
+        dc_ui_base_period_wages: 300_000.01
+        dc_ui_quarters_with_wages: 2
+        dc_ui_base_period_wages_after_removal: 300_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      quarter_lost_all_entered:
+        dc_ui_high_quarter_wages: 300_000
+        dc_ui_base_period_wages: 300_000.01
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 300_000
+        dc_ui_base_period_wages_after_removal: 300_000
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      high_quarter_lost_a_cent:
+        dc_ui_high_quarter_wages: 300_000
+        dc_ui_base_period_wages: 300_000.01
+        dc_ui_quarters_with_wages: 2
+        dc_ui_base_period_wages_after_removal: 300_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      four_quarters_a_cent_lost:
+        dc_ui_high_quarter_wages: 700_000.01
+        dc_ui_base_period_wages: 2_000_000.10
+        dc_ui_quarters_with_wages: 4
+        dc_ui_base_period_wages_after_removal: 2_000_000.09
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      nothing_lost_both_blank:
+        dc_ui_high_quarter_wages: 300_000
+        dc_ui_base_period_wages: 300_000.01
+        dc_ui_quarters_with_wages: 2
+        dc_ui_base_period_wages_after_removal: 300_000.01
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - quarter_lost_count_blank
+          - quarter_lost_both_blank
+          - quarter_lost_all_entered
+          - high_quarter_lost_a_cent
+          - four_quarters_a_cent_lost
+          - nothing_lost_both_blank
+        state_code: DC
+  output:
+    # All six fall short of the requalifying test, so the claim rests on the wages left,
+    # and D.C. Code § 51-107(c) asks for wages in at least two quarters.
+    # The first three lost a whole quarter of one cent: one quarter is left, and nothing
+    # is payable, whether or not its number is entered. The next two lost a cent of other
+    # wages and left the highest quarter blank. Two or more quarters are left, by the
+    # number entered or because the total left is more than the highest quarter was. The
+    # last lost nothing. These three get ten weeks at the 444 maximum: 4_440.
+    dc_ui_meets_requalifying_test: [false, false, false, false, false, false]
+    dc_ui_monetarily_eligible: [false, false, false, true, true, true]
+    dc_ui: [0, 0, 0, 4_440, 4_440, 4_440]

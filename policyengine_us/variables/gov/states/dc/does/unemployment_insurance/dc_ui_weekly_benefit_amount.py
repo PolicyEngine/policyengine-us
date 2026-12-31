@@ -31,7 +31,11 @@ class dc_ui_weekly_benefit_amount(Variable):
         # A claimant who falls short of the requalifying test keeps only some wages.
         meets_test = person("dc_ui_meets_requalifying_test", period)
         total_left, high_left = read_wages_left(
-            person, period, "dc_ui_base_period_wages", "dc_ui_high_quarter_wages"
+            person,
+            period,
+            "dc_ui_base_period_wages",
+            "dc_ui_high_quarter_wages",
+            in_single_precision=True,
         )
         high_quarter_wages = where(
             meets_test,

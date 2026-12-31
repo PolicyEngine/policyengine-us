@@ -6933,3 +6933,87 @@
     ks_ui_meets_requalifying_test: [false, false, false, false, false, false, false, false, false]
     ks_ui_monetarily_eligible: [true, true, true, true, true, false, false, false, false]
     ks_ui: [3_825, 3_825, 3_825, 3_825, 3_825, 0, 0, 0, 0]
+
+- name: Case 60, a quarter of one cent lost from wages above $131,072.
+  period: 2026
+  input:
+    people:
+      quarter_lost_count_blank:
+        ks_ui_high_quarter_wages: 300_000
+        ks_ui_base_period_wages: 300_000.01
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 300_000
+        ks_ui_base_period_wages_after_removal: 300_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      quarter_lost_both_blank:
+        ks_ui_high_quarter_wages: 300_000
+        ks_ui_base_period_wages: 300_000.01
+        ks_ui_quarters_with_wages: 2
+        ks_ui_base_period_wages_after_removal: 300_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      quarter_lost_all_entered:
+        ks_ui_high_quarter_wages: 300_000
+        ks_ui_base_period_wages: 300_000.01
+        ks_ui_quarters_with_wages: 2
+        ks_ui_high_quarter_wages_after_removal: 300_000
+        ks_ui_base_period_wages_after_removal: 300_000
+        ks_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      high_quarter_lost_a_cent:
+        ks_ui_high_quarter_wages: 300_000
+        ks_ui_base_period_wages: 300_000.01
+        ks_ui_quarters_with_wages: 2
+        ks_ui_base_period_wages_after_removal: 300_000
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      four_quarters_a_cent_lost:
+        ks_ui_high_quarter_wages: 700_000.01
+        ks_ui_base_period_wages: 2_000_000.10
+        ks_ui_quarters_with_wages: 4
+        ks_ui_base_period_wages_after_removal: 2_000_000.09
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      nothing_lost_both_blank:
+        ks_ui_high_quarter_wages: 300_000
+        ks_ui_base_period_wages: 300_000.01
+        ks_ui_quarters_with_wages: 2
+        ks_ui_base_period_wages_after_removal: 300_000.01
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - quarter_lost_count_blank
+          - quarter_lost_both_blank
+          - quarter_lost_all_entered
+          - high_quarter_lost_a_cent
+          - four_quarters_a_cent_lost
+          - nothing_lost_both_blank
+        state_code: KS
+  output:
+    # All six fall short of the requalifying test, so the claim rests on the wages left,
+    # and K.S.A. 44-705(e) asks for wages in more than one quarter.
+    # The first three lost a whole quarter of one cent: one quarter is left, and nothing
+    # is payable, whether or not its number is entered. The next two lost a cent of other
+    # wages and left the highest quarter blank. Two or more quarters are left, by the
+    # number entered or because the total left is more than the highest quarter was. The
+    # last lost nothing. These three get ten weeks at the 637 maximum: 6_370.
+    ks_ui_meets_requalifying_test: [false, false, false, false, false, false]
+    ks_ui_monetarily_eligible: [false, false, false, true, true, true]
+    ks_ui: [0, 0, 0, 6_370, 6_370, 6_370]

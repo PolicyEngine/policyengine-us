@@ -1,0 +1,1 @@
+Stop paying District of Columbia and Kansas unemployment insurance claimants who lost a whole quarter of a few cents from more than $131,072 of base-period wages, when the number of quarters left is blank.
