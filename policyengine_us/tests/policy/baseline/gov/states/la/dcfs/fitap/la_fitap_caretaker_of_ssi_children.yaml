@@ -546,3 +546,129 @@
     la_fitap:
       "2026-01": [244.0000, 0.0000, 0.0000]
       "2026": [2928.0000, 0.0000, 0.0000]
+
+- name: C-122 counts a child's Social Security above the limit for three
+  period: 2026
+  input:
+    <<: *married
+    people: {p: *parent, h: *spouse, c: {<<: *linked, social_security: 6_000}}
+  # Without SSI three people have $500 against a limit of $484, giving $0.
+  output: *zero
+
+- name: C-122 allows a child's Social Security at the limit for three
+  period: 2026
+  input:
+    <<: *married
+    people: {p: *parent, h: *spouse, c: {<<: *linked, social_security: 5_808}}
+  # $5,808 / 12 = $484 meets the limit. Two caretakers get 12 x $376 = $4,512.
+  output:
+    la_fitap: {"2026-01": 376.0000, "2026": 4512.0000}
+
+- name: C-122 rejects a child's Social Security one cent above the limit for three
+  period: 2026
+  input:
+    <<: *married
+    people: {p: *parent, h: *spouse, c: {<<: *linked, social_security: 5_808.12}}
+  # $5,808.12 / 12 = $484.01 exceeds $484, giving $0.
+  output: *zero
+
+- name: C-122 allows child support at the limit for two
+  period: 2026
+  input:
+    <<: *single
+    people: {p: *parent, c: {<<: *child, child_support_received: 4_512}}
+  # $4,512 / 12 = $376 meets the limit. One caretaker gets 12 x $244 = $2,928.
+  output: *single_grant
+
+- name: C-122 rejects child support one cent above the limit for two
+  period: 2026
+  input:
+    <<: *single
+    people: {p: *parent, c: {<<: *child, child_support_received: 4_512.12}}
+  # $4,512.12 / 12 = $376.01 exceeds $376, giving $0.
+  output: *zero
+
+- name: C-122 adds a parent's countable wages to the child's support
+  period: 2026
+  input:
+    <<: *single
+    people:
+      p: {<<: *parent, employment_income_before_lsr: 14_400}
+      c: {<<: *child, child_support_received: 2_400}
+  # ($1,200 - $1,020) + $200 = $380 exceeds $376, giving $0.
+  output: *zero
+
+- name: C-122 counts the support that a mother on SSI reports for the child
+  period: 2026
+  input:
+    <<: *married
+    people: {p: {<<: *mother, child_support_received: 4_512.12}, h: *spouse, c: *linked}
+  # The husband and the child have $376.01 against a limit of $376, giving $0.
+  output: *zero
+
+- name: C-122 uses the 2017 limit for two
+  period: 2017
+  input:
+    <<: *single
+    people: {p: *parent, c: {<<: *child, child_support_received: 2_256}}
+  # $2,256 / 12 = $188 meets the 2017 limit. The one-person grant is $122.
+  output:
+    la_fitap: {"2017-09": 0.0000, "2017-10": 122.0000}
+
+- name: C-122 rejects support above the 2017 limit for two
+  period: 2017
+  input:
+    <<: *single
+    people: {p: *parent, c: {<<: *child, child_support_received: 2_256.12}}
+  # $2,256.12 / 12 = $188.01 exceeds $188, giving $0.
+  output:
+    la_fitap: {"2017-09": 0.0000, "2017-10": 0.0000}
+
+- name: C-122 keeps each child's foster care when the entries start in different months
+  period: 2026
+  input:
+    people:
+      p: *parent
+      c: &from_january {<<: *child, is_in_foster_care: {2026-01: true}}
+      m: {<<: *parent, person_id: 3}
+      k: &from_july {<<: *child, person_id: 4, is_in_foster_care: {2026-07: true}}
+      a: {<<: *parent, person_id: 5}
+      b: &until_june {<<: *child, person_id: 6, is_in_foster_care: {2026-01: true, 2026-07: false}}
+    marital_units: &six
+      p: {members: [p]}
+      c: {members: [c]}
+      m: {members: [m]}
+      k: {members: [k]}
+      a: {members: [a]}
+      b: {members: [b]}
+    tax_units: {january: *one, july: *named, june: &pair {members: [a, b]}}
+    spm_units: {january: *u1, july: *unit, june: &pair_unit {<<: *pair, is_tanf_enrolled: true}}
+    households: {january: *h1, july: *home, june: &pair_home {<<: *pair, state_code: LA}}
+  # In care all year gives $0. In care from July or until June leaves
+  # 6 x $244 = $1,464.
+  output:
+    la_fitap:
+      "2026-01": [0.0000, 244.0000, 0.0000]
+      "2026-07": [0.0000, 0.0000, 244.0000]
+      "2026": [0.0000, 1464.0000, 1464.0000]
+
+- name: C-122 keeps each child's foster care in reverse order
+  period: 2026
+  input:
+    people:
+      a: {<<: *parent, person_id: 5}
+      b: *until_june
+      m: {<<: *parent, person_id: 3}
+      k: *from_july
+      p: *parent
+      c: *from_january
+    marital_units: *six
+    tax_units: {june: *pair, july: *named, january: *one}
+    spm_units: {june: *pair_unit, july: *unit, january: *u1}
+    households: {june: *pair_home, july: *home, january: *h1}
+  # 6 x $244 = $1,464 for care until June or from July, then $0 for all year.
+  output:
+    la_fitap:
+      "2026-01": [0.0000, 244.0000, 0.0000]
+      "2026-07": [244.0000, 0.0000, 0.0000]
+      "2026": [1464.0000, 1464.0000, 0.0000]

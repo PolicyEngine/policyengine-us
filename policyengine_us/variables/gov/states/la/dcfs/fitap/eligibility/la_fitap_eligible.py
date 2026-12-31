@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._newest_entry import newest_entry
+from policyengine_us.variables.gov.states.la.dcfs.fitap.la_fitap_flat_grant import (
+    _flat_grant_for_size,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     linked_child_count,
 )
@@ -54,12 +58,14 @@ class la_fitap_eligible(Variable):
         if (period.start.year, period.start.month) >= (2017, 10):
             demographic_eligible = (
                 demographic_eligible
-                | _has_caretaker_of_ssi_children(spm_unit, period, child, on_ssi)
+                | _has_caretaker_of_ssi_children(
+                    spm_unit, period, parameters, child, on_ssi
+                )
             )
         return _is_fitap_eligible(spm_unit, period, demographic_eligible)
 
 
-def _has_caretaker_of_ssi_children(spm_unit, period, child, on_ssi):
+def _has_caretaker_of_ssi_children(spm_unit, period, parameters, child, on_ssi):
     """Every child gets SSI and would be eligible without it, so a caretaker
     relative can be certified alone.
 
@@ -70,7 +76,9 @@ def _has_caretaker_of_ssi_children(spm_unit, period, child, on_ssi):
     year = period.this_year
     lawful = person("is_citizen_or_legal_immigrant", year)
     # The child would have to be eligible without SSI (sections 1203, 1223).
-    ssi_child = child & on_ssi & lawful & ~person("is_in_foster_care", period)
+    # Another child's later entry must not end this child's foster care.
+    in_foster_care = newest_entry(person, "is_in_foster_care", period)
+    ssi_child = child & on_ssi & lawful & ~in_foster_care
     named = linked_child_count(person, year, ssi_child) > 0
     has_named = person.spm_unit.any(named)
     # Without ids the filers have to be related to a child whom they claim.
@@ -81,12 +89,26 @@ def _has_caretaker_of_ssi_children(spm_unit, period, child, on_ssi):
     # be a caretaker. Without ids an adult on SSI may be the child's parent.
     # Then no other relative can be certified.
     in_doubt = ~child & ~caretaker & (~on_ssi | ~has_named)
+    # Without SSI the children and their income would count in the income test
+    # (section 1229(E)), and so would support that an adult on SSI reports for
+    # them (B-620-8).
+    counted = child | ~on_ssi
+    income = add(
+        person,
+        period,
+        ["la_fitap_earned_income_after_disregard", "tanf_gross_unearned_income"],
+    )
+    support = add(person, period, ["child_support_received"])
+    size = max_(spm_unit.sum(counted), 1).astype(int)
+    limit = _flat_grant_for_size(size, period, parameters)
+    meets_income_limit = spm_unit.sum(where(counted, income, support)) <= limit
     return (
         spm_unit.any(ssi_child)
         & spm_unit.any(caretaker)
         # C-122: each of them would be eligible without SSI.
         & ~spm_unit.any(child & ~ssi_child)
         & ~spm_unit.any(in_doubt)
+        & meets_income_limit
     )
 
 
