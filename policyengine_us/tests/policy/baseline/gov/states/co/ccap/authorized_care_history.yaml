@@ -318,3 +318,128 @@
     co_ccap_eligible:
       2026-02: [true, true, false]
       2026-10: [true, true, false]
+
+# Income above $6,683.61 in November closes the October approval. December
+# passes without authorized care, so January's care is a new authorization.
+# At $1,200 a month, 12 x ($1,000 - 1% x $1,200) = $11,856.
+- name: Care first reported after a closed month counts as a new authorization
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      closed: &low {<<: *worker, employment_income: {2025: 14_400, 2026: 14_400}}
+      closed_child: &new_care
+        <<: *care
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: *year
+      at: *low
+      at_child: *new_care
+      above: *low
+      above_child: *new_care
+      silent: *low
+      silent_child: *new_care
+      continuous: *low
+      continuous_child:
+        <<: *new_care
+        co_ccap_child_has_authorized_care: {<<: *year, 2025-11: true, 2025-12: true}
+    spm_units:
+      closed:
+        members: &closed_members [closed, closed_child]
+        co_ccap_eligible: &october {2025-10: true, 2025-12: false}
+        co_ccap_countable_income: {2025-11: 7_400}
+      at:
+        members: &at_members [at, at_child]
+        co_ccap_eligible: *october
+        co_ccap_countable_income: {2025-11: 6_683.61}
+      above:
+        members: &above_members [above, above_child]
+        co_ccap_eligible: *october
+        co_ccap_countable_income: {2025-11: 6_683.62}
+      silent:
+        members: &silent_members [silent, silent_child]
+        co_ccap_eligible: {2025-10: true}
+        co_ccap_countable_income: {2025-11: 7_400}
+      continuous:
+        members: &continuous_members [continuous, continuous_child]
+        co_ccap_eligible: {2025-10: true}
+        co_ccap_countable_income: {2025-11: 7_400}
+    households:
+      closed: {<<: *history, members: *closed_members}
+      at: {<<: *history, members: *at_members}
+      above: {<<: *history, members: *above_members}
+      silent: {<<: *history, members: *silent_members}
+      continuous: {<<: *history, members: *continuous_members}
+  output:
+    # Care that goes on through November and December stays closed.
+    co_child_care_subsidies: [11_856, 11_856, 11_856, 11_856, 0]
+
+# Three people at $6,000 a month, two bills of $1,000, one child authorized.
+# The fee is $60 + 14% x ($6,000 - $2,220.83) = $589.08 through September
+# and $60 + 14% x ($6,000 - $2,276.67) = $581.27 from October, without cents.
+# 9 x ($1,000 - $589) + 3 x ($1,000 - $581) = $4,956.
+- name: Only the authorized sibling counts in a family on its own
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &six_thousand {<<: *worker, employment_income: 72_000}
+      older: &authorized_sibling
+        <<: *care
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: *year
+      younger: &private_sibling {<<: *care, age: 3, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      siblings: &siblings {members: [parent, older, younger]}
+    households:
+      siblings: &siblings_home {<<: *denver, members: [parent, older, younger]}
+  output:
+    co_ccap_subsidy: {2026-01: 411, 2026-10: 419}
+    co_child_care_subsidies: 4_956
+
+- name: A neighbor's January application doesn't add the unauthorized sibling
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *six_thousand
+      older: *authorized_sibling
+      younger: *private_sibling
+      applicant: *worker
+      pupil: *care
+    spm_units: {siblings: *siblings, january: *january}
+    households: {siblings: *siblings_home, second: *second}
+  output:
+    co_ccap_subsidy: {2026-01: [411, 1_005], 2026-02: [411, 1_005]}
+    co_child_care_subsidies: [4_956, 12_060]
+
+- name: The applicant comes first and the siblings enter that they don't apply
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: *worker
+      pupil: *care
+      parent: *six_thousand
+      older: *authorized_sibling
+      younger: *private_sibling
+    spm_units:
+      january: *january
+      siblings: {<<: *siblings, co_ccap_is_in_entry_process: {2026-01: false}}
+    households: {second: *second, siblings: *siblings_home}
+  output:
+    co_child_care_subsidies: [12_060, 4_956]
+
+- name: The applicant comes first and the siblings enter nothing
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: *worker
+      pupil: *care
+      parent: *six_thousand
+      older: *authorized_sibling
+      younger: *private_sibling
+    spm_units: {january: *january, siblings: *siblings}
+    households: {second: *second, siblings: *siblings_home}
+  output:
+    co_child_care_subsidies: [12_060, 4_956]

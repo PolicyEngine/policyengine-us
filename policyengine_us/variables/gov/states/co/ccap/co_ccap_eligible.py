@@ -34,6 +34,17 @@ def decision_reported(spm_unit, name, month, period):
     return np.tile(supplied, spm_unit.count // len(units))
 
 
+def application_open(spm_unit, period, authorized_care):
+    # Core reads another family's application as this family's, too. Without an
+    # entry of its own, a family with authorized care isn't an applicant.
+    name = "co_ccap_is_in_entry_process"
+    entry = spm_unit(name, period)
+    if not has_input_for_period(spm_unit.simulation, name, period):
+        return entry
+    reported = decision_reported(spm_unit, name, period, period)
+    return where(reported, entry, ~authorized_care)
+
+
 class co_ccap_eligible(Variable):
     value_type = float
     entity = SPMUnit
@@ -49,7 +60,7 @@ class co_ccap_eligible(Variable):
         "input tracks its case subject to the income ceiling from September 2023. "
         "A later month without authorized care is a "
         "new application, or a closed case if both review flags are false. "
-        "Care reported after such a gap counts as a new authorization. "
+        "Care reported after a month without it counts as a new authorization. "
         "An application or redetermination reported for a month before 2015 has no "
         "effect, because the income limits start in January 2015. Report an approval "
         "from before then as an eligibility input."
@@ -81,15 +92,9 @@ class co_ccap_eligible(Variable):
             }
             for name in (entry, redetermination, authorization, care)
         }
-        in_entry_process = spm_unit(entry, period)
         in_re_determination_process = spm_unit(redetermination, period)
         authorized_care = spm_unit.any(spm_unit.members(care, period))
-        if period in reported[entry] and authorized_care.any():
-            in_entry_process = where(
-                decision_reported(spm_unit, entry, period, period),
-                in_entry_process,
-                ~authorized_care,
-            )
+        in_entry_process = application_open(spm_unit, period, authorized_care)
         ongoing = ~(in_entry_process | in_re_determination_process) & authorized_care
         # With no review history, evaluate the household as a current applicant
         # unless a child has authorized care.
@@ -122,8 +127,9 @@ class co_ccap_eligible(Variable):
             if month in reported[care]:
                 month_care = spm_unit.any(spm_unit.members(care, month))
                 reports_care = reports_care | month_care
-            # A gap ends the reported authorization and its income closure.
-            income_closed = income_closed & (~reports_care | month_care)
+            # A month without authorized care ends an income closure. Care
+            # reported after it is a new authorization.
+            income_closed = income_closed & month_care
             # 3.105.4(A)(1) in the August 14, 2023 edition, now 3.114(A)(1).
             # A schedule can be the only evidence of an open authorization.
             ceiling_applies = str(month) >= CARE_CEILING_START
