@@ -551,3 +551,831 @@
     assigned_aca_ptc: 4000
     used_aca_ptc: 4000
     unused_aca_ptc: 0
+
+- name: Monthly cap keeps the unmatched Texas family on annual proration
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      standard_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      standard_younger: {age: 4}
+      standard_older: {age: 10}
+      small_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      small_younger: {age: 4}
+      small_older: {age: 10}
+      third_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      third_younger: {age: 4}
+      third_older: {age: 10}
+    tax_units:
+      standard:
+        members: [standard_parent, standard_younger, standard_older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 900
+          2025-06: 900
+          2025-07: 900
+          2025-08: 900
+          2025-09: 900
+          2025-10: 900
+          2025-11: 900
+          2025-12: 900
+      small:
+        members: [small_parent, small_younger, small_older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 5
+          2025-06: 900
+          2025-07: 900
+          2025-08: 900
+          2025-09: 900
+          2025-10: 900
+          2025-11: 900
+          2025-12: 900
+      third:
+        members: [third_parent, third_younger, third_older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+    households:
+      standard: {members: [standard_parent, standard_younger, standard_older], state_code: TX}
+      small: {members: [small_parent, small_younger, small_older], state_code: TX}
+      third: {members: [third_parent, third_younger, third_older], state_code: TX}
+  output:
+    aca_required_contribution_percentage: [0, 0, 0]
+    # May adds 300 or 5 to 300 + 6 x 900. Five payments leave 8,400 x 6/12.
+    assigned_aca_ptc: [7200, 7200, 4200]
+    used_aca_ptc: [6000, 5705, 4200]
+
+- name: Monthly cap allocates a Texas joint policy before limiting the credit
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      head:
+        age: 30
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible: true
+        is_medicaid_eligible: false
+        medicaid_transitional_coverage_months: 4
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+        slcsp_age_curve_amount_person:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+      spouse:
+        age: 30
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible: false
+        is_medicaid_eligible: false
+        medicaid_transitional_coverage_months: 4
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+        slcsp_age_curve_amount_person:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        aca_magi: 22590
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 900
+          2025-06: 900
+          2025-07: 900
+          2025-08: 900
+          2025-09: 900
+          2025-10: 900
+          2025-11: 900
+          2025-12: 900
+    households:
+      home: {members: [head, spouse], state_code: TX}
+  output:
+    # Equal benchmarks allocate 8 x 450. May and June each cap at 300.
+    aca_ptc_coverage_family_premium: 3600
+    used_aca_ptc: 3300  # 2 x 300 + 6 x 450
+
+- name: The year's premium total belongs to the entered months when the Medicaid months are blank
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      below_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      below_younger: {age: 4}
+      below_older: {age: 10}
+      at_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      at_younger: {age: 4}
+      at_older: {age: 10}
+      above_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      above_younger: {age: 4}
+      above_older: {age: 10}
+      rising_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      rising_younger: {age: 4}
+      rising_older: {age: 10}
+    tax_units:
+      below:
+        members: [below_parent, below_younger, below_older]
+        slcsp: &flat_900 {2025-01: 900, 2025-02: 900, 2025-03: 900, 2025-04: 900, 2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+        monthly_selected_marketplace_plan_premium_proxy: &paid_from_may {2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+        selected_marketplace_plan_premium_proxy: 7_199.92
+      at:
+        members: [at_parent, at_younger, at_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        selected_marketplace_plan_premium_proxy: 7_200
+      above:
+        members: [above_parent, above_younger, above_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        selected_marketplace_plan_premium_proxy: 7_200.08
+      rising:
+        members: [rising_parent, rising_younger, rising_older]
+        slcsp: &rising_benchmark {2025-01: 300, 2025-02: 300, 2025-03: 300, 2025-04: 300, 2025-05: 300, 2025-06: 300, 2025-07: 1100, 2025-08: 1100, 2025-09: 1100, 2025-10: 1100, 2025-11: 1100, 2025-12: 1100}
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        selected_marketplace_plan_premium_proxy: 7_200
+    households:
+      below: {members: [below_parent, below_younger, below_older], state_code: TX}
+      at: {members: [at_parent, at_younger, at_older], state_code: TX}
+      above: {members: [above_parent, above_younger, above_older], state_code: TX}
+      rising: {members: [rising_parent, rising_younger, rising_older], state_code: TX}
+  output:
+    # The contribution is zero. A benchmark of 900 leaves 8 x 900 = 7,200.
+    # A benchmark of 300 and then 1,100 leaves 2 x 300 + 6 x 1,100 = 7,200.
+    aca_required_contribution_percentage: [0, 0, 0, 0]
+    assigned_aca_ptc: [7_200, 7_200, 7_200, 7_200]
+    # An eighth of the total a month: 899.99, 900, 900.01 and 900. So
+    # 8 x 899.99 = 7,199.92, 8 x 900 twice, and 2 x 300 + 6 x 900 = 6,000.
+    used_aca_ptc: [7_199.92, 7_200, 7_200, 6_000]
+
+- name: The year's premium total belongs to December after eleven Medicaid months
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      home_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 11}
+      home_younger: {age: 4}
+      home_older: {age: 10}
+    tax_units:
+      home:
+        members: [home_parent, home_younger, home_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: {2025-12: 900}
+        selected_marketplace_plan_premium_proxy: 900
+    households:
+      home: {members: [home_parent, home_younger, home_older], state_code: TX}
+  output:
+    # One month of min(900, 900).
+    assigned_aca_ptc: 900
+    used_aca_ptc: 900
+
+- name: A family with blank Medicaid months comes before one that enters all twelve
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      part_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      part_younger: {age: 4}
+      part_older: {age: 10}
+      full_parent: {age: 39, employment_income: 33000}
+      full_younger: {age: 4}
+      full_older: {age: 10}
+    tax_units:
+      part:
+        members: [part_parent, part_younger, part_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        selected_marketplace_plan_premium_proxy: 7_200
+      full:
+        members: [full_parent, full_younger, full_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: *flat_900
+        selected_marketplace_plan_premium_proxy: 10_800
+    households:
+      part: {members: [part_parent, part_younger, part_older], state_code: TX}
+      full: {members: [full_parent, full_younger, full_older], state_code: TX}
+  output:
+    # 8 x 900 and 12 x 900. The second family's January to April entries leave
+    # the first family's credit where it is alone.
+    assigned_aca_ptc: [7_200, 10_800]
+    used_aca_ptc: [7_200, 10_800]
+
+- name: A family with blank Medicaid months comes after one that enters all twelve
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      full_parent: {age: 39, employment_income: 33000}
+      full_younger: {age: 4}
+      full_older: {age: 10}
+      part_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      part_younger: {age: 4}
+      part_older: {age: 10}
+    tax_units:
+      full:
+        members: [full_parent, full_younger, full_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: *flat_900
+        selected_marketplace_plan_premium_proxy: 10_800
+      part:
+        members: [part_parent, part_younger, part_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        selected_marketplace_plan_premium_proxy: 7_200
+    households:
+      full: {members: [full_parent, full_younger, full_older], state_code: TX}
+      part: {members: [part_parent, part_younger, part_older], state_code: TX}
+  output:
+    # 12 x 900 and 8 x 900.
+    assigned_aca_ptc: [10_800, 7_200]
+    used_aca_ptc: [10_800, 7_200]
+
+- name: A Texas joint policy splits the year's premium total over the entered months
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      head: &joint_adult
+        age: 30
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible: true
+        is_medicaid_eligible: false
+        medicaid_transitional_coverage_months: 4
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+        slcsp_age_curve_amount_person: *rising_benchmark
+      spouse:
+        <<: *joint_adult
+        is_aca_ptc_eligible: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        aca_magi: 22590
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        selected_marketplace_plan_premium_proxy: 7_200
+    households:
+      home: {members: [head, spouse], state_code: TX}
+  output:
+    # Equal benchmarks give the head half of 900 a month: 2 x 300 + 6 x 450.
+    used_aca_ptc: 3_300
+
+- name: Yearly credit and premium entries answer for 2014 beside an entered Medicaid share
+  period: 2014
+  absolute_error_margin: 0.002
+  input:
+    people:
+      below: {age: 30, medicaid_transitional_coverage_fraction: 0.5}
+      at: {age: 30, medicaid_transitional_coverage_fraction: 0.5}
+      above: {age: 30, medicaid_transitional_coverage_fraction: 0.5}
+    tax_units:
+      below:
+        members: [below]
+        aca_magi: 17_235
+        aca_ptc_for_marketplace_months: 2_055.30
+        aca_ptc_coverage_family_premium: 1_800
+      at:
+        members: [at]
+        aca_magi: 17_235
+        aca_ptc_for_marketplace_months: 2_055.30
+        aca_ptc_coverage_family_premium: 2_055.30
+      above:
+        members: [above]
+        aca_magi: 17_235
+        aca_ptc_for_marketplace_months: 2_055.30
+        aca_ptc_coverage_family_premium: 2_100
+    households:
+      below: {members: [below], state_code: TX}
+      at: {members: [at], state_code: TX}
+      above: {members: [above], state_code: TX}
+  output:
+    # Contribution 17,235 x 4% / 12 = 57.45 a month. A benchmark of 400 leaves
+    # 342.55 a month, 6 x 342.55 = 2,055.30 for six Marketplace months.
+    # Premiums of 300, 342.55 and 350 a month: 6 x 300 = 1,800, 2,055.30, and
+    # 2,055.30 again, because the credit is below 6 x 350 = 2,100.
+    used_aca_ptc: [1_800, 2_055.30, 2_055.30]
+
+- name: Blank Medicaid months add nothing to the premium that the family pays
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent: &medicaid_to_april {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp: &from_450 {2025-01: 450, 2025-02: 450, 2025-03: 450, 2025-04: 450, 2025-05: 450, 2025-06: 450, 2025-07: 1100, 2025-08: 1100, 2025-09: 1100, 2025-10: 1100, 2025-11: 1100, 2025-12: 1100}
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # The premium is 8 x 900 = 7,200. With no contribution the credit is
+    # 2 x 450 + 6 x 900 = 6,300, which leaves 900. An estimate for January to
+    # April, 450 x 8/12 = 300 a month, would add 1,200.
+    marketplace_gross_premium: 7_200
+    aca_ptc_coverage_family_premium: 7_200
+    used_aca_ptc: 6_300
+    marketplace_net_premium: 900
+
+- name: Medicaid months entered as zero give the same premium as blank ones
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent: *medicaid_to_april
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp: *from_450
+        monthly_selected_marketplace_plan_premium_proxy: {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 8 x 900 = 7,200 less 2 x 450 + 6 x 900 = 6,300.
+    marketplace_gross_premium: 7_200
+    used_aca_ptc: 6_300
+    marketplace_net_premium: 900
+
+- name: Seven payments for eight remaining months keep the estimates for blank months
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent: *medicaid_to_april
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp: *from_450
+        monthly_selected_marketplace_plan_premium_proxy: {2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # The entries don't say which other month the family paid for. The premium
+    # is 5 x (450 x 8/12) + 7 x 900 = 7,800, and the credit is
+    # (6 x 450 + 6 x 1,100) x 8/12 = 6,200.
+    marketplace_gross_premium: 7_800
+    used_aca_ptc: 6_200
+    marketplace_net_premium: 1_600
+
+- name: Nine payments for eight remaining months keep the estimates for blank months
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent: *medicaid_to_april
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp: *from_450
+        monthly_selected_marketplace_plan_premium_proxy: {2025-04: 900, 2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 3 x (450 x 8/12) + 9 x 900 = 9,000, and 9,300 x 8/12 = 6,200.
+    marketplace_gross_premium: 9_000
+    used_aca_ptc: 6_200
+    marketplace_net_premium: 2_800
+
+- name: Blank Medicaid months add nothing for a family whose income leaves no credit
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent: {age: 39, employment_income: 120000, medicaid_transitional_coverage_months: 4}
+      child: {age: 10, medicaid_transitional_coverage_months: 4}
+    tax_units:
+      family:
+        members: [parent, child]
+        slcsp: {2025-01: 600, 2025-02: 600, 2025-03: 600, 2025-04: 600, 2025-05: 600, 2025-06: 600, 2025-07: 600, 2025-08: 600, 2025-09: 600, 2025-10: 600, 2025-11: 600, 2025-12: 600}
+        monthly_selected_marketplace_plan_premium_proxy: {2025-05: 600, 2025-06: 600, 2025-07: 600, 2025-08: 600, 2025-09: 600, 2025-10: 600, 2025-11: 600, 2025-12: 600}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    # The contribution, 120,000 x 8.5% = 10,200, is above 12 x 600 = 7,200.
+    # The family pays 8 x 600 = 4,800.
+    marketplace_gross_premium: 4_800
+    used_aca_ptc: 0
+    marketplace_net_premium: 4_800
+
+- name: Blank Medicaid months add nothing to a Texas joint policy
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      head: *joint_adult
+      spouse:
+        <<: *joint_adult
+        is_aca_ptc_eligible: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        aca_magi: 22590
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+    households:
+      home: {members: [head, spouse], state_code: TX}
+  output:
+    # The policy costs 8 x 900 = 7,200, half of it for the head. The credit is
+    # 2 x 300 + 6 x 450 = 3,300, which leaves 3,900.
+    marketplace_gross_premium: 7_200
+    aca_ptc_coverage_family_premium: 3_600
+    used_aca_ptc: 3_300
+    marketplace_net_premium: 3_900
+
+- name: A family without Medicaid keeps its estimates between two with blank Medicaid months
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      first_parent: *medicaid_to_april
+      first_younger: {age: 4}
+      first_older: {age: 10}
+      other_parent: {age: 39, employment_income: 33000}
+      other_younger: {age: 4}
+      other_older: {age: 10}
+      last_parent: *medicaid_to_april
+      last_younger: {age: 4}
+      last_older: {age: 10}
+    tax_units:
+      first:
+        members: [first_parent, first_younger, first_older]
+        slcsp: *from_450
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+      other:
+        members: [other_parent, other_younger, other_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+      last:
+        members: [last_parent, last_younger, last_older]
+        slcsp: *from_450
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+    households:
+      first: {members: [first_parent, first_younger, first_older], state_code: TX}
+      other: {members: [other_parent, other_younger, other_older], state_code: TX}
+      last: {members: [last_parent, last_younger, last_older], state_code: TX}
+  output:
+    # Before and after the other family: 7,200 - 6,300 = 900. The other family
+    # has a plan all year: 4 estimates of 900 and 8 payments of 900 = 10,800,
+    # all of it credit.
+    marketplace_gross_premium: [7_200, 10_800, 7_200]
+    used_aca_ptc: [6_300, 10_800, 6_300]
+    marketplace_net_premium: [900, 0, 900]
+
+- name: A family that enters all twelve months stands between two with blank Medicaid months
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      first_parent: *medicaid_to_april
+      first_younger: {age: 4}
+      first_older: {age: 10}
+      full_parent: {age: 39, employment_income: 33000}
+      full_younger: {age: 4}
+      full_older: {age: 10}
+      last_parent: *medicaid_to_april
+      last_younger: {age: 4}
+      last_older: {age: 10}
+    tax_units:
+      first:
+        members: [first_parent, first_younger, first_older]
+        slcsp: *from_450
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+      full:
+        members: [full_parent, full_younger, full_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: *flat_900
+      last:
+        members: [last_parent, last_younger, last_older]
+        slcsp: *from_450
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+    households:
+      first: {members: [first_parent, first_younger, first_older], state_code: TX}
+      full: {members: [full_parent, full_younger, full_older], state_code: TX}
+      last: {members: [last_parent, last_younger, last_older], state_code: TX}
+  output:
+    # 7,200 - 6,300 = 900, as alone, and 12 x 900 less a credit of 12 x 900.
+    marketplace_gross_premium: [7_200, 10_800, 7_200]
+    used_aca_ptc: [6_300, 10_800, 6_300]
+    marketplace_net_premium: [900, 0, 900]
+
+- name: A yearly family premium keeps the yearly limit and the estimates, as on main
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent: *medicaid_to_april
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp: *rising_benchmark
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        aca_ptc_coverage_family_premium: 7_200
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # Annual approximation: 4 x (300 x 8/12) + 8 x 900 = 8,000 less 7,200.
+    # By month 7,200 - (2 x 300 + 6 x 900) = 1,200 is due. Leaving out the
+    # yearly entry gives that.
+    marketplace_gross_premium: 8_000
+    used_aca_ptc: 7_200
+    marketplace_net_premium: 800
+
+- name: A yearly credit keeps the yearly limit and the estimates, as on main
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent: *medicaid_to_april
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp: {2025-01: 1100, 2025-02: 1100, 2025-03: 1100, 2025-04: 1100, 2025-05: 1100, 2025-06: 1100, 2025-07: 300, 2025-08: 300, 2025-09: 300, 2025-10: 300, 2025-11: 300, 2025-12: 300}
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        aca_ptc: 8_400
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # Annual approximation: 4 x (1,100 x 8/12) + 8 x 900 = 10,133.3333 less
+    # 8,400 x 8/12 = 5,600. By month 7,200 - (2 x 900 + 6 x 300) = 3,600 is due.
+    marketplace_gross_premium: 10_133.3333
+    used_aca_ptc: 5_600
+    marketplace_net_premium: 4_533.3333
+
+- name: A yearly credit for the Marketplace months keeps the estimates, as on main
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent: *medicaid_to_april
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp: *from_450
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        aca_ptc_for_marketplace_months: 7_500
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # Annual approximation: 4 x (450 x 8/12) + 8 x 900 = 8,400 less 7,500. The
+    # 900 is also what is due by month, 7,200 - 6,300.
+    marketplace_gross_premium: 8_400
+    used_aca_ptc: 7_500
+    marketplace_net_premium: 900
+
+- name: A Texas joint policy shares out the yearly premium without the blank Medicaid months
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      head: &priced_from_may
+        <<: *joint_adult
+        slcsp_age_curve_amount_person: {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 300, 2025-06: 300, 2025-07: 1100, 2025-08: 1100, 2025-09: 1100, 2025-10: 1100, 2025-11: 1100, 2025-12: 1100}
+      spouse: &claimable_spouse
+        <<: *joint_adult
+        is_aca_ptc_eligible: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        aca_magi: 22590
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+    households:
+      home: {members: [head, spouse], state_code: TX}
+  output:
+    # Equal benchmarks from May give the head half of 8 x 900 = 7,200. The
+    # estimates for January to April, 300 x 8/12 = 200 a month, take no part,
+    # or 7,200 x 3,600 / 8,000 = 3,240 would be left. The credit is
+    # 2 x 300 + 6 x 450 = 3,300, and 7,200 - 3,300 = 3,900.
+    marketplace_gross_premium: 7_200
+    aca_ptc_coverage_family_premium: 3_600
+    used_aca_ptc: 3_300
+    marketplace_net_premium: 3_900
+
+- name: A Texas joint policy with seven payments keeps the estimates in the family's part
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      head: *priced_from_may
+      spouse: *claimable_spouse
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        aca_magi: 22590
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+        monthly_selected_marketplace_plan_premium_proxy: {2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+    households:
+      home: {members: [head, spouse], state_code: TX}
+  output:
+    # Seven payments for eight months. Estimates: 4 x (300 x 8/12) = 800, and
+    # 600 x 8/12 = 400 for May. The plan costs 800 + 400 + 7 x 900 = 7,500, and
+    # the head's part is 4 x 0 + 400 / 2 + 7 x 450 = 3,350. The head's credit for
+    # the year, (2 x 300 + 6 x 1,100) x 8/12 = 4,800, stops there.
+    marketplace_gross_premium: 7_500
+    aca_ptc_coverage_family_premium: 3_350
+    used_aca_ptc: 3_350
+
+- name: A Texas joint policy with nine payments keeps the estimates in the family's part
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      head: *priced_from_may
+      spouse: *claimable_spouse
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        aca_magi: 22590
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+        monthly_selected_marketplace_plan_premium_proxy: {2025-04: 900, 2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+    households:
+      home: {members: [head, spouse], state_code: TX}
+  output:
+    # Nine payments for eight months: 3 x 200 + 9 x 900 = 8,700. The head has no
+    # part of January to April, so 8 x 450 = 3,600, below the 4,800.
+    marketplace_gross_premium: 8_700
+    aca_ptc_coverage_family_premium: 3_600
+    used_aca_ptc: 3_600
+
+- name: A Texas joint policy shares out an entered yearly total over the entered months
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      head: *priced_from_may
+      spouse: *claimable_spouse
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        aca_magi: 22590
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        selected_marketplace_plan_premium_proxy: 7_200
+    households:
+      home: {members: [head, spouse], state_code: TX}
+  output:
+    # As without the total: 7,200 / 2, and 2 x 300 + 6 x 450.
+    aca_ptc_coverage_family_premium: 3_600
+    used_aca_ptc: 3_300
+
+- name: Blank months of 2014 need no price beside a yearly premium total
+  period: 2014
+  absolute_error_margin: 0.002
+  input:
+    people:
+      below: &filer_2014
+        age: 30
+        is_aca_marketplace_enrollee: true
+        pays_aca_premium: true
+        is_aca_ptc_eligible: true
+        is_aca_tax_family_member: true
+        is_aca_ptc_immigration_status_eligible: true
+      at: *filer_2014
+      above: *filer_2014
+    tax_units:
+      below: &from_july_2014
+        members: [below]
+        aca_magi: 17_235
+        aca_required_contribution_percentage: 0.04
+        tax_unit_is_filer: true
+        marketplace_share_of_year_outside_family_medicaid: 0.5
+        slcsp: {2014-01: 400, 2014-02: 400, 2014-03: 400, 2014-04: 400, 2014-05: 400, 2014-06: 400, 2014-07: 400, 2014-08: 400, 2014-09: 400, 2014-10: 400, 2014-11: 400, 2014-12: 400}
+        monthly_selected_marketplace_plan_premium_proxy: {2014-07: 300, 2014-08: 300, 2014-09: 300, 2014-10: 300, 2014-11: 300, 2014-12: 300}
+        selected_marketplace_plan_premium_proxy: 1_800
+      at:
+        <<: *from_july_2014
+        members: [at]
+        monthly_selected_marketplace_plan_premium_proxy: {2014-07: 342.55, 2014-08: 342.55, 2014-09: 342.55, 2014-10: 342.55, 2014-11: 342.55, 2014-12: 342.55}
+        selected_marketplace_plan_premium_proxy: 2_055.30
+      above:
+        <<: *from_july_2014
+        members: [above]
+        monthly_selected_marketplace_plan_premium_proxy: {2014-07: 350, 2014-08: 350, 2014-09: 350, 2014-10: 350, 2014-11: 350, 2014-12: 350}
+        selected_marketplace_plan_premium_proxy: 2_100
+    households:
+      below: {members: [below], state_code: TX, slcsp_rating_area: 1}
+      at: {members: [at], state_code: TX, slcsp_rating_area: 1}
+      above: {members: [above], state_code: TX, slcsp_rating_area: 1}
+  output:
+    # The contribution is 17,235 x 4% / 12 = 57.45 a month, so the credit is at
+    # most 400 - 57.45 = 342.55 a month. From July: 6 x 300 = 1,800, and
+    # 6 x 342.55 = 2,055.30 for payments of 342.55 and of 350. The model has no
+    # bronze prices for 2014, so it must not ask for January to June.
+    used_aca_ptc: [1_800, 2_055.30, 2_055.30]

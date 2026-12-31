@@ -312,7 +312,8 @@
   output: *unchanged
 
 - name: Teen filing separately is not a listed dependent
-  # 18,000 / 15,650 -> 115%. The separate filer's link cannot reduce her own size.
+  # 18,000 / 15,650 -> 115%. The separate filer's link cannot reduce the mother's size.
+  # The teen counts with the father, so the teen's own return has no family.
   period: 2026
   absolute_error_margin: 0.005
   input:
@@ -326,7 +327,29 @@
     is_aca_dependent_claimed_elsewhere: [false, false, false]
     tax_units:
       listed: *single
-      teen_return: {aca_tax_family_size: 1, aca_magi: 20000}
+      teen_return: {aca_tax_family_size: 0, aca_magi: 20000}
+
+- name: Mother lists a teen whom the father claims and claims a teen with a return of their own
+  # The listed teen's 20,000 counts with the father: 40,000 + 20,000 = 60,000 for two.
+  # The other teen's 17,000 counts with the mother: 40,000 + 17,000 = 57,000 for two,
+  # 57,000 / 21,150 -> 269%.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: *forty
+      child: {<<: *teen, employment_income: 20000}
+      other_teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, medicaid_claiming_tax_unit_id: 1}
+    tax_units: {<<: *returns, teen_return: {members: [other_teen], tax_unit_id: 3}}
+    households:
+      home: {members: [mother, child, other_teen], state_code: TX}
+      away: {members: [father], state_code: TX}
+  output:
+    is_aca_dependent_claimed_elsewhere: [false, true, false, false]
+    tax_units:
+      listed: {aca_tax_family_size: 2, aca_magi: 57000, aca_magi_fraction: 2.69}
+      other: {aca_tax_family_size: 2, aca_magi: 60000}
+      teen_return: {aca_tax_family_size: 0, aca_magi: 17000}
 
 - name: Child entered directly on the father's return
   # 9,600 - 18,000 x .021 and 13,200 - 40,000 x .0607.

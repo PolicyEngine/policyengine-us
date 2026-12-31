@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import ui_wage_record_fits
 
 
 class ut_ui_monetarily_eligible(Variable):
@@ -19,14 +20,10 @@ class ut_ui_monetarily_eligible(Variable):
     because failing it bars every payment.
 
     The formula also checks that the wage inputs could describe a real
-    four-quarter base period. A record with wages in at least two quarters
-    must have positive high-quarter wages; the quarter count, an integer
-    input, must be from zero through four; and base-period wages cannot exceed
-    the number of wage-paying quarters times high-quarter wages because no
-    contributing quarter exceeds the highest quarter. The statutory 1.5-times
-    test, together with positive high-quarter wages, already implies that
-    high-quarter wages do not exceed base-period wages, so no separate check
-    of that redundant identity is needed.
+    four-quarter base period. Each quarter with wages contributes at least
+    one cent and at most the high-quarter wages. The shared check allows
+    for rounding when wages are stored and carried into a later year, so
+    equal quarters can still add up to the base-period total.
     """
 
     value_type = bool
@@ -45,12 +42,10 @@ class ut_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ut.dws.unemployment_insurance.eligibility
-        bpw_cents = np.round(
-            person("ut_ui_base_period_wages", period).astype(np.float64) * 100
-        ).astype(int)
-        hqw_cents = np.round(
-            person("ut_ui_high_quarter_wages", period).astype(np.float64) * 100
-        ).astype(int)
+        bpw = person("ut_ui_base_period_wages", period)
+        hqw = person("ut_ui_high_quarter_wages", period)
+        bpw_cents = np.round(bpw.astype(np.float64) * 100).astype(int)
+        hqw_cents = np.round(hqw.astype(np.float64) * 100).astype(int)
         quarters = person("ut_ui_quarters_with_wages", period)
         minimum_bpw_cents = np.round(np.float64(p.min_base_period_wages) * 100).astype(
             int
@@ -65,6 +60,6 @@ class ut_ui_monetarily_eligible(Variable):
             & (hqw_cents > 0)
             & (quarters >= 0)
             & (quarters <= 4)
-            & (bpw_cents <= quarters * hqw_cents)
+            & ui_wage_record_fits(bpw, hqw, quarters_with_wages=quarters)
             & person("ut_ui_meets_requalifying_test", period)
         )

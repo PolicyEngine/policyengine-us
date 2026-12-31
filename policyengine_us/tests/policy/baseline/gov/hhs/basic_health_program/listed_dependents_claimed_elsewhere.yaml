@@ -133,3 +133,28 @@
   output:
     people:
       mother: {is_basic_health_program_eligible: false}
+
+- name: Oregon payment leaves a baby out of the return of a student claimed with the baby
+  # The grandparent claims the student and the baby whom the student lists. The
+  # payment takes the student's own return, without the baby claimed elsewhere:
+  # 28,000 / 15,650 -> 178%. (9,600 - 28,000 x .0554) x .9454 x .95 = 7,228.87.
+  # With the baby it would be 28,000 / 21,150 -> 132%, 2.1% and 8,093.95.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 50, is_tax_unit_head: true, employment_income: 15000, basic_health_program_enrolled: false, is_medicaid_eligible: false, is_chip_eligible: false}
+      student: {age: 22, is_tax_unit_head: true, employment_income: 28000, basic_health_program_enrolled: true, medicaid_claiming_tax_unit_id: 1, is_medicaid_eligible: false, is_chip_eligible: false}
+      baby: {age: 1, is_tax_unit_dependent: true, basic_health_program_enrolled: false, medicaid_claiming_tax_unit_id: 1, is_medicaid_eligible: false, is_chip_eligible: false}
+    tax_units:
+      claimant: {members: [grandparent], tax_unit_id: 1, basic_health_program_adjusted_reference_premium: 0}
+      separate: {members: [student, baby], tax_unit_id: 2, basic_health_program_adjusted_reference_premium: 9600}
+    marital_units:
+      first: {members: [grandparent]}
+      second: {members: [student]}
+      third: {members: [baby]}
+    households:
+      home: {members: [grandparent, student, baby], state_code: OR}
+  output:
+    aca_tax_family_size: [3, 0]
+    basic_health_program: [0, 7228.87]
