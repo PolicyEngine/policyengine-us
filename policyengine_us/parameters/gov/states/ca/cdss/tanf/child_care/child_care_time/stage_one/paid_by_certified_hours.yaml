@@ -1,0 +1,18 @@
+description: California bases payment on the certified hours of care, regardless of attendance, under the CalWORKs Stage One Child Care program.
+# Before this, a child authorized for full-time care who attended part-time was
+# paid part-time (All County Letter 19-99). The rule may go on past July 1, 2028
+# for family child care providers if their agreement with the state keeps it.
+values:
+  2015-01-01: false
+  2026-01-09: true
+  2028-07-02: false
+
+metadata:
+  unit: bool
+  period: month
+  label: California CalWORKs Stage One child care paid by certified hours
+  reference:
+    - title: CDSS Child Care Bulletin 26-01, Child Care Payment Rules (CCP 7), January 9, 2026
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2026/CCB_26-01.pdf#page=4
+    - title: CDSS All County Letter 19-99, Child Care Payment (the earlier rule)
+      href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2019/19-99.pdf#page=9

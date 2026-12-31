@@ -54,3 +54,90 @@
   output:
     # Fresno center, ages two through five, weekly: full-time and part-time.
     ca_calworks_child_care_payment_standard: [260.08, 167.70]
+
+# California authorizes full-time Stage One care unless the family asks for
+# part-time care from October 1, 2019 (All County Letter 19-99, page 4).
+- name: Stage One care without hours is part-time in September 2019.
+  period: 2019-09
+  input:
+    state_code: {2019: CA}
+    age: {2019: 3}
+    ca_calworks_child_care_eligible: {2019: true}
+    childcare_days_per_week: {2019: 5}
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Stage One care without hours is full-time from October 2019.
+  period: 2019-10
+  input:
+    state_code: {2019: CA}
+    age: {2019: 3}
+    ca_calworks_child_care_eligible: {2019: true}
+    childcare_days_per_week: {2019: 5}
+  output:
+    ca_calworks_child_care_full_time: true
+
+- name: Only Stage One families who didn't ask for part-time care get full-time care without hours.
+  period: 2026-01
+  input:
+    state_code: [CA, CA, CA]
+    age: [3, 3, 3]
+    ca_calworks_child_care_eligible: [true, true, false]
+    ca_calworks_child_care_requests_part_time: [false, true, false]
+    childcare_days_per_week: [5, 5, 5]
+  output:
+    ca_calworks_child_care_full_time: [true, false, false]
+
+# Payment follows the certified hours, regardless of attendance, from January 9,
+# 2026 through July 1, 2028 (Child Care Bulletin 26-01, page 3).
+- name: Fifteen hours of Stage One care are paid part-time in January 2026.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 8
+    ca_calworks_child_care_eligible: true
+    childcare_hours_per_week: 15
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Fifteen hours of Stage One care are paid full-time from February 2026 unless the family asked for part-time care.
+  period: 2026-02
+  input:
+    state_code: {2026: [CA, CA, CA]}
+    age: {2026: [8, 8, 8]}
+    ca_calworks_child_care_eligible: {2026: [true, true, false]}
+    ca_calworks_child_care_requests_part_time: [false, true, false]
+    childcare_hours_per_week: {2026: [15, 15, 15]}
+  output:
+    ca_calworks_child_care_full_time: [true, false, false]
+
+- name: Fifteen hours of Stage One care are paid full-time through July 2028.
+  period: 2028-07
+  input:
+    state_code: {2028: CA}
+    age: {2028: 8}
+    ca_calworks_child_care_eligible: {2028: true}
+    childcare_hours_per_week: {2028: 15}
+  output:
+    ca_calworks_child_care_full_time: true
+
+- name: Fifteen hours of Stage One care are paid part-time again in August 2028.
+  period: 2028-08
+  input:
+    state_code: {2028: CA}
+    age: {2028: 8}
+    ca_calworks_child_care_eligible: {2028: true}
+    childcare_hours_per_week: {2028: 15}
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Hourly Stage One care within the hourly limits stays part-time.
+  period: 2026-02
+  input:
+    state_code: {2026: CA}
+    age: {2026: 8}
+    ca_calworks_child_care_eligible: {2026: true}
+    ca_calworks_child_care_time_category: HOURLY
+    childcare_hours_per_week: {2026: 15}
+  output:
+    ca_calworks_child_care_full_time: false

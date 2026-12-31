@@ -1,0 +1,1 @@
+California's CalWORKs Stage One child care is now full-time unless the family asks for part-time care, when no hours are entered from October 2019 and with any hours from February 2026. Hourly care that the hours rule out is paid by the week, and a new entry gives the county of a child's care provider.

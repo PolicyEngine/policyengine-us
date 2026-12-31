@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_time._care_schedule import (
+    billed_time_category,
+)
 
 
 class ca_calworks_child_care_time_coefficient(Variable):
@@ -10,8 +13,7 @@ class ca_calworks_child_care_time_coefficient(Variable):
     reference = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/child-care/regional-market-rate-ceilings.html"
 
     def formula(person, period, parameters):
-        time_category = person("ca_calworks_child_care_time_category", period)
-        time_categories = time_category.possible_values
+        time_category = billed_time_category(person, period, parameters)
         hours_per_day = person("childcare_hours_per_day", period.this_year)
         days_per_month = person("childcare_attending_days_per_month", period.this_year)
         days_per_week = person("childcare_days_per_week", period.this_year)
@@ -22,9 +24,9 @@ class ca_calworks_child_care_time_coefficient(Variable):
 
         return select(
             [
-                time_category == time_categories.HOURLY,
-                time_category == time_categories.DAILY,
-                time_category == time_categories.WEEKLY,
+                time_category == "HOURLY",
+                time_category == "DAILY",
+                time_category == "WEEKLY",
             ],
             [hours_per_day * days_per_month, days_per_month, weeks_per_month],
             default=1,  # Monthly.

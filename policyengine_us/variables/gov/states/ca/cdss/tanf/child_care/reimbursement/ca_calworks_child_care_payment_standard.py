@@ -1,7 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.geography.county_helpers import county_has_state_suffix
-from policyengine_us.variables.household.demographic.geographic.county.county_str import (
-    entered_county_str,
+from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_time._care_schedule import (
+    billed_time_category,
+)
+from policyengine_us.variables.household.expense.childcare.childcare_provider_county import (
+    childcare_county_str,
 )
 
 
@@ -11,9 +14,9 @@ class ca_calworks_child_care_payment_standard(Variable):
     label = "California CalWORKs Child Care Payment Standard"
     documentation = (
         "California sets Regional Market Rate ceilings by the county where care "
-        "is provided. The model has no provider location, so this variable reads "
-        "the household's county instead. A household with no county entered reads "
-        "Los Angeles County's ceilings, as one with an UNKNOWN county does."
+        "is provided. This variable reads childcare_provider_county, or the "
+        "family's county if that isn't entered. With neither, or an UNKNOWN "
+        "county, it reads Los Angeles County's ceilings."
     )
     unit = USD
     definition_period = MONTH
@@ -29,15 +32,15 @@ class ca_calworks_child_care_payment_standard(Variable):
         provider = person("ca_calworks_child_care_provider_category", period)
         # The state publishes daily ceilings for full-time care only, hourly
         # ones for part-time care only, and weekly and monthly ones for both.
-        unit = person("ca_calworks_child_care_time_category", period).decode_to_str()
+        unit = billed_time_category(person, period, parameters)
         full_time = person("ca_calworks_child_care_full_time", period)
         full_time_ceiling = (unit == "DAILY") | (full_time & (unit != "HOURLY"))
         rate_category = np.char.add(
-            np.where(full_time_ceiling, "FULL_TIME_", "PART_TIME_"), unit.astype(str)
+            np.where(full_time_ceiling, "FULL_TIME_", "PART_TIME_"), unit
         )
         # defined_for doesn't stop the lookup from running for households in
         # other states, and the tables list California's 58 counties only.
-        county = entered_county_str(person.household, period)
+        county = childcare_county_str(person, period)
         in_california = county_has_state_suffix(county, "CA")
         county = np.where(in_california, county, "LOS_ANGELES_COUNTY_CA")
 

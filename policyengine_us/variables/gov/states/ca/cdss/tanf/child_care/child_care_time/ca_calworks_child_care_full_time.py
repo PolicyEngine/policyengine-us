@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_time._care_schedule import (
+    billed_time_category,
+    weekly_care_hours,
+)
 
 
 class ca_calworks_child_care_full_time(Variable):
@@ -8,40 +12,41 @@ class ca_calworks_child_care_full_time(Variable):
     documentation = (
         "Daily care counts as full-time and hourly care as part-time. Weekly and "
         "monthly care follow the child's hours of care a week. The days and hours "
-        "entered stand for the certified schedule, which the state goes by. A "
-        "child with no hours entered counts as part-time."
+        "entered stand for the certified schedule, which the state goes by. Stage "
+        "One care with no hours entered is full-time from October 2019, and from "
+        "February 2026 with any hours, unless "
+        "ca_calworks_child_care_requests_part_time is entered. In the other "
+        "programs, a child with no hours entered counts as part-time."
     )
     definition_period = MONTH
     defined_for = StateCode.CA
-    reference = "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=3"
+    reference = (
+        "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=3",
+        "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2019/19-99.pdf#page=5",
+        "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2026/CCB_26-01.pdf#page=4",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
-        year = period.this_year
-        entered_hours = person("childcare_hours_per_week", year)
-        hours_per_day = person("childcare_hours_per_day", year)
-        # When one child's weekly hours are entered, Core gives the others zero
-        # and skips the formula that multiplies days by hours.
-        scheduled_hours = hours_per_day * person("childcare_days_per_week", year)
-        # Care entered by the month has neither, so average the month's hours.
-        monthly_hours = hours_per_day * person(
-            "childcare_attending_days_per_month", year
+        hours = weekly_care_hours(person, period, parameters)
+        category = billed_time_category(person, period, parameters)
+        threshold = where(
+            category == "WEEKLY",
+            p.weekly_care.weekly_child_care_hours_threshold,
+            p.monthly_care.weekly_child_care_hours_threshold,
         )
-        hours = select(
-            [entered_hours > 0, scheduled_hours > 0],
-            [entered_hours, scheduled_hours],
-            default=monthly_hours / p.monthly_care.average_weeks,
-        )
-        time_category = person("ca_calworks_child_care_time_category", period)
-        # Hourly is never full-time.
-        # Daily is always full-time.
-        # Weekly and monthly depend on meeting the weekly hours threshold.
-        time_categories = time_category.possible_values
-        daily = time_category == time_categories.DAILY
-        weekly_full_time = (time_category == time_categories.WEEKLY) & (
-            hours >= p.weekly_care.weekly_child_care_hours_threshold
-        )
-        monthly_full_time = (time_category == time_categories.MONTHLY) & (
-            hours >= p.monthly_care.weekly_child_care_hours_threshold
-        )
-        return daily | weekly_full_time | monthly_full_time
+        full_time = hours >= threshold
+        if p.stage_one.authorized_full_time:
+            stage_one = person.spm_unit(
+                "ca_calworks_child_care_eligible", period.this_year
+            )
+            authorized = stage_one & ~person(
+                "ca_calworks_child_care_requests_part_time", period
+            )
+            # Until payment went by the certified hours, a child who attended
+            # part-time was paid part-time.
+            full_time |= authorized & (
+                p.stage_one.paid_by_certified_hours | (hours == 0)
+            )
+        # Daily care is always full-time, and hourly care never is.
+        return where(category == "HOURLY", False, full_time | (category == "DAILY"))
