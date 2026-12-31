@@ -305,3 +305,80 @@
       child: *positive_child
       adult: *annual_adult
   output: *positive_budget
+
+# The entered budget is $24,000 / 12 = $2,000 a month. Before 2015,
+# missing parameters prevent calculation for the other home, so retain
+# its default $0 for all 12 months, as on main.
+- name: Maine partial yearly SSI budget in 2014, entered first
+  period: 2014
+  input: &entered_first
+    <<: *two_retirees
+    people:
+      a: &entered_retiree {age: 70, ssi_countable_income: 24_000, social_security_retirement: 24_240}
+      b: &other_retiree {age: 70, social_security_retirement: 14_640}
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2014-01: &early_month [2_000.0000, 0.0000]
+      2014: &early_year [24_000.0000, 0.0000]
+
+- name: Maine partial yearly SSI budget in 2014, entered second
+  period: 2014
+  input: &entered_second
+    <<: *two_retirees
+    people:
+      a: *other_retiree
+      b: *entered_retiree
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2014-01: &early_month_reversed [0.0000, 2_000.0000]
+      2014: &early_year_reversed [0.0000, 24_000.0000]
+
+- name: Maine partial yearly SSI budget in 2002, entered first
+  period: 2002
+  input: *entered_first
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2002-01: *early_month
+      2002: *early_year
+
+- name: Maine partial yearly SSI budget in 2002, entered second
+  period: 2002
+  input: *entered_second
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2002-01: *early_month_reversed
+      2002: *early_year_reversed
+
+# From 2015 the other retiree gets the SSI general income exclusion
+# (20 CFR 416.1124(c)(12)). $14,640 / 12 - $20 = $1,200, or $14,400 a year.
+- name: Maine partial yearly SSI budget in 2015, entered first
+  period: 2015
+  input: *entered_first
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2015-01: &modeled_month [2_000.0000, 1_200.0000]
+      2015: &modeled_year [24_000.0000, 14_400.0000]
+
+- name: Maine partial yearly SSI budget in 2015, entered second
+  period: 2015
+  input: *entered_second
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2015-01: &modeled_month_reversed [1_200.0000, 2_000.0000]
+      2015: &modeled_year_reversed [14_400.0000, 24_000.0000]
+
+- name: Maine partial yearly SSI budget in 2016, entered first
+  period: 2016
+  input: *entered_first
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2016-01: *modeled_month
+      2016: *modeled_year
+
+- name: Maine partial yearly SSI budget in 2016, entered second
+  period: 2016
+  input: *entered_second
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2016-01: *modeled_month_reversed
+      2016: *modeled_year_reversed

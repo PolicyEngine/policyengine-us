@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.medicaid.income._applies_ssi_support_rule import (
     applies_ssi_support_rule,
 )
@@ -60,7 +61,13 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
             # Core stores zero for everyone else once one person's budget is
             # supplied. A couple's budget can stand on one spouse's row.
             entered = person.marital_unit.any(reported(person, name, when))
-            if np.all(entered) or not np.any(entered):
+            # Before the first modeled year, the parameters needed to
+            # calculate missing budgets are unavailable. Keep supplied values.
+            if (
+                np.all(entered)
+                or not np.any(entered)
+                or period.start.year < FIRST_MODELED_YEAR
+            ):
                 return supplied
             if name == "ssi_countable_income":
                 # Other marital units may have supplied this month's budget,
