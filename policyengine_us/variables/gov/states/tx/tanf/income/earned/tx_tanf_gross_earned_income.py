@@ -50,7 +50,13 @@ def is_pupil_without_child(person, period):
     has_child = (linked_child_count(person, year) > 0) | (
         person("own_children_in_household", year) > 0
     )
-    return person("tx_tanf_eligible_child", period) & pupil & ~has_child
+    # A child who lives alone has no caretaker, so main's result stays.
+    return (
+        person("tx_tanf_eligible_child", period)
+        & pupil
+        & ~has_child
+        & (person.spm_unit.nb_persons() > 1)
+    )
 
 
 def income_not_counted(person, period, parameters):

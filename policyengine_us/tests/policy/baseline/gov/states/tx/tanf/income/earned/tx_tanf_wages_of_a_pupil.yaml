@@ -264,3 +264,17 @@
   output:
     # C-111 and § 372.408(a)(2) allow 2,256 / 12 = 188 exactly. Grant = 388 - 188.
     tx_tanf: 200.0000
+
+- name: A pupil living alone has no caretaker and keeps the prior wage treatment.
+  period: 2026-06
+  input:
+    people:
+      child: {age: {2026: 15}, employment_income: {2026: 6_000}}
+    tax_units:
+      unit: {members: [child]}
+    spm_units:
+      unit: {members: [child]}
+    households:
+      home: {members: [child], state_code: {2026: TX}}
+  output:
+    tx_tanf_gross_earned_income: 500.0000  # 6,000 / 12 = 500 without a caretaker.
