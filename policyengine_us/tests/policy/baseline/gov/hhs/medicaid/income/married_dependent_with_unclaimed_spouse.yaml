@@ -139,8 +139,8 @@
   input: *neighbors
   output: *two_parents
 
-- name: Two false entries in one household retain the individual test.
-  # $17,000 > $15,750, so $41,000 + $17,000 = $58,000.
+- name: Two false entries in one household end the joint exception.
+  # Section 6012(f)(2)(B): $17,000 > $0, so $41,000 + $17,000 = $58,000.
   period: 2025
   input:
     <<: *business
