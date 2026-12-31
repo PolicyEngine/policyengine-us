@@ -998,6 +998,10 @@ NOT_A_GAP = {
     ),
     # The guideline is a limit and holds no income. The ratio above has the gap.
     "school_meal_fpg": "School meal poverty guideline: TX Lifeline free lunch test",
+    # Puerto Rico's own credit stands in the list of refundable state credits. It
+    # takes taxable Social Security out of earned gross income, and Puerto Rico's
+    # gross income list holds no railroad benefits to take out.
+    "pr_earned_income_credit": "Puerto Rico credit: earned gross income only",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.
