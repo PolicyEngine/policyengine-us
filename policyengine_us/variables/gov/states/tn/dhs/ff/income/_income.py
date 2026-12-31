@@ -2,15 +2,13 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     PARENT_AGE_GAP,
     income_is_in_case,
+    unless_total_entered,
 )
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
-)
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
 )
 from policyengine_us.variables.gov.states.tn.dhs.ff._assistance_unit import (
     adult_parent,
@@ -49,19 +47,15 @@ def is_clear_member(person, year):
     return ((age < 18) | head | spouse) & ~home.any(possible_child)
 
 
-def entered_total(person, name, period):
-    """Whether this person's own total for the month was entered, above zero."""
-    return reported(person, name, period) & (person(name, period) > 0)
-
-
 def gross_earnings(person, period):
     # Rule 1240-01-50-.10(1): profits "from self-employment enterprise,
     # including farming, carried on either alone or jointly".
     year = period.this_year
     profit = farm_and_partnership_profit(person, year)
     if np.any(profit > 0):
-        entered = entered_total(person, "tanf_gross_earned_income", period)
-        profit = where(is_clear_member(person, year) & ~entered, profit, 0)
+        profit = where(is_clear_member(person, year), profit, 0)
+        total = "tanf_gross_earned_income"
+        profit = unless_total_entered(person, total, period, profit)
     return person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
 
 
@@ -71,11 +65,8 @@ def gross_unearned(person, period):
     rent = max_(person("farm_rent_income", year), 0)
     if np.any(rent > 0):
         counts = income_is_in_case(person, year) & is_clear_member(person, year)
-        rent = where(
-            counts & ~entered_total(person, "tanf_gross_unearned_income", period),
-            rent,
-            0,
-        )
+        rent = where(counts, rent, 0)
+        rent = unless_total_entered(person, "tanf_gross_unearned_income", period, rent)
     return person("tanf_gross_unearned_income", period) + rent / MONTHS_IN_YEAR
 
 

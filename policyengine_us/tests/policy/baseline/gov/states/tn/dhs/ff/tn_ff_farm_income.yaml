@@ -269,3 +269,37 @@
   period: 2026
   input: {<<: *home, people: {<<: *students, a: {age: 18, farm_operations_income: 18000}}}
   output: {tn_ff: 4644} # No longer a minor, preserve 12 * 387.
+
+- name: An entered monthly total already holds the farm profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p:
+        age: 35
+        farm_operations_income: 19200
+        tanf_gross_earned_income: {2026-01: 1600, 2026-02: 1600, 2026-03: 1600, 2026-04: 1600, 2026-05: 1600, 2026-06: 1600, 2026-07: 1600, 2026-08: 1600, 2026-09: 1600, 2026-10: 1600, 2026-11: 1600, 2026-12: 1600}
+  output: {tn_ff: 2388} # 1600 a month once, 12 * (1549 - (1600 - 250)).
+
+- name: An entered monthly total already holds the farm rent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p:
+        age: 35
+        farm_rent_income: 14400
+        tanf_gross_unearned_income: {2026-01: 1200, 2026-02: 1200, 2026-03: 1200, 2026-04: 1200, 2026-05: 1200, 2026-06: 1200, 2026-07: 1200, 2026-08: 1200, 2026-09: 1200, 2026-10: 1200, 2026-11: 1200, 2026-12: 1200}
+  output: {tn_ff: 4188} # 1200 a month once, 12 * (1549 - 1200).
+
+- name: An aunt farms and the children's parents live elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: {age: 40, person_id: 1, farm_operations_income: 36000}
+      a: {age: 8, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+      b: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92}
+  output: {tn_ff: 4644} # Keep the existing three-person grant, 12 * 387.

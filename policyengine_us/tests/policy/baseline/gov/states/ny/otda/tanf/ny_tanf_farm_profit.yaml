@@ -287,3 +287,92 @@
     <<: *mixed
     people: {<<: *people, p: {age: 46}, a: {age: 19, is_full_time_student: true, farm_operations_income: 7800}, b: {age: 10}}
   output: {ny_tanf: [4343, 4668]} # Only the first parent earns.
+
+- name: An entered monthly total already holds the farm profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &with_total
+        age: 35
+        farm_operations_income: 6000
+        tanf_gross_earned_income: &monthly_total {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+  output: {ny_tanf: 4343} # 500 a month once, 5 * (389 - 30) + 7 * (389 - 25).
+
+- name: A total entered for January only
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35, employment_income: 3000, farm_operations_income: 3000, tanf_gross_earned_income: {2026-01: 500}}
+  # January counts the entered 500. The other months count 250 + 250.
+  output: {ny_tanf: 4343} # 5 * 359 + 7 * 364
+
+- name: The family with an entered total comes first
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *people
+      parent: *with_total
+      p: {age: 35, farm_operations_income: 6000}
+      a: {age: 8}
+      b: {age: 5}
+  output: {ny_tanf: [4343, 4343]} # 500 a month in both homes, 5 * 359 + 7 * 364.
+
+- name: The family with an entered total comes second
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *people, p: *with_total, a: {age: 8}, b: {age: 5}}
+  output: {ny_tanf: [4343, 4343]} # 500 a month in both homes, 5 * 359 + 7 * 364.
+
+- name: An aunt farms and the children's parents live elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people: &aunt_home
+      parent: &aunt {age: 40, person_id: 1, farm_operations_income: 36000}
+      older: &nephew {age: 8, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+      younger: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92}
+  # She stays out of the grant, so by law 12 * 291 = 3492 for two children.
+  output: {ny_tanf: 4668} # Keep the existing three-person grant, 12 * 389.
+
+- name: A farmer raises a nephew beside a child of their own
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: *aunt, older: *nephew, younger: {age: 5, person_id: 3, parent_1_id: 1}}
+  output: {ny_tanf: 0} # The farmer is a parent, 3000 - 150 > 389.
+
+- name: One absent parent ID leaves the farmer a possible parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *aunt
+      older: {age: 8, person_id: 2, parent_1_id: 91}
+      younger: {age: 5, person_id: 3, parent_1_id: 91}
+  output: {ny_tanf: 0} # The other parent can be the farmer, 3000 - 150 > 389.
+
+- name: The aunt's home before a farming parent
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *aunt_home, p: {age: 35, person_id: 4, farm_operations_income: 36000}, a: {age: 8, person_id: 5}, b: {age: 5, person_id: 6}}
+  output: {ny_tanf: [4668, 0]} # 12 * 389, then 3000 - 150 > 389.
+
+- name: The aunt's home after a farming parent
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 35, person_id: 4, farm_operations_income: 36000}
+      older: {age: 8, person_id: 5}
+      younger: {age: 5, person_id: 6}
+      p: *aunt
+      a: *nephew
+      b: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92}
+  output: {ny_tanf: [0, 4668]} # The same two homes in the other order.
