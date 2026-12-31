@@ -1,0 +1,98 @@
+# $72,000.02 - $66,000.05 + $0.03 = $6,000.00.
+# $71,999.05 - $66,000.02 + $0.98 = $6,000.01.
+- name: Disability transport exclusion preserves cents at the resource cap
+  period: 2026-11
+  input:
+    state_code: {"2026": [CT, CT]}
+    spm_unit_cash_assets: {"2026": [0.03, 0.98]}
+    ct_tfa_vehicle_equity: [72_000.02, 71_999.05]
+    ct_tfa_highest_vehicle_equity: [66_000.05, 66_000.02]
+    ct_tfa_highest_disability_transport_vehicle_equity: [66_000.05, 66_000.02]
+  output:
+    ct_tfa_resources_eligible: [true, false]
+    ct_tfa_countable_vehicle_equity: [5_999.97, 5_999.03]
+
+# The vehicle formula starts in October 2017. $12,499.99, $12,500 and
+# $12,500.01 less $9,500 straddle the inclusive $3,000 limit by one cent.
+- name: Vehicle exclusion starts in October 2017
+  period: 2017-10
+  input:
+    state_code: {"2017": [CT, CT, CT]}
+    household_vehicles_equity: {"2017": [12_499.99, 12_500, 12_500.01]}
+  output:
+    ct_tfa_countable_vehicle_equity:
+      "2017-09": [0, 0, 0]
+      "2017-10": [2_999.99, 3_000, 3_000.01]
+    ct_tfa_resources_eligible: [true, true, false]
+
+# With $6,000 cash, only the cent above $9,500 puts resources over the cap.
+- name: Ordinary vehicle exclusion includes equality
+  period: 2023-10
+  input:
+    state_code: {"2023": [CT, CT, CT]}
+    spm_unit_cash_assets: {"2023": [6_000, 6_000, 6_000]}
+    household_vehicles_equity: {"2023": [9_499.99, 9_500, 9_500.01]}
+  output:
+    ct_tfa_countable_vehicle_equity: [0, 0, 0.01]
+    ct_tfa_resources_eligible: [true, true, false]
+
+# Supplied countable amounts all exceed $3,000. Only $6,000.01 exceeds $6,000.
+- name: Supplied countable vehicle equity spans the October 2023 cap increase
+  period: 2023-10
+  input:
+    state_code: {"2023": [CT, CT, CT]}
+    ct_tfa_countable_vehicle_equity:
+      "2023-09": [5_999.99, 6_000, 6_000.01]
+      "2023-10": [5_999.99, 6_000, 6_000.01]
+  output:
+    ct_tfa_resources_eligible:
+      "2023-09": [false, false, false]
+      "2023-10": [true, true, false]
+
+# $22,000 - $9,500 - $10,000 for the terrain-required business vehicle = $2,500.
+- name: Additional self-support vehicle is separately exempt
+  period: 2026-11
+  input:
+    state_code: {"2026": CT}
+    ct_tfa_vehicle_equity: 22_000
+    ct_tfa_highest_vehicle_equity: 12_000
+    ct_tfa_self_support_exempt_vehicle_equity: 10_000
+  output:
+    ct_tfa_countable_vehicle_equity: 2_500
+    ct_tfa_resources_eligible: true
+
+# $40,000 - $20,000 self-support - $13,000 transport = $7,000.
+# $40,000 - $26,000 self-support - $7,000 (largest remaining car) = $7,000.
+- name: Self-support exemption leaves one exclusion for the remaining vehicles
+  period: 2026-11
+  input:
+    state_code: {"2026": [CT, CT]}
+    ct_tfa_vehicle_equity: [40_000, 40_000]
+    ct_tfa_self_support_exempt_vehicle_equity: [20_000, 26_000]
+    ct_tfa_highest_vehicle_equity: [13_000, 7_000]
+    ct_tfa_highest_disability_transport_vehicle_equity: [13_000, 0]
+  output:
+    ct_tfa_countable_vehicle_equity: [7_000, 7_000]
+    ct_tfa_resources_eligible: [false, false]
+
+# $20,000 - $20,000 = $0 with transport detail, otherwise $20,000 - $9,500.
+- name: Monthly transport detail can qualify annual household equity
+  period: 2026-11
+  input:
+    state_code: {"2026": [CT, CT]}
+    household_vehicles_equity: {"2026": [20_000, 20_000]}
+    ct_tfa_highest_disability_transport_vehicle_equity: [20_000, 0]
+  output:
+    ct_tfa_countable_vehicle_equity: [0, 10_500]
+    ct_tfa_resources_eligible: [true, false]
+
+# The supplied zero overrides $20,000 of annual equity for this unit.
+- name: Explicit monthly zero overrides annual equity in a sole unit
+  period: 2026-11
+  input:
+    state_code: {"2026": CT}
+    household_vehicles_equity: {"2026": 20_000}
+    ct_tfa_vehicle_equity: 0
+  output:
+    ct_tfa_countable_vehicle_equity: 0
+    ct_tfa_resources_eligible: true
