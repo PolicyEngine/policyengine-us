@@ -133,8 +133,10 @@ def is_relative_not_parent(person, period, is_parent, counted, guardian):
         named_by_child |= child & named
         settled += child & names_two[member]
         is_grandparent |= child & grandparent
+        # A child who names this person is already in linked_child_count.
         other_child |= (
             (member >= 0)
+            & ~named
             & ~(preschool | names_two)[member]
             & (age >= age[member] + PARENT_AGE_GAP)
         )
