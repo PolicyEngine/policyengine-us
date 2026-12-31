@@ -8,13 +8,14 @@ class md_tca_child_support_withheld_grant(Variable):
     documentation = (
         "The part of the Maryland Temporary Cash Assistance grant that the "
         "child support sanction takes away. The family doesn't receive it, "
-        "but SNAP counts it as income."
+        "but SNAP counts it as income. The model assumes that the family "
+        "already received SNAP when the parent stopped cooperating."
     )
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.MD
     reference = (
-        "https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2021/21-19%20AT%20-%20Amended%20TCA%20Sanction%20(HB1313).pdf#page=4",
+        "https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2021/21-19%20AT%20-%20Amended%20TCA%20Sanction%20%28HB1313%29.pdf#page=4",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(j)",
     )
 

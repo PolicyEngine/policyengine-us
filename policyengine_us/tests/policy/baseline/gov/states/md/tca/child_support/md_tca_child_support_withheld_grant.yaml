@@ -69,7 +69,7 @@
         md_tca_child_support_noncooperation: {<<: *no, 2024-07: true}
   output:
     tanf: 6_756.25 # 11 x 575 + 431.25
-    snap_countable_tanf: {2024-07: 575} # (6,756.25 + 143.75) / 12
+    snap_countable_tanf: {2024-06: 575, 2024-07: 575, 2024-08: 575} # 431.25 + 143.75 in July
     snap:
       2024-01: 421
       2024-07: 421
@@ -268,7 +268,7 @@
     snap_countable_tanf: {2026-01: 591.26}
     snap: 5_226 # 9 x (546 - 115) + 3 x (562 - 113)
 
-- name: The annual average cannot restore a grant before the partial sanction starts.
+- name: No grant counts before the partial sanction starts in July 2021.
   period: 2021
   input:
     <<: *home
@@ -292,11 +292,12 @@
   output:
     tanf: 2_587.50 # 6 x 431.25
     snap_countable_tanf:
-      2021-06: 215.625 # 6 x 431.25 / 12
-      2021-07: 287.50 # 6 x 575 / 12
-    # Emergency allotments bring January-March to the maximum and add
-    # $95 from April. July net income is 287 - 167, then 287 - 177.
-    snap: 5_850 # 3 x (430 + 510 + 489 + 521)
+      2021-06: 0 # Noncooperation still ended eligibility
+      2021-07: 575 # 431.25 + 143.75
+    # The maximum is $430, then $459 from October. From April the emergency
+    # allotment adds $95 where no income counts, or fills up to the maximum:
+    # 430 - ceil(.30 x (575 - 167)) + 123, then 459 - ceil(.30 x (575 - 177)) + 120.
+    snap: 5_532 # 3 x (430 + 525 + 430 + 459)
 
 - name: Entering Pennsylvania cash does not change the unrelated Maryland grant.
   period: 2024
@@ -325,3 +326,119 @@
     tanf: [5_175, 3_792]
     snap_countable_tanf: {2024-01: [575, 316]}
     snap: [5_061, 6_423]
+
+- name: A June grant counts whole before a sanction from July 2021.
+  period: 2021
+  input:
+    <<: *home
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: *year21
+        md_tca_child_support_noncooperation: {<<: *year21, 2021-06: false}
+  output:
+    tanf: 3_162.50 # 575 + 6 x 431.25
+    snap_countable_tanf: {2021-05: 0, 2021-06: 575, 2021-07: 575}
+    # 3 x 430 + 2 x 525 without cash, 4 x 430 and 3 x 459 with $575 as above.
+    snap: 5_437
+
+- name: Nothing counts after the sanctioned case closes in July 2024.
+  period: 2024
+  input:
+    <<: *home
+    spm_units:
+      unit: &closed
+        <<: *sanctioned
+        is_tanf_enrolled: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: false, 2024-08: false, 2024-09: false, 2024-10: false, 2024-11: false, 2024-12: false}
+  output:
+    tanf: 2_587.50 # 6 x 431.25
+    snap_countable_tanf: {2024-06: 575, 2024-07: 0}
+    snap: 5_739 # 6 x 421 + 3 x 535 + 3 x 536
+
+- name: Three people whose sanctioned case closes after nine months of 2022.
+  period: 2022
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 7}
+      sibling: {age: 9}
+    tax_units:
+      unit: {members: [adult, child, sibling]}
+    spm_units:
+      unit:
+        members: [adult, child, sibling]
+        is_tanf_enrolled: {2022-01: true, 2022-02: true, 2022-03: true, 2022-04: true, 2022-05: true, 2022-06: true, 2022-07: true, 2022-08: true, 2022-09: true, 2022-10: false, 2022-11: false, 2022-12: false}
+        md_tca_child_support_noncooperation: &yes22 {2022-01: true, 2022-02: true, 2022-03: true, 2022-04: true, 2022-05: true, 2022-06: true, 2022-07: true, 2022-08: true, 2022-09: true, 2022-10: true, 2022-11: true, 2022-12: true}
+    households:
+      home: {members: [adult, child, sibling], state_code: MD}
+  output:
+    tanf: 4_907.25 # 9 x 727 x 75%
+    snap_countable_tanf: {2022-09: 727, 2022-10: 0}
+    # 658 - ceil(.30 x (727 - 177)) and the emergency allotment make $658.
+    # From October $740 and the smallest emergency allotment of $95.
+    snap: 8_427 # 9 x 658 + 3 x 835
+
+- name: Four people whose sanctioned case closes after seven months of 2022.
+  period: 2022
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 7}
+      sibling: {age: 9}
+      brother: {age: 11}
+    tax_units:
+      unit: {members: &family_of_four [adult, child, sibling, brother]}
+    spm_units:
+      unit:
+        members: *family_of_four
+        is_tanf_enrolled: {2022-01: true, 2022-02: true, 2022-03: true, 2022-04: true, 2022-05: true, 2022-06: true, 2022-07: true, 2022-08: false, 2022-09: false, 2022-10: false, 2022-11: false, 2022-12: false}
+        md_tca_child_support_noncooperation: *yes22
+    households:
+      home: {members: *family_of_four, state_code: MD}
+  output:
+    tanf: 4_567.50 # 7 x 870 x 75%
+    snap_countable_tanf: {2022-07: 870, 2022-08: 0}
+    snap: 10_807 # 7 x 835 + 2 x (835 + 95) + 3 x (939 + 95)
+
+- name: A closed case beside a cooperating family.
+  period: 2024
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 7}
+      adult2: {age: 32}
+      child2: {age: 7}
+    tax_units: &two_units
+      first: {members: [adult, child]}
+      second: {members: [adult2, child2]}
+    families: *two_units
+    spm_units:
+      first: *closed
+      second: {<<: *cooperating, members: [adult2, child2]}
+    households: &two_homes
+      first: {members: [adult, child], state_code: MD}
+      second: {members: [adult2, child2], state_code: MD}
+  output:
+    # As in the two cases above, each alone.
+    tanf: [2_587.50, 6_900]
+    snap_countable_tanf: {2024-07: [0, 575]}
+    snap: [5_739, 5_061]
+
+- name: A cooperating family beside a closed case.
+  period: 2024
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 7}
+      adult2: {age: 32}
+      child2: {age: 7}
+    tax_units: *two_units
+    families: *two_units
+    spm_units:
+      first: *cooperating
+      second: {<<: *closed, members: [adult2, child2]}
+    households: *two_homes
+  output:
+    tanf: [6_900, 2_587.50]
+    snap_countable_tanf: {2024-07: [575, 0]}
+    snap: [5_061, 5_739]
