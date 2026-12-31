@@ -483,3 +483,210 @@
     households: {first: *hc, second: *ha}
   output:
     la_fitap: [2352, 4512] # 12 x (376 - 180) and 12 x 376.
+
+# B-620-49 leaves out all income of a mother on SSI. The son's pay is no
+# income of the unit either, so nothing reduces the child's 244 a month.
+- name: Mother on SSI with Social Security beside a working son
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &recipient {<<: *mother, ssi: 7_200, social_security_retirement: 1_584}
+      child: *child
+      adult: &part_time {<<: *son, employment_income_before_lsr: 7_200}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap: 2928 # 12 x 244 for the child alone.
+
+- name: Mother on SSI with more Social Security beside a working son
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, ssi: 7_200, social_security_retirement: 3_600}
+      child: *child
+      adult: *part_time
+  output:
+    la_fitap: 2928 # 12 x 244 for the child alone.
+
+- name: Working son aged 19 beside a mother on SSI
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &hundred {<<: *mother, ssi: 7_200, social_security_retirement: 1_200}
+      child: *child
+      adult: {<<: *part_time, age: 19}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap: 2928 # 12 x 244 for the child alone.
+
+- name: Working son aged 18 beside a mother on SSI
+  # He may be a pupil and stays in the unit. His 600 a month exceeds the 120
+  # deduction, so the yearly rule keeps counting his mother's 100.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *hundred
+      child: *child
+      adult: {<<: *part_time, age: 18}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap: 3312 # 12 x (376 - 100) for two.
+
+- name: Mother on SSI and working son beside a smaller family with earnings
+  period: 2026
+  input:
+    people:
+      mother: *recipient
+      child: *child
+      adult: *part_time
+      parent: *single
+      kid: *small
+    tax_units: {a: *ta, b: *tb, c: *tc}
+    marital_units: {m: *mm, c: *mc, a: *tb, p: *mp, k: *mk}
+    spm_units: {first: *sa, second: *sc}
+    households: {first: *ha, second: *hc}
+  output:
+    la_fitap_ssi_income_rule_applies: [true, false]
+    la_fitap: [2928, 2352] # 12 x 244 and 12 x (376 - 180).
+
+- name: Smaller family with earnings before the mother on SSI
+  period: 2026
+  input:
+    people:
+      parent: *single
+      kid: *small
+      mother: *recipient
+      child: *child
+      adult: *part_time
+    tax_units: {c: *tc, a: *ta, b: *tb}
+    marital_units: {p: *mp, k: *mk, m: *mm, c: *mc, a: *tb}
+    spm_units: {first: *sc, second: *sa}
+    households: {first: *hc, second: *ha}
+  output:
+    la_fitap_ssi_income_rule_applies: [false, true]
+    la_fitap: [2352, 2928] # 12 x (376 - 180) and 12 x 244.
+
+- name: Second parent of 21 marked as a parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &thirty_two {<<: *mother, age: 32}
+      child: *linked
+      adult: &marked {<<: *young, is_parent: true, employment_income_before_lsr: 21_000}
+  output:
+    la_fitap: 0 # 21,000 / 12 - 1,020 = 730 exceeds 484.
+
+- name: The same adult without the mark
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *thirty_two
+      child: *linked
+      adult: &unmarked {<<: *young, employment_income_before_lsr: 21_000}
+  output:
+    la_fitap: 4512 # 12 x 376 excluding 730.
+
+- name: Marked parent beside a family without the mark
+  period: 2026
+  input: &marks
+    people:
+      mother: *thirty_two
+      child: *linked
+      adult: *marked
+      mother2: {person_id: 11, age: 32}
+      child2: {person_id: 12, age: 10, parent_1_id: 11}
+      adult2: {person_id: 13, age: 21, employment_income_before_lsr: 21_000}
+      mother3: {person_id: 21, age: 40}
+      child3: {person_id: 22, age: 10}
+      adult3: {person_id: 23, age: 20, own_children_in_household: 1}
+    tax_units:
+      a: *ta
+      b: *tb
+      e: &te {members: [mother2, child2]}
+      f: &tf {members: [adult2]}
+      g: &tg {members: [mother3, child3]}
+      h: &th {members: [adult3]}
+    marital_units:
+      m: *mm
+      c: *mc
+      a: *tb
+      m2: {members: [mother2]}
+      c2: {members: [child2]}
+      a2: *tf
+      m3: {members: [mother3]}
+      c3: {members: [child3]}
+      a3: *th
+    spm_units:
+      first: *sa
+      second: &sm2 {members: [mother2, child2, adult2], is_tanf_enrolled: true}
+      third: &sm3 {members: [mother3, child3, adult3], is_tanf_enrolled: true}
+    households:
+      first: *ha
+      second: &hm2 {members: [mother2, child2, adult2], state_code: LA}
+      third: &hm3 {members: [mother3, child3, adult3], state_code: LA}
+  output:
+    la_fitap: [0, 4512, 5808] # 730 exceeds 484, then 12 x 376 and 12 x 484.
+
+- name: Marked parent after the families without the mark
+  period: 2026
+  input:
+    <<: *marks
+    spm_units: {third: *sm3, second: *sm2, first: *sa}
+    households: {third: *hm3, second: *hm2, first: *ha}
+  output:
+    la_fitap: [5808, 4512, 0] # The same three amounts in reverse order.
+
+- name: A count of own children cannot concern a child whose parents are both named
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *both
+      adult: {<<: *partner, own_children_in_household: 1}
+  output:
+    la_fitap: 4512 # 12 x 376 excluding 980.
+
+- name: Grandparent caring for a child beside an unrelated parent
+  # Both parents of the child live elsewhere. Neither adult is ruled in, so
+  # all four stay and 600 a month exceeds 568. It also exceeds the 376 for
+  # the grandparent and the child alone.
+  period: 2026
+  input:
+    people:
+      grandparent: {person_id: 1, age: 55, social_security_retirement: 7_200}
+      grandchild: {person_id: 2, age: 9, parent_1_id: 98, parent_2_id: 99}
+      housemate: {person_id: 3, age: 51, own_children_in_household: 1}
+      grown: {person_id: 4, age: 20}
+    tax_units:
+      a: {members: [grandparent, grandchild]}
+      b: &hm {members: [housemate]}
+      c: &gr {members: [grown]}
+    marital_units:
+      a: {members: [grandparent]}
+      b: {members: [grandchild]}
+      c: *hm
+      d: *gr
+    spm_units:
+      all: {members: [grandparent, grandchild, housemate, grown], is_tanf_enrolled: true}
+    households:
+      all: {members: [grandparent, grandchild, housemate, grown], state_code: LA}
+  output:
+    la_fitap: 0
+    la_fitap_outside_filing_unit: {"2026-01": [false, false, false, false]}
+
+- name: Entered grant and income before the earnings deductions start in July 2000
+  period: 2000-01
+  input:
+    age: {2000: 30}
+    state_code: LA
+    la_fitap_eligible: true
+    la_fitap_flat_grant: 188
+    la_fitap_countable_income: 0
+  output:
+    la_fitap: 188 # 188 - 0, without looking for a deduction.

@@ -14,6 +14,10 @@ class la_fitap_filing_unit_income(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        # Nobody is left out before 2018.
+        return spm_unit("la_fitap_countable_income", period)
+
+    def formula_2018_01_01(spm_unit, period, parameters):
         countable = spm_unit("la_fitap_countable_income", period)
         person = spm_unit.members
         earned = person("la_fitap_earned_income_after_disregard", period)
