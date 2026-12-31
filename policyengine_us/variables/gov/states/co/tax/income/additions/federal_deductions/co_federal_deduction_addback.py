@@ -51,8 +51,8 @@ class co_federal_deduction_addback(Variable):
         state_income_tax_addback = tax_unit("co_state_addback", period)
         excess = deductions - exemption - state_income_tax_addback
         if p.offset_conservation:
-            # Rule 39-22-104(3)(p.5)(3)(a)(ii) covers only the conservation
-            # component already added back, never the bond interest.
+            # Rules 39-22-104(3)(p)(3)(a)(ii) and (p.5)(3)(a)(ii) cover only the
+            # conservation component already added back, never the bond interest.
             conservation = tax_unit("co_conservation_easement_addback", period)
             other = tax_unit("co_other_additions", period)
             bonds = tax_unit("co_taxable_state_local_bond_interest", period)

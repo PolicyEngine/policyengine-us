@@ -591,7 +591,37 @@
     co_other_additions: 5_000
     co_conservation_easement_addback: 4_000
   output:
-    # At most 5,000 - 2,000 = 3,000 was already added for conservation.
+    # The entry of 4,000 is too high on purpose: at most 5,000 - 2,000 = 3,000
+    # was already added for conservation.
     # 20,000 - 12,000 - 1,000 - 3,000 = 4,000.
     co_federal_deduction_addback: 4_000
     co_additions: 10_000
+
+- name: The 2022 addback of itemized deductions is reduced by the conservation deduction too
+  period: 2022
+  input:
+    state_code: CO
+    adjusted_gross_income: 456_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 48_000
+    co_state_addback: 0
+    co_other_additions: 5_000
+    co_conservation_easement_addback: 5_000
+  output:
+    # Rule 39-22-104(3)(p)(3)(a)(ii): 48,000 - 30,000 - 5,000 = 13,000.
+    co_federal_deduction_addback: 13_000
+    co_additions: 18_000
+
+- name: A 2022 return without a conservation entry keeps the whole addback
+  period: 2022
+  input:
+    state_code: CO
+    adjusted_gross_income: 456_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 48_000
+    co_state_addback: 0
+    co_other_additions: 5_000
+  output:
+    # 48,000 - 30,000 = 18,000, with the 5,000 counted once more on its own line.
+    co_federal_deduction_addback: 18_000
+    co_additions: 23_000
