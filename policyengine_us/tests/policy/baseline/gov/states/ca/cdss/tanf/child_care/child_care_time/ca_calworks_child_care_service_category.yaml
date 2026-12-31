@@ -128,3 +128,33 @@
   output:
     # 20 * 6 / 4.33 = 27.7 hours a week and 18 * 6 / 4.33 = 24.9.
     ca_calworks_child_care_full_time: [true, false, true, false]
+
+- name: Three eight-hour days a week stay part-time when only days a month are entered.
+  period: 2026-01
+  input:
+    ca_calworks_child_care_time_category: WEEKLY
+    childcare_hours_per_day: 8
+    # Three days a week average 3 * 52 / 12 = 13 days a month over the year.
+    childcare_attending_days_per_month: 13
+    state_code: CA
+  output:
+    # 13 * 8 / 4.33 = 24.02 hours a week, under 25.
+    ca_calworks_child_care_full_time: false
+
+- name: Zero hours entered for one child don't fall back to the schedule.
+  period: 2026-01
+  input:
+    people:
+      zero_entered:
+        childcare_hours_per_week: 0
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+      left_out:
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+    households:
+      household:
+        members: [zero_entered, left_out]
+        state_code: CA
+  output:
+    ca_calworks_child_care_full_time: [false, true]

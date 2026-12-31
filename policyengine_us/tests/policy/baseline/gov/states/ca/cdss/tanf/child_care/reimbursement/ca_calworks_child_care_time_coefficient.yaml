@@ -60,3 +60,34 @@
     state_code: CA
   output:
     ca_calworks_child_care_time_coefficient: 1
+
+- name: Zero hours entered mean no care, and left-out hours leave the schedule in place.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      weekly_zero:
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_hours_per_week: 0
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+      weekly_left_out:
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+      monthly_zero:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_week: 0
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      monthly_left_out:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+    households:
+      household:
+        members: [weekly_zero, weekly_left_out, monthly_zero, monthly_left_out]
+        state_code: CA
+  output:
+    # Weekly care is paid for 52 / 12 weeks a month.
+    ca_calworks_child_care_time_coefficient: [0, 4.33, 0, 1]

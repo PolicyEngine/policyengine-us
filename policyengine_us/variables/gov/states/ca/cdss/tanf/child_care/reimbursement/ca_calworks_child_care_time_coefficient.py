@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_time._care_schedule import (
+    reports_no_care,
+)
 
 
 class ca_calworks_child_care_time_coefficient(Variable):
@@ -20,7 +23,7 @@ class ca_calworks_child_care_time_coefficient(Variable):
         in_care = (days_per_week > 0) | (days_per_month > 0)
         weeks_per_month = in_care * WEEKS_IN_YEAR / MONTHS_IN_YEAR
 
-        return select(
+        coefficient = select(
             [
                 time_category == time_categories.HOURLY,
                 time_category == time_categories.DAILY,
@@ -29,3 +32,4 @@ class ca_calworks_child_care_time_coefficient(Variable):
             [hours_per_day * days_per_month, days_per_month, weeks_per_month],
             default=1,  # Monthly.
         )
+        return where(reports_no_care(person, period), 0, coefficient)
