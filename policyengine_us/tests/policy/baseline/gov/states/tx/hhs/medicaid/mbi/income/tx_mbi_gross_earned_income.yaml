@@ -1,0 +1,12 @@
+- name: Texas uses net earnings from taxable self-employment once.
+  period: 2026
+  input:
+    state_code: TX
+    age: 40
+    self_employment_income: 84_000
+    meets_ssi_disability_criteria: true
+  output:
+    tx_mbi_gross_earned_income: {2026-03: 6_464.50}
+    tx_mbi_countable_earned_income: {2026-03: 3_189.75}
+    tx_mbi_eligible: {2026-03: true}
+    tx_mbi_premium: {2026-03: 40}

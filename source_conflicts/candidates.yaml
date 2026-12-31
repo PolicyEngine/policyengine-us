@@ -45074,3 +45074,32 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
+
+- id: us-tx:medicaid-buy-in-countable-earnings
+  program: medicaid
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does the Medicaid Buy-In earnings ceiling apply before or after SSI exclusions?
+  sources:
+  - kind: regulation
+    citation: 1 TAC § 360.111(a)
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-111
+  - kind: plan
+    citation: Texas Medicaid State Plan, Attachment 2.6-A
+    url: https://www.hhs.texas.gov/sites/default/files/documents/medicaid-chip-state-plan-attachments.pdf#page=181
+  - kind: guidance
+    citation: Texas HHSC, Medicaid Buy-In for Adults
+    url: https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs-services/programs-children-adults-disabilities/medicaid-buy-adults
+  readings:
+    statute: The regulation and approved plan apply SSI exclusions before testing the earnings limit.
+    other: The public overview applies the ceiling to income before deductions.
+  example: A worker with $4,500 March wages has $2,207.50 countable income after ordinary exclusions. The countable amount passes the $3,325 screen while gross wages exceed it.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tx/hhs/medicaid/mbi/eligibility/tx_mbi_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12593
+  state: unreviewed

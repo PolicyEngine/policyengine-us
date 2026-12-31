@@ -16,6 +16,7 @@ class is_working_disabled_buy_in_for_medicaid_monthly(Variable):
         "missed."
     )
     reference = (
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-111",
         "https://uscode.house.gov/us/usc/t42/s1396r-6/",
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://hfs.illinois.gov/medicalprograms/hbwd.html",
@@ -29,4 +30,5 @@ class is_working_disabled_buy_in_for_medicaid_monthly(Variable):
             person("ca_wdp_eligible", period.this_year)
             | person("il_hbwd_eligible", period)
             | person("ms_wd_eligible", period)
+            | person("tx_mbi_eligible", period)
         )

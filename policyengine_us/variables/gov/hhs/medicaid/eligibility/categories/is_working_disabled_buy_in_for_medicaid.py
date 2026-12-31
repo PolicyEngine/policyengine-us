@@ -11,6 +11,7 @@ class is_working_disabled_buy_in_for_medicaid(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-111",
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://hfs.illinois.gov/medicalprograms/hbwd.html",
         "https://medicaid.ms.gov/medicaid-coverage/who-qualifies-for-coverage/working-disabled/",

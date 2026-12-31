@@ -12,6 +12,7 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         "the Buy-In category is charged, for each eligible month."
     )
     reference = (
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-117",
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
         # PDF pages 33-35,42,53
@@ -22,7 +23,7 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         quote = add(
             person,
             period,
-            ["ca_wdp_premium", "il_hbwd_premium", "ms_wd_premium"],
+            ["ca_wdp_premium", "il_hbwd_premium", "ms_wd_premium", "tx_mbi_premium"],
         )
         if not quote.any():
             return quote

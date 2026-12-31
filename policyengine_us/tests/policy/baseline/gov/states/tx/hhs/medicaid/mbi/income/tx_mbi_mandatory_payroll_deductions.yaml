@@ -1,0 +1,9 @@
+- name: Case 1, default payroll withholding includes the employee share of FICA.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    employment_income: 30_000
+  output:
+    # $2,500 times 7.65 percent.
+    tx_mbi_mandatory_payroll_deductions: 191.25
