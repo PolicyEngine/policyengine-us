@@ -604,6 +604,9 @@ NO_RAILROAD_INCOME = {
     "nd_tanf_meets_deprivation_requirement.py": SIGNAL,
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
     _STATE_CODE + "pa/dhs/liheap/payment/pa_liheap_supplement.py": SIGNAL,
+    # DART takes Social Security disability as proof of a disability.
+    _STATE_CODE + "tx/dart/reduced_fare/eligibility/"
+    "tx_dart_reduced_fare_non_veteran_eligible.py": SIGNAL,
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
     # Looks for entries of last year's income. social_security has parts that can
     # be entered. railroad_benefits has none and is checked by its own name.
@@ -859,6 +862,10 @@ FEDERAL_GAPS = {
     # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
     # The school meal income list names social_security and no railroad amount.
     "school_meal_fpg_ratio": "School meal income ratio: TX Lifeline free lunch test",
+    "fcc_fpg_ratio": (
+        "Texas now reads Lifeline income, which omits Railroad Retirement benefits. "
+        "Repair due by January 15, 2027."
+    ),
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
     # RCW 84.36.383(7)(g) also counts railroad retirement benefits that AGI leaves
     # out. PolicyEngine/policyengine-us#10696 splits out the tax-free amounts.
@@ -872,10 +879,14 @@ FEDERAL_GAPS = {
     "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
+    "medicaid_person_is_required_to_file": (
+        "A person's filing requirement: GA PeachCare premiums"
+    ),
     # Head of household status can rest on the gross income test for a qualifying
     # relative (IRC 152(d)(1)(B)), which reads the gross income list and the
-    # relative's taxable Social Security. IRC 86(d)(4) counts the tier 1 share there
-    # too. PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
+    # relative's taxable Social Security. Both omit taxable tier 1 railroad
+    # benefits under IRC 86(d)(4). PolicyEngine/policyengine-us#10696 proposes
+    # to add them.
     "filing_status": "Filing status: a relative's gross income decides head of household",
     # The limit differs by filing_status and holds no income itself.
     "gov.irs.ald.loss.capital.max": "Capital loss limit by filing status: IL SCRETD",
@@ -894,6 +905,12 @@ FEDERAL_GAPS = {
         "Dependent's untaxed benefits: IL FPP and WA property tax exemption. "
         "RCW 84.36.383(7)(g) counts untaxed railroad benefits too, "
         "but the model has no separate amount for them."
+    ),
+    # IRC 85(c)(2)(A) tests AGI after section 86, which also taxes the Social
+    # Security-equivalent share of tier 1. The federal amount omits that share.
+    # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
+    "taxable_unemployment_compensation": (
+        "Taxable unemployment: IL BAP finds the 2020 exclusion from it"
     ),
     # IL FPP reads the list to see which additions medicaid_magi_person divides.
     "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
@@ -927,6 +944,8 @@ FEDERAL_GAPS = {
     # annuitant as disabled. The Medicare and SSI criteria for railroad
     # annuitants are in 7 CFR 271.2, under Elderly or disabled member.
     "is_usda_disabled": "SNAP disability test: NC, NV, NY and OK energy aid",
+    # The list behind that test names no railroad annuity either.
+    "gov.usda.disabled_programs": "SNAP disability list: DC GAC savings limit",
     # Under 42 U.S.C. 426(b)(2)(B), a person under 65 gets Medicare Part A
     # after 24 months as "a disabled qualified railroad retirement beneficiary".
     # is_medicare_eligible checks the age-65 and 24-month Social Security
@@ -963,6 +982,12 @@ NOT_A_GAP = {
     # capital gains are on it, and il_scretd_household_income names loss_ald only
     # to see whether a reform repealed it. No Social Security amount enters either.
     "loss_ald": "Loss deduction: IL SCRETD checks whether a reform repealed it",
+    # il_bap_eligible compares the names of a person's income entries for two years.
+    # It reads no amount from these, and railroad_benefits is one of its names.
+    "gov.irs.gross_income.sources": "Gross income list: IL BAP reads only the names",
+    "long_term_capital_gains_before_response": (
+        "Capital gains: IL BAP checks only whether they were entered"
+    ),
     # The guideline is a limit and holds no income. The ratio above has the gap.
     "school_meal_fpg": "School meal poverty guideline: TX Lifeline free lunch test",
 }
