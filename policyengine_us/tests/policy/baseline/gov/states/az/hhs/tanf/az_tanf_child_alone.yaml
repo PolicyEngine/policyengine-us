@@ -346,8 +346,8 @@
     spm_units: {unit: {members: [aunt, niece]}}
     households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
   output:
-    # $400 less $100 pension leaves $300 support, above the $204.30 standard.
-    az_tanf: 0
+    # Count $150 against $204.30 and floor at whole dollars, never below zero.
+    az_tanf: 54
 
 - name: 300 monthly support and 100 pension in month 7
   period: 2026-07
@@ -364,8 +364,8 @@
     spm_units: {unit: {members: [aunt, niece]}}
     households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
   output:
-    # $100 less $100 pension leaves no support. Floor $204.30 to $204.
-    az_tanf: 204
+    # Count $100 against $204.30 and floor at whole dollars, never below zero.
+    az_tanf: 104
 
 - name: A monthly report leaves another family’s annual support intact
   period: 2026-07

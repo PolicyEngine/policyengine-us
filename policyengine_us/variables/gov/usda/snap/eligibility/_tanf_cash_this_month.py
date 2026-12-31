@@ -3,9 +3,6 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
-from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
-    entered_by_person,
-)
 
 
 def savings_by_person(person, period, parameters):
@@ -89,10 +86,17 @@ def tanf_cash_this_month(spm_unit, period, parameters):
             if not _payment_decides(
                 spm_unit, year, {"tanf", "tanf_if_takes_up"}, parameters
             ):
+                # 7 CFR 273.2(j)(2)(i)(E) counts SSI too, and (ix) leaves out people
+                # who can't be SNAP members.
                 person = spm_unit.members
-                outside = ~person("az_tanf_child_only_payment_member", period)
+                outside = ~(
+                    person("az_tanf_child_only_payment_member", period)
+                    | (person("ssi", period) > 0)
+                    | person("receives_ssi", period)
+                    | person("is_snap_excluded_member", period)
+                )
                 if has_input_for_period(spm_unit.simulation, "tanf_person", year):
-                    outside &= ~entered_by_person(person, "tanf_person", year)
+                    outside &= person("tanf_person", year) <= 0
                 receives = receives & ~(paid & child_only & spm_unit.any(outside))
     by_month = grant_is_known_by_month(spm_unit, period, parameters)
     if not by_month.any():

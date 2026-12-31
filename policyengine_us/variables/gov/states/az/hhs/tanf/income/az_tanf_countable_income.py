@@ -22,11 +22,10 @@ class az_tanf_child_only_applicant(Variable):
         "child at home on that child. Otherwise support on a possible payee "
         "with an unmarked minor at home disables the child-only rules. "
         "Monthly unearned income reports with no other listed income count "
-        "as support unless they exceed annual support in total, in which "
-        "case each month uses the annual average. If twelve reports match "
-        "all annual sources and each covers an equal share of other income, "
-        "the remainder is support. Otherwise mixed reports count up to "
-        "average support, with residual support spread over blank months."
+        "as support. If they exceed annual support in total, each month "
+        "counts up to one level, at which the months add up to annual "
+        "support. Reports with other listed income count up to average "
+        "support, with residual support spread over blank months."
     )
     definition_period = MONTH
     reference = "https://www.azleg.gov/ars/46/00292.htm"
@@ -171,40 +170,35 @@ def monthly_support(person, period, parameters, support, unearned):
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
     names = getattr(sources, "unearned", ())
     # Before the source list starts, only the upper bound is known.
-    other_cents = np.zeros(person.count)
     only_support = (support > 0) & bool(names)
     for source in names:
         if source != "child_support_received":
-            cents = annual_cents(person, source, period.this_year)
-            other_cents += cents
-            only_support &= cents == 0
+            only_support &= person(source, period.this_year) == 0
 
-    total_cents = np.zeros(person.count)
-    covers_other = other_cents > 0
     known = np.zeros(person.count)
     other_months = np.full(person.count, MONTHS_IN_YEAR)
+    reports = []
     for month in months:
         cents = annual_cents(person, name, month)
-        total_cents += cents
-        covers_other &= cents * MONTHS_IN_YEAR >= other_cents
+        reports.append(max_(cents, 0))
         report = cents / 100
         known += where(only_support, max_(report, 0), clip(report, 0, support))
         other_months -= report > 0
     rest = np.round(max_(support * MONTHS_IN_YEAR - known, 0), 6)
 
+    # Reports above the year's support hold other income that wasn't entered. Each
+    # month then counts up to the level at which the months add up to the support.
+    # Less even support would give a larger grant, except near the smallest one paid.
+    reports = np.sort(reports, axis=0)
+    left = np.rint(support * MONTHS_IN_YEAR * 100) - np.cumsum(reports, axis=0)
+    months_left = np.arange(len(months), 0, -1)[:, None]
+    level = np.max((left + reports) / months_left, axis=0) / 100
+
     amount = max_(unearned, 0)
-    amount = where(only_support, amount, min_(support, amount))
+    amount = min_(where(only_support, level, support), amount)
     reported_now = person(name, period) > 0 if period in months else False
     amount = where(reported_now, amount, rest / max_(other_months, 1))
     reported = other_months < MONTHS_IN_YEAR
-    support_cents = np.rint(support * MONTHS_IN_YEAR * 100)
-    reported &= ~(only_support & (total_cents > support_cents))
-    if len(months) == MONTHS_IN_YEAR:
-        # Keep twelfths of a cent until the grant is floored.
-        balanced = covers_other & (total_cents == support_cents + other_cents)
-        amount = where(
-            balanced, unearned - other_cents / (100 * MONTHS_IN_YEAR), amount
-        )
     return where(reported & (support > 0), amount, support)
 
 
