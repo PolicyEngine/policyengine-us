@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
     effective_arrangement,
+    receives_ssi_during_stay,
 )
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
     ssi_living_arrangement_amount,
@@ -154,7 +155,8 @@ class mn_msa_person(Variable):
         individual_non_ssi_countable = (
             individual_non_ssi_countable_annual / MONTHS_IN_YEAR
         )
-        # 20 CFR 416.1167(a): no spouse or parent deeming during the stay.
+        # A spouse's or parent's income isn't deemed to somebody who has left
+        # the household for more than a temporary absence (20 CFR 416.1167(a)).
         facility_countable = (
             _apply_ssi_exclusions(
                 person("ssi_earned_income", period.this_year),
@@ -182,7 +184,7 @@ class mn_msa_person(Variable):
         )
 
         # At the facility rate, own income exhausts facility SSI.
-        use_ssi = receives_ssi & (
-            ~state_only_facility | (individual_non_ssi_countable < facility_rate)
-        )
+        use_ssi = receives_ssi_during_stay(
+            person, period, state_only_facility, facility_countable, ssi_fbr
+        ) & (~state_only_facility | (individual_non_ssi_countable < facility_rate))
         return where(use_ssi, ssi_track, non_ssi_track)

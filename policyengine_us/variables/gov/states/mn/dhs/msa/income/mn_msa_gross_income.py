@@ -34,7 +34,7 @@ class mn_msa_gross_income(Variable):
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
         )
-        # Exclude the spouse's deemed wages in the same months as mn_msa_person.
+        # Exclude deemed income in the same months as mn_msa_person.
         category = person("mn_msa_payment_category", period)
         LA = category.possible_values
         federal = person("ssi_federal_living_arrangement", period)
@@ -45,7 +45,15 @@ class mn_msa_gross_income(Variable):
         )
         income -= where(
             state_only_facility,
-            person("ssi_earned_income_deemed_from_ineligible_spouse_monthly", period),
+            add(
+                person,
+                period,
+                [
+                    "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
+                    "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                    "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
+                ],
+            ),
             0,
         )
         # MSA gross income is measured before deductions and disregards.

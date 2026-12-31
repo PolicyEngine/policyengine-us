@@ -34,6 +34,45 @@ class MNMSALivingArrangement(Enum):
         )
 
 
+def in_facility(person, period):
+    """Whether the month counts as a stay in a Medicaid facility.
+
+    Minn. Stat. 256D.44 subd. 4 keeps the home amount during a certified
+    temporary absence, as SSI does (20 CFR 416.212).
+    """
+    federal = person("ssi_federal_living_arrangement", period)
+    stay = person("is_in_medicaid_facility", period) & ~person(
+        "ssi_temporary_institutionalization_applies", period
+    )
+    return stay | (federal == federal.possible_values.MEDICAL_TREATMENT_FACILITY)
+
+
+def _has_basis(person, year):
+    """Whether age or disability, and citizenship, allow somebody the aid."""
+    return person("is_ssi_aged_blind_disabled", year) & person(
+        "is_citizen_or_legal_immigrant", year
+    )
+
+
+def receives_ssi_during_stay(person, period, state_only_stay, own_countable, rate):
+    """Whether somebody receives SSI, each spouse alone during a stay.
+
+    When only Minnesota's entry records the stay, the model's SSI still counts
+    the spouses together. 20 CFR 416.414(b)(3) counts "each individual's own
+    countable income".
+    """
+    year = period.this_year
+    apart = (_ssi_spouse_index(person, year) >= 0) & (
+        _ssi_couple_total(person, year, state_only_stay) > 0
+    )
+    own_ssi = (
+        person("is_ssi_eligible", period)
+        & person("takes_up_ssi_if_eligible", year)
+        & (own_countable < rate)
+    )
+    return where(apart, own_ssi, person("ssi", period) > 0)
+
+
 def effective_arrangement(person, period):
     """Resolve a spouse's couple entry or a known stay for payment only."""
     own = person("mn_msa_living_arrangement", period)
@@ -43,14 +82,12 @@ def effective_arrangement(person, period):
     share = (spouse >= 0) & (own == LA.UNSETTLED) & LA.is_couple(other)
     # Index the original enum array so comparisons retain the enum type.
     effective = own[where(share, spouse, np.arange(person.count))]
-    federal = person("ssi_federal_living_arrangement", period)
-    in_facility = person("is_in_medicaid_facility", period) | (
-        federal == federal.possible_values.MEDICAL_TREATMENT_FACILITY
-    )
-    # Another household's entry can suppress the formula below. Only restore
-    # the resident's arrangement when there is no shared home to settle.
+    # Another household's entry can suppress the formula below. As there, a
+    # resident waits only for a shared home of a relative who can get the aid.
     no_others = person.household.nb_persons() == 1 + (spouse >= 0)
-    resident = (own == LA.UNSETTLED) & in_facility & no_others
+    basis = _has_basis(person, period.this_year)
+    waits = ~no_others & (person.spm_unit.sum(basis) > basis)
+    resident = (own == LA.UNSETTLED) & in_facility(person, period) & ~waits
     effective[resident] = LA.INDIVIDUAL_LIVING_ALONE.index
     return effective
 
@@ -135,7 +172,8 @@ class mn_msa_living_arrangement(Variable):
         "apart: each person, spouses included, counts as living alone, on the "
         "amounts of 2011 until 2023 and of 2026 from 2027, and an SSI "
         "recipient's other income still counts. The same goes for somebody in "
-        "a Medicaid facility whose SPM unit has such a home. To settle it, enter "
+        "a Medicaid facility if an aged, blind or disabled member of their SPM "
+        "unit has such a home. To settle it, enter "
         "INDIVIDUAL_LIVING_ALONE or COUPLE_LIVING_ALONE for a separate "
         "household, enter INDIVIDUAL_LIVING_WITH_OTHERS or "
         "COUPLE_LIVING_WITH_OTHERS for anyone else, or put people who eat "
@@ -147,18 +185,22 @@ class mn_msa_living_arrangement(Variable):
         "over. A Medicaid facility stay counts by month. Enter "
         "is_in_medicaid_facility for the months in care or enter "
         "MEDICAID_FACILITY and the home arrangement again on discharge. "
-        "A resident living alone or with only a spouse needs no separate "
-        "arrangement entry. Other UNSETTLED people keep the earlier amounts. "
+        "Enter ssi_temporary_institutionalization_applies for a certified "
+        "stay of at most three months, which keeps the home amount. "
+        "A resident needs no separate arrangement entry unless an aged, blind "
+        "or disabled relative lives in a home with others. Other UNSETTLED "
+        "people keep the earlier amounts. "
         "In 2026 this prevents $1,122 excess aid for a December-only stay "
         "after sharing a home and can restore $1,224 a year for a resident "
         "with a younger spouse at home. The 2023 allowance adds $384 for "
-        "a full year on facility SSI. For residents without SSI, House "
-        "Research omits the statutory $20 and $65 exclusions, and a spouse's "
-        "income can still end modeled SSI. "
+        "a full year on facility SSI. During a stay, each spouse's aid counts "
+        "only their own income. For residents without SSI, House Research "
+        "omits the statutory $20 and $65 exclusions. "
         "Set mn_msa_received_since_before_1994 for both spouses if they "
         "received MSA before January 1, 1994 and their eligibility has never "
         "been terminated for a full calendar month. For 2012 through 2018 "
-        "this adds $180 a year alone or $3,156 with others on SSI."
+        "this adds $180 a year alone, or up to $3,156 with others while SSI "
+        "pays its reduced rate."
     )
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/256D.44#stat.256D.44.3",
@@ -177,16 +219,11 @@ class mn_msa_living_arrangement(Variable):
         # couple who live together". Combined Manual 0020.21 combines spouses'
         # incomes when both have an MSA basis of eligibility, and gives a
         # person with an ineligible spouse the standard for one person.
-        qualifies = person("is_ssi_aged_blind_disabled", period.this_year) & person(
-            "is_citizen_or_legal_immigrant", period.this_year
-        )
+        qualifies = _has_basis(person, period.this_year)
         # The test for a Medicaid facility in mn_msa_payment_category. The
         # spouse at home keeps the standard for one person.
         federal_arrangement = person("ssi_federal_living_arrangement", period)
-        in_medicaid_facility = person("is_in_medicaid_facility", period) | (
-            federal_arrangement
-            == federal_arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
-        )
+        in_medicaid_facility = in_facility(person, period)
         both_qualify = (
             _ssi_couple_total(
                 person,
@@ -282,9 +319,12 @@ class mn_msa_living_arrangement(Variable):
         unsettled = (
             shares_home & ~settled & ~in_medicaid_facility & (period.start.year >= 2018)
         )
-        # The aid of a relative in a Medicaid facility waits for the same entry,
-        # so that a family's total doesn't move further from the law.
-        unsettled = unsettled | (in_medicaid_facility & person.spm_unit.any(unsettled))
+        # The aid of somebody in a Medicaid facility waits for the same entry if
+        # a relative at home can get the aid, too, so that the family's total
+        # doesn't move further from the law.
+        unsettled = unsettled | (
+            in_medicaid_facility & person.spm_unit.any(unsettled & qualifies)
+        )
         continuous = person("mn_msa_received_since_before_1994", period)
         pre_1994 = both_qualify & (
             _ssi_couple_total(person, period.this_year, continuous.astype(int)) == 2
