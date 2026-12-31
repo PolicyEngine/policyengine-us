@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_benefit_amount import (
+    weekly_amount,
+)
 
 
 class me_ui_meets_requalifying_test(Variable):
@@ -28,17 +36,50 @@ class me_ui_meets_requalifying_test(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.me.dol.unemployment_insurance.eligibility
         paid_in_prior_benefit_year = person(
             "unemployment_insurance_received_in_prior_benefit_year", period
         )
-        new_wba = person("me_ui_weekly_benefit_amount", period)
-        pay = person(
-            "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+        wages = whole_cents(
+            person(
+                "unemployment_insurance_insured_wages_since_prior_benefit_year", period
+            )
         )
-        # Multiply before rounding, so that no rounding error is multiplied.
-        threshold = p.requalifying_wba_multiple * new_wba.astype(np.float64)
-        threshold_cents = np.round(threshold * 100).astype(int)
-        pay_cents = np.round(pay.astype(np.float64) * 100).astype(int)
-        has_requalified = (threshold_cents > 0) & (pay_cents >= threshold_cents)
-        return ~paid_in_prior_benefit_year | has_requalified
+
+        earnings = whole_cents(person("me_ui_gross_weekly_earnings", period))
+        annual = whole_cents(person("me_ui_weekly_benefit_amount", period))
+
+        def meets_requirement(tree, undated):
+            ui = tree.gov.states.me.dol.unemployment_insurance
+            p = ui.eligibility
+            cents = annual
+            if not undated:
+                claim = whole_cents(weekly_amount(person, period, ui.wba))
+                # Near exhaustion of the partial benefit, paying the
+                # annual rate can more than double the amount due.
+                disregard = whole_cents(
+                    parameters(
+                        period
+                    ).gov.states.me.dol.unemployment_insurance.partial.disregard
+                )
+                reduction = max_(earnings - disregard, 0)
+                due = np.floor(max_(claim - reduction, 0) / 100) * 100
+                cents = where(annual - claim > due, annual, claim)
+            meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, cents)
+            return (cents > 0) & meets_multiple
+
+        return ~paid_in_prior_benefit_year | meets_at_start(
+            person,
+            period,
+            parameters,
+            "2023-06-01",
+            meets_requirement,
+            # An employer's form for a week of partial unemployment counts as the
+            # claim if it is "filed within 4 weeks from the week covered by such
+            # claim" (Rules 12-172, ch. 3, § 2(D)). Four weeks after that week's
+            # Saturday are 34 days after the start. A mailed claim has less time:
+            # the week of the postmark ends 13 days after the start (§ 1(G)(3)).
+            # A form can come later still within 14 days of pay day (§ 2(D)) or
+            # with good cause (§ 2(D)(1)). Those days are not covered here.
+            last_filing_day=34,
+            maximum="gov.states.me.dol.unemployment_insurance.wba.max_amount",
+        )

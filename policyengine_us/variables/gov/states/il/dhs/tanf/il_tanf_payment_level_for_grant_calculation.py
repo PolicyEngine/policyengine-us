@@ -19,6 +19,9 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
         "https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html",  # 89 Ill. Adm. Code 112.251
         "https://www.dhs.state.il.us/page.aspx?item=12673",
         "https://www.dhs.state.il.us/page.aspx?item=24040",
+        "https://www.dhs.state.il.us/page.aspx?item=174142",  # MR 25.39
+        "https://www.dhs.state.il.us/page.aspx?item=177396",  # MR 26.25
+        "https://www.dhs.state.il.us/page.aspx?item=138862",  # WAG 25-03-02 (3)
     )
     defined_for = StateCode.IL
 
@@ -55,10 +58,11 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
         # Calculate child-only levels from the whole-dollar family standard.
         whole_base_payment = np.floor(base_payment + 0.5)
         child_only_payment = np.floor(p.child_only_rate * whole_base_payment + 0.5)
-        # WAG 25-03-05 publishes whole-dollar family levels and a separate
-        # four-child amount starting with the October 2026 schedule.
-        if period.start.date >= date(2026, 10, 1):
+        # MR 25.39 publishes whole-dollar family levels before income.
+        if period.start.date >= date(2025, 10, 1):
             base_payment = whole_base_payment
+        # WAG 25-03-05 has a separate four-child amount from October 2026.
+        if period.start.date >= date(2026, 10, 1):
             # Apply the published FY2027 four-child table amount while active (> 0);
             # FY2028+ resumes the statutory 75% FPG formula.
             child_only_payment = where(

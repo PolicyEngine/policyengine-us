@@ -198,7 +198,7 @@
     ri_ui_weekly_benefit_amount: 423
     ri_ui: 7_260
 
-- name: Second-highest quarter wages one cent below zero are rejected
+- name: Negative second-highest quarter wages count as unreported
   period: 2026
   input:
     people:
@@ -212,11 +212,13 @@
         members: [person1]
         state_code: RI
   output:
-    # $22,000 >= $19,200 passes the alternate test, but S = -$0.01.
-    # The eligibility gate zeros benefits and payable weeks.
-    ri_ui_monetarily_eligible: false
-    ri_ui: 0
-    ri_ui_payable_weeks: 0
+    # Negative means missing. B = H = $22,000 meets the $19,200 test
+    # and leaves $0 in all other quarters. WBA = floor(.0385 * 11,000)
+    # = $423. The 33% cap pays $7,260 over ceil(7,260 / 423) = 18 weeks.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 423
+    ri_ui: 7_260
+    ri_ui_payable_weeks: 18
 
 - name: Second-highest quarter wages can equal the high quarter
   period: 2026
@@ -383,3 +385,58 @@
     ri_ui_monetarily_eligible: true
     ri_ui_weekly_benefit_amount: 745
     ri_ui: 18_625
+
+- name: RI wage multiple - exactly 1.5 times the high quarter with cents
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_908.54
+    ri_ui_base_period_wages: 8_862.81
+  output:
+    # Section 28-44-11(b)(1) includes equality at 1.5 x $5,908.54.
+    ri_ui_monetarily_eligible: true
+
+- name: RI wage multiple - one cent below the threshold
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_908.54
+    ri_ui_base_period_wages: 8_862.80
+  output:
+    ri_ui_monetarily_eligible: false
+
+- name: RI wage multiple - one cent above the threshold
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_908.54
+    ri_ui_base_period_wages: 8_862.82
+  output:
+    ri_ui_monetarily_eligible: true
+
+- name: RI wage multiple - equality at a whole dollar
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 6_000
+    ri_ui_base_period_wages: 9_000
+  output:
+    ri_ui_monetarily_eligible: true
+
+- name: RI wage multiple - one cent below a whole dollar threshold
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 6_000
+    ri_ui_base_period_wages: 8_999.99
+  output:
+    ri_ui_monetarily_eligible: false
+
+- name: RI wage multiple - infinite total fails the wage record check
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_908.54
+    ri_ui_base_period_wages: .inf
+  output:
+    ri_ui_monetarily_eligible: false

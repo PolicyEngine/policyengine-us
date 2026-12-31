@@ -184,7 +184,8 @@
         state_code: {"2021": WA, "2023": WA}
         is_homeless: {"2021": true, "2023": true}
   output:
-    # Under the legacy model $7,000 exceeds $101,769 × 60% / 12.
+    # $7,000 × 12 = $84,000 exceeds 200% of the $26,500 poverty guideline for
+    # four, the limit of WAC 110-15-0005(1)(d) before October 2021.
     wa_wccc_income_eligible: false
 
 - name: October emergency rule includes reapplication equality
@@ -274,5 +275,6 @@
   period: 2021-09
   input: *renewal
   output:
-    # $47,331.57 exceeds the legacy modeled $101,769 × 0.68 × 65% = $44,981.898.
+    # $47,331.57 exceeds 220% of the $17,420 poverty guideline for two, the
+    # limit of WAC 110-15-0109(3) before October 2021.
     wa_wccc_income_eligible: false

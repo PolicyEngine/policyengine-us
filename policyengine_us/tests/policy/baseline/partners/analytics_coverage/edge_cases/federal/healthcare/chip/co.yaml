@@ -1,7 +1,8 @@
 # CO state divergences from the TX baseline: separate-CHIP child limit 2.65 FPL
 # (TX 2.06), a standard pregnant CHIP pathway at 2.65 FPL (TX has none, only
-# FCEP), and CO per-capita separate CHIP = 255,227,121 / 112,249 = 2,273.76
-# (calibration.gov.hhs.cms.chip spending / enrollment, 2024 entries).
+# FCEP), and CO per-capita separate CHIP = 314,955,387 / 92,400 x 5,158 / 4,788 = 3,672.01
+# (calibration.gov.hhs.cms.chip spending / enrollment, 2025 entries, times the
+# growth in CMS CHIP spending per enrollee from 2025 to 2026).
 - name: chip_pregnant_standard_and_child_above_tx_limit (co)
   period: 2026
   absolute_error_margin: 0.1
@@ -95,8 +96,8 @@
         # Pregnant spouse's Medicaid household counts the unborn child (size 4,
         # FPG = 15,960 + 3 x 5,680 = 33,000): 70,000 / 33,000 = 2.1212 FPL in
         # (2.00 CO pregnant Medicaid limit, 2.65 CO pregnant CHIP limit]
-        # -> chip = CO per-capita 255,227,121 / 112,249 = 2,273.76.
-        chip: 2_273.76
+        # -> chip = CO per-capita 314,955,387 / 92,400 x 5,158 / 4,788 = 3,672.01.
+        chip: 3_672.01
         chip_category: 1  # PREGNANT_STANDARD
         is_chip_eligible: true
         is_aca_ptc_eligible: false
@@ -111,8 +112,8 @@
         # Child (size 3, FPG 27,320): 70,000 / 27,320 = 2.5622 FPL in
         # (1.47 CO older-child Medicaid limit, 2.65 CO CHIP limit] -> CHIP.
         # In TX the same income level would be above the 2.06 limit.
-        # chip = 255,227,121 / 112,249 = 2,273.76.
-        chip: 2_273.76
+        # chip = 314,955,387 / 92,400 x 5,158 / 4,788 = 3,672.01.
+        chip: 3_672.01
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false

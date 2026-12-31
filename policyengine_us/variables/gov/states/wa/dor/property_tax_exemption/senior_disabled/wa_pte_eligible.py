@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
 
 
+def qualifying_filer(person, period):
+    # Use the head or a joint spouse as potential owner-claimants under
+    # RCW 84.36.381(2). Spouse inference alone can include a dependent.
+    head = person("is_tax_unit_head", period)
+    is_joint = person.tax_unit("tax_unit_is_joint", period)
+    return head | (person("is_tax_unit_spouse", period) & is_joint)
+
+
 class wa_pte_eligible(Variable):
     value_type = bool
     entity = TaxUnit
@@ -13,19 +21,11 @@ class wa_pte_eligible(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        # RCW 84.36.381(2) requires the person claiming the exemption to own
-        # the residence. The qualifying filer must be the head or, if the
-        # return is joint, the spouse. `is_tax_unit_spouse` alone classifies
-        # the highest-age non-head adult as "spouse" even outside marriage,
-        # so it is paired with `tax_unit_is_joint` to avoid awarding the
-        # exemption when only a dependent is categorically eligible.
         person = tax_unit.members
         categorical = person("wa_pte_categorical_eligible", period)
-        head = person("is_tax_unit_head", period)
-        is_joint = person.tax_unit("tax_unit_is_joint", period)
-        spouse_in_joint = person("is_tax_unit_spouse", period) & is_joint
-        qualifying_filer = head | spouse_in_joint
-        has_qualifying_filer = tax_unit.any(categorical & qualifying_filer)
+        has_qualifying_filer = tax_unit.any(
+            categorical & qualifying_filer(person, period)
+        )
         # Owner-occupancy proxy: only homeowners pay real_estate_taxes directly.
         # Ownership is proxied via real_estate_taxes > 0. Per RCW 84.36.381(1)(a),
         # claimant must own and occupy the residence; the proxy may include rare

@@ -4681,20 +4681,24 @@ def test_a_refused_borrower_leaves_its_lenders_parameter_views():
     policy = simulation.tax_benefit_system
     views = system._parameters_at_instant_cache
     assert policy._parameters_at_instant_cache is views
-    system.get_parameters_at_instant(instant("2026-01-01"))
+    # The view is the test's own: core may leave this cache empty on a read.
+    at = instant("1900-01-01")
+    views[at] = object()
     before = dict(views)
-    assert before
 
     class AssignsAnotherTree(Reform):
         def apply(self):
             self.parameters = foreign
 
-    with pytest.raises(ForeignParameterTreeError):
-        simulation.apply_reform(AssignsAnotherTree)
-    assert policy.__dict__["shared_parameters"] is foreign
-    assert policy._parameters_at_instant_cache is not views
-    assert system._parameters_at_instant_cache is views
-    assert views == before
+    try:
+        with pytest.raises(ForeignParameterTreeError):
+            simulation.apply_reform(AssignsAnotherTree)
+        assert policy.__dict__["shared_parameters"] is foreign
+        assert policy._parameters_at_instant_cache is not views
+        assert system._parameters_at_instant_cache is views
+        assert views == before
+    finally:
+        del views[at]
     gc.collect()
 
 

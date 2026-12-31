@@ -1,0 +1,9 @@
+Source: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1110-Income-Eligibility-and-Household-Size.pdf#page=3
+Retrieved: 2026-12-01
+SHA-256 of source PDF: 5e7d7265f7c75d3635be529db2b6d3600e51b2b737ae5217209f285544f754f4
+Method: Extracted with pdftotext and joined line breaks.
+Citation: Vermont CDD.1110, section A.1(e)(i), PDF page 3
+A dependent is a person under the age of 19
+
+Citation: Vermont CDD.1110, section B.3(g), PDF page 4
+Wages and salary of a person who is a dependent living in the household who is not a primary caretaker

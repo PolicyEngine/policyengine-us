@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tn.dhs.ccap.tn_ccap import (
+    assigned_paid_care,
+)
 from policyengine_us.variables.gov.states.tn.dhs.ccap.tn_ccap_provider_type import (
     TNCCAPProviderType,
 )
@@ -84,8 +87,6 @@ class tn_ccap_max_weekly_benefit(Variable):
         part_time_rate = np.ceil(full_time_rate * p.part_time_share)
         rate = where(is_part_time & age_allows_halving, part_time_rate, full_time_rate)
 
-        # Reported care days or hours establish participation independently
-        # of the missing-hours pricing fallback.
         weekly_hours = person("childcare_hours_per_week", period.this_year)
         daily_hours = person("childcare_hours_per_day", period.this_year)
         monthly_days = person("childcare_attending_days_per_month", period.this_year)
@@ -95,5 +96,6 @@ class tn_ccap_max_weekly_benefit(Variable):
             | (daily_hours > 0)
             | (monthly_days > 0)
             | (weekly_days > 0)
+            | assigned_paid_care(person, period, parameters)
         )
         return where(in_care, rate, 0)

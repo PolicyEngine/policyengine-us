@@ -1,0 +1,501 @@
+# A postpartum woman is certified "up to the last day of the sixth month after
+# the baby is born or the pregnancy ends" (7 CFR 246.7(g)(1)(ii)). The date is
+# entered in ri_pregnancy_end_date. Without it, under_60_days_postpartum stands for
+# a pregnancy that ended at the turn of the year, so beside a foster infant under
+# six months it pays from January to June.
+# The package of a month is (32.27 - 11) x the month's CPI-U / 247.867 + 48. From
+# January to December 2026: 75.91, 76.04, 76.34, 76.58, 76.76, 76.66, 76.65,
+# 76.75, 76.91, 76.96, 76.84, 76.84, together 919.23.
+
+- name: End date 1a, a foster infant and a pregnancy that ended on November 15, 2025
+  # Six months after November is May: January to May, 381.62.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2025-11-15"}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-05: [POSTPARTUM, INFANT]
+      2026-06: [NONE, INFANT]
+    people:
+      mother:
+        wic: 381.62
+
+- name: End date 1b, the same mother without the date
+  # January to June: 458.28.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, under_60_days_postpartum: true}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-05: [POSTPARTUM, INFANT]
+      2026-06: [POSTPARTUM, INFANT]
+      2026-07: [NONE, INFANT]
+    people:
+      mother:
+        wic: 458.28
+
+- name: End date 2a, the same date and part in WIC only from July
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2025-11-15", takes_up_wic_if_eligible: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    people:
+      mother:
+        wic: 0
+
+- name: End date 2b, part in WIC only from July without the date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, under_60_days_postpartum: true, takes_up_wic_if_eligible: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    people:
+      mother:
+        wic: 0
+
+- name: End date 3a, the same date and part in WIC only in June
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2025-11-15", takes_up_wic_if_eligible: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    people:
+      mother:
+        wic: 0
+
+- name: End date 3b, part in WIC only in June without the date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, under_60_days_postpartum: true, takes_up_wic_if_eligible: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    people:
+      mother:
+        wic: 76.66
+
+- name: End date 4, a pregnancy that ended on December 10, 2025
+  # January to June: 381.62 + 76.66 = 458.28.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2025-12-10"}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-06: [POSTPARTUM, INFANT]
+      2026-07: [NONE, INFANT]
+    people:
+      mother:
+        wic: 458.28
+
+- name: End date 5, a pregnancy that ended on January 10, 2026
+  # January to July: 458.28 + 76.65 = 534.94 before rounding each month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-01-10"}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-07: [POSTPARTUM, INFANT]
+      2026-08: [NONE, INFANT]
+    people:
+      mother:
+        wic: 534.94
+
+- name: End date 6, a pregnancy that ended on September 10, 2026
+  # The months before the end keep the result of the yes-or-no entry, and
+  # September to December are within six months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "2026-09-10"}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-01: [POSTPARTUM, INFANT]
+      2026-08: [POSTPARTUM, INFANT]
+      2026-09: [POSTPARTUM, INFANT]
+      2026-12: [POSTPARTUM, INFANT]
+    people:
+      mother:
+        wic: 919.23
+
+- name: End date 7a, her own infant and a pregnancy that ended on November 15, 2025
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, ri_pregnancy_end_date: "2025-11-15"}
+      infant: {age: 0.18, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-05: [POSTPARTUM, INFANT]
+      2026-06: [NONE, INFANT]
+    people:
+      mother:
+        wic: 381.62
+
+- name: End date 7b, her own infant without a date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false}
+      infant: {age: 0.18, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-05: [POSTPARTUM, INFANT]
+      2026-06: [POSTPARTUM, INFANT]
+    people:
+      mother:
+        wic: 919.23
+
+- name: End date 8a, no infant at home and a pregnancy that ended on November 15, 2025
+  # The definition in 7 CFR 246.2 asks for no infant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, employment_income: 15_000, medicaid_enrolled: false, ri_pregnancy_end_date: "2025-11-15"}
+    tax_units:
+      unit: {members: [mother]}
+    families:
+      family: {members: [mother]}
+    spm_units:
+      unit: {members: [mother], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother], state_code: OR}
+  output:
+    wic_category:
+      2026-01: [POSTPARTUM]
+      2026-05: [POSTPARTUM]
+      2026-06: [NONE]
+    people:
+      mother:
+        wic: 381.62
+
+- name: End date 8b, no infant at home and no date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, employment_income: 15_000, medicaid_enrolled: false, under_60_days_postpartum: true}
+    tax_units:
+      unit: {members: [mother]}
+    families:
+      family: {members: [mother]}
+    spm_units:
+      unit: {members: [mother], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother], state_code: OR}
+  output:
+    wic_category:
+      2026-01: [NONE]
+      2026-06: [NONE]
+    people:
+      mother:
+        wic: 0
+
+- name: End date 8c, no infant at home before the pregnancy ended on September 10, 2026
+  # September to December: 307.55.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, employment_income: 15_000, medicaid_enrolled: false, ri_pregnancy_end_date: "2026-09-10"}
+    tax_units:
+      unit: {members: [mother]}
+    families:
+      family: {members: [mother]}
+    spm_units:
+      unit: {members: [mother], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother], state_code: OR}
+  output:
+    wic_category:
+      2026-08: [NONE]
+      2026-09: [POSTPARTUM]
+      2026-12: [POSTPARTUM]
+    people:
+      mother:
+        wic: 307.55
+
+- name: End date 9, a pregnancy that ended on the last day of January
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, ri_pregnancy_end_date: "2026-01-31"}
+      infant: {age: 0.18, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-01: [POSTPARTUM, INFANT]
+      2026-07: [POSTPARTUM, INFANT]
+      2026-08: [NONE, INFANT]
+
+- name: End date 10, a pregnancy that ended on the first day of February
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, ri_pregnancy_end_date: "2026-02-01"}
+      infant: {age: 0.18, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-01: [POSTPARTUM, INFANT]
+      2026-08: [POSTPARTUM, INFANT]
+      2026-09: [NONE, INFANT]
+
+- name: End date 11, an entered new pregnancy comes first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, ri_pregnancy_end_date: "2025-11-15", is_pregnant: true}
+      infant: {age: 0.18, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-01: [PREGNANT, INFANT]
+      2026-06: [PREGNANT, INFANT]
+
+- name: End date 12, breastfeeding comes first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, ri_pregnancy_end_date: "2025-11-15", is_breastfeeding: true}
+      infant: {age: 0.18, medicaid_enrolled: false}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-01: [BREASTFEEDING, INFANT]
+      2026-06: [BREASTFEEDING, INFANT]
+
+- name: End date 13, the default date entered for everybody counts as no entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 22_000, medicaid_enrolled: false, under_60_days_postpartum: true, ri_pregnancy_end_date: "1970-01-01"}
+      infant: {age: 0.18, is_in_foster_care: true, medicaid_enrolled: false, ri_pregnancy_end_date: "1970-01-01"}
+    tax_units:
+      unit: {members: [mother, infant]}
+    families:
+      family: {members: [mother, infant]}
+    spm_units:
+      unit: {members: [mother, infant], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-05: [POSTPARTUM, INFANT]
+      2026-06: [POSTPARTUM, INFANT]
+      2026-07: [NONE, INFANT]
+    people:
+      mother:
+        wic: 458.28
+
+- name: End date 14, two mothers in one home and one date
+  # The older mother's date ends her own package only. The younger mother is
+  # matched to the infant as before.
+  period: 2026
+  input:
+    people:
+      older: {age: 32, is_female: true, is_mother: true, ri_pregnancy_end_date: "2025-11-15"}
+      younger: {age: 22, is_female: true, is_mother: true}
+      infant: {age: 0.18}
+    tax_units:
+      unit: {members: [older, younger, infant]}
+    families:
+      family: {members: [older, younger, infant]}
+    spm_units:
+      unit: {members: [older, younger, infant]}
+    households:
+      household: {members: [older, younger, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-05: [POSTPARTUM, POSTPARTUM, INFANT]
+      2026-06: [NONE, POSTPARTUM, INFANT]
+
+- name: End date 15, the matched mother's date doesn't pass the infant to the other mother
+  period: 2026
+  input:
+    people:
+      older: {age: 32, is_female: true, is_mother: true}
+      younger: {age: 22, is_female: true, is_mother: true, ri_pregnancy_end_date: "2025-11-15"}
+      infant: {age: 0.18}
+    tax_units:
+      unit: {members: [older, younger, infant]}
+    families:
+      family: {members: [older, younger, infant]}
+    spm_units:
+      unit: {members: [older, younger, infant]}
+    households:
+      household: {members: [older, younger, infant], state_code: OR}
+  output:
+    wic_category:
+      2026-05: [NONE, POSTPARTUM, INFANT]
+      2026-06: [NONE, NONE, INFANT]
+
+- name: End date 16, a date in one family leaves an unrelated family as it is
+  period: 2026
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, under_60_days_postpartum: true, ri_pregnancy_end_date: "2025-11-15"}
+      infant: {age: 0.18, is_in_foster_care: true}
+      other_mother: {age: 32, is_female: true, is_mother: true, under_60_days_postpartum: true}
+      other_infant: {age: 0.18, is_in_foster_care: true}
+    tax_units:
+      first: {members: [mother, infant]}
+      second: {members: [other_mother, other_infant]}
+    families:
+      first: {members: [mother, infant]}
+      second: {members: [other_mother, other_infant]}
+    spm_units:
+      first: {members: [mother, infant]}
+      second: {members: [other_mother, other_infant]}
+    households:
+      first: {members: [mother, infant], state_code: OR}
+      second: {members: [other_mother, other_infant], state_code: TX}
+  output:
+    wic_category:
+      2026-05: [POSTPARTUM, INFANT, POSTPARTUM, INFANT]
+      2026-06: [NONE, INFANT, POSTPARTUM, INFANT]

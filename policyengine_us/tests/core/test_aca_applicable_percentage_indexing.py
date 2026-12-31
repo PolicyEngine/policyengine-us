@@ -40,9 +40,9 @@ Invariants:
    IRS year takes precedence and re-anchors later years, missing interior CMS
    observations and invalid target arrays raise ValueError before mutating
    either target, and module knots are immutable.
-6. Reform and contrib isolation: parametric reforms overriding 2027-2100
-   (bounded, restoring baseline in 2101, or open-ended, persisting past 2100)
-   or 2029-2100 cleanly override the extended baseline without mutating the
+6. Reform and contrib isolation: parametric reforms overriding 2027-2099
+   (bounded, restoring baseline in 2100, or open-ended, persisting past 2100)
+   or 2029-2099 cleanly override the extended baseline without mutating the
    baseline tree or contrib ACA bracket tables.
 """
 
@@ -528,14 +528,14 @@ ARPA_FINAL = [0, 0.02, 0.04, 0.06, 0.085]
 
 
 @pytest.mark.parametrize(
-    "period_key, post_2100_overridden",
+    "period_key, overridden_from_2100",
     [
-        ("2027-01-01.2100-12-31", False),
+        ("2027-01-01.2099-12-31", False),
         ("2027-01-01", True),
     ],
 )
 def test_arpa_style_reform_overrides_extended_2028_plus_schedule(
-    period_key, post_2100_overridden
+    period_key, overridden_from_2100
 ):
     reform = Reform.from_dict(
         {
@@ -552,19 +552,19 @@ def test_arpa_style_reform_overrides_extended_2028_plus_schedule(
     derived = system.derive_reform_system((reform,))
     reformed_rcp = derived.parameters.gov.aca.required_contribution_percentage
 
-    # 2026 baseline untouched; 2027-2100 completely overridden by reform.
+    # 2026 baseline untouched; 2027-2099 completely overridden by reform.
     assert reformed_rcp.initial("2026-01-01") == RCP.initial("2026-01-01")
-    for year in (2027, 2028, 2030, 2035, 2036, 2050, 2100):
+    for year in (2027, 2028, 2030, 2035, 2036, 2050, 2099):
         assert reformed_rcp.initial(f"{year}-01-01") == ARPA_INITIAL
         assert reformed_rcp.final(f"{year}-01-01") == ARPA_FINAL
-    if post_2100_overridden:
-        for post_year in (2101, 2150):
+    if overridden_from_2100:
+        for post_year in (2100, 2101, 2150):
             assert reformed_rcp.initial(f"{post_year}-01-01") == ARPA_INITIAL
             assert reformed_rcp.final(f"{post_year}-01-01") == ARPA_FINAL
     else:
-        # Bounded 2027-2100 override restores the 2100 baseline rates on 2101-01-01.
-        assert reformed_rcp.initial("2101-01-01") == RCP.initial("2100-01-01")
-        assert reformed_rcp.final("2101-01-01") == RCP.final("2100-01-01")
+        # Bounded 2027-2099 override restores the baseline rates on 2100-01-01.
+        assert reformed_rcp.initial("2100-01-01") == RCP.initial("2100-01-01")
+        assert reformed_rcp.final("2100-01-01") == RCP.final("2100-01-01")
 
     # Baseline system remains unmutated.
     assert RCP.final("2028-01-01")[-1] == 0.1033
@@ -577,13 +577,13 @@ def test_future_dated_reform_preserves_2028_indexing_before_reform_start():
     reform = Reform.from_dict(
         {
             "gov.aca.required_contribution_percentage.threshold": {
-                "2029-01-01.2100-12-31": ARPA_THRESHOLDS
+                "2029-01-01.2099-12-31": ARPA_THRESHOLDS
             },
             "gov.aca.required_contribution_percentage.initial": {
-                "2029-01-01.2100-12-31": ARPA_INITIAL
+                "2029-01-01.2099-12-31": ARPA_INITIAL
             },
             "gov.aca.required_contribution_percentage.final": {
-                "2029-01-01.2100-12-31": ARPA_FINAL
+                "2029-01-01.2099-12-31": ARPA_FINAL
             },
         },
         country_id="us",
@@ -593,11 +593,11 @@ def test_future_dated_reform_preserves_2028_indexing_before_reform_start():
 
     assert reformed_rcp.final("2027-01-01")[-1] == 0.1022
     assert reformed_rcp.final("2028-01-01")[-1] == 0.1033
-    for year in (2029, 2035, 2100):
+    for year in (2029, 2035, 2099):
         assert reformed_rcp.initial(f"{year}-01-01") == ARPA_INITIAL
         assert reformed_rcp.final(f"{year}-01-01") == ARPA_FINAL
-    assert reformed_rcp.initial("2101-01-01") == RCP.initial("2100-01-01")
-    assert reformed_rcp.final("2101-01-01") == RCP.final("2100-01-01")
+    assert reformed_rcp.initial("2100-01-01") == RCP.initial("2100-01-01")
+    assert reformed_rcp.final("2100-01-01") == RCP.final("2100-01-01")
     del derived, reformed_rcp
     gc.collect()
 

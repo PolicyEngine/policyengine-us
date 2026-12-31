@@ -2,7 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_parent_indices,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
+    in_law_rule,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
     has_parent_ids,
     unlinked_parent,
 )
@@ -25,9 +29,17 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
         )
         # For a child without ids, the family and tax unit proxies count only
         # parents some of whose children no parent id names; without links
-        # this is is_parent.
+        # this is is_parent. A filer who claims the child's spouse on another
+        # return is that spouse's parent, not the child's (in_law_rule).
         parent = unlinked_parent(person, period)
-        proxy = (person.family.sum(parent) > 1) & (person.tax_unit.sum(parent) == 1)
+        is_in_law = in_law_rule(person, period)
+        own_index = np.arange(person.count)
+        family_parents = np.zeros(person.count, dtype=int)
+        for member in group_member_indices(person.family):
+            family_parents += (
+                (member >= 0) & parent[member] & ~is_in_law(member, own_index)
+            )
+        proxy = (family_parents > 1) & (person.tax_unit.sum(parent) == 1)
         own_ids = has_parent_ids(person, period)
         if not np.any(own_ids):
             return claimed_child & proxy
@@ -46,7 +58,7 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
             (tax_unit[first] == tax_unit[second])
             & ((head[first] & spouse[second]) | (spouse[first] & head[second]))
             & joint[first]
-            & person.tax_unit("tax_unit_is_filer", period)[first]
+            & person.tax_unit("medicaid_expects_to_file", period)[first]
         )
         # A known claiming tax unit elsewhere claims the child by a parent when
         # a co-resident parent is its head or spouse.

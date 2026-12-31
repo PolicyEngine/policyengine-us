@@ -1,0 +1,94 @@
+# ARSD 67:47:01:03.01 frees a parent in high school or a GED course from the
+# work hours. The bill of $800 a month is below 172 hours x $6.
+- name: A pupil of 16 keeps her baby's care beside a home with a school entry
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmothera: {age: 40, person_id: 1, is_tax_unit_head: true, weekly_hours_worked: 40, employment_income: 31_200}
+      mothera: {age: 16, person_id: 2, is_tax_unit_dependent: true}
+      babya: {age: 1, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true, childcare_hours_per_week: 40, sd_cca_provider_type: LICENSED_CENTER}
+      grandmotherb: {age: 40, person_id: 11, is_tax_unit_head: true, weekly_hours_worked: 40, employment_income: 31_200}
+      motherb: {age: 16, person_id: 12, is_tax_unit_dependent: true, is_full_time_student: true}
+      babyb: {age: 1, person_id: 13, parent_1_id: 12, is_tax_unit_dependent: true, childcare_hours_per_week: 40, sd_cca_provider_type: LICENSED_CENTER}
+    marital_units:
+      grandmothera: {members: [grandmothera]}
+      mothera: {members: [mothera]}
+      babya: {members: [babya]}
+      grandmotherb: {members: [grandmotherb]}
+      motherb: {members: [motherb]}
+      babyb: {members: [babyb]}
+    tax_units:
+      unit0: {members: [grandmothera, mothera, babya]}
+      unit1: {members: [grandmotherb, motherb, babyb]}
+    spm_units:
+      unit0: {members: [grandmothera, mothera, babya], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      unit1: {members: [grandmotherb, motherb, babyb], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    households:
+      home0: {members: [grandmothera, mothera, babya], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home1: {members: [grandmotherb, motherb, babyb], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # The entry in the second home says nothing about the first mother.
+    sd_cca: [9_600, 9_600]
+
+- name: The same with the other school entry in the second home
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmothera: {age: 40, person_id: 1, is_tax_unit_head: true, weekly_hours_worked: 40, employment_income: 31_200}
+      mothera: {age: 16, person_id: 2, is_tax_unit_dependent: true}
+      babya: {age: 1, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true, childcare_hours_per_week: 40, sd_cca_provider_type: LICENSED_CENTER}
+      grandmotherb: {age: 40, person_id: 11, is_tax_unit_head: true, weekly_hours_worked: 40, employment_income: 31_200}
+      motherb: {age: 16, person_id: 12, is_tax_unit_dependent: true, is_in_k12_school: true}
+      babyb: {age: 1, person_id: 13, parent_1_id: 12, is_tax_unit_dependent: true, childcare_hours_per_week: 40, sd_cca_provider_type: LICENSED_CENTER}
+    marital_units:
+      grandmothera: {members: [grandmothera]}
+      mothera: {members: [mothera]}
+      babya: {members: [babya]}
+      grandmotherb: {members: [grandmotherb]}
+      motherb: {members: [motherb]}
+      babyb: {members: [babyb]}
+    tax_units:
+      unit0: {members: [grandmothera, mothera, babya]}
+      unit1: {members: [grandmotherb, motherb, babyb]}
+    spm_units:
+      unit0: {members: [grandmothera, mothera, babya], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      unit1: {members: [grandmotherb, motherb, babyb], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    households:
+      home0: {members: [grandmothera, mothera, babya], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home1: {members: [grandmotherb, motherb, babyb], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # is_in_k12_school works like is_full_time_student.
+    sd_cca: [9_600, 9_600]
+
+- name: Mothers of 18 in high school and out of school
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmothera: {age: 40, person_id: 1, is_tax_unit_head: true, weekly_hours_worked: 40, employment_income: 31_200}
+      mothera: {age: 18, person_id: 2, is_tax_unit_dependent: true, is_in_secondary_school: true}
+      babya: {age: 1, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true, childcare_hours_per_week: 40, sd_cca_provider_type: LICENSED_CENTER}
+      grandmotherb: {age: 40, person_id: 11, is_tax_unit_head: true, weekly_hours_worked: 40, employment_income: 31_200}
+      motherb: {age: 18, person_id: 12, is_tax_unit_dependent: true}
+      babyb: {age: 1, person_id: 13, parent_1_id: 12, is_tax_unit_dependent: true, childcare_hours_per_week: 40, sd_cca_provider_type: LICENSED_CENTER}
+    marital_units:
+      grandmothera: {members: [grandmothera]}
+      mothera: {members: [mothera]}
+      babya: {members: [babya]}
+      grandmotherb: {members: [grandmotherb]}
+      motherb: {members: [motherb]}
+      babyb: {members: [babyb]}
+    tax_units:
+      unit0: {members: [grandmothera, mothera, babya]}
+      unit1: {members: [grandmotherb, motherb, babyb]}
+    spm_units:
+      unit0: {members: [grandmothera, mothera, babya], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      unit1: {members: [grandmotherb, motherb, babyb], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    households:
+      home0: {members: [grandmothera, mothera, babya], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home1: {members: [grandmotherb, motherb, babyb], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # The second mother neither works nor studies.
+    sd_cca: [9_600, 0]

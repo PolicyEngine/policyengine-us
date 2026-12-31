@@ -1,0 +1,17 @@
+description: The model uses this minimum average number of weekly hours to identify possible wrap-around care under New Mexico's Child Care Assistance Program.
+values:
+  2025-11-04: 8
+
+metadata:
+  unit: hour
+  period: week
+  label: New Mexico CCAP fewest weekly hours of wrap-around care
+  # The rule sets no number of hours. The state's rate tables describe
+  # wrap-around care as about 2 to 3 hours a day during the school year and more
+  # during summer, holidays and breaks. A child who averages fewer than 8 hours
+  # a week isn't in that care, so the part-time rate applies.
+  reference:
+    - title: 8.9.3.17(E) NMAC, Units of service (effective November 4, 2025)
+      href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=16
+    - title: ECECD Provider Rate Tables, Wrap-Around Care (January 2026)
+      href: https://www.nmececd.org/wp-content/uploads/2026/01/Provider-Rate-Tables_January29_2026_ENG.pdf#page=1

@@ -1,0 +1,10 @@
+description: Medicaid and CHIP waive the work authorization requirement for asylum applicants younger than this age who meet the pending time requirement.
+values:
+  2009-04-01: 14
+metadata:
+  unit: year
+  period: year
+  label: Asylum application age limit for Medicaid and CHIP
+  reference:
+    - title: CMS State Health Official Letter 10-006, item 5
+      href: https://downloads.cms.gov/cmsgov/archived-downloads/smdl/downloads/sho10006.pdf#page=3

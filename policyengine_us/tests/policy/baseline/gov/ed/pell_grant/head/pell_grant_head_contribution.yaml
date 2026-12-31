@@ -80,3 +80,58 @@
     pell_grant_contribution_from_assets: 10_000
     pell_grant_head_contribution: 20_000
 
+- name: 2024-25 contribution table with the second preceding tax year
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    pell_grant_head_available_income: [26_000, 26_000]
+    pell_grant_formula: [A, C]
+    pell_grant_uses_second_preceding_tax_year: [true, true]
+  output:
+    # 5,832 + (26,000 - 25,800) x 29%.
+    pell_grant_head_contribution: [5_890, 5_890]
+
+- name: 2025-26 contribution table with the second preceding tax year
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    pell_grant_head_available_income: [26_000, 26_000]
+    pell_grant_formula: [A, C]
+    pell_grant_uses_second_preceding_tax_year: [true, true]
+  output:
+    # 4,686 + (26,000 - 21,300) x 25%.
+    pell_grant_head_contribution: [5_861, 5_861]
+
+- name: 2026-27 contribution table with the second preceding tax year
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    pell_grant_head_available_income: [26_000, 26_000]
+    pell_grant_formula: [A, C]
+    pell_grant_uses_second_preceding_tax_year: [true, true]
+  output:
+    # 4,796 + (26,000 - 21,800) x 25%.
+    pell_grant_head_contribution: [5_846, 5_846]
+
+- name: 2027-28 contribution table with the second preceding tax year
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    pell_grant_head_available_income: [26_000, 26_000]
+    pell_grant_formula: [A, C]
+    pell_grant_uses_second_preceding_tax_year: [true, true]
+  output:
+    # 4,972 + (26,000 - 22,600) x 25%.
+    pell_grant_head_contribution: [5_822, 5_822]
+
+- name: 2025-26 contribution without the second preceding tax year
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    pell_grant_head_available_income: [26_000, 26_000]
+    pell_grant_formula: [A, A]
+    pell_grant_uses_second_preceding_tax_year: [true, false]
+  output:
+    # 4,686 + 4,700 x 25%. The second student's result does not change.
+    pell_grant_head_contribution: [5_861, 5_890]
+

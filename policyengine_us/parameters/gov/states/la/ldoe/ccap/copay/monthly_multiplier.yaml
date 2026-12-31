@@ -1,0 +1,11 @@
+description: Louisiana CCAP monthly copay examples equal the published per-child copay amounts multiplied by this factor.
+values:
+  2024-10-01: 22
+
+metadata:
+  unit: day
+  period: month
+  label: Louisiana CCAP daily-to-monthly copay multiplier
+  reference:
+    - title: Louisiana CCDF State Plan FFY 2025–2027, Section 3.1.2
+      href: https://doe.louisiana.gov/docs/default-source/early-childhood/approved-2025-2027-ccdf-state-plan.pdf#page=42

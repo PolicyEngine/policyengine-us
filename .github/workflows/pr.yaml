@@ -2,8 +2,9 @@ name: Pull request
 # The full set of tests, for a pull request that is ready for review. A draft
 # skips every job here and runs draft-checks.yaml instead, so this workflow's
 # run on a draft ends "skipped", never "success". Merging relies on that: main
-# has no required checks, and a pull request may merge only when this
-# workflow's latest run at its head commit succeeded.
+# requires only the PR validation job, GitHub counts a skipped required job as
+# passed, and the test jobs aren't required. So a pull request may merge only
+# when this workflow's latest run at its head commit succeeded.
 on:
   pull_request:
     branches: [main]

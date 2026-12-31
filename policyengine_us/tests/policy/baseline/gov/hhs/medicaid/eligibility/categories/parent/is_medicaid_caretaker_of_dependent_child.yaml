@@ -50,3 +50,505 @@
         state_code: GA
   output:
     is_medicaid_caretaker_of_dependent_child: [false, false, false]
+
+# On $1,000 of annual cost, regular matching pays $500 and expansion
+# matching pays $900. A return alone cannot establish primary care.
+
+- name: Massachusetts claimed parent named by a two-year-old
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 25, person_id: 1, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult: {age: 20, person_id: 2, employment_income: 0, tax_unit_role_input: DEPENDENT, medicaid_cost: 1000}
+      child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, employment_income: 0, parent_1_id: 2}
+    tax_units:
+      unit: {members: [filer, adult, child]}
+    marital_units:
+      filer: {members: [filer]}
+      adult: {members: [adult]}
+      child: {members: [child]}
+    households:
+      home: {members: [filer, adult, child], state_code: MA}
+  output:
+    medicaid_category: [PARENT, PARENT, YOUNG_CHILD]
+    people:
+      adult:
+        is_medicaid_caretaker_of_dependent_child: true
+        medicaid_federal_share: 0.50
+        medicaid_federal_cost: 500
+        medicaid_state_cost: 500
+
+- name: Massachusetts claimed partner without a parent link
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 25, person_id: 1, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult: {age: 20, person_id: 2, employment_income: 0, tax_unit_role_input: DEPENDENT, medicaid_cost: 1000}
+      child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, employment_income: 0}
+    tax_units:
+      unit: {members: [filer, adult, child]}
+    marital_units:
+      filer: {members: [filer]}
+      adult: {members: [adult]}
+      child: {members: [child]}
+    households:
+      home: {members: [filer, adult, child], state_code: MA}
+  output:
+    medicaid_category: [PARENT, ADULT, YOUNG_CHILD]
+    people:
+      adult:
+        is_medicaid_caretaker_of_dependent_child: false
+        medicaid_federal_share: 0.90
+        medicaid_federal_cost: 900
+        medicaid_state_cost: 100
+
+- name: Only co-resident named parents qualify across independent Massachusetts households
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 25, person_id: 1, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult1: {age: 20, person_id: 2, employment_income: 0, tax_unit_role_input: DEPENDENT, medicaid_cost: 1000}
+      child1: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, employment_income: 0, parent_1_id: 2}
+      filer2: {age: 25, person_id: 11, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult2: {age: 20, person_id: 12, employment_income: 0, tax_unit_role_input: DEPENDENT, medicaid_cost: 1000}
+      child2: {age: 2, person_id: 13, tax_unit_role_input: DEPENDENT, employment_income: 0}
+      filer3: {age: 25, person_id: 21, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult3: {age: 20, person_id: 22, employment_income: 0, tax_unit_role_input: DEPENDENT, medicaid_cost: 1000}
+      child3: {age: 2, person_id: 23, tax_unit_role_input: DEPENDENT, employment_income: 0, parent_2_id: 22}
+      filer4: {age: 25, person_id: 31, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult4: {age: 20, person_id: 32, employment_income: 0, tax_unit_role_input: DEPENDENT, medicaid_cost: 1000}
+      child4: {age: 2, person_id: 33, tax_unit_role_input: DEPENDENT, employment_income: 0, parent_1_id: 32, parent_2_id: 32}
+      filer5: {age: 25, person_id: 41, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult5: {age: 20, person_id: 42, employment_income: 0, tax_unit_role_input: DEPENDENT, medicaid_cost: 1000}
+      child5: {age: 2, person_id: 43, tax_unit_role_input: DEPENDENT, employment_income: 0, parent_1_id: 0, parent_2_id: 0}
+      filer6: {age: 25, person_id: 51, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult6: {age: 20, person_id: 52, employment_income: 0, tax_unit_role_input: DEPENDENT, medicaid_cost: 1000}
+      child6: {age: 2, person_id: 53, tax_unit_role_input: DEPENDENT, employment_income: 0, parent_1_id: 999}
+    tax_units:
+      unit1: {members: [filer1, adult1, child1]}
+      unit2: {members: [filer2, adult2, child2]}
+      unit3: {members: [filer3, adult3, child3]}
+      unit4: {members: [filer4, adult4, child4]}
+      unit5: {members: [filer5, adult5, child5]}
+      unit6: {members: [filer6, adult6, child6]}
+    marital_units:
+      filer1: {members: [filer1]}
+      adult1: {members: [adult1]}
+      child1: {members: [child1]}
+      filer2: {members: [filer2]}
+      adult2: {members: [adult2]}
+      child2: {members: [child2]}
+      filer3: {members: [filer3]}
+      adult3: {members: [adult3]}
+      child3: {members: [child3]}
+      filer4: {members: [filer4]}
+      adult4: {members: [adult4]}
+      child4: {members: [child4]}
+      filer5: {members: [filer5]}
+      adult5: {members: [adult5]}
+      child5: {members: [child5]}
+      filer6: {members: [filer6]}
+      adult6: {members: [adult6]}
+      child6: {members: [child6]}
+    families:
+      unit1: {members: [filer1, adult1, child1]}
+      unit2: {members: [filer2, adult2, child2]}
+      unit3: {members: [filer3, adult3, child3]}
+      unit4: {members: [filer4, adult4, child4]}
+      unit5: {members: [filer5, adult5, child5]}
+      unit6: {members: [filer6, adult6, child6]}
+    spm_units:
+      unit1: {members: [filer1, adult1, child1]}
+      unit2: {members: [filer2, adult2, child2]}
+      unit3: {members: [filer3, adult3, child3]}
+      unit4: {members: [filer4, adult4, child4]}
+      unit5: {members: [filer5, adult5, child5]}
+      unit6: {members: [filer6, adult6, child6]}
+    households:
+      home1: {members: [filer1, adult1, child1], state_code: MA}
+      home2: {members: [filer2, adult2, child2], state_code: MA}
+      home3: {members: [filer3, adult3, child3], state_code: MA}
+      home4: {members: [filer4, adult4, child4], state_code: MA}
+      home5: {members: [filer5, adult5, child5], state_code: MA}
+      home6: {members: [filer6, adult6, child6], state_code: MA}
+  output:
+    medicaid_category: [
+      PARENT, PARENT, YOUNG_CHILD,
+      PARENT, ADULT, YOUNG_CHILD,
+      PARENT, PARENT, YOUNG_CHILD,
+      PARENT, PARENT, YOUNG_CHILD,
+      PARENT, ADULT, YOUNG_CHILD,
+      PARENT, ADULT, YOUNG_CHILD
+    ]
+    people:
+      adult1:
+        is_medicaid_caretaker_of_dependent_child: true
+        medicaid_federal_share: 0.50
+        medicaid_federal_cost: 500
+        medicaid_state_cost: 500
+      adult2:
+        is_medicaid_caretaker_of_dependent_child: false
+        medicaid_federal_share: 0.90
+        medicaid_federal_cost: 900
+        medicaid_state_cost: 100
+      adult3:
+        is_medicaid_caretaker_of_dependent_child: true
+        medicaid_federal_share: 0.50
+        medicaid_federal_cost: 500
+        medicaid_state_cost: 500
+      adult4:
+        is_medicaid_caretaker_of_dependent_child: true
+        medicaid_federal_share: 0.50
+        medicaid_federal_cost: 500
+        medicaid_state_cost: 500
+      adult5:
+        is_medicaid_caretaker_of_dependent_child: false
+        medicaid_federal_share: 0.90
+        medicaid_federal_cost: 900
+        medicaid_state_cost: 100
+      adult6:
+        is_medicaid_caretaker_of_dependent_child: false
+        medicaid_federal_share: 0.90
+        medicaid_federal_cost: 900
+        medicaid_state_cost: 100
+
+- name: An explicit noncaretaker entry controls despite a parent link
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 25, person_id: 1, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult: {age: 20, person_id: 2, employment_income: 0, tax_unit_role_input: DEPENDENT, is_medicaid_caretaker_of_dependent_child: false, medicaid_cost: 1000}
+      child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, employment_income: 0, parent_1_id: 2}
+    tax_units:
+      unit: {members: [filer, adult, child]}
+    marital_units:
+      filer: {members: [filer]}
+      adult: {members: [adult]}
+      child: {members: [child]}
+    households:
+      home: {members: [filer, adult, child], state_code: MA}
+  output:
+    medicaid_category: [ADULT, ADULT, YOUNG_CHILD]
+    people:
+      adult:
+        is_medicaid_caretaker_of_dependent_child: false
+        medicaid_federal_share: 0.90
+        medicaid_federal_cost: 900
+        medicaid_state_cost: 100
+
+# $24,000 is below $27,320 x 138% = $37,701.60 for three.
+
+- name: Massachusetts and New York mothers claimed by the infant's grandmother
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 45, person_id: 1, employment_income: 24000, tax_unit_role_input: HEAD}
+      adult1: {age: 20, person_id: 2, employment_income: 0, tax_unit_role_input: DEPENDENT, parent_1_id: 1, medicaid_cost: 1000}
+      child1: {age: 0, person_id: 3, tax_unit_role_input: DEPENDENT, employment_income: 0, parent_1_id: 2}
+      filer2: {age: 45, person_id: 11, employment_income: 24000, tax_unit_role_input: HEAD}
+      adult2: {age: 20, person_id: 12, employment_income: 0, tax_unit_role_input: DEPENDENT, parent_1_id: 11, medicaid_cost: 1000}
+      child2: {age: 0, person_id: 13, tax_unit_role_input: DEPENDENT, employment_income: 0, parent_1_id: 12}
+    tax_units:
+      unit1: {members: [filer1, adult1, child1]}
+      unit2: {members: [filer2, adult2, child2]}
+    marital_units:
+      filer1: {members: [filer1]}
+      adult1: {members: [adult1]}
+      child1: {members: [child1]}
+      filer2: {members: [filer2]}
+      adult2: {members: [adult2]}
+      child2: {members: [child2]}
+    families:
+      unit1: {members: [filer1, adult1, child1]}
+      unit2: {members: [filer2, adult2, child2]}
+    spm_units:
+      unit1: {members: [filer1, adult1, child1]}
+      unit2: {members: [filer2, adult2, child2]}
+    households:
+      home1: {members: [filer1, adult1, child1], state_code: MA}
+      home2: {members: [filer2, adult2, child2], state_code: NY}
+  output:
+    medicaid_category: [PARENT, PARENT, INFANT, PARENT, PARENT, INFANT]
+    people:
+      adult1:
+        is_medicaid_caretaker_of_dependent_child: true
+        medicaid_federal_share: 0.50
+        medicaid_federal_cost: 500
+        medicaid_state_cost: 500
+      adult2:
+        is_medicaid_caretaker_of_dependent_child: true
+        medicaid_federal_share: 0.50
+        medicaid_federal_cost: 500
+        medicaid_state_cost: 500
+
+- name: A Massachusetts nonstudent aged 19 is outside the dependent child limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 25, person_id: 1, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult: {age: 40, person_id: 2, employment_income: 0, tax_unit_role_input: DEPENDENT}
+      child: {age: 19, person_id: 3, tax_unit_role_input: DEPENDENT, is_full_time_student: false, parent_1_id: 2}
+    tax_units:
+      unit: {members: [filer, adult, child]}
+    marital_units:
+      filer: {members: [filer]}
+      adult: {members: [adult]}
+      child: {members: [child]}
+    households:
+      home: {members: [filer, adult, child], state_code: MA}
+  output:
+    people:
+      adult:
+        is_medicaid_caretaker_of_dependent_child: false
+
+- name: A Massachusetts dependent cares for a child on another return at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 25, person_id: 1, employment_income: 30000, tax_unit_role_input: HEAD}
+      adult: {age: 20, person_id: 2, employment_income: 0, tax_unit_role_input: DEPENDENT, medicaid_cost: 1000}
+      child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, employment_income: 0, parent_1_id: 2}
+      other: {age: 50, person_id: 8, tax_unit_role_input: HEAD}
+    tax_units:
+      unit: {members: [filer, adult]}
+      other: {members: [other, child]}
+    marital_units:
+      filer: {members: [filer]}
+      adult: {members: [adult]}
+      child: {members: [child]}
+      other: {members: [other]}
+    households:
+      home: {members: [filer, adult, child, other], state_code: MA}
+  output:
+    people:
+      adult:
+        is_medicaid_caretaker_of_dependent_child: true
+
+# A $1,000 cost splits $500/$500 for a parent and $900/$100 for an
+# expansion adult. Reuse local ids and reverse the order in New York.
+
+- name: MA reported care and default care across tax returns
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimed_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      claimed_parent: {age: 20, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000, medicaid_primary_care_status: RESPONSIBLE}
+      claimed_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 2, medicaid_enrolled: true}
+      unstated_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      unstated_parent: {age: 20, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000}
+      unstated_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 2, medicaid_enrolled: true}
+      no_care_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      no_care_parent: {age: 20, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000, medicaid_primary_care_status: NOT_RESPONSIBLE}
+      no_care_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 2, medicaid_enrolled: true}
+      saved_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      saved_parent: {age: 20, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000, medicaid_primary_care_status: NOT_STATED}
+      saved_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 2, medicaid_enrolled: true}
+      separate_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      separate_parent: {age: 20, person_id: 2, tax_unit_role_input: HEAD, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000, medicaid_primary_care_status: RESPONSIBLE}
+      separate_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 2, medicaid_enrolled: true}
+      alone_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      alone_parent: {age: 20, person_id: 2, tax_unit_role_input: HEAD, employment_income: 0, medicaid_enrolled: true,
+        medicaid_cost: 1000}
+      alone_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 2, medicaid_enrolled: true}
+      defaulted_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      defaulted_parent: {age: 20, person_id: 2, tax_unit_role_input: HEAD, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000, medicaid_primary_care_status: NOT_STATED}
+      defaulted_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 2, medicaid_enrolled: true}
+      away_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      away_parent: {age: 20, person_id: 2, tax_unit_role_input: HEAD, employment_income: 0, medicaid_enrolled: true,
+        medicaid_cost: 1000, medicaid_primary_care_status: RESPONSIBLE}
+      away_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 2, medicaid_enrolled: true}
+    tax_units:
+      claimed: {members: [claimed_filer, claimed_parent, claimed_child]}
+      unstated: {members: [unstated_filer, unstated_parent, unstated_child]}
+      no_care: {members: [no_care_filer, no_care_parent, no_care_child]}
+      saved: {members: [saved_filer, saved_parent, saved_child]}
+      separate: {members: [separate_filer, separate_child]}
+      separate_parent: {members: [separate_parent]}
+      alone: {members: [alone_filer, alone_child]}
+      alone_parent: {members: [alone_parent]}
+      defaulted: {members: [defaulted_filer, defaulted_child]}
+      defaulted_parent: {members: [defaulted_parent]}
+      away: {members: [away_filer, away_child]}
+      away_parent: {members: [away_parent]}
+    marital_units:
+      claimed_filer: {members: [claimed_filer]}
+      claimed_parent: {members: [claimed_parent]}
+      claimed_child: {members: [claimed_child]}
+      unstated_filer: {members: [unstated_filer]}
+      unstated_parent: {members: [unstated_parent]}
+      unstated_child: {members: [unstated_child]}
+      no_care_filer: {members: [no_care_filer]}
+      no_care_parent: {members: [no_care_parent]}
+      no_care_child: {members: [no_care_child]}
+      saved_filer: {members: [saved_filer]}
+      saved_parent: {members: [saved_parent]}
+      saved_child: {members: [saved_child]}
+      separate_filer: {members: [separate_filer]}
+      separate_parent: {members: [separate_parent]}
+      separate_child: {members: [separate_child]}
+      alone_filer: {members: [alone_filer]}
+      alone_parent: {members: [alone_parent]}
+      alone_child: {members: [alone_child]}
+      defaulted_filer: {members: [defaulted_filer]}
+      defaulted_parent: {members: [defaulted_parent]}
+      defaulted_child: {members: [defaulted_child]}
+      away_filer: {members: [away_filer]}
+      away_parent: {members: [away_parent]}
+      away_child: {members: [away_child]}
+    households:
+      claimed: {members: [claimed_filer, claimed_parent, claimed_child], state_code: MA}
+      unstated: {members: [unstated_filer, unstated_parent, unstated_child], state_code: MA}
+      no_care: {members: [no_care_filer, no_care_parent, no_care_child], state_code: MA}
+      saved: {members: [saved_filer, saved_parent, saved_child], state_code: MA}
+      separate: {members: [separate_filer, separate_parent, separate_child], state_code: MA}
+      alone: {members: [alone_filer, alone_parent, alone_child], state_code: MA}
+      defaulted: {members: [defaulted_filer, defaulted_parent, defaulted_child], state_code: MA}
+      away: {members: [away_filer, away_child], state_code: MA}
+      away_parent: {members: [away_parent], state_code: MA}
+  output:
+    medicaid_category: [PARENT, PARENT, YOUNG_CHILD, PARENT, PARENT, YOUNG_CHILD, PARENT, ADULT, YOUNG_CHILD, PARENT,
+      PARENT, YOUNG_CHILD, NONE, PARENT, YOUNG_CHILD, NONE, ADULT, YOUNG_CHILD, NONE, ADULT, YOUNG_CHILD, NONE,
+      ADULT, YOUNG_CHILD]
+    people:
+      claimed_parent: {medicaid_federal_cost: 500, medicaid_state_cost: 500}
+      unstated_parent: {medicaid_federal_cost: 500, medicaid_state_cost: 500}
+      no_care_parent: {medicaid_federal_cost: 900, medicaid_state_cost: 100}
+      saved_parent: {medicaid_federal_cost: 500, medicaid_state_cost: 500}
+      separate_parent: {medicaid_federal_cost: 500, medicaid_state_cost: 500}
+      alone_parent: {medicaid_federal_cost: 900, medicaid_state_cost: 100}
+      defaulted_parent: {medicaid_federal_cost: 900, medicaid_state_cost: 100}
+      away_parent: {medicaid_federal_cost: 900, medicaid_state_cost: 100}
+
+- name: NY reported care and default care across tax returns
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      away_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      away_parent: {age: 20, person_id: 2, tax_unit_role_input: HEAD, employment_income: 0, medicaid_enrolled: true,
+        medicaid_cost: 1000, medicaid_primary_care_status: RESPONSIBLE}
+      away_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, medicaid_enrolled: true}
+      defaulted_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      defaulted_parent: {age: 20, person_id: 2, tax_unit_role_input: HEAD, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000, medicaid_primary_care_status: NOT_STATED}
+      defaulted_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, medicaid_enrolled: true}
+      alone_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      alone_parent: {age: 20, person_id: 2, tax_unit_role_input: HEAD, employment_income: 0, medicaid_enrolled: true,
+        medicaid_cost: 1000}
+      alone_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, medicaid_enrolled: true}
+      separate_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      separate_parent: {age: 20, person_id: 2, tax_unit_role_input: HEAD, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000, medicaid_primary_care_status: RESPONSIBLE}
+      separate_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, medicaid_enrolled: true}
+      saved_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      saved_parent: {age: 20, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000, medicaid_primary_care_status: NOT_STATED}
+      saved_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, medicaid_enrolled: true}
+      no_care_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      no_care_parent: {age: 20, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000, medicaid_primary_care_status: NOT_RESPONSIBLE}
+      no_care_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, medicaid_enrolled: true}
+      unstated_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      unstated_parent: {age: 20, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000}
+      unstated_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, medicaid_enrolled: true}
+      claimed_filer: {age: 25, person_id: 1, tax_unit_role_input: HEAD, employment_income: 30000}
+      claimed_parent: {age: 20, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        medicaid_enrolled: true, medicaid_cost: 1000, medicaid_primary_care_status: RESPONSIBLE}
+      claimed_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, medicaid_enrolled: true}
+    tax_units:
+      away: {members: [away_filer, away_child]}
+      away_parent: {members: [away_parent]}
+      defaulted: {members: [defaulted_filer, defaulted_child]}
+      defaulted_parent: {members: [defaulted_parent]}
+      alone: {members: [alone_filer, alone_child]}
+      alone_parent: {members: [alone_parent]}
+      separate: {members: [separate_filer, separate_child]}
+      separate_parent: {members: [separate_parent]}
+      saved: {members: [saved_filer, saved_parent, saved_child]}
+      no_care: {members: [no_care_filer, no_care_parent, no_care_child]}
+      unstated: {members: [unstated_filer, unstated_parent, unstated_child]}
+      claimed: {members: [claimed_filer, claimed_parent, claimed_child]}
+    marital_units:
+      away_filer: {members: [away_filer]}
+      away_parent: {members: [away_parent]}
+      away_child: {members: [away_child]}
+      defaulted_filer: {members: [defaulted_filer]}
+      defaulted_parent: {members: [defaulted_parent]}
+      defaulted_child: {members: [defaulted_child]}
+      alone_filer: {members: [alone_filer]}
+      alone_parent: {members: [alone_parent]}
+      alone_child: {members: [alone_child]}
+      separate_filer: {members: [separate_filer]}
+      separate_parent: {members: [separate_parent]}
+      separate_child: {members: [separate_child]}
+      saved_filer: {members: [saved_filer]}
+      saved_parent: {members: [saved_parent]}
+      saved_child: {members: [saved_child]}
+      no_care_filer: {members: [no_care_filer]}
+      no_care_parent: {members: [no_care_parent]}
+      no_care_child: {members: [no_care_child]}
+      unstated_filer: {members: [unstated_filer]}
+      unstated_parent: {members: [unstated_parent]}
+      unstated_child: {members: [unstated_child]}
+      claimed_filer: {members: [claimed_filer]}
+      claimed_parent: {members: [claimed_parent]}
+      claimed_child: {members: [claimed_child]}
+    households:
+      away: {members: [away_filer, away_child], state_code: NY}
+      away_parent: {members: [away_parent], state_code: NY}
+      defaulted: {members: [defaulted_filer, defaulted_parent, defaulted_child], state_code: NY}
+      alone: {members: [alone_filer, alone_parent, alone_child], state_code: NY}
+      separate: {members: [separate_filer, separate_parent, separate_child], state_code: NY}
+      saved: {members: [saved_filer, saved_parent, saved_child], state_code: NY}
+      no_care: {members: [no_care_filer, no_care_parent, no_care_child], state_code: NY}
+      unstated: {members: [unstated_filer, unstated_parent, unstated_child], state_code: NY}
+      claimed: {members: [claimed_filer, claimed_parent, claimed_child], state_code: NY}
+  output:
+    medicaid_category: [NONE, ADULT, YOUNG_CHILD, NONE, ADULT, YOUNG_CHILD, NONE, ADULT, YOUNG_CHILD, NONE, PARENT,
+      YOUNG_CHILD, PARENT, PARENT, YOUNG_CHILD, PARENT, ADULT, YOUNG_CHILD, PARENT, PARENT, YOUNG_CHILD, PARENT,
+      PARENT, YOUNG_CHILD]
+    people:
+      away_parent: {medicaid_federal_cost: 900, medicaid_state_cost: 100}
+      defaulted_parent: {medicaid_federal_cost: 900, medicaid_state_cost: 100}
+      alone_parent: {medicaid_federal_cost: 900, medicaid_state_cost: 100}
+      separate_parent: {medicaid_federal_cost: 500, medicaid_state_cost: 500}
+      saved_parent: {medicaid_federal_cost: 500, medicaid_state_cost: 500}
+      no_care_parent: {medicaid_federal_cost: 900, medicaid_state_cost: 100}
+      unstated_parent: {medicaid_federal_cost: 500, medicaid_state_cost: 500}
+      claimed_parent: {medicaid_federal_cost: 500, medicaid_state_cost: 500}
+
+- name: A co-resident spouse qualifies through the responsible parent on a separate return
+  period: 2026
+  input:
+    people:
+      carer: {age: 30, person_id: 1, tax_unit_role_input: HEAD, medicaid_primary_care_status: RESPONSIBLE}
+      spouse: {age: 31, person_id: 2, tax_unit_role_input: HEAD, medicaid_primary_care_status: NOT_RESPONSIBLE}
+      child: {age: 6, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+      relative: {age: 55, person_id: 4, tax_unit_role_input: HEAD}
+    tax_units:
+      first: {members: [carer]}
+      second: {members: [spouse]}
+      third: {members: [relative, child]}
+    marital_units:
+      couple: {members: [carer, spouse]}
+      child: {members: [child]}
+      relative: {members: [relative]}
+    households:
+      home: {members: [carer, spouse, child, relative], state_code: MA}
+  output:
+    is_medicaid_caretaker_of_dependent_child: [true, true, false, true]

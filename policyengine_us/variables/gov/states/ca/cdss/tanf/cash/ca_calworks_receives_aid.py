@@ -1,27 +1,7 @@
 from policyengine_us.model_api import *
-
-
-def _payment_decides(spm_unit, year, payment, parameters):
-    """Whether the paid amount, and not the modeled status, shows receipt."""
-    simulation = spm_unit.simulation
-    names = {payment, "ca_tanf"}
-    if payment == "tanf":
-        names.add("tanf_if_takes_up")
-        # Abolishing TANF ends the payment that tanf counts.
-        if parameters(year).gov.hhs.tanf.abolish_tanf:
-            return True
-    # A reform can also neutralize the payment.
-    variables = simulation.tax_benefit_system.variables
-    if any(variables[name].is_neutralized for name in names):
-        return True
-    # Core records each input by variable, branch and period. A value that a
-    # formula calculated isn't recorded.
-    keys = getattr(simulation, "_user_input_keys", None) or ()
-    branches = set(simulation._get_visible_branch_names())
-    return any(
-        name in names and branch in branches and entered == year
-        for name, branch, entered in keys
-    )
+from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
+    _payment_decides,
+)
 
 
 def receives_calworks_aid(spm_unit, period, payment, parameters):
@@ -37,7 +17,10 @@ def receives_calworks_aid(spm_unit, period, payment, parameters):
     amount, the others' reads as zero (PolicyEngine/policyengine-core#810).
     """
     year = period.this_year
-    if _payment_decides(spm_unit, year, payment, parameters):
+    names = {payment, "ca_tanf"}
+    if payment == "tanf":
+        names.add("tanf_if_takes_up")
+    if _payment_decides(spm_unit, year, names, parameters):
         return spm_unit(payment, year) > 0
     receives_aid = spm_unit("ca_calworks_receives_aid", year)
     if payment == "tanf":

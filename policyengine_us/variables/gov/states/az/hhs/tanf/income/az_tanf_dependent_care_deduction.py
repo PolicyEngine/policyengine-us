@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.az.hhs.tanf.eligibility.az_tanf_income_eligible import (
+    annual_cents,
+)
 
 
 class az_tanf_dependent_care_deduction(Variable):
@@ -10,6 +13,9 @@ class az_tanf_dependent_care_deduction(Variable):
     reference = "https://www.azleg.gov/ars/46/00292.htm"
     defined_for = StateCode.AZ
 
+    # Keep fractional dollars until the final grant is floored.
+    dtype = np.float64
+
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.az.hhs.tanf.income.deductions.care_expenses
 
@@ -18,8 +24,11 @@ class az_tanf_dependent_care_deduction(Variable):
 
         # Per ARS 46-292, the disregard covers the actual amount billed for
         # the care of an adult or child dependent household member.
-        childcare_expenses = spm_unit("childcare_expenses", period)
-        adult_care_expenses = add(spm_unit, period, ["care_expenses"])
+        child_cents = annual_cents(spm_unit, "childcare_expenses", period.this_year)
+        adult_cents = spm_unit.sum(
+            annual_cents(person, "care_expenses", period.this_year)
+        )
+        expenses = (max_(child_cents, 0) + adult_cents) / (100 * MONTHS_IN_YEAR)
 
         # Calculate eligible deduction for dependents (based on age)
         is_dependent = person("is_tax_unit_dependent", period.this_year)
@@ -29,4 +38,4 @@ class az_tanf_dependent_care_deduction(Variable):
         total_eligible = spm_unit.sum(dependent_amount)
 
         # Deduction is capped at actual care expenses
-        return min_(childcare_expenses + adult_care_expenses, total_eligible)
+        return min_(expenses, total_eligible)

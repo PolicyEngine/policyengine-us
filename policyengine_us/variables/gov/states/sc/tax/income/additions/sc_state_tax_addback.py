@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    filer_real_estate_taxes,
+)
 
 
 class sc_state_tax_addback(Variable):
@@ -44,8 +47,8 @@ class sc_state_tax_addback(Variable):
         # line 4
         salt = tax_unit("state_and_local_sales_or_income_tax", period)
         # line 5
-        property_taxes = add(
-            tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
+        property_taxes = filer_real_estate_taxes(tax_unit, period) + tax_unit(
+            "personal_property_tax_deduction", period
         )
         if period.start.year == 2025:
             limit = tax_unit("salt_cap", period)

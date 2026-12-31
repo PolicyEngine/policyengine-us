@@ -11,11 +11,10 @@ def decimal_values(values):
     return values.astype(np.float64)
 
 
-def annual_smi_limit(spm_unit, period, parameters):
+def annual_smi_limit(spm_unit, period, parameters, rate):
     year = period.start.year - (period.start.month < 10)
     size = spm_unit("spm_unit_size", period.this_year)
     state = spm_unit.household("state_code_str", period.this_year)
-    rate = decimal_values(spm_unit("wa_wccc_smi_rate", period))
     return smi(size, state, f"{year}-10-01", parameters) * rate
 
 
@@ -29,4 +28,8 @@ class wa_wccc_smi_limit(Variable):
     reference = "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0005"
 
     def formula(spm_unit, period, parameters):
-        return annual_smi_limit(spm_unit, period, parameters) / MONTHS_IN_YEAR
+        # This keeps the stored rate. wa_wccc_income_limit_comparison works out
+        # the yearly limit to the cent.
+        rate = spm_unit("wa_wccc_smi_rate", period)
+        annual_limit = annual_smi_limit(spm_unit, period, parameters, rate)
+        return annual_limit / MONTHS_IN_YEAR

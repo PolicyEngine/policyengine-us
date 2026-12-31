@@ -11,10 +11,14 @@ class oh_liheap_income_limit(Variable):
     label = "Ohio HEAP annual income limit"
     defined_for = StateCode.OH
     reference = (
+        "https://uscode.house.gov/us/usc/t42/s8624/#b-2-B",
         "https://irp.cdn-website.com/aa88b0b1/files/uploaded/2022-24%20ATTACHMENT%202022-2023%20EAP%20Guidelines%20%281%29.pdf#page=7",
         "https://clevelandohio.gov/sites/clevelandohio/files/aging/2024-2025_HEAP_application_B_W_1.pdf#page=1",
         "https://www.clevelandohio.gov/sites/clevelandohio/files/aging/Home%20repair%20Applications/2025-2026_HEAP_application_B_W.pdf#page=1",
         "https://www.lccaa.net/wp-content/uploads/2026/07/2026-2027-EAP-Application-7-2026.pdf#page=1",
+        # 2026-2027 Guidelines, section E-2.2.
+        # PDF pages 7-8
+        "https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=7",
         "https://occ.ohio.gov/sites/default/files/2026-08/OCC-Home-Energy-Assistance-Program-HEAP_0.pdf#page=1",
         # HHS 60% SMI tables, Ohio row for sizes 7-12 and footnotes.
         # PDF pages 5-6
@@ -35,19 +39,23 @@ class oh_liheap_income_limit(Variable):
             parameters,
             year_lag=p.fpg_year_lag,
         )
-        # FPG applies to all sizes in 2022-23, sizes 1-7 in 2024-25 and
-        # 2026-27, and sizes 1-8 in 2025-26. Flooring reproduces the printed
-        # whole-dollar limits; the 2022-23 cents do not change the outcome for
-        # whole-dollar income.
+        # Ohio prints 175% FPG for every size in 2022-23 and 2023-24.
         fpg_limit = np.floor(guideline * p.fpg_rate)
-        # Larger units use 60% of SMI: the current federal fiscal year's SMI for
-        # 2024-25 and 2025-26 and the prior year's for 2026-27 (smi_year_lag),
-        # inferred from the federal cap and the Consumers' Counsel limits.
+        if period.start.year in (2023, 2024):
+            # 42 U.S.C. 8624(b)(2)(B) caps the printed limits at the
+            # greater of 150% FPG and 60% of the same fiscal year's SMI.
+            federal = parameters(period).gov.hhs.liheap
+            smi_limit = liheap_smi_limit(
+                size, state, federal.smi_limit, period, parameters
+            )
+            ceiling = max_(guideline * federal.fpg_limit, smi_limit)
+            return where(size > 0, min_(fpg_limit, ceiling), 0)
+        # Larger units use 60% of SMI for the federal fiscal year that starts in
+        # the program season (smi_year_lag of zero): printed in the 2026-27
+        # Guidelines and inferred from the federal cap for 2024-25 and 2025-26.
         smi_date = period.start.offset(-int(p.smi_year_lag), "year")
         # The HHS floor order reproduces every HHS FFY2025 and FFY2026 amount
-        # and the Consumers' Counsel 2026-27 sizes 8, 11 and 12. Its sizes 9
-        # and 10 ($96,946, $99,010) exceed even unrounded 60% of SMI
-        # ($96,945.68, $99,008.35); the HHS $96,944 and $99,007 apply.
+        # and the five 2026-27 Guidelines limits for sizes 8 to 12.
         smi_limit = liheap_smi_limit(size, state, p.smi_rate, smi_date, parameters)
         limit = where(size <= p.maximum_fpg_household_size, fpg_limit, smi_limit)
         return where(size > 0, limit, 0)

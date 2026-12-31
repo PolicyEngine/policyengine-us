@@ -1,0 +1,90 @@
+Source: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14
+Retrieved: 2026-11-29 (America/New_York)
+Source PDF SHA-256: bed29192ae2fb020272962d8629101f05133ca00ccda04bf508c8bf939d2ef98
+2025 Montana Form 2 Instructions, line 15 and Worksheet A. Excerpts from PDF pages 14–15, extracted with pdftotext -raw.
+
+PDF page 14 (printed page 8)
+
+Line 15 – Montana earned income tax credit.
+You are allowed a Montana earned income tax
+credit (EITC) of 10 percent of the federal EITC
+claimed on your federal return. Your Montana
+EITC is refundable. This means that if the credit
+is more than your Montana tax liability after
+applying withholding taxes and credits, the
+difference will be refunded to you.
+Nonresidents do not qualify for the Montana EITC.
+If you are a nonresident, leave this line blank.
+Enter your federal earned income tax credit from
+your federal Form 1040, page 2, line 27a. Multiply
+this amount by 10 percent (0.10) ONLY if you are
+a full-year resident and you are not:
+● An enrolled tribal member living on the
+reservation of your tribe; or
+● A member of an agricultural organization
+provided for in section 501(d) of the Internal
+Revenue Code
+If you are a part-year resident, an enrolled tribal
+member living on the reservation of your tribe, a
+member of an agricultural organization provided
+for in section 501(d) of the Internal Revenue
+Code, or a resident active duty servicemember,
+you are allowed the Montana EITC in the
+proportion of your Montana earned income over
+your total earned income. Use Worksheet A –
+Montana EITC Reduction Worksheet to calculate
+your Montana EITC.
+Worksheet A – Montana EITC Reduction
+1 Enter the federal EITC reported
+on Form 1040, line 27 1
+2 Multiply line 1 by 10% (0.10) 2
+3 Enter your federal earned income
+used to calculate the federal EITC 3
+4 Enter your Montana earned
+income 4
+5 Divide line 4 by line 3 5
+6 Multiply line 2 by line 5.
+Report on Form 2, page 1, line 15.
+This is your Montana EITC. 6
+
+PDF page 15 (printed page 9)
+
+● If you are a member of an agricultural
+organization provided for in section 501(d)
+of the Internal Revenue Code, your Montana
+earned income is your federal earned
+income minus any dividends received from
+the agricultural organization that are included
+in the federal earned income used to
+calculate the federal EITC. See Example 3.
+● If you are a resident active duty military
+servicemember, the amount of earned
+income that is not exempt from individual
+income tax in Montana. See Example 4.
+
+Example 3: Member of a 501(d) Organization.
+You are a member of an agricultural
+organization provided for in section 501(d)
+of the Internal Revenue Code. You received
+$25,000 of earned income. On your federal
+Form 1040, you included $10,000 of dividends
+received from the agricultural organization as
+earned income for the purpose of determining
+your federal earned income. Your Montana
+earned income is $15,000. Assume your
+federal EITC is $2,000. Your Montana EITC
+before reduction is $200 (10 percent of your
+federal EITC). Your Montana EITC after
+reduction is $120 ($200 x ($15,000/$25,000)).
+Example 4: Resident Active-Duty Servicemember.
+You are a Montana resident active-duty
+servicemember filing jointly with your resident
+spouse. Your federal earned income is $45,000,
+$40,000 is your military salary and $5,000 is
+your spouse’s earned income. Your military
+compensation is exempt from taxation in
+Montana, but your spouse’s income is not.
+Assume your federal EITC is $4,000. Your
+Montana EITC before reduction is $400 (10
+percent of your federal EITC). Your Montana EITC
+after reduction is $45 ($400 x ($5,000/$45,000)).

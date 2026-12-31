@@ -176,7 +176,9 @@ jobs:
   Microsimulation:
     name: Full Suite - Microsimulation
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 43 to 56 minutes on GitHub's faster machines in December 2026, more than
+    # 60 on the slower ones (issue 13694).
+    timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: 1
       PYTEST_ADDOPTS: "--durations=25 -p no:unraisableexception -p no:threadexception"

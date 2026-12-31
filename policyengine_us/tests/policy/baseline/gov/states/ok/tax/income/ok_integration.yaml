@@ -26,5 +26,9 @@
         state_code: OK
   output:  # expected results from patched TAXSIM35 2023-03-26 version
     eitc: 1_440.80
-    ok_eitc: 14.6
-    ok_income_tax: 17.7
+    # TAXSIM35 gives $14.60 and $17.70, 5% of the credit under 2020 law
+    # ($291.67). The 2020 freeze applies from 2022 (HB 2962, section 2); for
+    # 2021 the credit is 5% of the $1,440.80 federal credit, $72.04, within
+    # the $72.30 of tax. Tax: $72.30 - $72.04 - $40 refundable credits.
+    ok_eitc: 72.04
+    ok_income_tax: -39.74

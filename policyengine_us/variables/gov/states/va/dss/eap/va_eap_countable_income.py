@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.eap.va_eap_disabled import (
+    va_eap_october,
+)
 
 
 class va_eap_countable_income(Variable):
@@ -18,9 +21,15 @@ class va_eap_countable_income(Variable):
         "variable and is not deducted. Earned income of members under 18 is exempt. "
         "Each earned and unearned source is floored at zero, so a business or rental "
         "loss does not offset other income. Annual amounts stand for twelve times the "
-        "prior month's income; the weekly and biweekly conversions, per-member "
-        "rounding, roomer and boarder profit rules and the other exemptions without an "
-        "input are not modeled."
+        "prior month's income. If va_eap_last_fall_known is true, last year's income "
+        "and twelve times last October's SSI count, and each member's monthly total "
+        "is rounded to whole dollars. Otherwise the benefit year's income stands in, "
+        "with the same C.5.a rounding from the first fall after the May 2025 "
+        "income source rules. This governs both the 22VAC40-680-20 income test "
+        "and -30 points, without changing the annual cooling proxy. "
+        "The weekly and biweekly conversions, roomer and "
+        "boarder profit rules and the other exemptions without an input are not "
+        "modeled."
     )
     reference = (
         # PDF pages 28-31, 37-41, 52
@@ -31,48 +40,107 @@ class va_eap_countable_income(Variable):
     defined_for = StateCode.VA
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.va.dss.eap
-        person = spm_unit.members
-        age = person("age", period)
-        # Manual C.5.a.3: gross earnings and self-employment profit count.
-        earned = 0
-        for source in p.income.sources.earned:
-            earned = earned + max_(person(source, period), 0)
-        # Exemption 20: "Earned income (regardless of amount) of dependent
-        # children under 18 years of age".
-        adult_earned = where(age >= p.income.child_earnings_age_limit, earned, 0)
-        # C.5.a.3 counts income received and C.5.a.4.b lists rental property
-        # among the self-employment profit determinations, so each unearned
-        # source is floored like the earned sources: a rental loss does not
-        # offset other income.
-        unearned = 0
-        for source in p.income.sources.unearned:
-            # Reading the MONTH-defined ssi and va_ag over the year sums
-            # their months.
-            unearned = unearned + max_(person(source, period), 0)
-        # TANF the household receives: the take-up-gated aggregate, which
-        # includes va_tanf.
-        tanf = spm_unit("tanf", period)
-        gross_income = spm_unit.sum(adult_earned + unearned) + tanf
-        # Manual B.6.b exemption 15 (Complete_Manual.pdf#page=30): "Medicare
-        # Premiums when deducted from Social Security or Railroad Retirement
-        # checks or when the household member is responsible for payment of
-        # the premium. NOTE: This is not an automatic exemption and therefore
-        # must be manually deducted from gross income." Plan Section 1.9 counts
-        # SSA benefits "Excluding MediCare deduction". The Part A and Part B
-        # premium variables are each member's out-of-pocket premiums, zero
-        # when a Medicare Savings Program pays them or (for Part A) when Part A
-        # is premium-free; no Part D premium variable exists.
-        medicare_premiums = add(
+        disabled = spm_unit.members("va_eap_disabled", period)
+        # The income source parameters cite C.5.a from May 2025.
+        income = va_eap_income_after_deductions(
             spm_unit,
             period,
+            parameters,
+            disabled,
+            round_monthly=period.last_year.start.year >= 2025,
+        )
+        last_fall_known = spm_unit("va_eap_last_fall_known", period)
+        if not last_fall_known.any():
+            return income
+        income_last_fall = va_eap_income_after_deductions(
+            spm_unit,
+            period,
+            parameters,
+            disabled,
+            income_month=va_eap_october(period.last_year),
+        )
+        return where(last_fall_known, income_last_fall, income)
+
+
+def _cents(amount):
+    # Amounts are stored in 32 bits. Round each yearly amount to the cent in
+    # 64 bits, so that a sum at a limit is exact.
+    return np.round(np.asarray(amount, dtype=np.float64), 2)
+
+
+def va_eap_income_after_deductions(
+    spm_unit,
+    period,
+    parameters,
+    disabled,
+    income_month=None,
+    as_stored=False,
+    round_monthly=False,
+    monthly_wages=None,
+):
+    # With income_month, that month's SSI and a twelfth of its year's other income
+    # count, in whole dollars, times twelve. as_stored skips the rounding to cents.
+    cents = np.asarray if as_stored else _cents
+    p = parameters(period).gov.states.va.dss.eap
+    person = spm_unit.members
+    age = person("age", period)
+    year = period if income_month is None else income_month.this_year
+
+    def received(source):
+        # Manual C.5.a.1: "count regular income received in the calendar month
+        # prior to the month of application". SSI is known by the month, the
+        # other sources by the year.
+        if monthly_wages is not None and source == "employment_income":
+            return _cents(max_(monthly_wages, 0)) * MONTHS_IN_YEAR
+        if income_month is not None and source == "ssi":
+            return cents(person(source, income_month)) * MONTHS_IN_YEAR
+        return max_(cents(person(source, year)), 0)
+
+    # Manual C.5.a.3: gross earnings and self-employment profit count.
+    earned = 0
+    for source in p.income.sources.earned:
+        earned = earned + received(source)
+    # Exemption 20: "Earned income (regardless of amount) of dependent
+    # children under 18 years of age".
+    adult_earned = where(age >= p.income.child_earnings_age_limit, earned, 0)
+    # C.5.a.3 counts income received and C.5.a.4.b lists rental property
+    # among the self-employment profit determinations, so each unearned
+    # source is floored like the earned sources: a rental loss does not
+    # offset other income.
+    unearned = 0
+    for source in p.income.sources.unearned:
+        # Reading the MONTH-defined ssi and va_ag over the year sums
+        # their months.
+        unearned = unearned + received(source)
+    member_income = adult_earned + unearned
+    if income_month is not None or round_monthly:
+        # Manual C.5.a: "Each household member's total monthly income is
+        # rounded to the nearest dollar amount", and fifty cents round up.
+        monthly_income = cents(member_income) / MONTHS_IN_YEAR
+        member_income = np.floor(monthly_income + 0.5) * MONTHS_IN_YEAR
+    # TANF the household receives: the take-up-gated aggregate, which
+    # includes va_tanf.
+    tanf = cents(spm_unit("tanf", year))
+    gross_income = spm_unit.sum(member_income) + tanf
+    # Manual B.6.b exemption 15 (Complete_Manual.pdf#page=30): "Medicare
+    # Premiums when deducted from Social Security or Railroad Retirement
+    # checks or when the household member is responsible for payment of
+    # the premium. NOTE: This is not an automatic exemption and therefore
+    # must be manually deducted from gross income." Plan Section 1.9 counts
+    # SSA benefits "Excluding MediCare deduction". The Part A and Part B
+    # premium variables are each member's out-of-pocket premiums, zero
+    # when a Medicare Savings Program pays them or (for Part A) when Part A
+    # is premium-free; no Part D premium variable exists.
+    medicare_premiums = cents(
+        add(
+            spm_unit,
+            year,
             ["medicare_part_a_premium", "medicare_part_b_premium"],
         )
-        # Manual B.6.c: "$50.00 per elderly or disabled individual is deducted
-        # from the total gross income of the household ... If an individual is
-        # both aged and disabled, only one $50 deduction will be given".
-        disregard_members = spm_unit.sum(
-            (age >= p.age.elderly) | person("va_eap_disabled", period)
-        )
-        disregard = disregard_members * p.income.medical_disregard * MONTHS_IN_YEAR
-        return max_(gross_income - medicare_premiums - disregard, 0)
+    )
+    # Manual B.6.c: "$50.00 per elderly or disabled individual is deducted
+    # from the total gross income of the household ... If an individual is
+    # both aged and disabled, only one $50 deduction will be given".
+    disregard_members = spm_unit.sum((age >= p.age.elderly) | disabled)
+    disregard = disregard_members * p.income.medical_disregard * MONTHS_IN_YEAR
+    return max_(cents(gross_income - medicare_premiums - disregard), 0)

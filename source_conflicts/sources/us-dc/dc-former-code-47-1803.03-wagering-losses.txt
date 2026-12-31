@@ -1,0 +1,6 @@
+Source: https://raw.githubusercontent.com/DCCouncil/law-xml-codified/638b894e762b526f7c7f34f1fa859557654e366d/us/dc/council/code/titles/47/sections/47-1803.03.xml
+Retrieved: 2026-11-30
+Source SHA-256: a14948afbfccfe9aadaedf0b8d5b2bbf56141dac749f4cb385ce43aba59a1a4f
+Former D.C. Code § 47-1803.03(b-4)(2)(B)(iii), wagering-loss clause. Extracted from Council XML.
+
+or for losses described in section 165(d) of the Internal Revenue Code of 1986.

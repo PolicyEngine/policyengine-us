@@ -1,6 +1,8 @@
 description: Ohio uses this fuel cost ratio for coal and wood under the Home Energy Assistance Program.
 # The 2024 and 2025 draft workbooks' coal/wood maximums and minimums
 # ($486/$41 and $264/$24) are consistent with the 2023 ratio carrying forward.
+# The FY2026 workbook confirms it: a $570 coal and wood winter cost over the
+# $950 propane cost.
 values:
   2021-01-01: 0.5325
   2023-01-01: 0.6
@@ -17,3 +19,5 @@ metadata:
       href: https://liheapch.acf.gov/docs/2025/benefits-matricies/OH_BenefitMatrix_2025.pdf#page=1
     - title: Ohio 2025 DRAFT LIHEAP Benefit Matrix
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/OH_BenefitMatrix_2026.pdf#page=1
+    - title: Ohio FY2026 LIHEAP Benefit Matrix workbook (draft, October 22, 2025), sheet FORECAST (C38 and C40)
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx

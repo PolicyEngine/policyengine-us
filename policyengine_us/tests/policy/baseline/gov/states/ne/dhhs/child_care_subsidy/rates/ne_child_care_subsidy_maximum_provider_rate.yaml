@@ -276,3 +276,28 @@
         state_code: NE
   output:
     ne_child_care_subsidy_maximum_provider_rate: [8.80, 14.90]
+
+- name: Whole days establish provider hours unless a shorter authorization contradicts them
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      short: {ne_child_care_subsidy_provider_eligible: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, childcare_hours_per_day: 2, childcare_days_per_week: 5, childcare_hours_per_week: 9.999, ne_dhhs_has_special_needs: true}
+      long: {ne_child_care_subsidy_provider_eligible: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, childcare_hours_per_day: 10, childcare_days_per_week: 1, childcare_hours_per_week: 10}
+      limited: {ne_child_care_subsidy_provider_eligible: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, childcare_hours_per_day: 2, childcare_days_per_week: 5, childcare_hours_per_week: 4}
+      sibling: {ne_child_care_subsidy_provider_eligible: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, childcare_hours_per_day: 10, childcare_days_per_week: 1, childcare_hours_per_week: 10}
+      unknown: {ne_child_care_subsidy_provider_eligible: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+      known: {ne_child_care_subsidy_provider_eligible: true, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME, childcare_hours_per_week: 10}
+    spm_units:
+      rounded: {members: [short, long]}
+      partial: {members: [limited, sibling]}
+      one_schedule: {members: [unknown, known]}
+    households:
+      first: {members: [short, long], state_code: NE}
+      second: {members: [limited, sibling], state_code: NE}
+      third: {members: [unknown, known], state_code: NE}
+  output:
+    # 9.999 rounds to 10. Together (10 + 4 x 2) x 58.50 = 1053.
+    # Each gets half, plus 1053 x 25% for the first child.
+    # The other pairs each share 10 x 58.50 = 585.
+    ne_child_care_subsidy_maximum_provider_rate: [789.75, 526.50, 292.50, 292.50, 292.50, 292.50]

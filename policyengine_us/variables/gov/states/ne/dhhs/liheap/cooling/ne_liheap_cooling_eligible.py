@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
+    monthly_qualification,
+)
 
 
 class ne_liheap_cooling_eligible(Variable):
@@ -29,16 +32,29 @@ class ne_liheap_cooling_eligible(Variable):
         # 476 NAC 2-002.02 excludes members who fail the citizenship and
         # residency rules, so they cannot be the qualifying member.
         included = person("is_snap_immigration_status_eligible", period.first_month)
-        # 2-003(A) requires a child under 6 who receives ADC. ADC receipt is
-        # known only for the whole unit, so a child under 6 in a unit that
-        # receives ADC qualifies even if that child is outside the grant.
+        # 2-003(A) requires a child under 6 who receives ADC. Receipt of a
+        # paid grant is known only for the unit, so a child under 6 qualifies
+        # even if that child is outside the grant.
         receives_adc = spm_unit("tanf", period) > 0
         # 476 NAC 2-003(A) and (B). Route (D), an air conditioner from the
         # Department within four years, has no existing input, so households
         # qualifying only through it are not paid. Disability is not one of
         # the 2-003 routes.
-        young_child = spm_unit.any(included & (age < p.adc_child_age_limit))
-        adc_child = young_child & receives_adc
+        is_young_child = included & (age < p.adc_child_age_limit)
+        # A grant withheld under $10 counts as receipt (45 CFR
+        # 233.20(a)(3)(viii)(D)) only for children the grant covers.
+        withheld_for_child = np.logical_or.reduce(
+            [
+                spm_unit("ne_adc_has_unissued_grant", month)
+                & spm_unit.any(
+                    is_young_child
+                    & person("ne_adc_unit_member", month)
+                    & monthly_qualification(person, month, parameters, grant=True)
+                )
+                for month in period.get_subperiods(MONTH)
+            ]
+        )
+        adc_child = (spm_unit.any(is_young_child) & receives_adc) | withheld_for_child
         elderly_member = spm_unit.any(included & (age >= p.elderly_age))
         # 476 NAC 2-003(C): a member with "a severe illness or condition which
         # is aggravated by extreme heat as verified by a medical statement

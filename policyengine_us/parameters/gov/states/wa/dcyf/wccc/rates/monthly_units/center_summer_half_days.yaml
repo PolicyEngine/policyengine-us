@@ -1,0 +1,11 @@
+description: Washington authorizes this many half days of full-time summer center care for school-age children receiving at least five hours of care per day under Working Connections Child Care.
+values:
+  2023-07-01: 46
+
+metadata:
+  unit: day
+  period: month
+  label: Washington WCCC school-age summer center half days
+  reference:
+    - title: WAC 110-15-0190(3)(d), WCCC benefit calculations
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact import (
     nearest_cents,
 )
+from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._requalifying_pay import (
+    has_requalifying_pay,
+)
 
 
 class mt_ui_meets_requalifying_test(Variable):
@@ -33,24 +36,12 @@ class mt_ui_meets_requalifying_test(Variable):
     reference = "https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0070/0390-0510-0210-0070.html"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.mt.dli.unemployment_insurance.eligibility
         paid_in_prior_benefit_year = person(
             "unemployment_insurance_received_in_prior_benefit_year", period
         )
         wages = person(
             "unemployment_insurance_insured_wages_since_prior_benefit_year", period
         )
-        high_quarter_wages = person("mt_ui_high_quarter_wages", period)
-        new_wba = person("mt_ui_weekly_benefit_amount", period)
         wage_cents = nearest_cents(wages).astype(int)
-        high_quarter_cents = nearest_cents(high_quarter_wages).astype(np.float64)
-        # Round 3/13 up to a cent, so that no shortfall passes. Rounding to six
-        # decimals first keeps float error from pushing an exact cent up to the next.
-        share_cents = np.ceil(
-            np.round(p.requalifying_high_quarter_share * high_quarter_cents, 6)
-        ).astype(int)
-        multiple = p.requalifying_wba_multiple * new_wba.astype(np.float64)
-        multiple_cents = np.round(multiple * 100).astype(int)
-        threshold_cents = min_(share_cents, multiple_cents)
-        has_requalified = (threshold_cents > 0) & (wage_cents >= threshold_cents)
+        has_requalified = has_requalifying_pay(wage_cents, person, period, parameters)
         return ~paid_in_prior_benefit_year | has_requalified
