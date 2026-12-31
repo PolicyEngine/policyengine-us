@@ -1564,7 +1564,7 @@
     va_eap_countable_income: [39984, 39972, 39984, 39984]
     va_eap: [0, 284.44, 0, 0]
 
-- name: Whole dollars a month put a Fairfax retiree of 2023 below 40 percent of the limit.
+- name: Whole dollars a month put a Fairfax worker of 2023 below 40 percent of the limit.
   period: 2023
   absolute_error_margin: 0.01
   input:

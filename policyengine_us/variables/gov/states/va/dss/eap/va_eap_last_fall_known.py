@@ -5,7 +5,10 @@ from policyengine_us.variables.gov.states.va.dss.eap.va_eap_disabled import (
     va_eap_october,
     va_eap_ssi,
 )
-from policyengine_us.tools.geography.county_helpers import load_county_fips_dataset
+from policyengine_us.tools.geography.county_helpers import (
+    load_county_fips_dataset,
+    state_fips_by_state_code,
+)
 
 
 # Entries that a source adds up.
@@ -119,14 +122,18 @@ def va_eap_lived_elsewhere_last_fall(spm_unit, period):
     if not any(has_input_for_period(simulation, x, last_year) for x in places):
         return spm_unit.filled_array(False)
     household = simulation.populations["household"]
-    state_entered = np.any(
-        [_entered(household, x, last_year, unknown=False) for x in STATE_ENTRIES],
-        axis=0,
+    entered = {x: _entered(household, x, last_year, unknown=False) for x in places}
+    # Another home's state_name stores California for a home that gives only
+    # its state_fips, so read that home's own number.
+    by_number = where(
+        entered.pop("state_fips"),
+        household("state_fips", last_year) != int(state_fips_by_state_code()["VA"]),
+        _outside_virginia(household, last_year),
     )
     elsewhere = where(
-        state_entered,
+        np.any([entered[x] for x in STATE_ENTRIES if x in entered], axis=0),
         household("state_code_str", last_year) != "VA",
-        _outside_virginia(household, last_year),
+        by_number,
     )
     return spm_unit.value_from_first_person(household.project(elsewhere))
 
