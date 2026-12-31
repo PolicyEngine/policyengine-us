@@ -1,3 +1,15 @@
+## [2.303.5] - 2026-12-31
+
+### Changed
+
+- Make a run over 20,000 made-up homes of all states about three times as fast as in 2.301.7. Several rules repeated a calculation for every home, every month or every branch. The model now stores the result or skips the calculation when nobody can need it. This concerns Delaware's earned income tax credit, Colorado's disability credit, California's Working Disabled Program, Wisconsin's Caretaker Supplement, SNAP rounding, and cash aid in Arkansas, Iowa, North Dakota and Washington. No amount differed between the two versions for the made-up homes that we compared. When nobody qualifies for Colorado's disability credit before the test of the state's rebate, the model no longer works out that rebate for it. For a year such as 2014 the credit is then zero instead of an error, because the model has no age limit for the rebate that early.
+
+### Fixed
+
+- In a home of two parents and their children, the second parent of two or more children now has to meet the activity requirement of Minnesota's Child Care Assistance Program when each child names only one parent and both parents, filing separately, count all the children as their own. In 2026, a Becker County mother with $15,000 of wages, a baby and a three-year-old in family care for 36 hours a week and a father at home who doesn't work, study or look for work gets $0 instead of $20,540. A grandmother who counts only the mother as her child still isn't asked to work, and that family keeps $20,540.
+- California and D.C. began to screen people for SNAP's three-month time limit in June 2026, so no month counts before June in California and before July in D.C. For 2026 an adult of 30 without work who is screened in June and enters that no month is used gets $2,384 instead of $1,192 in Fresno and $2,682 instead of $894 in D.C.
+
+
 ## [2.303.4] - 2026-12-31
 
 ### Fixed
