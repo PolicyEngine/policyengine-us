@@ -70,9 +70,18 @@ class me_tanf_pregnancy_due_date_eligible(Variable):
             )
             if np.any(own_zero):
                 own_zero = own_zero & _reported_zero(person, earlier)
+                # A yearly date beyond the ended pregnancy's last possible
+                # month belongs to a later pregnancy. Count from the last
+                # entry through this zero, then forward to the due month.
+                months_ahead = due_date.astype("datetime64[M]") - np.datetime64(
+                    earlier.start.date, "M"
+                )
+                due_month = last_entry + months_since + 1 + months_ahead.astype(int)
+                could_be_ended = due_month <= p.pregnancy_month.max
+                due_date = where(
+                    own_zero & ~new_due_date & could_be_ended, blank, due_date
+                )
             is_new = has_entry & ~(same_year & (value == last_entry))
-            # An ended pregnancy's due date doesn't count for a later one.
-            due_date = where(own_zero & ~new_due_date, blank, due_date)
             last_entry = where(own_zero, 0, where(is_new, value, last_entry))
             months_since = where(is_new, 0, months_since + 1)
         reported_receipt = person.spm_unit("me_tanf_benefit_receipt_date", period)
