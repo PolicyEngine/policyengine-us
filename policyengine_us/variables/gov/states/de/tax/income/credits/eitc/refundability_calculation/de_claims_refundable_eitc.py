@@ -1,4 +1,43 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import reform_changed_variable
+
+SHARE = "de_itemized_deductions_allowed_share"
+TAXES = (
+    "de_income_tax_if_claiming_refundable_eitc",
+    "de_income_tax_if_claiming_non_refundable_eitc",
+)
+
+
+def both_taxes_need_the_share(tax_unit, period, parameters):
+    """Whether the comparison works out the allowed share of itemized deductions.
+
+    An entered tax doesn't need it. A reform can make the share depend on the
+    choice between the credits, or can supply a tax for all years.
+    """
+    simulation = tax_unit.simulation
+    system = simulation.tax_benefit_system
+    if any(
+        reform_changed_variable(system, name, period)
+        for name in (
+            SHARE,
+            "itemized_taxable_income_deductions_allowed_share",
+            "de_income_tax",
+            *TAXES,
+        )
+    ):
+        return False
+    if any(
+        has_input_for_period(simulation, name, period)
+        for name in ("de_income_tax", *TAXES)
+    ):
+        return False
+    # The federal limitation has no values before 2009.
+    limitation = parameters(period).gov.irs.deductions.itemized.limitation
+    return (
+        hasattr(limitation, "applies")
+        and limitation.applies
+        and limitation.obbb.applies
+    )
 
 
 class de_claims_refundable_eitc(Variable):
@@ -15,19 +54,9 @@ class de_claims_refundable_eitc(Variable):
         # the itemized deductions that is allowed is the same in both, so work it out
         # before they branch, and they inherit it. In them it would open one more
         # branch, which starts without any result and repeats the cash aid and the
-        # housing assistance of every state. Entered taxes don't need the share, and
-        # the limitation has no values before 2009.
-        both_are_entered = all(
-            has_input_for_period(tax_unit.simulation, tax, period)
-            for tax in (
-                "de_income_tax_if_claiming_refundable_eitc",
-                "de_income_tax_if_claiming_non_refundable_eitc",
-            )
-        )
-        limitation = parameters(period).gov.irs.deductions.itemized.limitation
-        if not both_are_entered and hasattr(limitation, "applies"):
-            if limitation.applies and limitation.obbb.applies:
-                tax_unit("de_itemized_deductions_allowed_share", period)
+        # housing assistance of every state.
+        if both_taxes_need_the_share(tax_unit, period, parameters):
+            tax_unit(SHARE, period)
         de_income_tax_if_claiming_refundable_eitc = tax_unit(
             "de_income_tax_if_claiming_refundable_eitc", period
         )
