@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -9,9 +12,10 @@ def _other_parent_active(person, period, active):
     """Whether another parent of the same family is in an approved activity.
 
     The other parent is the husband or wife on the same return, or somebody
-    whom an eligible child names as a parent beside this person. Another adult
-    at home, such as the person's own parent, brother, sister or grown child,
-    does not count as the other parent.
+    whom an eligible child names as a parent beside this person. Without tax
+    roles, two adults on a return count as a couple unless the entries say
+    otherwise: they are relatives, or they aren't married and the child names
+    somebody else or the worker is entered as nobody's parent.
     """
     year = period.this_year
     filer = person("is_tax_unit_head_or_spouse", year)
@@ -28,13 +32,25 @@ def _other_parent_active(person, period, active):
     # who may live elsewhere and appear in either parent slot.
     row = np.arange(person.count)
     ids = (person("parent_1_id", year), person("parent_2_id", year))
+    married = person.marital_unit.nb_persons() >= 2
+    no_parent = np.zeros(person.count, dtype=bool)
+    if has_input_for_period(person.simulation, "is_parent", year):
+        no_parent = entered_by_person(person, "is_parent", year) & ~person(
+            "is_parent", year
+        )
     for member in group_member_indices(person.tax_unit):
         relative = (first[member] == row) | (second[member] == row)
+        relative |= no_parent[member] & ~married
         for own in ids:
             for theirs in ids:
                 relative |= (own != 0) & (own == theirs[member])
         worker = (member >= 0) & (member != row) & active_filer[member]
         beside &= ~(worker & relative)
+    # A child who names this person and somebody else has no other parent here,
+    # unless the pairs below find the second one.
+    for own, second_id in ((first, ids[1]), (second, ids[0])):
+        named = own[child & (own >= 0) & (second_id != 0)]
+        beside[named] &= married[named]
     for own, other in ((first, second), (second, first)):
         pair = child & (own >= 0) & (other >= 0)
         pair = pair & (units[own] == units) & (units[other] == units)

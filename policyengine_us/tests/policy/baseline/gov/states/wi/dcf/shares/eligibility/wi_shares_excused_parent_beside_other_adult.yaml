@@ -1,0 +1,378 @@
+# Wisconsin Shares Handbook sections 4.1 and 5.2, and DCF 201.039(4)(a).
+- name: Only parent beside an unrelated worker when the child names an absent parent
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_worker:
+        person_id: {2026: 1}
+        age: {2026: 39}
+        employment_income: {2026: 19_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      a_parent:
+        person_id: {2026: 2}
+        age: {2026: 34}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      a_child:
+        person_id: {2026: 3}
+        age: {2026: 2}
+        parent_1_id: {2026: 2}
+        parent_2_id: {2026: 99}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 4_800}
+    tax_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    marital_units:
+      a_worker: {members: [a_worker]}
+      a_parent: {members: [a_parent]}
+      a_minor: {members: [a_child]}
+    spm_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    households:
+      a:
+        members: [a_worker, a_parent, a_child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # The two adults are not married, so the child's only parent here isn't exempt
+    # (section 5.2). No approved activity and no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Only parent beside an unrelated worker when the absent parent stands first
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_worker:
+        person_id: {2026: 1}
+        age: {2026: 39}
+        employment_income: {2026: 19_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      a_parent:
+        person_id: {2026: 2}
+        age: {2026: 34}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      a_child:
+        person_id: {2026: 3}
+        age: {2026: 2}
+        parent_1_id: {2026: 99}
+        parent_2_id: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 4_800}
+    tax_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    marital_units:
+      a_worker: {members: [a_worker]}
+      a_parent: {members: [a_parent]}
+      a_minor: {members: [a_child]}
+    spm_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    households:
+      a:
+        members: [a_worker, a_parent, a_child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # The two adults are not married, so the child's only parent here isn't exempt
+    # (section 5.2). No approved activity and no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Only parent beside a worker entered as nobody's parent
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_worker:
+        person_id: {2026: 1}
+        age: {2026: 39}
+        employment_income: {2026: 19_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        is_parent: {2026: false}
+      a_parent:
+        person_id: {2026: 2}
+        age: {2026: 34}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      a_child:
+        person_id: {2026: 3}
+        age: {2026: 2}
+        parent_1_id: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 4_800}
+    tax_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    marital_units:
+      a_worker: {members: [a_worker]}
+      a_parent: {members: [a_parent]}
+      a_minor: {members: [a_child]}
+    spm_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    households:
+      a:
+        members: [a_worker, a_parent, a_child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # The two adults are not married, so the child's only parent here isn't exempt
+    # (section 5.2). No approved activity and no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Married parent beside a worker when the child names an absent parent
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_worker:
+        person_id: {2026: 1}
+        age: {2026: 39}
+        employment_income: {2026: 19_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      a_parent:
+        person_id: {2026: 2}
+        age: {2026: 34}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      a_child:
+        person_id: {2026: 3}
+        age: {2026: 2}
+        parent_1_id: {2026: 2}
+        parent_2_id: {2026: 99}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 4_800}
+    tax_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    marital_units:
+      a_couple: {members: [a_worker, a_parent]}
+      a_minor: {members: [a_child]}
+    spm_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    households:
+      a:
+        members: [a_worker, a_parent, a_child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # The worker is the husband or wife, so the other parent is excused.
+    # $19,200 / $27,320 = 70.3% FPL, no copayment. $4,800 / 12 = $400 a month.
+    wi_shares_activity_eligible: true
+    wi_shares: 400.0000
+
+- name: Married parent beside a stepparent entered as nobody's parent
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_worker:
+        person_id: {2026: 1}
+        age: {2026: 39}
+        employment_income: {2026: 19_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        is_parent: {2026: false}
+      a_parent:
+        person_id: {2026: 2}
+        age: {2026: 34}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      a_child:
+        person_id: {2026: 3}
+        age: {2026: 2}
+        parent_1_id: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 4_800}
+    tax_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    marital_units:
+      a_couple: {members: [a_worker, a_parent]}
+      a_minor: {members: [a_child]}
+    spm_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    households:
+      a:
+        members: [a_worker, a_parent, a_child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # The worker is the husband or wife, so the other parent is excused.
+    # $19,200 / $27,320 = 70.3% FPL, no copayment. $4,800 / 12 = $400 a month.
+    wi_shares_activity_eligible: true
+    wi_shares: 400.0000
+
+- name: Unmarried parents on one return whom the child names
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_worker:
+        person_id: {2026: 1}
+        age: {2026: 39}
+        employment_income: {2026: 19_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      a_parent:
+        person_id: {2026: 2}
+        age: {2026: 34}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      a_child:
+        person_id: {2026: 3}
+        age: {2026: 2}
+        parent_1_id: {2026: 2}
+        parent_2_id: {2026: 1}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 4_800}
+    tax_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    marital_units:
+      a_worker: {members: [a_worker]}
+      a_parent: {members: [a_parent]}
+      a_minor: {members: [a_child]}
+    spm_units:
+      a: {members: [a_worker, a_parent, a_child]}
+    households:
+      a:
+        members: [a_worker, a_parent, a_child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # The child names both adults, so the worker is the other parent.
+    # $19,200 / $27,320 = 70.3% FPL, no copayment. $4,800 / 12 = $400 a month.
+    wi_shares_activity_eligible: true
+    wi_shares: 400.0000
+
+- name: A worker entered as nobody's parent beside a home without that entry
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_worker:
+        person_id: {2026: 1}
+        age: {2026: 39}
+        employment_income: {2026: 19_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        is_parent: {2026: false}
+      a_parent:
+        person_id: {2026: 2}
+        age: {2026: 34}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      a_child:
+        person_id: {2026: 3}
+        age: {2026: 2}
+        parent_1_id: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 4_800}
+      b_worker:
+        person_id: {2026: 11}
+        age: {2026: 39}
+        employment_income: {2026: 19_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      b_parent:
+        person_id: {2026: 12}
+        age: {2026: 34}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      b_child:
+        person_id: {2026: 13}
+        age: {2026: 2}
+        parent_1_id: {2026: 12}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 4_800}
+    tax_units:
+      a: {members: [a_worker, a_parent, a_child]}
+      b: {members: [b_worker, b_parent, b_child]}
+    marital_units:
+      a_worker: {members: [a_worker]}
+      a_parent: {members: [a_parent]}
+      a_minor: {members: [a_child]}
+      b_worker: {members: [b_worker]}
+      b_parent: {members: [b_parent]}
+      b_minor: {members: [b_child]}
+    spm_units:
+      a: {members: [a_worker, a_parent, a_child]}
+      b: {members: [b_worker, b_parent, b_child]}
+    households:
+      a:
+        members: [a_worker, a_parent, a_child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+      b:
+        members: [b_worker, b_parent, b_child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # The first home's worker is entered as nobody's parent: $0. The other home says
+    # nothing about its worker, so the two adults count as unmarried parents.
+    # $19,200 / $27,320 = 70.3% FPL, no copayment. $4,800 / 12 = $400 a month.
+    wi_shares_activity_eligible: [false, true]
+    wi_shares: [0.0000, 400.0000]
+
+- name: A worker entered as nobody's parent beside a home without that entry, in the other order
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      b_worker:
+        person_id: {2026: 11}
+        age: {2026: 39}
+        employment_income: {2026: 19_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      b_parent:
+        person_id: {2026: 12}
+        age: {2026: 34}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      b_child:
+        person_id: {2026: 13}
+        age: {2026: 2}
+        parent_1_id: {2026: 12}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 4_800}
+      a_worker:
+        person_id: {2026: 1}
+        age: {2026: 39}
+        employment_income: {2026: 19_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        is_parent: {2026: false}
+      a_parent:
+        person_id: {2026: 2}
+        age: {2026: 34}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      a_child:
+        person_id: {2026: 3}
+        age: {2026: 2}
+        parent_1_id: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 4_800}
+    tax_units:
+      b: {members: [b_worker, b_parent, b_child]}
+      a: {members: [a_worker, a_parent, a_child]}
+    marital_units:
+      b_worker: {members: [b_worker]}
+      b_parent: {members: [b_parent]}
+      b_minor: {members: [b_child]}
+      a_worker: {members: [a_worker]}
+      a_parent: {members: [a_parent]}
+      a_minor: {members: [a_child]}
+    spm_units:
+      b: {members: [b_worker, b_parent, b_child]}
+      a: {members: [a_worker, a_parent, a_child]}
+    households:
+      b:
+        members: [b_worker, b_parent, b_child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+      a:
+        members: [a_worker, a_parent, a_child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # The second home's worker is entered as nobody's parent: $0. The other home says
+    # nothing about its worker, so the two adults count as unmarried parents.
+    # $19,200 / $27,320 = 70.3% FPL, no copayment. $4,800 / 12 = $400 a month.
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [400.0000, 0.0000]
