@@ -1,0 +1,258 @@
+# 7 AAC 45.375(b), 45.470 and 45.525. Monthly need is $2,149 for three.
+- &case
+  name: No income
+  period: 2026
+  absolute_error_margin: 0.1
+  input: &home
+    people: &people
+      p: &adult {age: 35}
+      a: &eight {age: 8}
+      b: &six {age: 6}
+    tax_units: {t: &unit {members: &three [p, a, b]}}
+    spm_units: {s: *unit}
+    households: {h: {members: *three, state_code: AK}}
+  output: {ak_atap: 11076.0000}  # 12 * 923 at the cap.
+
+- <<: *case
+  name: Workers' compensation above need
+  input: &high
+    <<: *home
+    people: {<<: *people, p: &large {age: 35, workers_compensation: 27000}}
+  output: {ak_atap: 0.0000}  # 2,250 > 2,149.
+
+- <<: *case
+  name: Workers' compensation equals need
+  input: {<<: *home, people: {<<: *people, p: {age: 35, workers_compensation: 25788}}}
+  output: {ak_atap: 0.0000}  # 2,149 - 25,788 / 12 = 0.
+
+- <<: *case
+  name: Workers' compensation one dollar below monthly need
+  input: {<<: *home, people: {<<: *people, p: {age: 35, workers_compensation: 25776}}}
+  output: {ak_atap: 5.1635}  # 12 * (2,149 - 2,148) * 821 / 1,908.
+
+- <<: *case
+  name: Workers' compensation reduces the grant
+  input: {<<: *home, people: {<<: *people, p: &less {age: 35, workers_compensation: 12000}}}
+  output: {ak_atap: 5932.8868}  # 12 * (2,149 - 1,000) * 821 / 1,908.
+
+- <<: *case
+  name: Small compensation leaves the grant capped
+  input: {<<: *home, people: {<<: *people, p: {age: 35, workers_compensation: 36}}}
+  output: {ak_atap: 11076.0000}  # 2,146 * 821 / 1,908 > 923, so 12 * 923.
+
+- <<: *case
+  name: Disability pay above need
+  input: {<<: *home, people: {<<: *people, p: {age: 35, disability_benefits: 27000}}}
+  output: {ak_atap: 0.0000}  # 27,000 / 12 > 2,149.
+
+- <<: *case
+  name: Disability pay reduces the grant
+  input: {<<: *home, people: {<<: *people, p: {age: 35, disability_benefits: 12000}}}
+  output: {ak_atap: 5932.8868}  # 12 * 1,149 * 821 / 1,908.
+
+- <<: *case
+  name: Military pension above need
+  input: {<<: *home, people: {<<: *people, p: {age: 35, military_retirement_pay: 27000}}}
+  output: {ak_atap: 0.0000}  # 27,000 / 12 > 2,149.
+
+- <<: *case
+  name: Military pension reduces the grant
+  input: {<<: *home, people: {<<: *people, p: {age: 35, military_retirement_pay: 12000}}}
+  output: {ak_atap: 5932.8868}  # 12 * 1,149 * 821 / 1,908.
+
+- <<: *case
+  name: Strike benefits above need
+  input: {<<: *home, people: {<<: *people, p: {age: 35, strike_benefits: 27000}}}
+  output: {ak_atap: 0.0000}  # 27,000 / 12 > 2,149.
+
+- <<: *case
+  name: Strike benefits reduce the grant
+  input: {<<: *home, people: {<<: *people, p: {age: 35, strike_benefits: 12000}}}
+  output: {ak_atap: 5932.8868}  # 12 * 1,149 * 821 / 1,908.
+
+- <<: *case
+  name: Ordinary pension above need
+  input: {<<: *home, people: {<<: *people, p: {age: 35, pension_income: 27000}}}
+  output: {ak_atap: 0.0000}  # 27,000 / 12 > 2,149.
+
+- <<: *case
+  name: Ordinary pension reduces the grant once
+  input: {<<: *home, people: {<<: *people, p: {age: 35, pension_income: 12000}}}
+  output: {ak_atap: 5932.8868}  # 12 * 1,149 * 821 / 1,908.
+
+- <<: *case
+  name: Continuing recipient gets the earnings disregard only on wages
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, employment_income_before_lsr: 9600, workers_compensation: 2400}}
+    spm_units: {s: {members: *three, is_tanf_enrolled: true}}
+  output: {ak_atap: 651.2492}  # (2,149 - (800 - 150) * 0.67 - 200) * 821 / 1,908.
+
+- <<: *case
+  name: Workers' compensation and disability pay combine
+  input: {<<: *home, people: {<<: *people, p: {age: 35, workers_compensation: 6000, disability_benefits: 6000}}}
+  output: {ak_atap: 5932.8868}  # 12 * (2,149 - 500 - 500) * 821 / 1,908.
+
+- <<: *case
+  name: Spouse with a military pension is neither named parent
+  input: &couple
+    people: &pair
+      p: {age: 35, person_id: 1}
+      q: {age: 36, military_retirement_pay: 27000}
+      a: {age: 8, parent_1_id: 1, parent_2_id: 99}
+      b: {age: 6, parent_1_id: 1, parent_2_id: 99}
+    marital_units: {m: {members: [p, q]}, a: {members: [a]}, b: {members: [b]}}
+    tax_units: {t: &four {members: [p, q, a, b]}}
+    spm_units: {s: *four}
+    households: {h: {<<: *four, state_code: AK}}
+  output: {ak_atap: 0.0000}  # Spouse contributes 2,250 > 2,149.
+
+- <<: *case
+  name: Spouse with an ordinary pension
+  input: {<<: *couple, people: {<<: *pair, q: {age: 36, pension_income: 27000}}}
+  output: {ak_atap: 0.0000}  # Spouse contributes 2,250 > 2,149.
+
+- <<: *case
+  name: Grandfather files separately from parent and children
+  input: &extended
+    people: {<<: *people, g: &grandpa {age: 62, military_retirement_pay: 30000}}
+    tax_units: {t: *unit, g: {members: [g]}}
+    spm_units: {s: &all {members: [p, a, b, g]}}
+    households: {h: {<<: *all, state_code: AK}}
+  output: {ak_atap: 11076.0000}  # Exclude 2,500, leaving 12 * 923.
+
+- <<: *case
+  name: Children name their parent but not their grandfather
+  input:
+    <<: *extended
+    people: &linked
+      p: {age: 35, person_id: 1}
+      a: {age: 8, parent_1_id: 1}
+      b: {age: 6, parent_1_id: 1}
+      g: *grandpa
+  output: {ak_atap: 11076.0000}  # Exclude 2,500, leaving 12 * 923.
+
+- <<: *case
+  name: Grandfather's one linked child is grown
+  input:
+    <<: *extended
+    people:
+      <<: *linked
+      p: {age: 35, person_id: 1, parent_1_id: 4}
+      g: {<<: *grandpa, person_id: 4, own_children_in_household: 1}
+  output: {ak_atap: 11076.0000}  # 1 - 1 = 0 minor children for g, so 12 * 923.
+
+- <<: *case
+  name: Grandmother raising grandchildren on her return
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 62, is_grandparent_raising_grandchild: true, disability_benefits: 27000}}
+  output: {ak_atap: 11076.0000}  # Exclude 2,250, leaving 12 * 923.
+
+- <<: *case
+  name: Entered monthly total covers all unearned sources
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p: &total
+        <<: *large
+        tanf_gross_unearned_income:
+          2026-01: 1000
+          2026-02: 1000
+          2026-03: 1000
+          2026-04: 1000
+          2026-05: 1000
+          2026-06: 1000
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+  output: {ak_atap: 5932.8868}  # 12 * (2,149 - 1,000) * 821 / 1,908.
+
+- <<: *case
+  name: Teen's own workers' compensation stays outside this change
+  input: {<<: *home, people: {<<: *people, a: {age: 16, workers_compensation: 5000}}}
+  output: {ak_atap: 11076.0000}  # No parental income, so 12 * 923.
+
+- <<: *case
+  name: Ohio keeps the shared TANF treatment
+  input: {<<: *high, households: {h: {members: *three, state_code: OH}}}
+  output: {oh_owf: 7680.0000}  # ACT 297, three people at 12 * 640.
+
+- <<: *case
+  name: Monthly total affects only its own family
+  input:
+    people:
+      p: *large
+      a: *eight
+      b: *six
+      l: *less
+      la: *eight
+      lb: *six
+      r: *adult
+      ra: *eight
+      rb: *six
+      g: *grandpa
+      t: *total
+      ta: *eight
+      tb: *six
+      n: *adult
+      na: *eight
+      nb: *six
+      o: *large
+      oa: *eight
+      ob: *six
+    spm_units:
+      p: *unit
+      l: &l {members: [l, la, lb]}
+      r: &r {members: [r, ra, rb, g]}
+      t: &t {members: [t, ta, tb]}
+      n: &n {members: [n, na, nb]}
+      o: &o {members: [o, oa, ob]}
+    tax_units: {p: *unit, l: *l, r: &ret {members: [r, ra, rb]}, g: {members: [g]}, t: *t, n: *n, o: *o}
+    households:
+      p: &hp {<<: *unit, state_code: AK}
+      l: &hl {<<: *l, state_code: AK}
+      r: &hr {<<: *r, state_code: AK}
+      t: &ht {<<: *t, state_code: AK}
+      n: &hn {<<: *n, state_code: AK}
+      o: &ho {<<: *o, state_code: OH}
+  output:
+    # Monthly deficits 0, 1,149, 2,149, 1,149, 2,149. Ohio gets 12 * 640.
+    ak_atap: [0.0000, 5932.8868, 11076.0000, 5932.8868, 11076.0000, 0.0000]
+    oh_owf: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 7680.0000]
+
+- <<: *case
+  name: Monthly total stays isolated in reverse order
+  input:
+    people:
+      o: *large
+      oa: *eight
+      ob: *six
+      n: *adult
+      na: *eight
+      nb: *six
+      t: *total
+      ta: *eight
+      tb: *six
+      r: *adult
+      ra: *eight
+      rb: *six
+      g: *grandpa
+      l: *less
+      la: *eight
+      lb: *six
+      p: *large
+      a: *eight
+      b: *six
+    spm_units: {o: *o, n: *n, t: *t, r: *r, l: *l, p: *unit}
+    tax_units: {o: *o, n: *n, t: *t, r: *ret, g: {members: [g]}, l: *l, p: *unit}
+    households: {o: *ho, n: *hn, t: *ht, r: *hr, l: *hl, p: *hp}
+  output:
+    # Ohio gets 12 * 640. Alaska deficits 2,149, 1,149, 2,149, 1,149, 0.
+    ak_atap: [0.0000, 11076.0000, 5932.8868, 11076.0000, 5932.8868, 0.0000]
+    oh_owf: [7680.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]

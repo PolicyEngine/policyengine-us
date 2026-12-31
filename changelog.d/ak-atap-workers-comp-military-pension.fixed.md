@@ -1,0 +1,1 @@
+Alaska's cash aid now counts a parent's or spouse's workers' compensation, disability pay from a job, military pension and strike benefits as unearned income. For a parent with two children and $27,000 in annual workers' compensation, the 2026 grant falls from $11,076 to $0.
