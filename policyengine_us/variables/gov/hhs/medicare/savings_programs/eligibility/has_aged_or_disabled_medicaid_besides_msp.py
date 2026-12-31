@@ -53,23 +53,16 @@ def other_medicaid_buy_in(person, period, all_groups):
 
 
 def medicaid_pays_facility_care(person, month):
-    """Whether Medicaid pays most of a person's care in a facility this month.
+    """Whether Medicaid pays for a person's care in a facility this month.
 
     That person has Medicaid, whichever route opened it. The model has no
-    route for nursing homes, so no eligibility test above shows it.
+    route for nursing homes, so no eligibility test above shows it. A resident
+    entered as enrolled in Medicaid has it too. A missing entry also reads as
+    false, so a false entry says nothing.
     """
-    return person("ssi_lives_in_medical_treatment_facility", month) & person(
-        "ssi_medicaid_pays_majority_of_care", month
-    )
-
-
-def facility_care_closes_qi(person, month, parameters):
-    """Whether that Medicaid closes the QI group this month.
-
-    Illinois stays as it is while its premium coverage is unsettled
-    (state_limit_covers_qi_band).
-    """
-    income = parameters(month).gov.hhs.medicare.savings_programs.eligibility.income
-    state = person.household("state_code_str", month)
-    unsettled = income.state_limit_covers_qi_band[state].astype(bool)
-    return medicaid_pays_facility_care(person, month) & ~unsettled
+    year = month.this_year
+    pays = person("ssi_medicaid_pays_majority_of_care", month)
+    if has_input_for_period(person.simulation, "medicaid_enrolled", year):
+        pays = pays | person("medicaid_enrolled", year)
+    resident = person("ssi_lives_in_medical_treatment_facility", month)
+    return (resident & pays) | person("is_in_medicaid_facility", month)

@@ -80,6 +80,8 @@
   output: *none
 
 # $31,370 as a couple through June, then $11,760 alone. Each half costs 6 x $202.90.
+# The model starts QMB in the month itself, for everybody. 42 USC 1396a(e)(8)
+# starts it after the month of the determination, 5 x $202.90 = $1,014.50 here.
 - name: Community spouse wages stop counting in July
   period: 2026
   absolute_error_margin: 0.001
@@ -216,12 +218,14 @@
     msp_part_b_premium_coverage: 2434.8000
     medicare_part_b_premium: 0.0000
 
-# $20,280 - 12 x $25 = $19,980. Retain the Illinois QI-band treatment.
-- name: Illinois retains QI pending clarification of SMIB
+# $20,280 - 12 x $25 = $19,980 lies in the QI band. Other Medicaid bars QI in
+# every state. 89 Ill. Adm. Code 120.70(b)(1) lists AABD and TANF cash, a group
+# protected since 1972, SSI, QMB, SLIB and QI-1, and none of them fits here.
+- name: Medicaid closes QI for an Illinois resident
   period: 2026
   absolute_error_margin: 0.001
   input: {<<: *paid, state_code: IL}
-  output: *qi
+  output: *uncovered
 
 # Only $20,040 counts, but Medicaid bars QI.
 - name: Community spouse income excluded and facility care closes QI

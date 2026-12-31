@@ -70,7 +70,9 @@ def msp_spouse_income(person: Population, period: Period, spouse: ArrayLike) -> 
     # medical institution and the other doesn't, no income of the spouse at
     # home counts for the resident. A stay entered as temporary keeps the
     # ordinary test, because (h)(1) asks for 30 days in a row.
-    in_facility = person("ssi_lives_in_medical_treatment_facility", period)
+    in_facility = person("ssi_lives_in_medical_treatment_facility", period) | person(
+        "is_in_medicaid_facility", period
+    )
     resident = in_facility & ~person(
         "ssi_temporary_institutionalization_applies", period
     )

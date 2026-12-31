@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_
     federal_medicaid_immigration_status_eligible,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
-    facility_care_closes_qi,
+    medicaid_pays_facility_care,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
     msp_tier_limits,
@@ -50,7 +50,7 @@ class is_qi_eligible(Variable):
         income_eligible = qi & ~qmb & ~slmb
 
         # QI excludes those eligible for other Medicaid coverage
-        medicaid_eligible = facility_care_closes_qi(person, period, parameters) | (
+        medicaid_eligible = medicaid_pays_facility_care(person, period) | (
             person("is_medicaid_eligible", period.this_year)
             & ~person("pa_spouse_without_medicaid_as_couple", period)
         )

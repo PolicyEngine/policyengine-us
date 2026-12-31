@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_
     federal_medicaid_immigration_status_eligible,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
-    facility_care_closes_qi,
+    medicaid_pays_facility_care,
     other_medicaid_buy_in,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
@@ -35,7 +35,7 @@ def covered_premium(
             "pa_spouse_without_medicaid_as_couple", month
         )
         qi_is_closed = qi_is_closed | (
-            care_excludes_qi & facility_care_closes_qi(person, month, parameters)
+            care_excludes_qi & medicaid_pays_facility_care(person, month)
         )
         eligible_for_coverage = (
             enrolled
@@ -59,6 +59,7 @@ class msp_part_b_premium_coverage(Variable):
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1613#a",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.70",
     )
     documentation = """
     Annual standard Part B premium amount paid on the enrollee's behalf through a
@@ -67,16 +68,23 @@ class msp_part_b_premium_coverage(Variable):
     Retain QI-band premium coverage for Illinois pending clarification of
     SMIB coverage.
 
-    States that pay Part B for all Medicaid groups also pay it for residents
-    whose nursing home care Medicaid covers. In those states the resident
-    owes no standard premium even when that coverage closes QI.
+    Medicaid payment for nursing home care closes QI in Illinois too, whose
+    SMIB program lists no group that fits these residents. States that pay
+    Part B for all Medicaid groups also pay it for them, so there the coverage
+    stays up to the QI limit. Above that limit the model still charges the
+    premium, although such a state pays it.
 
     The coverage amount is capped at the standard Part B premium. Any IRMAA amount
     above the standard premium remains the enrollee's responsibility.
     """
 
     def formula(person, period, parameters):
-        return covered_premium(person, period, parameters)
+        # The list of states that pay for all Medicaid groups starts in 2024.
+        # In earlier years facility care closes QI only outside those states.
+        state = person.household("state_code_str", period)
+        buy_in = parameters("2024-01-01").gov.hhs.medicare.part_b.buy_in
+        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
+        return covered_premium(person, period, parameters, care_excludes_qi=~all_groups)
 
     def formula_2024_01_01(person, period, parameters):
         state = person.household("state_code_str", period)

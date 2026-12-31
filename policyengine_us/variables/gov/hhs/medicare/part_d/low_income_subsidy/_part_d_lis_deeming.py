@@ -64,6 +64,17 @@ def full_benefit_medicaid_enrolled(person, period):
     return enrolled & (~state_only_route | title_xix)
 
 
+def facility_medicaid_enrolled(person, period):
+    """Whether Medicaid pays for a Medicare enrollee's facility care in any month.
+
+    That makes a full-benefit dual eligible (42 CFR 423.772, 423.773(c)(1)).
+    """
+    enrolled = person.filled_array(False)
+    for month in period.get_subperiods(MONTH):
+        enrolled |= medicaid_pays_facility_care(person, month)
+    return enrolled & person("medicare_enrolled", period.this_year)
+
+
 def dated_ssi_receipt(person, period):
     """Use monthly SSI amounts except those allocated from an annual input."""
     receives_ssi = person.filled_array(False)
@@ -87,15 +98,10 @@ def msp_eligible_in_month(person, month):
 
 
 def msp_eligibility_proxy(person, period):
-    """Find MSP eligibility in any month, to stand in for participation.
-
-    Medicaid payment for facility care also confers Extra Help under 42 CFR 423.773(c)(1).
-    """
+    """Find MSP eligibility in any month, to stand in for participation."""
     eligible = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
-        eligible |= msp_eligible_in_month(person, month) | medicaid_pays_facility_care(
-            person, month
-        )
+        eligible |= msp_eligible_in_month(person, month)
     return eligible
 
 
