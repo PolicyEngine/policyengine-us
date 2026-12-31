@@ -1167,3 +1167,348 @@
       second: {members: [c, d], state_code: GA}
   output:
     sc_ccap: [5428, 0]
+
+# January manual p. 182 and DSS income standards p. 1. Each passing month pays $500.
+
+- name: Foster pensions one cent below, at and above $3,616 times twelve.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: &foster_2025 {2025-01: true,
+        2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true,
+        2025-10: true, 2025-11: true, 2025-12: true}, pension_income: 43391.99}
+      parent2: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child2: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2025,
+        pension_income: 43392}
+      parent3: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child3: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2025,
+        pension_income: 43392.01}
+    tax_units:
+      tax1: {members: [parent1, child1]}
+      tax2: {members: [parent2, child2]}
+      tax3: {members: [parent3, child3]}
+    spm_units:
+      unit1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home1: {members: [parent1, child1], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home2: {members: [parent2, child2], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home3: {members: [parent3, child3], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: [6000, 6000, 1500]
+
+- name: Foster pensions around $3,777 times twelve in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2025,
+        pension_income: 45323.99}
+      parent2: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child2: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2025,
+        pension_income: 45324}
+      parent3: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child3: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2025,
+        pension_income: 45324.01}
+    tax_units:
+      tax1: {members: [parent1, child1]}
+      tax2: {members: [parent2, child2]}
+      tax3: {members: [parent3, child3]}
+    spm_units:
+      unit1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home1: {members: [parent1, child1], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home2: {members: [parent2, child2], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home3: {members: [parent3, child3], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: [1500, 1500, 0]
+
+- name: Foster pensions around $3,777 times twelve in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: &foster_2026 {2026-01: true,
+        2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true,
+        2026-10: true, 2026-11: true, 2026-12: true}, pension_income: 45323.99}
+      parent2: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child2: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2026,
+        pension_income: 45324}
+      parent3: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child3: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2026,
+        pension_income: 45324.01}
+    tax_units:
+      tax1: {members: [parent1, child1]}
+      tax2: {members: [parent2, child2]}
+      tax3: {members: [parent3, child3]}
+    spm_units:
+      unit1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home1: {members: [parent1, child1], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home2: {members: [parent2, child2], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home3: {members: [parent3, child3], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: [6000, 6000, 1500]
+
+# $6,000 less 52 weekly fees of $20 gives $4,960, or $1,240 for the last quarter.
+
+- name: Parent wages around $4,729 times twelve.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 56747.99, weekly_hours_worked: 20}
+      child1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      parent2: {age: 35, employment_income: 56748, weekly_hours_worked: 20}
+      child2: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      parent3: {age: 35, employment_income: 56748.01, weekly_hours_worked: 20}
+      child3: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax1: {members: [parent1, child1]}
+      tax2: {members: [parent2, child2]}
+      tax3: {members: [parent3, child3]}
+    spm_units:
+      unit1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home1: {members: [parent1, child1], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home2: {members: [parent2, child2], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home3: {members: [parent3, child3], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: [4960, 4960, 1240]
+
+- name: September monthly entries distinguish omitted income from an explicit zero.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 60000, weekly_hours_worked: 20}
+      child1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      parent2: {age: 35, employment_income: 60000, weekly_hours_worked: 20}
+      child2: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      parent3: {age: 35, employment_income: 60000, weekly_hours_worked: 20}
+      child3: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      parent4: {age: 35, employment_income: 60000, weekly_hours_worked: 20}
+      child4: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      parent5: {age: 35, employment_income: 60000, weekly_hours_worked: 20}
+      child5: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax1: {members: [parent1, child1]}
+      tax2: {members: [parent2, child2]}
+      tax3: {members: [parent3, child3]}
+      tax4: {members: [parent4, child4]}
+      tax5: {members: [parent5, child5]}
+    spm_units:
+      unit1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 6000, sc_ccap_countable_income: {2025-09: 4728.99}}
+      unit2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 6000, sc_ccap_countable_income: {2025-09: 4729}}
+      unit3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 6000, sc_ccap_countable_income: {2025-09: 4729.01}}
+      unit4: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit5: {members: [parent5, child5], spm_unit_pre_subsidy_childcare_expenses: 6000, sc_ccap_countable_income: {2025-09: 0}}
+    households:
+      home1: {members: [parent1, child1], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home2: {members: [parent2, child2], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home3: {members: [parent3, child3], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home4: {members: [parent4, child4], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home5: {members: [parent5, child5], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap_income_eligible:
+      2025-09: [true, true, false, false, true]
+
+# Nine months pay $4,500. Only the foster share qualifies for the last quarter.
+
+- name: Mixed care with only a family bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 50000, weekly_hours_worked: 40}
+      child1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2026}
+      other1: {age: 6, is_tax_unit_dependent: true, childcare_hours_per_week: 40, receives_or_needs_protective_services: true}
+    tax_units:
+      tax1: {members: [parent1, child1, other1]}
+    spm_units:
+      unit1: {members: [parent1, child1, other1], spm_unit_pre_subsidy_childcare_expenses: 6000,
+        sc_ccap_protective_category: INCOME_TESTED, sc_ccap_is_new_applicant: {2026-10: true, 2026-11: true,
+        2026-12: true}}
+    households:
+      home1: {members: [parent1, child1, other1], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 4500
+
+- name: Mixed bills for foster care of $6,000, $3,000, zero, unknown and $6,000 with protected hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 50000, weekly_hours_worked: 40}
+      child1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2026,
+        pre_subsidy_childcare_expenses: 6000}
+      other1: {age: 6, is_tax_unit_dependent: true, childcare_hours_per_week: 40, receives_or_needs_protective_services: true,
+        pre_subsidy_childcare_expenses: 0}
+      parent2: {age: 35, employment_income: 50000, weekly_hours_worked: 40}
+      child2: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2026,
+        pre_subsidy_childcare_expenses: 3000}
+      other2: {age: 6, is_tax_unit_dependent: true, childcare_hours_per_week: 40, receives_or_needs_protective_services: true,
+        pre_subsidy_childcare_expenses: 3000}
+      parent3: {age: 35, employment_income: 50000, weekly_hours_worked: 40}
+      child3: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2026,
+        pre_subsidy_childcare_expenses: 0}
+      other3: {age: 6, is_tax_unit_dependent: true, childcare_hours_per_week: 40, receives_or_needs_protective_services: true,
+        pre_subsidy_childcare_expenses: 6000}
+      parent4: {age: 35, employment_income: 50000, weekly_hours_worked: 40}
+      child4: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2026}
+      other4: {age: 6, is_tax_unit_dependent: true, childcare_hours_per_week: 40, receives_or_needs_protective_services: true}
+      parent5: {age: 35, employment_income: 50000, weekly_hours_worked: 40}
+      child5: {age: 4, is_tax_unit_dependent: true, is_in_foster_care: *foster_2026, sc_ccap_protected_care_hours: {2026-01: 40,
+        2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40,
+        2026-11: 40, 2026-12: 40}, pre_subsidy_childcare_expenses: 6000}
+      other5: {age: 6, is_tax_unit_dependent: true, childcare_hours_per_week: 40, receives_or_needs_protective_services: true,
+        pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      tax1: {members: [parent1, child1, other1]}
+      tax2: {members: [parent2, child2, other2]}
+      tax3: {members: [parent3, child3, other3]}
+      tax4: {members: [parent4, child4, other4]}
+      tax5: {members: [parent5, child5, other5]}
+    spm_units:
+      unit1: {members: [parent1, child1, other1], spm_unit_pre_subsidy_childcare_expenses: 6000,
+        sc_ccap_protective_category: INCOME_TESTED, sc_ccap_is_new_applicant: {2026-10: true, 2026-11: true,
+        2026-12: true}}
+      unit2: {members: [parent2, child2, other2], spm_unit_pre_subsidy_childcare_expenses: 6000,
+        sc_ccap_protective_category: INCOME_TESTED, sc_ccap_is_new_applicant: {2026-10: true, 2026-11: true,
+        2026-12: true}}
+      unit3: {members: [parent3, child3, other3], spm_unit_pre_subsidy_childcare_expenses: 6000,
+        sc_ccap_protective_category: INCOME_TESTED, sc_ccap_is_new_applicant: {2026-10: true, 2026-11: true,
+        2026-12: true}}
+      unit4: {members: [parent4, child4, other4], spm_unit_pre_subsidy_childcare_expenses: 6000,
+        sc_ccap_protective_category: INCOME_TESTED, sc_ccap_is_new_applicant: {2026-10: true, 2026-11: true,
+        2026-12: true}}
+      unit5: {members: [parent5, child5, other5], spm_unit_pre_subsidy_childcare_expenses: 6000,
+        sc_ccap_protective_category: INCOME_TESTED, sc_ccap_is_new_applicant: {2026-10: true, 2026-11: true,
+        2026-12: true}}
+    households:
+      home1: {members: [parent1, child1, other1], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home2: {members: [parent2, child2, other2], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home3: {members: [parent3, child3, other3], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home4: {members: [parent4, child4, other4], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home5: {members: [parent5, child5, other5], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: [6000, 5250, 4500, 4500, 6000]
+
+- name: A single remaining charge is known after a positive payment, but not from zero alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 50000, weekly_hours_worked: 40}
+      child1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2026}
+      other1: {age: 6, is_tax_unit_dependent: true, childcare_hours_per_week: 40, receives_or_needs_protective_services: true,
+        pre_subsidy_childcare_expenses: 3000}
+      parent2: {age: 35, employment_income: 50000, weekly_hours_worked: 40}
+      child2: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, is_in_foster_care: *foster_2026}
+      other2: {age: 6, is_tax_unit_dependent: true, childcare_hours_per_week: 40, receives_or_needs_protective_services: true,
+        pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      tax1: {members: [parent1, child1, other1]}
+      tax2: {members: [parent2, child2, other2]}
+    spm_units:
+      unit1: {members: [parent1, child1, other1], spm_unit_pre_subsidy_childcare_expenses: 6000,
+        sc_ccap_protective_category: INCOME_TESTED, sc_ccap_is_new_applicant: {2026-10: true, 2026-11: true,
+        2026-12: true}}
+      unit2: {members: [parent2, child2, other2], spm_unit_pre_subsidy_childcare_expenses: 6000,
+        sc_ccap_protective_category: INCOME_TESTED, sc_ccap_is_new_applicant: {2026-10: true, 2026-11: true,
+        2026-12: true}}
+    households:
+      home1: {members: [parent1, child1, other1], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home2: {members: [parent2, child2, other2], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: [5250, 4500]
+
+# Sections 2.1.5 and 2.13. At $2,975 monthly the family pays no fee.
+
+- name: Dependent second parent at 0, 14, 15 or 16 hours, studying or missing the second link.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 35700, weekly_hours_worked: 40, person_id: 1}
+      child1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, person_id: 3, parent_1_id: 1,
+        parent_2_id: 2}
+      other1: {age: 30, person_id: 2, is_tax_unit_dependent: true, weekly_hours_worked: 0, is_full_time_student: false}
+      parent2: {age: 35, employment_income: 35700, weekly_hours_worked: 40, person_id: 1}
+      child2: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, person_id: 3, parent_1_id: 1,
+        parent_2_id: 2}
+      other2: {age: 30, person_id: 2, is_tax_unit_dependent: true, weekly_hours_worked: 14,
+        is_full_time_student: false}
+      parent3: {age: 35, employment_income: 35700, weekly_hours_worked: 40, person_id: 1}
+      child3: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, person_id: 3, parent_1_id: 1,
+        parent_2_id: 2}
+      other3: {age: 30, person_id: 2, is_tax_unit_dependent: true, weekly_hours_worked: 15,
+        is_full_time_student: false}
+      parent4: {age: 35, employment_income: 35700, weekly_hours_worked: 40, person_id: 1}
+      child4: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, person_id: 3, parent_1_id: 1,
+        parent_2_id: 2}
+      other4: {age: 30, person_id: 2, is_tax_unit_dependent: true, weekly_hours_worked: 16,
+        is_full_time_student: false}
+      parent5: {age: 35, employment_income: 35700, weekly_hours_worked: 40, person_id: 1}
+      child5: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, person_id: 3, parent_1_id: 1,
+        parent_2_id: 2}
+      other5: {age: 30, person_id: 2, is_tax_unit_dependent: true, weekly_hours_worked: 0, is_full_time_student: true}
+      parent6: {age: 35, employment_income: 35700, weekly_hours_worked: 40, person_id: 1}
+      child6: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, person_id: 3,
+        parent_1_id: 1}
+      other6: {age: 30, person_id: 2, is_tax_unit_dependent: true, weekly_hours_worked: 0, is_full_time_student: false}
+    tax_units:
+      tax1: {members: [parent1, other1, child1]}
+      tax2: {members: [parent2, other2, child2]}
+      tax3: {members: [parent3, other3, child3]}
+      tax4: {members: [parent4, other4, child4]}
+      tax5: {members: [parent5, other5, child5]}
+      tax6: {members: [parent6, other6, child6]}
+    spm_units:
+      unit1: {members: [parent1, other1, child1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit2: {members: [parent2, other2, child2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit3: {members: [parent3, other3, child3], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit4: {members: [parent4, other4, child4], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit5: {members: [parent5, other5, child5], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit6: {members: [parent6, other6, child6], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home1: {members: [parent1, other1, child1], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home2: {members: [parent2, other2, child2], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home3: {members: [parent3, other3, child3], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home4: {members: [parent4, other4, child4], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home5: {members: [parent5, other5, child5], state_code: SC, county: RICHLAND_COUNTY_SC}
+      home6: {members: [parent6, other6, child6], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: [0, 0, 6000, 6000, 6000, 6000]
+
+- name: A monthly loss cannot raise aid above twelve $500 bills.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax1: {members: [parent1, child1]}
+    spm_units:
+      unit1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 6000, sc_ccap_countable_income: {2025-01: -500,
+        2025-02: -500, 2025-03: -500, 2025-04: -500, 2025-05: -500, 2025-06: -500, 2025-07: -500, 2025-08: -500, 2025-09: -500,
+        2025-10: -500, 2025-11: -500, 2025-12: -500}, is_tanf_enrolled: {2025-01: false, 2025-02: false, 2025-03: false,
+        2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false,
+        2025-11: false, 2025-12: false}}
+    households:
+      home1: {members: [parent1, child1], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 6000
+    sc_ccap_copay: 0
