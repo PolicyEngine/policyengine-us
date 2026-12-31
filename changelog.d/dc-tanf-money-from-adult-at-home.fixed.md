@@ -1,0 +1,1 @@
+D.C. TANF has a new optional input, `dc_tanf_household_member_contribution`, for what an adult at home outside the assistance unit contributes to the support of the parent and child. A mother with one child who reports $900 a month from her brother gets $0 instead of $7,548 in 2026, and with $300 a month she gets $3,948.
