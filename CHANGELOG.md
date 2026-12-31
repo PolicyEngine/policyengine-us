@@ -1,3 +1,53 @@
+## [2.301.17] - 2026-12-31
+
+### Fixed
+
+- California LifeLine now counts eligible months above the unchanged federal 135% poverty limit. Starting in January 2025, the annual limits for one, two, three and four people are $23,400, $31,700, $40,000 and $48,400, plus $8,400 for each additional person. In June 2025 they rise to $24,200, $32,600, $41,100 and $49,600, plus $8,500. In June 2026 they rise to $24,600, $33,300, $42,100 and $50,800, plus $8,700.
+
+  California counts wages before payroll deductions such as 401(k) contributions, untaxed Social Security, alimony and disability benefits, tax-exempt pensions and interest, child support, workers' compensation, state disability insurance, paid leave, railroad, veterans and survivor benefits, general, financial and guaranteed-income assistance, school grants, strike pay meant as a gift, and excluded Medicaid waiver payments. With a $600 annual phone bill in 2025, two people receive $228 at $29,100 or $133 at $32,000. One person receives $133 at $24,000. When only the state income rule applies, the award covers a phone and not internet service. It is at most the eligible months' share of the year's phone bill, even if the bills came in other months.
+- Apply Alaska's Adult Public Assistance income limits and minimum payment in 2017.
+- Restore DC's 2017 foster care supplement rates.
+- Limit Georgia's SSI supplement to qualifying institutional payments.
+- Apply Hawaii's October 2024 supplement increases and private insurance rules.
+- Date Idaho's AABD payment caps to the rule in force in 2017.
+- Restore Illinois AABD grant adjustments for January and March 2017.
+- Apply Kansas's age and institutional SSI requirements in the payment month.
+- Backdate Maryland's Public Assistance to Adults provider rates.
+- Restore Missouri's 2017–2021 blind assistance income standards.
+- Apply Rhode Island's July 2023 institutional supplement increase.
+- Correct Vermont's historical federally administered AABD supplements.
+- Restore Wisconsin's historical SSI and Caretaker Supplement rates.
+
+
+## [2.301.16] - 2026-12-31
+
+### Fixed
+
+- Hold the FLSA overtime salary thresholds at the levels in 29 CFR part 541 ($684 per week and $107,432 per year) instead of growing them with the wage index after 2024.
+- Correct Hawaii temporary disability insurance contributions from 2000 under HRS 392-4, 392-5(6) and 392-43 and Act 30 of 1999. Mark the current year NOT_COVERED for wholly excluded work such as civilian federal service ($182.71 to $0 on $50,000 in 2003). Mark the prior year separately to override residence. With uncovered prior work and weeks reported for this year, assume even net pay and charge only payrolls after 14 qualifying weeks and $400 ($70.27 to $21.08 on $16,000 over 20 weeks in 2003).
+
+  Missing history does not imply a first job. A home without a state no longer counts as living in California because of a state axis on another household. Neither does a home whose state starts after January, beside one whose state covers the year ($0 to $3 on one $600 week after sufficient prior work).
+- Correct Iowa's historical dependent person and residential care payments.
+- Date Montana's certified care supplement rates to 2017.
+- Backdate New York's SSI supplements and downstate care premiums to 2017.
+- Restore Oklahoma's $41 supplement cap through March 2025.
+
+
+## [2.301.15] - 2026-12-31
+
+### Fixed
+
+- Count both spouses' resources against Colorado Old Age Pension's limit for married clients, which resources must stay below, and leave out the resources and income of a legally separated spouse. Count a vehicle in full for Orange County General Relief when its net value is above $4,650, and leave out one vehicle worth no more than that. Several vehicles entered only as a total count as one. Round sums of stored amounts to whole cents before comparing them with resource limits in SSI, SNAP, medically needy Medicaid, Medicare Savings Programs and many state and county programs.
+- From 2015, count dependents linked from other tax units, and their income if they must file, in the claiming family's premium tax credit, unless one of them shows a sign of a spouse or that family lists a dependent whom another tax unit claims.
+
+
+## [2.301.14] - 2026-12-31
+
+### Fixed
+
+- From January 2023, South Carolina residents in care keep the lower personal needs allowance when both spouses report matching positive federal shares that equal half of one spouse’s income after SSI exclusions and the model finds no income of the other spouse’s own, which includes interest, dividends and active farm or partnership earnings. In 2026, this reduces the nonrecipient’s allowance by up to $240 a year. The payment stays the same. A resident with $10 a month before exclusions and a spouse who alone reports $200 in countable income both keep the higher allowance. A couple total cannot resolve omitted sources or conflicting annual and monthly reports.
+
+
 ## [2.301.13] - 2026-12-31
 
 ### Fixed
