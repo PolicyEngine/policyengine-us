@@ -61,9 +61,10 @@
   output:
     # a: the father's wages count. 60 percent of $1,500 is $900, above $389.
     # b: 12 x ($389 - 60 percent of $500) = $1,068, without the grandmother.
-    # c, d and e: a grown son, a brother and a grandmother are outside: 12 x $309 = $3,708.
+    # c: § 125.01 counts the grown son through June 2026. 60% of $1,500 is $900, above $389.
+    # d and e: the child's uncle and grandmother are outside. 12 x $309 = $3,708.
     # f: two adults two years apart still make a couple, and the wages count.
-    id_tafi: [0, 1_068, 3_708, 3_708, 3_708, 0]
+    id_tafi: [0, 1_068, 0, 3_708, 3_708, 0]
 
 - name: Another home's tax roles don't change these grants
   period: 2025
@@ -131,4 +132,5 @@
         state_code: ID
   output:
     # The same amounts as above. z is a couple without children.
-    id_tafi: [0, 1_068, 3_708, 3_708, 3_708, 0, 0]
+    # c: § 125.01 counts the grown son through June 2026. 60% of $1,500 is $900, above $389.
+    id_tafi: [0, 1_068, 0, 3_708, 3_708, 0, 0]

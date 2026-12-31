@@ -8,6 +8,7 @@ from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_caretaker_
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    has_parent_ids,
     household_member_indices,
     is_parent_of_child_in_spm_unit,
     linked_child_count,
@@ -102,8 +103,37 @@ def _presumed_parent(person, year, age, age_limit, unresolved, named):
     return candidate & presumed
 
 
+def _may_be_sibling(person, year, age, children, first, second):
+    """Whether somebody may be the brother or sister of one of the children.
+
+    A shared parent id shows it. Somebody without parent ids counts, too, if a
+    named parent of the child is old enough to be the parent.
+    """
+    units = person.spm_unit.reference_entity.members_entity_id
+    links = (person("parent_1_id", year), person("parent_2_id", year))
+    no_ids = ~has_parent_ids(person, year)
+    sibling = np.zeros(person.count, dtype=bool)
+    for child in household_member_indices(person):
+        here = (child >= 0) & children[child] & (units == units[child])
+        for own in links:
+            for of_child in links:
+                sibling |= here & (own != 0) & (own == of_child[child])
+        for parents in (first, second):
+            parent = parents[child]
+            old_enough = (parent >= 0) & (age[parent] - age >= PARENT_AGE_GAP)
+            sibling |= here & no_ids & old_enough
+    return sibling
+
+
 def _family_members(
-    person, period, children, pregnancy, age_limit, *, presume_parent=True
+    person,
+    period,
+    children,
+    pregnancy,
+    age_limit,
+    *,
+    presume_parent=True,
+    siblings=False,
 ):
     # Section 101. Keep the full applying unit if any qualifying child
     # could depend on a caretaker relative instead of a resident parent.
@@ -135,8 +165,11 @@ def _family_members(
             # Only a candidate's own report can displace the other candidates.
             parent |= presumed & ~person.spm_unit.any(presumed & reported)
     minor = age < age_limit
-    spouse = married & person.marital_unit.any(parent | minor | pregnancy)
-    return ~resolved | minor | parent | spouse | pregnancy
+    mandatory = parent | minor | pregnancy
+    if siblings:
+        mandatory |= _may_be_sibling(person, year, age, children, first, second)
+    spouse = married & person.marital_unit.any(mandatory)
+    return ~resolved | mandatory | spouse
 
 
 def archived_qualifiers(spm_unit, period, p):
@@ -168,7 +201,7 @@ def current_qualifiers(spm_unit, period, p):
     return child, qualifying_pregnancy
 
 
-def _applying_family(person, period, p, qualifiers):
+def _applying_family(person, period, p, qualifiers, *, siblings=False):
     child, pregnancy = qualifiers
     child_only = person("id_tafi_child_only_recipient", period)
     included = child_only | ~person.spm_unit.any(child_only)
@@ -179,6 +212,7 @@ def _applying_family(person, period, p, qualifiers):
         included & ~foster & child,
         pregnancy,
         p.dependent_child_age_limit,
+        siblings=siblings,
     )
 
 
@@ -199,7 +233,10 @@ class id_tafi_family_member(Variable):
     def formula_2021_07_01(person, period, parameters):
         p = parameters(period).gov.states.id.tafi.eligibility
         qualifiers = archived_qualifiers(person.spm_unit.reference_entity, period, p)
-        return _applying_family(person, period, p, qualifiers)
+        # § 125.01: "A dependent child’s brother or sister, including half (1/2)
+        # siblings, living in the same home as the dependent child will be
+        # included in the household."
+        return _applying_family(person, period, p, qualifiers, siblings=True)
 
     def formula_2026_07_01(person, period, parameters):
         p = parameters(period).gov.states.id.tafi.eligibility

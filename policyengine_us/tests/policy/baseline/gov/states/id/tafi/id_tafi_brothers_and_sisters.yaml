@@ -1,0 +1,263 @@
+# IDAPA 16.03.08 §§ 125.01, 125.04 (2025) and § 101.01 (July 2026).
+- name: A grown son's wages count through June 2026
+  period: 2025
+  input: &home
+    people:
+      mother: &mother {age: 40, person_id: 21}
+      child: &child {age: 8, person_id: 22, parent_1_id: 21}
+      son: &earner {age: 20, person_id: 23, parent_1_id: 21, employment_income: 18_000}
+    tax_units: &unit {family: {members: &members [mother, child, son]}}
+    spm_units: *unit
+    households: {home: {members: *members, state_code: ID}}
+  output:
+    # 60% of $1,500 = $900 > $389. SNAP counts no cash grant.
+    id_tafi: 0
+    snap: 5_682
+
+- name: Only the last six months of 2026 pay the two-person maximum
+  period: 2026
+  input: *home
+  output:
+    # $900 > $389 through June, then 6 x $309 = $1,854.
+    id_tafi:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 309
+      2026-08: 309
+      2026-09: 309
+      2026-10: 309
+      2026-11: 309
+      2026-12: 309
+      2026: 1_854
+
+- name: The grown son's wages are outside the family throughout 2027
+  period: 2027
+  input: *home
+  output:
+    # 12 x $309.
+    id_tafi: 3_708
+
+- name: A grown sibling raises the wage standard
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, employment_income: 6_000}
+      child: *child
+      son: &son {age: 20, person_id: 23, parent_1_id: 21}
+  output:
+    # 12 x ($389 - 60% of $500).
+    id_tafi: 1_068
+
+- name: A grown sibling's savings are one cent below the limit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      son: {<<: *son, bank_account_assets: 4_999.99}
+  output:
+    # $4,999.99 < $5,000, so 12 x $309.
+    id_tafi: 3_708
+
+- name: A grown sibling's savings equal the limit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      son: {<<: *son, bank_account_assets: 5_000}
+  output:
+    # $5,000 passes, so 12 x $309.
+    id_tafi: 3_708
+
+- name: A grown sibling's savings exceed the limit by one cent
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      son: {<<: *son, bank_account_assets: 5_000.01}
+  output:
+    # $5,000.01 > $5,000.
+    id_tafi: 0
+
+- name: Half siblings share an absent father
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: &both {<<: *child, parent_2_id: 90}
+      son: {<<: *earner, parent_1_id: 90}
+  output:
+    # Shared father 90 brings in $900 > $389.
+    id_tafi: 0
+
+- name: Different absent parents rule out a sibling
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *both
+      son: {<<: *earner, parent_1_id: 91}
+  output:
+    # No shared parent, so 12 x $309.
+    id_tafi: 3_708
+
+- name: A possible brother has no parent entries
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      son: &unknown {age: 20, person_id: 23, employment_income: 18_000}
+  output:
+    # 40 - 20 >= 12, so $900 > $389.
+    id_tafi: 0
+
+- name: Zero parent ids also leave the brother's parents unknown
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      son: {<<: *unknown, parent_1_id: 0, parent_2_id: 0}
+  output:
+    # 40 - 20 >= 12, so $900 > $389.
+    id_tafi: 0
+
+- name: A twelve-year gap is enough for a possible sibling
+  period: 2025
+  input: &single
+    <<: *home
+    people:
+      mother: {<<: *mother, age: 31}
+      child: *child
+      son: &young {<<: *unknown, age: 19}
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      s: {members: [son]}
+  output:
+    # 31 - 19 = 12, so $900 > $389.
+    id_tafi: 0
+
+- name: An eleven-year gap is too short
+  period: 2025
+  input:
+    <<: *single
+    people:
+      mother: {<<: *mother, age: 30}
+      child: *child
+      son: *young
+  output:
+    # 30 - 19 < 12, so 12 x $309.
+    id_tafi: 3_708
+
+- name: A thirteen-year gap also qualifies
+  period: 2025
+  input:
+    <<: *single
+    people:
+      mother: {<<: *mother, age: 32}
+      child: *child
+      son: *young
+  output:
+    # 32 - 19 > 12, so $900 > $389.
+    id_tafi: 0
+
+- name: Marriage brings the grown son's wife into the family
+  period: 2025
+  input:
+    people:
+      mother: *mother
+      child: *child
+      son: *son
+      wife: {age: 21, person_id: 24, parent_1_id: 95, employment_income: 18_000}
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      couple: {members: [son, wife]}
+    tax_units: &four {family: {members: &all [mother, child, son, wife]}}
+    spm_units: *four
+    households: {home: {members: *all, state_code: ID}}
+  output:
+    # Her $900 exceeds the four-person standard of $469.
+    id_tafi: 0
+
+- name: The mother's brother is the child's uncle
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: &sister {age: 30, person_id: 31, parent_1_id: 91}
+      child: &niece {age: 8, person_id: 32, parent_1_id: 31}
+      son: &uncle {age: 28, person_id: 33, parent_1_id: 91, employment_income: 18_000}
+  output:
+    # Only the adults share a parent, so 12 x $309.
+    id_tafi: 3_708
+
+- name: Sibling links stay within each home
+  period: 2025
+  input:
+    people:
+      mother: *mother
+      child: *child
+      son: *earner
+      b1: &b1 {<<: *mother, person_id: 41}
+      b2: &b2 {<<: *both, person_id: 42, parent_1_id: 41}
+      b3: &b3 {<<: *earner, person_id: 43, parent_1_id: 90}
+      c1: &c1 {<<: *mother, person_id: 51}
+      c2: &c2 {<<: *child, person_id: 52, parent_1_id: 51}
+      c3: &c3 {<<: *unknown, person_id: 53}
+      d1: *sister
+      d2: *niece
+      d3: *uncle
+    tax_units: &units
+      a: &a {members: *members}
+      b: &b {members: [b1, b2, b3]}
+      c: &c {members: [c1, c2, c3]}
+      d: &d {members: [d1, d2, d3]}
+    spm_units: *units
+    households:
+      a: &ha {<<: *a, state_code: ID}
+      b: &hb {<<: *b, state_code: ID}
+      c: &hc {<<: *c, state_code: ID}
+      d: &hd {<<: *d, state_code: ID}
+  output:
+    # Three brothers bring in $900 > $389. The uncle leaves 12 x $309.
+    id_tafi: [0, 0, 0, 3_708]
+
+- name: Reversing the homes preserves every grant
+  period: 2025
+  input:
+    people:
+      d1: *sister
+      d2: *niece
+      d3: *uncle
+      c1: *c1
+      c2: *c2
+      c3: *c3
+      b1: *b1
+      b2: *b2
+      b3: *b3
+      mother: *mother
+      child: *child
+      son: *earner
+    tax_units: &reverse {d: *d, c: *c, b: *b, a: *a}
+    spm_units: *reverse
+    households: {d: *hd, c: *hc, b: *hb, a: *ha}
+  output:
+    # 12 x $309 beside the uncle, then $900 > $389 in each sibling home.
+    id_tafi: [3_708, 0, 0, 0]
