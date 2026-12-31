@@ -105,7 +105,9 @@ gives one rate per county, or one per ZIP code in 20 metro Atlanta counties:
   and 30289 in Coweta County, 30213 in Fayette, 30360 in Gwinnett and 30058 in
   Rockdale.
 - Rates are kept as published, including a few that fall as the home gets larger.
-  Worth County's is $939 for zero bedrooms and $846 for one.
+  Worth County's is $939 for zero bedrooms and $846 for one. A studio there gets
+  $846, because DCA's smallest voucher has one bedroom (2025 plan, page 5-10)
+  and the rule takes the lower rate.
 
 Each schedule starts in the month in its title. DCA confirms
 [September 1, 2026](https://dcaga.zendesk.com/hc/en-us/articles/48257264279053-Payment-Standard-Update)
@@ -166,6 +168,8 @@ Simplifications:
   rates in about 3 percent of the rows for 2025.
 - The rate follows the size of the home. The rule takes the lower of the rates
   for the home and for the bedrooms on the voucher, which is not an input.
+- For a newer contract or a smaller voucher, enter the family's own rate for the
+  year as `pha_payment_standard`.
 - Families that share a home each get the whole home's rate. The rule limits each
   to its share of the bedrooms (24 CFR 982.617(c)).
 - `hud_utility_reimbursement` still compares the year's payment with the year's

@@ -28,7 +28,7 @@ class hud_hap(Variable):
         # the tenant payment (24 CFR 982.505(b)).
         payments = [
             max_(0, min_(standard, gross_rent) - ttp)
-            for standard in payment_standards_by_month(spm_unit, period)
+            for standard in payment_standards_by_month(spm_unit, period, parameters)
         ]
         # The monthly payments never add up to more than the maximum subsidy, unless a
         # reform changes it.
