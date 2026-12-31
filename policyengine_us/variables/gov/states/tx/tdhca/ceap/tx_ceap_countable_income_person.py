@@ -42,8 +42,17 @@ class tx_ceap_countable_income_person(Variable):
         # returns in the SPM unit somebody may rent apart, and no entry says so.
         first_on_return = person.tax_unit.reference_entity.members_position == 0
         one_return = person.spm_unit.sum(first_on_return) == 1
+        # 10 TAC 6.4(d)(16) doesn't count the Medicare deduction from Social
+        # Security. The premium is zero for a person who isn't enrolled and
+        # leaves out what a Medicare Savings Program pays.
+        medicare_deduction = min_(
+            person("medicare_part_b_premium", period),
+            max_(person("social_security", period), 0),
+        )
         total = (
-            add(person, period, p.sources) + (other_pensions + survivor) * one_return
+            add(person, period, p.sources)
+            - medicare_deduction
+            + (other_pensions + survivor) * one_return
         )
         age = person("age", period)
         return total * (age >= p.age_threshold)
