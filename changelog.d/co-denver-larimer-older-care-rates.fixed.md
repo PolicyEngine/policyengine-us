@@ -1,0 +1,1 @@
+Colorado's child care subsidy now uses Denver's and Larimer County's own rates from September 2021 through September 2024 in place of the October 2024 rates. For a parent earning $24,000 in wages, the maximum 2023 subsidy for an infant who goes to a Denver level 1 center five full days a week falls from $17,731.20 to $16,376.60.
