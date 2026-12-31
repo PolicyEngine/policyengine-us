@@ -28,7 +28,8 @@ class az_families_tax_rebate(Variable):
         "az_refundable_credits. Its standalone formula can calculate an amount in "
         "other years. It enters the refundable-credit total only in 2021. "
         "To check earlier liability, enter the state, incomes and everyone's "
-        "age for 2020 and, if needed, 2019."
+        "age for 2020 and, if needed, 2019. Enter another state for a year "
+        "without a full-year Arizona return."
     )
     unit = USD
     reference = (

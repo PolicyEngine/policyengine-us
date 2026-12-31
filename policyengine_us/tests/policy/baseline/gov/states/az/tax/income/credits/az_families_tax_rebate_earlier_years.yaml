@@ -355,3 +355,48 @@
       home: {members: *members, state_code: {2021: AZ, 2022: AZ}}
   # The children's credit covers 2022 tax. No lookback applies.
   output: {az_families_tax_rebate: 0}
+
+- name: Gift to a qualifying charity uses up the 2020 tax
+  period: 2021
+  absolute_error_margin: 0.005
+  input: &gift
+    people:
+      filer:
+        age: {2020: 34, 2021: 35}
+        is_tax_unit_head: {2020: true, 2021: true}
+        employment_income: {2020: 28_000, 2021: 19_500}
+      child: {<<: *younger, age: {2020: 4, 2021: 5}}
+    tax_units:
+      unit: &donor
+        members: [filer, child]
+        filing_status: {2020: HEAD_OF_HOUSEHOLD, 2021: HEAD_OF_HOUSEHOLD}
+        az_charitable_contributions_to_qualifying_charitable_organizations: {2020: 300, 2021: 0}
+    households:
+      home: {<<: *home, members: [filer, child]}
+  # ($28,000 - $18,800) x 2.59% - $100 = $138.28 < $300 in 2020.
+  # In 2021 $18.13 < $100, leaving the excise credit of 2 x $25.
+  output: &no_rebate {az_families_tax_rebate: 0, az_income_tax: -50}
+
+- name: Charity gift leaves 99 cents of the 2020 tax
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *gift
+    tax_units:
+      unit:
+        <<: *donor
+        az_charitable_contributions_to_qualifying_charitable_organizations: {2020: 137.29, 2021: 0}
+  # $138.28 - $137.29 < $1.
+  output: *no_rebate
+
+- name: Charity gift leaves one dollar and one cent of the 2020 tax
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *gift
+    tax_units:
+      unit:
+        <<: *donor
+        az_charitable_contributions_to_qualifying_charitable_organizations: {2020: 137.27, 2021: 0}
+  # $138.28 - $137.27 = $1.01, so $250 for the child and $50 excise credit.
+  output: {az_families_tax_rebate: 250, az_income_tax: -300}
