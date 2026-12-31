@@ -1,7 +1,9 @@
 """One California child care schedule gives one payment, however it is entered.
 
 Hours a day, days a week, hours a week and days a month can each be entered or
-left out. Wherever the entries settle the schedule, the payment is the same.
+left out. Two of the hours a day, the hours a week and the days settle the
+schedule, and then the payment for a billing unit is the same. Days entered for
+the month count as they are. Without them a month has 52 / 12 weeks.
 """
 
 from itertools import combinations
@@ -11,10 +13,10 @@ import pytest
 from policyengine_us import Simulation
 
 ENTRIES = {
-    "childcare_hours_per_day": lambda days, hours: hours,
-    "childcare_hours_per_week": lambda days, hours: days * hours,
-    "childcare_days_per_week": lambda days, hours: days,
-    "childcare_attending_days_per_month": lambda days, hours: days * 52 / 12,
+    "childcare_hours_per_day": lambda days, hours, month_days: hours,
+    "childcare_hours_per_week": lambda days, hours, month_days: days * hours,
+    "childcare_days_per_week": lambda days, hours, month_days: days,
+    "childcare_attending_days_per_month": lambda days, hours, month_days: month_days,
 }
 DAYS = {"childcare_days_per_week", "childcare_attending_days_per_month"}
 
@@ -39,12 +41,15 @@ UNITS = ("HOURLY", "DAILY", "WEEKLY", "MONTHLY")
 # Each schedule is (days a week, hours a day), with the amounts for UNITS.
 WEEK_PART, WEEK_FULL = 227.58 * 52 / 12, 309.93 * 52 / 12
 CASES = {
-    # By the hour: under 25 hours a week and five a day.
+    # By the hour: under 25 hours a week and five a day. By the day: from six hours
+    # on, or from five if the care is entered as daily.
     ("2026-02", "CHILD_CARE_CENTER"): {
         (3, 3): (550.29, 550.29, WEEK_PART, 793.85),
-        (2, 5.9): (WEEK_PART, WEEK_PART, WEEK_PART, 793.85),
+        (1, 5): (WEEK_PART, 320.62, WEEK_PART, 793.85),
+        (2, 5.9): (WEEK_PART, 641.25, WEEK_PART, 793.85),
         (2, 6): (641.25, 641.25, WEEK_PART, 793.85),
         (1, 9): (320.62, 320.62, WEEK_PART, 793.85),
+        (4, 5.5): (WEEK_PART, WEEK_PART, WEEK_PART, 793.85),
         (4, 6): (WEEK_PART, WEEK_PART, WEEK_PART, 793.85),
         (5, 5): (WEEK_FULL, 1_253.26, WEEK_FULL, 1_253.26),
     },
@@ -69,7 +74,7 @@ CASES = {
     # 8.59 an hour, 38.98 a day, 171.69 or 124.79 a week, 704.34 or 483.36 a month.
     ("2026-02", "LICENSE_EXEMPT"): {
         (3, 3): (335.01, 335.01, 540.76, 483.36),
-        (2, 5.9): (540.76, 540.76, 540.76, 483.36),
+        (2, 5.9): (540.76, 337.83, 540.76, 483.36),
         (2, 6): (337.83, 337.83, 540.76, 483.36),
         (1, 9): (168.91, 168.91, 540.76, 483.36),
         (4, 6): (540.76, 540.76, 540.76, 483.36),
@@ -135,13 +140,12 @@ def payments(month, provider, children):
     return simulation.calculate("ca_calworks_child_care_payment", month)[1::2]
 
 
-@pytest.mark.parametrize("month, provider", CASES)
-def test_every_way_of_entering_a_schedule_gives_the_same_payment(month, provider):
+def check_every_way(month, provider, cases, ways):
     children, expected, names = [], [], []
-    for schedule, amounts in CASES[month, provider].items():
+    for schedule, amounts in cases.items():
         entries = {name: value(*schedule) for name, value in ENTRIES.items()}
         for unit, amount in zip(UNITS, amounts):
-            for way in WAYS:
+            for way in ways:
                 known = {name: entries[name] for name in way}
                 # A zero for one of the others counts as blank.
                 zeros = {name: 0 for name in ENTRIES if name not in way}
@@ -156,19 +160,74 @@ def test_every_way_of_entering_a_schedule_gives_the_same_payment(month, provider
         assert payment == pytest.approx(amount, abs=0.01), name
 
 
+@pytest.mark.parametrize("month, provider", CASES)
+def test_every_way_of_entering_a_schedule_gives_the_same_payment(month, provider):
+    cases = {
+        (days, hours, days * 52 / 12): amounts
+        for (days, hours), amounts in CASES[month, provider].items()
+    }
+    check_every_way(month, provider, cases, WAYS)
+
+
+def test_the_days_of_the_month_count_as_entered():
+    cases = {
+        # 12 days of 5.25 hours are 63 hours, and ten days of four are 40, at 14.11.
+        (3, 5.25, 12): (888.93, 888.93, WEEK_PART, 793.85),
+        (2, 4, 10): (564.40, 564.40, WEEK_PART, 793.85),
+        # Ten long days at 73.99.
+        (2, 8, 10): (739.90, 739.90, WEEK_PART, 793.85),
+    }
+    ways = [way for way in WAYS if "childcare_attending_days_per_month" in way]
+    check_every_way("2023-02", "CHILD_CARE_CENTER", cases, ways)
+
+
 def test_only_the_hours_a_week_give_the_lowest_amount():
     # 4 * 52 / 12 * 14.11. Ten and 24 hours can be one long day: 52 / 12 * 73.99.
-    # From 25 hours the full-time week holds for any days.
-    hours_and_amounts = {4: 244.57, 10: 320.62, 24: 320.62, 25: WEEK_FULL}
+    # 24.5 hours need two. From 25 hours the full-time week is paid. The rules
+    # allow it for any days, although two long days would cost less by the day.
+    hours_and_amounts = {
+        4: 244.57,
+        10: 320.62,
+        24: 320.62,
+        24.5: 641.25,
+        25: WEEK_FULL,
+    }
     children = [
         (unit, {"childcare_hours_per_week": hours})
         for unit in ("HOURLY", "WEEKLY")
         for hours in hours_and_amounts
     ]
     by_the_hour = list(hours_and_amounts.values())
-    by_the_week = [WEEK_PART, WEEK_PART, WEEK_PART, WEEK_FULL]
+    by_the_week = [WEEK_PART] * 4 + [WEEK_FULL]
     assert payments("2026-02", "CHILD_CARE_CENTER", children) == pytest.approx(
         by_the_hour + by_the_week, abs=0.01
+    )
+
+
+def test_the_lowest_amount_takes_each_rates_own_adjustment():
+    # The evening factor of 1.25 is for daily care and not for hourly care. Six
+    # hours cost less by the hour, 6 * 52 / 12 * 14.11, than one evening of care,
+    # 1.25 * 52 / 12 * 73.99. Ten don't. A severe disability adjusts both by 1.5.
+    cases = [
+        ("EVENING_AND_WEEKEND_I", 6, 366.86),
+        ("EVENING_AND_WEEKEND_I", 10, 400.78),
+        ("SEVERELY_DISABLED", 10, 480.93),
+        # More than 24 hours need two days.
+        ("EVENING_AND_WEEKEND_I", 24.5, 801.56),
+    ]
+    children = [
+        (
+            unit,
+            {
+                "childcare_hours_per_week": hours,
+                "ca_calworks_child_care_factor_category": factor,
+            },
+        )
+        for unit in ("HOURLY", "DAILY")
+        for factor, hours, _ in cases
+    ]
+    assert payments("2026-02", "CHILD_CARE_CENTER", children) == pytest.approx(
+        [amount for *_, amount in cases] * 2, abs=0.01
     )
 
 
@@ -206,6 +265,21 @@ def test_newer_entries_outrank_those_of_an_earlier_year():
         # Nothing new: 12 hours a week in two days, and 15 hours a week.
         ("HOURLY", {by_week: {2025: 12}, days: {2025: 2}}, 641.25),
         ("MONTHLY", {by_week: {2025: 15}}, 793.85),
+        # Care that started after a year without any, and care that ended.
+        ("WEEKLY", {by_week: {2023: 0}, by_day: {2024: 8}, days: {2024: 5}}, WEEK_FULL),
+        ("WEEKLY", {by_day: {2023: 8}, days: {2023: 5}, by_week: {2024: 0}}, 0),
+        # A year without care leaves the five days of the year before.
+        ("WEEKLY", {days: {2024: 5}, by_day: {2024: 8, 2025: 0, 2026: 8}}, WEEK_FULL),
+        # The same two days again, for 12 hours a week.
+        ("WEEKLY", {by_week: {2025: 12}, days: {2025: 2, 2026: 2}}, WEEK_PART),
+        # A third day of six hours: 13 * 73.99.
+        ("HOURLY", {by_week: {2025: 12}, days: {2025: 2, 2026: 3}}, 961.87),
+        # Three hours instead of eight, on five days: 65 * 14.11.
+        ("HOURLY", {by_week: {2025: 40}, by_day: {2025: 8, 2026: 3}}, 917.15),
+        # Nine hours instead of 12, on the same three days: 39 * 14.11.
+        ("HOURLY", {by_week: {2025: 12, 2026: 9}, days: {2025: 3}}, 550.29),
+        # Days for 15 hours a week.
+        ("WEEKLY", {by_week: {2025: 15}, days: {2026: 5}}, WEEK_PART),
     ]
     children = [(unit, entries) for unit, entries, _ in cases]
     expected = [amount for *_, amount in cases]

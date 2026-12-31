@@ -98,6 +98,17 @@ HOMES = {
         ],
         {},
     ),
+    "care_after_a_year_without": (
+        [
+            {
+                "age": 3,
+                "childcare_hours_per_week": {2019: 0},
+                "childcare_hours_per_day": {2021: 8},
+                "childcare_days_per_week": {2021: 5},
+            }
+        ],
+        {},
+    ),
     "one_long_day": (
         [
             {
@@ -204,10 +215,11 @@ def test_every_home_gets_a_payment(alone):
 
 
 def test_entries_of_an_earlier_year_still_hold(alone):
-    # The part-time monthly ceiling, and four days of 73.99.
+    # The part-time monthly ceiling, four days of 73.99 and a full-time week.
     assert alone["hours_and_days_of_2021"][1] == pytest.approx(501.85, abs=0.01)
     assert alone["hours_a_week_of_2021"][1] == pytest.approx(501.85, abs=0.01)
     assert alone["days_a_month_of_2021"][1] == pytest.approx(295.96, abs=0.01)
+    assert alone["care_after_a_year_without"][1] == pytest.approx(1_343.03, abs=0.01)
 
 
 @pytest.mark.parametrize(

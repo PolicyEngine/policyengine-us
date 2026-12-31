@@ -16,30 +16,35 @@ class ca_calworks_child_care_payment_factor(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ca.cdss.tanf.child_care.rate_ceilings
-        factor_category = person("ca_calworks_child_care_factor_category", period)
-        factor_categories = factor_category.possible_values
-        provider = person("ca_calworks_child_care_provider_category", period)
         time_category = billed_time_category(person, period, parameters)
-        # 5 CCR 18075.1(a) limits the evening and weekend factors to licensed
-        # providers and leaves out care paid by the hour.
-        evening_factor_applies = (
-            provider != provider.possible_values.LICENSE_EXEMPT
-        ) & (time_category != "HOURLY")
-        return select(
-            [
-                evening_factor_applies
-                & (factor_category == factor_categories.EVENING_AND_WEEKEND_I),
-                evening_factor_applies
-                & (factor_category == factor_categories.EVENING_AND_WEEKEND_II),
-                factor_category == factor_categories.EXCEPTIONAL_NEEDS,
-                factor_category == factor_categories.SEVERELY_DISABLED,
-            ],
-            [
-                p.evening_or_weekend_I,
-                p.evening_or_weekend_II,
-                p.exceptional_needs,
-                p.severely_disabled,
-            ],
-            default=1,
-        )
+        return adjustment_factor(person, period, parameters, time_category)
+
+
+def adjustment_factor(person, period, parameters, time_category):
+    """The adjustment to the ceiling for care billed in the time category."""
+    p = parameters(period).gov.states.ca.cdss.tanf.child_care.rate_ceilings
+    factor_category = person("ca_calworks_child_care_factor_category", period)
+    factor_categories = factor_category.possible_values
+    provider = person("ca_calworks_child_care_provider_category", period)
+    # 5 CCR 18075.1(a) limits the evening and weekend factors to licensed
+    # providers and leaves out care paid by the hour.
+    evening_factor_applies = (provider != provider.possible_values.LICENSE_EXEMPT) & (
+        time_category != "HOURLY"
+    )
+    return select(
+        [
+            evening_factor_applies
+            & (factor_category == factor_categories.EVENING_AND_WEEKEND_I),
+            evening_factor_applies
+            & (factor_category == factor_categories.EVENING_AND_WEEKEND_II),
+            factor_category == factor_categories.EXCEPTIONAL_NEEDS,
+            factor_category == factor_categories.SEVERELY_DISABLED,
+        ],
+        [
+            p.evening_or_weekend_I,
+            p.evening_or_weekend_II,
+            p.exceptional_needs,
+            p.severely_disabled,
+        ],
+        default=1,
+    )

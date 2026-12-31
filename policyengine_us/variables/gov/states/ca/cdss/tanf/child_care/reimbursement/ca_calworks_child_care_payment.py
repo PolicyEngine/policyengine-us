@@ -1,13 +1,18 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_time._care_schedule import (
     billed_time_category,
+    care_schedule,
     entered_time_category,
     extra_hours,
-    lowest_ceiling,
+    long_day,
+    only_weekly_hours,
     reports_no_care,
 )
 from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.reimbursement._rate_ceiling import (
     rate_ceiling,
+)
+from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.reimbursement.ca_calworks_child_care_payment_factor import (
+    adjustment_factor,
 )
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
@@ -56,11 +61,42 @@ def regional_market_rate_payment(person, period, parameters):
     if daily.any():
         monthly = rate_ceiling(person, period, parameters, "FULL_TIME_MONTHLY")
         ceiling = where(daily, min_(ceiling, monthly * payment_factor), ceiling)
-    ceiling = min_(ceiling, lowest_ceiling(person, period, parameters) * payment_factor)
-    return min_(ceiling, child_bill(person, period))
+    ceiling = min_(ceiling, lowest_ceiling(person, period, parameters))
+    return min_(ceiling, child_bill(person, period, parameters))
 
 
-def child_bill(person, period):
+def lowest_ceiling(person, period, parameters):
+    """The least a month that hourly or daily care can get for its hours a week.
+
+    With only the hours a week entered, the length of a day is unknown. They can
+    be short days at the hourly rate, or the fewest long days at the daily rate,
+    each with its own adjustment. Other children have no such limit.
+    """
+    p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
+    schedule = care_schedule(person, period, parameters)
+    entered = entered_time_category(person, period)
+    by_hour_or_day = ["HOURLY", "DAILY"]
+    applies = (
+        only_weekly_hours(schedule)
+        & np.isin(entered, by_hour_or_day)
+        & np.isin(billed_time_category(person, period, parameters), by_hour_or_day)
+    )
+    if not applies.any():
+        return np.full(person.count, np.inf)
+    hours = schedule.hours_per_week
+
+    def adjusted(rate_category, time_category):
+        return rate_ceiling(
+            person, period, parameters, rate_category
+        ) * adjustment_factor(person, period, parameters, time_category)
+
+    weekly = hours * adjusted("PART_TIME_HOURLY", "HOURLY")
+    long_days = np.ceil(hours / 24) * adjusted("FULL_TIME_DAILY", "DAILY")
+    weekly = where(hours >= long_day(entered, p), min_(weekly, long_days), weekly)
+    return where(applies, weekly * WEEKS_IN_YEAR / MONTHS_IN_YEAR, np.inf)
+
+
+def child_bill(person, period, parameters):
     """The child's own charge, or a share of what is left of the family's bill.
 
     Once anyone in the simulation enters a charge, Core stops splitting every
@@ -74,6 +110,6 @@ def child_bill(person, period):
     # A parent's entry is the family's bill, not one child's charge.
     children_charges = person.spm_unit.sum(charge * (entered & shares_bill))
     open_bill = max_(family_bill - children_charges, 0)
-    in_care = shares_bill & ~entered & ~reports_no_care(person, period)
+    in_care = shares_bill & ~entered & ~reports_no_care(person, period, parameters)
     share = open_bill * in_care / max_(person.spm_unit.sum(in_care), 1)
     return where(entered, charge, share) / MONTHS_IN_YEAR

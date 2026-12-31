@@ -47,7 +47,7 @@ def calculated_full_time(person, period, parameters):
             & stage_one
             & person("ca_calworks_child_care_child_age_eligible", period.this_year)
             & ~person("ca_calworks_child_care_requests_part_time", period)
-            & ~reports_no_care(person, period)
+            & ~reports_no_care(person, period, parameters)
         )
     # Daily care is always full-time, and hourly care never is.
     return where(category == "HOURLY", False, full_time | (category == "DAILY"))
