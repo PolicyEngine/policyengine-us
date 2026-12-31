@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.hhs_smi import smi as annual_smi
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg as annual_fpg
+from policyengine_us.variables.gov.states.wv.dhhr.ccap.wv_ccap_countable_income import (
+    EARNED_SOURCES,
+    has_excluded_earnings,
+)
 from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
     own_entries,
 )
@@ -66,15 +70,21 @@ def _annual_income_cents(spm_unit, period, sources):
             return reported
 
     person = spm_unit.members
+    year = period.this_year
+    # Use the same family and earnings as the monthly fee calculation.
+    member = person("wv_ccap_family_member", period)
+    excluded = has_excluded_earnings(person, year)
     cents = np.zeros(person.count, dtype=np.float64)
     for source in sources:
         # SSI is the only monthly source. Avoid dividing annual dollars by
         # twelve and rounding each month's share before the comparison.
         monthly_source = source == "ssi"
-        amount = person(source, period if monthly_source else period.this_year)
+        amount = person(source, period if monthly_source else year)
         source_cents = np.rint(amount.astype(np.float64) * 100)
+        if source in EARNED_SOURCES:
+            source_cents = where(excluded, 0, source_cents)
         cents += source_cents * MONTHS_IN_YEAR if monthly_source else source_cents
-    calculated = spm_unit.sum(cents)
+    calculated = spm_unit.sum(where(member, cents, 0))
     if np.any(entered):
         return where(entered, reported, calculated)
     return calculated
