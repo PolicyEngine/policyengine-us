@@ -1,4 +1,5 @@
-# Taxable income is pay less the deduction and the $1,000 exemption.
+# For a single filer without other income, taxable income is pay less the
+# deduction and the $1,000 exemption.
 - name: Retiree aged 62 in 2015
   period: 2015
   absolute_error_margin: 0.01
@@ -343,3 +344,82 @@
   input: {state_code: IN, age: 50, military_retirement_pay: 10_000}
   # $6,250 + 75% of $3,750.
   output: {in_military_retirement_deduction_person: 9_062.50}
+
+# The booklet asks for age 60 "by Dec. 31, 2016", which is 2016 less the birth
+# year. Wages of $24,000 + $5,000 - $5,000 - $1,000 = $23,000, times 3.3%.
+- name: Birth year 1954 without an age in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input: {state_code: IN, birth_year: 1954, employment_income: 24_000, military_retirement_pay: 5_000}
+  output:
+    # 2016 - 1954 = 62, so all $5,000 qualifies.
+    in_military_retirement_deduction_person: 5_000
+    in_agi_tax: 759
+
+- name: Birth year 1954 beside the default age that a website fills in
+  period: 2016
+  input: {state_code: IN, age: 40, birth_year: 1954, military_retirement_pay: 5_000}
+  # The birth year decides, 2016 - 1954 = 62.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Birth year 1956 reaches 60 in 2016
+  period: 2016
+  input: {state_code: IN, birth_year: 1956, military_retirement_pay: 20_000}
+  # 2016 - 1956 = 60, so the $5,000 cap applies to $20,000.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Birth year 1957 stays under 60 in 2016
+  period: 2016
+  input: {state_code: IN, birth_year: 1957, military_retirement_pay: 20_000}
+  # 2016 - 1957 = 59 < 60.
+  output: {in_military_retirement_deduction_person: 0}
+
+- name: Birth year 1957 reaches 60 in 2017
+  period: 2017
+  input: {state_code: IN, birth_year: 1957, military_retirement_pay: 20_000}
+  # 2017 - 1957 = 60, so the $5,000 cap applies to $20,000.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Families with birth years beside families with ages in 2016
+  period: 2016
+  input:
+    people:
+      a: &born_1954 {birth_year: 1954, military_retirement_pay: 5_000}
+      b: &aged_62 {age: 62, military_retirement_pay: 5_000}
+      c: &aged_50 {age: 50, military_retirement_pay: 5_000}
+      d: &born_1960 {birth_year: 1960, military_retirement_pay: 5_000}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+      td: {members: [d]}
+    households:
+      ha: {members: [a], state_code: IN}
+      hb: {members: [b], state_code: IN}
+      hc: {members: [c], state_code: IN}
+      hd: {members: [d], state_code: IN}
+  output:
+    # Ages 62, 62, 50 and 2016 - 1960 = 56.
+    in_military_retirement_deduction_person: [5_000, 5_000, 0, 0]
+
+- name: The same families in reverse order
+  period: 2016
+  input:
+    people:
+      d: *born_1960
+      c: *aged_50
+      b: *aged_62
+      a: *born_1954
+    tax_units:
+      td: {members: [d]}
+      tc: {members: [c]}
+      tb: {members: [b]}
+      ta: {members: [a]}
+    households:
+      hd: {members: [d], state_code: IN}
+      hc: {members: [c], state_code: IN}
+      hb: {members: [b], state_code: IN}
+      ha: {members: [a], state_code: IN}
+  output:
+    # Ages 56, 50, 62 and 62.
+    in_military_retirement_deduction_person: [0, 0, 5_000, 5_000]

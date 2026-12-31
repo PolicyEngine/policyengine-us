@@ -53,6 +53,13 @@ class in_military_retirement_deduction_person(Variable):
             )
             service_pay = max_(person("military_service_income", period), 0)
             remaining = max_(service_limit - service_pay, 0)
-            old_enough = person("age", period) >= p.minimum_age
+            # An entered birth year gives the age on December 31. Core stores
+            # zero for people without one if anyone else enters theirs.
+            birth_year = person("birth_year", period)
+            entered = (birth_year != 0) & has_input_for_period(
+                person.simulation, "birth_year", period
+            )
+            age = where(entered, period.start.year - birth_year, person("age", period))
+            old_enough = age >= p.minimum_age
             person_deduction = min_(person_deduction, remaining) * old_enough
         return person_deduction * head_or_spouse
