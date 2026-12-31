@@ -551,7 +551,7 @@
     nc_lieap_income: [19_980, 21_000]
   absolute_error_margin: 0.01
 
-- name: Case 21, SSI received in part of the year brings the medical deduction next to a federal pension.
+- name: Case 21, SSI in January and February brings the medical deduction next to a federal pension.
   # A one-person household aged 50 with federal disability retirement for a
   # permanent disability, which doesn't bring it alone, and SSI in January and
   # February.
@@ -665,10 +665,10 @@
   absolute_error_margin: 0.01
 
 - name: Case 25, SSI by month brings the medical deduction when a household can apply.
-  # Three one-person households aged 50. Every household can apply from January 1
-  # through March 31 (EP-300.02 A, page 2). The first gets SSI in January and
-  # February, the second and third in May. The third has federal disability
-  # retirement.
+  # Three one-person households aged 50. Any household can apply from January 1
+  # through March 31 while funds last (EP-300.02 A, page 2). The first gets SSI in
+  # January and February, the second and third in May. The third has federal
+  # disability retirement.
   period: 2026
   input:
     people:
@@ -717,4 +717,30 @@
     # 11,004 - 1,020 = 9,984, or $832 a month, is in the lower band of up to $848.
     nc_lieap_income: [9_984, 11_004, 9_984, 9_984, 9_984]
     nc_lieap: [400, 300, 400, 400, 400]
+  absolute_error_margin: 0.01
+
+- name: Case 27, SSI in December alone brings the medical deduction beside another person's entry.
+  # Three one-person households aged 50. The first enters SNAP's disability status,
+  # so everybody else's reads as false. The others get SSI in December and services
+  # from the Division of Aging and Adult Services, so they can apply in December
+  # (EP-300.02 A, page 1). The second has federal disability retirement.
+  period: 2026
+  input:
+    people:
+      entered: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_usda_disabled: true}
+      federal: {age: 50, ssi: 0, disability_benefits: 12_000, disability_benefits_from_federal_plan: 12_000, is_permanently_and_totally_disabled: true, nc_lieap_is_daas_disabled: true, receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: true}}
+      private: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, nc_lieap_is_daas_disabled: true, receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: true}}
+    spm_units:
+      entered: {members: [entered], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      federal: {members: [federal], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      private: {members: [private], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      entered: {members: [entered], state_code: NC}
+      federal: {members: [federal], state_code: NC}
+      private: {members: [private], state_code: NC}
+  output:
+    nc_lieap_income: [9_984, 10_980, 10_980]
+    # $832 of $848 a month, and $915 of $978 in a household with DAAS services
+    # (EP-300.12 B, pages 19-20).
+    nc_lieap: [400, 400, 400]
   absolute_error_margin: 0.01

@@ -17,10 +17,11 @@ values:
     # agency due to a disability considered permanent". SNAP's list covers
     # federal and military plans too.
     - receives_permanent_state_or_local_disability_retirement
-    # A railroad pension with Medicare eligibility (v), Federal Employees'
-    # Compensation Act payments for a permanent disability (vi) and Medicaid based
-    # on disability (vii) are not modeled. Enter nc_lieap_has_other_listed_benefit
-    # for a person with one of them.
+    # A pension under the Railroad Retirement Act of 1974 with Medicare
+    # eligibility (v), Federal Employees' Compensation Act payments for a
+    # disability that is permanent under the Social Security Act (vi) and Medicaid
+    # based on disability (vii) are not modeled. Enter
+    # nc_lieap_has_other_listed_benefit for a person with one of them.
 metadata:
   unit: list
   period: year

@@ -38,11 +38,15 @@ class nc_lieap_income(Variable):
         work_deduction = min_(table_deduction, monthly) * MONTHS_IN_YEAR
         # Section 300.09 B.4.a (page 13) gives the deduction to people aged 60 or
         # over and to people on a list of benefits. The parameter has the ones that
-        # the model tests. A household shows them when it applies, and every
-        # household can apply from January 1 through March 31 (Section 300.02 A,
-        # page 2). Flags count when true in one of these months, and amounts when
-        # positive.
-        months = [period.first_month.offset(number, "month") for number in range(3)]
+        # the model tests. A household shows them when it applies. Any household can
+        # apply from January 1 through March 31 while funds last, and households with
+        # a person aged 60 or over or a disabled person with DAAS services also in
+        # December (Section 300.02 A, pages 1-2). The model reads December for
+        # everybody, as it does in SNAP's disability status below. Flags count when
+        # true in one of these months, and amounts when positive.
+        months = [
+            period.first_month.offset(number, "month") for number in (0, 1, 2, 11)
+        ]
         listed = np.logical_or.reduce(
             [
                 add(person, month, [program]) > 0
