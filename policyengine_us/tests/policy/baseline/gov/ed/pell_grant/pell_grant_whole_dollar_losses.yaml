@@ -1,5 +1,6 @@
 # 2022 section 461(l) limit: 320,000 - 270,000 = 50,000. Work income
-# remains 20,000. (50,000 - 4,244 - 1,530 - 17,310) / 2 = 13,458.
+# remains 20,000. Tax is 4,244 + 1,080 of Additional Medicare Tax, 0.9% of
+# 120,000. (50,000 - 4,244 - 1,080 - 1,530 - 17,310) / 2 = 12,918.
 # This exceeds 7,395 and income exceeds 13,590 x 2.75, so no minimum.
 - name: A business loss above the limit reduces AGI only up to the limit
   period: 2024
@@ -219,3 +220,207 @@
   output:
     pell_grant_primary_income: [22000, 0]
     pell_grant: [7395, 7395]
+
+# One of two like returns enters its deduction for losses. Each has 42,000 -
+# 20,000 = 22,000 < 23,782.50. Less 12,950, 9,050 is in the Tax Table's row
+# of 9,050 to 9,100, with 10% of 9,075, or 908.
+- name: A blank deduction for losses beside another return's entry
+  period: 2024
+  input:
+    people: {a: *calculated, b: *calculated}
+    tax_units:
+      first: {<<: *filed, members: [a]}
+      second: {<<: *filed, members: [b], loss_ald: {2022: 20000}}
+    marital_units: &ab_returns
+      first: {members: [a]}
+      second: {members: [b]}
+    spm_units: *ab_returns
+    households:
+      first: {members: [a], state_code: TX}
+      second: {members: [b], state_code: TX}
+  output:
+    pell_grant_primary_income: [22000, 22000]
+    pell_grant_head_income_tax_paid: [908, 908]
+    pell_grant: [7395, 7395]
+
+# The same two returns: 42,000 - 20,000 = 22,000 each.
+- name: The return that enters its deduction for losses comes first
+  period: 2024
+  input:
+    people: {b: *calculated, a: *calculated}
+    tax_units:
+      first: {<<: *filed, members: [b], loss_ald: {2022: 20000}}
+      second: {<<: *filed, members: [a]}
+    marital_units: &ba_returns
+      first: {members: [b]}
+      second: {members: [a]}
+    spm_units: *ba_returns
+    households:
+      first: {members: [b], state_code: TX}
+      second: {members: [a], state_code: TX}
+  output:
+    pell_grant_primary_income: [22000, 22000]
+    pell_grant_head_income_tax_paid: [908, 908]
+    pell_grant: [7395, 7395]
+
+# An entered Schedule 1 line 26 comes off the lines above it. By law income is
+# 42,000 - 20,000 - 1,000 = 21,000, and the award is the same below 23,782.50.
+# Payroll tax on 42,000 - 20,000 is 319 + 1,364 = 1,683.
+- name: Adjustments entered as zero beside a business loss and a Form 4797 loss
+  period: 2024
+  input:
+    <<: *single
+    people:
+      student:
+        <<: *sale
+        employment_income: {2022: 42000, 2024: 42000}
+        self_employment_income: {2022: -20000, 2024: -20000}
+    tax_units:
+      return:
+        <<: *filed
+        other_net_gain: {2022: -1000, 2024: -1000}
+        above_the_line_deductions: {2022: 0}
+  output:
+    pell_grant_head_payroll_tax_allowance: 1683
+    people:
+      student: {pell_grant: 7395}
+
+# An entered total that holds the Form 4797 loss counts it once: 45,000 -
+# 20,000 = 25,000, and 5,895 as above.
+- name: Entered deductions hold the Form 4797 loss
+  period: 2024
+  input:
+    <<: *single
+    people:
+      student:
+        <<: *sale
+        employment_income: {2022: 45000, 2024: 45000}
+    tax_units:
+      return:
+        <<: *filed
+        other_net_gain: {2022: -20000, 2024: -20000}
+        above_the_line_deductions: {2022: 20000}
+  output:
+    pell_grant_primary_income: 25000
+    people:
+      student: {pell_grant: 5895}
+
+# Lines of 23,782, 0 and 0, less a loss of 1: 23,781 < 23,782.50.
+- name: A small Form 4797 loss leaves the other lines in whole dollars
+  period: 2024
+  input:
+    <<: *single
+    people:
+      student:
+        <<: *sale
+        employment_income: {2022: 23782.49, 2024: 23782.49}
+        taxable_interest_income: {2022: 0.49}
+        farm_operations_income: {2022: 0.49}
+    tax_units:
+      return:
+        <<: *filed
+        other_net_gain: {2022: -0.51}
+  output:
+    pell_grant_primary_income: 23781
+    people:
+      student: {pell_grant: 7395}
+
+# 25,001 - 1 = 25,000. Tax is 1,244 and payroll tax 363 + 1,550 = 1,913.
+# (25,000 - 1,244 - 1,913 - 17,310) / 2 = 2,267, and 7,395 - 2,267 = 5,128.
+- name: A small Form 4797 loss with an award below the maximum
+  period: 2024
+  input:
+    <<: *single
+    people:
+      student:
+        <<: *sale
+        employment_income: {2022: 25001.49, 2024: 25001.49}
+        taxable_interest_income: {2022: 0.49}
+        farm_operations_income: {2022: 0.49}
+    tax_units:
+      return:
+        <<: *filed
+        other_net_gain: {2022: -0.51}
+  output:
+    pell_grant_primary_income: 25000
+    people:
+      student: {pell_grant: 5130}
+
+# 23,783 - 0 is above 23,782.50. Tax on 10,833 is 1,094, payroll tax 345 + 1,475.
+# (23,783 - 1,094 - 1,820 - 17,310) / 2 = 1,780, and 7,395 - 1,780 = 5,615.
+- name: A Form 4797 loss of 49 cents rounds to zero
+  period: 2024
+  input:
+    <<: *single
+    people:
+      student:
+        <<: *sale
+        employment_income: {2022: 23783, 2024: 23783}
+    tax_units:
+      return:
+        <<: *filed
+        other_net_gain: {2022: -0.49}
+  output:
+    pell_grant_primary_income: 23783
+    people:
+      student: {pell_grant: 5615}
+
+# 23,783 - 1 = 23,782 < 23,782.50.
+- name: A Form 4797 loss of 50 cents rounds to a dollar
+  period: 2024
+  input:
+    <<: *single
+    people:
+      student:
+        <<: *sale
+        employment_income: {2022: 23783, 2024: 23783}
+    tax_units:
+      return:
+        <<: *filed
+        other_net_gain: {2022: -0.5}
+  output:
+    pell_grant_primary_income: 23782
+    people:
+      student: {pell_grant: 7395}
+
+# Each loss is a line of its own and rounds to zero: 23,783, and 5,615 as above.
+- name: Two losses of 49 cents beside an entered gross income
+  period: 2024
+  input:
+    <<: *single
+    people:
+      student:
+        <<: *sale
+        employment_income: {2022: 23783, 2024: 23783}
+        self_employment_income: {2022: -0.49}
+        farm_operations_income: {2022: -0.49}
+        irs_gross_income: {2022: 23783}
+    tax_units:
+      return:
+        <<: *filed
+        other_net_gain: {2022: 0}
+  output:
+    pell_grant_primary_income: 23783
+    people:
+      student: {pell_grant: 5615}
+
+# The farm loss rounds to 1: 23,783 - 0 - 1 = 23,782 < 23,782.50.
+- name: Losses of 49 and 50 cents beside an entered gross income
+  period: 2024
+  input:
+    <<: *single
+    people:
+      student:
+        <<: *sale
+        employment_income: {2022: 23783, 2024: 23783}
+        self_employment_income: {2022: -0.49}
+        farm_operations_income: {2022: -0.5}
+        irs_gross_income: {2022: 23783}
+    tax_units:
+      return:
+        <<: *filed
+        other_net_gain: {2022: 0}
+  output:
+    pell_grant_primary_income: 23782
+    people:
+      student: {pell_grant: 7395}
