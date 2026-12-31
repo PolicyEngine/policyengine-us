@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._newest_entry import newest_entry
 
 
 class ca_oc_general_relief_countable_vehicle_value(Variable):
@@ -13,15 +14,23 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.local.ca.oc.general_relief.resources
-        household = spm_unit.household
-        gross = round_to_cents(household("household_vehicles_value", period))
-        debt = round_to_cents(household("household_vehicles_debt", period))
-        reported_equity = round_to_cents(household("household_vehicles_equity", period))
+        home = spm_unit.household.reference_entity
+
+        def balance(name):
+            amount = home.project(newest_entry(home, name, period))
+            return round_to_cents(spm_unit.value_from_first_person(amount))
+
+        reported_equity = balance("household_vehicles_equity")
+        net_value = balance("household_vehicles_value") - balance(
+            "household_vehicles_debt"
+        )
         # Section 60.4.c tests the net value. Use the equity where somebody
         # entered it, and the value less the debt otherwise.
-        equity = where(reported_equity > 0, reported_equity, max_(gross - debt, 0))
+        equity = where(
+            reported_equity > 0, reported_equity, round_to_cents(max_(net_value, 0))
+        )
         exempt_equity = round_to_cents(
-            spm_unit("ca_oc_general_relief_exempt_vehicle_equity", period)
+            newest_entry(spm_unit, "ca_oc_general_relief_exempt_vehicle_equity", period)
         )
         # One vehicle worth no more than the limit is excluded, and one worth
         # more counts in full. Use the aggregate as a proxy for one vehicle

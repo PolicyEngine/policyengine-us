@@ -233,18 +233,22 @@ def _va_parental_resources(person, period, parameters, state, own_resources):
     ).gov.hhs.medicaid.eligibility.categories.medically_needy.limit.assets
     individual = limits.individual[state]
     allowance = where(np.all(rows >= 0, axis=1), limits.couple[state], individual)
-    excess = max_(0, va_parent_total(rows, resources) - allowance)
+    excess = max_(0, round_to_cents(va_parent_total(rows, resources)) - allowance)
     # If a child fails the resource test, keep the disqualifying amount
     # and divide the excess again among the remaining children.
     marital_unit = person.marital_unit
     child_limit = where(
         marital_unit.nb_persons() == 2, limits.couple[state], individual
     )
+    own_total = round_to_cents(marital_unit.sum(own_resources))
     active = children
     for _ in range(int(np.max(person.household.nb_persons()))):
         count = va_deeming_child_count(rows, active)
-        deemed = where(active, excess / max_(1, count), deemed)
-        remaining = active & (marital_unit.sum(own_resources + deemed) <= child_limit)
+        # A binary remainder must not push a share past the exact amount.
+        deemed = where(active, float32_at_most(excess / max_(1, count)), deemed)
+        remaining = active & meets_limit_after_deeming(
+            own_total, marital_unit.sum(deemed), child_limit
+        )
         if not np.any(remaining) or np.array_equal(active, remaining):
             break
         active = remaining
