@@ -1,0 +1,87 @@
+# Who a teenager on a separate return can be. See Case 32 for the amounts:
+# four members get $3,960, three get $3,288.
+- name: Case 1, the mother's son of 17 files a return and does not rule out the baby's father.
+  period: 2026
+  input: &blended
+    people: &blended_people
+      mother: &mother35 {age: 35, person_id: 1, tax_unit_role_input: HEAD, own_children_in_household: 2}
+      father: &father37 {age: 37, person_id: 2, tax_unit_role_input: HEAD, employment_income_before_lsr: 4_800}
+      baby: &baby {age: 1, person_id: 3, tax_unit_role_input: DEPENDENT, ga_tanf_lives_with_both_parents: true}
+      son: &son {age: 17, person_id: 4, tax_unit_role_input: HEAD}
+    tax_units: &three_returns
+      first: {members: [mother, baby]}
+      second: {members: [father]}
+      third: {members: [son]}
+    marital_units: &single
+      a: {members: [mother]}
+      b: {members: [father]}
+      c: {members: [baby]}
+      d: {members: [son]}
+    spm_units: &one_unit
+      unit:
+        members: [mother, father, baby, son]
+        is_tanf_enrolled: true
+        child_care_subsidies: 0
+    households: &one_home
+      home: {members: [mother, father, baby, son], state_code: GA}
+  output:
+    ga_tanf: 3_960
+
+- name: Case 2, the ids of the baby and the son both name the mother.
+  period: 2026
+  input:
+    <<: *blended
+    people: &ids_named
+      <<: *blended_people
+      baby: &baby_named {<<: *baby, parent_1_id: 1}
+      son: &son_named {<<: *son, parent_1_id: 1}
+  output:
+    ga_tanf: 3_960
+
+- name: Case 3, the same family without work.
+  # With both parents at home and no work, the baby is not deprived. The mother
+  # and her son get the maximum for two, 12 × $235 = $2,820.
+  period: 2026
+  input:
+    <<: *blended
+    people:
+      <<: *ids_named
+      father: {<<: *father37, employment_income_before_lsr: 0}
+  output:
+    ga_tanf: 2_820
+
+- name: Case 4, a brother of the baby who is close in age to the mother is no parent either.
+  # The mother of 29 and the son of 17 are 12 years apart. Their ids settle it.
+  period: 2026
+  input:
+    <<: *blended
+    people:
+      mother: {<<: *mother35, age: 29}
+      father: *father37
+      baby: *baby_named
+      son: *son_named
+  output:
+    ga_tanf: 3_960
+
+- name: Case 5, the working adult reports a child and the unrelated teenager does not.
+  # The model still counts the teenager as a member. By law three get $3,288.
+  period: 2026
+  input: &young
+    <<: *blended
+    people: &young_people
+      mother: {<<: *mother35, age: 18, own_children_in_household: 1}
+      father: &father22 {<<: *father37, age: 22, own_children_in_household: 1}
+      baby: *baby
+      son: *son
+  output:
+    ga_tanf: 3_960
+
+- name: Case 6, both the working adult and the teenager report a child.
+  period: 2026
+  input:
+    <<: *young
+    people:
+      <<: *young_people
+      son: {<<: *son, own_children_in_household: 1}
+  output:
+    ga_tanf: 0

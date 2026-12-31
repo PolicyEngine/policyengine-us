@@ -92,3 +92,119 @@
     # 9 CCR 2503-5 3.534(C): nothing is deemed from a spouse on Medicaid, so
     # the client gets the full grant, 1,032 x 12 = 12,384.
     co_oap: [12_384, 0]
+
+- name: Case 4, a spouse who first applies for Medicaid in June doesn't receive it before.
+  # The spouse earns $566.67 a month and has no coverage. Colorado can't deny the
+  # application for the work requirement in June. The grant is monthly, so the
+  # spouse's wages are deemed until May (9 CCR 2503-5 3.534(A) and (C)).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      client:
+        age: 62
+      spouse:
+        age: 40
+        employment_income: 6_800
+        medicaid_community_engagement_review: {2027-06: APPLICATION}
+    tax_units: &couple_4
+      couple: {members: [client, spouse]}
+    families: *couple_4
+    marital_units: *couple_4
+    spm_units:
+      couple: {members: [client, spouse], takes_up_snap_if_eligible: false}
+    households:
+      couple: {members: [client, spouse], state_code: CO}
+  output:
+    # (566.67 - 65) / 2 = 250.835, and 1,032 - 250.835 = 781.165 is paid as 781.
+    co_oap:
+      2027-01: [781, 0]
+      2027-02: [781, 0]
+      2027-03: [781, 0]
+      2027-04: [781, 0]
+      2027-05: [781, 0]
+      2027-06: [1_032, 0]
+      2027-07: [1_032, 0]
+      2027-08: [1_032, 0]
+      2027-09: [1_032, 0]
+      2027-10: [1_032, 0]
+      2027-11: [1_032, 0]
+      2027-12: [1_032, 0]
+
+- name: Case 5, reported current coverage counts before an application.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      client:
+        age: 62
+      spouse:
+        age: 40
+        employment_income: 6_800
+        receives_medicaid: true
+        medicaid_community_engagement_review: {2027-06: APPLICATION}
+    tax_units: &couple_5
+      couple: {members: [client, spouse]}
+    families: *couple_5
+    marital_units: *couple_5
+    spm_units:
+      couple: {members: [client, spouse], takes_up_snap_if_eligible: false}
+    households:
+      couple: {members: [client, spouse], state_code: CO}
+  output:
+    co_oap:
+      2027-01: [1_032, 0]
+      2027-06: [1_032, 0]
+
+- name: Case 6, a renewal shows coverage before a later application.
+  # The February renewal is in the protected months.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      client:
+        age: 62
+      spouse:
+        age: 40
+        employment_income: 6_800
+        medicaid_community_engagement_review: {2027-02: RENEWAL, 2027-06: APPLICATION}
+    tax_units: &couple_6
+      couple: {members: [client, spouse]}
+    families: *couple_6
+    marital_units: *couple_6
+    spm_units:
+      couple: {members: [client, spouse], takes_up_snap_if_eligible: false}
+    households:
+      couple: {members: [client, spouse], state_code: CO}
+  output:
+    co_oap:
+      2027-01: [1_032, 0]
+      2027-06: [1_032, 0]
+
+- name: Case 7, a disabled client's supplement follows the spouse's application too.
+  # AND-CS deems the spouse's pension until Medicaid starts (3.549(F)).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      client:
+        age: 45
+        is_ssi_disabled: true
+      spouse:
+        age: 40
+        pension_income: 9_600
+        medicaid_community_engagement_review: {2027-06: APPLICATION}
+    tax_units: &couple_7
+      couple: {members: [client, spouse]}
+    families: *couple_7
+    marital_units: *couple_7
+    spm_units:
+      couple: {members: [client, spouse], takes_up_snap_if_eligible: false}
+    households:
+      couple: {members: [client, spouse], state_code: CO}
+  output:
+    co_state_supplement:
+      2027-01: [0, 0]
+      2027-05: [0, 0]
+      2027-06: [230, 0]
+      2027-12: [230, 0]

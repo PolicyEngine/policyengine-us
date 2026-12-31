@@ -18,7 +18,9 @@ values:
     - assigned_nj_njhps
     - assigned_nm_premium_assistance
     - assigned_nm_puente_health_premium_assistance
-    - or_healthier_oregon_cost
+    # medicaid_cost already counts Healthier Oregon's undocumented members, so
+    # this adds only the people whom medicaid_cost leaves out.
+    - or_healthier_oregon_cost_outside_medicaid
     - assigned_ri_rimap
     - assigned_vt_premium_assistance
     - assigned_wa_cascade_care_savings

@@ -48,7 +48,7 @@ class ia_cca_sliding_fee_level(Variable):
         income = spm_unit("ia_cca_countable_income", period)
         # The income thresholds run by family size 1 through 13 (13 means
         # 13 or more).
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("ia_cca_family_size", period)
         capped_size = clip(size, 1, 13).astype(int)
         # Per the fee chart's lookup rule (#page=1): move down the family-size
         # column to the "first row with an amount greater than the monthly

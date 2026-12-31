@@ -26,7 +26,7 @@
     # Size 3 limit 3,331 x 12 = 39,972; 39,972 <= 39,972.
     va_eap_income_eligible: true
 
-- name: Case 2, family of three one dollar over the limit is not income eligible.
+- name: Case 2, family of three rounds to the monthly limit.
   period: 2026
   input:
     people:
@@ -46,7 +46,8 @@
         members: [head, child1, child2]
         state_code: VA
   output:
-    va_eap_income_eligible: false
+    # 39,973 / 12 rounds to the limit of 3,331.
+    va_eap_income_eligible: true
 
 - name: Case 3, the elderly deduction brings a retiree under the one-person limit.
   period: 2026
@@ -106,8 +107,9 @@
         state_code: VA
   output:
     # SSI 994 - (2,000 - 20 - 65) / 2 = 36.50 a month = 438 a year.
-    # 24,000 + 438 - 600 = 23,838 > 23,472, but every member receives SSI.
-    va_eap_countable_income: 23_838
+    # (2,037 - 50) x 12 = 23,844 > 23,472, but every member receives SSI.
+    # C.5.a gives (2,037 - 50) x 12.
+    va_eap_countable_income: 23_844
     va_eap_income_eligible: true
 
 - name: Case 6, reported SSI receipt also triggers the all-SSI exception.
@@ -195,9 +197,10 @@
   output:
     # SSI with earnings below SGA: couple rate 1,491 x 12 = 17,892 minus
     # (34,000 - 240 - 780) / 2 = 16,490 leaves 1,402, or 701 each.
-    # 34,000 + 1,402 - 2 x 600 (both disabled) = 34,202 > 31,716, but every
+    # 2 x (1,475 - 50) x 12 = 34,200 > 31,716, but every
     # member receives SSI.
-    va_eap_countable_income: 34_202
+    # C.5.a gives 2 x (1,475 - 50) x 12.
+    va_eap_countable_income: 34_200
     va_eap_income_eligible: true
 
 - name: October disability deduction puts two people around the fuel limit.
@@ -245,4 +248,239 @@
   output:
     # B.6.a and B.6.c, one SSI recipient, so $32,316 - 12 x $50 =
     # $31,716 (12 x $2,643) is the last eligible amount.
-    va_eap_income_eligible: [true, true, false]
+    # Even 32,316.01 / 12 rounds to 2,693 before subtracting 50.
+    va_eap_income_eligible: [true, true, true]
+
+- name: Last fall's SSI waives the fuel limit or holds the deduction to the dollar.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 19_000, 2026: 19_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 217.83, 2025-10: 217.83, 2025-11: 217.83, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      a2:
+        age: {2025: 44, 2026: 45}
+        employment_income: {2025: 19_000, 2026: 19_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 217.83, 2025-10: 217.83, 2025-11: 217.83, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      b1:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 12_000, 2026: 40_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 509.5, 2025-10: 509.5, 2025-11: 509.5, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      b2:
+        age: {2025: 44, 2026: 45}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 967, 2025-10: 967, 2025-11: 967, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c1:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 40_000, 2026: 40_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 300, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c2:
+        age: {2025: 44, 2026: 45}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 300, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      d1:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 40_000, 2026: 40_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 300, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      d2:
+        age: {2025: 44, 2026: 45}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 300, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      h1:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 40_000, 2026: 40_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 300, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      h2:
+        age: {2025: 44, 2026: 45}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 300, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      e1:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 18_000, 2026: 18_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 259.5, 2025-10: 259.5, 2025-11: 259.5, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      e2:
+        age: {2025: 44, 2026: 45}
+        employment_income: {2025: 15_876, 2026: 15_876}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 348, 2025-10: 348, 2025-11: 348, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      e3:
+        age: {2025: 49, 2026: 50}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      f1:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 18_000, 2026: 18_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 259.5, 2025-10: 259.5, 2025-11: 259.5, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      f2:
+        age: {2025: 44, 2026: 45}
+        employment_income: {2025: 15_887.76, 2026: 15_887.76}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 347.51, 2025-10: 347.51, 2025-11: 347.51, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      f3:
+        age: {2025: 49, 2026: 50}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      g1:
+        age: {2025: 39, 2026: 40}
+        employment_income: {2025: 18_000, 2026: 18_000}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 259.5, 2025-10: 259.5, 2025-11: 259.5, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      g2:
+        age: {2025: 44, 2026: 45}
+        employment_income: {2025: 15_888, 2026: 15_888}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 347.5, 2025-10: 347.5, 2025-11: 347.5, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      g3:
+        age: {2025: 49, 2026: 50}
+        ssi: {
+          2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0,
+          2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0,
+          2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0,
+          2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    spm_units:
+      all_fall: {members: [a1, a2], heating_type: NATURAL_GAS, gas_expense: 850}
+      earns_now: {members: [b1, b2], heating_type: NATURAL_GAS, gas_expense: 850}
+      november: {members: [c1, c2], heating_type: NATURAL_GAS, gas_expense: 850}
+      two_months: {members: [d1, d2], heating_type: NATURAL_GAS, gas_expense: 850}
+      october: {members: [h1, h2], heating_type: NATURAL_GAS, gas_expense: 850}
+      at: {members: [e1, e2, e3], heating_type: NATURAL_GAS, gas_expense: 850}
+      rounds_down: {members: [f1, f2, f3], heating_type: NATURAL_GAS, gas_expense: 850}
+      rounds_up: {members: [g1, g2, g3], heating_type: NATURAL_GAS, gas_expense: 850}
+    households:
+      all_fall: {members: [a1, a2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      earns_now: {members: [b1, b2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      november: {members: [c1, c2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      two_months: {members: [d1, d2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      october: {members: [h1, h2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      at: {members: [e1, e2, e3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      rounds_down: {members: [f1, f2, f3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      rounds_up: {members: [g1, g2, g3], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # B.6.a waives the limit if all members are SSI recipients. Both members of
+    # the first two households are, in October and in November 2025. The first
+    # has 2 x (1,583.33 + 217.83) - 100 a month, above the limit of 2,643. The
+    # second had 1,510 + 967 - 100. The next three stay as they were, because
+    # SSI changed that fall and no entry gives the month of application.
+    # In the others two of three members get SSI. C.5.a rounds each member's
+    # month to whole dollars: 1,500 + 259.50 to 1,760 for the first, and 1,671,
+    # 1,671.49 and 1,671.50 for the second. With 1,671 it is 3,331 after the
+    # two $50 deductions, the limit for three. With 1,672 it is a dollar more.
+    va_eap_income_eligible: [true, true, false, false, false, true, true, false]

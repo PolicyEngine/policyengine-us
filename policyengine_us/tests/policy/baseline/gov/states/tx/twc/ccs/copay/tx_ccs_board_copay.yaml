@@ -791,3 +791,30 @@
     # $365 * (1 - 10%) = $328.50, rounded up.
     tx_ccs_board_copay:
       2024-03: 329
+
+- name: Dallas County before the October 2019 retention of the local schedule
+  period: 2019-09
+  input:
+    state_code: {2019: TX}
+    tx_ccs_workforce_board_region: {2019: DALLAS_COUNTY}
+    tx_ccs_eligible: true
+    tx_ccs_family_size: 2
+    tx_ccs_countable_income: 2346.92
+    tx_ccs_eligible_child: true
+  output:
+    # An earlier schedule entry must not activate the Board in September.
+    tx_ccs_board_copay: 0
+
+- name: Dallas County two-person family at the October 2023 TWC 150 percent limit
+  period: 2023-10
+  input:
+    state_code: {2023: [TX, TX, TX]}
+    tx_ccs_workforce_board_region: {2023: [DALLAS_COUNTY, DALLAS_COUNTY, DALLAS_COUNTY]}
+    tx_ccs_eligible: [true, true, true]
+    tx_ccs_family_size: [2, 2, 2]
+    tx_ccs_countable_income: [2464.99, 2465, 2465.01]
+    tx_ccs_eligible_child: [true, true, true]
+  output:
+    # WD 24-23 Attachment 2 includes $2,465 in the $173 band of S0408.
+    tx_ccs_board_copay: [173, 173, 205]
+    tx_ccs_copay: [173, 173, 205]

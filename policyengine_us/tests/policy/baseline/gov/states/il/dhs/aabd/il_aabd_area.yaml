@@ -21,3 +21,11 @@
     state_code: CA
   output:
     il_aabd_area: AREA_1
+
+- name: Case 4, De Witt County is in area 5.
+  period: 2026-01
+  input:
+    county_str: DE_WITT_COUNTY_IL
+    state_code: IL
+  output:
+    il_aabd_area: AREA_5

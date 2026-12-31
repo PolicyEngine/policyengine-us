@@ -98,12 +98,13 @@ def _pin_pre_arpa_eitc(tbs):
 
 
 def _pin_pre_tcja_ctc(tbs):
-    # Pin the federal CTC parameters to their 2017 (pre-TCJA) values.
+    # Pin the federal CTC parameters to their 2017 (pre-TCJA) values. NY Tax Law
+    # 606(c-1)(1) reads IRC section 24 as it stood before Public Law 115-97 and
+    # sets no end date, so the pin has none.
     for ctc_parameter in tbs.parameters.gov.irs.credits.ctc.get_descendants():
         if isinstance(ctc_parameter, Parameter):
             ctc_parameter.update(
                 start=instant("2017-01-01"),
-                stop=instant("2035-01-01"),
                 value=ctc_parameter("2017-01-01"),
             )
 
@@ -130,17 +131,22 @@ def _pin_2020_irc(tbs):
         tbs.parameters.gov.irs.gross_income.dependent_care_assistance_programs
     )
     _pin_pre_arpa_eitc(tbs)
-    for subtree in (
-        credits.ctc,
-        credits.cdcc,
-        dependent_care_assistance,
-    ):
-        for param in subtree.get_descendants():
-            if isinstance(param, Parameter):
-                try:
-                    param.update(start=start, stop=stop, value=param(pin_date))
-                except Exception:
-                    pass
+    pinned = [
+        (param, pin_date)
+        for subtree in (credits.ctc, credits.cdcc, dependent_care_assistance)
+        for param in subtree.get_descendants()
+        if isinstance(param, Parameter)
+    ]
+    # The worksheet recomputes the credit "using 2021 information", so the
+    # federal choice of 2019 earnings, which began in 2020, does not apply: take
+    # the value from before it. New York's recomputation keeps the choice (2021
+    # Form IT-215 instructions, lines 6 and 8).
+    pinned.append((credits.eitc.election_year, instant("2019-01-01")))
+    for param, date in pinned:
+        try:
+            param.update(start=start, stop=stop, value=param(date))
+        except Exception:
+            pass
     # ARPA added the CDCC to the list of refundable credits in 2021; restore the
     # 2020 membership so the recomputed CDCC is non-refundable (limited by tax).
     try:

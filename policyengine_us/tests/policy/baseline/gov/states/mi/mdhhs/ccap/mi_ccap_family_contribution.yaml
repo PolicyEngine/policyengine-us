@@ -22,6 +22,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -49,11 +50,13 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 6
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -81,21 +84,25 @@
         age: 9
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 7
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person4:
         age: 5
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person5:
         age: 3
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -123,6 +130,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_3
     tax_units:
       tax_unit:
@@ -151,6 +159,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         is_in_foster_care: true
         mi_ccap_star_rating: STAR_1
     tax_units:
@@ -179,6 +188,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -208,6 +218,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -235,6 +246,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -262,6 +274,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -289,21 +302,25 @@
         age: 9
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 7
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person4:
         age: 5
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person5:
         age: 3
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
     tax_units:
       tax_unit:
@@ -337,6 +354,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -370,6 +388,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -409,6 +428,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -451,6 +471,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -496,6 +517,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -544,6 +566,7 @@
         age: 4
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 12_000
         mi_ccap_star_rating: STAR_1
       person3:
         age: 14
@@ -617,6 +640,7 @@
     state_code: { 2026: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI] }
     mi_ccap_program_group_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
     mi_ccap_eligible_child: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mi_ccap_child_in_care: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     mi_ccap_countable_income: [
       1_329.99, 1_330, 1_330.01,
       2_659.99, 2_660, 2_660.01,
@@ -641,6 +665,7 @@
     state_code: { 2026: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI] }
     mi_ccap_program_group_size: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
     mi_ccap_eligible_child: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mi_ccap_child_in_care: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     mi_ccap_countable_income: [
       1_802.99, 1_803, 1_803.01,
       3_605.99, 3_606, 3_606.01,
@@ -665,6 +690,7 @@
     state_code: { 2026: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI] }
     mi_ccap_program_group_size: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
     mi_ccap_eligible_child: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mi_ccap_child_in_care: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     mi_ccap_countable_income: [
       2_276.99, 2_277, 2_277.01,
       4_553.99, 4_554, 4_554.01,
@@ -689,6 +715,7 @@
     state_code: { 2026: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI] }
     mi_ccap_program_group_size: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
     mi_ccap_eligible_child: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mi_ccap_child_in_care: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     mi_ccap_countable_income: [
       2_749.99, 2_750, 2_750.01,
       5_499.99, 5_500, 5_500.01,
@@ -713,6 +740,7 @@
     state_code: { 2026: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI] }
     mi_ccap_program_group_size: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
     mi_ccap_eligible_child: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mi_ccap_child_in_care: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     mi_ccap_countable_income: [
       3_222.99, 3_223, 3_223.01,
       6_445.99, 6_446, 6_446.01,
@@ -737,6 +765,7 @@
     state_code: { 2026: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI] }
     mi_ccap_program_group_size: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]
     mi_ccap_eligible_child: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mi_ccap_child_in_care: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     mi_ccap_countable_income: [
       3_696.99, 3_697, 3_697.01,
       7_393.99, 7_394, 7_394.01,
@@ -761,6 +790,7 @@
     state_code: { 2026: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI] }
     mi_ccap_program_group_size: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]
     mi_ccap_eligible_child: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mi_ccap_child_in_care: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     mi_ccap_countable_income: [
       4_169.99, 4_170, 4_170.01,
       8_339.99, 8_340, 8_340.01,
@@ -785,6 +815,7 @@
     state_code: { 2026: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI] }
     mi_ccap_program_group_size: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]
     mi_ccap_eligible_child: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mi_ccap_child_in_care: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     mi_ccap_countable_income: [
       4_642.99, 4_643, 4_643.01,
       9_285.99, 9_286, 9_286.01,
@@ -809,6 +840,7 @@
     state_code: { 2026: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI] }
     mi_ccap_program_group_size: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]
     mi_ccap_eligible_child: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mi_ccap_child_in_care: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     mi_ccap_countable_income: [
       5_116.99, 5_117, 5_117.01,
       10_233.99, 10_234, 10_234.01,
@@ -833,6 +865,7 @@
     state_code: { 2026: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI, MI] }
     mi_ccap_program_group_size: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
     mi_ccap_eligible_child: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mi_ccap_child_in_care: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
     mi_ccap_countable_income: [
       5_589.99, 5_590, 5_590.01,
       11_179.99, 11_180, 11_180.01,
@@ -857,6 +890,7 @@
     state_code: [MI, MI, MI, MI, MI, MI, MI, MI, MI, MI]
     mi_ccap_program_group_size: { 2026-09: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 2026-10: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
     mi_ccap_eligible_child: { 2026-09: [true, true, true, true, true, true, true, true, true, true], 2026-10: [true, true, true, true, true, true, true, true, true, true] }
+    mi_ccap_child_in_care: { 2026-09: [true, true, true, true, true, true, true, true, true, true], 2026-10: [true, true, true, true, true, true, true, true, true, true] }
     mi_ccap_countable_income:
       2026-09: [1_330, 1_803, 2_277, 2_750, 3_223, 3_697, 4_170, 4_643, 5_117, 5_590]
       2026-10: [1_330, 1_803, 2_277, 2_750, 3_223, 3_697, 4_170, 4_643, 5_117, 5_590]
@@ -864,3 +898,45 @@
     mi_ccap_family_contribution:
       2026-09: [15, 15, 15, 15, 15, 15, 15, 15, 15, 15]
       2026-10: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: The infant pays the family contribution when the foster preschooler is waived.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 48_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+      preschooler:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, infant, preschooler]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, infant, preschooler]
+    households:
+      household:
+        members: [parent, spouse, infant, preschooler]
+        state_code: {2026: MI}
+  output:
+    # $48,000 / 12 = $4,000 puts size 4 in the $15 band (RFT 270 p. 3).
+    # The contribution is min($45, $15 x 1 + $0 x 1) per pay period.
+    mi_ccap_family_contribution: 15

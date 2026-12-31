@@ -1,0 +1,18 @@
+- name: Hawaii leaves out tips from an excluded employer.
+  period: 2026
+  input:
+    people:
+      job: {age: 38, treasury_tipped_occupation_code: 102, employment_income: 40_000, tip_income: 1_900, tipped_employer_is_sstb: true}
+      both: {age: 38, treasury_tipped_occupation_code: 102, employment_income: 40_000, self_employment_income: 10_000, tip_income: 2_900, self_employment_tip_income: 1_000, tipped_employer_is_sstb: true}
+      blank: {age: 38, treasury_tipped_occupation_code: 102, employment_income: 40_000, tip_income: 1_900}
+    tax_units:
+      a: {members: [job], filing_status: SINGLE}
+      b: {members: [both], filing_status: SINGLE}
+      c: {members: [blank], filing_status: SINGLE}
+    households:
+      ha: {members: [job], state_code: HI}
+      hb: {members: [both], state_code: HI}
+      hc: {members: [blank], state_code: HI}
+  output:
+    # Hawaii uses the federal definition. The second person's own business paid 1,000.
+    hi_tip_income_deduction: [0, 1_000, 1_900]

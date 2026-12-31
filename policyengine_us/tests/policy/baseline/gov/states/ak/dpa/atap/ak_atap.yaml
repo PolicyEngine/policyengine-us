@@ -70,8 +70,8 @@
         members: [adult, child1]
         state_code: AK
   output:
-    # ($1,908 - $1,000) * ($821 / $1,908) = $908 * 0.4303 = $390.67
-    ak_atap: 390.67
+    # 7 AAC 45.525: floor($908 x 821 / 1,908) = $390.
+    ak_atap: 390
 
 - name: Income at need standard receives zero
   period: 2026-01
@@ -143,8 +143,8 @@
         members: [adult, child1, child2]
         state_code: AK
   output:
-    # ($2,149 - $500) * ($821 / $1,908) = $1,649 * 0.4303 = $709.55
-    ak_atap: 709.55
+    # 7 AAC 45.525: floor($1,649 x 821 / 1,908) = $709.
+    ak_atap: 709
 
 - name: Pregnant woman with zero income.
   period: 2026-01
@@ -165,8 +165,8 @@
         members: [person1]
         state_code: AK
   output:
-    # ($1,192 - $0) * ($821 / $1,908) = $1,192 * 0.4303 = $512.94
-    ak_atap: 512.94
+    # 7 AAC 45.525: floor($1,192 x 821 / 1,908) = $512.
+    ak_atap: 512
 
 - name: Pregnant woman with $500 countable income.
   period: 2026-01
@@ -187,8 +187,8 @@
         members: [person1]
         state_code: AK
   output:
-    # ($1,192 - $500) * ($821 / $1,908) = $692 * 0.4303 = $297.77
-    ak_atap: 297.77
+    # 7 AAC 45.525: floor($692 x 821 / 1,908) = $297.
+    ak_atap: 297
 
 - name: Two parents and two children receive the statutory maximum at zero income
   period: 2025-01
@@ -502,3 +502,69 @@
     # A married 18-year-old student spouse is not a qualifying child: size 0.
     ak_atap_maximum_payment: 0
     ak_atap: 0
+
+- name: The last cent of income that leaves a whole $10 grant
+  period: 2026-01
+  input:
+    people: &three_adults
+      a: {age: 35}
+      b: {age: 35}
+      c: {age: 35}
+    spm_units:
+      first: &near_minimum
+        members: [a]
+        ak_atap_eligible: true
+        ak_atap_need_standard: 1_908
+        ak_atap_countable_income: 1_884.75
+        ak_atap_maximum_payment: 821
+      second: {<<: *near_minimum, members: [b], ak_atap_countable_income: 1_884.76}
+      third: {<<: *near_minimum, members: [c], ak_atap_countable_income: 1_884.77}
+    households: &three_homes
+      first: {members: [a], state_code: AK}
+      second: {members: [b], state_code: AK}
+      third: {members: [c], state_code: AK}
+  output:
+    # $23.25, $23.24 and $23.23 times 821 / 1,908 truncate to $10, $10 and $9.
+    ak_atap: [10, 10, 0]
+
+- name: Compare the capped payments immediately around $10
+  period: 2026-01
+  input:
+    people: *three_adults
+    spm_units:
+      first: &capped {<<: *near_minimum, ak_atap_countable_income: 0, ak_atap_maximum_payment: 9.99}
+      second: {<<: *capped, members: [b], ak_atap_maximum_payment: 10}
+      third: {<<: *capped, members: [c], ak_atap_maximum_payment: 10.01}
+    households: *three_homes
+  output:
+    ak_atap: [0, 10, 10]
+
+- name: The July reduction takes a capped $10 grant below the minimum
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, person_id: {2026: 1}}
+      spouse: {age: {2026: 33}, person_id: {2026: 2}}
+      child: {age: {2026: 8}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    spm_units:
+      unit: {<<: *capped, members: [parent, spouse, child], ak_atap_maximum_payment: 10}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2026: AK}}
+  output:
+    # Half of $10 is $5. Eligibility remains intact.
+    ak_atap_eligible: true
+    ak_atap: 0
+
+- name: December 2025 keeps the fractional payment below $10
+  period: 2025-12
+  input:
+    people:
+      adult: {age: {2025: 35}}
+    spm_units:
+      unit: {<<: *near_minimum, members: [adult], ak_atap_need_standard: 1_857, ak_atap_countable_income: 1_837}
+    households:
+      home: {members: [adult], state_code: {2025: AK}}
+  output:
+    # $20 x 821 / 1,857.
+    ak_atap: 8.8422
+  absolute_error_margin: 0.001

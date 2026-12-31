@@ -1,0 +1,6 @@
+Source: https://wyoleg.gov/statutes/compress/title42.pdf#page=25
+Retrieved from supplied review: 2026-12-26
+Excerpt SHA256 (UTF-8, without trailing newline): 0423ae139bb12314196679d4205a9fec2aabcc5160b1f2d39c39e529147d242d
+W.S. 42-2-202(d)(iii), PDF p. 25. Two quoted excerpts separated by an omission. The PDF was unavailable for direct verification.
+
+Monthly earned income of a dependent full-time student up to the age of eighteen (18), excluding minor parents, shall not be included as income and resources […] in the residence of his caretaker relative

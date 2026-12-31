@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
+    from_income_year,
+    return_agi,
+)
 
 
 class PellGrantEligibilityType(Enum):
@@ -31,7 +34,7 @@ class pell_grant_eligibility_type(Variable):
         ).gov.ed.pell_grant.include_foreign_income
 
         def amount(year):
-            agi = person.tax_unit("adjusted_gross_income", year)
+            agi = return_agi(person.tax_unit, period, year, parameters)
             if include_foreign_income:
                 # Count Form 2555 line 45 in the same tax year as AGI.
                 agi = agi + np.abs(

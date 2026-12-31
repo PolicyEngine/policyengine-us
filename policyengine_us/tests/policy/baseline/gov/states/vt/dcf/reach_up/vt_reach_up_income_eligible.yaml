@@ -121,3 +121,22 @@
   output:
     # Countable: $600 < Payment Standard: $774
     vt_reach_up_income_eligible: true
+
+- name: Income must be strictly below the payment standard.
+  period: 2026-01
+  input:
+    people:
+      below: {}
+      at: {}
+      above: {}
+    spm_units:
+      below: {members: [below], vt_reach_up_countable_income: 619.99, vt_reach_up_payment_standard: 620}
+      at: {members: [at], vt_reach_up_countable_income: 620, vt_reach_up_payment_standard: 620}
+      above: {members: [above], vt_reach_up_countable_income: 620.01, vt_reach_up_payment_standard: 620}
+    households:
+      below: {members: [below], state_code: VT}
+      at: {members: [at], state_code: VT}
+      above: {members: [above], state_code: VT}
+  output:
+    # $620 less income leaves $0.01, $0 and -$0.01 respectively.
+    vt_reach_up_income_eligible: [true, false, false]

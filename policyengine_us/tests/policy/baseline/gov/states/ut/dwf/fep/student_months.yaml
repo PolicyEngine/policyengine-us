@@ -1,0 +1,230 @@
+- name: A full-time secondary student turns 18 in February
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 41}}
+      student:
+        age: {2026: 18}
+        monthly_age: {2026-01: 17, 2026-02: 18}
+        is_in_secondary_school: {2026: true}
+        employment_income_before_lsr: {2026: 4_800}
+        ut_fep_child_in_full_time_education: {2026-01: true, 2026-02: true}
+        ut_fep_child_in_required_activity: {2026-01: true, 2026-02: true}
+    spm_units:
+      family: {members: [parent, student]}
+    tax_units:
+      family_tax: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: UT}}
+  output:
+    # January excludes $4,800 / 12 = $400 before both tests. $531 - $0 = $531.
+    # At 18 without verification, count ($400 - $100) / 2 = $150. $531 - $150.
+    ut_fep_gross_income: {2026-01: 0, 2026-02: 400}
+    ut_fep: {2026-01: 531, 2026-02: 381}
+
+- name: Verification at 18 leaves another home's 17-year-old eligible and stops at 19
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: {2026: 40}}
+      student_a:
+        age: {2026: 18}
+        ut_fep_is_assistance_unit_child: true
+        ut_fep_child_in_required_activity: true
+        tanf_gross_earned_income: 400
+      parent_b: {age: {2026: 40}}
+      student_b:
+        age: {2026: 17}
+        ut_fep_child_in_required_activity: true
+        tanf_gross_earned_income: 400
+      parent_c: {age: {2026: 40}}
+      student_c:
+        age: {2026: 19}
+        ut_fep_is_assistance_unit_child: true
+        ut_fep_child_in_full_time_education: true
+        ut_fep_child_in_required_activity: true
+        tanf_gross_earned_income: 400
+    spm_units:
+      a: {members: [parent_a, student_a], ut_fep_demographic_eligible: true}
+      b: {members: [parent_b, student_b], ut_fep_demographic_eligible: true}
+      c: {members: [parent_c, student_c], ut_fep_demographic_eligible: true}
+    households:
+      home_a: {members: [parent_a, student_a], state_code: {2026: UT}}
+      home_b: {members: [parent_b, student_b], state_code: {2026: UT}}
+      home_c: {members: [parent_c, student_c], state_code: {2026: UT}}
+  output:
+    # Hold demographics fixed to isolate the earnings rule. At 18 with
+    # verification and at 17 exclude $400, leaving $531. At 19 count
+    # ($400 - $100) / 2 = $150, leaving $531 - $150 = $381.
+    ut_fep_gross_income: [0, 0, 400]
+    ut_fep: [531, 531, 381]
+
+- name: Schooling alone cannot rescue a failed applicant net test
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 38}}
+      student:
+        age: {2026: 17}
+        tanf_gross_earned_income: {2026-01: 600, 2026-02: 600}
+        ut_fep_payment_history_complete: {2026-01: true, 2026-02: true}
+        ut_fep_child_in_full_time_education: {2026-01: true, 2026-02: true}
+        ut_fep_child_in_required_activity: {2026-02: true}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: UT}}
+  output:
+    # Schooling excludes $600 for both grant calculations. January Test 2
+    # counts $600 - $100 = $500 >= $456. February excludes $600 before
+    # both tests, so the full $531 - $0 is due.
+    ut_fep_gross_income: {2026-01: 600, 2026-02: 0}
+    ut_fep_net_income_eligible: {2026-01: false, 2026-02: true}
+    ut_fep_countable_earned_income: {2026-01: 0, 2026-02: 0}
+    ut_fep: {2026-01: 0, 2026-02: 531}
+
+- name: Part-time study requires known hours below 100 in the payment month
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 36}}
+      student:
+        age: {2026: 17}
+        employment_income_before_lsr: {2026: 4_800}
+        ut_fep_child_in_qualifying_part_time_education:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+        ut_fep_student_work_hours:
+          2026-01: 99
+          2026-02: 100
+          2026-03: 101
+          2026-05: 0
+          2026-06: 0
+        ut_fep_student_worked_zero_hours: {2026-06: true}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: UT}}
+  output:
+    # $4,800 / 12 = $400. Exclude wages at 99 and confirmed zero hours
+    # for $531 - $0 = $531. At 100, 101, blank or stored zero hours,
+    # $531 - ($400 - $100) / 2 = $381.
+    ut_fep:
+      2026-01: 531
+      2026-02: 381
+      2026-03: 381
+      2026-04: 381
+      2026-05: 381
+      2026-06: 531
+
+- name: Blank or saved default schooling facts leave a working teenager's wages in
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 36}}
+      student:
+        age: {2026: 17}
+        employment_income_before_lsr: {2026: 4_800}
+        ut_fep_child_in_full_time_education: {2026-02: false, 2026-03: true}
+        ut_fep_child_in_required_activity: {2026-02: false}
+        ut_fep_child_in_qualifying_part_time_education: {2026-02: false}
+        ut_fep_is_assistance_unit_child: {2026-02: false}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: UT}}
+  output:
+    # January and February count ($4,800 / 12 - $100) / 2 = $150.
+    # $531 - $150 = $381. March full-time study leaves $531 - $0 = $531.
+    ut_fep: {2026-01: 381, 2026-02: 381, 2026-03: 531}
+
+- name: Schooling, verification and hours do not carry into blank months
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: {2026: 39}}
+      student_a:
+        age: {2026: 17}
+        employment_income_before_lsr: {2026: 4_800}
+        ut_fep_child_in_full_time_education: {2026-01: true}
+        ut_fep_child_in_qualifying_part_time_education:
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+        ut_fep_student_work_hours: {2026-03: 99, 2026-05: 0}
+        ut_fep_student_worked_zero_hours: {2026-05: true}
+      parent_b: {age: {2026: 39}}
+      student_b:
+        age: {2026: 18}
+        employment_income_before_lsr: {2026: 4_800}
+        ut_fep_is_assistance_unit_child: {2026-01: true}
+        is_in_secondary_school: {2026: true}
+    spm_units:
+      unit_a:
+        members: [parent_a, student_a]
+        ut_fep_demographic_eligible: &eligible_months
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+      unit_b:
+        members: [parent_b, student_b]
+        ut_fep_demographic_eligible: *eligible_months
+    tax_units:
+      tax_a: {members: [parent_a, student_a]}
+      tax_b: {members: [parent_b, student_b]}
+    households:
+      home_a: {members: [parent_a, student_a], state_code: {2026: UT}}
+      home_b: {members: [parent_b, student_b], state_code: {2026: UT}}
+  output:
+    # Hold demographics fixed to isolate the two earnings exclusions.
+    # Both earn $4,800 / 12 = $400. January full-time study and verified
+    # status at 18 each leave $531 - $0 = $531. Neither carries to February.
+    # Only the first student qualifies in March (99 hours) and May (confirmed
+    # zero). With no exclusion, $531 - ($400 - $100) / 2 = $381.
+    ut_fep:
+      2026-01: [531, 531]
+      2026-02: [381, 381]
+      2026-03: [531, 381]
+      2026-04: [381, 381]
+      2026-05: [531, 381]
+      2026-06: [381, 381]
+
+- name: The school's answer at 18 takes wages from a required activity out of both tests
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: {2026: 40}}
+      verified:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        ut_fep_school_completion_verified: VERIFIED
+        ut_fep_child_in_required_activity: true
+        tanf_gross_earned_income: 600
+      parent_b: {age: {2026: 40}}
+      no_answer:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        ut_fep_child_in_required_activity: true
+        tanf_gross_earned_income: 600
+    spm_units:
+      a: {members: [parent_a, verified]}
+      b: {members: [parent_b, no_answer]}
+    households:
+      home_a: {members: [parent_a, verified], state_code: {2025: UT, 2026: UT}}
+      home_b: {members: [parent_b, no_answer], state_code: {2025: UT, 2026: UT}}
+  output:
+    # The verified pupil's $600 stays out: $531 - $0 = $531. Without the
+    # answer both pupils still make their home a family with a child, but
+    # the second one's $600 - $100 = $500 counts and fails at $456.
+    ut_fep_demographic_eligible: [true, true]
+    ut_fep_gross_income: [0, 600]
+    ut_fep_net_income_eligible: [true, false]
+    ut_fep: [531, 0]

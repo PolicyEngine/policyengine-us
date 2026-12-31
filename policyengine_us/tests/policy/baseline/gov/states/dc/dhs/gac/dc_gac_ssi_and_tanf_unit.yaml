@@ -1,0 +1,255 @@
+- name: SSI excludes the only child with $4,000
+  # 0 eligible children × $504 × 12 = $0.
+  period: 2026
+  input: &home
+    people:
+      adult: &adult {age: 40}
+      child: &recipient
+        age: 7
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        receives_ssi: true
+        bank_account_assets: 4_000
+    spm_units:
+      unit: {members: [adult, child]}
+    tax_units:
+      unit: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: DC}
+  output: {dc_gac: 0}
+
+- name: An SSI recipient cannot raise the other child's limit
+  # $3,500 > $3,000, so 12 × $0 = $0.
+  period: 2026
+  input: &siblings
+    people:
+      adult: *adult
+      child: {<<: *recipient, bank_account_assets: 0}
+      other:
+        <<: &child {age: 7, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+        age: 9
+        bank_account_assets: 3_500
+    spm_units:
+      unit: {members: [adult, child, other]}
+    tax_units:
+      unit: {members: [adult, child, other]}
+    households:
+      home: {members: [adult, child, other], state_code: DC}
+  output: {dc_gac: 0}
+
+- name: Only one of two children receives SSI and neither has savings
+  # One child receives 12 × $504 = $6,048.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      adult: *adult
+      child: {<<: *child, receives_ssi: true}
+      other: {<<: *child, age: 9}
+  output: {dc_gac: 6_048}
+
+- name: Disability insurance at one cent below the higher limit
+  # $4,499.99 < $4,500, so the year pays 12 × ($504 - $100) = $4,848.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: &insured {<<: *child, social_security_disability: 1_200, bank_account_assets: 4_499.99}
+  output: {dc_gac: 4_848}
+
+- name: Disability insurance at the higher limit
+  # $4,500 = $4,500, so the year pays 12 × ($504 - $100) = $4,848.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: {<<: *insured, bank_account_assets: 4_500}
+  output: {dc_gac: 4_848}
+
+- name: Disability insurance one cent above the January limit
+  # $4,500.01 > $4,500 through September. From October the limit is $4,750,
+  # so three months pay $504 - $100: 3 × $404 = $1,212.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: {<<: *insured, bank_account_assets: 4_500.01}
+  output: {dc_gac: 1_212}
+
+- name: Parent and child enrolled in TANF
+  # 12 × $629 × 94% = $7,095.12.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: &related {<<: *child, is_related_to_head_or_spouse: true}
+    spm_units:
+      unit: {members: [adult, child], is_tanf_enrolled: true}
+  output: {dc_tanf: 7_095.12}
+
+- name: An unrelated part-time pupil's savings stay outside TANF
+  # $3,650 - $3,650 = $0 in the unit. 12 × $629 × 94% = $7,095.12.
+  period: 2026
+  input: &tanf
+    <<: *siblings
+    people:
+      adult: *adult
+      child: *related
+      other: {<<: *child, age: 18, is_in_secondary_school: true, dc_pap_full_time_secondary_student: 0, bank_account_assets: 3_650}
+    spm_units:
+      unit: {members: [adult, child, other], is_tanf_enrolled: true}
+  output: {dc_tanf: 7_095.12}
+
+- name: An unrelated minor caretaker and a seven-year-old stay outside TANF
+  # $3,800 - $3,800 = $0 in the unit. 12 × $629 × 94% = $7,095.12.
+  period: 2026
+  input:
+    people:
+      adult: *adult
+      child: *related
+      caretaker: {<<: *child, age: 17, dc_gac_is_caretaker: true, bank_account_assets: 3_800}
+      other: *child
+    spm_units:
+      unit: {members: [adult, child, caretaker, other], is_tanf_enrolled: true}
+    tax_units:
+      unit: {members: [adult, child, caretaker, other]}
+    households:
+      home: {members: [adult, child, caretaker, other], state_code: DC}
+  output: {dc_tanf: 7_095.12, dc_gac: 6_048}
+
+- name: A related dependent stays in the parent's TANF unit
+  # 12 × $803 × 94% = $9,057.84.
+  period: 2026
+  input:
+    <<: *tanf
+    people:
+      adult: *adult
+      child: *related
+      other: {<<: *related, age: 9}
+  output: {dc_tanf: 9_057.84}
+
+- name: A secondary pupil of 18 needs no full-time entry
+  # 12 × $504 = $6,048.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: &pupil {<<: *child, age: 18, is_in_secondary_school: true}
+  output: {dc_gac: 6_048}
+
+- name: Another household enters full-time study second
+  # Each home receives 12 × $504 = $6,048.
+  period: 2026
+  input: &pair
+    people:
+      adult: *adult
+      child: *pupil
+      parent: *adult
+      student: &explicit {<<: *pupil, is_full_time_student: true}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, student]}
+    spm_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, student]}
+    households:
+      first: {members: [adult, child], state_code: DC}
+      second: {members: [parent, student], state_code: DC}
+  output: {dc_gac: [6_048, 6_048]}
+
+- name: Another household enters full-time study first
+  # Each home receives 12 × $504 = $6,048.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      adult: *adult
+      child: *explicit
+      parent: *adult
+      student: *pupil
+  output: {dc_gac: [6_048, 6_048]}
+
+- name: A part-time pupil of 18 is excluded
+  # 0 eligible children × $504 × 12 = $0.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: {<<: *pupil, dc_pap_full_time_secondary_student: 0}
+  output: {dc_gac: 0}
+
+- name: A survivor without disability one cent below the standard limit
+  # $2,999.99 < $3,000, so 12 × $504 = $6,048.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: &survivor {<<: *child, is_surviving_child_of_disabled_veteran: true, is_disabled: false, bank_account_assets: 2_999.99}
+  output: {dc_gac: 6_048}
+
+- name: A survivor without disability at the standard limit
+  # $3,000 = $3,000, so 12 × $504 = $6,048.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: {<<: *survivor, bank_account_assets: 3_000}
+  output: {dc_gac: 6_048}
+
+- name: A survivor without disability one cent over the standard limit
+  # $3,000.01 > $3,000, so 12 × $0 = $0.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: {<<: *survivor, bank_account_assets: 3_000.01}
+  output: {dc_gac: 0}
+
+- name: A survivor with a disability qualifies for the higher limit
+  # $3,000.01 < $4,500, so 12 × $504 = $6,048.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: {<<: *survivor, is_disabled: true, bank_account_assets: 3_000.01}
+  output: {dc_gac: 6_048}
+
+- name: Part-time study does not exclude a 17-year-old
+  # 17 < 18, so 12 × $504 = $6,048.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: {<<: *pupil, age: 17, dc_pap_full_time_secondary_student: 0}
+  output: {dc_gac: 6_048}
+
+- name: Secondary study does not extend eligibility to 19
+  # 19 reaches the upper age limit, so 12 × $0 = $0.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: {<<: *pupil, age: 19}
+  output: {dc_gac: 0}
+
+- name: A positive SSI payment excludes a child without reported receipt
+  # $120 ÷ 12 = $10 of SSI monthly, leaving 0 × $504 = $0.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: {<<: *child, ssi: 120, receives_ssi: false}
+  output: {dc_gac: 0}

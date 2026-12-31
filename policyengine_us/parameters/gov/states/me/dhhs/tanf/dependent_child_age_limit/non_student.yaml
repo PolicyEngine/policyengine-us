@@ -1,0 +1,14 @@
+description: Maine TANF treats a person younger than this age as a child regardless of school attendance.
+values:
+  1997-06-12: 18
+metadata:
+  unit: year
+  period: year
+  label: Maine TANF non-student child age limit
+  reference:
+    - title: 45 C.F.R. § 260.30, Minor child
+      href: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-260/subpart-A/section-260.30
+    - title: Public Law 104-193, Section 103(a)(2), 110 Stat. 2159
+      href: https://www.govinfo.gov/content/pkg/PLAW-104publ193/pdf/PLAW-104publ193.pdf
+    - title: 10-144 C.M.R. Chapter 331, Chapter II, Section A(2)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=2

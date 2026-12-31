@@ -715,7 +715,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -745,14 +745,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1089,7 +1089,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -1119,14 +1119,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7722.0
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -1671,7 +1671,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -1701,14 +1701,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7722.0
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -2060,7 +2060,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -2090,14 +2090,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7722.0
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -2456,7 +2456,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -2486,14 +2486,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7722.0
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3042,7 +3042,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -3072,14 +3072,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 7944.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3428,7 +3428,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -3458,14 +3458,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7722.0
+        snap: 7701.0
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -3618,7 +3618,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -3648,14 +3648,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4202,7 +4202,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -4232,14 +4232,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -4393,7 +4393,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -4423,14 +4423,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5172,7 +5172,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -5202,14 +5202,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5362,7 +5362,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -5392,14 +5392,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 10422.0
+        snap: 10401.0  # $859 for 9 months, $890 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false
@@ -5547,7 +5547,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -5577,14 +5577,14 @@
         ca_riv_share_eligible: false
         ca_riv_share_payment: 0.0
         ca_state_supplement: 0.0
-        ca_tanf: 16992.0
+        ca_tanf: 17067.0  # $1,416 for 9 months, $1,441 from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
         is_lifeline_eligible: true
         is_snap_eligible: true
         la_general_relief: 0.0
         la_general_relief_eligible: false
         lifeline: 228.0
-        snap: 7977.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
+        snap: 7944.0  # ACIN I-40-26: California SUA $663 to $686 from October 2026
     people:
       head:
         ca_ala_general_assistance_eligible_person: false

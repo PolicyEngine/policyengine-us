@@ -1,15 +1,24 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_known_claim_by_named_parent,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_step_parent_index,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
+    claimed_spouse_index,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     has_parent_ids,
     tax_unit_parent_indices,
     unlinked_parent,
 )
+
+# A filer less than this many years older than a dependent isn't presumed to be
+# the dependent's parent when nothing is entered about anybody's parents.
+PARENT_AGE_GAP = 12
 
 
 class medicaid_claimed_by_parent_in_tax_unit(Variable):
@@ -27,21 +36,55 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
         # the presumed parent of a dependent without ids only when some of the
         # filer's children are named by no parent id; without links this is
         # is_parent.
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         has_parent_filer_in_tax_unit = person.tax_unit.any(
-            unlinked_parent(person, period)
-            & person("is_tax_unit_head_or_spouse", period)
+            unlinked_parent(person, period) & head_or_spouse
         )
+        # When two returns each claim one spouse of a married couple, a filer at
+        # least PARENT_AGE_GAP years older is the presumed parent of the spouse
+        # they claim, even of one of 19 or older (in_law_rule). If a filer of
+        # either return shows as a parent, by a child count or an id, the home
+        # entered its parents, and only the rule above applies.
+        spouse = claimed_spouse_index(person, period)
+        shows_parent = person.tax_unit.any(head_or_spouse & person("is_parent", period))
+        age = person("age", period)
+        years_older = person.tax_unit.max(where(head_or_spouse, age, 0)) - age
+        claims_one_spouse = (
+            (spouse >= 0)
+            & ~shows_parent
+            & ~shows_parent[spouse]
+            & (years_older >= PARENT_AGE_GAP)
+        )
+        # A filer whom the ids of the dependent's spouse name is the spouse's
+        # parent, not the dependent's.
+        tax_unit = person.tax_unit.reference_entity.members_entity_id
+        claimed_by_in_law = np.zeros(person.count, dtype=bool)
+        for parent in co_resident_parent_indices(person, period):
+            in_law = where(spouse >= 0, parent[spouse], -1)
+            claimed_by_in_law |= (
+                (in_law >= 0) & head_or_spouse[in_law] & (tax_unit[in_law] == tax_unit)
+            )
         dependent = person("is_tax_unit_dependent", period)
-        inferred_parent = (
+        # A claim needs a return: a tax unit that doesn't expect to file claims
+        # nobody. This asks only about a dependent whose spouse another return
+        # claims, and only from the child age limit on. A younger one has their
+        # parents in the household either way (42 CFR 435.603(f)(3)(iii)).
+        if period.start.year >= FIRST_MODELED_YEAR:
+            dependent = dependent & (
+                (spouse < 0)
+                | person("medicaid_non_filer_child_age_eligible", period)
+                | person.tax_unit("medicaid_expects_to_file", period)
+            )
+        inferred_parent = ~claimed_by_in_law & (
             person("is_qualifying_child_dependent", period)
             | has_parent_filer_in_tax_unit
+            | claims_one_spouse
         )
         # A dependent's own ids name their parents. Parenthood does not depend
         # on residence, so resolve the ids among the members of the claiming
         # tax unit, wherever each lives, and require a parent to be the head
         # or spouse of that unit. The claiming unit is the dependent's own
         # unless a known claiming tax unit elsewhere claims them.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         first, second = tax_unit_parent_indices(person, period)
         linked_parent = ((first >= 0) & head_or_spouse[first]) | (
             (second >= 0) & head_or_spouse[second]
@@ -53,7 +96,6 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
         # parent's established co-resident spouse is a parent too, so their
         # claim is a parent's claim.
         step = medicaid_step_parent_index(person, period)
-        tax_unit = person.tax_unit.reference_entity.members_entity_id
         tax_unit_id = person.tax_unit("tax_unit_id", period)
         claiming_tax_unit_id = person("medicaid_claiming_tax_unit_id", period)
         step_claims = (step >= 0) & head_or_spouse[step]

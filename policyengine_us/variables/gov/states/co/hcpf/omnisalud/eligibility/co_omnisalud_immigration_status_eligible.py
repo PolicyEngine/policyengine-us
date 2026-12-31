@@ -15,6 +15,7 @@ class co_omnisalud_immigration_status_eligible(Variable):
     Colorado OmniSalud covers immigrants who are NOT eligible for federal
     ACA subsidies due to their immigration status. This includes:
     - Undocumented immigrants (adults only starting 2025)
+    - ASYLUM_APPLICANT without lawful presence, on the same terms
     - DACA recipients (before 2025 - they move to regular ACA in 2025)
 
     Starting 2025, undocumented children and pregnant individuals move to
@@ -27,10 +28,10 @@ class co_omnisalud_immigration_status_eligible(Variable):
         age = person("age", period)
         is_pregnant = person("is_pregnant", period)
 
-        # Check if undocumented
+        # Check if undocumented, or an asylum applicant without lawful presence
         undocumented = (
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
-        )
+        ) | person("is_asylum_applicant_without_lawful_presence", period)
 
         # Check if DACA (covered before 2025)
         is_daca = immigration_status == immigration_status.possible_values.DACA

@@ -1,6 +1,6 @@
-description: Los Angeles county qualifies recipient filers for the general relief program with income below this limit.
+description: Los Angeles County qualifies one-person General Relief recipient cases with monthly income below this limit.
 metadata:
-  label: Los Angeles County general relief recipient income limit
+  label: Los Angeles County general relief one-person recipient income limit
   period: month
   unit: currency-USD
   reference:
@@ -8,4 +8,4 @@ metadata:
       href: https://drive.google.com/file/d/1Oc7UuRFxJj-eDwTeox92PtmRVGnG9RjW/view?usp=sharing 
 
 values:
-  2021-07-01: 621 # 4_500 yearly
+  2021-07-01: 621

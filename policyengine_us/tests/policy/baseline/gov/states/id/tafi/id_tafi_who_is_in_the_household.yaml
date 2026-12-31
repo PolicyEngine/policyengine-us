@@ -1,0 +1,476 @@
+# IDAPA 16.03.08 §§ 113, 125–127 (2025 archive) and §§ 100–102 (current).
+# With no countable income, a qualifying household gets the $309 maximum.
+
+- name: Only the named niece can qualify her application while another family applies together
+  period: 2025-01
+  input:
+    people:
+      aunt:
+        age: {2025: 43}
+        bank_account_assets: {2025: 6400}
+      niece:
+        age: {2025: 9}
+        id_tafi_child_only_recipient: {2025-01: true}
+        id_tafi_receives_foster_care_payment: {2025-01: true}
+      cousin:
+        age: {2025: 7}
+      relative:
+        age: {2025: 43}
+        bank_account_assets: {2025: 1000}
+      foster:
+        age: {2025: 9}
+        id_tafi_receives_foster_care_payment: {2025-01: true}
+      own:
+        age: {2025: 7}
+    families:
+      named: {members: [aunt, niece, cousin]}
+      whole: {members: [relative, foster, own]}
+    spm_units:
+      named: {members: [aunt, niece, cousin]}
+      whole: {members: [relative, foster, own]}
+    households:
+      named: {members: [aunt, niece, cousin], state_code: {2025: ID}}
+      whole: {members: [relative, foster, own], state_code: {2025: ID}}
+  output:
+    # Section 113 excludes both foster children. Only the second family applies for its own child.
+    id_tafi: [0, 309]
+
+- name: SSI excludes the only applicant even below the resource limit
+  period: 2025-01
+  input:
+    people:
+      aunt:
+        age: {2025: 43}
+        bank_account_assets: {2025: 1000}
+      niece:
+        age: {2025: 9}
+        id_tafi_child_only_recipient: {2025-01: true}
+        ssi: {2025-01: 700}
+      cousin:
+        age: {2025: 7}
+    families:
+      home: {members: [aunt, niece, cousin]}
+    spm_units:
+      home: {members: [aunt, niece, cousin]}
+    households:
+      home: {members: [aunt, niece, cousin], state_code: {2025: ID}}
+  output:
+    # Section 125 excludes the niece. Her cousin cannot qualify her application.
+    id_tafi: 0
+
+- name: A named child without an exclusion qualifies despite the cash of her aunt
+  period: 2025-01
+  input:
+    people:
+      aunt:
+        age: {2025: 43}
+        bank_account_assets: {2025: 6400}
+      niece:
+        age: {2025: 9}
+        id_tafi_child_only_recipient: {2025-01: true}
+      cousin:
+        age: {2025: 7}
+    families:
+      home: {members: [aunt, niece, cousin]}
+    spm_units:
+      home: {members: [aunt, niece, cousin]}
+    households:
+      home: {members: [aunt, niece, cousin], state_code: {2025: ID}}
+  output:
+    # Only the niece applies and she has no cash or income.
+    id_tafi: 309
+
+- name: A prior marriage excludes the named niece through June 2026
+  period: 2025-01
+  input:
+    people:
+      aunt:
+        age: {2025: 43, 2026: 43}
+        bank_account_assets: {2025: 6400, 2026: 6400}
+      niece:
+        age: {2025: 9, 2026: 9}
+        id_tafi_child_only_recipient: {2025-01: true, 2026-06: true, 2026-07: true}
+        id_tafi_child_has_married: {2025-01: true, 2026-06: true, 2026-07: true}
+      cousin:
+        age: {2025: 7, 2026: 7}
+    families:
+      home: {members: [aunt, niece, cousin]}
+    spm_units:
+      home: {members: [aunt, niece, cousin]}
+    households:
+      home: {members: [aunt, niece, cousin], state_code: {2025: ID, 2026: ID}}
+  output:
+    # Section 127 survives divorce. Current section 101 has no marriage exclusion.
+    id_tafi: {2025-01: 0, 2026-06: 0, 2026-07: 309}
+
+- name: An unnamed pregnancy cannot qualify a foster child applying alone
+  period: 2025-01
+  input:
+    people:
+      aunt:
+        age: {2025: 32}
+        is_pregnant: {2025: true}
+        id_tafi_medically_unable_to_work: {2025-01: true}
+        id_tafi_months_until_due: {2025-01: 1}
+        id_tafi_has_other_children: {2025-01: false}
+      niece:
+        age: {2025: 9}
+        id_tafi_child_only_recipient: {2025-01: true}
+        id_tafi_receives_foster_care_payment: {2025-01: true}
+    families:
+      home: {members: [aunt, niece]}
+    spm_units:
+      home: {members: [aunt, niece]}
+    households:
+      home: {members: [aunt, niece], state_code: {2025: ID}}
+  output:
+    # The pregnant aunt does not apply and the only applicant receives foster care.
+    id_tafi: 0
+
+- name: Foster payments bar the named siblings together only from July 2026
+  period: 2026-06
+  input:
+    people:
+      aunt:
+        age: {2026: 43}
+        bank_account_assets: {2026: 6300}
+      older:
+        age: {2026: 10}
+        id_tafi_child_only_recipient: {2026-06: true, 2026-07: true}
+      younger:
+        age: {2026: 8}
+        id_tafi_child_only_recipient: {2026-06: true, 2026-07: true}
+        id_tafi_receives_foster_care_payment: {2026-06: true, 2026-07: true}
+      uncle:
+        age: {2026: 43}
+        bank_account_assets: {2026: 6300}
+      applicant:
+        age: {2026: 10}
+        id_tafi_child_only_recipient: {2026-06: true, 2026-07: true}
+      sibling:
+        age: {2026: 8}
+        id_tafi_receives_foster_care_payment: {2026-06: true, 2026-07: true}
+      parent:
+        age: {2026: 35}
+      own:
+        age: {2026: 7}
+      foster:
+        age: {2026: 8}
+        id_tafi_receives_foster_care_payment: {2026-06: true, 2026-07: true}
+    families:
+      both: {members: [aunt, older, younger]}
+      one: {members: [uncle, applicant, sibling]}
+      whole: {members: [parent, own, foster]}
+    spm_units:
+      both: {members: [aunt, older, younger]}
+      one: {members: [uncle, applicant, sibling]}
+      whole: {members: [parent, own, foster]}
+    households:
+      both: {members: [aunt, older, younger], state_code: {2026: ID}}
+      one: {members: [uncle, applicant, sibling], state_code: {2026: ID}}
+      whole: {members: [parent, own, foster], state_code: {2026: ID}}
+  output:
+    # Section 113 excludes one child. Section 100.04 bars only the first application.
+    id_tafi: {2026-06: [309, 309, 309], 2026-07: [0, 309, 309]}
+
+- name: Only complete links exclude a nonparticipating grandmother from the AABD bar
+  period: 2026-06
+  input:
+    people:
+      grandmother:
+        age: {2026: 67}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+      grandparent:
+        age: {2026: 67}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      adult:
+        age: {2026: 35}
+      minor:
+        age: {2026: 8}
+    families:
+      linked: {members: [grandmother, mother, child]}
+      unknown: {members: [grandparent, adult, minor]}
+    spm_units:
+      linked: {members: [grandmother, mother, child]}
+      unknown: {members: [grandparent, adult, minor]}
+    households:
+      linked: {members: [grandmother, mother, child], state_code: {2026: ID}}
+      unknown: {members: [grandparent, adult, minor], state_code: {2026: ID}}
+  output:
+    # Only the first child names a resident parent. The second unit keeps the full cash test.
+    id_tafi: {2026-06: [309, 309], 2026-07: [309, 0]}
+
+- name: AABD cash on a parent or spouse bars the grant from July
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+      wife:
+        age: {2026: 35}
+        person_id: {2026: 3}
+      husband:
+        age: {2026: 36}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      son:
+        age: {2026: 8}
+        parent_2_id: {2026: 3}
+    families:
+      parent: {members: [mother, child]}
+      married: {members: [wife, husband, son]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      wife: {members: [wife, husband]}
+      son: {members: [son]}
+    spm_units:
+      parent: {members: [mother, child]}
+      married: {members: [wife, husband, son]}
+    households:
+      parent: {members: [mother, child], state_code: {2026: ID}}
+      married: {members: [wife, husband, son], state_code: {2026: ID}}
+  output:
+    # Both cash recipients belong to the section 101 household.
+    id_tafi: {2026-06: [309, 309], 2026-07: [0, 0]}
+
+- name: A caretaker or an unlinked second child keeps the full AABD test
+  period: 2026-06
+  input:
+    people:
+      grandmother:
+        age: {2026: 67}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 90}
+      grandparent:
+        age: {2026: 67}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+      linked:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+      unknown:
+        age: {2026: 7}
+      parent:
+        age: {2026: 35}
+        person_id: {2026: 4}
+      recipient:
+        age: {2026: 8}
+        parent_1_id: {2026: 4}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+    families:
+      caretaker: {members: [grandmother, child]}
+      partial: {members: [grandparent, mother, linked, unknown]}
+      minor: {members: [parent, recipient]}
+    spm_units:
+      caretaker: {members: [grandmother, child]}
+      partial: {members: [grandparent, mother, linked, unknown]}
+      minor: {members: [parent, recipient]}
+    households:
+      caretaker: {members: [grandmother, child], state_code: {2026: ID}}
+      partial: {members: [grandparent, mother, linked, unknown], state_code: {2026: ID}}
+      minor: {members: [parent, recipient], state_code: {2026: ID}}
+  output:
+    # Neither of the first two units has complete links. Cash on a minor always counts here.
+    id_tafi: {2026-06: [309, 309, 309], 2026-07: [0, 0, 0]}
+
+- name: One absent parent leaves room for a reported minor parent in the family
+  period: 2025-01
+  input:
+    people:
+      mother:
+        age: {2025: 17, 2026: 17}
+        own_children_in_household: {2025: 1, 2026: 1}
+      baby:
+        age: {2025: 0, 2026: 0}
+        parent_1_id: {2025: 90, 2026: 90}
+      sister:
+        age: {2025: 17, 2026: 17}
+      brother:
+        age: {2025: 3, 2026: 3}
+        parent_1_id: {2025: 91, 2026: 91}
+      teen:
+        age: {2025: 17, 2026: 17}
+        own_children_in_household: {2025: 1, 2026: 1}
+      infant:
+        age: {2025: 0, 2026: 0}
+        parent_1_id: {2025: 92, 2026: 92}
+        parent_2_id: {2025: 93, 2026: 93}
+      older:
+        age: {2025: 17, 2026: 17}
+        own_children_in_household: {2025: 1, 2026: 1}
+      younger:
+        age: {2025: 0, 2026: 0}
+        parent_2_id: {2025: 94, 2026: 94}
+        id_tafi_caretaker_status: {2025-01: ABSENT, 2026-07: ABSENT}
+    families:
+      parent: {members: [mother, baby]}
+      siblings: {members: [sister, brother]}
+      both: {members: [teen, infant]}
+      absent: {members: [older, younger]}
+    spm_units:
+      parent: {members: [mother, baby]}
+      siblings: {members: [sister, brother]}
+      both: {members: [teen, infant]}
+      absent: {members: [older, younger]}
+    households:
+      parent: {members: [mother, baby], state_code: {2025: ID, 2026: ID}}
+      siblings: {members: [sister, brother], state_code: {2025: ID, 2026: ID}}
+      both: {members: [teen, infant], state_code: {2025: ID, 2026: ID}}
+      absent: {members: [older, younger], state_code: {2025: ID, 2026: ID}}
+  output:
+    # Only the first baby has an available parent slot, a reported parent and no contrary status.
+    id_tafi: {2025-01: [309, 0, 0, 0], 2026-07: [309, 0, 0, 0]}
+
+- name: A family entering only ages wages and rent keeps the same benefit
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: {2025: 35, 2026: 35}
+        employment_income_before_lsr: {2025: 2400, 2026: 2400}
+        rent: {2025: 9600, 2026: 9600}
+      child:
+        age: {2025: 8, 2026: 8}
+    families:
+      home: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2025: ID, 2026: ID}}
+  output:
+    # Two people get $309 less 60% of $200 monthly wages, or $189.
+    id_tafi: {2025-01: 189, 2026-07: 189}
+
+- name: The father reports the child who names only the mother
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 1}
+      father:
+        age: {2026: 36}
+        person_id: {2026: 3}
+        own_children_in_household: {2026: 1}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+    families:
+      home: {members: [mother, father, child]}
+    marital_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      child: {members: [child]}
+    spm_units:
+      home: {members: [mother, father, child]}
+    households:
+      home: {members: [mother, father, child], state_code: {2026: ID}}
+  output:
+    # Sections 101.02 and 100.04 include the father and bar the grant from July.
+    id_tafi: {2026-06: 309, 2026-07: 0}
+
+- name: A companion reports no children and receives AABD
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 1}
+      companion:
+        age: {2026: 36}
+        person_id: {2026: 3}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+    families:
+      home: {members: [mother, companion, child]}
+    marital_units:
+      mother: {members: [mother]}
+      companion: {members: [companion]}
+      child: {members: [child]}
+    spm_units:
+      home: {members: [mother, companion, child]}
+    households:
+      home: {members: [mother, companion, child], state_code: {2026: ID}}
+  output:
+    # Section 101 excludes the companion when the mother lives with the child.
+    id_tafi: {2026-06: 309, 2026-07: 309}
+
+- name: A grandmother reports no children and receives AABD
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 1}
+      grandmother:
+        age: {2026: 67}
+        person_id: {2026: 3}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+    families:
+      home: {members: [mother, grandmother, child]}
+    marital_units:
+      mother: {members: [mother]}
+      grandmother: {members: [grandmother]}
+      child: {members: [child]}
+    spm_units:
+      home: {members: [mother, grandmother, child]}
+    households:
+      home: {members: [mother, grandmother, child], state_code: {2026: ID}}
+  output:
+    # Section 101 excludes the grandmother when the mother lives with the child.
+    id_tafi: {2026-06: 309, 2026-07: 309}
+
+- name: The child names both unmarried parents
+  period: 2026-06
+  input:
+    people:
+      mother:
+        age: {2026: 35}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 1}
+      father:
+        age: {2026: 36}
+        person_id: {2026: 3}
+        own_children_in_household: {2026: 1}
+        id_aabd: {2026-06: 53, 2026-07: 53}
+      child:
+        age: {2026: 8}
+        parent_1_id: {2026: 2}
+        parent_2_id: {2026: 3}
+    families:
+      home: {members: [mother, father, child]}
+    marital_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      child: {members: [child]}
+    spm_units:
+      home: {members: [mother, father, child]}
+    households:
+      home: {members: [mother, father, child], state_code: {2026: ID}}
+  output:
+    # Sections 101.02 and 100.04 include the father and bar the grant from July.
+    id_tafi: {2026-06: 309, 2026-07: 0}
