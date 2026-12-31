@@ -1,0 +1,314 @@
+# Rule 120A IV B(4)(a). An adult in the grant sets their own income aside for a spouse
+# and children at home whom that adult must support, whoever files with whom.
+
+- name: A spouse on SSI who files separately keeps the allowance beside an undocumented child.
+  period: 2026
+  input:
+    people:
+      low_worker: {age: 35, employment_income_before_lsr: 22_200}
+      low_spouse: {age: 36, ssi: 7_200}
+      low_child: {age: 8}
+      low_older: {age: 10, immigration_status: UNDOCUMENTED}
+      limit_worker: {age: 35, employment_income_before_lsr: 22_560}
+      limit_spouse: {age: 36, ssi: 7_200}
+      limit_child: {age: 8}
+      limit_older: {age: 10, immigration_status: UNDOCUMENTED}
+      cent_worker: {age: 35, employment_income_before_lsr: 22_560.12}
+      cent_spouse: {age: 36, ssi: 7_200}
+      cent_child: {age: 8}
+      cent_older: {age: 10, immigration_status: UNDOCUMENTED}
+      high_worker: {age: 35, employment_income_before_lsr: 24_000}
+      high_spouse: {age: 36, ssi: 7_200}
+      high_child: {age: 8}
+      high_older: {age: 10, immigration_status: UNDOCUMENTED}
+      joint_worker: {age: 35, employment_income_before_lsr: 22_200}
+      joint_spouse: {age: 36, ssi: 7_200}
+      joint_child: {age: 8}
+      joint_older: {age: 10, immigration_status: UNDOCUMENTED}
+    marital_units:
+      low_couple: {members: [low_worker, low_spouse]}
+      low_child: {members: [low_child]}
+      low_older: {members: [low_older]}
+      limit_couple: {members: [limit_worker, limit_spouse]}
+      limit_child: {members: [limit_child]}
+      limit_older: {members: [limit_older]}
+      cent_couple: {members: [cent_worker, cent_spouse]}
+      cent_child: {members: [cent_child]}
+      cent_older: {members: [cent_older]}
+      high_couple: {members: [high_worker, high_spouse]}
+      high_child: {members: [high_child]}
+      high_older: {members: [high_older]}
+      joint_couple: {members: [joint_worker, joint_spouse]}
+      joint_child: {members: [joint_child]}
+      joint_older: {members: [joint_older]}
+    tax_units:
+      low_0: {members: [low_worker, low_child, low_older]}
+      low_1: {members: [low_spouse]}
+      limit_0: {members: [limit_worker, limit_child, limit_older]}
+      limit_1: {members: [limit_spouse]}
+      cent_0: {members: [cent_worker, cent_child, cent_older]}
+      cent_1: {members: [cent_spouse]}
+      high_0: {members: [high_worker, high_child, high_older]}
+      high_1: {members: [high_spouse]}
+      joint_0: {members: [joint_worker, joint_spouse, joint_child, joint_older]}
+    spm_units:
+      low: {members: [low_worker, low_spouse, low_child, low_older]}
+      limit: {members: [limit_worker, limit_spouse, limit_child, limit_older]}
+      cent: {members: [cent_worker, cent_spouse, cent_child, cent_older]}
+      high: {members: [high_worker, high_spouse, high_child, high_older]}
+      joint: {members: [joint_worker, joint_spouse, joint_child, joint_older]}
+    households:
+      low: {members: [low_worker, low_spouse, low_child, low_older], state_code: ME}
+      limit: {members: [limit_worker, limit_spouse, limit_child, limit_older], state_code: ME}
+      cent: {members: [cent_worker, cent_spouse, cent_child, cent_older], state_code: ME}
+      high: {members: [high_worker, high_spouse, high_child, high_older], state_code: ME}
+      joint: {members: [joint_worker, joint_spouse, joint_child, joint_older], state_code: ME}
+  output:
+    # The worker sets aside the need of two, 786 and from October 805. The grant is for two.
+    # 22,200: (1,850 - 108) / 2 = 871. 786 - 85 = 701 and 805 - 66 = 739, above 686 and 705.
+    # 9 * 686 + 3 * 705 = 8,289. On one return the amount is the same.
+    # 22,560: 886 leaves 100, and 786 - 100 = 686. A cent more a month leaves 100.005.
+    # The grant drops the cents, so 9 * 685 + 3 * 705 = 8,280.
+    # 24,000: 946 leaves 160 and 141. 9 * 626 + 3 * 664 = 7,626.
+    me_tanf: {2026-01: [686, 686, 685, 626, 686], 2026-10: [705, 705, 705, 664, 705], 2026: [8_289, 8_289, 8_280, 7_626, 8_289]}
+
+- name: The separate return of a spouse on SSI stops mattering in July 2024.
+  period: 2024
+  input:
+    people:
+      home_worker: {age: 35, employment_income_before_lsr: 16_800}
+      home_spouse: {age: 36, ssi: 7_200}
+      home_child: {age: 8}
+      home_older: {age: 10, immigration_status: UNDOCUMENTED}
+    marital_units:
+      home_couple: {members: [home_worker, home_spouse]}
+      home_child: {members: [home_child]}
+      home_older: {members: [home_older]}
+    tax_units:
+      home_0: {members: [home_worker, home_child, home_older]}
+      home_1: {members: [home_spouse]}
+    spm_units:
+      home: {members: [home_worker, home_spouse, home_child, home_older]}
+    households:
+      home: {members: [home_worker, home_spouse, home_child, home_older], state_code: ME}
+  output:
+    # (1,400 - 108) / 2 = 646. June keeps the earlier rule and sets aside 241 for the child.
+    # 640 - (646 - 241) = 235. July sets aside 640 for two, and 640 - 6 is above the 540.
+    me_tanf: {2024-06: 235, 2024-07: 540}
+
+- name: A parent of a shared child doesn't pay for the other parent's spouse.
+  period: 2026
+  input:
+    people:
+      idle_first: {age: 35, person_id: 1}
+      idle_spouse: {age: 36, immigration_status: UNDOCUMENTED}
+      idle_second: {age: 34, person_id: 3, employment_income_before_lsr: 16_800}
+      idle_child: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      some_first: {age: 35, person_id: 1, employment_income_before_lsr: 6_000}
+      some_spouse: {age: 36, immigration_status: UNDOCUMENTED}
+      some_second: {age: 34, person_id: 3, employment_income_before_lsr: 16_800}
+      some_child: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      limit_first: {age: 35, person_id: 1, employment_income_before_lsr: 13_056}
+      limit_spouse: {age: 36, immigration_status: UNDOCUMENTED}
+      limit_second: {age: 34, person_id: 3, employment_income_before_lsr: 16_800}
+      limit_child: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      ssi_first: {age: 35, person_id: 1}
+      ssi_spouse: {age: 36, ssi: 7_200}
+      ssi_second: {age: 34, person_id: 3, employment_income_before_lsr: 16_800}
+      ssi_child: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      joint_first: {age: 35, person_id: 1}
+      joint_spouse: {age: 36, ssi: 7_200}
+      joint_second: {age: 34, person_id: 3, employment_income_before_lsr: 16_800}
+      joint_child: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      cents_first: {age: 35, person_id: 1, employment_income_before_lsr: 7_296, social_security: 120.96}
+      cents_spouse: {age: 36, immigration_status: UNDOCUMENTED}
+      cents_second: {age: 34, person_id: 3, employment_income_before_lsr: 24_000}
+      cents_child: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+    marital_units:
+      idle_couple: {members: [idle_first, idle_spouse]}
+      idle_second: {members: [idle_second]}
+      idle_child: {members: [idle_child]}
+      some_couple: {members: [some_first, some_spouse]}
+      some_second: {members: [some_second]}
+      some_child: {members: [some_child]}
+      limit_couple: {members: [limit_first, limit_spouse]}
+      limit_second: {members: [limit_second]}
+      limit_child: {members: [limit_child]}
+      ssi_couple: {members: [ssi_first, ssi_spouse]}
+      ssi_second: {members: [ssi_second]}
+      ssi_child: {members: [ssi_child]}
+      joint_couple: {members: [joint_first, joint_spouse]}
+      joint_second: {members: [joint_second]}
+      joint_child: {members: [joint_child]}
+      cents_couple: {members: [cents_first, cents_spouse]}
+      cents_second: {members: [cents_second]}
+      cents_child: {members: [cents_child]}
+    tax_units:
+      idle_0: {members: [idle_first]}
+      idle_1: {members: [idle_spouse]}
+      idle_2: {members: [idle_second, idle_child]}
+      some_0: {members: [some_first]}
+      some_1: {members: [some_spouse]}
+      some_2: {members: [some_second, some_child]}
+      limit_0: {members: [limit_first]}
+      limit_1: {members: [limit_spouse]}
+      limit_2: {members: [limit_second, limit_child]}
+      ssi_0: {members: [ssi_first]}
+      ssi_1: {members: [ssi_spouse]}
+      ssi_2: {members: [ssi_second, ssi_child]}
+      joint_0: {members: [joint_first, joint_spouse]}
+      joint_1: {members: [joint_second, joint_child]}
+      cents_0: {members: [cents_first]}
+      cents_1: {members: [cents_spouse]}
+      cents_2: {members: [cents_second, cents_child]}
+    spm_units:
+      idle: {members: [idle_first, idle_spouse, idle_second, idle_child]}
+      some: {members: [some_first, some_spouse, some_second, some_child]}
+      limit: {members: [limit_first, limit_spouse, limit_second, limit_child]}
+      ssi: {members: [ssi_first, ssi_spouse, ssi_second, ssi_child]}
+      joint: {members: [joint_first, joint_spouse, joint_second, joint_child]}
+      cents: {members: [cents_first, cents_spouse, cents_second, cents_child]}
+    households:
+      idle: {members: [idle_first, idle_spouse, idle_second, idle_child], state_code: ME}
+      some: {members: [some_first, some_spouse, some_second, some_child], state_code: ME}
+      limit: {members: [limit_first, limit_spouse, limit_second, limit_child], state_code: ME}
+      ssi: {members: [ssi_first, ssi_spouse, ssi_second, ssi_child], state_code: ME}
+      joint: {members: [joint_first, joint_spouse, joint_second, joint_child], state_code: ME}
+      cents: {members: [cents_first, cents_spouse, cents_second, cents_child], state_code: ME}
+  output:
+    # The second parent's (1,400 - 108) / 2 = 646 covers the child's 296, then 303.
+    # 350 and 343 count: 9 * (786 - 350) + 3 * (805 - 343) = 5,310.
+    # The first parent's own 196 or 490 goes to the spouse and leaves nothing to count.
+    # At 490 the need of two, 296 + 490 = 786, is just reached. From October it is 805.
+    # A spouse on SSI gives the same, on two returns or one.
+    # The last first parent has (608 - 108) / 2 + 10.08 = 260.08, all for the spouse.
+    # (2,000 - 108) / 2 = 946 leaves 650 and 643: 9 * 136 + 3 * 162 = 1,710.
+    me_tanf: {2026-01: [436, 436, 436, 436, 436, 136], 2026-10: [462, 462, 462, 462, 462, 162], 2026: [5_310, 5_310, 5_310, 5_310, 5_310, 1_710]}
+
+- name: A pupil's blank attendance counts as full time without another family.
+  period: 2026
+  input:
+    people:
+      blank_parent: {age: 45, person_id: 1, immigration_status: UNDOCUMENTED}
+      blank_pupil: {age: 20, person_id: 2, parent_1_id: 1, is_in_secondary_school: true}
+    marital_units:
+      blank_parent: {members: [blank_parent]}
+      blank_pupil: {members: [blank_pupil]}
+    tax_units:
+      blank_0: {members: [blank_parent, blank_pupil]}
+    spm_units:
+      blank: {members: [blank_parent, blank_pupil]}
+    households:
+      blank: {members: [blank_parent, blank_pupil], state_code: ME}
+  output:
+    # 9 * 260 + 3 * 267 = 3,141.
+    me_tanf: 3_141
+
+- name: Each pupil's own attendance answer counts beside other families.
+  period: 2026
+  input:
+    people:
+      blank_parent: {age: 45, person_id: 1, immigration_status: UNDOCUMENTED}
+      blank_pupil: {age: 20, person_id: 2, parent_1_id: 1, is_in_secondary_school: true}
+      part_parent: {age: 45, person_id: 1, immigration_status: UNDOCUMENTED}
+      part_pupil: {age: 20, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false}
+      full_parent: {age: 45, person_id: 1}
+      full_pupil: {age: 20, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true}
+      open_parent: {age: 45, person_id: 1}
+      open_pupil: {age: 20, person_id: 2, parent_1_id: 1, is_in_secondary_school: true}
+    marital_units:
+      blank_parent: {members: [blank_parent]}
+      blank_pupil: {members: [blank_pupil]}
+      part_parent: {members: [part_parent]}
+      part_pupil: {members: [part_pupil]}
+      full_parent: {members: [full_parent]}
+      full_pupil: {members: [full_pupil]}
+      open_parent: {members: [open_parent]}
+      open_pupil: {members: [open_pupil]}
+    tax_units:
+      blank_0: {members: [blank_parent, blank_pupil]}
+      part_0: {members: [part_parent, part_pupil]}
+      full_0: {members: [full_parent, full_pupil]}
+      open_0: {members: [open_parent, open_pupil]}
+    spm_units:
+      blank: {members: [blank_parent, blank_pupil]}
+      part: {members: [part_parent, part_pupil]}
+      full: {members: [full_parent, full_pupil]}
+      open: {members: [open_parent, open_pupil]}
+    households:
+      blank: {members: [blank_parent, blank_pupil], state_code: ME}
+      part: {members: [part_parent, part_pupil], state_code: ME}
+      full: {members: [full_parent, full_pupil], state_code: ME}
+      open: {members: [open_parent, open_pupil], state_code: ME}
+  output:
+    # Rule 124A II A(2) and 22 M.R.S. 3762(3)(B)(4) ask for full-time attendance from 19 on.
+    # A blank counts as full time. The pupil alone gets 9 * 260 + 3 * 267 = 3,141, with a
+    # citizen parent 9 * 686 + 3 * 705 = 8,289. An entered false pays nothing.
+    me_tanf: [3_141, 0, 8_289, 8_289]
+
+- name: Each pupil's own attendance answer counts in the other order.
+  period: 2026
+  input:
+    people:
+      open_parent: {age: 45, person_id: 1}
+      open_pupil: {age: 20, person_id: 2, parent_1_id: 1, is_in_secondary_school: true}
+      full_parent: {age: 45, person_id: 1}
+      full_pupil: {age: 20, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true}
+      part_parent: {age: 45, person_id: 1, immigration_status: UNDOCUMENTED}
+      part_pupil: {age: 20, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false}
+      blank_parent: {age: 45, person_id: 1, immigration_status: UNDOCUMENTED}
+      blank_pupil: {age: 20, person_id: 2, parent_1_id: 1, is_in_secondary_school: true}
+    marital_units:
+      open_parent: {members: [open_parent]}
+      open_pupil: {members: [open_pupil]}
+      full_parent: {members: [full_parent]}
+      full_pupil: {members: [full_pupil]}
+      part_parent: {members: [part_parent]}
+      part_pupil: {members: [part_pupil]}
+      blank_parent: {members: [blank_parent]}
+      blank_pupil: {members: [blank_pupil]}
+    tax_units:
+      open_0: {members: [open_parent, open_pupil]}
+      full_0: {members: [full_parent, full_pupil]}
+      part_0: {members: [part_parent, part_pupil]}
+      blank_0: {members: [blank_parent, blank_pupil]}
+    spm_units:
+      open: {members: [open_parent, open_pupil]}
+      full: {members: [full_parent, full_pupil]}
+      part: {members: [part_parent, part_pupil]}
+      blank: {members: [blank_parent, blank_pupil]}
+    households:
+      open: {members: [open_parent, open_pupil], state_code: ME}
+      full: {members: [full_parent, full_pupil], state_code: ME}
+      part: {members: [part_parent, part_pupil], state_code: ME}
+      blank: {members: [blank_parent, blank_pupil], state_code: ME}
+  output:
+    # The same four families as above.
+    me_tanf: [8_289, 8_289, 0, 3_141]
+
+- name: A pupil with temporary protected status leaves the grant at the 19th birthday.
+  period: 2026
+  input:
+    people:
+      protected_parent: {age: 45}
+      protected_pupil: {age: 18, monthly_age: {2026-07: 19, 2026-08: 19, 2026-09: 19, 2026-10: 19, 2026-11: 19, 2026-12: 19}, is_in_secondary_school: true, is_full_time_student: true, immigration_status: TPS}
+      citizen_parent: {age: 45}
+      citizen_pupil: {age: 18, monthly_age: {2026-07: 19, 2026-08: 19, 2026-09: 19, 2026-10: 19, 2026-11: 19, 2026-12: 19}, is_in_secondary_school: true, is_full_time_student: true}
+    marital_units:
+      protected_parent: {members: [protected_parent]}
+      protected_pupil: {members: [protected_pupil]}
+      citizen_parent: {members: [citizen_parent]}
+      citizen_pupil: {members: [citizen_pupil]}
+    tax_units:
+      protected_0: {members: [protected_parent, protected_pupil]}
+      citizen_0: {members: [citizen_parent, citizen_pupil]}
+    spm_units:
+      protected: {members: [protected_parent, protected_pupil]}
+      citizen: {members: [citizen_parent, citizen_pupil]}
+    households:
+      protected: {members: [protected_parent, protected_pupil], state_code: ME}
+      citizen: {members: [citizen_parent, citizen_pupil], state_code: ME}
+  output:
+    # Rule 124A II A(2)(c) and 22 M.R.S. 3762(3)(B)(4). From 19 on, a pupil must meet every
+    # federal test but age. 6 * 686 = 4,116. The citizen gets 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-06: [686, 686], 2026-07: [0, 686], 2026: [4_116, 8_289]}

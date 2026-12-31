@@ -6,6 +6,9 @@ from policyengine_us.variables.gov.states.hi.bessd.ccap.hi_ccap_countable_income
     annual_income_cents,
     within_monthly_limit,
 )
+from policyengine_us.variables.gov.states.hi.bessd.ccap.hi_ccap_foster_placement import (
+    HICCAPFosterPlacement,
+)
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
@@ -47,8 +50,6 @@ class hi_ccap_income_eligible(Variable):
             spm_unit.members("hi_ccap_court_ordered_protective_care", period)
         )
         # HAR 17-798.3-9(b)(1)(A) is independent of the case plan in (B).
-        # Use a child receiving or needing protective services as the foster
-        # child proxy only when a caretaker is a licensed foster parent.
         person = spm_unit.members
         year = period.this_year
         p = parameters(period).gov.states.hi.bessd.ccap.age
@@ -57,9 +58,21 @@ class hi_ccap_income_eligible(Variable):
             & family_members(person, year, parameters)
             & person("is_licensed_foster_parent", period)
         )
+        # As in hi_ccap, monthly hours or a monthly rate alone show care too.
+        in_care = (
+            (person("childcare_hours_per_week", year) > 0)
+            | (person("hi_ccap_monthly_care_hours", period) > 0)
+            | (person("hi_ccap_maximum_monthly_rate", period) > 0)
+        )
+        # Keep the protective-services proxy only for an unreported child.
+        placement = person("hi_ccap_foster_placement", period)
+        foster_care_needed = where(
+            placement == HICCAPFosterPlacement.UNKNOWN,
+            person("receives_or_needs_protective_services", year),
+            (placement == HICCAPFosterPlacement.PLACED) & in_care,
+        )
         child_in_care = spm_unit.any(
-            (person("age", year) < p.protective_child_limit)
-            & person("receives_or_needs_protective_services", year)
+            (person("age", year) < p.protective_child_limit) & foster_care_needed
         )
         return (
             within_monthly_limit(income, monthly_limit)
