@@ -45,6 +45,7 @@ HOMES = {
         [{"age": 0.5, CHARGE: 23_000}, {"age": 8, CHARGE: 1_000}],
         {},
     ),
+    "free_care_for_one_child": ([{"age": 2}, {"age": 8, CHARGE: 0}], {}),
     "charge_for_one_child": ([{"age": 2, CHARGE: 20_800}, {"age": 4}], {}),
 }
 CHILD_ENTRIES = [

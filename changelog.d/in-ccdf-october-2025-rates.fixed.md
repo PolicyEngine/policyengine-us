@@ -1,1 +1,1 @@
-Indiana child care voucher ceilings follow the published October 2025 schedule by county group.
+Indiana child care voucher ceilings follow the state's schedule by county group from October 5, 2025.

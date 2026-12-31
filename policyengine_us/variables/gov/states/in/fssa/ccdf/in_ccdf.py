@@ -77,18 +77,24 @@ class in_ccdf(Variable):
 
 
 def child_charges(spm_unit, year, rate):
-    """Each child's charge, and whether the family enters one for any child.
+    """Each child's charge, and whether the family's entries tell them apart.
 
     A parent's entry is the family's bill and says nothing about one child's
     charge. What the children's charges leave open of the family's bill is for
-    the children without an entry, in proportion to their ceilings.
+    the children without an entry, in proportion to their ceilings. If every
+    covered child is entered as free care, a family bill contradicts that, and
+    the entries say nothing about it.
     """
     person = spm_unit.members
     charge = person("pre_subsidy_childcare_expenses", year)
     # A household that enters is_child for one person leaves the others False.
     is_child = (person("age", year) < 18) | (rate > 0)
     entered = reports_childcare_charge(person, year) & is_child
-    itemizes = spm_unit.any(entered & (charge > 0) & (rate > 0))
+    known = entered & (rate > 0)
+    left_blank = ~entered & (rate > 0)
+    itemizes = spm_unit.any(known & (charge > 0)) | (
+        spm_unit.any(known) & spm_unit.any(left_blank)
+    )
     family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
     open_bill = family_bill - spm_unit.sum(charge * entered)
     open_bill = where(np.round(open_bill) > 0, open_bill, 0)
