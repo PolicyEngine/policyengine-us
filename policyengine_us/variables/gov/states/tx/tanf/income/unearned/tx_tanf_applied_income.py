@@ -137,10 +137,8 @@ class tx_tanf_applied_income(Variable):
     )
     defined_for = "tx_tanf_immigration_disqualified_parent"
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Keep fractions of a cent through the income limit and the grant.
-        self.dtype = np.float64
+    # Keep fractions of a cent through the income limit and the grant.
+    dtype = np.float64
 
     def formula(person, period, parameters):
         unsettled = person.spm_unit("tx_tanf_has_unsettled_income", period)

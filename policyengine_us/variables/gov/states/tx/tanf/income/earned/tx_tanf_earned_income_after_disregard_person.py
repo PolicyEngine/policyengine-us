@@ -47,10 +47,8 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
     )
     defined_for = StateCode.TX
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Keep fractions of a cent through the income limit and the grant.
-        self.dtype = np.float64
+    # Keep fractions of a cent through the income limit and the grant.
+    dtype = np.float64
 
     def formula(person, period, parameters):
         gross_earned = person("tx_tanf_gross_earned_income", period)

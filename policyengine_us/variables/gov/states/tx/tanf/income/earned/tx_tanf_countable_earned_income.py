@@ -13,10 +13,8 @@ class tx_tanf_countable_earned_income(Variable):
     )
     defined_for = StateCode.TX
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Keep fractions of a cent through the income limit and the grant.
-        self.dtype = np.float64
+    # Keep fractions of a cent through the income limit and the grant.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         # Sum person-level earned income after work expense and disregards
