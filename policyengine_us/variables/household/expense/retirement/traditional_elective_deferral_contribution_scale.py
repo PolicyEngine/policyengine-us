@@ -11,8 +11,9 @@ class traditional_elective_deferral_contribution_scale(Variable):
     unit = "/1"
     definition_period = YEAR
     documentation = (
-        "Scales pretax deferrals proportionally across plans that require Roth "
-        "catch-up. Only a 403(b) can use the long-service allowance."
+        "Common share for plans requiring Roth catch-up after fixed pretax "
+        "payments. The employer pretax ceiling is separate from the shared "
+        "federal limit. Only the 403(b) can use service room."
     )
     reference = (
         # SECURE 2.0 Act section 603(a), adding IRC section 414(v)(7).

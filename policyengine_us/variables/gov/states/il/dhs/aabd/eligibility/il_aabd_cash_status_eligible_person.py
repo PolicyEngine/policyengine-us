@@ -39,6 +39,8 @@ class il_aabd_cash_status_eligible_person(Variable):
         "https://www.ecfr.gov/current/title-20/section-416.1801#p-416.1801(c)",
         "https://www.ecfr.gov/current/title-20/section-416.202#p-416.202(g)",
         "https://www.ecfr.gov/current/title-20/section-416.503",
+        "https://www.ecfr.gov/current/title-20/section-416.1140",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500835300",
     )
 
     def formula(person, period, parameters):
@@ -74,15 +76,24 @@ class il_aabd_cash_status_eligible_person(Variable):
             unearned += person(
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
             )
-            unearned += person("ssi_in_kind_support_and_maintenance_monthly", period)
-            no_spouse_income = (earned[spouse] == 0) & (unearned[spouse] == 0)
+            support = person(
+                "ssi_in_kind_support_and_maintenance_monthly", period
+            ).astype(np.float64)
+            no_spouse_income = (earned[spouse] == 0) & (
+                (unearned[spouse] + support[spouse]) == 0
+            )
+            # The federal support amount already reflects the income month
+            # and any lower actual value, but may use the couple ceiling.
+            p = parameters(period).gov.ssa.ssi
+            rate = p.amount.individual
+            ceiling = rate * p.income.ism.pmv_fbr_fraction + p.income.exclusions.general
+            unearned += min_(support, ceiling)
             student = person(
                 "ssi_blind_or_disabled_working_student_exclusion_monthly", period
             )
             countable = _apply_ssi_exclusions_monthly(
                 max_(earned - student, 0), unearned, parameters, period
             )
-            rate = parameters(period).gov.ssa.ssi.amount.individual
             # 20 CFR 416.503: even one payable cent bars a refusal.
             payable = where(
                 individual & no_spouse_income,

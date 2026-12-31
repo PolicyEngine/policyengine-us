@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_payment_withheld import (
+    family_receives_tanf,
+)
+from policyengine_us.variables.gov.states.ny.hhs.medicaid.ny_non_magi_daca_medicaid_eligible import (
+    medicaid_enrollment_for_wic_and_lifeline,
+)
 from policyengine_us.variables.gov.usda.wic.wic_category import wic_pregnancy_month
 
 
@@ -18,12 +24,12 @@ class meets_wic_categorical_eligibility(Variable):
         # https://www.law.cornell.edu/uscode/text/42/1786#d_2_A_ii
         meets_snap_or_tanf_route = (
             (spm_unit("snap", period) > 0)
-            | spm_unit("is_tanf_recipient_paid_or_withheld", period.this_year)
+            | family_receives_tanf(spm_unit, period)
             | spm_unit("receives_snap", period)
             | spm_unit("receives_tanf", period)
             | spm_unit("nd_tanf_certified_eligible", period)
         )
-        receives_medicaid = person("medicaid_enrolled", period)
+        receives_medicaid = medicaid_enrollment_for_wic_and_lifeline(person, period)
         # "is a member of a family in which a pregnant woman or an infant receives [Medicaid]."
         pregnant = person("is_pregnant", period.this_year) | wic_pregnancy_month(
             person, period

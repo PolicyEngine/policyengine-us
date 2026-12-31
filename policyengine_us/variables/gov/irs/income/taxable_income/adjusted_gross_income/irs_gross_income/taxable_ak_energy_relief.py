@@ -14,7 +14,8 @@ class taxable_ak_energy_relief(Variable):
         "payment from 2024 on, which Alaska pays as part of the taxable "
         "dividend. Like a regular dividend, a payment that a dataset or user "
         "supplies counts wherever the recipient lives. See "
-        "docs/validation/alaska-pfd.md."
+        "docs/validation/alaska-pfd.md. If a reform lists ak_energy_relief "
+        "directly, this component contributes zero to avoid counting it twice."
     )
     definition_period = YEAR
     reference = (
@@ -34,6 +35,8 @@ class taxable_ak_energy_relief(Variable):
         # outside Alaska, and when a dataset or user supplies a payment for
         # someone who has since moved, the payment stays in gross income.
         p = parameters(period).gov.irs.gross_income
+        if "ak_energy_relief" in p.sources:
+            return 0
         return where(
             p.ak_energy_relief_excluded,
             0,

@@ -28,11 +28,15 @@ def route_payroll_overrides(situation):
                 for name in person.keys() & _PAYROLL_OVERRIDE_NAMES.keys():
                     person[_PAYROLL_OVERRIDE_NAMES[name]] = person.pop(name)
     axes = situation.get("axes")
-    if isinstance(axes, list):
+    if isinstance(axes, (list, tuple)):
+        routed_axes = []
         for parallel in axes:
+            group = []
             for axis in parallel:
                 name = axis["name"]
-                axis["name"] = _PAYROLL_OVERRIDE_NAMES.get(name, name)
+                group.append({**axis, "name": _PAYROLL_OVERRIDE_NAMES.get(name, name)})
+            routed_axes.append(group)
+        situation["axes"] = routed_axes
 
 
 def payroll_value(person, period, name, estimate):
@@ -189,10 +193,8 @@ class employer_quarterly_payroll_expense_override(Variable):
     definition_period = YEAR
     default_value = -1
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # A single cent can change the MCTMT threshold or rate bracket.
-        self.dtype = np.float64
+    # A single cent can change the MCTMT threshold or rate bracket.
+    dtype = np.float64
 
 
 class employer_total_payroll_tax_gross_wages(Variable):
@@ -265,10 +267,8 @@ class employer_ny_mctmt_zone_1_quarterly_payroll_expense(Variable):
     definition_period = YEAR
     default_value = 0
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve cents before combining the two zones' payroll.
-        self.dtype = np.float64
+    # Preserve cents before combining the two zones' payroll.
+    dtype = np.float64
 
 
 class employer_ny_mctmt_zone_2_quarterly_payroll_expense(Variable):
@@ -283,10 +283,8 @@ class employer_ny_mctmt_zone_2_quarterly_payroll_expense(Variable):
     definition_period = YEAR
     default_value = 0
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve cents before combining the two zones' payroll.
-        self.dtype = np.float64
+    # Preserve cents before combining the two zones' payroll.
+    dtype = np.float64
 
 
 class employer_total_co_denver_occupational_privilege_tax_employee_months(Variable):

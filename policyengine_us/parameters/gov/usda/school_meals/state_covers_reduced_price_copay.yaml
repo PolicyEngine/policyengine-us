@@ -214,7 +214,9 @@ GA:
   # The January 27, 2025 fiscal note of the State Auditor and the Office of
   # Planning and Budget says the money covers "the full reduced price cost of
   # breakfast and lunch". Not modeled: SY 2023-24, which news reports say
-  # federal ESSER money paid for.
+  # federal ESSER money paid for. Without prior approval or categorical eligibility,
+  # a family above the June limit first qualifies under the new limit in July
+  # (states_with_income_limits_from_july).
   2024-07-01:
     value: true
     metadata:
