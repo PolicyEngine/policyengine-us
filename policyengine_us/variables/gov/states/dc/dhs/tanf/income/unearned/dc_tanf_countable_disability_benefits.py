@@ -143,7 +143,7 @@ class dc_tanf_countable_disability_benefits(Variable):
         "without children at home, but not for anyone on SSI or a child of 16 or 17 "
         "who has left school. It counts nothing "
         "if the home may hold two assistance units. If every child has both parent "
-        "ids, the ids alone show who the parents are. Otherwise an id that names "
+        "ids, only an id can show a parent. Otherwise an id that names "
         "somebody at home shows a parent, and so does own_children_in_household if it "
         "covers everybody in the household who is at least 15 years younger, apart "
         "from unrelated dependents. An id can name a stepparent too, so spouses "
@@ -162,6 +162,9 @@ class dc_tanf_countable_disability_benefits(Variable):
     definition_period = MONTH
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05#(4)",
+        # Section 2(j) has the same pensions, retirement benefits and annuities since
+        # April 20, 1999.
+        "https://code.dccouncil.gov/us/dc/council/laws/docs/12-241.pdf#page=5",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15",
         # POWER has TANF's factors, standards and methodology.
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.72#(a)",
