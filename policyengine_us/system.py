@@ -218,13 +218,18 @@ _IN_CSRA_CALC = ContextVar("_ltss_in_csra_calc", default=False)
 _ENTITY_BUILD_SIMULATION = ContextVar("_entity_build_simulation", default=None)
 
 
-def _set_by_script(simulation):
-    """Whether an input that is being set comes from a script, not from the model.
+def _set_by_script(simulation, branch_name):
+    """Whether a script, not the model, sets this input for the simulation itself.
 
-    The model sets inputs of its own while a simulation is being built, and on
-    branches while a formula is being calculated.
+    The model sets inputs of its own while a simulation is being built or
+    reloaded, and on branches while a formula is being calculated. An input for
+    another branch's name isn't one for this simulation.
     """
-    if _IN_CSRA_BUILD.get() or _IN_CSRA_CALC.get():
+    if (
+        _IN_CSRA_BUILD.get()
+        or _IN_CSRA_CALC.get()
+        or branch_name != getattr(simulation, "branch_name", None)
+    ):
         return False
     # The baseline branches off before its simulation is finished.
     while getattr(simulation, "parent_branch", None) is not None:
@@ -849,7 +854,7 @@ def _install_ltci_multidim_hook():
             is_noop_h = is_live_rt and _is_noop_h_write(
                 sim_s, self, period, array, branch_name
             )
-            by_script = _set_by_script(sim_s)
+            by_script = _set_by_script(sim_s, branch_name)
             held = own_input_periods(self, branch_name) if by_script else None
             res = orig_h_set_input(self, period, array, branch_name=branch_name)
             # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
@@ -857,7 +862,7 @@ def _install_ltci_multidim_hook():
             if getattr(self.variable, "is_neutralized", False):
                 return res
             if by_script:
-                note_later_entry(self, branch_name, period, held)
+                note_later_entry(self, branch_name, period, array, held)
             if is_noop_h:
                 return res
             if is_live_rt:

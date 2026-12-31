@@ -7,11 +7,14 @@ defaults. The records don't learn of an array that a script sets later with
 counts as having entered one, also if it is the default.
 
 ``system.py`` calls these functions where it already wraps ``Holder.set_input``
-and ``Holder.delete_arrays``, and leaves out the arrays that the model sets for
-itself. The note is a set of (branch, period) pairs on the variable's holder.
-Core copies it with the holder, so a branch or clone made later starts with it.
+and ``Holder.delete_arrays``. It leaves out the arrays that the model sets for
+itself and those that are set for another branch. The notes are a dictionary on
+the variable's holder: for each period that an array filled, the period that the
+script named, the values and the branch. Core copies the notes with the holder,
+so a branch or clone made later starts with them.
 """
 
+import numpy as np
 from policyengine_core.periods import period as to_period
 
 
@@ -25,7 +28,7 @@ def own_input_periods(holder, branch_name):
     return stored.intersection(holder.get_input_periods(branch_name))
 
 
-def note_later_entry(holder, branch_name, period, held):
+def note_later_entry(holder, branch_name, period, array, held):
     """Note the periods that an array set for ``period`` has filled.
 
     ``held`` are the periods that had an input before. When a year is set for a
@@ -33,26 +36,31 @@ def note_later_entry(holder, branch_name, period, held):
     that had one isn't noted.
     """
     period = to_period(period)
-    filled = {
-        (branch_name, when)
-        for when in own_input_periods(holder, branch_name)
-        if when == period or when not in held
-    }
-    holder._later_entries = getattr(holder, "_later_entries", frozenset()) | filled
+    noted = dict(getattr(holder, "_later_entries", {}))
+    for when in own_input_periods(holder, branch_name):
+        if when == period:
+            # Core stores 32 bits. Keep the script's own numbers.
+            noted[when] = period, np.array(array, ndmin=1), branch_name
+        elif when not in held:
+            values = holder.get_array(when, branch_name)
+            noted[when] = period, values, branch_name
+    holder._later_entries = noted
 
 
 def drop_deleted_entries(holder):
     """Forget the notes on arrays that the holder no longer stores."""
     noted = getattr(holder, "_later_entries", None)
     if noted:
-        holder._later_entries = noted.intersection(holder.get_known_branch_periods())
+        stored = set(holder.get_known_branch_periods())
+        holder._later_entries = {
+            when: note for when, note in noted.items() if (note[2], when) in stored
+        }
 
 
-def set_after_build(simulation, name, period):
-    """Whether a script has set this array since the simulation was built.
+def later_entry(simulation, name, period):
+    """The period that a script named for this input and its values, or None.
 
-    A branch's holder has only its own notes and those of the simulations above
-    it, so an array that the model sets on a branch hides none of them.
+    An array that the model sets on a branch leaves the note as it is.
     """
-    noted = getattr(simulation.get_holder(name), "_later_entries", ())
-    return any(when == period for _, when in noted)
+    note = getattr(simulation.get_holder(name), "_later_entries", {}).get(period)
+    return note and note[:2]

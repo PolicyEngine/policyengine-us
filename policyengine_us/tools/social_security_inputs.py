@@ -1647,8 +1647,11 @@ def reload_source_inputs(payload, **simulation_kwargs):
         }
         masks.update(overrides.pop(marker, {}))
         overrides[marker] = masks
+    # A replayed array doesn't say who entered a value, so it isn't a new entry.
+    simulation._being_built = True
     for name, periods in overrides.items():
         for period, values in periods.items():
             simulation.set_input(name, period, values)
+    simulation._being_built = False
     _refresh_input_variables(simulation)
     return simulation

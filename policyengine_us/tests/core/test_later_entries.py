@@ -20,6 +20,10 @@ from policyengine_core.variables import Variable
 from policyengine_us import Microsimulation, Simulation
 from policyengine_us.entities import Person
 from policyengine_us.system import system
+from policyengine_us.tools.social_security_inputs import (
+    export_source_inputs,
+    reload_source_inputs,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
     reported,
@@ -43,6 +47,7 @@ SCHOOL = "is_in_k12_school"
 STUDENT = "is_full_time_student"
 EARNED = "tanf_gross_earned_income"
 WAGES = "employment_income"
+HBWD_EARNINGS = "il_hbwd_countable_earned_income"
 
 
 def families(state, *homes):
@@ -79,6 +84,23 @@ def parent_and_child(state, name=None, values=(), period=YEAR):
     return Simulation(situation=families(state, {"parent": parent, "child": child}))
 
 
+def working_teen(*answers):
+    """A parent and a child of 15 who earns $12,000, and whether each is in school.
+
+    ``None``, or no answer at all, leaves that person's entry blank.
+    """
+    parent = {"age": {YEAR: 35}}
+    child = {"age": {YEAR: 15}, WAGES: {YEAR: 12_000}}
+    for person, answer in zip((parent, child), answers):
+        if answer is not None:
+            person[SCHOOL] = {YEAR: answer}
+    return Simulation(situation=families("DE", {"parent": parent, "child": child}))
+
+
+def countable_income(simulation):
+    return simulation.calculate("de_poc_countable_income", MONTHS[0])
+
+
 def who_entered(simulation, name, period=YEAR):
     population = simulation.populations[
         simulation.tax_benefit_system.variables[name].entity.key
@@ -90,23 +112,13 @@ def who_entered(simulation, name, period=YEAR):
 
 
 def test_a_yearly_answer_in_delaware():
-    def simulation(answers=None):
-        parent = {"age": {YEAR: 35}}
-        child = {"age": {YEAR: 15}, WAGES: {YEAR: 12_000}}
-        if answers:
-            parent[SCHOOL], child[SCHOOL] = ({YEAR: answer} for answer in answers)
-        return Simulation(situation=families("DE", {"parent": parent, "child": child}))
-
-    def income(simulation):
-        return simulation.calculate("de_poc_countable_income", MONTHS[0])
-
-    later = simulation()
+    later = working_teen()
     later.set_input(SCHOOL, YEAR, np.array([False, False]))
     # A pupil's pay doesn't count, and without an answer a child of 15 is a pupil.
-    np.testing.assert_allclose(income(simulation()), [0])
+    np.testing.assert_allclose(countable_income(working_teen()), [0])
     # $12,000 / 12 = $1,000. False is also the default, and still an answer.
-    np.testing.assert_allclose(income(simulation([False, False])), [1_000])
-    np.testing.assert_allclose(income(later), [1_000])
+    np.testing.assert_allclose(countable_income(working_teen(False, False)), [1_000])
+    np.testing.assert_allclose(countable_income(later), [1_000])
 
 
 def test_a_monthly_amount_in_kentucky():
@@ -135,10 +147,9 @@ def _authorized_hours(simulation):
     return simulation.calculate(name, MONTHS[0])
 
 
-def _hbwd_cents(simulation):
-    person = simulation.person
-    name = "il_hbwd_countable_earned_income"
-    return hbwd_input_cents(person, name, to_period(MONTHS[0]), np.zeros(person.count))
+def _hbwd_cents(simulation, month=MONTHS[0]):
+    person, blank = simulation.person, np.zeros(simulation.person.count)
+    return hbwd_input_cents(person, HBWD_EARNINGS, to_period(month), blank)
 
 
 @pytest.mark.parametrize(
@@ -172,7 +183,7 @@ def _hbwd_cents(simulation):
         # A twelfth of $10,000 isn't a whole cent, and the year is $10,000 still.
         (
             "IL",
-            "il_hbwd_countable_earned_income",
+            HBWD_EARNINGS,
             [10_000, 0],
             _hbwd_cents,
             [0, 0],
@@ -320,6 +331,11 @@ def test_a_branch_starts_with_the_entries_and_keeps_its_own():
     assert who_entered(branch, SCHOOL) == who_entered(branch, STUDENT) == [True, True]
     assert who_entered(simulation, STUDENT) == [False, False]
 
+    branch.set_input(SCHOOL, YEAR, np.array([True, False]))
+    year = to_period(YEAR)
+    assert entered_values(branch.person, SCHOOL, year) == [True, False]
+    assert entered_values(simulation.person, SCHOOL, year) == [False, False]
+
     branch.delete_arrays(SCHOOL)
     assert who_entered(branch, SCHOOL) == [False, False]
     assert who_entered(simulation, SCHOOL) == [True, True]
@@ -329,12 +345,14 @@ class asks_on_a_branch(Variable):
     value_type = bool
     entity = Person
     definition_period = "year"
-    label = "Whether a school answer that a formula sets on a branch counts as entered"
+    label = "Whether an entered false survives a true that a formula sets on a branch"
 
     def formula(person, period, parameters):
         with person.simulation.temporary_branch("asks") as branch:
             branch.set_input(SCHOOL, period, np.ones(person.count, dtype=bool))
-            return reported(branch.person, SCHOOL, period)
+            values = entered_values(branch.person, SCHOOL, period)
+            entered_false = np.array([value is False for value in values])
+            return reported(branch.person, SCHOOL, period) & entered_false
 
 
 class AsksOnABranch(Reform):
@@ -423,6 +441,110 @@ def test_loading_a_dataset_enters_nothing():
     simulation = Microsimulation(dataset=dataset)
     assert f"{WAGES}_before_lsr" in simulation.input_variables
     assert noted(simulation) == []
+    # A dataset has no household records, so its array counts for everybody.
+    assert who_entered(simulation, WAGES) == [True, True]
+    assert entered_values(simulation.person, WAGES, to_period(YEAR)) is None
     simulation.set_input(SCHOOL, YEAR, np.array([False, False]))
     assert noted(simulation) == [SCHOOL]
     assert who_entered(simulation, SCHOOL) == [True, True]
+
+
+def test_a_reloaded_snapshot_enters_nothing():
+    def reloaded():
+        return reload_source_inputs(export_source_inputs(working_teen(False)))
+
+    simulation = reloaded()
+    assert noted(simulation) == []
+    # The child still has no answer, so the model takes a child of 15 for a pupil.
+    np.testing.assert_allclose(countable_income(simulation), [0])
+    # What a script sets after the reload is an entry: $12,000 / 12 = $1,000.
+    simulation = reloaded()
+    simulation.set_input(SCHOOL, YEAR, np.array([False, False]))
+    np.testing.assert_allclose(countable_income(simulation), [1_000])
+
+
+def test_an_array_on_another_branch_is_no_entry_here():
+    simulation = working_teen(False)
+    answers = np.array([False, False])
+    holder = simulation.get_holder(SCHOOL)
+    holder.set_input(to_period(YEAR), answers, branch_name="other")
+    assert who_entered(simulation, SCHOOL) == [True, False]
+    np.testing.assert_allclose(countable_income(simulation), [0])
+
+
+# --- The script's own numbers ----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "wages, eligible",
+    [
+        (148_514.03, True),
+        (148_514.04, True),
+        (np.float32(148_514.04), True),
+        (148_514.05, False),
+    ],
+)
+def test_later_wages_keep_their_cents_in_delaware(wages, eligible):
+    october = MONTHS[9]
+    records = families("DE", {"one": {"age": {YEAR: 40}, WAGES: {YEAR: 148_514.04}}})
+    records["spm_units"]["home_0"] |= {
+        "spm_unit_size": {YEAR: 7},
+        "de_poc_enrolled": {october: True},
+        "de_poc_at_redetermination": {october: True},
+    }
+    simulation = Simulation(situation=records)
+    simulation.set_input(WAGES, YEAR, np.array([wages]))
+    # The limit for seven people is $129,424 x 1.35 x 0.85 = $148,514.04 a year.
+    # In 32 bits, $148,514.04 and $148,514.05 are both 148,514.046875, which is
+    # what a script gets if it reads the wages before it sets them again.
+    result = simulation.calculate("de_poc_income_eligible", october)
+    assert result.tolist() == [eligible]
+
+
+@pytest.mark.parametrize(
+    "hours, eligible",
+    [(18.372093, False), (np.float32(18.372093), False), (18.372094, True)],
+)
+def test_later_hours_keep_their_decimals_in_south_dakota(hours, eligible):
+    worker = {
+        "age": {YEAR: 30},
+        "weekly_hours_worked": {YEAR: 18.372093},
+        WAGES: {YEAR: 12_000},
+    }
+    simulation = Simulation(situation=families("SD", {"worker": worker}))
+    simulation.set_input("weekly_hours_worked", YEAR, np.array([hours]))
+    # 79 hours a month are 79 / 4.3 = 18.37209302 a week. Any more is rounded up
+    # to 80, the minimum. In 32 bits, all of these are 18.37209320, and a number that
+    # a script has read back is still the entered 18.372093. The pay of
+    # $12,000 / 12 = $1,000 is above 80 x $7.25 = $580.
+    result = simulation.calculate("sd_cca_parent_in_eligible_activity", "2026-08")
+    assert result.tolist() == [eligible]
+
+
+@pytest.mark.parametrize("earnings, premium", [(250.99, 0), (250.999, 6), (251.0, 6)])
+def test_a_later_month_is_rounded_as_a_month_in_illinois(earnings, premium):
+    january = MONTHS[0]
+    worker = {
+        "age": {YEAR: 40},
+        "il_hbwd_eligible": {january: True},
+        HBWD_EARNINGS: {january: 250.999},
+        "il_hbwd_countable_unearned_income": {january: 0},
+    }
+    simulation = Simulation(situation=families("IL", {"worker": worker}))
+    simulation.set_input(HBWD_EARNINGS, january, np.array([earnings]))
+    # $250.999 is $251.00 to the cent, and the premium of $6 starts at $251.
+    result = simulation.calculate("il_hbwd_premium", january)
+    np.testing.assert_allclose(result, [premium])
+
+
+@pytest.mark.parametrize("set_again", [False, True])
+def test_a_later_year_leaves_a_month_as_it_was_in_illinois(set_again):
+    january, february = MONTHS[:2]
+    simulation = parent_and_child("IL", HBWD_EARNINGS, [250.999, None], january)
+    if set_again:
+        simulation.set_input(HBWD_EARNINGS, january, np.array([250.999, 0.0]))
+    simulation.set_input(HBWD_EARNINGS, YEAR, np.array([10_250.999, 0.0]))
+    # January stays a month: $251.00 x 12 = $3,012. The other $10,000 are divided
+    # over 11 months, and $909.0909 x 12 = $10,909.09, not $909.09 x 12.
+    np.testing.assert_allclose(_hbwd_cents(simulation), [301_200, 0])
+    np.testing.assert_allclose(_hbwd_cents(simulation, february), [1_090_909, 0])

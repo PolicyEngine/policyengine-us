@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.later_entries import set_after_build
+from policyengine_us.tools.later_entries import later_entry
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
@@ -81,15 +81,6 @@ def monthly_income(spm_unit, period, parameters):
     return spm_unit.sum(total)
 
 
-def _name_set_later(population, name, period):
-    """The name under which a script set this array after the build, or None."""
-    # Wages can be set under their pre-response names, too.
-    for stored in (name, PRE_RESPONSE_INPUTS.get(name)):
-        if stored and set_after_build(population.simulation, stored, period):
-            return stored
-    return None
-
-
 def entered_values(population, name, period):
     """Recover row-level inputs before Core fills missing cells with defaults."""
     simulation = population.simulation
@@ -99,10 +90,6 @@ def entered_values(population, name, period):
     rows = (situation or {}).get(population.entity.plural)
     if not rows or population.count % len(rows):
         return None
-    later = _name_set_later(population, name, period)
-    if later:
-        # The records don't list an array that a script set after the build.
-        return population(later, period).tolist()
     default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
         simulation, "default_input_period", None
     )
@@ -131,7 +118,19 @@ def entered_values(population, name, period):
             value = read(row.get(base))
         values.append(value)
     # Axes repeat the same base population for each point.
-    return values * (population.count // len(rows))
+    values = values * (population.count // len(rows))
+    # The records don't list an array that a script set after the build. It can
+    # set wages under their pre-response names, too.
+    for stored in (name, base):
+        later = stored and later_entry(simulation, stored, period)
+        if later:
+            # An amount that a script read from the simulation and set again has
+            # only 32 bits. The entered number stands if it is the same in these.
+            return [
+                old if isinstance(old, float) and float(np.float32(old)) == new else new
+                for old, new in zip(values, later[1].tolist())
+            ]
+    return values
 
 
 def reported(population, name, period):
@@ -140,8 +139,6 @@ def reported(population, name, period):
         base and has_input_for_period(population.simulation, base, period)
     ):
         return np.zeros(population.count, dtype=bool)
-    if _name_set_later(population, name, period):
-        return np.ones(population.count, dtype=bool)
     values = entered_values(population, name, period)
     if values is None:
         # Flat inputs and direct array writes cover the whole population.

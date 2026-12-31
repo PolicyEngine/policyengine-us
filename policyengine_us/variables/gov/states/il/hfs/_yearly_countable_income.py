@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from policyengine_us.tools.later_entries import set_after_build
+from policyengine_us.tools.later_entries import later_entry
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
     reported,
@@ -26,11 +26,14 @@ def hbwd_input_cents(population, name, month, calculated, *, project=False):
     # Core divides year entries by twelve. Recover their annual cents
     # without rounding the monthly share to a whole cent first.
     annual = entered_values(population, name, month.this_year)
-    if annual is None or set_after_build(population.simulation, name, month):
-        # Flat inputs, and arrays that a script set after the build, have no row
-        # metadata. A monthly cent amount round-trips through Core's float32
-        # storage, but a fractional share may not.
+    later = later_entry(population.simulation, name, month)
+    if annual is None:
+        # Flat inputs have no row metadata. A monthly cent amount round-trips
+        # through Core's float32 storage, but a fractional share may not.
         yearly = (cents / MONTH_TO_YEAR_CENTS).astype(np.float32) != stored
+    elif later:
+        # A script set this amount after the build, for the month or its year.
+        yearly = later[0] != month
     else:
         yearly = np.array([value is not None for value in annual])
     cents = np.where(yearly, np.rint(stored * MONTH_TO_YEAR_CENTS), cents)
