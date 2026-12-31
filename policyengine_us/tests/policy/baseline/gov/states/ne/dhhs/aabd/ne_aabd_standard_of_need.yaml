@@ -816,3 +816,47 @@
     ne_aabd_standard_of_need: 1_045
     ssi: 994
     ne_aabd: 51
+
+- name: Nebraska standards of need in January 2027.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, rent: 7_200}
+      person2: {age: 72, rent: 9_600}
+      person3: {age: 70}
+      person4: {age: 75, person_id: 104}
+      person5: &essential {age: 50, ne_aabd_essential_person_client_id: 104}
+      person6: *essential
+      person7: *essential
+      person8: {age: 70, ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM}
+      person9: {age: 70, ne_aabd_alternate_living_arrangement: ADULT_FAMILY_HOME}
+    marital_units:
+      a: {members: [person1]}
+      b: {members: [person2, person3]}
+      c: {members: [person4]}
+      d: {members: [person5]}
+      e: {members: [person6]}
+      f: {members: [person7]}
+      g: {members: [person8]}
+      h: {members: [person9]}
+    tax_units: &homes
+      one: {members: [person1]}
+      two: {members: [person2, person3]}
+      four: {members: [person4, person5, person6, person7]}
+      boarder: {members: [person8]}
+      resident: {members: [person9]}
+    spm_units: *homes
+    households:
+      one: {members: [person1], state_code: NE}
+      two: {members: [person2, person3], state_code: NE}
+      four: {members: [person4, person5, person6, person7], state_code: NE}
+      boarder: {members: [person8], state_code: NE}
+      resident: {members: [person9], state_code: NE}
+  output:
+    # DHHS 477-000-044 lists $799, $1,240 and $1,925 for one, two and four
+    # people. Person 1 adds $281 for shelter. The couple adds $349 and each
+    # spouse gets half.
+    ne_aabd_standard_of_need: [1_080, 794.5, 794.5, 1_925, 0, 0, 0, 1_044, 1_172]
+    ssi: [1_029, 772, 772, 1_029, 0, 0, 0, 1_029, 1_029]
+    ne_aabd: [51, 22.5, 22.5, 896, 0, 0, 0, 15, 143]

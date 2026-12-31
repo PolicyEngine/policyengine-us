@@ -8,6 +8,8 @@ metadata:
   period: month
   label: Nebraska AABD multiple shelter allowance
   reference:
+    - title: Nebraska DHHS Title 469 Guidance, 2027 AABD or SDP Standard of Need
+      href: https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=3
     - title: 469 NAC 469-000-211 AABD or SDP Standard of Need (effective 2021-01-01)
       href: https://dhhs.ne.gov/Documents/469-000-211.pdf
     - title: 469 NAC 469-000-211 AABD or SDP Standard of Need (effective 2015-01-01, Manual Letter #74-2014)
