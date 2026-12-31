@@ -1,3 +1,12 @@
+## [2.301.23] - 2026-12-31
+
+### Fixed
+
+- Fixed SNAP charts that vary the energy assistance answer in Kentucky and Georgia. A chart with one point can omit the maximum. A monthly answer still overrides the yearly answer for that month only. For a Kentucky renter with qualifying assistance in January 2026 and $80 a month in water and sewage bills, varying the yearly answer now shows $705 and $1,737 in annual SNAP, correcting a $1,032 understatement at the second point. Calculations without a chart on this answer keep their amounts.
+- New Jersey's veteran exemption no longer depends on which spouse is listed first when the veteran is marked with `is_veteran` and an entry shows that the two are a couple. Under N.J.S.A. 54A:3-1(b)(7), a joint return gets one exemption, worth $6,000 from 2019. At $60,000 of joint wages in 2026, a couple whose qualifying veteran is listed second pays $147 less tax. A spouse listed second whose discharge wasn't under honorable circumstances now gets it too, although the statute excludes them, which understates annual tax by up to $645 and can add to the child tax credit. An `is_veteran` answer in one household no longer changes another household's exemption.
+- Use the supplied birth month and optional day to time individual age-based SSI claims and selected state benefits. For a person with no other income who first qualifies by turning 65 on February 15, 2026, annual SSI falls from $11,928 to $9,940 because payments begin in March. SNAP and family cash aid can change with it. Somebody who got SSI for a disability before 65 should enter the disability or that SSI to keep all twelve payments. Illinois excludes the waiting month from AABD cash assistance unless the person receives SSI or income rules it out, and earlier months can qualify for adult Medicaid.
+
+
 ## [2.301.22] - 2026-12-31
 
 ### Fixed
