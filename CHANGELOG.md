@@ -1,3 +1,14 @@
+## [2.303.0] - 2026-12-31
+
+### Added
+
+- Add inputs for a capital loss carryover by origin: a person's own, or one from a terminated estate or trust (Schedule K-1 (Form 1041), box 11, codes C and D). `long_term_capital_loss_carryover` still takes an amount without its origin, and formulas read the sum. Arizona's property tax credit now adds back short-term carryovers too: a single renter aged 70 in 2025, with $5,000 of rent and a $1,200 short-term gain left after a $3,200 carryover, gets $0 instead of $502.
+
+### Fixed
+
+- Arizona's property tax credit counts a person's short-term and long-term gains when someone else in the same calculation enters `capital_gains` directly. Before, it counted $0, so a single owner aged 70 with a $6,000 gain and $800 of property tax in 2025 got $502 instead of $0. It also adds gains and household income in whole cents. Before, a single owner whose $1,400.20 of wages, $1,652.70 long-term gain and $698.10 carryover make exactly $3,751, where the credit ends, got $56 instead of $0.
+
+
 ## [2.302.15] - 2026-12-31
 
 ### Fixed
