@@ -20,7 +20,8 @@ class me_tanf_dependent_allocation(Variable):
     label = "Maine TANF dependent allocation after the ordinary earnings disregard"
     documentation = (
         "An adult in the grant may reserve their own income for a spouse or "
-        "child on SSI in the home. Use the regular need if a spouse is supported "
+        "child in the home who gets SSI or is left out for immigration "
+        "status. Use the regular need if a spouse is supported "
         "and the child-only need otherwise. A unit income total alone identifies "
         "no responsible adult."
     )
@@ -43,11 +44,17 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     member = person("me_tanf_is_assistance_unit_member", period)
     if np.all(member):
         return np.zeros(spm_unit.count)
-    # Only the SSI exclusion supports an allocation under this rule.
+    # Only the SSI and immigration exclusions support an allocation under
+    # this rule. An entered exclusion doesn't.
+    excluded_status = ~person("me_tanf_immigration_eligible_person", period)
     supported = (
         ~member
         & ~person("me_tanf_excluded_from_assistance_group", period)
-        & (person("receives_ssi", period) | (person("ssi", period) > 0))
+        & (
+            excluded_status
+            | person("receives_ssi", period)
+            | (person("ssi", period) > 0)
+        )
     )
     if not np.any(supported):
         return np.zeros(spm_unit.count)
@@ -63,22 +70,32 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     )
     tanf = parameters(period).gov.states.me.dhhs.tanf
     adult = person("age_in_month", period) >= tanf.dependent_child_age_limit.non_student
-    responsible, children, spouse = support_groups(
-        person, period, group, member, supported, adult
+    # July is the first full month after Rule 118A took effect June 4. Before it,
+    # a spouse on SSI keeps the need on their own return.
+    current = period.start.date >= date(2024, 6, 4)
+    responsible, children, spouse, own_children, married = support_groups(
+        person, period, group, member, supported, adult, excluded_status | current
     )
     need = chart_amount(tanf, tanf.standard_of_need, children + spouse, ~spouse)
 
     # Floor losses before adding earnings. Apply only the unused balance to
     # ordinary or Step earnings, before subtracting household care costs.
-    income = person("me_tanf_unearned_income_person", period)
+    income = person("me_tanf_unearned_income_person", period).astype(float)
     if earned is not None:
         income = income + earned
-    available = np.bincount(group, weights=where(responsible, income, 0))
+    # IV B(4)(a). Beside a supported spouse, each parent of a shared child
+    # covers only their own spouse and children.
+    size = own_children + married
+    own_need = chart_amount(tanf, tanf.standard_of_need, size, ~married)
+    covered = where(spouse[group], min_(income, own_need), income)
+    available = np.bincount(group, weights=where(responsible, covered, 0))
+    own = np.bincount(group, weights=where(married, covered, 0))
+    child_need = chart_amount(tanf, tanf.standard_of_need, children, True)
+    need = min_(need, child_need + own)
     by_return = np.bincount(
         units[first], weights=min_(need, available), minlength=spm_unit.count
     )
-    # July is the first full month after Rule 118A took effect June 4.
-    if period.start.date < date(2024, 6, 4):
+    if not current:
         return by_return
     known = spm_unit("me_tanf_support_ties_known", period.this_year)
     if not np.any(known):

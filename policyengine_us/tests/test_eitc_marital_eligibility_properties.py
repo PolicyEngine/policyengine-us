@@ -125,6 +125,10 @@ def federal_units(cases):
     )
     values = {
         "filing_status": status.view(FilingStatuses),
+        # These stand-ins have no marital units.
+        "eitc_childless_filer_with_spouse_on_another_return": np.zeros(
+            len(units), dtype=bool
+        ),
         "eitc_spouses_lived_apart_last_six_months": apart,
         "eitc_legal_separation_and_apart_at_year_end": legal,
         # The identification-restricted count, exposed so that reading it in

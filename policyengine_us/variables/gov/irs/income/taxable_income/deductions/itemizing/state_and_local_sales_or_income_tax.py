@@ -10,6 +10,7 @@ def filer_state_and_local_income_tax(tax_unit, period):
         [
             "state_withheld_income_tax",
             "local_income_tax",
+            "co_famli_employer_pickup",
             "md_employee_famli_contribution",
             "md_famli_employer_pickup",
         ],
