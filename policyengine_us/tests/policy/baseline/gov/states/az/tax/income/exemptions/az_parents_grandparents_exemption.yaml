@@ -276,3 +276,140 @@
     share_of_care_and_support_costs_paid_by_tax_filer: 0.6
   output:
     az_parents_grandparents_exemption: 10_000
+
+# $6,000 / $10,000 = 60% support. The exemption saves $250 but
+# precludes the $25 credit for the same person (A.R.S. 43-1023, 43-1073.01).
+- name: Joint filers with unanswered care and residence tests claim the exemption
+  period: 2025
+  input: &joint_parent
+    people: &joint_people
+      filer: {age: 40, is_tax_unit_head: true, employment_income: 65_000, person_id: 1}
+      spouse: {age: 40, is_tax_unit_spouse: true, person_id: 2}
+      parent: &supported_parent
+        age: 70
+        person_id: 3
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 6_000
+        care_and_support_costs: 10_000
+    tax_units:
+      unit: {members: [filer, spouse, parent], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse, parent], state_code: AZ}
+  output: &parent_exempt
+    az_parents_grandparents_exemption: [0, 0, 10_000]
+    az_dependent_tax_credit_potential: 0
+    # (65,000 - 31,500 - 10,000) x 2.5%
+    az_income_tax: 587.5
+
+- name: Explicit care and residence with no waiver give the same exemption
+  period: 2025
+  input:
+    <<: *joint_parent
+    people:
+      <<: *joint_people
+      parent:
+        <<: *supported_parent
+        az_requires_daily_living_assistance: true
+        az_lived_with_filer_all_year: true
+        lived_with_tax_filer_all_year: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+        az_waives_parent_exemption: false
+  output: *parent_exempt
+
+- name: A healthy parent needs no help with daily activities
+  period: 2025
+  input:
+    <<: *joint_parent
+    people:
+      <<: *joint_people
+      parent: {<<: *supported_parent, az_requires_daily_living_assistance: false}
+  output: &parent_credited
+    az_parents_grandparents_exemption: [0, 0, 0]
+    az_dependent_tax_credit_potential: 25
+    # (65,000 - 31,500) x 2.5% - 25
+    az_income_tax: 812.5
+
+- name: The parent fails the Arizona residence test
+  period: 2025
+  input:
+    <<: *joint_parent
+    people:
+      <<: *joint_people
+      parent: {<<: *supported_parent, az_lived_with_filer_all_year: false}
+  output: *parent_credited
+
+- name: The parent moved in during the year
+  period: 2025
+  input:
+    <<: *joint_parent
+    people:
+      <<: *joint_people
+      parent: {<<: *supported_parent, lived_with_tax_filer_all_year: false}
+  output: *parent_credited
+
+- name: The parent lived elsewhere for more than half the year
+  period: 2025
+  input:
+    <<: *joint_parent
+    people:
+      <<: *joint_people
+      parent: {<<: *supported_parent, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+  output: *parent_credited
+
+- name: The filer waives the exemption for this parent
+  period: 2025
+  input:
+    <<: *joint_parent
+    people:
+      <<: *joint_people
+      parent: {<<: *supported_parent, az_waives_parent_exemption: true}
+  output: *parent_credited
+
+- name: Head of household identifies a parent by the first parent ID alone
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, is_tax_unit_head: true, employment_income: 60_000, person_id: 1, parent_1_id: 3}
+      parent: &linked_parent
+        age: 70
+        person_id: 3
+        is_tax_unit_dependent: true
+        care_and_support_payments_from_tax_filer: 6_000
+        care_and_support_costs: 10_000
+    tax_units:
+      unit: {members: [filer, parent], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [filer, parent], state_code: AZ}
+  output:
+    az_parents_grandparents_exemption: [0, 10_000]
+    az_dependent_tax_credit_potential: 0
+    # (60,000 - 23,625 - 10,000) x 2.5%
+    az_income_tax: 659.375
+
+- name: The spouse identifies a parent by the second parent ID alone
+  period: 2025
+  input:
+    <<: *joint_parent
+    people:
+      <<: *joint_people
+      spouse: {age: 40, is_tax_unit_spouse: true, person_id: 2, parent_2_id: 3}
+      parent: *linked_parent
+  output: *parent_exempt
+
+- name: One family's waiver leaves the other family's default exemption intact
+  period: 2025
+  input:
+    people:
+      first: {age: 40, is_tax_unit_head: true}
+      first_parent: {<<: *supported_parent, az_waives_parent_exemption: true}
+      second: {age: 40, is_tax_unit_head: true}
+      second_parent: {<<: *supported_parent, person_id: 4}
+    tax_units:
+      first_unit: {members: [first, first_parent]}
+      second_unit: {members: [second, second_parent]}
+    households:
+      first_home: {members: [first, first_parent], state_code: AZ}
+      second_home: {members: [second, second_parent], state_code: AZ}
+  output:
+    az_parents_grandparents_exemption: [0, 0, 0, 10_000]
