@@ -444,7 +444,7 @@
   output:
     mo_ccs: {2026-05: [0.0000, 0.0000], 2026-06: [0.0000, 0.0000]}
 
-- name: California leaves out other premiums, which can be for dental coverage
+- name: California deducts other health insurance premiums
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -460,5 +460,6 @@
     tanf: 0
     ca_state_supplement: 0
     other_health_insurance_premiums: 1_440
-  # The state's guide doesn't deduct dental premiums. 41,160 > 39,979.92.
-  output: {ca_liheap_countable_income: 41160.0000, ca_liheap_wood_heating: 0.0000}
+  # The guide deducts health insurance premiums: 41,160 - 1,440 = 39,720.
+  # Dental premiums don't belong in this entry.
+  output: {ca_liheap_countable_income: 39720.0000}
