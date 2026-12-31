@@ -103,7 +103,7 @@ class il_tanf_adult_in_filing_unit(Variable):
             adult
             & past_child_age
             & ~person("is_pregnant", period)
-            & (person("own_children_in_household", period.this_year) == 0)
+            & (person("own_children_in_household", period.this_year) <= linked_children)
             & (linked_children == 1)
             & parent_of_caretaker
             & ~person.tax_unit.any(child)
