@@ -138,7 +138,7 @@
     households: {home: {members: [g, c], state_code: IN}}
   output: {in_tanf: 4_908.0000}  # Preserve 12 × 409
 
-- name: Pupil farm earnings count like Schedule C
+- name: Pupil farm earnings are left out
   period: 2026
   input:
     <<: *home
@@ -146,7 +146,7 @@
       <<: *people
       p: {age: 35}
       a: {age: 16, is_full_time_student: true, is_in_secondary_school: true, farm_operations_income: 6_000}
-  output: *reduced  # 12 × (513 - 500 / 4)
+  output: *full  # 470 IAC 10.3-4-4(a)(9) excludes pupil farm profit. Pay 12 × 513.
 
 - name: Pupil Schedule C comparison
   period: 2026
@@ -156,7 +156,7 @@
       <<: *people
       p: {age: 35}
       a: {age: 16, is_full_time_student: true, is_in_secondary_school: true, self_employment_income: 6_000}
-  output: *reduced  # 12 × (513 - 125)
+  output: *full  # 470 IAC 10.3-4-4(a)(9) excludes pupil self-employment income. Pay 12 × 513.
 
 - name: Only the first family has farm profit
   period: 2026
@@ -242,7 +242,7 @@
 - name: Child earns farm profit at 17
   period: 2026
   input: {<<: *home, people: {p: *head, a: {age: 17, farm_operations_income: 6_000}, b: *child}}
-  output: *reduced  # Minor's profit counts, 12 × (513 - 500 / 4).
+  output: *full  # At 17 the default is full-time. 470 IAC 10.3-4-4(a)(9) excludes profit. Pay 12 × 513.
 
 - name: Child earns farm profit at 18
   period: 2026
