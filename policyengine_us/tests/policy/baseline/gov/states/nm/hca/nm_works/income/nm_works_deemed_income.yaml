@@ -235,3 +235,185 @@
   output:
     # 9 x $312 + 3 x $313, 12 x ($327 - $125), 12 x ($439 - $383).
     nm_works: [3_747, 2_424, 672]
+
+- name: Undocumented sibling and family help
+  period: 2026
+  input:
+    people:
+      parent: &earner {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 7_200, financial_assistance: 2_400}
+      sibling: &sibling {age: 9, person_id: 2, parent_1_id: 1, immigration_status: UNDOCUMENTED}
+      child: &one_link {age: 5, person_id: 3, parent_1_id: 1, immigration_status: CITIZEN}
+    tax_units: &siblings
+      unit: {members: [parent, sibling, child]}
+    spm_units: *siblings
+    households: &siblings_home
+      home: {members: [parent, sibling, child], state_code: NM}
+  output:
+    # Only the citizen child is in the case. ($600 - $125 + $200) / 3 = $225.
+    # 12 x ($327 - $225).
+    nm_works_benefit_group_member: {2026-01: [false, false, true]}
+    nm_works: 1_224
+
+- name: Undocumented sibling with rent beside a parent with rent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, rental_income: 360}
+      sibling: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: UNDOCUMENTED, rental_income: 3_636}
+      child: *one_link
+    tax_units: *siblings
+    spm_units: *siblings
+    households: *siblings_home
+  output:
+    # ($30 + $303) / 3 = $111. 12 x ($327 - $111).
+    nm_works: 2_592
+
+- name: Undocumented sibling, last dollar of monthly aid
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 13_236}
+      sibling: *sibling
+      child: *one_link
+    tax_units: *siblings
+    spm_units: *siblings
+    households: *siblings_home
+  output:
+    # ($1,103 - $125) / 3 = $326. 12 x ($327 - $326).
+    nm_works: 12
+
+- name: Undocumented sibling, deemed income reaches the payment standard
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 13_272}
+      sibling: *sibling
+      child: *one_link
+    tax_units: *siblings
+    spm_units: *siblings
+    households: *siblings_home
+  output:
+    # ($1,106 - $125) / 3 = $327. 12 x ($327 - $327).
+    nm_works: 0
+
+- name: Undocumented sibling and a grandparent outside the case
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, parent_1_id: 4, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 8_700}
+      sibling: *sibling
+      child: *one_link
+      grandparent: {age: 60, person_id: 4, employment_income_before_lsr: 9_600}
+    tax_units:
+      unit: {members: [parent, sibling, child]}
+      grandparent: {members: [grandparent]}
+    spm_units:
+      unit: {members: [parent, sibling, child, grandparent]}
+    households:
+      home: {members: [parent, sibling, child, grandparent], state_code: NM}
+  output:
+    # The grandparent's wages do not count. ($725 - $125) / 3 = $200.
+    # 12 x ($327 - $200).
+    nm_works: 1_524
+
+- name: A sole undocumented child keeps the existing case
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: CITIZEN}
+      child: {age: 5, person_id: 2, parent_1_id: 1, immigration_status: UNDOCUMENTED}
+    tax_units: &pair
+      unit: {members: [parent, child]}
+    spm_units: *pair
+    households:
+      home: {members: [parent, child], state_code: NM}
+  output:
+    # As before this change. 12 x $439.
+    nm_works: 5_268
+
+- name: An undocumented parent with savings keeps the other one's income in the case
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, bank_account_assets: 0.01, rental_income: 3_636}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, rental_income: 360}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # As before this change. 12 x ($549 - $303 - $30).
+    nm_works: 2_592
+
+- name: Neither undocumented parent has savings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, rental_income: 3_636}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, rental_income: 360}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # ($303 + $30) / 3 = $111. 12 x ($327 - $111).
+    nm_works: 2_592
+
+- name: Modest savings of one undocumented parent and wages of the other
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, bank_account_assets: 100, financial_assistance: 3_600}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 1_200}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # As before this change. $100 of wages is below the deduction. 12 x ($549 - $300).
+    nm_works: 2_988
+
+- name: A family with an undocumented sibling beside one without
+  period: 2026
+  input:
+    people:
+      parent: *earner
+      sibling: *sibling
+      child: *one_link
+      g: &g {age: 35, person_id: 7, immigration_status: CITIZEN}
+      h: &h {age: 34, person_id: 8, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 8_400}
+      i: &i {age: 5, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units: &siblings_first
+      siblings: {members: [parent, sibling, child]}
+      mixed: {members: [g, h, i]}
+    spm_units: *siblings_first
+    households:
+      siblings: &home_a {members: [parent, sibling, child], state_code: NM}
+      mixed: &home_b {members: [g, h, i], state_code: NM}
+  output:
+    # 12 x ($327 - $225), 12 x ($439 - $383).
+    nm_works: [1_224, 672]
+
+- name: The same two families in the other order
+  period: 2026
+  input:
+    people:
+      g: *g
+      h: *h
+      i: *i
+      parent: *earner
+      sibling: *sibling
+      child: *one_link
+    tax_units: &siblings_last
+      mixed: {members: [g, h, i]}
+      siblings: {members: [parent, sibling, child]}
+    spm_units: *siblings_last
+    households:
+      mixed: *home_b
+      siblings: *home_a
+  output:
+    # 12 x ($439 - $383), 12 x ($327 - $225).
+    nm_works: [672, 1_224]

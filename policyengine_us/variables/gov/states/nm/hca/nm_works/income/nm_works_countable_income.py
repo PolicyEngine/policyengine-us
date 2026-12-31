@@ -16,11 +16,11 @@ def nm_works_deemed_income(spm_unit, period, parameters):
     member = person("nm_works_benefit_group_member", period)
     child = person("nm_works_dependent_child_eligible", period)
     status = person("immigration_status", year)
-    ineligible = (
-        ~member
-        & (status == status.possible_values.UNDOCUMENTED)
-        & parents_in_unit(person, year, child & member)
-    )
+    undocumented = status == status.possible_values.UNDOCUMENTED
+    # Undocumented siblings and the undocumented parents of the case's children.
+    children = child & (member | undocumented)
+    parents = parents_in_unit(person, year, children)
+    ineligible = ~member & undocumented & (child | parents)
     p = parameters(period).gov.states.nm.hca.nm_works.income.deductions
     earned = person("nm_works_earned_income_person", period)
     income = max_(earned - p.work_incentive.non_member.amount, 0) + person(
