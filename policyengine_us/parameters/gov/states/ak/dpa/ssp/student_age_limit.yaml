@@ -1,0 +1,10 @@
+description: Alaska excludes earnings of qualifying students below this age under Adult Public Assistance.
+values:
+  2026-01-01: 22
+metadata:
+  unit: year
+  period: year
+  label: Alaska APA student earnings exclusion age limit
+  reference:
+    - title: 7 AAC 40.320(a)(19) - Income exclusions
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.240&secEnd=7.40.395

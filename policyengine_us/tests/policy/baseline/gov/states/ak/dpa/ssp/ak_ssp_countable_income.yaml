@@ -128,11 +128,12 @@
     is_full_time_student: {2026: true}
     employment_income: {2026: 52_800}
   output:
-    ak_ssp_countable_income: 2_158
+    # ($4,400 - $65) / 2 - $20 = $2,147.50, rounded up.
+    ak_ssp_countable_income: 2_148
     ak_ssp_eligible: false
     ak_ssp: 0
 
-- name: Only 90 dollars of the annual student exclusion remains in May
+- name: SSI covers the student in April and Alaska's annual allowance is spent by May
   period: 2026
   input:
     people:
@@ -153,6 +154,8 @@
       third: {members: [worker]}
   output:
     ak_ssp_countable_income:
-      2026-04: [994, 2_158, 2_158]
-      2026-05: [2_113, 2_158, 2_158]
-      2026-06: [2_158, 2_158, 2_158]
+      # With SSI use $994. Otherwise ($4,400 - $65) / 2 - $20
+      # rounds to $2,148, including the age 22 and nonstudent controls.
+      2026-04: [994, 2_148, 2_148]
+      2026-05: [2_148, 2_148, 2_148]
+      2026-06: [2_148, 2_148, 2_148]

@@ -488,7 +488,7 @@
     ak_ssp:
       2026-06: 285
 
-- name: Blind student keeps the existing student wage exclusion
+- name: Blind student receives SSI through April and uses Alaska deductions from May
   period: 2026
   input:
     state_code: AK
@@ -499,8 +499,11 @@
   output:
     ak_ssp:
       2026-04: 362
-      2026-05: 239
-      2026-06: 194
+      # January uses $1,200 and April $420. After SSI ends,
+      # ($2,409.99 - $65) / 2 - $20 rounds to $1,152.
+      2026-05: 204
+      2026-06: 204
+      2026: 3_080  # 4 x $362 + 8 x $204
 
 - name: Eleven pension entries leave the annual pension intact
   period: 2026
@@ -1328,3 +1331,454 @@
     # February shares the remaining pension, ($1,560 - $240) / 11 = $120.
     # After the $20 exclusion and $0 SSI, countable income is $100.
     ak_ssp_countable_income: {2026-02: 100}
+
+- name: Combined pension reported by the first spouse
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        pension_income: 9_000
+        ssi_marital_unearned_income:
+          2026-01: 1_200
+          2026-02: 1_200
+          2026-03: 1_200
+          2026-04: 1_200
+          2026-05: 1_200
+          2026-06: 1_200
+          2026-07: 1_800
+          2026-08: 1_800
+          2026-09: 1_800
+          2026-10: 1_800
+          2026-11: 1_800
+          2026-12: 1_800
+      second:
+        age: 68
+        pension_income: 9_000
+    marital_units:
+      first: {members: [first, second]}
+    tax_units:
+      first: {members: [first, second]}
+    households:
+      first: {members: [first, second], state_code: AK}
+  output:
+    # ($18,000 - 6 x $1,200) / 6 = $1,800. Cash plus SSI is
+    # $1,180 + $311, then $1,780 + $0. Each gets (6 x $528 + 6 x $239) / 2.
+    ak_ssp_countable_income:
+      2026-06: [745.5, 745.5]
+      2026-07: [890, 890]
+    ak_ssp: [2_301, 2_301]
+
+- name: Combined pension reported by the second spouse
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        pension_income: 9_000
+      second:
+        age: 68
+        pension_income: 9_000
+        ssi_marital_unearned_income:
+          2026-01: 1_200
+          2026-02: 1_200
+          2026-03: 1_200
+          2026-04: 1_200
+          2026-05: 1_200
+          2026-06: 1_200
+          2026-07: 1_800
+          2026-08: 1_800
+          2026-09: 1_800
+          2026-10: 1_800
+          2026-11: 1_800
+          2026-12: 1_800
+    marital_units:
+      first: {members: [first, second]}
+    tax_units:
+      first: {members: [first, second]}
+    households:
+      first: {members: [first, second], state_code: AK}
+  output:
+    ak_ssp: [2_301, 2_301]
+
+- name: Identical combined pensions count once
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        pension_income: 9_000
+        ssi_marital_unearned_income:
+          2026-01: 1_200
+          2026-02: 1_200
+          2026-03: 1_200
+          2026-04: 1_200
+          2026-05: 1_200
+          2026-06: 1_200
+          2026-07: 1_800
+          2026-08: 1_800
+          2026-09: 1_800
+          2026-10: 1_800
+          2026-11: 1_800
+          2026-12: 1_800
+      second:
+        age: 68
+        pension_income: 9_000
+        ssi_marital_unearned_income:
+          2026-01: 1_200
+          2026-02: 1_200
+          2026-03: 1_200
+          2026-04: 1_200
+          2026-05: 1_200
+          2026-06: 1_200
+          2026-07: 1_800
+          2026-08: 1_800
+          2026-09: 1_800
+          2026-10: 1_800
+          2026-11: 1_800
+          2026-12: 1_800
+    marital_units:
+      first: {members: [first, second]}
+    tax_units:
+      first: {members: [first, second]}
+    households:
+      first: {members: [first, second], state_code: AK}
+  output:
+    ak_ssp: [2_301, 2_301]
+
+- name: Combined pension reported only through June
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        pension_income: 9_000
+        ssi_marital_unearned_income:
+          2026-01: 1_200
+          2026-02: 1_200
+          2026-03: 1_200
+          2026-04: 1_200
+          2026-05: 1_200
+          2026-06: 1_200
+      second:
+        age: 68
+        pension_income: 9_000
+    marital_units:
+      first: {members: [first, second]}
+    tax_units:
+      first: {members: [first, second]}
+    households:
+      first: {members: [first, second], state_code: AK}
+  output:
+    ak_ssp: [2_301, 2_301]
+
+- name: A dated January zero leaves six months to share the balance
+  period: 2026
+  input:
+    people:
+      zero:
+        age: 70
+        pension_income: 18_050
+        ssi_marital_unearned_income:
+          2026-01: 0
+          2026-02: 1_318
+          2026-03: 1_318
+          2026-04: 1_318
+          2026-05: 1_318
+          2026-06: 1_318
+    marital_units:
+      zero: {members: [zero]}
+    tax_units:
+      zero: {members: [zero]}
+    households:
+      zero: {members: [zero], state_code: AK}
+  output:
+    # January pays $362. February through June pay 5 x $58.
+    # The remaining $11,460 over six months pays nothing.
+    ak_ssp: [652]
+
+- name: Omitted January spreads the balance over seven months
+  period: 2026
+  input:
+    people:
+      blank:
+        age: 70
+        pension_income: 18_050
+        ssi_marital_unearned_income:
+          2026-02: 1_318
+          2026-03: 1_318
+          2026-04: 1_318
+          2026-05: 1_318
+          2026-06: 1_318
+    marital_units:
+      blank: {members: [blank]}
+    tax_units:
+      blank: {members: [blank]}
+    households:
+      blank: {members: [blank], state_code: AK}
+  output:
+    ak_ssp: [290]
+
+- name: Dated zero beside a blank and a joint pension
+  period: 2026
+  input:
+    people:
+      zero:
+        age: 70
+        pension_income: 18_050
+        ssi_marital_unearned_income:
+          2026-01: 0
+          2026-02: 1_318
+          2026-03: 1_318
+          2026-04: 1_318
+          2026-05: 1_318
+          2026-06: 1_318
+      blank:
+        age: 70
+        pension_income: 18_050
+        ssi_marital_unearned_income:
+          2026-02: 1_318
+          2026-03: 1_318
+          2026-04: 1_318
+          2026-05: 1_318
+          2026-06: 1_318
+      first:
+        age: 70
+        pension_income: 9_000
+        ssi_marital_unearned_income:
+          2026-01: 1_200
+          2026-02: 1_200
+          2026-03: 1_200
+          2026-04: 1_200
+          2026-05: 1_200
+          2026-06: 1_200
+      second:
+        age: 68
+        pension_income: 9_000
+    marital_units:
+      zero: {members: [zero]}
+      blank: {members: [blank]}
+      first: {members: [first, second]}
+    tax_units:
+      zero: {members: [zero]}
+      blank: {members: [blank]}
+      first: {members: [first, second]}
+    households:
+      zero: {members: [zero], state_code: AK}
+      blank: {members: [blank], state_code: AK}
+      first: {members: [first, second], state_code: AK}
+  output:
+    ak_ssp: [652, 290, 2_301, 2_301]
+
+- name: Blank before a dated zero
+  period: 2026
+  input:
+    people:
+      blank:
+        age: 70
+        pension_income: 18_050
+        ssi_marital_unearned_income:
+          2026-02: 1_318
+          2026-03: 1_318
+          2026-04: 1_318
+          2026-05: 1_318
+          2026-06: 1_318
+      zero:
+        age: 70
+        pension_income: 18_050
+        ssi_marital_unearned_income:
+          2026-01: 0
+          2026-02: 1_318
+          2026-03: 1_318
+          2026-04: 1_318
+          2026-05: 1_318
+          2026-06: 1_318
+    marital_units:
+      blank: {members: [blank]}
+      zero: {members: [zero]}
+    tax_units:
+      blank: {members: [blank]}
+      zero: {members: [zero]}
+    households:
+      blank: {members: [blank], state_code: AK}
+      zero: {members: [zero], state_code: AK}
+  output:
+    ak_ssp: [290, 652]
+
+- name: Only January pays when eleven months have $1,920
+  period: 2026
+  input:
+    people:
+      zero:
+        age: 70
+        pension_income: 21_120
+        ssi_marital_unearned_income:
+          2026-01: 0
+          2026-02: 1_920
+          2026-03: 1_920
+          2026-04: 1_920
+          2026-05: 1_920
+          2026-06: 1_920
+    marital_units:
+      zero: {members: [zero]}
+    tax_units:
+      zero: {members: [zero]}
+    households:
+      zero: {members: [zero], state_code: AK}
+  output:
+    ak_ssp: [362]
+
+- name: An unrelated January SSI override leaves the pensioner's residual and award intact
+  period: 2026
+  input:
+    people:
+      neighbor:
+        age: 70
+        pension_income: 12_000
+        ssi: {2026-01: 100}
+      zero:
+        age: 70
+        pension_income: 18_050
+        ssi_marital_unearned_income:
+          2026-01: 0
+          2026-02: 1_318
+          2026-03: 1_318
+          2026-04: 1_318
+          2026-05: 1_318
+          2026-06: 1_318
+    marital_units:
+      neighbor: {members: [neighbor]}
+      zero: {members: [zero]}
+    tax_units:
+      neighbor: {members: [neighbor]}
+      zero: {members: [zero]}
+    households:
+      neighbor: {members: [neighbor], state_code: AK}
+      zero: {members: [zero], state_code: AK}
+  output:
+    # Neighbor gets $1,356 - ($980 + $100) in January, then 11 x $362.
+    ak_ssp_countable_income:
+      2026-01: [1_080, 994]
+      2026-02: [994, 1_298]
+    ak_ssp: [4_258, 652]
+
+- name: Student wages exceed the need standard with and without shelter support
+  period: 2026
+  input:
+    people:
+      supported:
+        age: 20
+        is_blind: true
+        is_full_time_student: true
+        employment_income: 60_000
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value:
+          2026-01: 250
+          2026-02: 250
+          2026-03: 250
+          2026-04: 250
+          2026-05: 250
+          2026-06: 250
+          2026-07: 250
+          2026-08: 250
+          2026-09: 250
+          2026-10: 250
+          2026-11: 250
+          2026-12: 250
+      alone:
+        age: 20
+        is_blind: true
+        is_full_time_student: true
+        employment_income: 60_000
+    marital_units:
+      supported: {members: [supported]}
+      alone: {members: [alone]}
+    tax_units:
+      supported: {members: [supported]}
+      alone: {members: [alone]}
+    households:
+      supported: {members: [supported], state_code: AK}
+      alone: {members: [alone], state_code: AK}
+  output:
+    # ($5,000 - $1,200 - $65) / 2 - $20 rounds to $1,848.
+    ak_ssp_countable_income:
+      2026-01: [1_848, 1_848]
+    ak_ssp: [0, 0]
+
+- name: The remaining general exclusion follows the half exclusion
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    employment_income: 28_812
+  output:
+    # ($2,401 - $65) / 2 - $20 = $1,148. Pay 12 x $208.
+    ak_ssp: 2_496
+
+- name: Combined wages on one row leave a joint balance from July
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        employment_income: 18_603
+      second:
+        age: 68
+        employment_income: 18_603
+        ssi_marital_earned_income:
+          2026-01: 2_500
+          2026-02: 2_500
+          2026-03: 2_500
+          2026-04: 2_500
+          2026-05: 2_500
+          2026-06: 2_500
+    marital_units:
+      home: {members: [first, second]}
+    tax_units:
+      home: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: AK}
+  output:
+    # With SSI use $1,491. Then ($3,701 - $65) / 2 - $20 = $1,798.
+    # Each receives (6 x $528 + 6 x $221) / 2.
+    ak_ssp: [2_247, 2_247]
+
+- name: One cent either side of the quarterly and annual student limits
+  period: 2026
+  input:
+    people:
+      below:
+        age: 21
+        is_blind: true
+        is_full_time_student: true
+        takes_up_ssi_if_eligible: false
+        ssi_marital_earned_income:
+          2026-01: 1_199.99
+          2026-02: 2_400
+          2026-04: 419.99
+          2026-05: 2_400
+      above:
+        age: 21
+        is_blind: true
+        is_full_time_student: true
+        takes_up_ssi_if_eligible: false
+        ssi_marital_earned_income:
+          2026-01: 1_200.01
+          2026-02: 2_400
+          2026-04: 420.01
+          2026-05: 2_400
+    marital_units:
+      first: {members: [below]}
+      second: {members: [above]}
+    tax_units:
+      first: {members: [below]}
+      second: {members: [above]}
+    households:
+      first: {members: [below], state_code: AK}
+      second: {members: [above], state_code: AK}
+  output:
+    # One cent left gives ($2,399.99 - $65) / 2 - $20 = $1,147.495.
+    # With nothing left, $1,147.50 rounds up.
+    ak_ssp_countable_income:
+      2026-02: [1_147, 1_148]
+      2026-05: [1_147, 1_148]

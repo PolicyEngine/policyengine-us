@@ -1,0 +1,10 @@
+description: Alaska excludes this fraction of earnings after the flat deduction under Adult Public Assistance.
+values:
+  2026-01-01: 0.5
+metadata:
+  unit: /1
+  period: month
+  label: Alaska APA earned income exclusion rate
+  reference:
+    - title: 7 AAC 40.320(a)(20) - Income exclusions
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.240&secEnd=7.40.395
