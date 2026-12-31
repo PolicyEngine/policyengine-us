@@ -330,10 +330,7 @@ class ks_ui(Variable):
       met the test can then fall short, and is paid only on the wages left, or
       nothing if those are blank. If only some are entered again, the wages
       left can grow past the full ones, and the model then refuses the claim.
-      Each amount that grows is also rounded to a cent on its own, so a total
-      of equal quarters can come out a cent above their sum. The model allows
-      for that. ks_ui_second_high_quarter_wages grows too, but no formula reads
-      it.
+      ks_ui_second_high_quarter_wages grows too, but no formula reads it.
     - Enter unemployment_insurance_benefit_year_start_day again too, as a
       negative number. It does not carry over. Left blank, it makes a continuing
       claim one that begins in the new year, with a new waiting week and a new

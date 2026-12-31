@@ -268,7 +268,7 @@ def test_inferred_wages_left_never_pay_what_the_real_ones_do_not(blank, factor):
         "high_after_removal": dollars(high) * (blank == "quarters"),
         "quarters_after_removal": quarters * (blank == "high"),
     }
-    most = dollars(MOST) - 1e-9
+    most = dollars(MOST)
     _, high_left, quarters_left = infer_wages_left(
         lambda name, period: values[name],
         2026,
@@ -281,7 +281,7 @@ def test_inferred_wages_left_never_pay_what_the_real_ones_do_not(blank, factor):
     known = high_left > 0
     # A highest quarter that is worked out gives what the real one gives.
     same = np.minimum(high_left, most) - np.minimum(dollars(high), most)
-    assert np.abs(same[known]).max() < 1e-9
+    assert np.abs(same[known]).max() < 1e-5
     # Two quarters are never found where one is left.
     paid = known & (quarters_left >= 2)
     assert (quarters[paid] >= 2).all()
@@ -292,3 +292,41 @@ def test_inferred_wages_left_never_pay_what_the_real_ones_do_not(blank, factor):
     may_be_one_quarter = (blank == "both") & (left.sum(axis=1) <= full.max(axis=1))
     settled = lost_nothing | ~(unsure_of_high | may_be_one_quarter)
     assert paid[owed & settled].all()
+
+
+@pytest.mark.parametrize("factor", [0.97, 1.0, 1.0311716632, 1.3])
+def test_quarters_that_the_law_cannot_reach_are_still_there(factor):
+    """With both figures blank, four quarters of which at most two were reduced."""
+    records = [
+        (full, left)
+        for full in product(range(5), repeat=4)
+        if full[0] and list(full) == sorted(full, reverse=True)
+        for left in product(*(range(cents + 1) for cents in full))
+        if any(left) and sum(a != b for a, b in zip(full, left, strict=True)) <= 2
+    ]
+    full, left = np.array([r[0] for r in records]), np.array([r[1] for r in records])
+    values = {
+        "total": full.sum(axis=1) / 100 * factor,
+        "high": full.max(axis=1) / 100 * factor,
+        "quarters": (full > 0).sum(axis=1),
+        "total_after_removal": left.sum(axis=1) / 100 * factor,
+        "high_after_removal": np.zeros(len(full)),
+        "quarters_after_removal": np.zeros(len(full)),
+    }
+    most = 1 / 100 * factor
+    _, high_left, quarters_left = infer_wages_left(
+        lambda name, period: values[name],
+        2026,
+        "total",
+        "high",
+        "quarters",
+        gives_the_most=lambda wages: wages >= most,
+        most_quarters_reduced=2,
+    )
+    quarters = (left > 0).sum(axis=1)
+    paid = (high_left > 0) & (quarters_left >= 2)
+    assert (quarters[paid] >= 2).all()
+    lost = full.sum(axis=1) - left.sum(axis=1)
+    sure_of_high = full.max(axis=1) - lost >= 1
+    four = (full > 0).all(axis=1)
+    assert paid[four & sure_of_high].all()

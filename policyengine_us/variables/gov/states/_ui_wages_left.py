@@ -64,7 +64,15 @@ def read_wages_left(person, period, total, *others):
     return [total_left, *others_left]
 
 
-def infer_wages_left(person, period, total, high_quarter, quarters, gives_the_most):
+def infer_wages_left(
+    person,
+    period,
+    total,
+    high_quarter,
+    quarters,
+    gives_the_most,
+    most_quarters_reduced=4,
+):
     """The wages left: the total, the highest quarter and the number of quarters.
 
     total, high_quarter and quarters name the inputs of the full base-period record. The
@@ -81,6 +89,9 @@ def infer_wages_left(person, period, total, high_quarter, quarters, gives_the_mo
       that quarter and a cent in each other one.
     - Two or more quarters have wages if the total left is more than the highest one.
       The number is then the most there can be, with a cent or more in each.
+    - most_quarters_reduced is the number of quarters from which the law can take
+      wages. The others are still there. If the total left is less than the full
+      record's highest quarter, that quarter lost some, so one fewer can be gone.
 
     Otherwise the figure stays blank or the number of quarters is one, and the state's
     own tests refuse the claim. So a claim with both figures blank is refused if the
@@ -98,11 +109,16 @@ def infer_wages_left(person, period, total, high_quarter, quarters, gives_the_mo
     is_entered = (total_left > 0) & (lost >= 0)
     nothing_lost = is_entered & (lost == 0)
 
-    least_high = np.maximum(full_high - lost, 0)
+    # Subtracting can leave a trace too little: $11,544.06 less six cents comes out just
+    # below $11,544. The allowance makes up for that.
+    least_high = np.clip(full_high - lost + _NOISE / 100, 0, full_high)
+    high_is_reduced = (total_left < full_high) & (lost < full_high)
+    least_quarters = full_quarters - most_quarters_reduced + high_is_reduced
+    sure_quarters = np.where(quarters_left == 0, least_quarters, quarters_left)
     # A cent shrinks when incomes fall, so the lower limit has to hold here too.
     most_high = np.maximum(
         least_high,
-        np.minimum(full_high, total_left - np.maximum(quarters_left - 1, 0) / 100),
+        np.minimum(full_high, total_left - np.maximum(sure_quarters - 1, 0) / 100),
     )
     high_left = np.where(
         is_entered & (high_left == 0) & (nothing_lost | gives_the_most(least_high)),

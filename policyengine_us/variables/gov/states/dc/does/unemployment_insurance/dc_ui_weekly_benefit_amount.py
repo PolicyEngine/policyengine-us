@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_wages_left import infer_wages_left
+from policyengine_us.variables.gov.states.dc.does.unemployment_insurance._wages_left import (
+    most_high_quarter_wages,
+    wages_left,
+)
 
 
 class dc_ui_weekly_benefit_amount(Variable):
@@ -29,15 +32,8 @@ class dc_ui_weekly_benefit_amount(Variable):
         p = parameters(period).gov.states.dc.does.unemployment_insurance
         # A claimant who falls short of the requalifying test keeps only some wages.
         meets_test = person("dc_ui_meets_requalifying_test", period)
-        most_high_quarter = p.wba.max_amount * p.wba.divisor
-        total_left, high_left, _ = infer_wages_left(
-            person,
-            period,
-            "dc_ui_base_period_wages",
-            "dc_ui_high_quarter_wages",
-            "dc_ui_quarters_with_wages",
-            gives_the_most=lambda high_quarter: high_quarter >= most_high_quarter,
-        )
+        most_high_quarter = most_high_quarter_wages(p)
+        total_left, high_left, _ = wages_left(person, period, parameters)
         high_quarter_wages = where(
             meets_test,
             person("dc_ui_high_quarter_wages", period),

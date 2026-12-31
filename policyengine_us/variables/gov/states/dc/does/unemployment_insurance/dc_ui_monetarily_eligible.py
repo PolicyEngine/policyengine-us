@@ -4,9 +4,10 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     ui_wage_record_fits,
     whole_cents,
 )
-from policyengine_us.variables.gov.states._ui_wages_left import (
-    infer_wages_left,
-    ui_wages_left_fit,
+from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
+from policyengine_us.variables.gov.states.dc.does.unemployment_insurance._wages_left import (
+    most_high_quarter_wages,
+    wages_left,
 )
 
 
@@ -69,15 +70,8 @@ class dc_ui_monetarily_eligible(Variable):
         quarters = person("dc_ui_quarters_with_wages", period)
         # § 51-107(c)(2) excludes high-quarter wages above those necessary
         # for the maximum WBA when applying the 1.5-times test.
-        most_high_quarter = p.wba.max_amount * p.wba.divisor
-        total_left, high_left, quarters_left = infer_wages_left(
-            person,
-            period,
-            "dc_ui_base_period_wages",
-            "dc_ui_high_quarter_wages",
-            "dc_ui_quarters_with_wages",
-            gives_the_most=lambda high_quarter: high_quarter >= most_high_quarter,
-        )
+        most_high_quarter = most_high_quarter_wages(p)
+        total_left, high_left, quarters_left = wages_left(person, period, parameters)
         # The wages that the claim rests on.
         high_used = where(meets_test, high, high_left)
         total_used = where(meets_test, total, total_left)
