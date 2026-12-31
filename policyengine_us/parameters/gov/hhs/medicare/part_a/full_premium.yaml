@@ -12,8 +12,6 @@ metadata:
   reference:
     - title: 42 U.S.C. § 1395i-2(d)
       href: https://www.law.cornell.edu/uscode/text/42/1395i-2#d
-    - title: 2015 Medicare Trustees Report, Table V.E1, premiums from 2001 to 2014
-      href: https://www.cms.gov/research-statistics-data-and-systems/statistics-trends-and-reports/reportstrustfunds/downloads/tr2015.pdf#page=207
     - title: CY 2015 Medicare Part A premiums for the uninsured aged (79 FR 61312)
       href: https://www.govinfo.gov/content/pkg/FR-2014-10-10/pdf/2014-24250.pdf#page=1
     - title: CY 2016 Medicare Part A premiums for the uninsured aged (80 FR 70805)
@@ -41,20 +39,6 @@ metadata:
     - title: CY 2027 Medicare Part A premiums for the uninsured aged and certain disabled individuals (91 FR 74556)
       href: https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23604.pdf#page=1
 values:
-  2001-01-01: 300
-  2002-01-01: 319
-  2003-01-01: 316
-  2004-01-01: 343
-  2005-01-01: 375
-  2006-01-01: 393
-  2007-01-01: 410
-  2008-01-01: 423
-  2009-01-01: 443
-  2010-01-01: 461
-  2011-01-01: 450
-  2012-01-01: 451
-  2013-01-01: 441
-  2014-01-01: 426
   2015-01-01: 407
   2016-01-01: 411
   2017-01-01: 413

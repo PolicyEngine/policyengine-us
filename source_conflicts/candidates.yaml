@@ -50,52 +50,6 @@ candidates:
     customers, since the QMB and SLMB income limits have been increased to include these customers"; the QI income band
     here is the federal one. Captures are in source_conflicts/sources/us-dc/ (msp-plan-supplement-8b-tn-08-01-p6.txt
     and esa-policy-manual-msp-p13-p353.txt).'
-- id: us-me:msp-savings-exclusion-definition
-  program: medicare-savings-programs
-  years:
-    from: 2014
-    to: 2023
-    type: calendar
-  question: Does Maine's $8,000 / $12,000 savings exclusion in the 2014-2023 Medicare Savings Program liquid asset test
-    reach checking accounts, stocks, bonds and mutual funds, as the rule defines savings, or only accounts that earn
-    interest, as the approved plan defines it?
-  sources:
-  - kind: statute
-    citation: 22 M.R.S. § 3174-AA(2)
-    url: https://legislature.maine.gov/statutes/22/title22sec3174-AA.html
-  - kind: regulation
-    citation: 10-144 C.M.R. ch. 332, § 16-4, Section 4.47
-    url: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-16-4
-  - kind: plan
-    citation: Maine State Plan Amendment TN 13-016, Supplement 8b to Attachment 2.6-A, Addendum page 2
-    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-13-016.pdf#page=4
-  - kind: plan
-    citation: Maine State Plan Amendment ME-19-0001, Qualified Medicare Beneficiaries, Savings Exclusion
-    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-19-0001_0.pdf#page=22
-  readings:
-    statute: 'Section 3174-AA directs rules that exempt "Savings. An amount up to $8,000 for an individual and up to
-      $12,000 for a household of more than one person." Section 4.47 of the rule defines savings as "an account which
-      earns interest or dividends except that a checking account does not need to earn interest/dividends" and lists
-      "savings or checking account including those in a credit union", "stocks", "bonds" and "mutual funds".'
-    other: 'TN 13-016 (effective 1/1/14): "Savings is defined as an account that earns interest or a savings plan with a
-      penalty for early or late withdrawal." ME-19-0001 (effective 2/1/2020): "Savings is defined as an account that
-      earns interest".'
-  example: A single Maine Medicare beneficiary in November 2023 with $50,001 in a checking account that pays no interest
-    counts $42,001 and passes the $50,000 liquid asset limit under Section 4.47, and counts $50,001 and fails under the
-    plan's definition.
-  pe_us:
-    follows: gap-fill
-    code:
-    - policyengine_us/variables/gov/states/me/dhhs/msp/me_msp_countable_liquid_assets.py
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_optional_senior_or_disabled_asset_eligible.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12403
-  state: open
-  note: 'PE-US applies Section 4.47: bank accounts, stocks and bonds all count as savings, for the Medicare Savings
-    Program as for Maine Medicaid, where TN 13-016 states the same exclusion "For all eligibility groups subject
-    1902(r)(2)". The Section 4.47 text read is the current Cornell LII version; the 2014-2023 wording was not obtained.
-    Captures are in source_conflicts/sources/us-me/ (22-mrs-3174-aa-2.txt, 10-144-cmr-332-16-4-section-4-47.txt,
-    tn-13-016-supplement-8b-addendum-p4.txt and me-19-0001-qmb-p22-23.txt).'
 - id: us-me:msp-liquid-asset-disregard-or-limit
   program: medicare-savings-programs
   years:
@@ -134,15 +88,16 @@ candidates:
   pe_us:
     follows: gap-fill
     code:
-    - policyengine_us/parameters/gov/states/me/dhhs/msp/liquid_asset_limit.yaml
-    - policyengine_us/variables/gov/hhs/medicare/savings_programs/eligibility/msp_asset_eligible.py
+    - policyengine_us/parameters/gov/hhs/medicare/savings_programs/eligibility/asset/state_limit/individual.yaml
+    - policyengine_us/parameters/gov/hhs/medicare/savings_programs/eligibility/asset/state_limit/couple.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12403
   state: open
-  note: PE-US compares countable liquid assets after the savings exclusion with $50,000 for one person and $75,000 for a
-    couple, as every agency statement found does. "Disregard all countable resources up to $50,000" can also be read as
-    an all-or-nothing ceiling. The 2014-2023 text of 10-144 C.M.R. ch. 332, Part 8 was not obtained. Captures are in
-    source_conflicts/sources/us-me/ (me-19-0001-qmb-p22-23.txt, tn-13-016-supplement-8b-addendum-p4.txt,
+  note: PE-US treats the amounts as limits, as every agency statement found does. It adds the savings exclusions, so liquid
+    assets may reach $58,000 for one person or $87,000 for a couple. The plan gives that exclusion only to accounts that
+    earn interest; PE-US gives it to every liquid asset. "Disregard all countable resources up to $50,000" can also be
+    read as an all-or-nothing ceiling. The 2014-2023 text of 10-144 C.M.R. ch. 332, Part 8 was not obtained. Captures are
+    in source_conflicts/sources/us-me/ (me-19-0001-qmb-p22-23.txt, tn-13-016-supplement-8b-addendum-p4.txt,
     mainecare-eligibility-guidelines-2020-p2.txt and dhhs-asset-limits-report-2019-p7.txt).
 - id: us-sc:oss-net-income-limit-equality
   program: optional-state-supplementation

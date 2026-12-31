@@ -18,6 +18,10 @@ metadata:
       href: https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB164
     - title: California Assembly Bill 173 (Statutes of 2026, Chapter 252), Section 16 - Welfare and Institutions Code 14005.11(h), inoperative July 1, 2027
       href: https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB173
+    - title: Maine Office of Policy and Legal Analysis memo on LD 166, Medicare Savings Programs fact sheet of January 2021
+      href: https://legislature.maine.gov/doc/5853#page=2
+    - title: CMS Maine State Plan Amendment 13-016, Supplement 8b to Attachment 2.6-A, effective January 1, 2014
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-13-016.pdf#page=4
     - title: Minnesota Statutes 256B.057, subdivision 3(a)(3) - Qualified Medicare beneficiaries
       href: https://www.revisor.mn.gov/statutes/cite/256B.057#stat.256B.057.3
     - title: Laws of Minnesota 2000, chapter 488, article 9, section 15
@@ -27,6 +31,11 @@ CA:
   0000-01-01: 0
   2022-07-01: 195_000
   2027-07-01: 31_000
+ME:
+  0000-01-01: 0
+  # $75,000 plus the $12,000 savings exclusion.
+  2014-01-01: 87_000
+  2024-01-01: 0
 MN:
   0000-01-01: 0
   2000-10-01: 18_000

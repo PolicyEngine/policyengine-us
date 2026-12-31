@@ -11,9 +11,8 @@
         msp_tests_as_couple: true
         bank_account_assets: {2026: 1_000}
       spouse:
-        age: {2026: 67}
-        is_medicare_eligible: {2026: true}
-        ri_msp_is_applicant: false
+        age: {2026: 62}
+        is_medicare_eligible: {2026: false}
         bank_account_assets: {2026: 40_000}
     tax_units:
       family:
@@ -43,9 +42,8 @@
         msp_tests_as_couple: true
         bank_account_assets: {2026: 1_000}
       spouse:
-        age: {2026: 67}
-        is_medicare_eligible: {2026: true}
-        ri_msp_is_applicant: false
+        age: {2026: 62}
+        is_medicare_eligible: {2026: false}
         bank_account_assets: {2026: 13_910}
     tax_units:
       family:

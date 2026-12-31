@@ -11,7 +11,7 @@
       2005: 90_000
       2006: 90_000
   output:
-    # $90,000 exceeds the $4,000 federal limit in December 2005.
+    # $90,000 exceeds the federal limit in December 2005.
     msp_asset_eligible:
       2005-12: false
       2006-01: true

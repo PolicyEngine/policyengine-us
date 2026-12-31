@@ -81,16 +81,4 @@ class msp_asset_eligible(Variable):
                 ri_msp_resource_test(person, period, parameters, True),
                 meets_asset_test,
             )
-        me = parameters(period).gov.states.me.dhhs.msp
-        if np.any(state_code == "ME") and me.liquid_asset_limit.individual:
-            limit = where(
-                spouse >= 0,
-                me.liquid_asset_limit.couple,
-                me.liquid_asset_limit.individual,
-            )
-            meets_asset_test = where(
-                state_code == "ME",
-                person("me_msp_countable_liquid_assets", period) <= limit,
-                meets_asset_test,
-            )
         return where(asset_test_applies, meets_asset_test, True)

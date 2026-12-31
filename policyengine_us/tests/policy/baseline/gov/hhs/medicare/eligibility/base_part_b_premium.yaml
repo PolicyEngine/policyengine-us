@@ -125,22 +125,3 @@
       2050: 9_010.80  # $750.90 x 12
       2100: 55_323.60  # $4,610.30 x 12
       2101: 55_323.60  # Holds the 2100 amount.
-
-# Amounts before 2015 come from the 2015 Medicare Trustees Report, Table III.C2.
-- name: 2001 Part B premium.
-  period: 2001
-  absolute_error_margin: 0.01
-  input:
-    age: 65
-    is_medicare_eligible: true
-  output:
-    base_part_b_premium: 600  # $50.00 * 12 months
-
-- name: 2012 Part B premium.
-  period: 2012
-  absolute_error_margin: 0.01
-  input:
-    age: 65
-    is_medicare_eligible: true
-  output:
-    base_part_b_premium: 1_198.80  # $99.90 * 12 months

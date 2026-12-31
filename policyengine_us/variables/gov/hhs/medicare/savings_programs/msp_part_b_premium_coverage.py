@@ -32,11 +32,6 @@ def covered_premium(person, period, parameters, excludes_qi=False):
             person("msp_asset_eligible", month),
             person("msp_qmb_slmb_asset_eligible", month),
         )
-        # Connecticut historically let high-resource applicants enter QI
-        # below its usual income floor, subject to the other Medicaid bar.
-        waiver = person("ct_msp_qi_only_resource_waiver_applies", month)
-        if np.any(waiver):
-            asset_eligible = asset_eligible | (waiver & person("is_qi_eligible", month))
         qi_is_closed = excludes_qi & ~person(
             "pa_spouse_without_medicaid_as_couple", month
         )

@@ -58,7 +58,6 @@ from .tools.alaska_pfd_inputs import record_alaska_pfd_input_sources
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
-from .tools.me_msp_assets import complete_me_msp_asset_observations
 from .tools.only_household import put_everyone_in_only_household
 from .tools.tax_unit_roles import complete_missing_tax_unit_roles
 from .tools.tob import TobCalculationMixin
@@ -1549,7 +1548,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         situation = complete_missing_tax_unit_roles(situation, default_period)
         situation = _mark_mt_rebate_unmarried_filers(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
-        complete_me_msp_asset_observations(situation, default_period, self.parameters)
         situation = mark_oss_income_inputs(situation, default_period)
         people = situation.get("people")
         if isinstance(people, dict):

@@ -1,43 +1,3 @@
-- name: Rhode Island permits a paid qualified expense to reduce a month-start balance to the limit
-  period: 2026-05
-  input:
-    state_code:
-      2026: RI
-    age:
-      2026: 68
-    bank_account_assets:
-      2026: 11_950
-    ri_msp_resource_reduction_expenses: 2_000
-  output:
-    msp_asset_eligible: true
-
-- name: Rhode Island excludes an applicant one dollar over the limit after allowable spending
-  period: 2026-05
-  input:
-    state_code:
-      2026: RI
-    age:
-      2026: 68
-    bank_account_assets:
-      2026: 11_951
-    ri_msp_resource_reduction_expenses: 2_000
-  output:
-    msp_asset_eligible: false
-
-- name: An allowable Rhode Island resource payment is deducted only in its month
-  period: 2026-05
-  input:
-    state_code:
-      2026: RI
-    age:
-      2026: 68
-    bank_account_assets:
-      2026: 11_950
-    ri_msp_resource_reduction_expenses:
-      2026-04: 2_000
-  output:
-    msp_asset_eligible: false
-
 - name: Rhode Island applies the individual resource ceiling once a spouse receives ongoing Medicaid HCBS
   period: 2026
   input:
@@ -49,10 +9,8 @@
       spouse:
         age: 62
         bank_account_assets: 1_000
-        medicaid_ltss_setting:
-          2026-03: HCBS
-          2026-04: HCBS
-        ri_msp_receives_ongoing_medicaid_ltss: {2026-04: true}
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting: {2026-03: NONE, 2026-04: HCBS}
     marital_units:
       couple: {members: [applicant, spouse]}
     tax_units:
@@ -77,8 +35,7 @@
       spouse:
         age: {2026: 66}
         bank_account_assets: {2026: 40_000}
-        receives_medicaid_long_term_care_services: {2026: true}
-        medicaid_ltss_setting: INSTITUTIONAL
+        is_in_medicaid_facility: {2026-04: true}
     marital_units:
       couple: {members: [applicant, spouse]}
     tax_units:
@@ -99,12 +56,13 @@
         is_medicaid_eligible: {2026: true}
         pension_income: {2026: 16_800}
         bank_account_assets: {2026: 8_000}
-        ri_msp_in_qualifying_residential_care: true
+        is_in_residential_care_facility: {2026-06: true, 2026-07: true}
       spouse_2:
         age: {2026: 71}
         is_medicaid_eligible: {2026: true}
         pension_income: {2026: 16_800}
         bank_account_assets: {2026: 8_000}
+        is_in_residential_care_facility: {2026-06: false, 2026-07: true}
     marital_units:
       couple:
         members: [spouse_1, spouse_2]
@@ -113,33 +71,9 @@
         members: [spouse_1, spouse_2]
         state_code: {2026: RI}
   output:
-    msp_asset_eligible: [true, true]
-
-- name: Rhode Island QI counts parental assets above the SSI reserve while QMB excludes them.
-  period: 2026-07
-  input:
-    people:
-      parent:
-        age: {2026: 45}
-        person_id: {2026: 101}
-        bank_account_assets: {2026: 11_951}
-      child:
-        age: {2026: 15}
-        parent_1_id: {2026: 101}
-        is_medicare_eligible: {2026: true}
-        ri_msp_seeks_katie_beckett: {2026-08: true}
-    households:
-      home:
-        members: [parent, child]
-        state_code: {2026: RI}
-  output:
-    people:
-      child:
-        # $11,951 less $2,000 leaves $9,951, one dollar above QI.
-        msp_asset_eligible:
-          2026-07: false
-          2026-08: true
-        msp_qmb_slmb_asset_eligible: true
+    # June, one spouse in care: $16,000 together is above $14,910.
+    # July, both in care: $8,000 each is within $9,950.
+    msp_asset_eligible: {2026-06: [false, false], 2026-07: [true, true]}
 
 - name: Rhode Island QMB and SLMB exclude a nonapplicant spouse's resources under the November 2016 rule
   period: 2016
@@ -148,12 +82,10 @@
       applicant:
         age: 68
         is_medicare_eligible: true
-        ri_msp_is_applicant: true
         bank_account_assets: 1_000
       spouse:
-        age: 67
-        is_medicare_eligible: true
-        ri_msp_is_applicant: false
+        age: 62
+        is_medicare_eligible: false
         bank_account_assets: 40_000
     marital_units:
       couple: {members: [applicant, spouse]}
@@ -167,17 +99,6 @@
         # The first full month of the rule counts only the applicant's resources.
         msp_qmb_slmb_asset_eligible: {2016-12: true}
         msp_asset_eligible: {2016-12: false}
-
-- name: Rhode Island deducts qualifying resource spending under the November 2016 rule
-  period: 2016
-  input:
-    state_code: RI
-    age: 68
-    bank_account_assets: 9_000
-    ri_msp_resource_reduction_expenses: {2016-12: 2_000}
-  output:
-    # $9,000 less $2,000 falls below the $7,280 individual limit.
-    msp_asset_eligible: {2016-12: true}
 
 - name: Rhode Island gives a spouse receiving Medicaid LTSS an individual resource budget
   period: 2026
@@ -209,173 +130,3 @@
         # the 14,910 couple limit.
         msp_asset_eligible: {2026-04: true}
         msp_qmb_slmb_asset_eligible: {2026-04: true}
-
-- name: A child already over the limit cannot share parental resources with a sibling.
-  period: 2026-01
-  input:
-    people:
-      person1: {age: 45, person_id: 101, bank_account_assets: 18_000, ri_msp_is_applicant: false}
-      person2: {age: 15, parent_1_id: 101, is_medicare_eligible: true, ri_msp_is_applicant: true}
-      person3: {age: 14, parent_1_id: 101, is_medicare_eligible: true, ri_msp_is_applicant: true, bank_account_assets: 20_000}
-    households:
-      household: {members: [person1, person2, person3], state_code: RI}
-  output:
-    # The second child already exceeds $9,950. The first counts all $16,000.
-    msp_asset_eligible: [false, false, false]
-
-- name: Rhode Island reallocates the parental excess when a sibling exceeds the income limit.
-  period: 2026
-  input:
-    people:
-      parent:
-        age: 45
-        person_id: 101
-        bank_account_assets: 18_000
-      child:
-        age: 15
-        parent_1_id: 101
-        is_medicare_eligible: true
-        msp_countable_income: {2026-05: 1_900, 2026-06: 1_900}
-      sibling:
-        age: 14
-        parent_1_id: 101
-        is_medicare_eligible: true
-        msp_countable_income: {2026-05: 1_900, 2026-06: 3_000}
-    households:
-      household: {members: [parent, child, sibling], state_code: RI}
-  output:
-    people:
-      sibling:
-        msp_income_eligible: {2026-05: true, 2026-06: false}
-      child:
-        # The eligible child counts $8,000 in May and all $16,000 in June.
-        msp_asset_eligible: {2026-05: true, 2026-06: false}
-
-- name: Rhode Island shares parental resources using the monthly MSP status test even with a separate annual Medicaid answer.
-  period: 2026
-  input:
-    people:
-      parent:
-        age: 45
-        person_id: 101
-        bank_account_assets: 18_000
-      child:
-        age: 15
-        parent_1_id: 101
-        is_medicare_eligible: true
-        msp_countable_income: {2026-09: 1_900, 2026-10: 1_900}
-      sibling:
-        age: 14
-        parent_1_id: 101
-        is_medicare_eligible: true
-        immigration_status: ASYLEE
-        is_federal_medicaid_immigration_status_eligible: false
-        msp_countable_income: {2026-09: 1_900, 2026-10: 1_900}
-    households:
-      household: {members: [parent, child, sibling], state_code: RI}
-  output:
-    people:
-      sibling:
-        is_medicaid_lawfully_residing_option_eligible: true
-      child:
-        # The lawful-residence option protects the sibling through October.
-        # Both children keep a share of ($18,000 - $2,000) / 2 = $8,000.
-        msp_asset_eligible: {2026-09: true, 2026-10: true}
-
-# 20 CFR 416.1202(b)(1) sets aside the couple limit when both parents live with
-# the child, married or not.
-- name: Rhode Island sets aside the couple reserve for unmarried parents when only one parent ID is entered.
-  period: 2026
-  input:
-    people:
-      father:
-        age: 45
-        person_id: 101
-        own_children_in_household: 1
-        bank_account_assets: 12_000
-      mother:
-        age: 43
-        person_id: 102
-        own_children_in_household: 1
-      child:
-        age: 15
-        person_id: 103
-        parent_1_id: 101
-        is_medicare_eligible: true
-    marital_units:
-      father_unit: {members: [father]}
-      mother_unit: {members: [mother]}
-      child_unit: {members: [child]}
-    tax_units:
-      father_return: {members: [father, child]}
-      mother_return: {members: [mother]}
-    households:
-      home: {members: [father, mother, child], state_code: RI}
-  output:
-    people:
-      child:
-        # $12,000 less the $3,000 couple reserve is $9,000, within $9,950.
-        msp_asset_eligible: {2026-05: true}
-
-- name: Rhode Island counts both unmarried parents who file separately without parent IDs.
-  period: 2026
-  input:
-    people:
-      father:
-        age: 45
-        own_children_in_household: 1
-        bank_account_assets: 8_000
-      mother:
-        age: 43
-        own_children_in_household: 1
-        bank_account_assets: 4_951
-      child:
-        age: 15
-        is_medicare_eligible: true
-    marital_units:
-      father_unit: {members: [father]}
-      mother_unit: {members: [mother]}
-      child_unit: {members: [child]}
-    tax_units:
-      father_return: {members: [father, child]}
-      mother_return: {members: [mother]}
-    households:
-      home: {members: [father, mother, child], state_code: RI}
-  output:
-    people:
-      child:
-        # $8,000 + $4,951 - $3,000 = $9,951, one dollar above $9,950.
-        msp_asset_eligible: {2026-05: false}
-
-- name: Rhode Island keeps the individual reserve for a parent who lives with their own mother.
-  period: 2026
-  input:
-    people:
-      parent:
-        age: 36
-        person_id: 101
-        own_children_in_household: 1
-        bank_account_assets: 12_000
-      grandmother:
-        age: 60
-        person_id: 102
-        own_children_in_household: 1
-      child:
-        age: 15
-        person_id: 103
-        parent_1_id: 101
-        is_medicare_eligible: true
-    marital_units:
-      parent_unit: {members: [parent]}
-      grandmother_unit: {members: [grandmother]}
-      child_unit: {members: [child]}
-    tax_units:
-      parent_return: {members: [parent, child]}
-      grandmother_return: {members: [grandmother]}
-    households:
-      home: {members: [parent, grandmother, child], state_code: RI}
-  output:
-    people:
-      child:
-        # The grandmother's own child is the parent. $12,000 - $2,000 = $10,000.
-        msp_asset_eligible: {2026-05: false}
