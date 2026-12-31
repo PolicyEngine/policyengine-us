@@ -18,15 +18,15 @@
     rent: 20_000
     state_code: UT
   output:
-    # 9.5% of $20,000 = $1,900, capped at $1,259.
-    ut_renters_credit: 1_259.0000
-    state_property_tax_refunds: 1_259.0000
+    # 9.5% of $20,000 = $1,900, capped at $1,312.
+    ut_renters_credit: 1_312.0000
+    state_property_tax_refunds: 1_312.0000
 
 - name: Home 3a, last dollar of the first bracket.
   period: 2024
   input:
     age_head: 66
-    adjusted_gross_income: 13_884
+    adjusted_gross_income: 14_490
     rent: 12_000
     state_code: UT
   output:
@@ -38,7 +38,7 @@
   period: 2024
   input:
     age_head: 66
-    adjusted_gross_income: 13_885
+    adjusted_gross_income: 14_491
     rent: 12_000
     state_code: UT
   output:
@@ -50,7 +50,7 @@
   period: 2024
   input:
     age_head: 66
-    adjusted_gross_income: 23_141
+    adjusted_gross_income: 24_152
     rent: 10_000
     state_code: UT
   output:
@@ -62,7 +62,7 @@
   period: 2024
   input:
     age_head: 66
-    adjusted_gross_income: 23_142
+    adjusted_gross_income: 24_153
     rent: 10_000
     state_code: UT
   output:
@@ -86,23 +86,23 @@
   period: 2024
   input:
     age_head: 66
-    adjusted_gross_income: 40_840
+    adjusted_gross_income: 42_623
     rent: 12_000
     state_code: UT
   output:
-    # 2.5% of $12,000 = $300, capped at $197.
-    ut_renters_credit: 197.0000
-    state_property_tax_refunds: 197.0000
+    # At the $42,623 limit, 2.5% of $12,000 = $300, capped at $204.
+    ut_renters_credit: 204.0000
+    state_property_tax_refunds: 204.0000
 
 - name: Home 6b, income above the limit.
   period: 2024
   input:
     age_head: 66
-    adjusted_gross_income: 40_841
+    adjusted_gross_income: 42_624
     rent: 12_000
     state_code: UT
   output:
-    # $40,841 exceeds $40,840, so no credit is payable.
+    # $42,624 exceeds the $42,623 limit, so no credit is payable.
     ut_renters_credit: 0.0000
     state_property_tax_refunds: 0.0000
 
@@ -138,7 +138,7 @@
     rent: 12_000
     state_code: UT
   output:
-    # The earliest table gives 9.5% of $12,000 = $1,140 outside the total.
+    # For 2023 the Code's printed table gives 9.5% of $12,000 = $1,140 outside the total.
     ut_renters_credit: 1_140.0000
     state_property_tax_refunds: 0.0000
 
@@ -175,7 +175,7 @@
         employment_income:
           2023: 25_000
           2024: 25_000
-        real_estate_taxes: 1_400
+        real_estate_taxes: 600
     tax_units:
       unit:
         members: [owner]
@@ -186,8 +186,9 @@
           2023: UT
           2024: UT
   output:
-    # Prior-year income of $25,000 caps $1,400 at $726 with no cash refund.
-    ut_homeowners_credit: 726.0000
+    # At $25,000 prior-year income, both caps exceed the $600 bill.
+    # Relief equals the $600 tax due and pays no cash.
+    ut_homeowners_credit: 600.0000
     state_property_tax_refunds: 0.0000
 
 - name: Home 12, an entered credit counts once in each benefit total.
@@ -253,3 +254,201 @@
     # Age 65 gives $0. $12,000 times 4% and 9.5% gives $480 and $1,140.
     ut_renters_credit: [0.0000, 480.0000, 1_140.0000]
     state_property_tax_refunds: [0.0000, 480.0000, 1_140.0000]
+
+- name: Rent year table, separate households on either side of each 2024 bracket boundary.
+  period: 2024
+  input:
+    people:
+      a: {rent: 20_000}
+      b: {rent: 20_000}
+      c: {rent: 20_000}
+      d: {rent: 20_000}
+      e: {rent: 20_000}
+      f: {rent: 20_000}
+      g: {rent: 20_000}
+      h: {rent: 20_000}
+      i: {rent: 20_000}
+      j: {rent: 20_000}
+      k: {rent: 20_000}
+      l: {rent: 20_000}
+      m: {rent: 20_000}
+      n: {rent: 20_000}
+    tax_units:
+      a: {members: [a], age_head: 66, adjusted_gross_income: 14_490}
+      b: {members: [b], age_head: 66, adjusted_gross_income: 14_491}
+      c: {members: [c], age_head: 66, adjusted_gross_income: 19_324}
+      d: {members: [d], age_head: 66, adjusted_gross_income: 19_325}
+      e: {members: [e], age_head: 66, adjusted_gross_income: 24_152}
+      f: {members: [f], age_head: 66, adjusted_gross_income: 24_153}
+      g: {members: [g], age_head: 66, adjusted_gross_income: 28_983}
+      h: {members: [h], age_head: 66, adjusted_gross_income: 28_984}
+      i: {members: [i], age_head: 66, adjusted_gross_income: 33_816}
+      j: {members: [j], age_head: 66, adjusted_gross_income: 33_817}
+      k: {members: [k], age_head: 66, adjusted_gross_income: 38_360}
+      l: {members: [l], age_head: 66, adjusted_gross_income: 38_361}
+      m: {members: [m], age_head: 66, adjusted_gross_income: 42_623}
+      n: {members: [n], age_head: 66, adjusted_gross_income: 42_624}
+    households:
+      a: {members: [a], state_code: UT}
+      b: {members: [b], state_code: UT}
+      c: {members: [c], state_code: UT}
+      d: {members: [d], state_code: UT}
+      e: {members: [e], state_code: UT}
+      f: {members: [f], state_code: UT}
+      g: {members: [g], state_code: UT}
+      h: {members: [h], state_code: UT}
+      i: {members: [i], state_code: UT}
+      j: {members: [j], state_code: UT}
+      k: {members: [k], state_code: UT}
+      l: {members: [l], state_code: UT}
+      m: {members: [m], state_code: UT}
+      n: {members: [n], state_code: UT}
+  output:
+    # $20,000 times 9.5%, 8.5%, 7%, 5.5%, 4%, 3% and 2.5% gives
+    # $1,900, $1,700, $1,400, $1,100, $800, $600 and $500.
+    # Each exceeds its bracket cap. Income above $42,623 gives $0.
+    ut_renters_credit: [
+      1_312.0000, 1_151.0000, 1_151.0000, 993.0000, 993.0000, 756.0000,
+      756.0000, 600.0000, 600.0000, 364.0000, 364.0000, 204.0000, 204.0000, 0.0000
+    ]
+    state_property_tax_refunds: [
+      1_312.0000, 1_151.0000, 1_151.0000, 993.0000, 993.0000, 756.0000,
+      756.0000, 600.0000, 600.0000, 364.0000, 364.0000, 204.0000, 204.0000, 0.0000
+    ]
+
+- name: Rent year table, the Tax Commission's 2024 example.
+  period: 2024
+  input:
+    age_head: 66
+    adjusted_gross_income: 20_000
+    rent: 10_000
+    state_code: UT
+  output:
+    # 7% of $10,000 = $700, below $993.
+    ut_renters_credit: 700.0000
+    state_property_tax_refunds: 700.0000
+
+- name: Rent year table, income of $18,600 remains in the second bracket.
+  period: 2024
+  input:
+    age_head: 66
+    adjusted_gross_income: 18_600
+    rent: 9_600
+    state_code: UT
+  output:
+    # 8.5% of $9,600 = $816, below $1,151.
+    ut_renters_credit: 816.0000
+    state_property_tax_refunds: 816.0000
+
+- name: Rent year table, income just above the previous year's limit.
+  period: 2024
+  input:
+    age_head: 66
+    adjusted_gross_income: 40_841
+    rent: 12_000
+    state_code: UT
+  output:
+    # 2.5% of $12,000 = $300, capped at $204.
+    ut_renters_credit: 204.0000
+    state_property_tax_refunds: 204.0000
+
+- name: Rent year table, the 2023 maximum stays outside the total.
+  period: 2023
+  input:
+    age_head: 66
+    adjusted_gross_income: 10_000
+    rent: 20_000
+    state_code: UT
+  output:
+    # 9.5% of $20,000 = $1,900, capped at $1,259 and excluded before 2024.
+    ut_renters_credit: 1_259.0000
+    state_property_tax_refunds: 0.0000
+
+- name: Rent year table, last eligible dollar in 2023.
+  period: 2023
+  input:
+    age_head: 66
+    adjusted_gross_income: 40_840
+    rent: 12_000
+    state_code: UT
+  output:
+    # 2.5% of $12,000 = $300, capped at $197 and excluded before 2024.
+    ut_renters_credit: 197.0000
+    state_property_tax_refunds: 0.0000
+
+- name: Rent year table, first ineligible dollar in 2023.
+  period: 2023
+  input:
+    age_head: 66
+    adjusted_gross_income: 40_841
+    rent: 12_000
+    state_code: UT
+  output:
+    # $40,841 exceeds $40,840, so the credit and total are zero.
+    ut_renters_credit: 0.0000
+    state_property_tax_refunds: 0.0000
+
+- name: Rent year table, the 2025 maximum stays unchanged.
+  period: 2025
+  input:
+    age_head: 66
+    adjusted_gross_income: 10_000
+    rent: 20_000
+    state_code: UT
+  output:
+    # 9.5% of $20,000 = $1,900, capped at $1,412.
+    ut_renters_credit: 1_412.0000
+    state_property_tax_refunds: 1_412.0000
+
+- name: Rent year table, a person who owned and rented uses current income for rent.
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        employment_income:
+          2023: 22_000
+          2024: 40_840.01
+        rent: 12_000
+        real_estate_taxes: 1_400
+    tax_units:
+      unit:
+        members: [adult]
+    spm_units:
+      unit:
+        members: [adult]
+    households:
+      home:
+        members: [adult]
+        state_code:
+          2023: UT
+          2024: UT
+  output:
+    # At $40,840.01, 2.5% of $12,000 = $300, capped at $204.
+    # Only the renter's credit is paid in cash.
+    ut_renters_credit: 204.0000
+    state_property_tax_refunds: 204.0000
+
+- name: Rent year table, renter one cent below the 2024 income limit.
+  period: 2024
+  input:
+    age_head: 66
+    adjusted_gross_income: 42_622.99
+    rent: 12_000
+    state_code: UT
+  output:
+    # Below $42,623, 2.5% of $12,000 = $300, capped at $204.
+    ut_renters_credit: 204.0000
+    state_property_tax_refunds: 204.0000
+
+- name: Rent year table, renter one cent above the 2024 income limit.
+  period: 2024
+  input:
+    age_head: 66
+    adjusted_gross_income: 42_623.01
+    rent: 12_000
+    state_code: UT
+  output:
+    # $42,623.01 exceeds $42,623, so no credit is payable.
+    ut_renters_credit: 0.0000
+    state_property_tax_refunds: 0.0000
