@@ -1256,6 +1256,7 @@
   output:
     # 20 CFR 416.1140(b)(1) and 416.1147(d)(1): the most that counts is one
     # person's presumed value, 994 / 3 + 20 = 351.3333 a month, 4,216 a year.
+    # SSA publishes 351.33, four cents a year less.
     # Without support the spouse at home gets 12 x 1,233.94 = 14,807.28.
     # Blank, 14,807.28 - (4,216 - 240) = 10,831.28, before and after the others;
     # 4,204 a year, 14,807.28 - (4,204 - 240) = 10,843.28;
