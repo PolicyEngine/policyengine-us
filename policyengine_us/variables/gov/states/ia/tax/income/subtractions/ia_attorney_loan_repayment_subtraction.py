@@ -32,5 +32,5 @@ class ia_attorney_loan_repayment_subtraction(Variable):
         # Iowa Code 422.7(48)(c) allows the subtraction in no more than six
         # consecutive tax years. The model does not track prior years, so it
         # does not apply that limit.
-        # Source conflict us-ia:attorney-loan-repayment-federal-deduction-order
+        # Candidate: us-ia:attorney-loan-repayment-federal-deduction-order
         return min_(assistance - federally_deducted, p.cap)
