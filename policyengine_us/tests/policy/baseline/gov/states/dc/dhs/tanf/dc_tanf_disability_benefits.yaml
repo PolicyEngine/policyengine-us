@@ -672,7 +672,9 @@
   output:
     dc_tanf_countable_disability_benefits: [0, 2_400, 0, 0, 0, 0, 0, 2_400, 0, 0, 2_400, 0, 0]
     # $803 - $200, $983, $629 - $200 and $983 - $200 a month. By law the second home is
-    # two units, $629 - $100 and $629 - $200, and the grown child isn't in the unit.
+    # one unit with $983 - $300, or the parents stay out and each child is a unit alone,
+    # $504 - $100 and $504 before any income of the parents (ESA Policy Manual, PDF page
+    # 93, Mr. and Mrs. James). The grown child in the fourth home isn't in the unit.
     dc_tanf: [7_236, 11_796, 5_148, 9_396]
 
 - name: Case 20, a school entry in one home doesn't take a teenager in another one out of school.
