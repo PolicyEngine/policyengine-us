@@ -19,16 +19,18 @@ class vt_reach_up_dependent_child(Variable):
     defined_for = StateCode.VT
 
     def formula(person, period, parameters):
-        limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        return _qualifies(person, period, limits, limits.student)
+        return dependent_child_status(person, period, parameters)
 
-    def formula_2024_01_01(person, period, parameters):
-        gov = parameters(period).gov
-        limit = (
+
+def dependent_child_status(person, period, parameters):
+    gov = parameters(period).gov
+    limits = gov.hhs.tanf.cash.eligibility.age_limit
+    student_limit = limits.student
+    if period.start.year >= 2024:
+        student_limit = (
             gov.states.vt.dcf.reach_up.eligibility.full_time_secondary_student_age_limit
         )
-        limits = gov.hhs.tanf.cash.eligibility.age_limit
-        return _qualifies(person, period, limits, limit)
+    return _qualifies(person, period, limits, student_limit)
 
 
 def _qualifies(person, period, federal_limits, student_limit):

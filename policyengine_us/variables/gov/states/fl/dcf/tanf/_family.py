@@ -51,6 +51,15 @@ def entered_units(population):
     return population.simulation.populations["spm_unit"].members_entity_id
 
 
+def tied_to_family(person, period, minor, first, second):
+    """Whether a parent ID ties each person to a parent or child at home."""
+    age = person("age", period.this_year)
+    can_have_parent = person.household.max(age) - age >= YOUNGEST_PARENT_AGE
+    tied = (first >= 0) | (second >= 0)
+    tied |= (linked_child_count(person, period) > 0) & ~(minor & can_have_parent)
+    return tied
+
+
 def family_units(person, period, parameters):
     """The row of the SPM unit in which each person's family gets its one grant.
 
@@ -98,10 +107,7 @@ def family_units(person, period, parameters):
     has_minor = np.bincount(family, weights=minor)[label] > 0
     shared = np.bincount(chosen, weights=has_minor, minlength=unit.max() + 1) > 1
 
-    age = person("age", period.this_year)
-    can_have_parent = person.household.max(age) - age >= YOUNGEST_PARENT_AGE
-    tied = (first >= 0) | (second >= 0)
-    tied |= (linked_child_count(person, period) > 0) & ~(minor & can_have_parent)
+    tied = tied_to_family(person, period, minor, first, second)
     legal = person("is_citizen_or_legal_immigrant", period.this_year)
     has_child = linked_child_count(person, period, minor & ~teen_parent) > 0
     has_brother = np.any(
@@ -365,7 +371,7 @@ def is_child_in_own_unit(person, period, parameters):
     )
 
 
-def young_family_is_split(person, period, parameters):
+def young_family_is_split(person, period, parameters, *, residence=False):
     """Whether a child and a parent may have two SPM units, and a parent is under 19.
 
     ``family_units`` puts a family together if parent ids tie everybody in the
@@ -374,18 +380,20 @@ def young_family_is_split(person, period, parameters):
     parent is whoever a parent id names. If the ids leave a parent open, anybody can be
     who is at least ``YOUNGEST_PARENT_AGE`` years older, except a relative whom the ids
     show. If everybody in the household receives SSI, nobody can get a grant (DCF
-    2220.0409). An entry of fl_tca_is_in_filing_unit settles who is in the group.
+    2220.0409). A filing entry settles membership but not residence.
     """
     split = np.zeros(person.count, dtype=bool)
-    if has_input_for_period(person.simulation, "fl_tca_is_in_filing_unit", period):
+    if not residence and has_input_for_period(
+        person.simulation, "fl_tca_is_in_filing_unit", period
+    ):
         return split
     year = period.this_year
     age = person("age", year)
     limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.student
     household = person.household
     unit = person.spm_unit.reference_entity.members_entity_id
-    child = ~reached_age_limit(person, period, parameters)
-    child &= ~is_linked_teen_parent(person, period, child)
+    under_limit = ~reached_age_limit(person, period, parameters)
+    child = under_limit & ~is_linked_teen_parent(person, period, under_limit)
     youngest = household.min(np.where(child, age, np.inf))
     can_be_young_parent = (age < limit) & (age - youngest >= YOUNGEST_PARENT_AGE)
     rows = np.flatnonzero(
@@ -398,7 +406,10 @@ def young_family_is_split(person, period, parameters):
         return split
 
     first, second = co_resident_parent_indices(person, period)
-    parent_open = (first[rows] < 0) | (second[rows] < 0)
+    # An empty second slot doesn't connect two fully identified families.
+    minor = under_limit & (person.marital_unit.nb_persons() < 2)
+    tied = tied_to_family(person, period, minor, first, second)
+    parent_open = household.any(~tied)[rows] & ((first[rows] < 0) | (second[rows] < 0))
     in_other_unit = np.zeros(rows.size, dtype=bool)
     is_young = np.zeros(rows.size, dtype=bool)
     for member in household_member_indices(person):
