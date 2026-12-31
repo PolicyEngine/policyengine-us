@@ -374,3 +374,83 @@
   output:
     # $0 for the refugee and 12 × ($668.24 − $15) for the undocumented adult.
     co_omnisalud: [0, 7_838.8800]
+
+# $21,176.64 is the citizen's price at 64, or $5,400 for a newborn times 3.9216.
+- name: The citizen's entered premium sets the refugee spouse's price by age
+  absolute_error_margin: 0.005
+  period: 2027
+  input:
+    people:
+      citizen_1: &citizen_64 {age: 64, immigration_status: CITIZEN, employment_income: 16_500}
+      spouse_1: &spouse_with_place {age: 40, immigration_status: REFUGEE, employment_income: 15_000, co_omnisalud_place: HAS_PLACE}
+      spouse_2: {age: 40, immigration_status: REFUGEE, employment_income: 15_000}
+      citizen_2: *citizen_64
+      spouse_3: *spouse_with_place
+      citizen_3: *citizen_64
+    marital_units:
+      first: {members: [citizen_1, spouse_1]}
+      second: {members: [spouse_2, citizen_2]}
+      third: {members: [spouse_3, citizen_3]}
+    tax_units:
+      first: {members: [citizen_1, spouse_1], slcsp: 21_176.64}
+      second: {members: [spouse_2, citizen_2], slcsp: 21_176.64}
+      third: {members: [spouse_3, citizen_3], slcsp: 21_176.64}
+    households:
+      first: {members: [citizen_1, spouse_1], state_code: CO}
+      second: {members: [spouse_2, citizen_2], state_code: CO}
+      third: {members: [spouse_3, citizen_3], state_code: CO}
+  output:
+    # $5,400 × 1.6706 − $180. The second spouse's place isn't entered, so $0.
+    co_omnisalud: [8_841.2400, 0, 8_841.2400]
+
+# For three people the limit is 1.5 × ($15,960 + 2 × $5,680) = $40,980.
+- name: A dependent refugee with a place follows the income of the return
+  absolute_error_margin: 0.005
+  period: 2027
+  input:
+    people:
+      filer_1: {age: 42, immigration_status: CITIZEN, employment_income: 40_979.99}
+      refugee_1: &refugee_dependent {age: 40, immigration_status: REFUGEE, is_tax_unit_dependent: true, co_omnisalud_place: HAS_PLACE}
+      child_1: &child_dependent {age: 6, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      filer_2: {age: 42, immigration_status: CITIZEN, employment_income: 40_980}
+      refugee_2: *refugee_dependent
+      child_2: *child_dependent
+    marital_units:
+      filer_1: {members: [filer_1]}
+      refugee_1: {members: [refugee_1]}
+      child_1: {members: [child_1]}
+      filer_2: {members: [filer_2]}
+      refugee_2: {members: [refugee_2]}
+      child_2: {members: [child_2]}
+    tax_units:
+      first: {members: [filer_1, refugee_1, child_1]}
+      second: {members: [filer_2, refugee_2, child_2]}
+    households:
+      first: {members: [filer_1, refugee_1, child_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [filer_2, refugee_2, child_2], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Below $40,980 the aid is 12 × ($400 × 1.6706 − $15).
+    co_omnisalud: [7_838.8800, 0]
+
+- name: An expected child does not raise the limit of a refugee's couple
+  absolute_error_margin: 0.005
+  period: 2027
+  input:
+    people:
+      pregnant_1: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 32_459.99}
+      spouse_1: &refugee_spouse {age: 40, immigration_status: REFUGEE, co_omnisalud_place: HAS_PLACE}
+      pregnant_2: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 32_460}
+      spouse_2: *refugee_spouse
+    marital_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+    tax_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+    households:
+      first: {members: [pregnant_1, spouse_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [pregnant_2, spouse_2], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # The limit for two is 1.5 × ($15,960 + $5,680) = $32,460. Below it the aid
+    # is 12 × ($400 × 1.6706 − $15).
+    co_omnisalud: [7_838.8800, 0]
