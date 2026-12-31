@@ -9,11 +9,12 @@ def _outside_purchase_share(tax_unit, period, paid, second_paid, federal_interes
     purchase = tax_unit("second_home_mortgage_balance", period).astype(float)
     debt = purchase + tax_unit("second_home_non_acquisition_debt", period)
     purchase_share = np.divide(purchase, debt, out=np.ones_like(debt), where=debt > 0)
-    # With first-home debt, missing payments may belong to the first home.
-    first_debt = (tax_unit("first_home_mortgage_balance", period) > 0) | (
-        tax_unit("first_home_non_acquisition_debt", period) > 0
+    # Attribute missing federal interest to the first home only when it
+    # has a purchase loan and no reported interest or points.
+    missing_first_payment = (tax_unit("first_home_mortgage_balance", period) > 0) & (
+        paid == second_paid
     )
-    total = where(first_debt, max_(paid, federal_interest), paid)
+    total = where(missing_first_payment, max_(paid, federal_interest), paid)
     second_share = np.divide(
         second_paid, total, out=np.zeros_like(paid), where=total > 0
     )
@@ -112,9 +113,13 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
         # debt fraction only to payments reported for this tax unit.
         # Allow for rounding in the single-precision federal deduction.
         allowed = where(paid + 0.05 >= federal_interest, paid * share, federal_interest)
-        # Wisconsin's purchase limit is at least the federal limit. Missing
-        # interest or points must not cause a second reduction.
-        purchase_only = (equity[0] == 0) & (equity[1] == 0)
+        # Wisconsin's purchase limit is at least the federal limit, but
+        # missing points could belong to an excluded second home.
+        purchase_only = (
+            (equity[0] == 0)
+            & (equity[1] == 0)
+            & ~tax_unit("second_home_is_out_of_state", period)
+        )
         allowed = where(purchase_only, max_(allowed, federal_interest), allowed)
         excluded = _outside_purchase_share(
             tax_unit, period, paid, second_paid, federal_interest
