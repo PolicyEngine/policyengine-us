@@ -30,7 +30,9 @@ class hi_ccap_is_family_unit_member(Variable):
         "parent. From September 2021 this presumption excludes adults who "
         "name a caretaker in the unit as their parent and adults whom a "
         "caretaker names as a parent, with the husband or wife in that "
-        "parent's marital unit. An adult whom a caretaker names "
+        "parent's marital unit. It also excludes adults who name the same "
+        "parent in the unit as a caretaker does, with their husband or wife. "
+        "An adult whom a caretaker names "
         "stays if another adult is a dependent on the caretaker's return, "
         "or if the named adult is entered as a grandparent raising a "
         "grandchild. Everyone counts in "
@@ -84,6 +86,8 @@ def calculated_family(person, period, parameters):
         possible_parent &= ~names_parent_in_unit(person, period, caretaker)
         # A caretaker's own parent is most often the child's grandparent.
         possible_parent &= ~named_as_parent_in_unit(person, period, caretaker, child)
+        # A caretaker's brother or sister isn't the child's second parent.
+        possible_parent &= ~siblings_in_unit(person, period, caretaker, child)
     # A home without a child has no family unit to narrow.
     return child | caretaker | possible_parent | ~spm_unit.any(child)
 
@@ -97,13 +101,11 @@ def names_parent_in_unit(person, year, candidates):
     )
 
 
-def named_as_parent_in_unit(person, year, candidates, child):
-    """Adults whom a candidate in this SPM unit names as a parent, and their spouses.
+def parents_of_candidates(person, year, candidates, child):
+    """Adults in this SPM unit whom one of its candidates names as a parent.
 
     A candidate whose tax unit has an adult besides the head and spouse
-    doesn't count, because that adult may be the child's other parent. The
-    result leaves out a grandparent who raises the grandchild and so is a
-    caretaker.
+    doesn't count, because that adult may be the child's other parent.
     """
     unit = person.spm_unit.reference_entity.members_entity_id
     dependent = ~child & ~person("is_tax_unit_head_or_spouse", year)
@@ -113,6 +115,24 @@ def named_as_parent_in_unit(person, year, candidates, child):
     for parent in (first, second):
         local = candidates & (parent >= 0) & (unit[parent] == unit)
         named[parent[local]] = True
+    return named
+
+
+def siblings_in_unit(person, year, candidates, child):
+    """Adults who name the same parent as a candidate, and their spouses."""
+    parents = parents_of_candidates(person, year, candidates, child)
+    sibling = names_parent_in_unit(person, year, parents)
+    guessed = person.marital_unit("is_couple_inferred_from_ages", year)
+    return sibling | (person.marital_unit.any(sibling) & ~guessed)
+
+
+def named_as_parent_in_unit(person, year, candidates, child):
+    """Adults whom a candidate in this SPM unit names as a parent, and their spouses.
+
+    The result leaves out a grandparent who raises the grandchild and so is a
+    caretaker.
+    """
+    named = parents_of_candidates(person, year, candidates, child)
     raising = person("is_grandparent_raising_grandchild", year)
     named &= ~raising
     # The husband or wife of a caretaker's parent is a grandparent or a

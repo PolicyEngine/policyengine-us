@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_f
     family_members,
     named_as_parent_in_unit,
     names_parent_in_unit,
+    siblings_in_unit,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -69,6 +70,7 @@ def activity_caretakers(spm_unit, year, parameters):
         & similar_age
         & ~names_parent_in_unit(person, year, caretakers)
         & ~named_as_parent_in_unit(person, year, caretakers, child)
+        & ~siblings_in_unit(person, year, caretakers, child)
     )
     return caretakers | (possible_parent & spm_unit.project(unsettled))
 
