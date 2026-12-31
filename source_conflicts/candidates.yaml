@@ -5633,7 +5633,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Is a Florida household whose energy costs are wholly included in unsubsidized rent, with no obligation of its own,
     eligible for LIHEAP?
@@ -5701,8 +5701,44 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10740
   state: unreviewed
   note: PE-US follows the October 2025 matrix (base_amount.yaml, fl_liheap.py) for heating and for the cooling route PR
-    10740 adds, which can pay $350, below the printed $400 minimum. The draft FFY2027 plan, section 2.6, estimates a $200
-    minimum and a $700 maximum, matching it.
+    10740 adds, which can pay $350, below the printed $400 minimum. FY2027 is us-fl:liheap-fy2027-payment-range.
+- id: us-fl:liheap-fy2027-payment-range
+  program: liheap
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Does Florida's FY2027 Home Energy benefit follow the payment matrix, up to $950 with $250 for a member age 60
+    or older, or the FY2027 state plan, which estimates a $900 maximum and lists $100 for an older adult under cooling?
+  sources:
+  - kind: plan
+    citation: "FY2027 LIHEAP State Plan items 2.4 and 2.6 (heating), 3.4 and 3.6 (cooling) #page 9,12"
+    url: https://liheapch.acf.gov/docs/2027/state-plans/FL_Plan_2027.pdf#page=9
+  - kind: form
+    citation: FFY 2027 LIHEAP payment matrix, effective October 1, 2026
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Heating_2027.pdf
+  - kind: form
+    citation: The same matrix, posted for cooling
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Cooling_2027.pdf
+  - kind: manual
+    citation: Florida LIHEAP manual Part 200 Q.4, p.9
+    url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/FL_PolicyManual_2023.pdf#page=9
+  readings:
+    statute: No statute is supplied; the manual requires the current matrix, which pays a $350 base and $600 of
+      additions, "up to $950", for heating and for cooling.
+    other: Plan items 2.6 and 3.6 estimate a $900 maximum. Item 2.4 lists the matrix's additions, which reach $950 with
+      the $350 base, but item 3.4 keeps the FY2026 $100 for an older adult.
+  example: A 70-year-old with $24,852 of Social Security and no heating, who pays a $1,873 electricity bill for cooling,
+    receives $500 under the matrix and $350 under plan item 3.4.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/fl/commerce/liheap/payment/supplement.yaml
+    - policyengine_us/variables/gov/states/fl/commerce/liheap/fl_liheap.py
+    prs: []
+  state: open
+  note: PE-US follows the matrix for both seasons and applies no $900 cap. The plan copy on FloridaCommerce's website, a
+    PDF saved November 4, 2026, still lists the FY2026 additions and a $700 maximum.
 - id: us-fl:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -5743,7 +5779,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Is Florida LIHEAP's heating income limit 60% of state median income (with 150% of the poverty guideline
     from size 9 under manual part 900.01D and the FY2025 plan and matrix), or 150% of the poverty guideline for every
@@ -5786,7 +5822,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9969
   state: unreviewed
   note: PE-US follows part 900.01D and the FY2025 matrix in FY2025, and the FY2026 plan and matrix from FY2026, since
-    the manual says to follow the current benefit matrix (page 9) (fl_liheap_income_limit.py, fpg_rate.yaml).
+    the manual says to follow the current benefit matrix (page 9) (fl_liheap_income_limit.py, fpg_rate.yaml). The
+    FY2027 plan (item 2.1, page 8) and matrix also set 60% of SMI for every size.
 - id: us-fl:liheap-large-household-contract-limit
   program: liheap
   years:
@@ -5817,7 +5854,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Does Florida LIHEAP exclude all minors' income, as the current application and portal FAQ do, or count
     the income of 16- and 17-year-olds who do not attend school full time, as manual part 1200.01D does?
@@ -5883,7 +5920,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9969
   state: unreviewed
-  note: 'PE-US uses 60% of SMI for size 13, within the federal ceiling, for the limit and the payment bands (fl_liheap_income_limit.py). Distinguish the federal maximum from Florida''s chosen limit and verify the apparently erroneous row.'
+  note: 'PE-US uses 60% of SMI for size 13, within the federal ceiling, for the limit and the payment bands (fl_liheap_income_limit.py). Distinguish the federal maximum from Florida''s chosen limit and verify the apparently erroneous row. The FY2027 matrix prints 60% of SMI at size 13 ($99,255).'
 - id: us-fl:ui-base-period-wage-ratio-equality
   program: unemployment-insurance
   years:
@@ -8832,14 +8869,15 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/exceptional_amount.yaml
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/earned.yaml
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/unearned.yaml
+    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/matrix.yaml
+    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/band_starts.yaml
     - policyengine_us/variables/gov/states/il/hfs/hbwd/il_hbwd_premium.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10372
   state: ruled
-  note: 'Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
+  note: 'PE-US now reads all 441 premiums from the regulation in every month, including the 79 in this cell. The
+    following records the ruling and the original implementation in PR 10372.
+    Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
     https://github.com/PolicyEngine/policyengine-us/pull/10372#issuecomment-6451385205. Under "Regulations are law" the
     regulation binds, and the written canons have no exception for an apparent typesetting error, so the 69 in the
     HFS chart and the HFS 3792 brochure does not override it. From April 2022 PE-US applies the printed 79 at
@@ -29213,7 +29251,7 @@ candidates:
   program: liheap
   years:
     from: 2026
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Does every eligible Washington household receive the plan's $250 minimum regular heating benefit, or
     does the award follow the worksheet's share of the annual heat cost?
@@ -29242,7 +29280,8 @@ candidates:
   note: PE-US applies the plan minimum and maximum, then caps the award at the reported annual heating cost, as chosen
     on 2026-10-06; no Washington source states the cap. A household whose heat is included in rent, with a known fuel
     and no reported cost, now receives the $250 minimum with no cost cap, because the surrogate heat cost schedule
-    is not published.
+    is not published. The FY2027 plan (section 2.6, page 10) keeps the $250 minimum, and the FY2027 benefit matrix
+    workbook prints no minimum.
 - id: us-wa:liheap-plan-agency-income-items
   program: liheap
   years:
@@ -32153,18 +32192,18 @@ candidates:
     from: 2018
     to: 2025
     type: tax
-  question: Is a married dependent whose spouse can also be claimed tested on the couple's combined gross income, or alone?
+  question: Is a married dependent tested on the couple's combined gross income and shared home, or alone, whether or not the spouse can also be claimed?
   sources:
   - kind: statute
-    citation: 26 U.S.C. 6012(f)(2)(A)
+    citation: 26 U.S.C. 6012(f)(2)(A)-(B)
     url: https://www.law.cornell.edu/uscode/text/26/6012#f
   - kind: guidance
     citation: IRS Publication 501 (2025), Table 2 (Chart B of the Form 1040 instructions)
     url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4
   readings:
-    statute: Section 6012(f)(2)(A) compares the gross income of both spouses with the standard deduction of their joint return. It has no separate limit for one spouse's earned income.
+    statute: Section 6012(f)(2)(A)-(B) requires a shared home at year end and combined gross income no greater than the joint deduction. It has no separate limit for one spouse's earned income.
     other: Table 2 tests each married dependent alone. For 2025 a dependent under 65 who isn't blind must file with earned income above $15,750, or with gross income above the larger of $1,350 and earned income (up to $15,300) plus $450.
-  example: In 2025 one spouse has $3,200 of wages and the other $451 of interest. Under the statute both must file ($3,651 is above $3,650), and under Table 2 neither. If one has $16,000 of wages and the other no income, neither must file under the statute ($16,000 is below $16,450), and the first must under Table 2.
+  example: In 2025 one claimed spouse has $3,200 of wages and the other $451 of interest. Under the statute both must file ($3,651 is above $3,650), and under Table 2 neither. Conversely, a dependent earning $20,000 who lives with an unclaimed spouse with no income and no separate return need not file under the statute ($20,000 is below $20,450) but must under Table 2 ($20,000 exceeds $15,750).
   pe_us:
     follows: statute
     code:
@@ -41643,7 +41682,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12187
   state: ruled
   note: Follows the statute under the statute-first rule (2026-10-19), reading "taxpayer" in subsection (b) to exclude
-    the spouse, as items 2, 4 and 6 do.
+    the spouse, as items 2, 4 and 6 do. The couple chooses who is listed first, so a veteran on either side gives a
+    joint return its one exemption.
 - id: us-nj:anchor-homeowner-property-tax-year
   program: property-tax-credit
   years:
@@ -45167,3 +45207,35 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
+- id: us-pr:eitc-phase-out-income
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the credit phase out with adjusted gross income or earned gross income?
+  sources:
+  - kind: statute
+    citation: Puerto Rico Internal Revenue Code § 1052.01(a)(5) and (i)
+    url: https://docs.pr.gov/files/OCIF/LEYES-REGLAMENTOS-CARTAS-CIRCULARES/Leyes-delegan-Facultad-OCIF/Ley%20N%C3%BAm.%201-2011%20-%20C%C3%B3digo%20de%20Rentas%20Internas%20para%20un%20Nuevo%20Puerto%20Rico.pdf#page=296
+  - kind: instructions
+    citation: Hacienda Circular Letter 22-02, example 6
+    url: https://hacienda.pr.gov/sites/default/files/publicaciones/2022/01/cc_ri_22-02_credito_por_trabajo_anos_contributivos_2021_en_adelante_signed_27-enero-2022.pdf#page=8
+  - kind: instructions
+    citation: Hacienda Bulletin 23-01, pages 2–3
+    url: https://hacienda.pr.gov/sites/default/files/publicaciones/2023/02/bi_ri_23-01_-credito_por_trabajo-_ajuste_por_inflacion_signed_11-feb-2.pdf#page=2
+  - kind: instructions
+    citation: Schedule CT Individual, 2021, Part II
+    url: https://hacienda.pr.gov/sites/default/files/documentos/schedule_ct_rev._dic_13_21_informative_0.pdf#page=1
+  - kind: instructions
+    citation: Schedule CT Individual, 2023, Part II
+    url: https://hacienda.pr.gov/sites/default/files/schedule_ct_rev._jul_5_23_informative_-_instructions.pdf#page=1
+  readings:
+    statute: Section 1052.01(a)(5) reduces the credit using adjusted gross income.
+    other: Subsection (i) describes the limits as earned gross income limits and Treasury applies them to earned gross income.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/territories/pr/tax/income/credits/earned_income/pr_earned_income_credit.py
+    prs: []
+  state: unreviewed
+  note: In 2025 a single 45-year-old with no children, $18,000 of wages and $3,000 of interest gets $1,794 under Schedule CT or $1,513.50 using adjusted gross income.
