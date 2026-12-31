@@ -10,6 +10,9 @@ class ct_c4k_eligible_child(Variable):
     reference = (
         "https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_17bSubtitle_17b-749Section_17b-749-04/",
         "https://www.cga.ct.gov/2020/rpt/pdf/2020-R-0274.pdf#page=1",
+        "https://www.ecfr.gov/current/title-45/section-98.21#p-98.21(a)(1)(ii)(F)",
+        "https://www.govinfo.gov/content/pkg/FR-2016-09-30/pdf/2016-22986.pdf#page=1",
+        "https://www.ctoec.org/forms-documents/12-month-eligibility-procedure.pdf#page=2",
     )
 
     def formula(person, period, parameters):
@@ -32,6 +35,10 @@ class ct_c4k_eligible_child(Variable):
             (requested_hours > 0) & (available_hours >= requested_hours)
         )
         preserve_care = person("ct_c4k_preserve_certified_care", period)
+        # 45 CFR 98.21(a)(1)(ii)(F), effective November 29, 2016, and
+        # C4K-POL-16-02 p. 2 protect a child turning 13 during authorization.
+        if period.start.date >= date(2016, 11, 29):
+            age_eligible = age_eligible | (preserve_care & (age == p.child))
         second_parent_blocks_care = covers_all_hours & ~preserve_care
         return (
             age_eligible
