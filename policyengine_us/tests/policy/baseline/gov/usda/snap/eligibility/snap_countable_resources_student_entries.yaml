@@ -1,0 +1,229 @@
+# One family's entry about a student leaves the program's default, false, for
+# every other family in the calculation. It must not take the savings of their
+# students out of the test. Arkansas's limit is $5,500 in 2026.
+- name: Two student caregivers each enter the parent exception for half of the year
+  period: 2026
+  input: &caregivers
+    people: &caregiver_people
+      worker1: &worker {age: 35, person_id: 1, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, bank_account_assets: 1000}
+      student1: &first_half
+        age: 32
+        person_id: 2
+        is_full_time_college_student: true
+        bank_account_assets: 6000
+        meets_snap_parent_exception:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+      child1: &child {age: 4, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 2}
+      worker2: *worker
+      student2: &second_half
+        age: 32
+        person_id: 2
+        is_full_time_college_student: true
+        bank_account_assets: 6000
+        meets_snap_parent_exception:
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      child2: *child
+    marital_units: &couples
+      m1: {members: [worker1, student1]}
+      m2: {members: [child1]}
+      m3: {members: [worker2, student2]}
+      m4: {members: [child2]}
+    tax_units:
+      t1: {members: &one [worker1, student1, child1]}
+      t2: {members: &two [worker2, student2, child2]}
+    spm_units:
+      s1: {members: *one}
+      s2: {members: *two}
+    households:
+      h1: {members: *one, state_code: AR}
+      h2: {members: *two, state_code: AR}
+  output:
+    # 7 CFR 273.5(b)(8): both students care for a child under six, so
+    # $1,000 + $6,000 counts in every month and exceeds $5,500.
+    snap: [0, 0]
+
+- name: The same two student caregivers in the other order
+  period: 2026
+  input:
+    <<: *caregivers
+    people:
+      <<: *caregiver_people
+      student1: *second_half
+      student2: *first_half
+  output:
+    snap: [0, 0]
+
+- name: The student caregiver without an entry by itself
+  period: 2026
+  input:
+    people:
+      worker2: *worker
+      student2: &no_entry {age: 32, person_id: 2, is_full_time_college_student: true, bank_account_assets: 6000}
+      child2: *child
+    marital_units:
+      m3: {members: [worker2, student2]}
+      m4: {members: [child2]}
+    tax_units:
+      t2: {members: *two}
+    spm_units:
+      s2: {members: *two}
+    households:
+      h2: {members: *two, state_code: AR}
+  output:
+    snap: 0
+
+- name: One family enters the parent exception beside a student caregiver and a lodger without entries
+  period: 2026
+  input: &three_homes
+    people: &three_homes_people
+      worker1: *worker
+      student1: &all_year
+        age: 32
+        person_id: 2
+        is_full_time_college_student: true
+        bank_account_assets: 6000
+        meets_snap_parent_exception:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      child1: {<<: *child, age: 7}
+      worker2: *worker
+      student2: *no_entry
+      child2: *child
+      neighbor: {age: 44, person_id: 4, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, bank_account_assets: 2500}
+      lodger: {age: 20, person_id: 5, is_full_time_college_student: true, bank_account_assets: 6000}
+    marital_units: &three_homes_couples
+      <<: *couples
+      m5: {members: [neighbor]}
+      m6: {members: [lodger]}
+    tax_units: &three_homes_returns
+      t1: {members: *one}
+      t2: {members: *two}
+      t3: {members: [neighbor]}
+      t4: {members: [lodger]}
+    spm_units: &three_homes_units
+      s1: {members: *one}
+      s2: {members: *two}
+      s3: {members: [neighbor, lodger]}
+    households: &three_homes_households
+      h1: {members: *one, state_code: AR}
+      h2: {members: *two, state_code: AR}
+      h3: {members: [neighbor, lodger], state_code: AR}
+  output:
+    # $7,000 counts in the first two homes. In the third only $2,500 counts:
+    # 9 x ($298 - $178) + 3 x ($306 - $175) = $1,473.
+    snap: [0, 0, 1473]
+
+- name: The entry stands in the second home instead
+  period: 2026
+  input:
+    <<: *three_homes
+    people:
+      <<: *three_homes_people
+      student1: *no_entry
+      child1: *child
+      student2: *all_year
+      child2: {<<: *child, age: 7}
+  output:
+    snap: [0, 0, 1473]
+
+- name: One home enters a student's work exception beside a student who works
+  period: 2026
+  input:
+    people:
+      host1: &host {age: 44, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, bank_account_assets: 1000}
+      student1: {age: 20, is_full_time_college_student: true, bank_account_assets: 6000, meets_snap_work_exception: true}
+      host2: *host
+      student2: {age: 20, is_full_time_college_student: true, bank_account_assets: 6000, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 20}
+    tax_units:
+      t1: {members: [host1]}
+      t2: {members: [student1]}
+      t3: {members: [host2]}
+      t4: {members: [student2]}
+    marital_units:
+      m1: {members: [host1]}
+      m2: {members: [student1]}
+      m3: {members: [host2]}
+      m4: {members: [student2]}
+    spm_units:
+      s1: {members: [host1, student1]}
+      s2: {members: [host2, student2]}
+    households:
+      h1: {members: [host1, student1], state_code: AR}
+      h2: {members: [host2, student2], state_code: AR}
+  output:
+    # 7 CFR 273.5(b)(5): 20 hours a week make the student a member, so
+    # $7,000 counts in both homes.
+    snap: [0, 0]
+
+# 7 CFR 273.5(b)(10): a full-time student who is the only parent of a child
+# under twelve is a member, at any difference in age.
+- name: A student of 21 and a child of ten, with and without an own child reported
+  period: 2026
+  input:
+    people:
+      grandparent1: &grandparent {age: 48, employment_income_before_lsr: 13800, weekly_hours_worked_before_lsr: 20, bank_account_assets: 1000}
+      student1: &sibling {age: 21, is_tax_unit_dependent: true, is_full_time_college_student: true, bank_account_assets: 6000}
+      child1: &ten {age: 10, is_tax_unit_dependent: true}
+      grandparent2: *grandparent
+      student2: {<<: *sibling, own_children_in_household: 1}
+      child2: *ten
+    tax_units:
+      t1: {members: &first_home [grandparent1, student1, child1]}
+      t2: {members: &second_home [grandparent2, student2, child2]}
+    marital_units:
+      m1: {members: [grandparent1]}
+      m2: {members: [student1]}
+      m3: {members: [child1]}
+      m4: {members: [grandparent2]}
+      m5: {members: [student2]}
+      m6: {members: [child2]}
+    spm_units:
+      s1: {members: *first_home, tanf: {2026: 0}}
+      s2: {members: *second_home, tanf: {2026: 0}}
+    households:
+      h1: {members: *first_home, state_code: AR}
+      h2: {members: *second_home, state_code: AR}
+  output:
+    # Without a report the student is taken for a sibling and only $1,000
+    # counts. Net income is $920 less $209 or $217:
+    # 9 x ($546 - $214) + 3 x ($562 - $211) = $4,041.
+    # With it $7,000 counts.
+    snap: [4041, 0]
+
+# The parent exceptions could be checked before July 2010 too.
+- name: Savings beside a child of five in June 2009
+  period: 2009-06
+  input:
+    people:
+      adult: {age: {2009: 40}, is_snap_resource_excluded_person: false, bank_account_assets: {2009: 100}}
+      student: {age: {2009: 20}, is_tax_unit_dependent: {2009: true}, is_snap_ineligible_student: true, is_snap_resource_excluded_person: false, bank_account_assets: {2009: 400}}
+      child: {age: {2009: 5}, is_tax_unit_dependent: {2009: true}, is_snap_resource_excluded_person: false}
+    tax_units:
+      t: {members: &home [adult, student, child]}
+    spm_units:
+      s: {members: *home}
+    households:
+      h: {members: *home, state_code: {2009: AR}}
+  output:
+    # 20 - 5 is at least 12 years, so the student may be the caregiver.
+    snap_countable_resources: 500

@@ -2,8 +2,14 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.non_cash.meets_tanf_non_cash_asset_test import (
     exact_amount,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
     own_entries,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
 )
 
 
@@ -35,13 +41,21 @@ class snap_countable_resources(Variable):
         sources = parameters(period).gov.usda.snap.asset_test.sources
         year = period.this_year
         student = person("is_snap_ineligible_student", period)
+        # One family's entry leaves false for everybody else. Count the savings
+        # of students whom only such a default makes ineligible, as before.
+        for name, when in (
+            ("meets_snap_non_parent_student_exception", period),
+            ("meets_snap_work_exception", year),
+            ("is_snap_employment_training_or_work_incentive_student", year),
+        ):
+            if has_input_for_period(person.simulation, name, when):
+                student = student & reported(person, name, when)
         # Keep savings for a possible caregiver on someone else's return
         # (under six) or a possible sole parent studying full time without
         # a spouse at home (under twelve), unless parent links rule it out.
         if student.any():
-            snap = parameters(period).gov.usda.snap
+            limits = parameters(period).gov.usda.snap.student.child_age_limit
             age = person("age_in_month", period)
-            limits = snap.student.child_age_limit
             young = age < limits.two_parent
             older = ~young & (age < limits.single_parent)
             unit = spm_unit.members_entity_id
@@ -54,10 +68,13 @@ class snap_countable_resources(Variable):
             def named_parent(index, linked):
                 return np.bincount(index[linked], minlength=person.count) > 0
 
+            has_own_child = person("own_children_in_household", year) > 0
+
             def possible_parent(children):
                 youngest = person.spm_unit.min(where(children, age, np.inf))
-                gap = snap.work_requirements.parent_child_age_difference
-                return age >= youngest + gap
+                return (age >= youngest + PARENT_AGE_GAP) | (
+                    has_own_child & np.isfinite(youngest)
+                )
 
             # Under six, a blank ID still leaves room for another caregiver.
             named = named_parent(first, young & first_here) | named_parent(
@@ -67,7 +84,12 @@ class snap_countable_resources(Variable):
                 person("parent_2_id", year) == 0
             )
             filer = person("is_tax_unit_head_or_spouse", year)
-            caregiver = ~filer & (
+            # The parent exception settles this for filers, unless another
+            # family's entry replaced its formula.
+            name = "meets_snap_parent_exception"
+            answered = reported(person, name, period)
+            formula_ran = not has_input_for_period(person.simulation, name, period)
+            caregiver = ~(answered | (filer & formula_ran)) & (
                 named | possible_parent(young & (missing | neither_here))
             )
 
@@ -84,7 +106,7 @@ class snap_countable_resources(Variable):
                 & single
                 & (sole_parent | possible_parent(older & neither_here))
             )
-            student = student & ~(caregiver | single_parent)
+            student = student & (answered | ~(caregiver | single_parent))
         excluded = person("is_snap_resource_excluded_person", period) | student
         total = spm_unit("snap_assets", year)
         supplied = has_input_for_period(spm_unit.simulation, "snap_assets", year)
