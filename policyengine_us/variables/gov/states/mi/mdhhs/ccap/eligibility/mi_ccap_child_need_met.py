@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mi.mdhhs.ccap.eligibility._need_reasons import (
+    has_need_reason,
     own_parents_have_need_reason,
 )
 
@@ -24,10 +25,5 @@ class mi_ccap_child_need_met(Variable):
         p = parameters(period).gov.states.mi.mdhhs.ccap.eligibility
         if not p.need_reasons_by_child:
             return person.filled_array(False)
-        year = period.this_year
-        has_need_reason = (
-            (person("weekly_hours_worked_before_lsr", year) > 0)
-            | person("is_full_time_student", year)
-            | person("receives_or_needs_protective_services", year)
-        )
-        return own_parents_have_need_reason(person, period, has_need_reason)
+        reason = has_need_reason(person, period.this_year)
+        return own_parents_have_need_reason(person, period, reason)

@@ -212,3 +212,180 @@
   output:
     # No eligible child in the first home, $9.60 x 90 x 26 / 12 in the second.
     mi_ccap: {2025-01: [0.0000, 1_872.0000]}
+
+- name: The household head's idle spouse on a separate return needs a reason
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      mother: {<<: *mother, is_household_head: true}
+      father: {<<: *father, is_household_spouse: true}
+  # The husband is the older child's stepfather, so neither child qualifies.
+  output: *no_aid
+
+- name: The idle husband in a family entered as married needs a reason
+  period: 2025
+  input:
+    people: *people
+    tax_units: *returns
+    spm_units:
+      unit: *unit
+    families:
+      married: {<<: *unit, is_married: true}
+    households:
+      home: *home
+  # The two adults are married, so neither child qualifies.
+  output: *no_aid
+
+- name: An idle claimed father ends the aid for his own child only
+  period: 2025
+  input: &claimed
+    <<: *family
+    people: &claimed_people
+      mother: &filer {<<: *mother, tax_unit_role_input: HEAD}
+      father: &dependent
+        <<: *father
+        tax_unit_role_input: DEPENDENT
+        is_tax_unit_dependent: true
+      older: &first_child {<<: *older, tax_unit_role_input: DEPENDENT}
+      younger: &second_child {<<: *younger, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      joint: *unit
+  output: &older_only
+    # $9.60 x 90 x 26 / 12 for the older child, $0 for the younger one.
+    mi_ccap: {2025-01: 1_872.0000}
+    mi_ccap_eligible_child: {2025-01: [false, false, true, false]}
+
+- name: The same family after April 2026
+  period: 2026
+  input: *claimed
+  output:
+    # $9.60 x 90 x 26 / 12 for the older child, $0 for the younger one.
+    mi_ccap: {2026-04: 1_872.0000}
+
+- name: With two high bills the claimed father's own child still gets nothing
+  period: 2025
+  input:
+    <<: *claimed
+    people:
+      <<: *claimed_people
+      younger: {<<: *second_child, pre_subsidy_childcare_expenses: 30_000}
+  output: *older_only
+
+- name: The older child's blank second ID leaves the claimed father the younger one's
+  period: 2025
+  input:
+    <<: *claimed
+    people:
+      <<: *claimed_people
+      older: {<<: *first_child, parent_2_id: 0}
+  output: *older_only
+
+- name: A sibling with a known absent father changes nothing for the blank ID
+  period: 2025
+  input:
+    people:
+      <<: *claimed_people
+      older: {<<: *first_child, parent_2_id: 0}
+      oldest:
+        <<: *first_child
+        person_id: 5
+        age: 3
+        parent_2_id: 92
+        pre_subsidy_childcare_expenses: 1_200
+    tax_units:
+      joint: &five {members: [mother, father, older, younger, oldest]}
+    marital_units:
+      <<: *singles
+      s: {members: [oldest]}
+    spm_units:
+      unit: *five
+    households:
+      home: {<<: *five, state_code: MI}
+  output:
+    # ($9.60 x 90 x 26 + the oldest child's capped $1,200 bill) / 12.
+    mi_ccap: {2025-01: 1_972.0000}
+    mi_ccap_eligible_child: {2025-01: [false, false, true, false, true]}
+
+- name: A claimed father in training keeps the aid for both children
+  period: 2025
+  input:
+    <<: *claimed
+    people:
+      <<: *claimed_people
+      father: {<<: *dependent, technical_institution_student: true}
+  output: &both_children
+    # ($9.60 x 90 x 26 + the younger child's capped $1,200 bill) / 12.
+    mi_ccap: {2025-01: 1_972.0000}
+
+- name: An approved activity for the family keeps the aid for both children
+  period: 2025
+  input:
+    <<: *claimed
+    spm_units:
+      unit: {<<: *unit, meets_ccdf_activity_test: true}
+  output: *both_children
+
+- name: The aid goes on for both children until the certification ends
+  period: 2025
+  input:
+    <<: *claimed
+    spm_units:
+      unit:
+        <<: *unit
+        mi_ccap_enrolled: {2025-01: true, 2025-02: false}
+  output:
+    # ($22,464 + $1,200) / 12 in January, $22,464 / 12 from the renewal on.
+    mi_ccap: {2025-01: 1_972.0000, 2025-02: 1_872.0000}
+
+- name: A claimed father who works beside a family with an idle one
+  period: 2025
+  input: &two_claimed
+    people:
+      <<: *claimed_people
+      m2: &m3 {<<: *filer, person_id: 5}
+      f2: &f3 {<<: *dependent, person_id: 6, weekly_hours_worked_before_lsr: 1}
+      o2: &o3 {<<: *first_child, person_id: 7, parent_1_id: 5}
+      y2: &y3 {<<: *second_child, person_id: 8, parent_1_id: 5, parent_2_id: 6}
+    tax_units:
+      joint: *unit
+      joint2: *other
+    marital_units:
+      <<: *singles
+      m2: {members: [m2]}
+      f2: {members: [f2]}
+      o2: {members: [o2]}
+      y2: {members: [y2]}
+    spm_units:
+      unit: *unit
+      other: *other
+    households:
+      home: *home
+      second: *second
+  output:
+    # $22,464 / 12 with the idle father, ($22,464 + $1,200) / 12 with the other.
+    mi_ccap: {2025-01: [1_872.0000, 1_972.0000]}
+
+- name: The family with the working claimed father comes first
+  period: 2025
+  input:
+    <<: *two_claimed
+    people:
+      m2: *m3
+      f2: *f3
+      o2: *o3
+      y2: *y3
+      mother: *filer
+      father: *dependent
+      older: *first_child
+      younger: *second_child
+    spm_units:
+      other: *other
+      unit: *unit
+    households:
+      second: *second
+      home: *home
+  output:
+    # ($22,464 + $1,200) / 12 first, $22,464 / 12 with the idle father.
+    mi_ccap: {2025-01: [1_972.0000, 1_872.0000]}

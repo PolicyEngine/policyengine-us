@@ -8,39 +8,96 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def _second_parents(person, year, in_care, units, first, second, asked):
-    """Adults whom a child in care names beside a parent who is asked."""
-    found = np.zeros(person.count, dtype=bool)
-    for own, other in ((first, second), (second, first)):
-        pair = in_care & (own >= 0) & (other >= 0)
-        pair = pair & (units[own] == units) & (units[other] == units)
-        pair = pair & asked[other]
-        found[own[pair]] = True
-    # These entries leave open whether the parent has a need reason: study
-    # without full-time status, pay without hours, and a disability.
-    studies = (
-        person("is_full_time_college_student", year)
-        | person("is_part_time_college_student", year)
-        | person("is_in_secondary_school", year)
+def has_need_reason(person, year):
+    """Work, approved full-time study or protective services (BEM 703 pp. 5-14)."""
+    return (
+        (person("weekly_hours_worked_before_lsr", year) > 0)
+        | person("is_full_time_student", year)
+        | person("receives_or_needs_protective_services", year)
     )
+
+
+def _or_entered_spouse(person, year, condition):
+    """Whether somebody or a spouse whom an entry names meets a condition.
+
+    An entry shows a couple on two returns if the unit has one household head
+    and one household spouse, or if a married family has just two adults.
+    """
+    unit = person.spm_unit
+    head = person("is_household_head", year)
+    partner = person("is_household_spouse", year)
+    pair = (head | partner) & (unit.sum(head) == 1) & (unit.sum(partner) == 1)
+    family = person.family
+    adult = person("age", year) >= 18
+    married = adult & family("is_married", year) & (family.sum(adult) == 2)
+    return (
+        condition
+        | (pair & unit.any(pair & condition))
+        | (married & family.any(married & condition))
+    )
+
+
+def _may_have_need_reason(person, period):
+    """Whether entries leave open that a parent has a need reason."""
+    year = period.this_year
+    # Study or training, a disability and treatment (BEM 703 pp. 6-12). Another
+    # family's direct entry of social_security_disability stores zero here, so
+    # the reported amount counts too.
+    signs = [
+        person(name, year) > 0
+        for name in (
+            "is_full_time_college_student",
+            "is_part_time_college_student",
+            "is_in_secondary_school",
+            "four_year_college_student",
+            "technical_institution_student",
+            "weekly_snap_work_program_hours",
+            "is_disabled",
+            "is_blind",
+            "is_incapable_of_self_care",
+            "is_permanently_and_totally_disabled",
+            "social_security_disability",
+            "social_security_disability_reported",
+        )
+    ] + [
+        person(name, period)
+        for name in (
+            "is_in_work_program",
+            "is_in_substance_use_treatment_program",
+            "receives_ssi",
+        )
+    ]
     has_pay = (
         (person("employment_income_before_lsr", year) > 0)
         | (person("self_employment_income_before_lsr", year) != 0)
         | (person("sstb_self_employment_income_before_lsr", year) != 0)
     )
     no_hours = person("weekly_hours_worked_before_lsr", year) == 0
-    disabled = (
-        person("is_disabled", year)
-        | person("is_permanently_and_totally_disabled", year)
-        | (person("social_security_disability", year) > 0)
-    )
-    unsettled = studies | (has_pay & no_hours) | disabled
-    adult = person("age", year) >= 18
-    return found & ~asked & adult & ~unsettled
+    return np.any(signs, axis=0) | (has_pay & no_hours)
+
+
+def names_idle_parent(person, period, asked, has_need_reason):
+    """Children in care who name a parent without a need reason beside one who is asked.
+
+    An enrolled family keeps its aid until the certification ends (BEM 703 p. 1).
+    """
+    year = period.this_year
+    units = person.spm_unit.reference_entity.members_entity_id
+    in_care = person("mi_ccap_child_in_care", period)
+    first, second = co_resident_parent_indices(person, year)
+    idle = ~asked & ~has_need_reason & ~_may_have_need_reason(person, period)
+    idle &= person("age", year) >= 18
+    idle &= ~person.spm_unit("mi_ccap_enrolled", period)
+    found = np.zeros(person.count, dtype=bool)
+    for own, other in ((first, second), (second, first)):
+        pair = in_care & (own >= 0) & (other >= 0)
+        pair = pair & (units[own] == units) & (units[other] == units)
+        found |= pair & idle[own] & asked[other]
+    return found
 
 
 def lacks_need_reason_by_child(spm_unit, period, head_or_spouse, has_need_reason):
-    """People who must have a need reason and have none (BEM 703 p. 4)."""
+    """People who end the unit's aid because a need reason is missing (BEM 703 p. 4)."""
     year = period.this_year
     person = spm_unit.members
     units = person.spm_unit.reference_entity.members_entity_id
@@ -57,7 +114,7 @@ def lacks_need_reason_by_child(spm_unit, period, head_or_spouse, has_need_reason
     settled = spm_unit.any(in_care) & ~spm_unit.any(in_care & ~(both_ids & at_home))
     filing_apart = _filing_apart(person, year, head_or_spouse, first, second)
     belongs = (
-        named
+        _or_entered_spouse(person, year, named)
         | person.marital_unit.any(named)
         | (head_or_spouse & person.tax_unit.any(named & head_or_spouse))
         | (filing_apart & person.spm_unit.any(filing_apart & named))
@@ -67,9 +124,12 @@ def lacks_need_reason_by_child(spm_unit, period, head_or_spouse, has_need_reason
     # Keep the original test if no head or spouse would remain.
     remains = spm_unit.any(head_or_spouse & ~leaves)
     asked = head_or_spouse & where(spm_unit.project(remains), ~leaves, True)
-    return (
-        asked | _second_parents(person, year, in_care, units, first, second, asked)
-    ) & ~has_need_reason
+    # A parent claimed as a dependent needs a reason too. The unit loses its aid
+    # only if every child in care names such a parent. Otherwise
+    # mi_ccap_eligible_child leaves out the children who do.
+    names_idle = names_idle_parent(person, period, asked, has_need_reason)
+    spared = spm_unit.any(in_care & ~names_idle)
+    return (asked & ~has_need_reason) | (names_idle & ~spm_unit.project(spared))
 
 
 def own_parents_have_need_reason(person, period, has_need_reason):
@@ -83,7 +143,8 @@ def own_parents_have_need_reason(person, period, has_need_reason):
     idle = ~has_need_reason
     # A resident parent's spouse also needs a reason, even on a separate return.
     idle_couple = (
-        person.marital_unit.any(idle)
+        _or_entered_spouse(person, year, idle)
+        | person.marital_unit.any(idle)
         | (head_or_spouse & person.tax_unit.any(head_or_spouse & idle))
         | (filing_apart & person.spm_unit.any(filing_apart & idle))
     )
