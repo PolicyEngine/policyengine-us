@@ -82,7 +82,7 @@
   # With a child of 8 she needs 30 hours. Her 20 hours leave a 6% sanction.
   output: {dc_tanf: 7_095.1200}  # 12 x 629 x 0.94
 
-- name: Case 8, the brother claims only an unrelated child on SSI.
+- name: Case 8, without IDs an adult who claims only an unrelated child on SSI stays in.
   period: 2026
   absolute_error_margin: 0.01
   input: &without_ids
@@ -98,7 +98,8 @@
       unit: {members: [mother, child, adult, other]}
     households:
       residence: {members: [mother, child, adult, other], state_code: DC}
-  output: {dc_tanf: 7_548.0000}  # 12 x 629 without his $3,200
+  # The mother's count doesn't say whether he is the child's father. $3,200 > $3,000.
+  output: {dc_tanf: 0.0000}
 
 - name: Case 9, one ID leaves open whether the brother is the father.
   period: 2026
@@ -284,3 +285,69 @@
       home1: {members: [m1, c1, a1], state_code: DC}
   # 12 x 803 for grandmother and possible father, 12 x 629 for each other home.
   output: {dc_tanf: [9_636.0000, 7_548.0000, 9_636.0000, 7_548.0000]}
+
+- name: Case 23, both IDs rule out a brother who claims an unrelated child on SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &guest
+    people: &guest_people
+      mother: *mother
+      child: *child
+      adult: {<<: *brother, bank_account_assets: 3_200}
+      other: &guest_child {age: 10, person_id: 4, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, ssi: 9_600}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [adult, other]}
+    spm_units:
+      unit: {members: [mother, child, adult, other]}
+    households:
+      residence: {members: [mother, child, adult, other], state_code: DC}
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 without his $3,200
+
+- name: Case 24, a stepparent with savings claims an unrelated child on SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &step
+    <<: *guest
+    people:
+      <<: *guest_people
+      adult: {age: 36, person_id: 3, bank_account_assets: 3_500}
+    marital_units:
+      couple: {members: [mother, adult]}
+      minor: {members: [child]}
+      other_minor: {members: [other]}
+  # The stepparent is in the unit by section 4-205.15(a)(1A). $3,500 > $3,000.
+  output: {dc_tanf: 0.0000}
+
+- name: Case 25, the same stepparent without savings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *step
+    people:
+      <<: *guest_people
+      adult: {age: 36, person_id: 3}
+  output: {dc_tanf: 9_636.0000}  # 12 x 803 for three
+
+- name: Case 26, a father whom no entry names claims an unrelated child on SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *guest
+    people:
+      mother: {<<: *mother, own_children_in_household: 1}
+      child: {age: 8, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1}
+      adult: {<<: *brother, bank_account_assets: 3_500}
+      other: *guest_child
+  # One ID and the mother's count leave the father open. $3,500 > $3,000.
+  output: {dc_tanf: 0.0000}
+
+- name: Case 27, a pregnant sister claims an unrelated child on SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *guest
+    people:
+      <<: *guest_people
+      adult: {<<: *brother, is_pregnant: true}
+  output: {dc_tanf: 9_636.0000}  # Model keeps three, 12 x 803
