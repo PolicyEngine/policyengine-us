@@ -40,9 +40,11 @@ def deductible_support(person, period, mixed=False):
         + person("alimony_expense", year).astype(np.float64),
         0,
     )
-    name = "nd_tanf_court_ordered_support_paid"
     answers = np.array(
-        [person(name, month) for month in year.get_subperiods(MONTH)],
+        [
+            person("nd_tanf_court_ordered_support_paid", month)
+            for month in year.get_subperiods(MONTH)
+        ],
         dtype=np.float64,
     )
     # Use one decision for the entire year, separately for each payer.
@@ -50,4 +52,5 @@ def deductible_support(person, period, mixed=False):
     complete = np.all(answers >= 0, axis=0) & (
         reported_cents <= np.rint(paid * 100) + MAX_ROUNDING_CENTS
     )
-    return where(complete, person(name, period), where(mixed, 0, paid / MONTHS_IN_YEAR))
+    usual = max_(add(person, period, ["child_support_expense", "alimony_expense"]), 0)
+    return where(complete, answers[period.start.month - 1], where(mixed, 0, usual))
