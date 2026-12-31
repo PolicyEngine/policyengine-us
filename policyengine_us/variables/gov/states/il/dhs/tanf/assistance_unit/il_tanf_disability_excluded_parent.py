@@ -82,8 +82,11 @@ def il_tanf_possible_parent(person, period):
     parent_2 = person("parent_2_id", year)
     both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
     named = np.zeros(person.count, dtype=bool)
+    units = person.spm_unit.reference_entity.members_entity_id
     for index in co_resident_parent_indices(person, year):
-        named[index[child & (index >= 0)]] = True
+        # A child in another SPM unit belongs to a different TANF case.
+        same_case = child & (index >= 0) & (units[index] == units)
+        named[index[same_case]] = True
     return named | person.spm_unit.any(child & ~both_named)
 
 

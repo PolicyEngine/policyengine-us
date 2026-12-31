@@ -197,3 +197,52 @@
     <<: *one
     people: {g: {<<: *grandfather, social_security_disability: 30000}, c: *child}
   output: {il_tanf: 4128.0000} # The child alone, 9 × 342 + 3 × 350
+
+- name: Aunt and niece share a home with the aunt's child in another case
+  period: 2026
+  input:
+    people:
+      aunt: &aunt {<<: *grandfather, age: 45}
+      niece: &niece {<<: *child, age: 8}
+      father: &dad {person_id: 3, age: 45, immigration_status: CITIZEN}
+      son: &son {<<: *niece, person_id: 4, parent_1_id: 1, parent_2_id: 3}
+      parent: &parent {<<: *aunt, person_id: 5}
+      daughter: &daughter {<<: *niece, person_id: 6, parent_1_id: 5, parent_2_id: 97}
+    marital_units: &singles
+      aunt: {members: [aunt]}
+      niece: {members: [niece]}
+      father: {members: [father]}
+      son: {members: [son]}
+      parent: {members: [parent]}
+      daughter: {members: [daughter]}
+    tax_units: &cases
+      a: &caretaker {members: [aunt, niece]}
+      b: &dad_case {members: [father, son]}
+      c: &unrelated {members: [parent, daughter]}
+    spm_units: *cases
+    households:
+      shared: &shared {members: [aunt, niece, father, son], state_code: IL}
+      separate: &separate {<<: *unrelated, state_code: IL}
+  # PM 08-01-07-c counts the aunt's $3,300 / 12 because she is not
+  # the niece's parent. Only the unrelated parent gets the disregard.
+  # 9 × (617 - 275) + 3 × (631 - 275). Both other cases get 9 × 617 + 3 × 631.
+  output: {il_tanf: [4146.0000, 7446.0000, 7446.0000]}
+
+- name: Aunt and niece follow the unrelated family and the father's case
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      daughter: *daughter
+      father: *dad
+      son: *son
+      aunt: *aunt
+      niece: *niece
+    marital_units: *singles
+    tax_units: &reversed {c: *unrelated, b: *dad_case, a: *caretaker}
+    spm_units: *reversed
+    households:
+      separate: *separate
+      shared: {<<: *shared, members: [father, son, aunt, niece]}
+  # Same grants in reverse order. Only the aunt loses $275 × 12.
+  output: {il_tanf: [7446.0000, 7446.0000, 4146.0000]}
