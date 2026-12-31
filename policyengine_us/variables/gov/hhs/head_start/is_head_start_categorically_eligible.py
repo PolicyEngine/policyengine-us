@@ -35,6 +35,33 @@ def head_start_fanf_eligible(person, month, parameters):
     return eligible
 
 
+def head_start_foster_care_continues(person, period, parameters):
+    # 45 CFR 1302.12(j)(1)-(3). Use calendar years for program years and
+    # concurrent enrollment and placement as evidence of a determination.
+    prior = period.last_year
+    enrolled = person("is_enrolled_in_head_start", prior)
+    if not enrolled.any():
+        return enrolled
+    # Reverification at the transition to preschool does not end the
+    # succeeding-year protection in 42 USC 9840(a)(1)(B)(v).
+    continuing = enrolled & any_month(person, prior, ["is_in_foster_care"])
+
+    # Early Head Start continues throughout participation. A child under
+    # three can have enrolled as an infant three calendar years earlier.
+    age_limit = parameters(period).gov.hhs.head_start.early_head_start.age_limit
+    early = (person("age", period) < age_limit) & ~person(
+        "is_head_start_age_eligible", period
+    )
+    participating = early & enrolled & person("is_enrolled_in_head_start", period)
+    for _ in range(int(age_limit) - 1):
+        prior = prior.last_year
+        participating = participating & person("is_enrolled_in_head_start", prior)
+        continuing = continuing | (
+            participating & any_month(person, prior, ["is_in_foster_care"])
+        )
+    return continuing
+
+
 class is_head_start_categorically_eligible(Variable):
     value_type = bool
     entity = Person
@@ -42,6 +69,10 @@ class is_head_start_categorically_eligible(Variable):
     definition_period = YEAR
     reference = (
         "https://headstart.gov/policy/45-cfr-chap-xiii/1302-12-determining-verifying-documenting-eligibility",
+        "https://uscode.house.gov/us/usc/119-124/t42/s9840/#a-1-B-v",
+        "https://uscode.house.gov/us/usc/119-124/t42/s9840a/#c",
+        # HHS explains the statutory protection at 91 FR 81736-81737.
+        "https://www.govinfo.gov/content/pkg/FR-2026-12-11/html/2026-25172.htm",
         "https://www.hhs.gov/answers/programs-for-families-and-children/how-can-i-get-my-child-into-head-start/index.html",
         # ACF IM 22-03 interprets SNAP as qualifying public assistance
         # under 45 CFR 1302.12(c)(1)(ii).
@@ -50,9 +81,12 @@ class is_head_start_categorically_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        # Person-level: child's own status (not aggregated across family)
-        person_eligible = person.household("is_homeless", period) | person(
-            "was_in_foster_care", period
+        # We lack a determination date. Use the first month in care,
+        # which can precede an application made after the placement ends.
+        person_eligible = (
+            person.household("is_homeless", period)
+            | any_month(person, period, ["is_in_foster_care"])
+            | head_start_foster_care_continues(person, period, parameters)
         )
 
         family_eligible = (

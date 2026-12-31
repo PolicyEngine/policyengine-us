@@ -193,7 +193,7 @@
     # 11,313.96 * 10 / 12.
     head_start: [0, 9_428.30]
 
-- name: Routes the model measures by year cover the whole year.
+- name: Annual routes and a January foster placement cover the whole year.
   period: 2023
   absolute_error_margin: 0.01
   input:
@@ -204,7 +204,7 @@
         age: 4
       foster_child:
         age: 4
-        was_in_foster_care: true
+        is_in_foster_care: true
       tanf_child:
         age: 4
       tanf_parent:
@@ -577,3 +577,72 @@
     # 45 CFR 1302.12(j). March through December covers 12 - 3 + 1 = 10 months.
     is_head_start_categorically_eligible: true
     head_start_qualifying_months: 10
+
+- name: A July placement covers six months for the child alone, even with a prior placement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 34, employment_income: 200_000}
+      person2:
+        age: 4
+        was_in_foster_care: true
+        is_in_foster_care: {2026-01: false, 2026-07: true, 2026-08: false}
+      person3: {age: 2}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: TX}
+  output:
+    is_head_start_categorically_eligible: [false, true, false]
+    head_start_qualifying_months: [12, 6, 12]
+    # 540,532,752 x 328.4 / 304.7 / 47,286 x 6/12.
+    head_start: [0, 6_160.13, 0]
+    early_head_start: [0, 0, 0]
+
+- name: Foster eligibility covers the succeeding preschool year and continuous Early Head Start, including children born late in the year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 34, employment_income: 200_000}
+      person2:
+        age: 4
+        is_enrolled_in_head_start: {2025: true, 2026: true}
+        is_in_foster_care: {2025-10: true, 2026-01: false}
+      person3:
+        age: 1.75
+        is_enrolled_in_head_start: {2024: true, 2025: true, 2026: true}
+        is_in_foster_care: {2024-10: true, 2025-01: false, 2026-01: false}
+      person4:
+        age: 3
+        is_enrolled_in_head_start: {2025: true, 2026: true}
+        is_in_foster_care: {2025-10: true, 2026-01: false}
+      person5:
+        age: 2.75
+        is_enrolled_in_head_start: {2023: true, 2024: true, 2025: true, 2026: true}
+        is_in_foster_care: {2023-10: true, 2024-01: false, 2025-01: false, 2026-01: false}
+      person6:
+        age: 2.75
+        is_enrolled_in_head_start: {2023: true, 2024: false, 2025: true, 2026: true}
+        is_in_foster_care: {2023-10: true, 2024-01: false, 2025-01: false, 2026-01: false}
+      person7:
+        age: 3
+        is_enrolled_in_head_start: {2024: true, 2025: true, 2026: true}
+        is_in_foster_care: {2024-10: true, 2025-01: false, 2026-01: false}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4, person5, person6, person7]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5, person6, person7]}
+    households:
+      household: {members: [person1, person2, person3, person4, person5, person6, person7], state_code: TX}
+  output:
+    # 42 USC 9840(a)(1)(B)(v) protects person4 at transition. Person6
+    # interrupted participation. Person7 transitions after protection ends.
+    is_head_start_eligible: [false, true, false, true, false, false, false]
+    is_early_head_start_eligible: [false, false, true, false, true, false, false]
+    # Annual Texas spending per slot, uprated by 328.4 / 304.7.
+    head_start: [0, 12_320.27, 0, 12_320.27, 0, 0, 0]
+    early_head_start: [0, 0, 21_735.85, 0, 21_735.85, 0, 0]
