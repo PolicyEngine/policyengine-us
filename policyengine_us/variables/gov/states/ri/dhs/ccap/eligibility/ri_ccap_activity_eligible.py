@@ -15,7 +15,7 @@ class ri_ccap_activity_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ri.dhs.ccap
         person = spm_unit.members
-        parent, _, _ = family_roles(spm_unit, period.this_year, p)
+        parent, _, _, _ = family_roles(spm_unit, period.this_year, p)
         hours_worked = person("weekly_hours_worked", period.this_year)
         meets_work_requirement = hours_worked >= p.activity_requirements.weekly_hours
         is_student = person("is_full_time_student", period.this_year)

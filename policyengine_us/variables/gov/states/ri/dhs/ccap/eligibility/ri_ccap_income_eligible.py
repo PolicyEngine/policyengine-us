@@ -30,7 +30,7 @@ class ri_ccap_income_eligible(Variable):
         limit = guideline * percent
         person = spm_unit.members
         year = period.this_year
-        parent, _, _ = family_roles(spm_unit, year, p)
+        parent, _, _, _ = family_roles(spm_unit, year, p)
         relies_on_study = spm_unit.any(
             parent
             & person("is_full_time_student", year)

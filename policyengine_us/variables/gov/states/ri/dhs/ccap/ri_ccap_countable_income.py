@@ -85,7 +85,7 @@ def monthly_source_cents(population, name, period):
 
 
 def family_roles(spm_unit, year, p):
-    """Return parents, dependent children and units with resolved membership."""
+    """Return parents, children, units with resolved membership and open adults."""
     person = spm_unit.members
     filer = person("is_tax_unit_head_or_spouse", year)
     dependent = person("is_tax_unit_dependent", year)
@@ -96,7 +96,7 @@ def family_roles(spm_unit, year, p):
     adult = dependent & ~child
     resolved = spm_unit.any(filer) & ~spm_unit.any(filer == dependent) & (limit > 0)
     if limit == 0 or (not adult.any() and not (spm_unit.sum(filer) > 1).any()):
-        return filer, child, resolved
+        return filer, child, resolved, np.zeros(person.count, dtype=bool)
 
     first = person("parent_1_id", year)
     second = person("parent_2_id", year)
@@ -135,6 +135,8 @@ def family_roles(spm_unit, year, p):
     covered = person("own_children_in_household", year) >= offspring
     possible &= ~((parent1 >= 0) & covered[parent1])
     possible &= ~((parent2 >= 0) & covered[parent2])
+    # The same count shows a parent whom no child names.
+    named |= possible & covered & ~older_relative
 
     # A direct link takes precedence over age and relationship assumptions.
     unknown = adult & ~named & possible & ~older_relative & ~presumed_relative
@@ -142,11 +144,12 @@ def family_roles(spm_unit, year, p):
     filing_child = sole_filer & has_filer_parent & ~named & ~possible
     filer = filer & ~filing_child
     child = child | (filing_child & (age < limit + 1))
-    return filer | (adult & named), child, resolved & ~spm_unit.any(unknown)
+    resolved &= ~spm_unit.any(unknown)
+    return filer | (adult & named), child, resolved, unknown
 
 
 def financial_unit(spm_unit, year, p):
-    parent, child, use_roles = family_roles(spm_unit, year, p)
+    parent, child, use_roles, _ = family_roles(spm_unit, year, p)
     # Keep all members and earnings together when roles are incomplete.
     size = where(
         use_roles, spm_unit.sum(parent | child), spm_unit("spm_unit_size", year)
@@ -199,18 +202,20 @@ def family_amounts(spm_unit, period, parameters):
 def qualifying_worker(spm_unit, period, p):
     person = spm_unit.members
     year = period.this_year
-    parent, child, _ = family_roles(spm_unit, year, p)
+    parent, child, _, unknown = family_roles(spm_unit, year, p)
+    hours = person("weekly_hours_worked", year) >= p.activity_requirements.weekly_hours
+    # A second parent without work or study would end the aid. Where an adult
+    # dependent may be that parent, the ordinary limit and fee stay.
+    idle = unknown & ~hours & ~person("is_full_time_student", year)
     # The law covers workers' own children, so a relative or partner on another
     # return counts only when a child names that person.
     own_child = person.tax_unit.any(child) | (
         linked_child_count(person, year, child) > 0
     )
-    return (p.income.fpl_rate.child_care_worker > 0) & spm_unit.any(
-        parent
-        & own_child
-        & latest_entry(person, "ri_ccap_works_in_child_care", period)
-        & (person("weekly_hours_worked", year) >= p.activity_requirements.weekly_hours)
-    )
+    worker = parent & own_child & hours
+    worker &= latest_entry(person, "ri_ccap_works_in_child_care", period)
+    applies = p.income.fpl_rate.child_care_worker > 0
+    return applies & spm_unit.any(worker) & ~spm_unit.any(idle)
 
 
 class ri_ccap_countable_income(Variable):
@@ -219,7 +224,9 @@ class ri_ccap_countable_income(Variable):
     label = "Rhode Island CCAP countable income"
     documentation = (
         "Name a parent claimed as a dependent in the child's parent_1_id or "
-        "parent_2_id. A grown child filing a separate return also needs a "
+        "parent_2_id, or enter own_children_in_household for that parent, "
+        "counting every child who could be theirs. "
+        "A grown child filing a separate return also needs a "
         "parent entry naming the applicant. If a younger child has no parent "
         "entry, enter own_children_in_household for the applicant, counting "
         "both children. Give everyone in the home a "

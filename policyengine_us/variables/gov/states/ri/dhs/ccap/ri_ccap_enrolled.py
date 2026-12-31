@@ -9,5 +9,6 @@ class ri_ccap_enrolled(Variable):
     defined_for = StateCode.RI
     documentation = (
         "Continuing families must enter true to use the transitional income "
-        "limit. False or omitted applies the new applicant limit."
+        "limit. False, or no entry up to this month, applies the new "
+        "applicant limit. An entry holds until the family's next one."
     )
