@@ -325,3 +325,133 @@
   output:
     # Two zero charges and no reported days for the third child. 12 * 0.
     mo_child_care_subsidies: 0.0000
+
+- name: Three schoolchildren in registered care, the first without an entry and the second off the bill.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &after_school
+    people:
+      a: &mother {<<: *parent, employment_income: 24000}
+      b: &pupil {<<: *registered, age: 6, childcare_attending_days_per_month: 20, mo_ccs_continuing_provider: false}
+      c: &four_days_off {<<: *pupil, age: 8, childcare_attending_days_per_month: 4, shares_childcare_bill: false}
+      d: &paying {<<: *pupil, age: 10, shares_childcare_bill: true}
+    tax_units:
+      t: {members: *four}
+    spm_units:
+      s: &after_school_bill {<<: *bill, members: *four, spm_unit_pre_subsidy_childcare_expenses: 3744}
+    households:
+      h: &warren_county {members: *four, state_code: MO, county: WARREN_COUNTY_MO}
+  output:
+    # The first and third share the bill. min(3744 / 12 / 2, 20 * 13) = 156 each.
+    # 24000 is under 25% of the state median, so the fee is $1 a year.
+    # 12 * 312 - 1 = 3743.
+    mo_child_care_subsidies: 3743.0000
+
+- name: The same family with a charge of zero for the first schoolchild.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *after_school
+    people:
+      a: *mother
+      b: &zero_charge {<<: *pupil, pre_subsidy_childcare_expenses: 0}
+      c: *four_days_off
+      d: *paying
+  output:
+    # Only the third child has a charge. min(3744 / 12, 20 * 13) = 260 a month.
+    # 260 - 1 / 12 = 259.9167. 12 * 260 - 1 = 3119.
+    mo_ccs:
+      2026-06: 259.9167
+    mo_child_care_subsidies: 3119.0000
+
+- name: The first schoolchild charged zero and the others without an entry.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *after_school
+    people:
+      a: *mother
+      b: *zero_charge
+      c: {<<: *pupil, age: 8, childcare_attending_days_per_month: 4}
+      d: {<<: *pupil, age: 10}
+  output:
+    # The second and third share 312. min(156, 4 * 13) + min(156, 20 * 13) = 208.
+    # 12 * 208 - 1 = 2495.
+    mo_child_care_subsidies: 2495.0000
+
+- name: Every schoolchild charged zero or off the bill leaves equal shares.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *after_school
+    people:
+      a: *mother
+      b: *zero_charge
+      c: *four_days_off
+      d: {<<: *pupil, age: 10, pre_subsidy_childcare_expenses: 0}
+  output:
+    # Nobody is left for the bill, so each takes 312 / 3 = 104.
+    # 104 + min(104, 4 * 13) + 104 = 260. 12 * 260 - 1 = 3119.
+    mo_child_care_subsidies: 3119.0000
+
+- name: Howard infant charged zero beside a billed sibling with short visits.
+  period: 2026
+  input:
+    people:
+      a: {<<: *parent, employment_income: 25200}
+      b: {<<: *infant, pre_subsidy_childcare_expenses: 0}
+      c: {<<: *infant, age: 8, is_disabled: true, shares_childcare_bill: false}
+      d: *paid_short
+    tax_units:
+      t: {members: *four}
+    spm_units:
+      s: {<<: *bill, members: *four, spm_unit_pre_subsidy_childcare_expenses: 21600}
+    households:
+      h: {<<: *county, members: *four}
+  output:
+    # The whole bill is for visits of 0.49 hours, which earn nothing. 12 * 0.
+    mo_child_care_subsidies: 0.0000
+
+- name: A zero charge in one family leaves the next family's split alone.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &zero_then_blank
+    people:
+      a1: *mother
+      b1: *zero_charge
+      c1: *four_days_off
+      d1: *paying
+      a2: *mother
+      b2: *pupil
+      c2: *four_days_off
+      d2: *paying
+    tax_units:
+      t1: {members: &front [a1, b1, c1, d1]}
+      t2: {members: &back [a2, b2, c2, d2]}
+    spm_units:
+      s1: {<<: *after_school_bill, members: *front}
+      s2: {<<: *after_school_bill, members: *back}
+    households:
+      h1: {<<: *warren_county, members: *front}
+      h2: {<<: *warren_county, members: *back}
+  output:
+    # As in the two calculations above. 12 * 260 - 1 and 12 * 312 - 1.
+    mo_child_care_subsidies: [3119.0000, 3743.0000]
+
+- name: The same two families in the other order.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *zero_then_blank
+    people:
+      a1: *mother
+      b1: *pupil
+      c1: *four_days_off
+      d1: *paying
+      a2: *mother
+      b2: *zero_charge
+      c2: *four_days_off
+      d2: *paying
+  output:
+    # 12 * 312 - 1 and 12 * 260 - 1.
+    mo_child_care_subsidies: [3743.0000, 3119.0000]
