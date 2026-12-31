@@ -63,13 +63,14 @@ def qualifying_claim(person, period, parent, first, second):
     year = period.this_year
     child = person("wa_wccc_eligible_child", period)
     open_slot = (first == 0) | (second == 0)
-    # Use this child's link first. Without one, only a single parent with
-    # a child still unaccounted for provides unambiguous evidence.
-    linked = linked_child_count(person, year)
-    remaining = parent & (
-        (linked == 0) | (person("own_children_in_household", year) > linked)
-    )
+    # Use this child's link first. Without one, only a single parent whose
+    # count covers every child without a link provides unambiguous evidence.
+    # An is_parent answer without a count shows one child.
     unit = person.spm_unit
+    count = max_(person("own_children_in_household", year), 1)
+    minor = child | person("is_child", year)
+    unlinked = unit.sum(minor & (first == 0) & (second == 0))
+    remaining = parent & (count - linked_child_count(person, year) >= unlinked)
     sole_parent = where(
         unit.sum(remaining) == 1,
         unit.max(where(remaining, np.arange(person.count), -1)),
@@ -178,6 +179,9 @@ class wa_wccc_high_school_parent(Variable):
             & ~share_parent(first, second, spouse)
             & ((established >= 0) | close_in_age)
         )
+        # WAC 110-15-0003 counts a stepparent, who may answer that the child
+        # isn't theirs.
+        denied = denied & ~(spouse_of_parent & (established >= 0))
         claiming_head = qualifying_claim(person, period, parent, first, second)
         fallback = ~unit.any(parent) & filer
         caregiver = parent | (~denied & (fallback | spouse_of_parent | claiming_head))

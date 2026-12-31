@@ -32,7 +32,9 @@ def student_waiver(spm_unit, period, student, age, filer):
     known = (count > 0) | (linked_child_count(person, year) > 0)
     at_home = (age < 19) & ~filer & ~known & open_slot
     needed = person.spm_unit.sum(at_home) - at_home.astype(int)
-    covers_all = max_(count, count[partner]) >= needed
+    # A linked child who isn't among those needed uses up the parent's count.
+    free = count - linked_child_count(person, year, ~at_home)
+    covers_all = max_(free, free[partner]) >= needed
     outsiders = (
         person.spm_unit.sum(known)
         - known.astype(int)
