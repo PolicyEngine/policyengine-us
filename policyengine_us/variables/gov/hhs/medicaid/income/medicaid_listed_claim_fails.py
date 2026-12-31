@@ -32,9 +32,14 @@ class medicaid_listed_claim_fails(Variable):
         valid = person("is_irs_qualifying_child", period) | person(
             "is_qualifying_relative_dependent", period
         )
-        # An answer about another return's claim stands.
-        other_claim = person("claimed_as_dependent_on_another_return", period) | person(
-            "medicaid_has_known_claiming_tax_unit", period
+        # An answer about another return's claim stands. The return that lists
+        # the person isn't another one.
+        other_claim = person("claimed_as_dependent_on_another_return", period) | (
+            person("medicaid_has_known_claiming_tax_unit", period)
+            & (
+                person("medicaid_claiming_tax_unit_id", period)
+                != person.tax_unit("tax_unit_id", period)
+            )
         )
         return (
             person("is_tax_unit_dependent", period)

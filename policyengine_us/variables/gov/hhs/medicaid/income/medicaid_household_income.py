@@ -175,6 +175,12 @@ def calculated_medicaid_household_income(person, period, parameters):
     household_income = where(
         non_filer_rules, non_filer_household_income, tax_route_income
     )
+    # As in medicaid_household_size, a listed adult who files alone.
+    household_income = where(
+        person("medicaid_listed_adult_files_alone", period),
+        member_income,
+        household_income,
+    )
     # Each member's MAGI-based income can be negative; only the
     # household's total is floored.
     return max_(0, household_income) / 100

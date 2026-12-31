@@ -1,5 +1,6 @@
 # 42 CFR 435.603(d), (f) and IRC 152(c), (d). PA at 138% of poverty:
-# 2026 limits for 1/2/3 are $22,024.80/$29,863.20/$37,701.60.
+# 2026 limits for 1/2/3 are $22,024.80/$29,863.20/$37,701.60 before each month's
+# limit is rounded up to a dollar, which gives $22,032/$29,868/$37,704.
 # Two Medicaid-eligible people have no PTC coverage months.
 - name: Gross rent defeats the 2024 claim and both qualify separately
   period: 2024

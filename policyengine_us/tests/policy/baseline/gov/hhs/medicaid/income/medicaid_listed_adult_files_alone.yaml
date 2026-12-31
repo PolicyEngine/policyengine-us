@@ -1,0 +1,287 @@
+# 42 CFR 435.603(f)(1)-(3). Pennsylvania 2026: poverty guidelines for 1/2/3/4 are
+# 15,960/21,640/27,320/33,000. At 138%, with each month rounded up to a dollar,
+# the limits for 1/2/3 are 22,032/29,868/37,704. At ages 1 to 5 the limit is 162%:
+# 35,064 for 2 and 53,460 for 4. A single filer must file from 16,100.
+- name: A listed parent who must file doesn't count their own child
+  period: 2026
+  input: &grandparent_home
+    people: &three_generations
+      grandparent: &grandparent {person_id: 1, age: 55, employment_income: 40000, is_tax_unit_head: true}
+      parent: &parent {person_id: 2, parent_1_id: 1, age: 28, employment_income: 25000, is_tax_unit_dependent: true}
+      child: &child {person_id: 3, parent_1_id: 2, age: 5, is_tax_unit_dependent: true}
+    marital_units: &apart
+      grandparent: {members: [grandparent]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units: &all_three
+      unit: &generations {members: [grandparent, parent, child]}
+    families: *all_three
+    spm_units: *all_three
+    households: &generations_home
+      home: {<<: *generations, state_code: PA}
+  # The parent files alone: 25,000 > 22,032. The grandparent claims only the
+  # child: 40,000 > 29,868 for 2. The child lives with the parent: 25,000 < 35,064.
+  output:
+    medicaid_listed_claim_fails: [false, true, false]
+    medicaid_listed_adult_files_alone: [false, true, false]
+    medicaid_household_size: [2, 1, 2]
+    medicaid_household_income: [40000.0000, 25000.0000, 25000.0000]
+    is_medicaid_eligible: [false, false, true]
+
+- name: One cent below the filing threshold the child counts
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: *grandparent
+      parent: {<<: *parent, employment_income: 16099.99}
+      child: *child
+  # 16,099.99 < 16,100, so (f)(3) counts the parent and the child: 2.
+  output:
+    medicaid_listed_adult_files_alone: [false, false, false]
+    medicaid_household_size: [2, 2, 2]
+    is_medicaid_eligible: [false, true, true]
+
+- name: At the filing threshold the parent is alone
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: *grandparent
+      parent: {<<: *parent, employment_income: 16100}
+      child: *child
+  # 16,100 is not less than 16,100. 16,100 < 22,032 for 1.
+  output:
+    medicaid_listed_adult_files_alone: [false, true, false]
+    medicaid_household_size: [2, 1, 2]
+    is_medicaid_eligible: [false, true, true]
+
+- name: At the limit for one the filing parent qualifies
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: *grandparent
+      parent: {<<: *parent, employment_income: 22032}
+      child: *child
+  # 138% x 15,960 / 12 = 1,835.40, rounded up to 1,836. 1,836 x 12 = 22,032.
+  output:
+    medicaid_household_size: [2, 1, 2]
+    is_medicaid_eligible: [false, true, true]
+
+- name: One dollar above the limit for one the filing parent does not qualify
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: *grandparent
+      parent: {<<: *parent, employment_income: 22033}
+      child: *child
+  # 22,033 > 22,032 for 1, though below 29,868 for 2.
+  output:
+    medicaid_household_size: [2, 1, 2]
+    is_medicaid_eligible: [false, false, true]
+
+- name: A working adult of 24 without parent links doesn't count younger siblings
+  period: 2026
+  input:
+    people:
+      parent: {age: 50, employment_income: 40000, own_children_in_household: 3, is_tax_unit_head: true}
+      adult: {age: 24, employment_income: 33000, own_children_in_household: 0, is_tax_unit_dependent: true}
+      sibling_of_10: {age: 10, is_tax_unit_dependent: true}
+      sibling_of_12: {age: 12, is_tax_unit_dependent: true}
+    marital_units:
+      parent: {members: [parent]}
+      adult: {members: [adult]}
+      sibling_of_10: {members: [sibling_of_10]}
+      sibling_of_12: {members: [sibling_of_12]}
+    tax_units: &siblings
+      unit: &siblings_members {members: [parent, adult, sibling_of_10, sibling_of_12]}
+    families: *siblings
+    spm_units: *siblings
+    households:
+      home: {<<: *siblings_members, state_code: PA}
+  # The adult files alone: 33,000 > 22,032. The others: 40,000 > 37,704 for 3.
+  output:
+    medicaid_listed_claim_fails: [false, true, false, false]
+    medicaid_household_size: [3, 1, 3, 3]
+    medicaid_household_income: [40000.0000, 33000.0000, 40000.0000, 40000.0000]
+    is_medicaid_eligible: [false, false, false, false]
+
+- name: Children of unmarried parents on one return keep both parents
+  period: 2026
+  input: &unmarried_home
+    people:
+      first: &first {age: 32, employment_income: 40000, own_children_in_household: 2, is_tax_unit_head: true}
+      second: &second {age: 30, employment_income: 25000, own_children_in_household: 2, is_tax_unit_dependent: true}
+      child_of_3: &child_of_3 {age: 3, is_tax_unit_dependent: true}
+      child_of_5: &child_of_5 {age: 5, is_tax_unit_dependent: true}
+    marital_units: &unmarried_apart
+      first: {members: [first]}
+      second: {members: [second]}
+      child_of_3: {members: [child_of_3]}
+      child_of_5: {members: [child_of_5]}
+    tax_units: &all_four
+      unit: &unmarried {members: [first, second, child_of_3, child_of_5]}
+    families: *all_four
+    spm_units: *all_four
+    households:
+      home: {<<: *unmarried, state_code: PA}
+  # First parent: 40,000 > 37,704 for 3. Second parent alone: 25,000 > 22,032.
+  # (f)(2)(ii) gives each child both parents and the sibling:
+  # 40,000 + 25,000 = 65,000 > 53,460 for 4.
+  output:
+    medicaid_listed_claim_fails: [false, true, false, false]
+    medicaid_household_size: [3, 1, 4, 4]
+    medicaid_household_income: [40000.0000, 25000.0000, 65000.0000, 65000.0000]
+    is_medicaid_eligible: [false, false, false, false]
+
+- name: An unmarried second parent below the filing threshold counts the children
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people:
+      first: *first
+      second: {<<: *second, employment_income: 10000}
+      child_of_3: *child_of_3
+      child_of_5: *child_of_5
+  # 5,300 < 10,000 < 16,100: (f)(3) counts the second parent and two children.
+  # 10,000 < 37,704 for 3. Each child: 40,000 + 10,000 = 50,000 < 53,460 for 4.
+  output:
+    medicaid_household_size: [3, 3, 4, 4]
+    medicaid_household_income: [40000.0000, 10000.0000, 50000.0000, 50000.0000]
+    is_medicaid_eligible: [false, true, true, true]
+
+- name: A listed adult a generation younger isn't taken for the filer's partner
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 55, employment_income: 30000, own_children_in_household: 1, is_tax_unit_head: true}
+      parent: {age: 28, employment_income: 25000, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: {age: 5, is_tax_unit_dependent: true}
+    marital_units: *apart
+    tax_units: *all_three
+    families: *all_three
+    spm_units: *all_three
+    households: *generations_home
+  # 55 - 28 = 27 years is at least 12. 30,000 > 29,868 for 2 and 25,000 > 22,032
+  # for 1. The child qualifies on 30,000 < 35,064, and on the 25,000 of the parent.
+  output:
+    medicaid_household_size: [2, 1, 2]
+    is_medicaid_eligible: [false, false, true]
+
+- name: Naming the listing return as the claimant doesn't save a failed claim
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 52, employment_income: 19000, is_tax_unit_head: true}
+      child: {person_id: 2, parent_1_id: 1, age: 27, employment_income: 19000, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 1}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child], tax_unit_id: 1}
+    families: &two
+      unit: &two_members {members: [parent, child]}
+    spm_units: *two
+    households:
+      home: {<<: *two_members, state_code: PA}
+  # 19,000 > 5,300 defeats the claim. 19,000 < 22,032 for each adult alone.
+  output:
+    medicaid_listed_claim_fails: [false, true]
+    medicaid_household_size: [1, 1]
+    medicaid_household_income: [19000.0000, 19000.0000]
+    is_medicaid_eligible: [true, true]
+
+- name: A claim by a different return stands
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 52, employment_income: 19000, is_tax_unit_head: true}
+      child: {person_id: 2, parent_1_id: 1, age: 27, employment_income: 19000, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 2}
+      elsewhere: {person_id: 3, age: 53, employment_income: 60000, is_tax_unit_head: true}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      elsewhere: {members: [elsewhere]}
+    tax_units:
+      unit: {members: [parent, child], tax_unit_id: 1}
+      other: {members: [elsewhere], tax_unit_id: 2}
+    families: &two_homes
+      unit: *two_members
+      other: &elsewhere_members {members: [elsewhere]}
+    spm_units: *two_homes
+    households:
+      home: {<<: *two_members, state_code: PA}
+      other: {<<: *elsewhere_members, state_code: PA}
+  # The family says that return 2 claims the child, not the listing return 1.
+  output:
+    medicaid_listed_claim_fails: [false, false, false]
+
+- name: Three generations before unmarried parents in one simulation
+  period: 2026
+  input:
+    people:
+      grandparent: *grandparent
+      parent: *parent
+      child: *child
+      first: *first
+      second: *second
+      child_of_3: *child_of_3
+      child_of_5: *child_of_5
+    marital_units:
+      <<: *apart
+      first: {members: [first]}
+      second: {members: [second]}
+      child_of_3: {members: [child_of_3]}
+      child_of_5: {members: [child_of_5]}
+    tax_units: &generations_first
+      generations: *generations
+      unmarried: *unmarried
+    families: *generations_first
+    spm_units: *generations_first
+    households:
+      generations: {<<: *generations, state_code: PA}
+      unmarried: {<<: *unmarried, state_code: PA}
+  # The same results as for each home by itself.
+  output:
+    medicaid_household_size: [2, 1, 2, 3, 1, 4, 4]
+    medicaid_household_income: [40000.0000, 25000.0000, 25000.0000, 40000.0000, 25000.0000, 65000.0000, 65000.0000]
+    is_medicaid_eligible: [false, false, true, false, false, false, false]
+
+- name: Unmarried parents before three generations in one simulation
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: *second
+      child_of_3: *child_of_3
+      child_of_5: *child_of_5
+      grandparent: *grandparent
+      parent: *parent
+      child: *child
+    marital_units:
+      <<: *unmarried_apart
+      grandparent: {members: [grandparent]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units: &unmarried_first
+      unmarried: *unmarried
+      generations: *generations
+    families: *unmarried_first
+    spm_units: *unmarried_first
+    households:
+      unmarried: {<<: *unmarried, state_code: PA}
+      generations: {<<: *generations, state_code: PA}
+  # The other order changes nothing.
+  output:
+    medicaid_household_size: [3, 1, 4, 4, 2, 1, 2]
+    medicaid_household_income: [40000.0000, 25000.0000, 65000.0000, 65000.0000, 40000.0000, 25000.0000, 25000.0000]
+    is_medicaid_eligible: [false, false, false, false, false, false, true]
+
+- name: Before the first modeled year nobody is alone by this rule
+  period: 2014
+  input: *grandparent_home
+  # 2014 precedes the model boundary.
+  output:
+    medicaid_listed_adult_files_alone: [false, false, false]

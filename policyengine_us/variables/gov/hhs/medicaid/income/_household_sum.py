@@ -60,4 +60,8 @@ def medicaid_household_sum(
     # A tax dependent's co-resident spouse joins their tax household once
     # (42 CFR 435.603(f)(4)).
     tax_route = tax_route + medicaid_tax_dependent_spouse_sum(person, period, values)
-    return where(person("medicaid_uses_non_filer_rules", period), non_filer, tax_route)
+    household = where(
+        person("medicaid_uses_non_filer_rules", period), non_filer, tax_route
+    )
+    # 42 CFR 435.603(f)(1): a filer who claims nobody is alone.
+    return where(person("medicaid_listed_adult_files_alone", period), values, household)

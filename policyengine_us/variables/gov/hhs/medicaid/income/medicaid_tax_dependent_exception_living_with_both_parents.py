@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household impo
     in_law_rule,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     group_member_indices,
     has_parent_ids,
     unlinked_parent,
@@ -39,7 +40,16 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
             family_parents += (
                 (member >= 0) & parent[member] & ~is_in_law(member, own_index)
             )
-        proxy = (family_parents > 1) & (person.tax_unit.sum(parent) == 1)
+        # A parent about the filer's age who is listed on the return, but whom
+        # the filer can't claim, is the child's other parent.
+        age = person("age", period)
+        filer_age = person.tax_unit.max(person("is_tax_unit_head", period) * age)
+        listed_partner = person("medicaid_listed_claim_fails", period) & (
+            np.abs(filer_age - age) < PARENT_AGE_GAP
+        )
+        proxy = (family_parents > 1) & (
+            person.tax_unit.sum(parent & ~listed_partner) == 1
+        )
         own_ids = has_parent_ids(person, period)
         if not np.any(own_ids):
             return claimed_child & proxy
