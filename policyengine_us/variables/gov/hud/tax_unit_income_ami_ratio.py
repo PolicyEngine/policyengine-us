@@ -32,7 +32,8 @@ class tax_unit_income_ami_ratio(Variable):
         # Count the people in the home, because a return can include somebody
         # who lives elsewhere.
         size = tax_unit.household.nb_persons()
-        size_capped_at_4 = min_(size, 4)
+        # HUD's table starts at one person. A home without members uses that row.
+        size_capped_at_4 = clip(size, 1, 4)
         size_exceeding_4 = max_(size - 4, 0)
         size_factor = (
             p.family_size.MODERATE[size_capped_at_4]
