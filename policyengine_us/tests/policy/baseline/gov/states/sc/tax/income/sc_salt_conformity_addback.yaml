@@ -211,3 +211,68 @@
     sc_state_tax_addback: 0
     sc_salt_conformity_addback: 0
     sc_taxable_income: 55_000
+
+- name: A dependent's separate property tax does not reduce the joint SALT addback
+  period: 2025
+  input: &joint_salt_input
+    people:
+      head: &joint_head
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 100_000
+        deductible_mortgage_interest: 26_000
+        real_estate_taxes: 1_000
+      spouse: &joint_spouse
+        age: 38
+        tax_unit_role_input: SPOUSE
+      child: &joint_child
+        age: 15
+        tax_unit_role_input: DEPENDENT
+        real_estate_taxes: 5_000
+    tax_units:
+      couple:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        state_and_local_sales_or_income_tax: 5_000
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: SC
+  output: &joint_salt_output
+    # Only the filers' $1,000 counts on Schedule A line 5b (26 CFR 1.164-1(a)).
+    salt_deduction: 6_000
+    itemized_taxable_income_deductions: 32_000
+    # Line a = min($32,000 - $31,500, $5,000, $40,000 - $1,000).
+    sc_state_tax_addback: 500
+    # min($6,000 - $1,000, $32,000 - $30,000) - $500.
+    sc_salt_conformity_addback: 1_500
+
+- name: Removing the dependent's property tax leaves both additions unchanged
+  period: 2025
+  input:
+    <<: *joint_salt_input
+    people:
+      head: *joint_head
+      spouse: *joint_spouse
+      child: &child_without_tax
+        <<: *joint_child
+        real_estate_taxes: 0
+  output: *joint_salt_output
+
+- name: The spouse's own real estate tax counts on both worksheets
+  period: 2025
+  input:
+    <<: *joint_salt_input
+    people:
+      head: *joint_head
+      spouse:
+        <<: *joint_spouse
+        real_estate_taxes: 5_000
+      child: *child_without_tax
+  output:
+    salt_deduction: 11_000
+    itemized_taxable_income_deductions: 37_000
+    # Line a = min($5,500, $5,000, $34,000).
+    sc_state_tax_addback: 5_000
+    # min($11,000 - $6,000, $37,000 - $30,000) - $5,000.
+    sc_salt_conformity_addback: 0

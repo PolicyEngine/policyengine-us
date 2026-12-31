@@ -111,11 +111,12 @@
         members: [person1, person2, person3]
         state_code: {2020: WY}
   output:
-    # person1 has $0 of other income in April, so SSI is $783 and SSP is $20.
+    # person1 has $0 of other income in April, so SSI is $783 and SSP is $25,
+    # the rate before July 2021 for one person in their own household.
     ssi: [783, 0, 0]
-    wy_ssp: [20, 0, 0]
-    # $16,000 / 12 = $1,333.33; $1,333.33 * 0.8 + $783 + $20 - $167 standard
-    # deduction = $1,702.67, rounded to $1,703. 30% is $510.90, above the $509
-    # maximum, so SNAP is $0. Without the $20, 30% of $1,683 is $504.90, and
+    wy_ssp: [25, 0, 0]
+    # $16,000 / 12 = $1,333.33; $1,333.33 * 0.8 + $783 + $25 - $167 standard
+    # deduction = $1,707.67, rounded to $1,708. 30% is $512.40, above the $509
+    # maximum, so SNAP is $0. Without the $25, 30% of $1,683 is $504.90, and
     # $509 - $505 = $4 would bring the emergency allotment up to $509.
     snap: 0

@@ -320,6 +320,77 @@
       2026-07: 0
       2026-08: 20
 
+- name: Case 20, Wyoming individual in own household under the 2016 appropriation.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 70
+  output:
+    # 2016 SF0001, Section 049, footnote 2(a)(i).
+    wy_ssp: 25
+
+- name: Case 21, Wyoming individual living in another household.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 70
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+  output:
+    # 2016 SF0001, Section 049, footnote 2(a)(iii).
+    wy_ssp: 28.72
+
+- name: Case 22, Wyoming couple in their own household in 2019.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+      person2:
+        age: 70
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WY
+  output:
+    # 2018 HB0001, Section 048, footnote 2(a) sets a rate for each member.
+    wy_ssp: [27.80, 27.80]
+
+- name: Case 23, Wyoming couple in another household in 2020.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      person2:
+        age: 70
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WY
+  output:
+    # 2018 HB0001, Section 048, footnote 2(a) sets a rate for each member.
+    wy_ssp: [30.57, 30.57]
+
 - name: Twelve reported zeros leave twelve months payable.
   period: 2026
   input:

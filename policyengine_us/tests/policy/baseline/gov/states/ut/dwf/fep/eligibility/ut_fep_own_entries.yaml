@@ -3,7 +3,9 @@
 # R986-200-239: $700 wages less $100 and half the rest leaves $300.
 # $531 - $300 = $231 per paid month. The second test requires less
 # than $456, so support must exceed $144 against $600. At $144.01,
-# ($531 - $300 + $144.01) * 12 = $4,500.12, or $900.12 with $600 pension.
+# DWS 610-3 drops cents each month. $531 - $300 + $144.01 = $375.01,
+# so 12 x $375 = $4,500. With pension, $531 - $600 + $144.01 = $75.01,
+# so 12 x $75 = $900.
 # For three people use $662 less pension plus deductible support,
 # capped at $662. Before October 2022 two people get at most $399.
 # R986-200-204: school verification includes full-time attendance.
@@ -1480,7 +1482,7 @@
     households:
       home: {members: [parent, child], state_code: UT}
   output:
-    ut_fep: 4500.12
+    ut_fep: 4500
 
 - name: employment_income and monthly support 144.01 first
   period: 2026
@@ -1498,7 +1500,7 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [4500.12, 6372]
+    ut_fep: [4500, 6372]
 
 - name: employment_income and monthly support 144.01 last
   period: 2026
@@ -1516,7 +1518,7 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [6372, 4500.12]
+    ut_fep: [6372, 4500]
 
 - name: pension_income and monthly support 143.99 alone
   period: 2026
@@ -1624,7 +1626,7 @@
     households:
       home: {members: [parent, child], state_code: UT}
   output:
-    ut_fep: 900.12
+    ut_fep: 900
 
 - name: pension_income and monthly support 144.01 first
   period: 2026
@@ -1642,7 +1644,7 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [900.12, 6372]
+    ut_fep: [900, 6372]
 
 - name: pension_income and monthly support 144.01 last
   period: 2026
@@ -1660,7 +1662,7 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [6372, 900.12]
+    ut_fep: [6372, 900]
 
 - name: School answer VERIFIED alone
   period: 2026
