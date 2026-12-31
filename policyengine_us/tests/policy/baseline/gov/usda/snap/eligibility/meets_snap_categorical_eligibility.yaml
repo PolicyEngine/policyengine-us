@@ -747,3 +747,76 @@
     meets_snap_categorical_eligibility: {2018-09: [true, false]}
     is_snap_resource_excluded_person: {2018-09: [true, true, true, true, false]}
     snap_countable_resources: {2018-09: [0, 1_000]}
+
+- name: Each Oklahoma home keeps its own calculated months of noncash eligibility
+  period: 2018
+  input:
+    people:
+      parent: *ok_parent
+      child: *ok_child
+      grandparent: &ok_saver {<<: *ok_grandparent, employment_income_before_lsr: 12_000, bank_account_assets: 5_000}
+      parent3: *ok_parent
+      child3: *ok_child
+      grandparent3: *ok_saver
+    families: {family: *three, family3: &three3 {members: [parent3, child3, grandparent3]}}
+    marital_units:
+      <<: *ok_singles
+      adult3: {members: [parent3]}
+      minor3: {members: [child3]}
+      elder3: {members: [grandparent3]}
+    tax_units:
+      <<: *ok_returns
+      return4: {members: [parent3, child3]}
+      return5: {members: [grandparent3]}
+    spm_units:
+      partial:
+        <<: *ok_grant
+        is_tanf_non_cash_eligible: {
+          2018-01: true, 2018-02: true, 2018-03: true,
+          2018-04: true, 2018-05: true, 2018-06: true}
+      partial3:
+        <<: [*three3, *ok_grant]
+        is_tanf_non_cash_eligible: {
+          2018-07: true, 2018-08: true, 2018-09: true,
+          2018-10: true, 2018-11: true, 2018-12: true}
+    households: {home: *ok_home, home3: {<<: *three3, state_code: OK}}
+  output:
+    # $5,000 of savings fails the $2,250 limit, so only the noncash route counts.
+    # Gross income of $500 + $1,000 + $35 = $1,535 passes its test in the blank
+    # months too: 130% of $20,420 / 12 is $2,212.
+    snap_countable_resources: {2018-03: [5_000, 5_000], 2018-09: [5_000, 5_000]}
+    meets_snap_asset_test: {2018-03: [false, false], 2018-09: [false, false]}
+    meets_snap_categorical_eligibility: {2018-03: [true, true], 2018-09: [true, true]}
+    # 9 x $19 + 3 x $21 = $234 for each home, as when it stands alone.
+    snap: [234, 234]
+
+- name: An entered false still closes the noncash route beside a blank home
+  period: 2018
+  input:
+    people:
+      parent: *ok_parent
+      child: *ok_child
+      grandparent: *ok_saver
+      parent3: *ok_parent
+      child3: *ok_child
+      grandparent3: *ok_saver
+    families: {family: *three, family3: *three3}
+    marital_units:
+      <<: *ok_singles
+      adult3: {members: [parent3]}
+      minor3: {members: [child3]}
+      elder3: {members: [grandparent3]}
+    tax_units:
+      <<: *ok_returns
+      return4: {members: [parent3, child3]}
+      return5: {members: [grandparent3]}
+    spm_units:
+      partial: *ok_grant
+      partial3:
+        <<: [*three3, *ok_grant]
+        is_tanf_non_cash_eligible: {2018-09: null}
+    households: {home: *ok_home, home3: {<<: *three3, state_code: OK}}
+  output:
+    # The first home enters false for every month. The second leaves them blank.
+    meets_snap_categorical_eligibility: {2018-03: [false, true], 2018-09: [false, true]}
+    snap: [0, 234]

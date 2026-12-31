@@ -1,8 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.non_cash.is_tanf_non_cash_eligible import (
+    passes_non_cash_tests,
+)
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     keeps_tea_grant,
     marital_partner,
     under_age_limit,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     savings_by_person,
@@ -274,6 +280,13 @@ class meets_snap_categorical_eligibility(Variable):
         )
         for program in spm_level_programs:
             receives = add(spm_unit, period, [program]) > 0
+            if program == "is_tanf_non_cash_eligible":
+                # Once one home enters this month, Core stores false for the
+                # others. A home without an entry keeps its calculated answer.
+                entered = reported(spm_unit, program, period)
+                if entered.any():
+                    calculated = passes_non_cash_tests(spm_unit, period)
+                    receives = where(entered, receives, calculated)
             if program == "tanf":
                 receives = receives & receives_tanf_cash & ~without_cash
             receives_qualifying_benefit = receives_qualifying_benefit | receives

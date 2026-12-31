@@ -22,4 +22,6 @@ class snap_countable_resources(Variable):
         excluded = person("is_snap_resource_excluded_person", period)
         excluded_resources = spm_unit.sum(where(excluded, person_resources, 0))
         total = spm_unit("snap_assets", period.this_year)
-        return where(spm_unit.all(excluded), 0, max_(total - excluded_resources, 0))
+        # Subtracting stored 32-bit amounts can leave a fraction of a cent.
+        counted = np.round(max_(total - excluded_resources, 0), 2)
+        return where(spm_unit.all(excluded), 0, counted)
