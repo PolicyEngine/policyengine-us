@@ -381,6 +381,7 @@
     people:
       <<: *with_grandmother
       parent: {<<: *daughter, parent_1_id: 0}
+      adult: {<<: *grandmother, sstb_self_employment_income: 0, employment_income: 48_000}
   output:
     # Three, (18,000 + 48,000) / 12. Above even the March limit of 46,510.
     ga_caps_family_size: {2026-01: 3}
