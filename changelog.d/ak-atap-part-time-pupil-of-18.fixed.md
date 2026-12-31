@@ -1,0 +1,1 @@
+Alaska Temporary Assistance no longer pays a family that qualified only through an 18-year-old pupil with `is_full_time_student` entered as false. In 2026, a parent with no income who isn't pregnant and whose only child is such a pupil all year now receives $0 instead of $9,852.
