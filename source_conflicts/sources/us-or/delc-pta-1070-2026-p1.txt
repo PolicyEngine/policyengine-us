@@ -1,0 +1,6 @@
+Source: https://www.oregon.gov/delc/providers/CCLD_Library/PTA-1070-Calculating-Payments-for-ERDC-EN.pdf#page=1
+Retrieved: 2026-12-01
+SHA256 (source PDF): 1562e72a4beb9a6497400abba70adb05fd10077f28a81ad1dfa3f76a4723e587
+Extraction: pdftotext, page 1, Example 3.
+
+ERDC will not pay for more than the 120 hours authorized care, but you should still record it.

@@ -51,7 +51,8 @@ class de_liheap_countable_income(Variable):
         city_earnings = where(
             person.household("in_wilmington", period),
             person("employment_income", period)
-            + person("self_employment_income", period),
+            + person("self_employment_income", period)
+            + max_(person("sstb_self_employment_income", period), 0),
             person("de_wilmington_nonresident_earnings", period),
         )
         city_rate = parameters(period).gov.local.de.wilmington.tax.income.rate

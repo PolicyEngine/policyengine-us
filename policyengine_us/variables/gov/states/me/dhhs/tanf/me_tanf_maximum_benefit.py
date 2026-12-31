@@ -13,12 +13,10 @@ class me_tanf_maximum_benefit(Variable):
     reference = (
         "https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=4",
         "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=10",
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-08/TANF%20127A%20Rule%20Pages%20%28Clean%29.pdf#page=4",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0500830404BOS",
     )
     defined_for = StateCode.ME
 
     def formula(spm_unit, period, parameters):
-        standard = maine_tanf_standard(spm_unit, period, parameters, "maximum_benefit")
-        pregnancy_only = spm_unit("me_tanf_pregnancy_only", period)
-        schedule = parameters(period).gov.states.me.dhhs.tanf.maximum_benefit
-        return where(pregnancy_only, schedule.amount["1"], standard)
+        return maine_tanf_standard(spm_unit, period, parameters, "maximum_benefit")

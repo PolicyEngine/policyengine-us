@@ -438,7 +438,7 @@
         ca_eitc_eligible: true
         ctc: 4400.0
         refundable_ctc: 951.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. $8,840 < $28,357, so no reduction.
         aca_ptc: 0.0
         ca_renter_credit: 120.0
         cdcc: 0.0

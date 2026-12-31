@@ -62,6 +62,9 @@ ALLOWED_PYTHON_FILES = {
     "variables/household/income/person/retirement/armed_forces_retirement_pay.py": (
         "armed_forces_retirement_pay keeps the retiree's own armed forces pay"
     ),
+    "variables/gov/states/pa/dhs/tanf/income/pa_tanf_gross_unearned_income.py": (
+        "reads both parts of the total only where the total reads zero, because another family's entry blanks it"
+    ),
     # Checks whether each part of the total is entered for last year.
     "variables/gov/states/va/dss/eap/va_eap_last_fall_known.py": (
         "prior-year income record check"
@@ -107,8 +110,9 @@ PENSION_EXCEPTIONS = {
         {"2013-11-01"},
         "10-144 CMR Chapter 331, III.B (effective November 30, 2025) includes "
         "pensions and annuities but excludes income of children outside the "
-        "assistance unit. me_tanf_countable_unearned_income.py sums the whole "
-        "SPM unit.",
+        "assistance unit. Maine TANF omits SSI recipients and explicit "
+        "exclusions from October 2019, subject to spouse deeming. Other "
+        "nonmembers cannot always be identified.",
     ),
     # These programs count military retired pay, but their formulas sum the
     # whole SPM unit, so the total would also count income the rule excludes.
@@ -234,11 +238,6 @@ PENSION_EXCEPTIONS = {
         "Minnesota MFIP CM 0016.15 excludes an SSI recipient's income, which the "
         "formula counts",
     ),
-    "gov/states/mt/dhs/tanf/income/sources/unearned.yaml": PensionException(
-        {"1997-02-01"},
-        "Montana TANF 501-1 excludes an SSI recipient's income; the unit size leaves "
-        "them out but the income formula counts it",
-    ),
     "gov/states/nd/dhs/tanf/income/sources/unearned.yaml": PensionException(
         {"2010-07-01"},
         "North Dakota 400-19-105-40-15 excludes an SSI recipient's income, which the "
@@ -255,7 +254,7 @@ PENSION_EXCEPTIONS = {
         "recipient's income, which the formula counts",
     ),
     "gov/states/nc/ncdhhs/tanf/income/unearned.yaml": PensionException(
-        {"1997-01-01"},
+        {"1997-01-01", "2017-02-01"},
         "North Carolina WF-114 I excludes a non-parent caretaker's income, which the "
         "formula counts",
     ),
@@ -328,9 +327,11 @@ PENSION_EXCEPTIONS = {
     ),
     "gov/states/tx/tdhca/ceap/income/sources.yaml": PensionException(
         {"2023-10-01"},
-        "42 U.S.C. 8622(5) defines the LIHEAP household as one economic unit that buys "
-        "energy in common, excluding a separately renting sibling's pension, which the "
-        "formula counts",
+        "From 2024, tx_ceap_countable_income_person adds military_retirement_income "
+        "from other_pension_sources.yaml in homes with one tax return. Homes with "
+        "more returns keep sources.yaml alone because 42 U.S.C. 8622(5) defines "
+        "the household as one economic unit buying energy in common, excluding "
+        "a separately renting sibling's pension.",
     ),
     "gov/states/tx/fpp/income/sources/unearned.yaml": PensionException(
         {"2016-07-01"},
