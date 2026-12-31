@@ -28,7 +28,6 @@ STANDARD_DEDUCTIONS = tuple(
 EXCLUDED_IRS_INDICES = {"gov.irs.indexing.medical_care_c_cpi_u"}
 
 
-@lru_cache
 def _index_name(parameter):
     """The index ``parameter`` grows with, whichever form its uprating block
     takes in its file."""
@@ -36,6 +35,7 @@ def _index_name(parameter):
     return read_uprating(uprating, parameter=parameter).rule.index.parameter
 
 
+@lru_cache
 def _parameters(reform=None):
     return CountryTaxBenefitSystem(reform=reform).parameters
 
