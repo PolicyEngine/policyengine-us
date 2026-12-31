@@ -32,7 +32,11 @@ def unearned_by_person(person, period):
         | person("nd_tanf_is_outside_household", period)
     )
     failed = person("nd_tanf_family_resources_ineligible", period)
-    if mixed is not None:
+    # The state's own entry already holds each person's support.
+    entered = has_input_for_period(
+        person.simulation, "nd_tanf_child_support_received", period
+    )
+    if mixed is not None and not entered:
         # Move partly excluded support only if all receipts belong to children
         # whose income counts in this grant.
         counted_support = allocate_support(

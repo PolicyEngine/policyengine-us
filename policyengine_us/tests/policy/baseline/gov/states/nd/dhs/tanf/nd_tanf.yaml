@@ -1869,3 +1869,83 @@
       sibling: {age: 5, meets_ssi_disability_criteria: true}
   output:
     nd_tanf: 2_772  # 3 x $366 + 9 x ($366 - $180)
+
+# A parent on SSI gets $480 a month: $240 for the child of 8 at home and $240 for a
+# child who lives elsewhere. The grant is $366 - $240 = $126 from April.
+- name: North Dakota splits support for two homes by the annual entries
+  period: 2026
+  input: &nd_two_homes
+    people:
+      parent: &nd_split_parent {age: 67, child_support_received: 5_760, child_support_retained: 2_880}
+      child: &nd_split_child {age: 8, child_support_for_beneficiary: 2_880}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    nd_tanf: 2_232  # 3 x $366 + 9 x $126
+
+- name: North Dakota leaves support that is entered by month with the person it is entered for
+  period: 2026
+  input:
+    <<: *nd_two_homes
+    people:
+      parent:
+        <<: *nd_split_parent
+        nd_tanf_child_support_received: &nd_monthly_240
+          2026-01: 240
+          2026-02: 240
+          2026-03: 240
+          2026-04: 240
+          2026-05: 240
+          2026-06: 240
+          2026-07: 240
+          2026-08: 240
+          2026-09: 240
+          2026-10: 240
+          2026-11: 240
+          2026-12: 240
+      child:
+        <<: *nd_split_child
+        nd_tanf_child_support_received: *nd_monthly_240
+  output:
+    nd_tanf: 2_232  # 3 x $366 + 9 x $126
+
+- name: North Dakota does the same when that support is entered for the year
+  period: 2026
+  input:
+    <<: *nd_two_homes
+    people:
+      parent: {<<: *nd_split_parent, nd_tanf_child_support_received: 2_880}
+      child: {<<: *nd_split_child, nd_tanf_child_support_received: 2_880}
+  output:
+    nd_tanf: 2_232  # 3 x $366 + 9 x $126
+
+- name: North Dakota keeps that support apart from a second family in the home
+  period: 2026
+  input:
+    people:
+      parent: {<<: *nd_split_parent, person_id: 1, nd_tanf_child_support_received: *nd_monthly_240}
+      child: {<<: *nd_split_child, person_id: 2, parent_1_id: 1, parent_2_id: 81, nd_tanf_child_support_received: *nd_monthly_240}
+      other_parent: {age: 36, person_id: 3}
+      other_child: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      home: {members: [parent, child, other_parent, other_child]}
+    households:
+      home: {members: [parent, child, other_parent, other_child], state_code: ND}
+  output:
+    # The second family gets $739. 3 x ($366 + $739) + 9 x ($126 + $739).
+    nd_tanf: 11_100

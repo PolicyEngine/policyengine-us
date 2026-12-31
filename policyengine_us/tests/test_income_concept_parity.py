@@ -718,6 +718,8 @@ READS_BY_COMPUTED_NAME = {
     # It asks whether rent and housing_assistance are inputs, by a name that
     # has_input_for_period takes as an argument.
     "me_tanf",
+    # It asks whether nd_tanf_child_support_received is an input in the same way.
+    "nd_tanf",
     "ne_aabd",
     "mo_ssp",
     "reduced_price_school_meals",
