@@ -1,0 +1,118 @@
+# ARM 37.78.103(35) counts a full-time student in an equivalent program through
+# 18. No school in any month plus full-time secondary study is such a program.
+# Each two-person home has no income and gets $575 for each month with a child.
+- name: Year-round trainee turns 18 in February and the parent enters K-12 false
+  period: 2026
+  input: &alone
+    people:
+      parent: &parent {person_id: 1, age: 41, is_in_k12_school: false}
+      student: &trainee
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        monthly_age: &february {2026-01: 17, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        is_related_to_head_or_spouse: true
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        mt_tanf_school_attendance: NONE
+    tax_units: &one
+      first: &first {members: [parent, student]}
+    spm_units: *one
+    households:
+      first: &home {<<: *first, state_code: MT}
+  output:
+    # January under 18 and eleven months of training at 18: 12 x $575.
+    mt_tanf: 6900.0000
+
+- name: The same trainee without any K-12 entry
+  period: 2026
+  input:
+    <<: *alone
+    people:
+      parent: &blank_parent {person_id: 1, age: 41}
+      student: *trainee
+  output:
+    # The entries show the same training: 12 x $575.
+    mt_tanf: 6900.0000
+
+- name: The trainee's own K-12 true holds
+  period: 2026
+  input:
+    <<: *alone
+    people:
+      parent: *blank_parent
+      student: {<<: *trainee, is_in_k12_school: true}
+  output:
+    # An own true means no equivalent training, so January alone: 1 x $575.
+    mt_tanf: 575.0000
+
+- name: No school and no secondary study isn't training
+  period: 2026
+  input:
+    <<: *alone
+    people:
+      parent: *parent
+      student: {<<: *trainee, is_in_secondary_school: false}
+  output:
+    # Only January is under 18: 1 x $575.
+    mt_tanf: 575.0000
+
+- name: One month of high school keeps the assumption of school
+  period: 2026
+  input:
+    <<: *alone
+    people:
+      parent: *parent
+      student: &left_in_february
+        <<: *trainee
+        mt_tanf_school_attendance: {2026-01: FULL_TIME_HIGH_SCHOOL, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE, 2026-07: NONE, 2026-08: NONE, 2026-09: NONE, 2026-10: NONE, 2026-11: NONE, 2026-12: NONE}
+  output:
+    # The student left high school in February. January is under 18: 1 x $575.
+    mt_tanf: 575.0000
+
+- name: Trainee, pupil with a K-12 entry and school leaver in one calculation
+  period: 2026
+  input:
+    people:
+      parent: *blank_parent
+      student: *trainee
+      other: &other {person_id: 3, age: 41}
+      pupil: &pupil {person_id: 4, parent_1_id: 3, age: 10, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, is_in_k12_school: true}
+      third_parent: &third_parent {person_id: 5, age: 41}
+      leaver: &leaver {<<: *left_in_february, person_id: 6, parent_1_id: 5}
+    tax_units: &three
+      first: *first
+      second: &second {members: [other, pupil]}
+      third: &third {members: [third_parent, leaver]}
+    spm_units: *three
+    households:
+      first: *home
+      second: &second_home {<<: *second, state_code: MT}
+      third: &third_home {<<: *third, state_code: MT}
+  output:
+    # 12, 12 and 1 x $575.
+    mt_tanf: [6900.0000, 6900.0000, 575.0000]
+
+- name: The same three homes in reverse order
+  period: 2026
+  input:
+    people:
+      third_parent: *third_parent
+      leaver: *leaver
+      other: *other
+      pupil: *pupil
+      parent: *blank_parent
+      student: *trainee
+    tax_units: &reverse
+      third: *third
+      second: *second
+      first: *first
+    spm_units: *reverse
+    households:
+      third: *third_home
+      second: *second_home
+      first: *home
+  output:
+    # 1, 12 and 12 x $575.
+    mt_tanf: [575.0000, 6900.0000, 6900.0000]

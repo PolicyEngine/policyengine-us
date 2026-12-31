@@ -24,9 +24,27 @@ def own_college_status(person, year):
     entered = holder.get_input_periods(simulation.branch_name)
     for entry in sorted(entered, key=lambda entry: entry.start):
         if entry.start <= year.start:
-            value = holder.get_array(entry, simulation.branch_name)
+            value = person(name, entry)
             status = where(reported(person, name, entry) | value, value, status)
     return status
+
+
+def own_training(person, period):
+    """Whether the student's own entry shows equivalent training in this month.
+
+    Beside a family that enters the whole year, Core carries another student's
+    last monthly entry into later months. And in the months of such an entry it
+    puts false over the yearly entries of the others. So where a household was
+    built from entries, only a month with an own entry counts, and a yearly true
+    holds over a stored false.
+    """
+    name = "mt_tanf_full_time_equivalent_training"
+    stored = person(name, period)
+    own = entered_values(person, name, period)
+    if own is None:
+        return stored
+    by_year = entered_values(person, name, period.this_year)
+    return np.array(own, dtype=bool) & (stored | np.array(by_year, dtype=bool))
 
 
 class mt_tanf_full_time_equivalent_training(Variable):
@@ -100,15 +118,20 @@ class mt_tanf_eligible_child(Variable):
         full_time_secondary = person("is_in_secondary_school", year) & person(
             "is_full_time_student", year
         )
-        # Another family's entry gives everybody without one a false. Put back
-        # the assumption of is_in_k12_school for them: school from 5 to 17.
-        k12_entered = reported(person, "is_in_k12_school", year)
-        years_old = person("age", year)
-        in_k12 = where(
-            k12_entered,
-            person("is_in_k12_school", year),
-            (years_old >= 5) & (years_old <= 17),
-        )
+        # An entry for one person leaves a stored false for everybody without one.
+        # Give them the assumption of is_in_k12_school back: school from 5 to 17.
+        # It fails where the student's own months all show no school. An array
+        # that a program writes without any entry counts for everybody.
+        k12 = "is_in_k12_school"
+        in_k12 = person(k12, year)
+        k12_entered = reported(person, k12, year)
+        if k12_entered.any() or not has_input_for_period(person.simulation, k12, year):
+            years_old = person("age", year)
+            no_school = person.filled_array(True)
+            for month in year.get_subperiods(MONTH):
+                no_school &= person("mt_tanf_school_attendance", month) == status.NONE
+            assumed = (years_old >= 5) & (years_old <= 17) & ~no_school
+            in_k12 = where(k12_entered, in_k12, assumed)
         # Secondary enrollment can impute full-time study. In a supplied
         # array, only pupils explicitly marked true have a true value.
         # Full-time college study is not training equivalent to high school.
@@ -119,13 +142,8 @@ class mt_tanf_eligible_child(Variable):
             & k12_entered
             & ~own_college_status(person, year)
         )
-        # Read the student's own entry for the month. Beside another family's entry
-        # Core can carry a month's value on or put its default over a yearly one.
         training = "mt_tanf_full_time_equivalent_training"
-        confirmed = person(training, period)
-        own_months = entered_values(person, training, period)
-        if own_months is not None and any(v is not None for v in own_months):
-            confirmed = np.array([bool(v) for v in own_months])
+        confirmed = own_training(person, period)
         # A false rules training out. But with K-12 and attendance blank, the
         # yearly entries still show full-time high school.
         ruled_out = reported(person, training, period) & (
