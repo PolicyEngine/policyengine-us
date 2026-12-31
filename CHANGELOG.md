@@ -1,3 +1,16 @@
+## [2.302.14] - 2026-12-31
+
+### Fixed
+
+- California's $200 infant supplement increase for a parenting support plan can cover part of a month. A 19-year-old in supervised independent living with one child whose plan is approved on June 16, 2025, can enter 0.5 for June and gets $1,000 for the month instead of $900 or $1,100.
+- Include excluded foreign income in the Pell Grant income test beginning with the 2026–27 award year and deny the award when reported non-federal grants and scholarships cover attendance costs. The grant funding rule has no effect unless the student reports non-federal aid.
+- From 2022 on, Texas energy aid counts the two largest fuel bills, including propane, heating oil, wood and coal, and covers all billing months when any qualifying entry shows a member’s disability. In 2026, a single 35-year-old with $6,000 in wages, $1,200 in electricity bills and $1,800 in propane bills gets $1,500 instead of $600.
+- From benefit year 2018, households recorded outside Virginia the previous year receive no Virginia fuel aid, reducing a worker's 2026 benefit from $308.15 to $0 on $15,000 of wages.
+  A home that moved to Virginia before it applied enters Virginia for that year.
+  From summer 2023, the model pays no cooling assistance for electric bills of $0.99 or less, under a Virginia rule of May 2022.
+  For benefit years 2022 through 2025, rounding each member's monthly income to whole dollars raises 2023 fuel aid from $0 to $291.62 for a worker earning $20,381 and lowers it from $291.62 to $0 for two workers earning $13,734 and $13,722.
+
+
 ## [2.302.13] - 2026-12-31
 
 ### Fixed

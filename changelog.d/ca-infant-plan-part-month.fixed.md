@@ -1,1 +1,0 @@
-California's $200 infant supplement increase for a parenting support plan can cover part of a month. A 19-year-old in supervised independent living with one child whose plan is approved on June 16, 2025, can enter 0.5 for June and gets $1,000 for the month instead of $900 or $1,100.
