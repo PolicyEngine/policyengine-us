@@ -6,13 +6,28 @@ TAXES = (
     "de_income_tax_if_claiming_refundable_eitc",
     "de_income_tax_if_claiming_non_refundable_eitc",
 )
+# One way from both taxes to the share, on which each result reads the next one.
+# The taxes can do without the share only if something replaces one of these.
+WAY_TO_SHARE = (
+    "de_income_tax",
+    "de_income_tax_before_refundable_credits",
+    "de_income_tax_before_refundable_credits_joint",
+    "de_income_tax_before_non_refundable_credits_unit",
+    "de_income_tax_before_non_refundable_credits_joint",
+    "de_taxable_income_joint",
+    "de_deduction_joint",
+    "de_itemized_deductions_joint",
+    "de_itemized_deductions_unit",
+    SHARE,
+)
 
 
 def both_taxes_need_the_share(tax_unit, period, parameters):
     """Whether the comparison works out the allowed share of itemized deductions.
 
-    An entered tax doesn't need it. A reform can make the share depend on the
-    choice between the credits, or can supply a tax for all years. A read-only
+    A tax doesn't need it if somebody enters a result between the two. A reform
+    can make the share depend on the choice between the credits, or can supply
+    one of these results for all years. A read-only
     itemizing branch can't work out the share itself, only its own branches can.
     """
     simulation = tax_unit.simulation
@@ -24,16 +39,15 @@ def both_taxes_need_the_share(tax_unit, period, parameters):
     if any(
         reform_changed_variable(system, name, period)
         for name in (
-            SHARE,
             "itemized_taxable_income_deductions_allowed_share",
-            "de_income_tax",
             *TAXES,
+            *WAY_TO_SHARE,
         )
     ):
         return False
     if any(
         has_input_for_period(simulation, name, period)
-        for name in ("de_income_tax", "de_income_tax_before_refundable_credits", *TAXES)
+        for name in (*TAXES, *WAY_TO_SHARE)
     ):
         return False
     # The federal limitation has no values before 2009.
