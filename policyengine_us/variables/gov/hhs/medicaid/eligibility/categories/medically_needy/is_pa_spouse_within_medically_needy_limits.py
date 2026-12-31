@@ -39,12 +39,17 @@ class is_pa_spouse_within_medically_needy_limits(Variable):
 
 
 def pa_spouse_within_medically_needy_limits(
-    person, period, parameters, spouse_costs=False, premium_removed=None
+    person,
+    period,
+    parameters,
+    spouse_costs=False,
+    premium_removed=None,
+    before_bills=False,
 ):
     """The one-person test for a month. With spouse_costs, it also deducts the
     other spouse's costs, unless each spouse's deductible costs are entered.
     With premium_removed, the standard Part B premium doesn't come off the
-    income, because the state would pay it.
+    income, because the state would pay it. With before_bills, no costs do.
     """
     individual = person("pa_ssp_spouse_is_individual", period)
     if not np.any(individual):
@@ -55,7 +60,9 @@ def pa_spouse_within_medically_needy_limits(
     income = pa_ssp_own_countable_income(person, period, parameters)
 
     name = "medicaid_medically_needy_medical_expenses"
-    medical_expenses = annual_input(person, period, name)
+    medical_expenses = (
+        np.zeros_like(income) if before_bills else annual_input(person, period, name)
+    )
     if medical_expenses is None:
         # These costs hold the Part B premium only if no Medicare Savings
         # Program pays it. Those programs decide by month. Count the premium

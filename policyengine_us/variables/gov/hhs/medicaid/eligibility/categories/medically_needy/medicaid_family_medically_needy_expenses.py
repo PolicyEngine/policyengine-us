@@ -8,13 +8,14 @@ class medicaid_family_medically_needy_expenses(Variable):
     unit = USD
     definition_period = MONTH
     documentation = (
-        "Enter the total verified bills applicable to this applicant in "
-        "this budget month, including qualifying relatives' bills. Exclude "
+        "The tax unit's yearly medical costs, spread evenly over the months, "
+        "as in the budget for aged and disabled people. When dates are known, "
+        "enter the total verified bills applicable to this applicant in "
+        "each budget month, including qualifying relatives' bills. Exclude "
         "third-party payments except qualifying state or local public funds. "
         "Florida can count paid and unpaid bills, including an unpaid balance "
         "not previously applied to a successful spenddown. "
         "Texas counts eligible unpaid bills, qualifying payments and eligible public agency payments in a potential eligibility month. "
-        "Annual out-of-pocket totals do not establish eligibility or dates."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.831#d",
@@ -24,6 +25,7 @@ class medicaid_family_medically_needy_expenses(Variable):
     )
 
     def formula(person, period, parameters):
-        # A bill is a one-time expense. Prevent Core carrying an entered
-        # amount forward to subsequent unspecified months.
-        return 0
+        # The formula also stops Core from carrying an entered bill forward.
+        return person.tax_unit.sum(
+            person("medicaid_medically_needy_medical_expenses", period)
+        )

@@ -1,0 +1,16 @@
+description: Medically needy Medicaid in these states never counts as minimum essential coverage, even without a spenddown.
+values:
+  2014-01-01:
+    - FL
+    - IA
+    - LA
+    - NJ
+    - VA
+
+metadata:
+  unit: list
+  period: year
+  label: States whose medically needy Medicaid is not minimum essential coverage
+  reference:
+    - title: "CMS, Medicaid Secretary-approved Minimum Essential Coverage, February 16, 2016 #page 1,3-5,8"
+      href: https://www.medicaid.gov/medicaid/benefits/downloads/state-mec-designations.pdf#page=1
