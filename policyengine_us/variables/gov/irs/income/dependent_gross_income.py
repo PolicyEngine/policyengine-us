@@ -62,6 +62,7 @@ def dependent_gross_income_amount(person, period, parameters, taxable_social_sec
     """A dependent's gross income with this much taxable Social Security."""
     sources = parameters(period).gov.irs.gross_income.sources
     gross_income = dependent_positive_income(person, period, parameters)
+    gross_income += person("dependent_gross_income_expense_add_back", period)
 
     if "taxable_social_security" in sources:
         gross_income += taxable_social_security
