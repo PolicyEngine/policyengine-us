@@ -5,6 +5,9 @@ from policyengine_us.tools.period_branch import temporary_override_branch
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
     magi_household_income,
 )
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    gross_capital_gains,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     BUSINESS_LOSS_SOURCES,
 )
@@ -20,7 +23,7 @@ def cents(value):
 def input_rows(population):
     # SimulationBuilder retains the original entity entries separately.
     sim = population.simulation
-    situation = sim.situation_input or getattr(sim, "_ltss_builder_input", {})
+    situation = sim.situation_input or getattr(sim, "_ltss_builder_input", None) or {}
     return situation.get(population.entity.plural, {})
 
 
@@ -48,16 +51,16 @@ def entered_2014(population, period, name, fallback):
 
 @contextmanager
 def filing_unit_2014(tax_unit, period):
-    # Filing status checks qualifying relatives' gross income even on a
-    # single return. That path also reads the dividend, including in loss_ald.
+    # Filing status checks qualifying relatives' gross income, which reads the
+    # dividend and the relative's taxable Social Security. Their amounts and
+    # limits start after 2014, so both count only when entered.
     person = tax_unit.members
-    if not person.household("AK", period).any():
-        yield tax_unit
-        return
-    dividend = "ak_permanent_fund_dividend"
-    reported = entered_2014(person, period, dividend, person.filled_array(0.0))
+    inputs = {
+        name: entered_2014(person, period, name, person.filled_array(0.0))
+        for name in ("ak_permanent_fund_dividend", "dependent_taxable_social_security")
+    }
     with temporary_override_branch(
-        tax_unit.simulation, "aca_2014_filing", period, {dividend: reported}
+        tax_unit.simulation, "aca_2014_filing", period, inputs
     ) as branch:
         yield branch.tax_unit
 
@@ -86,8 +89,14 @@ def gross_income_2014(person, period, parameters):
                     person("employment_income_before_lsr", period),
                 )
             )
-            wages -= cents(person("pre_tax_contributions", period))
+            name = "pre_tax_contributions"
+            payroll = add(person, period, parameters(period).gov.irs.gross_income[name])
+            wages -= cents(entered_2014(person, period, name, payroll))
             value = entered_2014(person, period, source, wages / 100)
+        elif source == "taxable_dependent_care_benefits":
+            # The exclusion depends on the filing status.
+            with filing_unit_2014(person.simulation.tax_unit, period) as unit:
+                value = unit.members(source, period)
         else:
             value = person(source, period)
         gross += max_(0, cents(value))
@@ -117,28 +126,50 @@ class individual_shared_responsibility_household_income(Variable):
         person = tax_unit.members
         dependent = person("is_tax_unit_dependent", period)
         gross = gross_income_2014(person, period, parameters)
-        # A reported total replaces the filers' losses and half of their
-        # self-employment tax. Dependents deduct their own amounts below.
+        penalty = cents(person("early_withdrawal_penalty", period))
+        excluded = cents(tax_unit("section_911_excluded_income", period))
+        # A reported total replaces the filers' losses, half of their
+        # self-employment tax, savings penalties and student loan interest.
+        # Dependents deduct their own amounts below.
         with filing_unit_2014(tax_unit, period) as unit:
             losses = cents(unit("loss_ald", period))
+            status = unit("filing_status", period)
+            borrower = unit.members("student_loan_interest_ald_eligible", period)
         half_se_tax = cents(tax_unit("self_employment_tax_ald", period))
-        deductions = entered_2014(
-            tax_unit, period, "above_the_line_deductions", (losses + half_se_tax) / 100
+        filer_gross = tax_unit.sum(~dependent * gross)
+        deductions = losses + half_se_tax + tax_unit.sum(~dependent * penalty)
+        # IRC 221 caps the interest on a return, then phases it out by income.
+        # Separate filers aren't eligible and have a divisor of zero.
+        p = parameters(period).gov.irs.ald.student_loan_interest
+        paid = borrower * cents(person("student_loan_interest", period))
+        unit_paid = tax_unit.sum(paid)
+        excess = (filer_gross - deductions + excluded) / 100 - p.reduction.start[status]
+        phase_out = max_(excess, 0) / max_(p.reduction.divisor[status], 1)
+        allowed = min_(unit_paid, p.cap[status] * 100) * max_(1 - phase_out, 0)
+        share = tax_unit.project(allowed / max_(unit_paid, 1))
+        student_interest = entered_2014(
+            person, period, "student_loan_interest_ald", paid * share / 100
         )
-        net = tax_unit.sum(~dependent * gross) - cents(deductions)
+        deductions += tax_unit.sum(~dependent * cents(student_interest))
+        deductions = entered_2014(
+            tax_unit, period, "above_the_line_deductions", deductions / 100
+        )
+        net = filer_gross - cents(deductions)
         agi = entered_2014(tax_unit, period, "adjusted_gross_income", net / 100)
         interest = cents(person("tax_exempt_interest_income", period))
         total = cents(agi) + tax_unit.sum(~dependent * interest)
-        total += cents(tax_unit("section_911_excluded_income", period))
+        total += excluded
         if dependent.any():
             # Test gross income before losses. Enter the filing requirement
             # directly when another rule requires the dependent to file.
+            netted = max_(0, cents(person("capital_gains", period)))
+            tested = gross + cents(gross_capital_gains(person, period)) - netted
             p = parameters(period).gov.aca.individual_shared_responsibility
             required = entered_2014(
                 person,
                 period,
                 "medicaid_person_is_required_to_file",
-                gross > p.basic_deduction.SINGLE * 100,
+                tested > p.basic_deduction.SINGLE * 100,
             )
             counted = (
                 dependent & required & ~claimed_dependent_elsewhere(person, period)
@@ -167,6 +198,7 @@ class individual_shared_responsibility_household_income(Variable):
                 - business_losses
                 - capital_losses
                 - cents(person("self_employment_tax_ald_person", period))
+                - penalty
             )
             magi = entered_2014(
                 person,

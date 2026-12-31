@@ -18,8 +18,9 @@ class lacks_required_health_coverage(Variable):
         "affordability, a gap under three months, hardship, religious conscience, "
         "a health care sharing ministry, an Indian tribe, incarceration, or not "
         "being lawfully present. Omit months exempt for low income in a state "
-        "that did not expand Medicaid. Only the claiming parent reports a "
-        "child's months. The model applies the exemption for household "
+        "that did not expand Medicaid. Report a child's months for the "
+        "taxpayer who claims the child or, if nobody does, who can claim the "
+        "child. The model applies the exemption for household "
         "income or gross income below the filing threshold itself."
     )
 
