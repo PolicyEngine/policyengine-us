@@ -14,6 +14,8 @@ metadata:
       href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-519-011
     - title: MassHealth EOM 20-03
       href: https://www.mass.gov/doc/eom-20-03-medicare-savings-buy-in-programs-0/download
+    - title: MassHealth EOM 23-04, income limits effective January 2023
+      href: https://www.mass.gov/doc/eom-23-04-medicare-savings-buy-in-programs-0/download#page=1
     - title: Connecticut General Statutes §17b-256f
       href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-256f
     - title: State plan supplement 8a to attachment 2.6-A §V
@@ -57,7 +59,7 @@ IN:
 MA:
   0000-01-01: 0
   2020-01-01: 1.50
-  2023-05-12: 2.10
+  2023-01-01: 2.10
 ME:
   0000-01-01: 0
   2024-07-01: 1.85

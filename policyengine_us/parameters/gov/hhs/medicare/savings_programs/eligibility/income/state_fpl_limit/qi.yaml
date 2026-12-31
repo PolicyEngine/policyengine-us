@@ -14,6 +14,8 @@ metadata:
       href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-519-011
     - title: MassHealth EOM 20-03
       href: https://www.mass.gov/doc/eom-20-03-medicare-savings-buy-in-programs-0/download
+    - title: MassHealth EOM 23-04, income limits effective January 2023
+      href: https://www.mass.gov/doc/eom-23-04-medicare-savings-buy-in-programs-0/download#page=1
     - title: Connecticut General Statutes §17b-256f
       href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-256f
     - title: State plan supplement 8a to attachment 2.6-A §V
@@ -38,6 +40,10 @@ metadata:
       href: https://lawfilesext.leg.wa.gov/law/wsr/2024/06/24-06-008.htm
     - title: WAC 182-517-0100
       href: https://app.leg.wa.gov/wac/default.aspx?cite=182-517-0100
+    - title: New York Social Services Law section 367-a(3)(a)(2)
+      href: https://www.nysenate.gov/legislation/laws/SOS/367-A
+    - title: New York State Department of Health GIS 22 MA/10, changes to Medicare Savings Program income levels
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/22ma10.pdf#page=1
 
 CT:
   0000-01-01: 0
@@ -51,10 +57,13 @@ IN:
 MA:
   0000-01-01: 0
   2020-01-01: 1.65
-  2023-05-12: 2.25
+  2023-01-01: 2.25
 ME:
   0000-01-01: 0
   2024-07-01: 2.50
+NY:
+  0000-01-01: 0
+  2023-01-01: 1.86
 RI:
   0000-01-01: 0
   2026-02-01: 1.68
@@ -64,5 +73,3 @@ VT:
 WA:
   0000-01-01: 0
   2024-04-01: 1.38
-# New York's 186% QI limit awaits coordination with Medicaid. Just above
-# 138%, paying the premium can establish Medicaid eligibility, which bars QI.

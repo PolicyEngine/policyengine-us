@@ -20,6 +20,18 @@ def covered_premium(person, period, parameters, excludes_qi=False):
     # MSP coverage is a federal Medicaid benefit, so the federal Medicaid
     # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
     # applies. State-funded Medicaid coverage does not open it.
+    # NY Social Services Law 367-a(3)(a)(2) excludes anyone otherwise
+    # eligible for Medicaid. Spenddown can depend on this premium itself.
+    # Test with the expense before QI, without triggering a Medicaid cycle.
+    state = person.household("state_code_str", period)
+    income = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income
+    ny_expansion = (state == "NY") & (income.state_fpl_limit.qi[state] > 0)
+    if np.any(ny_expansion):
+        covered = parameters(period).gov.hhs.medicaid.eligibility.categories.covered
+        if "is_medically_needy_for_medicaid" in covered:
+            excludes_qi = excludes_qi | (
+                ny_expansion & person("meets_medicaid_medically_needy_limits", period)
+            )
     monthly_coverage = 0
     for month in period.get_subperiods(MONTH):
         immigration_eligible = federal_medicaid_immigration_status_eligible(
@@ -38,7 +50,9 @@ def covered_premium(person, period, parameters, excludes_qi=False):
             & immigration_eligible
             & ~(qi_is_closed & in_qi_band)
         )
-        monthly_coverage += where(eligible_for_coverage, monthly_standard_premium, 0)
+        monthly_coverage = monthly_coverage + where(
+            eligible_for_coverage, monthly_standard_premium, 0
+        )
     return monthly_coverage
 
 
@@ -50,6 +64,7 @@ class msp_part_b_premium_coverage(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396a#a_10_E_iv",
+        "https://www.nysenate.gov/legislation/laws/SOS/367-A",
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1613#a",

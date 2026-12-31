@@ -16,6 +16,10 @@ class msp_countable_income(Variable):
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396d#p",
+        # PDF pages 19,24
+        "https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download#page=19",
+        "https://www.law.cornell.edu/cfr/text/20/416.1123",
+        "https://www.ssa.gov/pubs/EN-05-10077.pdf#page=5",
         "https://www.law.cornell.edu/cfr/text/20/416.412",
         "https://www.law.cornell.edu/cfr/text/20/416.414",
         "https://www.law.cornell.edu/cfr/text/20/416.1160",
@@ -55,6 +59,19 @@ class msp_countable_income(Variable):
     The eligibility variables (is_qmb_eligible, is_slmb_eligible, is_qi_eligible)
     compare the result with msp_fpg, which is the couple FPL whenever
     msp_tests_as_couple is true.
+
+    In a month that still uses the prior year's poverty guideline (Massachusetts
+    in January and February), unearned income leaves out each spouse's Social
+    Security increase effective the previous December (42 U.S.C. 1396d(p)(2)(D);
+    130 CMR 520.015(F)). Estimate the increase from the applicable payment
+    year's historical or projected rate. A component first paid after the
+    increase or first exposed to a later COLA has no increase to exclude.
+
+    Massachusetts spreads each annual Social Security component
+    over the months in which a check is due, starting the month after
+    entitlement. For an undated benefit assume continuing receipt. When only
+    the total and a single start date are supplied, use that date for the
+    entire benefit.
 
     Under 42 U.S.C. 1396a(r)(2) a state may exclude more than the $20 SSI
     general income exclusion; Illinois and Mississippi use their larger

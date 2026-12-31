@@ -149,12 +149,15 @@
   input:
     state_code: [MA, MA, CT, CT, DC, WA, WA]
     age: [70, 70, 70, 70, 70, 70, 70]
-    social_security_retirement: [36150, 36150.12, 39501.48, 39501.60, 48120.12, 22264.80, 22264.92]
+    social_security_retirement: [36156, 36156.12, 39501.48, 39501.60, 48120.12, 22264.80, 22264.92]
     bank_account_assets: [1000, 1000, 1000, 1000, 1000, 1000, 1000]
   output:
     msp_category:
-      2026-01: [QI, NONE, QI, NONE, NONE, QI, NONE]
-    medicare_part_b_premium: [0, 2434.80, 0, 2434.80, 2434.80, 0, 2434.80]
+      # MA rounds the QI ceiling up to $2,935 through February and
+      # $2,993 from March. The first two March budgets differ by one cent.
+      2026-01: [QI, QI, QI, NONE, NONE, QI, NONE]
+      2026-03: [QI, NONE, QI, NONE, NONE, QI, NONE]
+    medicare_part_b_premium: [0, 2029, 0, 2434.80, 2434.80, 0, 2434.80]
 
 - name: DC spouses share one exclusion and the two-person guideline
   # $64,000 - $240 <= 3 x $21,640.
@@ -219,7 +222,8 @@
     bank_account_assets: 1_000
   output:
     msp_category:
-      2025-01: QMB
+      2025-01: SLMB
+      2025-03: QMB
 
 - name: Vermont before the 2026 expansion
   period: 2025
