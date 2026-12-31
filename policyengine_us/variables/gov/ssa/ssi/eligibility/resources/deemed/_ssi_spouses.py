@@ -91,16 +91,23 @@ def _ssi_established_spouse_indices(person, period, first, second):
     return np.where(candidates == 1, spouse, -1)
 
 
-def _ssi_spouse_index(person, period):
-    """The spouse's row for SSI: none without a residence or in a month apart."""
-    year = period.this_year
-    spouse = person("ssi_co_resident_spouse_index", year)
-    # POMS SI 01310.140 B.1.b and SI 00835.060 B.7 treat spouses
-    # without a residence as individuals for both deeming and payment.
-    spouse = where(person.household("is_homeless", year), -1, spouse)
+def _co_resident_spouse_index(person, period):
+    """The spouse's row with or without a residence: none in a month apart.
+
+    For state rules that keep spouses a couple without a residence.
+    """
+    spouse = person("ssi_co_resident_spouse_index", period.this_year)
     if period.unit == MONTH:
         spouse = where(_ssi_spouses_separated(person, period), -1, spouse)
     return spouse
+
+
+def _ssi_spouse_index(person, period):
+    """The spouse's row for SSI: none without a residence or in a month apart."""
+    # POMS SI 01310.140 B.1.b and SI 00835.060 B.7 treat spouses
+    # without a residence as individuals for both deeming and payment.
+    homeless = person.household("is_homeless", period.this_year)
+    return where(homeless, -1, _co_resident_spouse_index(person, period))
 
 
 def _ssi_spouses_separated(person, period):
