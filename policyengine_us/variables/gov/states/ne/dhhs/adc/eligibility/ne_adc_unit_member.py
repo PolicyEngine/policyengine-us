@@ -2,10 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 
 
-def _entered(person, name, year):
+def _entered(person, name, period):
     # Core fills omitted people in a supplied boolean array with False.
     sim = person.simulation
-    if not has_input_for_period(sim, name, year):
+    if not has_input_for_period(sim, name, period):
         return False
     situation = getattr(sim, "situation_input", None) or getattr(
         sim, "_ltss_builder_input", None
@@ -17,7 +17,9 @@ def _entered(person, name, year):
     for record in records.values():
         value = (record or {}).get(name)
         if isinstance(value, dict):
-            value = value.get(str(year), value.get(year.start.year))
+            # An entry for the year counts for each of its months.
+            year = period.start.year
+            value = value.get(str(period), value.get(str(year), value.get(year)))
         supplied.append(value is not None)
     return np.tile(supplied, person.count // len(records)) if any(supplied) else True
 
@@ -60,6 +62,35 @@ def monthly_qualification(person, period, parameters, *, grant):
     return where(person.spm_unit.any(compact_child), qualified, annual)
 
 
+def calculated_unit_member(person, period, parameters):
+    # 468 NAC 2-007.01 and 2-007.10.
+    year = period.this_year
+    family_member = person("ne_adc_caretaker", year) | person(
+        "is_person_demographic_tanf_eligible", period
+    )
+    qualified = monthly_qualification(person, period, parameters, grant=False)
+    return family_member & qualified & (person("ssi", period) <= 0)
+
+
+def covered_by_grant(person, period, parameters):
+    """Whether a paid ADC grant covers each person in this month.
+
+    An entry speaks only for its own person. Beside one, calculate the membership of
+    people left blank, and don't take a blank immigration answer for a no.
+    """
+    member = person("ne_adc_unit_member", period)
+    entered = _entered(person, "ne_adc_unit_member", period)
+    if isinstance(entered, np.ndarray):
+        calculated = calculated_unit_member(person, period, parameters)
+        member = where(entered, member, calculated)
+    qualified = monthly_qualification(person, period, parameters, grant=True)
+    name = "ne_adc_immigration_status_eligible"
+    entered = _entered(person, name, period.this_year)
+    if isinstance(entered, np.ndarray):
+        qualified = qualified | ~entered
+    return member & qualified
+
+
 class ne_adc_unit_member(Variable):
     value_type = bool
     entity = Person
@@ -69,10 +100,4 @@ class ne_adc_unit_member(Variable):
     defined_for = StateCode.NE
 
     def formula(person, period, parameters):
-        # 468 NAC 2-007.01 and 2-007.10.
-        year = period.this_year
-        family_member = person("ne_adc_caretaker", year) | person(
-            "is_person_demographic_tanf_eligible", period
-        )
-        qualified = monthly_qualification(person, period, parameters, grant=False)
-        return family_member & qualified & (person("ssi", period) <= 0)
+        return calculated_unit_member(person, period, parameters)

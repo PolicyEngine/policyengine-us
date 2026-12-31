@@ -1,11 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
-    monthly_qualification,
+    covered_by_grant,
 )
 
 
 # First full cooling season under 476 NAC 2 effective June 26, 2022.
-COVERED_CHILD_FIRST_YEAR = 2023
+FIRST_FULL_SEASON = 2023
 
 
 class ne_liheap_cooling_eligible(Variable):
@@ -42,11 +42,7 @@ class ne_liheap_cooling_eligible(Variable):
         is_young_child = included & (age < p.adc_child_age_limit)
         months = period.get_subperiods(MONTH)
         covers_child = [
-            spm_unit.any(
-                is_young_child
-                & person("ne_adc_unit_member", month)
-                & monthly_qualification(person, month, parameters, grant=True)
-            )
+            spm_unit.any(is_young_child & covered_by_grant(person, month, parameters))
             for month in months
         ]
         # A grant withheld under $10 counts as receipt (45 CFR
@@ -58,7 +54,8 @@ class ne_liheap_cooling_eligible(Variable):
             ]
         )
         # One month of coverage suffices for an annual paid grant.
-        if period.start.year >= COVERED_CHILD_FIRST_YEAR:
+        current_rule = period.start.year >= FIRST_FULL_SEASON
+        if current_rule:
             paid_for_child = receives_adc & np.logical_or.reduce(covers_child)
         else:
             paid_for_child = receives_adc & spm_unit.any(is_young_child)
@@ -74,7 +71,7 @@ class ne_liheap_cooling_eligible(Variable):
             included & person("has_medical_need_for_cooling", period)
         )
         # 476 NAC 2-003(D)
-        air_conditioner = spm_unit.any(
+        air_conditioner = current_rule & spm_unit.any(
             included & person("ne_liheap_air_conditioner_within_four_years", period)
         )
         # FY2026 plan section 3.3 requires subsidized households and renters
