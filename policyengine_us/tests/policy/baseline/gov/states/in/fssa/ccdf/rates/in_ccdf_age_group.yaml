@@ -619,3 +619,41 @@
         state_code: {2026: IN}
   output:
     in_ccdf_age_group: [TODDLER, THREE_TO_FIVE, THREE_TO_FIVE]
+
+- name: A child of six who hasn't started school is a school-age child after August.
+  period: 2026-12
+  input:
+    people:
+      birthday_in_july_2026:
+        age: {2026: 6}
+        monthly_age: {2026-12: 6.42}
+        in_ccdf_school_status: NOT_STARTED
+      only_a_yearly_age:
+        age: {2026: 6}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household:
+        members: [birthday_in_july_2026, only_a_yearly_age]
+        state_code: {2026: IN}
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER]
+
+# The manual's August is that of the year the child turns six. A child with a
+# yearly age of six alone may turn six in 2027.
+- name: The same child stays a school-age child in January.
+  period: 2027-01
+  input:
+    people:
+      birthday_in_july_2026:
+        age: {2027: 6}
+        monthly_age: {2027-01: 6.5}
+        in_ccdf_school_status: NOT_STARTED
+      only_a_yearly_age:
+        age: {2027: 6}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household:
+        members: [birthday_in_july_2026, only_a_yearly_age]
+        state_code: {2027: IN}
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, KINDERGARTEN]

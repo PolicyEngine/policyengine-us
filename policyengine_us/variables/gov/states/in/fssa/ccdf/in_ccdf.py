@@ -55,8 +55,11 @@ class in_ccdf(Variable):
         # Manual §2.6 keeps the pooled case active only on strict excess.
         capped_expenses = min_(pre_subsidy_childcare_expenses, maximum_monthly_rate)
         minimum = p.copay.minimum_weekly_subsidy * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        # A part-time voucher pays half of the minimum too. The model keeps one
+        # minimum per family, so a full-time voucher in the family decides it.
+        voucher_share = spm_unit.max(where(rate > 0, 1 - unpaid_share, 0))
         return where(
             (capped_expenses > 0) & (monthly_copay > capped_expenses),
-            min_(minimum, capped_expenses),
+            min_(minimum, capped_expenses) * voucher_share,
             subsidy,
         )
