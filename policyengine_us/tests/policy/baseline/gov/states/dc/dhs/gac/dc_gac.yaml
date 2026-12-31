@@ -815,21 +815,29 @@
     # $504 less $400, $503, $504 or $505 a month.
     dc_gac: [1_248, 12, 0, 0]
 
-- name: A child's disability pension leaves the grant alone beside another unrelated child
-  # Only siblings share a unit (ESA Policy Manual, PDF page 93), and the entries
-  # don't show whether these children are siblings.
+- name: A child's disability pension beside another unrelated child counts only for siblings
+  # Only siblings share a unit (ESA Policy Manual, PDF page 93). In the first home
+  # nothing shows whether the children are siblings. In the second they share a
+  # parent.
   period: 2026
   input:
     people:
-      adult: {age: 40}
-      first_child: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 4_800}
-      second_child: {age: 15, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      adult1: {age: 40, person_id: 11}
+      first_child1: {age: 17, person_id: 12, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 4_800}
+      second_child1: {age: 15, person_id: 13, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      adult2: {age: 40, person_id: 21}
+      first_child2: {age: 17, person_id: 22, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 91, disability_benefits: 4_800}
+      second_child2: {age: 15, person_id: 23, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 91}
     spm_units:
-      unit: {members: [adult, first_child, second_child]}
+      unit1: {members: [adult1, first_child1, second_child1]}
+      unit2: {members: [adult2, first_child2, second_child2]}
     tax_units:
-      unit: {members: [adult, first_child, second_child]}
+      unit1: {members: [adult1, first_child1, second_child1]}
+      unit2: {members: [adult2, first_child2, second_child2]}
     households:
-      unit: {members: [adult, first_child, second_child], state_code: DC}
+      unit1: {members: [adult1, first_child1, second_child1], state_code: DC}
+      unit2: {members: [adult2, first_child2, second_child2], state_code: DC}
   output:
-    # $629 a month for two. Siblings should get $229, and other children $104 + $504.
-    dc_gac: 7_548
+    # $629 a month for two, and $629 - $400. If the children in the first home aren't
+    # siblings, they should get $104 + $504.
+    dc_gac: [7_548, 2_748]
