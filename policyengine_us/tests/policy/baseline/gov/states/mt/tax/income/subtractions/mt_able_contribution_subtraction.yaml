@@ -1,0 +1,231 @@
+# MCA 15-30-2120(6)(a); 2026 Form 2 instructions, Schedule I, line 18
+# (PDF page 26): up to $3,000, or $6,000 on a joint return.
+- name: Single filer just below the cap in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        able_contributions_person: 2_999
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: MT
+  output:
+    # min(2,999, 3,000) = 2,999.
+    mt_able_contribution_subtraction: 2_999
+
+- name: Single filer at the cap in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        able_contributions_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: MT
+  output:
+    # min(3,000, 3,000) = 3,000.
+    mt_able_contribution_subtraction: 3_000
+
+- name: Single filer just above the cap in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        able_contributions_person: 3_001
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: MT
+  output:
+    # min(3,001, 3,000) = 3,000.
+    mt_able_contribution_subtraction: 3_000
+
+- name: Joint return where one spouse contributes more than the single cap in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        able_contributions_person: 5_000
+      spouse:
+        is_tax_unit_spouse: true
+        able_contributions_person: 0
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # min(5,000 + 0, 6,000) = 5,000, carried by the head.
+    mt_able_contribution_subtraction: [5_000, 0]
+
+- name: Joint return at the joint cap in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        able_contributions_person: 3_000
+      spouse:
+        is_tax_unit_spouse: true
+        able_contributions_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # min(3,000 + 3,000, 6,000) = 6,000.
+    mt_able_contribution_subtraction: [6_000, 0]
+
+- name: Joint return just above the joint cap in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        able_contributions_person: 4_000
+      spouse:
+        is_tax_unit_spouse: true
+        able_contributions_person: 2_001
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # min(4,000 + 2,001, 6,000) = 6,000.
+    mt_able_contribution_subtraction: [6_000, 0]
+
+- name: Head of household counts only the filer's own contributions in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        able_contributions_person: 2_500
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        able_contributions_person: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: MT
+  output:
+    # The dependent's $1,000 belongs on the dependent's return:
+    # min(2,500, 3,000) = 2,500.
+    mt_able_contribution_subtraction: [2_500, 0]
+
+- name: Joint return where one spouse contributes $6,000 in 2024
+  period: 2024
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        able_contributions_person: 6_000
+      spouse:
+        is_tax_unit_spouse: true
+        able_contributions_person: 0
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # 2023 MCA 15-30-2120(6)(a): the spouses may elect to treat half of
+    # the $6,000 as made by each spouse, so each is within the $3,000 cap:
+    # min(6,000, 2 * 3,000) = 6,000. The 2024 Form 2 instructions (line 19,
+    # PDF page 27) allow $6,000 only when both spouses make deposits;
+    # see candidate us-mt:able-2024-spousal-split-election.
+    mt_able_contribution_subtraction: [6_000, 0]
+
+- name: No ABLE subtraction under this variable before 2024
+  period: 2023
+  input:
+    people:
+      head:
+        able_contributions_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: MT
+  output:
+    mt_able_contribution_subtraction: 0
+
+- name: Outside Montana there is no subtraction in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        able_contributions_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: ID
+  output:
+    mt_able_contribution_subtraction: 0
+
+- name: ABLE subtraction lowers 2026 Montana taxable income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        able_contributions_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: MT
+  output:
+    mt_subtractions: 3_000
+    # Federal taxable income = 60,000 - 16,100 standard deduction = 43,900.
+    # Montana taxable income = 43,900 - 3,000 = 40,900.
+    mt_taxable_income_joint: 40_900
+    # 4.7% * 40,900 = 1,922.30 (first bracket runs to 47,500).
+    mt_regular_income_tax_joint: 1_922.3

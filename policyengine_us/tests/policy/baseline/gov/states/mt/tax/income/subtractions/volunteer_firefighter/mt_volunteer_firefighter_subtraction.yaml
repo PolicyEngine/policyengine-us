@@ -1,0 +1,75 @@
+# MCA 15-30-2120(3)(o) and (10); 2026 Form 2 instructions, Schedule I line 14
+# (PDF page 25): $3,000 for each qualified taxpayer in 2026.
+- name: Qualified single volunteer firefighter subtracts 3,000 in 2026
+  period: 2026
+  input:
+    is_mt_qualified_volunteer_firefighter_or_emergency_care_provider: true
+    state_code: MT
+  output:
+    mt_volunteer_firefighter_subtraction: 3_000
+
+- name: Person who does not qualify subtracts nothing
+  period: 2026
+  input:
+    is_mt_qualified_volunteer_firefighter_or_emergency_care_provider: false
+    state_code: MT
+  output:
+    mt_volunteer_firefighter_subtraction: 0
+
+- name: No subtraction before HB 129 applies
+  period: 2025
+  input:
+    is_mt_qualified_volunteer_firefighter_or_emergency_care_provider: true
+    state_code: MT
+  output:
+    mt_volunteer_firefighter_subtraction: 0
+
+- name: Each qualified spouse on a joint return subtracts 3,000, a dependent none
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        is_mt_qualified_volunteer_firefighter_or_emergency_care_provider: true
+      spouse:
+        age: 40
+        is_mt_qualified_volunteer_firefighter_or_emergency_care_provider: true
+      child:
+        age: 19
+        is_tax_unit_dependent: true
+        is_mt_qualified_volunteer_firefighter_or_emergency_care_provider: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MT
+  output:
+    mt_volunteer_firefighter_subtraction: [3_000, 3_000, 0]
+    # The subtraction enters Schedule I line 25 for each spouse.
+    mt_subtractions: [3_000, 3_000, 0]
+
+- name: The subtraction reduces Montana taxable income in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        is_mt_qualified_volunteer_firefighter_or_emergency_care_provider: true
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 60_000
+        taxable_income_deductions: 16_100
+        exemptions: 0
+        qualified_business_income_deduction: 0
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: MT
+  output:
+    # Form 2 line 4 = 60,000 - 16,100 = 43,900; Schedule I line 14 = 3,000.
+    # Line 8 = 43,900 - 3,000 = 40,900.
+    mt_taxable_income_joint: 40_900

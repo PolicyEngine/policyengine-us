@@ -1,0 +1,22 @@
+description: Montana taxes qualifying Entrepreneur Magnet Act gains from the sale or exchange of capital stock at 0% if this is true.
+values:
+  # 15-30-3703(1)(a) requires 60 consecutive months of new business
+  # activity that began on or after January 1, 2021, so the first
+  # qualifying sale can occur in tax year 2026.
+  2021-01-01: false
+  2026-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Montana Entrepreneur Magnet Act 0% capital gains rate in effect
+  reference:
+    - title: MCA 15-30-3702, definitions
+      href: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0370/section_0020/0150-0300-0370-0020.html
+    - title: MCA 15-30-3703, conditions for the rate on qualifying net capital gains
+      href: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0370/section_0030/0150-0300-0370-0030.html
+    - title: MCA 15-30-3704, tax on qualifying net capital gains
+      href: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0370/section_0040/0150-0300-0370-0040.html
+    - title: "2026 Montana Form 2 instructions, what's new and page 2 line 4 #page 5,17"
+      href: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=5
+    - title: 2026 Montana Form 2, page 2, lines 3-5
+      href: https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2026_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=2

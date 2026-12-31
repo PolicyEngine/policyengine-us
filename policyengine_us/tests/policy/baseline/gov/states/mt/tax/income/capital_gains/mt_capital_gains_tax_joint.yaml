@@ -211,3 +211,90 @@
     mt_capital_gains_tax_applicable_threshold_joint: 6_100
     mt_capital_gains_tax_joint: 342.90
     mt_regular_income_tax_joint: 705
+
+# Entrepreneur Magnet Act (MCA 15-30-3704), 2026 Form 2 page 2 lines 1-13.
+- name: Entrepreneur Magnet Act gains are taxed at 0% and do not use the 3% band
+  period: 2026
+  input:
+    long_term_capital_gains: 20_000
+    mt_taxable_income_joint: 60_000
+    mt_entrepreneur_magnet_act_capital_gains: 5_000
+    filing_status: SINGLE
+    state_code: MT
+  output:
+    # Line 1 = 60,000; line 2 = 20,000; line 3 = min(60,000, 20,000) = 20,000.
+    # Line 4 = 5,000; line 5 = 20,000 - 5,000 = 15,000.
+    # Line 6 = 60,000 - 20,000 = 40,000; line 7 = 47,500.
+    # Line 8 = 47,500 - 40,000 = 7,500; line 9 = min(15,000, 7,500) = 7,500.
+    # Line 10 = 7,500 x 3% = 225; line 11 = 15,000 - 7,500 = 7,500.
+    # Line 12 = 7,500 x 4.1% = 307.50; line 13 = 225 + 307.50 = 532.50.
+    mt_capital_gains_tax_applicable_threshold_joint: 7_500
+    mt_capital_gains_tax_joint: 532.5
+    # Line 14: ordinary tax on line 6 = 40,000 x 4.7% = 1,880.
+    mt_regular_income_tax_joint: 1_880
+
+- name: Same return without Entrepreneur Magnet Act gains
+  period: 2026
+  input:
+    long_term_capital_gains: 20_000
+    mt_taxable_income_joint: 60_000
+    mt_entrepreneur_magnet_act_capital_gains: 0
+    filing_status: SINGLE
+    state_code: MT
+  output:
+    # Line 5 = 20,000; line 9 = min(20,000, 7,500) = 7,500 -> 225.
+    # Line 11 = 12,500 x 4.1% = 512.50; line 13 = 737.50.
+    mt_capital_gains_tax_joint: 737.5
+    mt_regular_income_tax_joint: 1_880
+
+- name: Entrepreneur Magnet Act gains leave exactly the 3% band taxable
+  period: 2026
+  input:
+    long_term_capital_gains: 20_000
+    mt_taxable_income_joint: 60_000
+    mt_entrepreneur_magnet_act_capital_gains: 12_500
+    filing_status: SINGLE
+    state_code: MT
+  output:
+    # Line 5 = 20,000 - 12,500 = 7,500 = line 8, so line 9 = 7,500 and
+    # line 11 = 0. Line 13 = 7,500 x 3% = 225.
+    mt_capital_gains_tax_joint: 225
+
+- name: Entrepreneur Magnet Act gains above line 3 leave no taxed gain
+  period: 2026
+  input:
+    long_term_capital_gains: 20_000
+    mt_taxable_income_joint: 60_000
+    mt_entrepreneur_magnet_act_capital_gains: 25_000
+    filing_status: JOINT
+    state_code: MT
+  output:
+    # Line 5 = max(20,000 - 25,000, 0) = 0, so line 13 = 0.
+    mt_capital_gains_tax_joint: 0
+
+- name: Entrepreneur Magnet Act gains for a joint return below the threshold
+  period: 2026
+  input:
+    long_term_capital_gains: 30_000
+    mt_taxable_income_joint: 100_000
+    mt_entrepreneur_magnet_act_capital_gains: 10_000
+    filing_status: JOINT
+    state_code: MT
+  output:
+    # Line 3 = 30,000; line 5 = 20,000; line 6 = 70,000.
+    # Line 8 = 95,000 - 70,000 = 25,000; line 9 = min(20,000, 25,000) = 20,000.
+    # Line 10 = 20,000 x 3% = 600; line 11 = 0; line 13 = 600.
+    mt_capital_gains_tax_joint: 600
+
+- name: Entrepreneur Magnet Act gains get no 0% rate before 2026
+  period: 2025
+  input:
+    long_term_capital_gains: 20_000
+    mt_taxable_income_joint: 60_000
+    mt_entrepreneur_magnet_act_capital_gains: 5_000
+    filing_status: SINGLE
+    state_code: MT
+  output:
+    # Ordinary income 40,000 exceeds the 2025 threshold of 21,100, so all
+    # 20,000 of gains are taxed at 4.1% = 820.
+    mt_capital_gains_tax_joint: 820

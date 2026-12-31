@@ -46,3 +46,47 @@
     salt_deduction: 40_000
     # $40,000 - $35,000 - $5,000 leaves $0 of state income tax.
     mt_state_income_tax_itemized_add_back: 0
+
+- name: In 2026 line 2 excludes the non-itemizer charitable deduction
+  period: 2026
+  input:
+    state_code: MT
+    filing_status: SINGLE
+    tax_unit_itemizes: false
+    standard_deduction: 16_100
+    charitable_deduction_for_non_itemizers: 1_000
+    mt_state_income_tax_itemized_add_back: 0
+  output:
+    # 2026 Form 2 line 2 = Form 1040 line 12e = 16,100. The 1,000 from
+    # Form 1040 line 12f goes on Form 2 line 3 (booklet PDF page 12).
+    mt_federal_deductions: 16_100
+
+- name: In 2025 the line 2 display still includes the non-itemizer charitable deduction
+  period: 2025
+  input:
+    state_code: MT
+    filing_status: SINGLE
+    tax_unit_itemizes: false
+    standard_deduction: 15_750
+    charitable_deduction_for_non_itemizers: 1_000
+    mt_state_income_tax_itemized_add_back: 0
+  output:
+    # 15,750 + 1,000 = 16,750.
+    mt_federal_deductions: 16_750
+
+- name: The 2026 split leaves Montana taxable income unchanged
+  period: 2026
+  input:
+    state_code: MT
+    age: 40
+    filing_status: SINGLE
+    employment_income: 60_000
+    charitable_cash_donations: 2_000
+  output:
+    # Form 1040 line 12e: 2026 standard deduction 16,100 (Rev. Proc. 2025-32).
+    # Form 1040 line 12f: cash gifts of 2,000 capped at 1,000 (IRC 170(p)).
+    mt_federal_deductions: 16_100
+    charitable_deduction_for_non_itemizers: 1_000
+    # Form 2 line 4 = 60,000 - 16,100 - 1,000 = 42,900; no additions or
+    # subtractions, so line 8 = 42,900.
+    mt_taxable_income_joint: 42_900

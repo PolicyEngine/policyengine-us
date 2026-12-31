@@ -20,6 +20,9 @@ class mt_federal_deductions(Variable):
         "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=15",
         # PDF pages 5, 13
         "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=5",
+        # PDF pages 5, 12
+        "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=5",
+        "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2026_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1",
     )
     defined_for = StateCode.MT
 
@@ -40,6 +43,21 @@ class mt_federal_deductions(Variable):
         # In 2024 Worksheet A reduces the line 2 deduction by the addback.
         # From 2025 line 2 takes the federal deduction unreduced, and the
         # addback is a Schedule I addition after the line 3 floor.
+        p = parameters(period).gov.states.mt.tax.income.deductions.itemized
+        add_back = tax_unit("mt_state_income_tax_itemized_add_back", period)
+        return max_(
+            0, federal_deduction - add_back * p.state_income_tax_add_back_before_floor
+        )
+
+    def formula_2026(tax_unit, period, parameters):
+        # From 2026, Form 2 line 2 takes only Form 1040 line 12e, the
+        # standard or itemized deduction. The non-itemizer charitable
+        # deduction (Form 1040 line 12f) moves to line 3 with the
+        # Schedule 1-A deductions.
+        itemizes = tax_unit("tax_unit_itemizes", period)
+        itemized = tax_unit("itemized_taxable_income_deductions", period)
+        standard = tax_unit("standard_deduction", period)
+        federal_deduction = where(itemizes, itemized, standard)
         p = parameters(period).gov.states.mt.tax.income.deductions.itemized
         add_back = tax_unit("mt_state_income_tax_itemized_add_back", period)
         return max_(

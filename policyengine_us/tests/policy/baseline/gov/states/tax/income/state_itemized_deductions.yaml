@@ -264,6 +264,8 @@
 
 - name: Montana state_itemized_deductions excludes repealed federal tax deduction from 2024
   period: 2024
+  # From 2024 the amount is the federal itemized deduction, a float32 sum.
+  absolute_error_margin: 0.01
   input:
     people:
       p1:

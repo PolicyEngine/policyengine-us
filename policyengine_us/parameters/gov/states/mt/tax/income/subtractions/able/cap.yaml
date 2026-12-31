@@ -1,0 +1,38 @@
+description: Montana caps the ABLE account contribution subtraction at this amount, based on filing status.
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: year
+  label: Montana ABLE contribution subtraction cap
+  breakdown:
+    - filing_status
+  reference:
+    - title: MCA 15-30-2120(6)(a), contributions to achieving a better life experience accounts
+      href: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+    - title: 2023 MCA 15-30-2120(6)(a), each spouse up to $3,000 with the election to split contributions
+      href: https://mca.legmt.gov/bills/2023/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+    - title: 2024 Montana Form 2 Instructions, Schedule I, line 19, ABLE account deposits
+      href: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=27
+    - title: 2025 Montana Form 2 Instructions, Schedule I, line 17, ABLE account deposits
+      href: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=26
+    - title: 2026 Montana Form 2 Instructions, Schedule I, line 18, ABLE account deposits
+      href: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=26
+
+# MCA 15-30-2120(6)(a) allows an individual, a head of household or a married
+# individual filing a separate return the lesser of $3,000 or the
+# contribution, and a joint return up to $6,000. The amounts are not indexed:
+# subsection (7) indexes only subsections (3)(g) and (3)(o). The 2023 code
+# allowed each spouse up to $3,000 and let the spouses elect to treat half of
+# their total contributions as made by each spouse, which also gives a joint
+# return up to $6,000.
+SINGLE:
+  2024-01-01: 3_000
+SEPARATE:
+  2024-01-01: 3_000
+HEAD_OF_HOUSEHOLD:
+  2024-01-01: 3_000
+SURVIVING_SPOUSE:
+  2024-01-01: 3_000
+# Candidate: us-mt:able-2024-spousal-split-election
+JOINT:
+  2024-01-01: 6_000

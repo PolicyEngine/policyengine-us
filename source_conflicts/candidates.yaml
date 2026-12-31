@@ -17282,6 +17282,12 @@ candidates:
   - kind: guidance
     citation: 2026 Montana Publication 1, estimated tax subtractions list, printed page 9
     url: https://revenuefiles.mt.gov/files/Forms/Publication-1/Publication-1-2026.pdf#page=11
+  - kind: instructions
+    citation: 2026 Montana Form 2 instructions (V3 10/6/2026), line 7, PDF page 13, and Schedule I line 17, PDF page 25
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=13
+  - kind: form
+    citation: 2026 Montana Form 2, page 1, line 7
+    url: https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2026_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1
   - kind: guidance
     citation: BLS Handbook of Methods, Consumer Price Index, Presentation (revisions)
     url: https://www.bls.gov/opub/hom/cpi/presentation.htm
@@ -17327,8 +17333,12 @@ candidates:
     captured under source_conflicts/sources/us-mt/, and the BLS passages and June CPI rows under
     source_conflicts/sources/us/ (bls-cpi-handbook-presentation-revisions.txt, bls-cpi-faq-escalation.txt and
     bls-cpi-u-june-2023-2025.txt).
-    The Department had published no 2026 tax tables page or 2026 Form 2 instructions by November 11, 2026. If its
-    2026 Form 2 prints a different figure, recheck the CPI values and the rounding before changing the parameter.
+    Settled in December 2026. The Department's final 2026 Form 2 instructions (V3 10/6/2026) print the statute's
+    $5,810 for each taxpayer 65 and older ($11,620 for a joint return with both spouses 65 or older) on PDF page 13,
+    and Form 2 line 7 prints $5,810. The same booklet gives the 529 subtraction limit as $4,600 ($9,200 for a joint
+    return) on PDF page 25, the modeled tuition caps, and $3,000 for qualified volunteer firefighters and volunteer
+    emergency care providers on the same page. Only Publication 1 still prints $5,660 and $4,500. Read on December
+    30, 2026.
 - id: us-mt:age-65-subtraction-2027-indexed-amount
   program: income-tax
   years:
@@ -17366,7 +17376,7 @@ candidates:
   program: income-tax
   years:
     from: 2019
-    to: 2025
+    to: 2026
     type: tax
   question: Does a resident's exempt active-duty military pay reduce the Montana earned income tax credit?
   sources:
@@ -17388,6 +17398,9 @@ candidates:
   - kind: instructions
     citation: 2025 Montana Form 2 Instructions, line 15, Worksheet A and example 4 (PDF pages 14–15)
     url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14
+  - kind: instructions
+    citation: 2026 Montana Form 2 Instructions, line 16, Worksheet A and example 4 (PDF pages 14–15)
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14
   readings:
     statute: Section 15-30-2318 applies the federal credit match and reduces it for section 501(d) agricultural
       organization dividends included in federal EITC earned income. The 2019 version of section 15-30-2117(2)
@@ -17406,6 +17419,80 @@ candidates:
     - policyengine_us/variables/gov/states/mt/tax/income/credits/eitc/mt_eitc.py
     prs: []
   state: unreviewed
+- id: us-mt:eitc-tribal-reservation-earned-income
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Is the Montana earned income tax credit of an enrolled tribal member living on the reservation of the
+    member's tribe reduced by the share of earned income from services performed on the reservation?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2318(1)–(3) and (5)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0180/0150-0300-0230-0180.html
+  - kind: instructions
+    citation: 2026 Montana Form 2 Instructions, line 16, Worksheet A and example 2 (PDF page 14)
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14
+  readings:
+    statute: 'Section 15-30-2318 allows a resident taxpayer 20% of the federal earned income credit and reduces it only
+      by the reduction percentage for earned income treated as a section 501(d) dividend. "Earned income" is the
+      federal earned income used for the federal credit.'
+    other: 'The 2026 Form 2 instructions list "an enrolled tribal member living on the reservation of your tribe"
+      among the residents who must use Worksheet A, where Montana earned income "is the amount received for services
+      performed outside the reservation", and prorate the credit by Montana earned income over federal earned
+      income (example 2: $10,000 of $30,000 earned off the reservation and a $1,500 federal credit).'
+  example: In example 2, the statute gives 20% of $1,500 = $300; Worksheet A gives $300 x ($10,000 / $30,000) =
+    $100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/credits/eitc/mt_eitc.py
+    prs: []
+  state: unreviewed
+  note: The statute's only reduction is for section 501(d) dividends, so the statute-first rule keeps the full 20%
+    match. The model also has no input for enrolled tribal membership or for earned income sourced to a
+    reservation, so it could not apply Worksheet A for this group.
+- id: us-mt:able-2024-spousal-split-election
+  program: income-tax
+  years:
+    from: 2024
+    to: 2024
+    type: tax
+  question: In 2024, does a Montana joint return subtract up to $6,000 of ABLE account contributions when only one
+    spouse contributes, because the spouses may elect to treat half of their total contributions as made by each
+    spouse, or only $3,000, as the 2024 Form 2 instructions limit the $6,000 to returns where both spouses separately
+    make deposits?
+  sources:
+  - kind: statute
+    citation: 2023 MCA 15-30-2120(6)(a)
+    url: https://mca.legmt.gov/bills/2023/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: instructions
+    citation: 2024 Montana Form 2 instructions, Schedule I, line 19, PDF page 27
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=27
+  - kind: instructions
+    citation: 2025 Montana Form 2 instructions, Schedule I, line 17, PDF page 26
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=26
+  readings:
+    statute: '2023 MCA 15-30-2120(6)(a): "In the case of married taxpayers, each spouse is entitled to a reduction, not
+      to exceed $3,000, for the spouses'' contributions to the accounts. Spouses may jointly elect to treat one-half of
+      the total contributions made by the spouses as being made by each spouse." With the election, a joint return
+      subtracts the smaller of the total and $6,000.'
+    other: 'The 2024 Form 2 instructions, line 19: "not to exceed $3,000 ($6,000 if married filing jointly and both
+      spouses separately make deposits)". The 2025 instructions, line 17, drop the condition: "$3,000 ($6,000 if
+      married filing jointly)".'
+  example: A 2024 joint couple where one spouse contributes $6,000 subtracts $6,000 under the statute and $3,000
+    under the 2024 instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/mt_able_contribution_subtraction.py
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/able/cap.yaml
+    prs: []
+  state: unreviewed
+  note: The statute gives the spouses the election and the 2024 instructions add a condition the statute does not
+    have, so the statute-first rule applies, as for us-mt:529-pre-2025-spousal-split-election. The YAML case "Joint
+    return where one spouse contributes $6,000 in 2024" in mt_able_contribution_subtraction.yaml pins the
+    statutory reading.
 - id: us-mo:ccs-transitional-level-three
   program: child-care-assistance
   years:
@@ -17587,7 +17674,7 @@ candidates:
   program: elderly-homeowner-renter-credit
   years:
     from: 2024
-    to: 2025
+    to: 2026
     type: tax
   question: Does gross household income retain federal non-loss AGI adjustments under the statute or omit them when
     summing the form's income categories?
@@ -17598,6 +17685,12 @@ candidates:
   - kind: form
     citation: 2024 Montana Form 2 instructions, Schedule 2EC, p. 47
     url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=47
+  - kind: instructions
+    citation: 2026 Montana Form 2 instructions, Schedule 2EC lines 1 to 16, PDF pages 45-46
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=45
+  - kind: form
+    citation: 2026 Montana Form 2 Schedule 2EC (2026v2 9/2026), lines 1 to 17
+    url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/Form_2_2026_Schedule_2EC.pdf#page=1
   readings:
     statute: Start from federal AGI without losses, retaining valid non-loss adjustments.
     other: Sum income categories without non-loss deductions.
@@ -17612,7 +17705,8 @@ candidates:
   note: 'PE-US follows the statute: gross household income starts from each member''s federal AGI, which keeps the
     non-loss adjustments, and adds back only the business and capital losses (mt_elderly_homeowner_or_renter_credit_gross_household_income.py,
     elderly_homeowner_or_renter/gross_income_sources.yaml). Identify the omitted adjustments and verify applicability
-    in both years.'
+    in each year. The final 2026 Schedule 2EC and instructions keep the same income lines, so the conflict continues
+    in 2026.'
 - id: us-mt:elderly-credit-rent-free-occupants
   program: income-tax
   years:
@@ -18039,10 +18133,10 @@ candidates:
   program: income-tax
   years:
     from: 2025
-    to: 2025
+    to: 2026
     type: tax
-  question: Does Montana's 2025 ordinary income tax subtract the statutory bracket amounts (253.20, 506.40 and 380.40)
-    or the whole-dollar amounts the rate table prints?
+  question: Does Montana's ordinary income tax subtract the statutory bracket amounts (253.20, 506.40 and 380.40 in 2025;
+    451.25, 902.50 and 676.875 in 2026) or the whole-dollar amounts the rate table prints?
   sources:
   - kind: statute
     citation: MCA 15-30-2103(1) and (3) (2023 MCA)
@@ -18050,6 +18144,12 @@ candidates:
   - kind: instructions
     citation: 2025 Form 2 instructions, 2025 Montana Income Tax Rates table, PDF page 18
     url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=18
+  - kind: statute
+    citation: MCA 15-30-2103(1) as amended by 2025 Mont. Laws ch. 227 (HB 337), section 1, PDF pages 1-2
+    url: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0227.pdf#page=1
+  - kind: instructions
+    citation: 2026 Form 2 instructions (V3 10/6/2026), 2026 Montana Income Tax Rates table, PDF page 20
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=20
   readings:
     statute: Tax the indexed bracket (21,100 single and separate, 42,200 joint and surviving spouse, 31,700 head of household)
       at 4.7% and income above it at 5.9%, so a 5.9% shortcut subtracts 1.2% of the bracket, 253.20, 506.40 or 380.40.
@@ -18067,9 +18167,15 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10772
   state: unreviewed
-  note: The 2024 table's offsets (246, 492 and 369) equal 1.2% of that year's brackets exactly, so only 2025 differs,
-    by 20 to 40 cents per return starting at the first bracket threshold. PE-US applies the marginal rates to the
-    brackets. The tests in mt_taxable_income.yaml expect the statutory amounts.
+  note: The 2024 table's offsets (246, 492 and 369) equal 1.2% of that year's brackets exactly, so 2024 does not differ.
+    In 2025 the table differs by 20 to 40 cents per return starting at the first bracket threshold. For 2026, HB 337
+    taxes the first $47,500 (single and separate), $95,000 (joint and surviving spouse) or $71,250 (head of household)
+    at 4.7% and the rest at 5.65%, so the 5.65% shortcut subtracts 0.95% of the bracket, 451.25, 902.50 or 676.875;
+    the 2026 table subtracts $451, $903 and $677. Above the threshold the table's tax is 25 cents higher for single and
+    separate filers, 50 cents lower for joint filers and surviving spouses, and 12.5 cents lower for heads of household. A 2026 single filer with $60,000 of
+    Montana taxable income owes 47,500 x 4.7% + 12,500 x 5.65% = $2,938.75 on the statute's brackets and
+    60,000 x 5.65% - 451 = $2,939.00 by the rate table. PE-US applies the marginal rates to the brackets. The tests in
+    mt_taxable_income.yaml expect the statutory amounts.
 - id: us:roth-ira-magi-social-security
   program: income-tax
   years:
@@ -18299,6 +18405,49 @@ candidates:
     pension starts"), because a person with no payments has nothing to subtract; counting from the move would end the window
     earlier. And it gives a person's retirement pay and survivor benefits separate windows, although the form asks for one
     first tax year.
+- id: us-mt:military-retirement-exemption-june-30-2023-movers
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Can a military retiree or survivor-benefit recipient who became a Montana resident on June 30, 2023, after the
+    payments began, claim the working military retirement and survivor benefit subtraction from 2026?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(9)(a)(i), as amended by 2025 Mont. Laws ch. 586 (SB 93), section 1, PDF page 6; sections 3
+      and 4 make it apply to tax years beginning after December 31, 2025
+    url: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0586.pdf#page=6
+  - kind: statute
+    citation: MCA 15-30-2120(9)(a)(i) (2025 MCA)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: instructions
+    citation: 2026 Form WMRE (V1 6/2026), Residency Requirements and examples, PDF page 2
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=2
+  - kind: instructions
+    citation: 2026 Montana Form 2 instructions, Schedule I line 13, PDF page 24
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=24
+  readings:
+    statute: The subtractions in (3)(n) may be claimed by a person who "became a resident of the state on or after June 30,
+      2023", so a person who moved on June 30, 2023 qualifies as a new resident whenever the payments began.
+    other: The 2026 WMRE limits the new-resident test to those "who became Montana residents after June 30, 2023" and says
+      the exemption "is not available to retirees or beneficiaries that became residents before July 1, 2023, and began
+      receiving military retirement income or survivor benefits before they became a Montana resident". The 2026 booklet
+      repeats "after June 30, 2023" and "before July 1, 2023".
+  example: A military retiree whose retired pay of $30,000 began in 2020 moved to Montana on June 30, 2023 and earns $40,000
+    of Montana wages in 2026. Under the statute the 2026 subtraction is min(0.5 x 30,000, 40,000) = $15,000. Under the WMRE
+    and the booklet it is $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/military_retirement/june_30_2023_movers_qualify.yaml
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: unreviewed
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Before 2026 the statute read "after June 30,
+    2023", and the parameter is false for 2024 and 2025. The difference reaches only a person who became a resident on
+    exactly June 30, 2023 and began receiving the payments before moving. The WMRE was the final 2026 edition and the
+    booklet the final V3 10/6/2026 edition when read on December 30, 2026.
 - id: us-mt:military-retirement-exemption-schedule-e-income
   program: income-tax
   years:
