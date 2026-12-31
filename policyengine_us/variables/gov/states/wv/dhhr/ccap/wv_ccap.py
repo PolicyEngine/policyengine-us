@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+)
 
 
 class wv_ccap(Variable):
@@ -11,9 +14,8 @@ class wv_ccap(Variable):
     defined_for = StateCode.WV
     documentation = (
         "When both foster and own children attend care, wv_ccap_eligible "
-        "tests the parents' own family. Each foster child is tested alone, "
-        "also a foster sibling, whom Manual §3.2.4.3 takes for one family "
-        "with the other."
+        "tests the parents' own family. Foster children with a shared "
+        "parent ID are tested as one family."
     )
     reference = (
         "https://bfa.wv.gov/media/6766/download?inline#page=29",
@@ -75,9 +77,8 @@ class wv_ccap(Variable):
         if not np.any(foster_family):
             return own_benefit
 
-        # Test each foster child's unearned income alone against Appendix A's
-        # rounded one-person limit. Foster siblings, one family under §3.2.4.3,
-        # aren't grouped.
+        # Compare unearned income with Appendix A's rounded limit in annual
+        # cents. SSI is the only monthly source.
         earned = (
             "employment_income",
             "self_employment_income",
@@ -85,9 +86,37 @@ class wv_ccap(Variable):
         )
         sources = [s for s in p.income.countable_income.sources if s not in earned]
         year = period.this_year
+        income = np.zeros(person.count, dtype=np.float64)
+        for source in sources:
+            monthly = source == "ssi"
+            amount = person(source, period if monthly else year)
+            cents = np.rint(amount.astype(np.float64) * 100)
+            income += cents * MONTHS_IN_YEAR if monthly else cents
+
+        # Manual §3.2.4.3: count a foster sibling once even if both IDs match.
+        parents = (person("parent_1_id", year), person("parent_2_id", year))
+        rows = np.arange(person.count)
+        family_income = income.copy()
+        family_size = np.ones(person.count)
+        for other in group_member_indices(person.spm_unit):
+            shared = np.zeros(person.count, dtype=bool)
+            for parent in parents:
+                shared |= (parent != 0) & (
+                    (parent == parents[0][other]) | (parent == parents[1][other])
+                )
+            sibling = (
+                (other >= 0)
+                & (other != rows)
+                & foster_family
+                & foster_family[other]
+                & shared
+            )
+            family_income += where(sibling, income[other], 0)
+            family_size += sibling
+
         group = person.household("state_group_str", year)
         guideline = fpg(
-            np.ones(person.count),
+            family_size,
             group,
             period,
             parameters,
@@ -96,7 +125,7 @@ class wv_ccap(Variable):
         limit = np.floor(
             np.round(guideline / MONTHS_IN_YEAR * p.income.fpl_limit, 2) + 0.5
         )
-        paid = foster_family & (add(person, period, sources) <= limit)
+        paid = foster_family & (family_income <= limit * MONTHS_IN_YEAR * 100)
         shared_tests = spm_unit("wv_ccap_activity_eligible", period) & spm_unit(
             "is_ccdf_asset_eligible", year
         )
