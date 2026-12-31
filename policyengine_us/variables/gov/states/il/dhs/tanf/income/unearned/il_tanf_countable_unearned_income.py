@@ -4,9 +4,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_disability_excluded_parent import (
     il_tanf_has_unexplained_adult,
     il_tanf_own_disability_cents,
-)
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
+    il_tanf_possible_parent,
 )
 
 
@@ -56,9 +54,7 @@ class il_tanf_countable_unearned_income(Variable):
         in_case = in_case & person.spm_unit.any(eligible_child)
         in_case = in_case & ~il_tanf_has_unexplained_adult(person, period)
         # The disregard is only for a parent of a child in the case.
-        in_case = in_case & ~il_tanf_parents_live_elsewhere(
-            person, period, eligible_child
-        )
+        in_case = in_case & il_tanf_possible_parent(person, period)
         own_payment = il_tanf_own_disability_cents(person, period) / (
             100 * MONTHS_IN_YEAR
         )
@@ -67,27 +63,6 @@ class il_tanf_countable_unearned_income(Variable):
         # Both the applicant test and the grant use this income, so include
         # PM 10-04-04 parent liability here.
         return total - disregard + spm_unit("il_tanf_parent_liability", period)
-
-
-def il_tanf_parents_live_elsewhere(person, period, child):
-    """Whether ids place both parents of every case child outside the home.
-
-    An adult beside such children is a caretaker relative and no parent.
-    One id alone leaves it open whether the adult is the second parent.
-    """
-    year = period.this_year
-    parent_1 = person("parent_1_id", year)
-    parent_2 = person("parent_2_id", year)
-    first, second = co_resident_parent_indices(person, year)
-    elsewhere = (
-        (parent_1 != 0)
-        & (parent_2 != 0)
-        & (parent_1 != parent_2)
-        & (first < 0)
-        & (second < 0)
-    )
-    family = person.spm_unit
-    return family.any(child) & ~family.any(child & ~elsewhere)
 
 
 def il_tanf_drop_cents(amount):

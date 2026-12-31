@@ -19,6 +19,8 @@ class il_tanf_disability_excluded_parent(Variable):
     documentation = (
         "A parent receiving SSI or a disability payment above the difference "
         "between payment levels leaves the case when a child remains eligible. "
+        "An adult whom both ids of every case child rule out as a parent is "
+        "compared only if no parent is among the filing adults. "
         "Only social_security_disability and railroad_disability_benefits "
         "identify the parent's own disability payments from these programs. "
         "No input identifies a 100% veterans disability rating or Black Lung benefits."
@@ -34,12 +36,18 @@ class il_tanf_disability_excluded_parent(Variable):
         adult = person("il_tanf_adult_in_filing_unit", period)
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         children = person.spm_unit.sum(person("il_tanf_payment_eligible_child", period))
+        member = adult & person("il_tanf_payment_eligible_requirements", period)
+        everybody = children + person.spm_unit.sum(member)
+        # PM 08-01-07-c compares parents. Without one, the same test decides
+        # whether a caretaker joins the children.
+        possible_parent = il_tanf_possible_parent(person, period)
+        member = member & (
+            possible_parent | ~person.spm_unit.any(adult & possible_parent)
+        )
         # Compare the larger payment first, then the smaller payment for
         # the remaining family.
-        member = adult & person("il_tanf_payment_eligible_requirements", period)
         disability = il_tanf_own_disability_cents(person, period)
         rank = person.get_rank(person.spm_unit, -disability, condition=member)
-        everybody = children + person.spm_unit.sum(member)
         size = everybody - where(member, rank, 0)
         included, _ = il_tanf_whole_dollar_levels(person, period, parameters, size)
         family, children_alone = il_tanf_whole_dollar_levels(
@@ -60,6 +68,23 @@ class il_tanf_disability_excluded_parent(Variable):
         )
         on_ssi = adult & receives_ssi & ~unexplained
         return (children > 0) & ((member & above) | on_ssi)
+
+
+def il_tanf_possible_parent(person, period):
+    """Whether each person may be a parent of a case child in the SPM unit.
+
+    A child whose two ids name two people has no other parent. A blank id
+    leaves it open whether any adult in the unit is the second parent.
+    """
+    year = period.this_year
+    child = person("il_tanf_payment_eligible_child", period)
+    parent_1 = person("parent_1_id", year)
+    parent_2 = person("parent_2_id", year)
+    both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+    named = np.zeros(person.count, dtype=bool)
+    for index in co_resident_parent_indices(person, year):
+        named[index[child & (index >= 0)]] = True
+    return named | person.spm_unit.any(child & ~both_named)
 
 
 def il_tanf_has_unexplained_adult(person, period):

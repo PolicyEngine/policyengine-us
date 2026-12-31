@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_as
     il_tanf_monthly_fpg,
 )
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_disability_excluded_parent import (
+    il_tanf_possible_parent,
     il_tanf_whole_dollar_levels,
 )
 from policyengine_us.variables.gov.states.il.dhs.tanf.income.earned.il_tanf_countable_gross_earned_income import (
@@ -33,7 +34,9 @@ class il_tanf_parent_liability(Variable):
     def formula_2018_10(spm_unit, period, parameters):
         person = spm_unit.members
         tanf = parameters(period).gov.states.il.dhs.tanf
+        # A caretaker who isn't a parent has no liability for the children.
         outside = person("il_tanf_disability_excluded_parent", period)
+        outside = outside & il_tanf_possible_parent(person, period)
         parents = spm_unit.sum(outside)
         # Step 1 excludes the spouse and children receiving TANF.
         size = max_(parents, 1)

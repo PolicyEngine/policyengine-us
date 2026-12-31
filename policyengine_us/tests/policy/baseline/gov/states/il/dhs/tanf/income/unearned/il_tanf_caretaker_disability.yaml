@@ -93,7 +93,7 @@
     tax_units: {t: &step {members: [m, f, k]}}
     spm_units: {s: *step}
     households: {h: &stephome {<<: *step, state_code: IL}}
-  output: {il_tanf: 9384.0000} # Mother present, 9 × 777 + 3 × 797
+  output: {il_tanf: 7464.0000} # Not a parent, 9 × (777 - 160) + 3 × (797 - 160)
 
 - name: Only the younger grandchild has two identified parents elsewhere
   period: 2026
@@ -122,8 +122,8 @@
     tax_units: {x: *pair, y: &other {members: [a, b]}, z: *step}
     spm_units: {x: *pair, y: *other, z: *step}
     households: {x: *home, y: &otherhome {<<: *other, state_code: IL}, z: *stephome}
-  # 9 × 342 + 3 × 356, 9 × 617 + 3 × 631, 9 × 777 + 3 × 797
-  output: {il_tanf: [4146.0000, 7446.0000, 9384.0000]}
+  # 9 × 342 + 3 × 356, 9 × 617 + 3 × 631, 9 × 617 + 3 × 637
+  output: {il_tanf: [4146.0000, 7446.0000, 7464.0000]}
 
 - name: Stepfamily, unknown parentage and caretaker in reverse order
   period: 2026
@@ -133,5 +133,67 @@
     tax_units: {z: *step, y: *other, x: *pair}
     spm_units: {z: *step, y: *other, x: *pair}
     households: {z: *stephome, y: *otherhome, x: *home}
-  # 9 × 777 + 3 × 797, 9 × 617 + 3 × 631, 9 × 342 + 3 × 356
-  output: {il_tanf: [9384.0000, 7446.0000, 4146.0000]}
+  # 9 × 617 + 3 × 637, 9 × 617 + 3 × 631, 9 × 342 + 3 × 356
+  output: {il_tanf: [7464.0000, 7446.0000, 4146.0000]}
+
+# The child's IDs name the mother and an absent father, so the stepfather
+# is no parent. His payment counts in full and doesn't take him out.
+- name: Stepfather receives $994 beside the mother
+  period: 2026
+  input: &blended
+    people:
+      m: *mother
+      f: {<<: *husband, social_security_disability: 11928}
+      k: *kid
+    marital_units: {mf: *married, k: *single}
+    tax_units: {t: *step}
+    spm_units: {s: *step}
+    households: {h: *stephome}
+  output: {il_tanf: 0.0000} # 994 > 797
+
+- name: Stepfather receives $170 and the mother applies with $920 of wages
+  period: 2026
+  input:
+    <<: *blended
+    people:
+      m: {<<: *mother, employment_income: 11040}
+      f: {<<: *husband, social_security_disability: 2040}
+      k: *kid
+  # Two people would fail the test in January, 920 - 265 > 616. Three pass,
+  # 920 - 334 + 170 = 756. 9 × (777 - 230 - 170) + 3 × (797 - 230 - 170)
+  output: {il_tanf: 4584.0000}
+
+- name: Father named by the child receives $994 beside the mother
+  period: 2026
+  input:
+    <<: *blended
+    people:
+      m: *mother
+      f: {<<: *husband, social_security_disability: 11928}
+      k: {<<: *kid, parent_2_id: 6}
+  output: {il_tanf: 7446.0000} # Parent leaves the case, 9 × 617 + 3 × 631
+
+- name: Grandparents who claim the child of a parent on a separate return
+  period: 2026
+  input:
+    people:
+      p: &filer {person_id: 1, age: 30, immigration_status: CITIZEN}
+      g: &claimer {person_id: 3, age: 58, immigration_status: CITIZEN, social_security_disability: 1920}
+      c: &claimed {person_id: 2, age: 4, immigration_status: CITIZEN, parent_1_id: 1, parent_2_id: 99}
+      q: *filer
+      h: {<<: *claimer, social_security_disability: 1932}
+      d: *claimed
+    tax_units: {p: {members: [p]}, g: {members: [g, c]}, q: {members: [q]}, h: {members: [h, d]}}
+    marital_units: {p: {members: [p]}, g: {members: [g]}, c: {members: [c]}, q: {members: [q]}, h: {members: [h]}, d: {members: [d]}}
+    spm_units: {a: &first {members: [p, g, c]}, b: &second {members: [q, h, d]}}
+    households: {a: {<<: *first, state_code: IL}, b: {<<: *second, state_code: IL}}
+  # The payment counts in full, 160 and 161 a month.
+  # 9 × 617 + 3 × 637, 9 × 616 + 3 × 636
+  output: {il_tanf: [7464.0000, 7452.0000]}
+
+- name: Grandfather above every limit at 2500 a month has no parent liability
+  period: 2026
+  input:
+    <<: *one
+    people: {g: {<<: *grandfather, social_security_disability: 30000}, c: *child}
+  output: {il_tanf: 4128.0000} # The child alone, 9 × 342 + 3 × 350
