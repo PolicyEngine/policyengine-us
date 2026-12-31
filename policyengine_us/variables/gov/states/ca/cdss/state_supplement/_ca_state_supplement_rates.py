@@ -75,7 +75,10 @@ def ca_state_supplement_rates(person, period, parameters, joint):
         "living_arrangements_allow_for_food_preparation", period.this_year
     )
     medical_facility = ca_in_title_xix_facility(person, period)
-    out_of_home_care = person("in_out_of_home_care_facility", period.this_year)
+    # A month in a private medical facility isn't one in a nonmedical home.
+    out_of_home_care = (
+        person("in_out_of_home_care_facility", period.this_year) & ~private_facility
+    )
 
     community_individual = max_(
         blind * p.blind.single,

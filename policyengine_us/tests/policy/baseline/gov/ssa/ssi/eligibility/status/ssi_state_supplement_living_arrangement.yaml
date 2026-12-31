@@ -1411,3 +1411,80 @@
     # 106 CMR 327.220(E): Medicaid pays "more than 50% of the cost of care".
     # 12 x $42.80 = $513.60, together $873.60. Otherwise 12 x $114.39 = $1,372.68.
     ma_state_supplement: [513.60, 1_372.68, 513.60, 1_372.68, 513.60, 0, 0]
+
+- name: The age in the month ends a Colorado grant before the 18th birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # In a hospital in March and April. The yearly age is 18 already.
+      older_entry: &turns_18_later
+        age: 18
+        monthly_age: {2026-03: 17, 2026-04: 17}
+        meets_ssi_disability_criteria: true
+        ssi_lives_in_medical_treatment_facility: {2026-02: false, 2026-03: true, 2026-04: true}
+        ssi_private_insurance_helps_pay_majority_of_care: {2026-03: true, 2026-04: true}
+      medicaid: &medicaid_pays_60_percent
+        <<: *turns_18_later
+        ssi_private_insurance_helps_pay_majority_of_care: {2026-03: false, 2026-04: false}
+        ssi_medicaid_pays_majority_of_care: {2026-03: true, 2026-04: true}
+      # Medicaid 40% and private insurance 20%, in a public hospital.
+      public:
+        <<: *turns_18_later
+        ssi_private_insurance_helps_pay_majority_of_care: {2026-03: false, 2026-04: false}
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: {2026-03: true, 2026-04: true}
+        ssi_in_public_institution_full_month: {2026-03: true, 2026-04: true}
+      # Already 18 in March.
+      adult:
+        <<: *medicaid_pays_60_percent
+        monthly_age: {2026-03: 18, 2026-04: 18}
+    marital_units: &one_each
+      u1: {members: [older_entry]}
+      u2: {members: [medicaid]}
+      u3: {members: [public]}
+      u4: {members: [adult]}
+    tax_units: *one_each
+    spm_units: *one_each
+    households:
+      h1: {members: [older_entry], state_code: CO}
+      h2: {members: [medicaid], state_code: CO}
+      h3: {members: [public], state_code: CO}
+      h4: {members: [adult], state_code: CO}
+  output:
+    ssi:
+      2026-03: [30, 30, 30, 30]
+      2026-04: [30, 30, 30, 30]
+    # 9 CCR 2503-5 3.548(F): $994 - $30 = $964 through the first full month. The
+    # adult keeps it, because the end of the grant is modeled for children only.
+    co_state_supplement:
+      2026-03: [964, 964, 964, 964]
+      2026-04: [0, 0, 0, 964]
+
+- name: The age in the month gives Massachusetts's facility rate before the 18th birthday
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # In a facility in April. Medicaid pays 60% of the care.
+      seventeen: &massachusetts_teenager
+        age: {2026: 18}
+        monthly_age: {2026-04: 17}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: {2026-04: true}
+        ssi_medicaid_pays_majority_of_care: {2026-04: true}
+      eighteen:
+        <<: *massachusetts_teenager
+        monthly_age: {2026-04: 18}
+    marital_units: &two_each
+      u1: {members: [seventeen]}
+      u2: {members: [eighteen]}
+    tax_units: *two_each
+    spm_units: *two_each
+    households:
+      h1: {members: [seventeen], state_code: {2026: MA}}
+      h2: {members: [eighteen], state_code: {2026: MA}}
+  output:
+    ssi: [30, 30]
+    # Arrangement F pays $42.80. An adult needs the household entry for it, so
+    # the model pays the $114.39 for living at home.
+    ma_state_supplement: [42.80, 114.39]

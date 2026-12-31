@@ -33,6 +33,9 @@ class co_state_supplement_eligible(Variable):
         child_in_facility = (
             (arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY)
             & person("ssi_lives_in_medical_treatment_facility", period.last_month)
-            & person("is_child", period.this_year)
+            & (
+                person("is_child", period.this_year)
+                | (person("age_in_month", period) < 18)
+            )
         )
         return disabled_or_blind & receives_ssi & in_age_range & ~child_in_facility

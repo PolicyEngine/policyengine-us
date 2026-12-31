@@ -14,8 +14,8 @@ def _ma_state_supplement_rate(person, period, parameters, claim_size):
     # 106 CMR 327.220(E): arrangement F is "a medical facility where Medicaid pays
     # more than 50% of the cost of care", wherever the rest of the household lives.
     # NOTE: an adult's facility still has to be entered for the household.
-    child_in_facility = in_medicaid_facility(person, period) & person(
-        "is_child", period.this_year
+    child_in_facility = in_medicaid_facility(person, period) & (
+        person("is_child", period.this_year) | (person("age_in_month", period) < 18)
     )
     living_arrangement = where(
         child_in_facility, "MEDICAID_FACILITY", living_arrangement.decode_to_str()
