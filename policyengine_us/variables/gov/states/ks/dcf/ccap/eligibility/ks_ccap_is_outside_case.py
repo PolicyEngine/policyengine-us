@@ -73,11 +73,14 @@ class ks_ccap_is_outside_case(Variable):
         for row in group_member_indices(unit):
             applicant |= (row >= 0) & primary[row] & spouse(row)
 
-        # 4410 counts an unmarried partner. A household head whose partner is
-        # an applicant belongs to the case too.
+        # 4410 counts an unmarried partner. Where the household head or the
+        # head's partner is an applicant, the other one belongs to the case too.
         partner = person("is_unmarried_partner_of_household_head", year)
         head = person("is_household_head", year)
-        applicant |= ~child & head & unit.any(applicant & partner)
+        applicant |= ~child & (
+            (head & unit.any(applicant & partner))
+            | (partner & unit.any(applicant & head))
+        )
 
         # Siblings may share an absent parent. Compare the IDs themselves.
         ids = (person("parent_1_id", year), person("parent_2_id", year))

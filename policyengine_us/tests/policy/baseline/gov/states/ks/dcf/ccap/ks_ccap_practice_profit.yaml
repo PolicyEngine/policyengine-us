@@ -173,3 +173,114 @@
     households: {first: *house3, second: *house2, third: *house}
   # [$24,000, $24,000, $90,000] / 12, each family separately.
   output: {ks_ccap_countable_income: {2026-05: [2_000.0000, 2_000.0000, 7_500.0000]}}
+
+# KEESM 6410 exempts a child's earnings until 19 at high school.
+- name: Home 11, a pupil of 18 at high school
+  period: 2026
+  input: &with_pupil
+    <<: *three
+    people: &pupil_home
+      parent: *worker
+      other: &pupil {age: 18, is_tax_unit_dependent: true, is_in_secondary_school: true, sstb_self_employment_income: 9_000}
+      baby: *baby
+  output:
+    # $24,000 / 12 = $2,000 for three, no share of the $750 bill.
+    ks_ccap_countable_income: {2026-05: 2_000.0000}
+    ks_ccap: {2026-05: 750.0000}
+
+- name: Home 11, the pupil is 19
+  period: 2026
+  input:
+    <<: *with_pupil
+    people: {<<: *pupil_home, other: {<<: *pupil, age: 19}}
+  # ($24,000 + $9,000) / 12 = $2,750.
+  output: &both_earn {ks_ccap_countable_income: {2026-05: 2_750.0000}}
+
+- name: Home 11, the dependent of 18 has left school
+  period: 2026
+  input:
+    <<: *with_pupil
+    people: {<<: *pupil_home, other: {<<: *pupil, is_in_secondary_school: false}}
+  # ($24,000 + $9,000) / 12 = $2,750.
+  output: *both_earn
+
+- name: Home 11, a pupil of 18 with wages
+  period: 2026
+  input:
+    <<: *with_pupil
+    people: {<<: *pupil_home, other: {age: 18, is_tax_unit_dependent: true, is_in_secondary_school: true, employment_income_before_lsr: 9_000}}
+  # The $9,000 are exempt whatever the work. $24,000 / 12 = $2,000.
+  output: *wages_only
+
+# KEESM 4410 counts the head's boyfriend and leaves out the grandmother.
+- name: Home 12, the head's partner and a grandmother with a practice
+  period: 2026
+  input: &extended
+    <<: *home
+    people: &extended_people
+      parent: {<<: *worker, person_id: 1, parent_1_id: 3, is_household_head: true}
+      partner: {<<: *worker, age: 32, person_id: 2, is_unmarried_partner_of_household_head: true}
+      grandmother: {<<: *high, age: 58, person_id: 3}
+      baby: {<<: *baby, parent_1_id: 1}
+    tax_units:
+      first: *first
+      second: {members: [partner]}
+      third: {members: [grandmother]}
+    spm_units: {first: {<<: *unit, members: &all_four [parent, partner, grandmother, baby]}}
+    households: {first: {<<: *house, members: *all_four}}
+  output:
+    # $48,000 / 12 = $4,000 for three, $750 - $116.
+    ks_ccap_family_size: {2026-05: 3}
+    ks_ccap_countable_income: {2026-05: 4_000.0000}
+    ks_ccap: {2026-05: 634.0000}
+
+- name: Home 12, nobody is entered as the head
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      <<: *extended_people
+      parent: {<<: *worker, person_id: 1, parent_1_id: 3}
+  output:
+    # The entry doesn't say whose partner. All four count, $138,000 / 12.
+    ks_ccap_family_size: {2026-05: 4}
+    ks_ccap_countable_income: {2026-05: 11_500.0000}
+    ks_ccap: {2026-05: 0.0000}
+
+# KEESM 7541. Both families report TANF in May and June, and each enters
+# its enrollment for one of the two months only.
+- name: Home 13, two TANF families enter different months
+  period: 2026
+  input: &on_tanf
+    people:
+      parent: *low
+      baby: &two_months {<<: *baby, ks_ccap_provider_type: {2026-05: CENTER, 2026-06: CENTER}}
+      second_parent: *low
+      second_baby: *two_months
+    tax_units: {first: *first, second: *second}
+    spm_units:
+      first: &may {<<: *unit, receives_tanf: {2026-05: true, 2026-06: true}, is_tanf_enrolled: {2026-05: true}}
+      second: &june {<<: *unit, members: *pair2, receives_tanf: {2026-05: true, 2026-06: true}, is_tanf_enrolled: {2026-06: true}}
+    households: {first: *house, second: *house2}
+  # No share for either, the whole $750 in both months.
+  output: {ks_ccap: {2026-05: [750.0000, 750.0000], 2026-06: [750.0000, 750.0000]}}
+
+- name: Home 13, reverse family order
+  period: 2026
+  input:
+    <<: *on_tanf
+    tax_units: {second: *second, first: *first}
+    spm_units: {second: *june, first: *may}
+    households: {second: *house2, first: *house}
+  # No share for either, the whole $750 in both months.
+  output: {ks_ccap: {2026-05: [750.0000, 750.0000], 2026-06: [750.0000, 750.0000]}}
+
+- name: Home 13, a family enters that its TANF has ended
+  period: 2026
+  input:
+    <<: *on_tanf
+    spm_units:
+      first: {<<: *may, is_tanf_enrolled: {2026-05: false}}
+      second: *june
+  # The entered false stands. $24,000 / 12 = $2,000 costs $60 in May.
+  output: {ks_ccap: {2026-05: [690.0000, 750.0000], 2026-06: [750.0000, 750.0000]}}
