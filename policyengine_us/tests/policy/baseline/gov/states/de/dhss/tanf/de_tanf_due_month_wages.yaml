@@ -133,3 +133,149 @@
   output:
     # Homes 14 and 13 reach the 241 and 324 caps. Homes 4 and 1 get 241 - 140 and 241 - 20.
     de_tanf: [241, 324, 101, 221]
+
+- name: Only the mother's care costs count in the due month
+  period: 2026-10
+  input:
+    people:
+      m1: &due {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      f1: &cared_for {age: {2026: 31}, de_tanf_is_unborn_child_father: true, is_incapable_of_self_care: {2026: true}, care_expenses: {2026: 2_100}, employment_income: {2026: 22_476}}
+      m2: *due
+      f2: {<<: *cared_for, employment_income: {2026: 21_564}}
+      m3: {<<: *due, employment_income: {2026: 2_376}}
+      f3: &pension {<<: *cared_for, employment_income: {2026: 0}, tanf_gross_unearned_income: 1_600}
+      m4: {<<: *due, employment_income: {2026: 2_364}}
+      f4: *pension
+      m5: {<<: *due, is_incapable_of_self_care: {2026: true}, employment_income: {2026: 4_080}}
+      f5: {<<: *cared_for, employment_income: {2026: 6_660}}
+      m6: {<<: *due, is_incapable_of_self_care: {2026: true}, employment_income: {2026: 3_600}}
+      f6: {<<: *cared_for, employment_income: {2026: 0}}
+      m7: {<<: *due, is_incapable_of_self_care: {2026: true}, care_expenses: {2026: 2_100}, employment_income: {2026: 4_080}}
+      f7: &father {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 6_660}}
+      m8: &own_care {<<: *due, is_incapable_of_self_care: {2026: true}, care_expenses: {2026: 2_400}, employment_income: {2026: 6_060}}
+      f8: *father
+      m9: {<<: *own_care, employment_income: {2026: 6_072}}
+      f9: *father
+    spm_units:
+      u1: {members: [m1, f1]}
+      u2: {members: [m2, f2]}
+      u3: {members: [m3, f3]}
+      u4: {members: [m4, f4]}
+      u5: {members: [m5, f5]}
+      u6: {members: [m6, f6]}
+      u7: {members: [m7, f7]}
+      u8: {members: [m8, f8]}
+      u9: {members: [m9, f9]}
+    households:
+      h1: {members: [m1, f1], state_code: {2026: DE}}
+      h2: {members: [m2, f2], state_code: {2026: DE}}
+      h3: {members: [m3, f3], state_code: {2026: DE}}
+      h4: {members: [m4, f4], state_code: {2026: DE}}
+      h5: {members: [m5, f5], state_code: {2026: DE}}
+      h6: {members: [m6, f6], state_code: {2026: DE}}
+      h7: {members: [m7, f7], state_code: {2026: DE}}
+      h8: {members: [m8, f8], state_code: {2026: DE}}
+      h9: {members: [m9, f9], state_code: {2026: DE}}
+  output:
+    # DSSM 4004.2(4) allows care only for an adult who receives TANF.
+    # 1. 1,873 - 90 = 1,783 is above 1,708. His 175 of care doesn't count.
+    # 2. 1,797 - 90 = 1,707 is below 1,708, and she has no income.
+    # 3. 1,600 + 198 - 90 = 1,708 isn't below 1,708.
+    # 4. 1,600 + 197 - 90 = 1,707. Grant = 241 - (197 - 120) * 2/3 = 189.6667.
+    # 5. Her own 340 - 90 = 250 is above 241. His care doesn't lower it.
+    # 6. 300 - 90 = 210 is below 241. Grant = 241 - (300 - 120) * 2/3 = 121.
+    # 7. Her own care counts. 340 - 90 - 175 = 75, and (340 - 120) * 2/3 < 175.
+    # 8. 200 of care counts up to 175. 505 - 90 - 175 = 240 is below 241.
+    #    Grant = 241 - ((505 - 120) * 2/3 - 175) = 159.3333.
+    # 9. 506 - 90 - 175 = 241 isn't below 241.
+    de_tanf: [0, 241, 0, 189, 0, 121, 241, 159, 0]
+
+- name: Recent TANF brings the recipient deductions into the due-month tests
+  period: 2026-10
+  input:
+    people:
+      m1: *due
+      f1: &earner {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 21_600}}
+      m2: *due
+      f2: {<<: *earner, employment_income: {2026: 32_172}}
+      m3: *due
+      f3: {<<: *earner, employment_income: {2026: 32_184}}
+      m4: {<<: *due, employment_income: {2026: 3_972}}
+      f4: {<<: *earner, employment_income: {2026: 0}}
+      m5: *due
+      f5: *earner
+    spm_units:
+      u1: {members: [m1, f1], is_tanf_enrolled: &ended {2026-09: true, 2026-10: false}}
+      u2: {members: [m2, f2], is_tanf_enrolled: *ended}
+      u3: {members: [m3, f3], is_tanf_enrolled: *ended}
+      u4: {members: [m4, f4], is_tanf_enrolled: *ended}
+      u5: {members: [m5, f5]}
+    households:
+      h1: {members: [m1, f1], state_code: {2026: DE}}
+      h2: {members: [m2, f2], state_code: {2026: DE}}
+      h3: {members: [m3, f3], state_code: {2026: DE}}
+      h4: {members: [m4, f4], state_code: {2026: DE}}
+      h5: {members: [m5, f5], state_code: {2026: DE}}
+  output:
+    # The State Plan counts TANF in one of the four months before the application.
+    # 1. (1,800 - 90 - 30) * 2/3 = 1,120 is below 1,708, and she has no income.
+    # 2. (2,681 - 120) * 2/3 = 1,707.3333 is below 1,708.
+    # 3. (2,682 - 120) * 2/3 = 1,708 isn't below 1,708.
+    # 4. (331 - 120) * 2/3 = 140.6667 is below 241. Grant = 100.3333.
+    # 5. Without recent TANF, 1,800 - 90 = 1,710 is above 1,708.
+    de_tanf: [241, 241, 0, 100, 0]
+
+- name: Another home's October entry leaves September's TANF in place
+  period: 2026-10
+  input:
+    people:
+      m1: *due
+      f1: *earner
+      m2: *due
+      f2: {<<: *earner, employment_income: {2026: 0}}
+    spm_units:
+      u1: &september {members: [m1, f1], receives_tanf: {2026-09: true}}
+      u2: &october {members: [m2, f2], receives_tanf: {2026-10: false}}
+    households:
+      h1: &first {members: [m1, f1], state_code: {2026: DE}}
+      h2: &second {members: [m2, f2], state_code: {2026: DE}}
+  output:
+    # September's TANF still counts for home 1. (1,800 - 120) * 2/3 = 1,120.
+    de_tanf: [241, 241]
+
+- name: The two homes in reverse order
+  period: 2026-10
+  input:
+    people:
+      m2: *due
+      f2: {<<: *earner, employment_income: {2026: 0}}
+      m1: *due
+      f1: *earner
+    spm_units: {u2: *october, u1: *september}
+    households: {h2: *second, h1: *first}
+  output:
+    # Neither mother has income. 241 for both.
+    de_tanf: [241, 241]
+
+- name: The ordinary standards apply before October 2011
+  period: 2011-09
+  input: &year_2011
+    people:
+      mother: {age: {2011: 30}, is_pregnant: {2011: true}, current_pregnancy_month: 9}
+      father: {age: {2011: 31}, de_tanf_is_unborn_child_father: true}
+    spm_units: {unit: {members: [mother, father]}}
+    households: {home: {members: [mother, father], state_code: {2011: DE}}}
+  output:
+    # Two people. 75% of 14,710 / 12 = 919.375.
+    de_tanf_payment_standard: 270
+    de_tanf_standard_of_need: 919.375
+    de_tanf_gross_income_eligible: true
+
+- name: The due-month budget starts in October 2011
+  period: 2011-10
+  input: *year_2011
+  output:
+    # One person's payment and three people's need. 75% of 18,530 / 12 = 1,158.125.
+    de_tanf_payment_standard: 201
+    de_tanf_standard_of_need: 1_158.125
+    de_tanf_gross_income_eligible: true

@@ -1,24 +1,20 @@
 from policyengine_us.model_api import *
 
 
-def mother_income(spm_unit, period, parameters, earnings):
-    """Her own income in the due month, from earnings after their deductions."""
+def due_month_income(spm_unit, period, parameters, earnings, counted):
+    """Income of the counted parents, from earnings after their deductions."""
     p = parameters(period).gov.states.de.dhss.tanf.income.deductions
     person = spm_unit.members
     mother = ~person("de_tanf_is_unborn_child_father", period)
     # DSSM 4004.2(4) allows care for an adult who receives TANF. The father
-    # doesn't receive it in the due month.
+    # doesn't receive it in the due month, so only her care counts.
     incapable = person("is_incapable_of_self_care", period.this_year)
-    care = where(
-        spm_unit.any(mother & incapable),
-        spm_unit("de_tanf_dependent_care_deduction", period),
-        0,
-    )
-    earned = max_(spm_unit.sum(mother * earnings) - care, 0)
-    other = person("tanf_gross_unearned_income", period)
-    support = person("child_support_received", period)
-    disregard = min_(support, p.child_support)
-    return earned + spm_unit.sum(mother * max_(other - disregard, 0))
+    most = p.dependent_care.calc(person("age_in_month", period))
+    care = min_(person("care_expenses", period), most) * (mother & incapable)
+    earned = max_(spm_unit.sum(counted * earnings - care), 0)
+    other = spm_unit.sum(counted * person("tanf_gross_unearned_income", period))
+    support = spm_unit.sum(counted * person("child_support_received", period))
+    return earned + max_(other - min_(support, p.child_support), 0)
 
 
 class de_tanf_mother_income(Variable):
@@ -37,9 +33,11 @@ class de_tanf_mother_income(Variable):
 
     def formula(spm_unit, period, parameters):
         # DSSM 4010 and 4008.1.1, step 3: apply grant deductions to her wages.
-        return mother_income(
+        person = spm_unit.members
+        return due_month_income(
             spm_unit,
             period,
             parameters,
-            spm_unit.members("de_tanf_countable_earned_income_person", period),
+            person("de_tanf_countable_earned_income_person", period),
+            ~person("de_tanf_is_unborn_child_father", period),
         )

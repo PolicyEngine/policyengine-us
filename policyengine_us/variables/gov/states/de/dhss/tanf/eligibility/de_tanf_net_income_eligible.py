@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dhss.tanf.income.de_tanf_mother_income import (
-    mother_income,
+    due_month_income,
 )
 from policyengine_us.variables.gov.states.de.dhss.tanf.income.earned.de_tanf_earned_income_disregard_month import (
     received_tanf,
@@ -52,10 +52,18 @@ class de_tanf_net_income_eligible(Variable):
         couple = spm_unit("de_tanf_due_month_couple", period)
         if not np.any(couple):
             return ordinary
-        # DSSM 4008.1.1, step 2: the applicant test takes only $90 off her wages.
-        wages = spm_unit.members("de_tanf_gross_earned_income", period)
-        after_work_expense = max_(wages - p.deductions.work_expense, 0)
-        mother = mother_income(spm_unit, period, parameters, after_work_expense)
-        both_pass = np.round(standard_of_need - applicant_net_income, 3) > 0
+        # DSSM 4008.1.1, step 2: the applicant test takes only $90 off wages. After
+        # recent TANF, the test takes off what the grant does (State Plan, Exhibit 2).
+        person = spm_unit.members
+        wages = person("de_tanf_gross_earned_income", period)
+        earnings = where(
+            spm_unit.project(is_recipient),
+            person("de_tanf_countable_earned_income_person", period),
+            max_(wages - p.deductions.work_expense, 0),
+        )
+        father = person("de_tanf_is_unborn_child_father", period)
+        both = due_month_income(spm_unit, period, parameters, earnings, 1)
+        mother = due_month_income(spm_unit, period, parameters, earnings, ~father)
+        both_pass = np.round(standard_of_need - both, 3) > 0
         mother_passes = np.round(payment_standard - mother, 3) > 0
         return where(couple, both_pass & mother_passes, ordinary)

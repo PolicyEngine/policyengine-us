@@ -16,8 +16,9 @@ class de_tanf_due_month_couple(Variable):
         person = spm_unit.members
         father = person("de_tanf_is_unborn_child_father", period)
         pair = (spm_unit.nb_persons() == 2) & (spm_unit.sum(father) == 1)
-        if not np.any(pair):
-            return pair
+        # The pregnancy rule and the first modeled grant start in October 2011.
+        if period.start < (2011, 10, 1) or not np.any(pair):
+            return np.zeros(spm_unit.count, dtype=bool)
 
         p = parameters(period).gov.states.de.dhss.tanf
         due_month = p.eligibility.pregnancy_month
