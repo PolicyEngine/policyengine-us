@@ -1066,14 +1066,6 @@ reason = "It asks whether this simulation is itself its parent's current-law cop
 until = "The function reads the value with <entity>.current_law(variable, period), or this row says why it must stay a shared helper (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
 
 [[include.exception]]
-rule = "core.formulas.formula-functions"
-path = "policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_eligible.py"
-function = "ak_ssp_eligible.formula_2018"
-finding = "ak_ssp_eligible.formula(person, period, parameters)"
-reason = "The formula from 2018 adds the income limits to the earlier formula's tests of SSI eligibility, age and institution. It calls the earlier formula, so the three tests are written once."
-until = "The tests that both formulas share move into a function of their own."
-
-[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_us/tools/social_security/stage1_gate.py"
 function = "stores_data_year_input"
@@ -1088,6 +1080,13 @@ function = "stores_data_year_input"
 finding = "holder.variable"
 reason = "The function compares stored entries with the input's own default, which only the variable's definition gives."
 until = "Core lets a formula ask whether an input holds something other than its default, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/states/ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py"
+function = "_january_pay"
+finding = "holder.variable"
+reason = "The helper needs the variable's own check of an entered expression to recover reported January pay."
 
 [[include.exception]]
 rule = "core.formulas.current-law"
@@ -1467,6 +1466,30 @@ function = "_install_ltci_multidim_hook"
 finding = "SimulationBuilder.expand_axes"
 reason = "It gives each point of an axis its own months of long-term care insurance income, and its own record of which were supplied."
 until = "Core records for which people a value was supplied and formulas read that record, an amount that needs cents declares its number type, and nothing is calculated while a simulation is built (https://github.com/PolicyEngine/policyengine-us/issues/13389)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook.wrapped_h_set_input"
+finding = "holder._drop_computed"
+reason = "An array of child counts that is set after the simulation was built answers for everybody, even if it repeats the values it replaces. Core can keep amounts calculated before it, so this drops the calculated values of Massachusetts's child care assistance."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook.wrapped_h_set_input"
+finding = "population._holders"
+reason = "It finds the variables of Massachusetts's child care assistance that the simulation has already used, whose calculated values a later array of child counts makes out of date. It doesn't create any other."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/system.py"
+function = "_install_ltci_multidim_hook.wrapped_h_set_input"
+finding = "sim_s._fast_cache"
+reason = "It takes the same calculated values of Massachusetts's child care assistance out of core's quick lookup, because a result found there would still follow the child counts from before."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
 
 [[include.exception]]
 rule = "core.usage.swapped-functions"
@@ -2186,6 +2209,22 @@ finding = "simulation._get_visible_branch_names"
 reason = "It finds which rows of an income were entered, also after an input was replaced on a branch, so that a family's own entry decides and a blank doesn't read as zero."
 until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
 
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/sc/dss/ccap/eligibility/sc_ccap_income_eligible.py"
+function = "family_annual_cents"
+finding = "simulation._get_recorded_input_array"
+reason = "It reads the income that was entered for the month, so that a family's own entry decides to the cent. Where the request shows that another family left it blank, that family's income is added up from its members' amounts instead of reading as zero."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/ma/eec/ccfa/ma_ccfa_is_parent.py"
+function = "own_entry"
+finding = "holder._branch_storing"
+reason = "It finds the branch from which core reads an entry about a parent, so that an array set later on that branch counts for everybody. Otherwise each family's own entries decide, and a blank doesn't read as zero."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
 # Taxes on benefits, and calculating a dataset in parts.
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -2194,6 +2233,22 @@ function = "TobCalculationMixin.calculate"
 finding = "Simulation.calculate"
 reason = "It first calculates income tax under the rules before 1993, and income tax without Social Security benefits, one after the other. It frees each one's memory before the revenue from taxing benefits is calculated from them."
 until = "Core has an operation for a calculation on a short-lived copy (https://github.com/PolicyEngine/policyengine-us/issues/13396)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/ssa/ssi/eligibility/status/_ssi_age_attainment.py"
+function = "_entered_status"
+finding = "holder._record_store"
+reason = "The formula depends on whether the status was entered. Recording that read lets a later entry clear the stored monthly payments."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/ssa/ssi/eligibility/status/_ssi_age_attainment.py"
+function = "_entered_status"
+finding = "simulation._get_recorded_input_array"
+reason = "It tells an entered status from one that was calculated for the year."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -2209,6 +2264,14 @@ path = "policyengine_us/variables/gov/states/mo/dss/ssp/mo_snc_countable_income.
 function = "annual_snc_income_cents"
 finding = "simulation._get_visible_branch_names"
 reason = "It finds the months for which somebody entered whether unemployment compensation was paid, also after an input was replaced on a branch, so that a blank month doesn't read as a month without pay."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/ut/dwf/ccap/eligibility/ut_ccap_activity_eligible.py"
+function = "_monthly_entry"
+finding = "holder._branch_storing"
+reason = "It finds the branch that holds a month's pay, also after an input was replaced on a branch, to see for which people that month was entered. So an entered zero counts as a month without pay, and a blank month doesn't."
 until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
 
 # Earnings entered for the child and dependent care credit.
