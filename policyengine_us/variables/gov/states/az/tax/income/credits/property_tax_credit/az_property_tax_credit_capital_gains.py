@@ -1,10 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
-    entered_by_person,
+from policyengine_us.variables.household.income.person.capital_gains._carryover_entries import (
+    net_gains_from_entries,
 )
 from policyengine_us.variables.household.income.person.capital_gains._entered_cents import (
     entered_amount,
-    sum_of_entered_amounts,
 )
 
 
@@ -59,23 +58,10 @@ class az_property_tax_credit_capital_gains(Variable):
         )
         carryover = max_(0, long_term) + max_(0, short_term)
         distributions = entered_amount(person("non_sch_d_capital_gains", period))
-        # A total that the member entered for the year counts, zero included:
-        # an earlier year's short-term or long-term gains can still project to
-        # this year. The member's own parts count where capital_gains is zero
-        # only because another person entered it.
-        enters_total = person("uses_entered_capital_gains", period) | entered_by_person(
-            person, "capital_gains", period
-        )
-        gains = where(
-            enters_total,
-            entered_amount(person("capital_gains", period)),
-            sum_of_entered_amounts(
-                person,
-                period,
-                ["short_term_capital_gains", "long_term_capital_gains"],
-            ),
-        )
-        # The credit's schedules start and end at whole dollars, so every part
-        # of line D is read in whole cents and added in double precision.
+        gains = net_gains_from_entries(person, period)
+        # The credit's schedules start and end at whole dollars, so the amounts
+        # entered for the year add up in double precision, as the whole cents
+        # they stand for. An amount projected from an earlier year stays as
+        # stored, and one above $131,072 can be a cent off.
         net_capital_gain = np.round(gains + distributions + carryover, 2)
         return max_(net_capital_gain, -p.capital_loss_limit)

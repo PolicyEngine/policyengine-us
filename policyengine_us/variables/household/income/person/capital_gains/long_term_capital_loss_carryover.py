@@ -22,8 +22,10 @@ class long_term_capital_loss_carryover(Variable):
         "income. It reduces collectibles_gain_or_loss and section_1202_gain "
         "in the 28-percent rate gain, and what they do not absorb reduces "
         "unrecaptured_section_1250_gain_before_losses. An amount entered for "
-        "one year is projected to later years that have no entry, so enter 0 "
-        "once the loss is used up."
+        "one year is projected to later years, until the person enters a "
+        "long-term carryover for a later year or has a year without a net "
+        "loss, which uses it up. After a year with a net loss, enter what is "
+        "left of it."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.long_term_capital_gains"

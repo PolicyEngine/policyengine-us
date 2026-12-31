@@ -21,8 +21,10 @@ class estate_or_trust_long_term_capital_loss_carryover(Variable):
         "a loss entered here out of long_term_capital_loss_carryover: the two "
         "add. Memo item: long_term_capital_gains already includes it as a "
         "loss, as Schedule D line 15 does. An amount entered for one year is "
-        "projected to later years that have no entry, so enter 0 for the next "
-        "year: what is left of the loss is then the person's own carryover."
+        "projected to later years, until the person enters a long-term "
+        "carryover for a later year or has a year without a net loss, which "
+        "uses it up. What is left after the first year is the person's own "
+        "carryover, so enter it in own_long_term_capital_loss_carryover."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.long_term_capital_gains"

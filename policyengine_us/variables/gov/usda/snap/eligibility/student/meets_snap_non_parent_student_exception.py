@@ -9,23 +9,25 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def entered_by_person(person, name, period):
-    # Core fills omitted amounts and flags with zero. In a situation, check
-    # each person's own entry before applying the stored answer. Direct
-    # array inputs supply one answer for every person.
+def household_entries(person):
+    """The entries of a household calculation, or nothing for a dataset."""
     simulation = person.simulation
     # A household read from a YAML file keeps its entries under another name.
-    situation = (
+    return (
         getattr(simulation, "situation_input", None)
         or getattr(simulation, "_ltss_builder_input", None)
         or {}
     )
+
+
+def typed_by_person(person, name, period):
+    """Whether each person in the household's entries has one for the period."""
+    simulation = person.simulation
     # An entry without a period is for the default period.
     default = (
         getattr(simulation, "_ltss_builder_default_period", None)
         or simulation.default_input_period
     )
-    people = situation.get("people", {})
     month = str(period)
     year = str(period.this_year)
 
@@ -37,13 +39,24 @@ def entered_by_person(person, name, period):
         stored = {str(when): answer for when, answer in value.items()}
         return stored.get(month) is not None or stored.get(year) is not None
 
+    return [
+        entered(row) for row in household_entries(person).get("people", {}).values()
+    ]
+
+
+def entered_by_person(person, name, period):
+    # Core fills omitted amounts and flags with zero. In a situation, check
+    # each person's own entry before applying the stored answer. Direct
+    # array inputs supply one answer for every person.
     # A chart repeats the home and adds the copy's number to each name, so go by
     # the order of the people instead of their names.
-    answers = [entered(row) for row in people.values()]
+    answers = typed_by_person(person, name, period)
     if not any(answers):
         # A direct input array has no corresponding situation entries.
-        return np.full(person.count, has_input_for_period(simulation, name, period))
-    return np.tile(answers, person.count // len(people))
+        return np.full(
+            person.count, has_input_for_period(person.simulation, name, period)
+        )
+    return np.tile(answers, person.count // len(answers))
 
 
 class meets_snap_non_parent_student_exception(Variable):

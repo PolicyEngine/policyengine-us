@@ -96,3 +96,284 @@
     total_long_term_capital_loss_carryover:
       2024: 3_500
       2025: 0
+
+# Core projects each input to later years without an entry. 26 U.S.C.
+# 1212(b)(1) carries a loss to the next year only as far as it exceeds the
+# year's gains, and a beneficiary's share of an estate's or trust's loss
+# (26 U.S.C. 642(h)(1)) is their own carryover after the first year. So an
+# earlier entry stops counting once the person enters a later one or has a year
+# without a net loss.
+- name: A loss entered as the person's own in the next year counts once
+  period: 2025
+  input:
+    people:
+      unsplit_then_own:
+        long_term_capital_loss_carryover:
+          2024: 3_000
+        own_long_term_capital_loss_carryover:
+          2025: 3_000
+        long_term_capital_gains:
+          2024: -3_000
+          2025: -3_000
+      trust_then_own:
+        estate_or_trust_long_term_capital_loss_carryover:
+          2024: 7_500
+        own_long_term_capital_loss_carryover:
+          2025: 500
+        long_term_capital_gains:
+          2024: -3_500
+          2025: 1_200
+      unsplit_then_zero:
+        long_term_capital_loss_carryover:
+          2024: 3_000
+        own_long_term_capital_loss_carryover:
+          2025: 0
+    tax_units:
+      unsplit_then_own: {members: [unsplit_then_own]}
+      trust_then_own: {members: [trust_then_own]}
+      unsplit_then_zero: {members: [unsplit_then_zero]}
+    households:
+      unsplit_then_own: {members: [unsplit_then_own]}
+      trust_then_own: {members: [trust_then_own]}
+      unsplit_then_zero: {members: [unsplit_then_zero]}
+  output:
+    total_long_term_capital_loss_carryover: [3_000, 500, 0]
+
+- name: A trust's loss of the next year doesn't add to a used-up one
+  period: 2025
+  input:
+    people:
+      own_then_trust:
+        own_long_term_capital_loss_carryover:
+          2024: 7_500
+        estate_or_trust_long_term_capital_loss_carryover:
+          2025: 500
+        long_term_capital_gains:
+          2024: 1_000
+          2025: 1_200
+      unsplit_then_trust:
+        long_term_capital_loss_carryover:
+          2024: 7_500
+        estate_or_trust_long_term_capital_loss_carryover:
+          2025: 500
+        long_term_capital_gains:
+          2024: 1_000
+          2025: 1_200
+    tax_units:
+      own_then_trust: {members: [own_then_trust]}
+      unsplit_then_trust: {members: [unsplit_then_trust]}
+    households:
+      own_then_trust: {members: [own_then_trust]}
+      unsplit_then_trust: {members: [unsplit_then_trust]}
+  output:
+    total_long_term_capital_loss_carryover: [500, 500]
+
+- name: A loss entered without its origin in the next year counts once
+  period: 2025
+  input:
+    people:
+      own_then_unsplit:
+        own_long_term_capital_loss_carryover:
+          2024: 3_000
+        long_term_capital_loss_carryover:
+          2025: 2_500
+        long_term_capital_gains:
+          2024: -3_000
+          2025: -3_000
+      trust_then_unsplit:
+        estate_or_trust_long_term_capital_loss_carryover:
+          2024: 3_000
+        long_term_capital_loss_carryover:
+          2025: 2_500
+        long_term_capital_gains:
+          2024: -3_000
+          2025: -3_000
+    tax_units:
+      own_then_unsplit: {members: [own_then_unsplit]}
+      trust_then_unsplit: {members: [trust_then_unsplit]}
+    households:
+      own_then_unsplit: {members: [own_then_unsplit]}
+      trust_then_unsplit: {members: [trust_then_unsplit]}
+  output:
+    total_long_term_capital_loss_carryover: [2_500, 2_500]
+
+- name: Two inputs entered for the year add, whatever stands in the year before
+  period: 2025
+  input:
+    people:
+      one_home:
+        long_term_capital_loss_carryover:
+          2025: 500
+        own_long_term_capital_loss_carryover:
+          2025: 3_000
+        estate_or_trust_long_term_capital_loss_carryover:
+          2024: 9_000
+    tax_units:
+      one_home: {members: [one_home]}
+    households:
+      one_home: {members: [one_home]}
+  output:
+    total_long_term_capital_loss_carryover: 3_500
+
+- name: A year without a net loss uses the carryover up
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      net_gain:
+        own_long_term_capital_loss_carryover:
+          2024: 7_500
+        long_term_capital_gains:
+          2024: 1_000
+      exactly_zero:
+        own_long_term_capital_loss_carryover:
+          2024: 7_500
+        long_term_capital_gains:
+          2024: 2_000.07
+        short_term_capital_gains:
+          2024: -2_000.07
+      short_term_gain_is_larger:
+        own_long_term_capital_loss_carryover:
+          2024: 7_500
+        long_term_capital_gains:
+          2024: -2_000
+        short_term_capital_gains:
+          2024: 2_001
+      distributions_are_larger:
+        own_long_term_capital_loss_carryover:
+          2024: 7_500
+        long_term_capital_gains:
+          2024: -200
+        non_sch_d_capital_gains:
+          2024: 300
+      total_is_a_gain:
+        own_long_term_capital_loss_carryover:
+          2024: 7_500
+        capital_gains:
+          2024: 1_000
+      net_loss:
+        own_long_term_capital_loss_carryover:
+          2024: 3_000
+        long_term_capital_gains:
+          2024: -1
+      no_gains_entered:
+        own_long_term_capital_loss_carryover:
+          2024: 3_000
+    tax_units:
+      net_gain: {members: [net_gain]}
+      exactly_zero: {members: [exactly_zero]}
+      short_term_gain_is_larger: {members: [short_term_gain_is_larger]}
+      distributions_are_larger: {members: [distributions_are_larger]}
+      total_is_a_gain: {members: [total_is_a_gain]}
+      net_loss: {members: [net_loss]}
+      no_gains_entered: {members: [no_gains_entered]}
+    households:
+      net_gain: {members: [net_gain]}
+      exactly_zero: {members: [exactly_zero]}
+      short_term_gain_is_larger: {members: [short_term_gain_is_larger]}
+      distributions_are_larger: {members: [distributions_are_larger]}
+      total_is_a_gain: {members: [total_is_a_gain]}
+      net_loss: {members: [net_loss]}
+      no_gains_entered: {members: [no_gains_entered]}
+  output:
+    # 3,000 in 2024 projects to 3,775.08 in 2025 with the model's index of
+    # long-term gains.
+    total_long_term_capital_loss_carryover: [0, 0, 0, 0, 0, 3_775.08, 3_775.08]
+
+- name: A net gain in a year between uses the carryover up
+  period: 2026
+  input:
+    people:
+      owner:
+        own_long_term_capital_loss_carryover:
+          2024: 7_500
+        long_term_capital_gains:
+          2024: -5_000
+          2025: 20_000
+          2026: 1_000
+  output:
+    total_long_term_capital_loss_carryover: 0
+
+# 26 CFR 1.1212-1(c)(1): spouses who file a joint return combine their gains
+# and losses. A dependent's are on the dependent's own return.
+- name: A spouse's gain can use the carryover up, and a child's can't
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      loss_and_large_gain:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2024: 3_000}
+        long_term_capital_gains: {2024: -3_000}
+      large_gain:
+        age: {2024: 60, 2025: 61}
+        long_term_capital_gains: {2024: 3_000}
+      loss_and_small_gain:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2024: 3_000}
+        long_term_capital_gains: {2024: -3_000}
+      small_gain:
+        age: {2024: 60, 2025: 61}
+        long_term_capital_gains: {2024: 2_999}
+      parent:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2024: 3_000}
+        long_term_capital_gains: {2024: -3_000}
+      child:
+        age: {2024: 10, 2025: 11}
+        long_term_capital_gains: {2024: 10_000}
+    marital_units:
+      first: {members: [loss_and_large_gain, large_gain]}
+      second: {members: [loss_and_small_gain, small_gain]}
+      third: {members: [parent]}
+      fourth: {members: [child]}
+    tax_units:
+      first: {members: [loss_and_large_gain, large_gain]}
+      second: {members: [loss_and_small_gain, small_gain]}
+      third: {members: [parent, child]}
+    households:
+      first: {members: [loss_and_large_gain, large_gain]}
+      second: {members: [loss_and_small_gain, small_gain]}
+      third: {members: [parent, child]}
+  output:
+    total_long_term_capital_loss_carryover: [0, 0, 3_775.08, 0, 3_775.08, 0]
+
+# long_term_capital_gains includes the carryover as a loss. Core sets the blank
+# gains of 2025 to zero for everyone once the neighbor enters some, and it
+# doesn't project a capital_gains total.
+- name: A projected carryover doesn't count without the gains that include it
+  period: 2025
+  input:
+    people:
+      gains_set_to_zero:
+        long_term_capital_loss_carryover:
+          2024: 3_000
+        long_term_capital_gains:
+          2024: -3_000
+      neighbor:
+        long_term_capital_gains:
+          2025: 100
+      enters_both:
+        own_long_term_capital_loss_carryover:
+          2024: 9_000
+          2025: 3_000
+        long_term_capital_gains:
+          2024: -9_000
+          2025: -3_000
+      total_in_2024:
+        long_term_capital_loss_carryover:
+          2024: 3_000
+        capital_gains:
+          2024: -3_000
+    tax_units:
+      gains_set_to_zero: {members: [gains_set_to_zero]}
+      neighbor: {members: [neighbor]}
+      enters_both: {members: [enters_both]}
+      total_in_2024: {members: [total_in_2024]}
+    households:
+      gains_set_to_zero: {members: [gains_set_to_zero]}
+      neighbor: {members: [neighbor]}
+      enters_both: {members: [enters_both]}
+      total_in_2024: {members: [total_in_2024]}
+  output:
+    total_long_term_capital_loss_carryover: [0, 0, 3_000, 0]

@@ -41,3 +41,67 @@
     estate_or_trust_short_term_capital_loss_carryover: 1_000.02
   output:
     total_short_term_capital_loss_carryover: 3_000.090087890625
+
+# 26 U.S.C. 1212(b)(1)(A) and 642(h)(1), as for the long-term total.
+- name: An earlier year's entry counts only while the loss can still be there
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      used_up:
+        own_short_term_capital_loss_carryover:
+          2024: 7_500
+        short_term_capital_gains:
+          2024: 1_000
+          2025: 1_200
+      long_term_gain_is_larger:
+        own_short_term_capital_loss_carryover:
+          2024: 3_000
+        short_term_capital_gains:
+          2024: -3_000
+        long_term_capital_gains:
+          2024: 4_000
+      net_loss:
+        own_short_term_capital_loss_carryover:
+          2024: 3_000
+        short_term_capital_gains:
+          2024: -3_000
+          2025: 0
+      gains_set_to_zero:
+        own_short_term_capital_loss_carryover:
+          2024: 3_000
+        short_term_capital_gains:
+          2024: -3_000
+    tax_units:
+      used_up: {members: [used_up]}
+      long_term_gain_is_larger: {members: [long_term_gain_is_larger]}
+      net_loss: {members: [net_loss]}
+      gains_set_to_zero: {members: [gains_set_to_zero]}
+    households:
+      used_up: {members: [used_up]}
+      long_term_gain_is_larger: {members: [long_term_gain_is_larger]}
+      net_loss: {members: [net_loss]}
+      gains_set_to_zero: {members: [gains_set_to_zero]}
+  output:
+    # The first and the third home enter short-term gains for 2025, so core
+    # sets the last one's to zero. 3,000 projects to 3,775.08.
+    total_short_term_capital_loss_carryover: [0, 0, 3_775.08, 0]
+
+- name: What is left of a trust's loss counts once, as the person's own
+  period: 2025
+  input:
+    people:
+      one_home:
+        estate_or_trust_short_term_capital_loss_carryover:
+          2024: 7_500
+        own_short_term_capital_loss_carryover:
+          2025: 500
+        short_term_capital_gains:
+          2024: -3_500
+          2025: 1_200
+    tax_units:
+      one_home: {members: [one_home]}
+    households:
+      one_home: {members: [one_home]}
+  output:
+    total_short_term_capital_loss_carryover: 500

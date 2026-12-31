@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.income.person.capital_gains._entered_cents import (
-    sum_of_entered_amounts,
+from policyengine_us.variables.household.income.person.capital_gains._carryover_entries import (
+    carryover_from_entries,
 )
 
 
@@ -35,9 +35,10 @@ class total_short_term_capital_loss_carryover(Variable):
     ]
 
     def formula(person, period, parameters):
-        return sum_of_entered_amounts(
+        return carryover_from_entries(
             person,
             period,
+            "short_term_capital_gains",
             [
                 "own_short_term_capital_loss_carryover",
                 "estate_or_trust_short_term_capital_loss_carryover",
