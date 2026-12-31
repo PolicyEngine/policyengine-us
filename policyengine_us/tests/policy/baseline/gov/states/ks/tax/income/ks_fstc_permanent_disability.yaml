@@ -59,7 +59,7 @@
     ks_fstc: 250
     ks_income_tax: 292.50
 
-- name: A younger filer qualifies before the age cutoff changed
+- name: A younger filer qualifies in 2021
   period: 2021
   input:
     state_code: KS
@@ -69,7 +69,7 @@
   output:
     ks_fstc_potential: 125  # One qualifying filer x $125.
 
-- name: A younger filer qualifies after the age cutoff changed
+- name: A younger filer qualifies in 2022
   period: 2022
   input:
     state_code: KS
@@ -699,3 +699,97 @@
     # Entered 2022 income of $30,000 leaves only the standard premium.
     gross_medicare_part_b_premium: [2_096.4000, 0.0000]  # 12 x $174.70
     income_adjusted_part_d_premium_surcharge: [0.0000, 0.0000]  # 12 x $0
+
+# K-40 booklet for 2022, page 8: the filer, the spouse on a joint return and
+# each dependent need a valid Social Security number. An ITIN isn't one.
+- name: Social Security number - the disabled spouse has none
+  period: 2022
+  input:
+    people:
+      head: {age: 55, employment_income: 30_000, tax_unit_role_input: HEAD}
+      spouse: {age: 45, tax_unit_role_input: SPOUSE, is_permanently_and_totally_disabled: true, ssn_card_type: NONE, has_tin: true}
+    tax_units:
+      joint: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: KS}
+  output:
+    # No credit. (30,000 - 8,000 - 4,500) x 3.1% = 542.50.
+    ks_fstc_potential: 0.0000
+    ks_income_tax: 542.5000
+
+- name: Social Security number - the spouse has a noncitizen's number
+  period: 2022
+  input:
+    people:
+      head: {age: 55, employment_income: 30_000, tax_unit_role_input: HEAD}
+      spouse: {age: 45, tax_unit_role_input: SPOUSE, is_permanently_and_totally_disabled: true, ssn_card_type: NON_CITIZEN_VALID_EAD}
+    tax_units:
+      joint: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: KS}
+  output:
+    # Two exemptions x $125. 542.50 - 250 = 292.50.
+    ks_fstc_potential: 250.0000
+    ks_income_tax: 292.5000
+
+- name: Social Security number - the disabled filer is the only one with one
+  period: 2022
+  input:
+    people:
+      head: {age: 40, taxable_interest_income: 20_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true}
+      dependent: {age: 20, tax_unit_role_input: DEPENDENT, ssn_card_type: NONE, has_tin: true}
+    tax_units:
+      unit: {members: [head, dependent]}
+    households:
+      home: {members: [head, dependent], state_code: KS}
+  output:
+    ks_fstc_potential: 0.0000  # The dependent has no number, so no credit.
+
+# A filer claimed on another return has no exemption. The neighbor's entry
+# doesn't bring one back.
+- name: Claimed filer - neighbor who can't be claimed comes second
+  period: 2022
+  input:
+    people:
+      a: {age: 35, taxable_interest_income: 12_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true, claimed_as_dependent_on_another_return: true}
+      b: {age: 35, taxable_interest_income: 20_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true, claimable_as_dependent_on_another_return: false}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      home_a: {members: [a], state_code: KS}
+      home_b: {members: [b], state_code: KS}
+  output:
+    ks_fstc_potential: [0.0000, 125.0000]  # 0 x $125 and 1 x $125.
+
+- name: Claimed filer - neighbor who can't be claimed comes first
+  period: 2022
+  input:
+    people:
+      b: {age: 35, taxable_interest_income: 20_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true, claimable_as_dependent_on_another_return: false}
+      a: {age: 35, taxable_interest_income: 12_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      first: {members: [b]}
+      second: {members: [a]}
+    households:
+      home_b: {members: [b], state_code: KS}
+      home_a: {members: [a], state_code: KS}
+  output:
+    ks_fstc_potential: [125.0000, 0.0000]  # 1 x $125 and 0 x $125.
+
+- name: Claimed filer - the other spouse keeps an exemption beside a neighbor
+  period: 2022
+  input:
+    people:
+      head: {age: 45, employment_income: 20_000, tax_unit_role_input: HEAD}
+      spouse: {age: 40, tax_unit_role_input: SPOUSE, is_permanently_and_totally_disabled: true, claimed_as_dependent_on_another_return: true}
+      b: {age: 35, taxable_interest_income: 20_000, tax_unit_role_input: HEAD, claimable_as_dependent_on_another_return: false}
+    tax_units:
+      joint: {members: [head, spouse]}
+      second: {members: [b]}
+    households:
+      home: {members: [head, spouse], state_code: KS}
+      home_b: {members: [b], state_code: KS}
+  output:
+    # The spouse's disability qualifies the return, 1 x $125. b doesn't qualify.
+    ks_fstc_potential: [125.0000, 0.0000]
