@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.person.is_full_time_student import (
-    full_time_for_child_care,
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    entered_for,
 )
 
 
@@ -37,7 +37,11 @@ class ca_calworks_child_care_child_age_eligible(Variable):
         # proxies the expected completion before 19.
         in_secondary_school = person("is_in_secondary_school", period)
         high_school_student = in_secondary_school | person("is_in_k12_school", period)
-        full_time_student = full_time_for_child_care(person, period)
+        # Both routes at 18 need full-time attendance. Without an entry for
+        # this pupil, secondary school counts as full-time.
+        full_time_student = person("is_full_time_student", period) | (
+            in_secondary_school & ~entered_for(person, "is_full_time_student", period)
+        )
         # MPP 42-101.4-.6: a disabled 18-year-old who attends any school
         # full-time.
         disabled_age_eligible = under_extended_age | (student_age & full_time_student)

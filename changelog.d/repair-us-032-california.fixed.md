@@ -1,2 +1,1 @@
-California's child and dependent care credit now applies the separate-return restriction to registered domestic partners and preserves the exception for qualifying parents living apart.
-Michigan CDC and California CalWORKs child care now respect reported part-time attendance for 18-year-olds in secondary school.
+Michigan's child care subsidy and California's CalWORKs child care no longer pay for 18-year-old high school pupils who are entered as part-time students; a disabled pupil's family with $24,000 of wages in Michigan gets nothing instead of $5,610, and the family of a pupil under court supervision in California nothing instead of $14,411.80, in 2026.

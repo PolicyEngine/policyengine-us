@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.person.is_full_time_student import (
-    full_time_for_child_care,
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    entered_for,
 )
 
 
@@ -35,11 +35,15 @@ class mi_ccap_eligible_child(Variable):
         extended_status = requires_constant_care | court_supervision
         # Enrollment proxies expected completion before 19. Full-time
         # attendance is a separate requirement under BEM 703 p. 2.
+        # Only an entry for this pupil shows part-time attendance.
         in_secondary_school = person("is_in_secondary_school", period.this_year)
         high_school_student = in_secondary_school | person(
             "is_in_k12_school", period.this_year
         )
-        full_time_student = full_time_for_child_care(person, period.this_year)
+        year = period.this_year
+        full_time_student = person("is_full_time_student", year) | (
+            in_secondary_school & ~entered_for(person, "is_full_time_student", year)
+        )
         graduating_student = high_school_student & full_time_student
         age_eligible = (
             (age < p.child_age_limit)

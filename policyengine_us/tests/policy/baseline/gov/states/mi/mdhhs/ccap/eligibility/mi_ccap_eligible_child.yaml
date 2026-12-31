@@ -291,3 +291,139 @@
   output:
     # Under 18 passes, age 18 needs full time, age 19 exceeds the limit.
     mi_ccap_eligible_child: [true, false, true, false]
+
+- name: Only the entered part-time pupil of 18 loses Michigan child care beside two other homes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &working_parent
+        age: 40
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      pupil1:
+        <<: &disabled_pupil
+          age: 18
+          is_tax_unit_dependent: true
+          is_disabled: true
+          is_in_secondary_school: true
+          pre_subsidy_childcare_expenses: 6_000
+        is_full_time_student: false
+      parent2: *working_parent
+      pupil2: *disabled_pupil
+      parent3: *working_parent
+      pupil3:
+        <<: *disabled_pupil
+        is_full_time_student: true
+    tax_units:
+      first: {members: [parent1, pupil1]}
+      second: {members: [parent2, pupil2]}
+      third: {members: [parent3, pupil3]}
+    spm_units:
+      first: {members: [parent1, pupil1]}
+      second: {members: [parent2, pupil2]}
+      third: {members: [parent3, pupil3]}
+    households:
+      first: {members: [parent1, pupil1], state_code: MI}
+      second: {members: [parent2, pupil2], state_code: MI}
+      third: {members: [parent3, pupil3], state_code: MI}
+  output:
+    # BEM 703 p. 2 requires a full-time high school student at 18. The first
+    # pupil's entry shows part-time attendance. It doesn't change the second
+    # pupil's result, who has no entry and counts as full-time through
+    # secondary school. Care: 6,000 - 26 x 15 = 5,610.
+    mi_ccap_eligible_child:
+      2026-01: [false, false, false, true, false, true]
+    mi_ccap: [0, 5_610, 5_610]
+
+- name: A K-12 pupil of 18 without an entry gets no Michigan child care beside somebody's entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &part_time_working_parent
+        age: 40
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+        is_full_time_student: false
+      pupil1:
+        <<: &disabled_k12_pupil
+          age: 18
+          is_tax_unit_dependent: true
+          is_disabled: true
+          is_in_k12_school: true
+          pre_subsidy_childcare_expenses: 6_000
+      parent2: *part_time_working_parent
+      pupil2:
+        <<: *disabled_k12_pupil
+        is_full_time_student: true
+    tax_units:
+      first: {members: [parent1, pupil1]}
+      second: {members: [parent2, pupil2]}
+    spm_units:
+      first: {members: [parent1, pupil1]}
+      second: {members: [parent2, pupil2]}
+    households:
+      first: {members: [parent1, pupil1], state_code: MI}
+      second: {members: [parent2, pupil2], state_code: MI}
+  output:
+    # The parent's entry makes is_full_time_student false for the first pupil.
+    # The $0 is right for part-time study, or for a pupil who won't finish
+    # before 19 (BEM 703 p. 2). A full-time pupil who will finish in time is due
+    # the full 5,610, and is_full_time_student: true for the pupil gives it, as
+    # in the second home.
+    mi_ccap_eligible_child:
+      2026-01: [false, false, false, true]
+    mi_ccap: [0, 5_610]
+
+- name: A disabled K-12 pupil of 18 counts as full-time when nobody has an attendance entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *working_parent
+      pupil: *disabled_k12_pupil
+    tax_units:
+      tax_unit: {members: [parent, pupil]}
+    spm_units:
+      spm_unit: {members: [parent, pupil]}
+    households:
+      household: {members: [parent, pupil], state_code: MI}
+  output:
+    # Without any entry, K-12 school counts as full-time attendance.
+    # Care: 6,000 - 26 x 15 = 5,610.
+    mi_ccap_eligible_child:
+      2026-01: [false, true]
+    mi_ccap: [5_610]
+
+- name: The attendance test for Michigan child care applies only at 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: *working_parent
+      pupil1:
+        <<: *disabled_pupil
+        age: 17
+        is_full_time_student: false
+      parent2: *working_parent
+      pupil2:
+        <<: *disabled_pupil
+        age: 19
+        is_full_time_student: true
+    tax_units:
+      first: {members: [parent1, pupil1]}
+      second: {members: [parent2, pupil2]}
+    spm_units:
+      first: {members: [parent1, pupil1]}
+      second: {members: [parent2, pupil2]}
+    households:
+      first: {members: [parent1, pupil1], state_code: MI}
+      second: {members: [parent2, pupil2], state_code: MI}
+  output:
+    # BEM 703 pp. 1-2: a disabled child under 18 needs no attendance, so part-time
+    # study at 17 keeps 6,000 - 26 x 15 = 5,610. At 19 the child is too old,
+    # even with full-time attendance.
+    mi_ccap_eligible_child:
+      2026-01: [false, true, false, false]
+    mi_ccap: [5_610, 0]
