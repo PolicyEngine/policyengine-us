@@ -175,19 +175,3 @@ use_published_disregard:
         href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2024-family-limits/
       - title: Georgia Medicaid Manual Appendix A2, 2026 family limits
         href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
-guideline_start_month:
-  description: Georgia updates the poverty guideline for the parent and caretaker Medicaid income disregard in this month.
-  values:
-    2023-07-01: 7
-    2024-03-01: 3
-  metadata:
-    unit: month
-    period: year
-    label: Georgia Medicaid parent guideline update month
-    reference:
-      - title: Georgia Medicaid Manual Appendix A2, 2023 family limits
-        href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2023-family-limits/
-      - title: Georgia Medicaid Manual Appendix A2, 2024 family limits
-        href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2024-family-limits/
-      - title: Georgia Medicaid Manual Appendix A2, 2026 family limits
-        href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/

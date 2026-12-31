@@ -59,7 +59,6 @@ from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
 from .tools.only_household import put_everyone_in_only_household
-from .tools.sparse_overrides import prepare_sparse_overrides
 from .tools.tax_unit_roles import complete_missing_tax_unit_roles
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
@@ -1550,7 +1549,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         situation = _mark_mt_rebate_unmarried_filers(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
         situation = mark_oss_income_inputs(situation, default_period)
-        prepare_sparse_overrides(situation, self.variables)
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods

@@ -1,11 +1,11 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.parent.is_parent_for_medicaid_fc import (
-    meets_parent_income_test,
-)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
     federal_medicaid_immigration_status_eligible,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+    medicaid_income_eligible,
+)
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class ga_pathways_eligible(Variable):
@@ -15,20 +15,19 @@ class ga_pathways_eligible(Variable):
     defined_for = StateCode.GA
     label = "Eligible for Georgia Pathways to Coverage"
     documentation = (
-        "Monthly eligibility uses prospectively budgeted Medicaid household MAGI. "
-        "Activity inputs represent verified or credited participation. Application, "
-        "reporting deadlines, and individualized good-cause decisions are not inferred. "
-        "People who are pregnant or enrolled in Medicare don't qualify. The reported "
-        "monthly income reaches this test and the parent group only: the pregnancy "
-        "group reads annual income, so a pregnant applicant with a low month but a "
-        "high year is in neither. Georgia must cover some former foster youth to age "
-        "26 in a group of their own (42 CFR 435.150). The model has no input for "
-        "Medicaid enrollment when foster care ended, so it tests them here instead. "
+        "Compares the year's Medicaid income with the month's limit. Activity inputs "
+        "represent verified or credited participation. Application, reporting "
+        "deadlines, and individualized good-cause decisions are not inferred. From "
+        "2027 the federal work requirement replaces Georgia's hours, and "
+        "is_medicaid_eligible applies it. "
+        "People who are pregnant or enrolled in Medicare don't qualify. Georgia must "
+        "cover some former foster youth to age 26 in a group of their own (42 CFR "
+        "435.150). The model has no input for Medicaid enrollment when foster care "
+        "ended, so it tests them here instead. "
         "Ages, household size and the other groups are the year's unless entered by "
         "month."
     )
     reference = (
-        "https://pamms.dhs.ga.gov/dfcs/medicaid/2162/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2195/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2256/",
         "https://pathways.georgia.gov/hr-1-changes-pathways",
@@ -47,7 +46,12 @@ class ga_pathways_eligible(Variable):
         listed_limit = p.income_limit.calc(size)
         extra_people = max_(size - p.income_limit.thresholds[-1], 0)
         monthly_limit = listed_limit + extra_people * p.additional_person
-        income = person("ga_pathways_monthly_household_income", period)
+        state_group = person.household("state_group_str", year)
+        annual_fpg = fpg(size, state_group, year, parameters)
+        # Not modeled: Georgia budgets the month's expected income (section 2195).
+        income_eligible = medicaid_income_eligible(
+            person, year, parameters, monthly_limit * MONTHS_IN_YEAR / annual_fpg
+        )
         activity = person("ga_pathways_activity_hours", period) >= p.required_hours
         caregiver = (p.caregiver_child_age_limit > 0) & person(
             "ga_pathways_caregiver_qualifies", period
@@ -59,7 +63,6 @@ class ga_pathways_eligible(Variable):
             not in {
                 "is_medicaid_1115_mec_adult",
                 "is_medically_needy_for_medicaid",
-                "is_parent_for_medicaid",
             }
         ]
         # The final medically needy category also checks demonstration coverage.
@@ -67,24 +70,13 @@ class ga_pathways_eligible(Variable):
         if "is_medically_needy_for_medicaid" in medicaid.covered:
             other_categories.append("meets_medicaid_medically_needy_limits")
         otherwise_eligible = add(person, year, other_categories) > 0
-        if "is_parent_for_medicaid" in medicaid.covered:
-            # The annual parent category already uses December's budget.
-            if period == year.get_subperiods(MONTH)[-1] or has_input_for_period(
-                person.simulation, "is_parent_for_medicaid", year
-            ):
-                parent = person("is_parent_for_medicaid", year)
-            else:
-                parent = person(
-                    "is_parent_for_medicaid_nfc", year
-                ) & meets_parent_income_test(person, period, parameters)
-            otherwise_eligible = otherwise_eligible | parent
         # Someone can hold Part A alone, or be entered as holding Part B alone.
         on_medicare = person("medicare_enrolled", year) | person(
             "medicare_part_b_enrolled", year
         )
         return (
             adult
-            & (income <= monthly_limit)
+            & income_eligible
             & (activity | caregiver)
             & ~otherwise_eligible
             & ~person("is_pregnant", year)

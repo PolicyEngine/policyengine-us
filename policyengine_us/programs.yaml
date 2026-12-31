@@ -2696,7 +2696,7 @@ programs:
     variable: ga_pathways_eligible
     parameter_prefix: gov.states.ga.dch.medicaid.pathways
     verified_years: "2023-2026"
-    notes: Monthly Medicaid eligibility from July 2023 through December 2026.
+    notes: Monthly Medicaid eligibility from July 2023. From 2027 the federal work requirement replaces Georgia's activity rules.
 
   - id: ga_power_iqd
     name: Georgia Power Income-Qualified Discount

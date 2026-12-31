@@ -61,14 +61,7 @@ def _entered(person, name, period):
 
 
 def medicaid_income_eligible(
-    person,
-    period,
-    parameters,
-    income_limit,
-    *,
-    florida_category=None,
-    chip=False,
-    monthly_income=None,
+    person, period, parameters, income_limit, *, florida_category=None, chip=False
 ):
     """Compare income with the inclusive monthly Medicaid or CHIP ceiling.
 
@@ -121,6 +114,8 @@ def medicaid_income_eligible(
     https://www.coveredca.com/pdfs/FPL-chart.pdf#page=1
     """
     program = "chip" if chip else "medicaid"
+    income = person(f"{program}_income_level", period)
+
     household_size = person(f"{program}_household_size", period)
     annual_fpg = fpg(
         household_size,
@@ -193,9 +188,6 @@ def medicaid_income_eligible(
         separately_rounded_limit,
         np.ceil(np.round(monthly_limit, 2)),
     )
-    if monthly_income is not None:
-        return monthly_income <= monthly_limit
-    income = person(f"{program}_income_level", period)
     annual_limit = monthly_limit * MONTHS_IN_YEAR
     ratio_limit = (annual_limit / annual_fpg).astype(income.dtype)
     entered = _entered(person, f"{program}_income_level", period)
