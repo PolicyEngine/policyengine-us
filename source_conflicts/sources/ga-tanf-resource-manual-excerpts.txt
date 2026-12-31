@@ -1,0 +1,13 @@
+Source: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf
+Retrieved: 2026-12-01
+Source PDF SHA256: 3b0e489bda9b7b28f07cfaf9f899813ef0860f59f1665a305f20a0dc5f4ca174
+Extraction: pdftotext -layout, line wraps joined.
+
+Section 1505, printed pages 226–227, PDF pages 231–232:
+must be equal to or less than $1000.00.
+
+Section 1515, printed page 240, PDF page 245:
+may be given to two vehicles in a two parent AU
+
+Section 1515, Chart 1515.1, printed page 242, PDF page 247:
+one licensed or unlicensed vehicle
