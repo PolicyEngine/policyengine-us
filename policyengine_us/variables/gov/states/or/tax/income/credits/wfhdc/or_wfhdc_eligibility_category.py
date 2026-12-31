@@ -52,18 +52,16 @@ class or_wfhdc_eligibility_category(Variable):
         if period.start.year >= 2016:
             # ORS 315.264(2), for tax years from 2016: the column follows the
             # youngest qualifying individual, not the youngest person on the
-            # return. From 13 on that is only somebody with a disability. A child
-            # of 13 may have been 12 on January 1 and still sets it, as before.
-            limit = p_wfhdc.child_age_limit
-            own_age = person("age", period)
-            maybe_twelve = (
-                person("is_tax_unit_dependent", period)
-                & (own_age > limit)
-                & (own_age < limit + 2)
+            # return. From 14 on that is only somebody with a disability.
+            # Children up to 13 set it as before: one of 13 may have been 12 on
+            # January 1, and a custodial parent's child qualifies even when the
+            # other parent claims the exemption (IRC 21(e)(5)).
+            column_person = person("or_wfhdc_qualifying_individual", period) | (
+                age < p_wfhdc.child_age_limit + 2
             )
-            qualifies = person("or_wfhdc_qualifying_individual", period)
-            column_person = qualifies | maybe_twelve
-            min_age = tax_unit.min(where(column_person, age, np.inf))
+            # The table goes by the age on January 1, if ages are entered by month.
+            january_age = person("age_in_month", period.first_month)
+            min_age = tax_unit.min(where(column_person, january_age, np.inf))
             youngest_is_disabled = min_age < np.inf
         conditions = [
             min_age < p.youngest,
