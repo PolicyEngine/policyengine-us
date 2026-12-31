@@ -1,0 +1,432 @@
+- name: Military retirement pay above the income limit
+  period: 2026
+  input:
+    people:
+      retiree: {age: 62, military_retirement_pay: 24_000}
+    tax_units:
+      unit: {members: [retiree]}
+    spm_units:
+      unit: {members: [retiree], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [retiree], state_code: TX}
+  # 24,000 > 1.5 * 15,960 = 23,940, so no aid.
+  output:
+    tx_ceap_countable_income: 24_000.0000
+    tx_ceap: 0.0000
+
+- name: Military survivor annuity
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 9_600}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 9,600 / 15,960 = 0.602, so the cap is 1,500.
+  output:
+    tx_ceap_countable_income: 9_600.0000
+    tx_ceap: 1_500.0000
+
+- name: Non-Social Security survivor benefits
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, survivor_benefits: 9_600}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 9,600 / 15,960 = 0.602, so the cap is 1,500.
+  output:
+    tx_ceap_countable_income: 9_600.0000
+    tx_ceap: 1_500.0000
+
+- name: Survivor pension reported alone
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, pension_survivors: 9_600}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 9,600 / 15,960 = 0.602, so the cap is 1,500.
+  output:
+    tx_ceap_countable_income: 9_600.0000
+    tx_ceap: 1_500.0000
+
+- name: Military retirement at half the guideline
+  period: 2026
+  input:
+    people:
+      a: {age: 62, military_retirement_pay: 7_980}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [a], state_code: TX}
+  # 7,980 = 0.50 * 15,960, still eligible for 1,800.
+  output:
+    tx_ceap_countable_income: 7_980.0000
+    tx_ceap: 1_800.0000
+
+- name: Military retirement one dollar above half the guideline
+  period: 2026
+  input:
+    people:
+      a: {age: 62, military_retirement_pay: 7_981}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [a], state_code: TX}
+  # 7,981 = 0.50 * 15,960 + 1, so the cap drops to 1,500.
+  output:
+    tx_ceap_countable_income: 7_981.0000
+    tx_ceap: 1_500.0000
+
+- name: Military retirement at three quarters of the guideline
+  period: 2026
+  input:
+    people:
+      a: {age: 62, military_retirement_pay: 11_970}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [a], state_code: TX}
+  # 11,970 = 0.75 * 15,960, still eligible for 1,500.
+  output:
+    tx_ceap_countable_income: 11_970.0000
+    tx_ceap: 1_500.0000
+
+- name: Military retirement one dollar above three quarters of the guideline
+  period: 2026
+  input:
+    people:
+      a: {age: 62, military_retirement_pay: 11_971}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [a], state_code: TX}
+  # 11,971 = 0.75 * 15,960 + 1, so the cap drops to 1,200.
+  output:
+    tx_ceap_countable_income: 11_971.0000
+    tx_ceap: 1_200.0000
+
+- name: Military retirement at the income limit
+  period: 2026
+  input:
+    people:
+      a: {age: 62, military_retirement_pay: 23_940}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [a], state_code: TX}
+  # 23,940 = 1.5 * 15,960, still eligible for 1,200.
+  output:
+    tx_ceap_countable_income: 23_940.0000
+    tx_ceap: 1_200.0000
+
+- name: Military retirement one dollar above the income limit
+  period: 2026
+  input:
+    people:
+      a: {age: 62, military_retirement_pay: 23_941}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [a], state_code: TX}
+  # 23,941 = 1.5 * 15,960 + 1, so no aid without categorical eligibility.
+  output:
+    tx_ceap_countable_income: 23_941.0000
+    tx_ceap: 0.0000
+
+- name: Private pension entirely from a survivor pension
+  period: 2026
+  input:
+    people:
+      a: {age: 62, taxable_private_pension_income: 9_600, pension_survivors: 9_600}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000}
+    households:
+      home: {members: [a], state_code: TX}
+  # 9,600 + (9,600 - 9,600) = 9,600, between 7,980 and 11,970 for 1,500.
+  output:
+    tx_ceap_countable_income: 9_600.0000
+    tx_ceap: 1_500.0000
+
+- name: Private pension includes a smaller survivor pension
+  period: 2026
+  input:
+    people:
+      a: {age: 62, taxable_private_pension_income: 14_600, pension_survivors: 9_600}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000}
+    households:
+      home: {members: [a], state_code: TX}
+  # 14,600 already includes 9,600. 14,600 / 15,960 = 0.915 for 1,200.
+  output:
+    tx_ceap_countable_income: 14_600.0000
+    tx_ceap: 1_200.0000
+
+- name: Survivor benefits already include the whole survivor pension
+  period: 2026
+  input:
+    people:
+      a: {age: 62, survivor_benefits: 9_600, pension_survivors: 9_600}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000}
+    households:
+      home: {members: [a], state_code: TX}
+  # 9,600 + (9,600 - 9,600) = 9,600, or 60.2% for 1,500.
+  output:
+    tx_ceap_countable_income: 9_600.0000
+    tx_ceap: 1_500.0000
+
+- name: Private pension includes only part of the survivor pension
+  period: 2026
+  input:
+    people:
+      a: {age: 62, taxable_private_pension_income: 5_000, pension_survivors: 9_600}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000}
+    households:
+      home: {members: [a], state_code: TX}
+  # 5,000 + (9,600 - 5,000) = 9,600, or 60.2% for 1,500.
+  output:
+    tx_ceap_countable_income: 9_600.0000
+    tx_ceap: 1_500.0000
+
+- name: Military retirement and SSI at age 66
+  period: 2026
+  input:
+    people:
+      a: {age: 66, military_retirement_pay: 9_600}
+    tax_units:
+      unit: {members: [a]}
+    spm_units:
+      unit: {members: [a], electricity_expense: 3_000}
+    households:
+      home: {members: [a], state_code: TX}
+  # SSI = (994 - (9,600 / 12 - 20)) * 12 = 2,568.
+  # (9,600 + 2,568) / 15,960 = 0.762 for 1,200.
+  output:
+    tx_ceap_countable_income: 12_168.0000
+    tx_ceap: 1_200.0000
+
+- name: Joint return with two children and six payable bills
+  period: 2026
+  input:
+    people:
+      a: {age: 42, employment_income: 20_000, military_retirement_pay: 24_000, tax_unit_role_input: HEAD}
+      b: {age: 40, tax_unit_role_input: SPOUSE}
+      c: {age: 10, tax_unit_role_input: DEPENDENT}
+      d: {age: 8, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [a, b, c, d]}
+    spm_units:
+      unit: {members: [a, b, c, d], electricity_expense: 3_000}
+    households:
+      home: {members: [a, b, c, d], state_code: TX}
+  # (20,000 + 24,000) / 33,000 = 1.333. Min(1,200, 3,000 * 6/12) = 1,200.
+  output:
+    tx_ceap_countable_income: 44_000.0000
+    tx_ceap: 1_200.0000
+
+- name: Survivor pension of a dependent under 18
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_000}
+      child: {age: 16, pension_survivors: 4_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], electricity_expense: 3_000}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  # 10 TAC 6.4(d)(20) excludes the child's 4,000, leaving 20,000.
+  output:
+    tx_ceap_countable_income: 20_000.0000
+
+- name: Survivor pension of a dependent aged 18
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 20_000}
+      child: {age: 18, pension_survivors: 4_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], electricity_expense: 3_000}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  # At 18 the pension counts, so 20,000 + 4,000 = 24,000.
+  output:
+    tx_ceap_countable_income: 24_000.0000
+
+- name: Survivor pension before the first modeled plan year
+  period: 2023
+  input:
+    people:
+      widow: {age: 62, pension_survivors: 9_600}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000}
+    households:
+      home: {members: [widow], state_code: TX}
+  # The pre-2024 formula adds none of the 9,600, leaving 0.
+  output:
+    tx_ceap_countable_income: 0.0000
+
+- name: Survivor pension in the first modeled plan year
+  period: 2024
+  input:
+    people:
+      widow: {age: 62, pension_survivors: 9_600}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 9,600 / 15,060 = 0.637, so the 2024 cap is 2,300.
+  output:
+    tx_ceap_countable_income: 9_600.0000
+    tx_ceap: 2_300.0000
+
+- name: Survivor pension under the 2025 benefit schedule
+  period: 2025
+  input:
+    people:
+      widow: {age: 62, pension_survivors: 9_600}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 9,600 / 15,650 = 0.613, so the 2025 cap is 1,500.
+  output:
+    tx_ceap_countable_income: 9_600.0000
+    tx_ceap: 1_500.0000
+
+- name: Brothers filing separately in one SPM unit
+  period: 2026
+  input:
+    people:
+      a: {age: 62, military_retirement_pay: 24_000}
+      b: {age: 62}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    spm_units:
+      unit: {members: [a, b], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [a, b], state_code: TX}
+  # They may rent separately. Keep 0 counted and the 1,800 maximum.
+  output:
+    tx_ceap_countable_income: 0.0000
+    tx_ceap: 1_800.0000
+
+- name: Brothers filing separately in separate SPM units at one address
+  period: 2026
+  input:
+    people:
+      a: {age: 62, military_retirement_pay: 24_000}
+      b: {age: 62}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    spm_units:
+      first: {members: [a], electricity_expense: 3_000, is_snap_eligible: false}
+      second: {members: [b], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [a, b], state_code: TX}
+  # 24,000 exceeds 23,940 for no aid. The other brother has 0 for 1,800.
+  output:
+    tx_ceap_countable_income: [24_000.0000, 0.0000]
+    tx_ceap: [0.0000, 1_800.0000]
+
+- name: Brothers on one return with a dependent
+  period: 2026
+  input:
+    people:
+      a: {age: 62, military_retirement_pay: 24_000, tax_unit_role_input: HEAD}
+      b: {age: 62, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [a, b]}
+    spm_units:
+      unit: {members: [a, b], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [a, b], state_code: TX}
+  # 24,000 / 21,640 = 1.109 for 1,200.
+  output:
+    tx_ceap_countable_income: 24_000.0000
+    tx_ceap: 1_200.0000
+
+- name: Survivor pension before an unrelated private pension
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, pension_survivors: 9_600}
+      retiree: {age: 62, taxable_private_pension_income: 9_600}
+    tax_units:
+      first: {members: [widow]}
+      second: {members: [retiree]}
+    spm_units:
+      first: {members: [widow], electricity_expense: 3_000}
+      second: {members: [retiree], electricity_expense: 3_000}
+    households:
+      first: {members: [widow], state_code: TX}
+      second: {members: [retiree], state_code: TX}
+  # Each home has 9,600 / 15,960 = 0.602 for 1,500 independently.
+  output:
+    tx_ceap_countable_income: [9_600.0000, 9_600.0000]
+    tx_ceap: [1_500.0000, 1_500.0000]
+
+- name: Private pension before an unrelated survivor pension
+  period: 2026
+  input:
+    people:
+      retiree: {age: 62, taxable_private_pension_income: 9_600}
+      widow: {age: 62, pension_survivors: 9_600}
+    tax_units:
+      first: {members: [retiree]}
+      second: {members: [widow]}
+    spm_units:
+      first: {members: [retiree], electricity_expense: 3_000}
+      second: {members: [widow], electricity_expense: 3_000}
+    households:
+      first: {members: [retiree], state_code: TX}
+      second: {members: [widow], state_code: TX}
+  # Reversing the order leaves each at 9,600 / 15,960 = 0.602 for 1,500.
+  output:
+    tx_ceap_countable_income: [9_600.0000, 9_600.0000]
+    tx_ceap: [1_500.0000, 1_500.0000]

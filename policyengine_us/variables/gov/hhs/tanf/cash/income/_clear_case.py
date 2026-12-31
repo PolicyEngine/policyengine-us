@@ -11,8 +11,18 @@ PARENT_AGE_GAP = 12
 
 
 def unless_total_entered(person, total, period, amount):
-    """Leave the amount out for a person who enters the month's total."""
-    return where(reported(person, total, period), 0, amount)
+    """Leave the amount out for a person whose total for the month was entered.
+
+    Core stores zero for everybody without an entry (policyengine-core#810), so an
+    input above zero is always an entry. A person's own zero counts beside an
+    amount above zero in another month of the year.
+    """
+    if not has_input_for_period(person.simulation, total, period):
+        return amount
+    own_zero = reported(person, total, period) & (
+        add(person, period.this_year, [total]) > 0
+    )
+    return where((person(total, period) > 0) | own_zero, 0, amount)
 
 
 def income_is_in_case(person, year):
@@ -21,8 +31,9 @@ def income_is_in_case(person, year):
     It is false for somebody on SSI. It is also false for everybody in a home
     without a child, with two tax returns, with a person besides the head and
     spouse who is old enough to be a child's parent, or with a grandparent who
-    raises a grandchild. Somebody there may be outside the case. A child with
-    two parent IDs that name nobody at home doesn't make the head a parent.
+    raises a grandchild. Somebody there may be outside the case. Except in Maine,
+    a child with two parent IDs that name nobody at home doesn't make the head a
+    parent.
     """
     # `person.spm_unit` gives each person the value of the home.
     home = person.spm_unit
@@ -36,7 +47,10 @@ def income_is_in_case(person, year):
     raises_grandchild = person("is_grandparent_raising_grandchild", year)
     first, second = co_resident_parent_indices(person, year)
     two_named = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
-    parents_elsewhere = two_named & (first < 0) & (second < 0)
+    # Maine's group takes in whoever raises the children, parent or not, unless
+    # me_tanf_excluded_from_assistance_group says otherwise. Their income counts.
+    in_maine = person.household("state_code", year) == StateCode.ME
+    parents_elsewhere = two_named & (first < 0) & (second < 0) & ~in_maine
     receives_ssi = (person("ssi", year) > 0) | (add(person, year, ["receives_ssi"]) > 0)
     return (
         home.any(child & ~parents_elsewhere)

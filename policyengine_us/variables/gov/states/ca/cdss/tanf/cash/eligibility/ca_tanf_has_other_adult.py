@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
+    household_member_indices,
     linked_child_count,
 )
 
@@ -56,8 +58,74 @@ def parent_roles(person, period, parameters):
     return child, parent, not_parent, presumed & candidate
 
 
+def share_parent(first, second, other):
+    # A shared parent can be in either slot and need not live here.
+    return ((first != 0) & ((first == first[other]) | (first == second[other]))) | (
+        (second != 0) & ((second == first[other]) | (second == second[other]))
+    )
+
+
+def outside_family(person, period, child, parent):
+    """Adults ruled out as both parents and spouses under MPP 82-820.3."""
+    first = person("parent_1_id", period)
+    second = person("parent_2_id", period)
+    complete = (first != 0) & (second != 0) & (first != second)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    home = person.household.reference_entity.members_entity_id
+    one, two = co_resident_parent_indices(person, period)
+    at_home = np.zeros(person.count, dtype=bool)
+    for index in (one, two):
+        local = (index >= 0) & (unit[index] == unit)
+        complete &= (index < 0) | (local & ~child[index])
+        at_home |= local
+    settled = person.spm_unit.any(child) & ~person.spm_unit.any(
+        child & ~(complete & at_home)
+    )
+    if not settled.any():
+        return settled
+
+    # An unresolved slot can mean an absent parent or duplicate IDs at home.
+    ids = person("person_id", period)
+    row = np.arange(person.count)
+    ambiguous = (ids != 0) & ((ids == first) | (ids == second))
+    for index in (one, two):
+        ambiguous |= (index >= 0) & ((one[index] == row) | (two[index] == row))
+    for other in household_member_indices(person):
+        ambiguous |= (other >= 0) & (other != row) & (ids != 0) & (ids == ids[other])
+    settled &= ~person.spm_unit.any(ambiguous | (~child & (ids == 0)))
+
+    head = person("is_household_head", period)
+    unique_head = head & (person.household.sum(head) == 1)
+    partner = person("is_unmarried_partner_of_household_head", period)
+    unrelated = ~person("is_related_to_head_or_spouse", period)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    filer = person("is_tax_unit_head_or_spouse", period)
+    spouse = person("ssi_co_resident_spouse_index", period)
+    inferred = person.marital_unit("is_couple_inferred_from_ages", period)
+    marital_unit = person.marital_unit.reference_entity.members_entity_id
+    couple = person.marital_unit.nb_persons() == 2
+    outside = settled & ~child & ~parent
+    # Rule out a marriage to each parent. An age gap or separate return
+    # alone cannot establish this, and an explicit marriage takes priority.
+    for other in group_member_indices(person.spm_unit):
+        is_parent = (other >= 0) & parent[other]
+        direct = (
+            (one == other) | (two == other) | (one[other] == row) | (two[other] == row)
+        )
+        nonspouse = (
+            direct
+            | share_parent(first, second, other)
+            | (partner & unique_head[other])
+            | (unrelated & filer[other] & (tax_unit == tax_unit[other]))
+        )
+        paired = couple & (marital_unit == marital_unit[other])
+        married = ((spouse == other) | paired) & ~inferred
+        outside &= ~is_parent | ((home == home[other]) & nonspouse & ~married)
+    return outside
+
+
 def parent_or_spouse(person, period, parameters):
-    _, parent, not_parent, _ = parent_roles(person, period, parameters)
+    child, parent, not_parent, _ = parent_roles(person, period, parameters)
     age = person("age", period)
     spouse = person("ssi_co_resident_spouse_index", period)
     # Two adults far apart in age can be a parent and a grown child instead.
@@ -65,13 +133,11 @@ def parent_or_spouse(person, period, parameters):
     # A shared parent can be in either slot and need not live here.
     first = person("parent_1_id", period)
     second = person("parent_2_id", period)
-    siblings = (
-        (first != 0) & ((first == first[spouse]) | (first == second[spouse]))
-    ) | ((second != 0) & ((second == first[spouse]) | (second == second[spouse])))
+    siblings = share_parent(first, second, spouse)
     inferred = person.marital_unit("is_couple_inferred_from_ages", period)
     relatives = inferred & ((years_apart >= PARENT_AGE_GAP) | siblings)
     married_to_parent = (spouse >= 0) & parent[spouse] & ~not_parent & ~relatives
-    return parent | married_to_parent
+    return parent | (married_to_parent & ~outside_family(person, period, child, parent))
 
 
 class ca_tanf_has_other_adult(Variable):
@@ -79,15 +145,14 @@ class ca_tanf_has_other_adult(Variable):
     entity = SPMUnit
     label = "CalWORKs unit counts an adult who isn't a child's parent or that parent's spouse"
     documentation = (
-        "The model counts everyone in the family unit who isn't on SSI. The manual "
-        "leaves out a grandparent, a grown child or a friend of the parent (MPP "
-        "82-820.3), and the father of an unborn child without another child in the "
-        "unit (MPP 82-832.1(c)). So the maximum aid payment of such a unit is too "
-        "high already. Its grant doesn't get an increase during the year. Parent ids "
-        "name the parents. Without ids, a unique unused own-child count in "
-        "the unit takes precedence over filing status. Two unmarried parents need ids. If "
-        "only their ages suggest a couple and the two are at least 15 years apart, one "
-        "can be the other's parent. A shared parent id also rules out an inferred couple."
+        "MPP 82-820.3 excludes adults established to be neither a parent nor a "
+        "parent's spouse. Each child needs two distinct parent IDs and a parent "
+        "in the unit. Family links and explicit nonspouse entries can disprove "
+        "a marriage inferred from ages. With incomplete or ambiguous evidence, "
+        "keep the existing membership and parent estimates. If these count an "
+        "extra adult, the grant keeps January's maximum all year. Without ids, a "
+        "unique unused own-child count in the unit takes precedence over filing "
+        "status."
     )
     definition_period = YEAR
     defined_for = StateCode.CA

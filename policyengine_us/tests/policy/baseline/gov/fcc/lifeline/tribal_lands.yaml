@@ -1,0 +1,244 @@
+- name: Texas applies the federal 135% limit to the extra $25 and the state 150% limit to eligibility
+  period: 2026
+  input:
+    age: [35, 35, 35, 35, 35, 35]
+    state_code: [TX, TX, TX, TX, TX, TX]
+    employment_income: [21545.99, 21546, 21546.01, 23939.99, 23940, 23940.01]
+    takes_up_snap_if_eligible: [false, false, false, false, false, false]
+    takes_up_medicaid_if_eligible: [false, false, false, false, false, false]
+    is_on_tribal_land: [true, true, true, true, true, true]
+    is_rural: [false, false, false, false, false, false]
+    broadband_cost: [480, 480, 480, 480, 480, 480]
+  output:
+    lifeline: [453, 453, 153, 153, 153, 0]
+
+- name: Texas uses the federal guideline for the benefit year
+  period: 2025
+  input:
+    age: [35, 35, 35]
+    state_code: [TX, TX, TX]
+    employment_income: [21127.49, 21127.5, 21127.51]
+    takes_up_snap_if_eligible: [false, false, false]
+    takes_up_medicaid_if_eligible: [false, false, false]
+    is_on_tribal_land: [true, true, true]
+    is_rural: [false, false, false]
+    broadband_cost: [480, 480, 480]
+  output:
+    lifeline: [453, 453, 153]
+
+- name: Texas above the federal income limit, non-rural
+  period: 2026
+  input:
+    age: 35
+    state_code: TX
+    employment_income: 23000
+    takes_up_snap_if_eligible: false
+    takes_up_medicaid_if_eligible: false
+    is_on_tribal_land: true
+    is_rural: false
+    phone_cost: 240
+    broadband_cost: 960
+  output:
+    lifeline: 153
+
+- name: Texas above the federal income limit, rural status omitted
+  period: 2026
+  input:
+    age: 35
+    state_code: TX
+    employment_income: 23000
+    takes_up_snap_if_eligible: false
+    takes_up_medicaid_if_eligible: false
+    is_on_tribal_land: true
+    phone_cost: 240
+    broadband_cost: 960
+  output:
+    lifeline: 153
+
+- name: Texas above the federal income limit, rural with the existing supplement
+  period: 2026
+  input:
+    age: 35
+    state_code: TX
+    employment_income: 23000
+    takes_up_snap_if_eligible: false
+    takes_up_medicaid_if_eligible: false
+    is_on_tribal_land: true
+    is_rural: true
+    phone_cost: 240
+    broadband_cost: 960
+  output:
+    lifeline: 453
+
+- name: Texas above the federal income limit, qualifies federally through SNAP
+  period: 2026
+  input:
+    age: 35
+    state_code: TX
+    employment_income: 23000
+    takes_up_snap_if_eligible: false
+    takes_up_medicaid_if_eligible: false
+    is_on_tribal_land: true
+    is_rural: false
+    phone_cost: 240
+    broadband_cost: 960
+    receives_snap:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+  output:
+    lifeline: 453
+
+- name: Oklahoma applies the federal income limit
+  period: 2026
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [OK, OK, OK, OK]
+    employment_income: [12000, 21545.99, 21546, 21546.01]
+    takes_up_snap_if_eligible: [false, false, false, false]
+    takes_up_medicaid_if_eligible: [false, false, false, false]
+    is_on_tribal_land: [true, true, true, true]
+    is_rural: [false, false, false, false]
+    broadband_cost: [480, 480, 480, 480]
+  output:
+    lifeline: [411, 411, 411, 0]
+
+- name: Oklahoma with rural status omitted
+  period: 2026
+  input:
+    age: 35
+    state_code: OK
+    employment_income: 12000
+    takes_up_snap_if_eligible: false
+    takes_up_medicaid_if_eligible: false
+    is_on_tribal_land: true
+    broadband_cost: 480
+  output:
+    lifeline: 411
+
+- name: Oklahoma accepts entered eligibility above the income limit
+  period: 2026
+  input:
+    age: 35
+    state_code: OK
+    employment_income: 40000
+    takes_up_snap_if_eligible: false
+    takes_up_medicaid_if_eligible: false
+    is_on_tribal_land: true
+    is_rural: false
+    broadband_cost: 480
+    is_lifeline_eligible: true
+  output:
+    lifeline: 411
+
+- name: Service costs cap the benefit after state amounts and the Tribal supplement
+  period: 2026
+  input:
+    age: [35, 35, 35, 35, 35]
+    state_code: [NM, WA, CA, OR, KS]
+    employment_income: [12000, 12000, 12000, 12000, 12000]
+    takes_up_snap_if_eligible: [false, false, false, false, false]
+    takes_up_medicaid_if_eligible: [false, false, false, false, false]
+    is_on_tribal_land: [true, true, true, true, true]
+    is_rural: [false, false, false, false, false]
+    phone_cost: [0, 0, 0, 0, 100]
+    broadband_cost: [240, 410.99, 1200, 1200, 404.24]
+  output:
+    lifeline: [240, 410.99, 528, 483, 504.24]
+
+- name: Texas state eligibility does not affect the following Oklahoma household
+  period: 2026
+  input:
+    age: [35, 35]
+    state_code: [TX, OK]
+    employment_income: [23000, 12000]
+    takes_up_snap_if_eligible: [false, false]
+    takes_up_medicaid_if_eligible: [false, false]
+    is_on_tribal_land: [true, true]
+    is_rural: [false, false]
+    broadband_cost: [480, 480]
+  output:
+    lifeline: [153, 411]
+
+- name: Oklahoma federal eligibility does not affect the following Texas household
+  period: 2026
+  input:
+    age: [35, 35]
+    state_code: [OK, TX]
+    employment_income: [12000, 23000]
+    takes_up_snap_if_eligible: [false, false]
+    takes_up_medicaid_if_eligible: [false, false]
+    is_on_tribal_land: [true, true]
+    is_rural: [false, false]
+    broadband_cost: [480, 480]
+  output:
+    lifeline: [411, 153]
+
+- name: Oklahoma accepts entered eligibility before 2015
+  period: 2013
+  input:
+    age: 35
+    state_code: OK
+    employment_income: 12000
+    takes_up_snap_if_eligible: false
+    takes_up_medicaid_if_eligible: false
+    is_on_tribal_land: true
+    is_rural: false
+    broadband_cost: 480
+    is_lifeline_eligible: true
+  output:
+    lifeline: 411
+
+- name: Texas keeps its original amount before the federal test can be calculated
+  period: 2014
+  input:
+    age: 35
+    state_code: TX
+    employment_income: 12000
+    takes_up_snap_if_eligible: false
+    takes_up_medicaid_if_eligible: false
+    is_on_tribal_land: true
+    is_rural: false
+    broadband_cost: 480
+    is_lifeline_eligible: true
+  output:
+    lifeline: 153
+
+- name: Texas can apply the federal test from 2015
+  period: 2015
+  input:
+    age: 35
+    state_code: TX
+    employment_income: 12000
+    takes_up_snap_if_eligible: false
+    takes_up_medicaid_if_eligible: false
+    is_on_tribal_land: true
+    is_rural: false
+    broadband_cost: 480
+    is_lifeline_eligible: true
+  output:
+    lifeline: 453
+
+- name: ACP covers the outstanding bill after Lifeline in Oklahoma and Texas
+  period: 2023
+  input:
+    age: [35, 35, 35]
+    state_code: [OK, OK, TX]
+    employment_income: [12000, 12000, 20000]
+    takes_up_snap_if_eligible: [false, false, false]
+    takes_up_medicaid_if_eligible: [false, false, false]
+    is_on_tribal_land: [true, true, true]
+    is_rural: [false, false, false]
+    broadband_cost: [480, 1200, 480]
+  output:
+    lifeline: [411, 411, 153]
+    acp: [69, 789, 327]
