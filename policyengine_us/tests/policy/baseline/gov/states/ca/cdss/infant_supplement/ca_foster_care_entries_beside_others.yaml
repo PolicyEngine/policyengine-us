@@ -1,0 +1,280 @@
+- name: A direct dependent entry leaves another home's foster placement eligible
+  period: 2025
+  input:
+    people:
+      direct: &direct
+        age: 17
+        ca_foster_care_minor_dependent: true
+        own_children_in_household: 1
+      placed: &placed
+        age: 19
+        ca_foster_care_placement_type: FOSTER_FAMILY_HOME
+        own_children_in_household: 1
+    households:
+      first:
+        members: [direct]
+        state_code: CA
+      second:
+        members: [placed]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: [10_800, 10_800]  # 12 months * $900 in each home.
+
+- name: The order of the two homes makes no difference
+  period: 2025
+  input:
+    people:
+      placed: *placed
+      direct: *direct
+    households:
+      first:
+        members: [placed]
+        state_code: CA
+      second:
+        members: [direct]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: [10_800, 10_800]  # 12 months * $900 in each home.
+
+- name: The home with a foster placement alone
+  period: 2025
+  input:
+    people:
+      placed: *placed
+    households:
+      first:
+        members: [placed]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: 10_800  # 12 months * $900.
+
+- name: Foster care flags count beside a direct entry in either order
+  period: 2025
+  input:
+    people:
+      family: &family_flag
+        age: 19
+        is_in_foster_care: true
+        own_children_in_household: 1
+      direct: *direct
+      group:
+        age: 19
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+        own_children_in_household: 1
+    households:
+      first:
+        members: [family]
+        state_code: CA
+      second:
+        members: [direct]
+        state_code: CA
+      third:
+        members: [group]
+        state_code: CA
+  output:
+    # 12 months * $900, 12 * $900 and 12 * $1,379 in the group home.
+    ca_la_infant_supplement: [10_800, 10_800, 16_548]
+
+- name: A dependent parent still has to be under 21
+  period: 2025
+  input:
+    people:
+      direct: *direct
+      under:
+        age: 20
+        ca_foster_care_placement_type: STRTP
+        own_children_in_household: 1
+      over:
+        age: 21
+        ca_foster_care_placement_type: STRTP
+        own_children_in_household: 1
+    households:
+      first:
+        members: [direct]
+        state_code: CA
+      second:
+        members: [under]
+        state_code: CA
+      third:
+        members: [over]
+        state_code: CA
+  output:
+    # 12 months * $900, 12 * $1,379 and no payment from age 21.
+    ca_la_infant_supplement: [10_800, 16_548, 0]
+
+- name: An entered answer of no stays in place
+  period: 2025
+  input:
+    people:
+      direct: *direct
+      flag_and_no:
+        age: 19
+        is_in_foster_care: true
+        ca_foster_care_minor_dependent: false
+        own_children_in_household: 1
+      placement_and_no:
+        age: 19
+        ca_foster_care_placement_type: FOSTER_FAMILY_HOME
+        ca_foster_care_minor_dependent: false
+        own_children_in_household: 1
+      no_foster_care:
+        age: 19
+        own_children_in_household: 1
+    households:
+      first:
+        members: [direct]
+        state_code: CA
+      second:
+        members: [flag_and_no]
+        state_code: CA
+      third:
+        members: [placement_and_no]
+        state_code: CA
+      fourth:
+        members: [no_foster_care]
+        state_code: CA
+  output:
+    # Only the direct entry of yes brings 12 months * $900.
+    ca_la_infant_supplement: [10_800, 0, 0, 0]
+
+- name: A direct entry for one month leaves the other home's year whole
+  period: 2025
+  input:
+    people:
+      january:
+        age: 17
+        ca_foster_care_minor_dependent: {2025-01: true}
+        own_children_in_household: 1
+      placed: *placed
+    households:
+      first:
+        members: [january]
+        state_code: CA
+      second:
+        members: [placed]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: [900, 10_800]  # One month and 12 months * $900.
+
+- name: Two parents in one home, one with a placement and one with a direct entry
+  period: 2025
+  input:
+    people:
+      placed:
+        person_id: 11
+        age: 19
+        ca_foster_care_placement_type: FOSTER_FAMILY_HOME
+      baby_one:
+        person_id: 12
+        age: 1
+        parent_1_id: 11
+      direct:
+        person_id: 13
+        age: 17
+        ca_foster_care_minor_dependent: true
+      baby_two:
+        person_id: 14
+        age: 1
+        parent_1_id: 13
+    households:
+      home:
+        members: [placed, baby_one, direct, baby_two]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: 21_600  # Two children * 12 months * $900.
+
+- name: The expectant parent payment beside a direct entry
+  period: 2025-01
+  input:
+    people:
+      direct:
+        age: {2025: 17}
+        ca_foster_care_minor_dependent: true
+        current_pregnancy_month: 8
+      placed:
+        age: {2025: 20}
+        ca_foster_care_placement_type: TRANSITIONAL_HOUSING
+        current_pregnancy_month: 7
+      flagged:
+        age: {2025: 20}
+        is_in_foster_care: true
+        current_pregnancy_month: 9
+      month_six:
+        age: {2025: 20}
+        ca_foster_care_placement_type: TRANSITIONAL_HOUSING
+        current_pregnancy_month: 6
+      age_21:
+        age: {2025: 21}
+        ca_foster_care_placement_type: TRANSITIONAL_HOUSING
+        current_pregnancy_month: 7
+      kin_gap:
+        age: {2025: 20}
+        ca_foster_care_placement_type: KIN_GAP
+        current_pregnancy_month: 7
+    households:
+      home:
+        members: [direct, placed, flagged, month_six, age_21, kin_gap]
+        state_code: {2025: CA}
+  output:
+    # $900 in pregnancy months 7 to 9 for foster parents under 21. Kin-GAP is outside it.
+    ca_la_expectant_parent_payment: [900, 900, 900, 0, 0, 0]
+
+- name: Kin-GAP before 2011 beside a direct entry
+  period: 2006-01
+  input:
+    people:
+      direct:
+        age: {2006: 17}
+        ca_foster_care_minor_dependent: true
+        own_children_in_household: {2006: 1}
+      kin_gap:
+        age: {2006: 17}
+        ca_foster_care_placement_type: KIN_GAP
+        own_children_in_household: {2006: 1}
+      kin_gap_at_18:
+        age: {2006: 18}
+        ca_foster_care_placement_type: KIN_GAP
+        own_children_in_household: {2006: 1}
+    households:
+      first:
+        members: [direct]
+        state_code: {2006: CA}
+      second:
+        members: [kin_gap]
+        state_code: {2006: CA}
+      third:
+        members: [kin_gap_at_18]
+        state_code: {2006: CA}
+  output:
+    # Former WIC 11363(a) and 11401 covered children under 18.
+    ca_la_infant_supplement_eligible_person: [true, true, false]
+
+- name: The age limit applies in the last month before 2011 without a direct entry
+  period: 2010-12
+  input:
+    people:
+      foster:
+        age: {2010: 17}
+        is_in_foster_care: true
+        own_children_in_household: {2010: 1}
+      kin_gap:
+        age: {2010: 17}
+        ca_foster_care_placement_type: KIN_GAP
+        own_children_in_household: {2010: 1}
+      foster_at_18:
+        age: {2010: 18}
+        is_in_foster_care: true
+        own_children_in_household: {2010: 1}
+    households:
+      first:
+        members: [foster]
+        state_code: {2010: CA}
+      second:
+        members: [kin_gap]
+        state_code: {2010: CA}
+      third:
+        members: [foster_at_18]
+        state_code: {2010: CA}
+  output:
+    ca_la_infant_supplement_eligible_person: [true, true, false]
