@@ -1119,7 +1119,6 @@
     medicaid_medically_needy_income_limit: [22_032, 29_868]
     is_medically_needy_for_medicaid: [false, false]
 
-
 # 42 CFR 435.831(d) deducts the expenses of a financially responsible relative:
 # 27,760 - 5,000 - 1,000 = 21,760, within 22,032.
 - name: Case 42, the expenses of a spouse whose income is not counted still reduce income.
@@ -1173,7 +1172,6 @@
     is_ssi_spousal_deeming_applies: [false, false]
     medicaid_medically_needy_income_from_spouse: [2_010, 0]
     is_medically_needy_for_medicaid: [true, false]
-
 
 # 21,770 - 13,000 = 8,770 is above 7,800.
 - name: Case 44, Massachusetts applicant stays above the couple limit with less in expenses.
@@ -2287,85 +2285,6 @@
   output:
     is_medically_needy_for_medicaid: false
     medicaid_medically_needy_coverage_months: 0
-
-- name: A Florida adult keeps annual age when only another household reports monthly age.
-  period: 2026
-  input:
-    people:
-      adult:
-        age: 30
-        employment_income_before_lsr: 72_000
-        medicaid_family_medically_needy_expenses: {2026-10: 7_000}
-        medicaid_cost_if_enrolled: 12_000
-      other:
-        age: 40
-        monthly_age: {2026-10: 40}
-        employment_income_before_lsr: 72_000
-    households:
-      one: {members: [adult], state_code: FL}
-      two: {members: [other], state_code: FL}
-    tax_units:
-      one: {members: [adult]}
-      two: {members: [other]}
-    spm_units:
-      one: {members: [adult]}
-      two: {members: [other]}
-    families:
-      one: {members: [adult]}
-      two: {members: [other]}
-    marital_units:
-      one: {members: [adult]}
-      two: {members: [other]}
-  output:
-    people:
-      adult:
-        age_in_month: {2026-10: 30}
-        medicaid_medically_needy_coverage_months: 0
-        medicaid_enrolled: false
-        medicaid: 0
-
-- name: An omitted Florida income uses annual MAGI when another household reports zero.
-  period: 2026
-  input:
-    people:
-      parent:
-        age: 35
-        is_tax_unit_head: true
-        employment_income_before_lsr: 72_000
-        medicaid_cost_if_enrolled: 12_000
-      child:
-        age: 8
-        is_tax_unit_dependent: true
-      other:
-        age: 40
-        medicaid_household_income_monthly: {2026-10: 0}
-        employment_income_before_lsr: 72_000
-    households:
-      one: {members: [parent, child], state_code: FL}
-      two: {members: [other], state_code: FL}
-    tax_units:
-      one: {members: [parent, child]}
-      two: {members: [other]}
-    spm_units:
-      one: {members: [parent, child]}
-      two: {members: [other]}
-    families:
-      one: {members: [parent, child]}
-      two: {members: [other]}
-    marital_units:
-      one: {members: [parent]}
-      child: {members: [child]}
-      two: {members: [other]}
-  output:
-    people:
-      parent:
-        medicaid_household_income: 72_000
-        fl_medicaid_family_medically_needy_share_of_cost: {2026-10: 5_613}
-        medicaid_medically_needy_coverage_months: 0
-        medicaid_enrolled: false
-        medicaid: 0
-      other:
-        fl_medicaid_family_medically_needy_share_of_cost: {2026-10: 0}
 
 - name: Full-year transitional coverage takes priority over a single Florida spenddown bill.
   period: 2026

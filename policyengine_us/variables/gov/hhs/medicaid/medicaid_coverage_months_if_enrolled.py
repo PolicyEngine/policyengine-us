@@ -11,10 +11,10 @@ class medicaid_coverage_months_if_enrolled(Variable):
     definition_period = YEAR
     documentation = (
         "The annual model assumes a full year for categories without a "
-        "monthly test. Buy-In adds purchased months after family coverage. "
-        "A month with part-month spenddown coverage counts as one month. "
-        "The annual category priority and Medicaid take-up decision still "
-        "apply to the year as a whole."
+        "monthly test. A working disabled Buy-In covers its eligible months "
+        "after any family Medicaid months. A month with part-month spenddown "
+        "coverage counts as one month. The annual category priority and "
+        "Medicaid take-up decision still apply to the year as a whole."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.831",
@@ -27,25 +27,20 @@ class medicaid_coverage_months_if_enrolled(Variable):
     def formula(person, period, parameters):
         category = person("medicaid_category", period)
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
-        months = np.full(category.shape, MONTHS_IN_YEAR, dtype=int)
-        if buy_in.any():
-            purchased = np.zeros_like(months)
-            for month in period.get_subperiods(MONTH):
-                purchased = purchased + (
-                    person("is_working_disabled_buy_in_for_medicaid_monthly", month)
-                    & person("takes_up_medicaid_buy_in", month)
-                )
-            # With no purchase, the separate part-year family route applies.
-            covered = where(
-                purchased > 0, purchased + transitional_months(person, period), 0
-            )
-            months = where(buy_in, covered, months)
         medically_needy = category == category.possible_values.MEDICALLY_NEEDY
-        if medically_needy.any():
-            spenddown = person("medicaid_medically_needy_coverage_months", period)
-            # Family spenddown excludes months already covered by the extension.
-            covered = min_(
-                spenddown + transitional_months(person, period), MONTHS_IN_YEAR
-            )
-            months = where(medically_needy, covered, months)
-        return months
+        monthly = buy_in | medically_needy
+        if not monthly.any():
+            return np.full(category.shape, MONTHS_IN_YEAR)
+        # ADD counts the months. A plain yearly read returns December alone.
+        months = where(
+            buy_in,
+            person(
+                "is_working_disabled_buy_in_for_medicaid_monthly",
+                period,
+                options=[ADD],
+            ),
+            person("medicaid_medically_needy_coverage_months", period),
+        )
+        # Months of family coverage come first and are in neither monthly count.
+        months = min_(months + transitional_months(person, period), MONTHS_IN_YEAR)
+        return where(monthly, months, MONTHS_IN_YEAR)
