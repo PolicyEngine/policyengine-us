@@ -1,3 +1,17 @@
+## [2.301.16] - 2026-12-31
+
+### Fixed
+
+- Hold the FLSA overtime salary thresholds at the levels in 29 CFR part 541 ($684 per week and $107,432 per year) instead of growing them with the wage index after 2024.
+- Correct Hawaii temporary disability insurance contributions from 2000 under HRS 392-4, 392-5(6) and 392-43 and Act 30 of 1999. Mark the current year NOT_COVERED for wholly excluded work such as civilian federal service ($182.71 to $0 on $50,000 in 2003). Mark the prior year separately to override residence. With uncovered prior work and weeks reported for this year, assume even net pay and charge only payrolls after 14 qualifying weeks and $400 ($70.27 to $21.08 on $16,000 over 20 weeks in 2003).
+
+  Missing history does not imply a first job. A home without a state no longer counts as living in California because of a state axis on another household. Neither does a home whose state starts after January, beside one whose state covers the year ($0 to $3 on one $600 week after sufficient prior work).
+- Correct Iowa's historical dependent person and residential care payments.
+- Date Montana's certified care supplement rates to 2017.
+- Backdate New York's SSI supplements and downstate care premiums to 2017.
+- Restore Oklahoma's $41 supplement cap through March 2025.
+
+
 ## [2.301.15] - 2026-12-31
 
 ### Fixed
