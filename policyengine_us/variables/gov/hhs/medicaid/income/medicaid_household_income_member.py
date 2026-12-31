@@ -32,7 +32,12 @@ class medicaid_household_income_member(Variable):
     reference = "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)"
 
     def formula(person, period, parameters):
-        in_parents_household = person("medicaid_non_filer_child_age_eligible", period)
+        child = person("medicaid_non_filer_child_age_eligible", period)
+        # Florida ESS 2230.0403 counts an independent student's income.
+        in_florida = person.household("state_code", period) == StateCode.FL
+        in_parents_household = child & (
+            ~in_florida | person("medicaid_in_parent_household", period)
+        )
         # A dependent on a parent's filed return is in that parent's household.
         # Who files can't be worked out before the first modeled year.
         if period.start.year >= FIRST_MODELED_YEAR:
