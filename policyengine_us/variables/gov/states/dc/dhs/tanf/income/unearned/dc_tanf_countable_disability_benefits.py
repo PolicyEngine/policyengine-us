@@ -227,6 +227,7 @@ class dc_tanf_countable_disability_benefits(Variable):
             (home.sum(unrelated_child) == 1)
             | ids_show_one_unit(person, period, unrelated_child, outside)
         )
-        # An unrelated dependent isn't in the TANF unit, pregnant or not.
+        # The model has unrelated dependents in General Assistance only, pregnant or
+        # not.
         counts = where(unrelated, in_gac_unit, in_tanf_unit) & ~outside
         return benefits * counts

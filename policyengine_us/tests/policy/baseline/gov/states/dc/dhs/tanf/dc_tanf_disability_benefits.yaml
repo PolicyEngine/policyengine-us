@@ -541,7 +541,7 @@
     # $803 a month for everybody at home. By law the other two get $629.
     dc_tanf: 9_636
 
-- name: Case 17, a pregnant unrelated child has no TANF unit of her own.
+- name: Case 17, a pregnant unrelated child's benefits leave another child's payment alone.
   # An adult claims two unrelated children who aren't siblings. The older one is
   # pregnant and has $400 a month.
   period: 2026
