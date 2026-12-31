@@ -25,3 +25,29 @@
   output:
     de_additional_standard_deduction: 0
 
+
+- name: An aged or blind dependent adds nothing to the filer's standard deduction
+  # 30 Del. C. 1108(b) adds $2,500 only "for the taxpayer" and for the
+  # taxpayer's spouse who is 65 or older or blind. A dependent parent who
+  # is 85 and blind is neither, so the parent's column is 0.
+  # Head, age 70: 1 box (65 or over) x $2,500 = $2,500.
+  # Parent, age 85 and blind, dependent: $0.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+      parent:
+        age: 85
+        is_blind: true
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, parent]
+    households:
+      household:
+        members: [head, parent]
+        state_code: DE
+  output:
+    de_additional_standard_deduction: [2_500, 0]

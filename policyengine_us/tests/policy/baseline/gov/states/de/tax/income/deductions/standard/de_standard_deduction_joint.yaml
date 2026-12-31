@@ -16,3 +16,30 @@
         state_code: DE
   output:
     de_standard_deduction_joint: [6_000, 0]
+
+- name: Retiree with an elderly dependent parent gets the additional deduction for herself only
+  # 2026, head of household, age 70, $40,000 pension, supports her mother,
+  # age 88, who has no income and is her dependent.
+  # 30 Del. C. 1108(a)(3): standard deduction $3,250.
+  # 30 Del. C. 1108(b)(1): + $2,500 because the taxpayer is 65 or older.
+  # The mother is not the taxpayer or the spouse, so she adds nothing.
+  # Standard deduction = 3,250 + 2,500 = 5,750, all on the head's column.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        taxable_private_pension_income: 40_000
+        is_tax_unit_head: true
+      mother:
+        age: 88
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, mother]
+    households:
+      household:
+        members: [head, mother]
+        state_code: DE
+  output:
+    de_standard_deduction_joint: [5_750, 0]
