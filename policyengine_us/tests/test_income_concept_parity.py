@@ -569,7 +569,6 @@ RULED_READS = {
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
     "in_ssp_rcap": {"ssi"},
-    "in_ssp_sapn": {"ssi"},
     "ks_tanf": {"child_support_received", "ssi"},
     "la_oss": {"ssi"},
     "me_tanf": {"child_support_received", "housing_assistance"},
