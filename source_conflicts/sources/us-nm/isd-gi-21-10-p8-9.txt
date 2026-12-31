@@ -1,0 +1,183 @@
+Source: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-21-10-FFY-2021-SNAP-Performance-Report-Final.pdf#page=8
+Pages 8-9, fetched 2026-12-08, text extracted with pdftotext (poppler), reading order.
+
+SNAP Error Trends – Cumulative Totals
+Error Element
+
+Error Amount
+
+Error Percentage
+
+$440
+$204
+
+68.32%
+31.68%
+
+80.00%
+70.00%
+
+68.32%
+
+Wages and Salaries
+Combined Net
+
+60.00%
+
+31.68%
+
+50.00%
+40.00%
+30.00%
+20.00%
+10.00%
+0.00%
+
+Payment Error Findings as Reported to Field Offices
+October 2020 QC Reviews
+
+Review
+Number
+
+10061
+
+Error Cause
+
+Combined Net
+Income
+
+Nature Code
+
+Exceeds prescribed limit
+
+Error
+Type
+
+Ineligible
+
+Error
+Amount
+
+071 Form Description
+
+$204
+
+RM determined $1690 EI based on wages 10/2/20
+$824.23, 10/16/20 $915.48 and 10/30/20 $794.75.
+$1690 EI plus $470 UCB to determine $2160
+combined gross income exceeding gross limit of
+$1755 to determine ineligible.
+Due to RM income exceeding gross income standard
+the prior 3 months were reviewed: Month 9/20 $1277.6 EI plus $500 UCB to total $1777.60, month
+8/20 - $1262.3 EI plus $590 UCB to total $1852.30 and
+month 7/20 - $1130 EI plus $2730 UCB to total $3860.
+QC determined 3rd month prior to RM (07/20) used
+what should have been reported while on SR; a
+reportable change occurred and must be considered
+in the error determination. HH should have reported
+
+SNAP Performance Report –First Edition
+Quality Control Findings
+
+5|Page
+
+10076
+
+Wages and Salaries
+
+Employment status
+changed from unemployed
+to employed
+
+Ineligible
+
+$204
+
+10042
+
+Wages and Salaries
+
+Employment status
+changed from unemployed
+to employed
+
+Ineligible
+
+$194
+
+10083
+
+Wages and Salaries
+
+Change only in amount of
+earnings
+
+Over
+
+$42
+
+income & UCB income received in July 2020. Based
+on ISD GI 20-06 the agency was aware of the FPUC
+was to end 7/31/20; therefore, QC determined wkly
+$600 FPUC would have been excluded at the time of
+reportable change. Further, countable UCB authorized
+weekly amount for July 2020 allowed. QC allowed
+converted income of $1130 EI based on wages
+7/10/20 $564.80 & 7/24/20 $565.20 plus $330 UCB for
+a total combined gross income of $1460. $1460 gross
+income with $226 EID, $167 SD with $0 excess shelter
+deduction allowed to determine $1067 combined net
+income. HH exceeded net income standard of $1041;
+determined ineligible.
+RM QC verified EI of $2123 verification received from
+employer. RM HH exceeded gross income standard of
+$1755 to determine ineligible.
+Due to RM income exceeding gross income standard
+the prior 3 months were reviewed: Month 09/2020 $1827 EI, month 08/2020 - $1747.25 EI, month
+07/2020 - $2030 EI. QC determined HH exceeded the
+standard in each of the 3 months therefore a
+reportable change occurred. QC determined 3rd
+month prior to RM (month 07/20) used what should
+have been reported while on SR to determine $1624
+EI based on wages 7/3/20 $522, 7/10/20 $290, 7/17/20
+$348, 7/24/20 $522 and 7/31/20 $348. July 2020
+income used as final determination as a reportable
+change occurred and must be considered in the error
+determination. $1624 EI with $325 EID, $167 SD,
+$1.31 shelter plus HCSUA with $0 excess shelter
+deduction allowed to determine $1132 combined net
+income. HH exceeded net income standard of $1064;
+determined ineligible.
+RM determined EI of $3156 EI based on wages
+10/9/20 $1669.63 & 10/23/20 $1486.63; exceeded
+gross income standard of $1755 to determine
+ineligible.
+Due to RM income exceeding gross income standard
+the prior 3 months were reviewed: Month 9/20 $3543.77 EI, month 8/20 - $2997.14 EI and month
+7/20 - $4931.27 EI. QC determined 3rd month prior to
+RM (month 07/20) used what should have been
+reported while on SR to determine $3288 EI based on
+wages 7/2/20 $1688.63, 7/17/20 $1584.57 and
+7/31/20 $1658.07. HH ineligible as $3288 gross
+income standard exceeds FPG of $1718.
+Contact with employer verified paid weekly. Pay rates
+and hours will vary; temporary associates are paid
+daily; people ready associates are paid weekly. QC
+verified client on weekly pay basis as of 06/20
+assignment. QC determined earnings 30 days prior to
+IR submission of 8/5/20 should have been used as
+client was on a new assignment it was verified income
+was more than $100 difference. Agency figures were
+corrected using Work # income 7/31/20 $715.47,
+7/24/20 $703.20, 7/17/20 $752.27 and 7/10/20
+$421.92 to determine $2593 EI. No evidence found HH
+reported terminated employment prior to 09/17/20.
+Change action 10/7/20 taken by agency is during
+exclusionary period for QC for month in review.
+
+SNAP Performance Report –First Edition
+Quality Control Findings
+
+6|Page
+
+

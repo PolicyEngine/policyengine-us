@@ -5,6 +5,7 @@ class nc_lieap_has_paid_excess_heating_costs(Variable):
     value_type = bool
     entity = SPMUnit
     definition_period = YEAR
+    defined_for = StateCode.NC
     label = "Paid excess heating charges for North Carolina LIEAP"
     documentation = (
         "Whether the household paid excess heating-utility charges in the "

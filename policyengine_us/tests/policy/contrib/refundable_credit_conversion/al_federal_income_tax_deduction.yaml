@@ -1,0 +1,27 @@
+- name: Alabama takes the reform's credit off the federal tax it deducts
+  # Ala. Admin. Code r. 810-3-15-.20(1)(d)2 takes federal tax less all credits
+  # shown as payments on the federal return.
+  # Taxable income is 100,000 with no standard deduction. 2026 tax:
+  #   10% x 12,400 + 12% x (50,400 - 12,400) + 22% x (100,000 - 50,400)
+  #   = 1,240 + 4,560 + 10,912 = 16,712.
+  # Less the 5,000 credit = 11,712.
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.refundable_credit_conversion.refundable_credit_conversion
+  input:
+    gov.contrib.refundable_credit_conversion.in_effect: true
+    gov.contrib.refundable_credit_conversion.credit.use_taxpayer_credit: true
+    gov.contrib.refundable_credit_conversion.credit.per_taxpayer: 5_000
+    gov.irs.deductions.standard.amount.SINGLE: 0
+    age: 40
+    employment_income: 100_000
+    tax_unit_itemizes: false
+    state_code: AL
+  output:
+    income_tax_before_refundable_credits: 16_712
+    income_tax: 11_712
+    al_federal_income_tax_deduction: 11_712
+    # Alabama taxable income: 100,000 - 11,712 federal tax - 7,650 itemized
+    # (7.65% payroll tax, above the standard deduction) - 1,500 exemption
+    # = 79,138. Tax: 2% x 500 + 4% x 2,500 + 5% x 76,138 = 3,916.90.
+    al_income_tax: 3_916.90

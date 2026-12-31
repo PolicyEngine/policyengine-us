@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
+    supplement_medicaid_enrolled,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -38,7 +41,5 @@ class ut_dhhs_ssp_eligible(Variable):
         )
         arrangement = person("ssi_federal_living_arrangement", period)
         medical = arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
-        medicaid = person(
-            "medicaid_enrolled_for_ssi_state_supplement", period.this_year
-        )
-        return receives_ssi & medical & medicaid
+        candidate = receives_ssi & medical
+        return supplement_medicaid_enrolled(person, period, candidate, "UT")

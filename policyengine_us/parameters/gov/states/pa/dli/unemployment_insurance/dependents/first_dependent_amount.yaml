@@ -1,0 +1,19 @@
+description: Pennsylvania adds this weekly allowance for a dependent spouse, or for one dependent child when the claimant has no spouse, under the Unemployment Insurance program.
+
+values:
+  # Section 404(e)(3): "the sum of five dollars ($5) for a dependent spouse or a
+  # dependent child if such eligible employe has no spouse, plus three dollars
+  # ($3) for one other dependent child, but in no event shall such additional
+  # allowance exceed eight dollars ($8) for any one week". The amount predates
+  # 2026; January 1, 2026 starts the model's coverage.
+  2026-01-01: 5
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Pennsylvania UI dependent spouse or first child allowance
+  reference:
+    - title: Pennsylvania Unemployment Compensation Law § 404(e)(3), 43 P.S. § 804(e)(3) (L&I 2022 reprint, not an official copy)
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=159
+    - title: PA L&I, Calculating the Weekly Benefit Rate (UC benefit guide), Allowance for Dependents
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide.html

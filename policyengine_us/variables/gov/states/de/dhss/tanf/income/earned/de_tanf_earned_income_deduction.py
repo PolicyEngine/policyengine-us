@@ -11,11 +11,7 @@ class de_tanf_earned_income_deduction(Variable):
     defined_for = StateCode.DE
 
     def formula(spm_unit, period, parameters):
-        # Per DSSM 4008: $90 standard work expense from each earner
-        p = parameters(period).gov.states.de.dhss.tanf.income
-
-        person = spm_unit.members
-        has_earnings = person("tanf_gross_earned_income", period) > 0
-        earner_count = spm_unit.sum(has_earnings)
-
-        return earner_count * p.deductions.work_expense
+        # Per DSSM 4008: $90 standard work expense from each earner's own wages
+        p = parameters(period).gov.states.de.dhss.tanf.income.deductions
+        earnings = spm_unit.members("de_tanf_gross_earned_income", period)
+        return spm_unit.sum(min_(max_(earnings, 0), p.work_expense))

@@ -6,7 +6,7 @@ class is_snap_higher_ed_student(Variable):
     entity = Person
     label = "Is a higher education student for SNAP purposes"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/7/2015#e"
+    reference = "https://uscode.house.gov/us/usc/t7/s2015/#e"
 
     def formula(person, period, parameters):
         # Students enrolled at least half-time in higher education

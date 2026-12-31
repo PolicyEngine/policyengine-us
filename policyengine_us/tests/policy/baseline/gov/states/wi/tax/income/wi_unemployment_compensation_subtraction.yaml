@@ -96,3 +96,220 @@
     # line 9 = min(2,000, 1,000) = 1,000; line 10 = 2,000 - 1,000 = 1,000.
     adjusted_gross_income: 14_000
     wi_unemployment_compensation_subtraction: 1_000
+
+- name: Qualifying surviving spouse uses the unmarried base in 2021
+  period: 2021
+  input:
+    taxable_unemployment_compensation: 600
+    adjusted_gross_income: 13_000
+    filing_status: SURVIVING_SPOUSE
+    state_code: WI
+  output:
+    # 2021 Schedule SB instructions, worksheet box D:
+    # $600 - min($600, ($13,000 - $12,000) / 2).
+    wi_unemployment_compensation_subtraction: 100
+
+- name: Wisconsin unemployment subtraction filing status thresholds in 2026
+  period: 2026
+  input:
+    state_code: [WI, WI, WI, WI, WI, WI, WI, WI]
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, JOINT, SINGLE, HEAD_OF_HOUSEHOLD, SEPARATE, SEPARATE]
+    taxable_unemployment_compensation: [600, 600, 600, 600, 600, 600, 600, 600]
+    adjusted_gross_income: [12_000, 13_000, 13_200, 13_000, 13_000, 13_000, 13_000, 13_000]
+    cohabitating_spouses: [false, false, false, false, false, false, false, true]
+  output:
+    # 2026 Schedule SB unemployment worksheet, lines 3 and 7-10.
+    # The $12,000 base gives a full subtraction at $12,000 AGI,
+    # $100 at $13,000, and zero at $13,200. Joint filers use $18,000;
+    # a cohabiting separate filer uses zero.
+    wi_unemployment_compensation_subtraction: [600, 100, 0, 600, 100, 100, 100, 0]
+
+- name: Married nonjoint filers who lived together use a zero base
+  period: 2025
+  input:
+    state_code: [WI, WI, WI, WI, WI, WI]
+    filing_status: [SEPARATE, SEPARATE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, SEPARATE, JOINT]
+    wi_unemployment_lived_with_spouse: [true, false, true, false, true, true]
+    taxable_unemployment_compensation: [600, 600, 600, 600, 600, 600]
+    adjusted_gross_income: [13_000, 13_000, 13_000, 13_000, 600, 13_000]
+  output:
+    # 2025 Schedule SB unemployment worksheet boxes A-D.
+    # Box B has a zero base: at $13,000 AGI all $600 is taxable;
+    # at $600 AGI, half ($300) is taxable. Box A retains the joint base.
+    wi_unemployment_compensation_subtraction: [0, 100, 0, 100, 300, 600]
+
+- name: Spouses filing separate returns in one household use a zero base
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        taxable_unemployment_compensation: 600
+      person2:
+        age: 38
+        taxable_unemployment_compensation: 600
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # 2026 Schedule SB worksheet, box B: each subtracts
+    # $600 - min($600, $13,000 / 2) = $0.
+    wi_unemployment_compensation_subtraction: [0, 0]
+    wi_unemployment_lived_with_spouse: [true, true]
+
+- name: Spouses filing separate returns in different households keep the $12,000 base
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        taxable_unemployment_compensation: 600
+      person2:
+        age: 38
+        taxable_unemployment_compensation: 600
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+    households:
+      household1:
+        members: [person1]
+        state_code: WI
+      household2:
+        members: [person2]
+        state_code: WI
+  output:
+    # 2026 Schedule SB worksheet, box C: each subtracts
+    # $600 - ($13,000 - $12,000) / 2 = $100.
+    wi_unemployment_compensation_subtraction: [100, 100]
+    wi_unemployment_lived_with_spouse: [false, false]
+
+- name: Taxable state income tax refund raises the worksheet base
+  period: 2026
+  input:
+    state_code: [WI, WI]
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE]
+    taxable_unemployment_compensation: [600, 600]
+    salt_refund_income: [1_000, 400]
+    adjusted_gross_income: [13_000, 13_000]
+  output:
+    # 2026 Schedule SB unemployment worksheet, lines 3-10.
+    # $12,000 + $1,000 = $13,000 leaves no excess: all $600 is subtracted.
+    # $12,000 + $400 leaves $600 of excess: $600 - $600 / 2 = $300.
+    wi_unemployment_compensation_subtraction: [600, 300]
+
+- name: Separated filer who shared a home during the last six months uses a zero base
+  period: 2026
+  input:
+    state_code: [WI, WI]
+    filing_status: [SEPARATE, SEPARATE]
+    is_separated: [true, true]
+    eitc_spouses_lived_apart_last_six_months: [false, true]
+    taxable_unemployment_compensation: [600, 600]
+    salt_refund_income: [1_000, 1_000]
+    adjusted_gross_income: [14_000, 14_000]
+  output:
+    # 2026 Schedule SB unemployment worksheet, lines 3-10.
+    # Lived together during the year (box B): $0 + $1,000 leaves $13,000 of
+    # excess, so all $600 is taxable. The second filer is taken to have lived
+    # apart all year (box C): $12,000 + $1,000 leaves $1,000 of excess, and
+    # $600 - $1,000 / 2 = $100.
+    wi_unemployment_lived_with_spouse: [true, false]
+    wi_unemployment_compensation_subtraction: [0, 100]
+
+- name: A decree of separate maintenance makes the filer unmarried for the year
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_separated: true
+        is_separated_under_decree: true
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        eitc_spouses_lived_apart_last_six_months: false
+        cohabitating_spouses: true
+        adjusted_gross_income: 13_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    wi_unemployment_lived_with_spouse: false
+
+- name: Filers with a decree keep the $12,000 base after sharing a home earlier in the year
+  period: 2026
+  input:
+    state_code: [WI, WI]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+    is_separated: [true, true]
+    is_separated_under_decree: [true, true]
+    eitc_spouses_lived_apart_last_six_months: [false, false]
+    taxable_unemployment_compensation: [600, 600]
+    adjusted_gross_income: [13_000, 13_000]
+  output:
+    # Both are unmarried (box D): $13,000 - $12,000 leaves $1,000 of excess,
+    # and $600 - $1,000 / 2 = $100.
+    wi_unemployment_lived_with_spouse: [false, false]
+    wi_unemployment_compensation_subtraction: [100, 100]
+
+- name: 2026 worksheet line 2 is federal income from Form 1 line 3, with the Schedule I adjustment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        # $25,500 of wages less the $7,500 federal dependent care exclusion.
+        employment_income: 18_000
+        unemployment_compensation: 8_000
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        dependent_care_assistance_exclusion: 7_500
+        cdcc_treated_as_unmarried: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 26_000
+    # Schedule I: 7,500 - 5,000 = 2,500; 26,000 + 2,500 = 28,500
+    wi_federal_agi: 28_500
+    # Line 7: 28,500 - 12,000 = 16,500; line 8: 8,250; line 9: smaller of
+    # 8,000 and 8,250 = 8,000; line 10: 8,000 - 8,000 = 0. Federal AGI from
+    # Form 1 line 1 would give 26,000 - 12,000 = 14,000, 7,000 and 1,000.
+    wi_unemployment_compensation_subtraction: 0
+    wi_agi: 28_500
+    wi_taxable_income: 11_013
+    # 11,013 * 3.5% = 385.455
+    wi_income_tax_before_credits: 385.45

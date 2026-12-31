@@ -1,0 +1,18 @@
+description: Indiana counts an unborn child as a household member and a vulnerable member if this is true under the Energy Assistance Program.
+# The PY2027 manual drops the PY2026 text that counted a pregnancy in household
+# size (Section 3.2) and as a vulnerable member (Section 3.4). Section 11.4 of the
+# FY2027 state plan confirms that the state removed the policy.
+values:
+  2025-10-01: true
+  2026-10-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Indiana EAP counts an unborn child
+  reference:
+    - title: "Indiana PY2026 EAP Intake and Operations Manual, Sections 3.2 and 3.4 #page 23,27"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=23
+    - title: "Indiana PY2027 EAP Intake and Operations Manual, Sections 3.2 and 3.4 #page 21,25"
+      href: https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=21
+    - title: Indiana LIHEAP FY2027 State Plan, Section 11.4
+      href: https://liheapch.acf.gov/docs/2027/state-plans/IN_Plan_2027.pdf#page=28

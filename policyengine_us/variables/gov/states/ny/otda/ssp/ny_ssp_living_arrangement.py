@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_absent_spouse_total,
+    _ssi_couple_total,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -65,7 +69,14 @@ class ny_ssp_living_arrangement(Variable):
             & (care == NYSSPCareSetting.NONE)
         )
         housemates = person.household.sum(housemate) - housemate
-        spouse = person.marital_unit.sum(housemate) - housemate
+        # A spouse who lived apart all year isn't in the private household.
+        housemates = housemates - _ssi_absent_spouse_total(
+            person, period.this_year, housemate.astype(int)
+        )
+        spouse = (
+            _ssi_couple_total(person, period.this_year, housemate.astype(int))
+            - housemate
+        )
         alone = housemates == where(joint, spouse, 0)
         minor = person("ny_ssp_is_minor", period.this_year)
         return select(

@@ -1,6 +1,5 @@
 - name: Categorical eligibility respects income limits with axes
   period: 2025
-  absolute_error_margin: 100
   input:
     people:
       parent:
@@ -33,9 +32,12 @@
           count: 5
   output:
     # At $0, $25k, $50k, $75k, $100k income
-    # Child should only be eligible at low incomes (below ~$26k FPG for family of 2)
-    is_early_head_start_eligible: [True, True, False, False, False, True, True, False, False, False]
-    # SPM unit lifeline eligibility (indices 0,2,4,6,8 for 5 income levels)
-    is_lifeline_eligible: [True, False, False, False, False]
-    # Household CA CARE eligibility (indices 0,2,4,6,8 for 5 income levels)
-    ca_care_categorically_eligible: [True, False, False, False, False]
+    # For each income, the parent fails the under-3/pregnancy test. The child
+    # meets the income test at $0 and qualifies through CalFresh at $25,000.
+    is_early_head_start_eligible: [False, True, False, True, False, False, False, False, False, False]
+    # $25,000 < 135% * $21,150 = $28,552.50; at $50,000, the child has
+    # Medi-Cal because $50,000 < 266% * $21,150 = $56,259.
+    is_lifeline_eligible: [True, True, True, False, False]
+    # At $25,000 and $50,000, the child has Medi-Cal because both are below
+    # 266% * $21,150 = $56,259, making the household categorically eligible.
+    ca_care_categorically_eligible: [True, True, True, False, False]

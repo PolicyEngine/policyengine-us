@@ -5,17 +5,128 @@ metadata:
     - state_code
   unit: bool
   reference:
-    - title: "Medicaid Financial Eligibility for Seniors and People with Disabilities: Findings from a 50-State Survey | KFF"
-      href: https://www.kff.org/report-section/medicaid-financial-eligibility-for-seniors-and-people-with-disabilities-findings-from-a-50-state-survey-appendix-tables/
+    - title: Alaska Medicaid state plan amendment AK-22-0002, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/AK-22-0002.pdf#page=9
+    - title: Alabama Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy
+      href: https://medicaid.alabama.gov/documents/9.0_Resources/9.8_State_Plan/9.8_A2.2-A_Groups_Covered_and_Agencies_Responsible_for_Eligibility_Determination.pdf#page=52
+    - title: Arkansas Medicaid state plan amendment AR-26-0009, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=41
+    - title: "Arkansas DHS Medical Services Policy Manual, O-410 AFDC Medically Needy and O-450 Medically Needy - Under 18 #page 415,420"
+      href: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=415
+    - title: Arizona Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy
+      href: https://www.azahcccs.gov/Resources/Downloads/StatePlans/Section2/SP_2.2-A.pdf#page=49
+    - title: California DHCS All County Welfare Directors Letter 14-28, linkage for the Aid to Families with Dependent Children-Medically Needy program
+      href: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/c14-28.pdf#page=2
+    - title: Cal. Code Regs. Tit. 22, § 50203 - Medically Needy Program
+      href: https://www.law.cornell.edu/regulations/california/22-CCR-50203
+    - title: Colorado Medicaid state plan amendment CO-25-0022, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CO-25-0022.pdf#page=26
+    - title: Connecticut Medicaid state plan amendment CT-26-0022, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CT-26-0022.pdf#page=9
+    - title: District of Columbia Medicaid state plan amendment DC-25-0013, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/DC-25-0013.pdf#page=16
+    - title: "Delaware Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy #page 47-50"
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/11/2026/06/Attachment-2.1-A-Definition-of-an-HMO-to-2.2-a-Eligibility-Groups.pdf#page=47
+    - title: "Florida DCF Economic Self-Sufficiency Program Policy Manual, Chapter 2000 - Coverage Groups #page 11,14-16"
+      href: https://ffic.myflfamilies.com/manual/2000.pdf#page=11
+    - title: Georgia Medicaid Policy Manual Section 2196 - Family Medicaid Medically Needy
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2196/
+    - title: Hawaii Administrative Rules Chapter 17-1730.1 - Medically Needy Spenddown
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1730.1-MEDICALLY-NEEDY-SPENDDOWN-06.06.13-Final-kmney.pdf#page=2
+    - title: Iowa Administrative Code 441-75.8 - Medically needy
+      href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=20
+    - title: Idaho Medicaid state plan amendment ID-19-0001-A, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-19-0001-A.pdf#page=22
+    - title: 89 Ill. Adm. Code 120.10 - Eligibility For Medical Assistance
+      href: https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001200B00100R.html
+    - title: Indiana Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy
+      href: https://provider.indianamedicaid.com/ihcp/StatePlan/Attachments_and_Supplements/Section_2/2.2a_24-27.pdf#page=1
+    - title: Kansas Medicaid state plan amendment KS-25-0019, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=24
+    - title: "Kentucky Medicaid state plan amendment KY-25-0001, medically needy eligibility groups #page 45,88"
+      href: https://www.chfs.ky.gov/agencies/dms/Documents/250001NonMAGI.pdf#page=45
+    - title: Louisiana Medicaid Eligibility Manual H-1020 - Regular and Spend Down Medically Needy - MAGI-Related
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-1020m.pdf#page=1
+    - title: Massachusetts Medicaid state plan amendment MA-19-0026, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-19-0026.pdf#page=34
+    - title: COMAR 10.09.24.03 - Coverage Groups
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.03
+    - title: Maine Medicaid state plan amendment ME-24-0029, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/ME-24-0029.pdf#page=9
+    - title: "Michigan Bridges Eligibility Manual BEM 105 - Medicaid Overview #page 1,4"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/105.pdf#page=1
+    - title: Minnesota Health Care Programs Eligibility Policy Manual 2.2.3.6 - MA-FCA Medical Spenddown
+      href: https://hcopub.dhs.state.mn.us/epm/2_2_3_6.htm
+    - title: Missouri 13 CSR 40-2.395 - Spend Down Program
+      href: https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-395
+    - title: Mississippi Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy
+      href: https://web.archive.org/web/20251010150645id_/https://medicaid.ms.gov/wp-content/uploads/2014/01/Attachment_2.2-A.pdf#page=54
+    - title: Montana Medicaid state plan amendment MT-22-0002, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=12
+    - title: "North Carolina Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy #page 238-239"
+      href: https://medicaid.ncdhhs.gov/documents/medicaid/get-started/state-plan-under-title-xix-social-security-act-medical-assistance-program/open#page=238
+    - title: North Dakota Medicaid state plan amendment ND-23-0034, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/ND-23-0034.pdf#page=9
+    - title: North Dakota ACA Medicaid Manual 510-03-30-05 - Groups Covered under ACA Medicaid
+      href: https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-30-05.htm
+    - title: Nebraska Administrative Code Title 477, Chapter 25 - Budgeting for the Medically Needy
+      href: https://dhhs.ne.gov/Documents/477%20NAC%2025.pdf#page=1
+    - title: New Hampshire Medicaid state plan amendment NH-24-0006, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/NH-24-0006.pdf#page=26
+    - title: N.J.A.C. 10:70-1.1 - Program scope (Medically Needy Manual)
+      href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-70-1-1
+    - title: New Mexico Medicaid state plan amendment NM-19-0009, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-19-0009.pdf#page=20
+    - title: Nevada Medicaid state plan amendment NV-25-0006, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/NV-25-0006.pdf#page=9
+    - title: New York Medicaid state plan amendment NY-25-0026, Medically Needy Options for Coverage
+      href: https://www.health.ny.gov/regulations/state_plans/status/coverage/approved/docs/app_2025-05-23_spa_25-26.pdf#page=16
+    - title: Ohio Medicaid state plan amendment OH-24-0014, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/OH-24-0014.pdf#page=9
+    - title: Oklahoma Medicaid state plan amendment OK-23-0034, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/OK-23-0034.pdf#page=9
+    - title: Oregon Medicaid state plan amendment OR-24-0006, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/OR-24-0006.pdf#page=9
+    - title: "Pennsylvania Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy #page 25-26"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0010%20Attach.%202.2A.pdf#page=25
+    - title: 210-RICR-40-05-2 - Community Medicaid, Medically Needy Eligibility
+      href: https://rules.sos.ri.gov/Regulations/part/210-40-05-2
+    - title: South Carolina Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy
+      href: https://scdhhs.gov/sites/dhhs/files/Attachment%202.2-A_1.pdf#page=53
+    - title: South Dakota Medicaid state plan amendment SD-23-0021, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/SD-23-0021.pdf#page=9
+    - title: Tennessee Medicaid state plan amendment TN-21-0010, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/TN-21-0010.pdf#page=103
+    - title: 1 Tex. Admin. Code § 366.807 - Eligible Groups (Medically Needy Program)
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-366-807
+    - title: "Utah Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy #page 36-37"
+      href: https://medicaid-documents.dhhs.utah.gov/stateplan/spa/2.2-A.pdf#page=36
+    - title: Virginia Medicaid state plan amendment VA-24-0004, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/VA-24-0004.pdf#page=9
+    - title: Vermont Medicaid state plan amendment VT-24-0004, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/VT-24-0004.pdf#page=9
+    - title: Vermont Health Benefits Eligibility and Enrollment Rules § 7.03(a)(8) - Medically needy
+      href: https://www.law.cornell.edu/regulations/vermont/13-001-Code-Vt-R-13-170-001-X
+    - title: WAC 182-503-0510 - Washington apple health - Program summary
+      href: https://app.leg.wa.gov/WAC/default.aspx?cite=182-503-0510
+    - title: Wisconsin BadgerCare Plus Eligibility Handbook 17.1 - Deductibles
+      href: https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/3/17/17.1.htm
+    - title: West Virginia Medicaid state plan amendment WV-25-0003, Medically Needy Options for Coverage
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf#page=41
+    - title: Wyoming Medicaid state plan, Attachment 2.2-A, C. Optional Coverage of the Medically Needy
+      href: https://health.wyo.gov/wp-content/uploads/2025/03/2-State-Plan-Attachment-2.2-A.pdf#page=48
 
 AK:
   2015-01-01: false
 AL:
   2015-01-01: false
 AR:
-  2015-01-01: false
-AZ:
+  # Medical Services Policy Manual O-410 and O-450 (both dated 01/27/16) cover medically needy
+  # children. State plan AR-26-0009 covers them from 2026-08-01.
   2015-01-01: true
+AZ:
+  # Arizona's state plan does not include the medically needy (Attachment 2.2-A, section C).
+  2015-01-01: false
 CA:
   2015-01-01: true
 CO:
@@ -33,13 +144,17 @@ GA:
 HI:
   2015-01-01: true
 IA:
-  2015-01-01: false
+  # 441 IAC 75.8(2)"b" covers people under 19.
+  2015-01-01: true
 ID:
-  2015-01-01: true
-IL:
+  # Idaho's state plan does not cover the medically needy (ID-19-0001-A).
   2015-01-01: false
-IN:
+IL:
+  # 89 Ill. Adm. Code 120.10(e) lets children spend down.
   2015-01-01: true
+IN:
+  # Indiana's state plan does not include the medically needy (Attachment 2.2-A, section C).
+  2015-01-01: false
 KS:
   2015-01-01: true
 KY:
@@ -47,6 +162,7 @@ KY:
 LA:
   2015-01-01: true
 MA:
+  # Candidate: us-ma:medicaid-medically-needy-family-groups until registered.
   2015-01-01: true
 MD:
   2015-01-01: true
@@ -65,17 +181,21 @@ MT:
 NC:
   2015-01-01: true
 ND:
-  2015-01-01: false
+  # State plan ND-23-0034 and manual 510-03-30-05 cover children.
+  2015-01-01: true
 NE:
   2015-01-01: true
 NH:
   2015-01-01: true
 NJ:
-  2015-01-01: false
+  # N.J.A.C. 10:70-1.1(b) covers children under 21.
+  2015-01-01: true
 NM:
-  2015-01-01: true
+  # New Mexico's state plan does not cover the medically needy (NM-19-0009).
+  2015-01-01: false
 NV:
-  2015-01-01: true
+  # Nevada's state plan does not cover the medically needy (NV-25-0006).
+  2015-01-01: false
 NY:
   2015-01-01: true
 OH:

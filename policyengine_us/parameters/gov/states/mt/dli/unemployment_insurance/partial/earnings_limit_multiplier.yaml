@@ -1,0 +1,25 @@
+description: Montana pays no benefit for a week in which earnings reach this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # MCA 39-51-2101(1)(b)(ii): a claimant working reduced hours is totally
+  # unemployed only if the claimant "earned wages payable to the individual
+  # that are less than two times the individual's weekly benefit amount".
+  # Coverage start, not an effective date: the 1997 MCA, the earliest edition
+  # checked, already counts "a week of less than full-time work with wages of
+  # less than two times the individual's weekly benefit amount" (section last
+  # amended by Sec. 14, Ch. 234, L. 1987), so the value is dated October 1,
+  # 1997. Later amendments, through Sec. 7, Ch. 123, L. 2011, kept the
+  # two-times limit.
+  1997-10-01: 2
+
+metadata:
+  unit: /1
+  period: year
+  label: Montana UI partial benefit earnings limit multiple of weekly benefit amount
+  reference:
+    - title: MCA 39-51-2101(1)(b)(ii)
+      href: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0010/0390-0510-0210-0010.html
+    - title: MCA 1997, 39-51-2101
+      href: https://archive.legmt.gov/bills/1997/mca/39/51/39-51-2101.htm
+    - title: Montana DLI, Partial Benefit Calculator
+      href: https://uid.dli.mt.gov/claimants/partial-benefit-calculator

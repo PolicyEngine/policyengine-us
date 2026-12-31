@@ -1,0 +1,37 @@
+# Minn. Stat. §§ 268.035, subd. 6 and 268.085, subd. 1(6).
+
+# Ordinary benefit year: 52 calendar weeks - 1 nonpayable week = 51.
+- name: Minnesota UI ordinary benefit year
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_benefit_account_effective_date: 20261025
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_max_weeks: 51
+
+# Quarter-start benefit year: 53 calendar weeks - 1 nonpayable week = 52.
+# No quarter starts on a Sunday in 2026. Use Sunday, October 1, 2023, to
+# exercise the duration rule in isolation under the 2026 model.
+- name: Minnesota UI quarter-start benefit year
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_benefit_account_effective_date: 20231001
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_max_weeks: 52

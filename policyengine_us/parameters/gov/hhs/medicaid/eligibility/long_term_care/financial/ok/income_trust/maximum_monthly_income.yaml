@@ -1,0 +1,15 @@
+description: Maximum pre-trust monthly countable income ceiling for an Oklahoma Medicaid Income Pension Trust (MIPT), equal to the statewide average monthly cost of nursing facility care (strict less-than under OAC 317:35-5-41.6(a)(6)(B)(i)).
+values:
+  2026-01-01: 7535
+  2026-07-01: 7637
+metadata:
+  unit: currency-USD
+  period: month
+  label: Oklahoma Medicaid LTSS MIPT maximum monthly income
+  reference:
+    - title: Okla. Admin. Code section 317:35-5-41.6(a)(6)(B)(i)
+      href: https://www.law.cornell.edu/regulations/oklahoma/OAC-317-35-5-41.6
+    - title: OHCA OK SPA 26-0013 Nursing Facility Rate Rebasing Public Notice (eff. July 1, 2026, increasing MIPT amount from $7,535 to $7,637)
+      href: https://oklahoma.gov/content/dam/ok/en/okhca/docs/policy/public-notices/2026/OK%20SPA%2026-0013%20NF%20Rebasing%20Public%20Notice.pdf#page=1
+    - title: OKDHS Appendix C-1, Schedule VIII.B (eff. July 1, 2026)
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3

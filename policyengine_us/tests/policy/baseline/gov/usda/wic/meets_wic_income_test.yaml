@@ -43,3 +43,22 @@
         wic_countable_income: 40_000
   output:
     meets_wic_income_test: false
+
+- name: A Georgia foster child's capital gains stay out of the caregiver's income test.
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 40, employment_income: 39_000}
+      own_child: {age: 3}
+      foster_child:
+        age: 4
+        is_in_foster_care: true
+        long_term_capital_gains: 12_000
+    spm_units:
+      spm_unit: {members: [caregiver, own_child, foster_child], tanf: 0}
+    households:
+      household: {members: [caregiver, own_child, foster_child], state_code: GA}
+  output:
+    wic_countable_income: {2026: 51_000}  # All three people
+    # $39,000 is within the two-person limit of $39,128.
+    meets_wic_income_test: true

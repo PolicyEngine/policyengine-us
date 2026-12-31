@@ -317,3 +317,120 @@
     # Completes the Tier 2 boundary triple together with Case 13 (T2-1) and
     # Case 2 (at T2).
     wa_pte_tier: 3
+
+- name: Case 15, 2027 out-of-state and unknown-county households in one simulation with a King County household.
+  # defined_for masks the output but the formula still runs over every
+  # household in the simulation. Before the county guard, the South Dakota
+  # county and the UNKNOWN county reached the Washington county-keyed
+  # thresholds and raised ParameterNotFoundError.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 70
+      person2:
+        age: 70
+      person3:
+        age: 70
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        adjusted_gross_income: 83_500
+        filing_status: SINGLE
+      tax_unit2:
+        members: [person2]
+        adjusted_gross_income: 83_500
+        filing_status: SINGLE
+      tax_unit3:
+        members: [person3]
+        adjusted_gross_income: 52_500
+        filing_status: SINGLE
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+    households:
+      household1:
+        members: [person1]
+        state_code: WA
+        county: KING_COUNTY_WA
+      household2:
+        members: [person2]
+        state_code: SD
+        county: MARSHALL_COUNTY_SD
+      household3:
+        members: [person3]
+        state_code: WA
+        county: UNKNOWN
+  output:
+    # 2027 CDI = AGI - max(0, $7,500 single standard deduction).
+    # household1: CDI = 83,500 - 7,500 = 76,000 = King 2027 T1 -> Tier 1.
+    # household2: South Dakota; defined_for zeroes the result.
+    # household3: CDI = 52,500 - 7,500 = 45,000. UNKNOWN county falls back
+    #   to Adams 2027: T1 $42,000 < 45,000 <= T2 $49,000 -> Tier 2.
+    wa_pte_tier: [1, 0, 2]
+
+- name: Case 16, Washington household with an Oregon county uses Adams County tiers.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 70
+    tax_units:
+      tax_unit:
+        members: [person1]
+        adjusted_gross_income: 40_000
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WA
+        county: MULTNOMAH_COUNTY_OR
+  output:
+    # CDI = $40,000 - $7,500 = $32,500, below Adams Tier 1 ($42,000).
+    wa_pte_tier: 1
+
+- name: Case 17, five tax units share one Washington household with an unknown county.
+  period: 2027
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 70}
+      person3: {age: 70}
+      person4: {age: 70}
+      person5: {age: 70}
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        wa_pte_combined_disposable_income: 42_000
+      tax_unit2:
+        members: [person2]
+        wa_pte_combined_disposable_income: 42_001
+      tax_unit3:
+        members: [person3]
+        wa_pte_combined_disposable_income: 49_000
+      tax_unit4:
+        members: [person4]
+        wa_pte_combined_disposable_income: 56_000
+      tax_unit5:
+        members: [person5]
+        wa_pte_combined_disposable_income: 56_001
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: WA
+        county: UNKNOWN
+  output:
+    # Each tax unit uses Adams thresholds of $42,000, $49,000 and $56,000.
+    # $42,000 = T1; $42,001 and $49,000 fall in T2; $56,000 = T3;
+    # $56,001 > T3.
+    wa_pte_tier: [1, 2, 2, 3, 0]

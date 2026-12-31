@@ -12,7 +12,7 @@ metadata:
   label: Illinois AABD coal allowance by area 
   reference:
     - title: Ill. Admin. Code tit. 89, § 113.259 - AABD Fuel and Utility Allowances by Area
-      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.259
+      href: https://my.ilga.gov/ftp/JCAR/AdminCode/089/089001130D02590R.html
 
 AREA_1: 
   1:
@@ -23,10 +23,11 @@ AREA_1:
     2020-01-01: 24.2
   4:
     2020-01-01: 24.2
+  # 89 Ill. Adm. Code § 113.259, Area 1, household sizes 5-6.
   5: 
-    2020-01-01: 25.1
+    2020-01-01: 24.2
   6:
-    2020-01-01: 25.1
+    2020-01-01: 24.2
   7:
     2020-01-01: 25.1
   8: 

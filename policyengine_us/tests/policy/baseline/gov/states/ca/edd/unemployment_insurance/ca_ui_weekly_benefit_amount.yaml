@@ -1,0 +1,193 @@
+# CUIC § 1280(c): statutory table followed by ceil(50% of high-quarter
+# wages / 13), capped at $450.
+# $899.99 is below the first table bracket, so no weekly benefit.
+- name: Below minimum high-quarter wages
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 899.99
+  output:
+    ca_ui_weekly_benefit_amount: 0
+
+# $900 enters the first bracket ($900–$948.99) with a benefit of $40.
+- name: Minimum weekly benefit
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 900
+    ca_ui_base_period_wages: 1_125
+  output:
+    ca_ui_weekly_benefit_amount: 40
+
+# $948.99 is the inclusive upper boundary of the $40 bracket.
+- name: Top of the minimum weekly benefit bracket
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 948.99
+    ca_ui_base_period_wages: 1_200
+  output:
+    ca_ui_weekly_benefit_amount: 40
+
+# $949 is the lower boundary of the second bracket ($949–$974.99).
+- name: First weekly benefit increase
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 949
+    ca_ui_base_period_wages: 1_200
+  output:
+    ca_ui_weekly_benefit_amount: 41
+
+# $1,300 lies in the $1,287–$1,312.99 bracket, which pays $53.
+- name: Statutory table at the single-quarter eligibility minimum
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_300
+    ca_ui_base_period_wages: 1_300
+  output:
+    ca_ui_weekly_benefit_amount: 53
+
+# $1,832.99 is the last cent in the statutory table ($70).
+- name: Last wage in statutory table
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_832.99
+    ca_ui_base_period_wages: 1_832.99
+  output:
+    ca_ui_weekly_benefit_amount: 70
+
+# $1,833 × 0.5 / 13 ≈ $70.50, rounded up to $71.
+- name: First wage subject to replacement-rate formula
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_833
+    ca_ui_base_period_wages: 1_833
+  output:
+    ca_ui_weekly_benefit_amount: 71
+
+# $2,600 × 0.5 / 13 = $100 exactly. Do not round up to $101.
+- name: Whole-dollar weekly benefit unchanged
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 2_600
+    ca_ui_base_period_wages: 2_600
+  output:
+    ca_ui_weekly_benefit_amount: 100
+
+# $2,600.01 × 0.5 / 13 ≈ $100.00038, rounded up to $101.
+- name: Fractional weekly benefit rounded to next whole dollar
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 2_600.01
+    ca_ui_base_period_wages: 2_600.01
+  output:
+    ca_ui_weekly_benefit_amount: 101
+
+# EDD A Guide to Benefits and Employment Services (DE 1275A, PDF page 10).
+# https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1275a.pdf#page=10
+# $7,489.73 × 0.5 / 13 ≈ $288.07, rounded up to $289.
+# Base period: $2,122.34 + $6,212.75 + $1,974.55 + $7,489.73 = $17,799.37.
+- name: EDD example of highest-quarter earnings
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 7_489.73
+    ca_ui_base_period_wages: 17_799.37
+  output:
+    ca_ui_weekly_benefit_amount: 289
+
+# $11,674 × 0.5 / 13 = $449, one dollar below the maximum.
+- name: Just below the maximum weekly benefit
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 11_674
+    ca_ui_base_period_wages: 11_674
+  output:
+    ca_ui_weekly_benefit_amount: 449
+
+# $11,674.01 × 0.5 / 13 ≈ $449.00038, rounded up to $450.
+- name: First wage with maximum weekly benefit
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 11_674.01
+    ca_ui_base_period_wages: 11_674.01
+  output:
+    ca_ui_weekly_benefit_amount: 450
+
+# $26,000 × 0.5 / 13 = $1,000, capped at $450.
+- name: Maximum weekly benefit cap
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 26_000
+    ca_ui_base_period_wages: 26_000
+  output:
+    ca_ui_weekly_benefit_amount: 450
+
+# $10,452 × 0.5 / 13 = $402 exactly. An amount with a fraction of a cent counts as its
+# nearest cent: $10,452.002 as $10,452.00, and $10,452.008 as $10,452.01, which gives
+# $402.0004, rounded up to $403.
+- name: High-quarter wages with a fraction of a cent at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [10_452.002, 10_452.008]
+    ca_ui_base_period_wages: [20_000, 20_000]
+  output:
+    ca_ui_weekly_benefit_amount: [402, 403]
+
+# $1,248.09 and $1,560.11 of 2026 wages grow to about these amounts. $1,286.995 is stored
+# just below itself and counts as $1,286.99, a cent below the $1,287 bracket: $52, not $53.
+- name: 2026 wages carried to 2027 are not rounded up to the next table bracket
+  period: 2027
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_286.995
+    ca_ui_base_period_wages: 1_608.7412
+  output:
+    ca_ui_weekly_benefit_amount: 52
+
+# $1,735.28 of 2026 wages grows to about $1,832.9994 in 2028. It counts as $1,833.00, where
+# the formula starts: $1,833 × 0.5 / 13 = $70.50, rounded up to $71. The table's last
+# amount is $70.
+- name: Carried wages that read as the first cent above the statutory table
+  period: 2028
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_832.9994
+    ca_ui_base_period_wages: 1_832.9994
+  output:
+    ca_ui_weekly_benefit_amount: 71
+
+# $1,777.58 and $3,529.97 of 2026 wages, all in one quarter, grow to about these amounts.
+# $1,832.9901 counts as $1,832.99, on the table's last line: $70. The formula starts at
+# $1,833 and would give $71. $3,640.0051 counts as $3,640.01: $3,640.01 × 0.5 / 13 =
+# $140.0004, rounded up to $141. In single precision, 100 times it ends in exactly half a
+# cent, which would round down to $3,640.00 and give $140.
+- name: Carried wages just below the formula's first dollar, and just above a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [1_832.9901, 3_640.0051]
+    ca_ui_base_period_wages: [1_832.9901, 3_640.0051]
+  output:
+    ca_ui_weekly_benefit_amount: [70, 141]
+
+# $10,715.97 of 2026 wages grows to about $11,050.005, which is stored just below itself and
+# counts as $11,050.00: $11,050 × 0.5 / 13 = $425 exactly.
+- name: Carried wages that read as an exact whole-dollar benefit
+  period: 2027
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 11_050.005
+    ca_ui_base_period_wages: 11_050.005
+  output:
+    ca_ui_weekly_benefit_amount: 425

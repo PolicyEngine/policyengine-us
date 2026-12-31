@@ -10,18 +10,15 @@ from policyengine_us.tools.geography.county_helpers import (
 
 
 def latest_readable_county(simulation: Simulation):
-    """The county this simulation can read for its latest known period.
+    """Read the county from the latest input period this branch can use.
 
-    The holder lists the periods of every array in its storage, whichever
-    branch stored them. A branch reused for a later year holds its own values
-    for earlier years, which only a read with its branch name finds, so read
-    each period as this simulation would (its own value, then its ancestors',
-    then the default branch's), latest start first. Returns ``None`` when no
-    known period is readable.
+    Consider only periods whose first readable county is an input. Read
+    each with this simulation's branch name, latest start first. Return
+    ``None`` when no county input is readable.
     """
     holder = simulation.get_holder("county")
     known_periods = sorted(
-        set(holder.get_known_periods()),
+        set(holder.get_input_periods(simulation.branch_name)),
         key=lambda known_period: (
             known_period.start,
             known_period.stop,

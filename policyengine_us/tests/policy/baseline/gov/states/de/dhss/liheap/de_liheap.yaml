@@ -1726,3 +1726,304 @@
     de_liheap_eligible: true
     de_liheap: 236
 
+
+# PY2027 (October 2026 to September 2027) published maximum (band 1) and minimum
+# (band 8) for every fuel column. Kerosene and fuel oil share one column.
+# Source: Delaware Energy Assistance Program Year 2027 Income and Benefit Guidelines, page 1.
+# Eligibility and band are supplied only in this final-variable unit test.
+- name: Case 38, PY2027 published maximum and minimum for each fuel.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [DE, DE, DE, DE, DE, DE, DE, DE, DE, DE, DE, DE]
+    heating_type: [PROPANE, PROPANE, KEROSENE, KEROSENE, FUEL_OIL, FUEL_OIL, ELECTRICITY, ELECTRICITY,
+      NATURAL_GAS, NATURAL_GAS, OTHER, OTHER]
+    rent: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    de_liheap_eligible: [true, true, true, true, true, true, true, true, true, true, true, true]
+    de_liheap_income_band: [1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8]
+    receives_housing_assistance: [false, false, false, false, false, false, false, false, false, false,
+      false, false]
+    heat_expense_included_in_rent: [false, false, false, false, false, false, false, false, false, false,
+      false, false]
+  output:
+    de_liheap: [2_496, 314, 2_414, 304, 2_414, 304, 1_346, 170, 1_340, 169, 794, 100]
+
+# PY2027 guidelines: one-person maximum income 40,380. Band 1 ends at
+# floor(40,380 x 0.1274995) = 5,148; band 7 ends at floor(40,380 x 0.8774995) = 35,433.
+# Income 5,000 is band 1, so oil pays the PY2027 maximum of 2,414.
+- name: Case 39, PY2027 one person in band 1 with oil heat.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi:
+          '2027': 0
+        is_full_time_college_student: false
+        rent: 0
+        child_support_received: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        de_wilmington_earned_income_tax: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: FUEL_OIL
+        gas_expense: 1_000
+        fuel_oil_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+        housing_assistance: 0
+        de_tanf:
+          '2027': 0
+        spm_unit_paycheck_withholdings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: DE
+  output:
+    de_liheap_income_limit: 40_380
+    de_liheap_income_band: 1
+    de_liheap: 2_414
+
+# PY2027 guidelines: one-person maximum income 40,380. Band 1 ends at
+# floor(40,380 x 0.1274995) = 5,148; band 7 ends at floor(40,380 x 0.8774995) = 35,433.
+# Income 36,000 is above 35,433 and below 40,380, so band 8 oil pays the minimum of 304.
+- name: Case 40, PY2027 one person in band 8 with oil heat.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi:
+          '2027': 0
+        is_full_time_college_student: false
+        rent: 0
+        child_support_received: 36_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        de_wilmington_earned_income_tax: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: FUEL_OIL
+        gas_expense: 1_000
+        fuel_oil_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+        housing_assistance: 0
+        de_tanf:
+          '2027': 0
+        spm_unit_paycheck_withholdings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: DE
+  output:
+    de_liheap_income_limit: 40_380
+    de_liheap_income_band: 8
+    de_liheap: 304
+
+# PY2027 guidelines: one-person maximum income 40,380. Band 1 ends at
+# floor(40,380 x 0.1274995) = 5,148; band 7 ends at floor(40,380 x 0.8774995) = 35,433.
+# Income 5,000 is band 1, so natural gas pays the PY2027 maximum of 1,340.
+- name: Case 41, PY2027 one person in band 1 with natural gas heat.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi:
+          '2027': 0
+        is_full_time_college_student: false
+        rent: 0
+        child_support_received: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        de_wilmington_earned_income_tax: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        fuel_oil_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+        housing_assistance: 0
+        de_tanf:
+          '2027': 0
+        spm_unit_paycheck_withholdings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: DE
+  output:
+    de_liheap_income_band: 1
+    de_liheap: 1_340
+
+# PY2027 guidelines: one-person maximum income 40,380. Band 1 ends at
+# floor(40,380 x 0.1274995) = 5,148; band 7 ends at floor(40,380 x 0.8774995) = 35,433.
+# Income 36,000 is band 8, so natural gas pays the PY2027 minimum of 169.
+- name: Case 42, PY2027 one person in band 8 with natural gas heat.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi:
+          '2027': 0
+        is_full_time_college_student: false
+        rent: 0
+        child_support_received: 36_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        de_wilmington_earned_income_tax: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        fuel_oil_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+        housing_assistance: 0
+        de_tanf:
+          '2027': 0
+        spm_unit_paycheck_withholdings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: DE
+  output:
+    de_liheap_income_band: 8
+    de_liheap: 169
+
+# PY2027 guidelines: subsidized tenants who pay heat separately get a flat 177
+# when monthly rent is at or below 685.
+# Annual rent 8,220 is 685 a month, at the ceiling, so the flat 177 applies.
+- name: Case 43, PY2027 subsidized separate heat with annual tenant rent 8220.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi:
+          '2027': 0
+        is_full_time_college_student: false
+        rent: 8_220
+        child_support_received: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        de_wilmington_earned_income_tax: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        fuel_oil_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: true
+        housing_assistance: 0
+        de_tanf:
+          '2027': 0
+        spm_unit_paycheck_withholdings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: DE
+  output:
+    de_liheap: 177
+
+# PY2027 guidelines: subsidized tenants who pay heat separately get a flat 177
+# when monthly rent is at or below 685.
+# Annual rent 8,160 is 680 a month: above the FY2026 679 ceiling but within the
+# PY2027 685 ceiling, so the flat 177 applies.
+- name: Case 44, PY2027 subsidized separate heat with annual tenant rent 8160.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi:
+          '2027': 0
+        is_full_time_college_student: false
+        rent: 8_160
+        child_support_received: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        de_wilmington_earned_income_tax: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        fuel_oil_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: true
+        housing_assistance: 0
+        de_tanf:
+          '2027': 0
+        spm_unit_paycheck_withholdings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: DE
+  output:
+    de_liheap: 177
+
+# PY2027 guidelines: subsidized tenants who pay heat separately get a flat 177
+# when monthly rent is at or below 685.
+# Annual rent 8,232 is 686 a month, above the ceiling, so band 1 natural gas pays 1,340.
+- name: Case 45, PY2027 subsidized separate heat with annual tenant rent 8232.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        ssi:
+          '2027': 0
+        is_full_time_college_student: false
+        rent: 8_232
+        child_support_received: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        de_wilmington_earned_income_tax: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        fuel_oil_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: true
+        housing_assistance: 0
+        de_tanf:
+          '2027': 0
+        spm_unit_paycheck_withholdings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: DE
+  output:
+    de_liheap: 1_340

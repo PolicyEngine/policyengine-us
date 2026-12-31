@@ -1,6 +1,6 @@
 - name: Single parent with two children and moderate earned income receives benefit
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -26,17 +26,17 @@
     # $800 - $250 = $550; $550 × 50% = $275 disregarded
     # Countable income: $550 - $275 = $275/month
     #
-    # Payment standard for 3: $622.88/month (2017 base × 1.3141 COLA)
-    # Benefit: $622.88 - $275 = $347.88/month
+    # Payment standard for 3: $623/month (ODJFS ACT 295)
+    # Benefit: $623 - $275 = $348/month
     oh_owf_countable_income: 275
-    oh_owf_payment_standard: 622.88
+    oh_owf_payment_standard: 623
     oh_owf_income_eligible: true
     oh_owf_eligible: true
-    oh_owf: 347.88
+    oh_owf: 348
 
 - name: Single parent with one child and no income receives maximum benefit
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -54,16 +54,16 @@
   output:
     # No income means no disregard needed
     # Countable income: $0
-    # Payment standard for 2: $508.56/month (2017 base × 1.3141 COLA)
+    # Payment standard for 2: $507/month (ODJFS ACT 295)
     oh_owf_countable_income: 0
-    oh_owf_payment_standard: 508.56
+    oh_owf_payment_standard: 507
     oh_owf_income_eligible: true
     oh_owf_eligible: true
-    oh_owf: 508.56
+    oh_owf: 507
 
 - name: Single parent with earned and unearned income receives reduced benefit
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -91,17 +91,17 @@
     # Unearned: $4,800/year = $400/month (no disregard)
     # Total countable: $125 + $400 = $525/month
     #
-    # Payment standard for 3: $622.88/month (2017 base × 1.3141 COLA)
-    # Benefit: $622.88 - $525 = $97.88/month
+    # Payment standard for 3: $623/month (ODJFS ACT 295)
+    # Benefit: $623 - $525 = $98/month
     oh_owf_countable_income: 525
-    oh_owf_payment_standard: 622.88
+    oh_owf_payment_standard: 623
     oh_owf_income_eligible: true
     oh_owf_eligible: true
-    oh_owf: 97.88
+    oh_owf: 98
 
 - name: Family with income above payment standard receives no benefit
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -125,11 +125,11 @@
     # Disregard: $1,500 - $250 = $1,250; $1,250 × 50% = $625
     # Countable: $1,250 - $625 = $625/month
     #
-    # Payment standard for 3: $622.88/month (2017 base × 1.3141 COLA)
-    # Countable income ($625) >= payment standard ($622.88)
+    # Payment standard for 3: $623/month (ODJFS ACT 295)
+    # Countable income ($625) >= payment standard ($623)
     # Not income eligible, no benefit
     oh_owf_countable_income: 625
-    oh_owf_payment_standard: 622.88
+    oh_owf_payment_standard: 623
     oh_owf_income_eligible: false
     oh_owf_eligible: false
     oh_owf: 0
@@ -188,3 +188,213 @@
     # Must have at least one minor child or be pregnant
     oh_owf_eligible: false
     oh_owf: 0
+
+- name: Case 7, continuing recipient receives January 2026 payment after earned income disregard.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr:
+          2026: 18_000
+      person2:
+        age: 8
+        is_tax_unit_dependent: true
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # Observed continuing participation, not a derived eligibility override.
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    # Constant actual wages of $1,500 each month; timely reporting and full-month
+    # eligibility; no other income, dependent-care deductions, or sanctions.
+    # Nonfinancial/time-limit conditions are held, not newly modeled here.
+    # OAC 5101:1-23-20(H)(2)(b), (I): ($1,500 - $250) x 50% = $625.
+    # ACT 297: $640 standard; OAC 5101:1-23-40(A), (E): $640 - $625 = $15,
+    # which exceeds the $10 minimum-payment threshold.
+    oh_owf: 15
+    oh_owf_countable_income: 625
+    oh_owf_payment_standard: 640
+    oh_owf_income_eligible: true
+    oh_owf_eligible: true
+
+- name: Continuing Ohio Works First families receive payment at the ten-dollar minimum
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+      child1:
+        age: 8
+        is_tax_unit_dependent: true
+      child2:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+        oh_owf_budget_confirmed: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: OH
+    axes:
+      - - name: employment_income_before_lsr
+          min: 18_120
+          max: 18_144
+          count: 3
+          period: 2026
+  output:
+    # Annual wages of $18,120, $18,132, and $18,144 give monthly wages of
+    # $1,510, $1,511, and $1,512. Subtract $250 and count half of the remainder.
+    oh_owf_countable_income: [630, 630.5, 631]
+    oh_owf_eligible: [true, true, true]
+    # ACT 297 sets the standard at $640. Subtracting countable income gives
+    # $10, $9.50, and $9. OAC 5101:1-23-40(E) allows only the $10 payment.
+    oh_owf: [10, 0, 0]
+
+- name: OWF pays a cents-only grant and suppresses an exactly one-dollar grant
+  period: 2026-01
+  input:
+    people: &owf_people
+      parent: {age: 35}
+      child1: {age: 8, is_tax_unit_dependent: true}
+      child2: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family: &owf_enrolled
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+        oh_owf_budget_confirmed: true
+    households: &owf_households
+      home: {members: [parent, child1, child2], state_code: OH}
+    axes:
+      - - name: employment_income_before_lsr
+          min: 18_336
+          max: 18_372
+          count: 4
+          period: 2026
+  output:
+    # Monthly wages are $1,528, $1,529, $1,530, and $1,531.
+    # Subtract $250 and count half the remainder.
+    oh_owf_countable_income: [639, 639.5, 640, 640.5]
+    oh_owf_eligible: [true, true, false, false]
+    # The $640 standard leaves $1, $0.50, $0, and -$0.50.
+    # OAC 5101:1-23-40(E) bars the $1 payment. The last two are ineligible.
+    oh_owf: [0, 0.5, 0, 0]
+
+- name: OWF suppresses a nine-dollar grant in January 2025
+  period: 2025-01
+  input:
+    people:
+      <<: *owf_people
+      parent: {age: 35, employment_income_before_lsr: {2025: 17_736}}
+    spm_units:
+      family: *owf_enrolled
+    households: *owf_households
+  output:
+    # ACT 295 and OAC 5101:1-23-40(E): $623 - ($1,478 - $250) / 2 = $9.
+    oh_owf_payment_standard: 623
+    oh_owf: 0
+
+- name: A cents-only OWF grant flows through to annual TANF
+  period: 2026
+  input:
+    people:
+      <<: *owf_people
+      parent: {age: 35, employment_income_before_lsr: 18_348}
+    spm_units:
+      family:
+        <<: *owf_enrolled
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+    households: *owf_households
+  output:
+    # $18,348 / 12 = $1,529. ($1,529 - $250) / 2 = $639.50.
+    # ($640 - $639.50) x 12 = $6, with take-up throughout the year.
+    tanf_if_takes_up: 6
+    tanf: 6
+
+- name: Unconfirmed monthly wages and semimonthly checks keep the calculated grant
+  period: 2026-01
+  input: &unconfirmed
+    people: *owf_people
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+    households: *owf_households
+    axes:
+      - - name: employment_income_before_lsr
+          min: 18_120
+          max: 18_144
+          count: 3
+          period: 2026
+  output:
+    # Two $755.50 checks give $18,132 annually. Dropping cents per check
+    # gives the confirmed $1,510 monthly budget ($18,120 above) and $10.
+    oh_owf: [10, 9.5, 9]
+
+- name: Without confirmation both one dollar and fifty cents are paid
+  period: 2026-01
+  input:
+    <<: *unconfirmed
+    axes:
+      - - name: employment_income_before_lsr
+          min: 18_336
+          max: 18_348
+          count: 2
+          period: 2026
+  output:
+    oh_owf: [1, 0.5]
+
+- name: January 2025 uses the published three-person payment standard
+  period: 2025-01
+  input: &start
+    <<: *unconfirmed
+    axes:
+      - - name: employment_income_before_lsr
+          min: 17_712
+          max: 17_724
+          count: 2
+          period: 2025
+  output:
+    oh_owf_payment_standard: [623, 623]
+    oh_owf: [10, 9.5]
+
+- name: January 2025 withholds only the confirmed grant below ten dollars
+  period: 2025-01
+  input:
+    <<: *start
+    spm_units:
+      family: *owf_enrolled
+  output:
+    oh_owf: [10, 0]
+
+- name: October 2023 keeps the approximate grant with and without confirmation
+  period: 2023-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: &historical_parent {age: {2023: 35}, employment_income_before_lsr: {2023: 16_896}}
+      older: &older {age: {2023: 8}, is_tax_unit_dependent: {2023: true}}
+      younger: &younger {age: {2023: 5}, is_tax_unit_dependent: {2023: true}}
+      other: *historical_parent
+      first: *older
+      second: *younger
+    spm_units:
+      family: {members: [parent, older, younger], is_tanf_enrolled: true, oh_owf_budget_confirmed: true}
+      other_family: {members: [other, first, second], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, older, younger], state_code: {2023: OH}}
+      other_home: {members: [other, first, second], state_code: {2023: OH}}
+  output:
+    # $474 x 1.2423 - $579 = $9.8502. ACT 292 gives $589 - $579 = $10.
+    oh_owf: [9.85, 9.85]

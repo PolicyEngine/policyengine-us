@@ -1,0 +1,138 @@
+Source: https://www.in.gov/fssa/dfr/files/3400.pdf#page=30
+Pages 30, 31 and 35, fetched 2026-12-24, text extracted with pdftotext -layout (poppler).
+PDF SHA256: bd0388fae47b5acaf03df89010d04865b5ddb73be39cf7d1a30d223a4b0dddb5
+
+     A less often than monthly expense is an expense the AG can state when it will occur again, but
+     that will not occur each month. The AG may choose to have the total expense allowed for one
+     month or prorated as follows:
+         • A one-month deduction in the budget month the expense is due, if reported as a change
+              or during the application process.
+         • A deduction prorated over the period intended to cover or prorated over the interval
+              between scheduled billings. The AG must be able to state what period the expense is
+              intended to cover and when the next bill will be due. The caseworker will prorate the
+              expense over the period beginning with the first month the expense is due and ending
+              with the last month the bill is intended to cover, or the month before the next bill is due.
+              The prorated amount will be counted in each budget month included in the proration.
+              This may be the new certification period.
+
+     If a second billing for a type of expense coded less often than monthly is received, the second
+     billing may be added to the first if the same budget method is chosen and the period intended to
+     cover is the same.
+
+     If a different budget method or the period intended to cover is different, another type of code
+     must be used as the eligibility system will not budget 2 expenses with the same "Type" code.
+     Select "Other" and document the client’s option in case notes.
+
+3440.75.00           BUDGETING ONGOING EXPENSES (S)
+
+     Ongoing expenses are received at regularly scheduled intervals. The amount of an ongoing
+     expense which is counted is the current amount (including taxes) reported and verified at
+     application. This amount remains in the budget until a subsequent change is reported. If a
+     monthly variation is anticipated, the variable amount will be used for the appropriate budget
+     month.
+
+     Whenever an expense is received or anticipated to be received on a weekly, biweekly, or
+     semimonthly basis for the entire month, the expense is to be converted to a monthly amount by
+     multiplying weekly amounts by 4.3, biweekly amounts by 2.15, and semimonthly amounts by 2.
+     (f22)
+
+3440.90.00           SHARING EXPENSES (S)
+
+     The amount to be used when an AG/ineligible member is responsible to a third party for a shelter
+     expense, but has a nonparticipating member contribute toward the expense, is determined by
+     subtracting the amount contributed by the nonparticipating member from the total expense.
+
+     Documentation in case notes should support the reason.
+
+3440.95.00           EXPENSES OF DISQUALIFIED MEMBERS (S)
+     The entire amount of allowable medical and dependent care expenses incurred by or paid by an
+     IPV ineligible, fleeing felons, parole/probation violator, drug felon or Work Requirement
+     noncompliant member is allowed as a deduction.
+
+     A pro-rata share of dependent care expenses, which is either paid by or billed to the SSN ineligible
+     member or ineligible alien, is counted as a deduction for the remaining members. The system of
+     eligibility makes this determination automatically.
+
+3445.00.00           BENEFIT CALCULATION (S)
+
+     The method used to determine an AG's benefit is dependent on the composition of the AG.
+     However, all AGs are given a standard deduction. AGs with earned income are allowed an earned
+     income deduction.
+
+3445.05.00           STANDARD DISREGARD (S)
+
+     All AGs are allowed a standard deduction based on the household size as determined by federal
+     regulations. The current standard amounts are listed in Section 3025.10.00. The amount is
+     established by federal regulations and is adjusted each October. (f23)
+
+3445.10.00           EARNED INCOME DEDUCTION (S)
+
+     Twenty percent of gross earned income is allowed as a deduction. No additional deductions are
+     allowed from earned income except for costs of self-employment. (f24)
+
+     The earned income deduction is not allowed on any portion of income earned under a work
+     supplementation (Grant Diversion) program that is attributable to public assistance (TANF). If
+     there is additional money received by the client that is non-subsidized, the earned income
+     deduction will be applied to this portion of the client's income.
+
+3445.15.00           CATEGORICALLY ELIGIBLE AGS (S)
+
+     An AG comprised entirely of persons receiving or authorized to receive TANF and/or SSI does not
+     have the gross or net income figure compared to the limits to determine eligibility. Such AGs are
+     considered categorically eligible for the SNAP program but may or may not receive a SNAP
+     allotment.
+
+     The allotment for these AGs is designated on the issuance charts. These AGs are to be suspended
+     if not eligible for an allotment. Their benefit level is determined as other AGs according to the
+     following sections.
+
+     In addition to the income and resource information other eligibility factors deemed to be met and
+     verified for categorically eligible SNAP AGs include Social Security number, sponsored alien
+     information and residency.
+     To figure the 2nd month proration, the worker will enter the date the final verification(s) came in
+     by entering this date in eligibility system. The system will automatically prorate the 2nd month's
+     benefits from this date.
+
+3445.50.00           BUDGETING AGS WITH DISQUALIFIED MEMBERS (S)
+
+     Individual AG members may be disqualified for:
+         • IPV;
+         • failure to obtain or refusal to provide an SSN;
+         • failure to comply with a work requirement;
+         • ineligibility as an alien;
+         • failure to comply with ABAWD (Able Bodied Adults Without Dependents) requirements.
+         • fleeing to avoid prosecution, custody, or confinement after conviction.
+         • violating a condition of federal or state probation or parole
+         • felony conviction under state or federal law for an offense related to the possession, use
+             or distribution of a controlled substance.
+
+     During the period an AG member is disqualified, the following procedures are used to determine
+     the eligibility and benefit level of any remaining AG members. (f26) The eligibility system
+     determines the amounts of resources, income, and expenses of disqualified members
+     automatically.
+
+     The entire amount of income and expenses of an AG member disqualified for IPV, Work
+     Registration, IMPACT, fleeing felon, parole/probation violation, ineligible alien, or felony drug
+     conviction is considered in the eligibility and benefit calculation.
+
+     A prorated share of the income and expenses of the SSN ineligible member, disqualified member,
+     or ABAWD non-compliance member is counted as income to the remaining members. This
+     prorated share is calculated by first subtracting the allowable exclusions from the disqualified
+     member's income and dividing the income evenly among the AG members, including the
+     disqualified member.
+
+     All but the disqualified members' share is counted as income to the remaining AG members. The
+     20% earned income deduction applies to the prorated income.
+
+     An ineligible individual(s) is not considered when determining the AG's gross/net income limits or
+     allotment level. The eligibility system determines the prorated income and determines the
+     eligibility/allotment.
+
+     The resources of all disqualified members are considered in their entirety along with the resources
+     of eligible members to determine eligibility. However, the disqualified member is not included
+     when determining the AG’s size for the purpose of comparing the AG’s resources with the
+     resource eligibility limits.
+
+     The resources and income of the sponsor and the sponsor's spouse are not included in
+     determining the resources and income of an ineligible sponsored alien.
+

@@ -7,6 +7,13 @@ class medicaid_cost(Variable):
     label = "Medicaid_cost"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396a"
-    defined_for = "medicaid_enrolled"
-    adds = ["medicaid_cost_if_enrolled"]
+    reference = "https://uscode.house.gov/us/usc/t42/s1396a/"
+    defined_for = "medicaid_enrolled_for_any_month"
+
+    def formula(person, period, parameters):
+        share = where(
+            person("medicaid_part_year_family_coverage", period),
+            person("medicaid_transitional_coverage_fraction", period),
+            1,
+        )
+        return person("medicaid_cost_if_enrolled", period) * share

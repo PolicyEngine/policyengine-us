@@ -18,22 +18,15 @@ class nd_ccap(Variable):
         # co-payment (400-28-100-30).
         base_subsidy = spm_unit("nd_ccap_base_subsidy", period)
         person = spm_unit.members
-        # Reported care days or hours establish participation independently
-        # of the missing-hours pricing fallback.
-        weekly_hours = person("childcare_hours_per_week", period.this_year)
-        daily_hours = person("childcare_hours_per_day", period.this_year)
-        monthly_days = person("childcare_attending_days_per_month", period.this_year)
-        weekly_days = person("childcare_days_per_week", period.this_year)
-        in_care = (
-            (weekly_hours > 0)
-            | (daily_hours > 0)
-            | (monthly_days > 0)
-            | (weekly_days > 0)
-        )
+        in_care = person("nd_ccap_child_in_payable_care", period)
         qris_step_bonus = spm_unit.sum(
             person("nd_ccap_qris_step_bonus", period) * in_care
         )
         infant_toddler_bonus = spm_unit.sum(
             person("nd_ccap_infant_toddler_bonus", period) * in_care
         )
-        return base_subsidy + qris_step_bonus + infant_toddler_bonus
+        # A family on TANF can deduct its care costs instead (400-19-55-30-10).
+        answer = spm_unit("nd_tanf_ccap_pays_for_care", period)
+        pays_nothing = answer == answer.possible_values.PAYS_NOTHING
+        benefit = base_subsidy + qris_step_bonus + infant_toddler_bonus
+        return where(pays_nothing, 0, benefit)

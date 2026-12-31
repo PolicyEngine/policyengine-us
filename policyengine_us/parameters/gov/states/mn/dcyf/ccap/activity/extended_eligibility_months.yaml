@@ -1,0 +1,9 @@
+description: Minnesota continues Child Care Assistance Program eligibility for up to this many months when all of a caretaker's authorized activities end permanently.
+values:
+  2025-01-01: 3
+metadata:
+  unit: month
+  label: Minnesota CCAP extended eligibility after permanent activity loss
+  reference:
+    - title: Minn. R. 3400.0175, subpart 2
+      href: https://www.revisor.mn.gov/rules/3400.0175/#rule.3400.0175.2

@@ -1,0 +1,11 @@
+description: California includes parents receiving Approved Relative Caregiver payments in the infant supplement.
+values:
+  0001-01-01: false
+  2017-07-01: true
+metadata:
+  unit: bool
+  period: month
+  label: California infant supplement eligibility for approved relative caregivers
+  reference:
+    - title: California Welfare and Institutions Code Section 11465(a)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11465.

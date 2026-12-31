@@ -8,9 +8,9 @@ class msp_state_cost(Variable):
     label = "Medicare Savings Program state cost"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396b",
-        "https://www.law.cornell.edu/uscode/text/42/1396d#b",
-        "https://www.law.cornell.edu/uscode/text/42/1396u-3#d",
+        "https://uscode.house.gov/us/usc/t42/s1396b/",
+        "https://uscode.house.gov/us/usc/t42/s1396d/#b",
+        "https://uscode.house.gov/us/usc/t42/s1396u-3/#d",
     )
     documentation = "State share of limited-benefit Medicare Savings Program cost."
 

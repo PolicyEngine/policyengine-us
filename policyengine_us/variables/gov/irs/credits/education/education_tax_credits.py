@@ -8,7 +8,7 @@ class education_tax_credits(Variable):
     label = "Education tax credits"
     documentation = "Education tax credits non-refundable amount from Form 8863"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/25A"
+    reference = "https://uscode.house.gov/us/usc/t26/s25A/"
 
     adds = [
         "non_refundable_american_opportunity_credit",

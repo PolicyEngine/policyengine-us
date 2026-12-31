@@ -1,0 +1,4125 @@
+# R.S. 23:1601(9): a claimant paid in an earlier benefit year needs insured wages earned
+# since that year began of at least the lesser of 3/13 of high-quarter wages and 6 x the
+# new weekly benefit amount, which is base-period wages / 100, rounded down, from $35 to
+# $282 ($275 in 2025).
+#
+# In the 2026 cases, unless a comment says otherwise, the earlier benefit year began on
+# Sunday, September 14, 2025, and ended on September 13, 2026. The new claim is for the
+# week that began on Sunday, September 20, 2026, so the new base period is April 2025 to
+# March 2026. Quarters are written in that order as (Q2, Q3, Q4, Q1). Wages from before
+# the earlier year began can sit in all of Q2 and in Q3 up to September 13. Wages from
+# September 14, 2025 on count toward the test, and those from April 2026 on count
+# although they are outside the base period. The cases for a claim that begins in 2025
+# use the same dates one year earlier: Sundays September 15, 2024 and September 21,
+# 2025, and the base period April 2024 to March 2025.
+#
+# One week is the unpaid waiting week, so 10 weeks out of work pay 9 weeks. The maximum
+# benefit is 12 x the weekly benefit amount.
+#
+# Louisiana counts work after filing too, so the amounts since the earlier year began
+# include pay earned in the weeks claimed. Pay from any work beyond the insured wages is
+# from a federal civilian job, which R.S. 23:1472(12)(H)(V) leaves out of employment.
+# Every tested claimant who passes had earned enough before the weeks entered.
+# Someone who earns the weekly benefit amount or more in a week is not paid for it. The
+# cases with such earnings say so.
+#
+# Case 33 fills in every input the test ignores. Cases 34 and 35 repeat claimants above
+# with the earlier year marked in both inputs, as it is for anyone who was paid. Case 36
+# has 3/13 amounts that are whole cents, and weekly earnings above the amount needed.
+#
+# Cases 37 to 44 check the whole payment of a returning claimant, not only the test: the
+# base-period tests, the weekly benefit amount, partial benefits, the waiting week and
+# the maximum. Each group appears twice, marked both ways and marked only as paid. Cases
+# 37 to 40 are for 2026 and Cases 41 to 44 for 2025, when the maximum weekly amount was
+# $275 and at most $50 of weekly earnings was disregarded.
+#
+# Cases 45 and 46 have wages with cents, in 2026 and 2025. A computer cannot store most
+# of these amounts exactly, so a formula that works in dollars, or rounds a product up
+# without care, can miss by a cent. If wages are paid in the quarter they are earned, as
+# in these cases, no claimant can pass with less than 124.14: base-period wages must be
+# at least 1,200, and at most two quarters can hold wages from before the earlier year
+# began.
+
+- name: Case 1, wages exactly 6 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (10,000, 8,800, 1,200, 0). 20,000 / 100 = 200. 6 x 200 = 1,200, less than
+    # 3/13 x 10,000 = 2,307.70, which would fail this claimant. 9 x 200 = 1,800.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui_weekly_benefit_amount: 200
+    la_ui: 1_800
+
+- name: Case 2, wages one cent below 6 x the new weekly benefit amount.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (10,000, 8,800.01, 1,199.99, 0). 1,199.99 < 1,200. The base-period tests
+    # are met, so the weekly benefit amount stays 200 and the maximum 12 x 200 = 2,400,
+    # but nothing is paid.
+    la_ui_meets_base_period_test: true
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui_weekly_benefit_amount: 200
+    la_ui_weekly_payable: 200
+    la_ui_maximum_benefit_amount: 2_400
+    la_ui: 0
+
+- name: Case 3, wages exactly 3/13 of high-quarter wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (650, 500, 150, 0). 1,300 / 100 = 13, raised to 35. 3/13 x 650 = 150,
+    # less than 6 x 35 = 210, which would fail this claimant. 9 x 35 = 315.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui_weekly_benefit_amount: 35
+    la_ui: 315
+
+- name: Case 4, wages one cent below 3/13 of high-quarter wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 149.99
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (650, 500.01, 149.99, 0). 149.99 < 150.
+    la_ui_meets_base_period_test: true
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui_weekly_benefit_amount: 35
+    la_ui: 0
+
+- name: Case 5, 3/13 of high-quarter wages with a fraction of a cent is rounded up.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 807
+        la_ui_base_period_wages: 1_250
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 186.24
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (807, 256.76, 186.24, 0). 3/13 x 807 = 186.2307..., so 186.24 is needed.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui_weekly_benefit_amount: 35
+    la_ui: 315
+
+- name: Case 6, wages less than a cent below 3/13 of high-quarter wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 807
+        la_ui_base_period_wages: 1_250
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 186.23
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (807, 256.77, 186.23, 0). 186.23 < 186.2307.... Rounding the amount
+    # needed to the nearest cent would pass this claimant.
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui_weekly_benefit_amount: 35
+    la_ui: 0
+
+- name: Case 7, the most a claimant can need in 2026.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 19_000
+        la_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_692
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (19,000, 9,308, 1,692, 0). 30,000 / 100 = 300, held to 282. 6 x 282 =
+    # 1,692, less than 3/13 x 19,000 = 4,384.62. 6 x 300 = 1,800 would fail this
+    # claimant. 9 x 282 = 2,538.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui_weekly_benefit_amount: 282
+    la_ui: 2_538
+
+- name: Case 8, one cent below the most a claimant can need in 2026.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 19_000
+        la_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_691.99
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (19,000, 9,308.01, 1,691.99, 0). 1,691.99 < 1,692.
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui_weekly_benefit_amount: 282
+    la_ui: 0
+
+- name: Case 9, 6 x the weekly benefit amount after it is rounded down.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_050
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (10,000, 8,850, 1,200, 0). 20,050 / 100 = 200.50, rounded down to 200. 6
+    # x 200.50 = 1,203 would fail this claimant. 9 x 200 = 1,800.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui_weekly_benefit_amount: 200
+    la_ui: 1_800
+
+- name: Case 10, base-period wages one cent below $1,200.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 799
+        la_ui_base_period_wages: 1_199.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400.99
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (799, 0, 400.99, 0). 1,199.99 meets 1.5 x 799 = 1,198.50 but not 1,200.
+    # 400.99 is above both 3/13 x 799 = 184.39 and 6 x 35 = 210. With no weekly benefit
+    # amount to multiply, the test for a later benefit year fails too.
+    la_ui_meets_base_period_test: false
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui_weekly_benefit_amount: 0
+    la_ui: 0
+
+- name: Case 11, base-period wages one cent below 1.5 x high-quarter wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 14_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_999.99
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (10,000, 0, 4,999.99, 0). 14,999.99 < 15,000. 4,999.99 is above both 3/13
+    # x 10,000 = 2,307.70 and 6 x 149 = 894. With no weekly benefit amount to multiply,
+    # the test for a later benefit year fails too.
+    la_ui_meets_base_period_test: false
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui_weekly_benefit_amount: 0
+    la_ui: 0
+
+- name: Case 12, a returning claimant who fails only the wage-record consistency check.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 4_000
+        la_ui_base_period_wages: 16_000.01
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 12_000
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Impossible on purpose: four quarters of at most 4,000 cannot add to more than
+    # 16,000. 16,000.01 meets 1,200 and 1.5 x 4,000 = 6,000.
+    la_ui_meets_base_period_test: false
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui: 0
+
+- name: Case 13, a first claim, with no history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Any quarters that add to 20,000 with 10,000 in the highest. 9 x 200 = 1,800.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui_weekly_benefit_amount: 200
+    la_ui: 1_800
+
+- name: Case 14, marked as paid, with no wages since the earlier year began.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (10,000, 10,000, 0, 0), all from before September 14, 2025. 0 < 1,200.
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui: 0
+
+- name: Case 15, an earlier year that paid nothing, with no wages since it began.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_has_prior_benefit_year: true
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (10,000, 10,000, 0, 0). Only a year that paid benefits counts. 9 x 200 =
+    # 1,800.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui: 1_800
+
+- name: Case 16, an earlier year that paid nothing, with wages below the amount needed.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+        unemployment_insurance_has_prior_benefit_year: true
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (10,000, 9,500, 500, 0). 500 < 1,200, but the claimant is not tested.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui: 1_800
+
+- name: Case 17, pay from uninsured work does not count.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        unemployment_insurance_wages_since_prior_benefit_year: 50_000
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # As Case 2, with 48,800.01 more in wages from a job that Louisiana does not cover.
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui: 0
+
+- name: Case 18, a higher prior weekly benefit amount does not raise the amount needed.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # 6 x the new 200 = 1,200. 6 x the prior 275 = 1,650 would fail.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui: 1_800
+
+- name: Case 19, a lower prior weekly benefit amount does not lower the amount needed.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # 6 x the new 200 = 1,200. 6 x the prior 35 = 210 would pass.
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui: 0
+
+- name: Case 20, wages that are all outside the base period count.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (10,000, 10,000, 0, 0), all from before September 14, 2025, then 1,200
+    # earned in May 2026.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui: 1_800
+
+- name: Case 21, wages since the earlier year began can exceed all base-period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 25_000
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # As Case 20, with 25,000 earned from April to September 2026.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui: 1_800
+
+- name: Case 22, short of the amount needed when the new claim is filed.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 600
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (10,000, 10,000, 0, 0), then 600 earned in May 2026. 600 < 1,200.
+    la_ui_meets_requalifying_test: false
+    la_ui_monetarily_eligible: false
+    la_ui: 0
+
+- name: Case 23, wages earned after filing meet the test for the weeks that follow.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # The claimant in Case 22 earns 600 more by October 17, 2026. la_ui says to enter
+    # 1,200 and only the 6 weeks after that, the waiting week included. 5 x 200 = 1,000.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui: 1_000
+
+- name: Case 24, part-time earnings do not lower the amount needed.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        la_ui_gross_weekly_earnings: 150
+      person2:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        la_ui_gross_weekly_earnings: 150
+    households:
+      household:
+        members: [person1, person2]
+        state_code: LA
+  output:
+    # The first claimant earned 1,200 before the six weeks and 6 x 150 = 900 in them,
+    # 2,100 in all. The second earned 299.99 before them and 900 in them. Half of 200 is
+    # disregarded, so a week pays 200 - (150 - 100) = 150. 5 x 150 = 750. Both need 6 x
+    # the full 200 = 1,200. 6 x the 150 paid = 900 would pass the second.
+    la_ui_meets_requalifying_test: [true, false]
+    la_ui_monetarily_eligible: [true, false]
+    la_ui_weekly_benefit_amount: [200, 200]
+    la_ui_weekly_payable: [150, 150]
+    la_ui: [750, 0]
+
+- name: Case 25, two claimants in one household, one of them short.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+      person2:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+    households:
+      household:
+        members: [person1, person2]
+        state_code: LA
+  output:
+    # As Cases 2 and 3.
+    la_ui_meets_requalifying_test: [false, true]
+    la_ui_monetarily_eligible: [false, true]
+    la_ui_weekly_benefit_amount: [200, 35]
+    la_ui: [0, 315]
+
+- name: Case 26, the most needed for a claim that begins in 2025, and one cent below.
+  period: 2025
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 19_000
+        la_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+      person2:
+        la_ui_high_quarter_wages: 19_000
+        la_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_649.99
+    households:
+      household:
+        members: [person1, person2]
+        state_code: LA
+  output:
+    # Quarters (19,000, 9,350, 1,650, 0), and (19,000, 9,350.01, 1,649.99, 0). 300 is
+    # held to 275. 6 x 275 = 1,650. 9 x 275 = 2,475.
+    la_ui_meets_requalifying_test: [true, false]
+    la_ui_monetarily_eligible: [true, false]
+    la_ui_weekly_benefit_amount: [275, 275]
+    la_ui: [2_475, 0]
+
+- name: Case 27, the first claim in Case 26 continues into 2026.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: {2025: 19_000, 2026: 19_000}
+        la_ui_base_period_wages: {2025: 30_000, 2026: 30_000}
+        weeks_unemployed: {2025: 10, 2026: 5}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 1_650}
+      person2:
+        la_ui_high_quarter_wages: {2025: 19_000, 2026: 19_000}
+        la_ui_base_period_wages: {2025: 30_000, 2026: 30_000}
+        weeks_unemployed: {2025: 10, 2026: 5}
+        unemployment_insurance_has_prior_benefit_year: {2025: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 1_650}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2025: LA, 2026: LA}
+  output:
+    # One claimant twice, marked only as paid and marked both ways. The wages entered
+    # again keep their amounts, but the model uses 2026's 282 maximum. 6 x 282 = 1,692,
+    # and 1,650 < 1,692. la_ui says why we read the law as still needing only 1,650.
+    la_ui_weekly_benefit_amount: [282, 282]
+    la_ui_meets_requalifying_test: [false, false]
+    la_ui_monetarily_eligible: [false, false]
+    la_ui: [0, 0]
+
+- name: Case 28, a claim continued into 2027 with its base-period wages entered again.
+  period: 2027
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: {2026: 10_000, 2027: 10_000}
+        la_ui_base_period_wages: {2026: 20_000, 2027: 20_000}
+        weeks_unemployed: {2026: 10, 2027: 5}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_200}
+      person2:
+        la_ui_high_quarter_wages: {2026: 10_000, 2027: 10_000}
+        la_ui_base_period_wages: {2026: 20_000, 2027: 20_000}
+        weeks_unemployed: {2026: 10, 2027: 5}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_199.99}
+      person3:
+        la_ui_high_quarter_wages: {2026: 10_000, 2027: 10_000}
+        la_ui_base_period_wages: {2026: 20_000, 2027: 20_000}
+        weeks_unemployed: {2026: 10, 2027: 5}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_200}
+      person4:
+        la_ui_high_quarter_wages: {2026: 10_000, 2027: 10_000}
+        la_ui_base_period_wages: {2026: 20_000, 2027: 20_000}
+        weeks_unemployed: {2026: 10, 2027: 5}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 1_199.99}
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: LA, 2027: LA}
+  output:
+    # Two claimants marked only as paid, then the same two marked both ways. The history
+    # carries over in the same dollars, so the tests are as in Cases 1 and 2. The model
+    # charges a new waiting week. 4 x 200 = 800. This checks what the model does with
+    # the carried values, not what the claim is owed: 2026 used 9 x 200 = 1,800 of the
+    # claim's 2,400 maximum, which leaves 600, but the model gives a new maximum each
+    # year.
+    unemployment_insurance_insured_wages_since_prior_benefit_year:
+      - 1_200
+      - 1_199.99
+      - 1_200
+      - 1_199.99
+    la_ui_weekly_benefit_amount: [200, 200, 200, 200]
+    la_ui_meets_requalifying_test: [true, false, true, false]
+    la_ui_monetarily_eligible: [true, false, true, false]
+    la_ui: [800, 0, 800, 0]
+
+- name: Case 29, wages entered for 2026 stay in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: {2026: 1_500}
+        la_ui_base_period_wages: {2026: 2_500}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 209.99}
+      person2:
+        la_ui_high_quarter_wages: {2026: 1_500}
+        la_ui_base_period_wages: {2026: 2_500}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 210}
+      person3:
+        la_ui_high_quarter_wages: {2026: 1_500}
+        la_ui_base_period_wages: {2026: 2_500}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 209.99}
+      person4:
+        la_ui_high_quarter_wages: {2026: 1_500}
+        la_ui_base_period_wages: {2026: 2_500}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 210}
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: LA, 2028: LA}
+  output:
+    # Two claimants marked only as paid, then the same two marked both ways. This checks
+    # only how entered values carry over: a claim in 2028 needs its own history.
+    # Base-period and high-quarter wages grow with incomes, but the weekly benefit
+    # amount stays at its 35 minimum until base-period wages reach 3,600, so the
+    # claimants still need 6 x 35 = 210, less than 3/13 x 1,500 = 346.16.
+    unemployment_insurance_insured_wages_since_prior_benefit_year:
+      - 209.99
+      - 210
+      - 209.99
+      - 210
+    la_ui_weekly_benefit_amount: [35, 35, 35, 35]
+    la_ui_meets_requalifying_test: [false, true, false, true]
+    la_ui_monetarily_eligible: [false, true, false, true]
+
+- name: Case 30, a first claim with base-period wages below $1,200.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 799
+        la_ui_base_period_wages: 1_199.99
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # As Case 10 with no history entered. The test for a later benefit year does not
+    # apply, and the base-period test still does.
+    la_ui_meets_base_period_test: false
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: false
+    la_ui_weekly_benefit_amount: 0
+    la_ui: 0
+
+- name: Case 31, an earlier year that paid nothing, with pay that would meet the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # No benefits were paid, so the test does not apply. Every amount is as in Case 1.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui_weekly_benefit_amount: 200
+    la_ui: 1_800
+
+- name: Case 32, high-quarter wages with cents whose 3/13 is an exact number of cents.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 650.13
+        la_ui_base_period_wages: 1_300.13
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150.03
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+  output:
+    # Quarters (650.13, 499.97, 150.03, 0). 3/13 x 650.13 = 150.03 exactly, which must
+    # not round up to 150.04. 1,300.13 / 100 = 13, raised to 35. 9 x 35 = 315.
+    la_ui_meets_requalifying_test: true
+    la_ui_monetarily_eligible: true
+    la_ui_weekly_benefit_amount: 35
+    la_ui: 315
+
+- name: Case 33, inputs the test ignores, and partial benefits up to the maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person2:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800.01
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person3:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 10_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person4:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 9_400
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 600
+        unemployment_insurance_wages_since_prior_benefit_year: 2_140
+      person5:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 19
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_wages_since_prior_benefit_year: 600
+      person6:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 650
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_wages_since_prior_benefit_year: 2_700
+      person7:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person8:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800.01
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person9:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 10_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person10:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 9_400
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 600
+        unemployment_insurance_wages_since_prior_benefit_year: 2_140
+      person11:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 19
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_wages_since_prior_benefit_year: 600
+      person12:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 650
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_wages_since_prior_benefit_year: 2_700
+      person13:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800.01
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person14:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800.01
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person15:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 14
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+        state_code: LA
+  output:
+    # The first six are marked both ways, and the next six repeat them marked only as
+    # paid. In each six, the first three have pay since the earlier year began of 3,000
+    # from any work, of which 1,200, 1,199.99 or nothing is insured. The fourth earned
+    # 600 before filing, all insured, and 14 x 110 = 1,540 after it. All four need
+    # 1,200, as in Case 1, whether they were paid 100 or 250 a week before. The last two
+    # have the base-period and high-quarter wages of Cases 3 and 4 and need 150: the
+    # fifth earned 600 from any work, of which 150 is insured, and the sixth 600 before
+    # filing and 14 x 150 = 2,100 after it, none of it insured. Both were paid 200 a
+    # week before. The thirteenth has an earlier year that paid nothing. The last two
+    # have history left behind but no earlier year marked, an incomplete entry, so there
+    # is no test. The second-highest quarter and the number of quarters with wages,
+    # which no formula reads, follow from the quarters. The fourth has (10,000, 9,400,
+    # 600, 0), and those with no insured wages since have wages in two quarters only.
+    # While claiming, each has a new job that Louisiana does not cover, so its pay
+    # counts only as pay from any work. Most earn $110 a week: 200 - (110 - 100) = 190 a
+    # week. In the 14 weeks from September 20 to December 26, 2026, 13 x 190 = 2,470 is
+    # held to 12 x 200 = 2,400. The maximum is in dollars: 12 weeks at 190 would pay
+    # only 2,280. At $19 a week, 35 - (19 - 17.50) = 33.50 pays 33, and 13 x 33 = 429 is
+    # held to 12 x 35 = 420. $150 a week is more than 35, so those weeks pay nothing.
+    # Someone with such earnings would not normally claim. They are here because 150 a
+    # week is also the amount that the sixth needs.
+    la_ui_meets_requalifying_test:
+      - true
+      - false
+      - false
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+    la_ui_monetarily_eligible:
+      - true
+      - false
+      - false
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+    la_ui_weekly_benefit_amount:
+      - 200
+      - 200
+      - 200
+      - 200
+      - 35
+      - 35
+      - 200
+      - 200
+      - 200
+      - 200
+      - 35
+      - 35
+      - 200
+      - 200
+      - 200
+    la_ui_weekly_payable:
+      - 190
+      - 190
+      - 190
+      - 190
+      - 33
+      - 0
+      - 190
+      - 190
+      - 190
+      - 190
+      - 33
+      - 0
+      - 190
+      - 190
+      - 190
+    la_ui_maximum_benefit_amount:
+      - 2_400
+      - 2_400
+      - 2_400
+      - 2_400
+      - 420
+      - 420
+      - 2_400
+      - 2_400
+      - 2_400
+      - 2_400
+      - 420
+      - 420
+      - 2_400
+      - 2_400
+      - 2_400
+    la_ui: [2_400, 0, 0, 0, 420, 0, 2_400, 0, 0, 0, 420, 0, 2_400, 2_400, 2_400]
+
+- name: Case 34, claimants above again, with the earlier year marked in both inputs.
+  period: 2026
+  input:
+    people:
+      person1: # Case 1
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person2: # Case 2
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+      person3: # Case 3
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+      person4: # Case 4
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 149.99
+      person5: # Case 5
+        la_ui_high_quarter_wages: 807
+        la_ui_base_period_wages: 1_250
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 186.24
+      person6: # Case 6
+        la_ui_high_quarter_wages: 807
+        la_ui_base_period_wages: 1_250
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 186.23
+      person7: # Case 7
+        la_ui_high_quarter_wages: 19_000
+        la_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_692
+      person8: # Case 8
+        la_ui_high_quarter_wages: 19_000
+        la_ui_base_period_wages: 30_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_691.99
+      person9: # Case 9
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_050
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person10: # Case 10
+        la_ui_high_quarter_wages: 799
+        la_ui_base_period_wages: 1_199.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400.99
+      person11: # Case 11
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 14_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_999.99
+      person12: # Case 12
+        la_ui_high_quarter_wages: 4_000
+        la_ui_base_period_wages: 16_000.01
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 12_000
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+        state_code: LA
+  output:
+    # Each person repeats the claimant of the case named beside them, with the earlier
+    # year marked in both inputs. The result is the same. The wages of Case 12 are
+    # impossible on purpose, as that case says.
+    la_ui_meets_requalifying_test:
+      - true # Case 1
+      - false # Case 2
+      - true # Case 3
+      - false # Case 4
+      - true # Case 5
+      - false # Case 6
+      - true # Case 7
+      - false # Case 8
+      - true # Case 9
+      - false # Case 10
+      - false # Case 11
+      - false # Case 12
+    la_ui_monetarily_eligible:
+      - true # Case 1
+      - false # Case 2
+      - true # Case 3
+      - false # Case 4
+      - true # Case 5
+      - false # Case 6
+      - true # Case 7
+      - false # Case 8
+      - true # Case 9
+      - false # Case 10
+      - false # Case 11
+      - false # Case 12
+    la_ui:
+      - 1_800 # Case 1
+      - 0 # Case 2
+      - 315 # Case 3
+      - 0 # Case 4
+      - 315 # Case 5
+      - 0 # Case 6
+      - 2_538 # Case 7
+      - 0 # Case 8
+      - 1_800 # Case 9
+      - 0 # Case 10
+      - 0 # Case 11
+      - 0 # Case 12
+
+- name: Case 35, claimants above again, with the earlier year marked in both inputs.
+  period: 2026
+  input:
+    people:
+      person1: # Case 14
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      person2: # Case 17
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        unemployment_insurance_wages_since_prior_benefit_year: 50_000
+      person3: # Case 18
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+      person4: # Case 19
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+      person5: # Case 20
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person6: # Case 21
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 25_000
+      person7: # Case 22
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 600
+      person8: # Case 23
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+      person9: # Case 24, person1
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_100
+        la_ui_gross_weekly_earnings: 150
+      person10: # Case 24, person2
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_199.99
+        la_ui_gross_weekly_earnings: 150
+      person11: # Case 32
+        la_ui_high_quarter_wages: 650.13
+        la_ui_base_period_wages: 1_300.13
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150.03
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+        state_code: LA
+  output:
+    # Each person repeats the claimant of the case named beside them, with
+    # the earlier year marked in both inputs. The result is the same.
+    la_ui_meets_requalifying_test:
+      - false # Case 14
+      - false # Case 17
+      - true # Case 18
+      - false # Case 19
+      - true # Case 20
+      - true # Case 21
+      - false # Case 22
+      - true # Case 23
+      - true # Case 24, person1
+      - false # Case 24, person2
+      - true # Case 32
+    la_ui_monetarily_eligible:
+      - false # Case 14
+      - false # Case 17
+      - true # Case 18
+      - false # Case 19
+      - true # Case 20
+      - true # Case 21
+      - false # Case 22
+      - true # Case 23
+      - true # Case 24, person1
+      - false # Case 24, person2
+      - true # Case 32
+    la_ui:
+      - 0 # Case 14
+      - 0 # Case 17
+      - 1_800 # Case 18
+      - 0 # Case 19
+      - 1_800 # Case 20
+      - 1_800 # Case 21
+      - 0 # Case 22
+      - 1_000 # Case 23
+      - 750 # Case 24, person1
+      - 0 # Case 24, person2
+      - 315 # Case 32
+
+- name: Case 36, 3/13 with cents, and weekly earnings above the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 650.13
+        la_ui_base_period_wages: 1_300.13
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150.02
+        unemployment_insurance_wages_since_prior_benefit_year: 180.02
+      person2:
+        la_ui_high_quarter_wages: 651.17
+        la_ui_base_period_wages: 1_300
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150.27
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person3:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_gross_weekly_earnings: 40
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 210
+        unemployment_insurance_wages_since_prior_benefit_year: 30_000
+      person4:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 750
+      person5:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_gross_weekly_earnings: 600
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 209.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_009.99
+      person6:
+        la_ui_high_quarter_wages: 0
+        la_ui_base_period_wages: 0
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person7:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 600
+        unemployment_insurance_wages_since_prior_benefit_year: 600
+      person8:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 210
+        unemployment_insurance_wages_since_prior_benefit_year: 960
+      person9:
+        la_ui_high_quarter_wages: 650.13
+        la_ui_base_period_wages: 1_300.13
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150.02
+        unemployment_insurance_wages_since_prior_benefit_year: 180.02
+      person10:
+        la_ui_high_quarter_wages: 651.17
+        la_ui_base_period_wages: 1_300
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150.27
+        unemployment_insurance_wages_since_prior_benefit_year: 3_000
+      person11:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_gross_weekly_earnings: 40
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 210
+        unemployment_insurance_wages_since_prior_benefit_year: 30_000
+      person12:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 750
+      person13:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_gross_weekly_earnings: 600
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 209.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_009.99
+      person14:
+        la_ui_high_quarter_wages: 0
+        la_ui_base_period_wages: 0
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_500
+        unemployment_insurance_wages_since_prior_benefit_year: 1_500
+      person15:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 600
+        unemployment_insurance_wages_since_prior_benefit_year: 600
+      person16:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 210
+        unemployment_insurance_wages_since_prior_benefit_year: 960
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+        state_code: LA
+  output:
+    # Eight claimants marked both ways, then the same eight marked only as paid. Pay
+    # beyond the insured wages is from jobs that Louisiana does not cover. The first has
+    # quarters of (650.13, 499.98, 150.02, 0) and needs 3/13 x 650.13 = 150.03, a cent
+    # more than the 150.02 of insured wages. The second has (651.17, 498.56, 150.27, 0)
+    # and needs exactly 3/13 x 651.17 = 150.27. 9 x 35 = 315. The next three have the
+    # wages of (1,500, 1,000, 0, 0) and need 6 x 35 = 210, less than 3/13 x 1,500 =
+    # 346.16. The third earned 210 in May 2026, and has a new job at $40 a week. That is
+    # more than 35, so no week is payable, but the test is met. People with earnings
+    # like these, or like the $250 and $600 a week below, would not normally claim. They
+    # are here so that weekly earnings are above the amount needed. The fourth and fifth
+    # have insured wages of 0 and 209.99 and new jobs at $250 and $600 a week. The sixth
+    # earned 1,500 in May 2026 but has no base-period wages, so there is no weekly
+    # benefit amount and nothing is payable. The model counts a paid claimant without
+    # one as failing this test. The seventh has the wages of Case 1 and earned only 600
+    # of the 1,200 needed, all insured. The eighth is the third with a new job at $250 a
+    # week.
+    la_ui_meets_requalifying_test:
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+    la_ui_monetarily_eligible:
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - true
+    la_ui_weekly_benefit_amount:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 0
+      - 200
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 0
+      - 200
+      - 35
+    la_ui: [0, 315, 0, 0, 0, 0, 0, 0, 0, 315, 0, 0, 0, 0, 0, 0]
+
+- name: Case 37, no other number stands in for one the test uses.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 799
+        la_ui_base_period_wages: 1_199.99
+        la_ui_second_high_quarter_wages: 400.99
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_430.99
+      person2:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 700
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_wages_since_prior_benefit_year: 3_650
+      person3:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_second_high_quarter_wages: 1_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 40
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 210
+        unemployment_insurance_wages_since_prior_benefit_year: 330
+      person4:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500.01
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 149.99
+        unemployment_insurance_wages_since_prior_benefit_year: 179.99
+      person5:
+        la_ui_high_quarter_wages: 19_000
+        la_ui_base_period_wages: 30_000
+        la_ui_second_high_quarter_wages: 9_308.01
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 101
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_691.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_893.99
+      person6:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 650
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 4
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_wages_since_prior_benefit_year: 680
+      person7:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 10_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20
+        unemployment_insurance_wages_since_prior_benefit_year: 130
+      person8:
+        la_ui_high_quarter_wages: 833.5
+        la_ui_base_period_wages: 1_250.24
+        la_ui_second_high_quarter_wages: 416.74
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 416.74
+        unemployment_insurance_wages_since_prior_benefit_year: 516.74
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: LA
+  output:
+    # All are marked both ways. Every input is filled in, except that the sixth has no
+    # insured wages since the earlier year began. The second and third earn more than 35
+    # a week, so no week is payable. People with such earnings would not normally claim.
+    # They are here because only high weekly earnings show the difference. The numbers
+    # in brackets are the quarters.
+    # 1. (799, 0, 400.99, 0), then 2,000 in insured work in May 2026. 1,199.99 is below
+    #    1,200, so there is no weekly benefit amount, and the test fails. The 200 a week
+    #    paid before does not take its place.
+    # 2. The wages of Case 3. 3/13 x 650 = 150 is needed. The new job at $700 a week
+    #    does not stand in for the high quarter: 3/13 x 700 = 161.54 would fail this
+    #    claimant.
+    # 3. (1,500, 1,000, 0, 0), then 210 in insured work in May 2026. 6 x 35 = 210 is
+    #    needed. The 250 a week paid before does not raise that.
+    # 4. (650, 500.01, 149.99, 0), a cent short of 3/13 x 650 = 150.
+    # 5. (19,000, 9,308.01, 1,691.99, 0), a cent short of 6 x 282 = 1,692.
+    # 6. (650, 650, 0, 0), then only uncovered pay. At $20 a week, 35 - (20 - 17.50) =
+    #    32.50 pays 32.
+    # 7. (10,000, 10,000, 0, 0), then 20 in insured work in May 2026. 1,200 is needed.
+    #    At $110 a week, 200 - (110 - 100) = 190.
+    # 8. (833.50, 0, 416.74, 0). 1,250.24 is a cent below 1.5 x 833.50 = 1,250.25, so
+    #    there is no weekly benefit amount.
+    la_ui_meets_base_period_test: [false, true, true, true, true, true, true, false]
+    la_ui_meets_requalifying_test:
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+    la_ui_monetarily_eligible: [false, true, true, false, false, false, false, false]
+    la_ui_weekly_benefit_amount: [0, 35, 35, 35, 282, 35, 200, 0]
+    la_ui_weekly_payable: [0, 0, 0, 35, 282, 32, 190, 0]
+    la_ui_maximum_benefit_amount: [0, 420, 420, 420, 3_384, 420, 2_400, 0]
+    la_ui: [0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Case 38, the claimants of Case 37, marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 799
+        la_ui_base_period_wages: 1_199.99
+        la_ui_second_high_quarter_wages: 400.99
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_430.99
+      person2:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 700
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_wages_since_prior_benefit_year: 3_650
+      person3:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_second_high_quarter_wages: 1_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 40
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 210
+        unemployment_insurance_wages_since_prior_benefit_year: 330
+      person4:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500.01
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 149.99
+        unemployment_insurance_wages_since_prior_benefit_year: 179.99
+      person5:
+        la_ui_high_quarter_wages: 19_000
+        la_ui_base_period_wages: 30_000
+        la_ui_second_high_quarter_wages: 9_308.01
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 101
+        weeks_unemployed: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_691.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_893.99
+      person6:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 650
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 4
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_wages_since_prior_benefit_year: 680
+      person7:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 10_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20
+        unemployment_insurance_wages_since_prior_benefit_year: 130
+      person8:
+        la_ui_high_quarter_wages: 833.5
+        la_ui_base_period_wages: 1_250.24
+        la_ui_second_high_quarter_wages: 416.74
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 416.74
+        unemployment_insurance_wages_since_prior_benefit_year: 516.74
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+        state_code: LA
+  output:
+    # The claimants of Case 37, in the same order, marked only as paid. Every result is
+    # the same.
+    la_ui_meets_base_period_test: [false, true, true, true, true, true, true, false]
+    la_ui_meets_requalifying_test:
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+    la_ui_monetarily_eligible: [false, true, true, false, false, false, false, false]
+    la_ui_weekly_benefit_amount: [0, 35, 35, 35, 282, 35, 200, 0]
+    la_ui_weekly_payable: [0, 0, 0, 35, 282, 32, 190, 0]
+    la_ui_maximum_benefit_amount: [0, 420, 420, 420, 3_384, 420, 2_400, 0]
+    la_ui: [0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Case 39, whole and partial payments, and their limits, in 2026.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 538
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 537.84
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.16
+        unemployment_insurance_wages_since_prior_benefit_year: 124.16
+      person2:
+        la_ui_high_quarter_wages: 800.5
+        la_ui_base_period_wages: 1_200.75
+        la_ui_second_high_quarter_wages: 215.51
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 184.74
+        unemployment_insurance_wages_since_prior_benefit_year: 234.74
+      person3:
+        la_ui_high_quarter_wages: 300
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 300
+        la_ui_quarters_with_wages: 4
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person4:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 200
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 0
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 200
+        unemployment_insurance_wages_since_prior_benefit_year: 300
+      person5:
+        la_ui_high_quarter_wages: 15_000
+        la_ui_base_period_wages: 28_199.99
+        la_ui_second_high_quarter_wages: 11_513.99
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_686
+        unemployment_insurance_wages_since_prior_benefit_year: 1_706
+      person6:
+        la_ui_high_quarter_wages: 7_050
+        la_ui_base_period_wages: 28_200
+        la_ui_second_high_quarter_wages: 7_050
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 215
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 14_100
+        unemployment_insurance_wages_since_prior_benefit_year: 16_250
+      person7:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_099.99
+        la_ui_second_high_quarter_wages: 8_899.99
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110.01
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 2_300.1
+      person8:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 1_340
+      person9:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+      person10:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 140
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 34.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 260
+        unemployment_insurance_wages_since_prior_benefit_year: 609.9
+      person11:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 140
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 17.51
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 260
+        unemployment_insurance_wages_since_prior_benefit_year: 435.1
+      person12:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 18.5
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_wages_since_prior_benefit_year: 335
+      person13:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 400
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 25
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 750
+      person14:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 400
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 25
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+        state_code: LA
+  output:
+    # All are marked both ways and pass. The numbers in brackets are the quarters.
+    # 1. (538, 537.84, 124.16, 0). 3/13 x 538 = 124.1538..., so 124.16 is needed. 2 x 35
+    #    = 70.
+    # 2. (800.50, 215.51, 184.74, 0). 1,200.75 is exactly 1.5 x 800.50. 3/13 x 800.50 =
+    #    184.7307..., so 184.74 is needed. 1 x 35 = 35.
+    # 3. An earlier year that began on Sunday, June 29, 2025, and a new claim for the
+    #    week of Sunday, July 5, 2026, with the same base period. 300 in each quarter is
+    #    1,200, the least that qualifies. 1,200 / 100 = 12, raised to 35. 19 x 35 = 665
+    #    is held to 12 x 35 = 420.
+    # 4. (800, 200, 200, 0). 3/13 x 800 = 184.62 is needed. No week has been claimed
+    #    yet.
+    # 5. (15,000, 11,513.99, 1,686, 0). 28,199.99 gives 281, and 6 x 281 = 1,686. The
+    #    only week claimed is the waiting week.
+    # 6. 7,050 in each quarter. 28,200 gives 282. At $215 a week, 282 - (215 - 141) =
+    #    208, and 9 x 208 = 1,872.
+    # 7. (10,000, 8,899.99, 1,200, 0). 20,099.99 gives 200. At $110.01 a week, 200 -
+    #    (110.01 - 100) = 189.99 pays 189, and 9 x 189 = 1,701.
+    # 8. The wages of Case 1. $10 a week is within the 100 disregarded. 13 x 200 = 2,600
+    #    is held to 12 x 200 = 2,400.
+    # 9. The wages of Case 1, then an insured job at $200 a week while claiming: 1,200 +
+    #    5 x 200 = 2,200. $200 a week is not below the weekly benefit amount, so nothing
+    #    is payable. This claimant is here to check that limit.
+    # 10. (800, 140, 130, 130). At $34.99 a week, 35 - (34.99 - 17.50) = 17.51 pays 17,
+    #    and 9 x 17 = 153.
+    # 11. (800, 140, 130, 130). At $17.51 a week, 35 - 0.01 = 34.99 pays 34, and 9 x 34
+    #    = 306.
+    # 12. The wages of Case 3. At $18.50 a week, 35 - 1 = 34, and 9 x 34 = 306.
+    # 13. (800, 0, 400, 0). At $25 a week, 35 - 7.50 = 27.50 pays 27, and 13 x 27 = 351.
+    # 14. The claim dates of the third claimant. (800, 0, 400, 0). At $20 a week, 35 -
+    #    2.50 = 32.50 pays 32, and 24 x 32 = 768 is held to 420.
+    la_ui_meets_base_period_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_weekly_benefit_amount:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 281
+      - 282
+      - 200
+      - 200
+      - 200
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+    la_ui_weekly_payable: [35, 35, 35, 35, 281, 208, 189, 200, 0, 17, 34, 34, 27, 32]
+    la_ui_maximum_benefit_amount:
+      - 420
+      - 420
+      - 420
+      - 420
+      - 3_372
+      - 3_384
+      - 2_400
+      - 2_400
+      - 2_400
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+    la_ui: [70, 35, 420, 0, 0, 1_872, 1_701, 2_400, 0, 153, 306, 306, 351, 420]
+
+- name: Case 40, the claimants of Case 39, marked only as paid.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 538
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 537.84
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.16
+        unemployment_insurance_wages_since_prior_benefit_year: 124.16
+      person2:
+        la_ui_high_quarter_wages: 800.5
+        la_ui_base_period_wages: 1_200.75
+        la_ui_second_high_quarter_wages: 215.51
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 184.74
+        unemployment_insurance_wages_since_prior_benefit_year: 234.74
+      person3:
+        la_ui_high_quarter_wages: 300
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 300
+        la_ui_quarters_with_wages: 4
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person4:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 200
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 0
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 200
+        unemployment_insurance_wages_since_prior_benefit_year: 300
+      person5:
+        la_ui_high_quarter_wages: 15_000
+        la_ui_base_period_wages: 28_199.99
+        la_ui_second_high_quarter_wages: 11_513.99
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_686
+        unemployment_insurance_wages_since_prior_benefit_year: 1_706
+      person6:
+        la_ui_high_quarter_wages: 7_050
+        la_ui_base_period_wages: 28_200
+        la_ui_second_high_quarter_wages: 7_050
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 215
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 14_100
+        unemployment_insurance_wages_since_prior_benefit_year: 16_250
+      person7:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_099.99
+        la_ui_second_high_quarter_wages: 8_899.99
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110.01
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 2_300.1
+      person8:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 1_340
+      person9:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+      person10:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 140
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 34.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 260
+        unemployment_insurance_wages_since_prior_benefit_year: 609.9
+      person11:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 140
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 17.51
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 260
+        unemployment_insurance_wages_since_prior_benefit_year: 435.1
+      person12:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 18.5
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_wages_since_prior_benefit_year: 335
+      person13:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 400
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 25
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 750
+      person14:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 400
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 25
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+        state_code: LA
+  output:
+    # The claimants of Case 39, in the same order, marked only as paid. Every result is
+    # the same.
+    la_ui_meets_base_period_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_weekly_benefit_amount:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 281
+      - 282
+      - 200
+      - 200
+      - 200
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+    la_ui_weekly_payable: [35, 35, 35, 35, 281, 208, 189, 200, 0, 17, 34, 34, 27, 32]
+    la_ui_maximum_benefit_amount:
+      - 420
+      - 420
+      - 420
+      - 420
+      - 3_372
+      - 3_384
+      - 2_400
+      - 2_400
+      - 2_400
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+    la_ui: [70, 35, 420, 0, 0, 1_872, 1_701, 2_400, 0, 153, 306, 306, 351, 420]
+
+- name: Case 41, no other number stands in for one the test uses, in 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 799
+        la_ui_base_period_wages: 1_199.99
+        la_ui_second_high_quarter_wages: 400.99
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_430.99
+      person2:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 700
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_wages_since_prior_benefit_year: 3_650
+      person3:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_second_high_quarter_wages: 1_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 40
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 220
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 210
+        unemployment_insurance_wages_since_prior_benefit_year: 330
+      person4:
+        la_ui_high_quarter_wages: 866.72
+        la_ui_base_period_wages: 1_300.14
+        la_ui_second_high_quarter_wages: 233.41
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 200.01
+        unemployment_insurance_wages_since_prior_benefit_year: 230.01
+      person5:
+        la_ui_high_quarter_wages: 19_000
+        la_ui_base_period_wages: 30_000
+        la_ui_second_high_quarter_wages: 9_350.01
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 101
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_649.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_851.99
+      person6:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 650
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 4
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_wages_since_prior_benefit_year: 680
+      person7:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 10_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20
+        unemployment_insurance_wages_since_prior_benefit_year: 130
+      person8:
+        la_ui_high_quarter_wages: 833.5
+        la_ui_base_period_wages: 1_250.24
+        la_ui_second_high_quarter_wages: 416.74
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 416.74
+        unemployment_insurance_wages_since_prior_benefit_year: 516.74
+      person9:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 14_999.99
+        la_ui_second_high_quarter_wages: 4_999.99
+        la_ui_quarters_with_wages: 2
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 4_999.99
+      person10:
+        la_ui_high_quarter_wages: 15_000
+        la_ui_base_period_wages: 27_499.99
+        la_ui_second_high_quarter_wages: 10_856
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_643.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_643.99
+      person11:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_second_high_quarter_wages: 1_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 750
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+        state_code: LA
+  output:
+    # All are marked both ways. The sixth and the last have no insured wages since the
+    # earlier year began. The second, the third and the last earn more than 35 a week,
+    # so no week is payable. People with such earnings would not normally claim. They
+    # are here because only high weekly earnings show the difference. The numbers in
+    # brackets are the quarters.
+    # 1. (799, 0, 400.99, 0), then 2,000 in insured work in May 2025. 1,199.99 is below
+    #    1,200, so there is no weekly benefit amount, and the test fails. The 200 a week
+    #    paid before does not take its place.
+    # 2. The wages of Case 3. 3/13 x 650 = 150 is needed. The new job at $700 a week
+    #    does not stand in for the high quarter: 3/13 x 700 = 161.54 would fail this
+    #    claimant.
+    # 3. (1,500, 1,000, 0, 0), then 210 in insured work in May 2025. 6 x 35 = 210 is
+    #    needed. The 250 a week paid before does not raise that.
+    # 4. (866.72, 233.41, 200.01, 0). 3/13 x 866.72 = 200.0123..., so 200.02 is needed,
+    #    a cent more.
+    # 5. (19,000, 9,350.01, 1,649.99, 0), a cent short of 6 x 275 = 1,650. At $101 a
+    #    week, 275 - (101 - 50) = 224.
+    # 6. (650, 650, 0, 0), then only uncovered pay. At $20 a week, 35 - (20 - 17.50) =
+    #    32.50 pays 32.
+    # 7. (10,000, 10,000, 0, 0), then 20 in insured work in May 2025. 1,200 is needed.
+    #    At $110 a week, 200 - (110 - 50) = 140.
+    # 8. (833.50, 0, 416.74, 0). 1,250.24 is a cent below 1.5 x 833.50 = 1,250.25, so
+    #    there is no weekly benefit amount.
+    # 9. (10,000, 0, 4,999.99, 0). 14,999.99 is a cent below 1.5 x 10,000, as in Case
+    #    11.
+    # 10. (15,000, 10,856, 1,643.99, 0). 27,499.99 gives 274. A cent short of 6 x 274 =
+    #    1,644.
+    # 11. (1,500, 1,000, 0, 0), then only uncovered pay, at $250 a week. 210 is needed.
+    la_ui_meets_base_period_test:
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+    la_ui_meets_requalifying_test:
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+    la_ui_monetarily_eligible:
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+    la_ui_weekly_benefit_amount: [0, 35, 35, 35, 275, 35, 200, 0, 0, 274, 35]
+    la_ui_weekly_payable: [0, 0, 0, 35, 224, 32, 140, 0, 0, 274, 0]
+    la_ui_maximum_benefit_amount:
+      - 0
+      - 420
+      - 420
+      - 420
+      - 3_300
+      - 420
+      - 2_400
+      - 0
+      - 0
+      - 3_288
+      - 420
+    la_ui: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Case 42, the claimants of Case 41, marked only as paid.
+  period: 2025
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 799
+        la_ui_base_period_wages: 1_199.99
+        la_ui_second_high_quarter_wages: 400.99
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_400.99
+        unemployment_insurance_wages_since_prior_benefit_year: 2_430.99
+      person2:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 700
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_wages_since_prior_benefit_year: 3_650
+      person3:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_second_high_quarter_wages: 1_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 40
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 220
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 210
+        unemployment_insurance_wages_since_prior_benefit_year: 330
+      person4:
+        la_ui_high_quarter_wages: 866.72
+        la_ui_base_period_wages: 1_300.14
+        la_ui_second_high_quarter_wages: 233.41
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 200.01
+        unemployment_insurance_wages_since_prior_benefit_year: 230.01
+      person5:
+        la_ui_high_quarter_wages: 19_000
+        la_ui_base_period_wages: 30_000
+        la_ui_second_high_quarter_wages: 9_350.01
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 101
+        weeks_unemployed: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_649.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_851.99
+      person6:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 650
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 4
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_wages_since_prior_benefit_year: 680
+      person7:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 10_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 110
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 20
+        unemployment_insurance_wages_since_prior_benefit_year: 130
+      person8:
+        la_ui_high_quarter_wages: 833.5
+        la_ui_base_period_wages: 1_250.24
+        la_ui_second_high_quarter_wages: 416.74
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 150
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 416.74
+        unemployment_insurance_wages_since_prior_benefit_year: 516.74
+      person9:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 14_999.99
+        la_ui_second_high_quarter_wages: 4_999.99
+        la_ui_quarters_with_wages: 2
+        weeks_unemployed: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_999.99
+        unemployment_insurance_wages_since_prior_benefit_year: 4_999.99
+      person10:
+        la_ui_high_quarter_wages: 15_000
+        la_ui_base_period_wages: 27_499.99
+        la_ui_second_high_quarter_wages: 10_856
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_643.99
+        unemployment_insurance_wages_since_prior_benefit_year: 1_643.99
+      person11:
+        la_ui_high_quarter_wages: 1_500
+        la_ui_base_period_wages: 2_500
+        la_ui_second_high_quarter_wages: 1_000
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 250
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_wages_since_prior_benefit_year: 750
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+        state_code: LA
+  output:
+    # The claimants of Case 41, in the same order, marked only as paid. Every result is
+    # the same.
+    la_ui_meets_base_period_test:
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+    la_ui_meets_requalifying_test:
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+    la_ui_monetarily_eligible:
+      - false
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+    la_ui_weekly_benefit_amount: [0, 35, 35, 35, 275, 35, 200, 0, 0, 274, 35]
+    la_ui_weekly_payable: [0, 0, 0, 35, 224, 32, 140, 0, 0, 274, 0]
+    la_ui_maximum_benefit_amount:
+      - 0
+      - 420
+      - 420
+      - 420
+      - 3_300
+      - 420
+      - 2_400
+      - 0
+      - 0
+      - 3_288
+      - 420
+    la_ui: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Case 43, whole and partial payments, and their limits, in 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 538
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 537.84
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.16
+        unemployment_insurance_wages_since_prior_benefit_year: 124.16
+      person2:
+        la_ui_high_quarter_wages: 800.5
+        la_ui_base_period_wages: 1_200.75
+        la_ui_second_high_quarter_wages: 215.51
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 2
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 184.74
+        unemployment_insurance_wages_since_prior_benefit_year: 234.74
+      person3:
+        la_ui_high_quarter_wages: 300
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 300
+        la_ui_quarters_with_wages: 4
+        weeks_unemployed: 20
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person4:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 200
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 0
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 200
+        unemployment_insurance_wages_since_prior_benefit_year: 300
+      person5:
+        la_ui_high_quarter_wages: 15_000
+        la_ui_base_period_wages: 27_499.99
+        la_ui_second_high_quarter_wages: 10_855.99
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 1
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 220
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_644
+        unemployment_insurance_wages_since_prior_benefit_year: 1_664
+      person6:
+        la_ui_high_quarter_wages: 6_875
+        la_ui_base_period_wages: 27_500
+        la_ui_second_high_quarter_wages: 6_875
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 215
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 13_750
+        unemployment_insurance_wages_since_prior_benefit_year: 15_900
+      person7:
+        la_ui_high_quarter_wages: 15_000
+        la_ui_base_period_wages: 27_600
+        la_ui_second_high_quarter_wages: 10_950
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 4
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+        unemployment_insurance_wages_since_prior_benefit_year: 1_650
+      person8:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_099.99
+        la_ui_second_high_quarter_wages: 8_899.99
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110.01
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 2_300.1
+      person9:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 1_340
+      person10:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+      person11:
+        la_ui_high_quarter_wages: 7_000
+        la_ui_base_period_wages: 13_100
+        la_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 786
+      person12:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 140
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 34.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 260
+        unemployment_insurance_wages_since_prior_benefit_year: 609.9
+      person13:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 140
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 17.51
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 260
+        unemployment_insurance_wages_since_prior_benefit_year: 435.1
+      person14:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 18.5
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_wages_since_prior_benefit_year: 335
+      person15:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 400
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 25
+        weeks_unemployed: 14
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 750
+      person16:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 400
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 25
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+        state_code: LA
+  output:
+    # All are marked both ways and pass. The numbers in brackets are the quarters.
+    # 1. (538, 537.84, 124.16, 0). 3/13 x 538 = 124.1538..., so 124.16 is needed. 2 x 35
+    #    = 70.
+    # 2. (800.50, 215.51, 184.74, 0). 1,200.75 is exactly 1.5 x 800.50. 3/13 x 800.50 =
+    #    184.7307..., so 184.74 is needed. 1 x 35 = 35.
+    # 3. An earlier year that began on Sunday, June 30, 2024, and a new claim for the
+    #    week of Sunday, July 6, 2025, with the same base period. 300 in each quarter is
+    #    1,200, the least that qualifies. 1,200 / 100 = 12, raised to 35. 19 x 35 = 665
+    #    is held to 12 x 35 = 420.
+    # 4. (800, 200, 200, 0). 3/13 x 800 = 184.62 is needed. No week has been claimed
+    #    yet.
+    # 5. (15,000, 10,855.99, 1,644, 0). 27,499.99 gives 274, and 6 x 274 = 1,644. The
+    #    only week claimed is the waiting week.
+    # 6. 6,875 in each quarter. 27,500 gives 275. At $215 a week, 275 - (215 - 50) =
+    #    110, and 9 x 110 = 990.
+    # 7. (15,000, 10,950, 1,650, 0). 27,600 gives 276, held to 275. 3 x 275 = 825.
+    # 8. (10,000, 8,899.99, 1,200, 0). 20,099.99 gives 200. At $110.01 a week, 200 -
+    #    (110.01 - 50) = 139.99 pays 139, and 9 x 139 = 1,251.
+    # 9. The wages of Case 1. $10 a week is within the 50 disregarded. 13 x 200 = 2,600
+    #    is held to 12 x 200 = 2,400.
+    # 10. The wages of Case 1, then an insured job at $200 a week while claiming: 1,200
+    #    + 5 x 200 = 2,200. $200 a week is not below the weekly benefit amount, so
+    #    nothing is payable. This claimant is here to check that limit.
+    # 11. (7,000, 5,914, 186, 0), then 600 in insured work in May 2025: 186 + 600 = 786
+    #    before the weeks claimed. 13,100 gives 131, and 6 x 131 = 786. A new job that
+    #    Louisiana does not cover pays $60 a week: 131 - (60 - 50) = 121, and 9 x 121 =
+    #    1,089. The inputs that Louisiana does not read are left blank.
+    # 12. (800, 140, 130, 130). At $34.99 a week, 35 - (34.99 - 17.50) = 17.51 pays 17,
+    #    and 9 x 17 = 153.
+    # 13. (800, 140, 130, 130). At $17.51 a week, 35 - 0.01 = 34.99 pays 34, and 9 x 34
+    #    = 306.
+    # 14. The wages of Case 3. At $18.50 a week, 35 - 1 = 34, and 9 x 34 = 306.
+    # 15. (800, 0, 400, 0). At $25 a week, 35 - 7.50 = 27.50 pays 27, and 13 x 27 = 351.
+    # 16. The claim dates of the third claimant. (800, 0, 400, 0). At $20 a week, 35 -
+    #    2.50 = 32.50 pays 32, and 24 x 32 = 768 is held to 420.
+    la_ui_meets_base_period_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_weekly_benefit_amount:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 274
+      - 275
+      - 275
+      - 200
+      - 200
+      - 200
+      - 131
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+    la_ui_weekly_payable:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 274
+      - 110
+      - 275
+      - 139
+      - 200
+      - 0
+      - 121
+      - 17
+      - 34
+      - 34
+      - 27
+      - 32
+    la_ui_maximum_benefit_amount:
+      - 420
+      - 420
+      - 420
+      - 420
+      - 3_288
+      - 3_300
+      - 3_300
+      - 2_400
+      - 2_400
+      - 2_400
+      - 1_572
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+    la_ui:
+      - 70
+      - 35
+      - 420
+      - 0
+      - 0
+      - 990
+      - 825
+      - 1_251
+      - 2_400
+      - 0
+      - 1_089
+      - 153
+      - 306
+      - 306
+      - 351
+      - 420
+
+- name: Case 44, the claimants of Case 43, marked only as paid.
+  period: 2025
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 538
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 537.84
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.16
+        unemployment_insurance_wages_since_prior_benefit_year: 124.16
+      person2:
+        la_ui_high_quarter_wages: 800.5
+        la_ui_base_period_wages: 1_200.75
+        la_ui_second_high_quarter_wages: 215.51
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 2
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 184.74
+        unemployment_insurance_wages_since_prior_benefit_year: 234.74
+      person3:
+        la_ui_high_quarter_wages: 300
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 300
+        la_ui_quarters_with_wages: 4
+        weeks_unemployed: 20
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 900
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+      person4:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 200
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 0
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 200
+        unemployment_insurance_wages_since_prior_benefit_year: 300
+      person5:
+        la_ui_high_quarter_wages: 15_000
+        la_ui_base_period_wages: 27_499.99
+        la_ui_second_high_quarter_wages: 10_855.99
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 1
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 220
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_644
+        unemployment_insurance_wages_since_prior_benefit_year: 1_664
+      person6:
+        la_ui_high_quarter_wages: 6_875
+        la_ui_base_period_wages: 27_500
+        la_ui_second_high_quarter_wages: 6_875
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 215
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 35
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 13_750
+        unemployment_insurance_wages_since_prior_benefit_year: 15_900
+      person7:
+        la_ui_high_quarter_wages: 15_000
+        la_ui_base_period_wages: 27_600
+        la_ui_second_high_quarter_wages: 10_950
+        la_ui_quarters_with_wages: 3
+        weeks_unemployed: 4
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_650
+        unemployment_insurance_wages_since_prior_benefit_year: 1_650
+      person8:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_099.99
+        la_ui_second_high_quarter_wages: 8_899.99
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 110.01
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 2_300.1
+      person9:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 10
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_200
+        unemployment_insurance_wages_since_prior_benefit_year: 1_340
+      person10:
+        la_ui_high_quarter_wages: 10_000
+        la_ui_base_period_wages: 20_000
+        la_ui_second_high_quarter_wages: 8_800
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_200
+        unemployment_insurance_wages_since_prior_benefit_year: 2_230
+      person11:
+        la_ui_high_quarter_wages: 7_000
+        la_ui_base_period_wages: 13_100
+        la_ui_gross_weekly_earnings: 60
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 786
+      person12:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 140
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 34.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 260
+        unemployment_insurance_wages_since_prior_benefit_year: 609.9
+      person13:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 140
+        la_ui_quarters_with_wages: 4
+        la_ui_gross_weekly_earnings: 17.51
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 260
+        unemployment_insurance_wages_since_prior_benefit_year: 435.1
+      person14:
+        la_ui_high_quarter_wages: 650
+        la_ui_base_period_wages: 1_300
+        la_ui_second_high_quarter_wages: 500
+        la_ui_quarters_with_wages: 3
+        la_ui_gross_weekly_earnings: 18.5
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 150
+        unemployment_insurance_wages_since_prior_benefit_year: 335
+      person15:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 400
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 25
+        weeks_unemployed: 14
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 750
+      person16:
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1_200
+        la_ui_second_high_quarter_wages: 400
+        la_ui_quarters_with_wages: 2
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 25
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 200
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 400
+        unemployment_insurance_wages_since_prior_benefit_year: 900
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+        state_code: LA
+  output:
+    # The claimants of Case 43, in the same order, marked only as paid. Every result is
+    # the same.
+    la_ui_meets_base_period_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_meets_requalifying_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_weekly_benefit_amount:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 274
+      - 275
+      - 275
+      - 200
+      - 200
+      - 200
+      - 131
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+    la_ui_weekly_payable:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 274
+      - 110
+      - 275
+      - 139
+      - 200
+      - 0
+      - 121
+      - 17
+      - 34
+      - 34
+      - 27
+      - 32
+    la_ui_maximum_benefit_amount:
+      - 420
+      - 420
+      - 420
+      - 420
+      - 3_288
+      - 3_300
+      - 3_300
+      - 2_400
+      - 2_400
+      - 2_400
+      - 1_572
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+    la_ui:
+      - 70
+      - 35
+      - 420
+      - 0
+      - 0
+      - 990
+      - 825
+      - 1_251
+      - 2_400
+      - 0
+      - 1_089
+      - 153
+      - 306
+      - 306
+      - 351
+      - 420
+
+- name: Case 45, wages with cents that are just enough or a cent short, in 2026.
+  period: 2026
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 538.46
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.26
+      person2:
+        la_ui_high_quarter_wages: 537.93
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.14
+      person3:
+        la_ui_high_quarter_wages: 538.16
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.19
+      person4:
+        la_ui_high_quarter_wages: 600
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 138.46
+      person5:
+        la_ui_high_quarter_wages: 900.64
+        la_ui_base_period_wages: 1_350.96
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 207.84
+      person6:
+        la_ui_high_quarter_wages: 585.78
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 135.18
+      person7:
+        la_ui_high_quarter_wages: 631.28
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 145.68
+      person8:
+        la_ui_high_quarter_wages: 541.06
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.86
+      person9:
+        la_ui_high_quarter_wages: 807.72
+        la_ui_base_period_wages: 1_211.58
+        la_ui_gross_weekly_earnings: 34.51
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 186.4
+        unemployment_insurance_wages_since_prior_benefit_year: 566.01
+      person10:
+        la_ui_high_quarter_wages: 538.46
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.26
+      person11:
+        la_ui_high_quarter_wages: 537.93
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.14
+      person12:
+        la_ui_high_quarter_wages: 538.16
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.19
+      person13:
+        la_ui_high_quarter_wages: 600
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 138.46
+      person14:
+        la_ui_high_quarter_wages: 900.64
+        la_ui_base_period_wages: 1_350.96
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 207.84
+      person15:
+        la_ui_high_quarter_wages: 585.78
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 135.18
+      person16:
+        la_ui_high_quarter_wages: 631.28
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 145.68
+      person17:
+        la_ui_high_quarter_wages: 541.06
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.86
+      person18:
+        la_ui_high_quarter_wages: 807.72
+        la_ui_base_period_wages: 1_211.58
+        la_ui_gross_weekly_earnings: 34.51
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 186.4
+        unemployment_insurance_wages_since_prior_benefit_year: 566.01
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+        state_code: LA
+  output:
+    # Nine claimants marked both ways, then the same nine marked only as paid. The
+    # numbers in brackets are the quarters. Base-period wages below 3,600 give 35 a
+    # week, and 6 x 35 = 210 is more than the 3/13 that each needs. All but the third
+    # and fourth pass.
+    # 1. (538.46, 537.28, 124.26, 0). 3/13 x 538.46 = 124.26 exactly, which must not
+    #    round up to 124.27. 2 x 35 = 70.
+    # 2. (537.93, 537.93, 124.14, 0). 3/13 x 537.93 = 124.1376..., so 124.14 is needed.
+    #    2 x 35 = 70.
+    # 3. (538.16, 537.65, 124.19, 0). 3/13 x 538.16 = 124.1907..., so 124.20 is needed,
+    #    a cent more.
+    # 4. (600, 461.54, 138.46, 0). 3/13 x 600 = 138.4615..., so 138.47 is needed, a cent
+    #    more.
+    # 5. (900.64, 242.48, 207.84, 0). 1,350.96 is exactly 1.5 x 900.64, and 3/13 x
+    #    900.64 = 207.84 exactly. 9 x 35 = 315.
+    # 6. (585.78, 479.04, 135.18, 0). 3/13 x 585.78 = 135.18 exactly. 7 x 35 = 245.
+    # 7. (631.28, 423.04, 145.68, 0). 3/13 x 631.28 = 145.68 exactly. 5 x 35 = 175.
+    # 8. (541.06, 534.08, 124.86, 0). 3/13 x 541.06 = 124.86 exactly. 4 x 35 = 140.
+    # 9. (807.72, 217.46, 186.40, 0). 1,211.58 is exactly 1.5 x 807.72. 3/13 x 807.72 =
+    #    186.3969..., so 186.40 is needed. A new job that Louisiana does not cover pays
+    #    $34.51 a week: 35 - (34.51 - 17.50) = 17.99 pays 17, and 10 x 17 = 170. Pay
+    #    from any work is 186.40 + 11 x 34.51 = 566.01.
+    la_ui_meets_base_period_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_meets_requalifying_test:
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_monetarily_eligible:
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_weekly_benefit_amount:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+    la_ui_weekly_payable:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 17
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 17
+    la_ui_maximum_benefit_amount:
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+    la_ui:
+      - 70
+      - 70
+      - 0
+      - 0
+      - 315
+      - 245
+      - 175
+      - 140
+      - 170
+      - 70
+      - 70
+      - 0
+      - 0
+      - 315
+      - 245
+      - 175
+      - 140
+      - 170
+
+- name: Case 46, wages with cents that are just enough or a cent short, in 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        la_ui_high_quarter_wages: 538.46
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.26
+      person2:
+        la_ui_high_quarter_wages: 537.93
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.14
+      person3:
+        la_ui_high_quarter_wages: 538.16
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.19
+      person4:
+        la_ui_high_quarter_wages: 600
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 138.46
+      person5:
+        la_ui_high_quarter_wages: 900.64
+        la_ui_base_period_wages: 1_350.96
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 207.84
+      person6:
+        la_ui_high_quarter_wages: 585.78
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 8
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 135.18
+      person7:
+        la_ui_high_quarter_wages: 631.28
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 6
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 145.68
+      person8:
+        la_ui_high_quarter_wages: 541.06
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 5
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.86
+      person9:
+        la_ui_high_quarter_wages: 807.72
+        la_ui_base_period_wages: 1_211.58
+        la_ui_gross_weekly_earnings: 34.51
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 186.4
+        unemployment_insurance_wages_since_prior_benefit_year: 566.01
+      person10:
+        la_ui_high_quarter_wages: 538.46
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.26
+      person11:
+        la_ui_high_quarter_wages: 537.93
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.14
+      person12:
+        la_ui_high_quarter_wages: 538.16
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.19
+      person13:
+        la_ui_high_quarter_wages: 600
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 3
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 138.46
+      person14:
+        la_ui_high_quarter_wages: 900.64
+        la_ui_base_period_wages: 1_350.96
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 207.84
+      person15:
+        la_ui_high_quarter_wages: 585.78
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 8
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 135.18
+      person16:
+        la_ui_high_quarter_wages: 631.28
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 6
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 145.68
+      person17:
+        la_ui_high_quarter_wages: 541.06
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 5
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 124.86
+      person18:
+        la_ui_high_quarter_wages: 807.72
+        la_ui_base_period_wages: 1_211.58
+        la_ui_gross_weekly_earnings: 34.51
+        weeks_unemployed: 11
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 186.4
+        unemployment_insurance_wages_since_prior_benefit_year: 566.01
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+        state_code: LA
+  output:
+    # Nine claimants marked both ways, then the same nine marked only as paid. The
+    # numbers in brackets are the quarters. Base-period wages below 3,600 give 35 a
+    # week, and 6 x 35 = 210 is more than the 3/13 that each needs. All but the third
+    # and fourth pass. The amounts are those of Case 45, a year earlier. At 35 a week
+    # the disregard is 17.50, so the $50 limit does not matter.
+    # 1. (538.46, 537.28, 124.26, 0). 3/13 x 538.46 = 124.26 exactly, which must not
+    #    round up to 124.27. 2 x 35 = 70.
+    # 2. (537.93, 537.93, 124.14, 0). 3/13 x 537.93 = 124.1376..., so 124.14 is needed.
+    #    2 x 35 = 70.
+    # 3. (538.16, 537.65, 124.19, 0). 3/13 x 538.16 = 124.1907..., so 124.20 is needed,
+    #    a cent more.
+    # 4. (600, 461.54, 138.46, 0). 3/13 x 600 = 138.4615..., so 138.47 is needed, a cent
+    #    more.
+    # 5. (900.64, 242.48, 207.84, 0). 1,350.96 is exactly 1.5 x 900.64, and 3/13 x
+    #    900.64 = 207.84 exactly. 9 x 35 = 315.
+    # 6. (585.78, 479.04, 135.18, 0). 3/13 x 585.78 = 135.18 exactly. 7 x 35 = 245.
+    # 7. (631.28, 423.04, 145.68, 0). 3/13 x 631.28 = 145.68 exactly. 5 x 35 = 175.
+    # 8. (541.06, 534.08, 124.86, 0). 3/13 x 541.06 = 124.86 exactly. 4 x 35 = 140.
+    # 9. (807.72, 217.46, 186.40, 0). 1,211.58 is exactly 1.5 x 807.72. 3/13 x 807.72 =
+    #    186.3969..., so 186.40 is needed. A new job that Louisiana does not cover pays
+    #    $34.51 a week: 35 - (34.51 - 17.50) = 17.99 pays 17, and 10 x 17 = 170. Pay
+    #    from any work is 186.40 + 11 x 34.51 = 566.01.
+    la_ui_meets_base_period_test:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_meets_requalifying_test:
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_monetarily_eligible:
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+    la_ui_weekly_benefit_amount:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+    la_ui_weekly_payable:
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 17
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 35
+      - 17
+    la_ui_maximum_benefit_amount:
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+      - 420
+    la_ui:
+      - 70
+      - 70
+      - 0
+      - 0
+      - 315
+      - 245
+      - 175
+      - 140
+      - 170
+      - 70
+      - 70
+      - 0
+      - 0
+      - 315
+      - 245
+      - 175
+      - 140
+      - 170

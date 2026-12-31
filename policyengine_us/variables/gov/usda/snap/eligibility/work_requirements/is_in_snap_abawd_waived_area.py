@@ -5,11 +5,9 @@ from policyengine_us.model_api import *
 # hr1_waiver_criteria.in_effect false, the waiver lists in effect on this day
 # stay waived. Core parameters cannot hold dates, so the instant lives here;
 # test_snap_abawd_waived_counties.py checks that it is one day before the
-# switch's first true value. It is not the "2025-06-01" pre-HR1 instant that
-# is_snap_abawd_exempt uses for the age and exemption rules, because the
-# waiver lists differ between the two dates: the Minnesota and North Dakota
-# replacement waivers took effect 2025-07-01, and the Hawaii, Massachusetts,
-# and Virginia waivers ended 2025-06-30.
+# switch's first true value. The Minnesota and North Dakota replacement
+# waivers took effect on 2025-07-01. The Hawaii, Massachusetts, and
+# Virginia waivers ended on 2025-06-30.
 PRE_HR1_WAIVER_SNAPSHOT = "2025-07-03"
 
 
@@ -31,10 +29,10 @@ class is_in_snap_abawd_waived_area(Variable):
     label = "Lives in an area with a waived SNAP ABAWD time limit"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#o_4",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o-4",
         "https://www.govinfo.gov/content/pkg/USCODE-2023-title7/pdf/USCODE-2023-title7-chap51-sec2015.pdf#page=10",
         "https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=12",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#f",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(f)",
         "https://www.fns.usda.gov/sites/default/files/resource-files/ak-abawd-response-fy2025.pdf#page=4",
         "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-79.pdf#page=6",
         "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-15.pdf#page=6",

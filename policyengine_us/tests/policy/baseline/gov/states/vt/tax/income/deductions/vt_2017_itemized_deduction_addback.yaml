@@ -90,7 +90,7 @@
   input:
     state_code: VT
     tax_unit_itemizes: true
-    itemized_taxable_income_deductions: 12_850
+    itemized_taxable_income_deductions: 42_850
     wagering_losses_deduction: 30_000
     standard_deduction: 6_350
     salt_deduction: 4_850
@@ -98,7 +98,7 @@
     medical_expense_deduction: 0
     charitable_deduction: 0
   output:
-    # IN-155 line 1 takes Schedule A line 29, so I = 12,850 + 30,000 = 42,850.
+    # The filer reports all 42,850 of itemized deductions on Schedule A line 29.
     # min(4,850, 42,850 - 6,350) + max(42,850 - 4,850 - 2.5 x 6,350, 0)
     # = 4,850 + 22,125
     vt_2017_itemized_deduction_addback: 26_975
@@ -261,3 +261,98 @@
     vt_2017_itemized_deduction_addback: 5_100
     # 100,000 - 4,050 - 24,850 + 5,100
     vt_taxable_income: 76_200
+
+- name: 2017 Vermont single filer adds back gambling losses above the threshold.
+  period: 2017
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        gambling_winnings: 30_000
+        gambling_losses: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        salt_deduction: 0
+    households:
+      household:
+        members: [head]
+        state_code: VT
+  output:
+    adjusted_gross_income: 90_000
+    wagering_losses_deduction: 30_000
+    itemized_taxable_income_deductions: 30_000
+    standard_deduction: 6_350
+    exemptions: 4_050
+    taxable_income: 55_950
+    # IN-155 line 9: 2.5 x 6,350 = 15,875; line 11: 30,000 - 15,875.
+    vt_2017_itemized_deduction_addback: 14_125
+    # Federal taxable income 55,950 + IN-155 addback 14,125.
+    vt_taxable_income: 70_075
+
+- name: Vermont respects explicitly elected sales tax in its 2017 addback
+  period: 2017
+  input:
+    state_code: VT
+    filing_status: SINGLE
+    adjusted_gross_income: 80000
+    state_sales_tax: 3000
+    state_withheld_income_tax: 4000
+    local_sales_tax: 0
+    local_income_tax: 0
+    state_and_local_tax_election: SALES_TAX
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 15000
+    itemized_taxable_income_deductions_reduction: 0
+  output:
+    state_and_local_sales_or_income_tax: 3000
+    # $0 income tax was deducted. Other deductions of $15,000 are below
+    # 2.5 x $6,350 = $15,875, so neither addback applies.
+    vt_2017_itemized_deduction_addback: 0
+
+- name: Vermont adds back only the income tax on line 5a after an income-tax election
+  period: 2017
+  input:
+    state_code: [VT, VT]
+    filing_status: [SINGLE, SINGLE]
+    adjusted_gross_income: [80_000, 80_000]
+    real_estate_taxes: [3_000, 3_000]
+    state_sales_tax: [5_000, 5_000]
+    state_withheld_income_tax: [4_000, 4_000]
+    local_sales_tax: [0, 0]
+    local_income_tax: [0, 0]
+    state_and_local_tax_election: [INCOME_TAX, INCOME_TAX]
+    state_and_local_sales_or_income_tax: [0, 2_000]
+    tax_unit_itemizes: [true, true]
+    itemized_taxable_income_deductions: [15_000, 15_000]
+    itemized_taxable_income_deductions_reduction: [0, 0]
+  output:
+    salt_deduction: [3_000, 5_000]
+    # Line 5a holds $0 or $2,000 of income tax, and the rest is property tax.
+    # Itemized deductions exceed the $6,350 standard deduction by $8,650. The
+    # remaining $15,000 or $13,000 is below 2.5 x $6,350 = $15,875.
+    vt_2017_itemized_deduction_addback: [0, 2_000]
+
+- name: Vermont adds back no income tax when a reported income-tax amount is negative
+  period: 2017
+  input:
+    state_code: VT
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    real_estate_taxes: 3_000
+    state_sales_tax: 5_000
+    state_withheld_income_tax: 0
+    local_sales_tax: 0
+    local_income_tax: 0
+    state_and_local_tax_election: INCOME_TAX
+    state_and_local_sales_or_income_tax: -100
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 15_000
+    itemized_taxable_income_deductions_reduction: 0
+  output:
+    salt_deduction: 2_900
+    # Line 5a holds no deducted income tax, and the remaining $15,000 is below
+    # 2.5 x $6,350 = $15,875.
+    vt_2017_itemized_deduction_addback: 0

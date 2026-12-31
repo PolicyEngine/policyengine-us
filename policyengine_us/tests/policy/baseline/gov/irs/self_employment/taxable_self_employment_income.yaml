@@ -56,3 +56,14 @@
     # Both non-SSTB ($50k) and SSTB ($30k) Schedule C income are subject to SE tax.
     # 80_000 * (1 - 0.5 * 0.153) = 80_000 * 0.9235 = 73_880
     taxable_self_employment_income: 73_880
+
+- name: Net earnings of exactly $400 are taxable.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    # $400 / 0.9235, to the precision the model stores.
+    self_employment_income: 433.13483
+  output:
+    # Section 1402(b)(2) leaves out net earnings "less than $400", so $400
+    # counts.
+    taxable_self_employment_income: 400

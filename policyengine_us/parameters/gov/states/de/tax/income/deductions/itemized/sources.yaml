@@ -1,10 +1,26 @@
 description: Delaware accounts for the following itemized deductions.  
 values:
   2021-01-01:
+    # PIT-RSA lines 1-4, medical and dental expenses exceeding the federal AGI floor (30 Del. C. § 1109(a)).
+    - medical_expense_deduction
     - de_capped_real_estate_tax
     - charitable_deduction
     - interest_deduction
     - casualty_loss_deduction
+    # PIT-RSA line 16, other itemized deductions permitted under federal law.
+    - wagering_losses_deduction
+  2026-01-01:
+    # PIT-RSA lines 1-4, medical and dental expenses exceeding the federal AGI floor (30 Del. C. § 1109(a)).
+    - medical_expense_deduction
+    - de_capped_real_estate_tax
+    - charitable_deduction
+    - interest_deduction
+    - casualty_loss_deduction
+    # Other itemized deductions permitted under federal law. Section 1109(a)
+    # follows federal law as in effect for the taxable year, so it takes in
+    # the educator expenses of 26 U.S.C. 67(b)(13) from 2026.
+    - wagering_losses_deduction
+    - itemized_educator_expense_deduction
 metadata:
   unit: list
   period: year
@@ -14,6 +30,6 @@ metadata:
       href: https://revenuefiles.delaware.gov/2022/TY22_PIT-RSA_2022-02_PaperInteractive.pdf
     - title: Code of Delaware. Title30. CHAPTER 11. Personal Income Tax, § 1109
       href: https://delcode.delaware.gov/title30/c011/sc02/index.html
-    - title: 2025 Delaware Individual Income Tax Return Instructions
+    - title: "2025 Delaware Individual Income Tax Return Instructions #page 7,12"
       href: https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=7
     

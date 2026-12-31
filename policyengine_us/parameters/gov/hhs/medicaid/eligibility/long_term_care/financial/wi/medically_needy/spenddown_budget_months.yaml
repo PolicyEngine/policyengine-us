@@ -1,0 +1,12 @@
+description: Wisconsin medically needy spenddown budget period length in months under Approved State Plan SPA WI-19-0011 (p. 29) and 42 CFR § 435.831(a).
+values:
+  2019-09-01: 6
+metadata:
+  unit: /1
+  period: month
+  label: Wisconsin medically needy spenddown budget period (months)
+  reference:
+    - title: Approved Wisconsin Medicaid State Plan SPA WI-19-0011 (Handling of Excess Income / Spenddown, pp. 29-30)
+      href: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=29
+    - title: 42 CFR § 435.831
+      href: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-I/section-435.831

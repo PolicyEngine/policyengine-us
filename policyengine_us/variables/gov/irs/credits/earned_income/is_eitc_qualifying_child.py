@@ -1,4 +1,82 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
+    fails_child_relationship_test,
+)
+
+
+def reported_student_status(person, period):
+    """Identify the people who answered, including an explicit false."""
+    simulation = person.simulation
+    name = "is_full_time_student"
+    if not has_input_for_period(simulation, name, period):
+        return np.zeros(person.count, dtype=bool)
+    # Core fills unanswered booleans with false in a mixed situation.
+    situation = (
+        simulation.situation_input
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
+        simulation, "default_input_period", None
+    )
+
+    def answered(record):
+        values = (record or {}).get(name)
+        if not isinstance(values, dict):
+            values = {default: values}
+        return any(
+            value is not None and (when is None or to_period(when).contains(period))
+            for when, value in values.items()
+        )
+
+    supplied = [answered(record) for record in situation.get("people", {}).values()]
+    if not any(supplied) or person.count % len(supplied):
+        # A direct input array supplies every person's answer.
+        return np.ones(person.count, dtype=bool)
+    return np.tile(supplied, person.count // len(supplied))
+
+
+def federal_full_time_student(person, period):
+    """Apply IRC 152(f)(2) for the child age test and IRC 25B(c)."""
+    student = person("is_full_time_student", period)
+    secondary = person("is_in_secondary_school", period)
+    college = person("is_full_time_college_student", period)
+    reported = reported_student_status(person, period)
+    presumed = secondary & ~reported & ~college
+    default = student | (~reported & (secondary | college))
+    if not presumed.any():
+        return default
+
+    state = person.household("state_code", period)
+    age = person("age", period)
+    wa = (state == StateCode.WA) & (age >= 18) & (age <= 20)
+    if has_input_for_period(
+        person.simulation, "wa_tanf_attends_school_part_time", period
+    ):
+        default = default & ~(
+            presumed & wa & person("wa_tanf_attends_school_part_time", period)
+        )
+
+    mt = presumed & (state == StateCode.MT)
+    if not mt.any():
+        return default
+    # Five possible calendar months suffice to retain the presumption.
+    # NONE alone can describe equivalent training. ATTENDING identifies
+    # elementary or part-time secondary school for this person.
+    in_school = person("is_in_k12_school", period)
+    excluded = np.zeros(person.count, dtype=int)
+    months = period.get_subperiods(MONTH)
+    for month in months:
+        if has_input_for_period(person.simulation, "mt_tanf_school_attendance", month):
+            attendance = person("mt_tanf_school_attendance", month)
+            status = attendance.possible_values
+            in_school = (
+                in_school
+                | (attendance == status.ATTENDING)
+                | (attendance == status.FULL_TIME_HIGH_SCHOOL)
+            )
+            excluded += (attendance == status.ATTENDING) | (attendance == status.NONE)
+    return default & ~(mt & in_school & (len(months) - excluded < 5))
 
 
 class is_eitc_qualifying_child(Variable):
@@ -11,32 +89,41 @@ class is_eitc_qualifying_child(Variable):
     identification number requirement of IRC 32(c)(3)(D) is applied by each
     credit, because some states accept an ITIN where the federal credit
     requires a Social Security number.
+
+    The age test differs from is_irs_qualifying_child in two cases: a state
+    entry shows that a pupil studies part-time, or a student left
+    is_full_time_student blank and somebody else answered it. Filing status,
+    dependent exemptions and Medicaid keep reading is_irs_qualifying_child.
     """
     definition_period = YEAR
     reference = (
         # IRC 32(c)(3)(A) applies the IRC 152(c) qualifying-child definition.
-        "https://www.law.cornell.edu/uscode/text/26/32#c_3_A",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-3-A",
         # IRC 152(c)(2) is the relationship test.
-        "https://www.law.cornell.edu/uscode/text/26/152#c_2",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-2",
         # IRC 152(c)(3)(B) waives the age test for permanently and totally disabled individuals.
-        "https://www.law.cornell.edu/uscode/text/26/152#c_3_B",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-3-B",
+        # IRC 152(f)(2) defines a student.
+        "https://uscode.house.gov/us/usc/t26/s152/#f-2",
     )
 
     def formula(person, period, parameters):
-        # IRC 152(c)(3)(B) treats the age test of 152(c)(3)(A) as met for a
-        # permanently and totally disabled dependent of any age.
-        is_disabled_dependent = person("is_tax_unit_dependent", period) & person(
+        child = person("is_irs_qualifying_child", period)
+        student = federal_full_time_student(person, period)
+        changed = student != person("is_full_time_student", period)
+        if not changed.any():
+            return child
+        p = parameters(period).gov.irs.dependent.ineligible_age
+        age_limit = where(student, p.student, p.non_student)
+        meets_age_test = (person("age", period) < age_limit) | person(
             "is_permanently_and_totally_disabled", period
         )
-        meets_age_test = (
-            person("is_qualifying_child_dependent", period) | is_disabled_dependent
+        # IRC 152(c)(1)(B) keeps out a student who lives elsewhere for good.
+        return where(
+            changed,
+            person("is_tax_unit_dependent", period)
+            & meets_age_test
+            & ~fails_child_relationship_test(person, period)
+            & person("eitc_child_lived_with_taxpayer_more_than_half_year", period),
+            child,
         )
-        # The waiver does not reach the IRC 152(c)(2) relationship test, which
-        # admits only the taxpayer's children, siblings and their descendants.
-        # A parent or grandparent fails it and can be a qualifying relative
-        # (IRC 152(d)(2)(C)-(D)) but not a qualifying child. Other relatives
-        # outside 152(c)(2) are not recorded, so they are not excluded here.
-        fails_relationship_test = person(
-            "is_parent_of_filer_or_spouse", period
-        ) | person("is_grandparent_of_filer_or_spouse", period)
-        return meets_age_test & ~fails_relationship_test

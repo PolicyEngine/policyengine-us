@@ -1,0 +1,17 @@
+- name: Case 1, the separate economic unit applies in Georgia from October 2016 and not in South Carolina.
+  period: 2016
+  input:
+    people:
+      georgia_child:
+        age: 3
+        is_in_foster_care: {2016-01: true}
+      south_carolina_child:
+        age: 3
+        is_in_foster_care: {2016-01: true}
+    households:
+      household1: {members: [georgia_child], state_code: GA}
+      household2: {members: [south_carolina_child], state_code: SC}
+  output:
+    ga_wic_foster_child:
+      2016-09: [false, false]
+      2016-10: [true, false]

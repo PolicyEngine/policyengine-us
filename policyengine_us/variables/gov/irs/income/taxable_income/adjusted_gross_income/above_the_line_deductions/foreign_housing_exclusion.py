@@ -9,6 +9,6 @@ class foreign_housing_exclusion(Variable):
     documentation = "Housing amount excluded under 26 U.S.C. 911(a)(2): Form 2555 line 36, summed across both spouses on a joint return. This is separate from the line 50 housing deduction."
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/911#a_2",
+        "https://uscode.house.gov/us/usc/t26/s911/#a-2",
         "https://www.irs.gov/pub/irs-prior/f2555--2025.pdf#page=3",
     ]

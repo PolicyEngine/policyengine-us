@@ -7,7 +7,7 @@ class care_expenses(Variable):
     label = "Care expenses for a disabled adult dependent or spouse"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/21#b_2"
+    reference = "https://uscode.house.gov/us/usc/t26/s21/#b-2"
 
     def formula(person, period, parameters):
         # Unlike childcare_expenses, we don't track a CCDF-style subsidy

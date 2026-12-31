@@ -60,3 +60,21 @@
     state_code: NE
   output:
     ne_child_care_subsidy_rate_unit: FULL_DAY
+
+- name: Case 7, in-home care with no reported hours is still paid by the hour.
+  period: 2026-01
+  input:
+    ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+    state_code: NE
+  output:
+    ne_child_care_subsidy_rate_unit: HOUR
+
+- name: Case 8, in-home care with daily hours but no days per week is paid by the hour.
+  period: 2026-01
+  input:
+    childcare_hours_per_day: 8
+    ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+    state_code: NE
+  output:
+    ne_child_care_subsidy_authorized_weekly_hours: 0
+    ne_child_care_subsidy_rate_unit: HOUR

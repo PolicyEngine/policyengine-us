@@ -40,6 +40,10 @@ OUTPUTS = [
     "va_refundable_eitc_if_claimed",
     "va_non_refundable_eitc_if_claimed",
 ]
+# A filer gives up the aged or blind exemption to claim the low-income credit
+# or EITC (Va. Code 58.1-339.8(D)(4)). Claiming a filer elsewhere bars those
+# credits, so the couple keeps the exemption: it can rise, as the law says.
+MONOTONE_OUTPUTS = [name for name in OUTPUTS if name != "va_aged_blind_exemption"]
 
 
 @st.composite
@@ -67,4 +71,4 @@ def test_va_claimable_filer_rules_are_label_free(year, units):
 def test_va_claimable_filer_rules_seeded_population(year):
     units = _seeded_couples(STATES, per_state=3) + _crafted_cases(STATES)
     check_swap(units, year, OUTPUTS)
-    check_monotone(units, year, OUTPUTS)
+    check_monotone(units, year, MONOTONE_OUTPUTS)

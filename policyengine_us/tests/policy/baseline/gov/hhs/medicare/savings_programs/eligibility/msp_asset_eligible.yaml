@@ -437,3 +437,205 @@
     # July 2027; resources may not exceed it.
     msp_asset_eligible:
       2027-07: [true, true]
+
+# 20 CFR 416.1202 and 416.1205: only a person's own spouse makes them a couple.
+- name: An unmarried person in a married couple's SPM unit is tested against the individual limit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 92
+        bank_account_assets: 12_000
+      child:
+        age: 60
+      child_spouse:
+        age: 58
+    tax_units:
+      parent_unit:
+        members: [parent]
+      couple_unit:
+        members: [child, child_spouse]
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      couple:
+        members: [child, child_spouse]
+    spm_units:
+      spm_unit:
+        members: [parent, child, child_spouse]
+        spm_unit_is_married: true
+    households:
+      household:
+        members: [parent, child, child_spouse]
+        state_code: TX
+  output:
+    # $12,000 is above the $9,950 individual limit; the $14,910 couple limit
+    # applies only to a married person.
+    msp_asset_eligible: [false, true, true]
+
+- name: Texas applicant exceeds the 2026 limit.
+  period: 2026-01
+  input:
+    state_code: TX
+    ssi_countable_resources: 10_200
+  output:
+    # 10,200 > 9,950
+    msp_asset_eligible: false
+
+- name: Texas applicant qualifies under the 2027 limit.
+  period: 2027-01
+  input:
+    state_code: TX
+    ssi_countable_resources: 10_200
+  output:
+    # 10,200 < 10,320
+    msp_asset_eligible: true
+
+- name: Individual at the federal limit.
+  period: 2027-01
+  input:
+    state_code: TX
+    ssi_countable_resources: 10_320
+  output:
+    # 10,320 = 10,320
+    msp_asset_eligible: true
+
+- name: Individual one dollar over the federal limit.
+  period: 2027-01
+  input:
+    state_code: TX
+    ssi_countable_resources: 10_321
+  output:
+    # 10,320 + 1 = 10,321
+    msp_asset_eligible: false
+
+- name: Minnesota uses the higher federal limit.
+  period: 2027-01
+  input:
+    state_code: MN
+    ssi_countable_resources: 10_200
+  output:
+    # 10,000 < 10,200 < 10,320
+    msp_asset_eligible: true
+
+- name: Couple at the federal limit.
+  period: 2027-01
+  input:
+    people:
+      first:
+        ssi_countable_resources: 8_000
+      second:
+        ssi_countable_resources: 7_470
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: TX
+  output:
+    # 8,000 + 7,470 = 15,470
+    msp_asset_eligible: [true, true]
+
+- name: Couple one dollar over the federal limit.
+  period: 2027-01
+  input:
+    people:
+      first:
+        ssi_countable_resources: 8_000
+      second:
+        ssi_countable_resources: 7_471
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: TX
+  output:
+    # 8,000 + 7,471 = 15,471 > 15,470
+    msp_asset_eligible: [false, false]
+
+# 150,000.01 + 44,999.99 = 195,000.00, at the California couple limit.
+- name: California MSP accepts uneven balances at the January 2026 couple limit
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 70
+        bank_account_assets: 150_000.01
+      second:
+        age: 68
+        bank_account_assets: 44_999.99
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+        spm_unit_is_married: true
+    households:
+      home:
+        members: [first, second]
+        state_code: CA
+  output:
+    msp_asset_eligible: [true, true]
+
+# 9,939.48 + 4,530.52 = 14,470.00, at the couple limit. The two stored balances
+# add to a fraction of a cent more unless rounded to cents.
+- name: Two balances that total exactly the couple limit pass
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 9_939.48
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 4_530.52
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: TX
+  output:
+    msp_asset_eligible: [true, true]
+
+# 9,939.48 + 4,530.53 = 14,470.01, a cent over the limit.
+- name: Two balances a cent over the couple limit fail
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 9_939.48
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 4_530.53
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: TX
+  output:
+    msp_asset_eligible: [false, false]

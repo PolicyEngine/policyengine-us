@@ -9,7 +9,7 @@ item more than once. So for every generated tax unit and year:
 1. Holding the federal totals fixed, the miscellaneous deduction does not
    change mo_itemized_deductions or ms_itemized_deductions_unit.
 2. Mississippi's total is its non-SALT federal total plus its real estate
-   tax deduction.
+   tax deduction, up to the federal limit on state and local taxes.
 3. Missouri's total is never negative and never exceeds the federal total
    plus payroll taxes. The worked cases also show it falls with the state
    income tax adjustment.
@@ -28,6 +28,9 @@ import pytest
 from policyengine_us import Simulation
 
 YEARS = (2016, 2017, 2025)
+# The federal limit starts in 2018. 26 U.S.C. 164(b)(7) sets it at $40,000 for
+# 2025. The phase-down starts at $500,000 of income; these units have none.
+SALT_LIMIT = {2016: float("inf"), 2017: float("inf"), 2025: 40_000}
 TOLERANCE = 0.01
 
 
@@ -96,7 +99,8 @@ def assert_properties(cases):
                 year,
             )
             assert ms[year][i, 0] == pytest.approx(
-                case["federal_total"] + case["real_estate"], abs=TOLERANCE
+                case["federal_total"] + min(case["real_estate"], SALT_LIMIT[year]),
+                abs=TOLERANCE,
             ), (case, year)
             assert mo[year][i, 0] >= 0, (case, year)
             assert (

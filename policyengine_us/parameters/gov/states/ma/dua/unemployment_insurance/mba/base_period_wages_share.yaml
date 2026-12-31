@@ -1,0 +1,11 @@
+description: Massachusetts limits regular benefits before dependency allowances to this share of base-period wages under the Unemployment Insurance program.
+values:
+  2026-01-01: 0.36
+metadata:
+  label: Massachusetts UI maximum benefit share of base-period wages
+  unit: /1
+  reference:
+    - title: Massachusetts General Laws, Chapter 151A, Section 30(a)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section30
+    - title: Massachusetts DUA, How unemployment insurance benefits are determined
+      href: https://www.mass.gov/info-details/how-unemployment-insurance-benefits-are-determined

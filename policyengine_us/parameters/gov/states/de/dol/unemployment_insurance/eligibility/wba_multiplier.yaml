@@ -1,0 +1,18 @@
+description: Delaware requires base period wages of at least this multiple of the weekly benefit amount for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # 55 Del. Laws c. 358, § 2 set the 36-times test for new claims filed after
+  # October 1, 1966; 19 Del. C. § 3315(6)a. carries the same multiple today.
+  1966-10-02: 36
+
+metadata:
+  unit: /1
+  period: year
+  label: Delaware UI base period wage multiple of the weekly benefit amount
+  reference:
+    - title: 19 Del. C. § 3315(6)a.
+      href: https://delcode.delaware.gov/title19/c033/sc02/index.html
+    - title: 55 Del. Laws c. 358, §§ 2-3
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=29303
+    - title: Delaware Division of Unemployment Insurance, UI Claimant Handbook
+      href: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17

@@ -40,10 +40,8 @@
   output:
     ga_standard_deduction: 15_000
 
-- name: GA HB463 - TY 2026 surviving spouse gets the $30,000 standard deduction (JOINT-tier conformity)
-  # Bill enumerates only (i) joint and (ii) single/HoH/separate. We map
-  # SURVIVING_SPOUSE to the joint tier consistent with federal qualifying-
-  # widow(er) treatment.
+- name: GA HB463 - TY 2026 qualifying surviving spouse gets the $15,000 standard deduction
+  # Georgia IT-511 groups qualifying surviving spouses with heads of household.
   period: 2026
   input:
     employment_income: 60_000
@@ -51,7 +49,7 @@
     age_head: 40
     state_code: GA
   output:
-    ga_standard_deduction: 30_000
+    ga_standard_deduction: 15_000
 
 - name: GA HB463 - TY 2026 dependent exemption is $5,000 per dependent
   period: 2026

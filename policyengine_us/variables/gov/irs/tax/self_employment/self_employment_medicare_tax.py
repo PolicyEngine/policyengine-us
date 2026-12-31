@@ -7,7 +7,7 @@ class self_employment_medicare_tax(Variable):
     label = "Self-employment Medicare tax"
     definition_period = YEAR
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/1401#b_1"
+    reference = "https://uscode.house.gov/us/usc/t26/s1401/#b-1"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.irs.self_employment.rate

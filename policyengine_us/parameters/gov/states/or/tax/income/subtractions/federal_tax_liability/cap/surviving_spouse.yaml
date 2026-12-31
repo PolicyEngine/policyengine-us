@@ -14,7 +14,7 @@ metadata:
       href: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2022.pdf#page=14
     - title: 2023 Oregon Income Tax Form OR-40 Instructions
       href: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2023.pdf#page=14
-    - title: 2024 Oregon Income Tax Form OR-40 Instructions
+    - title: 2024 Oregon Income Tax Form OR-40 Instructions, Table 4
       href: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=15
     - title: 2025 Oregon Income Tax Form OR-40 Instructions
       href: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=15
@@ -62,7 +62,7 @@ brackets:
         2021-01-01: 4_200
         2022-01-01: 4_350
         2023-01-01: 4_700
-        2024-01-01: 5_000
+        2024-01-01: 4_950
         2025-01-01: 5_100
         2026-01-01: 5_250
       metadata:

@@ -13,3 +13,5 @@ class spm_unit_paycheck_withholdings(Variable):
         "state_withheld_income_tax",
         "income_tax_before_credits",
     ]
+    # Paid with the return, not withheld from pay.
+    subtracts = ["excess_advance_ptc_repayment"]

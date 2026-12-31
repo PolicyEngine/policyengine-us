@@ -1,0 +1,14 @@
+description: Massachusetts uses the high-quarter rate table to determine the weekly benefit amount when the claimant's average weekly wage is at or below this amount under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 66
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Massachusetts UI maximum average weekly wage for the rate table
+  reference:
+    - title: "M.G.L. c. 151A, § 29(a)"
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151a/Section29
+    - title: Massachusetts UI Modernization Application, M.G.L. c. 151A, § 29(a)
+      href: https://oui.doleta.gov/unemploy/pdf/approved_applications/MA2-3.pdf#page=16

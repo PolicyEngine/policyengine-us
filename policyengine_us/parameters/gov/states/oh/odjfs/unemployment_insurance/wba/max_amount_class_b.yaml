@@ -1,0 +1,26 @@
+description: Ohio limits the weekly benefit amount for dependency class B to this amount under the Unemployment Insurance program.
+
+values:
+  # 2025 amount published in the LSC Greenbook. ORC 4141.30(B)(3)
+  # uprates it by the statewide average weekly wage growth, rounded down.
+  # 2026: floor(728 * 1280 / 1230) = 757, below the statutory 60% ceiling.
+  # ODJFS publishes $757 for 2026.
+  2025-12-28: 757
+  # 2027: ODJFS publishes $786, which is floor(757 * 1330 / 1280), below the
+  # 60% ceiling. ORC 4141.30(B)(3) starts each year's amount on the Sunday
+  # of the calendar week that includes January 1, here December 27, 2026.
+  2026-12-27: 786
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Ohio UI class B maximum weekly benefit
+  reference:
+    - title: Ohio Revised Code 4141.30(B)(3), (5) and (E)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
+    - title: ODJFS How UI Benefits are Calculated, 2027 maximum weekly benefit amounts (2026 amounts until December 2026)
+      href: https://jfs.ohio.gov/unemployment-services/for-workers/resources/how-ui-benefits-are-calculated
+    - title: Ohio BWC Compensation Rates, revised November 18, 2026
+      href: https://dam.assets.ohio.gov/image/upload/info.bwc.ohio.gov/forms/comprates.pdf#page=1
+    - title: Ohio Legislative Service Commission FY 2026-27 ODJFS Greenbook, as enacted, 2025 maximum weekly benefit amounts
+      href: https://www.lsc.ohio.gov/assets/legislation/136/hb96/en0/files/hb96-jfs-greenbook-as-enacted-136th-general-assembly.pdf#page=26

@@ -1,14 +1,22 @@
-description: Alabama excludes this share of the weekly benefit amount from countable earnings before reducing partial unemployment benefits under the Unemployment Compensation program.
+description: Alabama disregards this share of the weekly benefit amount from weekly earnings under the Unemployment Insurance program.
 
 values:
-  2020-01-01: 0.3333333333  # One-third of WBA per § 25-4-73 (amended 2015).
+  # Candidate: us-al:ui-partial-earnings-disregard
+  # Ala. Code § 25-4-73(a). Act 2015-157 (HB 19) replaced the $15 disregard
+  # with one third of the weekly benefit amount, effective August 1, 2015, as
+  # the Alabama Department of Labor's 2015 Annual Report records.
+  2015-08-01: 0.3333333333333333
 
 metadata:
   unit: /1
   period: year
-  label: Alabama UI partial unemployment earnings disregard rate
+  label: Alabama UI weekly earnings disregard rate
   reference:
-    - title: Code of Alabama § 25-4-73
-      href: https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/section-25-4-73/
-    - title: U.S. DOL Comparison of State UI Laws 2023, Table 3-8
-      href: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=20
+    - title: Code of Alabama 1975, Section 25-4-73(a)
+      href: https://alaleg.gov/code-of-alabama?section=25-4-73
+    - title: "Alabama Act 2015-157 (HB 19, 2015 Regular Session), enrolled, amending Section 25-4-73 #page 2-3"
+      href: https://alaleg.gov/files/pdf/SearchableInstruments/2015RS/PrintFiles/HB19-Enr.pdf#page=2
+    - title: "Alabama Department of Labor, 2015 Annual Report #page 19,46"
+      href: https://www.labor.alabama.gov/docs/dir/ADOL_2015%20Annual%20Report.pdf#page=19
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, effective July 2026
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=1

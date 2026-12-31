@@ -1,4 +1,4 @@
-- name: Below New Jersey EITC completed phaseout ($22,610) for joint filers in 2022
+- name: Joint filer in the 2022 zero-credit table band below completed phaseout
   period: 2022
   absolute_error_margin: 0
   input:
@@ -6,13 +6,26 @@
     filing_status: JOINT
     state_code: NJ
   output:
+    # Pub. 596 assigns $0 to the joint band from $22,600 to $22,609.
+    nj_eitc_income_eligible: false
+
+- name: Joint filer in the last positive 2022 table band
+  period: 2022
+  absolute_error_margin: 0
+  input:
+    adjusted_gross_income: 22_599
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # The joint $22,550 to $22,599 band pays $3 in Pub. 596.
     nj_eitc_income_eligible: true
 
 - name: Below New Jersey EITC completed phaseout but above investment income limit.
   period: 2022
   absolute_error_margin: 0
   input:
-    adjusted_gross_income: 22_600
+    # This AGI qualifies for the $3 band. The $11,000 of gains exceeds $10,300.
+    adjusted_gross_income: 22_599
     short_term_capital_gains: 11_000
     filing_status: JOINT
     state_code: NJ

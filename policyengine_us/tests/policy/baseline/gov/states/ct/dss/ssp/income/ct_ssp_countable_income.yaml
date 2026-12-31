@@ -190,3 +190,39 @@
     # Countable unearned = max(600 - 562, 0) = $38.
     # Countable earned = 300 - (65 + 0.5 * (300 - 65)) = $117.50.
     ct_ssp_countable_income: 155.50
+
+- name: Case 10, an ineligible spouse's interest stays in deemed income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 14_400
+      person2:
+        age: 60
+        pension_income: 7_200
+        # 1,500 of savings at 4%.
+        bank_account_assets: 1_500
+        taxable_interest_income: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # SSI's deemed amount leaves the spouse's 5 of interest out
+        # (20 CFR 416.1161(a)(26)).
+        ssi_unearned_income_deemed_from_ineligible_spouse_monthly: 600
+        # UPM 5020.70 deems the deemor's gross unearned income:
+        # 1,200 own + 600 + 5 = 1,805.
+        ct_ssp_gross_income: 1_805
+        # 1,805 - 562 = 1,243.
+        ct_ssp_countable_income: 1_243

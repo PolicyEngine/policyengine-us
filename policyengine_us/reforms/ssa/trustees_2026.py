@@ -36,11 +36,12 @@ Reach. From those two paths the module re-derives:
   2036;
 - the contribution and benefit base from 2028, since SSA last determined it
   for 2027 and the 2028 to 2036 values in its YAML derive from CBO;
-- the base's owners' draw copy, ``gov.contrib.ssa.owners_draw.current_law_cap``,
-  on the same rule from the copy's own values through 2027, so a policy reform
-  that changes the live base doesn't reach it;
+- each current-law copy of the base in ``CURRENT_LAW_PAYROLL_CAP_COPIES`` (the
+  owners' draw's and the employer payroll tax response's), on the same rule
+  from the copy's own values through 2027, so a policy reform that changes the
+  live base or another copy doesn't reach it;
 - the wage base on the same rule from its own values through 2027, so a
-  policy reform that changes the live base or the copy doesn't reach it;
+  policy reform that changes the live base or a copy doesn't reach it;
 - the quarter-of-coverage threshold, earnings-test exempt amounts, PIA bend
   points and SGA amounts, from 2027;
 - every parameter whose ``uprating`` metadata names either path. Core's
@@ -62,18 +63,15 @@ per-capita series keep the default path: 348 variables, including 16 stored
 in the default dataset. From 2036 to 2100, that path grows 10.393 times per
 capita, versus 9.418 for wages.
 
-A ``Microsimulation`` built from a single-year dataset calls
-``extend_single_year_dataset`` without ``system=``, so the default system ages
-that dataset. By default the extension runs through the last year in the
-CPI-U YAML, 2036, and inputs age on the default paths through that year. For
-a later year core uprates each input whose variable names an ``uprating``
-parameter from its 2036 value on the reformed system's path, so that year
-carries only the gap accumulated by 2036. The SOI totals keep their CBO values
-through 2036 here, so the gap falls on the input that reads
-``gov.ssa.uprating`` directly, ``veterans_benefits``: the index reads 403.287
-by default against 407.218 here at 2036, a ratio of 0.990347. To age inputs
-on these paths, pass a dataset that ``extend_single_year_dataset`` extended
-with the reformed system.
+A ``Microsimulation`` built from a single-year dataset ages it on the system
+the simulation runs on, so under this assumption its stored years follow the
+paths above. By default the extension runs through the last year in the CPI-U
+YAML, 2036. For a later year core uprates each input whose variable names an
+``uprating`` parameter from its 2036 value on the same system. The SOI totals
+keep their CBO values through 2036 here, so within those years the assumption
+moves the input that reads ``gov.ssa.uprating`` directly,
+``veterans_benefits``: the index reads 407.218 here at 2036, against 403.287
+by default.
 
 Order with other reforms. The assumption rewrites the parameters above for
 years after their last published values, so list it before any policy reform
@@ -99,6 +97,7 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import Reform
 from policyengine_us.parameters.uprating_extensions import (
+    CURRENT_LAW_PAYROLL_CAP_COPIES,
     extend_social_security_payroll_cap,
     extend_social_security_wage_indexed_parameters,
 )
@@ -398,6 +397,11 @@ def _rederive_reader(
     stay as stated.
     """
     meta = normalize_uprating_metadata(parameter.metadata["uprating"])
+    if "base" in meta:
+        raise ValueError(
+            f"{parameter.name} uprates by {path.name} from a statutory base "
+            "year, which the SSA Trustees 2026 assumptions don't re-derive."
+        )
     if "at_defined_interval" in meta or "start_instant" in meta:
         raise ValueError(
             f"{parameter.name} uprates by {path.name} on a cadence or from a "
@@ -473,18 +477,19 @@ def apply_trustees_2026_economic_assumptions(
         last_projected_year=TRUSTEES_2026_LAST_DETERMINED_CAP_YEAR,
         end_year=end_year,
     )
-    # Extend the owners' draw copy on the same rule from its own values
+    # Extend each current-law copy on the same rule from its own values
     # through 2027, not from the live cap, so a policy reform's cap from 2027
-    # can't become the copy's no-decrease floor when the reform set runs again.
-    extend_social_security_payroll_cap(
-        parameters,
-        last_projected_year=TRUSTEES_2026_LAST_DETERMINED_CAP_YEAR,
-        end_year=end_year,
-        cap=parameters.gov.contrib.ssa.owners_draw.current_law_cap,
-    )
+    # can't become a copy's no-decrease floor when the reform set runs again.
+    for path in CURRENT_LAW_PAYROLL_CAP_COPIES:
+        extend_social_security_payroll_cap(
+            parameters,
+            last_projected_year=TRUSTEES_2026_LAST_DETERMINED_CAP_YEAR,
+            end_year=end_year,
+            cap=parameters.get_child(path),
+        )
     # Extend the benefit wage base on the same rule from its own values
     # through 2027. The rule reads the wage base's 1994 base, its value for
-    # the year before and the NAWI, but neither the live cap nor the copy, so
+    # the year before and the NAWI, but neither the live cap nor a copy, so
     # a reform that changes only one of those doesn't move the wage base when
     # the reform set runs again. A reform that means to move it sets the wage
     # base itself.

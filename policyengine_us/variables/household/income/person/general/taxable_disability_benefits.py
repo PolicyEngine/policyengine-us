@@ -14,7 +14,7 @@ class taxable_disability_benefits(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/105#a",
+        "https://uscode.house.gov/us/usc/t26/s105/#a",
         "https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=18",
     )
 

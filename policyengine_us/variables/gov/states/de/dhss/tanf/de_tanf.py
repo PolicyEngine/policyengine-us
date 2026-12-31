@@ -7,7 +7,11 @@ class de_tanf(Variable):
     label = "Delaware TANF"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008"
+    # PDF pages 10, 15, 17 of the second source
+    reference = (
+        "https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008",
+        "https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=10",
+    )
     defined_for = "de_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
@@ -19,7 +23,8 @@ class de_tanf(Variable):
 
         # Deficit = Standard of Need - Net Income
         standard_of_need = spm_unit("de_tanf_standard_of_need", period)
-        deficit = max_(standard_of_need - countable_income, 0)
+        # Round, because amounts are stored in single precision.
+        deficit = max_(np.round(standard_of_need - countable_income, 3), 0)
 
         # Remainder = Deficit * 50%
         remainder = deficit * p.benefit.deficit_rate
@@ -27,4 +32,8 @@ class de_tanf(Variable):
         # Grant = min(Remainder, Payment Standard)
         payment_standard = spm_unit("de_tanf_payment_standard", period)
 
-        return min_(remainder, payment_standard)
+        grant = min_(remainder, payment_standard)
+
+        # Per DSSM 4007, no grant below $10 is issued. The worked examples in
+        # DSSM 4008.1.3 and 4008.2 drop the cents.
+        return where(grant >= p.benefit.minimum_grant, np.floor(grant), 0)

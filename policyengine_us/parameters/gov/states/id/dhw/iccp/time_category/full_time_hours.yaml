@@ -1,0 +1,13 @@
+description: Idaho pays on a full-time basis at or above this many qualifying activity hours per week under the Idaho Child Care Program.
+values:
+  2021-10-01: 25
+
+metadata:
+  unit: hour
+  period: week
+  label: Idaho Child Care Program full-time weekly activity hours
+  reference:
+    - title: Idaho CCDF Plan FFY 2022-2024, sec. 4.4.1(c)(i), part time is 24 or fewer and full time is 25 or more qualifying activity hours per week
+      href: https://acf.gov/sites/default/files/documents/occ/4.4.1c-FFY2022.pdf#page=3
+    - title: IDAPA 16.06.12.201.01, activity hours are projected to determine full-time or part-time payment
+      href: https://adminrules.idaho.gov/rules/current/16/160612.pdf#page=13

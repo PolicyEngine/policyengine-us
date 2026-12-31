@@ -8,8 +8,8 @@ class is_ssi_blind_or_disabled_working_student_exclusion_eligible(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/20/416.1112#c_3",
-        "https://www.law.cornell.edu/uscode/text/42/1382c#a_3",
+        "https://www.ecfr.gov/current/title-20/section-416.1112#p-416.1112(c)(3)",
+        "https://uscode.house.gov/us/usc/t42/s1382c/",
     )
 
     def formula(person, period, parameters):

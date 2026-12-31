@@ -25,7 +25,8 @@
   output:
     # 130% FPL family of 3 in 2025 = ($15,650 + 2*$5,500) * 1.30 = $34,645.
     # $28,000 < $34,645, so income-eligible (within priority enrollment range below 110% FPL).
-    wa_eceap_income_eligible: [true, true, true]
+    wa_eceap_income_eligible:
+      2025-06: [true, true, true]
 
 - name: 2025 FPL era, family of 3 at $35,000, above 130% FPL ceiling, not eligible.
   period: 2025
@@ -54,7 +55,8 @@
   output:
     # 130% FPL family of 3 in 2025 = $34,645. $35,000 > $34,645, so not income-eligible.
     # Risk-factor pathway (130-200% FPL with risk factor) is handled separately.
-    wa_eceap_income_eligible: [false, false, false]
+    wa_eceap_income_eligible:
+      2025-06: [false, false, false]
 
 - name: 2026 SMI era, family of 3 at $42,000, below 36% SMI threshold.
   period: 2026
@@ -83,7 +85,8 @@
   output:
     # 36% SMI for WA family of 3 (Oct 2025 SMI chart) = $42,128.
     # $42,000 < $42,128, so income-eligible.
-    wa_eceap_income_eligible: [true, true, true]
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
 
 - name: 2026 SMI era, family of 3 at $45,000, above 36% SMI threshold.
   period: 2026
@@ -111,7 +114,8 @@
         state_code: WA
   output:
     # 36% SMI for WA family of 3 = $42,128. $45,000 > $42,128, so not eligible.
-    wa_eceap_income_eligible: [false, false, false]
+    wa_eceap_income_eligible:
+      2026-01: [false, false, false]
 
 - name: 2031 SMI era, family of 3 at $55,000, below 50% SMI threshold.
   period: 2031
@@ -192,7 +196,8 @@
         members: [parent, child]
         state_code: OR
   output:
-    wa_eceap_income_eligible: [false, false]
+    wa_eceap_income_eligible:
+      2026-01: [false, false]
 
 # ---- Edge cases ----
 
@@ -217,7 +222,8 @@
   output:
     # 110% FPL family of 1 in 2025 = $15,650 * 1.10 = $17,215. At the priority enrollment
     # threshold (RCW 43.216.505); below the 130% FPL allowed-enrollment ceiling ($20,345).
-    wa_eceap_income_eligible: [true]
+    wa_eceap_income_eligible:
+      2025-06: [true]
 
 - name: 2025 family of 1 at $17,216, in 110-130% FPL allowed-enrollment band, eligible.
   period: 2025
@@ -240,7 +246,8 @@
   output:
     # $17,216 is above 110% FPL ($17,215) but below 130% FPL ($20,345).
     # Allowed for enrollment under RCW 43.216.512, no risk factor required.
-    wa_eceap_income_eligible: [true]
+    wa_eceap_income_eligible:
+      2025-06: [true]
 
 - name: 2025 family of 2 at exactly 110% FPL ($23,265), priority enrollment threshold, eligible.
   period: 2025
@@ -266,7 +273,8 @@
   output:
     # 110% FPL family of 2 in 2025 = ($15,650 + $5,500) * 1.10 = $23,265. At the priority
     # enrollment threshold (RCW 43.216.505); below the 130% FPL allowed-enrollment ceiling.
-    wa_eceap_income_eligible: [true, true]
+    wa_eceap_income_eligible:
+      2025-06: [true, true]
 
 - name: 2025 family of 2 at $23,266, in 110-130% FPL allowed-enrollment band, eligible.
   period: 2025
@@ -292,7 +300,8 @@
   output:
     # $23,266 is above 110% FPL ($23,265) but below 130% FPL ($27,495).
     # Allowed for enrollment under RCW 43.216.512, no risk factor required.
-    wa_eceap_income_eligible: [true, true]
+    wa_eceap_income_eligible:
+      2025-06: [true, true]
 
 - name: 2025 family of 3 at $29,314, one dollar below 110% FPL priority threshold, eligible.
   period: 2025
@@ -320,7 +329,8 @@
         state_code: WA
   output:
     # 110% FPL family of 3 in 2025 = $29,315. Below priority threshold; eligible.
-    wa_eceap_income_eligible: [true, true, true]
+    wa_eceap_income_eligible:
+      2025-06: [true, true, true]
 
 - name: 2025 family of 3 at $29,316, in 110-130% FPL allowed-enrollment band, eligible.
   period: 2025
@@ -349,7 +359,8 @@
   output:
     # $29,316 is above 110% FPL ($29,315) but below 130% FPL ($34,645).
     # Allowed for enrollment under RCW 43.216.512, no risk factor required.
-    wa_eceap_income_eligible: [true, true, true]
+    wa_eceap_income_eligible:
+      2025-06: [true, true, true]
 
 - name: 2025 family of 3 at $34,646, one dollar above 130% FPL ceiling, not eligible.
   period: 2025
@@ -379,7 +390,8 @@
     # 130% FPL family of 3 in 2025 = ($15,650 + 2*$5,500) * 1.30 = $34,645.
     # $34,646 > $34,645, so above the FPL allowed-enrollment ceiling.
     # Risk-factor pathway (130-200% FPL with risk factor) is handled separately.
-    wa_eceap_income_eligible: [false, false, false]
+    wa_eceap_income_eligible:
+      2025-06: [false, false, false]
 
 - name: 2025 family of 4 at exactly 110% FPL ($35,365), priority enrollment threshold, eligible.
   period: 2025
@@ -411,9 +423,10 @@
   output:
     # 110% FPL family of 4 in 2025 = ($15,650 + 3*$5,500) * 1.10 = $35,365. At the priority
     # enrollment threshold (RCW 43.216.505); below the 130% FPL allowed-enrollment ceiling.
-    wa_eceap_income_eligible: [true, true, true, true]
+    wa_eceap_income_eligible:
+      2025-06: [true, true, true, true]
 
-- name: 2026 family of 3 at $44,425, one dollar below 36% SMI floor, eligible.
+- name: 2026 family of 3 at $42,127, below the 36% SMI limit, eligible.
   period: 2026
   input:
     people:
@@ -439,9 +452,10 @@
         state_code: WA
   output:
     # 36% SMI family of 3 in 2026 = $42,128.25. $42,127 <= threshold.
-    wa_eceap_income_eligible: [true, true, true]
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
 
-- name: 2026 family of 3 at $44,426, one dollar above 36% SMI floor, not eligible.
+- name: 2026 family of 3 at $42,129, above the 36% SMI limit, not eligible.
   period: 2026
   input:
     people:
@@ -467,7 +481,8 @@
         state_code: WA
   output:
     # 36% SMI family of 3 in 2026 = $42,128.25; $42,129 > threshold.
-    wa_eceap_income_eligible: [false, false, false]
+    wa_eceap_income_eligible:
+      2026-01: [false, false, false]
 
 - name: 2031 family of 3 at $69,316, one dollar below 50% SMI floor, eligible.
   period: 2031
@@ -549,9 +564,10 @@
         members: [parent, child, sibling]
         state_code: WA
   output:
-    # Period 2025 reads 2025-01-01 parameters: FPL basis active, 130% FPL ceiling.
+    # The 130% FPL ceiling applies in June 2025.
     # 2025 FPG family of 3 = $15,650 + 2*$5,500 = $26,650; 110% = $29,315 (priority threshold).
-    wa_eceap_income_eligible: [true, true, true]
+    wa_eceap_income_eligible:
+      2025-06: [true, true, true]
 
 - name: 2025 transition year, family of 3 at $29,316, in 110-130% FPL allowed-enrollment band, eligible.
   period: 2025
@@ -580,7 +596,8 @@
   output:
     # $29,316 is above 110% FPL ($29,315) but below 130% FPL ($34,645).
     # Allowed for enrollment under RCW 43.216.512, no risk factor required.
-    wa_eceap_income_eligible: [true, true, true]
+    wa_eceap_income_eligible:
+      2025-06: [true, true, true]
 
 - name: Zero income family, well below any threshold, eligible.
   period: 2026
@@ -604,7 +621,8 @@
         members: [parent, child]
         state_code: WA
   output:
-    wa_eceap_income_eligible: [true, true]
+    wa_eceap_income_eligible:
+      2026-01: [true, true]
 
 - name: Negative self-employment income, eligible (income below threshold).
   period: 2026
@@ -629,9 +647,10 @@
         state_code: WA
   output:
     # Negative income is well below threshold; income-eligible.
-    wa_eceap_income_eligible: [true, true]
+    wa_eceap_income_eligible:
+      2026-01: [true, true]
 
-- name: 2026 large family of 8 at $72,983, one dollar below 36% SMI floor, eligible.
+- name: January 2026 family of 8 at $69,209, below the 36% SMI limit, eligible.
   period: 2026
   input:
     people:
@@ -672,9 +691,10 @@
         state_code: WA
   output:
     # 36% SMI family of 8 in 2026 = $69,210.70. Income $69,209 <= threshold.
-    wa_eceap_income_eligible: [true, true, true, true, true, true, true, true]
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true, true, true, true, true, true]
 
-- name: 2026 large family of 8 at $72,984, one dollar above 36% SMI floor, not eligible.
+- name: January 2026 family of 8 at $69,211, above the 36% SMI limit, not eligible.
   period: 2026
   input:
     people:
@@ -714,7 +734,8 @@
         members: [parent1, parent2, c1, c2, c3, c4, c5, c6]
         state_code: WA
   output:
-    wa_eceap_income_eligible: [false, false, false, false, false, false, false, false]
+    wa_eceap_income_eligible:
+      2026-01: [false, false, false, false, false, false, false, false]
 
 - name: Idaho family, income below threshold, not eligible due to residency.
   period: 2026
@@ -738,4 +759,1333 @@
         members: [parent, child]
         state_code: ID
   output:
-    wa_eceap_income_eligible: [false, false]
+    wa_eceap_income_eligible:
+      2026-01: [false, false]
+
+- name: The October 2026 ECEAP SMI update raises the limit for a family of eight.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &wa_eceap_october_family_of_eight
+    people:
+      parent:
+        age: 30
+        employment_income: 72_938
+        is_single_parent_household: false
+      child:
+        age: 4
+      sibling1:
+        age: 6
+      sibling2:
+        age: 6
+      sibling3:
+        age: 6
+      sibling4:
+        age: 6
+      sibling5:
+        age: 6
+      sibling6:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+    households:
+      household:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        state_code: WA
+  output:
+    # September is $139,313 × 138% × 36% = $69,210.70.
+    # October is $146,816 × 138% × 36% = $72,938.19.
+    wa_eceap_income_eligible:
+      2026-09: [false, false, false, false, false, false, false, false]
+      2026-10: [true, true, true, true, true, true, true, true]
+    # Only the four-year-old qualifies in October. $15,638 / 12 = $1,303.17.
+    wa_eceap:
+      2026-09: [0, 0, 0, 0, 0, 0, 0, 0]
+      2026-10: [0, 1_303.17, 0, 0, 0, 0, 0, 0]
+
+- name: October 2026 family of eight qualifies at the ECEAP cent limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *wa_eceap_october_family_of_eight
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        tanf: 0
+        wa_eceap_family_income: 72_938.19
+  output:
+    # $146,816 × 138% × 36% = $72,938.1888, or $72,938.19 at cents precision.
+    wa_eceap_income_eligible:
+      2026-10: [true, true, true, true, true, true, true, true]
+    # The four-year-old's school-day slot is $15,638 / 12 = $1,303.17.
+    wa_eceap:
+      2026-10: [0, 1_303.17, 0, 0, 0, 0, 0, 0]
+
+- name: October 2026 family of eight exceeds the ECEAP cent limit by one cent.
+  period: 2026
+  input:
+    <<: *wa_eceap_october_family_of_eight
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        tanf: 0
+        wa_eceap_family_income: 72_938.20
+  output:
+    # $72,938.20 > $146,816 × 138% × 36%, rounded to $72,938.19.
+    wa_eceap_income_eligible:
+      2026-10: [false, false, false, false, false, false, false, false]
+    # The income test fails and there is no categorical or risk pathway.
+    wa_eceap:
+      2026-10: [0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: October 2026 family of eight exceeds the ECEAP limit at $72,939.
+  period: 2026
+  input:
+    <<: *wa_eceap_october_family_of_eight
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1, sibling2, sibling3, sibling4, sibling5, sibling6]
+        tanf: 0
+        wa_eceap_family_income: 72_939
+  output:
+    # $72,939 > $146,816 × 138% × 36% = $72,938.1888, rounded to $72,938.19.
+    wa_eceap_income_eligible:
+      2026-10: [false, false, false, false, false, false, false, false]
+    # Without income, categorical, or risk eligibility, the slot value is $0.
+    wa_eceap:
+      2026-10: [0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: ECEAP evaluates a foster child separately from a sibling in the same home.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 150_000
+        is_single_parent_household: false
+      child:
+        age: 4
+        is_in_foster_care:
+          2026-01: true
+          2026-02: false
+      sibling1:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling1]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling1]
+    households:
+      household:
+        members: [parent, child, sibling1]
+        state_code: WA
+  output:
+    # Only the foster child has $0 of countable income in January.
+    # The child's limit is $139,313 × 52% × 36% = $26,079.39.
+    # $150,000 exceeds the other family's limit at either size, two in January
+    # ($139,313 × 68% × 36% = $34,103.82) and three in February ($42,128.25).
+    wa_eceap_income_eligible:
+      2026-01: [false, true, false]
+      2026-02: [false, false, false]
+
+- name: June 2025 preschool foster children use the family-of-one income test.
+  period: 2025
+  input:
+    people:
+      caregiver: {age: 30, employment_income: 150_000}
+      preschooler: {age: 4, is_in_foster_care: {2025-06: true}}
+      toddler: {age: 2, is_in_foster_care: {2025-06: true}}
+    spm_units:
+      unit: {members: [caregiver, preschooler, toddler], tanf: 0, is_snap_eligible: false, snap: 0, receives_snap: false}
+    tax_units:
+      unit: {members: [caregiver, preschooler, toddler]}
+    households:
+      home: {members: [caregiver, preschooler, toddler], state_code: WA}
+  output:
+    # Each foster child's applicable grant is $0, below $15,650 × 130% = $20,345.
+    # The caregiver's $150,000 exceeds the one-person limit as well.
+    wa_eceap_income_eligible:
+      2025-06: [false, true, true]
+    # Only the four-year-old passes the preschool age test.
+    wa_eceap_eligible:
+      2025-06: [false, true, false]
+
+- name: Unrelated foster children do not increase a biological child's family size.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 30, employment_income: 38_000, is_single_parent_household: false}
+      foster_child: {age: 4, is_in_foster_care: {2026-01: true}}
+      biological_child: {age: 4}
+    spm_units:
+      unit: {members: [caregiver, foster_child, biological_child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, foster_child, biological_child]}
+    households:
+      home: {members: [caregiver, foster_child, biological_child], state_code: WA}
+  output:
+    # $38,000 exceeds the two-person limit ($139,313 × 68% × 36% = $34,103.82).
+    # The foster child's $0 grant is below $139,313 × 52% × 36% = $26,079.39.
+    wa_eceap_income_eligible:
+      2026-01: [false, true, false]
+
+- name: An unrelated foster child's investment income does not count for the biological applicant.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 30, employment_income: 30_000}
+      foster_child:
+        age: 4
+        is_in_foster_care: {2026-01: true}
+        interest_income: 8_000
+      biological_child: {age: 4}
+    spm_units:
+      unit: {members: [caregiver, foster_child, biological_child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, foster_child, biological_child]}
+    households:
+      home: {members: [caregiver, foster_child, biological_child], state_code: WA}
+  output:
+    # PAO-43 and PAO-44(1), 2025–26 DCYF standards, PDF p. 48.
+    # $30,000 + $8,000 = $38,000 before excluding the unrelated child's income.
+    # $30,000 <= $139,313 × 68% × 36% = $34,103.8224 for the two-person family.
+    # The foster child's $0 grant is below $139,313 × 52% × 36% = $26,079.3936.
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
+
+- name: ECEAP counts applicable foster grants through June 2026.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 30, employment_income: 150_000}
+      child:
+        age: 4
+        is_in_foster_care: true
+        wa_eceap_care_grant_cents: {2026-01: 3_000_000, 2026-06: 3_000_000, 2026-07: 3_000_000}
+    spm_units:
+      unit: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: WA}
+  output:
+    # $139,313 × 52% × 36% = $26,079.39. The child's $30,000 grant exceeds
+    # the limit in January and June. From July the grant counts as $0.
+    # The caregiver's $150,000 exceeds the one-person limit throughout.
+    wa_eceap_income_eligible:
+      2026-01: [false, false]
+      2026-06: [false, false]
+      2026-07: [false, true]
+    # The child's foster placement supports expanded enrollment in January and
+    # June, when $26,079.39 < $30,000 ≤ $139,313 × 52% × 50% = $36,221.38.
+    # From July, $0 is within the standard limit. The caregiver is overage.
+    wa_eceap_risk_factor_eligible:
+      2026-01: [false, true]
+      2026-06: [false, true]
+      2026-07: [false, false]
+
+- name: ECEAP applies the family-of-one grant rules to kinship care and adoption.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 30, employment_income: 150_000}
+      kinship_child:
+        age: 4
+        wa_eceap_care_arrangement: {2026-01: KINSHIP_CARE, 2026-07: KINSHIP_CARE}
+        wa_eceap_care_grant_cents: {2026-01: 500_000, 2026-07: 500_000}
+      adopted_child:
+        age: 4
+        wa_eceap_care_arrangement: {2026-01: ADOPTED_FROM_CARE, 2026-07: ADOPTED_FROM_CARE}
+        wa_eceap_care_grant_cents: {2026-01: 3_000_000, 2026-07: 3_000_000}
+    spm_units:
+      unit: {members: [caregiver, kinship_child, adopted_child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, kinship_child, adopted_child]}
+    households:
+      home: {members: [caregiver, kinship_child, adopted_child], state_code: WA}
+  output:
+    # The $5,000 kinship payment is below $139,313 × 52% × 36% = $26,079.39.
+    # The $30,000 adoption support exceeds that limit in January. In July both
+    # child grants count as $0 and pass. The caregiver's $150,000 exceeds the
+    # three-person limit ($139,313 × 84% × 36% = $42,128.25) in both months.
+    wa_eceap_income_eligible:
+      2026-01: [false, true, false]
+      2026-07: [false, true, true]
+
+- name: January ECEAP uses income before the application year.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 30, employment_income: {2025: 0, 2026: 150_000}}
+      child: {age: 4}
+    spm_units:
+      unit: {members: [caregiver, child], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: WA}
+  output:
+    # Both permitted lookbacks in January are calendar 2025. Its $0 income
+    # is below the two-person January 2026 limit, $139,313 × 68% × 36% = $34,103.82.
+    wa_eceap_income_eligible:
+      2026-01: [true, true]
+
+- name: Washington ECEAP includes prior-year income earned before moving to Washington.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 30, employment_income: {2025: 150_000, 2026: 0}}
+      child: {age: 4}
+    spm_units:
+      unit: {members: [caregiver, child], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: {2025: ID, 2026: WA}}
+  output:
+    # The $150,000 previous-year income exceeds the WA two-person January 2026
+    # limit, $139,313 × 68% × 36% = $34,103.82.
+    wa_eceap_income_eligible:
+      2026-01: [false, false]
+
+- name: February 2022 kinship care counts the grant, SSI and disability benefits only.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {age: 50}
+      child:
+        age: 4
+        wa_eceap_kinship_care: true
+        social_security_disability: 12_000
+        social_security_survivors: 4_000
+        ssi: 1_000
+        wa_eceap_kinship_care_grant: 2_000
+    spm_units:
+      unit: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: WA}
+  output:
+    # Shared income includes $1,000 SSI. The child has $2,000 grant +
+    # $1,000 SSI + $12,000 SSDI = $15,000 < $13,590 × 130% = $17,667.
+    # July 2024 is the first modeled survivor listing. Earlier law is unknown.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=44
+    wa_eceap_family_income: 1_000
+    wa_eceap_income_eligible:
+      2022-02: [true, true]
+
+- name: February 2022 kinship applicants use their own payments and a family size of one.
+  period: 2022
+  input:
+    people:
+      caregiver: {age: 50, employment_income: 24_000}
+      child: {age: 4, wa_eceap_kinship_care: true, wa_eceap_kinship_care_grant: 20_000}
+    spm_units:
+      unit: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: WA}
+  output:
+    # $20,000 > $13,590 × 130% = $17,667. Keeping the two-person limit
+    # of ($13,590 + $4,720) × 130% = $23,803 would incorrectly pass.
+    # https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references
+    wa_eceap_family_income: 24_000
+    wa_eceap_income_eligible:
+      2022-02: [false, false]
+
+- name: January 2025 counts a kinship child's survivor benefits under the July 2024 rule.
+  period: 2025
+  input:
+    people:
+      caregiver: {age: 50, employment_income: 150_000}
+      child: {age: 4, wa_eceap_kinship_care: true, social_security_survivors: 12_000}
+    spm_units:
+      unit: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: WA}
+  output:
+    # PAO-44(2)(b), 2024-25 standards, PDF p. 50. $12,000 survivor benefits
+    # + $0 other applicable payments = $12,000 <= $15,650 × 1.30 = $20,345
+    # on the family-of-one test. $150,000 caregiver wages fail the
+    # ordinary two-person limit ($15,650 + $5,500) × 1.30 = $27,495.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=50
+    wa_eceap_income_eligible:
+      2025-01: [false, true]
+
+- name: A kinship child with $12,000 in survivor benefits qualifies throughout 2026.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 50, employment_income: 150_000}
+      child: {age: 4, wa_eceap_kinship_care: true, social_security_survivors: 12_000}
+    spm_units:
+      unit: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: WA}
+  output:
+    # PAO-44(2)(b), both editions PDF p. 48: until July, $12,000 survivor
+    # benefits + $0 other countable payments is $12,000, below $139,313 ×
+    # 0.52 × 0.36 = $26,079.39. From July all these payments count as $0.
+    # The October threshold is $146,816 × 0.52 × 0.36 = $27,483.96.
+    # $150,000 wages exceed the caregiver's two-person limit in every month.
+    # The adjacent-cent test below distinguishes counting vs omitting $12,000.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/ECEAP-2026-27performancestandards.pdf#page=48
+    wa_eceap_income_eligible:
+      2026-01: [false, true]
+      2026-06: [false, true]
+      2026-07: [false, true]
+      2026-10: [false, true]
+
+- name: Kinship grant, SSI and Social Security count at adjacent cents until July 2026.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 50, employment_income: 150_000}
+      at_limit:
+        age: 4
+        wa_eceap_kinship_care: true
+        wa_eceap_kinship_care_grant: 11_679.39
+        ssi: 2_400
+        social_security_survivors: 12_000
+      above_limit:
+        age: 4
+        wa_eceap_kinship_care: true
+        wa_eceap_kinship_care_grant: 11_679.40
+        ssi: 2_400
+        social_security_survivors: 12_000
+      above_with_ssdi:
+        age: 4
+        wa_eceap_kinship_care: true
+        wa_eceap_kinship_care_grant: 11_679.40
+        ssi: 2_400
+        social_security_disability: 12_000
+    spm_units:
+      unit: {members: [caregiver, at_limit, above_limit, above_with_ssdi], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, at_limit, above_limit, above_with_ssdi]}
+    households:
+      home: {members: [caregiver, at_limit, above_limit, above_with_ssdi], state_code: WA}
+  output:
+    # January and June one-person limit: $139,313 × 0.52 × 0.36 = $26,079.39.
+    # PAO-44(2)(b): first child $11,679.39 grant + $2,400 SSI + $12,000
+    # survivor benefits = $26,079.39; second child $11,679.40 + $2,400 +
+    # $12,000 survivors = $26,079.40; third $11,679.40 + $2,400 + $12,000
+    # SSDI = $26,079.40. Omitting any countable component would incorrectly
+    # pass the above-limit children. The caregiver's $150,000 + 3 × $2,400
+    # SSI = $157,200 exceeds the four-person standard limit in every month.
+    # From July 2026 the children's applicable payments contribute $0 each.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/ECEAP-2026-27performancestandards.pdf#page=48
+    wa_eceap_income_eligible:
+      2026-01: [false, true, false, false]
+      2026-06: [false, true, false, false]
+      2026-07: [false, true, true, true]
+      2026-10: [false, true, true, true]
+
+- name: A kinship placement in 2027 leaves the ordinary preschool applicant's income intact.
+  period: 2027
+  input:
+    people:
+      mother: {age: 40, employment_income: 75_000}
+      applicant: {age: 4}
+      placement_child:
+        age: 2
+        wa_eceap_kinship_care: true
+        wa_eceap_kinship_care_grant: 20_000
+        social_security_survivors: 12_000
+        ssi: 4_000
+    spm_units:
+      unit: {members: [mother, applicant, placement_child], tanf: 0}
+    tax_units:
+      unit: {members: [mother, applicant, placement_child]}
+    households:
+      home: {members: [mother, applicant, placement_child], state_code: WA}
+  output:
+    # PAO-44(2)(b), 2026-27 standards, PDF p. 48. The kinship child has $0
+    # countable payments ($20,000 grant + $12,000 survivor + $4,000 SSI
+    # are all disregarded for that child's assessment). On the shared
+    # basis $75,000 wages + $4,000 SSI = $79,000 ordinary income. Even at 4%
+    # January uprating the three-person upper limit is $146,816 × 1.04 ×
+    # 0.84 × 0.50 = $64,129.23, below $79,000. No one passes both the
+    # preschool income and age tests; all monthly preschool slots are $0.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/ECEAP-2026-27performancestandards.pdf#page=48
+    wa_eceap_family_income: 79_000
+    wa_eceap_income_eligible:
+      2027-01: [false, false, true]
+    wa_eceap_eligible:
+      2027-01: [false, false, false]
+    wa_eceap:
+      2027-01: [0, 0, 0]
+
+- name: An unrelated foster placement does not disable a guardian's reported support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian:
+        age: 40
+        person_id: 101
+        employment_income: 50_000
+        wa_eceap_child_support_paid: 20_000
+      applicant: {age: 4, person_id: 102, parent_1_id: 998, parent_2_id: 999}
+      foster_child: {age: 4, person_id: 103, is_in_foster_care: {2026-01: true}}
+    spm_units:
+      unit: {members: [guardian, applicant, foster_child], tanf: 0}
+    tax_units:
+      unit: {members: [guardian, applicant, foster_child]}
+    households:
+      home: {members: [guardian, applicant, foster_child], state_code: WA}
+  output:
+    # PAO-43/44/45, PDF pp. 48-49: $50,000 guardian wages minus $20,000
+    # reported qualifying support = $30,000, below the ordinary two-person
+    # limit of $139,313 × 0.68 × 0.36 = $34,103.82. The unrelated foster
+    # child has $0 applicable grants, below $139,313 × 0.52 × 0.36 = $26,079.39.
+    # Both four-year-olds qualify for school-day slots worth $15,638 / 12.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    wa_eceap_family_income: 30_000
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
+    wa_eceap:
+      2026-01: [0, 1_303.17, 1_303.17]
+
+- name: ECEAP excludes an unrelated foster child's income alongside shared family adjustments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 30
+        employment_income: 44_000
+        social_security: 8_000
+        wa_eceap_child_support_paid: 19_000
+      foster_child:
+        age: 4
+        interest_income: 12_000
+        is_in_foster_care: {2026-01: true}
+      applicant: {age: 4}
+    spm_units:
+      unit: {members: [mother, foster_child, applicant], tanf: 0}
+    tax_units:
+      unit: {members: [mother, foster_child, applicant]}
+    households:
+      home: {members: [mother, foster_child, applicant], state_code: WA}
+  output:
+    # Annual income before excluding the unrelated child's income is
+    # $44,000 wages + $8,000 adult Social Security + $12,000 interest -
+    # $19,000 support = $45,000. The ordinary family's assessed income is
+    # $44,000 + $8,000 - $19,000 = $33,000, below the January two-person
+    # limit of $139,313 × 0.68 × 0.36 = $34,103.82. The foster child has
+    # $0 grant income, below its limit of $139,313 × 0.52 × 0.36 = $26,079.39.
+    # Both preschool slots are $15,638 / 12 = $1,303.17.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    wa_eceap_family_income: 45_000
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
+    wa_eceap_eligible:
+      2026-01: [false, true, true]
+    wa_eceap:
+      2026-01: [0, 1_303.17, 1_303.17]
+
+- name: Both parents count across tax units.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30, employment_income: 30_000}
+      father: {person_id: 102, age: 29, social_security: 30_000}
+      child: {person_id: 103, age: 4, parent_1_id: 101, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_parent_or_guardian_2_id: 102}
+    spm_units:
+      unit0: {members: [mother, father, child], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, child]}
+      unit1: {members: [father]}
+    households:
+      unit0: {members: [mother, father, child], state_code: WA}
+  output:
+    # $30,000 < $139,313 × 84% × 36% = $42,128.25 < $30,000 + $30,000.
+    wa_eceap_income_eligible: {2026-01: [false, false, false]}
+
+- name: Only the named mother counts when the second slot is empty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30, employment_income: 30_000}
+      father: {person_id: 102, age: 29, social_security: 30_000}
+      child: {person_id: 103, age: 4, parent_1_id: 101, wa_eceap_parent_or_guardian_1_id: 101}
+    spm_units:
+      unit0: {members: [mother, father, child], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, child]}
+      unit1: {members: [father]}
+    households:
+      unit0: {members: [mother, father, child], state_code: WA}
+  output:
+    # $30,000 < $139,313 × 84% × 36% = $42,128.25 < $30,000 + $30,000.
+    wa_eceap_income_eligible: {2026-01: [false, false, true]}
+
+- name: Named mother earns one cent below the two-person limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30, employment_income: 34_103.81}
+      child: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 2}
+    spm_units:
+      unit0: {members: [mother, child], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, child]}
+    households:
+      unit0: {members: [mother, child], state_code: WA}
+  output:
+    # $139,313 × 68% × 36% = $34,103.82 to the cent.
+    wa_eceap_income_eligible: {2026-01: [true, true]}
+
+- name: Named mother earns exactly the two-person limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30, employment_income: 34_103.82}
+      child: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 2}
+    spm_units:
+      unit0: {members: [mother, child], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, child]}
+    households:
+      unit0: {members: [mother, child], state_code: WA}
+  output:
+    # $139,313 × 68% × 36% = $34,103.82 to the cent.
+    wa_eceap_income_eligible: {2026-01: [true, true]}
+
+- name: Named mother earns one cent above the two-person limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30, employment_income: 34_103.83}
+      child: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 2}
+    spm_units:
+      unit0: {members: [mother, child], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, child]}
+    households:
+      unit0: {members: [mother, child], state_code: WA}
+  output:
+    # $139,313 × 68% × 36% = $34,103.82 to the cent.
+    wa_eceap_income_eligible: {2026-01: [false, false]}
+
+- name: A reported size with a named parent changes the limit for one applicant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30, employment_income: 40_000}
+      a: {person_id: 102, age: 4}
+      b: {person_id: 103, age: 4, wa_eceap_applicant_family_size: 2, wa_eceap_parent_or_guardian_1_id: 101}
+    spm_units:
+      unit0: {members: [mother, a, b], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, a, b]}
+    households:
+      unit0: {members: [mother, a, b], state_code: WA}
+  output:
+    # $34,103.82 for two < $40,000 < $42,128.25 for three.
+    wa_eceap_income_eligible: {2026-01: [true, true, false]}
+
+- name: A missing parent and a self link use shared income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30}
+      host: {person_id: 102, age: 60, employment_income: 60_000}
+      child: {person_id: 103, age: 4, wa_eceap_parent_or_guardian_1_id: 999, wa_eceap_parent_or_guardian_2_id: 103}
+    spm_units:
+      unit0: {members: [mother, host, child], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, host, child]}
+    households:
+      unit0: {members: [mother, host, child], state_code: WA}
+  output:
+    # $60,000 shared > $42,128.25. Counting just the mother would give $0.
+    wa_eceap_income_eligible: {2026-01: [false, false, false]}
+
+- name: An ambiguous household ID uses shared income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30}
+      host: {person_id: 101, age: 60, employment_income: 60_000}
+      child: {person_id: 103, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+    spm_units:
+      unit0: {members: [mother, host, child], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, host, child]}
+    households:
+      unit0: {members: [mother, host, child], state_code: WA}
+  output:
+    # $60,000 shared > $42,128.25. Counting just the mother would give $0.
+    wa_eceap_income_eligible: {2026-01: [false, false, false]}
+
+- name: A repeated parent counts once and the unit retains TANF.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30, employment_income: 30_000}
+      child: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_parent_or_guardian_2_id: 101}
+    spm_units:
+      unit0: {members: [mother, child], tanf: 4000}
+    tax_units:
+      unit0: {members: [mother, child]}
+    households:
+      unit0: {members: [mother, child], state_code: WA}
+  output:
+    # $30,000 + $4,000 < $34,103.82. Doubling wages exceeds the limit.
+    wa_eceap_income_eligible: {2026-01: [true, true]}
+
+- name: The prior year supplies earnings for the current named parents.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 40, employment_income: {2025: 75_000, 2026: 0}}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4}
+      daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: {2025: 45_000}}
+      b: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103}
+    spm_units:
+      unit0: {members: [mother, a, daughter, b], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit0: {members: [mother, a]}
+      unit1: {members: [daughter, b]}
+    households:
+      unit0: {members: [mother, a, daughter, b], state_code: WA}
+  output:
+    # Shared $75,000 − $45,000 < $50,152.68. A has $75,000 and B has $0.
+    wa_eceap_income_eligible: {2026-01: [true, false, true, true]}
+
+- name: A foster applicant uses the grant before verified or named income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 150_000}
+      child: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 2, is_in_foster_care: {2026-01: true}}
+    spm_units:
+      unit0: {members: [guardian, child], tanf: 0, wa_eceap_application_family_income_cents: {2026-01: 15_000_000}}
+    tax_units:
+      unit0: {members: [guardian, child]}
+    households:
+      unit0: {members: [guardian, child], state_code: WA}
+  output:
+    # No grant gives $0 < $26,079.39 for one, even with $150,000 verified.
+    wa_eceap_income_eligible: {2026-01: [false, true]}
+
+- name: February 2022 kinship grant of $17,666.99.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {person_id: 101, age: 50, employment_income: 24_000}
+      child: {person_id: 102, age: 4, wa_eceap_kinship_care: true, wa_eceap_kinship_care_grant: 17_666.99}
+    spm_units:
+      unit0: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit0: {members: [caregiver, child]}
+    households:
+      unit0: {members: [caregiver, child], state_code: WA}
+  output:
+    # $13,590 × 130% = $17,667 for the child. $24,000 > $23,803 for two.
+    wa_eceap_income_eligible: {2022-02: [false, true]}
+
+- name: February 2022 kinship grant of $17,667.00.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {person_id: 101, age: 50, employment_income: 24_000}
+      child: {person_id: 102, age: 4, wa_eceap_kinship_care: true, wa_eceap_kinship_care_grant: 17_667.00}
+    spm_units:
+      unit0: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit0: {members: [caregiver, child]}
+    households:
+      unit0: {members: [caregiver, child], state_code: WA}
+  output:
+    # $13,590 × 130% = $17,667 for the child. $24,000 > $23,803 for two.
+    wa_eceap_income_eligible: {2022-02: [false, true]}
+
+- name: February 2022 kinship grant of $17,667.01.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {person_id: 101, age: 50, employment_income: 24_000}
+      child: {person_id: 102, age: 4, wa_eceap_kinship_care: true, wa_eceap_kinship_care_grant: 17_667.01}
+    spm_units:
+      unit0: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit0: {members: [caregiver, child]}
+    households:
+      unit0: {members: [caregiver, child], state_code: WA}
+  output:
+    # $13,590 × 130% = $17,667 for the child. $24,000 > $23,803 for two.
+    wa_eceap_income_eligible: {2022-02: [false, false]}
+
+- name: Foster care without a grant in 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 150_000}
+      child: {person_id: 102, age: 4, is_in_foster_care: {2021-06: true, 2021-07: true, 2021-08: true}}
+    spm_units:
+      unit0: {members: [guardian, child], tanf: 0}
+    tax_units:
+      unit0: {members: [guardian, child]}
+    households:
+      unit0: {members: [guardian, child], state_code: WA}
+  output:
+    # $150,000 exceeds 130% of FPG. From July 2021 the child has $0 in grants.
+    wa_eceap_income_eligible:
+      2021-06: [false, false]
+      2021-07: [false, true]
+      2021-08: [false, true]
+
+- name: Foster care without a grant in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 150_000}
+      child: {person_id: 102, age: 4, is_in_foster_care: {2022-02: true}}
+    spm_units:
+      unit0: {members: [guardian, child], tanf: 0}
+    tax_units:
+      unit0: {members: [guardian, child]}
+    households:
+      unit0: {members: [guardian, child], state_code: WA}
+  output:
+    # $150,000 exceeds 130% of FPG. From July 2021 the child has $0 in grants.
+    wa_eceap_income_eligible:
+      2022-02: [false, true]
+
+- name: Foster care without a grant in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 150_000}
+      child: {person_id: 102, age: 4, is_in_foster_care: {2024-06: true, 2024-07: true}}
+    spm_units:
+      unit0: {members: [guardian, child], tanf: 0}
+    tax_units:
+      unit0: {members: [guardian, child]}
+    households:
+      unit0: {members: [guardian, child], state_code: WA}
+  output:
+    # $150,000 exceeds 130% of FPG. From July 2021 the child has $0 in grants.
+    wa_eceap_income_eligible:
+      2024-06: [false, true]
+      2024-07: [false, true]
+
+- name: Verified zero and missing income stay separate across homes reusing IDs.
+  period: 2026
+  input:
+    people:
+      first: {age: 30, person_id: 1, employment_income: 80_000}
+      a: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_income_cents: {2026-06: 0}}
+      second: {age: 30, person_id: 1, employment_income: 90_000}
+      b: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+    spm_units:
+      one: {members: [first, a], tanf: 0}
+      two: {members: [second, b], tanf: 0}
+    tax_units:
+      one: {members: [first, a]}
+      two: {members: [second, b]}
+    households:
+      one: {members: [first, a], state_code: WA}
+      two: {members: [second, b], state_code: WA}
+  output:
+    # Only A reports $0 in June. Both earnings exceed both limits in July.
+    wa_eceap_income_eligible:
+      2026-06: [false, true, false, false]
+      2026-07: [false, false, false, false]
+    wa_birth_to_three_eceap_income_eligible:
+      2026-06: [false, true, false, false]
+      2026-07: [false, false, false, false]
+
+- name: Adoption support overrides verified zero through June 2026 for both programs.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 100_000}
+      child:
+        age: 2
+        wa_eceap_care_arrangement: {2026-06: ADOPTED_FROM_CARE, 2026-07: ADOPTED_FROM_CARE}
+        wa_eceap_applicant_income_cents: {2026-06: 0, 2026-07: 10_000_000}
+        wa_eceap_care_grant_cents: {2026-06: 5_000_000, 2026-07: 5_000_000}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $50,000 exceeds both one-person limits in June. July counts $0.
+    wa_eceap_income_eligible:
+      2026-06: [false, false]
+      2026-07: [false, true]
+    wa_birth_to_three_eceap_income_eligible:
+      2026-06: [false, false]
+      2026-07: [false, true]
+
+- name: Resident links identify a sibling but exclude hosts with the same IDs in another home.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income: 40_000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 8, person_id: 3, parent_1_id: 1}
+      host: {age: 60, person_id: 4, employment_income: 80_000}
+      other: {age: 30, person_id: 1, employment_income: 40_000}
+      applicant: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2}
+      grandparent: {age: 60, person_id: 3}
+    spm_units:
+      one: {members: [parent, child, sibling, host], tanf: 0}
+      two: {members: [other, applicant, grandparent], tanf: 0}
+    tax_units:
+      one: {members: [parent, child, sibling, host]}
+      two: {members: [other, applicant, grandparent]}
+    households:
+      one: {members: [parent, child, sibling, host], state_code: WA}
+      two: {members: [other, applicant, grandparent], state_code: WA}
+  output:
+    # $34,103.82 for two < $40,000 < $42,128.25 for three.
+    # Only the first applicant has a sibling. Shared totals are $120,000 and $40,000.
+    wa_eceap_income_eligible:
+      2026-01: [false, true, false, false, true, false, true]
+
+- name: An unrelated placement from July leaves both parents in shared income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 40, person_id: 1, employment_income: 20_000, own_children_in_household: 1}
+      second: {age: 41, person_id: 2, employment_income: 65_000, own_children_in_household: 1}
+      child: {age: 2, person_id: 3, parent_1_id: 1}
+      foster: {age: 9, person_id: 4, is_in_foster_care: {2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+    spm_units:
+      unit: {members: [first, second, child, foster], tanf: 0}
+    tax_units:
+      unit1: {members: [first, second, child, foster]}
+    households:
+      home: {members: [first, second, child, foster], state_code: WA}
+  output:
+    # $85,000 exceeds both the four-person and three-person limits.
+    wa_birth_to_three_eceap: [0, 0, 0, 0]
+
+- name: A reported size alone keeps both parents in shared income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 40, person_id: 1, employment_income: 20_000, own_children_in_household: 1}
+      second: {age: 41, person_id: 2, employment_income: 65_000, own_children_in_household: 1}
+      child: {age: 2, person_id: 3, parent_1_id: 1, wa_eceap_applicant_family_size: 3}
+    spm_units:
+      unit: {members: [first, second, child], tanf: 0}
+    tax_units:
+      unit1: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: WA}
+  output:
+    # $85,000 exceeds 130% of $25,820 for three.
+    wa_birth_to_three_eceap: [0, 0, 0]
+
+- name: A dependent on the named parent's return counts without a link.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000, own_children_in_household: 2}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 10, person_id: 4}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: A linked sibling aged 17 counts in the named family.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 17, person_id: 4, parent_1_id: 1}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: A linked sibling aged 18 counts in the named family.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 18, person_id: 4, parent_1_id: 1}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: A linked sibling aged 19 counts in the named family.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 19, person_id: 4, parent_1_id: 1, care_and_support_costs: 12_000}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child]}
+      unit2: {members: [sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: A linked sibling aged 20 counts in the named family.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 20, person_id: 4, parent_1_id: 1, care_and_support_costs: 12_000}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child]}
+      unit2: {members: [sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_birth_to_three_eceap: [0, 23_645, 0]
+
+- name: A named family retains its verified yearly total without wages.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+    spm_units:
+      unit:
+        members: [parent, child]
+        tanf: 0
+        wa_eceap_family_income: 85_000
+        # No itemized wages are available to the separate Basic Food test.
+        is_snap_eligible: {2024-11: false, 2024-12: false}
+        receives_snap: {2024-11: false, 2024-12: false}
+        snap: {2024-11: 0, 2024-12: 0}
+    tax_units:
+      unit1: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $85,000 exceeds the two-person limit of $26,572.
+    wa_birth_to_three_eceap: [0, 0]
+
+- name: An ECEAP entry excludes the host from the assessment.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20_000}
+      child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
+      host: {age: 41, person_id: 2, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, host], tanf: 0}
+    tax_units:
+      unit1: {members: [parent, child]}
+      unit2: {members: [host]}
+    households:
+      home: {members: [parent, child, host], state_code: WA}
+  output:
+    # Shared $100,000 exceeds $33,566 through June. From July $20,000
+    # is below $26,572, giving six months × $23,645 / 12.
+    wa_birth_to_three_eceap: [0, 11_822.50, 0]
+
+- name: Supported relatives and older siblings in separate homes use their own facts.
+  period: 2024
+  input:
+    people:
+      a: {age: 40, person_id: 1, employment_income: 30_000}
+      ca: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      foster: {age: 9, person_id: 3, wa_eceap_care_arrangement: {2024-07: RELATED_FOSTER_CARE}}
+      b: {age: 40, person_id: 1, employment_income: 30_000}
+      cb: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      below: {age: 19, person_id: 3, parent_1_id: 1, employment_income: 5_999.99, care_and_support_costs: 12_000}
+      c: {age: 40, person_id: 1, employment_income: 30_000}
+      cc: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      at: {age: 19, person_id: 3, parent_1_id: 1, employment_income: 6_000, care_and_support_costs: 12_000}
+      d: {age: 40, person_id: 1, employment_income: 30_000}
+      cd: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      above: {age: 19, person_id: 3, parent_1_id: 1, employment_income: 6_000.01, care_and_support_costs: 12_000}
+    spm_units:
+      one: {members: [a, ca, foster], tanf: 0}
+      two: {members: [b, cb, below], tanf: 0}
+      three: {members: [c, cc, at], tanf: 0}
+      four: {members: [d, cd, above], tanf: 0}
+    tax_units:
+      one: {members: [a, ca, foster]}
+      two: {members: [b, cb]}
+      three: {members: [c, cc]}
+      four: {members: [d, cd]}
+      five: {members: [below]}
+      six: {members: [at]}
+      seven: {members: [above]}
+    households:
+      one: {members: [a, ca, foster], state_code: WA}
+      two: {members: [b, cb, below], state_code: WA}
+      three: {members: [c, cc, at], state_code: WA}
+      four: {members: [d, cd, above], state_code: WA}
+  output:
+    # At $30,000 only families of three qualify. Half of $12,000 is $6,000.
+    wa_eceap_income_eligible:
+      2024-07: [true, true, true, false, true, false, false, false, false, false, false, false]
+
+- name: A verified annual total applies only to its own family and applicant cents take priority.
+  period: 2024
+  input:
+    people:
+      a: {age: 40, person_id: 1}
+      first: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_income_cents: {2024-08: 0}}
+      b: {age: 40, person_id: 1, employment_income: 85_000}
+      second: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_2_id: 1}
+    spm_units:
+      one: {members: [a, first], wa_eceap_family_income: 85_000, tanf: 0}
+      two: {members: [b, second], tanf: 0}
+    tax_units:
+      one: {members: [a, first]}
+      two: {members: [b, second]}
+    households:
+      one: {members: [a, first], state_code: WA}
+      two: {members: [b, second], state_code: WA}
+  output:
+    # Both families exceed $26,572 except for the first child's verified zero.
+    wa_eceap_income_eligible:
+      2024-07: [false, false, false, false]
+      2024-08: [false, true, false, false]
+
+- name: A count without an ECEAP ID keeps the shared limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30, employment_income: 40_000}
+      a: {person_id: 102, age: 4}
+      b: {person_id: 103, age: 4, wa_eceap_applicant_family_size: 2}
+    spm_units:
+      unit0: {members: [mother, a, b], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, a, b]}
+    households:
+      unit0: {members: [mother, a, b], state_code: WA}
+  output:
+    wa_eceap_income_eligible: {2026-01: [true, true, true]}
+
+- name: An unresolved family uses shared prior earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 40, employment_income: {2025: 75_000, 2026: 0}}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+      daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: {2025: 45_000}}
+      b: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103}
+    spm_units:
+      unit0: {members: [mother, a, daughter, b], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit0: {members: [mother, a]}
+      unit1: {members: [daughter, b]}
+    households:
+      unit0: {members: [mother, a, daughter, b], state_code: WA}
+  output:
+    wa_eceap_income_eligible: {2026-01: [true, true, true, true]}
+
+- name: An unlinked grandparent leaves the second family open.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income: 40_000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 8, person_id: 3, parent_1_id: 1}
+      host: {age: 60, person_id: 4, employment_income: 80_000}
+      other: {age: 30, person_id: 1, employment_income: 40_000}
+      applicant: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      grandparent: {age: 60, person_id: 3}
+    spm_units:
+      one: {members: [parent, child, sibling, host], tanf: 0}
+      two: {members: [other, applicant, grandparent], tanf: 0}
+    tax_units:
+      one: {members: [parent, child, sibling, host]}
+      two: {members: [other, applicant, grandparent]}
+    households:
+      one: {members: [parent, child, sibling, host], state_code: WA}
+      two: {members: [other, applicant, grandparent], state_code: WA}
+  output:
+    wa_eceap_income_eligible: {2026-01: [false, true, false, false, true, true, true]}
+
+- name: Shared amounts keep the unit size until the applicant verifies a separate amount.
+  period: 2024
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-09: 3_000_000}}
+      host: {age: 45, person_id: 3, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, host], tanf: 0, wa_eceap_family_income: 30_000, wa_eceap_application_family_income_cents: {2024-08: 3_000_000}}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [host]}
+    households:
+      home: {members: [parent, child, host], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_eceap_income_eligible:
+      2024-07: [true, true, true]
+      2024-08: [true, true, true]
+      2024-09: [true, false, true]
+
+- name: A sibling's child support counts but the sibling's Social Security does not.
+  period: 2023
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 10, person_id: 3, parent_1_id: 1, child_support_received: 2_319, social_security: 10_000}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $32,319 exceeds the three-person limit of $32,318.
+    wa_eceap_income_eligible: {2023-01: [false, false, false]}
+
+- name: A count fills the last place for a sibling on a return shared with a host.
+  period: 2024
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 31_866}
+      host: {age: 60, person_id: 2, employment_income: 47_022}
+      child: {age: 4, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 3}
+      sibling: {age: 10, person_id: 4, child_support_received: 7_000}
+    spm_units:
+      unit: {members: [parent, host, child, sibling], tanf: 0}
+    tax_units:
+      family: {members: [parent, host, child, sibling]}
+    households:
+      home: {members: [parent, host, child, sibling], state_code: WA}
+  output:
+    # Only the sibling can fill the third place. $38,866 exceeds $33,566.
+    wa_eceap_income_eligible: {2024-07: [false, false, false, false]}
+
+- name: The toddler's named family first applies in July 2024.
+  period: 2024
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20_000}
+      child: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      host: {age: 45, person_id: 3, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, host], tanf: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [host]}
+    households:
+      home: {members: [parent, child, host], state_code: WA}
+  output:
+    wa_birth_to_three_eceap_income_eligible:
+      2024-06: [false, false, false]
+      2024-07: [false, true, false]
+      2024-08: [false, true, false]
+
+- name: A named mother's railroad annuity counts as $10,000.
+  period: 2023
+  input:
+    people:
+      mother: {age: 40, person_id: 1, railroad_benefits: 10_000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      other_mother: {age: 40, person_id: 1, railroad_benefits: 10_000}
+      other_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+    spm_units:
+      # Test-only guidelines put the 130% ceilings at $9,999.99 and $10,000.00.
+      below: {members: [mother, child], tanf: 0, spm_unit_fpg: 7_692.30}
+      at: {members: [other_mother, other_child], tanf: 0, spm_unit_fpg: 7_692.31}
+    tax_units:
+      first: {members: [mother, child]}
+      second: {members: [other_mother, other_child]}
+    households:
+      first: {members: [mother, child], state_code: WA}
+      second: {members: [other_mother, other_child], state_code: WA}
+  output:
+    # PAO-45 counts the named mother's annuity. Shared income stays zero.
+    wa_eceap_income_eligible: {2023-01: [true, false, true, true]}
+
+- name: The applicant's own $10,000 railroad annuity counts as zero.
+  period: 2023
+  input:
+    people:
+      mother: {age: 40, person_id: 1}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, railroad_benefits: 10_000}
+    spm_units:
+      # A zero test ceiling distinguishes exclusion from any positive income.
+      unit: {members: [mother, child], tanf: 0, spm_unit_fpg: 0}
+    tax_units:
+      family: {members: [mother, child]}
+    households:
+      home: {members: [mother, child], state_code: WA}
+  output:
+    wa_eceap_income_eligible: {2023-01: [true, true]}

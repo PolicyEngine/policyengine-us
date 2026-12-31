@@ -17,13 +17,15 @@ class educator_expense(Variable):
         "under age 6 and is publicly funded or paid for those services. The "
         "model has no input for educator status and treats any positive "
         "amount as an eligible educator's, so enter an early childhood "
-        "educator's expenses only for 2026 and later. Enter the full amount; "
-        "the deduction applies the per-educator cap."
+        "educator's expenses only for 2026 and later. Enter the full amount: "
+        "the above-the-line deduction applies the per-educator cap, and from "
+        "2026 the rest is an itemized deduction. Enter expenses that qualify "
+        "only for the itemized deduction in itemized_only_educator_expense."
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/62#a_2_D",
-        "https://www.law.cornell.edu/uscode/text/26/62#d_1",
+        "https://uscode.house.gov/us/usc/t26/s62/#a-2-D",
+        "https://uscode.house.gov/us/usc/t26/s62/#d-1",
         # Pub. L. 119-111, division B, section 1 (140 Stat. 1049).
         "https://www.govinfo.gov/content/pkg/PLAW-119publ111/html/PLAW-119publ111.htm",
     )

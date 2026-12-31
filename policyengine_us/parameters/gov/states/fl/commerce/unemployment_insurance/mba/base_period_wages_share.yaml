@@ -1,0 +1,19 @@
+description: Florida limits the maximum benefit amount to this share of base period wages under the Unemployment Insurance program.
+
+values:
+  # The 2012 duration amendment retained this share of wages.
+  2012-01-01: 0.25
+
+metadata:
+  unit: /1
+  period: year
+  label: Florida UI maximum benefit base period wages share
+  reference:
+    - title: Florida Statutes § 443.111(5)(b)
+      href: https://www.flsenate.gov/Laws/Statutes/2026/443.111
+    - title: FloridaCommerce claimant FAQ (2025 and 2026 claim maximums)
+      href: https://floridajobs.org/workforce-resources/reemployment-assistance/claimants/claimant-faq
+    - title: FloridaCommerce Reviewing Your Notice of Monetary Determination
+      href: https://www.floridajobs.org/docs/default-source/reemployment-assistance-center/unemployment/guides/20240523_guide_en_reviewmondet.pdf#page=4
+    - title: "Laws of Florida ch. 2011-235 § 7 #page 10-11"
+      href: https://laws.flrules.org/2011/235#page=10

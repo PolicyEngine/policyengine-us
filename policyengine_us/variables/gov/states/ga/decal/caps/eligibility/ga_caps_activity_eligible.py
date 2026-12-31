@@ -7,7 +7,12 @@ class ga_caps_activity_eligible(Variable):
     label = "Eligible for Georgia CAPS based on activity requirements"
     definition_period = MONTH
     defined_for = StateCode.GA
-    reference = "https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=33"
+    reference = (
+        # PDF pages 33-34
+        "https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=33",
+        # PDF pages 2, 8
+        "https://caps.decal.ga.gov/assets/downloads/CAPS/07-CAPS_Policy-Priority%20Groups.pdf#page=2",
+    )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ga.decal.caps.activity_requirements
@@ -24,13 +29,34 @@ class ga_caps_activity_eligible(Variable):
         # student is treated as exempt.
         is_student = person("is_full_time_student", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
-        # Per Policy Manual §6.8.1.8, the disability exemption is two-parent
-        # specific — a disabled parent is exempt and authorization is based on
-        # the non-disabled parent's activity. We apply it more broadly to any
-        # disabled head/spouse since restricting to two-parent units would
-        # require modeling household composition more granularly than we
-        # currently do.
-        individually_eligible = meets_work_requirement | is_student | is_disabled
+        # Policy Manual 6.8.1.7 and 6.8.1.8: each parent in a two-parent family unit
+        # must meet the requirement, except that when one parent is disabled and
+        # cannot provide care, care rests on the other parent's eligibility alone.
+        # So a parent with a disability is excused only when another parent of the
+        # family's children meets the requirement; a single parent gets no
+        # exception. ga_caps_is_parent decides who is a parent: a relative who
+        # files alone, such as a grandparent, is not one. is_disabled stands in for
+        # "disabled and cannot provide care for the child".
+        # 6.8.1.8 speaks of "the non-disabled parent". Where both parents have a
+        # disability and one of them still meets the requirement, we read the
+        # exception as resting on that parent's eligibility too, so the family
+        # passes. A narrower reading would require the parent who meets it to have
+        # no disability.
+        meets_own_activity = meets_work_requirement | is_student
+        is_parent = person("ga_caps_is_parent", period)
+        other_parent_meets = spm_unit.project(
+            spm_unit.any(is_parent & meets_own_activity)
+        )
+        individually_eligible = meets_own_activity | (is_disabled & other_parent_meets)
         all_heads_meet = ~spm_unit.any(is_head_or_spouse & ~individually_eligible)
         meets_ccdf = spm_unit("meets_ccdf_activity_test", period.this_year)
-        return all_heads_meet | meets_ccdf
+        # CAPS/00-7, 7.13 waives the requirement for parents in Grandparents Raising
+        # Grandchildren. Foster parents of children in DFCS custody need not meet it
+        # either (7.5), but those children form family units of one, which
+        # ga_caps_eligible serves apart from this test. The Child Protective
+        # Services waiver in 7.4 is discretionary ("may be waived"), so
+        # meets_ccdf_activity_test carries it as an input.
+        grandparents_raising_grandchildren = spm_unit(
+            "ga_caps_grandparents_raising_grandchildren", period
+        )
+        return all_heads_meet | meets_ccdf | grandparents_raising_grandchildren

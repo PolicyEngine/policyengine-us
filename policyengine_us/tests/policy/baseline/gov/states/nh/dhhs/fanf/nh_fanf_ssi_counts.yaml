@@ -1,0 +1,1962 @@
+# RSA 167:79 II and He-W 654.04. Subtract countable SSI dollar for dollar.
+- name: Grandmother aged 70 with automatic SSI
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 70
+      child:
+        age: 5
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    nh_fanf:
+      2026-03: 1082
+      2026: 12984
+
+- name: Grandmother with Social Security and automatic SSI
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 70
+        social_security: 6000
+      child:
+        age: 5
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    nh_fanf:
+      2026-03: 582
+      2026: 6984
+
+- name: Grandmother identified by caretaker entry
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 48
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+        is_grandparent_raising_grandchild: true
+      child:
+        age: 5
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    nh_fanf:
+      2026-03: 1082
+      2026: 12984
+
+- name: Parent lives elsewhere
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 48
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      child:
+        person_id: 2
+        age: 5
+        parent_1_id: 99
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    nh_fanf:
+      2026-03: 1082
+      2026: 12984
+
+- name: Mother aged 48 with no relationship entries
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 48
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      child:
+        age: 5
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 88
+      2026: 1056
+
+- name: Unidentified aunt has the same entries as a mother
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 48
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      child:
+        age: 5
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 88
+      2026: 1056
+
+- name: Sole parent receives partial SSI
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 9
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 582
+      2026: 6984
+
+- name: Grandmother with automatic SSI beside mother without entries
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 30
+      child:
+        age: 5
+      other:
+        age: 70
+    tax_units:
+      joint:
+        members: [adult, child]
+      separate:
+        members: [other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    nh_fanf:
+      2026-03: 1366
+      2026: 16392
+
+- name: Grandmother with automatic SSI beside mother named by child
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 30
+      child:
+        person_id: 2
+        age: 5
+        parent_1_id: 1
+      other:
+        person_id: 3
+        age: 70
+    tax_units:
+      joint:
+        members: [adult, child]
+      separate:
+        members: [other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      # The child names the mother. Only her $0 SSI counts, so $1,366 remains.
+      2026-03: [true, false, false]
+    nh_fanf:
+      2026-03: 1366
+      2026: 16392
+
+- name: Grandmother with automatic SSI beside mother with two generations of own children
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 30
+        own_children_in_household: 1
+      child:
+        age: 5
+      other:
+        age: 70
+        own_children_in_household: 1
+    tax_units:
+      joint:
+        members: [adult, child]
+      separate:
+        members: [other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      # One own child covers the mother’s one younger member, but not the
+      # grandmother’s two. The mother contributes $0, leaving $1,366.
+      2026-03: [true, false, false]
+    nh_fanf:
+      2026-03: 1366
+      2026: 16392
+
+- name: Mother on SSI beside grandmother without entries
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 30
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      child:
+        age: 5
+      other:
+        age: 62
+    tax_units:
+      joint:
+        members: [adult, child]
+      separate:
+        members: [other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    nh_fanf:
+      2026-03: 1366
+      2026: 16392
+
+- name: Mother on SSI beside grandmother named by child
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 30
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      child:
+        person_id: 2
+        age: 5
+        parent_1_id: 1
+      other:
+        person_id: 3
+        age: 62
+    tax_units:
+      joint:
+        members: [adult, child]
+      separate:
+        members: [other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false, false]
+    nh_fanf:
+      2026-03: 372
+      2026: 4464
+
+- name: Mother on SSI beside grandmother with own child count
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 30
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+        own_children_in_household: 1
+      child:
+        age: 5
+      other:
+        age: 62
+    tax_units:
+      joint:
+        members: [adult, child]
+      separate:
+        members: [other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false, false]
+    nh_fanf:
+      2026-03: 372
+      2026: 4464
+
+- name: Married parents
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 9
+      other:
+        age: 38
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult, other]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false, true]
+    nh_fanf:
+      2026-03: 866
+      2026: 10392
+
+- name: Unmarried parents named by child
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 9
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: 38
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false, true]
+    nh_fanf:
+      2026-03: 866
+      2026: 10392
+
+- name: Unmarried adults without entries
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 9
+      other:
+        age: 38
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    nh_fanf:
+      2026-03: 1366
+      2026: 16392
+
+- name: Adult sibling on shared return without parent ID
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 45
+        employment_income_before_lsr: 7200
+      child:
+        age: 9
+      other:
+        age: 20
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    nh_fanf:
+      2026-03: 1066
+      2026: 12792
+
+- name: Adult sibling on shared return with parent ID
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 45
+        employment_income_before_lsr: 7200
+      child:
+        person_id: 2
+        age: 9
+        parent_1_id: 1
+      other:
+        person_id: 3
+        age: 20
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false, false]
+    nh_fanf:
+      2026-03: 1066
+      2026: 12792
+
+- name: Adult sibling on separate return without parent ID
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 45
+        employment_income_before_lsr: 7200
+      child:
+        age: 9
+      other:
+        age: 20
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+    tax_units:
+      joint:
+        members: [adult, child]
+      separate:
+        members: [other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    nh_fanf:
+      2026-03: 1066
+      2026: 12792
+
+- name: Adult sibling on separate return with parent ID
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 45
+        employment_income_before_lsr: 7200
+      child:
+        person_id: 2
+        age: 9
+        parent_1_id: 1
+      other:
+        person_id: 3
+        age: 20
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+    tax_units:
+      joint:
+        members: [adult, child]
+      separate:
+        members: [other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false, false]
+    nh_fanf:
+      2026-03: 1066
+      2026: 12792
+
+- name: Student on SSI files separately
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income_before_lsr: 7200
+        is_tax_unit_head: true
+      child:
+        age: 16
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        is_tax_unit_head: true
+    tax_units:
+      joint:
+        members: [adult]
+      separate:
+        members: [child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    nh_fanf:
+      2026-03: 782
+      2026: 9384
+
+- name: Nonstudent on SSI files separately
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income_before_lsr: 7200
+        is_tax_unit_head: true
+      child:
+        age: 16
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        employment_income_before_lsr: 1200
+        is_tax_unit_head: true
+        is_in_k12_school: false
+        is_full_time_student: false
+    tax_units:
+      joint:
+        members: [adult]
+      separate:
+        members: [child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    nh_fanf:
+      2026-03: 732
+      2026: 8784
+
+- name: Pregnant applicant alone
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 25
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+        is_pregnant: true
+    tax_units:
+      joint:
+        members: [adult]
+    marital_units:
+      adult:
+        members: [adult]
+    spm_units:
+      unit:
+        members: [adult]
+    households:
+      home:
+        members: [adult]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true]
+    nh_fanf:
+      2026-03: 0
+      2026: 0
+
+- name: Age gap of 44 years
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 49
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 5
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 582
+      2026: 6984
+
+- name: Age gap of 45 years
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 50
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 5
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 582
+      2026: 6984
+
+- name: Age gap of 46 years
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 51
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 5
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    nh_fanf:
+      2026-03: 1082
+      2026: 12984
+
+- name: Age gap of 11 years
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 27
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 16
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    nh_fanf:
+      2026-03: 1082
+      2026: 12984
+
+- name: Age gap of 12 years
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 28
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 16
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 582
+      2026: 6984
+
+- name: Age gap of 13 years
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 29
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 16
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 582
+      2026: 6984
+
+- name: Grandmother with explicit defaults
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 70
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_grandparent_raising_grandchild: false
+        is_grandparent_of_filer_or_spouse: false
+        is_pregnant: false
+        is_in_secondary_school: false
+      child:
+        person_id: 2
+        age: 5
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_grandparent_raising_grandchild: false
+        is_grandparent_of_filer_or_spouse: false
+        is_pregnant: false
+        is_in_secondary_school: false
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    nh_fanf:
+      2026-03: 1082
+      2026: 12984
+
+- name: Parent with explicit defaults
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 35
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_grandparent_raising_grandchild: false
+        is_grandparent_of_filer_or_spouse: false
+        is_pregnant: false
+        is_in_secondary_school: false
+      child:
+        person_id: 2
+        age: 9
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_grandparent_raising_grandchild: false
+        is_grandparent_of_filer_or_spouse: false
+        is_pregnant: false
+        is_in_secondary_school: false
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 582
+      2026: 6984
+
+- name: Sole parent receives partial SSI alongside Grandmother identified by caretaker entry
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 9
+      adultB:
+        age: 48
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+        is_grandparent_raising_grandchild: true
+      childB:
+        age: 5
+    tax_units:
+      joint:
+        members: [adult, child]
+      jointB:
+        members: [adultB, childB]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      adultB:
+        members: [adultB]
+      childB:
+        members: [childB]
+    spm_units:
+      unit:
+        members: [adult, child]
+      unitB:
+        members: [adultB, childB]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+      homeB:
+        members: [adultB, childB]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false, false, false]
+    nh_fanf:
+      2026-03: [582,1082]
+      2026: [6984,12984]
+
+- name: Grandmother aged 70 with automatic SSI alongside a family without income
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 70
+      child:
+        age: 5
+      adultB:
+        age: 35
+      childB:
+        age: 9
+    tax_units:
+      joint:
+        members: [adult, child]
+      jointB:
+        members: [adultB, childB]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      adultB:
+        members: [adultB]
+      childB:
+        members: [childB]
+    spm_units:
+      unit:
+        members: [adult, child]
+      unitB:
+        members: [adultB, childB]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+      homeB:
+        members: [adultB, childB]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, true, false]
+    nh_fanf:
+      2026-03: [1082,1082]
+      2026: [12984,12984]
+
+- name: Sole parent receives partial SSI alongside Student on SSI files separately
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 9
+      adultB:
+        age: 40
+        employment_income_before_lsr: 7200
+        is_tax_unit_head: true
+      childB:
+        age: 16
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        is_tax_unit_head: true
+    tax_units:
+      joint:
+        members: [adult, child]
+      jointB:
+        members: [adultB]
+      separateB:
+        members: [childB]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      adultB:
+        members: [adultB]
+      childB:
+        members: [childB]
+    spm_units:
+      unit:
+        members: [adult, child]
+      unitB:
+        members: [adultB, childB]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+      homeB:
+        members: [adultB, childB]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false, false, false]
+    nh_fanf:
+      2026-03: [582,782]
+      2026: [6984,9384]
+
+- name: Named parent aged 17
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 17
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_1_id: 1
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      # RSA 167:79 II includes the named parent at 17. No older relative
+      # lives here, so the grant is $1,082 - $500 = $582 a month.
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 582
+      2026: 6984
+
+- name: Named parent aged 18
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 18
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_1_id: 1
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 582
+      2026: 6984
+
+- name: Named parent aged 19
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 19
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_1_id: 1
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    nh_fanf:
+      2026-03: 582
+      2026: 6984
+
+- name: Age pairing alone does not identify spouses
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 9
+      other:
+        age: 38
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult, other]
+        is_couple_inferred_from_ages: true
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    nh_fanf:
+      2026-03: 1366
+      2026: 16392
+
+- name: Spouse too old for inference
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 9
+      other:
+        age: 55
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult, other]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    nh_fanf:
+      2026-03: 1366
+      2026: 16392
+
+- name: Spouse identified as grandparent
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        age: 9
+      other:
+        age: 38
+        is_grandparent_of_filer_or_spouse: true
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult, other]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    nh_fanf:
+      2026-03: 1366
+      2026: 16392
+
+- name: Teen parent paying support with parent_1_id, child aged 1
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_1_id: 1
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    # $1082 - ($600 x 50% + $500 - $241) = $523 per month.
+    nh_fanf:
+      2026-03: 523
+      2026: 6276
+
+- name: Teen parent paying support with parent_1_id, child aged 1, relative aged 45
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_1_id: 1
+      relative:
+        person_id: 3
+        age: 45
+    spm_units:
+      unit:
+        members: [parent, child, relative]
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    # $1366 - ($600 x 50% - $241) = $1307 per month.
+    nh_fanf:
+      2026-03: 1307
+      2026: 15684
+
+- name: Teen parent paying support with parent_2_id, child aged 1, relative aged 28
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_2_id: 1
+      relative:
+        person_id: 3
+        age: 28
+    spm_units:
+      unit:
+        members: [parent, child, relative]
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false, false]
+    # $1366 - ($600 x 50% + $500 - $241) = $807 per month.
+    nh_fanf:
+      2026-03: 807
+      2026: 9684
+
+- name: Teen parent paying support with parent_2_id, child aged 1, relative aged 29
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_2_id: 1
+      relative:
+        person_id: 3
+        age: 29
+    spm_units:
+      unit:
+        members: [parent, child, relative]
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    # $1366 - ($600 x 50% - $241) = $1307 per month.
+    nh_fanf:
+      2026-03: 1307
+      2026: 15684
+
+- name: Teen parent paying support with parent_2_id, child aged 1, relative aged 30
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+        parent_2_id: 1
+      relative:
+        person_id: 3
+        age: 30
+    spm_units:
+      unit:
+        members: [parent, child, relative]
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false, false]
+    # $1366 - ($600 x 50% - $241) = $1307 per month.
+    nh_fanf:
+      2026-03: 1307
+      2026: 15684
+
+- name: Teen parent paying support with no relationship entry, child aged 1
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+      child:
+        person_id: 2
+        age: 1
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    # $1082 - ($600 x 50% - $241) = $1023 per month.
+    nh_fanf:
+      2026-03: 1023
+      2026: 12276
+
+- name: Teen parent paying support with own child count, child aged 4
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        own_children_in_household: 1
+      child:
+        person_id: 2
+        age: 4
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    # $1082 - ($600 x 50% + $500 - $241) = $523 per month.
+    nh_fanf:
+      2026-03: 523
+      2026: 6276
+
+- name: Teen parent paying support with own child count, child aged 5
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        own_children_in_household: 1
+      child:
+        person_id: 2
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, false]
+    # $1082 - ($600 x 50% + $500 - $241) = $523 per month.
+    nh_fanf:
+      2026-03: 523
+      2026: 6276
+
+- name: Teen parent paying support with own child count, child aged 6
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 17
+        employment_income_before_lsr: 7200
+        child_support_expense: 2892
+        ssi: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        own_children_in_household: 1
+      child:
+        person_id: 2
+        age: 6
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, false]
+    # $1082 - ($600 x 50% - $241) = $1023 per month.
+    nh_fanf:
+      2026-03: 1023
+      2026: 12276
+
+# RSA 167:79 II, 167:80 IV(b) and He-W 654.04(c). Exclude the pupil's
+# $1,258 monthly wages. Pay 12 x ($1,366 - $994) with a resident spouse,
+# or 12 x $1,366 when the other adult is unrelated.
+
+- name: Only the younger spouse reports a child
+  period: 2026
+  input:
+    people:
+      other:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent:
+        person_id: 2
+        age: 34
+        own_children_in_household: 1
+      child:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 0
+        parent_2_id: 0
+    marital_units:
+      parent:
+        members: [parent, other]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [other, parent, child]
+    households:
+      home:
+        members: [other, parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, true, false]
+    nh_fanf: 4464
+
+- name: Pupil names only the younger spouse
+  period: 2026
+  input:
+    people:
+      other:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent:
+        person_id: 2
+        age: 34
+        own_children_in_household: 0
+      child:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 2
+        parent_2_id: 0
+    marital_units:
+      parent:
+        members: [parent, other]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [other, parent, child]
+    households:
+      home:
+        members: [other, parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, true, false]
+    nh_fanf: 4464
+
+- name: Pupil names both spouses
+  period: 2026
+  input:
+    people:
+      other:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent:
+        person_id: 2
+        age: 34
+        own_children_in_household: 0
+      child:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 2
+        parent_2_id: 1
+    marital_units:
+      parent:
+        members: [parent, other]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [other, parent, child]
+    households:
+      home:
+        members: [other, parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, true, false]
+    nh_fanf: 4464
+
+- name: Unmarried adult is not the linked parent
+  period: 2026
+  input:
+    people:
+      other:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent:
+        person_id: 2
+        age: 34
+        own_children_in_household: 0
+      child:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 2
+        parent_2_id: 0
+    marital_units:
+      other:
+        members: [other]
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [other, parent, child]
+    households:
+      home:
+        members: [other, parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, true, false]
+    nh_fanf: 16392
+
+- name: One parent count identifies a spouse only in the married home
+  period: 2026
+  input:
+    people:
+      other0:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent0:
+        person_id: 2
+        age: 34
+        own_children_in_household: 1
+      child0:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 0
+        parent_2_id: 0
+      other3:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent3:
+        person_id: 2
+        age: 34
+        own_children_in_household: 0
+      child3:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 2
+        parent_2_id: 0
+    marital_units:
+      parent0:
+        members: [parent0, other0]
+      child0:
+        members: [child0]
+      other3:
+        members: [other3]
+      parent3:
+        members: [parent3]
+      child3:
+        members: [child3]
+    tax_units:
+      family0:
+        members: [parent0, child0]
+      relative0:
+        members: [other0]
+      family3:
+        members: [parent3, child3]
+      relative3:
+        members: [other3]
+    spm_units:
+      unit0:
+        members: [other0, parent0, child0]
+      unit3:
+        members: [other3, parent3, child3]
+    households:
+      home0:
+        members: [other0, parent0, child0]
+        state_code: NH
+      home3:
+        members: [other3, parent3, child3]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, true, false, false, true, false]
+    nh_fanf: [4464, 16392]

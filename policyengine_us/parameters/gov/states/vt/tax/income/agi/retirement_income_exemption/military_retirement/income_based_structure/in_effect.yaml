@@ -1,11 +1,13 @@
-description: Vermont implements an income-based military pension exemption structure, if this is true.
+description: Vermont applies an income-based military retirement and survivor benefit exemption that can be claimed alongside one eligible nonmilitary retirement exemption, if this is true.
 metadata:
   label: Vermont military pension income-based exemption structure in effect
   period: year
   unit: bool
   reference:
-    - title: S.51 (2025) - Vermont tax credit package
-      href: https://legislature.vermont.gov/Documents/2026/Docs/BILLS/S-0051/S-0051%20As%20Passed%20by%20Both%20House%20and%20Senate%20Official.pdf#page=10
+    - title: "2025 Vermont Act 71, Secs. 3 and 6 (32 V.S.A. § 5830e(d) and (e)) #page 7-10"
+      href: https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT071/ACT071%20As%20Enacted.pdf#page=7
+    - title: 2025 Schedule IN-112 Instructions, military retirement income exemption (line 13)
+      href: https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf#page=4
     - title: 2025 Vermont Income Tax Return Booklet - Retirement Income Exemption
       href: https://tax.vermont.gov/sites/tax/files/documents/Income-Booklet-2025.pdf#page=17
 values:

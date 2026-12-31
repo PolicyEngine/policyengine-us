@@ -103,8 +103,8 @@
 
     # Age groups
     vt_ccfap_age_group: [SCHOOL_AGE, SCHOOL_AGE, PRESCHOOL, SCHOOL_AGE]
-    # person3: age 3 = preschool (36-59 months)
-    # person4: age 7 = school age (60+ months)
+    # person3: age 3 = preschool (36-71 months)
+    # person4: age 7 = school age (72+ months)
 
     # Care schedules
     vt_ccfap_care_schedule: [PART_TIME, PART_TIME, FULL_TIME, PART_TIME]
@@ -172,15 +172,15 @@
     vt_ccfap_eligible_child: [false, false, true]
 
     # Age group
-    vt_ccfap_age_group: [SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE]
-    # person3: age 5 = school age (60+ months)
+    vt_ccfap_age_group: [SCHOOL_AGE, SCHOOL_AGE, PRESCHOOL]
+    # person3: age 5 = preschool (under 72 months from June 30, 2024)
 
     # Care schedule
     vt_ccfap_care_schedule: [PART_TIME, PART_TIME, FULL_TIME]
 
     # State rate
-    vt_ccfap_state_rate: [0, 0, 371]
-    # person3: licensed center, full time, school age = $371/wk
+    vt_ccfap_state_rate: [0, 0, 439]
+    # person3: licensed center, full time, preschool = $439/wk
 
     # Income
     # Countable income = 145,000 + 8,000 = 153,000
@@ -199,10 +199,9 @@
     vt_ccfap_eligible: true
 
     # Benefit
-    # Weekly rate = $371/wk
-    # Monthly rate = $371 * 52 / 12 = $1,607.67
-    # Benefit = max(1,607.67 - 1,841.67, 0) = $0
-    vt_ccfap: 0
+    # Weekly rate = $439/wk, weekly family share = $425/wk
+    # Benefit = ($439 - $425) * 52 / 12 = $60.67
+    vt_ccfap: 60.67
 
 - name: Case 4, foster child in registered home with high income parent.
   absolute_error_margin: 0.01
@@ -233,7 +232,7 @@
 
     # Age group
     vt_ccfap_age_group: [SCHOOL_AGE, PRESCHOOL]
-    # person2: age 4 = preschool (36-59 months)
+    # person2: age 4 = preschool (36-71 months)
 
     # Care schedule
     vt_ccfap_care_schedule: [PART_TIME, FULL_TIME]
@@ -825,3 +824,393 @@
     # Monthly rate = $439 * 52 / 12 = $1,902.33
     # Benefit = max(1,902.33 - 0, 0) = $1,902.33
     vt_ccfap: 1_902.33
+
+- name: Regular child support paid to another household reduces the copay.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        employment_income: {2026: 48_000}
+        own_children_in_household: {2026: 1}
+        vt_ccfap_child_support_history_total: 6_000
+        vt_ccfap_child_support_history_months: 12
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        pre_subsidy_childcare_expenses: {2026: 25_000}
+      sibling:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      family:
+        members: [parent, infant, sibling]
+    households:
+      home:
+        members: [parent, infant, sibling]
+        state_code: {2026: VT}
+  output:
+    # ($48,000 - $6,000) / 12 = $3,500, below 175% of $27,320 / 12.
+    # With a $0 share, the infant payment is $495 * 52 / 12 = $2,145.
+    vt_ccfap_countable_income: 3_500
+    vt_ccfap_family_share: 0
+    vt_ccfap: 2_145
+
+- name: Wages of a 16-year-old dependent do not reduce the infant subsidy.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        employment_income: {2026: 156_000}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        pre_subsidy_childcare_expenses: {2026: 25_000}
+      sibling:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 6_000}
+    spm_units:
+      family:
+        members: [parent, infant, sibling]
+    households:
+      home:
+        members: [parent, infant, sibling]
+        state_code: {2026: VT}
+  output:
+    # $156,000 / 12 = $13,000, below the $27,320 * 5.75 / 12 limit.
+    # Weekly family share is $425. Payment is ($495 - $425) * 52 / 12.
+    vt_ccfap_countable_income: 13_000
+    vt_ccfap_income_eligible: true
+    vt_ccfap_eligible: true
+    vt_ccfap_family_share: 1_841.67
+    vt_ccfap: 303.33
+
+- name: An 18-year-old dependent's wages count while a younger dependent's earnings are excluded.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income: {2026: 48_000}
+      older_dependent:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 6_000}
+      younger_dependent:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 3_600}
+        self_employment_income: {2026: 2_400}
+    spm_units:
+      family:
+        members: [parent, older_dependent, younger_dependent]
+    households:
+      home:
+        members: [parent, older_dependent, younger_dependent]
+        state_code: {2026: VT}
+  output:
+    # ($48,000 + $6,000) / 12 = $4,500. Exclude $3,600 + $2,400.
+    vt_ccfap_countable_income: 4_500
+
+- name: A minor caretaker's wages count even if the caretaker is a tax dependent.
+  period: 2026-04
+  input:
+    people:
+      grandparent:
+        age: {2026: 40}
+        employment_income: {2026: 48_000}
+      parent:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 6_000}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+      sibling:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 6_000}
+    spm_units:
+      family:
+        members: [grandparent, parent, infant, sibling]
+    households:
+      home:
+        members: [grandparent, parent, infant, sibling]
+        state_code: {2026: VT}
+  output:
+    # ($48,000 + $6,000) / 12 = $4,500. The sibling's $6,000 is excluded.
+    vt_ccfap_countable_income: 4_500
+
+- name: Child support paid can reduce countable income to zero.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        employment_income: {2026: 4_800}
+        own_children_in_household: {2026: 1}
+        vt_ccfap_child_support_history_total: 6_000
+        vt_ccfap_child_support_history_months: 12
+      child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: VT}
+  output:
+    # ($4,800 - $6,000) / 12 = -$100, so countable income is $0.
+    vt_ccfap_countable_income: 0
+
+- name: Child counts identify caretakers beside a household that enters is_parent.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people:
+      grandmother: {age: {2026: 45}, employment_income: {2026: 45_000}}
+      grandfather: {age: {2026: 44}, employment_income: {2026: 45_000}}
+      minor_mother:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 8_000}
+      baby: &child_in_care
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        pre_subsidy_childcare_expenses: {2026: 25_740}
+      payer:
+        age: {2026: 28}
+        own_children_in_household: {2026: 2}
+        employment_income: {2026: 48_000}
+        vt_ccfap_child_support_verified_monthly: 500
+      payer_infant: *child_in_care
+      payer_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      reporter: &reporter
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income: {2026: 42_000}
+        vt_ccfap_child_support_verified_monthly: 500
+      reporter_infant: *child_in_care
+    tax_units:
+      return_1: {members: [grandmother, grandfather, minor_mother, baby]}
+      return_2: {members: [payer, payer_infant, payer_child]}
+      return_3: {members: [reporter, reporter_infant]}
+    spm_units:
+      family_1: {members: [grandmother, grandfather, minor_mother, baby]}
+      family_2: {members: [payer, payer_infant, payer_child]}
+      family_3: {members: [reporter, reporter_infant]}
+    households:
+      home_1:
+        members: [grandmother, grandfather, minor_mother, baby]
+        state_code: {2026: VT}
+      home_2:
+        members: [payer, payer_infant, payer_child]
+        state_code: {2026: VT}
+      home_3: {members: [reporter, reporter_infant], state_code: {2026: VT}}
+  output:
+    # The minor mother's wages count: ($45,000 * 2 + $8,000) / 12 = $8,166.67.
+    # Both payers' support comes off: $48,000 / 12 - $500 = $3,500 and
+    # $42,000 / 12 - $500 = $3,000.
+    vt_ccfap_countable_income: [8_166.67, 3_500, 3_000]
+    # $98,000 / $33,000 = 297% of FPL, so home 1 pays $150 a week:
+    # ($495 - $150) * 52 / 12 = $1,495. The others are under 175% of FPL and
+    # get $495 * 52 / 12 = $2,145.
+    vt_ccfap: [1_495, 2_145, 2_145]
+
+- name: A parent id alone identifies a minor caretaker.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people: &linked_people
+      grandmother:
+        person_id: {2026: 1}
+        age: {2026: 45}
+        employment_income: {2026: 45_000}
+      grandfather:
+        person_id: {2026: 2}
+        age: {2026: 44}
+        employment_income: {2026: 45_000}
+      minor_mother:
+        person_id: {2026: 3}
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        employment_income: {2026: 8_000}
+      baby:
+        <<: *child_in_care
+        person_id: {2026: 4}
+        parent_1_id: {2026: 3}
+    tax_units: &linked_tax_units
+      return_1: {members: [grandmother, grandfather, minor_mother, baby]}
+    spm_units: &linked_spm_units
+      family_1: {members: [grandmother, grandfather, minor_mother, baby]}
+    households: &linked_households
+      home_1:
+        members: [grandmother, grandfather, minor_mother, baby]
+        state_code: {2026: VT}
+  output:
+    # Same income and payment as with the child count.
+    vt_ccfap_countable_income: 8_166.67
+    vt_ccfap: 1_495
+
+- name: A parent id identifies a minor caretaker beside a household that enters is_parent.
+  absolute_error_margin: 0.01
+  period: 2026-04
+  input:
+    people:
+      <<: *linked_people
+      reporter: {<<: *reporter, person_id: {2026: 5}}
+      reporter_infant: {<<: *child_in_care, person_id: {2026: 6}}
+    tax_units:
+      <<: *linked_tax_units
+      return_2: {members: [reporter, reporter_infant]}
+    spm_units:
+      <<: *linked_spm_units
+      family_2: {members: [reporter, reporter_infant]}
+    households:
+      <<: *linked_households
+      home_2: {members: [reporter, reporter_infant], state_code: {2026: VT}}
+  output:
+    vt_ccfap_countable_income: [8_166.67, 3_000]
+    vt_ccfap: [1_495, 2_145]
+
+- name: Weekly support entered for the whole year counts in full from February 2026.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 28
+        own_children_in_household: 2
+        employment_income: 51_000
+        vt_ccfap_child_support_paid_weekly: 100
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 25_740
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, infant, sibling]}
+    households:
+      home: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $51,000 / 12 - $100 * 4.3 = $3,820, below $27,320 * 1.75 / 12 = $3,984.17,
+    # so the payment is $495 * 52 / 12 = $2,145 in February to December.
+    # January's $100 weekly payments occur, but the deduction starts in February.
+    # January aid is ($495 - $50) x 52 / 12 = $1,928.33.
+    vt_child_care_subsidies: 25_523.33
+
+- name: Parent enters $500 for the year as verified monthly support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_verified_monthly: {"2026": 500}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 12 months.
+    vt_child_care_subsidies: 23_140
+
+- name: Parent enters $500 for the year as scheduled monthly support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_paid_monthly: {"2026": 500}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 12 months.
+    vt_child_care_subsidies: 23_140
+
+- name: Parent enters $6000 for the year as verified monthly support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_verified_monthly: {"2026": 6000}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 0 months.
+    vt_child_care_subsidies: 25_740
+
+- name: Parent enters $6000 for the year as scheduled monthly support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_paid_monthly: {"2026": 6000}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 1 months.
+    vt_child_care_subsidies: 25_523.33
+
+- name: Parent starts paying $100 weekly in April
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_paid_weekly: {"2026-04": 100}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 3 months.
+    vt_child_care_subsidies: 25_090
+
+- name: Parent starts paying $100 weekly in May
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_paid_weekly: {"2026-05": 100}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 4 months.
+    vt_child_care_subsidies: 24_873.33

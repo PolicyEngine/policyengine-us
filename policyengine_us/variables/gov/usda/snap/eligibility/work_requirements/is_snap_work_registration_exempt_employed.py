@@ -21,9 +21,9 @@ class is_snap_work_registration_exempt_employed(Variable):
         "minimum wage x 30 hours x 52 weeks is exempt in every month."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#d_2",
-        "https://www.law.cornell.edu/cfr/text/7/273.7#b_1_vii",
-        "https://www.law.cornell.edu/uscode/text/29/206#a_1",
+        "https://uscode.house.gov/us/usc/t7/s2015/#d-2",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)(vii)",
+        "https://uscode.house.gov/us/usc/t29/s206/#a-1",
     )
 
     def formula(person, period, parameters):

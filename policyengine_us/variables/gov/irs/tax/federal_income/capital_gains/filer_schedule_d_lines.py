@@ -7,6 +7,16 @@ FilerScheduleDLines = namedtuple(
 )
 
 
+def person_schedule_d_gains(person, period):
+    """Net gains from sales, before adding capital gain distributions."""
+    entered = person("uses_entered_capital_gains", period)
+    # Keep unrounded parts when summing filers.
+    parts = person("short_term_capital_gains", period).astype(float) + person(
+        "long_term_capital_gains", period
+    )
+    return where(entered, person("capital_gains", period), parts)
+
+
 def filer_schedule_d_lines(tax_unit, period):
     """Schedule D (Form 1040) lines 7, 15 and 16 of the head and spouse, shared
     by Form 1040 line 7a (filer_loss_limited_net_capital_gains), the line 16
@@ -20,13 +30,14 @@ def filer_schedule_d_lines(tax_unit, period):
 
     A tax unit dependent's gains, losses and distributions belong on the
     dependent's own return, so they are left out, as irs_gross_income leaves
-    them out of adjusted gross income. Line 16 combines the filers' lines 7
-    and 15 directly, so a large dependent's gain cannot round away a filer's
+    them out of adjusted gross income. Line 16 uses each filer's own total
+    or components. A total supplies no holding period for lines 7 and 15.
+    Summing filers directly prevents a dependent's gain from erasing a
     smaller gain in the float32 tax unit aggregate. When net_capital_gains
     differs from the computed all-member aggregate in its storage precision,
     that supplied amount covers every member, so dependents' own gains and
     losses are removed before the filers' distributions are added. An amount
-    equal to the computed aggregate uses the direct filer components.
+    equal to the computed aggregate uses the filers' own amounts.
     An explicit aggregate override can make line 16 differ from lines 7 and
     15 combined, and the worksheet and statutory net-capital-gain paths can
     then disagree.
@@ -39,9 +50,9 @@ def filer_schedule_d_lines(tax_unit, period):
     floored at zero here, as irs_gross_income floors it.
     """
     person = tax_unit.members
-    dependent = person("is_tax_unit_dependent", period)
+    off_return = ~on_federal_return(person, period)
     distributions = tax_unit.sum(
-        ~dependent * max_(0, person("non_sch_d_capital_gains", period))
+        ~off_return * max_(0, person("non_sch_d_capital_gains", period))
     )
     line_7 = tax_unit_non_dep_add(tax_unit, period, ["short_term_capital_gains"])
     line_15 = (
@@ -56,12 +67,13 @@ def filer_schedule_d_lines(tax_unit, period):
     computed_gains = add(
         tax_unit, period, ["long_term_capital_gains", "short_term_capital_gains"]
     ).astype(net_capital_gains.dtype)
-    dependent_gains = tax_unit.sum(
-        dependent * person("long_term_capital_gains", period)
-    ) + tax_unit.sum(dependent * person("short_term_capital_gains", period))
+    off_return_gains = tax_unit.sum(
+        off_return * person("long_term_capital_gains", period)
+    ) + tax_unit.sum(off_return * person("short_term_capital_gains", period))
     line_16 = where(
         net_capital_gains == computed_gains,
-        line_7 + line_15,
-        net_capital_gains.astype(float) - dependent_gains + distributions,
+        tax_unit.sum(~off_return * person_schedule_d_gains(person, period))
+        + distributions,
+        net_capital_gains.astype(float) - off_return_gains + distributions,
     )
     return FilerScheduleDLines(line_7=line_7, line_15=line_15, line_16=line_16)

@@ -350,3 +350,503 @@
   output:
     # 50% x min(3,000, 2,000) = 1,000.
     savers_credit_person: 1_000
+
+# IRS Form 8880 (2017), line 9; Notice 2016-62, PDF pages 2-3.
+# Each element is an independent filer with $2,000 of eligible contributions.
+- name: Case 8, 2017 joint rate boundaries retain the last dollar in each band.
+  period: 2017
+  input:
+    filing_status: [JOINT, JOINT, JOINT, JOINT, JOINT, JOINT]
+    adjusted_gross_income: [37_000, 37_001, 40_000, 40_001, 62_000, 62_001]
+    savers_credit_eligible_person: [true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 400, 400, 200, 200, 0]
+
+- name: Case 9, 2017 nonjoint nonhead filers use the all-other-filers column.
+  # Form 8880 puts qualifying widow(er) with single and separate filers.
+  period: 2017
+  input:
+    filing_status: [SINGLE, SINGLE, SEPARATE, SEPARATE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SINGLE, SINGLE]
+    adjusted_gross_income: [18_500, 18_501, 20_000, 20_001, 31_000, 31_001, -1, 0]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 3_000]
+  output:
+    savers_credit_person: [1_000, 400, 400, 200, 200, 0, 1_000, 1_000]
+
+- name: Case 10, 2017 head-of-household rate boundaries use the published amounts.
+  period: 2017
+  input:
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    adjusted_gross_income: [27_750, 27_751, 30_000, 30_001, 46_500, 46_501]
+    savers_credit_eligible_person: [true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 400, 400, 200, 200, 0]
+
+- name: Case 11, 2018 joint thresholds remain unchanged after adding 2017 history.
+  # IRS Form 8880 (2018), line 9.
+  period: 2018
+  input:
+    filing_status: [JOINT, JOINT]
+    adjusted_gross_income: [38_000, 38_001]
+    savers_credit_eligible_person: [true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 400]
+
+# Contiguous annual rate controls: IRS Notices 2018-83, 2019-59, 2020-79,
+# and 2021-61, their section 25B(b)(1) indexed joint-return amounts.
+- name: Case 12, 2019 Saver rate boundaries follow IRS Notice 2018-83.
+  period: 2019
+  input:
+    filing_status:
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    adjusted_gross_income:
+    - 38_500
+    - 38_501
+    - 41_500
+    - 41_501
+    - 64_000
+    - 64_001
+    savers_credit_eligible_person:
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    savers_credit_qualified_contributions:
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+  output:
+    savers_credit_person:
+    - 1_000
+    - 400
+    - 400
+    - 200
+    - 200
+    - 0
+
+- name: Case 13, 2020 Saver rate boundaries follow IRS Notice 2019-59.
+  period: 2020
+  input:
+    filing_status:
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    adjusted_gross_income:
+    - 39_000
+    - 39_001
+    - 42_500
+    - 42_501
+    - 65_000
+    - 65_001
+    savers_credit_eligible_person:
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    savers_credit_qualified_contributions:
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+  output:
+    savers_credit_person:
+    - 1_000
+    - 400
+    - 400
+    - 200
+    - 200
+    - 0
+- name: Case 14, 2021 Saver rate boundaries follow IRS Notice 2020-79.
+  period: 2021
+  input:
+    filing_status:
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    adjusted_gross_income:
+    - 39_500
+    - 39_501
+    - 43_000
+    - 43_001
+    - 66_000
+    - 66_001
+    savers_credit_eligible_person:
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    savers_credit_qualified_contributions:
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+  output:
+    savers_credit_person:
+    - 1_000
+    - 400
+    - 400
+    - 200
+    - 200
+    - 0
+- name: Case 15, 2022 Saver rate boundaries follow IRS Notice 2021-61.
+  period: 2022
+  input:
+    filing_status:
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    - JOINT
+    adjusted_gross_income:
+    - 41_000
+    - 41_001
+    - 44_000
+    - 44_001
+    - 68_000
+    - 68_001
+    savers_credit_eligible_person:
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    savers_credit_qualified_contributions:
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+    - 2_000
+  output:
+    savers_credit_person:
+    - 1_000
+    - 400
+    - 400
+    - 200
+    - 200
+    - 0
+
+# 26 U.S.C. 25B(b)(1)-(3) uses inclusive AGI ceilings, including cents.
+# Sources: Notice 2016-62 PDF pages 2-3 and Notice 2025-67 PDF pages 3-4.
+# For each band: ceiling - $0.25, ceiling, ceiling + $0.25, next dollar.
+# Every filing-status multiplier also retains the first band at negative/zero AGI.
+
+- name: Case 16, 2017 joint credit changes immediately above each inclusive ceiling.
+  period: 2017
+  input:
+    filing_status: [JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT]
+    adjusted_gross_income: [-1, 0, 36_999.75, 37_000, 37_000.25, 37_001, 39_999.75, 40_000, 40_000.25, 40_001, 61_999.75, 62_000, 62_000.25, 62_001]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 1_000, 1_000, 1_000, 400, 400, 400, 400, 200, 200, 200, 200, 0, 0]
+
+- name: Case 17, 2017 head of household credit changes immediately above each inclusive ceiling.
+  period: 2017
+  input:
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    adjusted_gross_income: [-1, 0, 27_749.75, 27_750, 27_750.25, 27_751, 29_999.75, 30_000, 30_000.25, 30_001, 46_499.75, 46_500, 46_500.25, 46_501]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 1_000, 1_000, 1_000, 400, 400, 400, 400, 200, 200, 200, 200, 0, 0]
+
+- name: Case 18, 2017 single credit changes immediately above each inclusive ceiling.
+  period: 2017
+  input:
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [-1, 0, 18_499.75, 18_500, 18_500.25, 18_501, 19_999.75, 20_000, 20_000.25, 20_001, 30_999.75, 31_000, 31_000.25, 31_001]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 1_000, 1_000, 1_000, 400, 400, 400, 400, 200, 200, 200, 200, 0, 0]
+
+- name: Case 19, 2017 separate credit changes immediately above each inclusive ceiling.
+  period: 2017
+  input:
+    filing_status: [SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE]
+    adjusted_gross_income: [-1, 0, 18_499.75, 18_500, 18_500.25, 18_501, 19_999.75, 20_000, 20_000.25, 20_001, 30_999.75, 31_000, 31_000.25, 31_001]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 1_000, 1_000, 1_000, 400, 400, 400, 400, 200, 200, 200, 200, 0, 0]
+
+- name: Case 20, 2017 surviving spouse credit changes immediately above each inclusive ceiling.
+  period: 2017
+  input:
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE]
+    adjusted_gross_income: [-1, 0, 18_499.75, 18_500, 18_500.25, 18_501, 19_999.75, 20_000, 20_000.25, 20_001, 30_999.75, 31_000, 31_000.25, 31_001]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 1_000, 1_000, 1_000, 400, 400, 400, 400, 200, 200, 200, 200, 0, 0]
+
+- name: Case 21, 2026 joint credit changes immediately above each inclusive ceiling.
+  period: 2026
+  input:
+    filing_status: [JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT]
+    adjusted_gross_income: [-1, 0, 48_499.75, 48_500, 48_500.25, 48_501, 52_499.75, 52_500, 52_500.25, 52_501, 80_499.75, 80_500, 80_500.25, 80_501]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 1_000, 1_000, 1_000, 400, 400, 400, 400, 200, 200, 200, 200, 0, 0]
+
+- name: Case 22, 2026 head of household credit changes immediately above each inclusive ceiling.
+  period: 2026
+  input:
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    adjusted_gross_income: [-1, 0, 36_374.75, 36_375, 36_375.25, 36_376, 39_374.75, 39_375, 39_375.25, 39_376, 60_374.75, 60_375, 60_375.25, 60_376]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 1_000, 1_000, 1_000, 400, 400, 400, 400, 200, 200, 200, 200, 0, 0]
+
+- name: Case 23, 2026 single credit changes immediately above each inclusive ceiling.
+  period: 2026
+  input:
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [-1, 0, 24_249.75, 24_250, 24_250.25, 24_251, 26_249.75, 26_250, 26_250.25, 26_251, 40_249.75, 40_250, 40_250.25, 40_251]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 1_000, 1_000, 1_000, 400, 400, 400, 400, 200, 200, 200, 200, 0, 0]
+
+- name: Case 24, 2026 separate credit changes immediately above each inclusive ceiling.
+  period: 2026
+  input:
+    filing_status: [SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE, SEPARATE]
+    adjusted_gross_income: [-1, 0, 24_249.75, 24_250, 24_250.25, 24_251, 26_249.75, 26_250, 26_250.25, 26_251, 40_249.75, 40_250, 40_250.25, 40_251]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 1_000, 1_000, 1_000, 400, 400, 400, 400, 200, 200, 200, 200, 0, 0]
+
+- name: Case 25, 2026 surviving spouse credit changes immediately above each inclusive ceiling.
+  period: 2026
+  input:
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE]
+    adjusted_gross_income: [-1, 0, 24_249.75, 24_250, 24_250.25, 24_251, 26_249.75, 26_250, 26_250.25, 26_251, 40_249.75, 40_250, 40_250.25, 40_251]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 1_000, 1_000, 1_000, 400, 400, 400, 400, 200, 200, 200, 200, 0, 0]
+
+- name: Case 26, fractional 2017 joint AGI reaches the lower Saver credit and final tax.
+  # Form 8880 line 9: $37,000.50 is over the $37,000 inclusive 50% ceiling.
+  # AGI = wages $39,000.50 - deductible IRA $2,000.
+  # Taxable income = $37,000.50 - $12,700 standard deduction - $8,100 exemptions.
+  # Ordinary tax = $16,200.50 x 10% = $1,620.05; less $400 credit = $1,220.05.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 39_000.50
+        traditional_ira_contributions: 2_000
+        is_tax_unit_head: true
+      person2:
+        age: 38
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        aca_ptc: 0
+        state_sales_tax: 0
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    adjusted_gross_income: 37_000.50
+    savers_credit_qualified_contributions: [2_000, 0]
+    savers_credit_person: [400, 0]
+    savers_credit: 400
+    income_tax_before_credits: 1_620.05
+    income_tax: 1_220.05
+
+- name: Self-employed employer contributions beyond the elective deferral room do not count toward the credit
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 30_000
+        traditional_401k_contributions_desired: 23_500
+        self_employment_income: 30_000
+        self_employed_pension_contributions_desired: 5_000
+        self_employed_pension_elective_deferrals: 0
+        retirement_distributions: 22_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+  output:
+    # The employer contribution is deductible: 20% of ($30,000 less
+    # $2,119.43 of deductible SE tax) exceeds $5,000. The workplace
+    # deferrals use all $23,500 of elective room. The qualified amount
+    # is $23,500 - $22,000 = $1,500. The 50% rate gives $750.
+    self_employed_pension_contributions: 5_000
+    savers_credit_qualified_contributions: 1_500
+    savers_credit_person: 750
+    # ($20,000 - $15,750) × 20% = $850 of qualified business income
+    # deduction. The remaining $3,400 is taxed at 10%, so the applied
+    # credit is min($750, $340) = $340.
+    savers_credit: 340
+
+- name: A reported solo deferral uses part of the shared workplace limit
+  period: 2025
+  input:
+    age: 40
+    employment_income: 30_000
+    self_employment_income: 30_000
+    traditional_401k_contributions_desired: 23_500
+    self_employed_pension_elective_deferrals: 1_200
+    retirement_distributions: 22_000
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+  output:
+    # $23,500 - $1,200 = $22,300 of workplace room.
+    # $22,300 + $1,200 - $22,000 = $1,500. At 50%, the potential credit is $750.
+    traditional_401k_contributions: 22_300
+    savers_credit_qualified_contributions: 1_500
+    savers_credit_person: 750
+
+- name: Workplace requests below a dollar share the remaining elective deferral room
+  period: 2025
+  input:
+    age: [40, 40]
+    employment_income: [30_000, 30_000]
+    self_employment_income: [30_000, 30_000]
+    traditional_401k_contributions_desired: [0.25, 0.75]
+    self_employed_pension_elective_deferrals: [23_499.50, 23_499.50]
+    retirement_distributions: [23_499.50, 23_499.50]
+  output:
+    # $23,500 - $23,499.50 = $0.50 of workplace room per person.
+    # Allow the full $0.25 request and cap the $0.75 request at $0.50.
+    # The distributions offset the solo deferrals exactly.
+    traditional_401k_contributions: [0.25, 0.50]
+    savers_credit_qualified_contributions: [0.25, 0.50]
+
+- name: Washington part-time and full-time students filing separate returns
+  period: 2026
+  input:
+    people:
+      part_time: &saver
+        age: 20
+        is_tax_unit_head: true
+        claimed_as_dependent_on_another_return: false
+        employment_income: 20_000
+        roth_ira_contributions_desired: 800
+        is_in_secondary_school: true
+        wa_tanf_attends_school_part_time: true
+      full_time:
+        <<: *saver
+        is_full_time_student: true
+      unanswered:
+        <<: *saver
+        wa_tanf_attends_school_part_time: false
+    tax_units: &separate
+      first: {members: [part_time]}
+      second: {members: [full_time]}
+      third: {members: [unanswered]}
+    families: *separate
+    spm_units: *separate
+    households:
+      first: {members: [part_time], state_code: WA}
+      second: {members: [full_time], state_code: WA}
+      third: {members: [unanswered], state_code: WA}
+  output:
+    adjusted_gross_income: [20_000, 20_000, 20_000]
+    savers_credit_qualified_contributions: [800, 800, 800]
+    # IRC 25B(c) excludes full-time students. Before the tax limit,
+    # the eligible filer gets 50% of $800.
+    savers_credit_person: [400, 0, 0]
+
+# Form 8880 line 9 includes each ceiling in the higher band.
+# $300 times 50%, 20%, 10% or zero gives $150, $60, $30 or zero.
+- name: Historical rates - 2015 single filer at each ceiling and one cent either side
+  period: 2015
+  input:
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [18249.99, 18250, 18250.01, 18300, 19749.99, 19750, 19750.01, 30499.99, 30500, 30500.01]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true]
+    ira_compensation: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+    roth_ira_contributions_desired: [300, 300, 300, 300, 300, 300, 300, 300, 300, 300]
+  output:
+    savers_credit_person: [150.0000, 150.0000, 60.0000, 60.0000, 60.0000, 60.0000, 30.0000, 30.0000, 30.0000, 0.0000]
+
+- name: Historical rates - 2016 single filer at each ceiling and one cent either side
+  period: 2016
+  input: &nine_savers
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [18499.99, 18500, 18500.01, 19999.99, 20000, 20000.01, 30749.99, 30750, 30750.01]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true]
+    ira_compensation: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+    roth_ira_contributions_desired: [300, 300, 300, 300, 300, 300, 300, 300, 300]
+  output: &band_credits
+    savers_credit_person: [150.0000, 150.0000, 60.0000, 60.0000, 60.0000, 30.0000, 30.0000, 30.0000, 0.0000]
+
+- name: Historical rates - 2015 joint ceilings
+  period: 2015
+  input: &joint_savers
+    <<: *nine_savers
+    filing_status: [JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT]
+    adjusted_gross_income: [36499.99, 36500, 36500.01, 39499.99, 39500, 39500.01, 60999.99, 61000, 61000.01]
+  output: *band_credits
+
+- name: Historical rates - 2016 joint ceilings
+  period: 2016
+  input:
+    <<: *joint_savers
+    adjusted_gross_income: [36999.99, 37000, 37000.01, 39999.99, 40000, 40000.01, 61499.99, 61500, 61500.01]
+  output: *band_credits
+
+- name: Historical rates - 2015 head of household ceilings
+  period: 2015
+  input: &head_savers
+    <<: *nine_savers
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    adjusted_gross_income: [27374.99, 27375, 27375.01, 29624.99, 29625, 29625.01, 45749.99, 45750, 45750.01]
+  output: *band_credits
+
+- name: Historical rates - 2016 head of household ceilings
+  period: 2016
+  input:
+    <<: *head_savers
+    adjusted_gross_income: [27749.99, 27750, 27750.01, 29999.99, 30000, 30000.01, 46124.99, 46125, 46125.01]
+  output: *band_credits

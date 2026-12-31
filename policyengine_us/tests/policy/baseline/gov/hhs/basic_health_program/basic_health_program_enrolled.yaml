@@ -1,0 +1,31 @@
+- name: Case 1, an eligible person who takes up the Basic Health Program is enrolled.
+  period: 2026
+  input:
+    is_basic_health_program_eligible: true
+  output:
+    basic_health_program_enrolled: true
+
+- name: Case 2, an eligible person who does not take it up is not enrolled.
+  period: 2026
+  input:
+    is_basic_health_program_eligible: true
+    takes_up_basic_health_program_if_eligible: false
+  output:
+    basic_health_program_enrolled: false
+
+- name: Case 3, an ineligible person is not enrolled.
+  period: 2026
+  input:
+    is_basic_health_program_eligible: false
+  output:
+    basic_health_program_enrolled: false
+
+- name: Case 4, an eligible person whose Marketplace coverage got advance payments is not enrolled.
+  period: 2026
+  input:
+    is_basic_health_program_eligible: true
+    # 45 CFR 155.305(f)(1)(ii)(B): the Exchange found the person not eligible
+    # for the Basic Health Program when it authorized advance payments.
+    aca_advance_ptc_paid_on_eligible_estimate: true
+  output:
+    basic_health_program_enrolled: false

@@ -13,13 +13,15 @@ class health_savings_account_ald_person(Variable):
         "health_savings_account_ald remains the deduction its return claims; "
         "these amounts attribute it to the head and spouse where a state "
         "reports each spouse's adjustments separately. When they do not sum to "
-        "it, the return's amount is shared in proportion to them. With no "
+        "it, the return's amount is shared in proportion to them. In Pennsylvania, "
+        "if only one spouse reports a positive amount at least one cent below "
+        "the return total, the other spouse gets the balance. With no "
         "person amounts, above_the_line_deductions_person divides it equally "
         "between the head and spouse; Mississippi's HSA adjustment attributes "
         "it to the head."
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/223#d_1",
+        "https://uscode.house.gov/us/usc/t26/s223/#d-1",
         "https://www.irs.gov/pub/irs-pdf/i8889.pdf#page=2",
     )

@@ -1,0 +1,94 @@
+Source: https://www.legis.iowa.gov/docs/aco/arc/9065C.pdf#page=1
+Pages 1-2, text extracted with pdftotext -layout (poppler) from the official PDF.
+
+                                                                                        ARC 9065C
+                    HUMAN SERVICES DEPARTMENT[441]
+                                          Adopted and Filed
+         Rulemaking related to promoting awareness of the benefits of a healthy marriage
+
+  The Department of Health and Human Services hereby adopts new Chapter 48, “Promoting
+Awareness of the Benefits of a Healthy Marriage Program,” Iowa Administrative Code.
+                                    Legal Authority for Rulemaking
+  This rulemaking is adopted under the authority provided in Iowa Code section 234.6.
+                                  State or Federal Law Implemented
+  This rulemaking implements, in whole or in part, Iowa Code section 234.6.
+                                        Purpose and Summary
+   These rules implement the Iowa Promoting Awareness of the Benefits of a Healthy Marriage Program
+(program). This program uses federal funds from the Temporary Assistance to Needy Families (TANF)
+block grant to provide information to certain households about the benefits of a healthy and stable
+marriage. The language in this new chapter was previously Division I of 441—Chapter 47, but during a
+Red Tape Review pursuant to Executive Order 10, the Department determined that the division would be
+better as a standalone chapter.
+                             Public Comment and Changes to Rulemaking
+  Notice of Intended Action for this rulemaking was published in the Iowa Administrative Bulletin on
+January 8, 2025, as ARC 8709C. A public hearing was held on the following date(s):
+   •   January 28, 2025
+   •   January 29, 2025
+  No one attended the public hearings. No public comments were received. No changes from the Notice
+have been made.
+                                        Adoption of Rulemaking
+  This rulemaking was adopted by the Department on March 14, 2025.
+                                             Fiscal Impact
+  This rulemaking has no fiscal impact to the State of Iowa.
+                                              Jobs Impact
+  After analysis and review of this rulemaking, no impact on jobs has been found.
+                                                Waivers
+   Any person who believes that the application of the discretionary provisions of this rulemaking would
+result in hardship or injustice to that person may petition the Department for a waiver of the
+discretionary provisions, if any, pursuant to 441—Chapter 6.
+                          Review by Administrative Rules Review Committee
+   The Administrative Rules Review Committee, a bipartisan legislative committee which oversees
+rulemaking by executive branch agencies, may, on its own motion or on written request by any
+individual or group, review this rulemaking at its regular monthly meeting or at a special meeting. The
+
+                                                   1
+
+Committee’s meetings are open to the public, and interested persons may be heard as provided in Iowa
+Code section 17A.8(6).
+                                              Effective Date
+  This rulemaking will become effective on June 1, 2025.
+
+  The following rulemaking action is adopted:
+   Item 1.   Adopt the following new 441—Chapter 48:
+
+                                CHAPTER 48
+         PROMOTING AWARENESS OF THE BENEFITS OF A HEALTHY MARRIAGE
+
+441—48.1(234) Definitions.
+   “Asset” means the same as defined in Iowa Code section 239.1 to the extent it is consistent with 7
+CFR 273.8 as amended to March 1, 2025.
+   “SNAP” means the supplemental nutrition assistance program under 441—Chapter 65.
+
+441—48.2(234) Eligibility criteria. Eligibility for the promoting awareness of the benefits of a healthy
+marriage program is always determined in conjunction with determination of eligibility for SNAP.
+    48.2(1) Application. There is no separate application for the program. Eligibility for the program is
+determined whenever the department determines a household’s eligibility for SNAP.
+    48.2(2) Resources. The maximum allowed household asset limit for the program is
+$15,000. Resources shall be counted in accordance with Iowa Code section 239.4(1).
+    48.2(3) Income. The household’s gross countable monthly income determined according to
+441—Chapter 65 must be less than or equal to 160 percent of the current federal poverty guidelines for
+the household size. The income eligibility limits as described in this subrule are revised each October 1
+to reflect the annual adjustment to the federal poverty guidelines.
+    48.2(4) Otherwise eligible for SNAP. The household must meet all eligibility criteria for SNAP
+except as provided in this rule. A household that includes a member who is currently disqualified from
+SNAP due to an intentional program violation is not eligible for the program.
+    48.2(5) Minimum SNAP benefit. The household must be eligible for a monthly SNAP benefit
+greater than zero. Households with a monthly SNAP benefit of zero are not eligible for the program.
+
+441—48.3(234) Notice and eligibility period. A household that meets all of the eligibility criteria in
+this chapter will receive written notice of its eligibility for the promoting awareness of the benefits of a
+healthy marriage program.
+    48.3(1) Written information. Households determined eligible for the program will receive written
+information about the benefits of a healthy and stable marriage.
+    48.3(2) Eligibility period. A household that is determined eligible for the program will remain
+eligible for the program until the earlier of the following events:
+    a. The household fails to meet the eligibility criteria under this chapter, or
+    b. The household’s SNAP certification period under 441—Chapter 65 ends.
+    These rules are intended to implement Iowa Code section 234.6.
+
+                                 [Filed 3/14/25, effective 6/1/25]
+                                        [Published 4/2/25]
+  Editor’s Note: For replacement pages for IAC, see IAC Supplement 4/2/25.
+
+                                                     2
+

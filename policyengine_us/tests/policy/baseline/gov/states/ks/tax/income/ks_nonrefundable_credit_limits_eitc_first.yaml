@@ -1,0 +1,16 @@
+- name: A reform that puts the earned income credit first gives it the tax before the care credit
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    gov.states.ks.tax.income.credits.nonrefundable_before_eitc: []
+    gov.states.ks.tax.income.credits.nonrefundable_after_eitc: [ks_cdcc]
+    state_code: {2025: KS}
+    ks_cdcc_potential: 400
+    ks_total_eitc: 200
+    ks_income_tax_before_credits: 500
+  output:
+    ks_nonrefundable_eitc: 200
+    # $500 - $200 = $300 of tax is left for the care credit.
+    ks_cdcc: 300
+    ks_non_refundable_credits: 500
+    ks_income_tax_before_refundable_credits: 0

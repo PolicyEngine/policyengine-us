@@ -174,7 +174,7 @@
         is_ssi_aged: true
         is_ssi_eligible: true
         meets_ssi_resource_test: true
-        ssi_countable_income: 10_000
+        ak_ssp_countable_income: 10_000
     marital_units:
       marital_unit:
         members: [person1]
@@ -268,7 +268,6 @@
         meets_ssi_resource_test: true
         is_tax_unit_head_or_spouse: true
         ssi_countable_income: 0
-        is_ssi_spousal_deeming_applies: true
         ak_resides_in_assisted_living_home: true
       person2:
         age: 68
@@ -292,14 +291,14 @@
     # person1: ssi_eligible=true, age=70>=18 => eligible
     # person2: ssi_eligible=false => not eligible
     ak_ssp_eligible: [true, false]
-    # person1: is_ssi_spousal_deeming_applies=true => COUPLE_ONE_ELIGIBLE
+    # The claimant qualifies and the co-resident spouse does not.
     # person2: not joint, no deeming => INDIVIDUAL
     ak_ssp_claim_type: [COUPLE_ONE_ELIGIBLE, INDIVIDUAL]
     # person1: ASSISTED_LIVING.COUPLE_ONE_ELIGIBLE = $100/mo * 12 = $1,200/yr
     # person2: ASSISTED_LIVING.INDIVIDUAL = $100/mo * 12 = $1,200/yr
     ak_ssp_payment_standard: [1_200, 1_200]
-    # person1: uncapped_ssi positive (deeming uses couple rate) => no reduction
-    # ak_ssp = max(0, 1_200 - 0) * eligible(1) = 1_200
+    # With zero cash income, the federal benefit fills the federal part of
+    # the combined standard. APA pays the $100 monthly supplement.
     # person2: not eligible => 0
     ak_ssp: [1_200, 0]
 
@@ -313,10 +312,8 @@
         is_ssi_aged_blind_disabled: true
         is_ssi_eligible: true
         meets_ssi_resource_test: true
-        # ssi_amount_if_eligible (individual) = $674/mo * 12 = $8,088/yr
-        # For supplement=0: need uncapped_ssi = -(payment_standard)
-        # uncapped_ssi = 8_088 - countable_income => countable_income = 8_088 + 4_344 = 12_432
-        ssi_countable_income: 12_432
+        # The state budget equals the combined $8,088 + $4,344 standard.
+        ak_ssp_countable_income: 12_432
     marital_units:
       marital_unit:
         members: [person1]
@@ -332,10 +329,7 @@
     ak_ssp_claim_type: [INDIVIDUAL]
     # Payment standard: INDEPENDENT.INDIVIDUAL = $362/mo * 12 = $4,344/yr
     ak_ssp_payment_standard: [4_344]
-    # ssi_amount_if_eligible = $674/mo * 12 = $8,088/yr
-    # uncapped_ssi = 8_088 - 12_432 = -4_344
-    # reduction = max(0, 4_344) = 4_344
-    # supplement = max(0, 4_344 - 4_344) = 0
+    # $12,432 combined payment standard - $12,432 income = $0.
     ak_ssp: [0]
 
 - name: Case 11, child exactly age 17 not eligible for APA.

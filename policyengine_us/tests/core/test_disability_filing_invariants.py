@@ -29,8 +29,8 @@ References:
 The federal deduction worksheet and Medicaid Table 2 reference use W-2 box 1
 wages after elective deferrals, plus earned disability and business income,
 less Schedule 1 line 15 (2025 Form 1040 instructions, pp. 25 and 35).
-These properties concern section 6012's income tests, not separate Schedule
-SE filing duties.
+These properties concern section 6012's income tests, not the separate section
+6017 duty to file with $400 or more of net self-employment earnings.
 """
 
 import numpy as np
@@ -254,7 +254,7 @@ def reference(person, year):
         "irs_gross_income": gross,
         "basic_standard_deduction": basic,
         "standard_deduction": standard,
-        "tax_unit_is_required_to_file": required,
+        "tax_unit_is_required_to_file_under_section_6012": required,
         "medicaid_person_is_required_to_file": medicaid_required,
     }
 
@@ -291,7 +291,7 @@ def test_disability_filing_worksheet_properties(drawn):
         earned = actual["earned_disability_benefits"]
         assert np.all((earned >= 0) & (earned <= taxable))
         for variable in (
-            "tax_unit_is_required_to_file",
+            "tax_unit_is_required_to_file_under_section_6012",
             "medicaid_person_is_required_to_file",
         ):
             assert actual[variable].any() and not actual[variable].all()

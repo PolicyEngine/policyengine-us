@@ -1,0 +1,23 @@
+# From October 2015 to December 2016 the model has no four-month earned income
+# deduction, so the applicant's test decides alone. A quarter of the $650 that a
+# parent and a child need is $162.50. Two thirds of the wages above $120 count:
+# $200 a month leaves $53.33, and $600 leaves $320.
+- name: The applicant's test decides alone before the four-month deduction starts
+  period: 2016-12
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: {2016: 2_400}}
+      child: {age: 5}
+      second_parent: {age: 30, is_tax_unit_head_or_spouse: true, employment_income: {2016: 7_200}}
+      second_child: {age: 5}
+    tax_units:
+      return: {members: [parent, child]}
+      second_return: {members: [second_parent, second_child]}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: {2016: TX}}
+      second_home: {members: [second_parent, second_child], state_code: {2016: TX}}
+  output:
+    tx_tanf_recognizable_needs_test: [true, false]

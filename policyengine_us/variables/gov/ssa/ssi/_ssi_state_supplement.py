@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_payment_deferred,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -16,6 +22,23 @@ def federal_supplement_payment(payment, parameters, period):
     return where(rounded > 0, max_(rounded, minimum), 0)
 
 
+def supplement_medicaid_enrolled(person, period, candidate, state):
+    """Medicaid enrollment of a state supplement's candidates, false for others.
+
+    Pass the people for whom Medicaid enrollment decides the supplement: those
+    who meet its other conditions. Once the Medicaid community engagement
+    requirement applies, medicaid_enrolled_for_ssi_state_supplement calculates
+    Medicaid again in a private branch for everyone in the simulation, so read
+    it only when a candidate lives in the state. `state` names the variable that
+    the supplement's defined_for reads, so both pick the same people.
+    """
+    year = period.this_year
+    candidate = candidate & person.household(state, year)
+    if not np.any(candidate):
+        return candidate
+    return candidate & person("medicaid_enrolled_for_ssi_state_supplement", year)
+
+
 def ssi_state_supplement(
     person,
     period,
@@ -24,6 +47,7 @@ def ssi_state_supplement(
     couple_rate,
     federal_payment_rules=True,
     joint=None,
+    federal_payment_timing=None,
 ):
     """Apply SSI-based supplement income, couple and spouse-deeming rules.
 
@@ -35,18 +59,19 @@ def ssi_state_supplement(
     Sources: 20 CFR 416.2025; POMS SI 01320.430 D, SI 02005.030 G,
     SI 02001.005 and SI 02001.010. Callers apply state-specific eligibility.
     Pass joint only where a state's couple test differs from SSI's.
+    Federal payment timing is independent of rounding and the minimum.
     """
     if joint is None:
         joint = person("ssi_couple_computation_applies", period)
-    couple_total = person.marital_unit.sum(couple_rate / 2)
+    couple_total = _ssi_couple_total(person, period.this_year, couple_rate / 2)
     standard = where(joint, couple_total / 2, individual_rate)
-    countable = person("ssi_countable_income", period)
+    countable = person("ssi_countable_income_monthly", period)
     federal_amount = person("ssi_amount_if_eligible", period)
     excess = max_(countable - federal_amount, 0)
     payment = max_(standard - excess, 0)
 
-    deeming = person("is_ssi_spousal_deeming_applies", period.this_year)
-    deemed = person("ssi_income_deemed_from_ineligible_spouse", period)
+    deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
+    deemed = person("ssi_income_deemed_from_ineligible_spouse_monthly", period)
     own_income = max_(countable - deemed, 0)
     ssi = parameters(period).gov.ssa.ssi
     federal_la = person("ssi_federal_living_arrangement", period)
@@ -63,6 +88,14 @@ def ssi_state_supplement(
 
     eligible = person("is_ssi_eligible", period) & person(
         "takes_up_ssi_if_eligible", period.this_year
+    )
+    # POMS SI 01415.058 A and 20 CFR 416.2015(c). These states use SSA
+    # for all arrangements handled here. Other callers can opt in by category.
+    if federal_payment_timing is None:
+        state = person.household("state_code_str", period.this_year)
+        federal_payment_timing = np.isin(state, ["CA", "MT", "NV", "NJ"])
+    eligible &= np.logical_not(
+        federal_payment_timing & ssi_payment_deferred(person, period, parameters)
     )
     federal_payment = federal_supplement_payment(payment, parameters, period)
     return eligible * where(federal_payment_rules, federal_payment, payment)

@@ -296,3 +296,44 @@
         state_code: OK
   output:
     ok_liheap_countable_earned_income: 13_200
+
+# The annual FY2025 case represents a July application before the September
+# amendment. The full-time student exclusion leaves $24,000 / 12 = $2,000.
+- name: Case 9, FY2025 excludes a dependent minor's full-time college earnings.
+  period: 2025
+  input: &college_family
+    people:
+      parent:
+        age: 40
+        immigration_status: CITIZEN
+        employment_income: 24_000
+        ssi: 0
+      student:
+        age: 17
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        is_in_k12_school: false
+        is_full_time_college_student: true
+        employment_income: 3_600
+        ssi: 0
+    spm_units:
+      family: {members: [parent, student], tanf: 0}
+    households:
+      family: {members: [parent, student], state_code: OK}
+  output:
+    ok_liheap_countable_earned_income: [24_000, 0]
+    ok_liheap_gross_income: 24_000
+    # $2,000 <= $2,215 monthly.
+    ok_liheap_income_limit: 26_580
+    ok_liheap_income_eligible: true
+
+# Under the SNAP default, college is outside K-12.
+- name: Case 10, FY2026 counts the same minor's college earnings.
+  period: 2026
+  input: *college_family
+  output:
+    ok_liheap_countable_earned_income: [24_000, 3_600]
+    ok_liheap_gross_income: 27_600
+    # $27,600 / 12 = $2,300 > $2,292 monthly.
+    ok_liheap_income_limit: 27_504
+    ok_liheap_income_eligible: false

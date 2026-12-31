@@ -1,0 +1,142 @@
+# GA CAPS age test (Policy Manual 6.4.1 and 6.4.3)
+# Standard: age < 13 (12 or younger)
+# Disabled or under court-ordered supervision: age <= 17
+# No immigration test here: ga_caps_eligible_child adds the CCDF one.
+
+- name: Case 1, child age 12 is under the age limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 12
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # age 12 < 13 -> of CAPS age
+    ga_caps_age_eligible_child: [false, true]
+
+- name: Case 2, child age 13 is at the age limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 13
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # age 13 not < 13 -> too old
+    ga_caps_age_eligible_child: [false, false]
+
+- name: Case 3, disabled child age 17 is at the higher age limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 17
+        is_disabled: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # disabled, age 17 <= 17 -> of CAPS age
+    ga_caps_age_eligible_child: [false, true]
+
+- name: Case 4, disabled child age 18 is over the higher age limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 18
+        is_disabled: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # disabled, age 18 > 17 -> too old
+    ga_caps_age_eligible_child: [false, false]
+
+- name: Case 5, child age 17 under court supervision is at the higher age limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 17
+        is_under_court_supervision: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # under court supervision, age 17 <= 17 -> of CAPS age, past the standard limit
+    ga_caps_age_eligible_child: [false, true]
+
+- name: Case 6, undocumented child age 5 is of CAPS age but not an eligible child.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 5
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # age 5 < 13 -> of CAPS age, whatever the immigration status
+    ga_caps_age_eligible_child: [false, true]
+    # fails the CCDF immigration test -> not an eligible child
+    ga_caps_eligible_child: [false, false]

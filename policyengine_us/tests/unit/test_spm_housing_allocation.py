@@ -233,12 +233,14 @@ def test_actual_hud_award_ignores_nonawarded_units_hypothetical_payment(
 
 def test_multiple_actual_awards_conserve_subsidy_and_contributions():
     sim = Simulation(situation=real_hud_household(lodger_receipt=True))
+    # The lodger family has no income, so it pays the $25 monthly minimum
+    # rent: $300 a year.
     np.testing.assert_allclose(
-        sim.calculate("housing_assistance", YEAR), [28_392, 2_639], atol=0.01
+        sim.calculate("housing_assistance", YEAR), [28_392, 2_364], atol=0.01
     )
     for name, expected in [
-        ("spm_unit_allocated_housing_subsidy", 31_031),
-        ("spm_unit_allocated_tenant_payment", 3_625),
+        ("spm_unit_allocated_housing_subsidy", 30_756),
+        ("spm_unit_allocated_tenant_payment", 3_900),
     ]:
         np.testing.assert_allclose(
             sim.calculate(name, YEAR, map_to="household"), [expected], atol=0.01

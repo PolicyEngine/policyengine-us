@@ -19,15 +19,15 @@ class capital_losses_allowed_against_gains(Variable):
     reference = (
         dict(
             title="26 U.S. Code § 1211(b) - Limitation on capital losses",
-            href="https://www.law.cornell.edu/uscode/text/26/1211#b",
+            href="https://uscode.house.gov/us/usc/t26/s1211/#b",
         ),
         dict(
             title="26 U.S. Code § 62(a)(3) - Losses from sale or exchange of property",
-            href="https://www.law.cornell.edu/uscode/text/26/62#a_3",
+            href="https://uscode.house.gov/us/usc/t26/s62/#a-3",
         ),
         dict(
             title="26 U.S. Code § 852(b)(3)(B) - Capital gain dividends",
-            href="https://www.law.cornell.edu/uscode/text/26/852#b_3_B",
+            href="https://uscode.house.gov/us/usc/t26/s852/#b-3-B",
         ),
         dict(
             title="2025 Instructions for Schedule D (Form 1040), Capital Gain Distributions",
@@ -40,7 +40,7 @@ class capital_losses_allowed_against_gains(Variable):
         person = tax_unit.members
         # A tax-unit dependent's capital gains and losses belong on the
         # dependent's own return, as in irs_gross_income.
-        not_dependent = ~person("is_tax_unit_dependent", period)
+        on_return = on_federal_return(person, period)
         # The capital gains irs_gross_income counts: each filer's net gain
         # from sales and exchanges, and capital gain distributions reported
         # without Schedule D. Capital gain distributions are long-term capital
@@ -51,7 +51,7 @@ class capital_losses_allowed_against_gains(Variable):
         for source in ["capital_gains", "non_sch_d_capital_gains"]:
             if source in sources:
                 gains += max_(0, person(source, period))
-        gains_in_gross_income = tax_unit.sum(not_dependent * gains)
+        gains_in_gross_income = tax_unit.sum(on_return * gains)
         # Losses from sales and exchanges are deductible while their gains
         # are in gross income (a reform can drop capital_gains from it).
         if "capital_gains" not in sources:

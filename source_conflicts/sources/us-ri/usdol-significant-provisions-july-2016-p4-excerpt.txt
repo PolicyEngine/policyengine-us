@@ -1,0 +1,7 @@
+Source: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2016.pdf#page=4
+Extraction: Rhode Island row label and Taxes rate cell transcribed from PDF page 4.
+
+RI
+1.69%
+9.79%
+2.27%

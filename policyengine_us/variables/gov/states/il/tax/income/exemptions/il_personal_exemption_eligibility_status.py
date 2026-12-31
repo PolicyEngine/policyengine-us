@@ -15,69 +15,31 @@ class il_personal_exemption_eligibility_status(Variable):
     label = "Whether The Tax Unit Is Eligible For The Illinois Personal Exemption"
     definition_period = YEAR
     defined_for = StateCode.IL
+    reference = (
+        "https://www.ilga.gov/Documents/legislation/ilcs/documents/003500050K204.htm"
+    )
 
     def formula(tax_unit, period, parameters):
-        personal_eligibility_amount = parameters(
-            period
-        ).gov.states.il.tax.income.exemption.personal
-
-        # First, determine whether the tax unit is filing jointly or not
+        # 35 ILCS 5/204(b) uses actual claims, unlike the Line 10a chart.
+        # Each claimed filer adds one basic amount to the income limit.
+        amount = parameters(period).gov.states.il.tax.income.exemption.personal
         filing_status = tax_unit("filing_status", period)
         joint = filing_status == filing_status.possible_values.JOINT
-
-        tax_unit_personal_eligibility_amount = personal_eligibility_amount * where(
-            joint, 2, 1
+        person = tax_unit.members
+        claimed = person("claimed_as_dependent_on_another_return", period)
+        head = tax_unit.any(person("is_tax_unit_head", period) & claimed)
+        spouse = tax_unit.any(person("is_tax_unit_spouse", period) & claimed)
+        claimed_count = where(
+            joint, head.astype(int) + spouse.astype(int), (head | spouse).astype(int)
         )
+        over_limit = tax_unit("il_base_income", period) > amount * claimed_count
+        exemptions = where(joint, 2, 1) - where(over_limit, claimed_count, 0)
 
-        # Then, determine whether either the head or the spouse of the
-        # tax unit is claimable as a dependent in another unit
-        claimable_count = add(
-            tax_unit,
-            period,
-            ["head_is_dependent_elsewhere", "spouse_is_dependent_elsewhere"],
-        )
-        il_base_income = tax_unit("il_base_income", period)
-
-        # Criteria for complete ineligibility
-        ineligible = (
-            (
-                ~joint
-                & (claimable_count > 0)
-                & (il_base_income > tax_unit_personal_eligibility_amount)
-            )
-            | (
-                joint
-                & (claimable_count > 1)
-                & (il_base_income > tax_unit_personal_eligibility_amount)
-            )
-            | (
-                joint
-                & (claimable_count == 2)
-                & (il_base_income > tax_unit_personal_eligibility_amount * 2)
-            )
-        )
-
-        # Criteria for partial ineligibility
-        partner_ineligible = (
-            (
-                joint
-                & (claimable_count == 1)
-                & (il_base_income > tax_unit_personal_eligibility_amount)
-            )
-            | (~joint & (claimable_count == 0))
-            | (
-                ~joint
-                & (claimable_count == 1)
-                & (il_base_income < tax_unit_personal_eligibility_amount)
-            )
-        )
-
-        # Based on the criteria, return the eligibility status
         return select(
-            [ineligible, partner_ineligible],
+            [exemptions == 2, exemptions == 1],
             [
-                ILPersonalExemptionEligibilityStatus.NOT_ELIGIBLE,
+                ILPersonalExemptionEligibilityStatus.BOTH_ELIGIBLE,
                 ILPersonalExemptionEligibilityStatus.PARTIALLY_ELIGIBLE,
             ],
-            ILPersonalExemptionEligibilityStatus.BOTH_ELIGIBLE,
+            default=ILPersonalExemptionEligibilityStatus.NOT_ELIGIBLE,
         )

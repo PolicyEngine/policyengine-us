@@ -48,7 +48,7 @@
 
 - name: Scenario 2, single parent with 1 child, $800/month earnings.
   period: 2025-01
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -78,12 +78,12 @@
     # Test 3: 20% deduction: $800 * 0.20 = $160
     #   Remaining: $640, 58% disregard: $640 * 0.58 = $371.20
     #   Countable earned: $640 - $371.20 = $268.80
-    ia_fip_countable_earned_income: 269
-    ia_fip_countable_income: 269
-    # $269 < $361 -> pass
+    ia_fip_countable_earned_income: 268.80
+    ia_fip_countable_income: 268.80
+    # $268.80 < $361 -> pass
     ia_fip_income_eligible: true
     ia_fip_eligible: true
-    # Benefit: $361 - $269 = $92
+    # Benefit: $361 - $268.80 = $92.20, rounded down to $92
     ia_fip: 92
 
 - name: Scenario 3, family of 4 with mixed income.

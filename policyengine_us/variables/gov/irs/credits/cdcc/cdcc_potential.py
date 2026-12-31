@@ -7,7 +7,7 @@ class cdcc_potential(Variable):
     label = "Potential value of the Child/dependent care credit"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/21"
+    reference = "https://uscode.house.gov/us/usc/t26/s21/"
 
     def formula(tax_unit, period, parameters):
         expenses = tax_unit("cdcc_relevant_expenses", period)

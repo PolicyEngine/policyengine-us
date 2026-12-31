@@ -9,8 +9,13 @@ class nj_njhps(Variable):
     definition_period = YEAR
     defined_for = "nj_njhps_eligible"
     reference = (
-        "https://www.cms.gov/files/document/1332-ota-methodology-addendum-nj-pass-through.pdf#page=8",
+        # PDF pages 9, 12: Treasury OTA 1332 addendum (Nov 2021), enhanced
+        # schedule bullets (p.9) and Table 2 (p.12).
+        "https://www.cms.gov/files/document/1332-ota-methodology-addendum-nj-pass-through.pdf#page=9",
         "https://pub.njleg.gov/bills/2020/AL20/61_.HTM",
+        # DOBI FY2026-2027 budget response, p.4: NJHPS continued to 600% FPL
+        # in 2026 after the enhanced federal credits lapsed.
+        "https://pub.njleg.state.nj.us/publications/budget/governors-budget/2027/dobi_response_2027.pdf#page=4",
     )
     documentation = (
         "New Jersey Health Plan Savings, the state premium subsidy "
@@ -49,7 +54,10 @@ class nj_njhps(Variable):
         # plan premium. NJHPS is added atop APTC and cannot lower the net
         # premium below zero, so it is capped at the post-APTC residual. In the
         # 400-600% band aca_ptc is 0, so the residual equals slcsp_annual.
-        slcsp_annual = add(tax_unit, period, ["slcsp"])
+        # The benchmark is the federal coverage family's: NJHPS members must
+        # be in a tax household otherwise eligible for APTC (an
+        # interpretation; see nj_njhps_member_eligible).
+        slcsp_annual = add(tax_unit, period, ["aca_ptc_slcsp"])
         aca_ptc = tax_unit("aca_ptc", period)
         residual = max_(0, slcsp_annual - aca_ptc)
         return min_(base_annual, residual)

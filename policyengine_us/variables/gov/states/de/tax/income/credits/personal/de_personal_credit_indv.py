@@ -34,8 +34,7 @@ class de_personal_credit_indv(Variable):
         spouse_own = where(
             person.tax_unit("spouse_is_dependent_elsewhere", period), 0, credit_per
         )
-        own_units = person.tax_unit("head_spouse_count_not_dependent_elsewhere", period)
-        dep_units = max_(person.tax_unit("exemptions_count", period) - own_units, 0)
+        dep_units = person.tax_unit("de_dependent_personal_credit_units", period)
         head_dep, _, _ = de_combined_separate_credit_choices(
             person.tax_unit, period, parameters
         )

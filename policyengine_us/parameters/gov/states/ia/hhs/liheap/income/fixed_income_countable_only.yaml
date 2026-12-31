@@ -1,0 +1,16 @@
+description: Iowa ignores income it does not count when it decides whether a household has only fixed income under the Low Income Home Energy Assistance Program.
+# FY26 Appendix I: "Fixed Income Only (no other sources of income)".
+# FY27 Appendix I: "Fixed Income Only (no other countable sources of income)".
+values:
+  2025-10-01: false
+  2026-10-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Iowa LIHEAP fixed income test ignores uncounted income
+  reference:
+    - title: Iowa LIHEAP FY26 Policy and Procedures Manual, Appendix I Payment Matrix, item 2 Targeting Factors
+      href: https://hhs.iowa.gov/media/17262/download?inline#page=137
+    - title: Iowa LIHEAP FY27 Policy and Procedures Manual, Appendix I Payment Matrix, item 2 Targeting Factors
+      href: https://hhs.iowa.gov/media/19560/download?inline#page=147

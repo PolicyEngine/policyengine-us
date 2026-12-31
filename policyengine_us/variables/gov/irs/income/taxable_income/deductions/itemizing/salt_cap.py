@@ -8,8 +8,8 @@ class salt_cap(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/164#b_6",
-        "https://www.law.cornell.edu/uscode/text/26/164#b_7",
+        "https://uscode.house.gov/us/usc/t26/s164/#b-6",
+        "https://uscode.house.gov/us/usc/t26/s164/#b-7",
         "https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=99",
         "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=7",
     )

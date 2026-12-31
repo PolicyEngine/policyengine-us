@@ -1,0 +1,577 @@
+# RSA 167:78 VI and 167:80 IV(b). Count half of non-exempt wages in the grant.
+- name: Student with wages files separately
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income_before_lsr: 7200
+        is_tax_unit_head: true
+      child:
+        age: 16
+        employment_income_before_lsr: 7200
+        is_tax_unit_head: true
+    tax_units:
+      joint:
+        members: [adult]
+      separate:
+        members: [child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+    nh_fanf:
+      2026-03: 782
+      2026: 9384
+
+- name: Teen mother earns 600
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 17
+        employment_income_before_lsr: 7200
+      child:
+        age: 1
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+    nh_fanf:
+      2026-03: 782
+      2026: 9384
+
+- name: Teen mother earns 1400
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 17
+        employment_income_before_lsr: 16800
+      child:
+        age: 1
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+    nh_fanf:
+      2026-03: 0
+      2026: 0
+
+- name: Teen couple with baby
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 19
+      child:
+        age: 1
+      other:
+        age: 17
+        employment_income_before_lsr: 7200
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult, other]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true, false]
+    nh_fanf:
+      2026-03: 1066
+      2026: 12792
+
+- name: Student with partner four years older
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 22
+        is_tax_unit_head: true
+      child:
+        age: 18
+        employment_income_before_lsr: 7200
+        is_in_secondary_school: true
+        is_full_time_student: true
+        is_tax_unit_head: true
+    tax_units:
+      joint:
+        members: [adult]
+      separate:
+        members: [child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, false]
+    nh_fanf:
+      2026-03: 782
+      2026: 9384
+
+- name: Default pupil earning 600
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income_before_lsr: 7200
+      child:
+        age: 16
+        employment_income_before_lsr: 7200
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+    nh_fanf:
+      2026-03: 782
+      2026: 9384
+
+- name: School leaver earning 600
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income_before_lsr: 7200
+      child:
+        age: 16
+        employment_income_before_lsr: 7200
+        is_in_k12_school: false
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+    nh_fanf:
+      2026-03: 482
+      2026: 5784
+
+- name: Default pupil earning 1352.5
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      child:
+        age: 16
+        employment_income_before_lsr: 16230
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+    nh_fanf:
+      2026-03: 1082
+      2026: 12984
+
+- name: School leaver earning 1352.5
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      child:
+        age: 16
+        employment_income_before_lsr: 16230
+        is_in_k12_school: false
+    tax_units:
+      joint:
+        members: [adult, child]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+    nh_fanf:
+      2026-03: 0
+      2026: 0
+
+- name: Secondary student aged 17
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      child:
+        age: 17
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+
+- name: Nonstudent aged 17
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      child:
+        age: 17
+        is_in_k12_school: false
+        is_full_time_student: false
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+
+- name: Secondary student aged 18
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      child:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+
+- name: Nonstudent aged 18
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      child:
+        age: 18
+        is_in_k12_school: false
+        is_full_time_student: false
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, false]
+
+- name: Secondary student aged 19
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      child:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true]
+
+- name: Nonstudent aged 19
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      child:
+        age: 19
+        is_in_k12_school: false
+        is_full_time_student: false
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, false]
+
+- name: Secondary student aged 20
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      child:
+        age: 20
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, false]
+
+- name: Secondary student aged 21
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+      child:
+        age: 21
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, false]
+
+- name: Teen with a baby identified by count
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 45
+      child:
+        age: 1
+      other:
+        age: 17
+        employment_income_before_lsr: 7200
+        is_parent: false
+        own_children_in_household: 1
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true, false]
+    nh_fanf:
+      2026-03: 1066
+      2026: 12792
+
+- name: Teen with a baby identified by ID
+  period: 2026
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 45
+      child:
+        person_id: 2
+        age: 1
+        parent_1_id: 3
+      other:
+        person_id: 3
+        age: 17
+        employment_income_before_lsr: 7200
+        is_parent: false
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true, false]
+    nh_fanf:
+      2026-03: 1066
+      2026: 12792
+
+- name: Teen with a baby identified by parent flag
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 45
+      child:
+        age: 1
+      other:
+        age: 17
+        employment_income_before_lsr: 7200
+        is_parent: true
+    tax_units:
+      joint:
+        members: [adult, child, other]
+    marital_units:
+      adult:
+        members: [adult]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    spm_units:
+      unit:
+        members: [adult, child, other]
+    households:
+      home:
+        members: [adult, child, other]
+        state_code: NH
+  output:
+    nh_fanf_dependent_child:
+      2026-03: [false, true, false]
+    nh_fanf:
+      2026-03: 1066
+      2026: 12792

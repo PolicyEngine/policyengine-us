@@ -13,7 +13,7 @@ class ca_sf_caap_max_grant(Variable):
         p = parameters(period).gov.local.ca.sf.caap.amount
         size = spm_unit("ca_sf_caap_budget_unit_size", period)
         # Grant tables are keyed by family size 1 to the max charted size; each
-        # person beyond it adds $35 on top of the largest charted grant
+        # person beyond it adds a flat amount on top of the largest charted grant
         # (SEC. 20.7-21(e)).
         max_size = p.max_family_size
         capped_size = clip(size, 1, max_size)

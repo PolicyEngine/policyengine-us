@@ -1,7 +1,8 @@
 description: Florida uses receipt of these programs as categorical income eligibility under the Low Income Home Energy Assistance Program.
 values:
-  # The FY2025 plan also lists means-tested veterans programs, which no
-  # existing input identifies.
+  # The FY2025 and FY2027 plans also tick means-tested veterans programs, which
+  # no existing input identifies. FY2027 Section 1.4a names only TANF, SNAP and
+  # SSI.
   2024-10-01:
     # Each entry is take-up gated, so it reflects receipt rather than
     # entitlement; tanf includes Florida Temporary Cash Assistance (fl_tca).
@@ -13,6 +14,8 @@ metadata:
   period: year
   label: Florida LIHEAP categorical income programs
   reference:
+    - title: Florida FY2027 LIHEAP State Plan, Sections 1.4-1.6 (categorical income eligibility)
+      href: https://liheapch.acf.gov/docs/2027/state-plans/FL_Plan_2027.pdf#page=5
     - title: Florida FY2026 LIHEAP State Plan, Sections 1.4-1.6 (categorical income eligibility)
       href: https://liheapch.acf.gov/docs/2026/state-plans/FL_Plan_2026.pdf#page=5
     - title: Florida LIHEAP Policies and Procedures Manual, May 27 2022, part 1200.01G(9)

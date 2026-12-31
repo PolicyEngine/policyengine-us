@@ -60,11 +60,11 @@
     me_refundable_child_care_credit: 500
     me_non_refundable_child_care_credit: 250
 
-# 36 M.R.S. § 111(1-A) freezes Maine's "Code" at December 31, 2024, so from 2026
-# the credit is 25% of the pre-OBBBA federal credit (pre_obbba_cdcc), not the
-# OBBBA-inflated live cdcc. Inject both to confirm the pin reads the frozen
-# variable.
-- name: 2026 uses the pre-OBBBA federal credit under static conformity
+# 36 M.R.S. § 111(1-A) defines the "Code" as amended through December 31, 2025,
+# which includes the section 21 rates that apply from 2026. So the credit is 25%
+# of the current federal credit (cdcc), not of the credit under the earlier rates
+# (pre_obbba_cdcc). Inject both to confirm which one Maine reads.
+- name: 2026 uses the current federal credit, not the credit under the pre-2026 rates
   period: 2026
   absolute_error_margin: 0
   input:
@@ -75,5 +75,70 @@
     me_step_4_share_of_child_care_expenses: 0
     me_income_tax_before_credits: 1_000_000
   output:
-    # 25% of the frozen $1,000, ignoring the $4,000 live credit.
-    me_child_care_credit: 250
+    # 25% of the $4,000 current credit.
+    me_child_care_credit: 1_000
+    me_refundable_child_care_credit: 500
+    me_non_refundable_child_care_credit: 500
+
+- name: 2026 couple with two children, $171,000 of wages and no quality-certified care gets $435
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 86_000
+      spouse:
+        age: 40
+        employment_income: 85_000
+      child1:
+        age: 5
+      child2:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 9_000
+        me_step_4_share_of_child_care_expenses: 0
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: ME
+  output:
+    # IRC 21(a)(2) from 2026: 35% - 1% x ceil(($171,000 - $150,000) / $4,000) = 29%.
+    # 29% x the $6,000 expense limit for two children = $1,740.
+    cdcc: 1_740
+    # 25% x $1,740.
+    me_child_care_credit: 435
+    me_refundable_child_care_credit: 435
+    me_non_refundable_child_care_credit: 0
+
+- name: 2026 parent with one child, $40,000 of wages and quality-certified care gets $555
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 40_000
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 5_000
+        me_step_4_share_of_child_care_expenses: 1
+    households:
+      household:
+        members: [head, child]
+        state_code: ME
+  output:
+    # IRC 21(a)(2) from 2026: 50% - 1% x ceil(($40,000 - $15,000) / $2,000) = 37%.
+    # 37% x the $3,000 expense limit for one child = $1,110.
+    cdcc: 1_110
+    # 50% x $1,110, of which up to $500 is refundable.
+    me_child_care_credit: 555
+    me_refundable_child_care_credit: 500
+    me_non_refundable_child_care_credit: 55

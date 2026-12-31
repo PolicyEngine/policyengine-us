@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_calworks_receives_aid import (
+    receives_calworks_aid,
+)
 
 
 class ca_oc_general_relief_receives_other_cash_assistance(Variable):
@@ -22,11 +25,9 @@ class ca_oc_general_relief_receives_other_cash_assistance(Variable):
         # California variable in PolicyEngine, so we don't track RCA at the
         # moment.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        # Read the take-up-gated federal aggregator rather than ca_tanf
-        # directly (matching the ssi arm) so declined take-up lifts the
-        # exclusion; for a California household, tanf equals CalWORKs.
-        receives_calworks = (person.spm_unit("tanf", period) > 0) | person.spm_unit(
-            "receives_tanf", period
-        )
+        # A withheld grant still counts as aid. Reported receipt counts too.
+        receives_calworks = receives_calworks_aid(
+            person.spm_unit, period, "tanf", parameters
+        ) | person.spm_unit("receives_tanf", period)
         receives_capi = person.spm_unit("ca_capi", period) > 0
         return receives_ssi | receives_calworks | receives_capi

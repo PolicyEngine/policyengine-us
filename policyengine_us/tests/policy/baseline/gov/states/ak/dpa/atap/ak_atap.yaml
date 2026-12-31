@@ -3,6 +3,7 @@
 # https://www.law.cornell.edu/regulations/alaska/7-AAC-45.525
 # Formula: (Need Standard - Countable Income) * (Size 2 Max / Size 2 Need)
 # The ratio uses fixed size-2 values: $821 / $1,908 = 0.4303 for 2026
+# AS 47.27.025(b) and 7 AAC 45.523(a) cap the result at the unit's maximum.
 
 - name: Ineligible receives zero
   period: 2026-01
@@ -69,8 +70,8 @@
         members: [adult, child1]
         state_code: AK
   output:
-    # ($1,908 - $1,000) * ($821 / $1,908) = $908 * 0.4303 = $390.67
-    ak_atap: 390.67
+    # 7 AAC 45.525: floor($908 x 821 / 1,908) = $390.
+    ak_atap: 390
 
 - name: Income at need standard receives zero
   period: 2026-01
@@ -117,8 +118,8 @@
         members: [adult, child1, child2]
         state_code: AK
   output:
-    # ($2,149 - $0) * ($821 / $1,908) = $2,149 * 0.4303 = $924.70
-    ak_atap: 924.70
+    # The $924.70 calculated grant exceeds the $821 + $102 maximum.
+    ak_atap: 923
 
 - name: Family of 3 with $500 countable income
   period: 2026-01
@@ -142,8 +143,8 @@
         members: [adult, child1, child2]
         state_code: AK
   output:
-    # ($2,149 - $500) * ($821 / $1,908) = $1,649 * 0.4303 = $709.55
-    ak_atap: 709.55
+    # 7 AAC 45.525: floor($1,649 x 821 / 1,908) = $709.
+    ak_atap: 709
 
 - name: Pregnant woman with zero income.
   period: 2026-01
@@ -164,8 +165,8 @@
         members: [person1]
         state_code: AK
   output:
-    # ($1,192 - $0) * ($821 / $1,908) = $1,192 * 0.4303 = $512.94
-    ak_atap: 512.94
+    # 7 AAC 45.525: floor($1,192 x 821 / 1,908) = $512.
+    ak_atap: 512
 
 - name: Pregnant woman with $500 countable income.
   period: 2026-01
@@ -186,5 +187,384 @@
         members: [person1]
         state_code: AK
   output:
-    # ($1,192 - $500) * ($821 / $1,908) = $692 * 0.4303 = $297.77
-    ak_atap: 297.77
+    # 7 AAC 45.525: floor($692 x 821 / 1,908) = $297.
+    ak_atap: 297
+
+- name: Two parents and two children receive the statutory maximum at zero income
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income_before_lsr: 0
+        pre_subsidy_rent: 12_000
+      parent2:
+        age: 30
+        employment_income_before_lsr: 0
+      child1:
+        age: 3
+      child2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    marital_units:
+      parents:
+        members: [parent1, parent2]
+      child1:
+        members: [child1]
+      child2:
+        members: [child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: AK
+  output:
+    # Both parents can work, so one parent and two children count for need.
+    ak_atap_need_standard: 2_091
+    # AS 47.27.025(b)(2) and 7 AAC 45.523(a)(1): $821 + $102 for the second child.
+    ak_atap_maximum_payment: 923
+    ak_atap: 923
+
+- name: A child qualifies whether or not the custodial parent claims the child
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 30
+        is_tax_unit_dependent: false
+        pre_subsidy_rent: 12_000
+      child1:
+        age: 7
+        is_tax_unit_dependent: true
+      parent2:
+        age: 30
+        is_tax_unit_dependent: false
+        pre_subsidy_rent: 12_000
+      child2:
+        age: 7
+        is_tax_unit_dependent: false
+    spm_units:
+      claimed:
+        members: [parent1, child1]
+      unclaimed:
+        members: [parent2, child2]
+    tax_units:
+      claimed:
+        members: [parent1, child1]
+      unclaimed:
+        members: [parent2, child2]
+    households:
+      claimed:
+        members: [parent1, child1]
+        state_code: AK
+      unclaimed:
+        members: [parent2, child2]
+        state_code: AK
+  output:
+    # Both units have size 2 and zero income: $1,908 * ($821 / $1,908).
+    ak_atap_eligible: [true, true]
+    ak_atap: [821, 821]
+    ak_atap_maximum_payment: [821, 821]
+
+- name: Two parents and one child when one parent cannot work full time
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 35
+        pre_subsidy_rent: 12_000
+      parent2:
+        age: 33
+        is_permanently_and_totally_disabled: true
+        is_incapable_of_self_care: true
+      child1:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1]
+    marital_units:
+      parents:
+        members: [parent1, parent2]
+      child1:
+        members: [child1]
+    households:
+      household:
+        members: [parent1, parent2, child1]
+        state_code: AK
+  output:
+    # Both parents count. The size 3 maximum caps $2,149 * ($821 / $1,908).
+    ak_atap_need_standard: 2_149
+    ak_atap: 923
+    ak_atap_maximum_payment: 923
+
+- name: Married parents including an 18-year-old student count as one parent and one infant
+  period: 2026-01
+  input:
+    people:
+      older_parent:
+        age: 20
+        person_id: 1
+        pre_subsidy_rent: 12_000
+      student_parent:
+        age: 18
+        person_id: 2
+        is_in_secondary_school: true
+      infant:
+        age: 0
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    spm_units:
+      spm_unit:
+        members: [older_parent, student_parent, infant]
+    tax_units:
+      tax_unit:
+        members: [older_parent, student_parent, infant]
+    marital_units:
+      parents:
+        members: [older_parent, student_parent]
+      infant:
+        members: [infant]
+    households:
+      household:
+        members: [older_parent, student_parent, infant]
+        state_code: AK
+  output:
+    # Both parents are able to work: size 2 (one countable parent + one infant).
+    ak_atap_need_standard: 1_908
+    ak_atap: 821
+    ak_atap_maximum_payment: 821
+
+- name: Sole 18-year-old student parent with an infant qualifies as size two
+  period: 2026-01
+  input:
+    people:
+      student_parent:
+        age: 18
+        person_id: 1
+        is_in_secondary_school: true
+        pre_subsidy_rent: 12_000
+      infant:
+        age: 0
+        person_id: 2
+        parent_1_id: 1
+    spm_units:
+      spm_unit:
+        members: [student_parent, infant]
+    tax_units:
+      tax_unit:
+        members: [student_parent, infant]
+    households:
+      household:
+        members: [student_parent, infant]
+        state_code: AK
+  output:
+    # Student parent is counted as the parent, not a second child: size 2.
+    ak_atap_need_standard: 1_908
+    ak_atap: 821
+    ak_atap_maximum_payment: 821
+
+- name: Partial parent link still counts an unlinked incapacitated second parent
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 35
+        person_id: 1
+        own_children_in_household: 1
+        pre_subsidy_rent: 12_000
+      parent2:
+        age: 33
+        person_id: 2
+        own_children_in_household: 1
+        is_permanently_and_totally_disabled: true
+        is_incapable_of_self_care: true
+      child1:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1]
+    marital_units:
+      parents:
+        members: [parent1, parent2]
+      child1:
+        members: [child1]
+    households:
+      household:
+        members: [parent1, parent2, child1]
+        state_code: AK
+  output:
+    # Unlinked incapacitated parent2 fills the omitted parent_2_id slot: size 3.
+    ak_atap_need_standard: 2_149
+    ak_atap: 923
+    ak_atap_maximum_payment: 923
+
+- name: Unmarried cohabiting parents in separate tax units retain an unlinked incapacitated parent
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 35
+        person_id: 1
+        own_children_in_household: 1
+        pre_subsidy_rent: 12_000
+      parent2:
+        age: 33
+        person_id: 2
+        own_children_in_household: 1
+        is_permanently_and_totally_disabled: true
+        is_incapable_of_self_care: true
+      child1:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1]
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2]
+    households:
+      household:
+        members: [parent1, parent2, child1]
+        state_code: AK
+  output:
+    # Both parents share the SPM unit; unlinked incapacitated parent2 counts for size 3.
+    ak_atap_need_standard: 2_149
+    ak_atap: 923
+    ak_atap_maximum_payment: 923
+
+- name: Unlinked sole 18-year-old student parent with an infant qualifies as size two
+  period: 2026-01
+  input:
+    people:
+      student_parent:
+        age: 18
+        is_in_secondary_school: true
+        pre_subsidy_rent: 12_000
+      infant:
+        age: 0
+    spm_units:
+      spm_unit:
+        members: [student_parent, infant]
+    tax_units:
+      tax_unit:
+        members: [student_parent, infant]
+    households:
+      household:
+        members: [student_parent, infant]
+        state_code: AK
+  output:
+    # Without link inputs, the tax-unit head with an infant counts as the parent: size 2.
+    ak_atap_need_standard: 1_908
+    ak_atap: 821
+    ak_atap_maximum_payment: 821
+
+- name: Childless married couple with an 18-year-old student gets no adult-included ATAP
+  period: 2026-01
+  input:
+    people:
+      older_spouse:
+        age: 20
+        pre_subsidy_rent: 12_000
+      student_spouse:
+        age: 18
+        is_in_secondary_school: true
+    spm_units:
+      spm_unit:
+        members: [older_spouse, student_spouse]
+    tax_units:
+      tax_unit:
+        members: [older_spouse, student_spouse]
+    marital_units:
+      couple:
+        members: [older_spouse, student_spouse]
+    households:
+      household:
+        members: [older_spouse, student_spouse]
+        state_code: AK
+  output:
+    # A married 18-year-old student spouse is not a qualifying child: size 0.
+    ak_atap_maximum_payment: 0
+    ak_atap: 0
+
+- name: The last cent of income that leaves a whole $10 grant
+  period: 2026-01
+  input:
+    people: &three_adults
+      a: {age: 35}
+      b: {age: 35}
+      c: {age: 35}
+    spm_units:
+      first: &near_minimum
+        members: [a]
+        ak_atap_eligible: true
+        ak_atap_need_standard: 1_908
+        ak_atap_countable_income: 1_884.75
+        ak_atap_maximum_payment: 821
+      second: {<<: *near_minimum, members: [b], ak_atap_countable_income: 1_884.76}
+      third: {<<: *near_minimum, members: [c], ak_atap_countable_income: 1_884.77}
+    households: &three_homes
+      first: {members: [a], state_code: AK}
+      second: {members: [b], state_code: AK}
+      third: {members: [c], state_code: AK}
+  output:
+    # $23.25, $23.24 and $23.23 times 821 / 1,908 truncate to $10, $10 and $9.
+    ak_atap: [10, 10, 0]
+
+- name: Compare the capped payments immediately around $10
+  period: 2026-01
+  input:
+    people: *three_adults
+    spm_units:
+      first: &capped {<<: *near_minimum, ak_atap_countable_income: 0, ak_atap_maximum_payment: 9.99}
+      second: {<<: *capped, members: [b], ak_atap_maximum_payment: 10}
+      third: {<<: *capped, members: [c], ak_atap_maximum_payment: 10.01}
+    households: *three_homes
+  output:
+    ak_atap: [0, 10, 10]
+
+- name: The July reduction takes a capped $10 grant below the minimum
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, person_id: {2026: 1}}
+      spouse: {age: {2026: 33}, person_id: {2026: 2}}
+      child: {age: {2026: 8}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    spm_units:
+      unit: {<<: *capped, members: [parent, spouse, child], ak_atap_maximum_payment: 10}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2026: AK}}
+  output:
+    # Half of $10 is $5. Eligibility remains intact.
+    ak_atap_eligible: true
+    ak_atap: 0
+
+- name: December 2025 keeps the fractional payment below $10
+  period: 2025-12
+  input:
+    people:
+      adult: {age: {2025: 35}}
+    spm_units:
+      unit: {<<: *near_minimum, members: [adult], ak_atap_need_standard: 1_857, ak_atap_countable_income: 1_837}
+    households:
+      home: {members: [adult], state_code: {2025: AK}}
+  output:
+    # $20 x 821 / 1,857.
+    ak_atap: 8.8422
+  absolute_error_margin: 0.001

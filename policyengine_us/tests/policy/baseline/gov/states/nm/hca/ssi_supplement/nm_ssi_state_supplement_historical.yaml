@@ -1,19 +1,11 @@
-# Historical (2017-2019) New Mexico SSI state supplement amount.
-# The optional state supplement for an SSI recipient adult residing in a
-# licensed adult residential care home has been a flat $100.00/month
-# ($1,200/year) continuously since July 2004 through at least 2025 (verified
-# against the SSA annual "State Assistance Programs for SSI Recipients" reports
-# and NMAC 8.106.500). These cases pin the backdated oracle baseline.
-# Sources:
-#   SSA, State Assistance Programs for SSI Recipients, January 2011 - New Mexico,
-#     Table 1 (Licensed adult residential care home: individual $100.00)
-#     https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/nm.html
-#   SSA, State Assistance Programs for SSI Recipients, January 2017 - New Mexico
-#     (POMS SI 01415.049) https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049
-#   SSA, State Assistance Programs for SSI Recipients, January 2018 - New Mexico
-#     (POMS SI 01415.050) https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415050
-#   SSA, State Assistance Programs for SSI Recipients, January 2019 - New Mexico
-#     (POMS SI 01415.051) https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415051
+# Historical baseline for New Mexico's residential care supplement.
+# These cases preserve the model's $100 x 12 = $1,200 annual payment.
+# The 2011 SSA profile and current 8.106.500.10 NMAC do not establish
+# the July 2004 start date or verify each of the 2017-2019 rates.
+# https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/nm.html
+# https://srca.nm.gov/parts/title08/08.106.0500.html
+# Follow up with New Mexico rules in force for each year. The federal
+# tables in POMS SI 01415.049-.051 omit New Mexico.
 
 - name: 2017 New Mexico SSI state supplement is $1,200/year.
   period: 2017

@@ -30,18 +30,19 @@ class ma_part_b_taxable_income_exemption(Variable):
         count_aged = tax_unit.sum(~dependent & (age >= tax.exemptions.aged.age))
         aged_exemption = tax.exemptions.aged.amount * count_aged
         # (3): Dependent exemptions.
-        count_dependents = tax_unit("tax_unit_dependents", period)
-        dependent_exemption = tax.exemptions.dependent * count_dependents
+        dependent_exemption = tax_unit("ma_part_b_dependent_exemption", period)
         # (4): Medical expense deduction for itemizers.
         itemizes = tax_unit("tax_unit_itemizes", period)
         federal_medical_expense_deduction = tax_unit(
             "medical_expense_deduction", period
         )
         medical_dental_exemption = itemizes * federal_medical_expense_deduction
+        adoption_fee_exemption = tax_unit("ma_adoption_fee_exemption", period)
         return (
             personal_exemption
             + dependent_exemption
             + aged_exemption
             + blind_exemption
             + medical_dental_exemption
+            + adoption_fee_exemption
         )

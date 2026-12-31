@@ -7,7 +7,7 @@ class hud_countable_earned_income(Variable):
     label = "HUD countable earned income"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/24/5.609"
+    reference = "https://www.ecfr.gov/current/title-24/section-5.609"
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.hud

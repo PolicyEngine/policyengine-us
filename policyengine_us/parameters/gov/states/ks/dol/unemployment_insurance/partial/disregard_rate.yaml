@@ -1,0 +1,11 @@
+description: Kansas disregards this share of the weekly benefit amount from weekly earnings under the Unemployment Insurance program.
+
+values:
+  2021-09-05: 0.25
+
+metadata:
+  unit: /1
+  label: Kansas UI weekly earnings disregard rate
+  reference:
+    - title: Kansas Statutes Annotated 44-704
+      href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html

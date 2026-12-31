@@ -90,3 +90,497 @@
     nj_refundable_credits: 50
   output:
     nj_income_tax: 9_950
+
+- name: Case 8, 2017 NJ CDCC composition preserves other refundable credits.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    # Known main-tax50/CDCC1000/EITC0-or-18 isolate credit composition.
+    # These premises do not derive full federal/state entitlement or bracket tax.
+    # NJ AGI is above the filing threshold; no aggregate or final-tax input is supplied.
+    # P.L.2018 c.45 section5: nonrefundable; P.L.2021 c.308 section1: refundable.
+    people:
+      person1: {age: 40, is_tax_unit_head: true}
+      person2: {age: 6, is_tax_unit_dependent: true}
+      person3: {age: 8, is_tax_unit_dependent: true}
+      person4: {age: 40, is_tax_unit_head: true}
+      person5: {age: 6, is_tax_unit_dependent: true}
+      person6: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 2
+        nj_taxable_income: 20_000
+        nj_agi: 30_000
+        nj_main_income_tax: 50
+        nj_property_tax_credit: 0
+        nj_eitc: 0
+        nj_ctc: 0
+      tax_unit2:
+        members: [person4, person5, person6]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 2
+        nj_taxable_income: 20_000
+        nj_agi: 30_000
+        nj_main_income_tax: 50
+        nj_property_tax_credit: 0
+        nj_eitc: 18
+        nj_ctc: 0
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: NJ
+      household2:
+        members: [person4, person5, person6]
+        state_code: NJ
+  output:
+    nj_cdcc: [0, 0]
+    nj_non_refundable_credits: [0, 0]
+    nj_refundable_credits: [0, 18]
+    nj_income_tax_before_refundable_credits: [50, 50]
+    nj_income_tax: [50, 32]
+
+- name: Case 9, 2018 NJ CDCC composition preserves other refundable credits.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    # Known main-tax50/CDCC1000/EITC0-or-18 isolate credit composition.
+    # These premises do not derive full federal/state entitlement or bracket tax.
+    # NJ AGI is above the filing threshold; no aggregate or final-tax input is supplied.
+    # P.L.2018 c.45 section5: nonrefundable; P.L.2021 c.308 section1: refundable.
+    people:
+      person1: {age: 40, is_tax_unit_head: true}
+      person2: {age: 6, is_tax_unit_dependent: true}
+      person3: {age: 8, is_tax_unit_dependent: true}
+      person4: {age: 40, is_tax_unit_head: true}
+      person5: {age: 6, is_tax_unit_dependent: true}
+      person6: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 2
+        nj_taxable_income: 20_000
+        nj_agi: 30_000
+        nj_main_income_tax: 50
+        nj_property_tax_credit: 0
+        nj_eitc: 0
+        nj_ctc: 0
+      tax_unit2:
+        members: [person4, person5, person6]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 2
+        nj_taxable_income: 20_000
+        nj_agi: 30_000
+        nj_main_income_tax: 50
+        nj_property_tax_credit: 0
+        nj_eitc: 18
+        nj_ctc: 0
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: NJ
+      household2:
+        members: [person4, person5, person6]
+        state_code: NJ
+  output:
+    nj_cdcc: [500, 500]
+    nj_non_refundable_credits: [500, 500]
+    nj_refundable_credits: [0, 18]
+    nj_income_tax_before_refundable_credits: [0, 0]
+    nj_income_tax: [0, -18]
+
+- name: Case 10, 2019 NJ CDCC composition preserves other refundable credits.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    # Known main-tax50/CDCC1000/EITC0-or-18 isolate credit composition.
+    # These premises do not derive full federal/state entitlement or bracket tax.
+    # NJ AGI is above the filing threshold; no aggregate or final-tax input is supplied.
+    # P.L.2018 c.45 section5: nonrefundable; P.L.2021 c.308 section1: refundable.
+    people:
+      person1: {age: 40, is_tax_unit_head: true}
+      person2: {age: 6, is_tax_unit_dependent: true}
+      person3: {age: 8, is_tax_unit_dependent: true}
+      person4: {age: 40, is_tax_unit_head: true}
+      person5: {age: 6, is_tax_unit_dependent: true}
+      person6: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 2
+        nj_taxable_income: 20_000
+        nj_agi: 30_000
+        nj_main_income_tax: 50
+        nj_property_tax_credit: 0
+        nj_eitc: 0
+        nj_ctc: 0
+      tax_unit2:
+        members: [person4, person5, person6]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 2
+        nj_taxable_income: 20_000
+        nj_agi: 30_000
+        nj_main_income_tax: 50
+        nj_property_tax_credit: 0
+        nj_eitc: 18
+        nj_ctc: 0
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: NJ
+      household2:
+        members: [person4, person5, person6]
+        state_code: NJ
+  output:
+    nj_cdcc: [500, 500]
+    nj_non_refundable_credits: [500, 500]
+    nj_refundable_credits: [0, 18]
+    nj_income_tax_before_refundable_credits: [0, 0]
+    nj_income_tax: [0, -18]
+
+- name: Case 11, 2020 NJ CDCC composition preserves other refundable credits.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    # Known main-tax50/CDCC1000/EITC0-or-18 isolate credit composition.
+    # These premises do not derive full federal/state entitlement or bracket tax.
+    # NJ AGI is above the filing threshold; no aggregate or final-tax input is supplied.
+    # P.L.2018 c.45 section5: nonrefundable; P.L.2021 c.308 section1: refundable.
+    people:
+      person1: {age: 40, is_tax_unit_head: true}
+      person2: {age: 6, is_tax_unit_dependent: true}
+      person3: {age: 8, is_tax_unit_dependent: true}
+      person4: {age: 40, is_tax_unit_head: true}
+      person5: {age: 6, is_tax_unit_dependent: true}
+      person6: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 2
+        nj_taxable_income: 20_000
+        nj_agi: 30_000
+        nj_main_income_tax: 50
+        nj_property_tax_credit: 0
+        nj_eitc: 0
+        nj_ctc: 0
+      tax_unit2:
+        members: [person4, person5, person6]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 2
+        nj_taxable_income: 20_000
+        nj_agi: 30_000
+        nj_main_income_tax: 50
+        nj_property_tax_credit: 0
+        nj_eitc: 18
+        nj_ctc: 0
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: NJ
+      household2:
+        members: [person4, person5, person6]
+        state_code: NJ
+  output:
+    nj_cdcc: [500, 500]
+    nj_non_refundable_credits: [500, 500]
+    nj_refundable_credits: [0, 18]
+    nj_income_tax_before_refundable_credits: [0, 0]
+    nj_income_tax: [0, -18]
+
+- name: Case 12, 2021 NJ CDCC composition preserves other refundable credits.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    # Known main-tax50/CDCC1000/EITC0-or-18 isolate credit composition.
+    # These premises do not derive full federal/state entitlement or bracket tax.
+    # NJ AGI is above the filing threshold; no aggregate or final-tax input is supplied.
+    # P.L.2018 c.45 section5: nonrefundable; P.L.2021 c.308 section1: refundable.
+    people:
+      person1: {age: 40, is_tax_unit_head: true}
+      person2: {age: 6, is_tax_unit_dependent: true}
+      person3: {age: 8, is_tax_unit_dependent: true}
+      person4: {age: 40, is_tax_unit_head: true}
+      person5: {age: 6, is_tax_unit_dependent: true}
+      person6: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 2
+        nj_taxable_income: 20_000
+        nj_agi: 30_000
+        nj_main_income_tax: 50
+        nj_property_tax_credit: 0
+        nj_eitc: 0
+        nj_ctc: 0
+      tax_unit2:
+        members: [person4, person5, person6]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc: 1_000
+        count_cdcc_eligible: 2
+        nj_taxable_income: 20_000
+        nj_agi: 30_000
+        nj_main_income_tax: 50
+        nj_property_tax_credit: 0
+        nj_eitc: 18
+        nj_ctc: 0
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: NJ
+      household2:
+        members: [person4, person5, person6]
+        state_code: NJ
+  output:
+    nj_cdcc: [500, 500]
+    nj_non_refundable_credits: [0, 0]
+    nj_refundable_credits: [500, 518]
+    nj_income_tax_before_refundable_credits: [50, 50]
+    nj_income_tax: [-450, -468]
+
+- name: Incomes with cents that add to exactly the SINGLE filing threshold still zero pre-credit tax
+  period: 2025
+  input:
+    state_code: NJ
+    age: 40
+    filing_status: SINGLE
+    employment_income: 9_666.44
+    taxable_interest_income: 319.40
+    dividend_income: 14.16
+    nj_income_tax_before_refundable_credits: 500
+    nj_refundable_credits: 200
+  output:
+    # 9,666.44 + 319.40 + 14.16 = 10,000.00. The threshold is $10,000.
+    nj_income_tax: -200
+
+- name: Incomes with cents that add to a cent above the SINGLE filing threshold are taxed
+  period: 2025
+  input:
+    state_code: NJ
+    age: 40
+    filing_status: SINGLE
+    employment_income: 9_666.44
+    taxable_interest_income: 319.40
+    dividend_income: 14.17
+    nj_income_tax_before_refundable_credits: 500
+    nj_refundable_credits: 200
+  output:
+    # 9,666.44 + 319.40 + 14.17 = 10,000.01. The threshold is $10,000.
+    nj_income_tax: 300
+
+# Qualifying payments are max(-$3,200, $0) + 18% × $30,000 = $5,400.
+# The deduction leaves $24,000 - $5,400 = $18,600 of taxable income.
+# The $260.40 tax on the deduction route is offset by $600 × 50% = $300.
+# The credit route leaves $350 - ($600 × 40%) - $50 = $60 in tax.
+# The deduction leaves $0 after the nonrefundable care credit.
+- name: New Jersey dependent care credit cannot refund excess in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input: &mixed_sign_renter
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 26_500
+    nj_taxable_income_before_property_tax_deduction: 24_000
+    rent: 30_000
+    real_estate_taxes: -3_200
+    cdcc: 600
+  output: &nonrefundable_renter_tax
+    nj_property_tax_deduction: 5_400
+    nj_property_tax_credit: 0
+    nj_taxable_income: 18_600
+    nj_main_income_tax: 260.40
+    nj_cdcc: 300
+    nj_income_tax: 0
+    nj_non_refundable_credits: 300
+    nj_refundable_credits: 0
+
+- name: New Jersey dependent care credit cannot refund excess in 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input: *mixed_sign_renter
+  output: *nonrefundable_renter_tax
+
+- name: New Jersey dependent care credit cannot refund excess in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input: *mixed_sign_renter
+  output: *nonrefundable_renter_tax
+
+# The refundable $300 credit exceeds the $260.40 liability by $39.60.
+- name: New Jersey dependent care credit refunds excess in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input: *mixed_sign_renter
+  output:
+    nj_taxable_income: 18_600
+    nj_cdcc: 300
+    nj_income_tax: -39.60
+    nj_non_refundable_credits: 0
+    nj_refundable_credits: 300
+
+# The tax is $350 without the deduction and $348.25 after deducting $100.
+# The $1.75 saving is less than the $50 property tax credit.
+# The $50 refund reduces the $350 liability to $300.
+- name: New Jersey refunds the property tax credit in 2018
+  period: 2018
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    age: 40
+    nj_agi: 25_000
+    nj_taxable_income_before_property_tax_deduction: 24_000
+    real_estate_taxes: 100
+  output:
+    nj_property_tax_deduction: 0
+    nj_property_tax_credit: 50
+    nj_non_refundable_credits: 0
+    nj_refundable_credits: 50
+    state_refundable_credits: 50
+    nj_income_tax: 300
+
+# The filer takes the property tax credit instead of the $30,000 × 18% = $5,400
+# deduction. The $600 × 50% = $300 care credit offsets the $19,500 × 1.4% = $273
+# tax, and the property tax credit still gives a $50 refund.
+- name: Property tax credit refunds $50 after the 2018 care credit uses up the tax
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 22_000
+    nj_taxable_income_before_property_tax_deduction: 19_500
+    rent: 30_000
+    cdcc: 600
+    nj_cdcc_qualifying_individuals: 1
+    nj_eitc: 0
+  output:
+    nj_taking_property_tax_deduction: false
+    nj_income_tax: -50
+    nj_property_tax_deduction: 0
+    nj_property_tax_credit: 50
+
+# A negative federal override gives a $0 match. Tax is $20,000 × 1.4% = $280.
+- name: Negative supplied federal credit cannot raise New Jersey liability
+  period: 2020
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 22_500
+    nj_taxable_income: 20_000
+    cdcc: -600
+  output:
+    nj_cdcc: 0
+    taxsim_state_cdcc: 0
+    nj_income_tax: 280
+
+- name: New Jersey nonrefundable credits before the first modeled year
+  period: 2014
+  input:
+    state_code: NJ
+  output:
+    nj_non_refundable_credits: 0
+
+# $480 × 50% × 7/12 = $140. Deducting saves $122.50, more than $50.
+- name: Seven months of care credit leave enough tax to favor the deduction
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 80_000, real_estate_taxes: 8_750}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: 2_400}
+    tax_units:
+      filer:
+        members: [parent, child]
+        nj_taxable_income_before_property_tax_deduction: 20_000
+        nj_cdcc_residency_months: 7
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    nj_taking_property_tax_deduction: true
+    nj_cdcc: 140
+    nj_income_tax: 17.50
+
+- name: Crossing below the care credit threshold cannot help an ineligible part-year filer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 152_600
+    nj_taxable_income_before_property_tax_deduction: 150_100
+    real_estate_taxes: 200
+    cdcc: 600
+    nj_eitc: 0
+    nj_cdcc_residency_months: 6
+    nj_cdcc_full_year_taxable_income: 160_000
+  output:
+    nj_taking_property_tax_deduction: false
+    nj_income_tax: 7_385.12
+
+# The deduction saves $3,000 × 1.75% = $52.50 in both years.
+- name: Negative care credit cannot reverse the 2020 property tax choice
+  period: 2020
+  input: &negative_care_match
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 32_600
+    nj_taxable_income_before_property_tax_deduction: 30_100
+    real_estate_taxes: 3_000
+    cdcc: -600
+    count_cdcc_eligible: 1
+    nj_eitc: 0
+  output: &deduct_without_match
+    nj_taking_property_tax_deduction: true
+    nj_income_tax: 404.25
+
+- name: Negative care credit cannot reverse the 2021 property tax choice
+  period: 2021
+  input: *negative_care_match
+  output: *deduct_without_match
+
+- name: No qualifying people and zero state care credit retain the deduction
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 22_000
+    nj_taxable_income_before_property_tax_deduction: 19_500
+    rent: 30_000
+    cdcc: 600
+    nj_cdcc: 0
+    nj_eitc: 0
+  output:
+    nj_taking_property_tax_deduction: true
+    nj_income_tax: 197.40
+
+- name: Negative property tax does not reduce rent for a parent with care expenses
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 36, employment_income: 26_000, rent: 18_000, real_estate_taxes: -1_500}
+      child: {age: 7}
+    tax_units:
+      filer: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: 3_000}
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    nj_income_tax: -875.34

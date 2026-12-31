@@ -1,0 +1,14 @@
+description: Minnesota requires this many otherwise eligible weeks to be served without payment before paying benefits under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Minnesota UI nonpayable weeks
+  reference:
+    - title: Minnesota Statutes § 268.085, subd. 1(6)
+      href: https://www.revisor.mn.gov/statutes/2026/cite/268.085#stat.268.085.1
+    - title: Minnesota DEED Information Handbook (October 2026 edition)
+      href: https://mn.gov/uimn/assets/22c_tcm1068-193111.pdf#page=13

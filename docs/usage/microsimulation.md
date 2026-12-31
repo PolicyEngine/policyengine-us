@@ -2,6 +2,121 @@
 
 The `Microsimulation` class is the primary tool for population-level policy analysis in PolicyEngine US. It combines representative survey microdata with PolicyEngine's tax-benefit model to estimate how policies affect the entire US population.
 
+## Marital membership and tax roles
+
+Dataset `person_marital_unit_id` and `marital_unit_id` columns define marital
+membership. Loading the dataset and extending its years preserve those IDs.
+Microcosm builds these units from the survey's spouse pointers, and
+policyengine-us never rebuilds a dataset's units.
+
+A household situation's `marital_units` mapping also stands as supplied. An
+empty mapping gives each person their own unit. A married couple may share a
+marital unit while belonging to separate tax units.
+
+When an entity-form situation omits `marital_units`, the model pairs at most
+one couple in each tax unit and household, from the first of these that
+applies, and gives everyone else their own unit:
+
+1. an unambiguous pair of true `is_tax_unit_head` and `is_tax_unit_spouse`
+   inputs for overlapping periods, neither input as a dependent or separated;
+2. the head and spouse of a `tax_unit_role_input` supplied for every member;
+3. the two adults of a family whose `is_married` input is true, when exactly
+   two of its adults in the tax unit and household are neither input as
+   dependents nor separated;
+4. otherwise, the head and spouse that `is_tax_unit_head` and
+   `is_tax_unit_spouse` infer from age order: the oldest adult, and the
+   next-oldest adult who fails the qualifying child age test against them
+   (under 19, or under 24 if a full-time student, and younger than the head,
+   or permanently and totally disabled). No couple is formed when the head or
+   that spouse is separated (another member's separation doesn't matter), when
+   the two live in different households, when
+   a family they share has a false `is_married` input, or when either has a
+   false `is_tax_unit_head` or `is_tax_unit_spouse` input for the role this
+   step gives them. A tax unit whose `filing_status` input is `JOINT` skips
+   the age test, because only a married couple files jointly
+   ([26 USC 6013(a)](https://www.law.cornell.edu/uscode/text/26/6013#a)).
+
+Only married people file separately
+([26 USC 1(d)](https://www.law.cornell.edu/uscode/text/26/1#d)), so when a
+household holds exactly two tax units whose `filing_status` input is
+`SEPARATE`, their two filers are then paired, unless either is separated, a
+family they share has a false `is_married` input, or either is already in a
+couple from the steps above. A unit's filer is its one true `is_tax_unit_head`
+input, or else its only adult who isn't input as a dependent; a `SEPARATE` unit
+with no such filer still counts toward the two, so it blocks the pairing. A
+marital unit is a married, co-habiting couple, so separate filers in different
+households stay apart. A `filing_status` input that changes between periods
+counts as no status.
+
+The fourth step reads the same inputs and parameters as the role formulas, so
+the units it builds agree with the inferred tax roles in the years the inputs
+are dated for: a couple sent without marriage information is a couple for SSI
+and Medicaid as well as for tax, and
+a parent's adult child who meets the age test is neither. Before marital
+pairing, the model fills missing roles for lone adults and children as
+described under [Tax-unit roles](#tax-unit-roles). When anyone supplies a
+role, student or age input for a year, Core gives people still missing that
+input its default for the year instead of running its formula. The fourth
+step reads those defaults. The fourth step checks the years the
+inputs are dated for, so a payload dated for a year other
+than the simulation's default input year pairs the same couple. Under a reform,
+it uses the reform's dependent age limits.
+
+Membership can't change between periods. Inputs that can't settle one static
+couple give everyone in that tax unit and household their own unit: two head
+or two spouse inputs, a dependent also marked head or spouse in a unit with
+both a head and a spouse input, role or `is_married` inputs that change between
+periods, or a fourth-step couple that differs between years. With only a spouse
+input, on a person also input as a dependent, the fourth step pairs that person
+with the oldest other adult, and the role formulas give the same couple.
+
+For a joint return filed by two minors in the same household, supply both
+tax-unit roles when omitting `marital_units`. Set `is_tax_unit_head: true` on
+one filer and `is_tax_unit_spouse: true` on the other, or give them
+`tax_unit_role_input` values of `HEAD` and `SPOUSE`. The age-order fallback
+looks for an adult head, even with `filing_status: JOINT`. With only the spouse
+role supplied, the other minor is treated as a tax-unit dependent and the
+two are placed in separate marital units. When both roles are supplied and
+both spouses meet SSI's age, blindness, or disability criteria,
+`ssi_marital_both_eligible` is true for each of them.
+
+Known limitations, which callers avoid by supplying `marital_units`:
+
+- Like the role fallback, the fourth step pairs an adult who fails the age test
+  with the head, such as a parent and their adult child or two unrelated adults
+  in one tax unit.
+- A tax unit with two couples pairs only the couple the role formulas pick;
+  the other two adults get their own units.
+- Spouses in two tax units are paired only as the two separate filers of one
+  household. A family's true `is_married` input doesn't pair them, and neither
+  do separate returns when the household holds more than two.
+- The separate-filer pairing reads no age or relationship, so a parent and an
+  adult child who each file separately from an absent spouse, beside a third
+  tax unit, become a couple.
+- A `filing_status` input dated for more than one year counts only when it is
+  the same in every year, so a status that is `JOINT` in the calculation year
+  and different in another year reads as no status.
+- `JOINT` and `SEPARATE` inputs say who is married, but `SINGLE`,
+  `HEAD_OF_HOUSEHOLD` and `SURVIVING_SPOUSE` inputs don't say who isn't: two
+  adults in one tax unit with any of them can still be paired by the fourth
+  step, as on main.
+- A lone true `is_tax_unit_spouse` input on the oldest adult makes that person
+  both head and spouse in the role formulas, as on main; the fourth step pairs
+  them with the next adult.
+- A lone true `is_tax_unit_spouse` input skips the fourth step's separation
+  check: the fourth step pairs that person with the oldest other adult even
+  when that adult is separated.
+- Marital units follow the years the inputs are dated for, while the role
+  formulas run again in any year without a role input. So a calculation for
+  another year can give roles the units don't match. For example, a
+  grandchild's undated `is_tax_unit_spouse: false` lands in the default input
+  year (2026), so the grandparents get their own units, while a 2025
+  calculation still makes them head and spouse.
+
+These rules apply to Python household simulations and entity-form YAML tests,
+including tests with reforms or inline parameters. Variable-only tests keep
+Core's own defaults.
+
 ## Getting started
 
 ```python
@@ -151,12 +266,113 @@ follow it and `is_tax_unit_dependent` covers everyone else. Explicitly set
 `is_tax_unit_head`, `is_tax_unit_spouse` or `is_tax_unit_dependent` inputs
 still take precedence.
 
+In household situations, an input for one person affects everyone in that
+year, even in another household. The model fills gaps before Core applies
+defaults. A null value leaves a gap. An explicit false settles only that flag.
+
+- For an explicitly listed return with complete roles, the model fills each
+  missing positive head, spouse or dependent flag if anyone entered that kind
+  of flag that year. A spouse flag alone is enough to activate this rule for
+  spouses. Enter `DEPENDENT` for a supported sibling and `SPOUSE` for a minor
+  spouse, with roles for everyone on that return. All `UNSPECIFIED` entries
+  leave the fallback rules in place.
+- If anyone supplies `is_tax_unit_head`, the only adult in a unit without a
+  head becomes its head if their head flag is missing, they are not marked
+  as a spouse and nobody in the unit has a specified `tax_unit_role_input`.
+  This skips an adult without pay who is alone in a unit and lives with a
+  couple whose head and spouse flags are both true, because they may be the
+  couple's relative. For this check, any nonzero pay entered through the
+  year counts, even if the adult's pay has since ended.
+- If anyone supplies `is_tax_unit_dependent`, a child under 18 missing that
+  flag becomes a dependent if someone else in the unit is an adult, a head
+  or explicitly marked as a nondependent, and isn't marked as a dependent.
+  This skips people entered as a head or a spouse and people with a
+  specified `tax_unit_role_input`. It also skips a minor with wages or
+  self-employment or farm income, who may file, unless their head and spouse
+  flags are both false. For people under 18, each kind of pay uses the
+  latest year entered through this year. A $0 entry ends earlier pay unless
+  another entry for that kind
+  in the same year is nonzero.
+- Identify a spouse under 18 with `is_tax_unit_spouse: true` or a supplied
+  two-person marital unit. A `JOINT` return with fewer than two adults also
+  suppresses completion. With an adult dependent on a joint return, a person
+  under 18 without role entries becomes a dependent only when no pay counts
+  or both filer flags are false. If fewer than two adults on the joint return are
+  nondependents, a $0 entry doesn't end earlier pay.
+- `cohabitating_spouses` includes separate returns. Family-level `is_married`
+  and joint filing in the year of a spouse's death also cannot identify a
+  particular teenager. Ended wages alone cannot establish support. Enter
+  `is_tax_unit_head: true` and `is_tax_unit_spouse: true` for the couple and
+  `is_tax_unit_dependent: true` for each dependent.
+
+The model leaves the dependent flag blank in three more cases.
+
+- The child is claimed on another return and
+  `eitc_child_lived_with_taxpayer_more_than_half_year` is false.
+- `is_related_to_head_or_spouse` is false and either
+  `lived_with_tax_filer_all_year` or the half-year test is false.
+- The child is unrelated and the entered
+  `share_of_care_and_support_costs_paid_by_tax_filer` is above zero and at
+  most 0.5, unless `is_claimed_under_multiple_support_agreement` is true.
+
+Enter `is_tax_unit_dependent: false` for any other reason a child isn't this
+filer's dependent. Enter true for adult dependents and dependents with pay.
+Monthly ages alone cannot settle the yearly role of a child turning 18.
+For a dependent turning 18, enter `age` and `is_tax_unit_dependent: true`.
+
+An `is_child` input overrides the age test. Age 18 is the model's cutoff for
+inferring these roles. [26 USC 152(c)](https://www.law.cornell.edu/uscode/text/26/152)
+also allows some older children to qualify. With two or more adults the
+model leaves a missing head unresolved when another unit supplies a head.
+Supply the roles of both adults, including any spouse. These rules skip
+datasets, flat inputs and sweeps over age, monthly age, child status or roles.
+A person whose pay is swept counts as having pay.
+
+For the 2021 recovery rebate, a joint return can recover a missing filer
+flag when the remaining related nondependents exactly fill the open places.
+The model checks listed filers individually using work-valid SSNs as a proxy.
+Section 6428B(e)(2)(D) allows any qualifying SSN. With one identified filer
+and no other candidate, enter `rrc_absent_joint_filer_eligible: "YES"` if the
+absent spouse qualifies, including the SSN requirement. `"NO"`, `UNSPECIFIED`
+and omission add nothing. The answer applies only to that year. Supply each
+return's filing status if another household enters one, since its input can
+suppress status inference.
+
 Without supplied roles, a unit falls back to age ordering. The oldest adult is
 the head, skipping adults input as tax-unit dependents unless every adult in
-the unit is one. The next-oldest such adult is the spouse, unless any member of
-the unit is separated. Without dependent inputs, that pairs an adult student
-with a parent as joint filers and leaves a minor living without a parent with
-no head.
+the unit is one. When two such adults share a two-person marital unit within
+the tax unit, the older of that couple is the head instead: a married couple
+can file jointly (26 USC 6013(a)), and a couple who files a joint return can't
+be claimed as anyone's dependents (26 USC 152(b)(2)). The spouse is the head's
+partner in their marital unit. A head without one takes the next-oldest such
+adult, except an adult who meets the qualifying child age test against the head
+(26 USC 152(c)(3)): under 19, or under 24 if a full-time student, and younger
+than the head, or permanently and totally disabled at any age. That adult stays
+a dependent. PolicyEngine infers no spouse when the head or selected spouse
+candidate is separated. It selects the candidate before checking separation,
+without promoting a younger adult; member order breaks equal-age ties. A
+separated member doesn't count toward a couple. When a situation omits
+marital units, the model builds them by these same rules (see "Marital
+membership and tax roles" above), so they give the same roles. A minor living
+without a parent is left with no head.
+
+This rule has three known limitations. Supply `is_tax_unit_head`,
+`is_tax_unit_spouse` or `tax_unit_role_input` for these households:
+
+- When a tax unit holds a married couple and an older adult outside their
+  marital unit, the couple heads the unit and the older adult becomes their
+  dependent, whatever that adult's income. The older adult may file instead,
+  for example a parent who claims a married child and the child's spouse who
+  don't file jointly.
+- An adult outside the head's marital unit who fails the age test, such as a
+  45-year-old child with wages, is still paired with the head, and the unit
+  files jointly. Under the law each would file their own return, or the adult
+  could be a qualifying relative, but the pairing keeps the adult's income on
+  the one return the model computes for the unit.
+- A permanently and totally disabled adult outside the head's marital unit
+  becomes the head's dependent, whatever their income. Examples are a spouse
+  living apart in a care facility, or a self-supporting sibling, whose income
+  then leaves the return.
 
 The Microcosm build carries its constructor's filing status in a
 `filing_status_input` column. No variable has that name, so the column is

@@ -27,10 +27,9 @@ metadata:
   period: year
   label: Virginia non-refundable tax credits
   reference:
-  - title: Virginia 2024 Form 760 Resident Individual Income Tax Booklet, Printed Page 25
-    href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf#page=31 # there is still a nonrefundable eitc
-  - title: Virginia 2024 Form 760 Resident Individual Income Tax Booklet, What's New
-    href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf#page=7 # "what's new" has no new credits
+  # Page 7 (What's New) lists no new credits; page 31 has the nonrefundable EITC.
+  - title: "Virginia 2024 Form 760 Resident Individual Income Tax Booklet #page 7,31"
+    href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf#page=7
   - title: Virginia 2023 Form 760 Resident Individual Income Tax Booklet
     href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2023-760-instructions.pdf#page=31 # EITC
   - title: Virginia 2022 Form 760 Resident Individual Income Tax Booklet
@@ -39,6 +38,6 @@ metadata:
     href: https://law.lis.virginia.gov/vacodeupdates/title58.1/section58.1-339.8/ # EITC
   - title: Virginia 2023 legislative summary
     href: https://www.tax.virginia.gov/sites/default/files/inline-files/2023-legislative-summary.pdf#page=9 # the 2023 rebate
-  - title: House Bill 1600 (2025 Appropirations Act)
-    href: https://legiscan.com/VA/text/HB1600/id/3262750/Virginia-2025-HB1600-Chaptered.pdf#page=335
+  - title: 2025 Acts of Assembly, Chapter 725 (HB 1600), Item 258 GG - tax year 2024 rebate
+    href: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/258/
   # House Bill 1600 reauthorized rebate for tax year 2024

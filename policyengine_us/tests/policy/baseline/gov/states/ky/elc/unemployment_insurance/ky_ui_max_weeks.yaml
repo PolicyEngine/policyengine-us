@@ -1,0 +1,6 @@
+- name: 2026 regular duration
+  period: 2026
+  input: {state_code: KY}
+  output:
+    # The published 2026 duration is 16 weeks.
+    ky_ui_max_weeks: 16

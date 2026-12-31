@@ -1,6 +1,7 @@
 - name: Income categroy one with the youngest child being under three
   period: 2022
   input:
+    state_code: OR
     or_wfhdc_eligible: true
     or_wfhdc_income_category: 1
     or_wfhdc_eligibility_category: YOUNGEST
@@ -11,6 +12,7 @@
 - name: Not category eligible
   period: 2022
   input:
+    state_code: OR
     or_wfhdc_eligible: true
     or_wfhdc_income_category: 24
     or_wfhdc_eligibility_category: NONE
@@ -21,6 +23,7 @@
 - name: Not category eligible
   period: 2022
   input:
+    state_code: OR
     or_wfhdc_eligible: true
     or_wfhdc_income_category: 24
     or_wfhdc_eligibility_category: NONE
@@ -31,6 +34,7 @@
 - name: 230 - 240% of fpg and disabled child 13 to 18
   period: 2022
   input:
+    state_code: OR
     or_wfhdc_eligible: true
     or_wfhdc_income_category: 24
     or_wfhdc_eligibility_category: DISABLED_TEENS

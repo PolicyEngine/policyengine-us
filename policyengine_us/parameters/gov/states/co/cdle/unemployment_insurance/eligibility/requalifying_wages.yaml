@@ -1,0 +1,12 @@
+description: Colorado requires a claimant paid in an earlier benefit year to earn at least this amount in covered work since that year began before receiving benefits in the next one under the Unemployment Insurance program.
+values:
+  # Subsection (2) was last amended on this date. The $2,000 is older, but the
+  # date it was first set is not established.
+  1998-03-23: 2_000
+metadata:
+  unit: currency-USD
+  period: year
+  label: Colorado UI requalifying wages for a later benefit year
+  reference:
+    - title: C.R.S. § 8-73-107(2)
+      href: https://olls.info/crs/crs2026-title-08.pdf#page=1334

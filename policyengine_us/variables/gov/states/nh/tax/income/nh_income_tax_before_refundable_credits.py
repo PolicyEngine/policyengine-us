@@ -8,10 +8,5 @@ class nh_income_tax_before_refundable_credits(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.NH
-
-    def formula(tax_unit, period, parameters):
-        income = max_(0, tax_unit("nh_taxable_income", period))
-        p = parameters(period).gov.states.nh.tax.income
-        if p.in_effect:
-            return income * p.rate
-        return 0
+    adds = ["nh_income_tax_before_credits"]
+    subtracts = ["nh_education_tax_credit"]

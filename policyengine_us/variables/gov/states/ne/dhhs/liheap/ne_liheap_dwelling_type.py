@@ -12,6 +12,7 @@ class ne_liheap_dwelling_type(Variable):
     possible_values = NELIHEAPDwellingType
     default_value = NELIHEAPDwellingType.SINGLE_FAMILY
     definition_period = YEAR
+    defined_for = StateCode.NE
     label = "Dwelling type for Nebraska LIHEAP"
     documentation = (
         "Under 476 NAC 1-004.11 and 1-004.16, multi-family means more than one "

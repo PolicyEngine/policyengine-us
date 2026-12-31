@@ -6,7 +6,7 @@ metadata:
   label: Full retirement age in months by birth year
   reference:
     - title: 42 U.S. Code § 416(l) - Retirement age
-      href: https://www.law.cornell.edu/uscode/text/42/416#l
+      href: https://uscode.house.gov/us/usc/t42/s416/#l
     - title: SSA Full Retirement Age
       href: https://www.ssa.gov/benefits/retirement/planner/agereduction.html
 

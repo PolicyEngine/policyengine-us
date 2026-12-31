@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
 from policyengine_core.periods import instant
+from policyengine_us.reforms.credit_order import set_personal_credit_order
 
 
 def non_refundable_ss_credit_reform() -> Reform:
@@ -105,19 +106,9 @@ def non_refundable_ss_credit_reform() -> Reform:
             "ss_credit",
         ]
         credits = parameters.gov.irs.credits
-        credits.non_refundable.update(
-            start=instant("2026-01-01"),
-            value=credits_before_ctc
-            + ["non_refundable_ctc", "residential_clean_energy_credit"],
+        set_personal_credit_order(
+            credits, credits_before_ctc, start=instant("2026-01-01")
         )
-        for preceding_credits in (
-            credits.ctc_tax_liability_limit.preceding_credits,
-            credits.residential_clean_energy.preceding_credits,
-        ):
-            preceding_credits.update(
-                start=instant("2026-01-01"),
-                value=credits_before_ctc,
-            )
         return parameters
 
     class reform(Reform):
@@ -143,9 +134,9 @@ def create_non_refundable_ss_credit_reform(parameters, period, bypass: bool = Fa
     current_period = period_(period)
     reform_active = False
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if parameter(current_period).in_effect:
-            # If in any of the next five years, the boolean is true,
+            # If in any year of the lookahead window, the boolean is true,
             # set the boolean reform_active to true, and stop the check,
             # i.e., assume the reform is active in all subsequent years.
             reform_active = True

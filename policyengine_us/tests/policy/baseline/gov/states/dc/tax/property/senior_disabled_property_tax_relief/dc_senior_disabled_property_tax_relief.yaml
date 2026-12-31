@@ -96,3 +96,27 @@
         state_code: DC
   output:
     dc_senior_disabled_property_tax_relief: 0
+
+- name: Case 5, senior qualifies under the October 2025 limit.
+  period: year:2025-10
+  input:
+    state_code: DC
+    age: 65
+    is_tax_unit_head: true
+    dc_senior_disabled_property_tax_relief_income: 159_750
+    real_estate_taxes: 4_000
+  output:
+    # TY 2026: $159,750 < $163,500, so 50% of $4,000 = $2,000.
+    dc_senior_disabled_property_tax_relief: 2_000
+
+- name: Case 6, senior qualifies under the October 2026 limit.
+  period: year:2026-10
+  input:
+    state_code: DC
+    age: 65
+    is_tax_unit_head: true
+    dc_senior_disabled_property_tax_relief_income: 163_500
+    real_estate_taxes: 4_000
+  output:
+    # TY 2027: $163,500 < $169,050, so 50% of $4,000 = $2,000.
+    dc_senior_disabled_property_tax_relief: 2_000

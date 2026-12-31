@@ -17,7 +17,10 @@
 #   https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/ESD-Procedure-P2913.pdf
 #   https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/ESD-Procedure-P2914A.pdf#page=1
 #   https://dcf.vermont.gov/esd/fuel/income-guidelines
-# Payment rate 0.51 is an estimate (FFY2026 plan maximum $2,089), carried into 2027.
+# Payment rate 0.48 for the November 12, 2025 issuance in Fair Hearing
+# A-11/25-1310 (PDF pages 2, 4-5) is used as the 2025-26 seasonal proxy:
+# https://outside.vermont.gov/agency/AHSHSB/Orders/Documents/2026/FH-A-11-25-1310%20Order.pdf#page=2
+# The 2027 rate remains the prior 0.51 estimate, inferred from the FFY2026 plan maximum.
 # Wages use the 2026 Vermont minimum wage, $14.42 an hour (Vermont Department of
 # Labor, indexed under 21 V.S.A. 384(a)).
 
@@ -57,8 +60,8 @@
     # Single-family, oil, 2 bedrooms.
     vt_liheap_heating_cost: 3_123
     vt_liheap_eligible: true
-    # 3,123 x 0.78 = 2,435.94; x 0.51 = 1,242.3294; x 100% (pays the supplier); floor = 1,242.
-    vt_liheap: 1_242
+    # 3,123 x 0.78 = 2,435.94; x 0.48 = 1,169.2512; x 100% (pays the supplier); floor = 1,169.
+    vt_liheap: 1_169
 
 # Two working parents (one full time, one 20 hours a week at the minimum wage) with
 # children aged 7 and 4, renting a two-bedroom apartment whose gas heat is included in
@@ -108,9 +111,9 @@
     # Multi-family, natural gas, 2 bedrooms.
     vt_liheap_heating_cost: 1_148
     vt_liheap_eligible: true
-    # 1,148 x 0.69 = 792.12; x 0.51 = 403.9812; x 0.30 (heat in rent) = 121.19436,
-    # above the $50 minimum; floor = 121.
-    vt_liheap: 121
+    # 1,148 x 0.69 = 792.12; x 0.48 = 380.2176; x 0.30 (heat in rent) = 114.06528,
+    # above the $50 minimum; floor = 114.
+    vt_liheap: 114
 
 # A single parent working 30 hours a week at the minimum wage, receiving 100 a month
 # in child support, with children aged 6 and 2. The family rents a three-bedroom house with a
@@ -158,9 +161,9 @@
     # Single-family, propane, 3 bedrooms.
     vt_liheap_heating_cost: 3_379
     vt_liheap_eligible: true
-    # 3,379 x 0.84 = 2,838.36; x 0.51 = 1,447.5636; x 0.55 (subsidized) = 796.15998;
-    # floor = 796.
-    vt_liheap: 796
+    # 3,379 x 0.84 = 2,838.36; x 0.48 = 1,362.4128; x 0.55 (subsidized) = 749.32704;
+    # floor = 749.
+    vt_liheap: 749
 
 # A retired couple (70 and 68) heating their three-bedroom house with wood pellets in
 # the 2026-27 season. Social Security of 1,600 and 750 a month.

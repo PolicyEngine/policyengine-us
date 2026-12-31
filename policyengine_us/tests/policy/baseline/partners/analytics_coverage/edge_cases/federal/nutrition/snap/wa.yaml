@@ -71,10 +71,11 @@
         # WA SUA = 2,015 - 1,428.83 = 586.17 -> net = 2,271.50, which is ABOVE
         # the regular 100%-FPG net limit (2,220.83) - WA's BBCE has no net
         # test, so the unit is still eligible. EC ceil(2,271 x 0.3) = 682 ->
-        # 785 - 682 = 103.00/month; Oct-Dec (FY2027): net rounds to 2,259 -> EC
-        # ceil(677.70) = 678 -> 808 - 678 = 130.00.
-        # Annual = 9 x 103.00 + 3 x 130.00 = 1,317.00.
-        snap: 1317.0
+        # 785 - 682 = 103.00/month; Oct-Dec (FY2027), with published SUA
+        # 533: net 2,241.50 rounds half-up to 2,242
+        # -> EC ceil(672.60) = 673 -> 808 - 673 = 135.00.
+        # Annual = 9 x 103.00 + 3 x 135.00 = 1,332.00.
+        snap: 1332.0
         is_snap_eligible: true
 - name: snap_income_above_200_pct_bbce_limit_54740 (wa)
   period: 2026

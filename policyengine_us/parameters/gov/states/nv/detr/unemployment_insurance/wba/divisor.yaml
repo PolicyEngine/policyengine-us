@@ -1,0 +1,18 @@
+description: Nevada divides high quarter wages by this number to compute the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # NRS 612.340(1): "one twenty-fifth of the person's total wages ... during
+  # the quarter of the person's base period in which the total wages were
+  # highest". The section history line shows no amendment after 1983, so this
+  # text was in force by 2000-01-01.
+  2000-01-01: 25
+
+metadata:
+  unit: /1
+  period: year
+  label: Nevada UI weekly benefit amount high quarter wages divisor
+  reference:
+    - title: NRS 612.340(1)
+      href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec340
+    - title: DETR Unemployment Insurance Claimant Handbook (May 2025), section 7.3
+      href: https://web.archive.org/web/20250815135603id_/https://detr.nv.gov/content/media/DETR_250032_001_Claimant_Handbook_EN_v2_F.pdf#page=7

@@ -286,3 +286,61 @@
   output:
     # Each: $14,600 (half of SEPARATE basic) + $1,550 (elderly) = $16,150
     ia_standard_deduction_indiv: [16_150, 16_150]
+
+# IA 1040 line 1d is the "Standard deduction from federal 1040, line 12e". 26
+# U.S.C. 63(c)(6)(A) makes that zero, extra amounts included, for a married
+# person filing separately whose spouse itemizes.
+- name: 2025 aged separate filers, spouse itemizes for the first only.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 70
+        is_tax_unit_head: true
+      person2:
+        age: 70
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit_1:
+        members: [person1]
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+      tax_unit_2:
+        members: [person2]
+        filing_status: SEPARATE
+        separate_filer_itemizes: false
+    households:
+      household_1:
+        members: [person1]
+        state_code: IA
+      household_2:
+        members: [person2]
+        state_code: IA
+  output:
+    # person1: federal line 12e is $0.
+    # person2: $15,750 (SEPARATE basic) + $1,600 (elderly) = $17,350
+    ia_standard_deduction_indiv: [0, 17_350]
+    ia_standard_deduction_joint: [0, 17_350]
+    state_standard_deduction: [0, 17_350]
+
+- name: 2022 separate filer whose spouse itemizes keeps Iowa's own amount.
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 70
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    # Before 2023 Iowa set its own amount, with no extra for age: $2,210.
+    ia_standard_deduction_indiv: 2_210

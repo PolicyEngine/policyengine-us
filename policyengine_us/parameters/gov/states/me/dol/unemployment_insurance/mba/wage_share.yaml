@@ -1,0 +1,9 @@
+description: Maine limits regular unemployment benefits to this share of base-period wages.
+values:
+  1976-01-01: 0.3333333333
+metadata:
+  unit: /1
+  label: Maine UI maximum benefit base-period wage share
+  reference:
+    - title: 26 MRSA §1191(4)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1191.html

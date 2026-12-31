@@ -9,7 +9,8 @@
 # figure (spread across 12 months and re-summed by add()), matching the NM
 # convention. aca_magi, aca_magi_fraction, slcsp, aca_ptc and is_aca_ptc_eligible
 # are supplied directly so each expectation is exactly hand-verifiable.
-# Prior-year tax_unit_fpg is pinned so supplied MAGI and FPL fractions agree.
+# aca_fpg (the prior-year guideline for the tax family) is pinned so supplied
+# MAGI and FPL fractions agree.
 # The negative-MAGI clamp case supplies eligibility and a positive rate to
 # isolate the amount formula; its income fraction is correctly zero.
 #   CA schedule: threshold [1.0, 1.5, 1.65], initial [0, 0.0319], final [0, 0.0391]
@@ -31,8 +32,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_000
+        aca_fpg:
+          2026: 15_000
         aca_magi: 21_000
         aca_magi_fraction: 1.40
         slcsp: 6_000
@@ -56,8 +57,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_000
+        aca_fpg:
+          2026: 15_000
         aca_magi: 21_000
         aca_magi_fraction: 1.40
         slcsp: 6_000
@@ -85,8 +86,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_873.015873015873
+        aca_fpg:
+          2026: 15_873.015873015873
         aca_magi: 25_000
         aca_magi_fraction: 1.575
         slcsp: 6_000
@@ -113,8 +114,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_650
+        aca_fpg:
+          2026: 15_650
         aca_magi: 25_822.50
         aca_magi_fraction: 1.65
         slcsp: 7_000
@@ -141,8 +142,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_000
+        aca_fpg:
+          2026: 15_000
         aca_magi: 24_000
         aca_magi_fraction: 1.60
         slcsp: 3_000
@@ -174,8 +175,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 10_000
+        aca_fpg:
+          2026: 10_000
         aca_magi: -10_000
         aca_magi_fraction: 0
         ca_premium_subsidy_eligible: true
@@ -204,8 +205,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_873.015873015873
+        aca_fpg:
+          2026: 15_873.015873015873
         aca_magi: 25_000
         aca_magi_fraction: 1.575
         slcsp: 6_000
@@ -230,8 +231,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2024: 15_873.015873015873
+        aca_fpg:
+          2025: 15_873.015873015873
         aca_magi: 25_000
         aca_magi_fraction: 1.575
         slcsp: 6_000
@@ -256,8 +257,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 16_265.060240963856
+        aca_fpg:
+          2026: 16_265.060240963856
         aca_magi: 27_000
         aca_magi_fraction: 1.66
         slcsp: 6_000
@@ -283,8 +284,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_000
+        aca_fpg:
+          2026: 15_000
         aca_magi: 21_000
         aca_magi_fraction: 1.40
         slcsp: 0
@@ -314,8 +315,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_650
+        aca_fpg:
+          2026: 15_650
         aca_magi: 15_650
         aca_magi_fraction: 1.00
         slcsp: 6_000
@@ -347,8 +348,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_000
+        aca_fpg:
+          2026: 15_000
         aca_magi: 24_000
         aca_magi_fraction: 1.60
         slcsp: 6_000
@@ -377,8 +378,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2027: 15_873.015873015873
+        aca_fpg:
+          2028: 15_873.015873015873
         aca_magi: 25_000
         aca_magi_fraction: 1.575
         slcsp: 6_000
@@ -409,8 +410,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 16_265.060240963856
+        aca_fpg:
+          2026: 16_265.060240963856
         aca_magi: 27_000
         aca_magi_fraction: 1.66
         slcsp: 6_000
@@ -440,8 +441,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_000
+        aca_fpg:
+          2026: 15_000
         aca_magi: 14_850
         aca_magi_fraction: 0.99
         slcsp: 6_000
@@ -475,8 +476,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2026: 15_873.015873015873
+        aca_fpg:
+          2027: 15_873.015873015873
         aca_magi: 25_000
         aca_magi_fraction: 1.575
         slcsp: 6_000
@@ -508,8 +509,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2025: 15_873.015873015873
+        aca_fpg:
+          2026: 15_873.015873015873
         aca_magi: 25_000
         aca_magi_fraction: 1.575
         slcsp: 6_000
@@ -528,7 +529,7 @@
   # add(is_aca_ptc_eligible) > 0, which fires on any eligible member, so the tax
   # unit is eligible. The amount uses tax-unit slcsp/aca_ptc (not per-member), so
   # the asymmetry does NOT halve or zero the payout. magi_frac 1.575 -> pct 0.0355.
-  # Pin prior-year FPG to 20_000: income 31_500 / 20_000 = 1.575.
+  # Pin aca_fpg (prior-year FPG) to 20_000: income 31_500 / 20_000 = 1.575.
   # amount = max(0, 8_000 - 3_000 - 0.0355*31_500) = 5_000 - 1_118.25 = 3_881.75.
   # Confirms the add()>0 gate + defined_for + person->tax_unit aggregation produce
   # the full subsidy rather than a per-eligible-member proration.
@@ -545,8 +546,8 @@
     tax_units:
       tax_unit:
         members: [person1, person2]
-        tax_unit_fpg:
-          2025: 20_000
+        aca_fpg:
+          2026: 20_000
         aca_magi: 31_500
         aca_magi_fraction: 1.575
         slcsp: 8_000
@@ -585,8 +586,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        tax_unit_fpg:
-          2026: 15_960
+        aca_fpg:
+          2027: 15_960
         aca_magi: 31_920
         aca_magi_fraction: 2.00
         slcsp: 8_256
@@ -600,3 +601,1342 @@
     ca_premium_subsidy_eligible: true
     ca_premium_subsidy_applicable_percentage: 0.0528
     ca_premium_subsidy: 478.80
+
+- name: 2026 CA joint return with one claimable spouse (the claimable spouse is the head)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        claimable_as_dependent_on_another_return: true
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+        aca_magi: 22_000
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: CA
+  output:
+    # Program Design (c)(2), (d)(7)(B). 22,000 / 15,650 = 140% FPL;
+    # federal 3.5724%, rounded to 3.57% (26 CFR 1.36B-3(g)(1)):
+    # aca_ptc = 6,000 - 785.40 = 5,214.60; CA 0%: 6,000 - 5,214.60 = 785.40.
+    ca_premium_subsidy: 785.40
+
+- name: 2026 CA joint return with one claimable spouse (the claimable spouse is the spouse)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_b:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_a:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        claimable_as_dependent_on_another_return: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_b, person_a]
+        filing_status: JOINT
+        aca_magi: 22_000
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_b, person_a]
+        state_code: CA
+  output:
+    ca_premium_subsidy: 785.40
+
+- name: 2026 CA joint return with neither spouse claimable
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+        aca_magi: 22_000
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: CA
+  output:
+    # 104% FPL, 2.1%: aca_ptc = 12,000 - 462 = 11,538; CA 0%: 462.
+    ca_premium_subsidy: 462
+
+# ---- One poverty line: the tax family's (aca_fpg) ----
+# The couple of the joint-return cases above: one spouse can be claimed on
+# another return, so the section 36B tax family has one member and the tax
+# unit has two. The band test, the rate lookup and the federal credit all
+# divide by aca_fpg, the one-person guideline ($15,650 for 2026, $15,960 for
+# 2027), not the two-person guideline ($21,150, $21,640) for the tax unit.
+# Coverage-family benchmark: 6,000 (one enrollee in the tax family).
+
+- name: 2026 CA one-claimable-spouse couple at $20,000 is in the 0% band over the one-person line
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        claimable_as_dependent_on_another_return: true
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+        aca_magi: 20_000
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: CA
+  output:
+    # 20,000 / 15,650 = 1.2780 (127.8%), in [1.00, 1.65]: eligible, 0% band.
+    # Over the two-person 21,150 it would be 0.9456, below the floor.
+    # Federal 2.10% at 1.27: aca_ptc = 6,000 - 420 = 5,580.
+    # CA: 6,000 - 5,580 - 0 = 420.
+    aca_fpg: 15_650
+    aca_magi_fraction: 1.27
+    ca_premium_subsidy_eligible: true
+    ca_premium_subsidy_applicable_percentage: 0
+    aca_ptc: 5_580
+    ca_premium_subsidy: 420
+
+- name: 2026 CA one-claimable-spouse couple at $25,000 is in the paying band (the claimable spouse is the head)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        claimable_as_dependent_on_another_return: true
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+        aca_magi: 25_000
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: CA
+  output:
+    # 25,000 / 15,650 = 1.5974 (159.7%): eligible, band above 150%.
+    # Over 21,150 it would be 1.1820, the 0% band.
+    # Federal at 1.59: 4.19% + 0.18 * 2.41 points = 4.6238%, rounded to
+    # 4.62%; aca_ptc = 6,000 - 1,155.00 = 4,845.00.
+    # CA at 1.59: 3.19% + 0.6 * 0.72 points = 3.622%;
+    # 6,000 - 4,845.00 - 0.03622 * 25,000 = 1,155.00 - 905.50 = 249.50.
+    aca_fpg: 15_650
+    aca_magi_fraction: 1.59
+    ca_premium_subsidy_eligible: true
+    ca_premium_subsidy_applicable_percentage: 0.03622
+    aca_ptc: 4_845
+    ca_premium_subsidy: 249.50
+
+- name: 2026 CA one-claimable-spouse couple at $25,000 is in the paying band (the claimable spouse is the spouse)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_b:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_a:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        claimable_as_dependent_on_another_return: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_b, person_a]
+        filing_status: JOINT
+        aca_magi: 25_000
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_b, person_a]
+        state_code: CA
+  output:
+    # Same household with the labels swapped: same results.
+    aca_fpg: 15_650
+    aca_magi_fraction: 1.59
+    ca_premium_subsidy_eligible: true
+    ca_premium_subsidy_applicable_percentage: 0.03622
+    aca_ptc: 4_845
+    ca_premium_subsidy: 249.50
+
+- name: 2026 CA one-claimable-spouse couple at $27,000 is above 165% of the one-person line
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        claimable_as_dependent_on_another_return: true
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        slcsp_age_curve_amount_person: 6000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+        aca_magi: 27_000
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: CA
+  output:
+    # 27,000 / 15,650 = 1.7252 (172.5%), above 1.65: not eligible.
+    # Over 21,150 it would be 1.2766, eligible at 0%.
+    # Federal at 1.72: 4.19% + 0.44 * 2.41 points = 5.2504%, rounded to
+    # 5.25%; aca_ptc = 6,000 - 1,417.50 = 4,582.50.
+    aca_fpg: 15_650
+    aca_magi_fraction: 1.72
+    ca_premium_subsidy_eligible: false
+    aca_ptc: 4_582.50
+    ca_premium_subsidy: 0
+
+- name: 2027 CA one-claimable-spouse couple at $35,000 is above 200% of the one-person line
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        is_medicaid_ineligible_due_to_work_requirement: false
+        slcsp_age_curve_amount_person: 6000
+        claimable_as_dependent_on_another_return: true
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        is_medicaid_ineligible_due_to_work_requirement: false
+        slcsp_age_curve_amount_person: 6000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+        aca_magi: 35_000
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: CA
+  output:
+    # This case supplies aca_magi without income, so Medicaid sees $0, and
+    # main's 2027 work requirement would bar these childless adults from
+    # Medicaid and, through ineligible_coverage, from the Marketplace. With
+    # $35,000 of earnings the flag reads false; the case holds it false to match.
+    # 35,000 / 15,960 (2026 one-person guideline) = 2.1930 (219.3%),
+    # above 2.00: not eligible. Over the two-person 21,640 it would be
+    # 1.6174, eligible.
+    # Federal 2027 at 2.19: 6.78% + 0.38 * 1.88 points = 7.4944%, rounded
+    # to 7.49%; aca_ptc = 6,000 - 2,621.50 = 3,378.50.
+    aca_fpg: 15_960
+    aca_magi_fraction: 2.19
+    ca_premium_subsidy_eligible: false
+    aca_ptc: 3_378.50
+    ca_premium_subsidy: 0
+
+# ---- PY2027 amounts across the band (Final 2027 Program Design) ----
+# One-person cases use the 2026 guideline ($15,960) as aca_fpg and the OE27
+# example's benchmark ($688 a month, slcsp 8_256). aca_ptc computes from the
+# 2027 federal applicable percentage (2.15% below 133%, 3.23% -> 4.30% from
+# 133% to 150%, 4.30% -> 6.78% from 150% to 200%). Below 150% the California
+# percentage is 0%, so the state pays the whole federal contribution; above
+# 150% it is 1.5 points below the federal percentage.
+
+- name: Case 20, PY2027 $1 below the 100% FPL floor is ineligible.
+  # 15_959 / 15_960 = 0.999937 < 1, below "at or above 100 percent" (Design
+  # (d)(7)) -> not eligible -> 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_fpg:
+          2027: 15_960
+        aca_magi: 15_959
+        slcsp: 8_256
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_premium_subsidy_eligible: false
+    ca_premium_subsidy: 0
+
+- name: Case 21, PY2027 exactly 100% FPL pays the whole federal contribution.
+  # federal 2.15%: aca_ptc = 8_256 - 0.0215 * 15_960 = 8_256 - 343.14
+  # = 7_912.86. CA pct 0. amount = 8_256 - 7_912.86 = 343.14.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_fpg:
+          2027: 15_960
+        aca_magi: 15_960
+        slcsp: 8_256
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    aca_ptc: 7_912.86
+    ca_premium_subsidy_eligible: true
+    ca_premium_subsidy: 343.14
+
+- name: Case 22, PY2027 120% FPL pays the whole federal contribution.
+  # 19_152 / 15_960 = 1.20; federal 2.15%: aca_ptc = 8_256 - 411.768
+  # = 7_844.232. CA pct 0. amount = 411.768.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_fpg:
+          2027: 15_960
+        aca_magi: 19_152
+        slcsp: 8_256
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    aca_ptc: 7_844.232
+    ca_premium_subsidy: 411.768
+
+- name: Case 23, PY2027 145% FPL pays the whole federal contribution.
+  # 23_142 / 15_960 = 1.45; federal 3.23% + (0.12 / 0.17) * 1.07% = 3.985294%,
+  # rounded to 3.99%; 23_142 * 0.0399 = 923.3658. aca_ptc = 8_256 - 923.3658 =
+  # 7_332.6342. CA pct 0. amount = 923.3658.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_fpg:
+          2027: 15_960
+        aca_magi: 23_142
+        slcsp: 8_256
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    aca_ptc: 7_332.6342
+    ca_premium_subsidy: 923.3658
+
+- name: Case 24, PY2027 exactly 150% FPL stays in the 0% band.
+  # 23_940 / 15_960 = 1.50 exactly, in "100% up to 150%" (CA pct 0). federal
+  # 4.30%: aca_ptc = 8_256 - 1_029.42 = 7_226.58. amount = 1_029.42.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_fpg:
+          2027: 15_960
+        aca_magi: 23_940
+        slcsp: 8_256
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    aca_ptc: 7_226.58
+    ca_premium_subsidy_applicable_percentage: 0
+    ca_premium_subsidy: 1_029.42
+
+- name: Case 25, PY2027 $2 above 150% FPL enters the 2.8% band.
+  # 23_942 / 15_960 = 1.500125, "Above 150%", so CA pct starts at 2.8% (the
+  # truncated 1.50 sits at the start of the band). federal 4.30%:
+  # aca_ptc = 8_256 - 1_029.506 = 7_226.494.
+  # amount = 1_029.506 - 0.028 * 23_942 = 1_029.506 - 670.376 = 359.13
+  # (= 0.015 * 23_942), down from 1_029.42 at exactly 150%.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_fpg:
+          2027: 15_960
+        aca_magi: 23_942
+        slcsp: 8_256
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    aca_ptc: 7_226.494
+    ca_premium_subsidy_applicable_percentage: 0.028
+    ca_premium_subsidy: 359.13
+
+- name: Case 26, PY2027 175% FPL pays the 1.5-point gap.
+  # 27_930 / 15_960 = 1.75; federal 4.30% + 0.5 * 2.48% = 5.54%:
+  # aca_ptc = 8_256 - 1_547.322 = 6_708.678. CA pct 2.8% + 0.5 * 2.48% = 4.04%.
+  # amount = 1_547.322 - 0.0404 * 27_930 = 1_547.322 - 1_128.372 = 418.95.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_fpg:
+          2027: 15_960
+        aca_magi: 27_930
+        slcsp: 8_256
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    aca_ptc: 6_708.678
+    ca_premium_subsidy_applicable_percentage: 0.0404
+    ca_premium_subsidy: 418.95
+
+- name: Case 27, PY2027 two-person household at 175% FPL.
+  # 37_870 / 21_640 (2026 two-person guideline) = 1.75; federal 5.54%:
+  # aca_ptc = 16_512 - 2_097.998 = 14_414.002. CA pct 4.04%.
+  # amount = 2_097.998 - 0.0404 * 37_870 = 2_097.998 - 1_529.948 = 568.05.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+      person2:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_fpg:
+          2027: 21_640
+        aca_magi: 37_870
+        slcsp: 16_512
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    aca_ptc: 14_414.002
+    ca_premium_subsidy: 568.05
+
+- name: Case 28, PY2027 $1 above 200% FPL gets no subsidy.
+  # 31_921 / 15_960 = 2.000063 > 2, above "at or below 200 percent" (Design
+  # (d)(7)) -> not eligible -> 0, although it truncates to 2.00.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_fpg:
+          2027: 15_960
+        aca_magi: 31_921
+        slcsp: 8_256
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    ca_premium_subsidy_eligible: false
+    ca_premium_subsidy: 0
+
+- name: 2027 CA single citizen at 175% of the one-person line derives eligibility
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        is_medicaid_ineligible_due_to_work_requirement: false
+        slcsp_age_curve_amount_person: 6000
+    tax_units:
+      tax_unit:
+        members: [person_a]
+        aca_magi: 27_930
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_a]
+        state_code: CA
+  output:
+    # The case supplies aca_magi without income, so it holds the 2027 Medicaid
+    # work-requirement flag false, as the claimable-spouse case above does.
+    # 27,930 / 15,960 (2026 one-person guideline) = 1.75. Federal 2027 at
+    # 1.75: 5.54%; aca_ptc = 6,000 - 1,547.322 = 4,452.678.
+    # CA pct 4.04%: 6,000 - 4,452.678 - 1,128.372 = 418.95 (= 0.015 * 27,930).
+    aca_fpg: 15_960
+    is_aca_ptc_eligible: true
+    aca_ptc: 4_452.678
+    ca_premium_subsidy_eligible: true
+    ca_premium_subsidy: 418.95
+
+- name: 2027 CA single refugee at 175% of the one-person line gets nothing
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        immigration_status: REFUGEE
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_basic_health_program_eligible: false
+        is_medicaid_ineligible_due_to_work_requirement: false
+        slcsp_age_curve_amount_person: 6000
+    tax_units:
+      tax_unit:
+        members: [person_a]
+        aca_magi: 27_930
+        tax_unit_is_filer: true
+    households:
+      household:
+        members: [person_a]
+        state_code: CA
+  output:
+    # The same household as the citizen case above. From 2027, Public Law
+    # 119-21, Section 71301, limits the federal credit to lawful permanent
+    # residents, Cuban and Haitian entrants and COFA migrants, so a refugee is
+    # not eligible for it. Design (c)(2) requires every federal APTC
+    # eligibility requirement, so the state subsidy is 0. Covered California's
+    # 2027 fact sheet for lawfully present immigrants likewise lists refugees
+    # among those who "will not be eligible for any financial assistance".
+    is_aca_ptc_eligible: false
+    aca_ptc: 0
+    ca_premium_subsidy_eligible: false
+    ca_premium_subsidy: 0
+
+- name: PY2027 six months of coverage use six monthly contributions
+  # Final 2027 Program Design (a) and (b)(1)(B), p. 1, and (d)(4), p. 2.
+  # At 200% FPL, the monthly contribution is 31_920 * 5.28% / 12 = 140.448.
+  # Six months at 688 less the supplied APTC: 6 * (688 - 140.448) - 3_045.912 = 239.40.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    tax_unit_is_filer: true
+    is_aca_ptc_eligible: true
+    aca_fpg: 15_960
+    aca_magi: 31_920
+    aca_ptc: 3_045.912
+    aca_ptc_slcsp:
+      2027-01: 688
+      2027-02: 688
+      2027-03: 688
+      2027-04: 688
+      2027-05: 688
+      2027-06: 688
+      2027-07: 0
+      2027-08: 0
+      2027-09: 0
+      2027-10: 0
+      2027-11: 0
+      2027-12: 0
+  output:
+    ca_premium_subsidy: 239.40
+
+- name: PY2027 a low benchmark month leaves other monthly assistance intact
+  # Final 2027 Program Design (b)(1)(B), p. 1, and (d)(4), p. 2.
+  # At 200% FPL, the monthly contribution is 31_920 * 5.28% / 12 = 140.448.
+  # max(0, 100 - 140.448) + max(0, 688 - 140.448) - 507.652 = 39.90.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    tax_unit_is_filer: true
+    is_aca_ptc_eligible: true
+    aca_fpg: 15_960
+    aca_magi: 31_920
+    aca_ptc: 507.652
+    aca_ptc_slcsp:
+      2027-01: 100
+      2027-02: 688
+      2027-03: 0
+      2027-04: 0
+      2027-05: 0
+      2027-06: 0
+      2027-07: 0
+      2027-08: 0
+      2027-09: 0
+      2027-10: 0
+      2027-11: 0
+      2027-12: 0
+  output:
+    ca_premium_subsidy: 39.90
+
+- name: Full-year enrolled plan costs less than benchmark after contribution
+  # At 200% FPL, California requires 31,920 * 5.28% / 12 = 140.448 per month.
+  # Federal credit is 688 - 31,920 * 6.78% / 12 = 507.652 per month.
+  # 12 * (min(6,240 / 12, 688 - 140.448) - 507.652) = 148.176.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: &single_at_200_fpl
+      state_code: CA
+      tax_unit_is_filer: true
+      is_aca_ptc_eligible: true
+      aca_fpg: 15_960
+      aca_magi: 31_920
+    slcsp: 8_256
+    selected_marketplace_plan_premium_proxy: 6_240
+    aca_ptc: 6_091.824
+  output:
+    ca_premium_subsidy: 148.176
+
+- name: Apply the enrolled-plan cap before summing differently priced months
+  # January: max(0, min(300, 688 - 140.448) - 300) = 0.
+  # February: max(0, min(740, 688 - 140.448) - 507.652) = 39.90.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: &two_benchmark_months
+      2027-01: 688
+      2027-02: 688
+      2027-03: 0
+      2027-04: 0
+      2027-05: 0
+      2027-06: 0
+      2027-07: 0
+      2027-08: 0
+      2027-09: 0
+      2027-10: 0
+      2027-11: 0
+      2027-12: 0
+    monthly_selected_marketplace_plan_premium_proxy:
+      <<: *two_benchmark_months
+      2027-01: 300
+      2027-02: 740
+    aca_ptc: 807.652
+  output:
+    ca_premium_subsidy: 39.90
+
+- name: Derive federal credit for six coverage months
+  # Federal credit is 6 * (688 - 180.348) = 3,045.912.
+  # California subsidy is 6 * (688 - 140.448 - 507.652) = 239.40.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: &six_benchmark_months
+      <<: *two_benchmark_months
+      2027-03: 688
+      2027-04: 688
+      2027-05: 688
+      2027-06: 688
+    monthly_selected_marketplace_plan_premium_proxy: *six_benchmark_months
+  output:
+    aca_ptc: 3_045.912
+    assigned_aca_ptc: 3_045.912
+    used_aca_ptc: 3_045.912
+    ca_premium_subsidy: 239.40
+
+- name: Turning off California assistance preserves the federal credit
+  # Federal credit is still 6 * (688 - 180.348) = 3,045.912.
+  # The state switch removes the $239.40 state subsidy.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: *six_benchmark_months
+    monthly_selected_marketplace_plan_premium_proxy: *six_benchmark_months
+    gov.states.ca.hbex.premium_subsidy.in_effect: false
+  output:
+    aca_ptc: 3_045.912
+    assigned_aca_ptc: 3_045.912
+    used_aca_ptc: 3_045.912
+    ca_premium_subsidy: 0
+
+- name: Coverage months determine the federal credit above the California income limit
+  # At 250% FPL, federal credit is 6 * (688 - 39,900 * 8.66% / 12)
+  # = 2,400.330. State assistance ends at 200% FPL.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_magi: 39_900
+    aca_ptc_slcsp: *six_benchmark_months
+    monthly_selected_marketplace_plan_premium_proxy: *six_benchmark_months
+    gov.states.ca.hbex.premium_subsidy.in_effect: false
+  output:
+    aca_ptc: 2_400.330
+    assigned_aca_ptc: 2_400.330
+    used_aca_ptc: 2_400.330
+    ca_premium_subsidy: 0
+
+- name: Derive federal credit with one benchmark below both contributions
+  # A $100 benchmark gives zero federal and state assistance.
+  # The $688 month gives 688 - 180.348 = 507.652 federal credit and
+  # 688 - 140.448 - 507.652 = 39.90 in state assistance.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: &low_and_high_benchmark_months
+      <<: *two_benchmark_months
+      2027-01: 100
+    monthly_selected_marketplace_plan_premium_proxy: *low_and_high_benchmark_months
+  output:
+    ca_premium_subsidy: 39.90
+
+- name: An exact zero monthly residual cannot reduce another month's subsidy
+  # January: 140.448 - 140.448 = 0 state residual and zero federal credit.
+  # February: 688 - 140.448 - 507.652 = 39.90.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp:
+      <<: *two_benchmark_months
+      2027-01: 140.448
+    monthly_selected_marketplace_plan_premium_proxy: *two_benchmark_months
+    aca_ptc: 507.652
+  output:
+    ca_premium_subsidy: 39.90
+
+- name: A free January leaves the annual premium for February alone
+  # January's $0 enrollment premium gives no credit or subsidy.
+  # February gets all $6,240, so min(6240, 688 - 140.448) - 507.652 = 39.90.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: *two_benchmark_months
+    selected_marketplace_plan_premium_proxy: 6_240
+    monthly_selected_marketplace_plan_premium_proxy:
+      2027-01: 0
+  output:
+    ca_premium_subsidy: 39.90
+
+- name: A zero premium in one tax unit does not set another unit's premium
+  # A has eleven months at $39.90. B has twelve at $39.90.
+  # C uses its modeled $520 premium all year: 12 * (520 - 507.652).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        is_aca_ptc_eligible: true
+      b:
+        is_aca_ptc_eligible: true
+      c:
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+    tax_units:
+      a:
+        <<: &full_year_plan
+          tax_unit_is_filer: true
+          aca_fpg: 15_960
+          aca_magi: 31_920
+          aca_ptc_slcsp: 8_256
+        members: [a]
+        selected_marketplace_plan_premium_proxy: 8_256
+        monthly_selected_marketplace_plan_premium_proxy:
+          2027-01: 0
+      b:
+        <<: *full_year_plan
+        members: [b]
+        selected_marketplace_plan_premium_proxy: 8_256
+      c:
+        <<: *full_year_plan
+        members: [c]
+        slcsp: 8_256
+        selected_marketplace_plan_benchmark_ratio: 0.7558139534883721
+    households:
+      a:
+        members: [a]
+        state_code: CA
+      b:
+        members: [b]
+        state_code: CA
+      c:
+        members: [c]
+        state_code: CA
+  output:
+    ca_premium_subsidy: [438.90, 478.80, 148.176]
+
+- name: Both signs of a zero monthly premium override the annual quote
+  # A and B owe $0 for January. C uses $8,256 / 12 = $688 and receives
+  # $688 - $180.348 = $507.652 federal and $688 - $140.448 - $507.652 = $39.90 state.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: &zero_quote_people
+      a: {is_aca_ptc_eligible: true}
+      b: {is_aca_ptc_eligible: true}
+      c: {is_aca_ptc_eligible: true}
+    tax_units:
+      a:
+        <<: &january_filer
+          tax_unit_is_filer: true
+          aca_fpg: 15_960
+          aca_magi: 31_920
+          aca_ptc_slcsp: &january_benchmark
+            <<: *two_benchmark_months
+            2027-02: 0
+          selected_marketplace_plan_premium_proxy: 8_256
+        members: [a]
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: 0}
+      b:
+        <<: *january_filer
+        members: [b]
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: -0.0}
+      c:
+        <<: *january_filer
+        members: [c]
+    households: &zero_quote_households
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: CA}
+      c: {members: [c], state_code: CA}
+  output:
+    aca_ptc: [0, 0, 507.652]
+    ca_premium_subsidy: [0, 0, 39.90]
+
+- name: Both signs of a zero annual premium override the benchmark fallback
+  # A and B owe $0 for January. With no quote, C uses its $688 benchmark.
+  # Its credits are $688 - $180.348 = $507.652 and $688 - $140.448 - $507.652 = $39.90.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *zero_quote_people
+    tax_units:
+      a:
+        <<: &unquoted_january_filer
+          tax_unit_is_filer: true
+          aca_fpg: 15_960
+          aca_magi: 31_920
+          aca_ptc_slcsp: *january_benchmark
+        members: [a]
+        selected_marketplace_plan_premium_proxy: 0
+      b:
+        <<: *unquoted_january_filer
+        members: [b]
+        selected_marketplace_plan_premium_proxy: -0.0
+      c:
+        <<: *unquoted_january_filer
+        members: [c]
+    households: *zero_quote_households
+  output:
+    aca_ptc: [0, 0, 507.652]
+    ca_premium_subsidy: [0, 0, 39.90]
+
+- name: The premium cap uses only the coverage family's share of a policy
+  # The benchmarks are $688 each. The coverage family's share of $800 is
+  # 800 * 688 / (688 + 688) = 400, below both benchmark residuals.
+  # The $400 federal credit covers the $400 state cap.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &two_enrollees
+    people:
+      a:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+        is_aca_ptc_eligible: true
+      b:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        claimable_as_dependent_on_another_return: true
+        is_aca_tax_family_member: false
+        is_aca_ptc_eligible: false
+        slcsp_age_curve_amount_person_uncapped:
+          2027-01: 688
+    tax_units:
+      unit: &two_enrollee_tax_unit
+        members: [a, b]
+        tax_unit_is_filer: true
+        aca_fpg: 15_960
+        aca_magi: 31_920
+        aca_ptc_slcsp: &one_benchmark_month
+          <<: *two_benchmark_months
+          2027-02: 0
+        monthly_selected_marketplace_plan_premium_proxy:
+          <<: *one_benchmark_month
+          2027-01: 800
+    households:
+      household:
+        members: [a, b]
+        state_code: CA
+  output:
+    aca_ptc: 400
+    aca_ptc_coverage_family_premium_by_month:
+      2027-01: 400
+    ca_premium_subsidy: 0
+
+- name: Use the supplied coverage-family premium for separately priced plans
+  # Two $400 plans cost $800. Only the taxpayer's $400 plan is in the
+  # coverage family, so both the enrolled-plan cap and federal credit are $400.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_enrollees
+    people:
+      a: &eligible_enrollee
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+        is_aca_ptc_eligible: true
+      b:
+        <<: *eligible_enrollee
+        claimable_as_dependent_on_another_return: true
+        is_aca_tax_family_member: false
+        is_aca_ptc_eligible: false
+        slcsp_age_curve_amount_person_uncapped:
+          2027-01: 300
+    tax_units:
+      unit:
+        <<: *two_enrollee_tax_unit
+        monthly_enrolled_coverage_family_premium:
+          2027-01: 400
+  output:
+    aca_ptc: 400
+    ca_premium_subsidy: 0
+
+- name: A separately priced PTC family uses the same federal credit in both readers
+  # The family buys a $400 policy. The award and both readers use
+  # min(400, 688 - 180.348) = 400. The $1,000 outsider benchmark applies
+  # to a different policy, and min(400, 688 - 140.448) - 400 = 0 state subsidy.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_enrollees
+    people:
+      a: *eligible_enrollee
+      b:
+        <<: *eligible_enrollee
+        claimable_as_dependent_on_another_return: true
+        is_aca_tax_family_member: false
+        is_aca_ptc_eligible: false
+        slcsp_age_curve_amount_person_uncapped: {2027-01: 1_000}
+    tax_units:
+      unit:
+        <<: *two_enrollee_tax_unit
+        monthly_enrolled_coverage_family_premium: {2027-01: 400}
+  output:
+    aca_ptc: 400
+    assigned_aca_ptc: 400
+    used_aca_ptc: 400
+    premium_tax_credit_in_force: 400
+    ca_premium_subsidy: 0
+
+- name: Redistribute annual federal credit that exceeds one month's premium
+  # January absorbs $300. February absorbs 830 - 300 = 530.
+  # January's subsidy is zero. February's is 688 - 140.448 - 530 = 17.552.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: *two_benchmark_months
+    monthly_selected_marketplace_plan_premium_proxy:
+      <<: *two_benchmark_months
+      2027-01: 300
+      2027-02: 740
+    aca_ptc: 830
+  output:
+    assigned_aca_ptc: 830
+    used_aca_ptc: 830
+    ca_premium_subsidy: 17.552
+
+- name: The federal minimum premium increases the California offset gap
+  # The synthetic $200 monthly minimum caps federal credit at 688 - 200 = 488.
+  # Federal credit is 12 * 488 = 5,856. State subsidy is
+  # 12 * (688 - 140.448 - 488) = 714.624.
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: 8_256
+    selected_marketplace_plan_premium_proxy: 8_256
+    gov.contrib.aca.minimum_premium.in_effect: true
+    gov.contrib.aca.minimum_premium.amount: 200
+  output:
+    ca_premium_subsidy: 714.624
+    aca_ptc: 5_856
+
+- name: Taking up a one-month credit supplies the reason to file
+  # The federal credit is 688 - 180.348 = 507.652. Taking it up triggers
+  # filing and the state subsidy is 688 - 140.448 - 507.652 = 39.90.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    tax_unit_is_filer: false
+    takes_up_aca_if_eligible: true
+    aca_ptc_slcsp: *one_benchmark_month
+    monthly_selected_marketplace_plan_premium_proxy: *one_benchmark_month
+  output:
+    files_return_for_aca_ptc: true
+    aca_ptc: 507.652
+    ca_premium_subsidy: 39.90
+
+- name: Eleven months share the yearly balance after January costs $300
+  # January's $300 cap is fully covered by federal credit.
+  # ($6,240 - $300) / 11 = $540 each. State subsidy is
+  # 11 * ($540 - $507.652) = $355.828.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *single_at_200_fpl
+    aca_ptc_slcsp: 8_256
+    selected_marketplace_plan_premium_proxy: 6_240
+    monthly_selected_marketplace_plan_premium_proxy:
+      2027-01: 300
+  output:
+    ca_premium_subsidy: 355.828
+
+- name: Household 1 of 2027, a parent and one child with the benchmark plan
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 35, employment_income: 40_000}
+      b: {age: 8}
+    tax_units:
+      unit: {members: [a, b], slcsp: 7_200}
+    households:
+      home: {members: [a, b], state_code: CA}
+  output:
+    used_aca_ptc: 4_804.00
+    ca_premium_subsidy: 601.44
+
+- name: Household 2 of 2027, a parent and two children with the benchmark plan
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 35, employment_income: 50_000}
+      b: {age: 5}
+      c: {age: 8}
+    tax_units:
+      unit: {members: [a, b, c], slcsp: 7_200}
+    households:
+      home: {members: [a, b, c], state_code: CA}
+  output:
+    used_aca_ptc: 4_230.00
+    ca_premium_subsidy: 751.60
+
+- name: Household 3 of 2027, a couple with the benchmark plan
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 40_000}
+      b: {age: 40}
+    tax_units:
+      unit: {members: [a, b], slcsp: 14_400}
+    households:
+      home: {members: [a, b], state_code: CA}
+  output:
+    used_aca_ptc: 12_004.00
+    ca_premium_subsidy: 601.44
+
+- name: Household 4 of 2027, a couple with a plan of $900 a month
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 40_000}
+      b: {age: 40}
+    tax_units:
+      unit: {members: [a, b], slcsp: 14_400, selected_marketplace_plan_benchmark_ratio: 0.75}
+    households:
+      home: {members: [a, b], state_code: CA}
+  output:
+    used_aca_ptc: 10_800
+    ca_premium_subsidy: 0
+
+- name: Household 5 of 2027, a parent, a child and a grandparent with Medicare, plan of $500 a month
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 45, employment_income: 45_000}
+      b: {age: 10}
+      c: {age: 68}
+    tax_units:
+      unit: {members: [a, b, c], slcsp: 7_680, selected_marketplace_plan_benchmark_ratio: 0.78125}
+    households:
+      home: {members: [a, b, c], state_code: CA}
+  output:
+    used_aca_ptc: 5_434.50
+    ca_premium_subsidy: 565.50
+
+- name: Household 6 of 2027, one adult with the benchmark plan
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 31_920}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 6_091.824
+    ca_premium_subsidy: 478.80
+
+- name: Household 7 of 2027, one adult with a plan of $520 a month
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 31_920}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256, selected_marketplace_plan_benchmark_ratio: 0.75581395}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 6_091.824
+    ca_premium_subsidy: 148.176
+
+- name: Household 8 of 2027, one adult with a plan of $450 a month
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 31_920}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256, selected_marketplace_plan_benchmark_ratio: 0.65406977}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 5_400
+    ca_premium_subsidy: 0
+
+- name: Household 9 of 2027, one adult at 150% of the poverty line
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 23_940}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 7_226.58
+    ca_premium_subsidy: 1_029.42
+
+- name: Household 10 of 2027, one adult one cent above 150% of the poverty line
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 23_940.01}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 7_226.58
+    ca_premium_subsidy: 359.10
+
+- name: Household 11 of 2027, one adult at 250% of the poverty line with a plan of $380 a month
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40, employment_income: 39_900}
+    tax_units:
+      unit: {members: [a], slcsp: 8_256, selected_marketplace_plan_benchmark_ratio: 0.55232558}
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    used_aca_ptc: 4_560
+    ca_premium_subsidy: 0

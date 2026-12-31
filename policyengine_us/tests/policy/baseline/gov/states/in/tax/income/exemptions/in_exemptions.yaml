@@ -9,3 +9,58 @@
     in_adoption_exemption: 500
   output:
     in_exemptions: 12_500
+
+- name: Single parent with an adopted five-year-old in 2026.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+        in_is_adopted_child_of_filer: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_base_exemptions: 2_000
+    in_additional_exemptions: 1_500
+    in_adoption_exemption: 3_000
+    # 2 x 1,000 + 1,500 + 3,000 (Schedule 3 lines 1, 2, 3 and 6)
+    in_exemptions: 6_500
+
+- name: Joint filers with a child adopted this year who was never eligible before.
+  # Information Bulletin 117, Example 3: the first-year 3,000 replaces the
+  # 1,500, and the 3,000 adopted child exemption is added on top.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 35
+      person3:
+        age: 3
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+        in_is_first_year_child_other_reason: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: IN
+  output:
+    in_base_exemptions: 3_000
+    in_additional_exemptions: 3_000
+    in_adoption_exemption: 3_000
+    # 3 x 1,000 + 3,000 + 3,000
+    in_exemptions: 9_000

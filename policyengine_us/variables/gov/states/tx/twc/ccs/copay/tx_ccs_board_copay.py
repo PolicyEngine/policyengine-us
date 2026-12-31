@@ -11,6 +11,13 @@ from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_workforce_board_regi
 )
 
 
+def ccs_children_in_care(person, period):
+    # Omitted days are -0.0. Check the sign before arithmetic can erase it.
+    days = person("childcare_attending_days_per_month", period.this_year)
+    reported_zero = (days == 0) & ~np.signbit(days)
+    return person("tx_ccs_eligible_child", period) & ~reported_zero
+
+
 def board_scale_amount(scale, income, limit):
     # Each bracket covers income more than its threshold's monthly limit and
     # not more than the next threshold's.
@@ -55,7 +62,7 @@ class tx_ccs_board_copay(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.tx.twc.ccs.copay.board
         income = spm_unit("tx_ccs_countable_income", period)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("tx_ccs_family_size", period)
         state = spm_unit.household("state_code_str", period)
         # TWC sets each Board Contract Year's income ranges from the SMI that
         # takes effect on October 1, so read the SMI at this month.
@@ -67,9 +74,7 @@ class tx_ccs_board_copay(Variable):
         fpg_size = clip(size, min(fpg_sizes), max(fpg_sizes))
         fpg_limit = fpg_range_limit(p.fpg_income_limits[fpg_size], fpg_size)
         person = spm_unit.members
-        # Board charts charge by children in care; like the statewide branch of
-        # tx_ccs_copay, the model counts each eligible child as in care.
-        eligible_child = person("tx_ccs_eligible_child", period)
+        eligible_child = ccs_children_in_care(person, period)
         children = spm_unit.sum(eligible_child)
         additional_children = max_(children - 1, 0)
         region = spm_unit.household("tx_ccs_workforce_board_region", period)

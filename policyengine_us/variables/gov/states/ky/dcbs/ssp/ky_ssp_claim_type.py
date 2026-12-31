@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+    _ssi_spouse_index,
+)
 
 
 class KYSSPClaimType(Enum):
@@ -21,24 +25,21 @@ class ky_ssp_claim_type(Variable):
     )
 
     def formula(person, period, parameters):
-        # §9(1)(c) couple rates apply to an "eligible couple" — both spouses
-        # must qualify for SSP itself, not merely for SSI. The §4(1) SSP
-        # categorical tests (SSI-eligible + age ≥ 18 + qualifying living
-        # arrangement) are applied here. The §4(1)(b) income test is
-        # intentionally excluded to avoid a cycle through
-        # ky_ssp_payment_standard → ky_ssp_claim_type.
+        # Classify each spouse under the categorical rules in §4(1).
+        # The payment standard handles the one-care couple rate in §9(1)(c)2.
+        # The income test depends on the standard, which uses this claim type.
         is_ssi_eligible = person("is_ssi_eligible", period)
         is_adult = person("is_adult", period)
         category = person("ky_ssp_category", period)
         in_qualifying_category = category != category.possible_values.NONE
         ssp_categorically_eligible = is_ssi_eligible & is_adult & in_qualifying_category
-        eligible_count = person.marital_unit.sum(ssp_categorically_eligible)
-        marital_unit_size = person.marital_unit.nb_persons()
+        eligible_count = _ssi_couple_total(
+            person, period.this_year, ssp_categorically_eligible.astype(int)
+        )
+        married = _ssi_spouse_index(person, period.this_year) >= 0
         both_eligible = (eligible_count == 2) & ssp_categorically_eligible
         one_eligible_couple = (
-            (eligible_count == 1)
-            & ssp_categorically_eligible
-            & (marital_unit_size == 2)
+            (eligible_count == 1) & ssp_categorically_eligible & married
         )
         return select(
             [both_eligible, one_eligible_couple],

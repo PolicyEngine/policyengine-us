@@ -1,0 +1,16 @@
+description: Maine counts dependents for whom the filer qualifies for the federal credit for other dependents, not only Child Tax Credit children, in its dependent exemption and fairness credits if this is true.
+values:
+  0000-01-01: false
+  # The federal credit for other dependents begins in tax year 2018.
+  2018-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Maine credits count dependents who qualify for the federal credit for other dependents
+  reference:
+    - title: 26 U.S. Code § 24(h)(1) and (4)
+      href: https://uscode.house.gov/us/usc/t26/s24/#h-4
+    - title: 36 M.R.S. § 111(1-A), Code
+      href: https://legislature.maine.gov/statutes/36/title36sec111.html
+    - title: 2025 Instructions for Form 1040ME, line 13a
+      href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf#page=5

@@ -34,7 +34,9 @@ class co_refundable_ctc(Variable):
         total_statutory_cap = min_(
             statutory_cap * children, credit_excess_over_tax
         )  # Line 10
-        earnings = tax_unit("tax_unit_earned_income", period)  # Line 11
+        # Line 11 takes Schedule 8812 line 18a or the 8812 Earned Income
+        # Worksheet result.
+        earnings = tax_unit("actc_earned_income", period)  # Line 11
         earnings_over_threshold = max_(
             0, earnings - p.refundable.phase_in.threshold
         )  # Line 12

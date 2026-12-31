@@ -1,0 +1,182 @@
+- name: Puerto Rico parent and child receive no SNAP
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12_000  # $1,000 x 12 months
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_snap_if_eligible: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: PR
+  output:
+    snap_region: CONTIGUOUS_US
+    is_snap_eligible:
+      2026-01: false
+    snap: 0  # No eligible months.
+
+- name: Medicaid for a Puerto Rico parent and child finishes in 2027
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12_000  # $1,000 x 12 months
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_snap_if_eligible: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: PR
+  output:
+    # Medicaid reads SNAP from 2027, when the work requirement starts. This
+    # case checks only that the run finishes. The values are the model's, not
+    # worked out from Puerto Rico's Medicaid rules.
+    is_medicaid_eligible: [false, false]
+
+- name: Texas parent and child alone
+  period: 2026
+  input:
+    people:
+      parent_TX:
+        age: 35
+        employment_income: 12_000  # $1,000 x 12 months
+      child_TX:
+        age: 8
+    spm_units:
+      unit_TX:
+        members: [parent_TX, child_TX]
+        takes_up_snap_if_eligible: true
+    tax_units:
+      unit_TX:
+        members: [parent_TX, child_TX]
+    families:
+      unit_TX:
+        members: [parent_TX, child_TX]
+    marital_units:
+      adult_TX:
+        members: [parent_TX]
+      minor_TX:
+        members: [child_TX]
+    households:
+      unit_TX:
+        members: [parent_TX, child_TX]
+        state_code: TX
+  output:
+    # $1,000 - $200 earned income deduction - $209 standard = $591.
+    # $546 - ceil(30% x $591) = $368.
+    snap:
+      2026-01: 368
+
+- name: Texas keeps the same benefit beside a Puerto Rico family
+  period: 2026
+  input:
+    people:
+      parent_PR:
+        age: 35
+        employment_income: 12_000  # $1,000 x 12 months
+      child_PR:
+        age: 8
+      parent_TX:
+        age: 35
+        employment_income: 12_000  # $1,000 x 12 months
+      child_TX:
+        age: 8
+    spm_units:
+      unit_PR:
+        members: [parent_PR, child_PR]
+        takes_up_snap_if_eligible: true
+      unit_TX:
+        members: [parent_TX, child_TX]
+        takes_up_snap_if_eligible: true
+    tax_units:
+      unit_PR:
+        members: [parent_PR, child_PR]
+      unit_TX:
+        members: [parent_TX, child_TX]
+    families:
+      unit_PR:
+        members: [parent_PR, child_PR]
+      unit_TX:
+        members: [parent_TX, child_TX]
+    marital_units:
+      adult_PR:
+        members: [parent_PR]
+      minor_PR:
+        members: [child_PR]
+      adult_TX:
+        members: [parent_TX]
+      minor_TX:
+        members: [child_TX]
+    households:
+      unit_PR:
+        members: [parent_PR, child_PR]
+        state_code: PR
+      unit_TX:
+        members: [parent_TX, child_TX]
+        state_code: TX
+  output:
+    snap_region: [CONTIGUOUS_US, CONTIGUOUS_US]
+    is_snap_eligible:
+      2026-01: [false, true]
+    snap:
+      2026-01: [0, 368]  # Puerto Rico excluded, Texas $546 - $178.
+
+- name: Existing noncontiguous SNAP regions retain their one-person maximums
+  period: 2026
+  input:
+    people:
+      person_GU:
+        age: 65
+      person_HI:
+        age: 65
+      person_AK:
+        age: 65
+      person_VI:
+        age: 65
+    spm_units:
+      unit_GU:
+        members: [person_GU]
+      unit_HI:
+        members: [person_HI]
+      unit_AK:
+        members: [person_AK]
+      unit_VI:
+        members: [person_VI]
+    households:
+      home_GU:
+        members: [person_GU]
+        state_code: GU
+      home_HI:
+        members: [person_HI]
+        state_code: HI
+      home_AK:
+        members: [person_AK]
+        state_code: AK
+      home_VI:
+        members: [person_VI]
+        state_code: VI
+  output:
+    snap_region: [GU, HI, AK_URBAN, VI]
+    snap_max_allotment:
+      2026-01: [439, 506, 385, 383]  # FY 2026 table for one, no additional members.
+
+- name: Puerto Rico keeps a SNAP amount entered directly
+  period: 2026
+  input:
+    state_code: PR
+    snap:
+      2026-01: 100
+  output:
+    snap:
+      2026-01: 100  # The entered $100 passes through.

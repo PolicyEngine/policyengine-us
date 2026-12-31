@@ -1,0 +1,154 @@
+# End-to-end tests for Colorado regular unemployment insurance.
+# C.R.S. §§ 8-73-101 through 8-73-104, 8-73-107(1)(e), (f).
+
+# Quarterly wages $6,500, $6,500, $3,500, $3,500.
+# BPW $20,000 >= max($2,500, 40 * $300 = $12,000).
+# WBA floor(0.6 * $13,000 / 26) = $300; zero earnings -> $300.
+# MBA min(26 * $300, $20,000 / 3) = $6,666.67 before dollar rounding.
+# One week is paid $300: no waiting week since July 2025.
+- name: Eligible fully unemployed claimant receives the first week
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        co_ui_highest_consecutive_two_quarter_wages: 13_000
+        co_ui_high_quarter_wages: 6_500
+        co_ui_second_high_quarter_wages: 6_500
+        co_ui_base_period_wages: 20_000
+        co_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 1
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    spm_units:
+      spm_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    people:
+      claimant:
+        co_ui_weekly_benefit_amount: 300
+        co_ui_monetarily_eligible: true
+        co_ui_weekly_payable: 300
+        co_ui: 300
+
+# Quarterly wages $25,000 each give BPW $100,000 and highest pair
+# $50,000. Standard formula floor(0.6 * $50,000 / 26) = $1,153
+# capped at $767; alternative floor($100,000 / 104) = $961
+# capped at $844. BPW >= 40 * $844 = $33,760.
+# Each wage credit is $21,944; MBA min(26 * $844, 4 * $21,944 / 3)
+# = $21,944. Earnings $0; 30 weeks requested -> $21,944.
+- name: Alternative WBA and benefit-year cap in a household with children
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        co_ui_highest_consecutive_two_quarter_wages: 50_000
+        co_ui_high_quarter_wages: 25_000
+        co_ui_second_high_quarter_wages: 25_000
+        co_ui_base_period_wages: 100_000
+        co_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 30
+      spouse:
+        age: 38
+      child:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child]
+    spm_units:
+      spm_unit:
+        members: [claimant, spouse, child]
+    households:
+      household:
+        members: [claimant, spouse, child]
+        state_code: CO
+  output:
+    people:
+      claimant:
+        co_ui_weekly_benefit_amount: 844
+        co_ui_monetarily_eligible: true
+        co_ui_weekly_payable: 844
+        co_ui_maximum_benefit_amount: 21_944
+        co_ui: 21_944
+      spouse:
+        co_ui_monetarily_eligible: false
+        co_ui: 0
+      child:
+        co_ui_monetarily_eligible: false
+        co_ui: 0
+
+# Claimant's quarters $8,667, $8,667, $6,933, $6,933.
+# $31,200 >= max($2,500, 40 * floor($17,334 * 0.6 / 26) = $16,000).
+# WBA $400; disregard $200; earnings $350 -> $250 weekly payable.
+# MBA min(26 * $400, $31,200 / 3) = $10,400.
+# 30 weeks * $250 = $7,500 (less than the MBA).
+- name: Partial benefits for thirty weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 42
+        co_ui_highest_consecutive_two_quarter_wages: 17_334
+        co_ui_high_quarter_wages: 8_667
+        co_ui_second_high_quarter_wages: 8_667
+        co_ui_base_period_wages: 31_200
+        co_ui_gross_weekly_earnings: 350
+        weeks_unemployed: 30
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    spm_units:
+      spm_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    people:
+      claimant:
+        co_ui_weekly_benefit_amount: 400
+        co_ui_monetarily_eligible: true
+        co_ui_weekly_payable: 250
+        co_ui_maximum_benefit_amount: 10_400
+        co_ui: 7_500
+
+# $2,499 of base-period wages fails the $2,500 threshold, even though
+# the calculated WBA is $28 and 40 * $28 = $1,120.
+# Annual benefit is zero because monetary eligibility fails.
+- name: Ineligible claimant with wages just below minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 25
+        co_ui_highest_consecutive_two_quarter_wages: 1_250
+        co_ui_high_quarter_wages: 625
+        co_ui_second_high_quarter_wages: 625
+        co_ui_base_period_wages: 2_499
+        weeks_unemployed: 20
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    spm_units:
+      spm_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    people:
+      claimant:
+        co_ui_monetarily_eligible: false
+        co_ui: 0

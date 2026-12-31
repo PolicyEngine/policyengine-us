@@ -1,0 +1,19 @@
+Source: https://www.lsc.ohio.gov/assets/legislation/136/hb96/en0/files/hb96-jfs-greenbook-as-enacted-136th-general-assembly.pdf#page=26
+Ohio Legislative Service Commission, Greenbook, LBO Analysis of Enacted Budget, Department of Job and Family Services, July 2025; the whole of PDF page 26 (printed page 23), text extracted with pdftotext (poppler 26.09.0), reading order, on 2026-12-22, wrapped lines joined to one paragraph per line, no words removed.
+
+Greenbook
+Department of Job and Family Services
+Mutualized rate
+In addition to experience rates, some years employers must pay the mutualized rate. This rate can be charged to restore the state’s mutualized account to a positive balance. (A mutualized rate of 0.5% has been charged to employers since 2021, as the mutualized account had a negative balance. However, in 2025, the mutual tax rate will be reduced to 0.1%.) The mutualized account is separate from employer accounts in the UC Fund and maintained for the primary purpose of recovering the costs of unemployment benefits that were paid and not chargeable to individual employers for a variety of reasons.
+Federal tax
+The Federal Unemployment Tax Act (FUTA) rate is 6.0% on the first $7,000 of each employee’s taxable wage ($420 per employee). However, employers in states that have an unemployment program that is approved by USDOL receive a credit of 5.4 percentage points resulting in an effective tax rate of 0.6% ($42 per employee). USDOL approval requires adherence to federal requirements and regulations. Most of the FUTA tax is disbursed to state governments to administer unemployment compensation programs. However, some of the tax is used to pay for extended UC benefits and some of it is loaned by the federal government to states that do not have an adequate balance in the UC Fund to issue benefits.
+Eligibility
+To be eligible for regular unemployment benefits an individual must have worked at least 20 weeks in covered employment with sufficient wages during a base period. Covered employment is time spent working for an employer that participates in the UC system. Sufficient wages amount to at least 27.5% of the statewide average weekly wage, updated annually ($338 on average per week for 2025, before taxes or other deductions). The base period is the first four of the last five completed calendar quarters before the claim was filed. An alternative base period can be applied for those who did not have sufficient wages or who did not accumulate 20 weeks of work in the normal base period. The alternative base period is the last four completed calendar quarters before the claim was filed. To receive benefits, an individual must be able and available to work and seek work for every week while receiving benefits. Individuals must also be unemployed at the time of filing an unemployment claim.
+Benefits
+Regular UC benefits, which are issued from the state’s UC Fund, are paid to individuals who lose employment through no fault of their own and who have worked at least 20 weeks. The benefit period equals the number of weeks worked. The maximum number of weeks allowed is 26.
+The weekly benefit amount an individual receives equals half of an individual’s average weekly wage up to certain maximums based on the number of dependents an individual claims. The three dependency classifications and maximum weekly benefits for 2025 are:
+▪ Class A (no dependents) $600 per week;
+▪ Class B (one to two dependents) $728 per week; and
+▪ Class C (three or more dependents) $810 per week.
+Legislative Budget Office of the Legislative Service Commission
+Page 23

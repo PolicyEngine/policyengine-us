@@ -1,0 +1,13 @@
+description: PolicyEngine uses this maximum age in completed years for Head Start Preschool when the applicable compulsory school age is unavailable.
+values:
+  2021-09-01: 5
+
+metadata:
+  unit: year
+  period: year
+  label: Head Start Preschool default maximum age
+  reference:
+    - title: 45 CFR 1302.12(b)(2)(ii)
+      href: https://www.ecfr.gov/current/title-45/section-1302.12#p-1302.12(b)(2)(ii)
+    - title: Federal Reserve Bank of Atlanta, Policy Rules Database (PRD), 2.1.8 Head Start and Early Head Start
+      href: https://github.com/Research-Division/policy-rules-database/blob/a806195682b7515f01b5739343b91201293dddb4/PRD%20Technical%20Manual.pdf#page=57

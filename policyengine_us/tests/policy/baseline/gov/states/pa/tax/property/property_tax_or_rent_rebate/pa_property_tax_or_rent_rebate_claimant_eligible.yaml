@@ -1,0 +1,74 @@
+- name: The eligible claimant with fewer assistance months can claim the rent.
+  period: 2026
+  input:
+    people:
+      younger_head:
+        age: 66
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 8
+      younger_spouse:
+        age: 60
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      both_head:
+        age: 66
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 8
+      both_spouse:
+        age: 60
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+      full_head:
+        age: 66
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 12
+      full_spouse:
+        age: 60
+        pa_property_tax_or_rent_rebate_public_assistance_months: 12
+      disabled_head:
+        age: 40
+        is_permanently_and_totally_disabled: true
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+      disabled_spouse:
+        age: 38
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      other_head:
+        age: 40
+        is_permanently_and_totally_disabled: true
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      other_spouse:
+        age: 38
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+      family_head:
+        age: 66
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      family_spouse:
+        age: 60
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      child:
+        age: 10
+        pa_property_tax_or_rent_rebate_public_assistance_months: 12
+    tax_units:
+      younger: {members: [younger_head, younger_spouse], pa_property_tax_or_rent_rebate_income: 8_700}
+      both: {members: [both_head, both_spouse], pa_property_tax_or_rent_rebate_income: 8_700}
+      full: {members: [full_head, full_spouse], pa_property_tax_or_rent_rebate_income: 8_700}
+      disabled: {members: [disabled_head, disabled_spouse], pa_property_tax_or_rent_rebate_income: 8_700}
+      other: {members: [other_head, other_spouse], pa_property_tax_or_rent_rebate_income: 8_700}
+      family: {members: [family_head, family_spouse, child], pa_property_tax_or_rent_rebate_income: 8_700}
+    households:
+      younger: {members: [younger_head, younger_spouse], state_code: PA}
+      both: {members: [both_head, both_spouse], state_code: PA}
+      full: {members: [full_head, full_spouse], state_code: PA}
+      disabled: {members: [disabled_head, disabled_spouse], state_code: PA}
+      other: {members: [other_head, other_spouse], state_code: PA}
+      family: {members: [family_head, family_spouse, child], state_code: PA}
+  output:
+    # Section 1303 extends age qualification to both spouses, disability
+    # only to the disabled spouse. The child cannot claim.
+    pa_property_tax_or_rent_rebate_claimant_eligible: [true, true, true, true, true, true, true, false, true, false, true, true, false]
+    # At 500 per month, 12, 6, 0, 6, 12 and 12 months remain.
+    pa_property_tax_or_rent_rebate_countable_rent: [6_000, 3_000, 0, 3_000, 6_000, 6_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, true, false, true, true, true]
+    # 20% of 3,000 is 600. 20% of 6,000 is capped at 1,000.
+    pa_property_tax_or_rent_rebate: [1_000, 600, 0, 600, 1_000, 1_000]

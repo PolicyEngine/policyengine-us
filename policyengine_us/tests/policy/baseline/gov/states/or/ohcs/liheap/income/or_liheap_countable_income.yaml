@@ -199,3 +199,17 @@
     # surviving dependents in consideration of past services, so the $9,600
     # annuity counts in full.
     or_liheap_countable_income: 9_600
+
+# PY2027 manual, pages 44 and 51, counts gross Paid Leave Oregon benefits.
+# https://www.oregon.gov/ohcs/energy-weatherization/Documents/manuals/09-23-2027-PY-2027-EA-Operations-Policy-Manual.pdf#page=44
+- name: PY2027 includes gross Paid Leave Oregon benefits in countable income
+  period: year:2026-10-01
+  input:
+    state_code: OR
+    age: 35
+    or_liheap_countable_earned_income: 12_000
+    pfml_benefits: 3_000
+    ssi: 0
+    tanf: 0
+  output:
+    or_liheap_countable_income: 15_000

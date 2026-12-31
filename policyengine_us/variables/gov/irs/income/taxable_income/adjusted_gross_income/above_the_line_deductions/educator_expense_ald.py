@@ -15,8 +15,8 @@ class educator_expense_ald(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/62#a_2_D",
-        "https://www.law.cornell.edu/uscode/text/26/62#d",
+        "https://uscode.house.gov/us/usc/t26/s62/#a-2-D",
+        "https://uscode.house.gov/us/usc/t26/s62/#d",
         # Form 1040 instructions (2025), Schedule 1, line 11.
         "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=93",
     )

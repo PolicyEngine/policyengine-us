@@ -247,3 +247,54 @@
   output:
     # Region 7 (Boyd), Certified, School Age, Part Day = $13 (region 6 = $12)
     ky_ccap_daily_rate: [0, 13]
+
+# DCC-300 (R.10/22), p. 1, rows 25 and 29.
+- name: Clark County infant in licensed Type I full-day care
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: KY
+        county: CLARK_COUNTY_KY
+  output:
+    ky_ccap_daily_rate: [0, 47]
+
+- name: Cumberland County infant in licensed Type I full-day care
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: KY
+        county: CUMBERLAND_COUNTY_KY
+  output:
+    ky_ccap_daily_rate: [0, 40]

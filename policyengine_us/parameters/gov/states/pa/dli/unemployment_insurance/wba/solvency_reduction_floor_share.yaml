@@ -1,0 +1,22 @@
+description: Pennsylvania keeps the solvency reduction alone from lowering weekly compensation below this share of the maximum weekly benefit rate, for claimants whose weekly benefit rate is at least that amount, under the Unemployment Insurance program.
+
+values:
+  # Section 404(e)(4)(ii): "no claimant whose weekly benefit rate, determined in
+  # accordance with subsection (a), is in excess of the weekly benefit rate
+  # immediately below the weekly benefit rate that is one-half of the maximum
+  # weekly benefit rate ... shall have his weekly compensation reduced below
+  # one-half of the maximum weekly benefit rate except through the combined
+  # application of this subclause and subsection (d)." Section 404(e)(4)(iii)
+  # rounds one-half of the maximum down to a whole dollar: $605 / 2 = $302.50,
+  # so $302 in 2026, protecting weekly benefit rates of $302 or more.
+  # The proviso predates 2026; January 1, 2026 starts the model's coverage.
+  2026-01-01: 0.5
+
+metadata:
+  unit: /1
+  label: Pennsylvania UI solvency reduction floor share of maximum rate
+  reference:
+    - title: "Pennsylvania Unemployment Compensation Law § 404(e)(4)(ii)-(iii), 43 P.S. § 804(e)(4)(ii)-(iii) (L&I 2022 reprint, not an official copy) #page 160-161"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=160
+    - title: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026)
+      href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html

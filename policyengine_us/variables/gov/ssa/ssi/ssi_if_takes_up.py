@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_payment_deferred,
+)
 
 
 class ssi_if_takes_up(Variable):
@@ -11,29 +14,19 @@ class ssi_if_takes_up(Variable):
     )
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/uscode/text/42/1382"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/42/1382#c_7",
+        "https://www.ecfr.gov/current/title-20/section-416.501",
+    )
 
     def formula(person, period, parameters):
-        if parameters(period).gov.ssa.ssi.abolish_ssi:
+        p = parameters(period).gov.ssa.ssi
+        if p.abolish_ssi:
             return 0
 
-        uncapped = person("uncapped_ssi", period)
-
-        # Apply floor: SSI cannot be negative
-        benefit = max_(0, uncapped)
-
-        # Apply cap when spousal deeming: cannot exceed individual FBR
-        # per 20 CFR §416.1163
-        # This cap is necessary when spouse's gross income is just above $483:
-        # - Deeming applies (uses couple FBR)
-        # - After exclusions, countable may be low
-        # - Benefit could exceed individual FBR without this cap
-        deeming_applies = person("is_ssi_spousal_deeming_applies", period.this_year)
-        p = parameters(period).gov.ssa.ssi.amount
-        capped_benefit = min_(benefit, p.individual)
-
-        return where(
-            deeming_applies,
-            capped_benefit,
-            benefit,
-        )
+        # Apply floor: SSI cannot be negative. Under spousal deeming,
+        # uncapped_ssi already applies 20 CFR 416.1163(e)(2), which also keeps
+        # the benefit at or below the individual Federal benefit rate.
+        amount = max_(0, person("uncapped_ssi", period))
+        # Keep uncapped_ssi available for programs that test income.
+        return where(ssi_payment_deferred(person, period, parameters), 0, amount)

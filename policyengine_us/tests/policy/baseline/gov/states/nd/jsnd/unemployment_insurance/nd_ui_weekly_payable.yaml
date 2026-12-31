@@ -1,0 +1,62 @@
+- name: Earnings at the disregard
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 2_600, nd_ui_second_high_quarter_wages: 2_600, nd_ui_base_period_wages: 5_200, nd_ui_quarters_with_wages: 2, nd_ui_gross_weekly_earnings: 48}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant:
+        # WBA $80; 60% disregard = $48, so payable = $80.
+        nd_ui_weekly_payable: 80
+- name: Earnings above disregard round benefit up
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 2_600, nd_ui_second_high_quarter_wages: 2_600, nd_ui_base_period_wages: 5_200, nd_ui_quarters_with_wages: 2, nd_ui_gross_weekly_earnings: 48.5}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant:
+        # $80 - ($48.50 - $48) = $79.50, rounded up = $80.
+        nd_ui_weekly_payable: 80
+- name: Earnings equal WBA are not unemployment
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 2_600, nd_ui_second_high_quarter_wages: 2_600, nd_ui_base_period_wages: 5_200, nd_ui_quarters_with_wages: 2, nd_ui_gross_weekly_earnings: 80}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people: {claimant: {nd_ui_weekly_payable: 0}}
+
+- name: A partial benefit of exactly a whole dollar is not raised by a dollar
+  period: 2026
+  input:
+    state_code: ND
+    # $2,795 / 65 = $43.
+    nd_ui_high_quarter_wages: 1_397.50
+    nd_ui_second_high_quarter_wages: 1_397.50
+    nd_ui_base_period_wages: 2_795
+    nd_ui_quarters_with_wages: 2
+    nd_ui_gross_weekly_earnings: 37.80
+  output:
+    # $43 - ($37.80 - 60% x $43) = $31.
+    nd_ui_weekly_payable: 31
+
+# $119.99745... is read as $120.00, which is not below the $120 weekly benefit amount.
+- name: Earnings with a fraction of a cent that reach the weekly benefit amount
+  period: 2026
+  input:
+    state_code: ND
+    # $7,800 / 65 = $120.
+    nd_ui_high_quarter_wages: 3_900
+    nd_ui_second_high_quarter_wages: 3_900
+    nd_ui_base_period_wages: 7_800
+    nd_ui_quarters_with_wages: 2
+    nd_ui_gross_weekly_earnings: 119.99745178222656
+  output:
+    nd_ui_weekly_benefit_amount: 120
+    nd_ui_weekly_payable: 0

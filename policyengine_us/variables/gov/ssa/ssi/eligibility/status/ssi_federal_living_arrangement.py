@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
+    _ssi_parental_deeming_child,
+)
 
 
 class SSIFederalLivingArrangement(Enum):
@@ -19,19 +22,16 @@ class ssi_federal_living_arrangement(Variable):
         "https://www.law.cornell.edu/cfr/text/20/416.1132",
         "https://www.law.cornell.edu/cfr/text/20/416.1131",
         "https://www.law.cornell.edu/cfr/text/20/416.1165",
-        "https://www.law.cornell.edu/cfr/text/20/416.414",
+        "https://www.ecfr.gov/current/title-20/section-416.212",
+        "https://www.ecfr.gov/current/title-20/section-416.414",
     )
 
     def formula(person, period, parameters):
-        # Classification priority: medical facility first, then child
-        # in parental household, then another person's household,
-        # then own household as residual.
-
-        # 42 USC § 1382(e)(1)(A), 20 CFR § 416.414:
-        # Medical treatment facility with Medicaid paying >50%
+        # Section 416.212 continues the ordinary community calculation.
+        # Keep the underlying coverage test intact for section 416.211.
         is_medical_facility = person(
-            "ssi_lives_in_medical_treatment_facility", period
-        ) & person("ssi_medicaid_pays_majority_of_care", period)
+            "ssi_medical_facility_rate_applies", period
+        ) & ~person("ssi_temporary_institutionalization_applies", period)
 
         # 20 CFR § 416.1165: Child under 18 with ineligible parent
         # in the tax unit. Under-22 students are excluded because
@@ -46,7 +46,7 @@ class ssi_federal_living_arrangement(Variable):
         )
         is_child_in_parental = (
             ~is_medical_facility
-            & person("is_child", period.this_year)
+            & _ssi_parental_deeming_child(person, period)
             & has_ineligible_parent
         )
 

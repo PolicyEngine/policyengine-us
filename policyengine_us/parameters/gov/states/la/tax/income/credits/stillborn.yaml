@@ -1,0 +1,13 @@
+description: Louisiana provides this refundable credit to a taxpayer who delivers a qualifying stillborn child.
+values:
+  2022-01-01: 2_000
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Louisiana stillborn child credit amount
+  reference:
+    - title: La. R.S. 47:297.19(A) and (C)
+      href: https://www.legis.la.gov/legis/Law.aspx?d=1240474
+    - title: 2025 Louisiana Form IT-540 instructions, Schedule F code 76F
+      href: https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf#page=11

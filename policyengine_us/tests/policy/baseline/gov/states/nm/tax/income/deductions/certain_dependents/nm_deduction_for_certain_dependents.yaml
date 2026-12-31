@@ -1,6 +1,7 @@
 - name: No dependents
   period: 2021
   input:
+    state_code: NM
     filing_status: HEAD_OF_HOUSEHOLD
     tax_unit_dependents: 0
     nm_deduction_for_certain_dependents_eligible: true
@@ -10,6 +11,7 @@
 - name: One child - ineligible
   period: 2021
   input:
+    state_code: NM
     filing_status: HEAD_OF_HOUSEHOLD
     tax_unit_dependents: 1
     nm_deduction_for_certain_dependents_eligible: true
@@ -19,6 +21,7 @@
 - name: Single - ineligible
   period: 2021
   input:
+    state_code: NM
     filing_status: SINGLE
     nm_deduction_for_certain_dependents_eligible: true
     tax_unit_dependents: 3
@@ -28,6 +31,7 @@
 - name: Ineligible
   period: 2021
   input:
+    state_code: NM
     filing_status: HEAD_OF_HOUSEHOLD
     tax_unit_dependents: 3
     nm_deduction_for_certain_dependents_eligible: false
@@ -37,6 +41,7 @@
 - name: Two dependents
   period: 2021
   input:
+    state_code: NM
     filing_status: JOINT
     tax_unit_dependents: 2
     nm_deduction_for_certain_dependents_eligible: true
@@ -46,6 +51,7 @@
 - name: Five dependents
   period: 2021
   input:
+    state_code: NM
     filing_status: HEAD_OF_HOUSEHOLD
     tax_unit_dependents: 5
     nm_deduction_for_certain_dependents_eligible: true
@@ -135,4 +141,88 @@
         state_code: NM
   output:
     # $4,000 x (2 - 1).
+    nm_deduction_for_certain_dependents: 4_000
+
+# A filer isn't a dependent "claimed on the taxpayer's return" (2019 HB6,
+# section 15(A)). The model takes heads and spouses from adults only, so it
+# marks a parent under 18, and a spouse under 18, as dependents.
+
+- name: 2024 a parent of 17 with two children deducts for one of them
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 70_000
+      child_1:
+        age: 1
+      child_2:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 70_000
+    households:
+      household:
+        members: [parent, child_1, child_2]
+        state_code: NM
+  output:
+    # 4,000 x (2 - 1) (counting the parent: 8,000).
+    nm_deduction_for_certain_dependents: 4_000
+    # 70,000 - 21,900 - 4,000 = 44,100. 768 + 4.9% x 20,100 = 1,752.90.
+    # 1,752.90 - 2 x 207 child income tax credit.
+    nm_income_tax: 1_338.90
+
+- name: 2024 a spouse of 17 who shares a marital unit isn't a dependent of the joint return
+  period: 2024
+  input:
+    people:
+      head:
+        age: 19
+        employment_income: 70_000
+      spouse:
+        age: 17
+      child:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        adjusted_gross_income: 70_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: NM
+  output:
+    # 4,000 x (1 - 1) (counting the spouse: 4,000).
+    nm_deduction_for_certain_dependents: 0
+
+- name: 2024 a parent whose spouse died in the year keeps two children as dependents
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 70_000
+      child_1:
+        age: 17
+      child_2:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child_1, child_2]
+        filing_status: JOINT
+        adjusted_gross_income: 70_000
+    households:
+      household:
+        members: [parent, child_1, child_2]
+        state_code: NM
+  output:
+    # 4,000 x (2 - 1).
     nm_deduction_for_certain_dependents: 4_000

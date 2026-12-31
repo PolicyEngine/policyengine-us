@@ -1,0 +1,177 @@
+# Claimant is monetarily eligible: HQ $5,200 >= 200 * $16 = $3,200; BPW
+# $10,400 >= 1.5 * $5,200 = $7,800 and >= 400 * $16 = $6,400. Claiming: 10
+# weeks unemployed > 1 waiting week, and WBA floor(.0385 * $5,200) = $200 is
+# payable with no earnings.
+# 3 children * max($15, 5% * $200 = $10) = $45; cap is max($50, $50) = $50.
+- name: Three dependent children
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+      child3: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2, child3]
+    households:
+      household:
+        members: [claimant, child1, child2, child3]
+        state_code: RI
+  output:
+    ri_ui_dependent_allowance: [45, 0, 0, 0]
+# The older spouse heads the tax unit but has no wages, so is not monetarily
+# eligible. The younger spouse is the only claimant and receives the
+# allowance: 2 children * max($15, 5% * $200 = $10) = $30; cap is $50.
+- name: Claiming spouse receives the allowance when the head has no wages
+  period: 2026
+  input:
+    people:
+      older_spouse:
+        age: 45
+      claimant:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 10
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [older_spouse, claimant, child1, child2]
+    households:
+      household:
+        members: [older_spouse, claimant, child1, child2]
+        state_code: RI
+  output:
+    ri_ui_dependent_allowance: [0, 30, 0, 0]
+# Both spouses are monetarily eligible (HQ $5,200 >= $3,200; BPW $20,000 >=
+# $7,800 and >= $6,400), but the older spouse heads the tax unit and is not
+# unemployed, so no benefits are payable to the head (§ 28-44-6(b)(1)). The
+# claiming spouse takes the allowance: 2 * max($15, $10) = $30.
+# Spouse: WBA $200 + $30 = $230 a week; 10 - 1 waiting = 9 weeks; MBA
+# min(33% * $20,000 = $6,600, 26 * $200 = $5,200) = $5,200 exceeds the $1,800
+# base; ri_ui = 9 * $200 + 9 * $30 = $2,070. Head: 0 paid weeks, so $0.
+- name: Claiming spouse receives the allowance when the eligible head is not unemployed
+  period: 2026
+  input:
+    people:
+      older_spouse:
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 0
+      claimant:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [older_spouse, claimant, child1, child2]
+    households:
+      household:
+        members: [older_spouse, claimant, child1, child2]
+        state_code: RI
+  output:
+    ri_ui_dependent_allowance: [0, 30, 0, 0]
+    ri_ui: [0, 2_070, 0, 0]
+# Both spouses have WBA floor(.0385 * $5,200) = $200 and are monetarily
+# eligible as above. The head earns $200 a week, which is not below the $200
+# rate, so no week serves as the head's waiting week (§ 28-44-14(a)(2)) and
+# no benefits are payable to the head, although $200 - ($200 - $100) = $100
+# would be payable in a week after a served waiting week. The claiming spouse
+# takes the allowance: 2 * max($15, $10) = $30. Spouse: 9 * $200 + 9 * $30 =
+# $2,070 (MBA $5,200). Head: $0.
+- name: Claiming spouse receives the allowance when the head's earnings reach the weekly benefit rate
+  period: 2026
+  input:
+    people:
+      older_spouse:
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 20_000
+        ri_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 10
+      claimant:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [older_spouse, claimant, child1, child2]
+    households:
+      household:
+        members: [older_spouse, claimant, child1, child2]
+        state_code: RI
+  output:
+    people:
+      older_spouse:
+        ri_ui_weekly_base_payable: 100
+        ri_ui_dependent_allowance: 0
+        ri_ui: 0
+      claimant:
+        ri_ui_dependent_allowance: 30
+        ri_ui: 2_070
+      child1:
+        ri_ui_dependent_allowance: 0
+      child2:
+        ri_ui_dependent_allowance: 0
+
+# Both spouses have WBA floor(.0385 * $5,200) = $200 and two children give a
+# full allowance of 2 * max($15, 5% * $200) = $30. The head's MBA is
+# floor(min(33% * $10,400 = $3,432, 26 * $200 = $5,200)) = $3,432, exhausted
+# in 18 payable weeks (17 * $200 + $32), so the head receives
+# $3,432 + 18 * $30 = $3,972. The spouse's MBA is min(33% * $20,000 = $6,600,
+# 26 * $200 = $5,200) = $5,200 over 26 weeks. After the 18 overlapping weeks,
+# the spouse receives 8 allowance weeks: $5,200 + 8 * $30 = $5,440.
+- name: Spouse receives the allowance after the head exhausts benefits
+  period: 2026
+  input:
+    people:
+      older_spouse:
+        age: 45
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 30
+      claimant:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 30
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [older_spouse, claimant, child1, child2]
+    households:
+      household:
+        members: [older_spouse, claimant, child1, child2]
+        state_code: RI
+  output:
+    people:
+      older_spouse:
+        ri_ui_payable_weeks: 18
+        ri_ui_dependent_allowance_weeks: 18
+        ri_ui: 3_972
+      claimant:
+        ri_ui_payable_weeks: 26
+        ri_ui_dependent_allowance_weeks: 8
+        ri_ui: 5_440

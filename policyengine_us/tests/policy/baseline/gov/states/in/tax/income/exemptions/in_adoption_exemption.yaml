@@ -1,35 +1,14 @@
-- name: One eligible child.
+- name: Case 1, one adopted qualifying child gets the full 3,000.
+  period: 2026
   absolute_error_margin: 0
-  period: 2017
   input:
     people:
       person1:
         in_is_qualifying_dependent_child: false
-        adopted_this_year: false
+        in_is_adopted_child_of_filer: false
       person2:
         in_is_qualifying_dependent_child: true
-        adopted_this_year: true
-    tax_units:
-      tax_unit:
-        members: [person1, person2]
-    households:
-      household:
-        members: [person1, person2]
-        state_code: IN
-  output:
-    in_adoption_exemption: 1_500
-
-- name: Two children and both are eligible.
-  absolute_error_margin: 0
-  period: 2017
-  input:
-    people:
-      person1:
-        in_is_qualifying_dependent_child: true
-        adopted_this_year: true
-      person2:
-        in_is_qualifying_dependent_child: true
-        adopted_this_year: true
+        in_is_adopted_child_of_filer: true
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -40,17 +19,17 @@
   output:
     in_adoption_exemption: 3_000
 
-- name: Two children and one is eligible.
+- name: Case 2, two adopted qualifying children.
+  period: 2026
   absolute_error_margin: 0
-  period: 2017
   input:
     people:
       person1:
         in_is_qualifying_dependent_child: true
-        adopted_this_year: true
+        in_is_adopted_child_of_filer: true
       person2:
         in_is_qualifying_dependent_child: true
-        adopted_this_year: false
+        in_is_adopted_child_of_filer: true
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -59,22 +38,43 @@
         members: [person1, person2]
         state_code: IN
   output:
-    in_adoption_exemption: 1_500
+    in_adoption_exemption: 6_000
 
-- name: Three children but none are eligible.
+- name: Case 3, two qualifying children, one adopted.
+  period: 2026
   absolute_error_margin: 0
-  period: 2017
   input:
     people:
       person1:
         in_is_qualifying_dependent_child: true
-        adopted_this_year: false
+        in_is_adopted_child_of_filer: true
+      person2:
+        in_is_qualifying_dependent_child: true
+        in_is_adopted_child_of_filer: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_adoption_exemption: 3_000
+
+- name: Case 4, adopted children who are not qualifying children get nothing.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        in_is_qualifying_dependent_child: true
+        in_is_adopted_child_of_filer: false
       person2:
         in_is_qualifying_dependent_child: false
-        adopted_this_year: false
+        in_is_adopted_child_of_filer: false
       person3:
         in_is_qualifying_dependent_child: false
-        adopted_this_year: true
+        in_is_adopted_child_of_filer: true
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -83,4 +83,140 @@
         members: [person1, person2, person3]
         state_code: IN
   output:
+    in_adoption_exemption: 0
+
+- name: Case 5, child adopted during the year qualifies by default.
+  period: 2022
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 6
+        is_tax_unit_dependent: true
+        adopted_this_year: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_is_adopted_child_of_filer: [false, true]
+    in_adoption_exemption: 3_000
+
+- name: Case 6, child adopted in an earlier year still qualifies.
+  # Information Bulletin 117: the exemption applies to children adopted
+  # before 2022 as well as those adopted in 2022 and later.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 12
+        is_tax_unit_dependent: true
+        adopted_this_year: false
+        in_is_adopted_child_of_filer: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_adoption_exemption: 3_000
+
+- name: Case 7, no adopted child exemption in 2021, before it took effect.
+  period: 2021
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 6
+        is_tax_unit_dependent: true
+        in_is_adopted_child_of_filer: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_adoption_exemption: 0
+
+- name: Case 8, adopted 18-year-old non-student qualifies.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 18
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+        in_is_adopted_child_of_filer: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_adoption_exemption: 3_000
+
+- name: Case 9, adopted 19-year-old non-student does not qualify.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+        in_is_adopted_child_of_filer: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_adoption_exemption: 0
+
+- name: Case 10, biological parent filing separately from the adoptive stepparent.
+  # Information Bulletin 117, Example 4 (2024): the biological parent claims
+  # the child but is not an adoptive parent, so only the additional dependent
+  # child exemption applies.
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 38
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+        in_is_adopted_child_of_filer: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_additional_exemptions: 1_500
     in_adoption_exemption: 0

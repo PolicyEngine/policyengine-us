@@ -1,4 +1,4 @@
-description: North Carolina levies its use tax as a dollar amount by AGI for income below a certain threshold.
+description: North Carolina estimates consumer use tax as a fixed amount by state taxable income below the table's top threshold.
 metadata:
   type: single_amount
   threshold_unit: currency-USD
@@ -18,6 +18,8 @@ metadata:
       href: https://www.ncdor.gov/2023-d-401-individual-income-tax-instructions/open#page=26
     - title: 2024 North Carolina Individual Income Tax Instructions, Page 26
       href: https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open#page=26
+    - title: 2025 North Carolina Individual Income Tax Instructions
+      href: https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open#page=26
 brackets:
   - threshold:
       2021-01-01: 0

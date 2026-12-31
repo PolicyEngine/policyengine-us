@@ -1,0 +1,11 @@
+description: Alaska treats a qualifying child under this age as a dependent for Unemployment Insurance.
+values:
+  2008-01-01: 18
+metadata:
+  unit: year
+  label: Alaska UI dependent child age limit
+  reference:
+    - title: Alaska Statutes § 23.20.350(g)(1)(A)
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.350
+    - title: Alaska Statutes § 23.20.350(g)(1)(A), text current through December 2007; 2008-01-01 is the earliest verified date, not the enactment date
+      href: https://web.archive.org/web/20231002182142/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section350.htm

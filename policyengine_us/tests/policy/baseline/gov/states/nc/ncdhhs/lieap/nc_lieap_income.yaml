@@ -58,23 +58,57 @@
   output:
     nc_lieap_income: 5_580
 - name: Case 4, a K-12 child's earnings are excluded and business losses do not offset wages.
-  # Household 1, a 17-year-old K-12 student: earned income is excluded (FNS
-  # 350.01 D, page 2) -> 0.
+  # Household 1, a 17-year-old K-12 student living with a parent who has no
+  # income: the student's earned income is excluded (FNS 350.01 D, page 2;
+  # 7 CFR 273.9(c)(7)) -> 0.
   # Household 2, age 35: wages of $1,000 a month with each business or farm
   # loss counted as zero; 20% work deduction leaves 12_000 x 0.8 = 9_600.
   period: 2026
   input:
-    state_code: [NC, NC]
-    age: [17, 35]
-    is_in_k12_school: [true, false]
-    employment_income: [12_000, 12_000]
-    self_employment_income: [-6_000, -6_000]
-    sstb_self_employment_income: [2_000, -2_000]
-    farm_operations_income: [3_000, -3_000]
-    ssi: [0, 0]
-    social_security: [0, 0]
-    tanf: [0, 0]
-    childcare_expenses: [0, 0]
+    people:
+      parent:
+        age: 45
+        ssi: 0
+        social_security: 0
+      student:
+        age: 17
+        is_in_k12_school: true
+        employment_income: 12_000
+        self_employment_income: -6_000
+        sstb_self_employment_income: 2_000
+        farm_operations_income: 3_000
+        ssi: 0
+        social_security: 0
+      adult:
+        age: 35
+        is_in_k12_school: false
+        employment_income: 12_000
+        self_employment_income: -6_000
+        sstb_self_employment_income: -2_000
+        farm_operations_income: -3_000
+        ssi: 0
+        social_security: 0
+    spm_units:
+      family:
+        members: [parent, student]
+        tanf: 0
+        childcare_expenses: 0
+      single:
+        members: [adult]
+        tanf: 0
+        childcare_expenses: 0
+    tax_units:
+      family_tax_unit:
+        members: [parent, student]
+      single_tax_unit:
+        members: [adult]
+    households:
+      family_household:
+        members: [parent, student]
+        state_code: NC
+      single_household:
+        members: [adult]
+        state_code: NC
   output:
     nc_lieap_income: [0, 9_600]
 - name: Case 5, an excluded member's wages are prorated before the work deduction and pass the gross test.
@@ -267,24 +301,40 @@
   absolute_error_margin: 0.01
 
 - name: Case 11, a K-12 student's rental income is counted in full while the student's wages are excluded.
-  # A 17-year-old K-12 student. Wages of 3_000 are excluded (FNS 350.01 D,
-  # page 2). Rental income of $200 a month = 2_400 is not subject to that
-  # exclusion; the $151-$200 band deducts $40 a month (EP-300.09 B.3,
-  # page 12): (200 - 40) x 12 = 1_920.
+  # A 17-year-old K-12 student living with a parent who has no income. Wages
+  # of 3_000 are excluded (FNS 350.01 D, page 2; 7 CFR 273.9(c)(7)). Rental
+  # income of $200 a month = 2_400 is not subject to that exclusion; the
+  # $151-$200 band deducts $40 a month (EP-300.09 B.3, page 12):
+  # (200 - 40) x 12 = 1_920.
   period: 2026
   input:
-    state_code: NC
-    age: 17
-    is_in_k12_school: true
-    employment_income: 3_000
-    rental_income: 2_400
-    ssi: 0
-    social_security: 0
-    tanf: 0
-    childcare_expenses: 0
+    people:
+      parent:
+        age: 45
+        ssi: 0
+        social_security: 0
+      student:
+        age: 17
+        is_in_k12_school: true
+        employment_income: 3_000
+        rental_income: 2_400
+        ssi: 0
+        social_security: 0
+    spm_units:
+      family:
+        members: [parent, student]
+        tanf: 0
+        childcare_expenses: 0
+    tax_units:
+      family_tax_unit:
+        members: [parent, student]
+    households:
+      family_household:
+        members: [parent, student]
+        state_code: NC
   output:
-    nc_lieap_earned_income: 2_400
-    nc_lieap_gross_income_person: 2_400
+    nc_lieap_earned_income: [0, 2_400]
+    nc_lieap_gross_income_person: [0, 2_400]
     nc_lieap_income: 1_920
   absolute_error_margin: 0.01
 

@@ -1,0 +1,18 @@
+description: Connecticut counts a dependent child under this age for the dependency allowance under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-234: children or stepchildren "under eighteen years of age"
+  # (since the 1967 act). October 3, 1999, the start of the current $15
+  # allowance and 100% cap, starts this parameter series; it is not the date
+  # of the rule.
+  1999-10-03: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Connecticut UI dependent child age limit
+  reference:
+    - title: Conn. Gen. Stat. § 31-234
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234
+    - title: CT DOL, A Guide to Collecting Benefits in Connecticut, Dependency Allowance
+      href: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut

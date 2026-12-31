@@ -22,7 +22,7 @@
   output:
     ri_additions: 0
 
-- name: 2025 - Section 179 add-back combined with 529 contribution
+- name: 2025 - Section 179 add-back is added and a 529 contribution is not
   period: 2025
   input:
     state_code: RI
@@ -30,7 +30,9 @@
     investment_in_529_plan: 2_000
     tax_exempt_unemployment_compensation: 0
   output:
-    ri_additions: 7_000
+    # R.I. Gen. Laws 44-30-12(b)(4) adds back 529 withdrawals that lose the
+    # exemption, not contributions.
+    ri_additions: 5_000
 
 - name: 2024 - Section 179 add-back not applicable (before 2025)
   # Section 179 add-back was added to additions list starting 2025
@@ -41,5 +43,6 @@
     investment_in_529_plan: 1_000
     tax_exempt_unemployment_compensation: 0
   output:
-    # Only 529 contribution is added in 2024 (Section 179 not in additions list yet)
-    ri_additions: 1_000
+    # Section 179 isn't on the additions list until 2025, and a 529
+    # contribution never is.
+    ri_additions: 0

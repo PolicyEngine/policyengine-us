@@ -1,0 +1,56 @@
+# floor($779.99 / 52) = $14, which falls below the $15 qualifying benefit.
+- name: Last-two-quarter wages one cent below the weekly minimum
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_base_period_wages: 30_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 779.99
+  output:
+    nc_ui_weekly_benefit_amount: 0
+
+# $780 / 52 = $15, the first qualifying weekly benefit.
+- name: Weekly benefit at the minimum
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_base_period_wages: 30_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 780
+  output:
+    nc_ui_weekly_benefit_amount: 15
+
+# floor($18,199.99 / 52) = $349, one dollar below the cap.
+- name: Weekly benefit one dollar below the maximum
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_base_period_wages: 30_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 18_199.99
+  output:
+    nc_ui_weekly_benefit_amount: 349
+
+# $18,200 / 52 = $350, exactly the cap.
+- name: Weekly benefit at the maximum
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_base_period_wages: 30_000
+    nc_ui_quarters_with_wages: 3
+    nc_ui_last_two_quarters_wages: 18_200
+  output:
+    nc_ui_weekly_benefit_amount: 350
+
+# DES wage determination specimen uses last-two-quarter totals of $9,795.86
+# and $11,473.33. floor($21,269.19 / 52) = $409, limited to $350.
+# The 2026 case uses only the wage calculation from the historical form.
+# https://www.des.nc.gov/html/lep/english/wage-transcript-and-monetary-determination-english
+- name: DES wage determination example reaches the weekly cap
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_monetarily_eligible: true
+    nc_ui_last_two_quarters_wages: 21_269.19
+  output:
+    nc_ui_weekly_benefit_amount: 350

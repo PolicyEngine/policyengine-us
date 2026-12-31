@@ -53,7 +53,7 @@ class capital_gains_28_percent_rate_gain(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 1(h)(4)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_4",
+            href="https://uscode.house.gov/us/usc/t26/s1/#h-4",
         ),
         dict(
             title="2025 Instructions for Schedule D (Form 1040), 28% Rate Gain Worksheet—Line 18",

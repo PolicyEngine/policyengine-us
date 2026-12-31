@@ -13,7 +13,7 @@
         members: [person1]
         state_code: KS
   output:
-    ks_agi_subtractions: 15_000
+    ks_subtractions: 15_000
     ks_agi: 10_000
     ks_income_tax: 0
 
@@ -31,7 +31,7 @@
         members: [person1]
         state_code: KS
   output:
-    ks_agi_subtractions: 0
+    ks_subtractions: 0
     ks_agi: 10_000
     ks_income_tax: 0
 
@@ -49,6 +49,6 @@
         members: [person1]
         state_code: KS
   output:
-    ks_agi_subtractions: 0
+    ks_subtractions: 0
     ks_agi: 25_000
     ks_income_tax: 636.22

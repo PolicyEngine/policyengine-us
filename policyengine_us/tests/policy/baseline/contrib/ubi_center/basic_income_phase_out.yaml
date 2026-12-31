@@ -21,3 +21,93 @@
   output:
     # 80% phased out.
     basic_income_phase_out: 8_000
+
+- name: Phase out as a rate above 138% of the poverty guideline.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.phase_out.rate: 0.1
+    gov.contrib.ubi_center.basic_income.phase_out.fpg_percent: 1.38
+    basic_income_before_phase_out: 7_500
+    tax_unit_fpg: 30_000
+    adjusted_gross_income: 50_000
+  output:
+    # 0.1 * (50,000 - 1.38 * 30,000) = 0.1 * 8,600
+    basic_income_phase_out: 860
+
+- name: No phase-out at 138% of the poverty guideline.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.phase_out.rate: 0.1
+    gov.contrib.ubi_center.basic_income.phase_out.fpg_percent: 1.38
+    basic_income_before_phase_out: 7_500
+    tax_unit_fpg: 30_000
+    adjusted_gross_income: 41_400
+  output:
+    basic_income_phase_out: 0
+
+- name: Phase-out above the poverty guideline share is capped at the basic income.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.phase_out.rate: 0.1
+    gov.contrib.ubi_center.basic_income.phase_out.fpg_percent: 1.38
+    basic_income_before_phase_out: 7_500
+    tax_unit_fpg: 30_000
+    adjusted_gross_income: 200_000
+  output:
+    basic_income_phase_out: 7_500
+
+- name: The poverty guideline share adds to the filing-status threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.phase_out.rate: 0.1
+    gov.contrib.ubi_center.basic_income.phase_out.threshold.SINGLE: 10_000
+    gov.contrib.ubi_center.basic_income.phase_out.fpg_percent: 1
+    basic_income_before_phase_out: 10_000
+    tax_unit_fpg: 20_000
+    adjusted_gross_income: 40_000
+  output:
+    # 0.1 * (40,000 - 10,000 - 20,000)
+    basic_income_phase_out: 1_000
+
+- name: The poverty guideline share moves a phase-out range without changing its width.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.phase_out.by_rate: false
+    gov.contrib.ubi_center.basic_income.phase_out.threshold.SINGLE: 0
+    gov.contrib.ubi_center.basic_income.phase_out.end.SINGLE: 50_000
+    gov.contrib.ubi_center.basic_income.phase_out.fpg_percent: 1
+    basic_income_before_phase_out: 10_000
+    tax_unit_fpg: 20_000
+    adjusted_gross_income: 45_000
+  output:
+    # The range runs from 20,000 to 70,000; 25,000 of 50,000 is 50% phased out.
+    basic_income_phase_out: 5_000
+
+- name: A zero-width range keeps the full basic income at the poverty-guideline threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.phase_out.by_rate: false
+    gov.contrib.ubi_center.basic_income.phase_out.fpg_percent: 1
+    basic_income_before_phase_out: 2_000
+    tax_unit_fpg: 20_000
+    adjusted_gross_income: 20_000
+  output:
+    basic_income_phase_out: 0
+
+- name: A zero-width range removes the basic income above the threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.phase_out.by_rate: false
+    gov.contrib.ubi_center.basic_income.phase_out.fpg_percent: 1
+    basic_income_before_phase_out: 2_000
+    tax_unit_fpg: 20_000
+    adjusted_gross_income: 20_001
+  output:
+    basic_income_phase_out: 2_000

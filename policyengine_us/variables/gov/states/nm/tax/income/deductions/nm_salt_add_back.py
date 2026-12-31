@@ -17,22 +17,23 @@ class nm_salt_add_back(Variable):
 
     def formula(tax_unit, period, parameters):
         itemizes = tax_unit("tax_unit_itemizes", period)
-        filing_status = tax_unit("filing_status", period)
         p = parameters(period).gov.irs.deductions
 
         # tax/income, federal Schedule A, line 5a. 1
         salt_sales_or_income = tax_unit("state_and_local_sales_or_income_tax", period)
-        # state_and_local_tax, line 5d. 2
-        total_salt = add(tax_unit, period, ["real_estate_taxes"]) + salt_sales_or_income
-        # ratio = round(salt_sales_or_income[0] / total_salt[0], 4)
-        # ratio. 3
-        salt_ratio = np.zeros_like(total_salt)
-        mask = total_salt != 0
-        salt_ratio[mask] = salt_sales_or_income[mask] / total_salt[mask]
+        # Schedule A line 5d includes lines 5a, 5b, and 5c.
+        total_salt = tax_unit("salt", period)
+        # The worksheet rounds the share to four decimal places.
+        scaled_ratio = np.divide(
+            salt_sales_or_income.astype(np.float64) * 10_000,
+            total_salt,
+            out=np.zeros_like(total_salt, dtype=np.float64),
+            where=total_salt != 0,
+        )
+        salt_ratio = np.floor(scaled_ratio + 0.5) / 10_000
 
-        # line 5e. 4
-        salt_cap = p.itemized.salt_and_real_estate.cap[filing_status]
-        salt_claimed = min_(salt_cap, total_salt)
+        # Schedule A line 5e is the deduction after the federal limit.
+        salt_claimed = tax_unit("salt_deduction", period)
 
         # 5 = salt_claimed * salt_ratio
         # 6 = min(5, 4)

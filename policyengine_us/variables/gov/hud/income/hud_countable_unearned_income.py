@@ -7,7 +7,7 @@ class hud_countable_unearned_income(Variable):
     label = "HUD countable unearned income"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/24/5.609"
+    reference = "https://www.ecfr.gov/current/title-24/section-5.609"
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
@@ -17,6 +17,7 @@ class hud_countable_unearned_income(Variable):
         unearned_income = spm_unit.sum(
             person("hud_unearned_income", period) * is_family_member
         )
-        # TANF is a family benefit assigned to the unit, not an individual, so
-        # it is counted whole and is not subject to the foster-member mask.
-        return unearned_income + spm_unit("tanf", period)
+        # These grants belong to the unit, so count each in full.
+        return unearned_income + add(
+            spm_unit, period, ["tanf", "ny_safety_net_assistance_for_benefits"]
+        )

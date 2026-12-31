@@ -1,0 +1,10 @@
+description: Virginia disregards the earnings of qualifying students below this age in Temporary Assistance for Needy Families.
+values:
+  2004-09-01: 18
+
+metadata:
+  unit: year
+  label: Virginia TANF student earnings disregard age limit
+  reference:
+    - title: 22VAC40-295-50(D) - Income eligibility
+      href: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/

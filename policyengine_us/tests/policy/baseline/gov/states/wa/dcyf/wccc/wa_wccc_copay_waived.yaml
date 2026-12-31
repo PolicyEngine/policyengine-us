@@ -147,3 +147,84 @@
         is_homeless: false
   output:
     wa_wccc_copay_waived: false
+
+- name: Case 6, equivalency student at the age limit and one year above it.
+  period: 2026-01
+  input: &equivalency
+    people:
+      person1:
+        <<: &student
+          is_tax_unit_head_or_spouse: true
+          is_in_k12_school: false
+          is_in_secondary_school: true
+        employment_income: 28_000
+      person2: &toddler
+        age: {"2026": 2}
+        is_tax_unit_dependent: true
+        wa_wccc_provider_type: CENTER
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        snap: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WA
+        county_str: ADAMS_COUNTY_WA
+        is_homeless: false
+    axes:
+      - - {name: age, period: "2026", index: 0, count: 2, min: 21, max: 22}
+  output:
+    wa_wccc_copay_waived: [true, false]
+    # $28,000 / ($139,313 × 0.68) = 29.6% of SMI, a $65 copay without the waiver.
+    # $9,600 / 12 = $800, and $800 - $65 = $735.
+    wa_wccc: [800, 735]
+
+- name: Case 7, equivalency student below and above 85% SMI.
+  period: 2026-01
+  input:
+    <<: *equivalency
+    people:
+      person1: {<<: *student, age: {"2026": 20}}
+      person2: *toddler
+    axes:
+      - - {name: employment_income, period: "2026", index: 0, count: 2, min: 57_000, max: 81_000}
+  output:
+    # $139,313 × 0.68 × 85% = $80,522.914. The first family pays nothing.
+    wa_wccc: [800, 0]
+
+- name: Case 8, equivalency student before the waiver starts in September 2020.
+  period: 2020-08
+  input: &equivalency_2020
+    people:
+      person1:
+        age: {"2020": 20}
+        is_tax_unit_head_or_spouse: {"2020": true}
+        is_in_k12_school: {"2020": false}
+        is_in_secondary_school: {"2020": true}
+      person2:
+        age: {"2020": 2}
+        is_tax_unit_dependent: {"2020": true}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {"2020": WA}
+  output:
+    wa_wccc_copay_waived: false
+
+- name: Case 9, equivalency student when the waiver starts in September 2020.
+  period: 2020-09
+  input: *equivalency_2020
+  output:
+    # Laws of 2020, chapter 339, section 1 takes effect on September 1, 2020.
+    wa_wccc_copay_waived: true

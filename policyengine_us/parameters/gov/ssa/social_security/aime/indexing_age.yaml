@@ -7,7 +7,7 @@ metadata:
   label: Wage indexing age
   reference:
     - title: 42 U.S.C. § 415(b)(3)(A)
-      href: https://www.law.cornell.edu/uscode/text/42/415#b_3_A
+      href: https://uscode.house.gov/us/usc/t42/s415/#b-3-A
     - title: Social Security POMS RS 00605.020
       href: https://secure.ssa.gov/poms.nsf/lnx/0300605018
     - title: SSA AIME Calculation

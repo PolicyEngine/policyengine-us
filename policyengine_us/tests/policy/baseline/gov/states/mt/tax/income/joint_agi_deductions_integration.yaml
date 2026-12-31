@@ -30,14 +30,14 @@
         mt_refundable_credits: 0
         # Controlled alternative tax isolates the filing selection boundary.
         # This is not a derived separate-return household tax expectation.
-        mt_income_tax_indiv: 2812
+        mt_income_tax_before_refundable_credits_indiv: 2812
       spouse:
         age: 40
         adjusted_gross_income_person: -10_000
         mt_withheld_income_tax: 0
         mt_non_refundable_credits: 0
         mt_refundable_credits: 0
-        mt_income_tax_indiv: 0
+        mt_income_tax_before_refundable_credits_indiv: 0
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -53,7 +53,6 @@
     # The old unpooled floor gave 23,230 and joint tax 2,863.625.
     mt_medical_expense_deduction_joint: [23_980, 0]
     mt_itemized_deductions_joint: [23_980, 0]
-    mt_itemized_deductions_for_federal_itemization_joint: [23_980, 0]
     # max(joint 23,980, separate 29,980 - 7.5% * 90,000) = 23,980.
     state_itemized_deductions: 23_980
     # 20% * 80,000 = 16,000, capped at the joint maximum 10,180.
@@ -81,14 +80,14 @@
         mt_refundable_credits: 0
         # Controlled alternative tax isolates the filing selection boundary.
         # This is not a derived separate-return household tax expectation.
-        mt_income_tax_indiv: 2813
+        mt_income_tax_before_refundable_credits_indiv: 2813
       spouse:
         age: 40
         adjusted_gross_income_person: -10_000
         mt_withheld_income_tax: 0
         mt_non_refundable_credits: 0
         mt_refundable_credits: 0
-        mt_income_tax_indiv: 0
+        mt_income_tax_before_refundable_credits_indiv: 0
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -104,7 +103,6 @@
     # The old unpooled floor gave 23,230 and joint tax 2,863.625.
     mt_medical_expense_deduction_joint: [23_980, 0]
     mt_itemized_deductions_joint: [23_980, 0]
-    mt_itemized_deductions_for_federal_itemization_joint: [23_980, 0]
     # max(joint 23,980, separate 29,980 - 7.5% * 90,000) = 23,980.
     state_itemized_deductions: 23_980
     # 20% * 80,000 = 16,000, capped at the joint maximum 10,180.
@@ -132,14 +130,14 @@
         mt_refundable_credits: 0
         # Controlled alternative tax isolates the filing selection boundary.
         # This is not a derived separate-return household tax expectation.
-        mt_income_tax_indiv: 2814
+        mt_income_tax_before_refundable_credits_indiv: 2814
       spouse:
         age: 40
         adjusted_gross_income_person: -10_000
         mt_withheld_income_tax: 0
         mt_non_refundable_credits: 0
         mt_refundable_credits: 0
-        mt_income_tax_indiv: 0
+        mt_income_tax_before_refundable_credits_indiv: 0
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -155,7 +153,6 @@
     # The old unpooled floor gave 23,230 and joint tax 2,863.625.
     mt_medical_expense_deduction_joint: [23_980, 0]
     mt_itemized_deductions_joint: [23_980, 0]
-    mt_itemized_deductions_for_federal_itemization_joint: [23_980, 0]
     # max(joint 23,980, separate 29,980 - 7.5% * 90,000) = 23,980.
     state_itemized_deductions: 23_980
     # 20% * 80,000 = 16,000, capped at the joint maximum 10,180.
@@ -241,7 +238,6 @@
     medical_expense_deduction: 28242.5
     mt_medical_expense_deduction_joint: [28242.5, 0]
     mt_itemized_deductions_joint: [28242.5, 0]
-    mt_itemized_deductions_for_federal_itemization_joint: [28242.5, 0]
     state_itemized_deductions: 28242.5
     state_standard_deduction: 29_200
     # 90100 - max(28242.5, 29,200) = 60900; no exemptions from 2024.
@@ -290,7 +286,6 @@
     medical_expense_deduction: 28235
     mt_medical_expense_deduction_joint: [28235, 0]
     mt_itemized_deductions_joint: [28235, 0]
-    mt_itemized_deductions_for_federal_itemization_joint: [28235, 0]
     state_itemized_deductions: 28235
     state_standard_deduction: 29_200
     # 90200 - max(28235, 29,200) = 61000; no exemptions from 2024.
@@ -339,7 +334,6 @@
     medical_expense_deduction: 28227.5
     mt_medical_expense_deduction_joint: [28227.5, 0]
     mt_itemized_deductions_joint: [28227.5, 0]
-    mt_itemized_deductions_for_federal_itemization_joint: [28227.5, 0]
     state_itemized_deductions: 28227.5
     state_standard_deduction: 29_200
     # 90300 - max(28227.5, 29,200) = 61100; no exemptions from 2024.
@@ -388,7 +382,6 @@
     medical_expense_deduction: 34000
     mt_medical_expense_deduction_joint: [34000, 0]
     mt_itemized_deductions_joint: [34000, 0]
-    mt_itemized_deductions_for_federal_itemization_joint: [34000, 0]
     state_itemized_deductions: 34000
     state_standard_deduction: 29_200
     # 80000 - max(34000, 29,200) = 46000; no exemptions from 2024.

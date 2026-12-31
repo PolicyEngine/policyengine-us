@@ -49,18 +49,18 @@
   output:  # expected ia_income_tax from patched TAXSIM35 2023-05-05 version
     # federal income tax results used by Iowa income tax:
     filing_status: JOINT
-    # federal CTC was fully refundable in 2021, but composition is flawed
-    non_refundable_ctc: 0  # a negative credit is nonsensical
-    refundable_ctc: 8_000  # the correct amount in this case is $8000
+    # The child-only CTC remaining after both 2021 reductions is refundable.
+    non_refundable_ctc: 0
+    refundable_ctc: 8_000
     income_tax_before_refundable_credits: 42_502.80  #
-    # formula for ia_fedtax_deduction works around the above federal CTC flaw
+    # Iowa deducts income_tax_before_refundable_credits, with no CTC add-back.
     additional_medicare_tax: 18.18  # neither this nor SECA tax part of fedtax
     # Iowa income tax results:
     ia_net_income: [104_010, 148_010, 0, 0, 0, 0]
     # ia_prorate_fraction: [0.41270533 0.58729464, 0, 0, 0, 0]
     ia_standard_deduction_indiv: [2130, 2130, 0, 0, 0, 0]
     ia_standard_deduction_joint: [5240,    0, 0, 0, 0, 0]
-    # aggregate IA fedtax is 46_502.80 + -4_000.00 - 18.18 = 42_484.62
+    # The two deductions sum to 42_502.80, the federal tax before refundable credits.
     ia_fedtax_deduction: [17541.13, 24961.67, 0, 0, 0, 0]
     ia_taxable_income_indiv: [84338.87, 120918.33, 0, 0, 0, 0]
     ia_taxable_income_joint: [204277.20, 0, 0, 0, 0, 0]
@@ -412,3 +412,329 @@
         state_code: IA
   output:
     ia_cdcc: 720  # $960 × 0.75 (taxable income $0 < $10,000)
+
+# The older, blind filer can use $55 of $80. The other owes $100 - $40.
+- name: Iowa age and blindness credits belong to the spouse
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a:
+        age: 40
+        is_tax_unit_head: true
+        ia_base_tax_indiv: 100
+        ia_amt_indiv: 0
+      b:
+        age: 65
+        is_blind: true
+        is_tax_unit_spouse: true
+        ia_base_tax_indiv: 55
+        ia_amt_indiv: 0
+    tax_units:
+      couple:
+        members: [a, b]
+        ia_income_tax_joint: 250
+        ia_is_tax_exempt: false
+        ia_reduced_tax: 1000
+        ia_refundable_credits: 0
+    households:
+      home:
+        members: [a, b]
+        state_code: IA
+  output:
+    ia_files_separately: true
+    ia_exemption_credit: 120
+    ia_income_tax: 60
+
+- name: Iowa age and blindness credits belong to the head
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a:
+        age: 65
+        is_blind: true
+        is_tax_unit_head: true
+        ia_base_tax_indiv: 55
+        ia_amt_indiv: 0
+      b:
+        age: 40
+        is_tax_unit_spouse: true
+        ia_base_tax_indiv: 100
+        ia_amt_indiv: 0
+    tax_units:
+      couple:
+        members: [a, b]
+        ia_income_tax_joint: 250
+        ia_is_tax_exempt: false
+        ia_reduced_tax: 1000
+        ia_refundable_credits: 0
+    households:
+      home:
+        members: [a, b]
+        state_code: IA
+  output:
+    ia_files_separately: true
+    ia_exemption_credit: 120
+    ia_income_tax: 60
+
+- name: Iowa second column tax of $39.99 against a $40 credit
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a:
+        age: 40
+        is_tax_unit_head: true
+        ia_base_tax_indiv: 100
+        ia_amt_indiv: 0
+      b:
+        age: 40
+        is_tax_unit_spouse: true
+        ia_base_tax_indiv: 39.99
+        ia_amt_indiv: 0
+    tax_units:
+      couple:
+        members: [a, b]
+        ia_income_tax_joint: 250
+        ia_is_tax_exempt: false
+        ia_reduced_tax: 1000
+        ia_refundable_credits: 0
+    households:
+      home:
+        members: [a, b]
+        state_code: IA
+  output:
+    ia_files_separately: true
+    ia_exemption_credit: 80
+    ia_income_tax: 60
+
+- name: Iowa second column tax of $40 against a $40 credit
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a:
+        age: 40
+        is_tax_unit_head: true
+        ia_base_tax_indiv: 100
+        ia_amt_indiv: 0
+      b:
+        age: 40
+        is_tax_unit_spouse: true
+        ia_base_tax_indiv: 40
+        ia_amt_indiv: 0
+    tax_units:
+      couple:
+        members: [a, b]
+        ia_income_tax_joint: 250
+        ia_is_tax_exempt: false
+        ia_reduced_tax: 1000
+        ia_refundable_credits: 0
+    households:
+      home:
+        members: [a, b]
+        state_code: IA
+  output:
+    ia_files_separately: true
+    ia_exemption_credit: 80
+    ia_income_tax: 60
+
+- name: Iowa second column tax of $40.01 against a $40 credit
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a:
+        age: 40
+        is_tax_unit_head: true
+        ia_base_tax_indiv: 100
+        ia_amt_indiv: 0
+      b:
+        age: 40
+        is_tax_unit_spouse: true
+        ia_base_tax_indiv: 40.01
+        ia_amt_indiv: 0
+    tax_units:
+      couple:
+        members: [a, b]
+        ia_income_tax_joint: 250
+        ia_is_tax_exempt: false
+        ia_reduced_tax: 1000
+        ia_refundable_credits: 0
+    households:
+      home:
+        members: [a, b]
+        state_code: IA
+  output:
+    ia_files_separately: true
+    ia_exemption_credit: 80
+    ia_income_tax: 60.01
+
+# After prorating $9,190, the columns owe $5,591.0357 - $40 and $0.
+- name: Iowa spouses earning $100000 and $5000
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 100000
+      b:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 5000
+    tax_units:
+      couple:
+        members: [a, b]
+    households:
+      home:
+        members: [a, b]
+        state_code: IA
+  output:
+    ia_files_separately: true
+    ia_exemption_credit: 80
+    ia_income_tax: 5551.04
+
+# After prorating $8,302, separate tax is $5,103.77 vs $5,159.45 - $80 joint.
+- name: Iowa spouses earning $94000 and $3600
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 94000
+      b:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 3600
+    tax_units:
+      couple:
+        members: [a, b]
+    households:
+      home:
+        members: [a, b]
+        state_code: IA
+  output:
+    ia_files_separately: false
+    ia_exemption_credit: 80
+    ia_income_tax: 5079.45
+
+- name: Iowa joint filing wins a tie after credits
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a:
+        age: 40
+        is_tax_unit_head: true
+        ia_base_tax_indiv: 100
+        ia_amt_indiv: 0
+      b:
+        age: 40
+        is_tax_unit_spouse: true
+        ia_base_tax_indiv: 20
+        ia_amt_indiv: 0
+    tax_units:
+      couple:
+        members: [a, b]
+        ia_income_tax_joint: 140
+        ia_is_tax_exempt: false
+        ia_reduced_tax: 1000
+        ia_refundable_credits: 0
+    households:
+      home:
+        members: [a, b]
+        state_code: IA
+  output:
+    ia_files_separately: false
+    ia_exemption_credit: 80
+    ia_income_tax: 60
+
+- name: Unassigned dependent credits preserve the original election only for that couple
+  period: 2022
+  input:
+    people:
+      a:
+        age: 40
+        is_tax_unit_head: true
+        ia_base_tax_indiv: 100
+        ia_amt_indiv: 0
+      b:
+        age: 40
+        is_tax_unit_spouse: true
+        ia_base_tax_indiv: 20
+        ia_amt_indiv: 0
+      c:
+        age: 40
+        is_tax_unit_head: true
+        ia_base_tax_indiv: 100
+        ia_amt_indiv: 0
+      d:
+        age: 40
+        is_tax_unit_spouse: true
+        ia_base_tax_indiv: 20
+        ia_amt_indiv: 0
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        ia_base_tax_indiv: 0
+        ia_amt_indiv: 0
+    tax_units:
+      adults:
+        members: [a, b]
+        ia_income_tax_joint: 130
+        ia_is_tax_exempt: false
+        ia_reduced_tax: 1000
+        ia_refundable_credits: 0
+      family:
+        members: [c, d, child]
+        ia_income_tax_joint: 130
+        ia_is_tax_exempt: false
+        ia_reduced_tax: 1000
+        ia_refundable_credits: 0
+    households:
+      first:
+        members: [a, b]
+        state_code: IA
+      second:
+        members: [c, d, child]
+        state_code: IA
+  output:
+    ia_files_separately: [false, true]
+    ia_income_tax: [50, 0]  # Joint $130 - $80 and separate $120 - $120.
+
+- name: Backdated Iowa parameters preserve the pre-2021 calculation
+  period: 2020
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a:
+        age: 40
+        is_tax_unit_head: true
+        ia_base_tax_indiv: 100
+        ia_amt_indiv: 0
+      b:
+        age: 65
+        is_blind: true
+        is_tax_unit_spouse: true
+        ia_base_tax_indiv: 55
+        ia_amt_indiv: 0
+    tax_units:
+      couple:
+        members: [a, b]
+        ia_income_tax_joint: 250
+        ia_is_tax_exempt: false
+        ia_reduced_tax: 1000
+        ia_refundable_credits: 0
+    households:
+      home:
+        members: [a, b]
+        state_code: IA
+  output:
+    ia_files_separately: true
+    ia_exemption_credit: 120
+    ia_income_tax: 35  # Original pooled calculation, $155 - $120.

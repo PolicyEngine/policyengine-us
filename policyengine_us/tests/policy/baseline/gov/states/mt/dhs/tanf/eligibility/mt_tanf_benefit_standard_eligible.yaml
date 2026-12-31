@@ -14,7 +14,8 @@
     mt_tanf_benefit_standard: 859
     mt_tanf_countable_income: 859
   output:
-    mt_tanf_benefit_standard_eligible: false
+    # 859 <= 859, so income equal to the limit passes.
+    mt_tanf_benefit_standard_eligible: true
 
 - name: Case 3, income above benefit standard.
   period: 2023-01
@@ -24,3 +25,66 @@
     mt_tanf_countable_income: 900
   output:
     mt_tanf_benefit_standard_eligible: false
+
+- name: Qualifying support brings countable income to the published benefit limit
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 12_000}
+        child_support_expense: {2026: 1_284}
+        weekly_hours_worked: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MT}
+  output:
+    # (1,000 - 200) * 0.75 - (1,284 / 12) = 493, equal to the benefit limit.
+    mt_tanf_countable_income: 493
+    mt_tanf_benefit_standard: 493
+    mt_tanf_benefit_standard_eligible: true
+    # 575 - 493 = 82.
+    mt_tanf: 82
+
+- name: A parent with two children receives a grant at the published benefit limit
+  period: 2026-10
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        alimony_income: {2026: 7_464}
+        is_tax_unit_head_or_spouse: {2026: true}
+      child1:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+      child2:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child1, child2]
+        mt_tanf_meets_work_requirements: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MT}
+  output:
+    # Alimony is 7,464 / 12 = 622. TANF 604-1 p. 2 allows equality.
+    mt_tanf_countable_income: 622
+    # The grant is the payment standard less countable income, 725 - 622.
+    mt_tanf: 103
+    mt_tanf_benefit_standard_eligible: true
+    # TANF 001 pp. 1-3, three-person row in each table.
+    mt_tanf_benefit_standard: 622
+    mt_tanf_net_income_standard: 792
+    mt_tanf_gross_income_standard: 1_465
+    mt_tanf_payment_standard: 725

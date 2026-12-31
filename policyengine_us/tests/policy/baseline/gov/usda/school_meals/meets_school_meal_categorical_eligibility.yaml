@@ -26,7 +26,9 @@
   output:
       meets_school_meal_categorical_eligibility: true
 
-- name: Is homeless and is migratory child.
+# Each child in a household without a fixed nighttime residence counts as a
+# homeless child (42 USC 11434a(2)(A)), so every child qualifies.
+- name: Household homelessness qualifies every child.
   period: 2022
   input:
       snap: 0
@@ -39,8 +41,36 @@
       is_head_start_eligible: false
   output:
       meets_school_meal_categorical_eligibility: true
+      is_school_meal_categorically_eligible: true
 
-- name: Is runaway child.
+- name: Migrant status qualifies the child separately.
+  period: 2022
+  input:
+      snap: 0
+      tanf: 0
+      fdpir: 0
+      was_in_foster_care: false
+      is_homeless: false
+      is_runaway_child: false
+      is_migratory_child: true
+      is_head_start_eligible: false
+  output:
+      meets_school_meal_categorical_eligibility: false
+      is_school_meal_categorically_eligible: true
+
+- name: A homeless child qualifies separately from a housed household.
+  period: 2022
+  input:
+      snap: 0
+      tanf: 0
+      fdpir: 0
+      is_homeless: false
+      is_homeless_child: true
+  output:
+      meets_school_meal_categorical_eligibility: false
+      is_school_meal_categorically_eligible: true
+
+- name: Runaway status qualifies the child separately.
   period: 2022
   input:
       snap: 0
@@ -52,9 +82,10 @@
       is_migratory_child: false
       is_head_start_eligible: false
   output:
-      meets_school_meal_categorical_eligibility: true
+      meets_school_meal_categorical_eligibility: false
+      is_school_meal_categorically_eligible: true
 
-- name: Is Head Start child.
+- name: Head Start enrollment qualifies the child separately.
   period: 2022
   input:
       snap: 0
@@ -62,11 +93,12 @@
       fdpir: 0
       was_in_foster_care: false
       is_homeless: false
-      is_runaway_child: true
+      is_runaway_child: false
       is_migratory_child: false
-      is_head_start_eligible: true
+      is_enrolled_in_head_start: true
   output:
-      meets_school_meal_categorical_eligibility: true
+      meets_school_meal_categorical_eligibility: false
+      is_school_meal_categorically_eligible: true
 
 - name: No participation in any programs.
   period: 2022
@@ -90,6 +122,7 @@
       is_homeless: [False, False, True, True, False, False, False, False]
   output:
       meets_school_meal_categorical_eligibility: [True, True, True, True, False, False, False, False]
+      is_school_meal_categorically_eligible: [True, True, True, True, False, False, False, False]
 
 - name: Reported SNAP receipt qualifies even when the modeled allotment is zero.
   period: 2022
@@ -120,3 +153,120 @@
       is_head_start_eligible: false
   output:
       meets_school_meal_categorical_eligibility: true
+
+# 42 USC 1758(b)(12)(A)(iii) requires Head Start enrollment.
+# 7 CFR 245.6(b)(8) limits that category to the enrolled child.
+# Alabama, three people, 2026: FPG = 15,960 + 2 * 5,680 = 27,320.
+# Head Start counts 26,000 in wages, below 27,320, so the preschooler
+# meets its income test. School meals count 26,000 + 20,000 rent = 46,000.
+# ceil(1.30 * 27,320) = 35,516 < 46,000 <= 50,542 = ceil(1.85 * 27,320).
+# The older child qualifies for reduced-price meals through income alone.
+- name: A preschooler's Head Start eligibility does not give a sibling free meals.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 26_000
+        rental_income: 20_000
+        ssi: 0
+      preschooler:
+        age: 4
+        ssi: 0
+      sibling:
+        age: 10
+        ssi: 0
+    spm_units:
+      unit:
+        members: [parent, preschooler, sibling]
+        snap: 0
+        tanf: 0
+        fdpir: 0
+    households:
+      household:
+        members: [parent, preschooler, sibling]
+        state_code: AL
+  output:
+    is_head_start_eligible: [false, true, false]
+    school_meal_countable_income: 46_000
+    meets_school_meal_categorical_eligibility: false
+    school_meal_tier: REDUCED
+    # (SBP 2.16 + NSLP 4.20 - paid 0.84) * 180 * 1 = 993.60.
+    free_school_meals: 0
+    reduced_price_school_meals: 993.60
+
+- name: A CalWORKs grant withheld under $10 all year still qualifies the children.
+  period: 2025
+  input:
+    people:
+      parent_withheld: {age: 35, employment_income: 29_304}
+      parent_over_the_limit: {age: 35, employment_income: 29_520}
+      parent_without_take_up: {age: 35, employment_income: 29_304}
+      child1: {age: 8}
+      child2: {age: 8}
+      child3: {age: 8}
+    spm_units:
+      withheld: {members: [parent_withheld, child1], is_tanf_enrolled: true, snap: 0}
+      over_the_limit: {members: [parent_over_the_limit, child2], is_tanf_enrolled: true, snap: 0}
+      without_take_up: {members: [parent_without_take_up, child3], is_tanf_enrolled: true, takes_up_tanf_if_eligible: false, snap: 0}
+    households:
+      withheld: {members: [parent_withheld, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      over_the_limit: {members: [parent_over_the_limit, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      without_take_up: {members: [parent_without_take_up, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($2,442 - $600) x 50% = $921. $930 - $921 = $9 a month is withheld, and
+    # the family is "considered to have received a payment for all other
+    # purposes" (MPP 44-315.5). At $2,460 a month the income is $930, so there
+    # is no grant to withhold. The last family does not take up CalWORKs.
+    ca_tanf: [0, 0, 0]
+    meets_school_meal_categorical_eligibility: [true, false, false]
+    school_meal_categorical_eligibility_months: [12, 0, 0]
+
+- name: A withheld CalWORKs grant doesn't qualify a unit that counts another adult.
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 35_232}
+      child: {age: 8}
+      grown_child: {age: 20}
+    spm_units:
+      family: {members: [parent, child, grown_child], is_tanf_enrolled: true, snap: 0}
+    tax_units:
+      parent: {members: [parent, child]}
+      grown_child: {members: [grown_child]}
+    households:
+      home: {members: [parent, child, grown_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($2,936 - $600) x 50% = $1,168. The model counts three people: $1,175 - $1,168 = $7
+    # is withheld. By the manual the unit is the parent and the child of 8 (MPP
+    # 82-820.3). Their maximum is $930, so there is no grant to withhold.
+    ca_tanf: 0
+    meets_school_meal_categorical_eligibility: false
+    school_meal_categorical_eligibility_months: 0
+
+- name: Before every pupil ate free, a CalWORKs grant withheld all year brought free meals.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_withheld: {age: 35, employment_income: 16_380, child_support_received: 12_000}
+      parent_over_the_limit: {age: 35, employment_income: 16_560, child_support_received: 12_000}
+      child1: {age: 8}
+      child2: {age: 8}
+    spm_units:
+      withheld: {members: [parent_withheld, child1], is_tanf_enrolled: true, snap: 0}
+      over_the_limit: {members: [parent_over_the_limit, child2], is_tanf_enrolled: true, snap: 0}
+    households:
+      withheld: {members: [parent_withheld, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      over_the_limit: {members: [parent_over_the_limit, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($1,365 - $225) x 50% = $570. $577 - $570 = $7 a month is withheld.
+    # ($1,380 - $225) x 50% = $577.50, which is over the $577 MAP.
+    # Both incomes are over 130 percent of the poverty guideline for two and
+    # under 185 percent, so only the first child eats free.
+    # Free: (SBP 1.75 + NSLP 3.23 - paid 0.61) * 180 = 786.60.
+    # Reduced price: (SBP 1.45 + NSLP 2.83 - paid 0.61) * 180 = 660.60.
+    ca_tanf: [0, 0]
+    free_school_meals: [786.60, 0]
+    reduced_price_school_meals: [0, 660.60]

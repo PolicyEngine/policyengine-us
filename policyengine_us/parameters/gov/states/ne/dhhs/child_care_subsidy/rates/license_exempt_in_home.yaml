@@ -1,5 +1,7 @@
 description: Nebraska sets this maximum hourly rate for license-exempt in-home providers under the Child Care Subsidy program.
 values:
+  2024-01-01: 12
+  2025-01-01: 13.5
   2025-10-01: 13.5
 
 metadata:
@@ -7,6 +9,10 @@ metadata:
   period: hour
   label: Nebraska Child Care Subsidy license-exempt in-home hourly rate
   reference:
+    - title: Nebraska FFY 2025-2027 CCDF State Plan, page 52
+      href: https://dhhs.ne.gov/Child%20Care%20Documents/ACF-118%20CCDF%20FFY%202025-2027%20For%20Nebraska%20-%20APPROVED.pdf#page=52
+    - title: Neb. Rev. Stat. § 48-1203(1)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=48-1203
     - title: Nebraska 2025-2027 Child Care Subsidy Rates
       href: https://dhhs.ne.gov/Child%20Care%20Documents/Subsidy-Rates.pdf
     - title: Neb. Rev. Stat. § 68-1206(3)

@@ -83,10 +83,11 @@ OTHER_INPUTS = [
 PERSON_PAYROLL_TAXES = [
     "employee_social_security_tax",
     "employee_medicare_tax",
-    "self_employment_tax_ald_person",
+    "refundable_ctc_self_employment_tax",
 ]
 PERSON_SURTAX_SOURCES = [
-    "traditional_ira_contributions",
+    # AGI already holds a contribution that wasn't deducted.
+    "traditional_ira_deduction",
     "traditional_401k_contributions",
     "traditional_403b_contributions",
     "student_loan_interest_ald",
@@ -299,9 +300,12 @@ def assert_payroll_taxes_match_reference(simulation, filers, unit_index, year):
         payroll_taxes,
         atol=TOLERANCE,
     )
+    wages = filer_sum(person["payroll_tax_gross_wages"], filers, unit_index)
+    wage_tax = p.additional.rate * np.maximum(0, wages - threshold)
+    ctc_payroll_taxes = payroll_taxes - (additional_medicare_tax - wage_tax) / 2
     np.testing.assert_allclose(
         calculate(simulation, "ctc_social_security_tax", year),
-        payroll_taxes - calculate(simulation, "excess_payroll_tax_withheld", year),
+        ctc_payroll_taxes,
         atol=TOLERANCE,
     )
 

@@ -1,0 +1,12 @@
+description: North Dakota sets the minimum weekly benefit amount at this amount under the Unemployment Insurance program.
+values:
+  2025-01-01: 43
+metadata:
+  unit: currency-USD
+  period: week
+  label: North Dakota UI minimum weekly benefit amount
+  reference:
+    - title: North Dakota Century Code § 52-06-04(1)(b)
+      href: https://ndlegis.gov/cencode/t52c06.pdf#page=7
+    - title: Job Service North Dakota Unemployment Benefit Chart, Benefit Schedule 7/5/2026 - 7/3/2027
+      href: https://www.jobsnd.com/sites/default/files/documents/jsnd-documents/2026%20WBA%20Benefit%20Chart.pdf#page=1

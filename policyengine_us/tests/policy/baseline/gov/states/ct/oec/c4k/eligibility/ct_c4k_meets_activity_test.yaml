@@ -172,3 +172,278 @@
     # Self-employment income of a dependent should also not satisfy the
     # activity test; only the head/spouse's work activity counts.
     ct_c4k_meets_activity_test: false
+
+- name: Each positive parental earnings source establishes work independently of TFA
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      service: {age: 40, sstb_self_employment_income: 62_000}
+      farm: {age: 40, farm_operations_income: 62_000}
+      trade: {age: 40, self_employment_income: 62_000}
+      worker: {age: 40, employment_income: 62_000}
+      none: {age: 40, sstb_self_employment_income: 0}
+      loss: {age: 40, sstb_self_employment_income: -1_200}
+      mixed: {age: 40, sstb_self_employment_income: 63_200, self_employment_income: -1_200}
+      teen: {age: 16, is_tax_unit_dependent: true, sstb_self_employment_income: 6_000}
+    tax_units:
+      a: {members: [service]}
+      b: {members: [farm]}
+      c: {members: [trade]}
+      d: {members: [worker]}
+      e: {members: [none, teen]}
+      f: {members: [loss]}
+      g: {members: [mixed]}
+    spm_units:
+      a: {members: [service], ct_tfa_eligible: false, spm_unit_size: 4}
+      b: {members: [farm], ct_tfa_eligible: false, spm_unit_size: 4}
+      c: {members: [trade], ct_tfa_eligible: false, spm_unit_size: 4}
+      d: {members: [worker], ct_tfa_eligible: false, spm_unit_size: 4}
+      e: {members: [none, teen], ct_tfa_eligible: false}
+      f: {members: [loss], ct_tfa_eligible: false}
+      g: {members: [mixed], ct_tfa_eligible: false, spm_unit_size: 4}
+    households:
+      a: {members: [service], state_code: CT}
+      b: {members: [farm], state_code: CT}
+      c: {members: [trade], state_code: CT}
+      d: {members: [worker], state_code: CT}
+      e: {members: [none, teen], state_code: CT}
+      f: {members: [loss], state_code: CT}
+      g: {members: [mixed], state_code: CT}
+  output:
+    # Only the teen works in e. The loss in f is not positive activity.
+    ct_c4k_meets_activity_test: [true, true, true, true, false, false, true]
+    # Net $62,000 / 12 × 5% for each working adult, including mixed income.
+    ct_c4k_family_fee: [258.33, 258.33, 258.33, 258.33, 0, 0, 258.33]
+
+# RCSA 17b-749-04(e)(2) grants care "to allow parents to participate" in work. The
+# earnings of a family member under 18 who isn't the parent of a child in care stay
+# out of the income (17b-749-05(b)(2)(E)), and that work isn't the parents' either.
+- name: The work of a brother or sister of seventeen who files alone is not the parents' work
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 101, is_tax_unit_head: true, social_security: 24_000}
+      child: {age: 4, is_tax_unit_dependent: true, parent_1_id: 101, childcare_hours_per_week: 40}
+      teen: {age: 17, is_tax_unit_head: true, parent_1_id: 101, sstb_self_employment_income: 6_000}
+    tax_units:
+      a: {members: [parent, child]}
+      a_alone: {members: [teen]}
+    spm_units:
+      a: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+    households:
+      a: {members: [parent, child, teen], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # The parent doesn't work, so there is no aid. No earnings count for a fee.
+    ct_c4k_meets_activity_test: {"2026-01": false}
+    ct_c4k_family_fee: 0
+    ct_c4k: 0
+
+- name: Work at seventeen and at eighteen, by the parent and by others
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The brother or sister of 17 has wages.
+      parent_a: {age: 40, person_id: 101, is_tax_unit_head: true, social_security: 24_000}
+      child_a: {age: 4, is_tax_unit_dependent: true, parent_1_id: 101, childcare_hours_per_week: 40}
+      teen_a: {age: 17, is_tax_unit_head: true, parent_1_id: 101, employment_income: 6_000}
+      # The same at 18.
+      parent_b: {age: 40, person_id: 201, is_tax_unit_head: true, social_security: 24_000}
+      child_b: {age: 4, is_tax_unit_dependent: true, parent_1_id: 201, childcare_hours_per_week: 40}
+      grown_b: {age: 18, is_tax_unit_head: true, parent_1_id: 201, employment_income: 6_000}
+      # The parent works.
+      parent_c: {age: 40, person_id: 301, is_tax_unit_head: true, social_security: 24_000, sstb_self_employment_income: 6_000}
+      child_c: {age: 4, is_tax_unit_dependent: true, parent_1_id: 301, childcare_hours_per_week: 40}
+      teen_c: {age: 17, is_tax_unit_head: true, parent_1_id: 301}
+      # The person of 17 is the child's parent.
+      grandparent_d: {age: 45, person_id: 401, is_tax_unit_head: true, social_security: 24_000}
+      child_d: {age: 1, is_tax_unit_dependent: true, parent_1_id: 402, childcare_hours_per_week: 40}
+      parent_d: {age: 17, person_id: 402, is_tax_unit_head: true, parent_1_id: 401, sstb_self_employment_income: 6_000}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      a_alone: {members: [teen_a]}
+      b: {members: [parent_b, child_b]}
+      b_alone: {members: [grown_b]}
+      c: {members: [parent_c, child_c]}
+      c_alone: {members: [teen_c]}
+      d: {members: [grandparent_d, child_d]}
+      d_alone: {members: [parent_d]}
+    spm_units:
+      a: {members: [parent_a, child_a, teen_a], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      b: {members: [parent_b, child_b, grown_b], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      c: {members: [parent_c, child_c, teen_c], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      d: {members: [grandparent_d, child_d, parent_d], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+    households:
+      a: {members: [parent_a, child_a, teen_a], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      b: {members: [parent_b, child_b, grown_b], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      c: {members: [parent_c, child_c, teen_c], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      d: {members: [grandparent_d, child_d, parent_d], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # At 18 the brother or sister in b is outside the family.
+    ct_c4k_meets_activity_test: {"2026-01": [false, false, true, true]}
+    # In c and d ($24,000 + $6,000) / 12 = $2,500, between 20% and 40% of the
+    # median for three ($2,143.27 and $4,286.53 a month, more from October), so
+    # the fee is 3% × $2,500 = $75. The center rate for a child of 4 is
+    # $253 × 4.3 = $1,087.90 and for a child of 1 more, so the charge of
+    # $10,800 / 12 = $900 counts in full. 12 × ($900 - $75) = $9,900.
+    ct_c4k: [0, 0, 9_900, 9_900]
+
+- name: Work of a brother or sister of seventeen beside a father of seventeen and a parent role
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &parent_a {age: 40, person_id: 101, is_tax_unit_head: true, social_security: 24_000}
+      child_a: &child_a {age: 4, is_tax_unit_dependent: true, parent_1_id: 101, childcare_hours_per_week: 40}
+      teen_a: &teen_a {age: 17, is_tax_unit_head: true, parent_1_id: 101, sstb_self_employment_income: 6_000}
+      # The father files alone and enters his child. The child names the mother.
+      mother_b: &mother_b {age: 19, person_id: 201, is_tax_unit_head: true, social_security: 24_000}
+      child_b: &child_b {age: 1, is_tax_unit_dependent: true, parent_1_id: 201, childcare_hours_per_week: 40}
+      father_b: &father_b {age: 17, person_id: 202, is_tax_unit_head: true, own_children_in_household: 1, employment_income: 6_000}
+      parent_c: &parent_c {age: 35, is_parent: true, is_tax_unit_head: true, employment_income: 12_000}
+      child_c: &child_c {age: 4, is_parent: false, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      a_alone: {members: [teen_a]}
+      b: {members: [mother_b, child_b]}
+      b_alone: {members: [father_b]}
+      c: {members: [parent_c, child_c]}
+    spm_units:
+      a: {members: [parent_a, child_a, teen_a], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      b: {members: [mother_b, child_b, father_b], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      c: {members: [parent_c, child_c], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+    households:
+      a: {members: [parent_a, child_a, teen_a], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      b: {members: [mother_b, child_b, father_b], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      c: {members: [parent_c, child_c], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    ct_c4k_meets_activity_test: {"2026-01": [false, true, true]}
+    # In b 12 × ($900 - 3% × $2,500) = $9,900. In c $12,000 / 12 = $1,000 is below
+    # 20% of the median for two ($1,735.02 a month or more), so there is no fee.
+    ct_c4k: [0, 9_900, 10_800]
+
+- name: The same families in the other order, with blank parent entries stored as 0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_c: *parent_c
+      child_c: *child_c
+      mother_b: {<<: *mother_b, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+      child_b: {<<: *child_b, own_children_in_household: 0, parent_2_id: 0}
+      father_b: {<<: *father_b, parent_1_id: 0, parent_2_id: 0}
+      parent_a: {<<: *parent_a, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+      child_a: {<<: *child_a, own_children_in_household: 0, parent_2_id: 0}
+      teen_a: {<<: *teen_a, own_children_in_household: 0, parent_2_id: 0}
+    tax_units:
+      c: {members: [parent_c, child_c]}
+      b: {members: [mother_b, child_b]}
+      b_alone: {members: [father_b]}
+      a: {members: [parent_a, child_a]}
+      a_alone: {members: [teen_a]}
+    spm_units:
+      c: {members: [parent_c, child_c], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      b: {members: [mother_b, child_b, father_b], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      a: {members: [parent_a, child_a, teen_a], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+    households:
+      c: {members: [parent_c, child_c], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      b: {members: [mother_b, child_b, father_b], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      a: {members: [parent_a, child_a, teen_a], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # The same amounts in the other order.
+    ct_c4k_meets_activity_test: {"2026-01": [true, true, false]}
+    ct_c4k: [10_800, 9_900, 0]
+
+# Blank parent entries fit a father of seventeen and a brother alike. Wages then
+# count, and specified service work doesn't. Parent IDs settle both.
+- name: Work at seventeen where the parent entries are blank, partly filled and complete
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The baby names the mother. The father enters only his role.
+      mother_e: &mother_e {age: 19, person_id: 101, is_tax_unit_head: true, social_security: 24_000}
+      child_e: &child_e {age: 1, is_tax_unit_dependent: true, parent_1_id: 101, childcare_hours_per_week: 40}
+      father_e: &father_e {age: 17, is_father: true, is_tax_unit_head: true, employment_income: 6_000}
+      # A brother or sister with specified service work and no parent entry.
+      parent_f: &parent_f {age: 40, is_tax_unit_head: true, social_security: 24_000}
+      child_f: &child_f {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      teen_f: &teen_f {age: 17, is_tax_unit_head: true, sstb_self_employment_income: 6_000}
+      # A father of 17 beside a mother of 19 without a parent entry.
+      mother_g: &mother_g {age: 19, is_tax_unit_head: true, employment_income: 24_000}
+      child_g: &child_g {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      father_g: &father_g {age: 17, is_tax_unit_head: true, employment_income: 6_000}
+      # The baby names both parents.
+      mother_h: &mother_h {age: 19, person_id: 401, is_tax_unit_head: true, social_security: 24_000}
+      child_h: &child_h {age: 1, is_tax_unit_dependent: true, parent_1_id: 401, parent_2_id: 402, childcare_hours_per_week: 40}
+      father_h: &father_h {age: 17, person_id: 402, is_tax_unit_head: true, sstb_self_employment_income: 6_000}
+    tax_units:
+      e: {members: [mother_e, child_e]}
+      e_alone: {members: [father_e]}
+      f: {members: [parent_f, child_f]}
+      f_alone: {members: [teen_f]}
+      g: {members: [mother_g, child_g]}
+      g_alone: {members: [father_g]}
+      h: {members: [mother_h, child_h]}
+      h_alone: {members: [father_h]}
+    spm_units:
+      e: {members: [mother_e, child_e, father_e], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      f: {members: [parent_f, child_f, teen_f], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      g: {members: [mother_g, child_g, father_g], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      h: {members: [mother_h, child_h, father_h], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+    households:
+      e: {members: [mother_e, child_e, father_e], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      f: {members: [parent_f, child_f, teen_f], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      g: {members: [mother_g, child_g, father_g], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      h: {members: [mother_h, child_h, father_h], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    ct_c4k_meets_activity_test: {"2026-01": [true, false, true, true]}
+    # ($24,000 + $6,000) / 12 = $2,500 and 3% × $2,500 × 12 = $900. In f nobody's
+    # work counts, so there is no fee and no aid.
+    ct_c4k_family_fee: [900, 0, 900, 900]
+    # 12 × ($10,800 / 12 - $75) = $9,900.
+    ct_c4k: [9_900, 0, 9_900, 9_900]
+
+- name: The same four families in the other order, with blank entries stored as 0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_h: *mother_h
+      child_h: *child_h
+      father_h: *father_h
+      mother_g: {<<: *mother_g, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+      child_g: {<<: *child_g, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+      father_g: {<<: *father_g, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+      parent_f: {<<: *parent_f, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+      child_f: {<<: *child_f, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+      teen_f: {<<: *teen_f, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+      mother_e: *mother_e
+      child_e: *child_e
+      father_e: *father_e
+    tax_units:
+      h: {members: [mother_h, child_h]}
+      h_alone: {members: [father_h]}
+      g: {members: [mother_g, child_g]}
+      g_alone: {members: [father_g]}
+      f: {members: [parent_f, child_f]}
+      f_alone: {members: [teen_f]}
+      e: {members: [mother_e, child_e]}
+      e_alone: {members: [father_e]}
+    spm_units:
+      h: {members: [mother_h, child_h, father_h], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      g: {members: [mother_g, child_g, father_g], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      f: {members: [parent_f, child_f, teen_f], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+      e: {members: [mother_e, child_e, father_e], spm_unit_pre_subsidy_childcare_expenses: 10_800, ct_tfa_eligible: false}
+    households:
+      h: {members: [mother_h, child_h, father_h], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      g: {members: [mother_g, child_g, father_g], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      f: {members: [parent_f, child_f, teen_f], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      e: {members: [mother_e, child_e, father_e], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # The same amounts in the other order.
+    ct_c4k_meets_activity_test: {"2026-01": [true, true, false, true]}
+    ct_c4k_family_fee: [900, 900, 0, 900]
+    ct_c4k: [9_900, 9_900, 0, 9_900]

@@ -18,8 +18,8 @@ class snap_assets(Variable):
     unit = USD
     quantity_type = STOCK
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2014#g",
-        "https://www.law.cornell.edu/cfr/text/7/273.8",
+        "https://uscode.house.gov/us/usc/t7/s2014/#g",
+        "https://www.ecfr.gov/current/title-7/section-273.8",
     )
 
     adds = "gov.usda.snap.asset_test.sources"

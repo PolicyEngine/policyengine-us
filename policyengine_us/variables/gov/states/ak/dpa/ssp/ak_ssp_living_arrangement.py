@@ -24,8 +24,8 @@ class ak_ssp_living_arrangement(Variable):
         "https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=834",
         "https://health.alaska.gov/en/services/assisted-living-licensing-and-renewals/",
         "https://www.akleg.gov/statutesPDF/Title-47.pdf#page=310",
-        "https://www.law.cornell.edu/cfr/text/20/416.1132",
-        "https://www.law.cornell.edu/cfr/text/20/416.414",
+        "https://www.ecfr.gov/current/title-20/section-416.1132",
+        "https://www.ecfr.gov/current/title-20/section-416.414",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ak.pdf#page=2",
     )
 

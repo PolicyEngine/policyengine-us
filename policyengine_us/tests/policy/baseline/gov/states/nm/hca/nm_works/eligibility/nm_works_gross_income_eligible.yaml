@@ -14,7 +14,7 @@
         members: [person1, person2]
         state_code: NM
   output:
-    # 85% FPL for size 2: $1,396/month
+    # The published size-two limit is $1,397 per month.
     nm_works_gross_income_eligible: true
 
 - name: Case 2, income below limit is eligible.
@@ -34,7 +34,7 @@
         members: [person1, person2]
         state_code: NM
   output:
-    # $1,000 < $1,396 = eligible
+    # $1,000 < $1,397 = eligible
     nm_works_gross_income_eligible: true
 
 - name: Case 3, income at limit is eligible.
@@ -48,13 +48,13 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        nm_works_gross_income: 1_396.83
+        nm_works_gross_income: 1_397
     households:
       household:
         members: [person1, person2]
         state_code: NM
   output:
-    # Formula uses <= so at limit is eligible
+    # $1,397 equals the published limit and qualifies.
     nm_works_gross_income_eligible: true
 
 - name: Case 4, income above limit is ineligible.
@@ -97,8 +97,7 @@
         members: [person1, person2, person3, person4]
         state_code: NM
   output:
-    # 85% FPL for size 4: 0.85 * $2,503.33 = $2,127.83
-    # $2,000 < $2,128 = eligible
+    # $2,000 < the published size-four limit of $2,125.
     nm_works_gross_income_eligible: true
 
 - name: Case 6, income one dollar above limit is ineligible.
@@ -112,12 +111,102 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        nm_works_gross_income: 1_397
+        nm_works_gross_income: 1_398
     households:
       household:
         members: [person1, person2]
         state_code: NM
   output:
-    # 85% FPL for size 2: 0.85 * $1,643.33 = $1,396.83
-    # $1,397 > $1,396.83 = ineligible
+    # $1,398 > $1,397 = ineligible
     nm_works_gross_income_eligible: false
+
+- name: A family at the September 2026 gross income limit qualifies.
+  period: 2026-09
+  input:
+    people:
+      parent1:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income_before_lsr: {2026: 24_636}
+      parent2:
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income_before_lsr: {2026: 2_700}
+      child1:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+      child2:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+        childcare_expenses: {2026: 4_500}
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: {2026: NM}
+  output:
+    # ($24,636 + $2,700) / 12 = $2,278, exactly the size-four gross limit.
+    # Child care is $4,500 / 12 = $375, the sum of the $200 and $175 caps.
+    # Net income is ($2,053 - $225) / 2 + ($225 - $225) / 2 - $375 = $539.
+    # The grant is $663 - $539 = $124.
+    nm_works_gross_income: 2_278
+    nm_works_childcare_deduction: 375
+    nm_works_countable_income: 539
+    nm_works_gross_income_eligible: true
+    nm_works_eligible: true
+    nm_works: 124
+
+- name: September 2023 uses the percentage before the gross table starts.
+  period: 2023-09
+  input:
+    state_code: {2023: NM}
+    spm_unit_size: {2023: 2}
+    nm_works_gross_income: 1_300
+  output:
+    # $1,300 > $18,310 * 0.85 / 12, or about $1,296.96.
+    nm_works_gross_income_eligible: false
+
+- name: September 2025 published size-two gross boundary.
+  period: 2025-09
+  input:
+    state_code: {2025: NM}
+    spm_unit_size: {2025: 2}
+    nm_works_gross_income: 1_448
+  output:
+    # $1,448 equals the published size-two limit.
+    nm_works_gross_income_eligible: true
+
+- name: September 2026 published size-nine gross boundary.
+  period: 2026-09
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 9}
+    nm_works_gross_income: 4_226
+  output:
+    # $3,836 + $390 = $4,226, so income at the limit qualifies.
+    nm_works_gross_income_eligible: true
+
+- name: September 2026 income a cent above the size-four gross limit.
+  period: 2026-09
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 4}
+    nm_works_gross_income: 2_278.01
+  output:
+    # $2,278.01 > $2,278 = ineligible.
+    nm_works_gross_income_eligible: false
+
+- name: October 2026 uses the percentage after the gross table expires.
+  period: 2026-10
+  input:
+    state_code: {2026: NM}
+    spm_unit_size: {2026: 4}
+    nm_works_gross_income: 2_278.01
+  output:
+    # $2,278.01 < $33,000 * 0.85 / 12 = $2,337.50.
+    nm_works_gross_income_eligible: true

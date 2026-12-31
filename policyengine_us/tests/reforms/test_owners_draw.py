@@ -19,7 +19,7 @@ import weakref
 import numpy as np
 import pytest
 from policyengine_core.parameters import Parameter, ParameterNode, ParameterScale
-from hypothesis import HealthCheck, example, given, settings
+from hypothesis import HealthCheck, Phase, example, given, settings
 from hypothesis import strategies as st
 from policyengine_core.periods import period
 from policyengine_core.reforms import Reform
@@ -36,11 +36,24 @@ from policyengine_us.variables.gov.contrib.congress.s770.s770_active_business_in
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.self_employed_health_insurance_earned_income_limit import (
     self_employed_health_insurance_earned_income_limit,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.qualified_business_income import (
+    passive_qualified_business_income,
+    qualified_business_income,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.sstb_qualified_business_income import (
+    sstb_qualified_business_income,
+)
 from policyengine_us.variables.household.expense.health.self_employed_health_insurance_plan_business import (
     SelfEmployedHealthInsurancePlanBusiness,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.self_employment_tax_ald_person import (
     self_employment_tax_ald_person,
+)
+from policyengine_us.variables.household.expense.retirement.self_employed_pension_earned_income import (
+    self_employed_pension_earned_income,
+)
+from policyengine_us.variables.household.expense.retirement.self_employed_pension_plan_business import (
+    SelfEmployedPensionPlanBusiness,
 )
 from policyengine_us.variables.gov.irs.tax.payroll.social_security.taxable_earnings_for_social_security import (
     taxable_earnings_for_social_security,
@@ -73,8 +86,20 @@ BASELINE_VARIABLES = {
         self_employment_tax,
         self_employment_tax_ald_person,
         self_employed_health_insurance_earned_income_limit,
+        self_employed_pension_earned_income,
+        qualified_business_income,
+        sstb_qualified_business_income,
+        passive_qualified_business_income,
     )
 }
+QBI_SOURCES = [
+    "self_employment_income",
+    "partnership_s_corp_income",
+    "farm_rent_income",
+    "farm_operations_income",
+    "rental_income",
+    "estate_income",
+]
 PERIOD = period("2027")
 CAP = 200_000
 
@@ -97,6 +122,7 @@ def _parameters(
     employer_share=0.5,
     cap=CAP,
     deductible_share=0.5,
+    deductions=("self_employment_tax_ald",),
     **overrides,
 ):
     draw = SimpleNamespace(
@@ -123,16 +149,34 @@ def _parameters(
                 ),
             ),
             irs=SimpleNamespace(
+                # Form 7206 line 9 reads the plan rate for plans under every
+                # business.
+                gross_income=SimpleNamespace(
+                    retirement_contributions=SimpleNamespace(
+                        limit=SimpleNamespace(profit_sharing_deduction_rate=0.25)
+                    )
+                ),
                 payroll=SimpleNamespace(social_security=SimpleNamespace(cap=cap)),
                 self_employment=SimpleNamespace(
                     rate=SimpleNamespace(social_security=oasdi_rate, medicare=hi_rate),
                     net_earnings_exemption=400,
                 ),
                 ald=SimpleNamespace(
+                    deductions=deductions,
                     misc=SimpleNamespace(employer_share=employer_share),
                     self_employment_tax=SimpleNamespace(
                         percent_deductible=deductible_share
                     ),
+                ),
+                deductions=SimpleNamespace(
+                    qbi=SimpleNamespace(
+                        income_definition=QBI_SOURCES,
+                        deduction_definition=[
+                            "self_employment_tax_ald_person",
+                            "self_employed_health_insurance_ald_person",
+                            "self_employed_pension_contribution_ald_person",
+                        ],
+                    )
                 ),
             ),
         )
@@ -153,7 +197,37 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "farm_operations_income": 0,
         "payroll_tax_gross_wages": 0,
         "self_employed_pension_contribution_ald_person": 0,
+        "self_employed_partnership_has_separate_pension_limits": False,
         "s_corp_shareholder_medicare_wages": 0,
+        # Line 9 for plans under every business also reads the person's
+        # elective deferral room; the oracles below name the Schedule C
+        # business, so the room never changes their results.
+        "elective_deferral_limit": 0,
+        "traditional_401k_contributions": 0,
+        "roth_401k_contributions": 0,
+        "traditional_403b_contributions": 0,
+        "roth_403b_contributions": 0,
+        "k401_catch_up_limit": 0,
+        "k403b_long_service_catch_up_allowance": 0,
+        "k403b_usable_long_service_catch_up_allowance": 0,
+        "self_employed_pension_roth_catch_up_required": False,
+        # The model's defaults: no split of the plan contributions entered.
+        "self_employed_pension_elective_deferrals": -1,
+        "self_employed_pension_roth_elective_deferrals": 0,
+        # Only the QBI formulas read the rest.
+        "self_employed_health_insurance_ald_person": 0,
+        "eitc_passive_income_also_in_earned_income": 0,
+        "farm_rent_income": 0,
+        "rental_income": 0,
+        "rental_income_without_material_participation": 0,
+        "self_employment_income_without_material_participation": 0,
+        "estate_income": 0,
+        "passive_estate_income": 0,
+        "qbi_tip_income_exclusion": 0,
+        **{
+            f"{source}_would_be_qualified": True
+            for source in [*QBI_SOURCES, "sstb_self_employment_income"]
+        },
         **inputs,
     }
 
@@ -170,15 +244,28 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "total_self_employment_income",
         values["self_employment_income"] + values["sstb_self_employment_income"],
     )
-    # The oracles below take the Schedule C business as the plan business.
+    values.setdefault(
+        "partnership_s_corp_income",
+        values["partnership_income"] + values["s_corp_income"],
+    )
+    # The oracles below take the Schedule C business as the business under
+    # which both the health insurance plan and the retirement plan are
+    # established, so Form 7206 line 9 is the whole plan deduction. The enums
+    # take the inputs' own shape, so scalar inputs give scalar results.
+    shape = np.shape(values["total_self_employment_income"])
+
+    def schedule_c_plan(business):
+        return business.encode(
+            np.full(np.atleast_1d(np.zeros(shape)).shape, business.SCHEDULE_C)
+        ).reshape(shape)
+
     values.setdefault(
         "self_employed_health_insurance_plan_business",
-        SelfEmployedHealthInsurancePlanBusiness.encode(
-            np.full(
-                np.atleast_1d(values["total_self_employment_income"]).shape,
-                SelfEmployedHealthInsurancePlanBusiness.SCHEDULE_C,
-            )
-        ),
+        schedule_c_plan(SelfEmployedHealthInsurancePlanBusiness),
+    )
+    values.setdefault(
+        "self_employed_pension_plan_business",
+        schedule_c_plan(SelfEmployedPensionPlanBusiness),
     )
 
     def person(name, instant, options=None):
@@ -215,6 +302,9 @@ VECTOR_INPUTS = {
     ),
     "partnership_self_employment_net_earnings": np.array(
         [0, 30_000, 0, 0, 0, 20_000, 0, 0], dtype=float
+    ),
+    "self_employed_health_insurance_ald_person": np.array(
+        [0, 6_000, 0, 6_000, 6_000, 6_000, 500, 0], dtype=float
     ),
 }
 
@@ -405,12 +495,12 @@ def test_future_parameter_activation_captures_cap_and_preserves_baseline(paused_
     # Covered earnings retain the earning year's classification when the
     # calculation/payment year is inactive. The 62-year-old's sole draw was
     # earned at age 61, after the age-60 indexing year, so no wage indexing
-    # applies: 138,525 / (35 * 12) = 329.8214286.
+    # applies: 138,525 / (35 * 12) = 329.8214286, cut to the dollar.
     assert reformed.calculate("owners_draw_credited_earnings", 2036)[
         1
     ] == pytest.approx(138_525)
     assert reformed.calculate("owners_draw_credited_earnings", 2037)[1] == 0
-    assert reformed.calculate("ss_aime", 2037)[1] == pytest.approx(138_525 / 420)
+    assert reformed.calculate("ss_aime", 2037)[1] == 138_525 // 420
 
     # Neither the captured current-law path nor the shared baseline was mutated
     # by removing the tax ceiling in the reformed simulation.
@@ -720,6 +810,13 @@ def test_generated_deduction_tracks_existing_deductible_share(
         disabled["self_employment_tax_ald_person"],
         baseline["self_employment_tax_ald_person"],
     )
+
+
+def test_repealed_deduction_stays_repealed(reform_variables):
+    parameters = _parameters(deductions=())
+    result = _calculate(reform_variables, parameters, VECTOR_INPUTS)
+    assert result["self_employment_tax"].any()
+    assert not np.any(result["self_employment_tax_ald_person"])
 
 
 _SEHI_ROWS = st.lists(
@@ -1073,6 +1170,7 @@ def test_examples_keep_what_the_property_holds_until_teardown(collection_calls):
 SIMULATION_SETTINGS = {
     **SETTINGS,
     "max_examples": 2,
+    "phases": [phase for phase in Phase if phase is not Phase.explain],
     "suppress_health_check": [
         *SETTINGS["suppress_health_check"],
         HealthCheck.function_scoped_fixture,
@@ -1155,6 +1253,21 @@ def _zero_earlier_earnings(simulation, year):
     for historic_year in range(year - 45, year):
         simulation.set_input("employment_income", historic_year, zeros)
         simulation.set_input("total_self_employment_income", historic_year, zeros)
+
+
+def _assert_average_after(simulation, year, covered, supplied):
+    """The earnings of ``year`` count from the next January on, in whole dollars."""
+    np.testing.assert_allclose(
+        simulation.calculate("ss_aime", year), supplied, atol=0.02
+    )
+    simulation.set_input("age", year + 1, np.full(len(covered), 63))
+    computed = supplied == 0
+    following = simulation.calculate("ss_aime", year + 1)[computed]
+    average = covered[computed] / 420
+    np.testing.assert_array_equal(following, np.floor(following))
+    # One cent of the year's earnings either way, from single precision.
+    assert np.all(following <= average + 0.001)
+    assert np.all(following > average - 1.001)
 
 
 def _release_simulation_reference(simulation):
@@ -1448,12 +1561,12 @@ def test_generated_benefit_credit_cap_override_and_historical_lookback(
         credited.calculate("owners_draw_credited_earnings", year), adjusted, atol=0.02
     )
     annual_cap = p.gov.ssa.social_security.wage_base
-    # At age 62 the current year's earnings are after the indexing year. All
-    # earlier supplied earnings default to zero, so the annual ledger gives a
-    # hand-computable AIME with no projection or wage-indexing dependency.
+    # Earnings at 62 are after the indexing year, and they count from the next
+    # January on (42 U.S.C. 415(f)(2)). All earlier supplied earnings default to
+    # zero, so the annual ledger gives a hand-computable AIME with no projection
+    # or wage-indexing dependency.
     covered = np.minimum(wages + se + adjusted, annual_cap)
-    expected = np.where(supplied > 0, supplied, covered / 420)
-    np.testing.assert_allclose(credited.calculate("ss_aime", year), expected, atol=0.02)
+    _assert_average_after(credited, year, covered, supplied)
     assert np.all(covered <= annual_cap)
     # Calling every lookback year explicitly catches a disabled-year formula
     # reading the net-earnings floor before its first defined year (2013).
@@ -1471,19 +1584,17 @@ def test_generated_benefit_credit_cap_override_and_historical_lookback(
     no_credit = _private_simulation(private_draw_system, off_situation)
     _zero_earlier_earnings(no_credit, off_year)
     # Every owner is 62 in this separate scoring-year fixture, with zero
-    # earnings in all 45 prior years. Main's baseline AIME therefore uses
-    # only current wages plus gross SE earnings, capped at that year's wage
-    # base, divided by 35 * 12; a positive supplied AIME still takes priority.
+    # earnings in all 45 prior years. The baseline AIME of the next year
+    # therefore uses only this year's wages plus gross SE earnings, capped at
+    # its wage base, divided by 35 * 12; a positive supplied AIME still takes
+    # priority.
     # This independent baseline oracle avoids a third simulation. The
     # disabled-reform differential above also checks main's public helper.
     off_cap = no_credit.tax_benefit_system.parameters(
         f"{off_year}-01-01"
     ).gov.ssa.social_security.wage_base
-    expected_off = np.where(
-        supplied > 0, supplied, np.minimum(wages + se, off_cap) / 420
-    )
-    actual_off = no_credit.calculate("ss_aime", off_year)
-    np.testing.assert_array_equal(actual_off, expected_off.astype(actual_off.dtype))
+    covered_off = np.minimum(wages + se, off_cap)
+    _assert_average_after(no_credit, off_year, covered_off, supplied)
     np.testing.assert_array_equal(
         no_credit.calculate("owners_draw_credited_earnings", off_year),
         np.zeros(len(batch)),
@@ -1795,3 +1906,20 @@ def test_s770_rejects_unclassified_passive_inclusive_draw(
             del invalid_q(PERIOD).gov.contrib.ssa.owners_draw
         with pytest.raises(ValueError, match="netting factor must be positive"):
             s770_active_business_income.formula(tax_unit, PERIOD, invalid_q)
+
+
+def test_draw_shares_tax_but_does_not_sponsor_the_plan(reform_variables):
+    inputs = {
+        "self_employment_income": 40_000,
+        "farm_operations_income": 10_000,
+        "s_corp_income": 50_000,
+        "self_employed_pension_contribution_ald_person": 3_000,
+    }
+    earned = "self_employed_pension_earned_income"
+    result = _calculate(reform_variables, _parameters(), inputs, [earned, SEHI_LIMIT])
+    # Only the Schedule C plan takes 40% of the tax on the two businesses
+    # and the draw. Form 7206 then subtracts the same plan's payment.
+    half_tax = 50_000 * 0.9235 * (0.153 + 0.124) / 2
+    expected = 40_000 - 0.4 * half_tax
+    np.testing.assert_allclose(result[earned], expected)
+    np.testing.assert_allclose(result[SEHI_LIMIT], expected - 3_000)

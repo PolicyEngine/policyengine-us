@@ -1,0 +1,12 @@
+description: Multiple of the individual SSI federal benefit rate used as the Ohio Medicaid long-term care special income level (SIL).
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  period: month
+  label: Ohio Medicaid LTSS special income limit rate
+  reference:
+    - title: Ohio Admin. Code 5160:1-6-03.1(B), Special Income Level
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-03.1
+    - title: Ohio Admin. Code 5160:1-6-01.1(A)(28), SIL Definition
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-01.1

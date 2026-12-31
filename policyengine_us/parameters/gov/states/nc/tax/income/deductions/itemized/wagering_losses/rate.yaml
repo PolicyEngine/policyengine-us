@@ -1,0 +1,15 @@
+description: North Carolina allows this share of wagering losses as an itemized deduction, up to wagering gains.
+values:
+  0000-01-01: 1
+  2026-01-01: 0.9
+metadata:
+  unit: /1
+  period: year
+  label: North Carolina wagering losses deduction rate
+  reference:
+    - title: S.L. 2026-31, Section 12(a) - North Carolina Internal Revenue Code conformity
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-31.pdf#page=42
+    - title: P.L. 119-21, Section 70114 - Extension and modification of limitation on wagering losses
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=96
+    - title: 2025 Instructions for Schedule A (Form 1040), line 16 - Gambling losses
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=11

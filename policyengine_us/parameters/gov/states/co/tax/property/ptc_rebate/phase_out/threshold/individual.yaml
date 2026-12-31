@@ -1,0 +1,17 @@
+description: Colorado reduces the Property Tax/Rent/Heat Rebate program maximum grants for individuals with income above this amount.
+values:
+  2023-01-01: 9_692
+  2024-01-01: 10_057
+  # The Department of Revenue has not published the 2025 phase-out amount.
+  # This is the 2024 amount adjusted for inflation under (5)(d), using the
+  # factor implied by the published 2025 income limits (19_094 / 18_704).
+  2025-01-01: 10_267
+metadata:
+  unit: currency-USD
+  period: year
+  label: Colorado PTC rebate individual phase-out threshold
+  reference:
+    - title: C.R.S. 39-31-101(5)(d)(I), as amended by HB24-1268
+      href: https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=4
+    - title: Colorado Department of Revenue, PTC updates to the Commission on Property Tax, March 7, 2025, 2024 PTC grant and income amounts
+      href: https://leg.colorado.gov/summary_attachments/67/download#page=9

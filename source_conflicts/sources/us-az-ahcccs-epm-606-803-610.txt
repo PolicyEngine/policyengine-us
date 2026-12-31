@@ -1,0 +1,524 @@
+Source: https://epm.azahcccs.gov/epmplus/Policy/Chapter_600_Income_Eligibility/606_Types_of_Income/KK_Interest_and_Dividends.htm ; https://epm.azahcccs.gov/epmplus/Examples/E803_Special_Treatment_Trust_Examples/A_STTs_and_Income_Calculations.htm ; https://epm.azahcccs.gov/epmplus/Examples/E610_Examples_for_Calculating_Income_Eligibility_for_ALTCS/B_Gross_Income_Test_Calculation_-_Community_Spouse.htm ; https://epm.azahcccs.gov/EligibilityPolicyManual/Examples/E1201_ALTCS_Share_of_Cost_(SOC)_Examples)/A_Community_Spouse_SOC_Examples.htm ; https://epm.azahcccs.gov/epmplus/Policy/Chapter_700_Resources/MA0707.htm ; https://www.azleg.gov/ars/36/02934-01.htm
+Extracted: HTML text extraction from official AHCCCS Eligibility Policy Manual (epm.azahcccs.gov) on 2026-12-03
+
+=== 606.KK: https://epm.azahcccs.gov/epmplus/Policy/Chapter_600_Income_Eligibility/606_Types_of_Income/KK_Interest_and_Dividends.htm ===
+KK Interest and Dividends
+KK Interest and Dividends
+Home
+>
+Policy
+>
+Chapter 600 Income Eligibility
+>
+606 Types of Income
+>
+KK Interest and Dividends
+KK Interest and Dividends
+Policy
+How interest and dividend payments are treated depends on the following:
+If the customer is eligible for...
+Then the treatment is...
+ALTCS
+SSI-MAO
+MSP
+Excluded.
+Adult
+Caretaker Relative
+Pregnant Woman
+Child
+KidsCare
+Counted as unearned income.
+Exceptions:
+Interest and dividend income from tax-exempt municipal and federal bonds are not counted.
+Interest on matching funds in an IDA account are not counted (MA606.FF).
+Definitions
+Term
+Definition
+Interest and Dividends
+Interest and dividends are returns on capital investments such as promissory notes, loans, property agreements, burial accounts, stocks, bonds, savings accounts or checking accounts.
+Proof
+Income is first obtained through the Federal and State Data Services Hubs. If needed, other proof includes:
+Tax reporting forms and related schedules;
+Account statements; or
+Written statement from the financial institution.
+Legal Authority
+Program
+Legal Authorities
+ALTCS
+SSI-MAO
+Medicare Savings Program
+42 USC 1382a(a)(2)(F)
+42 USC 1382a(b)(23)
+20 CFR 416.1121(c)
+Adult
+Caretaker Relative
+Pregnant Woman
+Child
+KidsCare
+42 CFR 435.603
+42 CFR 457.10, 300, 301 and 315
+
+=== E803A: https://epm.azahcccs.gov/epmplus/Examples/E803_Special_Treatment_Trust_Examples/A_STTs_and_Income_Calculations.htm ===
+A STTs and Income Calculations
+A STTs and Income Calculations
+Home
+>
+Examples
+>
+E803 Special Treatment Trust Examples
+>
+A STTs and Income Calculations
+A STTs and Income Calculations
+Programs
+Manual Section
+ALTCS
+MA803E
+1) Income Only Trust - Customer in a Nursing Facility
+The customer receives a total of $3,500.00 per month from two pensions. Both pensions are assigned to an income only trust. In 2026, the customer’s share of cost (SOC) is $3,350.90 and his personal needs allowance (PNA) is $149.10.
+The trustee pays the SOC from the trust directly to the nursing facility and writes a check to the customer for the PNA. There are no other payments made from the trust.
+The SOC payment is not counted as income, but the $149.10 paid to the customer for his personal needs is counted. The customer’s total counted income is $149.10.
+2) Income Only Trust – Customer Lives at Home
+The customer receives $2,100.00 from Social Security and $1,000.00 from a pension. Both the Social Security and the pension are assigned to her Income-Only Trust. In 2026, her SOC is $118.00, and her PNA $2,982.00. There are no other payments made from the trust.
+The SOC payment is not counted as income, but the $2,982.00 paid to the customer for her personal needs is counted. The customer’s total counted income is $2,982.00.
+3) Trust for a Person Under Age 65 with a Disability – Customer child lives with parents
+The customer is an eight-year-old child living at home with his parents. He does not receive any income of his own. In the past he received a large injury settlement, which was put into a Trust for People Under Age 65 with a Disability. The trustee expects to issue the following payments every month:
+$15.00 to the customer for spending money;
+$100.00 to the grocer for his special food;
+$150.00 to medical providers for medical supplies;
+$200.00 to the insurance company to insure the specially equipped van, which is owned by the trust; and
+$100.00 to the trustee for fees related to administering the trust.
+Since only payments for shelter or payments made directly to the customer are counted as income when determining ALTCS eligibility, the customer’s total counted income is $15.00.
+4) Trust for a Person Under Age 65 with a Disability – Customer lives in a Nursing Facility
+The customer lives in a nursing facility and has a trust for a person under age 65 with a disability. The only income source is $680 per month in Social Security benefits. The Social Security income is not assigned to the trust.
+The trustee expects to issue two payments each month:
+$50.00 paid to the grocery store for special foods for the customer; and
+$125.00 paid to the pharmacy for prescriptions, personal care items, and sanitary wipes.
+The customer’s total counted income is $680.00 from Social Security.
+
+=== E610B: https://epm.azahcccs.gov/epmplus/Examples/E610_Examples_for_Calculating_Income_Eligibility_for_ALTCS/B_Gross_Income_Test_Calculation_-_Community_Spouse.htm ===
+B Gross Income Test Calculation - Community Spouse
+B Gross Income Test Calculation - Community Spouse
+Home
+>
+Examples
+>
+E610 Examples for Calculating Income Eligibility for ALTCS
+>
+B Gross Income Test Calculation - Community Spouse
+B Gross Income Test Calculation - Community Spouse
+Program
+Manual Section
+All programs
+MA610
+Examples
+The Community Spouse Gross Income Test can have two parts: community property rules and name-on-check rules.
+1) Community Property Rules
+The customer lives in a nursing facility and meets the community spouse rules. Her husband lives at home.
+The customer gets $1,200.00 Social Security Retirement and $200.00 Arizona State Retirement per month. Her husband gets $1,600.00 Social Security Retirement per month.
+First, the gross income test is calculated using community property rules. See the steps below:
+Step
+Action
+1
+The gross countable unearned income of both spouses are combined:
+$1,400.00 (customer’s total countable unearned income)
++ $1,600.00 (spouse’s total countable unearned income)
+=$3,000.00 total gross countable unearned income
+2
+The gross countable earned income of both spouses are combined:
+$0.00 (customer’s total countable earned income)
++ $0.00 (spouse’s total countable earned)
+=$ 0.00 total gross countable earned income
+3
+The combined gross countable unearned income from Step 1 and the combined gross countable earned income from Step 2 are totaled:
+$3,000.00 (total gross countable unearned income)
++ $0.00 (total countable earned income)
+=$3,000.00 total countable income.
+4
+The total calculated from Step 3 is divided by two:
+$3,000.00
+/
+2 = $1,500.00.
+5
+The result from Step 4 is compared to 300% of the FBR.
+In 2026, 300% FBR = $2,982.00.
+Because $1,500.00 is less than $2,982.00, the customer is income eligible for ALTCS using community property rules.
+NOTE When the result from Step 4 is more than 300% FBR, “name-on-check rules” are applied. See MAE610B.2 below.
+2) Name on Check Rules
+The customer lives with his spouse at home and meets the community spouse rules.
+He gets monthly income of $800.00 Social Security retirement and $600.00 California State retirement pension. His spouse works full time and earns $5,000.00 a month in wages.
+The community property rules are applied first, then the name-on-check rules:
+Step
+Action
+1
+The gross countable unearned income of both spouses is combined:
+$1,400.00 (customer’s total countable unearned income)
++ $0.00 (spouse’s total countable unearned income)
+=$1,400.00 total gross countable unearned income
+2
+The gross countable earned income of both spouses is combined:
+$0.00 (customer’s total countable earned income)
++ $5,000.00 (spouse’s total countable earned)
+=$5,000.00 total gross countable earned income
+3
+The combined gross countable unearned income from Step 1 and the combined gross countable earned income from Step 2 is totaled:
+$1,400.00 (total gross countable unearned income)
++ $5,000.00 (total countable earned income)
+=$6,400.00 total countable income.
+4
+The total calculated from Step 3 is divided by two:
+$6,400.00 / 2 = $3,200.00
+5
+The result from Step 4 is compared to 300% of the FBR.
+In 2026, 300% FBR = $2,982.00.
+Since $3,200.00 is greater than $2,982.00, the customer is income ineligible for ALTCS using community property rules. Income eligibility must be determined using name on check rules (continue to step 6 below)
+6
+The customer’s counted monthly unearned income and earned income is totaled:
+$1,400.00 (customer’s total countable unearned income)
++ $0.00 (customer’s earned income)
+=$1,400.00 total countable income used for the gross income test.
+7
+The result from Step 6 is compared to 300% of the FBR:
+Since $1,400.00 is less than
+$2,982.00
+, the customer is eligible for ALTCS using the name on check rules.
+3) Income Ownership
+Joint Rental Income Example
+The customer and spouse are joint owners of a rental property. Their daughter is the agent for the rental property. The monthly rent paid by the renters of the property is $400.00. The $400.00 check paid by the renters is made out to the daughter. Although the check is made out to the daughter, the owners of the income are the customer and the spouse. $200.00 is the customer’s income and $200.00 is the spouse’s income.
+Jointly Owned Annuity Example:
+The customer and spouse are named as the annuitants on an annuity contract. The $1,000.00 monthly annuity check is made out only in one spouse’s name. Because the customer and spouse are both owners of the annuity, $500.00 is considered the customer’s income and $500.00 is considered the spouse’s income.
+
+=== E1201A: https://epm.azahcccs.gov/EligibilityPolicyManual/Examples/E1201_ALTCS_Share_of_Cost_(SOC)_Examples)/A_Community_Spouse_SOC_Examples.htm ===
+A Community Spouse SOC Examples
+A Community Spouse SOC Examples
+Click here to see this page in full context
+Home
+>
+Examples
+>
+E1201 ALTCS Share of Cost (SOC) Examples
+>
+A Community Spouse SOC Examples
+A Community Spouse SOC Examples
+Programs
+Manual Section
+ALTCS
+MA1201C
+1) Community Spouse Monthly Income Allowance (CSMIA)
+The customer applies in July 2026. The customer's spouse lives at home. The spouse has the following counted monthly income and expenses:
+$1,200.00 – Pension benefit
+$400.00 – Mortgage (includes property taxes)
+$130.00 – Condominium maintenance fee (includes $15 utility charge)
+$70.00 – Homeowner’s insurance
+The spouse’s CSMIA calculation is shown in the following table:
+Step
+Action
+1
+Calculate the total excess shelter costs:
+$600.00 Spouse’s shelter costs ($400.00 + $130.00 + $70.00)
++ $320.00 Utility allowance ($335 SUA - $15 maintenance fee utility charge)
+$920.00 Total excess shelter costs
+2
+Calculate the Excess Shelter Allowance:
+$920.00 Total excess shelter costs
+-  $812.00 30% of the Monthly Spousal Need Standard
+$108.00 Excess Shelter Allowance
+3
+Calculate the
+Minimum
+Monthly Maintenance Needs Allowance:
+$108.00 Excess Shelter Allowance
++ $2,705.00 Monthly Spousal Need Standard
+$2,813.00 Minimum Monthly Maintenance Needs Allowance (MMMNA).
+4
+$2,813.00 (MMMNA from Step 3) is less than $4,066.50 (
+Maximum
+Monthly Maintenance Needs Standard)
+5
+Calculate the CSMIA:
+$2,813.00 MMMNA from Step 3
+-  $1200.00 spouse’s counted monthly income
+$1,613.00 is the CSMIA.
+2) Community Spouse Family Allowance
+Customer is receiving ALTCS and has two dependents living at home with the community spouse. One dependent is the spouse’s brother, and the other is the 30-year-old child of the customer and spouse.
+The brother’s total monthly income is $824.00 in Social Security Retirement benefits. His family allowance amount is calculated below:
+Monthly Spousal Need (Effective 7/1/2026)
+$2,705.00
+Brother’s income
+- $824.00
+Remainder
+$1,881.00
+Divide remainder by 3
+/3
+Family Allowance for the brother, rounded up
+$627.00
+The adult child’s total monthly income is $300.00 in spousal support (alimony). Her family allowance amount is calculated below:
+Monthly Spousal Need (Effective 7/1/2026)
+$2,705.00
+Adult child's income
+- $300.00
+Remainder
+$2,405.00
+Divide remainder by 3
+/3
+Family Allowance for the adult child, rounded up
+$802.00
+Add the Family Allowance for each dependent together to get the total Community Spouse Family Allowance.
+Family Allowance for the brother rounded up
+$627.00
+Family Allowance for the adult child, rounded up
++ $802.00
+The total Community Spouse Family Allowance
+$1,429.00
+The total Community Spouse Family Allowance is $1,429.00.
+
+=== MA0707: https://epm.azahcccs.gov/epmplus/Policy/Chapter_700_Resources/MA0707.htm ===
+707 Community Spouse Resource Budgeting
+707 Community Spouse Resource Budgeting
+Click here to see this page in full context
+Home
+>
+Policy
+>
+Chapter 700 Resources
+>
+707 Community Spouse Resource Budgeting
+707 Community Spouse Resource Budgeting
+Revised 12/23/2025
+Policy
+Community Spouse rules protect a certain amount of the couple's resources for the spouse living in the community.
+This protected amount of the couple’s resources is the Community Spouse Resource Deduction (CSRD).
+NOTE     The customer must meet the requirements in
+MA508
+to qualify for the CSRD.
+Under Community Spouse Initial rules, the CSRD is deducted from the couple’s combined counted resources for up to 12 consecutive months when determining resource eligibility. The 12-month period:
+Begins the 1st month eligibility is determined using community spouse rules and ends after the next 11 months.
+May include months when the individual is not eligible or gets acute care only. See
+Ineligible Month in Initial Period
+for an example.
+This 12-month Initial Period gives the couple time to transfer sole ownership of counted resources to the Community Spouse. The resources left in the customer’s name must not be more than the $2,000 resource limit when the initial rules period ends to meet the resource limit when post-initial rules are applied.
+See
+Completing the Community Spouse Transfer Notification
+.
+The Initial Period may be shorter than 12 consecutive months when:
+The customer transfers all counted resources over $2,000 to the community spouse before the end of the Initial Period.
+The couple’s counted resources increase during the Initial Period and the customer no longer qualifies using initial rules. The couple is given the option to switch to post-initial rules early and has10 days to transfer remaining resources over $2,000 to the Community Spouse. See
+Ending the Initial Period Early – Resources Increased
+for an example.
+Eligibility stops before the end of the 12-month period.
+1) When are Initial Rules applied?
+When the customer has a community spouse and is not currently on ALTCS, see the table below to determine which rules to use:
+If the customer…
+Then…
+Has never received ALTCS benefits
+Community spouse initial rules are used.
+Received ALTCS in the past, but never using community spouse rules
+Community spouse initial rules are used.
+Received ALTCS in the past using community spouse rules but has not been continuously institutionalized since last receiving ALTCS.
+Community spouse initial rules are used.
+Received ALTCS in the past using community spouse rules, and remained continuously institutionalized
+Post-initial rules are used; even when the customer did not get ALTCS the full 12-month initial period.
+2) CSRD Standards
+The following standards are used to determine the Community Spouse Resource Deduction (CSRD). These Federal standards generally change every year on January 1st.
+Effective 1/1/24 to 12/31/2024
+Effective 1/1/25 to 12/31/2025
+Effective 1/1/26 to 12/31/2026
+Minimum CSRD
+$30,828.00
+$31,584.00
+$32,532.00
+Maximum CSRD
+$154,140.00
+$157,920.00
+$162,660.00
+3) Community Spouse Resource Assessment (CSRA)
+A resource assessment is often needed to determine the value of the couple’s resources for the month the customer’s first continuous period of institutionalization (FCPI) began. This is called the Community Spouse Resource Assessment (CSRA). The CSRA amount is then used to calculate the Community Spouse Resource Deduction (CSRD).
+Exception
+:
+A CSRA is not needed when the customer is resource eligible in the month of application using the minimum CSRD in section 2 above. The minimum CSRD amount is used for the Initial Period.
+When a CSRA is needed, the steps in the table below are followed:
+Step
+Action
+1
+Information is collected about all periods of time on or after September 30, 1989, that the customer was in a hospital, nursing facility, residential facility, or received paid formal HCBS.
+2
+The first continuous period of institutionalization (FCPI) is determined.
+3
+Proof of the value of all resources the couple owned in the month the FCPI began is requested.
+4
+The value of all countable resources is totaled to determine the CSRA amount.
+NOTE     A customer can have a CSRA done without applying for ALTCS. For example, a couple thinking about moving to Arizona, may request a CSRA to see if they might qualify before they move.
+See
+How to Complete a Community Spouse Resource Assessment
+and
+Resource Assessment Notification
+for instructions.
+4) How to calculate the CSRD
+The table below describes how to calculate the CSRD:
+Step
+Action
+1
+Divide the CSRA amount by 2 to get the spouse’s share of the resources.
+2
+Compare the spouse’s share from Step 1 to the Maximum CSRD amount (MA707.2)
+If the Maximum CSRD is less than the spouse’s share of the resources, STOP. The Maximum CSRD amount is used.
+If the Maximum CSRD is more than the spouse’s share of the resources, continue to Step 3.
+3
+Compare the spouse’s share from Step 1 to the Minimum CSRD amount (MA707.2)
+If the Minimum CSRD is more than the spouse’s share of the resources, the Minimum CSRD amount is used.
+If the Minimum CSRD is less than the spouse’s share of the resources, the spouse’s share of the resources is used.
+See
+Community Spouse Resource Deduction
+for examples.
+NOTE     Resource policy varies from state to state. A resource assessment or determination from another state cannot be used to qualify in Arizona.
+In some situations, the calculated CSRD is not used. For more information, see
+Exceptions to the Calculated CSRD
+.
+5) Using the CSRD for Later Applications
+Once determined, a customer’s (CSRD) is used for all later applications when initial rules are applied, unless the customer was given the Minimum or Maximum CSRD.
+The Minimum and Maximum CSRD amounts can increase from year to year. If the customer qualified for the Minimum or Maximum CSRD originally and applies again later, the Minimum or Maximum CSRD in effect for the month of the later application is used.
+6) Undue Hardship Exception
+When a customer's resources are over the limit using Community Spouse rules, the customer may still qualify for ALTCS when denying the customer would cause an undue hardship and all of the following are met:
+Except for resources, the customer meets all of the ALTCS requirements;
+The customer is unable to get medically necessary care without ALTCS benefits;
+The property is legally unavailable without the signature of the community spouse, and the community spouse has refused to make the property available to the customer; and
+There has been a break in marital ties.
+7) Post-Initial Rules
+Post-initial rules are used to determine resource eligibility when the initial rules period has ended. Under post-initial rules resource eligibility resources are counted as follows:
+The CSRD is not used;
+None of the community spouse's resources are considered available to the customer;
+The customer's ALTCS is not affected by community spouse transferring his or her sole property;
+NOTE     The transfers may affect the community spouse if he or she applies for ALTCS in the future.
+Only the customer's resources are totaled and compared to the resource limit.
+8) How to Calculate Community Spouse Resource Eligibility
+How resource eligibility is determined for a customer with a Community Spouse depends on whether Initial Rules or Post-Initial Rules are being used.
+Community Spouse Resource Calculation – Initial Rules
+Determine the customer’s resource eligibility using initial rules as follows:
+Step
+Action
+1
+Total the counted resources owned by the customer and community spouse.
+2
+Subtract the amount of the couple’s CSRD.
+3
+Compare the result to the ALTCS resource limit for a single person of $2,000.
+See
+Initial Rules Calculation
+for an example.
+Community Spouse Resource Calculation – Post-Initial Rules
+Determine the customer’s resource eligibility using post-initial rules as follows:
+Step
+Action
+1
+Total the counted resources owned by the customer. Do not include any resources that are only in the community spouse’s name
+2
+Compare the total to the ALTCS resource limit for a single person of $2,000.
+See
+Post-Initial Rules Calculation
+for an example.
+Definitions
+Term
+Definition
+Break in marital ties
+The customer and the community spouse are physically separated and one of the following is met:
+A dissolution or annulment petition has been filed in court, even though a final decree has not been entered yet; or
+The customer and the community spouse have entered into a court-approved legal separation agreement.
+NOTE     When one spouse is temporarily absent due to being in an institution, on vacation, or away from home for work or education, it is not a break in marital ties
+First Continuous Period of Institutionalization (FCPI)
+The first continuous period of 30 days or more beginning on or after September 30, 1989, that the customer:
+Was in a medical institution;
+Received paid formal HCBS; or
+Received a combination of medical institutionalization and HCBS.
+Exception:
+When a customer does not have any continuous periods of institutionalization but intends to receive long-term care services, being determined medically eligible by a Pre-Admission Screening (PAS) establishes the FCPI. In this case the FCPI begins with the month the customer applied or requested a resource assessment or private request PAS (see
+MA1002
+).
+See
+Establishing the FCPI
+for an example.
+NOTE     When an ALTCS customer marries a person who lives in the community, the FCPI begins the month the couple was married.
+For more details, see
+How to Establish the FCPI
+.
+Medical Institutions
+Nursing facilities, hospitals, psychiatric hospitals, and residential treatment centers.
+Paid Formal HCBS
+Services that meet all of the following:
+Provided by a licensed or certified person or entity that contracted with the customer to provide the services;
+Is an ALTCS covered service and was billed to the customer, the customer’s insurance, or another person on behalf of the customer;
+Prevented the customer from being institutionalized. The customer must have needed the level of care provided in a medical institution, as determined by the AHCCCS PAS Assessor; and
+Were not provided by the customer’s spouse, or, if the customer is a minor child, parent.
+Proof
+The proof needed for Community Spouse resource budgeting depends on the specific policy.
+1) Application Period Resource value
+Proof of the value of all resources currently owned by the customer and community spouse.
+If the customer has a copy of a resource assessment completed in another other state, this document is acceptable proof of the resources the customer owned at the time the assessment was done. However, more proof may be needed if a different FCPI is determined or the value of a resource if it is determined differently based on Arizona policy. A copy of the resource assessment completed in the other state and all related documentation must be provided. Otherwise, for proof of resource values, see the proof section for that resource type in
+MA705
+.
+2) FCPI Month Resource value
+When the customer does not qualify using the Minimum CSRD, he or she must also provide proof of the value of resources the couple owned during the month the FCPI began. A copy of a resource assessment completed in another state may be used as proof of the resources the couple owned in the month assessed.
+However, more proof may be needed when a different FCPI month is determined, or the value of a resource type is determined differently based on Arizona policy. For proof of specific resource values, see the proof section for that resource type in
+MA705
+.
+3) Post-Initial period resource value
+During the post-initial period, the customer must provide the following proof:
+The value of only the resources remaining in his or her name.
+Proof that the excess resources were transferred and to whom.
+4)
+FCPI determination
+The customer must provide the following proof to establish the FCPI:
+Medical institution admission and discharge dates;
+Proof of formal paid HCBS received and when. This includes proof that the person providing the services was licensed or certified and that the services were paid.
+Proof of an FCPI month based on intent to receive long-term care services is the first eligible PAS determination made for an ALTCS application, CSRA request or Private Request PAS.
+5) Undue Hardship
+Some proof needed for undue hardship claims is collected during the application process. This includes proof the customer meets all other ALTCS requirements and the customer’s ability to get necessary services without ALTCS.
+Proof needed for the other two undue hardship conditions includes the following:
+Proof that a resource is legally unavailable without the spouse’s signature and that the spouse refuses to make the resource available. This may include:
+Court documents,
+Titles or deeds,
+Spouse’s signed statement (for refusal to make the resource available),
+Contracts or other documents that support the customer’s claim.
+Proof of a break in marital ties includes:
+A dissolution or annulment petition that has been filed with the court; or
+A copy of a court approved Legal Separation Agreement.
+Legal Authorities
+Program
+Legal Authorities
+ALTCS
+42 USC 1382b
+42 USC 1396r-5(c)
+AAC R9-28-410
+
+=== A.R.S. § 36-2934.01(D)-(E) ===
+D. For trusts that are created pursuant to section 1917(d)(4)(A), (B) and (C) of the social security act, the administration shall require that the posteligibility treatment of income that is determined pursuant to section 36-2932 shall include the income assigned to the trust and any other countable income received by the member, excluding interest and dividends earned by the trust corpus and added to the principal. Each month the administration shall count for income eligibility purposes any disbursements made to the beneficiary and any payments made on behalf of the beneficiary for food or shelter.  The administration shall count disbursements issued for the personal needs allowance pursuant to subsection B, paragraph 3 of this section as disbursements for food or shelter.
+E. In order for a trust that is created pursuant to section 1917(d)(4)(B) of the social security act to be considered under this section, the sum of the individual's countable nontrust income and the income assigned to the trust, excluding interest and dividends earned by the trust corpus and added to the principal shall be equal to or less than the private pay rate established in the state plan.
+
+=== AHCCCS Eligibility Policy Manual MA606.CCC (Self-Employment Losses, Revised 04/09/2024) vs. A.A.C. R9-28-408 & 20 C.F.R. § 416.1111 ===
+Source: https://epm.azahcccs.gov/epmplus/Policy/Chapter_600_Income_Eligibility/606_Types_of_Income/CCC_Self-Employment.htm ; https://apps.azsos.gov/public_services/Title_09/9-28.pdf#page=24 ; https://www.ssa.gov/OP_Home/cfr20/416/416-1111.htm
+AHCCCS MA606.CCC: "2) Expenses that Exceed Income: A business may report a net loss for the year. This is when the business' expenses are higher than the income earned. How a loss is treated depends on the MA program: ALTCS / SSI-MAO / MSP / FTW: The net income is counted as $0. The excess expenses are not deducted from the budget group's other income."
+Federal SSI methodology incorporated by A.A.C. R9-28-408 (20 C.F.R. § 416.1111(b), verbatim): "If you have net losses from self-employment, we divide them over the taxable year in the same way, and we deduct them only from your other earned income."
+
+=== Federal SSI Burial-Space Purchase Agreement Paid-Out Interest (42 U.S.C. § 1382a(b)(16) & (b)(23), 42 U.S.C. § 1382b(a)(2)(B) & (d)(1), 20 C.F.R. § 416.1124(c)(15), & A.A.C. R9-28-408(B)) vs. AHCCCS EPM MA606.KK ===
+Source: https://uscode.house.gov/us/usc/t42/s1382a/ ; https://uscode.house.gov/us/usc/t42/s1382b/ ; https://www.ssa.gov/OP_Home/cfr20/416/416-1124.htm ; https://apps.azsos.gov/public_services/Title_09/9-28.pdf#page=24 ; https://epm.azahcccs.gov/epmplus/Policy/Chapter_600_Income_Eligibility/606_Types_of_Income/KK_Interest_and_Dividends.htm
+42 U.S.C. § 1382a(b)(16) (verbatim): "(16) interest accrued on the value of an agreement entered into by such individual (or such spouse) representing the purchase of a burial space excluded under section 1382b(a)(2)(B) of this title, and left to accumulate;"
+42 U.S.C. § 1382a(b)(23) (verbatim): "(23) interest or dividend income from resources— (A) not excluded under section 1382b(a) of this title, or (B) excluded pursuant to Federal law other than section 1382b(a) of this title;"
+42 U.S.C. § 1382b(a)(2)(B) (verbatim): "(2)(B) the value of any burial space or agreement (including any interest accumulated thereon) representing the purchase of a burial space (subject to such limits as to size or value as the Commissioner of Social Security may by regulation prescribe) held for the purpose of providing a place for the burial of the individual, his spouse, or any other member of his immediate family;"
+42 U.S.C. § 1382b(d)(1) (verbatim): "(1) In determining the resources of an individual, there shall be excluded an amount, not in excess of $1,500 each with respect to such individual and his spouse (if any), that is separately identifiable and has been set aside to meet the burial and related expenses of such individual or spouse."
+20 C.F.R. § 416.1124(c)(15) (verbatim): "Any interest accrued on and left to accumulate as part of the value of an excluded burial space purchase agreement. This exclusion from income applies to interest accrued on or after April 1, 1990;"
+42 U.S.C. § 1382b(a)(7) (verbatim): "(7) any amount received from the United States which is attributable to underpayments of benefits due for one or more prior months, under this subchapter or subchapter II, to such individual (or spouse) or to any other person whose income is deemed to be included in such individual’s (or spouse’s) income for purposes of this subchapter; but the application of this paragraph in the case of any such individual (and eligible spouse if any), with respect to any amount so received from the United States, shall be limited to the first 9 months following the month in which such amount is received, and written notice of this limitation shall be given to the recipient concurrently with the payment of such amount;"
+SSA POMS SI 01130.600 (Retroactive Supplemental Security Income (SSI) and Retirement, Survivors and Disability (RSDI) Payments, https://secure.ssa.gov/apps10/poms.nsf/lnx/0501130600, verbatim):
+- B.1. "9-Month exclusion: The unspent portion of retroactive SSI and RSDI benefits received on or after 3/2/04 is excluded from resources for the 9 calendar months following the month in which the individual receives the benefits."
+- E. "References: • SI 00830.500 Interest earned by funds excluded under this provision is not excluded from income under this provision"
+SSA POMS SI 00830.500 (Dividends and Interest, https://secure.ssa.gov/apps10/poms.nsf/lnx/0500830500, verbatim):
+- C. "Section 430 of P.L. 108-203, Social Security Protection Act of 2004, provides that dividends or interest earned on resources not excluded under §1613(a) of the Social Security Act or excluded under other Federal statutes are excluded income for SSI benefits payable on or after July 1, 2004."
+- C. Table (verbatim):
+  - "When the source of the dividend or interest is... a countable resource | under SI 01110.001B.2. | then... the dividends or interest are excluded income."
+  - "When the source of the dividend or interest is... an excluded resource | under a Federal statute other than the Social Security Act SI 01130.050 | then... the dividends or interest are excluded income."
+  - "When the source of the dividend or interest is... an excluded resource | under §1613(a) of the Social Security Act SI 01130.050 | then... See the appropriate POMS section related to the resource exclusion for treatment of interest or dividends."
+Under 42 U.S.C. § 1382b(d)(1), a separately designated burial fund is excluded under subsection (d), so 42 U.S.C. § 1382a(b)(23)(B) independently excludes its interest even if paid out; similarly, independent exclusions in § 1382a(b) (such as § 1382a(b)(21) for qualifying dedicated SSI accounts under § 1383(a)(2)(F)) continue to apply. By contrast, resources excluded under 42 U.S.C. § 1382b(a) without an applicable § 1382a(b) income exclusion — including paid-out interest on a burial-space purchase agreement under § 1382b(a)(2)(B) (excluded under § 1382a(b)(16) and 20 C.F.R. § 416.1124(c)(15) only if left to accumulate) and interest on retained retroactive Title II/SSI benefits during their 9-month exclusion under § 1382b(a)(7) (SSA POMS SI 01130.600(E) & SI 00830.500(C)) — remain countable unearned income under A.A.C. R9-28-408(B) (whereas AHCCCS MA606.KK excerpted above lists "burial accounts" and bank/financial accounts under unconditionally "Excluded" ALTCS interest and dividends).
+
+=== Home Property Equity Value Limit Grandfathering Cutoff (DRA § 6014(b) vs. AHCCCS EPM MA705K.2) ===
+Deficit Reduction Act of 2005, P.L. 109-171 § 6014(b), 120 Stat. 65 (https://www.govinfo.gov/content/pkg/PLAW-109publ171/html/PLAW-109publ171.htm, verbatim):
+"(b) EFFECTIVE DATE.—The amendment made by subsection (a) shall apply to individuals who are determined eligible for medical assistance with respect to nursing facility services or other long-term care services based on an application filed on or after January 1, 2006."
+
+AHCCCS Eligibility Policy Manual MA705K.2 (Home Property Equity Value Limit, https://epm.azahcccs.gov/epmplus/Policy/Chapter_700_Resources/705_Resource_Types/K_Home_Property.htm, verbatim):
+"Approved for ALTCS before July 1, 2006 and have had no break in ALTCS eligibility since July 1, 2006;"

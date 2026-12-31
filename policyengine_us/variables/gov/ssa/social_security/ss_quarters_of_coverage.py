@@ -9,7 +9,7 @@ class ss_quarters_of_coverage(Variable):
     documentation = "Number of quarters of coverage earned in the year (maximum 4)"
     reference = (
         "https://www.ssa.gov/OACT/COLA/QC.html",
-        "https://www.law.cornell.edu/uscode/text/42/413",
+        "https://uscode.house.gov/us/usc/t42/s413/",
     )
 
     def formula(person, period, parameters):

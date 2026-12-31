@@ -1,0 +1,7 @@
+Source: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF301.2.pdf#page=9
+Retrieved: 2026-11-30 (America/New_York)
+Source PDF SHA-256: 216b195cf8e911c548985e374c1eafe8e2b7f4bbe9d35b1f734bf86e43d10463
+Extraction: pdftotext, Montana TANF 301-2, December 2024, PDF page 9, excerpt.
+
+Although policy references a "5-year ban", the ban runs for an exact 1825 days (365
+days/year x 5 years)

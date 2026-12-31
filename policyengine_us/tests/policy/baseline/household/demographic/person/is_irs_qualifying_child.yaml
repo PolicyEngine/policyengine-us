@@ -1,0 +1,40 @@
+- name: The disability age waiver preserves the relationship and dependency requirements.
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 50
+        is_permanently_and_totally_disabled: true
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+      other_adult:
+        age: 30
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [filer, parent, child, other_adult]
+  output:
+    is_irs_qualifying_child: [false, false, true, false]
+
+- name: An unrelated dependent fails the relationship test at any age.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true}
+      minor: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_permanently_and_totally_disabled: true}
+    tax_units:
+      unit: {members: [filer, minor, adult]}
+  output:
+    is_irs_qualifying_child: [false, false, false]
+    is_eitc_qualifying_child: [false, false, false]
+    is_child_dependent: [false, false, false]
+    is_qualifying_relative_dependent: [false, true, true]
+    head_of_household_eligible: false

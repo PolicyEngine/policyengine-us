@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    unclaimable_unrelated_person,
+)
 
 
 class exemptions_count(Variable):
@@ -14,8 +17,8 @@ class exemptions_count(Variable):
         "would-be claimant does not meet the filing exception."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/151#d_2",
-        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        "https://uscode.house.gov/us/usc/t26/s151/#d-2",
+        "https://uscode.house.gov/us/usc/t26/s152/#b-1",
         # Publication 501, Dependent Taxpayer Test.
         "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=11",
         # 2017 Form 1040, line 6a: "If someone can claim you as a dependent,
@@ -26,7 +29,8 @@ class exemptions_count(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        tax_unit_size = tax_unit("tax_unit_size", period)
+        excluded = unclaimable_unrelated_person(tax_unit.members, period, parameters)
+        tax_unit_size = tax_unit("tax_unit_size", period) - tax_unit.sum(excluded)
         # IRC 151(d)(2): no exemption for a filer whom another taxpayer can
         # claim as a dependent.
         claimable_filer = tax_unit("head_or_spouse_is_dependent_elsewhere", period)

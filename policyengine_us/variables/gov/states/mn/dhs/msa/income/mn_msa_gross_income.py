@@ -17,15 +17,18 @@ class mn_msa_gross_income(Variable):
     )
 
     def formula(person, period, parameters):
+        # Minn. Stat. 256P.06 subd. 3(2)(i) and Combined Manual 0017.15.42
+        # count interest and dividends for MSA; SSI excludes them (20 CFR
+        # 416.1124(c)(22)).
         income = add(
             person,
             period,
             [
                 "ssi_earned_income",
-                "ssi_unearned_income",
-                "ssi_earned_income_deemed_from_ineligible_spouse",
-                "ssi_unearned_income_deemed_from_ineligible_spouse",
-                "ssi_unearned_income_deemed_from_ineligible_parent",
+                "ssi_gross_unearned_income",
+                "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
         )
         # MSA gross income is measured before deductions and disregards.

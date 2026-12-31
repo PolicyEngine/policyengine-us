@@ -26,15 +26,11 @@ def create_abolish_snap_net_income_test() -> Reform:
 def create_abolish_snap_net_income_test_reform(
     parameters, period, bypass: bool = False
 ):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.snap.abolish_net_income_test.in_effect"
+    ):
         return create_abolish_snap_net_income_test()
-
-    p = parameters(period).gov.contrib.snap.abolish_net_income_test
-
-    if p.in_effect:
-        return create_abolish_snap_net_income_test()
-    else:
-        return None
+    return None
 
 
 abolish_snap_net_income_test = create_abolish_snap_net_income_test_reform(

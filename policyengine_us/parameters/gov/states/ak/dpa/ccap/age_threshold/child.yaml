@@ -1,4 +1,4 @@
-description: Alaska limits the Child Care Assistance Program to children younger than this age.
+description: Alaska applies this general upper age limit to children under the Child Care Assistance Program.
 values:
   2022-01-01: 13
 
@@ -7,6 +7,8 @@ metadata:
   period: year
   label: Alaska CCAP child age threshold
   reference:
+    - title: 7 AAC 41.350(a)(1), effective December 1, 2026
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=10
     - title: 7 AAC 41.350(a)(1) — Eligible child (Alaska Administrative Code)
       href: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=910
     - title: Alaska CCAP Policies and Procedures Manual §4070-2 Eligible Child

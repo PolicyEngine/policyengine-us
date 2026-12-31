@@ -1,7 +1,61 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    unrelated_gross_income,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income._dependent_amounts_without_line_1e import (
+    add_with_amounts,
+    dependent_amounts_without_line_1e,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    dependent_line_1e,
+)
+
+# Calculated amounts behind a household's income. Once one person's is
+# entered, core stores zero for everybody without an entry.
+CALCULATED_AMOUNTS = (
+    "pre_tax_contributions",
+    "elective_deferral_limit",
+    "elective_deferral_contribution_scale",
+    "traditional_401k_contributions",
+    "traditional_403b_contributions",
+    "dependent_gross_income",
+    "ira_compensation",
+    "traditional_ira_age_eligible",
+    "traditional_ira_contributions",
+    "roth_ira_contributions",
+    "dependent_traditional_ira_deduction",
+    "above_the_line_deductions",
+    "above_the_line_deductions_person",
+    "capped_qualified_tuition_expenses_ald",
+    "excluded_medicaid_waiver_payments",
+)
+
+# What somebody enters for an above-the-line deduction, beside the amounts in
+# PERSON_ABOVE_THE_LINE_DEDUCTIONS.
+DEDUCTION_ENTRIES = [
+    "self_employment_income",
+    "sstb_self_employment_income",
+    "farm_operations_income",
+    "partnership_self_employment_net_earnings",
+    "s_corp_shareholder_medicare_wages",
+    "educator_expense",
+    "alimony_expense",
+    "health_savings_account_ald_person",
+]
+CHARITABLE_ENTRIES = [
+    "charitable_cash_donations",
+    "charitable_cash_donations_50_pct_orgs",
+]
+# A tax unit dependent can't take these. Their own IRA deduction is counted.
+FILER_DEDUCTION_ENTRIES = [
+    "student_loan_interest",
+    "student_loan_interest_ald",
+    "traditional_ira_contributions_desired",
+    "traditional_ira_deduction",
+]
 
 
 class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
@@ -20,6 +74,13 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # 2024 Schedule 2EC, line 17: income received by other members of
         # the household
         "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=48",
+        # 2025 Schedule 2EC, line 1: wages from Form 1040 line 1z, which
+        # include foreign earned income before the IRC 911 exclusion
+        "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=45",
+        # Form 2555 instructions, line 45: the exclusion goes on Schedule 1
+        # line 8d as a negative amount
+        "https://www.irs.gov/pub/irs-prior/i2555--2025.pdf#page=7",
+        "https://www.law.cornell.edu/uscode/text/26/911",
         # The statutory federal-AGI definition remains after the 2024 form
         # began displaying separate income categories: HB191 § 1(9), p.2.
         "https://archive.legmt.gov/bills/2021/HB0199/HB0191_X.pdf#page=2",
@@ -29,7 +90,11 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         p = parameters(
             period
         ).gov.states.mt.tax.income.credits.elderly_homeowner_or_renter
-        sources = add(person, period, p.gross_income_sources)
+        sources = add(
+            person,
+            period,
+            without_repealed_deductions(parameters, period, p.gross_income_sources),
+        )
         # Gross household income counts every member's federal AGI without
         # losses (§ 15-30-2337(4), (9)(a)). The dependent's gross income is
         # omitted from this return's AGI, but their own valid non-loss
@@ -47,10 +112,47 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # business/capital losses never reduce Montana household income.
         # Parent-owned adoption/bond exclusions recorded on dependents
         # remain with the filer under the existing convention.
-        own_deductions = add(person, period, deduction_variables)
         is_dependent = person("is_tax_unit_dependent", period)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        own = dependent_amounts_without_line_1e(person, period, parameters)
+        # A dependent's federal AGI also holds their own taxable dependent care
+        # benefits (Form 1040 line 1e, zero while an exclusion is possible).
+        # Count them with the IRA deduction they support. If anybody entered
+        # one of the calculated amounts, a deduction or an income can be
+        # missing for the others, so the benefits stay out for everybody.
+        care_benefits = 0
+        if not any(
+            has_input_for_period(person.simulation, name, period)
+            for name in CALCULATED_AMOUNTS
+        ):
+            # They also stay out of a home where somebody may have another
+            # deduction. unrelated_gross_income leaves out a partner's, and an
+            # amount that another home enters can set anybody's to zero.
+            ira = "dependent_traditional_ira_deduction"
+            entries = DEDUCTION_ENTRIES + deduction_variables
+            if "charitable_contributions_ald" in ald.deductions:
+                entries = entries + CHARITABLE_ENTRIES
+            deducts = person.filled_array(False)
+            for name in entries:
+                if name != ira:
+                    deducts = deducts | (person(name, period) > 0)
+            for name in FILER_DEDUCTION_ENTRIES:
+                deducts = deducts | (~is_dependent & (person(name, period) > 0))
+            line_1e = dependent_line_1e(person, period, parameters)
+            counted = is_dependent & ~head_or_spouse & (line_1e > 0)
+            counted = counted & ~person.household.any(deducts)
+            # Take off the part of the IRA deduction that rests on the benefits
+            # here, in whole cents, so that no fraction of a cent is left.
+            if ira in deduction_variables:
+                line_1e = line_1e - (np.float64(person(ira, period)) - own[ira])
+            care_benefits = np.float32(counted * np.round(line_1e, 2))
+        own_deductions = add_with_amounts(person, period, deduction_variables, own)
         dependent_income = is_dependent * (
-            person("dependent_gross_income", period) - own_deductions
+            # Schedule E stays net for this credit (MCA 15-30-2337).
+            own["dependent_gross_income"]
+            + care_benefits
+            - person("dependent_gross_income_expense_add_back", period)
+            - own_deductions
         )
         # The income above counts only the taxable portion of Social
         # Security: a filer's in federal AGI (irs_gross_income counts people
@@ -60,10 +162,9 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # rest, so all SS is counted once per § 15-30-2337(9)(a)(viii) even
         # when a person is input as both a dependent and the head.
         social_security = person("social_security", period)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         counted_social_security = where(
             is_dependent,
-            ~head_or_spouse * person("dependent_taxable_social_security", period),
+            ~head_or_spouse * own["dependent_taxable_social_security"],
             person("taxable_social_security", period),
         )
         untaxed_social_security = max_(social_security - counted_social_security, 0)
@@ -71,9 +172,26 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # so the business and capital losses deducted in computing federal
         # AGI are added back (2023 Elderly Homeowner/Renter Credit Schedule,
         # line 9: "The gross household income cannot be reduced by any
-        # losses."). The return's losses are added once, to the head.
+        # losses."). The return's losses are added once, to the head. When a
+        # reform repeals the loss deduction, federal AGI holds no loss.
         head = person("is_tax_unit_head", period)
-        losses = head * person.tax_unit("loss_ald", period)
+        losses = 0
+        if above_the_line(parameters, period, ["loss_ald"]):
+            losses = head * person.tax_unit("loss_ald", period)
+        # Foreign earned income and housing amounts excluded under IRC 911
+        # are nontaxable income (§ 15-30-2337(9)(a)); Schedule 2EC line 1
+        # takes wages from Form 1040 line 1z, before Schedule 1 line 8d
+        # subtracts the exclusion. The income inputs are the amounts left
+        # after the exclusion, so the excluded amount, Form 2555 line 45, is
+        # added once, to the head. section_911_excluded_income also holds the
+        # line 50 foreign housing deduction, which is a deduction in figuring
+        # AGI rather than income, so it comes out. A negative line 45 adds
+        # nothing.
+        excluded_foreign_income = head * max_(
+            0,
+            person.tax_unit("section_911_excluded_income", period)
+            - person.tax_unit("foreign_housing_deduction", period),
+        )
         # Count each person's capital gains without losses, as 2024 Schedule
         # 2EC line 7 requires ("do not include any capital losses"). Two
         # losses reduce the gains the income paths count without reaching
@@ -126,7 +244,9 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         return (
             sources
             + dependent_income
+            + unrelated_gross_income(person, period, parameters)
             + untaxed_social_security
             + losses
+            + excluded_foreign_income
             + lost_capital_gains
         )

@@ -3,16 +3,16 @@
 40 TAC §809.20(c) sets Texas Rising Star rates at least 5, 7 and 9 percent above
 a provider's regular rate, and (d) keeps each star level at least 2 percentage
 points above the one below. TWC's tables give Texas School Ready providers the
-Two-Star rate. WD Letter 02-20 sets the blended rate at (175 x part-time + 30 x
-full-time) / 205, and TWC's printed rates round it half up to the cent. WD Letter
+Two-Star rate in the published schedules. Section 809.21(c) describes a
+weighted school-year blend. The weights inferred from the printed rates give
+(175 x part-time + 30 x full-time) / 205, rounded half up to the cent. WD Letter
 08-25 keeps each BCY 2026 rate at or above its BCY 2025 level, except relative
 care, which Boards set locally. WD Letter 19-24, Change 1, bases each four-age
 rate on the lowest eight-age rate in its group.
 
-Each check runs over all 8,512 cells of bcy2025.csv and bcy2026.csv. The checks
-need TWC's rules and the four-age table, not its eight-age PDFs, so a value that
-satisfies them can still differ from what TWC printed. Only the lookup tests build
-the tax-benefit system.
+The shared checks cover all 8,512 cells in each of BCY 2025, 2026 and 2027.
+An invariant can pass even if a CSV cell differs from the printed schedule.
+The lookup tests import the model helpers to compare the loader with the CSV.
 """
 
 import csv
@@ -52,7 +52,7 @@ STAR_GAP = Decimal("0.02")
 CENT = Decimal("0.01")
 
 # Blended rates for ages 4 and 5 have no BCY 2025 printing to round to the markup,
-# so WD Letter 02-20's formula alone sets them. Rounding leaves six of them under a
+# so the weighted blend alone sets them. Rounding leaves six of them under a
 # cent short of 1.05 x the regular blended rate. Their full-time and part-time rates
 # meet the markup exactly.
 DERIVED_BLENDED_2025 = {"age_4yr_bt", "age_5yr_bt"}
@@ -97,8 +97,8 @@ def _load_table(year):
     return table
 
 
-TABLES = {2025: _load_table(2025), 2026: _load_table(2026)}
-YEARS = sorted(TABLES)
+YEARS = (2025, 2026, 2027)
+TABLES = {year: _load_table(year) for year in YEARS}
 
 
 def _load_four_age():
@@ -142,8 +142,8 @@ def test_every_board_has_every_row_and_cell(year):
     } | {("RELATIVE", "REG")}
 
 
-def test_both_years_list_the_same_rows_in_the_same_order():
-    assert list(TABLES[2025]) == list(TABLES[2026])
+def test_all_years_list_the_same_rows_in_the_same_order():
+    assert list(TABLES[2025]) == list(TABLES[2026]) == list(TABLES[2027])
 
 
 @pytest.mark.parametrize("year", YEARS)
@@ -232,8 +232,7 @@ def test_blended_rates_follow_the_formula(year):
 
 @pytest.mark.parametrize("year", YEARS)
 def test_part_time_and_blended_rates_within_full_time(year):
-    # Not a rule, but true of both tables: a part-time rate above the full-time
-    # rate means a value landed in the wrong column.
+    # A part-time rate above the full-time rate can indicate a column mix-up.
     failures = []
     for key, row in TABLES[year].items():
         for age in AGES:
@@ -332,13 +331,15 @@ AGE_GROUP_COLUMN = {
 SCHEDULE_SUFFIX = {"FULL_TIME": "ft", "PART_TIME": "pt", "BLENDED": "bt"}
 
 
-def _table_rate(year, region, provider_type, rating, age_group, schedule):
+def _table_rate(
+    year, region, provider_type, rating, age_group, schedule, *, missing=0.0
+):
     # Reads the CSV directly, as an independent path to what the lookup returns.
     # The tables print no blended rate below age 4, so those requests get nothing.
     row = TABLES[year].get((region, provider_type, rating))
     column = f"age_{AGE_GROUP_COLUMN[age_group]}_{SCHEDULE_SUFFIX[schedule]}"
     if row is None or column not in row:
-        return 0.0
+        return missing
     return float(row[column])
 
 
@@ -396,6 +397,7 @@ def test_every_table_key_is_a_model_enum_member(model):
 def test_get_rates_reads_every_cell(model, year):
     long = model["get_rates"](year)
     assert len(long) == 8_512
+    assert not long.duplicated(subset=long.columns.drop("rate")).any()
     failures = [
         tuple(row)
         for row in long.itertuples(index=False)
@@ -407,6 +409,7 @@ def test_get_rates_reads_every_cell(model, year):
             row.provider_rating,
             row.age_group,
             row.schedule,
+            missing=None,
         )
     ]
     _assert_none(failures)

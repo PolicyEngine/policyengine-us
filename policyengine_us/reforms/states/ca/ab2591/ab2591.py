@@ -20,7 +20,7 @@ def create_ca_ab2591() -> Reform:
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ca.tax.income.deductions.standard
             p_ab2591 = parameters(period).gov.contrib.states.ca.ab2591
-            filing_status = tax_unit("filing_status", period)
+            filing_status = tax_unit("ca_filing_status", period)
             statuses = filing_status.possible_values
 
             baseline_deduction = p.amount[filing_status]
@@ -80,7 +80,7 @@ def create_ca_ab2591_reform(parameters, period, bypass: bool = False):
     reform_active = False
     current_period = period_(period)
 
-    for _ in range(5):
+    for _ in range(STRUCTURAL_REFORM_CHECK_YEARS):
         p_at_period = p(current_period)
         if p_at_period.in_effect:
             reform_active = True

@@ -1,0 +1,76 @@
+# IC 22-4-12-2.
+
+# floor($4,200 / 52 × 47%) = floor($37.9615…) = $37, the minimum
+# weekly amount at the $4,200 qualifying base-period wage threshold.
+- name: Minimum weekly benefit at the qualifying base-period wage floor
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 4_200
+  output:
+    in_ui_weekly_benefit_amount: 37
+
+# DWD Unemployment Insurance Claimant Handbook, p. 19.
+# floor($30,000 / 52 × 47%) = floor($271.1538…) = $271.
+- name: DWD handbook weekly benefit example
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 30_000
+  output:
+    in_ui_weekly_benefit_amount: 271
+
+# floor($43,148 / 52 × 47%) = floor($389.9915…) = $389.
+- name: Weekly benefit rounds down below the cap
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 43_148
+  output:
+    in_ui_weekly_benefit_amount: 389
+
+# floor($43,149 / 52 × 47%) = floor($390.0005…) = $390.
+- name: Weekly benefit rounds down to the cap
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 43_149
+  output:
+    in_ui_weekly_benefit_amount: 390
+
+# $52,000 / 52 × 47% = $470. The weekly cap reduces $470 to $390.
+- name: Weekly benefit exceeds the statutory cap before capping
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 52_000
+  output:
+    in_ui_weekly_benefit_amount: 390
+
+# 47% x $33,080.85 / 52 = $298.999990..., a cent of wages short of $299.
+- name: Weekly benefit just below a whole dollar rounds down
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 33_080.85
+  output:
+    in_ui_weekly_benefit_amount: 298
+
+# 47% x $33,191.49 / 52 = $300.000005..., the least that reaches $300.
+- name: Weekly benefit just above a whole dollar keeps it
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 33_191.49
+  output:
+    in_ui_weekly_benefit_amount: 300
+
+# Wages are read as their nearest cent. $6,417.0224609375 is $6,223.04 of 2026 wages
+# after the model grew them for a later year. 47% x $6,417.02 / 52 = $57.99998...
+- name: Wages with a fraction of a cent are read as their nearest cent
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 6_417.0224609375
+  output:
+    in_ui_weekly_benefit_amount: 57

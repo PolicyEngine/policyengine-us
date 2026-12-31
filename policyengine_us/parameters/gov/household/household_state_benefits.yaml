@@ -88,8 +88,12 @@ values:
     - wy_ssp
     # Massachusetts benefits
     - ma_eaedc
+    # New York benefits
+    - ny_safety_net_assistance_for_benefits
     # DC benefits
     - dc_ossp
+    - dc_gac
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -102,6 +106,9 @@ values:
     - wa_rca
     # New Jersey benefits
     - nj_property_tax_relief
+    # Property tax and rent refunds that states pay in cash, outside the
+    # income tax return
+    - state_property_tax_refunds
     # Louisiana benefits
     - la_oss
     # New York benefits
@@ -117,6 +124,7 @@ values:
     - ct_ssp
     # Georgia benefits
     - ga_ssp
+    - ga_power_iqd
     # Maine benefits
     - me_ssp
     # Missouri benefits
@@ -194,8 +202,12 @@ values:
     - nc_sa
     # Massachusetts benefits
     - ma_eaedc
+    # New York benefits
+    - ny_safety_net_assistance_for_benefits
     # DC benefits
     - dc_ossp
+    - dc_gac
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -208,6 +220,9 @@ values:
     - wa_rca
     # New Jersey benefits
     - nj_property_tax_relief
+    # Property tax and rent refunds that states pay in cash, outside the
+    # income tax return
+    - state_property_tax_refunds
     # Louisiana benefits
     - la_oss
     # New York benefits
@@ -223,6 +238,7 @@ values:
     - ct_ssp
     # Georgia benefits
     - ga_ssp
+    - ga_power_iqd
     # Maine benefits
     - me_ssp
     # Missouri benefits
@@ -300,8 +316,12 @@ values:
     - nc_sa
     # Massachusetts benefits
     - ma_eaedc
+    # New York benefits
+    - ny_safety_net_assistance_for_benefits
     # DC benefits
     - dc_ossp
+    - dc_gac
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -314,6 +334,9 @@ values:
     - wa_rca
     # New Jersey benefits
     - nj_property_tax_relief
+    # Property tax and rent refunds that states pay in cash, outside the
+    # income tax return
+    - state_property_tax_refunds
     # Louisiana benefits
     - la_oss
     # New York benefits
@@ -329,6 +352,7 @@ values:
     - ct_ssp
     # Georgia benefits
     - ga_ssp
+    - ga_power_iqd
     # Maine benefits
     - me_ssp
     # Missouri benefits
@@ -406,8 +430,12 @@ values:
     - nc_sa
     # Massachusetts benefits
     - ma_eaedc
+    # New York benefits
+    - ny_safety_net_assistance_for_benefits
     # DC benefits
     - dc_ossp
+    - dc_gac
+    - dc_power
     # Iowa benefits
     - ia_ssa
     # Kansas benefits
@@ -422,6 +450,9 @@ values:
     - la_oss
     # New Jersey benefits
     - nj_property_tax_relief
+    # Property tax and rent refunds that states pay in cash, outside the
+    # income tax return
+    - state_property_tax_refunds
     # New York benefits
     - ny_ssp
 
@@ -429,3 +460,10 @@ metadata:
   unit: list
   period: year
   label: Household state benefits
+  reference:
+    - title: New York Social Services Law § 159(1)(a)
+      href: https://www.nysenate.gov/legislation/laws/SOS/159
+    - title: Code of the District of Columbia § 4-205.52(a)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.52#(a)
+    - title: TANF, POWER, or GAC
+      href: https://oah.dc.gov/page/tanf-power-or-gac

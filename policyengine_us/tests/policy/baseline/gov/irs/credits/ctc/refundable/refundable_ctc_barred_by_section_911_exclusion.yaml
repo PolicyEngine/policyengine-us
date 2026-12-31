@@ -134,3 +134,20 @@
     foreign_earned_income_exclusion: 1_000
   output:
     refundable_ctc_barred_by_section_911_exclusion: true
+
+# Form 2555 line 43 adds the line 36 and line 42 exclusions and leaves out the
+# line 50 housing deduction, so a positive line 43 is always an exclusion.
+- name: Form 2555 line 43 alone bars the refundable credit
+  period: 2025
+  input:
+    foreign_earned_income_exclusion_gross: 1_000
+  output:
+    refundable_ctc_barred_by_section_911_exclusion: true
+
+- name: Form 2555 line 43 bars the refundable credit beside a housing deduction
+  period: 2025
+  input:
+    foreign_housing_deduction: 1_000
+    foreign_earned_income_exclusion_gross: 1_000
+  output:
+    refundable_ctc_barred_by_section_911_exclusion: true
