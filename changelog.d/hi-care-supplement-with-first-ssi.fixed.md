@@ -1,1 +1,0 @@
-For people who first qualify by age, Hawaii’s supplement for residents of care homes and medical facilities now starts in the month after they turn 65, as SSI does. Someone who claims by age, has no other income and turns 65 on February 15, 2026 gets $8,290 for the year in community care.
