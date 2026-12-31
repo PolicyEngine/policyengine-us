@@ -110,7 +110,8 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
             filer,
         )
         is_head = person("is_tax_unit_head", period)
-        possible = candidate & filer & ~says_no_own_child(person, period)
+        possible_parent_filer = filer & ~says_no_own_child(person, period)
+        possible = candidate & possible_parent_filer
         several = spm_unit.project(spm_unit.sum(possible) > 1)
         oldest_head = spm_unit.project(
             spm_unit.max(where(possible & is_head, age, -np.inf))
@@ -135,7 +136,9 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
         row = np.arange(person.count)
         for member in group_member_indices(person.spm_unit):
             possible_filers += (
-                (member >= 0) & filer[member] & (age[member] - age >= PARENT_AGE_GAP)
+                (member >= 0)
+                & possible_parent_filer[member]
+                & (age[member] - age >= PARENT_AGE_GAP)
             )
             could_be_theirs = could_be_theirs + (
                 (member >= 0)
@@ -145,8 +148,8 @@ class il_isbe_was_teen_parent_at_first_birth(Variable):
                 & (age - age[member] >= PARENT_AGE_GAP)
             )
         count_covers_all = own_children >= could_be_theirs
-        # A child too old for every other filer cannot be a stepchild
-        # from another filer here. The count must cover every possible child.
+        # Only one filer is old enough and hasn't ruled out parenthood.
+        # Their count must cover every possible child.
         only_one_filer = unlinked_child & (possible_filers == 1)
         oldest_child_age = max_(
             oldest_child_age,
