@@ -49,6 +49,11 @@ ALLOWED_PYTHON_FILES = {
     "variables/gov/states/wa/dcyf/eceap/wa_eceap_income_eligible.py": (
         "prior-year income record check"
     ),
+    # Reads the total, and the reported amount only if another person's entry
+    # hides the total.
+    "variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_gross_unearned_income.py": (
+        "reads the reported amount when the total is hidden"
+    ),
 }
 
 # A raw entry in a block list (`- unemployment_compensation`) or a flow list

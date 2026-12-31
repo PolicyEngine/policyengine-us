@@ -70,6 +70,10 @@ ALLOWED_PYTHON_FILES = {
     "variables/gov/states/wy/dfs/lieap/wy_lieap_countable_income.py": (
         "wy_lieap_countable_income adds the retiree pay and survivor annuities"
     ),
+    # Reads the total, and both parts only if another person's entry hides it.
+    "variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_gross_unearned_income.py": (
+        "adds the retiree pay and survivor annuities when the total is hidden"
+    ),
 }
 
 # Illinois CCAP 01.02.03 item 27 exempts federal survivor benefits, so

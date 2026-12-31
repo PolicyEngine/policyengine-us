@@ -31,8 +31,7 @@ def _claimed_second_parent(person, period, child):
         ],
     )
     # Another home's entry of a calculated amount leaves zero here
-    # (policyengine-core#810). Work out the SSI then. If the Social Security
-    # total is hidden, the budget can't count it, so the parent stays outside.
+    # (policyengine-core#810). Work out the SSI then.
     receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
     entered = reported(person, "ssi", period)
     if np.any(entered) and not np.all(entered):
@@ -43,7 +42,7 @@ def _claimed_second_parent(person, period, child):
         receives_ssi
         | (person("social_security_disability", year) > 0)
         | (person("social_security_disability_reported", year) > 0)
-        | ((person("social_security", year) > 0) != (other_kinds > 0))
+        | ((person("social_security", year) > 0) & (other_kinds <= 0))
         | (person("railroad_benefits", year) > 0)
         | (person("veterans_benefits", year) > 0)
     )

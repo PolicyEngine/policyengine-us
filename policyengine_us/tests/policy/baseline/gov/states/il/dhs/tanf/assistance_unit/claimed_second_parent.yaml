@@ -596,10 +596,10 @@
     il_tanf: 3.0000  # 9,552 / 12 = 796, so 9 x 0 + 3 x (797 - 796).
 
 # One home's entry of a calculated amount leaves zero for every other home
-# (policyengine-core#810). The budget can't count the hidden retirement
-# benefits, so the claimed parent stays outside: 9 x 617 + 3 x 631 = 7,446.
-# Alone, the same home gets $0. The home with the entry gets the grant for
-# three less its $600 a month: 9 x 177 + 3 x 197 = 2,184.
+# (policyengine-core#810). The claimed parent's own $800 a month of retirement
+# benefits still counts and is above 777 and 797, so the home gets $0, as it
+# does alone. The home with the entry gets the grant for three less its $600 a
+# month: 9 x 177 + 3 x 197 = 2,184.
 - name: Reported retirement benefits beside a home that enters the total
   period: 2026
   input:
@@ -613,7 +613,7 @@
     spm_units: {first: *unit, second: *other_unit}
     households: {first: *house, second: *other_house}
   output:
-    il_tanf: [7446.0000, 2184.0000]
+    il_tanf: [0.0000, 2184.0000]
 
 - name: A home that enters the total beside reported retirement benefits
   period: 2026
@@ -630,7 +630,7 @@
     spm_units: {first: *other_unit, second: *unit}
     households: {first: *other_house, second: *house}
   output:
-    il_tanf: [2184.0000, 7446.0000]
+    il_tanf: [2184.0000, 0.0000]
 
 - name: Reported retirement benefits beside a home that enters the calculated kind
   period: 2026
@@ -645,7 +645,7 @@
     spm_units: {first: *unit, second: *other_unit}
     households: {first: *house, second: *other_house}
   output:
-    il_tanf: [7446.0000, 2184.0000]
+    il_tanf: [0.0000, 2184.0000]
 
 - name: A home that enters the calculated kind beside reported retirement benefits
   period: 2026
@@ -662,7 +662,7 @@
     spm_units: {first: *other_unit, second: *unit}
     households: {first: *other_house, second: *house}
   output:
-    il_tanf: [2184.0000, 7446.0000]
+    il_tanf: [2184.0000, 0.0000]
 
 # PM 08-01-07-c keeps a parent with $994 a month of disability benefits out.
 - name: Reported disability benefits beside a home that enters the calculated kind
@@ -1046,3 +1046,107 @@
       toddler: {<<: *toddler, immigration_status: CITIZEN}
   output:
     il_tanf: 11331.0000  # Four people: 9 x 938 + 3 x 963.
+
+# A family's pension entered by its parts, beside a family that enters the
+# total. PM 08-01-07-c budgets private pensions. $6,000 / 12 = 500 a month:
+# 9 x (777 - 500) + 3 x (797 - 500) = 9 x 277 + 3 x 297 = 3,384. The other
+# family has $7,200 / 12 = 600 a month: 9 x 177 + 3 x 197 = 2,184.
+- name: A claimed parent's private pension without another family
+  period: 2026
+  input:
+    <<: *home
+    people: &pension_home
+      filer: *filer
+      partner: &pensioner {<<: *partner, taxable_private_pension_income: 6000}
+      child: *child
+  output:
+    il_tanf: 3384.0000
+
+- name: A claimed parent's private pension beside a family that enters the total
+  period: 2026
+  input:
+    people:
+      <<: *pension_home
+      other: &pension_filer {<<: *second_filer, pension_income: 7200}
+      friend: *second_parent
+      kid: *second_child
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [3384.0000, 2184.0000]
+
+- name: A family that enters the total beside a claimed parent's private pension
+  period: 2026
+  input:
+    people:
+      other: *pension_filer
+      friend: *second_parent
+      kid: *second_child
+      filer: *filer
+      partner: *pensioner
+      child: *child
+    marital_units: *singles
+    tax_units: {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *unit}
+    households: {first: *other_house, second: *house}
+  output:
+    il_tanf: [2184.0000, 3384.0000]
+
+- name: A claimed parent's private pension beside a family that enters the taxable part
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      # $1,200 of the $6,000 is tax-exempt, which the other entry doesn't hide.
+      partner: {<<: *partner, taxable_private_pension_income: 4800, tax_exempt_private_pension_income: 1200}
+      child: *child
+      other: {<<: *second_filer, taxable_pension_income: 7200}
+      friend: *second_parent
+      kid: *second_child
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [3384.0000, 2184.0000]
+
+# $797 a month covers the October grant for three and leaves nothing before.
+# $796 leaves 3 x (797 - 796) = 3.
+- name: Pensions at and one dollar below the October grant beside an entered total
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      partner: {<<: *partner, taxable_private_pension_income: 9564}
+      child: *child
+      other: *second_filer
+      friend: {<<: *second_parent, taxable_private_pension_income: 9552}
+      kid: *second_child
+      third: {<<: *filer, person_id: 7, pension_income: 7200}
+      baby: {age: 3, immigration_status: CITIZEN, is_tax_unit_dependent: true, parent_1_id: 7}
+    marital_units:
+      filer: {members: [filer]}
+      partner: {members: [partner]}
+      child: {members: [child]}
+      other: {members: [other]}
+      friend: {members: [friend]}
+      kid: {members: [kid]}
+      third: {members: [third]}
+      baby: {members: [baby]}
+    tax_units:
+      first: *return
+      second: *other_return
+      third: {members: [third, baby]}
+    spm_units:
+      first: *unit
+      second: *other_unit
+      third: {members: [third, baby], is_tanf_enrolled: *months}
+    households:
+      first: *house
+      second: *other_house
+      third: {members: [third, baby], state_code: IL}
+  output:
+    # The third home: 9 x (617 - 600) + 3 x (631 - 600) = 246.
+    il_tanf: [0.0000, 3.0000, 246.0000]
