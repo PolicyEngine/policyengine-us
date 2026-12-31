@@ -4,6 +4,7 @@ import numpy as np
 
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
@@ -43,10 +44,16 @@ def _resident_filer_roles(person, year, adult):
     return recorded | head | spouse
 
 
-def caretaker_checks(person, year, child, adult, need):
+def caretaker_checks(person, period, child, adult, need):
     """Return person masks for a known caretaker and an unmet service need."""
+    year = period.this_year
     home = person.household.reference_entity.members_entity_id
-    filer = _resident_filer_roles(person, year, adult)
+    status = person("vt_ccfap_primary_caretaker_status", period)
+    primary = status == status.possible_values.PRIMARY_CARETAKER
+    # A confirmed minor caretaker is not an additional child needing care.
+    only_child = person.household.sum(child | (~adult & ~primary)) == 1
+    excluded = only_child & (status == status.possible_values.NOT_PRIMARY_CARETAKER)
+    filer = _resident_filer_roles(person, year, adult) & ~excluded
     claimant, claimant_missing = _resident_checks(person.tax_unit, home, filer, need)
 
     # Resolve both links in the household, even on separate returns. If
@@ -60,12 +67,74 @@ def caretaker_checks(person, year, child, adult, need):
 
     # When the claimant lives elsewhere, a child count can identify the
     # parent of an only child. Sharing an SPM unit alone proves nothing.
-    only_child = person.household.sum(child | ~adult) == 1
-    candidate = possible_parent(person, year)
+    candidate = possible_parent(person, year) & ~excluded
     counted, counted_missing = _resident_checks(person.spm_unit, home, candidate, need)
     counted &= only_child & ~has_parent_ids(person, year)
-    identified = linked | claimant | counted
+    # An explicit guardian has a service obligation even on another return.
+    guardian, guardian_missing = _resident_checks(
+        person.household, home, primary & only_child, need
+    )
+    identified = linked | claimant | counted | guardian
     missing = np.where(
         linked, parent_missing, np.where(claimant, claimant_missing, counted_missing)
     )
+    missing |= guardian_missing
+
+    # Separate returns alone do not establish that children have different
+    # parents. Include every covered child, even one who stays home or
+    # has a reported bill without a care schedule.
+    if not np.any(child & missing):
+        return identified, missing
+    row = np.arange(person.count)
+    tax = person.tax_unit.reference_entity.members_entity_id
+    dependent = person("is_tax_unit_dependent", year)
+    unnamed = ~has_parent_ids(person, year)
+    # CDD.1110 A.1.a.ii and A.1.c include a caretaker's spouse and the other
+    # parent of a child in common. An omitted marital unit can group the
+    # whole household together.
+    pair = person.marital_unit.nb_persons() == 2
+    partner = np.where(pair, person.marital_unit.sum(row) - row, row).astype(int)
+    responsible = np.zeros_like(adult)
+    known = np.zeros(person.count, dtype=int)
+    grown = np.zeros(person.count, dtype=int)
+    age = person("age", year)
+    for member in group_member_indices(person.household):
+        resident = (member >= 0) & (member != row)
+        named = (first[member] == row) | (second[member] == row)
+        claims = filer & (tax == tax[member]) & dependent[member]
+        caretaker = named | (claims & ~linked[member])
+        responsible |= resident & child[member] & caretaker
+        # Count all known minors, including siblings who stay home.
+        known += resident & ~adult[member] & (named | (claims & unnamed[member]))
+        both_here = (first[member] >= 0) & (second[member] >= 0)
+        in_common = resident & ~adult[member] & named & both_here & ~pair
+        partner = np.where(in_common, first[member] + second[member] - row, partner)
+        # A grown child or a young parent can explain a higher count.
+        older = resident & (adult[member] | ~dependent[member])
+        grown += older & (age >= age[member] + PARENT_AGE_GAP)
+
+    idle = ~need & responsible
+    count = person("own_children_in_household", year)
+    # A minor without a count has only the children who are known.
+    accounted_for = (count <= known) & (~adult | (count > 0))
+    # A caretaker who counts more children than that shares one of the others.
+    sharing = count > known + grown
+    shares = ~linked & person.tax_unit.any(filer & sharing)
+    for parent in (first, second):
+        shares |= (parent >= 0) & sharing[parent]
+    # An absent parent still fills a slot. A repeated ID does not.
+    p1 = person("parent_1_id", year)
+    p2 = person("parent_2_id", year)
+    both_named = (p1 != 0) & (p2 != 0) & (p1 != p2)
+
+    for member in group_member_indices(person.spm_unit):
+        resident = (member >= 0) & (home[member] == home) & (member != row)
+        other = partner[member]
+        claims = ~linked & filer[other] & (tax == tax[other])
+        caretaker = (first == other) | (second == other) | claims
+        joint = (other != member) & (home[other] == home) & caretaker
+        possible = shares | (~both_named & ~accounted_for[member])
+        blocked = child & resident & idle[member] & (possible | joint)
+        identified |= blocked
+        missing |= blocked
     return identified, missing

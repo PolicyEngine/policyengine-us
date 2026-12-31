@@ -23,10 +23,16 @@ metadata:
       href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415041#e
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 - Hawaii Table 1
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/hi.pdf#page=1
+    - title: POMS SI 01415.049 E.2.b, Hawaii couple payment levels (January 2017)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#e2b
     - title: SSA POMS SI 01415.055 - Federally Administered Optional Supplemental Payment Programs for January 2023
       href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415055#e
     - title: SSA POMS SI 01415.056 - Federally Administered Optional Supplementary Payment Programs for January 2024
       href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415056#e
+    - title: Hawaii Act 18 (2024), section 2, HRS 346D-4.5(c) and (d), and section 4
+      href: https://data.capitol.hawaii.gov/sessions/session2024/bills/GM1118_.PDF#page=4
+    - title: CMS Hawaii SPA 24-0012, Attachment 2.6-A page 4a, effective October 1, 2024
+      href: https://www.medicaid.gov/medicaid/spa/downloads/HI-24-0012.pdf#page=4
     - title: SSA POMS SI 01415.057 - Federally Administered Optional Supplementary Payment Programs for January 2025
       href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415057#e
     - title: SSA POMS SI 01415.058 - Federally Administered Optional Supplementary Payment Programs for January 2026
@@ -65,6 +71,7 @@ MEDICAID_INSTITUTION:
   # No supplement in the January 2003 through January 2007 charts.
   2003-01-01: 0
   2008-01-01: 40
-  2025-01-01: 90
+  # Act 18 sets $75 per person, including $30 federal SSI.
+  2024-10-01: 90
 NONE:
   2003-01-01: 0

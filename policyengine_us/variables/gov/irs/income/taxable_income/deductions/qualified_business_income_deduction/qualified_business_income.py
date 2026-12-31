@@ -98,6 +98,26 @@ def share(amount, total):
     return np.divide(amount, total, out=np.zeros_like(total), where=total > 0)
 
 
+def passive_schedule_c_tips(person, period):
+    """Identify tips attributable to a wholly passive Schedule C profit."""
+    profit = person("self_employment_income", period)
+    passive = person("self_employment_income_without_material_participation", period)
+    # Rent and S corporation distributions are separate from the tipped
+    # work. Keep the existing active allocation if a farm, partnership or
+    # active Schedule C business could also have paid the tips.
+    return (
+        (profit > 0)
+        & (profit == passive)
+        & (person("farm_operations_income", period) <= 0)
+        & (person("partnership_income", period) <= 0)
+        & (person("partnership_self_employment_net_earnings", period) <= 0)
+        & (
+            person("partnership_s_corp_income", period)
+            <= person("s_corp_income", period)
+        )
+    )
+
+
 def net_qbi(
     person, period, parameters, *, sstb=False, passive_part=False, draw_profits=0
 ):
@@ -181,10 +201,12 @@ def net_qbi(
         if income:
             qualified = person(source + "_would_be_qualified", period)
             result += (person(income, period) - deductions.get(source, 0)) * qualified
-    if not passive_part:
+    # Use only identifiable business tips left after the return limits.
+    exclusion = person("qbi_tip_income_exclusion", period)
+    if passive_part:
+        result = result - exclusion * passive_schedule_c_tips(person, period)
+    else:
         # The legacy business_is_sstb flag is handled later by qbid_amount.
         service_only = service > 0
-        result = result - person("qbi_tip_income_exclusion", period) * (
-            service_only == sstb
-        )
+        result = result - exclusion * (service_only == sstb)
     return result
