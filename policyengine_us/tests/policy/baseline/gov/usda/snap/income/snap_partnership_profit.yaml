@@ -1,0 +1,299 @@
+# 7 CFR 273.9(b)(1)(ii), 273.11(a) and Georgia SNAP manual 3425.
+# Mississippi, 2026: January–September and October–December use different
+# maximum allotments and standard deductions. Round the 30% contribution up.
+- name: No income
+  period: 2026
+  input: &home
+    people: &family
+      parent: &parent {age: 35, weekly_hours_worked_before_lsr: 40}
+      older: {age: 8}
+      younger: {age: 4}
+    tax_units:
+      unit: {members: &members [parent, older, younger]}
+    spm_units:
+      unit: {members: *members, takes_up_tanf_if_eligible: false}
+    households:
+      home: {members: *members, state_code: MS}
+  output:
+    # 9 × 785 + 3 × 808.
+    snap: 9_489
+
+- name: Active partner with no passive share reported
+  period: 2026
+  input: &partner
+    <<: *home
+    people:
+      <<: *family
+      parent: &active {<<: *parent, partnership_income: 24_000}
+  output:
+    # 2,000 × 80% less 209 or 217 leaves 1,391 or 1,383.
+    # 9 × (785 - 418) + 3 × (808 - 415).
+    snap: 4_482
+
+- name: Profit above both gross limits
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, partnership_income: 48_000}
+  output:
+    # 48,000 / 12 = 4,000 exceeds both 2,888 and 2,960.
+    snap: 0
+
+- name: Profit at the September gross limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, partnership_income: 34_656}
+  output:
+    # 2,888 × 80% = 2,310.40. 9 × (785 - 631) + 3 × (808 - 628).
+    snap: 1_926
+
+- name: One cent above the September monthly limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, partnership_income: 34_656.12}
+  output:
+    # 2,888.01 qualifies only from October. 3 × (808 - 628).
+    snap: 540
+
+- name: One cent below the September monthly limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, partnership_income: 34_655.88}
+  output:
+    # 2,887.99 still gives 9 × (785 - 631) + 3 × (808 - 628).
+    snap: 1_926
+
+- name: Only the active portion counts
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, partnership_income: 36_000, passive_partnership_s_corp_income: 12_000}
+  output:
+    # (36,000 - 12,000) / 12 = 2,000. 9 × 367 + 3 × 393.
+    snap: 4_482
+
+- name: Schedule K-1 box 14 alone
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &box {<<: *parent, partnership_self_employment_net_earnings: 24_000}
+  output:
+    # Box 14 / 12 = 2,000. 9 × 367 + 3 × 393.
+    snap: 4_482
+
+- name: Box 14 identifies earnings beside a combined total
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *box, partnership_s_corp_income: 24_000}
+  output:
+    # Only box 14 counts. 24,000 / 12 = 2,000. 9 × 367 + 3 × 393.
+    snap: 4_482
+
+- name: Partnership share takes precedence over box 14
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *active, partnership_self_employment_net_earnings: 20_000}
+  output:
+    # Count 24,000 once. 9 × 367 + 3 × 393.
+    snap: 4_482
+
+- name: Idaho applies its standard business expense deduction
+  period: 2026
+  input:
+    people:
+      first: {age: 38, weekly_hours_worked_before_lsr: 40, partnership_income: 38_040}
+      second: {age: 36}
+      older: {age: 10}
+      younger: {age: 4}
+    tax_units:
+      unit: {members: &four [first, second, older, younger]}
+    spm_units:
+      unit: {members: *four, takes_up_tanf_if_eligible: false}
+    households:
+      home: {members: *four, state_code: ID}
+  output:
+    # 3,170 × 50% × 80% = 1,268. Less 223 or 229 leaves 1,045 or 1,039.
+    # 9 × (994 - 314) + 3 × (1,023 - 312).
+    snap: 8_253
+
+- name: Partner without reported hours meets the earnings exemption
+  period: 2026
+  input: &single
+    age: 40
+    state_code: MS
+    takes_up_tanf_if_eligible: false
+    partnership_income: 12_000
+  output:
+    # 12,000 / 52 > 217.50. 9 × (298 - 178) + 3 × (306 - 175).
+    snap: 1_473
+
+- name: Earnings exactly equal to 30 hours at the federal minimum wage
+  period: 2026
+  input: {<<: *single, partnership_income: 11_310}
+  output:
+    # 11,310 / 52 = 30 × 7.25.
+    snap_work_requirement_weekly_earnings: 217.50
+    is_snap_work_registration_exempt_employed:
+      2026-01: true
+
+- name: Earnings one dollar short of the annual threshold
+  period: 2026
+  input: {<<: *single, partnership_income: 11_309}
+  output:
+    # 11,309 / 52 < 217.50.
+    is_snap_work_registration_exempt_employed:
+      2026-01: false
+
+- name: Website zero defaults
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        partnership_income: 0
+        s_corp_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+  output:
+    # Zero earnings. 9 × 785 + 3 × 808.
+    snap: 9_489
+
+- name: Partnership loss cannot reduce wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, employment_income: 24_000, partnership_income: -6_000}
+  output:
+    # (24,000 + 0) / 12 = 2,000. 9 × 367 + 3 × 393.
+    snap: 4_482
+
+- name: Passive partner with no distribution
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *active, passive_partnership_s_corp_income: 24_000}
+  output:
+    # 24,000 - 24,000 = 0. 9 × 785 + 3 × 808.
+    snap: 9_489
+
+- name: S corporation profit does not establish a payment
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, s_corp_income: 24_000}
+  output:
+    # No identified partnership earnings. 9 × 785 + 3 × 808.
+    snap: 9_489
+
+- name: Unsplit total alone does not identify partnership earnings
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, partnership_s_corp_income: 24_000}
+  output:
+    # No identified earnings. 9 × 785 + 3 × 808.
+    snap: 9_489
+
+- name: A pupil's partnership earnings are excluded
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, employment_income: 24_000}
+      older: {age: 16, is_in_k12_school: true, partnership_income: 6_000}
+  output:
+    # Wages alone give 2,000 monthly. 9 × 367 + 3 × 393.
+    snap: 4_482
+
+- name: A specified service business loss leaves other profit intact
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, self_employment_income: 24_000, sstb_self_employment_income: -6_000}
+  output:
+    # (24,000 + 0) / 12 = 2,000. 9 × 367 + 3 × 393.
+    snap: 4_482
+
+- name: Partner first beside an unrelated family with no income
+  period: 2026
+  input: &pair
+    people: &both
+      parent: *active
+      older: {age: 8}
+      younger: {age: 4}
+      other: *parent
+      child1: {age: 8}
+      child2: {age: 4}
+    tax_units: &groups
+      first: {members: *members}
+      second: {members: &others [other, child1, child2]}
+    families: *groups
+    spm_units:
+      first: {members: *members, takes_up_tanf_if_eligible: false}
+      second: {members: *others, takes_up_tanf_if_eligible: false}
+    households:
+      first: {members: *members, state_code: MS}
+      second: {members: *others, state_code: MS}
+  output:
+    # 9 × 367 + 3 × 393 alongside 9 × 785 + 3 × 808.
+    snap: [4_482, 9_489]
+
+- name: Partner second beside an unrelated family with no income
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *both
+      parent: *parent
+      other: *active
+  output:
+    # 9 × 785 + 3 × 808 alongside 9 × 367 + 3 × 393.
+    snap: [9_489, 4_482]
+
+- name: Partner receives the 2023 sole proprietor amount
+  period: 2023
+  input: *partner
+  output:
+    # Main sole owner $3,888. 9 × (740 - 423) + 3 × (766 - 421).
+    snap: 3_888
+
+- name: Partner receives the 2015 sole proprietor amount
+  period: 2015
+  input: *partner
+  output:
+    # Main sole owner $924. 12 × (511 - ceil(0.30 × (1,600 - 155))).
+    snap: 924

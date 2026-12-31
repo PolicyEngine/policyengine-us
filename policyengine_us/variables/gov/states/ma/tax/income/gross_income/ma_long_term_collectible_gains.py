@@ -23,18 +23,27 @@ class ma_long_term_collectible_gains(Variable):
 
     def formula_2002(tax_unit, period, parameters):
         # Schedule D line 12 transfers gains to Schedule B. Collectible
-        # losses stay with the other long-term losses in Schedule D.
+        # losses stay with the other long-term losses in Schedule D. A tax
+        # unit dependent's gains and losses are on the dependent's own return.
         person = tax_unit.members
+        filer = ~person("is_tax_unit_dependent", period)
         before_offsets = person("collectibles_gain_or_loss", period)
         federal_memo = person("long_term_capital_gains_on_collectibles", period)
-        reported_gain = tax_unit.sum(max_(0, before_offsets))
+        reported_gain = tax_unit.sum(filer * max_(0, before_offsets))
         net_federal_gain = tax_unit.sum(
-            where(before_offsets == 0, max_(0, federal_memo), 0)
+            filer * where(before_offsets == 0, max_(0, federal_memo), 0)
         )
         # Reconstruct a positive federal memo before the identifiable
         # offsets so they can be applied in Massachusetts' order.
-        short_term_loss = max_(0, -add(tax_unit, period, ["short_term_capital_gains"]))
-        carryover = max_(0, add(tax_unit, period, ["long_term_capital_loss_carryover"]))
+        short_term_loss = max_(
+            0, -tax_unit_non_dep_add(tax_unit, period, ["short_term_capital_gains"])
+        )
+        carryover = max_(
+            0,
+            tax_unit_non_dep_add(
+                tax_unit, period, ["long_term_capital_loss_carryover"]
+            ),
+        )
         return reported_gain + where(
             net_federal_gain > 0, net_federal_gain + short_term_loss + carryover, 0
         )
