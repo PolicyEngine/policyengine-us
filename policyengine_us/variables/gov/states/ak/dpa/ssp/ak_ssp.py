@@ -50,9 +50,9 @@ class ak_ssp(Variable):
         arrangement = person("ak_ssp_living_arrangement", period)
         assisted = arrangement == arrangement.possible_values.ASSISTED_LIVING
         medical = arrangement == arrangement.possible_values.MEDICAID_FACILITY
-        # Separate need standards are documented for 2018 and 2019.
+        # Separate need standards are documented for 2017 through 2019.
         minimum = 0
-        if 2018 <= period.start.year < 2020:
+        if 2017 <= period.start.year < 2020:
             minimum = parameters(period).gov.states.ak.dpa.ssp.minimum_payment / shares
         # 7 AAC 40.370(f) limits payment to what the applicant would
         # receive with SSI, including the spouse's net contribution.

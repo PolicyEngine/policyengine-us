@@ -3,6 +3,21 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     PARENT_AGE_GAP,
     income_is_in_case,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+
+
+def _receives_ssi(person, year):
+    """Whether a person gets SSI in any month, entered or calculated."""
+    receives = add(person, year, ["receives_ssi"]) > 0
+    takes_up = person("takes_up_ssi_if_eligible", year)
+    for month in year.get_subperiods(MONTH):
+        # An entered payment leaves zero for everybody else (Core #810).
+        calculated = takes_up & (person("ssi_if_takes_up", month) > 0)
+        own = reported(person, "ssi", month)
+        receives = receives | where(own, person("ssi", month) > 0, calculated)
+    return receives
 
 
 def is_clear_member(person, year):
@@ -18,7 +33,7 @@ def is_clear_member(person, year):
     head_age = home.max(where(head, age, 0))
     maybe_grown_child = spouse & (age <= head_age - PARENT_AGE_GAP)
     related_child = (age < 18) & person("is_related_to_head_or_spouse", year)
-    member = related_child | head | spouse
+    member = (related_child | head | spouse) & ~_receives_ssi(person, year)
     return income_is_in_case(person, year) & member & ~home.any(maybe_grown_child)
 
 
