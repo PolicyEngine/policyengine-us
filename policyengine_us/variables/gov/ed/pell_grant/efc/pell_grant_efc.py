@@ -7,8 +7,12 @@ class pell_grant_efc(Variable):
     unit = USD
     label = "Pell Grant expected family contribution"
     definition_period = YEAR
-    # PDF pages 7, 9-10
-    reference = "https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=7"
+    reference = (
+        # PDF pages 7, 9-10
+        "https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=7",
+        # PDF pages 5-7, automatic zero EFC
+        "https://fsapartners.ed.gov/sites/default/files/2022-08/2324EFCFormulaGuide.pdf#page=5",
+    )
 
     def formula(person, period, parameters):
         formula = person("pell_grant_formula", period)
@@ -23,7 +27,10 @@ class pell_grant_efc(Variable):
         student = where(
             formula == formula.possible_values.A, np.floor(student + 0.5), 0
         )
-        automatic_zero = (formula != formula.possible_values.B) & (
-            np.floor(head_income + 0.5) <= p.automatic_zero
+        # The automatic zero has the simplified formula's other conditions.
+        automatic_zero = (
+            person("pell_grant_simplified_formula_applies", period)
+            & (formula != formula.possible_values.B)
+            & (np.floor(head_income + 0.5) <= p.automatic_zero)
         )
         return where(automatic_zero, 0, max_(0, head + student))
