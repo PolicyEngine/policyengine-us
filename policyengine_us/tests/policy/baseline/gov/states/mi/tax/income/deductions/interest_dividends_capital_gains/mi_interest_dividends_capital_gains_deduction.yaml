@@ -3,7 +3,6 @@
   input:
     people:
       person1:
-        taxable_pension_income: 10_000
         military_retirement_pay: 1_000
         taxable_interest_income: 500
         dividend_income: 400
@@ -12,6 +11,7 @@
     tax_units:
       tax_unit:
         mi_interest_dividends_capital_gains_deduction_eligible: true
+        mi_pension_benefit: 10_000
         elderly_disabled_credit: 300
         members: [person1]
         filing_status: SINGLE
@@ -26,21 +26,18 @@
   input:
     people:
       person1:
-        taxable_pension_income: 40_000
         military_retirement_pay: 1_000
         taxable_interest_income: 500
         dividend_income: 400
         capital_gains: 100
         is_tax_unit_head_or_spouse: true
       person2:
-        taxable_pension_income: 30_000
         military_retirement_pay: 2_000
         taxable_interest_income: 500
         dividend_income: 400
         capital_gains: 100
         is_tax_unit_head_or_spouse: true
       person3:
-        taxable_pension_income: 30_000
         military_retirement_pay: 2_000
         taxable_interest_income: 500
         dividend_income: 400
@@ -49,6 +46,7 @@
     tax_units:
       tax_unit:
         mi_interest_dividends_capital_gains_deduction_eligible: true
+        mi_pension_benefit: 70_000
         elderly_disabled_credit: 300
         members: [person1, person2, person3]
         filing_status: JOINT
@@ -63,7 +61,6 @@
   input:
     people:
       person1:
-        taxable_pension_income: 10_000
         military_retirement_pay: 1_000
         taxable_interest_income: 5000
         dividend_income: 400
@@ -72,6 +69,7 @@
     tax_units:
       tax_unit:
         mi_interest_dividends_capital_gains_deduction_eligible: true
+        mi_pension_benefit: 10_000
         elderly_disabled_credit: 300
         members: [person1]
         filing_status: SINGLE
@@ -153,6 +151,7 @@
     tax_units:
       tax_unit:
         mi_interest_dividends_capital_gains_deduction_eligible: true
+        mi_pension_benefit: 10_000
         elderly_disabled_credit: 300
         members: [person1]
         filing_status: SINGLE
@@ -214,3 +213,49 @@
       state_code: MI
   output:
     mi_interest_dividends_capital_gains_deduction: 1_000  # 2,000 + 4,000 - 5,000
+
+- name: 2025 single filer born in 1944, an IRA withdrawal deducted as a retirement benefit lowers the maximum
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 81
+        taxable_ira_distributions: 10_000
+        dividend_income: 10_000
+        is_tax_unit_head_or_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    household:
+      members: [person1]
+      state_code: MI
+  output:
+    # 2025 MI-1040 booklet, Schedule 1 line 28 worksheet: line 3 takes the
+    # whole Schedule 1 line 27 retirement deduction off the maximum.
+    # The $10,000 IRA withdrawal is deducted on line 27.
+    # 14,688 - 10,000 = 4,688 < 10,000 of dividends
+    mi_pension_benefit: 10_000
+    mi_interest_dividends_capital_gains_deduction: 4_688
+
+- name: 2025 single filer born in 1944, a retirement deduction above the maximum leaves no dividend deduction
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 81
+        social_security: 20_000
+        taxable_ira_distributions: 30_000
+        dividend_income: 10_000
+        is_tax_unit_head_or_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    household:
+      members: [person1]
+      state_code: MI
+  output:
+    # Issue #13052 example: 14,688 - 30,000 < 0, so the worksheet enters 0.
+    mi_pension_benefit: 30_000
+    mi_interest_dividends_capital_gains_deduction: 0

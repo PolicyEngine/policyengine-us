@@ -1,0 +1,1 @@
+Reduce Michigan's interest, dividends and capital gains deduction cap by the whole retirement and pension benefits deduction (Schedule 1 line 27), including IRA and employer-plan distributions, not only taxable pension income.
