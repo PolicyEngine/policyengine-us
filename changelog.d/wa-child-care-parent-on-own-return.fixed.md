@@ -1,0 +1,1 @@
+Since July 2023, Washington’s child care aid also counts the work hours of a parent who lives with the child and files a separate return if the child’s parent IDs name them, giving $8,934 instead of $14,678 in 2026 for 14 full days a month at a center when one parent works 20 hours a week.

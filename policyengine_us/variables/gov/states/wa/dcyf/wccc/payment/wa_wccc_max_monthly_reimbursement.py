@@ -11,6 +11,9 @@ from policyengine_us.variables.gov.states.wa.dcyf.wccc.payment.wa_wccc_family_ho
 from policyengine_us.variables.gov.states.wa.dcyf.wccc.payment.wa_wccc_provider_type import (
     WAWCCCProviderType,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class wa_wccc_approved_activity_hours(Variable):
@@ -46,7 +49,12 @@ class wa_wccc_approved_activity_hours(Variable):
 
 
 def has_part_time_activity(person, period, full_time_hours):
-    """Return part-time status by reported activity and by work alone."""
+    """Return part-time status by reported activity and by work alone.
+
+    From July 2023, a parent on another return counts if the child's
+    parent_1_id or parent_2_id names them and they share the child's
+    household and SPM unit.
+    """
     year = period.this_year
     hours = person("weekly_hours_worked_before_lsr", year)
     other_activity = (
@@ -66,7 +74,17 @@ def has_part_time_activity(person, period, full_time_hours):
     parent = person("is_tax_unit_head_or_spouse", year) & ~other_activity
     below = parent & ((hours > 0) | reported) & below_limit
     work_only = parent & (hours > 0) & work_below
-    return person.tax_unit.any(below), person.tax_unit.any(work_only)
+    part_time = person.tax_unit.any(below)
+    part_time_work = person.tax_unit.any(work_only)
+    if (period.start.year, period.start.month) >= (2023, 7):
+        # WAC 110-15-0190(3)(b) requires both parents' activities to overlap.
+        # A parent the child names counts on either return.
+        units = person.spm_unit.reference_entity.members_entity_id
+        for index in co_resident_parent_indices(person, year):
+            named = (index >= 0) & (units[index] == units)
+            part_time = part_time | (named & below[index])
+            part_time_work = part_time_work | (named & work_only[index])
+    return part_time, part_time_work
 
 
 class wa_wccc_max_monthly_reimbursement(Variable):

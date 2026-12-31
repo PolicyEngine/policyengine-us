@@ -1,0 +1,205 @@
+# WAC 110-15-0190(3)(b) and (7). Adams County preschool rates, no copay.
+# The shorter job limits overlap to 20 * 52 / 12 hours. 14 * 53.18 * 12.
+- &base
+  name: Both parents live with the child and file separately.
+  period: 2026
+  absolute_error_margin: 0.05
+  input: &home
+    people: &people
+      mother: &mother {person_id: 1, age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 40}
+      father: &father
+        <<: &adult {person_id: 2, age: 32, employment_income: 12_000}
+        weekly_hours_worked_before_lsr: 20
+      child: &named
+        <<: &child
+          <<: &preschool {person_id: 3, age: 4, is_tax_unit_dependent: true, wa_wccc_provider_type: CENTER}
+          wa_wccc_day_type: FULL_DAY
+          childcare_attending_days_per_month: 14
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units: &separate
+      claiming: &claiming {members: [mother, child]}
+      separate: &alone {members: [father]}
+    spm_units:
+      family: &family {members: [mother, father, child], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home: &address {members: [mother, father, child], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output: &part {wa_child_care_subsidies: 8_934.2400}
+
+# Either ID can name the parent working 20 hours. 14 * 53.18 * 12.
+- <<: *base
+  name: The first ID names the parent on the separate return.
+  input:
+    <<: *home
+    people: {<<: *people, child: {<<: *child, parent_1_id: 2, parent_2_id: 1}}
+  output: *part
+
+# 25.38 * 52 / 12 = 109.98 hours. 14 * 53.18 * 12.
+- <<: *base
+  name: Work just below the monthly limit.
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *father, weekly_hours_worked_before_lsr: 25.38}}
+  output: *part
+
+# 25.39 * 52 / 12 = 110.0233 hours. 23 * 53.18 * 12.
+- <<: *base
+  name: Work just above the monthly limit.
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *father, weekly_hours_worked_before_lsr: 25.39}}
+  output: &full {wa_child_care_subsidies: 14_677.6800}
+
+# Estimate one half day per weekday without attendance. 23 * 26.59 * 12.
+- <<: *base
+  name: Half days at a center without entered attendance.
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *preschool, parent_1_id: 1, parent_2_id: 2, wa_wccc_day_type: HALF_DAY}
+  output: {wa_child_care_subsidies: 7_338.8400}
+
+# Use attendance at the family home rate. 14 * 51.14 * 12.
+- <<: *base
+  name: Full days in a licensed family home.
+  input:
+    <<: *home
+    people: {<<: *people, child: {<<: *named, wa_wccc_provider_type: FAMILY_HOME}}
+  output: {wa_child_care_subsidies: 8_591.5200}
+
+# The shorter job already counts on a joint return. 14 * 53.18 * 12.
+- <<: *base
+  name: Both parents file together.
+  input: {<<: *home, tax_units: {joint: {members: [mother, father, child]}}}
+  output: *part
+
+# Only the claimant is identified. 23 * 53.18 * 12.
+- <<: *base
+  name: Only the mother is named.
+  input: {<<: *home, people: {<<: *people, child: {<<: *child, parent_1_id: 1}}}
+  output: *full
+
+# Without parent links use the claiming return. 23 * 53.18 * 12.
+- <<: *base
+  name: Neither parent is named.
+  input: {<<: *home, people: {<<: *people, child: *child}}
+  output: *full
+
+# The uncle's ID of 4 does not match 90. 23 * 53.18 * 12.
+- <<: *base
+  name: The second parent lives elsewhere and an uncle lives with the child.
+  input:
+    people:
+      mother: *mother
+      uncle: {<<: *father, person_id: 4}
+      child: {<<: *named, parent_2_id: 90}
+    tax_units:
+      claiming: *claiming
+      separate: {members: [uncle]}
+    spm_units:
+      family: {<<: *family, members: [mother, uncle, child]}
+    households:
+      home: {<<: *address, members: [mother, uncle, child]}
+  output: *full
+
+# Blank hours give no evidence of part-time work. 23 * 53.18 * 12.
+- <<: *base
+  name: The father has no entered hours.
+  input: {<<: *home, people: {<<: *people, father: *adult}}
+  output: *full
+
+# Disability prevents inferring part-time activity. 23 * 53.18 * 12.
+- <<: *base
+  name: The father works part time and has a disability.
+  input: {<<: *home, people: {<<: *people, father: {<<: *father, is_disabled: true}}}
+  output: *full
+
+# Approved activity meets the 110-hour limit. 23 * 53.18 * 12.
+- <<: *base
+  name: Work and approved study reach 110 hours.
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: &student {<<: *father, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 110}
+  output: *full
+
+# 109.99 approved hours fall below 110. 14 * 53.18 * 12.
+- <<: *base
+  name: Work and approved study fall just short of 110 hours.
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *student, wa_wccc_approved_activity_hours: 109.99}}
+  output: *part
+
+# Before July preserve the backdated center package. 23 * 53.18.
+- <<: *base
+  name: June retains the claiming return calculation.
+  period: 2023-06
+  input: &dated
+    people:
+      mother: {person_id: {2023: 1}, age: {2023: 30}, employment_income: {2023: 12_000}, weekly_hours_worked_before_lsr: {2023: 40}}
+      father: {person_id: {2023: 2}, age: {2023: 32}, employment_income: {2023: 12_000}, weekly_hours_worked_before_lsr: {2023: 20}}
+      child:
+        person_id: {2023: 3}
+        parent_1_id: {2023: 1}
+        parent_2_id: {2023: 2}
+        age: {2023: 4}
+        is_tax_unit_dependent: {2023: true}
+        wa_wccc_provider_type: {2023: CENTER}
+        wa_wccc_day_type: {2023: FULL_DAY}
+        childcare_attending_days_per_month: {2023: 14}
+    tax_units: *separate
+    spm_units:
+      family: {members: [mother, father, child], spm_unit_pre_subsidy_childcare_expenses: {2023: 60_000}}
+    households:
+      home: {members: [mother, father, child], state_code: {2023: WA}, county_str: {2023: ADAMS_COUNTY_WA}}
+  output: {wa_wccc_max_monthly_reimbursement: [0.0000, 0.0000, 1_223.1400]}
+
+# First month of the activity threshold. 14 * 53.18.
+- <<: *base
+  name: July counts the father on the separate return.
+  period: 2023-07
+  input: *dated
+  output: {wa_wccc_max_monthly_reimbursement: [0.0000, 0.0000, 744.5200]}
+
+# Named, unnamed and joint households use [14, 23, 14] * 53.18 * 12.
+- <<: *base
+  name: Parent links affect only the named household.
+  input:
+    people:
+      mother: *mother
+      father: *father
+      child: *named
+      m2: &m2 {<<: *mother, person_id: 11}
+      f2: &f2 {<<: *father, person_id: 12}
+      c2: &c2 {<<: *child, person_id: 13}
+      m3: &m3 {<<: *mother, person_id: 21}
+      f3: &f3 {<<: *father, person_id: 22}
+      c3: &c3 {<<: *child, person_id: 23, parent_1_id: 21, parent_2_id: 22}
+    tax_units:
+      a: *claiming
+      b: *alone
+      c: &c {members: [m2, c2]}
+      d: &d {members: [f2]}
+      e: &e {members: [m3, f3, c3]}
+    spm_units:
+      one: *family
+      two: &two {members: [m2, f2, c2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      three: &three {members: [m3, f3, c3], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      first: *address
+      second: &second {members: [m2, f2, c2], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      third: &third {members: [m3, f3, c3], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output: &mixed {wa_child_care_subsidies: [8_934.2400, 14_677.6800, 8_934.2400]}
+
+# Joint, unnamed and named households still use [14, 23, 14] * 53.18 * 12.
+- <<: *base
+  name: Reverse the order of the three households.
+  input:
+    people: {m3: *m3, f3: *f3, c3: *c3, m2: *m2, f2: *f2, c2: *c2, mother: *mother, father: *father, child: *named}
+    tax_units: {e: *e, c: *c, d: *d, a: *claiming, b: *alone}
+    spm_units: {three: *three, two: *two, one: *family}
+    households: {third: *third, second: *second, first: *address}
+  output: *mixed
