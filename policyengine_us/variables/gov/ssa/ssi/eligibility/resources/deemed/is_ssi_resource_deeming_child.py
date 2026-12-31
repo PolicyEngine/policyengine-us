@@ -10,23 +10,24 @@ def _child_by_month(person, period):
 
     age_in_month takes the person's entry for the month, or else the age of
     the year. So a person without monthly entries keeps the yearly answer.
-    The month of the birthday shows only if the month before it lies in the
-    same year.
+    Nobody grows younger: an entry under 18 also holds for the months before
+    it without an entry. The month of the birthday shows only if the month
+    before it lies in the same year.
     """
     year = period.this_year
     child = person("is_child", year)
     yearly_18 = ~child & (person("age", year) < 19)
     if not np.any(yearly_18):
         return child
-    under_18 = person("age_in_month", period) < 18
-    before = period.last_month
-    if before.start.year == period.start.year:
-        under_18 = under_18 | (person("age_in_month", before) < 18)
+    under_18 = np.zeros(person.count, dtype=bool)
+    for month in year.get_subperiods(MONTH):
+        if month.start >= period.last_month.start:
+            under_18 |= person("age_in_month", month) < 18
     return child | (yearly_18 & under_18)
 
 
 def _aged_18_in_an_earlier_month(person, period):
-    """Whether this person was 18 or older in an earlier month of the year.
+    """Whether a child by the yearly age was 18 or older in an earlier month.
 
     age_in_month takes the person's entry for the month, or else the age of
     the year. So a person without monthly entries keeps the yearly answer.
@@ -36,7 +37,7 @@ def _aged_18_in_an_earlier_month(person, period):
     while month.start.year == period.start.year:
         earlier |= person("age_in_month", month) >= 18
         month = month.last_month
-    return earlier
+    return person("is_child", period.this_year) & earlier
 
 
 class is_ssi_resource_deeming_child(Variable):
