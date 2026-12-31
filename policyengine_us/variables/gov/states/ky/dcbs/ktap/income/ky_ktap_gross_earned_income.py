@@ -66,7 +66,12 @@ class ky_ktap_gross_earned_income(Variable):
         if period.start >= (2021, 9, 1):
             profit = farm_and_partnership_profit(person, period.this_year)
             if np.any(profit > 0):
-                profit = where(is_clear_member(person, period.this_year), profit, 0)
+                entered = reported(person, "tanf_gross_earned_income", period) & (
+                    person("tanf_gross_earned_income", period) > 0
+                )
+                profit = where(
+                    is_clear_member(person, period.this_year) & ~entered, profit, 0
+                )
                 earnings = earnings + profit / MONTHS_IN_YEAR
         # The TANF input is a monthly estimate. Round before adding members' earnings.
         return where(member & ~excluded, np.floor(earnings + 0.5), 0)

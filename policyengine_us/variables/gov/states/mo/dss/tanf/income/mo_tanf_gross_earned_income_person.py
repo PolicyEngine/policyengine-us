@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def is_clear_member(person, year):
@@ -31,7 +34,8 @@ class mo_tanf_gross_earned_income_person(Variable):
     documentation = (
         "Earnings with each source counted at no less than zero. Losses are "
         "added back to tanf_gross_earned_income, so when that total is entered "
-        "directly, do not also enter a loss for the same person."
+        "directly, do not also enter a loss for the same person. Farm and "
+        "partnership profit is not added to a positive entered total either."
     )
     reference = (
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-25/"
@@ -52,5 +56,10 @@ class mo_tanf_gross_earned_income_person(Variable):
             losses += max_(-person(source, period), 0)
         profit = farm_and_partnership_profit(person, period.this_year) / MONTHS_IN_YEAR
         if np.any(profit > 0):
-            profit = where(is_clear_member(person, period.this_year), profit, 0)
+            # An entered total of the month's earnings already holds the profit.
+            name = "tanf_gross_earned_income"
+            entered = reported(person, name, period) & (total > 0)
+            profit = where(
+                is_clear_member(person, period.this_year) & ~entered, profit, 0
+            )
         return max_(total + losses, 0) + profit

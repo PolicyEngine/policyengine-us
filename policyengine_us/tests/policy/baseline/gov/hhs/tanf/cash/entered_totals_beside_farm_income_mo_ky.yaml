@@ -1,0 +1,196 @@
+- name: Missouri counts farm profit once when included in monthly earnings
+  period: 2026
+  input: &mo
+    people: &people
+      p: &both
+        age: 35
+        farm_operations_income: 3_000
+        tanf_gross_earned_income: &earn
+          2026-01: 250
+          2026-02: 250
+          2026-03: 250
+          2026-04: 250
+          2026-05: 250
+          2026-06: 250
+          2026-07: 250
+          2026-08: 250
+          2026-09: 250
+          2026-10: 250
+          2026-11: 250
+          2026-12: 250
+      a: {age: 8}
+      b: {age: 5}
+    tax_units: &unit {unit: {members: &members [p, a, b]}}
+    spm_units: *unit
+    households: {home: {members: *members, state_code: MO}}
+  # With no elapsed months supplied, 12 × floor(292 - (250 - 120) × 2/3).
+  output: {mo_tanf: 2_460}
+
+- name: Missouri uses the entered total through June and farm profit thereafter
+  period: 2026
+  input:
+    <<: *mo
+    people:
+      <<: *people
+      p:
+        <<: *both
+        tanf_gross_earned_income:
+          2026-01: 250
+          2026-02: 250
+          2026-03: 250
+          2026-04: 250
+          2026-05: 250
+          2026-06: 250
+  output: {mo_tanf: 2_460}  # 3,000 / 12 = 250, so 6 × 205 + 6 × 205.
+
+- name: Missouri farm profit alone
+  period: 2026
+  input: {<<: *mo, people: {<<: *people, p: &farm {age: 35, farm_operations_income: 3_000}}}
+  output: {mo_tanf: 2_460}  # 12 × floor(292 - (3,000 / 12 - 120) × 2/3)
+
+- name: Missouri earnings total alone
+  period: 2026
+  input: {<<: *mo, people: {<<: *people, p: &total {age: 35, tanf_gross_earned_income: *earn}}}
+  output: {mo_tanf: 2_460}  # 12 × floor(292 - 130 × 2/3)
+
+- name: Missouri zero totals leave profit countable
+  period: 2026
+  input:
+    <<: *mo
+    people:
+      <<: *people
+      p:
+        <<: *farm
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  output: {mo_tanf: 2_460}  # 3,000 / 12 = 250 gives 12 × 205.
+
+- name: Kentucky counts farm profit once when included in monthly earnings
+  period: 2026
+  input: &ky
+    <<: *mo
+    households: {home: {members: *members, state_code: KY}}
+    people:
+      <<: *people
+      p:
+        age: 35
+        farm_operations_income: 7_200
+        tanf_gross_earned_income: &kyearn
+          2026-01: 600
+          2026-02: 600
+          2026-03: 600
+          2026-04: 600
+          2026-05: 600
+          2026-06: 600
+          2026-07: 600
+          2026-08: 600
+          2026-09: 600
+          2026-10: 600
+          2026-11: 600
+          2026-12: 600
+  # 600 - 175 = 425. Pay 6 × 55% × ((631 - 212.50) + (631 - 425)).
+  output: {ky_ktap: 2_060.8500}
+
+- name: Kentucky earnings total includes both wages and farm profit
+  period: 2026
+  input:
+    <<: *ky
+    people:
+      <<: *people
+      p: {age: 35, employment_income: 3_600, farm_operations_income: 3_600, tanf_gross_earned_income: *kyearn}
+  # (3,600 + 3,600) / 12 = 600. Pay 6 × 55% × (418.50 + 206).
+  output: {ky_ktap: 2_060.8500}
+
+- name: Kentucky counts farm rent once when included in unearned income
+  period: 2026
+  input:
+    <<: *ky
+    people:
+      <<: *people
+      p:
+        age: 35
+        farm_rent_income: 3_600
+        tanf_gross_unearned_income: &rent
+          2026-01: 300
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+  output: {ky_ktap: 2_184.6000}  # 12 × 55% × (631 - 300)
+
+- name: Kentucky farm profit alone
+  period: 2026
+  input: {<<: *ky, people: {<<: *people, p: {age: 35, farm_operations_income: 7_200}}}
+  output: {ky_ktap: 2_060.8500}  # 7,200 / 12 = 600 gives 6 × 55% × (418.50 + 206).
+
+- name: Kentucky earnings total alone
+  period: 2026
+  input: {<<: *ky, people: {<<: *people, p: {age: 35, tanf_gross_earned_income: *kyearn}}}
+  output: {ky_ktap: 2_060.8500}  # 6 × 55% × (418.50 + 206)
+
+- name: Kentucky farm rent alone
+  period: 2026
+  input: {<<: *ky, people: {<<: *people, p: {age: 35, farm_rent_income: 3_600}}}
+  output: {ky_ktap: 2_184.6000}  # 12 × 55% × (631 - 3,600 / 12)
+
+- name: Kentucky unearned total alone
+  period: 2026
+  input: {<<: *ky, people: {<<: *people, p: {age: 35, tanf_gross_unearned_income: *rent}}}
+  output: {ky_ktap: 2_184.6000}  # 12 × 55% × (631 - 300)
+
+- name: Kentucky entered earnings before the MS 2770 revision
+  period: 2021-08
+  input: &boundary
+    <<: *ky
+    households: {home: {members: *members, state_code: {2021: KY}}}
+    people:
+      p: {age: {2021: 35}, farm_operations_income: {2021: 7_200}, tanf_gross_earned_income: 600}
+      a: {age: {2021: 8}}
+      b: {age: {2021: 5}}
+  output: {ky_ktap: 25.3000}  # 55% × (526 - (600 - 90 - 30))
+
+- name: Kentucky entered earnings include profit when MS 2770 takes effect
+  period: 2021-09
+  input: *boundary
+  output: {ky_ktap: 25.3000}  # 55% × (526 - (600 - 90 - 30))
+
+- name: Missouri one parent's total leaves the other parent's profit countable
+  period: 2026
+  input: {<<: *mo, people: {p: *total, a: {age: 34, farm_operations_income: 3_000}, b: {age: 8}}}
+  output: {mo_tanf: 1_416}  # 12 × floor(292 - 2 × (250 - 120) × 2/3)
+
+- name: Missouri only the first household enters a total
+  period: 2026
+  input: &pair
+    people: &six {<<: *people, q: *farm, c: {age: 8}, d: {age: 5}}
+    tax_units: &units
+      first: {members: *members}
+      second: {members: &others [q, c, d]}
+    spm_units: *units
+    households:
+      first: {members: *members, state_code: MO}
+      second: {members: *others, state_code: MO}
+  output: {mo_tanf: [2_460, 2_460]}  # Each counts 250 and receives 12 × 205.
+
+- name: Missouri only the second household enters a total
+  period: 2026
+  input: {<<: *pair, people: {<<: *six, p: *farm, q: *both}}
+  output: {mo_tanf: [2_460, 2_460]}  # Each counts 250 and receives 12 × 205.

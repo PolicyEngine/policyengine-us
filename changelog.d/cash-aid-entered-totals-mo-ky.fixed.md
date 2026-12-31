@@ -1,0 +1,1 @@
+Missouri TANF and Kentucky K-TAP no longer add farm income to a farmer's entered positive monthly total. A Kentucky parent of two who reports $7,200 in farm profit and enters $600 in monthly earnings now receives $2,060.85 for 2026 instead of $0.
