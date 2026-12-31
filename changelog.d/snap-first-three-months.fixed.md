@@ -1,0 +1,1 @@
+- Keep SNAP for the first three countable months of adults who newly come under the time limit, for example through the higher age limit of Public Law 119-21 or the end of an area waiver.
