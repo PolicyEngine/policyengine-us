@@ -14,8 +14,9 @@ class mt_tuition_subtraction(Variable):
         "the joint return cap. "
         "An amount entered for the whole return in investment_in_529_plan "
         "counts if nobody on the return has an amount in "
-        "investment_in_529_plan_indv. Leave out contributions to accounts "
-        "that somebody other than the taxpayer, the spouse or their child owns."
+        "investment_in_529_plan_indv. Enter only what the taxpayer and the "
+        "spouse paid into an account that one of them owns, or that their "
+        "child or stepchild who lives in Montana owns."
     )
     definition_period = YEAR
     reference = (
