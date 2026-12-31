@@ -19,8 +19,8 @@ class snap_abawd_countable_months_used(Variable):
         "the model then assumes that all three months are used, except from "
         "July 2023 through December 2023, when the count starts at zero "
         "for everybody, and from the month in which a State's own 36-month "
-        "period starts (fixed_period_start_states). There the count starts "
-        "at zero whatever was entered."
+        "period starts (fixed_period_start_states) through December of that "
+        "year. There the count starts at zero whatever was entered."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-24.pdf",
