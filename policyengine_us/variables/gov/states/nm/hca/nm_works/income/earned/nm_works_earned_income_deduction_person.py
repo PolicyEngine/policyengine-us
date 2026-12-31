@@ -1,4 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_benefit_group_member import (
+    parents_in_unit,
+)
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_has_qualifying_caretaker import (
+    only_child_at_home,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class nm_works_earned_income_deduction_person(Variable):
@@ -19,13 +28,28 @@ class nm_works_earned_income_deduction_person(Variable):
 
         gross_earned = person("nm_works_earned_income_person", period)
 
-        # Count adults in the SPM unit to determine single vs two-parent
         spm_unit = person.spm_unit
-        adult_count = add(spm_unit, period, ["is_tax_unit_head_or_spouse"])
-
+        year = period.this_year
+        member = person("nm_works_benefit_group_member", period)
+        child = member & person("nm_works_dependent_child_eligible", period)
+        counted = child & only_child_at_home(person, period)
+        parent = member & (
+            parents_in_unit(person, year, child) | (~counted & spm_unit.any(counted))
+        )
+        first, second = co_resident_parent_indices(person, year)
+        units = spm_unit.reference_entity.members_entity_id
+        has_own_parent = ((first >= 0) & member[first] & (units[first] == units)) | (
+            (second >= 0) & member[second] & (units[second] == units)
+        )
+        # A pupil may file, and one parent may be on the other's return. So
+        # count the parents if everybody else in the case is an eligible child
+        # and no parent lives there with their own parent. Otherwise count filers.
+        open_role = member & where(parent, has_own_parent, ~child)
+        settled = spm_unit.any(parent) & ~spm_unit.any(open_role)
+        filers = spm_unit.sum(member & person("is_tax_unit_head_or_spouse", year))
+        adult_count = where(settled, spm_unit.sum(parent), filers)
         pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
-        member_count = spm_unit.sum(person("nm_works_benefit_group_member", period))
-        adult_count = where(pregnancy_only, member_count, adult_count)
+        adult_count = where(pregnancy_only, spm_unit.sum(member), adult_count)
 
         # Flat deduction depends on single vs two-parent
         single_parent_flat = p.single_parent.amount

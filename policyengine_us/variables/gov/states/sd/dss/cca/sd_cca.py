@@ -1,4 +1,41 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
+from policyengine_us.variables.gov.states.sd.dss.cca.eligibility.sd_cca_income_eligible import (
+    stored_cents,
+)
+
+
+def covered_expenses(spm_unit, period, eligible):
+    year = period.this_year
+    unit_bill = "spm_unit_pre_subsidy_childcare_expenses"
+    pooled = spm_unit(unit_bill, period)
+    person = spm_unit.members
+    name = "pre_subsidy_childcare_expenses"
+    # An automatic share of a family bill gives no evidence of a child's cost.
+    entries = entered_values(person, name, year)
+    if entries is None:
+        return pooled
+    entered = np.array([value is not None for value in entries])
+    if not entered.any():
+        return pooled
+    charges = where(entered, stored_cents(person(name, year)), 0)
+    in_care = person("childcare_hours_per_week", year) > 0
+    payer = (
+        person("is_tax_unit_head_or_spouse", year)
+        | (person("own_children_in_household", year) > 0)
+        | ~person("is_child", year)
+    )
+    # Require a complete yearly allocation before testing monthly eligibility.
+    unresolved = (
+        (in_care & ~entered) | ((charges > 0) & (payer | ~in_care)) | (charges < 0)
+    )
+    total = stored_cents(spm_unit(unit_bill, year))
+    complete = ~spm_unit.any(unresolved) & (spm_unit.sum(charges) == total)
+    covered = spm_unit.sum(charges * eligible)
+    mixed = (covered > 0) & (covered < total)
+    return where(complete & mixed, covered / (100 * MONTHS_IN_YEAR), pooled)
 
 
 class sd_cca(Variable):
@@ -45,7 +82,7 @@ class sd_cca(Variable):
             )
         # Family expenses pool the per-child ceilings. Both eras subtract the
         # co-payment after applying the billed-expense ceiling.
-        actual_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        actual_expenses = covered_expenses(spm_unit, period, is_eligible_child)
         capped_expenses = min_(actual_expenses, max_reimbursement)
         copay = spm_unit("sd_cca_copay", period)
         return max_(capped_expenses - copay, 0)

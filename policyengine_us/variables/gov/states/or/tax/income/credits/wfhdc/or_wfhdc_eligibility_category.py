@@ -33,11 +33,16 @@ class or_wfhdc_eligibility_category(Variable):
         # a return on which a filer can be claimed as a dependent is not one,
         # so that child does not set the column.
         p_wfhdc = parameters(period).gov.states["or"].tax.income.credits.wfhdc
+        qualifying = person("or_wfhdc_qualifying_individual", period)
         excluded_child = (
             person("is_tax_unit_dependent", period)
             & (age <= p_wfhdc.child_age_limit)
-            & ~person("or_wfhdc_qualifying_individual", period)
+            & ~qualifying
         )
+        # OR-WFHDC-TB uses January 1 age for the rate column. Missing
+        # January ages fall back to each person's annual age.
+        if period.start.year >= 2021:
+            age = where(qualifying, person("age_in_month", period.first_month), age)
         age = where(excluded_child, np.inf, age)
         min_age = tax_unit.min(age)
 
