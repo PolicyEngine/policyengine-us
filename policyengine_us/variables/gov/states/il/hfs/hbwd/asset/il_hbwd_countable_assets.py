@@ -20,15 +20,10 @@ def savings_with_spouse(person, year):
         own += person(name, year)
 
     marital_unit = person.marital_unit.reference_entity.members_entity_id
-    tax_unit = person.tax_unit.reference_entity.members_entity_id
-    filer = person("is_tax_unit_head_or_spouse", year)
-    rows = np.arange(person.count)
     total = np.zeros(person.count, dtype=np.float64)
     for row in group_member_indices(person.spm_unit):
-        spouse = (marital_unit[row] == marital_unit) | (
-            filer & filer[row] & (tax_unit[row] == tax_unit)
-        )
-        total += where((row >= 0) & ((row == rows) | spouse), own[row], 0)
+        counted = (row >= 0) & (marital_unit[row] == marital_unit)
+        total += where(counted, own[row], 0)
     return total
 
 
@@ -75,4 +70,5 @@ class il_hbwd_countable_assets(Variable):
         # so using AABD vehicle calculation
         vehicle_value = person.spm_unit("il_aabd_countable_vehicle_value", period)
         # TODO: Implement homestead, retirement account, burial, and other exemptions
-        return cash_assets + vehicle_value
+        # Whole cents, so that amounts adding up to the limit don't exceed it.
+        return np.round(cash_assets + vehicle_value, 2)
