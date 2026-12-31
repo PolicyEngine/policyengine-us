@@ -189,3 +189,122 @@
       second: {members: [c, d], state_code: WI}
   output:
     wi_unemployment_lived_with_spouse: [true, true, true, true]
+
+- name: New York homeless spouses on SSI live alone, and with an ineligible spouse they live with others
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70}
+      b: {age: 70}
+      c: {age: 70}
+      d: {age: 45}
+      e: {age: 70}
+      f: {age: 70}
+      g: {age: 70}
+      h: {age: 45}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: NY, is_homeless: true}
+      second: {members: [c, d], state_code: NY, is_homeless: true}
+      third: {members: [e, f], state_code: NY}
+      fourth: {members: [g, h], state_code: NY}
+  output:
+    # 18 NYCRR 398-4.5(a)(1)(x) and (b)(5). An eligible couple must "live together
+    # in the same residence" (398-2.1(l)), so homeless spouses get the individual
+    # rate of $87 each. A housed couple shares $104.
+    ssi: [994, 994, 994, 0, 745.50, 745.50, 994, 0]
+    ny_ssp: [87, 87, 23, 0, 52, 52, 23, 0]
+
+- name: New Jersey pays the ineligible-spouse rate with or without a residence
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70}
+      b: {age: 70}
+      c: {age: 70}
+      d: {age: 45}
+      e: {age: 70}
+      f: {age: 70}
+      g: {age: 70}
+      h: {age: 45}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: NJ, is_homeless: true}
+      second: {members: [c, d], state_code: NJ, is_homeless: true}
+      third: {members: [e, f], state_code: NJ}
+      fourth: {members: [g, h], state_code: NJ}
+  output:
+    # POMS SI 01415.058 J.1, code C, for the second and fourth couples. The first
+    # two are individuals in code B, and the third couple shares $25.36.
+    ssi: [994, 994, 994, 0, 745.50, 745.50, 994, 0]
+    nj_ssp: [31.25, 31.25, 152.99, 0, 12.68, 12.68, 152.99, 0]
+
+- name: New Hampshire keeps homeless spouses in one assistance group
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70}
+      b: {age: 70}
+      c: {age: 70}
+      d: {age: 45}
+      e: {age: 70}
+      f: {age: 70}
+      g: {age: 70}
+      h: {age: 45}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: NH, is_homeless: true}
+      second: {members: [c, d], state_code: NH, is_homeless: true}
+      third: {members: [e, f], state_code: NH}
+      fourth: {members: [g, h], state_code: NH}
+  output:
+    # He-W 601.01(s) and 601.05(t). The group of two needs $1,492. Homeless on SSI:
+    # 2 x $994 - $20 is above it. One on SSI: $1,492 - ($994 - $20) = $518.
+    # Housed on SSI: $1,492 - ($1,491 - $20) = $21.
+    ssi: [994, 994, 994, 0, 745.50, 745.50, 994, 0]
+    nh_ssp: [0, 0, 518, 0, 10.50, 10.50, 518, 0]
