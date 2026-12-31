@@ -1,0 +1,208 @@
+# Federal SSI in 2026 is $994 a month. The one-third reduction leaves
+# $662.6667 a month, $7,952 a year (20 CFR 416.1131). The presumed value of
+# shelter is $994 / 3 + $20 = $351.3333 a month (416.1140). After the $20
+# general exclusion it takes away $331.3333 and leaves the same $662.6667.
+
+- name: A grandmother gives shelter and all meals to a grandchild whose mother files separately
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &grandmother_home
+    people: &grandmother_family
+      grandmother: {age: 60, person_id: 1}
+      mother: &mother {age: 30, person_id: 2, employment_income: 6_000}
+      child: &grandchild
+        age: 8
+        person_id: 3
+        parent_1_id: 2
+        is_blind: true
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+    marital_units: &grandmother_singles
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+    tax_units:
+      grandmother: {members: [grandmother, child]}
+      mother: {members: [mother]}
+    households:
+      home: {members: [grandmother, mother, child], state_code: TX}
+  output:
+    # 416.1132(b): the grandmother supplies the support, and the mother isn't
+    # the other person. ($500 - $85) / 2 is under the mother's $994 allowance.
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, ANOTHER_PERSONS_HOUSEHOLD]
+    ssi: [0, 0, 7_952]
+
+- name: A grandmother gives shelter but not all meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people:
+      <<: *grandmother_family
+      child: {<<: *grandchild, ssi_others_pay_all_meals: false}
+  output:
+    # 416.1148(b)(1): shelter from anybody but the parent counts at its
+    # presumed value.
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, OWN_HOUSEHOLD]
+    ssi: [0, 0, 7_952]
+
+- name: A mother on a separate return gives the shelter and meals in her own home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people:
+      <<: *grandmother_family
+      child: {<<: *grandchild, ssi_lives_in_another_persons_household: false}
+  output:
+    # 416.1148(b)(1): what the parent gives isn't the child's income.
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+    ssi: [0, 0, 11_928]
+
+- name: The one-third reduction and deeming apply together on the mother's return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people:
+      <<: *grandmother_family
+      mother: {<<: *mother, employment_income: 30_000}
+    tax_units:
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother, child]}
+  output:
+    # 416.1148(a). ($2,500 - $85) / 2 - $994 = $213.50 a month is deemed.
+    # 12 x ($662.6667 - ($213.50 - $20)) = $5,630.
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, ANOTHER_PERSONS_HOUSEHOLD]
+    ssi: [0, 0, 5_630]
+
+- name: A host's income leaves out the guest who gets shelter and all meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &host_home
+    people: &host_family
+      host: &host {age: 40, person_id: 1, own_children_in_household: 1, employment_income: 57_612}
+      own: &own {age: 5, person_id: 2, parent_1_id: 1, is_blind: true}
+      guest: &guest
+        age: 10
+        person_id: 3
+        parent_1_id: 98
+        parent_2_id: 99
+        is_blind: true
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+    marital_units: &host_singles
+      host: {members: [host]}
+      own: {members: [own]}
+      guest: {members: [guest]}
+    tax_units:
+      host: &host_members {members: [host, own, guest]}
+    households:
+      host: &host_household {<<: *host_members, state_code: TX}
+  output:
+    # ($4,801 - $85) / 2 - $994 = $1,364 a month goes to the host's own child,
+    # which is over $994 + $20. The guest keeps $7,952.
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 16_368, 0]
+    ssi: [0, 0, 7_952]
+
+- name: A host's income leaves out the guest who gets shelter but not all meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *host_home
+    people:
+      <<: *host_family
+      guest: {<<: *guest, ssi_others_pay_all_meals: false}
+  output:
+    ssi: [0, 0, 7_952]
+
+- name: Host wages just under the point at which the host's own child loses SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *host_home
+    people:
+      <<: *host_family
+      host: {<<: *host, employment_income: 49_200}
+  output:
+    # ($4,100 - $85) / 2 - $994 = $1,013.50. 12 x ($994 - ($1,013.50 - $20)) = $6.
+    ssi: [0, 6, 7_952]
+
+- name: Host wages just over the point at which the host's own child loses SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *host_home
+    people:
+      <<: *host_family
+      host: {<<: *host, employment_income: 49_224}
+  output:
+    # ($4,102 - $85) / 2 - $994 = $1,014.50, and $1,014.50 - $20 is over $994.
+    ssi: [0, 0, 7_952]
+
+- name: Without a child count the host's income still goes to both children
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *host_home
+    people:
+      <<: *host_family
+      host: {<<: *host, own_children_in_household: 0}
+      guest: {<<: *guest, ssi_lives_in_another_persons_household: false}
+  output:
+    # The guest isn't settled, so the test for the whole return stays.
+    # 2 children x 12 x ($994 - ($1,364 / 2 - $20)) = 2 x $3,984.
+    ssi: [0, 3_984, 3_984]
+
+- name: A family without parent IDs next to the host's home keeps its shares
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_homes
+    people:
+      host: *host
+      own: *own
+      guest: *guest
+      parent: &parent {age: 41, own_children_in_household: 2, employment_income: 57_612}
+      older: &older {age: 9, is_blind: true}
+      younger: &younger {age: 6, is_blind: true}
+    marital_units:
+      <<: *host_singles
+      parent: {members: [parent]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      host: *host_members
+      neighbors: &neighbor_members {members: [parent, older, younger]}
+    households:
+      host: *host_household
+      neighbors: &neighbor_household {<<: *neighbor_members, state_code: TX}
+  output:
+    # Each neighbor child takes half of $1,364: 12 x ($994 - ($682 - $20)).
+    ssi: [0, 0, 7_952, 0, 3_984, 3_984]
+
+- name: The family without parent IDs comes first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_homes
+    people:
+      parent: *parent
+      older: *older
+      younger: *younger
+      host: *host
+      own: *own
+      guest: *guest
+    tax_units:
+      neighbors: *neighbor_members
+      host: *host_members
+    households:
+      neighbors: *neighbor_household
+      host: *host_household
+  output:
+    ssi: [0, 3_984, 3_984, 0, 0, 7_952]

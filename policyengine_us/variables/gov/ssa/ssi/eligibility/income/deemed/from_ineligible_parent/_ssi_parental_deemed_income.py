@@ -109,8 +109,12 @@ def ssi_parental_deemed_income(
     federal_children = deeming_children is None
     if federal_children:
         # 42 USC 1382c(f)(2)(B) waives both income and resource deeming.
-        deeming_children = _ssi_parental_deeming_child(person, year) & ~person(
-            "ssi_resource_deeming_waiver", period
+        # 20 CFR 416.1160(d) deems a parent's income only to that parent's own
+        # child, so a guest on the return takes no share of the host's.
+        deeming_children = (
+            _ssi_parental_deeming_child(person, year)
+            & ~person("ssi_resource_deeming_waiver", period)
+            & person("ssi_has_ineligible_resident_parent", year)
         )
         parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
     else:
