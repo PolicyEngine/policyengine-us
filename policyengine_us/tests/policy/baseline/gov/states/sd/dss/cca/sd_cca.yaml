@@ -2,7 +2,7 @@
 # DSS caps a family's payment at billed expenses and summed eligible-child
 # reimbursement ceilings, subtracts the co-payment, and floors the result at zero.
 # Before August 2026, the model multiplies hourly county rates by
-# ceil(weekly care hours * 4.3). The hourly schedules start July 1, 2024.
+# ceil(weekly care hours * 4.3). The hourly schedules start October 1, 2022.
 # From August 2026, weekly rates convert to months with 52 / 12.
 # sd_child_care_subsidies aggregates monthly payments over the year.
 
@@ -590,7 +590,7 @@
     sd_cca_hourly_rate: [0, 3.2]
     sd_cca: 550.4000
 
-- name: Case 21, DSS pays hourly rates from July 2024.
+- name: Case 21, DSS pays hourly rates in July 2024.
   period: 2024-07
   absolute_error_margin: 0.01
   input:
