@@ -21,14 +21,8 @@ class mn_msa_person(Variable):
     definition_period = MONTH
     defined_for = "mn_msa_eligible_person"
     reference = (
-        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128705",
-        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=165467",
-        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=129631",
-        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dDocName=cm_0023&RevisionSelectionMethod=LatestReleased",
         "https://www.revisor.mn.gov/statutes/cite/256D.435",
         "https://www.revisor.mn.gov/statutes/cite/256D.44",
-        "https://www.revisor.mn.gov/statutes/2017/cite/256D.44#stat.256D.44.4",
-        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128191",
         "https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=2",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-072688.pdf#page=666",
@@ -57,12 +51,12 @@ class mn_msa_person(Variable):
         standard = person("mn_msa_assistance_standard", period)
         special_needs = person("mn_msa_special_needs_total", period)
         need_standard = standard + special_needs
-        # CM 0022.12.01 adds recurring needs before dividing a couple's
-        # grant equally, even if only one partner has the expense.
+        # Couple income is tested at the assistance-unit level, but modeled
+        # special needs remain attached to the spouse with the allowance.
         couple_special_needs = _ssi_couple_total(
             person, period.this_year, special_needs
         )
-        couple_standard = standard + couple_special_needs
+        special_needs_share = special_needs / max_(couple_special_needs, 1)
         ssi = person("ssi", period)
         receives_ssi = ssi > 0
         # Somebody with an ineligible spouse is on the individual FBR (Combined
@@ -107,7 +101,11 @@ class mn_msa_person(Variable):
             - disregard,
             0,
         )
-        couple_ssi_supplement = max_(couple_standard - couple_ssi_countable, 0) / 2
+        couple_ssi_supplement = (
+            max_(standard - couple_ssi_countable, 0) / 2
+            + max_(couple_special_needs - max_(couple_ssi_countable - standard, 0), 0)
+            * special_needs_share
+        )
         # CM 0020.21 and 20 CFR 416.414: Minnesota can recognize a
         # facility stay even when federal SSI still uses a community rate.
         federal = person("ssi_federal_living_arrangement", period)
@@ -158,7 +156,11 @@ class mn_msa_person(Variable):
             individual_non_ssi_countable_annual / MONTHS_IN_YEAR
         )
         couple_non_ssi_supplement = (
-            max_(couple_standard - couple_non_ssi_countable, 0) / 2
+            max_(standard - couple_non_ssi_countable, 0) / 2
+            + max_(
+                couple_special_needs - max_(couple_non_ssi_countable - standard, 0), 0
+            )
+            * special_needs_share
         )
         individual_non_ssi_supplement = max_(
             need_standard - individual_non_ssi_countable, 0
@@ -171,13 +173,4 @@ class mn_msa_person(Variable):
         use_ssi = receives_ssi & (
             ~state_only_facility | (individual_non_ssi_countable < facility_rate)
         )
-        regular_payment = where(use_ssi, ssi_track, non_ssi_track)
-        # Section 256D.44 subd. 4 continues the prior payment in full.
-        # CM 0014.09 requires separate state certification and home costs
-        # even when SSI continues at its community rate.
-        prior_payment = person("mn_msa_pre_hospitalization_payment", period)
-        continue_payment = person("mn_msa_temporary_absence_applies", period)
-        # CM 0023 pays approved one-time expenses separately. This variable
-        # is already gated on MSA eligibility under the recurring standard.
-        one_time = person("mn_msa_nonrecurring_special_needs", period)
-        return where(continue_payment, prior_payment, regular_payment + one_time)
+        return where(use_ssi, ssi_track, non_ssi_track)
