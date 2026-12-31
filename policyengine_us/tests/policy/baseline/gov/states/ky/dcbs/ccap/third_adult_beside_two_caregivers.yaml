@@ -146,3 +146,116 @@
     ky_ccap_activity_eligible:
       2025-01: [true, true, false]
     ky_ccap: [8_880.0000, 8_880.0000, 0.0000]
+
+- name: Two sisters who share a home don't push out one sister's partner.
+  period: 2025
+  input:
+    people:
+      sister_a: &sister_a {age: 35, person_id: 11, tax_unit_role_input: HEAD, weekly_hours_worked_before_lsr: 35, employment_income: 51_600}
+      partner_a: &partner_a {age: 32, person_id: 12, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, weekly_hours_worked_before_lsr: 5, employment_income: 2_400}
+      child_a: &child_a {<<: *child, person_id: 13, parent_1_id: 11}
+      sister_b: &sister_b {age: 33, person_id: 14, tax_unit_role_input: HEAD, weekly_hours_worked_before_lsr: 40, employment_income: 24_000}
+      child_b: &child_b {<<: *child, person_id: 15, parent_1_id: 14, parent_2_id: 99}
+    marital_units: &sisters_apart
+      m1: {members: [sister_a]}
+      m2: {members: [partner_a]}
+      m3: {members: [child_a]}
+      m4: {members: [sister_b]}
+      m5: {members: [child_b]}
+    tax_units: &sisters_returns
+      a: {members: [sister_a, partner_a, child_a]}
+      b: {members: [sister_b, child_b]}
+    spm_units: &sisters_home
+      home: &sisters {members: [sister_a, partner_a, child_a, sister_b, child_b]}
+    households:
+      home: {<<: [*sisters, *ky]}
+  output:
+    # Section 1(28): the partner can be the other parent of sister A's child. Sister B
+    # fills no place there, because only her own child names her.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, false, true, false]
+    # ($51,600 + $2,400 + $24,000) / 12 = $6,500 for five, below $7,194. The fee is
+    # $20 - $3 = $17: ($41 + $41 - $17) x 240 = $15,600. As two families: $54,000 / 12
+    # = $4,500 for three and $2,000 for two, with fees of $12 and $5, also
+    # ($41 - $12) x 240 + ($41 - $5) x 240 = $15,600.
+    ky_ccap: 15_600.0000
+
+- name: The sister's partner reports that he is not responsible.
+  period: 2025
+  input:
+    people:
+      sister_a: *sister_a
+      partner_a: {<<: *partner_a, ky_ccap_is_applicant_or_responsible_adult: 2}
+      child_a: *child_a
+      sister_b: *sister_b
+      child_b: *child_b
+    marital_units: *sisters_apart
+    tax_units: *sisters_returns
+    spm_units: *sisters_home
+    households:
+      home: {<<: [*sisters, *ky]}
+  output:
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, false, true, false]
+    # ($51,600 + $24,000) / 12 = $6,300 for four.
+    ky_ccap_countable_income:
+      2025-01: 6_300.0000
+
+- name: A grown daughter who is responsible for her own child doesn't push out her mother's partner.
+  period: 2025
+  input:
+    people:
+      mother_a: &mother_a {age: 40, person_id: 21, tax_unit_role_input: HEAD, ky_ccap_is_applicant_or_responsible_adult: 1, weekly_hours_worked_before_lsr: 30, employment_income: 18_000}
+      daughter: &daughter {age: 22, person_id: 22, tax_unit_role_input: DEPENDENT, ky_ccap_is_applicant_or_responsible_adult: 1, weekly_hours_worked_before_lsr: 5, employment_income: 2_400}
+      partner: &partner {age: 33, person_id: 23, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, weekly_hours_worked_before_lsr: 10, employment_income: 4_800}
+      child_of_mother: &child_of_mother {<<: *child, person_id: 24, parent_1_id: 21}
+      child_of_daughter: &child_of_daughter {<<: *child, person_id: 25, parent_1_id: 22}
+    marital_units: &daughter_apart
+      m1: {members: [mother_a]}
+      m2: {members: [daughter]}
+      m3: {members: [partner]}
+      m4: {members: [child_of_mother]}
+      m5: {members: [child_of_daughter]}
+    tax_units: &daughter_home
+      home: &daughters {members: [mother_a, daughter, partner, child_of_mother, child_of_daughter]}
+    spm_units: *daughter_home
+    households:
+      home: {<<: [*daughters, *ky]}
+  output:
+    # The mother and her partner work 30 + 10 = 40 hours for the mother's child.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, true, false, false]
+    ky_ccap_activity_eligible:
+      2025-01: true
+
+- name: The grown daughter is exactly twelve years younger than her mother.
+  period: 2025
+  input:
+    people:
+      mother_a: *mother_a
+      daughter: {<<: *daughter, age: 28}
+      partner: *partner
+      child_of_mother: *child_of_mother
+      child_of_daughter: *child_of_daughter
+    marital_units: *daughter_apart
+    tax_units: *daughter_home
+    spm_units: *daughter_home
+    households:
+      home: {<<: [*daughters, *ky]}
+  output:
+    # 28 + 12 = 40, so she still counts as the mother's child.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, true, false, false]
+
+- name: Parents eleven years apart leave no place for the grandmother.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, age: 44}
+  output:
+    # 33 + 12 = 45 > 44, so both parents count. 30 + 5 = 35 < 40.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, false, false]
+    ky_ccap: 0.0000

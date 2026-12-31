@@ -177,15 +177,14 @@ def parents(person, period, role, child):
     # that adult is unsettled. Their income and place in the family count. The
     # work test looks at whether their hours matter. An adult at least 12 years
     # younger than the filer counts as the filer's child, see above.
-    # Two known caregivers leave no place for a third.
+    # With two known caregivers on the return, a count alone adds no third one.
     unsettled = (
         candidate
         & local_child
         & ~known
         & ~younger
         & (tax.sum(filer) == 1)
-        & tax.any(known & ~younger)
-        & (family_count(person, period, known) < 2)
+        & (tax.sum(known & ~younger) == 1)
     )
 
     # An unmarried co-parent may file separately. Only use an unexplained
