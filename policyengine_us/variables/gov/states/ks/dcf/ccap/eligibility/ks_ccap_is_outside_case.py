@@ -113,7 +113,8 @@ class ks_ccap_is_outside_case(Variable):
                 break
 
         # Another adult entered as an unmarried partner, or whom nothing
-        # explains, keeps the whole unit as it is.
+        # explains, keeps the whole unit as it is. So does a parent entered as
+        # the partner of a head whom no entry names.
         unexplained = candidate & (partner | ~relative) & ~outside
-        infer &= unit.any(applicant) & ~unit.any(unexplained)
+        infer &= unit.any(applicant & ~partner) & ~unit.any(unexplained)
         return outside | (infer & relative & ~pupil)
