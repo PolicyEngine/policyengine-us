@@ -14,5 +14,6 @@ class al_ssp_temporary_nursing_stay_start(Variable):
         "Enter the first month of the current certified stay as YYYYMM. "
         "Enter it when a new stay begins, even if payments are continuous. "
         "It holds for that month and the next two. "
-        "Omit it or enter -1 to use the consecutive payment history."
+        "Without a start in this month or the two before it, the "
+        "consecutive payment history decides."
     )
