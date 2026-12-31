@@ -46,6 +46,18 @@ programs:
     verified_start_year: 2021
     notes: Validated against NBER TAXSIM for 2021+
 
+  - id: ok_faculty_preceptor_credit
+    name: Oklahoma faculty preceptor credit
+    full_name: Oklahoma Credit for a Faculty Preceptor
+    category: Taxes
+    agency: Oklahoma Tax Commission
+    status: partial
+    coverage: OK
+    variable: ok_faculty_preceptor_credit
+    parameter_prefix: gov.states.ok.tax.income.credits.faculty_preceptor
+    verified_start_year: 2026
+    notes: Uses claimant-supplied approved awards and unexpired carryover. Does not determine eligibility, allocate awards, or track balances across returns.
+
   - id: wi_blind_worker_transportation_credit
     name: Wisconsin blind worker transportation credit
     full_name: Wisconsin Qualifying Transportation Services Credit
@@ -1215,7 +1227,7 @@ programs:
         full_name: Ohio Child Care Assistance Program (Publicly Funded Child Care and Child Care Choice Voucher Program)
         variable: oh_child_care_subsidies
         parameter_prefix: gov.states.oh.dcy.ccap
-        notes: The Child Care Choice Voucher Program starts in November 2025 with Procedure Letter 36's monthly payment chart; the model leaves out the voucher from its April 2024 launch until then and the initial enrollment payment the letter adds on top of the monthly payments.
+        notes: Ohio launched the Child Care Choice Voucher Program in April 2024. The model starts monthly voucher payments in November 2025 using the payment chart in Procedure Letter 36. It excludes the initial enrollment payment. The voucher and Publicly Funded Child Care share the same child eligibility test, which excludes 13- and 14-year-olds unless an exception applies.
       - state: PA
         status: complete
         name: Pennsylvania CCW
@@ -2259,7 +2271,7 @@ programs:
     coverage: US
     variable: hud_hap
     parameter_prefix: gov.hud
-    notes: "National rules with county-level income limits and fair market rents; utility allowance schedules encoded for Los Angeles County, the Texas TDHCA service area (28 counties), and four Kansas PHAs (Sedgwick, Shawnee, Wyandotte, and Johnson counties)"
+    notes: "National rules with county-level income limits and fair market rents; utility allowance schedules encoded for Los Angeles County, the Georgia DCA service area (149 counties), the Texas TDHCA service area (28 counties), and four Kansas PHAs (Sedgwick, Shawnee, Wyandotte, and Johnson counties)"
 
   # --- FCC programs ---
   - id: lifeline

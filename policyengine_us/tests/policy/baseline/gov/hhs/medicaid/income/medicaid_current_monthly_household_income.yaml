@@ -360,3 +360,59 @@
     medicaid: 9799.74
     premium_tax_credit: 0
   absolute_error_margin: 0.01
+
+# 42 CFR 435.603(i) for a teenager whose parents live apart. $5,000 fails the
+# monthly limit for two, $3,715 + $91 = $3,806. The guideline for two is $21,640.
+- name: An absent parent's return at $12,000 covers the Ohio teenager after a high month
+  period: 2026
+  input: &apart
+    people: &apart_people
+      resident: &resident {age: 40, person_id: 1, employment_income: 59_000, tax_unit_role_input: HEAD}
+      claimant: {age: 41, person_id: 2, employment_income: 12_000, tax_unit_role_input: HEAD}
+      teen: {age: 18, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_full_time_student: false, tax_unit_role_input: DEPENDENT, medicaid_current_monthly_household_income: 5_000}
+    tax_units:
+      resident: {members: [resident], tax_unit_is_filer: true}
+      claimant: {members: [claimant, teen], tax_unit_is_filer: true}
+    marital_units:
+      resident: {members: [resident]}
+      claimant: {members: [claimant]}
+      teen: {members: [teen]}
+    families: &apart_homes
+      home: {members: [resident, teen]}
+      away: {members: [claimant]}
+    spm_units: *apart_homes
+    households:
+      home: {members: [resident, teen], state_code: OH}
+      away: {members: [claimant], state_code: OH}
+  output: &teen_covered
+    people:
+      teen: {is_medicaid_eligible: true}
+
+- name: An absent parent without a return leaves the Ohio teenager with the $59,000 at home
+  period: 2026
+  input: &no_return
+    <<: *apart
+    tax_units:
+      resident: {members: [resident], tax_unit_is_filer: true}
+      claimant: {members: [claimant, teen], tax_unit_is_filer: false}
+  output: &teen_not_covered
+    people:
+      teen: {is_medicaid_eligible: false}
+
+- name: Without the absent parent's return, income at home one cent below poverty covers the Ohio teenager
+  period: 2026
+  input:
+    <<: *no_return
+    people:
+      <<: *apart_people
+      resident: {<<: *resident, employment_income: 21_639.99}
+  output: *teen_covered
+
+- name: Without the absent parent's return, income at home at the poverty guideline does not cover the Ohio teenager
+  period: 2026
+  input:
+    <<: *no_return
+    people:
+      <<: *apart_people
+      resident: {<<: *resident, employment_income: 21_640}
+  output: *teen_not_covered
