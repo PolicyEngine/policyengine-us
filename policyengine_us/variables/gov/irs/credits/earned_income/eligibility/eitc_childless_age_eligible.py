@@ -29,4 +29,6 @@ class eitc_childless_age_eligible(Variable):
         age = person("age", period)
         # The maximum is the oldest eligible age in completed years.
         in_range = (age >= minimum) & (np.floor(age) <= p.max(period))
-        return tax_unit.any(in_range & ~person("is_tax_unit_dependent", period))
+        # An unrelated resident who is neither a filer nor a dependent has no
+        # part in this return, so their age doesn't count.
+        return tax_unit.any(in_range & on_federal_return(person, period))

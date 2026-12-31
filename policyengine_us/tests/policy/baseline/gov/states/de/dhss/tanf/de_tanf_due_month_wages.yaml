@@ -257,6 +257,63 @@
     # Neither mother has income. 241 for both.
     de_tanf: [241, 241]
 
+- name: A named father of 18 counts beside a mother 12 years older
+  period: 2026-10
+  input:
+    people:
+      m1: *due
+      f1: &young {age: {2026: 18}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 21_600}}
+      m2: *due
+      f2: {<<: *young, employment_income: {2026: 21_564}}
+    spm_units:
+      u1: {members: [m1, f1]}
+      u2: {members: [m2, f2]}
+    households:
+      h1: {members: [m1, f1], state_code: {2026: DE}}
+      h2: {members: [m2, f2], state_code: {2026: DE}}
+  output:
+    # The entry shows that he isn't her grown child, whom DSSM 3028.1 would leave out.
+    # 1. 1,800 - 90 = 1,710 is above 1,708.
+    # 2. 1,797 - 90 = 1,707 is below 1,708, and she has no income.
+    de_tanf_due_month_couple: [true, true]
+    de_tanf: [0, 241]
+
+- name: Another home's entered total leaves the mother's own income in place
+  period: 2026-10
+  input:
+    people:
+      m1: {<<: *due, miscellaneous_income: {2026: 600}}
+      f1: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      m2: {<<: *due, tanf_gross_unearned_income: 100}
+      f2: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+    spm_units:
+      u1: {members: [m1, f1]}
+      u2: {members: [m2, f2]}
+    households:
+      h1: {members: [m1, f1], state_code: {2026: DE}}
+      h2: {members: [m2, f2], state_code: {2026: DE}}
+  output:
+    # Core gives home 1 a total of zero (PolicyEngine/policyengine-core#810), but her
+    # 600 / 12 = 50 still counts. 241 - 50 = 191 and 241 - 100 = 141.
+    de_tanf: [191, 141]
+
+- name: A father entered as outside the assistance unit leaves her the ordinary budget
+  period: 2026-10
+  input:
+    people:
+      m1: {<<: *due, employment_income: {2026: 3_960}, de_tanf_is_assistance_unit_member: 1}
+      f1: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, de_tanf_is_assistance_unit_member: 0}
+    spm_units:
+      u1: {members: [m1, f1]}
+    households:
+      h1: {members: [m1, f1], state_code: {2026: DE}}
+  output:
+    # One person: 330 - 90 = 240 is below 241, and the grant is
+    # min(241, (998 - 140) / 2) = 241.
+    de_tanf_assistance_unit_size: 1
+    de_tanf_due_month_couple: false
+    de_tanf: 241
+
 - name: The ordinary standards apply before October 2011
   period: 2011-09
   input: &year_2011

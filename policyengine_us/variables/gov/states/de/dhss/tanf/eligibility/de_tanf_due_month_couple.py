@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
+    is_unit_member,
+)
 from policyengine_us.variables.gov.states.de.dhss.tanf.income.earned.de_tanf_earned_income_disregard_month import (
     received_tanf,
 )
@@ -20,6 +23,9 @@ class de_tanf_due_month_couple(Variable):
         if period.start < (2011, 10, 1) or not np.any(pair):
             return np.zeros(spm_unit.count, dtype=bool)
 
+        # The budget is for two members of the assistance unit. Somebody whom the
+        # unit leaves out isn't one, such as an SSI recipient (DSSM 3028.1).
+        pair = pair & spm_unit.all(is_unit_member(person, period, parameters))
         p = parameters(period).gov.states.de.dhss.tanf
         due_month = p.eligibility.pregnancy_month
         pregnant = person("is_pregnant", period.this_year)

@@ -12,7 +12,7 @@ def due_month_income(spm_unit, period, parameters, earnings, counted):
     most = p.dependent_care.calc(person("age_in_month", period))
     care = min_(person("care_expenses", period), most) * (mother & incapable)
     earned = max_(spm_unit.sum(counted * earnings - care), 0)
-    other = spm_unit.sum(counted * person("tanf_gross_unearned_income", period))
+    other = spm_unit.sum(counted * person("de_tanf_gross_unearned_income", period))
     support = spm_unit.sum(counted * person("child_support_received", period))
     return earned + max_(other - min_(support, p.child_support), 0)
 

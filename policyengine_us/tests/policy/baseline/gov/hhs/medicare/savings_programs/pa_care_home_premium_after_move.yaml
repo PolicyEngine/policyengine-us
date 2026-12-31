@@ -1,0 +1,72 @@
+# 42 USC 1396a(a)(10)(E)(iv) closes the Qualifying Individual program only for
+# people "otherwise eligible for medical assistance". A couple with $50 and
+# $1,700 a month is within Healthy Horizons's $1,803.33 for two (2026). From the
+# month after the move the spouse at home has $1,700 - $20 = $1,680 alone, over
+# $1,330 for one, so that Medicaid ends. $1,680 is under the program's $1,795.50
+# for one, and the State pays the premium of $202.90 a month.
+- name: PA spouse at home keeps premium help after the couple's Medicaid ends
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      january_resident:
+        age: 70
+        taxable_private_pension_income: 600
+        pa_ssp_care_home:
+          2025-12: NONE
+          2026-01: DOMICILIARY_CARE
+          2026-02: DOMICILIARY_CARE
+          2026-03: DOMICILIARY_CARE
+          2026-04: DOMICILIARY_CARE
+          2026-05: DOMICILIARY_CARE
+          2026-06: DOMICILIARY_CARE
+          2026-07: DOMICILIARY_CARE
+          2026-08: DOMICILIARY_CARE
+          2026-09: DOMICILIARY_CARE
+          2026-10: DOMICILIARY_CARE
+          2026-11: DOMICILIARY_CARE
+          2026-12: DOMICILIARY_CARE
+      january_spouse: {age: 70, taxable_private_pension_income: 20_400}
+    marital_units:
+      january: {members: [january_resident, january_spouse]}
+    tax_units:
+      january: {members: [january_resident, january_spouse]}
+    spm_units:
+      january: {members: [january_resident, january_spouse]}
+    households:
+      january: {members: [january_resident, january_spouse], state_code: PA}
+  output:
+    pa_ssp_spouse_is_individual:
+      2026-01: [false, false]
+      2026-02: [true, true]
+    pa_spouse_without_medicaid_as_couple:
+      2026-01: [false, false]
+      2026-02: [false, true]
+      2026-12: [false, true]
+    # 12 x $202.90 = $2,434.80.
+    msp_part_b_premium_coverage: [2_434.80, 2_434.80]
+
+- name: PA couple with an entry for January alone, beside a couple with a February entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_resident: {age: 70, taxable_private_pension_income: 600, pa_ssp_care_home: {2026-01: DOMICILIARY_CARE}}
+      first_spouse: {age: 70, taxable_private_pension_income: 20_400}
+      second_resident: {age: 70, taxable_private_pension_income: 13_800, pa_ssp_care_home: {2026-02: DOMICILIARY_CARE}}
+      second_spouse: {age: 70, taxable_private_pension_income: 13_800}
+    marital_units:
+      first: {members: [first_resident, first_spouse]}
+      second: {members: [second_resident, second_spouse]}
+    tax_units:
+      first: {members: [first_resident, first_spouse]}
+      second: {members: [second_resident, second_spouse]}
+    spm_units:
+      first: {members: [first_resident, first_spouse]}
+      second: {members: [second_resident, second_spouse]}
+    households:
+      first: {members: [first_resident, first_spouse], state_code: PA}
+      second: {members: [second_resident, second_spouse], state_code: PA}
+  output:
+    # The first couple has the premium help that it has alone.
+    msp_part_b_premium_coverage: [2_434.80, 2_434.80, 2_434.80, 2_434.80]
