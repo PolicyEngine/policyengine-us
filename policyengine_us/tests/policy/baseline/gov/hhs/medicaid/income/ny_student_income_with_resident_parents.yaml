@@ -43,6 +43,8 @@
       student: {medicaid_household_income: 27_000}
       second: {medicaid_household_income: 0}
 
+# The entry false for the student's own return doesn't lift the duty to file, and
+# the duty decides whether the pay counts.
 - name: New York counts the student's pay one dollar above the filing threshold.
   period: 2025
   input:
@@ -153,6 +155,8 @@
       # $20,000 + $16,000, 135.1% of $26,650. The first parent claims the student.
       student: {medicaid_household_size: 3, medicaid_household_income: 36_000, is_medicaid_eligible: true}
 
+# The entry false for the student's own return doesn't lift the duty to file, and
+# the duty decides whether the pay counts.
 - name: New York counts that student's pay one dollar above the filing threshold.
   period: 2025
   input:
@@ -220,8 +224,8 @@
       third: {members: [neighbor], state_code: NY}
   output:
     people:
-      # The husband's $3,000 is above the $5 limit of a separate return, so both
-      # spouses file and neither claims the student: $9,000 + $3,000 + $15,000.
+      # The mother files a separate return, so the husband must file as well (26
+      # U.S.C. 6012(f)(2)), and neither claims the student: $9,000 + $3,000 + $15,000.
       student: {medicaid_household_income: 27_000}
       # The parent must file above $15,750 and doesn't claim the pupil. $25,000 is
       # 159.7% of $15,650, above New York's 138%.
@@ -264,8 +268,8 @@
       second: {members: [parent, pupil], state_code: NY}
   output:
     people:
-      # The husband's $3,000 is above the $5 limit of a separate return, so both
-      # spouses file and neither claims the student: $9,000 + $3,000 + $15,000.
+      # The mother files a separate return, so the husband must file as well (26
+      # U.S.C. 6012(f)(2)), and neither claims the student: $9,000 + $3,000 + $15,000.
       student: {medicaid_household_income: 27_000}
       # The parent must file above $15,750 and doesn't claim the pupil. $25,000 is
       # 159.7% of $15,650, above New York's 138%.
@@ -308,8 +312,8 @@
       second: {members: [parent, pupil], state_code: NY}
   output:
     people:
-      # The husband's $3,000 is above the $5 limit of a separate return, so both
-      # spouses file and neither claims the student: $9,000 + $3,000 + $15,000.
+      # The mother files a separate return, so the husband must file as well (26
+      # U.S.C. 6012(f)(2)), and neither claims the student: $9,000 + $3,000 + $15,000.
       student: {medicaid_household_income: 27_000}
       # The parent must file above $15,750 and doesn't claim the pupil. $25,000 is
       # 159.7% of $15,650, above New York's 138%.
