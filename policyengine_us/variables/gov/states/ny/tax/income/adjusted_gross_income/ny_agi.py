@@ -24,15 +24,17 @@ class ny_agi(Variable):
         if period.start.year < 2019:
             return agi
 
-        # IT-225 A-119 and S-136 for modified pre-2019 agreements.
+        # IT-225 A-119 and S-136 require elections only for older agreements.
         person = tax_unit.members
         p = parameters(period).gov.irs.ald.alimony_expense
-        old_agreement = p.divorce_year_threshold.calc(person("divorce_year", period))
-        elected = (
-            old_agreement
-            * person("alimony_agreement_adopts_repeal", period)
-            * person("ny_alimony_agreement_adopts_section_612_w", period)
-            * ~person("is_tax_unit_dependent", period)
+        year = person("divorce_year", period)
+        old_agreement = p.divorce_year_threshold.calc(year)
+        applies = where(
+            old_agreement,
+            person("alimony_agreement_adopts_repeal", period)
+            & person("ny_alimony_agreement_adopts_section_612_w", period),
+            year <= period.start.year,
         )
+        filer = ~person("is_tax_unit_dependent", period)
         net = person("alimony_income", period) - person("alimony_expense", period)
-        return agi + tax_unit.sum(elected * net)
+        return agi + tax_unit.sum(filer * applies * net)

@@ -21,8 +21,9 @@ class ny_heap_is_excluded_person(Variable):
         "living with parents despite the manual's Code C exclusion (8 D.4(a)(5)). "
         "Exclude adults and children in foster care in January, the application "
         "month proxy. December foster care also indicates a later placement unless "
-        "a parent ID resolves in the home or an adult reports enough own children "
-        "to cover everyone under 18 or in December foster care. Placements between "
+        "a parent ID resolves in the home or a parent's own-child count covers "
+        "everyone under 18 or in December foster care. A minor outside foster "
+        "care in both months need not count themselves. Placements between "
         "those months may end in adoption. Unrelated roomers and boarders cannot "
         "be identified separately."
     )
@@ -38,5 +39,11 @@ class ny_heap_is_excluded_person(Variable):
         minor = person("age", period) < child_age
         possible_children = person.household.sum(minor | december)
         own = person("own_children_in_household", period)
-        all_own = person.household.any(~minor & (own > 0) & (own >= possible_children))
+        # Compare each report separately. A minor can be a parent but cannot
+        # be their own child. Other minors remain possible children.
+        minor_parent = minor & ~january & ~december
+        covers_children = (~minor & (own >= possible_children)) | (
+            minor_parent & (own >= possible_children - 1)
+        )
+        all_own = person.household.any((own > 0) & covers_children)
         return january | (december & ~resident_parent & ~all_own)
