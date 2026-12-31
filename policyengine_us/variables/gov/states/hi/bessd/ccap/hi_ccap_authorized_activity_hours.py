@@ -26,7 +26,11 @@ class hi_ccap_authorized_activity_hours(Variable):
         dependents = dependent_caretakers(spm_unit, period.this_year, parameters)
         # Study hours are unavailable even when a student also works.
         student = spm_unit.members("is_full_time_student", period.this_year)
-        return authorized_hours(spm_unit, period, caretakers | (dependents & ~student))
+        # An entered family without a filer puts its dependent adults in
+        # caretakers too. Keep the work cap for heads and spouses.
+        filer = spm_unit.members("is_tax_unit_head_or_spouse", period.this_year)
+        binding = (caretakers | dependents) & (filer | ~student)
+        return authorized_hours(spm_unit, period, binding)
 
 
 def authorized_hours(spm_unit, period, is_caretaker):

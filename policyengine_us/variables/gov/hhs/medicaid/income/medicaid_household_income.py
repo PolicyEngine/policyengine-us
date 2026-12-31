@@ -2,12 +2,16 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claiming_tax_unit_value,
     medicaid_external_claimed_sum,
+    medicaid_in_current_tax_household,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
     medicaid_filer_spouse_sum,
     medicaid_non_filer_fallback_sum,
     medicaid_non_filer_member_sum,
     medicaid_tax_dependent_spouse_sum,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_member import (
+    annualized_energy_relief,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
@@ -50,7 +54,17 @@ class medicaid_household_income(Variable):
         "claims) are added signed and excluded from the relatives' "
         "groups. In a child-age applicant's household, a parent who is also "
         "child-age is counted only as a parent. Unmarried co-resident parents "
-        "are each counted only when positive."
+        "are each counted only when positive. Without parent links, two "
+        "listed dependents on different returns in a two-person marital unit "
+        "share a household if they live together and are not separated. "
+        "Each person's dependent_lives_with_spouse answer decides who shares "
+        "the household, including false. For an omitted answer, use that "
+        "person's marital unit and separation status. The taxable part of a "
+        "dependent's Social Security still reads an omitted answer as false "
+        "once anyone in the run enters one. "
+        "Each counted recipient adds twelve times the taxable Alaska lump "
+        "sum only when "
+        "ak_energy_relief_received_in_medicaid_assessment_month is true."
     )
     definition_period = YEAR
     reference = (
@@ -60,10 +74,10 @@ class medicaid_household_income(Variable):
     )
 
     def formula(person, period, parameters):
-        return calculated_medicaid_household_income(person, period)
+        return calculated_medicaid_household_income(person, period, parameters)
 
 
-def calculated_medicaid_household_income(person, period):
+def calculated_medicaid_household_income(person, period, parameters):
     """Household dollars before the variable's single-precision storage."""
     non_filer_rules = person("medicaid_uses_non_filer_rules", period)
     # Sum in double-precision cents so offsetting members' cents cancel
@@ -78,7 +92,8 @@ def calculated_medicaid_household_income(person, period):
     tax_member_income = where(
         non_filing_dependent,
         0,
-        annual_income_in_cents(person("medicaid_magi_person", period), period),
+        annual_income_in_cents(person("medicaid_magi_person", period), period)
+        + annualized_energy_relief(person, period.this_year, parameters) * 100,
     )
     head_or_spouse = person("is_tax_unit_head_or_spouse", period)
     head_spouse_count = person.tax_unit("head_spouse_count", period)
@@ -121,7 +136,9 @@ def calculated_medicaid_household_income(person, period):
             person("is_tax_unit_head", period) * separate_spouse_income
         ),
     )
-    tax_member_income_sum = person.tax_unit.sum(tax_member_income)
+    tax_member_income_sum = person.tax_unit.sum(
+        tax_member_income * medicaid_in_current_tax_household(person, period.this_year)
+    )
     tax_household_income = tax_member_income_sum + filer_separate_spouse_income
     # With parent links, every dependent shares the taxpayer's
     # household, including that taxpayer's flagged separately filing

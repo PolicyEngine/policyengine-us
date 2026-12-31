@@ -15,13 +15,15 @@ class ks_tanf_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+        person = spm_unit.members
+        immigration_eligible = spm_unit.any(
+            person("ks_tanf_is_monthly_assistance_unit_member", period)
+            & person("is_citizen_or_legal_immigrant", period.this_year)
         )
         # At least one person must remain in the assistance unit after SSI
         # recipients are excluded (KEESM 4113).
         has_assistance_unit_member = (
-            spm_unit("ks_tanf_assistance_unit_size", period.this_year) >= 1
+            spm_unit("ks_tanf_monthly_assistance_unit_size", period) >= 1
         )
         gross_income_eligible = spm_unit("ks_tanf_gross_income_eligible", period)
         net_income_eligible = spm_unit("ks_tanf_income_eligible", period)

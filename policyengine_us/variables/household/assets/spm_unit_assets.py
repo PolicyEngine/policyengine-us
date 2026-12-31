@@ -9,7 +9,5 @@ class spm_unit_assets(Variable):
     unit = USD
     quantity_type = STOCK
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Single precision cannot distinguish the CCDF ceiling from one cent above it.
-        self.dtype = np.float64
+    # Single precision cannot distinguish the CCDF ceiling from one cent above it.
+    dtype = np.float64

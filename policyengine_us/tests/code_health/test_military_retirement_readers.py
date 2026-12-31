@@ -107,8 +107,9 @@ PENSION_EXCEPTIONS = {
         {"2013-11-01"},
         "10-144 CMR Chapter 331, III.B (effective November 30, 2025) includes "
         "pensions and annuities but excludes income of children outside the "
-        "assistance unit. me_tanf_countable_unearned_income.py sums the whole "
-        "SPM unit.",
+        "assistance unit. Maine TANF omits SSI recipients and explicit "
+        "exclusions from October 2019, subject to spouse deeming. Other "
+        "nonmembers cannot always be identified.",
     ),
     # These programs count military retired pay, but their formulas sum the
     # whole SPM unit, so the total would also count income the rule excludes.
@@ -234,11 +235,6 @@ PENSION_EXCEPTIONS = {
         "Minnesota MFIP CM 0016.15 excludes an SSI recipient's income, which the "
         "formula counts",
     ),
-    "gov/states/mt/dhs/tanf/income/sources/unearned.yaml": PensionException(
-        {"1997-02-01"},
-        "Montana TANF 501-1 excludes an SSI recipient's income; the unit size leaves "
-        "them out but the income formula counts it",
-    ),
     "gov/states/nd/dhs/tanf/income/sources/unearned.yaml": PensionException(
         {"2010-07-01"},
         "North Dakota 400-19-105-40-15 excludes an SSI recipient's income, which the "
@@ -255,7 +251,7 @@ PENSION_EXCEPTIONS = {
         "recipient's income, which the formula counts",
     ),
     "gov/states/nc/ncdhhs/tanf/income/unearned.yaml": PensionException(
-        {"1997-01-01"},
+        {"1997-01-01", "2017-02-01"},
         "North Carolina WF-114 I excludes a non-parent caretaker's income, which the "
         "formula counts",
     ),

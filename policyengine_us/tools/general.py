@@ -60,6 +60,18 @@ def has_input_for_period(simulation, variable, period):
     return False
 
 
+def any_entered(simulation, variables):
+    """Whether any of the variables holds an input, for whatever period.
+
+    Calculated values don't count. Unlike has_input_for_period, this also takes
+    a variable that a reform stores for all time.
+    """
+    return any(
+        simulation.get_holder(name).get_input_periods(simulation.branch_name)
+        for name in variables
+    )
+
+
 def has_input_or_carry_over(simulation, variable, period):
     """Whether Core reads a supplied flag for this period on this branch.
 
@@ -351,10 +363,22 @@ def earliest_input_year(simulation):
     return min(years, default=None)
 
 
+def on_federal_return(person, period):
+    """Count related nondependents even when spouse roles are incomplete."""
+    return ~person("is_tax_unit_dependent", period) & (
+        person("is_related_to_head_or_spouse", period)
+        | person("is_tax_unit_head_or_spouse", period)
+    )
+
+
+def unrelated_nonfiler(person, period):
+    """An unrelated member who is neither a filer nor a dependent."""
+    return ~on_federal_return(person, period) & ~person("is_tax_unit_dependent", period)
+
+
 def tax_unit_non_dep_sum(var, tax_unit, period):
     return tax_unit.sum(
-        tax_unit.members(var, period)
-        * not_(tax_unit.members("is_tax_unit_dependent", period))
+        tax_unit.members(var, period) * on_federal_return(tax_unit.members, period)
     )
 
 
@@ -467,7 +491,7 @@ def person_share_of_tax_unit_amount(
     # The person-level projector returns tax-unit values for each member.
     tax_unit = person.tax_unit
     own = person(person_variable, period)
-    filer = ~person("is_tax_unit_dependent", period)
+    filer = on_federal_return(person, period)
     filers_own = tax_unit.sum(own * filer)
     amount = tax_unit(tax_unit_variable, period)
     # The tax-unit amount is stored in float32, so compare in its precision.
@@ -506,7 +530,7 @@ def person_non_dep_add(person, period, variables, include_dependents=()):
         raise ValueError(
             f"person_non_dep_add needs a person, not a {person.entity.key}."
         )
-    filer = ~person("is_tax_unit_dependent", period)
+    filer = on_federal_return(person, period)
     total = np.zeros(person.count, dtype=np.float32)
     for variable in variables:
         amount = add(person, period, [variable])
@@ -526,7 +550,7 @@ def filer_share(person, period, amounts):
     amounts add up to zero or less, they share equally.
     """
     tax_unit = person.tax_unit
-    filer = ~person("is_tax_unit_dependent", period)
+    filer = on_federal_return(person, period)
     filer_amounts = filer * amounts
     total = tax_unit.sum(filer_amounts)
     filers = tax_unit.sum(filer)

@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.chip.chip_federal_share import enhanced_fmap
 
+# Maine's December 2009 parent standard under ME-18-0007.
+MAINE_2009_PARENT_LIMIT = 1.50
+
 
 class medicaid_federal_share(Variable):
     value_type = float
@@ -10,7 +13,10 @@ class medicaid_federal_share(Variable):
         "Federal medical assistance percentage applied to this enrollee's "
         "Medicaid expenditures. Uses the ACA expansion FMAP for expansion "
         "adults (42 U.S.C. 1396d(y)) outside reported family Medicaid "
-        "months, regular FMAP for those months when available, the enhanced CHIP match for optional "
+        "months. Maine parents covered under the December 2009 standard "
+        "retain regular FMAP even in the adult group (1396d(y) and (z)). "
+        "Uses regular FMAP for family months when available, the enhanced "
+        "CHIP match for optional "
         "targeted children (42 U.S.C. 1397ee(b)(1)) and regular FMAP for all "
         "other enrollment groups (42 U.S.C. 1396d(b)). Title XIX pays only "
         "for an enrollee in a Medicaid group or with part-year family coverage who meets the federal "
@@ -42,6 +48,8 @@ class medicaid_federal_share(Variable):
     unit = "/1"
     definition_period = YEAR
     reference = (
+        "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/me/me-18-0007.pdf",
+        "https://www.ecfr.gov/current/title-42/section-433.206",
         "https://www.law.cornell.edu/uscode/text/42/1396d",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-119.pdf",
         "https://www.medicaid.gov/sites/default/files/2021-01/macpro-ig-transitional-medical-assistance.pdf#page=2",
@@ -81,7 +89,24 @@ class medicaid_federal_share(Variable):
             person("medicaid_transitional_coverage_fraction", period),
             0,
         )
-        adult_fmap = regular_fmap * family_share + p.expansion_fmap * (1 - family_share)
+        nonfamily_fmap = p.expansion_fmap
+        maine_adult = (state == StateCode.ME) & (category == categories.ADULT)
+        if maine_adult.any():
+            adult = parameters(period).gov.hhs.medicaid.eligibility.categories.adult
+            # July 2, 2018 is first reflected in the January 2019 parameters.
+            limits = getattr(adult, "income_limit", None)
+            if getattr(limits, "ME", 0) > 0:
+                # Today's lower parent income test would miss these parents.
+                previously_covered = (
+                    maine_adult
+                    & person("is_parent_for_medicaid_nfc", period)
+                    & (
+                        person("medicaid_income_level", period)
+                        <= MAINE_2009_PARENT_LIMIT
+                    )
+                )
+                nonfamily_fmap = where(previously_covered, regular_fmap, nonfamily_fmap)
+        adult_fmap = regular_fmap * family_share + nonfamily_fmap * (1 - family_share)
         return select(
             [
                 no_federal_medicaid_match,

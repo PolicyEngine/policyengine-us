@@ -407,3 +407,23 @@
     # and 627 - 617 = 10 paid every month.
     tanf: [0, 0, 120]
     is_tanf_recipient_paid_or_withheld: [true, false, true]
+
+- name: Ohio counts a family taking up a withheld grant all year
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 18_132}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, older, younger], state_code: OH}
+    spm_units:
+      family:
+        members: [adult, older, younger]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: true}
+  output:
+    # $640 - ($1,511 - $250) / 2 = $9.50 withheld each month.
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: true

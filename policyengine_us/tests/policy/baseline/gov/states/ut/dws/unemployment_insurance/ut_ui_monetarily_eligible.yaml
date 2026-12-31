@@ -79,3 +79,92 @@
     # Case 2: 2 quarters is the statutory minimum and 2 x $2,750 = BPW $5,500;
     # $5,500 >= 1.5 x $2,750 = $4,125.
     ut_ui_monetarily_eligible: [true, true]
+
+- name: Utah wage record with two equal quarters carried forward
+  period: 2026
+  input:
+    people:
+      claimant:
+        ut_ui_high_quarter_wages: {2026: 3_000.27}
+        ut_ui_base_period_wages: {2026: 6_000.54}
+        ut_ui_quarters_with_wages: {2026: 2}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2026: UT, 2027: UT}
+  output:
+    # The same growth factor preserves 2 x $3,000.27 = $6,000.54 even
+    # when rounding each amount separately puts the total a cent over.
+    ut_ui_monetarily_eligible: {2026: true, 2027: true}
+
+- name: Utah wage record with two equal quarters entered again
+  period: 2027
+  input:
+    people:
+      claimant:
+        ut_ui_high_quarter_wages: {2026: 3_000.27, 2027: 3_000.27}
+        ut_ui_base_period_wages: {2026: 6_000.54, 2027: 6_000.54}
+        ut_ui_quarters_with_wages: {2026: 2, 2027: 2}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2026: UT, 2027: UT}
+  output:
+    ut_ui_monetarily_eligible: {2026: true, 2027: true}
+
+- name: Utah wage record one cent above two high quarters
+  period: 2026
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 3_000.27
+    ut_ui_base_period_wages: 6_000.55
+    ut_ui_quarters_with_wages: 2
+  output:
+    # $6,000.55 exceeds 2 x $3,000.27 = $6,000.54.
+    ut_ui_monetarily_eligible: false
+
+- name: Utah wage record with three equal quarters carried forward
+  period: 2026
+  input:
+    people:
+      claimant:
+        ut_ui_high_quarter_wages: {2026: 3_000}
+        ut_ui_base_period_wages: {2026: 9_000}
+        ut_ui_quarters_with_wages: {2026: 3}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2026: UT, 2027: UT, 2028: UT}
+  output:
+    ut_ui_monetarily_eligible: {2026: true, 2027: true, 2028: true}
+
+- name: Utah wage record with four equal quarters carried forward
+  period: 2026
+  input:
+    people:
+      claimant:
+        ut_ui_high_quarter_wages: {2026: 3_000}
+        ut_ui_base_period_wages: {2026: 12_000}
+        ut_ui_quarters_with_wages: {2026: 4}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2026: UT, 2027: UT, 2028: UT}
+  output:
+    ut_ui_monetarily_eligible: {2026: true, 2027: true, 2028: true}
+
+- name: Utah wage record a dollar above two high quarters carried forward
+  period: 2026
+  input:
+    people:
+      claimant:
+        ut_ui_high_quarter_wages: {2026: 3_000.27}
+        ut_ui_base_period_wages: {2026: 6_001.54}
+        ut_ui_quarters_with_wages: {2026: 2}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2026: UT, 2027: UT}
+  output:
+    # Growing both amounts preserves the excess over 2 x $3,000.27.
+    ut_ui_monetarily_eligible: {2026: false, 2027: false}

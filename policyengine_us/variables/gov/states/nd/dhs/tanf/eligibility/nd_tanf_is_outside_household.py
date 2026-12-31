@@ -16,12 +16,87 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def is_outside_by_ids(person, period):
+def _entered(person, name, month):
+    """Distinguish an explicit false from Core's zero for a missing row."""
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, month):
+        return person.filled_array(False)
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    people = situation.get("people", {})
+    if not people or not any(name in row for row in people.values()):
+        # A full array supplied directly to the simulation.
+        return person.filled_array(True)
+    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
+        simulation, "default_input_period", None
+    )
+    mask = []
+    for row in people.values():
+        entry = row.get(name)
+        if not isinstance(entry, dict):
+            entry = {default: entry}
+        mask.append(
+            any(
+                key is not None and value is not None and to_period(key).contains(month)
+                for key, value in entry.items()
+            )
+        )
+    return np.resize(mask, person.count)
+
+
+def early_budget(person, period, parameters):
+    """Keep the family together all year if any required answer is missing."""
+    ready = person.filled_array(True)
+    simulation = person.simulation
+    for month in period.this_year.get_subperiods(MONTH):
+        # Both deprivation and the budget formula need the ND aged-parent
+        # parameter. Never call either formula to fill an early gap.
+        if not has_input_for_period(simulation, "nd_tanf_budgets_stepfamily", month):
+            return person.filled_array(False)
+        ready = ready & person.spm_unit("nd_tanf_budgets_stepfamily", month)
+        complete = _entered(person, "nd_tanf_meets_deprivation_requirement", month)
+        complete &= _entered(person, "nd_tanf_is_caretaker", month)
+        if (
+            parameters.gov.hhs.tanf.cash.eligibility.age_limit.non_student(month)
+            is None
+        ):
+            complete &= _entered(person, "is_person_demographic_tanf_eligible", month)
+        ready = ready & ~person.spm_unit.any(~complete)
+        if not np.any(ready):
+            break
+    return ready
+
+
+def early_demographics(person, period, parameters):
+    name = "is_person_demographic_tanf_eligible"
+    eligible = person(name, period)
+    if has_input_for_period(person.simulation, name, period) and (
+        parameters.gov.hhs.tanf.cash.eligibility.age_limit.non_student(period)
+        is not None
+    ):
+        # An entry in one home suppresses the federal formula in every home.
+        entered = _entered(person, name, period)
+        if not np.all(entered):
+            limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+            student = person("is_in_secondary_school", period)
+            limit = where(student, limits.student, limits.non_student)
+            inferred = (person("age", period.this_year) < limit) | person(
+                "is_pregnant", period
+            )
+            return where(entered, eligible, inferred)
+    return eligible
+
+
+def is_outside_by_ids(person, period, qualifies=None):
     """The people outside, before nd_tanf_budgets_stepfamily looks at the whole unit."""
     year = period.this_year
     spm_unit = person.spm_unit
     is_caretaker = person("nd_tanf_is_caretaker", period)
-    qualifies = person("is_person_demographic_tanf_eligible", period)
+    if qualifies is None:
+        qualifies = person("is_person_demographic_tanf_eligible", period)
     is_child = qualifies & ~is_caretaker
     needy = is_child & person("nd_tanf_meets_deprivation_requirement", period)
     # Beside a child of both who is entered as left out, another child without ids can
@@ -124,8 +199,11 @@ class nd_tanf_is_outside_household(Variable):
 
     def formula(person, period, parameters):
         if period.start.year < FIRST_MODELED_YEAR:
-            # The ages of the deprivation test have no value before then.
-            return person.filled_array(False)
+            budgets = early_budget(person, period, parameters)
+            if not np.any(budgets):
+                return budgets
+            qualifies = early_demographics(person, period, parameters)
+            return budgets & is_outside_by_ids(person, period, qualifies)
         return is_outside_by_ids(person, period) & person.spm_unit(
             "nd_tanf_budgets_stepfamily", period
         )

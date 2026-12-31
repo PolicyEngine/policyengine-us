@@ -55,3 +55,145 @@
     household_net_income: 1_254
     healthcare_benefit_value: 1_254
     household_net_income_including_health_benefits: 1_254
+
+- name: New York CHIP counts once with health benefits excluded from net income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.include_health_benefits_in_net_income: false
+    people:
+      parent:
+        age: 34
+        employment_income: 43_000
+      child:
+        age: 9
+        takes_up_chip_if_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # New York separate CHIP spending / enrollment = $2,131,416,225 / 617,903.
+    chip: [0, 3_449.43]
+    household_net_income: 40_156.40
+    healthcare_benefit_value: 3_449.43
+    # $40,156.40 + $3,449.43 = $43,605.83.
+    household_net_income_including_health_benefits: 43_605.83
+
+- name: New York CHIP counts once with health benefits included in net income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    people:
+      parent:
+        age: 34
+        employment_income: 43_000
+      child:
+        age: 9
+        takes_up_chip_if_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # New York separate CHIP spending / enrollment = $2,131,416,225 / 617,903.
+    chip: [0, 3_449.43]
+    household_net_income: 43_605.83
+    healthcare_benefit_value: 3_449.43
+    # $47,055.26 - $3,449.43 = $43,605.83.
+    household_net_income_including_health_benefits: 43_605.83
+
+- name: Only CHIP overlaps when Extra Help is outside the configured list.
+  period: 2026
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    gov.household.household_health_benefits: [chip]
+    state_code: TX
+    household_market_income: 20_000
+    household_refundable_tax_credits: 0
+    household_tax_before_refundable_credits: 0
+    household_health_costs: 0
+    assigned_aca_ptc: 0
+    premium_tax_credit_in_force: 0
+    medicaid_cost: 0
+    msp_cost: 0
+    chip: 3_000
+    part_d_lis: 1_254
+  output:
+    household_net_income: 23_000
+    healthcare_benefit_value: 4_254
+    # 23_000 + 4_254 - 3_000
+    household_net_income_including_health_benefits: 24_254
+
+- name: CHIP and Extra Help both overlap when both are configured.
+  period: 2026
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    gov.household.household_health_benefits: [chip, part_d_lis]
+    state_code: TX
+    household_market_income: 20_000
+    household_refundable_tax_credits: 0
+    household_tax_before_refundable_credits: 0
+    household_health_costs: 0
+    assigned_aca_ptc: 0
+    premium_tax_credit_in_force: 0
+    medicaid_cost: 0
+    msp_cost: 0
+    chip: 3_000
+    part_d_lis: 1_254
+  output:
+    household_net_income: 24_254
+    healthcare_benefit_value: 4_254
+    # 24_254 + 4_254 - 4_254
+    household_net_income_including_health_benefits: 24_254
+
+- name: Neither benefit overlaps when household benefits exclude health benefits.
+  period: 2026
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [snap]
+    gov.household.household_health_benefits: [chip, part_d_lis]
+    state_code: TX
+    household_market_income: 20_000
+    household_refundable_tax_credits: 0
+    household_tax_before_refundable_credits: 0
+    household_health_costs: 0
+    assigned_aca_ptc: 0
+    premium_tax_credit_in_force: 0
+    medicaid_cost: 0
+    msp_cost: 0
+    chip: 3_000
+    part_d_lis: 1_254
+    snap: 0
+  output:
+    household_net_income: 20_000
+    healthcare_benefit_value: 4_254
+    # 20_000 + 4_254 - 0
+    household_net_income_including_health_benefits: 24_254
+
+- name: A configured benefit outside health coverage stays in net income.
+  period: 2026
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    gov.household.household_health_benefits: [chip, snap]
+    state_code: TX
+    household_market_income: 20_000
+    household_refundable_tax_credits: 0
+    household_tax_before_refundable_credits: 0
+    household_health_costs: 0
+    assigned_aca_ptc: 0
+    premium_tax_credit_in_force: 0
+    medicaid_cost: 0
+    msp_cost: 0
+    chip: 3_000
+    part_d_lis: 1_254
+    snap: 200
+  output:
+    household_net_income: 23_200
+    healthcare_benefit_value: 4_254
+    # 23_200 + 4_254 - 3_000
+    household_net_income_including_health_benefits: 24_454
