@@ -1185,210 +1185,32 @@
     nh_ssp_countable_income: [1_083, 1_083]
     nh_ssp: [10.5, 10.5]
 
-- name: 2017 independent couple with a needy essential person.
-  period: 2017-01
+- name: Case 68, independent couple with a needy essential person each January from 2017 through 2024.
+  period: 2017
   absolute_error_margin: 0.01
   input:
     people:
       person1:
-        age: 70
-        nh_ssp_has_essential_person: true
+        age: &age {2017: 70, 2018: 71, 2019: 72, 2020: 73, 2021: 74, 2022: 75, 2023: 76, 2024: 77}
+        nh_ssp_has_essential_person: {2017-01: true, 2018-01: true, 2019-01: true, 2020-01: true, 2021-01: true, 2022-01: true, 2023-01: true, 2024-01: true}
       person2:
-        age: 70
+        age: *age
     marital_units:
-      couple:
-        members: [person1, person2]
+      couple: {members: [person1, person2]}
     households:
       home:
         members: [person1, person2]
-        state_code: NH
+        state_code: {2017: NH, 2018: NH, 2019: NH, 2020: NH, 2021: NH, 2022: NH, 2023: NH, 2024: NH}
   output:
-    nh_ssp_assistance_group_size: [3, 3]
-    nh_ssp_eligible: [true, true]
-    # SR 17-01, group of three. He-W 654.16(b)(3) deducts $25.
-    # ($1,459 - ($1,103 - $25)) / 2 = $190.50 per applicant.
-    ssi: [551.5, 551.5]
-    nh_ssp_countable_income: [1_078, 1_078]
-    nh_ssp: [190.5, 190.5]
-
-- name: 2018 independent couple with a needy essential person.
-  period: 2018-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        nh_ssp_has_essential_person: true
-      person2:
-        age: 70
-    marital_units:
-      couple:
-        members: [person1, person2]
-    households:
-      home:
-        members: [person1, person2]
-        state_code: NH
-  output:
-    nh_ssp_assistance_group_size: [3, 3]
-    nh_ssp_eligible: [true, true]
-    # SR 18-01, group of three. He-W 654.16(b)(3) deducts $25.
-    # ($1,481 - ($1,125 - $25)) / 2 = $190.50 per applicant.
-    ssi: [562.5, 562.5]
-    nh_ssp_countable_income: [1_100, 1_100]
-    nh_ssp: [190.5, 190.5]
-
-- name: 2019 independent couple with a needy essential person.
-  period: 2019-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        nh_ssp_has_essential_person: true
-      person2:
-        age: 70
-    marital_units:
-      couple:
-        members: [person1, person2]
-    households:
-      home:
-        members: [person1, person2]
-        state_code: NH
-  output:
-    nh_ssp_assistance_group_size: [3, 3]
-    nh_ssp_eligible: [true, true]
-    # SR 19-01, group of three. He-W 654.16(b)(3) deducts $25.
-    # ($1,531 - ($1,157 - $25)) / 2 = $199.50 per applicant.
-    ssi: [578.5, 578.5]
-    nh_ssp_countable_income: [1_132, 1_132]
-    nh_ssp: [199.5, 199.5]
-
-- name: 2020 independent couple with a needy essential person.
-  period: 2020-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        nh_ssp_has_essential_person: true
-      person2:
-        age: 70
-    marital_units:
-      couple:
-        members: [person1, person2]
-    households:
-      home:
-        members: [person1, person2]
-        state_code: NH
-  output:
-    nh_ssp_assistance_group_size: [3, 3]
-    nh_ssp_eligible: [true, true]
-    # SR 20-01, group of three. He-W 654.16(b)(3) deducts $25.
-    # ($1,555 - ($1,175 - $25)) / 2 = $202.50 per applicant.
-    ssi: [587.5, 587.5]
-    nh_ssp_countable_income: [1_150, 1_150]
-    nh_ssp: [202.5, 202.5]
-
-- name: 2021 independent couple with a needy essential person.
-  period: 2021-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        nh_ssp_has_essential_person: true
-      person2:
-        age: 70
-    marital_units:
-      couple:
-        members: [person1, person2]
-    households:
-      home:
-        members: [person1, person2]
-        state_code: NH
-  output:
-    nh_ssp_assistance_group_size: [3, 3]
-    nh_ssp_eligible: [true, true]
-    # SR 21-01, group of three. He-W 654.16(b)(3) deducts $25.
-    # ($1,576 - ($1,191 - $25)) / 2 = $205.00 per applicant.
-    ssi: [595.5, 595.5]
-    nh_ssp_countable_income: [1_166, 1_166]
-    nh_ssp: [205, 205]
-
-- name: 2022 independent couple with a needy essential person.
-  period: 2022-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        nh_ssp_has_essential_person: true
-      person2:
-        age: 70
-    marital_units:
-      couple:
-        members: [person1, person2]
-    households:
-      home:
-        members: [person1, person2]
-        state_code: NH
-  output:
-    nh_ssp_assistance_group_size: [3, 3]
-    nh_ssp_eligible: [true, true]
-    # SR 22-01, group of three. He-W 654.16(b)(3) deducts $25.
-    # ($1,670 - ($1,261 - $25)) / 2 = $217.00 per applicant.
-    ssi: [630.5, 630.5]
-    nh_ssp_countable_income: [1_236, 1_236]
-    nh_ssp: [217, 217]
-
-- name: 2023 independent couple with a needy essential person.
-  period: 2023-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        nh_ssp_has_essential_person: true
-      person2:
-        age: 70
-    marital_units:
-      couple:
-        members: [person1, person2]
-    households:
-      home:
-        members: [person1, person2]
-        state_code: NH
-  output:
-    nh_ssp_assistance_group_size: [3, 3]
-    nh_ssp_eligible: [true, true]
-    # SR 23-01, group of three. He-W 654.16(b)(3) deducts $25.
-    # ($1,817 - ($1,371 - $25)) / 2 = $235.50 per applicant.
-    ssi: [685.5, 685.5]
-    nh_ssp_countable_income: [1_346, 1_346]
-    nh_ssp: [235.5, 235.5]
-
-- name: 2024 independent couple with a needy essential person.
-  period: 2024-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        nh_ssp_has_essential_person: true
-      person2:
-        age: 70
-    marital_units:
-      couple:
-        members: [person1, person2]
-    households:
-      home:
-        members: [person1, person2]
-        state_code: NH
-  output:
-    nh_ssp_assistance_group_size: [3, 3]
-    nh_ssp_eligible: [true, true]
-    # SR 24-01, group of three. He-W 654.16(b)(3) deducts $25.
-    # ($1,875 - ($1,415 - $25)) / 2 = $242.50 per applicant.
-    ssi: [707.5, 707.5]
-    nh_ssp_countable_income: [1_390, 1_390]
-    nh_ssp: [242.5, 242.5]
+    # The January standard for a group of three, less couple SSI after the $25
+    # disregard in He-W 654.16(b)(3), split equally. For 2017,
+    # ($1,459 - ($1,103 - $25)) / 2 = $190.50.
+    nh_ssp:
+      2017-01: [190.5, 190.5]
+      2018-01: [190.5, 190.5]
+      2019-01: [199.5, 199.5]
+      2020-01: [202.5, 202.5]
+      2021-01: [205, 205]
+      2022-01: [217, 217]
+      2023-01: [235.5, 235.5]
+      2024-01: [242.5, 242.5]

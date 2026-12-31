@@ -19531,7 +19531,7 @@ candidates:
     briefing: The budget briefing lists $1,934 as the standard of need for three people.
   example: With $1,425 countable income, a couple receives $497 under the manual or $509 under the briefing.
   pe_us:
-    follows: unknown
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/states/nh/dhhs/ssp/three_person_need.yaml
     prs:
