@@ -29,11 +29,17 @@ class mn_niit(Variable):
         # gains from some agricultural/rural/forested land. We do not account
         # for this exemption (Schedule NIIT lines 2 and 7).
         net_investment_income = tax_unit("net_investment_income", period)
+        # Minn. Stat. 290.033(a) adopts section 1411(c), including line 7.
+        modifications = tax_unit_non_dep_sum(
+            "net_investment_income_other_modifications", tax_unit, period
+        )
         # Schedule NIIT line 3 removes interest on U.S. obligations, which
         # federal law bars states from taxing. Like net_investment_income,
         # count only the head's and spouse's.
         us_govt_interest = tax_unit_non_dep_sum(
             "us_govt_interest_person", tax_unit, period
         )
-        mn_net_investment_income = max_(0, net_investment_income - us_govt_interest)
+        mn_net_investment_income = max_(
+            0, net_investment_income + modifications - us_govt_interest
+        )
         return p.rate.calc(mn_net_investment_income)

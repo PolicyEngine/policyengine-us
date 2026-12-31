@@ -17,8 +17,9 @@ class net_investment_income_tax(Variable):
         threshold = p.threshold[tax_unit("filing_status", period)]
         magi = tax_unit("niit_magi", period)
         excess_magi = max_(0, magi - threshold)
-        base = min_(
-            max_(0, tax_unit("net_investment_income", period)),
-            excess_magi,
+        modifications = tax_unit_non_dep_sum(
+            "net_investment_income_other_modifications", tax_unit, period
         )
+        adjusted_income = tax_unit("net_investment_income", period) + modifications
+        base = min_(max_(0, adjusted_income), excess_magi)
         return p.rate * base
