@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    linked_child_count,
+)
 
 
 class ut_ccap_is_client(Variable):
@@ -27,6 +31,20 @@ class ut_ccap_is_client(Variable):
         # is_parent correctly includes them and no foster-parent carve-out
         # applies.
         is_parent = person("is_parent", period)
+        # A grandparent isn't the parent of the child in care. If parent ids
+        # name a parent living here for every child, leave out a person whose
+        # own children living here are all grown.
+        p = parameters(period).gov.states.ut.dwf.ccap.eligibility
+        child = person("age", period) < p.disabled_child_age_limit
+        first, second = co_resident_parent_indices(person, period)
+        unnamed = child & (first < 0) & (second < 0)
+        grown = linked_child_count(person, period, ~child)
+        only_grown = (
+            (grown > 0)
+            & (grown >= person("own_children_in_household", period))
+            & (linked_child_count(person, period, child) == 0)
+        )
+        is_parent = is_parent & ~(only_grown & ~person.spm_unit.any(unnamed))
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # person.spm_unit.sum already broadcasts the unit total back to
         # each member, so no explicit projection is needed.
