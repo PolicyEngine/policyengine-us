@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium_by_month import (
+    premium_input,
+)
 
 
 class ct_covered_connecticut(Variable):
@@ -37,7 +40,10 @@ class ct_covered_connecticut(Variable):
         "selected_marketplace_plan_benchmark_ratio. The benchmark leaves out "
         "an enrollee who is not eligible for the federal subsidies because "
         "they can be claimed on another return. Without a ratio entry, without "
-        "enrollment or for a bronze plan, the model uses the benchmark premium. "
+        "take-up or for a bronze plan, the model uses the benchmark premium. "
+        "Reported months of family Medicaid come off. So do months entered at "
+        "$0 in monthly_selected_marketplace_plan_premium_proxy, but only for a "
+        "plan with its own ratio. "
         "A cheaper plan can cost less than the credit, so the model floors "
         "the remaining premium at zero. When only some "
         "members with the credit qualify, the model estimates their share "
@@ -87,7 +93,21 @@ class ct_covered_connecticut(Variable):
             tax_unit("selected_marketplace_plan_benchmark_ratio", period),
             1,
         )
-        plan_residual = max_(0, slcsp_annual * price_ratio - aca_ptc)
+        # Aid follows the months of coverage. Months of family Medicaid have no
+        # dates, so a month already entered at $0 doesn't come off twice. The
+        # benchmark estimate ignores the entered months, a known limitation.
+        monthly_premium = "monthly_selected_marketplace_plan_premium_proxy"
+        entered = np.stack(
+            [
+                premium_input(tax_unit, monthly_premium, month)
+                for month in period.get_subperiods(MONTH)
+            ]
+        )
+        covered = min_(
+            where(price_ratio == 1, 1, (entered != 0).mean(axis=0)),
+            tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
+        )
+        plan_residual = max_(0, slcsp_annual * price_ratio - aca_ptc) * covered
         person = tax_unit.members
         has_credit = person("is_aca_ptc_eligible", period)
         qualifies = person("ct_covered_connecticut_eligible_person", period)
