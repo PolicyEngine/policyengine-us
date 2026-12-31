@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple_as_stored,
+)
 from policyengine_us.variables.gov.states.nd.jsnd.unemployment_insurance._wages_used import (
     nd_ui_wages_used,
 )
@@ -16,11 +19,8 @@ class nd_ui_max_weeks(Variable):
     and nd_ui_high_quarter_wages_after_removal. The ratio can rise when wages are
     taken out, and so can the weeks.
 
-    The formula adds a millionth to the ratio, so that rounding does not put a
-    total that is exactly at a line between two lengths below it. When the
-    highest quarter is above about $8,000, a total a cent below a line can then
-    get the longer one. Above $131,072 the ratio, which is worked out in single
-    precision, can be off by a little more.
+    The lines between two lengths are exact to the cent. Wages that carry into a
+    later year all grow by the same factor, so the weeks stay the same.
     """
 
     value_type = int
@@ -37,18 +37,11 @@ class nd_ui_max_weeks(Variable):
         high_quarter, base_wages = nd_ui_wages_used(
             person, period, "nd_ui_high_quarter_wages", "nd_ui_base_period_wages"
         )
-        # In single precision, for which the millionth below is meant.
-        high_quarter = high_quarter.astype(np.float32)
-        base_wages = base_wages.astype(np.float32)
-        ratio = np.divide(
-            base_wages,
-            high_quarter,
-            out=np.zeros_like(base_wages),
-            where=high_quarter > 0,
-        )
         schedule = parameters(
             period
         ).gov.states.nd.jsnd.unemployment_insurance.duration.ratio_thresholds
-        # Keep exact decimal statutory boundaries from falling into the lower
-        # band because simulation arrays store currency values as floats.
-        return schedule.calc(ratio + 1e-6)
+        weeks = np.zeros(len(high_quarter))
+        for ratio, length in zip(schedule.thresholds, schedule.amounts, strict=True):
+            reaches = reaches_multiple_as_stored(base_wages, ratio, high_quarter)
+            weeks = where(reaches & (high_quarter > 0), length, weeks)
+        return weeks

@@ -97,8 +97,10 @@ class de_ui(Variable):
       errors. A pair that passes can still be wrong for your dates.
       de_ui_monetarily_eligible lists the checks.
     - An amount above $131,072 is not stored to the cent. It can be a cent off
-      just above that and about 6 cents off at $2 million. No benefit turns on
-      it, because so much pay is far past every limit in the law: at most
+      just above that and about 6 cents off at $2 million. So a total left that
+      is a few cents short can count as the full total, and a figure left blank
+      then comes from the full record. If every figure is entered, no benefit
+      turns on it, because so much pay is far past every limit in the law: at most
       $4,500 for the 10-times test, $20,700 in two quarters for the highest
       weekly benefit amount and $23,400 in all for the highest maximum benefit.
       The check for typing errors allows for the difference.

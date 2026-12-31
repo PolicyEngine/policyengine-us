@@ -4485,8 +4485,8 @@
     # though the two as stored differ by a little less. Fourth: 806.07 / 619.99 is a
     # cent short. Fifth: 819 / 620.99, thirty weeks out of work: 29 x 31 = 899 stops at
     # 1,439.99 / 3 = 479.997, so 479. Sixth: 805.996 / 620, a fraction of a cent that
-    # the model makes only when it grows wages into a later year. It counts as 806: 31
-    # and 310.
+    # the model makes only when it grows wages into a later year. 805.996 / 26 = 30.9998,
+    # and the law drops the fraction: 30 and 300.
     sd_ui_meets_requalifying_test:
       - false
       - false
@@ -4550,38 +4550,38 @@
       - 31
       - 31
       - 31
-      - 31
+      - 30
       - 31
       - 30
       - 31
       - 31
       - 31
-      - 31
+      - 30
       - 31
       - 30
       - 31
       - 31
       - 31
-      - 31
+      - 30
     sd_ui_weekly_payable:
       - 31
       - 30
       - 31
       - 0
       - 31
-      - 31
+      - 30
       - 31
       - 30
       - 31
       - 0
       - 31
-      - 31
+      - 30
       - 31
       - 30
       - 31
       - 0
       - 31
-      - 31
+      - 30
     sd_ui_maximum_benefit_amount:
       - 475
       - 475
@@ -4607,19 +4607,19 @@
       - 310
       - 0
       - 479
-      - 310
+      - 300
       - 310
       - 300
       - 310
       - 0
       - 479
-      - 310
+      - 300
       - 310
       - 300
       - 310
       - 0
       - 479
-      - 310
+      - 300
 
 - name: Case 20, the wages left are ignored for a claimant who meets the test.
   period: 2026
@@ -10838,15 +10838,14 @@
           - high_blank
         state_code: SD
   output:
-    # A record above 131,072, where the full total is stored without its cents. Nothing
-    # was lost, but 299,999.99 - 288,940 = 11,059.99 is a cent short of 20 x 553 =
-    # 11,060. The total left is stored with its cents and is used as entered, also when
-    # the highest quarter comes from the full record.
+    # Nothing was lost, but 299,999.99 - 288,940 = 11,059.99 is a cent short of 20 x 553
+    # = 11,060. The total left is used as entered, also when the highest quarter comes
+    # from the full record.
     sd_ui_meets_requalifying_test: [false, false]
     sd_ui_monetarily_eligible: [false, false]
     sd_ui: [0, 0]
 
-- name: Case 48, a blank highest quarter above $131,072 when nothing was lost.
+- name: Case 48, a blank highest quarter when nothing was lost of more than $131,072.
   period: 2026
   input:
     people:

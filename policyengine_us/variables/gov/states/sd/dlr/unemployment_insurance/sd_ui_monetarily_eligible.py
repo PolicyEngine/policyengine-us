@@ -49,9 +49,10 @@ class sd_ui_monetarily_eligible(Variable):
     could not happen. They compare the wages left with the full record and do
     not check whether the full record itself is possible.
 
-    The 20-times test compares whole cents. Wages that carry into a later year
-    count as their nearest cent, so within about a cent of the limit they can
-    land on either side of it.
+    The 20-times test is exact to the cent. Wages that carry into a later year
+    grow with incomes, while the weekly amount has a fixed maximum. So wages just
+    short of the limit can reach it in the later year. Enter them again for that
+    year to avoid this.
     """
 
     value_type = bool
@@ -77,12 +78,16 @@ class sd_ui_monetarily_eligible(Variable):
         wba = person("sd_ui_weekly_benefit_amount", period)
         total = person("sd_ui_base_period_wages", period)
         high_quarter = person("sd_ui_high_quarter_wages", period)
-        # Subtract whole cents, so that wages exactly at the limit meet it. The inputs
-        # hold every cent; wages_used does not.
-        wages_outside_high_quarter = where(
-            meets_test,
-            max_(whole_cents(total) - whole_cents(high_quarter), 0) / 100,
-            (whole_cents(total_left) - whole_cents(high_quarter_left)) / 100,
+        # Subtract the inputs, which hold every cent; wages_used does not. Rounding to a
+        # millionth of a dollar removes float64 noise, so that wages exactly at the limit
+        # meet it.
+        wages_outside_high_quarter = np.round(
+            where(
+                meets_test,
+                max_(total - high_quarter, 0),
+                total_left - high_quarter_left,
+            ),
+            6,
         )
         # These checks compare sums and multiples as stored, and one amount against
         # another to the nearest cent.

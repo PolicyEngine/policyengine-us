@@ -9669,7 +9669,7 @@
         dc_ui_high_quarter_wages_after_removal: 2_200
         dc_ui_base_period_wages_after_removal: 4_200
         dc_ui_quarters_with_wages_after_removal: 2
-        weeks_unemployed: 10
+        weeks_unemployed: 5
         unemployment_insurance_benefit_year_start_day: -326
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
@@ -9707,11 +9707,12 @@
     # 4,440 is enough whatever it was. All the wages: floor(6,000 / 26) = 230, and 9,500
     # is above 1.5 x 6,000. The wages left: floor(2,200 / 26) = 84, and 4,200 is above
     # 1.5 x 2,200. Nine of the ten weeks are paid: 9 x 230 = 2,070 and 9 x 84 = 756. The
-    # third claim began February 9, 2025. The last two enter the amount: 4,439.99 is a
-    # cent short of 10 x 444 and more than 10 x 443.
+    # third claim began February 9, 2025, so five weeks of it fall in 2026, and four are
+    # paid: 4 x 230 = 920. The last two enter the amount: 4,439.99 is a cent short of 10 x
+    # 444 and more than 10 x 443.
     dc_ui_meets_requalifying_test: [false, true, true, false, true]
     dc_ui_weekly_benefit_amount: [84, 230, 230, 84, 230]
-    dc_ui: [756, 2_070, 2_070, 756, 2_070]
+    dc_ui: [756, 2_070, 920, 756, 2_070]
 
 - name: Case 64, the earlier weekly amount is not entered and the maximum has risen since.
   period: 2018

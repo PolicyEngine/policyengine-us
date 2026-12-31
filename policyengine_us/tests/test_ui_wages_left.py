@@ -3,6 +3,9 @@ from itertools import product
 import numpy as np
 import pytest
 
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple_as_stored,
+)
 from policyengine_us.variables.gov.states._ui_wages_left import (
     read_wages_left,
     ui_wages_left_fit,
@@ -215,3 +218,16 @@ def test_which_totals_count_as_the_full_one():
         }
         _, high = read_wages_left(lambda name, period: values[name], 2026, "a", "b")
         assert high[0] == (3_000 if supplied else 0), (dtype, total, lost)
+
+
+@pytest.mark.parametrize("factor", [1, 0.9512345, 1.0311717, 1.2987654])
+def test_growth_does_not_move_wages_across_a_multiple(factor):
+    # 1.5 * $60,000.14 = $90,000.21 and 2.3 * $1,000,000.10 = $2,300,000.23.
+    for total, multiple, high in (
+        (90_000.21, 1.5, 60_000.14),
+        (2_300_000.23, 2.3, 1_000_000.10),
+    ):
+        for cents, reached in ((-1, False), (0, True), (1, True)):
+            wages = np.array([total + cents / 100]) * factor
+            other = np.array([high]) * factor
+            assert reaches_multiple_as_stored(wages, multiple, other)[0] == reached
