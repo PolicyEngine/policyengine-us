@@ -138,7 +138,7 @@
     households: {home: {members: [g, c], state_code: IN}}
   output: {in_tanf: 4_908.0000}  # Preserve 12 × 409
 
-- name: Pupil farm earnings count like Schedule C
+- name: Pupil farm earnings are disregarded
   period: 2026
   input:
     <<: *home
@@ -146,7 +146,7 @@
       <<: *people
       p: {age: 35}
       a: {age: 16, is_full_time_student: true, is_in_secondary_school: true, farm_operations_income: 6_000}
-  output: *reduced  # 12 × (513 - 500 / 4)
+  output: *full  # Section 2810.25.05.05 leaves them out entirely, 12 × 513.
 
 - name: Pupil Schedule C comparison
   period: 2026
@@ -242,7 +242,7 @@
 - name: Child earns farm profit at 17
   period: 2026
   input: {<<: *home, people: {p: *head, a: {age: 17, farm_operations_income: 6_000}, b: *child}}
-  output: *reduced  # Minor's profit counts, 12 × (513 - 500 / 4).
+  output: *full  # A child's own profit stays out, 12 × 513.
 
 - name: Child earns farm profit at 18
   period: 2026
@@ -267,3 +267,43 @@
     <<: *mixed
     people: {p: *farmer, a: {age: 8}, b: {age: 5}, q: *head, c: *student, d: *child}
   output: {in_tanf: [4_656.0000, 6_156.0000]}  # Same grants in reverse order.
+
+- name: A pupil of 11 earns farm profit without a school entry
+  period: 2026
+  input: {<<: *home, people: {p: *head, a: &pupil {age: 11, farm_operations_income: 4_800}, b: *child}}
+  output: *full  # 12 × 513
+
+- name: The parent earns the same farm profit
+  period: 2026
+  input: {<<: *home, people: {p: {age: 46, farm_operations_income: 4_800}, a: {age: 11}, b: *child}}
+  output: {in_tanf: 4_956.0000}  # 400 - 90 < 513. Pay 12 × (513 - 400 / 4).
+
+- name: Farming pupil first and farming parent second
+  period: 2026
+  input: {<<: *two, people: {p: *head, a: *pupil, b: *child, q: *farmer, c: {age: 8}, d: {age: 5}}}
+  output: {in_tanf: [6_156.0000, 4_656.0000]}  # 12 × 513 and 12 × (513 - 125)
+
+- name: Farming parent first and farming pupil second
+  period: 2026
+  input: {<<: *two, people: {p: *farmer, a: {age: 8}, b: {age: 5}, q: *head, c: *pupil, d: *child}}
+  output: {in_tanf: [4_656.0000, 6_156.0000]}  # The same two grants
+
+- name: A monthly total that already holds the farm profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: &total {age: 35, farm_operations_income: 4_800, tanf_gross_earned_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 400, 2026-08: 400, 2026-09: 400, 2026-10: 400, 2026-11: 400, 2026-12: 400}}}}
+  output: {in_tanf: 4_956.0000}  # 12 × (513 - 400 / 4)
+
+- name: A monthly total for half the year
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 4_800, tanf_gross_earned_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400}}}}
+  output: {in_tanf: 4_956.0000}  # Each month holds 400, from the total or from 4,800 / 12.
+
+- name: A total in the first family leaves the second family's profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *total, q: *farmer}}
+  output: {in_tanf: [4_956.0000, 4_656.0000]}  # 12 × (513 - 100) and 12 × (513 - 125)
+
+- name: A total in the second family leaves the first family's profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *farmer, q: *total}}
+  output: {in_tanf: [4_656.0000, 4_956.0000]}  # The same two grants

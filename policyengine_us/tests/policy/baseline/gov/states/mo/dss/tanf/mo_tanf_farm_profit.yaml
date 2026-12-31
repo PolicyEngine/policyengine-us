@@ -271,3 +271,18 @@
   period: 2026
   input: {<<: *home, people: {parent: *head, older: {age: 18, farm_operations_income: 6_000}, younger: *child}}
   output: {mo_tanf: 2_808}  # Without a secondary school entry only two qualify, 12 × 234.
+
+- name: A monthly total that already holds the farm profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: &total {age: 35, farm_operations_income: 3_000, tanf_gross_earned_income: {2026-01: 250, 2026-02: 250, 2026-03: 250, 2026-04: 250, 2026-05: 250, 2026-06: 250, 2026-07: 250, 2026-08: 250, 2026-09: 250, 2026-10: 250, 2026-11: 250, 2026-12: 250}}}}
+  output: {mo_tanf: 2_460}  # 12 × floor(292 - (250 - 120) × 2/3) = 12 × 205
+
+- name: A total in the first family leaves the second family's profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, parent: *total, other: &farmer {age: 35, farm_operations_income: 6_000}}}
+  output: {mo_tanf: [2_460, 456]}  # 12 × 205 and 12 × 38
+
+- name: A total in the second family leaves the first family's profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, parent: *farmer, other: *total}}
+  output: {mo_tanf: [456, 2_460]}  # The same two grants

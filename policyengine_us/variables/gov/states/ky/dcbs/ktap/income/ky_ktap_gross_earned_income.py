@@ -11,10 +11,11 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 
 
 def is_clear_member(person, year):
-    """Count income for minors, the head and the spouse in a clear case.
+    """Count income for the head and the spouse in a clear case.
 
-    Everyone else keeps the earlier result, including the whole household
-    when a grown child could have been classified as the spouse.
+    Everyone else keeps the earlier result, such as a pupil, whose earnings
+    are disregarded, and the whole household when a grown child could have
+    been classified as the spouse.
     """
     age = person("age", year)
     head = person("is_tax_unit_head", year)
@@ -22,7 +23,7 @@ def is_clear_member(person, year):
     home = person.spm_unit
     head_age = home.max(where(head, age, 0))
     possible_child = spouse & (age <= head_age - PARENT_AGE_GAP)
-    return ((age < 18) | head | spouse) & ~home.any(possible_child)
+    return (head | spouse) & ~home.any(possible_child)
 
 
 class ky_ktap_gross_earned_income(Variable):
@@ -66,8 +67,11 @@ class ky_ktap_gross_earned_income(Variable):
         if period.start >= (2021, 9, 1):
             profit = farm_and_partnership_profit(person, period.this_year)
             if np.any(profit > 0):
-                profit = where(is_clear_member(person, period.this_year), profit, 0)
-                earnings = earnings + profit / MONTHS_IN_YEAR
+                # An entered monthly total already holds the profit.
+                counted = is_clear_member(person, period.this_year) & ~reported(
+                    person, "tanf_gross_earned_income", period
+                )
+                earnings = earnings + where(counted, profit, 0) / MONTHS_IN_YEAR
         # The TANF input is a monthly estimate. Round before adding members' earnings.
         return where(member & ~excluded, np.floor(earnings + 0.5), 0)
 
