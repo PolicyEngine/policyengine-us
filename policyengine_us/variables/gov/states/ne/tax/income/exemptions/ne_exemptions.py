@@ -1,12 +1,37 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.ne.tax.income.exemptions.ne_claimable_for_federal_child_or_dependent_credit import (
+    claimable_with_taxpayer_number,
+)
 from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    meets_qualifying_relative_tests,
     unclaimable_unrelated_person,
+)
+from policyengine_us.variables.household.demographic.tax_unit._spouse_may_be_dependent import (
+    spouse_may_be_dependent,
 )
 
 # Once one return enters a value for one of these, Core stores zero or false for
 # every return without an entry of its own (policyengine-core#810).
-PERSON_FACTS = ("is_tax_unit_head_or_spouse", "ctc_individual_maximum")
-TAX_UNIT_FACTS = ("adjusted_gross_income", "ctc", "ctc_value", "refundable_ctc")
+PERSON_FACTS = (
+    "is_tax_unit_head_or_spouse",
+    "is_irs_qualifying_child",
+    "ctc_adult_individual_maximum",
+    "ctc_individual_maximum",
+)
+TAX_UNIT_FACTS = (
+    "adjusted_gross_income",
+    "taxable_income",
+    "income_tax_before_credits",
+    "ctc_limiting_tax_liability",
+    "ctc_maximum",
+    "ctc",
+    "ctc_value",
+    "refundable_ctc",
+)
 
 
 def roles_on_return(tax_unit, period):
@@ -22,26 +47,45 @@ def roles_on_return(tax_unit, period):
     return head, spouse, dependent
 
 
+def credit_on_other_return(person, period):
+    """Whether another return can take a federal credit for each person.
+
+    An entry counts for the person it was made for. The others' own facts decide.
+    """
+    name = "ne_claimable_for_federal_child_or_dependent_credit"
+    return where(
+        reported(person, name, period),
+        person(name, period),
+        claimable_with_taxpayer_number(person, period),
+    )
+
+
 def ne_personal_exemption_filer_count(tax_unit, period):
     """Personal exemption credits for the filers, without the dependents."""
     person = tax_unit.members
     head, spouse, _ = roles_on_return(tax_unit, period)
     filing_status = tax_unit("filing_status", period)
     joint = filing_status == filing_status.possible_values.JOINT
+    separate = filing_status == filing_status.possible_values.SEPARATE
     alone = tax_unit.nb_persons() == 1
     filers = head | (spouse & tax_unit.project(joint | alone))
     # Through 2017 the credits follow the filers' own federal exemptions, which
     # a filer whom another taxpayer can claim doesn't have.
-    no_credit = person(
-        "claimable_as_dependent_on_another_return"
+    no_credit = (
+        person("claimable_as_dependent_on_another_return", period)
         if period.start.year < 2018
-        else "ne_claimable_for_federal_child_or_dependent_credit",
-        period,
+        else credit_on_other_return(person, period)
+    )
+    # If another return's entry hides that the filers are married, one of the two
+    # is missing here, so the filing status alone counts.
+    marriage_hidden = spouse_may_be_dependent(tax_unit, period) | (
+        tax_unit.any(spouse) & ~(joint | separate)
     )
     # Once one return enters its head_spouse_count, Core reads zero for every
     # other return in the run (policyengine-core#810), so count here.
     filer_count = where(joint, 2, 1)
-    return max_(filer_count - tax_unit.sum(filers & no_credit), 0)
+    claimable_filers = tax_unit.sum(filers & no_credit)
+    return max_(filer_count - where(marriage_hidden, 0, claimable_filers), 0)
 
 
 def federal_exemption_count(tax_unit, period, parameters):
@@ -89,8 +133,32 @@ def return_reads_zero(tax_unit, period):
     return reads_zero
 
 
-def ne_personal_exemption_count(tax_unit, period, parameters):
-    """Personal exemption credits on the return, one person at a time."""
+def eligibility_hidden(person, period, parameters):
+    """Whether somebody else's entry hides that a dependent can have the credit.
+
+    The dependent's own entries say that they study, or that they pass the tests
+    for a relative, and the value that Core stores for them says the opposite.
+    """
+    student = "is_full_time_student"
+    relative = "is_qualifying_relative_dependent"
+    studies = person("is_full_time_college_student", period) | person(
+        "is_in_secondary_school", period
+    )
+    hidden = studies & ~person(student, period) & ~reported(person, student, period)
+    if has_input_for_period(person.simulation, relative, period):
+        hidden = hidden | (
+            ~reported(person, relative, period)
+            & meets_qualifying_relative_tests(person, period, parameters)
+        )
+    return hidden & has_taxpayer_number(person, period)
+
+
+def ne_personal_exemption_count(tax_unit, period, parameters, if_hidden=None):
+    """Personal exemption credits on the return, one person at a time.
+
+    if_hidden is the count for a return whose federal credit an entry hides.
+    Without it, all dependents count there.
+    """
     if period.start.year < 2018:
         # Neb. Rev. Stat. 77-2716.01(1)(a): through tax year 2017, the number
         # of exemptions allowed on the federal return.
@@ -103,16 +171,11 @@ def ne_personal_exemption_count(tax_unit, period, parameters):
     separate = filing_status == status.SEPARATE
     # Schedule 8812 lists eligible dependents and reports a combined
     # credit. Use those counts only if the return takes a federal credit.
-    dependent_with_credit = (
-        person("ctc_individual_maximum", period) > 0
-    ) & tax_unit.project(tax_unit("ctc_value", period) > 0)
-    # An entered spouse role can make another return's spouse look like an
-    # adult dependent.
-    spouse_may_be_dependent = (
-        tax_unit.any(dependent & ~person("is_child", period))
-        & ~tax_unit.any(spouse)
-        & has_input_for_period(tax_unit.simulation, "is_tax_unit_spouse", period)
+    eligible = person("ctc_individual_maximum", period) > 0
+    dependent_with_credit = eligible & tax_unit.project(
+        tax_unit("ctc_value", period) > 0
     )
+    spouse_hidden = spouse_may_be_dependent(tax_unit, period)
     # These show that another return's entry can hide this one's roles, income or
     # federal credit (policyengine-core#810). Whether it takes a credit can't be
     # told then, and every dependent counts.
@@ -120,23 +183,25 @@ def ne_personal_exemption_count(tax_unit, period, parameters):
         ~tax_unit.any(head)
         | tax_unit.any(~(head | spouse | dependent))
         | (tax_unit.any(spouse) & ~(joint | separate))
-        | spouse_may_be_dependent
+        | spouse_hidden
         | return_reads_zero(tax_unit, period)
+        | tax_unit.any(
+            dependent & ~eligible & eligibility_hidden(person, period, parameters)
+        )
     )
     dependent_counts = dependent_with_credit | tax_unit.project(entries_hidden)
     # Anybody who isn't a dependent counts, unless another return can take the
     # credit for them or they are the spouse whom a separate return lists.
     lists_other_filer = separate & (tax_unit.nb_persons() > 1)
-    on_other_return = person(
-        "ne_claimable_for_federal_child_or_dependent_credit", period
-    ) | (spouse & tax_unit.project(lists_other_filer))
+    on_other_return = credit_on_other_return(person, period) | (
+        spouse & tax_unit.project(lists_other_filer)
+    )
     count = tax_unit.sum(where(dependent, dependent_counts, ~on_other_return))
     # A joint return has two filers, even if it lists only one of them. An adult
     # who reads as a dependent may be the other one.
-    missing_spouse = (
-        joint & tax_unit.any(head) & ~tax_unit.any(spouse) & ~spouse_may_be_dependent
-    )
-    return count + missing_spouse
+    missing_spouse = joint & tax_unit.any(head) & ~tax_unit.any(spouse) & ~spouse_hidden
+    count = count + missing_spouse
+    return count if if_hidden is None else where(entries_hidden, if_hidden, count)
 
 
 class ne_exemptions(Variable):

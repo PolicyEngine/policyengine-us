@@ -1,0 +1,353 @@
+# Nebraska's credits under the repeal, beside a return that enters a value which the
+# model usually calculates. 2025: $171 a credit.
+
+- name: Before the repeal, a couple with $650,000 and three children alone
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      head: {age: 45, employment_income: 650_000}
+      spouse: {age: 43}
+      child_10: {age: 10}
+      child_8: {age: 8}
+      child_5: {age: 5}
+    tax_units:
+      family: {members: [head, spouse, child_10, child_8, child_5]}
+    households:
+      home: {members: [head, spouse, child_10, child_8, child_5], state_code: NE}
+  output:
+    # The federal credit is gone: 3 × $2,200 - 250 × $50 < $0. 2 filers = 2 × $171.
+    ne_exemptions: 342
+
+- name: Before the repeal, a couple with $650,000 and three children beside a return that enters ctc
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      head: {age: 45, employment_income: 650_000}
+      spouse: {age: 43}
+      child_10: {age: 10}
+      child_8: {age: 8}
+      child_5: {age: 5}
+      neighbor: {age: 36, employment_income: 20_000}
+    tax_units:
+      family: {members: [head, spouse, child_10, child_8, child_5]}
+      other: {members: [neighbor], ctc: 0}
+    households:
+      home: {members: [head, spouse, child_10, child_8, child_5], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # Core stores a credit of 0 for the couple. Only the filers count then, 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: Before the repeal, a couple with $650,000 and three children after a return that enters ctc
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      neighbor: {age: 36, employment_income: 20_000}
+      head: {age: 45, employment_income: 650_000}
+      spouse: {age: 43}
+      child_10: {age: 10}
+      child_8: {age: 8}
+      child_5: {age: 5}
+    tax_units:
+      other: {members: [neighbor], ctc: 0}
+      family: {members: [head, spouse, child_10, child_8, child_5]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [head, spouse, child_10, child_8, child_5], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 342]
+
+- name: Before the repeal, a couple with $650,000 and three children beside a return that enters ctc_individual_maximum
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      head: {age: 45, employment_income: 650_000}
+      spouse: {age: 43}
+      child_10: {age: 10}
+      child_8: {age: 8}
+      child_5: {age: 5}
+      neighbor: {age: 36, employment_income: 20_000, ctc_individual_maximum: 0}
+    tax_units:
+      family: {members: [head, spouse, child_10, child_8, child_5]}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [head, spouse, child_10, child_8, child_5], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [342, 171]
+
+- name: Before the repeal, a parent without earnings beside a return that enters ctc_value
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 8}
+      neighbor: {age: 36, employment_income: 20_000}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [neighbor], ctc_value: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # No tax and no earnings, so no federal credit: 1 filer = 1 × $171.
+    ne_exemptions: [171, 171]
+
+- name: Before the repeal, a parent without earnings after a return that enters ctc_value
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      neighbor: {age: 36, employment_income: 20_000}
+      parent: {age: 35}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], ctc_value: 0}
+      family: {members: [parent, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 171]
+
+- name: Before the repeal, a couple with $100,000 and three children alone
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      head: {age: 40, employment_income: 100_000}
+      spouse: {age: 38}
+      child_8: {age: 8}
+      child_5: {age: 5}
+      child_3: {age: 3}
+    tax_units:
+      family: {members: [head, spouse, child_8, child_5, child_3]}
+    households:
+      home: {members: [head, spouse, child_8, child_5, child_3], state_code: NE}
+  output:
+    # 2 filers + 3 children with a federal credit = 5 × $171.
+    ne_exemptions: 855
+
+- name: Before the repeal, a couple with $100,000 and three children beside a return that enters ctc
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      head: {age: 40, employment_income: 100_000}
+      spouse: {age: 38}
+      child_8: {age: 8}
+      child_5: {age: 5}
+      child_3: {age: 3}
+      neighbor: {age: 36, employment_income: 20_000}
+    tax_units:
+      family: {members: [head, spouse, child_8, child_5, child_3]}
+      other: {members: [neighbor], ctc: 0}
+    households:
+      home: {members: [head, spouse, child_8, child_5, child_3], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # Core hides the federal credit, so only the filers count, as before this rule.
+    # By law 5 × $171 = $855, as alone.
+    ne_exemptions: [342, 171]
+
+- name: Before the repeal, a couple of whom one can be claimed, beside a return that enters the other credit's test
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      older: {age: 22, employment_income: 12_000, claimable_as_dependent_on_another_return: true, dependent_claimant_filing_exception: true}
+      younger: {age: 21}
+      child: {age: 2}
+      neighbor: {age: 36, employment_income: 20_000, ne_claimable_for_federal_child_or_dependent_credit: false}
+    tax_units:
+      family: {members: [older, younger, child]}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [older, younger, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # The entry is the neighbor's alone. The younger filer + the child, whose federal
+    # credit is 15% × ($12,000 - $2,500) = $1,425: 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: Before the repeal, a couple of whom one can be claimed, after a return that enters the other credit's test
+  period: 2025
+  reforms: policyengine_us.tests.policy.contrib.state_dependent_exemptions.repeal_timing.Starts2026
+  input:
+    people:
+      neighbor: {age: 36, employment_income: 20_000, ne_claimable_for_federal_child_or_dependent_credit: false}
+      older: {age: 22, employment_income: 12_000, claimable_as_dependent_on_another_return: true, dependent_claimant_filing_exception: true}
+      younger: {age: 21}
+      child: {age: 2}
+    tax_units:
+      other: {members: [neighbor]}
+      family: {members: [older, younger, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [older, younger, child], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 342]
+
+- name: With the repeal, a couple of whom one can be claimed, alone
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      older: {age: 22, employment_income: 12_000, claimable_as_dependent_on_another_return: true}
+      younger: {age: 21}
+      child: {age: 2}
+    tax_units:
+      family: {members: [older, younger, child]}
+    households:
+      home: {members: [older, younger, child], state_code: NE}
+  output:
+    # 2 filers - 1 whom somebody else can claim = 1 × $171.
+    ne_exemptions: 171
+
+- name: With the repeal, a couple of whom one can be claimed, beside a return that enters is_tax_unit_spouse
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      older: {age: 22, employment_income: 12_000, claimable_as_dependent_on_another_return: true}
+      younger: {age: 21}
+      child: {age: 2}
+      neighbor: {age: 36, employment_income: 20_000, is_tax_unit_spouse: false}
+    tax_units:
+      family: {members: [older, younger, child]}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [older, younger, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # The entry hides the marriage. The filing status counts one filer: 1 × $171.
+    ne_exemptions: [171, 171]
+
+- name: With the repeal, a couple of whom one can be claimed, after a return that enters is_tax_unit_spouse
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      neighbor: {age: 36, employment_income: 20_000, is_tax_unit_spouse: false}
+      older: {age: 22, employment_income: 12_000, claimable_as_dependent_on_another_return: true}
+      younger: {age: 21}
+      child: {age: 2}
+    tax_units:
+      other: {members: [neighbor]}
+      family: {members: [older, younger, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [older, younger, child], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 171]
+
+- name: With the repeal, a couple of whom one can be claimed, beside a return that enters filing_status
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      older: {age: 22, employment_income: 12_000, claimable_as_dependent_on_another_return: true}
+      younger: {age: 21}
+      child: {age: 2}
+      neighbor: {age: 36, employment_income: 20_000}
+    tax_units:
+      family: {members: [older, younger, child]}
+      other: {members: [neighbor], filing_status: SINGLE}
+    households:
+      home: {members: [older, younger, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # The entry hides the marriage. The filing status counts one filer: 1 × $171.
+    ne_exemptions: [171, 171]
+
+- name: With the repeal, a couple of whom one can be claimed, after a return that enters filing_status
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      neighbor: {age: 36, employment_income: 20_000}
+      older: {age: 22, employment_income: 12_000, claimable_as_dependent_on_another_return: true}
+      younger: {age: 21}
+      child: {age: 2}
+    tax_units:
+      other: {members: [neighbor], filing_status: SINGLE}
+      family: {members: [older, younger, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [older, younger, child], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 171]
+
+- name: With the repeal, a couple of whom one can be claimed, beside a return that enters tax_unit_married
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      older: {age: 22, employment_income: 12_000, claimable_as_dependent_on_another_return: true}
+      younger: {age: 21}
+      child: {age: 2}
+      neighbor: {age: 36, employment_income: 20_000}
+    tax_units:
+      family: {members: [older, younger, child]}
+      other: {members: [neighbor], tax_unit_married: false}
+    households:
+      home: {members: [older, younger, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # The entry hides the marriage. The filing status counts one filer: 1 × $171.
+    ne_exemptions: [171, 171]
+
+- name: With the repeal, a couple of whom one can be claimed, after a return that enters tax_unit_married
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      neighbor: {age: 36, employment_income: 20_000}
+      older: {age: 22, employment_income: 12_000, claimable_as_dependent_on_another_return: true}
+      younger: {age: 21}
+      child: {age: 2}
+    tax_units:
+      other: {members: [neighbor], tax_unit_married: false}
+      family: {members: [older, younger, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [older, younger, child], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 171]
+
+- name: With the repeal, a claimed filer of 20 beside a return that enters is_tax_unit_spouse
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      student: {age: 20, employment_income: 12_000, claimed_as_dependent_on_another_return: true}
+      neighbor: {age: 36, employment_income: 20_000, is_tax_unit_spouse: false}
+    tax_units:
+      family: {members: [student]}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [student], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # Nobody else is on the return: 1 filer - 1 = $0.
+    ne_exemptions: [0, 171]

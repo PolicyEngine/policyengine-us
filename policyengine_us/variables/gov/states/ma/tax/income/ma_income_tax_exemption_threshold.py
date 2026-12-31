@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.tax_unit._spouse_may_be_dependent import (
+    spouse_may_be_dependent,
+)
 
 
 class ma_income_tax_exemption_threshold(Variable):
@@ -20,14 +23,14 @@ class ma_income_tax_exemption_threshold(Variable):
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        # Another return's tax_unit_married entry can hide this marriage
-        # (policyengine-core#810). Keep the original dependent addition
-        # when the listed spouse contradicts the filing status.
+        # Another return's entry can hide this marriage (policyengine-core#810).
+        # Keep the original dependent addition when the listed spouse contradicts
+        # the filing status, or when the spouse may read as a dependent.
         status = filing_status.possible_values
         married = (filing_status == status.JOINT) | (filing_status == status.SEPARATE)
         hidden_marriage = (
             tax_unit.any(tax_unit.members("is_tax_unit_spouse", period)) & ~married
-        )
+        ) | spouse_may_be_dependent(tax_unit, period)
         tax = parameters(period).gov.states.ma.tax.income
         exempt_status = tax.exempt_status.limit
         base = exempt_status.base[filing_status]
