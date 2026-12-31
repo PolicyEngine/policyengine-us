@@ -182,7 +182,7 @@
     <<: *nh
     people:
       parent: {age: 62, meets_snap_abawd_work_requirements: true}
-      # Enter the child's exemption too or the input array defaults to false.
+      # Both people have an explicit result here.
       child: {age: 15, meets_snap_abawd_work_requirements: true}
   output: {snap: 6_600}
 
@@ -297,3 +297,50 @@
   input: *nh
   output:
     meets_snap_work_requirements_person: {2025-06: [true, true]}
+
+- name: A blank answer beside an entered one is calculated
+  period: 2026
+  input:
+    people:
+      first: &entered_parent {age: 62, meets_snap_abawd_work_requirements: true}
+      teen: &entered_teen {age: 15, meets_snap_abawd_work_requirements: true}
+      second: {age: 62}
+      other: {age: 15}
+    tax_units:
+      a: {members: &entered [first, teen]}
+      b: {members: &blank [second, other]}
+    marital_units:
+      p: {members: [first]}
+      c: {members: [teen]}
+      q: {members: [second]}
+      d: {members: [other]}
+    spm_units:
+      a: &entered_unit {members: *entered, tanf: 1_200}
+      b: &blank_unit {members: *blank, tanf: 1_200}
+    households:
+      a: &entered_home {members: *entered, state_code: NH}
+      b: &blank_home {members: *blank, state_code: NH}
+  # Both entered people qualify (9 x 546 + 3 x 562). Only the teenager
+  # qualifies in the other family (9 x 298 + 3 x 306).
+  output: {snap: [6_600, 3_600]}
+
+- name: A blank answer beside an entered one is calculated in reverse order
+  period: 2026
+  input:
+    people:
+      second: {age: 62}
+      other: {age: 15}
+      first: *entered_parent
+      teen: *entered_teen
+    tax_units:
+      b: {members: *blank}
+      a: {members: *entered}
+    marital_units:
+      q: {members: [second]}
+      d: {members: [other]}
+      p: {members: [first]}
+      c: {members: [teen]}
+    spm_units: {b: *blank_unit, a: *entered_unit}
+    households: {b: *blank_home, a: *entered_home}
+  # Teenager alone (9 x 298 + 3 x 306), then both (9 x 546 + 3 x 562).
+  output: {snap: [3_600, 6_600]}
