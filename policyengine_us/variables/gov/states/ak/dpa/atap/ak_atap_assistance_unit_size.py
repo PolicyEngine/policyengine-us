@@ -85,17 +85,21 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     )
     # AS 47.27.900(9)(A)(ii): at 18 only a full-time pupil is a dependent
     # child. Core reads a blank is_full_time_student as false once somebody
-    # else has an entry, so only the pupil's own answer counts. A pupil with
-    # income of their own stays in, because that income counts here too.
+    # else has an entry, so only the pupil's own answer counts. A chart can turn
+    # that answer into true, so the value itself has to be false too.
     own_income = person("tanf_gross_earned_income", period) + person(
         "tanf_gross_unearned_income", period
     )
     part_time_pupil = (
         child
-        & (person("age", year) >= p.non_student)
+        & (person("age_in_month", period) >= p.non_student)
         & reported_false(person, "is_full_time_student", year)
-        & (own_income == 0)
+        & ~person("is_full_time_student", year)
     )
+    # A part-time pupil's income still counts here. Until it's left out too, a
+    # home with such income keeps its size.
+    counted_income = person.spm_unit.any(part_time_pupil & (own_income != 0))
+    part_time_pupil = part_time_pupil & ~counted_income
     child = child & ~(part_time_pupil & person.spm_unit.any(child & ~part_time_pupil))
     # Identify parents of qualifying children across the SPM unit, keeping
     # unlinked parents when a qualifying child has an omitted parent slot.
