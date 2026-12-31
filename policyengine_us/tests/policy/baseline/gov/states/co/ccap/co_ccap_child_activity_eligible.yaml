@@ -2654,3 +2654,44 @@
   # Countable income has no profit without box 14 before August 14, 2023, so
   # there is no fee: $7,200 / 12 = $600.
   output: {co_ccap_eligible_children: [1, 0], co_ccap_subsidy: [600, 0]}
+
+- name: A partner without box 14 adds up the profit and a side business
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 18_000, self_employment_income: 1_200, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: {family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    tax_units: *activity_single
+    households: *activity_denver
+  # ($18,000 + $1,200) / (40 x 52) = $9.23 an hour, above $7.25.
+  # $19,200 / 12 = $1,600. 1% of it is the $16 fee. $7,200 / 12 - $16 = $584.
+  output: {co_ccap_countable_income: 1_600, co_ccap_eligible_children: 1, co_ccap_subsidy: 584}
+
+- name: Partners without box 14 and with a side business around the wage floor
+  period: 2026-01
+  input:
+    people:
+      below: &side_partner {age: 30, partnership_income: 13_879, self_employment_income: 1_200, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      below_child: *activity_child
+      at: {<<: *side_partner, partnership_income: 13_880}
+      at_child: *activity_child
+      above: {<<: *side_partner, partnership_income: 13_881}
+      above_child: *activity_child
+      passive: {<<: *side_partner, partnership_income: 18_000, passive_partnership_s_corp_income: 18_000}
+      passive_child: *activity_child
+    spm_units: &side_units
+      below: {members: [below, below_child]}
+      at: {members: [at, at_child]}
+      above: {members: [above, above_child]}
+      passive: {members: [passive, passive_child]}
+    tax_units: *side_units
+    households:
+      below: {members: [below, below_child], state_code: CO}
+      at: {members: [at, at_child], state_code: CO}
+      above: {members: [above, above_child], state_code: CO}
+      passive: {members: [passive, passive_child], state_code: CO}
+  # The floor is $7.25 x 40 x 52 = $15,080, and $13,880 + $1,200 reaches it.
+  # Without the passive $18,000 the last partner has only the $1,200.
+  output: {co_ccap_eligible_children: [0, 1, 1, 0]}

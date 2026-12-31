@@ -43,8 +43,8 @@ class co_ccap_child_activity_eligible(Variable):
         "divide. Enter weeks_worked, or the hours and pay of each kind of "
         "work for the month, to test the minimum wage. "
         "A partner's profit without partnership_self_employment_net_earnings "
-        "shows work only if weekly hours are entered and the person has no job "
-        "or other business. With both entries the larger one is the pay. "
+        "shows work only if weekly hours are entered and the person has no job. "
+        "With both entries the larger one is the pay. "
         "If a child's parent IDs are missing or name only one parent, "
         "own_children_in_household can show who a parent is. "
         "Beside an active caretaker, a disability excuses a second one in "
@@ -104,12 +104,12 @@ class co_ccap_child_activity_eligible(Variable):
             if source != "employment_income":
                 business = business | (person(source, year) != 0)
         # A partner's profit alone doesn't show work. Box 14 of the Schedule K-1
-        # does, and so do weekly hours that no job or other business explains.
+        # does, and so do weekly hours that no job explains.
         # The pay is then the profit, or box 14 if that is more.
         # Pre-response hours avoid a circular labor-supply dependency.
         weekly_hours = person("weekly_hours_worked_before_lsr", year)
         box_14 = person("partnership_self_employment_net_earnings", year)
-        partner = (box_14 != 0) | ((weekly_hours > 0) & ~job & ~business)
+        partner = (box_14 != 0) | ((weekly_hours > 0) & ~job)
         profit_share = person("partnership_income", year) - max_(
             person("passive_partnership_s_corp_income", year), 0
         )
