@@ -21,7 +21,17 @@ def contribution_by_income(tax_unit, period, parameters):
         )
         & person("takes_up_medicaid_if_eligible", period)
     )
-    adults = tax_unit.sum(enrolled)
+    # The plan leaves out people in another Medicaid group (terms, IV.2), and
+    # pregnant women, American Indians and Alaska Natives owe nothing (terms,
+    # IV.7.c, and footnote 10 of the evaluation report).
+    status = person("immigration_status", period)
+    exempt = (
+        person("is_pregnant_for_medicaid_nfc", period)
+        | person("is_ssi_recipient_for_medicaid", period)
+        | person("is_american_indian_or_alaska_native_for_medicaid_ce", period)
+        | (status == status.possible_values.UNDOCUMENTED)
+    )
+    adults = tax_unit.sum(enrolled & ~exempt)
     income = max_(tax_unit("medicaid_magi", period), 0) / MONTHS_IN_YEAR
     p = parameters(period).gov.states["in"].fssa.hip.power_account
     total = 0
