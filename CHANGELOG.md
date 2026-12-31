@@ -1,3 +1,59 @@
+## [2.302.2] - 2026-12-31
+
+### Fixed
+
+- Medicaid and ACA now test a married dependent's combined income with an unclaimed spouse and ignore the claiming parent's spouse-itemization flag. In 2025, a parent earning $40,000 who claims a child earning $17,000 has annual household income of $40,000 instead of $57,000 when the child lives with a spouse who has no income and files no return.
+  For a spouse who files separately, enter `filing_status: SEPARATE`, `tax_unit_is_filer: true` or `would_file_taxes_voluntarily: true`. Without one of them or an advance premium tax credit entered for the spouse, the model can leave out the dependent's income, such as $20,700 a year in 2025.
+
+
+## [2.302.1] - 2026-12-31
+
+### Fixed
+
+- Colorado wage withholding uses taxable wages from 2027 when the employee's annual worksheet allowance is supplied.
+  Colorado child care assistance counts net partnership profits when setting income eligibility and parent fees.
+  From 2027, Colorado's Old Age Pension and state supplement treat a spouse or parent as covered by Medicaid in the months before a renewal that can end coverage, unless an application comes first.
+
+
+## [2.302.0] - 2026-12-31
+
+### Added
+
+- Add benefits_for_workers, one call that gives retired workers' own Social Security benefits for many workers and years or names why it can't, and test the calculator on amounts from Social Security's own program.
+
+### Fixed
+
+- From 2026 onward, South Carolina cooling aid also reaches renters who report energy costs included in their rent, giving a single renter with $18,000 in wages and $3,900 in rent-paid energy costs an extra $375 in 2026. Starting in 2026, energy costs of exactly 20% of income qualify for the high-burden supplement for household incomes up to $65,536.
+- Virginia TANF now counts the spouse of a parent marked as disabled, the model’s stand-in for an incapacitated parent, when the child names that parent and the marriage and stepparent relationship are established. In Arlington in 2026 this adds $1,176 a year. From October 2018, a linked, nonparticipating grandparent or stepparent with no income all year otherwise leaves two people in a stable three-person case. Standards before July 2020 are estimates. Larger units and income deeming remain outside this correction.
+
+  A qualifying veteran's marriage to the child's resident parent can exempt the child from the five-year bar even when the child names an absent second parent. That restores $5,868 a year in the Arlington example without adding the stepparent to the grant.
+
+  Monthly work hours apply only to the month entered. Returning to 30 weekly hours after June at 119 hours or June off restores $480 a year in either example. Child bills use the annual total only in months the recipient qualifies as a child, removing up to $200 of excess December benefits in the example. Enter payer IDs when workers' hours differ and itemize bills when several months are unresolved. The full-time limits now apply from July 2004, allowing $375 that month for two $250 bills for an infant and a five-year-old.
+
+  Sources include 22VAC40-295-30, 8 USC §1613(b)(2)(C) and Virginia TANF Manual chapters 200 (§201.7), 300 (§§302.3, 302.7, 304 and 305.3 B.5) and 500 (§502.1).
+
+
+## [2.301.29] - 2026-12-31
+
+### Fixed
+
+- Washington's estimated senior and disabled property tax exemption now tests the eligibility of a named owner who files the return or is a dependent on it, and counts a dependent owner's reported spouse or registered domestic partner who files the return that claims the owner, including expenses and the second standard deduction from 2027. In King County examples, eligible owners gain $5,760 in 2026, partner income reduces relief by $5,760 in 2026 and $2,880 in 2027, and an ineligible owner loses $6,900 in 2027. Restoring only federally deducted losses reduces 2026 relief by up to $2,900 in the examples or increases it by $560 under repeal. From 2027, reporting up to $6,000 of qualifying room rent can increase itemized deductions and add $2,880 of annual relief in the example.
+
+
+## [2.301.28] - 2026-12-31
+
+### Fixed
+
+- Maine cash aid now counts farm profit and profit from working in a partnership as earnings, and farm rent and disability pay from work as unearned income. In 2026, a parent with two children and $48,000 in annual farm profit receives $0 in place of $11,082. This income counts only for minor children, the head of the return and the spouse, and only in homes with one tax return where nobody else could be a child's parent.
+
+
+## [2.301.27] - 2026-12-31
+
+### Fixed
+
+- Use wa_tanf_attends_school_part_time and mt_tanf_school_attendance for the federal earned income and saver’s credits under IRC §§ 32(c)(3), 152 and 25B(c). Filing status and dependent exemptions keep reading is_full_time_student. Medicaid and the premium tax credit stay as they were for households that lose the earned income credit through these entries, separated parents included. If only a parent answers is_full_time_student, a full-time pupil's credit now counts, and the parent can move from the premium tax credit to Medicaid. For a parent earning $22,000 in 2027 with one otherwise qualifying 19-year-old attending part time, the EITC falls by $4,573. In 2026 a part-time filer with $20,000 AGI and $800 in qualifying Roth contributions can gain $400 in potential saver’s credit before the tax limit. The saver’s credit now uses the 2015 and 2016 income limits for those years. Enter is_full_time_student for someone who studies full-time elsewhere.
+
+
 ## [2.301.26] - 2026-12-31
 
 ### Fixed
