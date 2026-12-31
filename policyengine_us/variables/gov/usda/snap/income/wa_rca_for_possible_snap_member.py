@@ -2,7 +2,18 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 
 
-def _left_out_students(person, period, parameters):
+def left_out_students(person, year, parameters):
+    """Students whom SNAP leaves out in every month of the year.
+
+    Another home's entry stores false for a month that this home left blank,
+    and SNAP then counts the student. That home keeps its average.
+    """
+    months = year.get_subperiods(MONTH)
+    left_out = [_left_out_in_month(person, month, parameters) for month in months]
+    return np.all(left_out, axis=0)
+
+
+def _left_out_in_month(person, period, parameters):
     """Students whom SNAP leaves out, without asking a rule that reads pay.
 
     is_snap_ineligible_student can read pay through the parents' exception,
@@ -34,7 +45,8 @@ class wa_rca_for_possible_snap_member(Variable):
     )
     documentation = (
         "This amount is zero if every recipient is a student whom SNAP leaves "
-        "out, while wa_rca_countable_for_snap determines how much SNAP counts."
+        "out all year, while wa_rca_countable_for_snap determines how much SNAP "
+        "counts."
     )
 
     def formula(spm_unit, period, parameters):
@@ -43,6 +55,6 @@ class wa_rca_for_possible_snap_member(Variable):
             return grant
         person = spm_unit.members
         recipient = person("wa_rca_recipient", period)
-        left_out = _left_out_students(person, period, parameters)
+        left_out = left_out_students(person, period.this_year, parameters)
         reaches_snap = spm_unit.any(recipient & ~left_out)
         return where(reaches_snap, grant, 0)

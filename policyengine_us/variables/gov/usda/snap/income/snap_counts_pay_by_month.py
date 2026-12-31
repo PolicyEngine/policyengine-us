@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.usda.snap.income.wa_rca_for_possible_snap_member import (
+    left_out_students,
+)
 
 
 def entered_pay(person, year, variable):
@@ -58,6 +61,14 @@ class snap_counts_pay_by_month(Variable):
         participant = person("is_federal_work_study_participant", period)
         eligible &= ~spm_unit.any(entered & missing)
 
+        # SNAP averages a teacher's yearly contract, 273.10(c)(3)(ii). Beside a
+        # refugee grant, a left-out student's pay can't fill the unpaid summer.
+        counted = True
+        grant = add(spm_unit, period, ["wa_rca"]) > 0
+        if np.any(grant):
+            left_out = left_out_students(person, period, parameters)
+            counted = ~(spm_unit.project(grant) & left_out)
+
         # SSI, cash aid and the three-month time limit still use yearly inputs.
         # For an NJ parent and child in 2024, missing nine $425 grants would
         # give $4,818 instead of $4,203, farther off than the yearly $4,065.
@@ -74,7 +85,7 @@ class snap_counts_pay_by_month(Variable):
             pay = where(wages, salary, annual_wages / MONTHS_IN_YEAR) + where(
                 benefits, unemployment, annual_benefits / MONTHS_IN_YEAR
             )
-            adult = person("age_in_month", month) >= 18
+            adult = counted & (person("age_in_month", month) >= 18)
             eligible &= spm_unit.sum(adult * pay) > 0
         sources = parameters(period).gov.usda.snap.income.sources.unearned_spm_unit
         # Whether a refugee grant is paid to somebody whom SNAP may count is
