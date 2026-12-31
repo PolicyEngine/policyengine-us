@@ -18,9 +18,10 @@ class ri_property_tax_credit_claimant(Variable):
         potential = person.tax_unit("ri_property_tax_credit_potential", period)
         elected = person.tax_unit("ri_property_tax_credit_elected", period)
         # Count each eligible tax unit once. Section 44-33-3(1) lets the
-        # household choose. If no positive claim is chosen, model the largest
-        # positive claim. Break conflicting choices the same way, with ties
-        # going to the first tax unit head in household member order.
+        # household choose. Every claim counts the costs of the whole
+        # household, so the choice doesn't change the amount. Without a choice,
+        # or with several, the first tax unit head in household member order
+        # with the largest positive claim gets it.
         candidate = head & (potential > 0)
         chosen = candidate & elected
         competing = where(person.household.any(chosen), chosen, candidate)

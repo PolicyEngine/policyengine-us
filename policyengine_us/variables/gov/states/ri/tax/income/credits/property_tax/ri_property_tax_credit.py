@@ -42,6 +42,15 @@ class ri_property_tax_credit_potential(Variable):
         rent_assistance = tax_unit("ri_rent_paid_from_assistance", period)
         net_tax = max_(property_tax - max_(tax_assistance, 0), 0)
         net_rent = max_(rent - max_(rent_assistance, 0), 0)
-        rent_plus_property_tax = net_tax + net_rent * p.rate.rent
-        uncapped_credit = max_(rent_plus_property_tax - threshold, 0)
-        return min_(uncapped_credit, p.max_amount)
+        costs = net_tax + net_rent * p.rate.rent
+        # Section 44-33-3(8) and (9) count the property tax and rent of the
+        # claimant's household. Each tax unit adds its own once, through its head.
+        person = tax_unit.members
+        head = person("is_tax_unit_head", period)
+        household_costs = tax_unit.sum(
+            person.household.sum(tax_unit.project(costs) * head) * head
+        )
+        uncapped_credit = max_(household_costs - threshold, 0)
+        # Section 44-33-3(1): the claimant is a homeowner or renter.
+        has_housing_costs = property_tax + rent > 0
+        return where(has_housing_costs, min_(uncapped_credit, p.max_amount), 0)
