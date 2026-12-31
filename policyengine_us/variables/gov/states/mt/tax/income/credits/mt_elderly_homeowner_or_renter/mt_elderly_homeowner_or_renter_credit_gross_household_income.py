@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_uc_exclusion,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
     unrelated_gross_income,
 )
@@ -73,8 +76,10 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         own_deductions = add_with_amounts(person, period, deduction_variables, own)
         is_dependent = person("is_tax_unit_dependent", period)
         dependent_income = is_dependent * (
-            # Schedule E stays net for this credit (MCA 15-30-2337).
             own["dependent_gross_income"]
+            # MCA 15-30-2337 includes compensation excluded under IRC 85(c).
+            + dependent_uc_exclusion(person, period, parameters)
+            # Schedule E stays net for this credit (MCA 15-30-2337).
             - person("dependent_gross_income_expense_add_back", period)
             - own_deductions
         )
