@@ -1,0 +1,97 @@
+# County Ceiling Rates, Regular FT, Denver and Larimer plans effective
+# September 1, 2021 and October 1, 2022. Centers (pp. 8–9), homes (pp. 5–6)
+# and exempt care (p. 3), in age order, then by quality tier.
+- name: Denver daily ceilings change in October 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &denver_rates
+    people: &children
+      c10: &center {age: 1, co_quality_rating_of_child_care_facility: 0, childcare_provider_type_group: DCC_SACC}
+      c13: &center3 {<<: *center, co_quality_rating_of_child_care_facility: 3}
+      c15: &center5 {<<: *center, co_quality_rating_of_child_care_facility: 5}
+      c20: {<<: *center, age: 2}
+      c23: {<<: *center3, age: 2}
+      c25: {<<: *center5, age: 2}
+      c40: {<<: *center, age: 4}
+      c43: {<<: *center3, age: 4}
+      c45: {<<: *center5, age: 4}
+      c80: {<<: *center, age: 8}
+      c83: {<<: *center3, age: 8}
+      c85: {<<: *center5, age: 8}
+      h10: &home {<<: *center, childcare_provider_type_group: FDC_GFDC}
+      h13: &home3 {<<: *center3, childcare_provider_type_group: FDC_GFDC}
+      h15: &home5 {<<: *center5, childcare_provider_type_group: FDC_GFDC}
+      h40: {<<: *home, age: 4}
+      h43: {<<: *home3, age: 4}
+      h45: {<<: *home5, age: 4}
+      h80: {<<: *home, age: 8}
+      h83: {<<: *home3, age: 8}
+      h85: {<<: *home5, age: 8}
+      e2: {<<: *center, age: 2, childcare_provider_type_group: LE_STD}
+      e8: {<<: *center, age: 8, childcare_provider_type_group: LE_STD}
+    households:
+      household: &denver_group
+        members: [c10, c13, c15, c20, c23, c25, c40, c43, c45, c80, c83, c85,
+                  h10, h13, h15, h40, h43, h45, h80, h83, h85, e2, e8]
+        state_code: CO
+        county: DENVER_COUNTY_CO
+  output:
+    co_ccap_full_time_daily_rate:
+      2022-09: [63.88, 73.91, 89.95, 55.31, 69.68, 80.47, 45.41, 47.03, 58.04, 35.00, 48.30, 57.75,
+                38.43, 47.30, 55.89, 32.25, 40.85, 53.74, 30.00, 36.23, 47.25, 17.67, 15.00]
+      2022-10: &denver_2022 [66.76, 77.23, 94.00, 57.68, 72.68, 83.93, 49.62, 51.38, 63.42, 35.00, 48.30, 57.75,
+                             41.23, 50.74, 59.97, 35.13, 44.50, 58.55, 30.59, 36.94, 48.17, 24.18, 19.28]
+
+- name: Denver keeps the October 2022 ceilings through September 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *denver_rates
+  output:
+    co_ccap_full_time_daily_rate:
+      2024-09: *denver_2022
+      2024-10: [71.97, 82.96, 100.85, 61.52, 74.47, 86.68, 50.61, 52.41, 64.69, 37.16, 49.27, 58.91,
+                51.82, 62.72, 76.08, 36.56, 45.39, 59.72, 31.2, 37.68, 49.13, 24.66, 19.67]
+
+- name: Larimer daily ceilings change in October 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &larimer_rates
+    people: *children
+    households:
+      household: {<<: *denver_group, county: LARIMER_COUNTY_CO}
+  output:
+    co_ccap_full_time_daily_rate:
+      2022-09: [62.74, 70.76, 77.64, 56.13, 66.09, 74.11, 52.67, 64.23, 72.02, 38.51, 51.18, 53.03,
+                38.56, 44.07, 48.75, 35.00, 41.86, 45.44, 33.51, 38.85, 42.00, 14.00, 10.50]
+      2022-10: &larimer_2022 [65.56, 73.94, 81.13, 58.55, 68.93, 77.30, 57.55, 70.17, 78.69, 38.51, 51.18, 53.03,
+                              41.37, 47.28, 52.30, 38.13, 45.60, 49.50, 34.16, 39.61, 42.82, 31.03, 25.62]
+
+- name: Larimer keeps the October 2022 ceilings through September 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *larimer_rates
+  output:
+    co_ccap_full_time_daily_rate:
+      2024-09: *larimer_2022
+      2024-10: [70.17, 79.6, 90.74, 61.26, 70.97, 81.06, 58.7, 71.57, 80.26, 39.28, 52.2, 54.09,
+                50.87, 59.13, 69.34, 38.89, 46.51, 51.66, 34.84, 40.4, 43.68, 38.15, 26.13]
+
+- name: Denver carries its first infant ceiling back to August 2021.
+  period: 2021
+  input:
+    people:
+      child: &infant {<<: *center, age: 0, co_quality_rating_of_child_care_facility: 1}
+    households:
+      household: {members: [child], state_code: CO, county: DENVER_COUNTY_CO}
+  output:
+    co_ccap_full_time_daily_rate: {2021-08: 63.88, 2021-09: 63.88}
+
+- name: Larimer carries its first infant ceiling back to August 2021.
+  period: 2021
+  input:
+    people:
+      child: *infant
+    households:
+      household: {members: [child], state_code: CO, county: LARIMER_COUNTY_CO}
+  output:
+    co_ccap_full_time_daily_rate: {2021-08: 62.74, 2021-09: 62.74}
