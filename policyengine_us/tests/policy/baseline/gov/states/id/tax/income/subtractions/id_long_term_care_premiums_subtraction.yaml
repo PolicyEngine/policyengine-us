@@ -271,3 +271,108 @@
     households: *parent_home
   output:
     id_long_term_care_premiums_subtraction: 9_200.0000
+
+- name: Dependent coverage with the whole premium deducted on Schedule 1
+  # Form 39R worksheet line 15 = 4,000 paid - 4,000 deducted on line 14.
+  period: 2025
+  input:
+    people:
+      filer: *owner
+      parent: &insured_parent {age: 76, is_tax_unit_dependent: true, long_term_health_insurance_premiums: 4_000}
+    tax_units:
+      unit: {members: [filer, parent], self_employed_health_insurance_ald: 4_000}
+    households: *parent_home
+  output:
+    id_long_term_care_premiums_subtraction: 0.0000
+
+- name: Dependent coverage above the federal limit for someone over 70
+  # Rev. Proc. 2024-40 section 3.28 caps line 14 at 6,020.
+  # Form 39R worksheet line 15 = 8,200 - 6,020.
+  period: 2025
+  input:
+    people:
+      filer: *owner
+      parent: {<<: *insured_parent, long_term_health_insurance_premiums: 8_200}
+    tax_units: &parent_limit
+      unit: {members: [filer, parent], self_employed_health_insurance_ald: 6_020}
+    households: *parent_home
+  output:
+    id_long_term_care_premiums_subtraction: 2_180.0000
+
+- name: Dependent coverage one cent below the federal limit
+  # Line 15 = 6,019.99 - 6,019.99.
+  period: 2025
+  input:
+    people:
+      filer: *owner
+      parent: {<<: *insured_parent, long_term_health_insurance_premiums: 6_019.99}
+    tax_units:
+      unit: {members: [filer, parent], self_employed_health_insurance_ald: 6_019.99}
+    households: *parent_home
+  output:
+    id_long_term_care_premiums_subtraction: 0.0000
+
+- name: Dependent coverage at the federal limit
+  # Line 15 = 6,020 - 6,020.
+  period: 2025
+  input:
+    people:
+      filer: *owner
+      parent: {<<: *insured_parent, long_term_health_insurance_premiums: 6_020}
+    tax_units: *parent_limit
+    households: *parent_home
+  output:
+    id_long_term_care_premiums_subtraction: 0.0000
+
+- name: Dependent coverage one cent above the federal limit
+  # Line 15 = 6,020.01 - 6,020.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer: *owner
+      parent: {<<: *insured_parent, long_term_health_insurance_premiums: 6_020.01}
+    tax_units: *parent_limit
+    households: *parent_home
+  output:
+    id_long_term_care_premiums_subtraction: 0.0100
+
+- name: Dependent coverage paid by the parent before an unrelated owner
+  # Section 63-3022Q counts only the filer's 1,000. The parent paid
+  # the 8,200. The other owner paid only medical premiums, so gets zero.
+  period: 2025
+  input:
+    people:
+      filer: *payer
+      parent: *parent
+      other: &other_owner
+        age: 50
+        self_employment_income: 50_000
+        health_insurance_premiums: 3_000
+        self_employed_health_insurance_ald_person: 3_000
+    tax_units:
+      unit: &family_unit {members: [filer, parent]}
+      business: &other_unit {members: [other]}
+    households:
+      home: &family_home {members: [filer, parent], state_code: ID}
+      second: &other_home {members: [other], state_code: ID}
+  output:
+    id_long_term_care_premiums_subtraction: [1_000.0000, 0.0000]
+
+- name: Dependent coverage paid by the parent after an unrelated owner
+  # The other owner has no care premiums. The filer paid 1,000 and
+  # the parent's own 8,200 is excluded under section 63-3022Q.
+  period: 2025
+  input:
+    people:
+      other: *other_owner
+      filer: *payer
+      parent: *parent
+    tax_units:
+      business: *other_unit
+      unit: *family_unit
+    households:
+      second: *other_home
+      home: *family_home
+  output:
+    id_long_term_care_premiums_subtraction: [0.0000, 1_000.0000]
