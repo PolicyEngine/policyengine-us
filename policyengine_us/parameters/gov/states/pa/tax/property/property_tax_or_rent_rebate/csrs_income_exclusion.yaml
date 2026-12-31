@@ -1,10 +1,16 @@
 description: Pennsylvania excludes this amount of Civil Service Retirement System income under the Property Tax/Rent Rebate program.
 values:
+  # Act 42 of 2018 first applied to claims for 2018.
+  2006-01-01: 0
+  # The amount for 2025 stands in for 2018 to 2024, as before.
+  2018-01-01: 11_432
   2025-01-01: 11_432
 metadata:
   unit: currency-USD
   period: year
   label: Pennsylvania Property Tax/Rent Rebate CSRS income exclusion
   reference:
+    - title: Pennsylvania Department of Revenue, 2023 Property Tax/Rent Rebate statistical report, Act 42 of 2018
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/news-and-statistics/reportsstats/ptrr/stats/documents/2023_ptrr_stats.pdf#page=6
     - title: 2025 PA-1000 Pennsylvania Property Tax or Rent Rebate Program Instruction Booklet, Line 12
       href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/ptrr/documents/2025_pa-1000_inst.pdf#page=9
