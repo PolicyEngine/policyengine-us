@@ -61,6 +61,17 @@ HOMES = {
         ],
         {},
     ),
+    "four_days_by_the_hour": (
+        [
+            {
+                "age": 7,
+                CATEGORY: "HOURLY",
+                "childcare_hours_per_week": 24,
+                "childcare_days_per_week": 4,
+            }
+        ],
+        {"county": "SANTA_CLARA_COUNTY_CA"},
+    ),
     "daily": (
         [
             {

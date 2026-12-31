@@ -48,22 +48,27 @@ def entered_time_category(person, period):
     return np.asarray(category.decode_to_str()).astype(str)
 
 
+def days_a_week_from_month(person, period, parameters, averages_month=False):
+    """The days of care a week that the entered days a month stand for."""
+    # Only monthly care averages the month's hours over its weeks. Other care
+    # goes by the certified week, which has a whole number of days: 13 days a
+    # month are three days a week.
+    p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
+    days_per_month = person("childcare_attending_days_per_month", period.this_year)
+    average_days = days_per_month / p.monthly_care.average_weeks
+    whole_days = max_(np.floor(average_days + 0.5), days_per_month > 0)
+    return where(averages_month, average_days, whole_days)
+
+
 def weekly_care_hours(person, period, parameters, averages_month=False):
     """The child's hours of care a week, or zero if no hours are entered."""
-    p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
     year = period.this_year
     entered_hours = person("childcare_hours_per_week", year)
     hours_per_day = person("childcare_hours_per_day", year)
     # When one child's weekly hours are entered, Core gives the others zero
     # and skips the formula that multiplies days by hours.
     scheduled_hours = hours_per_day * person("childcare_days_per_week", year)
-    # Only monthly care averages the month's hours over its weeks. Other care
-    # goes by the certified week, which has a whole number of days: 13 days a
-    # month are three days a week.
-    days_per_month = person("childcare_attending_days_per_month", year)
-    average_days = days_per_month / p.monthly_care.average_weeks
-    whole_days = max_(np.floor(average_days + 0.5), days_per_month > 0)
-    days_per_week = where(averages_month, average_days, whole_days)
+    days_per_week = days_a_week_from_month(person, period, parameters, averages_month)
     return select(
         [
             reports_no_care(person, period),
@@ -73,6 +78,23 @@ def weekly_care_hours(person, period, parameters, averages_month=False):
         [0, entered_hours, scheduled_hours],
         default=hours_per_day * days_per_week,
     )
+
+
+def daily_care_hours(person, period, parameters):
+    """The child's hours on a day of care, or zero if the entries don't tell."""
+    year = period.this_year
+    entered_hours = person("childcare_hours_per_day", year)
+    entered_days = person("childcare_days_per_week", year)
+    days_per_week = where(
+        entered_days > 0,
+        entered_days,
+        days_a_week_from_month(person, period, parameters),
+    )
+    weekly_hours = weekly_care_hours(person, period, parameters)
+    average_hours = where(
+        days_per_week > 0, weekly_hours / where(days_per_week > 0, days_per_week, 1), 0
+    )
+    return where(entered_hours > 0, entered_hours, average_hours)
 
 
 def certified_hours(person, period, parameters, category):
@@ -92,7 +114,7 @@ def billed_time_category(person, period, parameters):
     p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
     category = entered_time_category(person, period)
     weekly_hours = weekly_care_hours(person, period, parameters)
-    hours_per_day = person("childcare_hours_per_day", period.this_year)
+    hours_per_day = daily_care_hours(person, period, parameters)
     days_per_month = person("childcare_attending_days_per_month", period.this_year)
     # Hourly care has a limit on its hours. Longer care is paid by the day if
     # it is on a few long days a month, and by the week otherwise.

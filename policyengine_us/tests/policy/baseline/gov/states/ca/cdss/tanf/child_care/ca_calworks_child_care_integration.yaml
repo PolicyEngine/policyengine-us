@@ -574,3 +574,23 @@
     # 24 hours * 52 / 12 = 104 a month at 3.34: 347.36. The first bill is 300.
     # 15 * 52 / 12 = 65 hours: 217.10.
     ca_calworks_child_care_payment: [0, 300, 347.36, 0, 0, 217.10]
+
+- name: Hours a day follow from the hours a week and the days when they aren't entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      six_hours: {age: 7, ca_calworks_child_care_time_category: HOURLY, childcare_hours_per_week: 24, childcare_days_per_week: 4, pre_subsidy_childcare_expenses: 16_800}
+      six_hours_by_month: {age: 7, ca_calworks_child_care_time_category: HOURLY, childcare_hours_per_week: 24, childcare_attending_days_per_month: 17, pre_subsidy_childcare_expenses: 16_800}
+      four_hours: {age: 7, ca_calworks_child_care_time_category: HOURLY, childcare_hours_per_week: 16, childcare_days_per_week: 4, pre_subsidy_childcare_expenses: 16_800}
+      eight_hours: {age: 7, ca_calworks_child_care_time_category: HOURLY, childcare_hours_per_week: 24, childcare_attending_days_per_month: 13, pre_subsidy_childcare_expenses: 16_800}
+    spm_units:
+      spm_unit: {members: [parent, six_hours, six_hours_by_month, four_hours, eight_hours], ca_tanf: 100}
+    households:
+      household: {members: [parent, six_hours, six_hours_by_month, four_hours, eight_hours], state_code: CA, county: SANTA_CLARA_COUNTY_CA}
+  output:
+    # Hourly care has fewer than five hours a day. Six are paid by the week:
+    # 152.49 * 52 / 12. Four are paid by the hour: 16 * 52 / 12 * 13.22.
+    # Eight on 13 days a month are paid by the day: 13 * 62.25.
+    ca_calworks_child_care_payment: [0, 660.79, 660.79, 916.59, 809.25]
