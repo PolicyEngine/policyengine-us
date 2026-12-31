@@ -15,21 +15,17 @@ metadata:
   # amount from its 2025 value; the thresholds count dependents and stay.
   # Each amount carries its own uprating: gov/local propagates metadata to
   # children, so a scale-level uprating would reach the thresholds too.
-  # The 2026 amounts are the whole dollars of Form IT-270-I.
   reference:
     - title: NY Tax Law § 1310(h)(1)(B)(ii)
       href: https://www.nysenate.gov/legislation/laws/TAX/1310
     - title: 2025 Form IT-270-I, Part 2, line 2 income thresholds table
       href: https://www.tax.ny.gov/pdf/2025/inc/it270i_2025.pdf#page=1
-    - title: 2026 Form IT-270-I, Part 2, line 2 income thresholds table
-      href: https://www.tax.ny.gov/forms/html-instructions/2026/it/it270i-2026.htm
 brackets:
   - threshold:
       2025-01-01: 1
     amount:
       values:
         2025-01-01: 31_503
-        2026-01-01: 32_339
       metadata:
         uprating:
           parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
@@ -41,7 +37,6 @@ brackets:
     amount:
       values:
         2025-01-01: 36_824
-        2026-01-01: 37_801
       metadata:
         uprating:
           parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
@@ -53,7 +48,6 @@ brackets:
     amount:
       values:
         2025-01-01: 46_512
-        2026-01-01: 47_746
       metadata:
         uprating:
           parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
@@ -65,7 +59,6 @@ brackets:
     amount:
       values:
         2025-01-01: 53_711
-        2026-01-01: 55_136
       metadata:
         uprating:
           parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
@@ -77,7 +70,6 @@ brackets:
     amount:
       values:
         2025-01-01: 59_928
-        2026-01-01: 61_518
       metadata:
         uprating:
           parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
@@ -89,7 +81,6 @@ brackets:
     amount:
       values:
         2025-01-01: 65_712
-        2026-01-01: 67_455
       metadata:
         uprating:
           parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
@@ -101,7 +92,6 @@ brackets:
     amount:
       values:
         2025-01-01: 74_565
-        2026-01-01: 76_543
       metadata:
         uprating:
           parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
@@ -113,7 +103,6 @@ brackets:
     amount:
       values:
         2025-01-01: 88_361
-        2026-01-01: 90_705
       metadata:
         uprating:
           parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi

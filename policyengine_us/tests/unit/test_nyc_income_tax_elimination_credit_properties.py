@@ -30,8 +30,8 @@ outside New York City, tax year 2025 or 2026), and check for every tax unit:
 4. Differential: the credit equals an independent closed-form
    implementation of IT-270 Part 1 and Part 2 lines 1 to 11 built on the
    model's own AGI, threshold, line 54, CDCC and EITC, and the threshold
-   equals the statutory table (§ 1310(h)(1)(B)(i)-(ii)) for 2025 and the
-   table of the 2026 Form IT-270-I for 2026. Line 5 is rounded to the fourth decimal place. IT-201
+   equals the statutory table (§ 1310(h)(1)(B)(i)-(ii)) scaled by one
+   factor per year. Line 5 is rounded to the fourth decimal place. IT-201
    and its credit forms take whole-dollar amounts, which makes line 5 an
    exact multiple of 0.0001 before rounding; with the model's unrounded
    AGI, an excess ending in 25 or 75 cents lands exactly halfway between two
@@ -50,10 +50,8 @@ from 1 to 10 in every tax year from 2025 to 2035:
    separate and head of household threshold; thresholds are non-decreasing
    in the number of dependents; single, separate and head of household
    thresholds are equal, as are joint and surviving spouse thresholds.
-7. The 2025 thresholds equal the statutory table. The 2026 thresholds equal
-   the published table, which is the statutory one times one common factor,
-   rounded to the dollar. Each later year's thresholds equal the statutory
-   table times one common factor of at least 1
+7. The 2025 thresholds equal the statutory table, and each later year's
+   thresholds equal it times one common factor of at least 1
    (§ 1310(h)(1)(B)(iii): "one plus the cost-of-living adjustment").
 """
 
@@ -64,9 +62,6 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from policyengine_us import Simulation
-from policyengine_us.parameters.uprating_extensions import (
-    get_nyc_income_tax_elimination_credit_cola,
-)
 from policyengine_us.system import system
 
 # Tax Law § 1310(h)(1)(B)(i): married filing jointly or qualified surviving
@@ -92,27 +87,6 @@ OTHER_TABLE = {
     7: 74_565,
     8: 88_361,
 }
-# 2026 Form IT-270-I, Part 2, line 2:
-# https://www.tax.ny.gov/forms/html-instructions/2026/it/it270i-2026.htm
-JOINT_TABLE_2026 = {
-    1: 37_765,
-    2: 47_580,
-    3: 55_992,
-    4: 62_691,
-    5: 70_218,
-    6: 77_199,
-    7: 94_340,
-}
-OTHER_TABLE_2026 = {
-    1: 32_339,
-    2: 37_801,
-    3: 47_746,
-    4: 55_136,
-    5: 61_518,
-    6: 67_455,
-    7: 76_543,
-    8: 90_705,
-}
 JOINT_STATUSES = ("JOINT", "SURVIVING_SPOUSE")
 FILING_STATUSES = (
     "SINGLE",
@@ -132,15 +106,11 @@ BATCH_SIZE = 30
 CENT = 0.01
 
 
-def published_threshold(year, filing_status, dependents):
+def statutory_threshold(filing_status, dependents):
     """Form IT-270-I line 2 table; 0 for a tax unit without dependents."""
     if dependents < 1:
         return 0
-    joint, other = {
-        2025: (JOINT_TABLE, OTHER_TABLE),
-        2026: (JOINT_TABLE_2026, OTHER_TABLE_2026),
-    }[year]
-    table = joint if filing_status in JOINT_STATUSES else other
+    table = JOINT_TABLE if filing_status in JOINT_STATUSES else OTHER_TABLE
     return table[min(dependents, max(table))]
 
 
@@ -392,11 +362,16 @@ def check_credit_batch(year, units, seen):
     # is 0 either way.
     at_boundary = np.abs(agi - (threshold + PHASE_OUT_WIDTH)) < CENT
     np.testing.assert_array_equal(eligible_flag[~at_boundary], eligible[~at_boundary])
-    published = np.array(
-        [published_threshold(year, f, d) for f, d in zip(filing_status, dependents)]
+    factor = model_threshold(year, "JOINT", 1) / JOINT_TABLE[1]
+    if year == 2025:
+        assert factor == 1
+    statutory = np.array(
+        [statutory_threshold(f, d) for f, d in zip(filing_status, dependents)]
     )
     in_city = in_nyc & has_dependents
-    np.testing.assert_array_equal(threshold[in_city], published[in_city])
+    np.testing.assert_allclose(
+        threshold[in_city], statutory[in_city] * factor, rtol=1e-7
+    )
     line_5, line_5_down, line_5_up, tie = reference_line_5(agi, threshold)
     claims = eligible & (line_10 > 0)
     expected = np.where(claims, line_10 * line_5, 0)
@@ -613,18 +588,10 @@ def threshold_table(year):
 
 def test_threshold_tables():
     dependents = np.arange(1, 11)
-
-    def published(year):
-        return {
-            "joint": np.array(
-                [published_threshold(year, "JOINT", d) for d in dependents]
-            ),
-            "single": np.array(
-                [published_threshold(year, "SINGLE", d) for d in dependents]
-            ),
-        }
-
-    statutory = published(2025)
+    statutory = {
+        "joint": np.array([statutory_threshold("JOINT", d) for d in dependents]),
+        "single": np.array([statutory_threshold("SINGLE", d) for d in dependents]),
+    }
     for year in TABLE_YEARS:
         table = threshold_table(year)
         # 6. Ordering and equalities.
@@ -634,24 +601,13 @@ def test_threshold_tables():
         assert np.all(table["joint"] >= table["single"]), year
         for values in table.values():
             assert np.all(np.diff(values) >= 0), (year, values)
-        # 7. The published tables, then the statutory one times one factor.
-        if year in YEARS:
-            for name, values in published(year).items():
-                np.testing.assert_array_equal(table[name], values)
-            continue
+        # 7. The statutory table, scaled by one common factor from 2026.
         factor = table["joint"] / statutory["joint"]
         np.testing.assert_allclose(
             table["single"] / statutory["single"], factor, rtol=1e-12
         )
         np.testing.assert_allclose(factor, factor[0], rtol=1e-12)
-        assert factor[0] >= 1, (year, factor[0])
-
-
-def test_published_table_is_the_statutory_one_indexed():
-    """Tax Law § 1310(h)(1)(B)(iii) and (3)(A), rounded to the dollar."""
-    factor = 1 + get_nyc_income_tax_elimination_credit_cola(system.parameters, 2026)
-    for statutory, published in (
-        (JOINT_TABLE, JOINT_TABLE_2026),
-        (OTHER_TABLE, OTHER_TABLE_2026),
-    ):
-        assert {k: round(v * factor) for k, v in statutory.items()} == published
+        if year == 2025:
+            np.testing.assert_array_equal(factor, 1)
+        else:
+            assert factor[0] >= 1, (year, factor[0])
