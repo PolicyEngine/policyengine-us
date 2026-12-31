@@ -40,7 +40,12 @@ class is_pa_spouse_eligible_for_healthy_horizons(Variable):
             person, period, "medicaid_optional_senior_or_disabled_countable_income"
         )
         if income is None:
-            income = pa_ssp_own_countable_income(person, period, parameters)
+            income = pa_ssp_own_countable_income(
+                person,
+                period,
+                parameters,
+                counts_in_kind_support=p.income.counts_in_kind_support.PA,
+            )
         else:
             # Only entered amounts are in cents. Halving earnings can leave half cents.
             income = np.round(income.astype(float), 2)

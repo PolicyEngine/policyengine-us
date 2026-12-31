@@ -7841,14 +7841,15 @@ candidates:
     regulation: The parent is "employed an average of 32 or more hours per week (28 hours per week if the family includes a special needs child) during the month". So 28 hours are enough for every child in that family. Page 33 of the manual says the same.
   example: In January 2027 a teen parent works 30 hours a week and earns $1,000 a month. Her baby is in basic care for $600 a month and her disabled child is at home. Under the statute she gets nothing. Under the regulation she gets $600.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
-    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_minor_parent_is_known.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_minor_parent_benefit.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_covers_basic_care.py
     - policyengine_us/variables/gov/states/ia/hhs/cca/eligibility/ia_cca_activity_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13274
-  state: unreviewed
-  note: The adults' application follows the regulation. If the two sources differ for a minor parent's own application, the model keeps one application for the whole household, as it did before that application was added.
+  state: ruled
+  note: Iowa Code 237A.13(1)(c) expressly sets hours by the care each child needs. The broader family exception in the regulation contradicts that distinction. Manual 13-G page 27 example 7 also applies the statute.
 - id: us-ia:alternate-tax-claimed-spouse
   program: income-tax
   years:
@@ -12158,6 +12159,69 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. 921 KAR 3:030 Section 6(6) confers ECE through the information sheet with no income condition of its own, and the TANF State Plan limits the sheet by gross income only. The Volume II net sentences (MS 3160, MS 3175, MS 5200 and MS 5800) are manual text on households the regulation has already made ECE, so PolicyEngine applies no net test at any date."
+- id: us-ky:ccap-child-social-security
+  program: child-care-assistance
+  years:
+    from: 2019
+    type: calendar
+    note: The modeled caregiver income rule applies from June 2019.
+  question: Does a child's own Social Security count toward the Kentucky child care assistance income limit?
+  sources:
+  - kind: regulation
+    citation: 922 KAR 2:160 Section 8(2)
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7
+  - kind: manual
+    citation: Kentucky Operations Manual, Volume 8, MS 3545 (PDF page 73)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/Volume%208%20Child%20Care%20Assistance%20Program.pdf#page=73
+  readings:
+    statute: The regulation counts income received by "the applicant and the responsible adult".
+    other: The manual also counts "a child's own Social Security".
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ky/dcbs/ccap/ky_ccap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11105
+  state: ruled
+  note: The regulation controls whose income counts. A child who receives benefits solely as a dependent is outside that group.
+- id: us-ky:ccap-eight-person-intake-limit
+  program: child-care-assistance
+  years:
+    from: 2022
+    to: 2022
+    type: calendar
+    note: Applications from January through June 2022.
+  question: Is Kentucky's child care assistance income limit for a new eight-person applicant family in early 2022
+    200% of the 2021 poverty guideline, as the regulation sets it, or the lower amount in the agency's table?
+  sources:
+  - kind: regulation
+    citation: Former 922 KAR 2:160 Section 8(1)(a), limits from January 1, 2022 (shown as deleted text in the later
+      filing)
+    url: https://apps.legislature.ky.gov/law/kar/titles/922/002/160/12441/
+  - kind: guidance
+    citation: Kentucky DCBS 2022 HB 7 CCAP Data Report, Table 2 (PDF page 2)
+    url: https://apps.legislature.ky.gov/CommitteeDocuments/7/20742/09%2028%202022%20-%20DCBS%202022%20HB%207%20CCAP%20Data%20Report.pdf#page=2
+  - kind: guidance
+    citation: HHS 2021 poverty guidelines, 48 contiguous states (PDF page 2)
+    url: https://www.govinfo.gov/content/pkg/FR-2021-02-01/pdf/2021-01969.pdf#page=2
+  readings:
+    statute: No statute is supplied. The regulation limits a new applicant to 200% of the poverty guideline. The 2021
+      guideline is $12,880 for one person plus $4,540 for each other person, so eight people have a limit of
+      2 x ($12,880 + 7 x $4,540) / 12, or $7,443 a month.
+    other: Table 2 prints $7,410 a month for eight people.
+  example: In June 2022 a new eight-person applicant family with $7,420 a month passes the income test under the
+    regulation and fails it under the table.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ky/dcbs/ccap/income/initial_fpg_rate.yaml
+    - policyengine_us/variables/gov/states/ky/dcbs/ccap/eligibility/ky_ccap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11105
+  state: ruled
+  note: Follows the regulation under the rules in CONTRIBUTING.md. The table's $7,410 is 200% of $44,460 a year, $200
+    below the guideline of $44,660, and no source explains the difference. Table 2's $3,660 for three people matches
+    the regulation. The limit applies only to new applicants; renewals used the state median income limit.
 - id: us-ky:snap-ineligible-noncitizen-income
   program: snap
   years:
@@ -34102,12 +34166,15 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13235
   state: open
-  note: The employer is unknown. For workers with specified service profit the model assumes an eligible employer
-    only in the 11 occupations listed in employee_occupation_groups.yaml. Elsewhere the deduction stays $0 until
-    true is entered in tip_income_deduction_occupation_requirement_met, which also uses the relief. For an excluded
-    employer, enter tipped_employer_is_sstb as true. Then only tips from the worker's own businesses count.
-    For mixed employers enter the excluded portion in sstb_employer_tip_income, and on a joint return true in
-    tipped_employer_is_sstb for one spouse identifies the other's employer as allowed unless both enter true.
+  note: Under 26 USC 224(d)(2)(B), the employer's business matters. For a listed worker with specified service
+    profit, include all tips in tip_income and enter the worker's own business tips in self_employment_tip_income,
+    zero if all came from jobs. For an unknown employer the model assumes eligibility only in the 11 occupations
+    in employee_occupation_groups.yaml. Even outside those codes, enter tips from specified service employers
+    in sstb_employer_tip_income, zero for none. The default of -1 means unknown. Only excluded job tips come off.
+    An amount says nothing about the other spouse's job. On a joint return, setting tipped_employer_is_sstb
+    to true for only one filer treats the other job as eligible. Mark both true if both jobs are excluded.
+    Separately, setting tip_income_deduction_occupation_requirement_met to true claims Notice 2025-69 transition
+    relief for a listed occupation and overrides the employer entries.
 - id: us:qualified-tips-partner-statement
   program: federal-income-tax
   years:
@@ -34473,6 +34540,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
   state: ruled
   note: PolicyEngine follows FNS, 51 from September 2023, 53 from October 2023, 55 from October 2024 and 65 under HR1. It keeps 55 until each state adopts HR1, in California through May 2026. The statute's word over allows both readings. Congress used it again in 2023 and 2025 while FNS published or older for the same words, and the committee report on the House bill of 2025 describes the change as 64, up from 54. Where the text leaves a tie, the agency that runs the program decides.
+- id: us-sd:cca-phase-out-copay
+  program: ccdf
+  years:
+    from: 2024
+    type: calendar
+  question: Does the ordinary fee scale apply without a ceiling during graduated phase-out?
+  sources:
+  - kind: manual
+    citation: South Dakota BEES CCA Policy Manual, section 3.1.3
+    url: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf
+  - kind: plan
+    citation: South Dakota FFY 2025–2027 CCDF State Plan, initial plan, section 3.1.1(a), page 43
+    url: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/2025-2027_State_Plan_original.pdf#page=43
+  - kind: plan
+    citation: South Dakota FFY 2025–2027 CCDF State Plan, Amendment 4, section 3.1.1(a), page 43
+    url: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/Amendment_4.pdf#page=43
+  readings:
+    statute: The manual leaves the fee calculation unchanged during phase-out.
+    other: The state plan expressly requires a fee below 2% of gross income throughout the twelve months.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/sd/dss/cca/copay/sd_cca_copay.py
+    prs: []
+  state: ruled
+  note: From October 2024 the model keeps the ordinary scale and applies the plan's ceiling in every phase-out month.
 - id: us-sd:cca-initial-income-limit-equality
   program: ccdf
   years:

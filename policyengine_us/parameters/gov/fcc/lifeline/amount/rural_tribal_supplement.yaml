@@ -1,10 +1,13 @@
-description: Lifeline supplement for rural Tribal areas
+description: Lifeline supplement for eligible residents of Tribal lands
 values:
   2012-04-02: 25
 metadata:
   period: month
   unit: currency-USD
-  label: Lifeline supplement for rural Tribal areas
+  label: Lifeline Tribal lands supplement
   reference:
-    - title: 47 CFR § 54.403 - Lifeline support amount.
-      href: https://www.law.cornell.edu/cfr/text/47/54.403#a_3
+    - title: 47 CFR § 54.403(a)(3) - Tribal lands support amount
+      href: https://www.ecfr.gov/current/title-47/section-54.403#p-54.403(a)(3)
+    # The rural limit adopted in 2017 was vacated and withdrawn; it never took effect.
+    - title: 88 FR 34782, May 31, 2023, withdrawal of the amendments to 47 CFR 54.403(a)(3)
+      href: https://www.govinfo.gov/content/pkg/FR-2023-05-31/pdf/2023-11103.pdf#page=1
