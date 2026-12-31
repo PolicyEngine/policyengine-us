@@ -4,6 +4,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 entry_or_calculated = import_module(
     "policyengine_us.variables.gov.states.in.fssa.ccdf.rates._child_entries"
@@ -46,7 +49,7 @@ class in_ccdf_age_group(Variable):
 
 def calculated_age_group(person, period, parameters):
     p = parameters(period).gov.states["in"].fssa.ccdf.age_group
-    age_months = person("age_in_month", period) * MONTHS_IN_YEAR
+    age_months = each_age_in_month(person, period) * MONTHS_IN_YEAR
     month = period.start.month
     school_status = known_school_status(person, period, p.school_start_month)
     # A child in all-day kindergarten is a school-age child, one who started
@@ -67,7 +70,9 @@ def calculated_age_group(person, period, parameters):
         months_since_six = np.round(age_months - p.preschool_max_months, 1)
         # An age entered for the month is the age on its first day. A yearly
         # age stands for the age on January 1 in every month.
-        has_monthly_age = person("medicaid_ltss_monthly_age_explicit_marker", period)
+        has_monthly_age = person(
+            "medicaid_ltss_monthly_age_explicit_marker", period
+        ) | reported(person, "age_in_month", period)
         months_of_the_year = where(has_monthly_age, month - 1, 0)
         birth_year = person("birth_year", period.this_year)
         turned_six_this_year = where(

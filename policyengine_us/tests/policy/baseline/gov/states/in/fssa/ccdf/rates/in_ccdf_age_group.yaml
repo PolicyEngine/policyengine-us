@@ -912,3 +912,28 @@
       household: {members: [part_time, full_time], state_code: {2024: IN}}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_OTHER]
+
+- name: A monthly age entered for one child leaves the other children's ages alone.
+  period: 2026-11
+  input:
+    people:
+      newborn: {age: {2026: 3}, age_in_month: 0}
+      four: {age: {2026: 4}}
+      eight: {age: {2026: 8}}
+    households:
+      household: {members: [newborn, four, eight], state_code: {2026: IN}}
+  output:
+    in_ccdf_age_group: [INFANT, THREE_TO_FIVE, SCHOOL_AGE_BEFORE_AFTER]
+
+- name: An entered age_in_month tells in which year the child turned six.
+  period: 2027-05
+  input:
+    people:
+      # Six and three months in May: six since February.
+      this_year: {age: {2027: 6}, age_in_month: 6.25, in_ccdf_school_status: NOT_STARTED}
+      # Six and seven months in May: six since October.
+      last_year: {age: {2027: 6}, age_in_month: 6.59, in_ccdf_school_status: NOT_STARTED}
+    households:
+      household: {members: [this_year, last_year], state_code: {2027: IN}}
+  output:
+    in_ccdf_age_group: [KINDERGARTEN, SCHOOL_AGE_BEFORE_AFTER]

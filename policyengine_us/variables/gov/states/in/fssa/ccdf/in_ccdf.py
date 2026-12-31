@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class in_ccdf(Variable):
@@ -44,7 +47,7 @@ class in_ccdf(Variable):
         # youngest's. A part-time voucher pays half of the full-time subsidy,
         # the rate less the copay. The family pays any charge above the rate.
         youngest_first = person.get_rank(
-            spm_unit, person("age_in_month", period), condition=covered > 0
+            spm_unit, each_age_in_month(person, period), condition=covered > 0
         )
         copay_left = monthly_copay
         subsidy = 0
