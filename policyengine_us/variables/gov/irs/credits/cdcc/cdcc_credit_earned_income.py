@@ -42,9 +42,6 @@ class cdcc_credit_earned_income(Variable):
         personal = earnings_entry(person, "cdcc_earned_income", period)
         if personal is not None:
             entered, amount = personal
-            if not getattr(person.simulation, "_cdcc_has_input_rows", True):
-                # Before Core 3.50, a stored zero also represents a blank.
-                entered = amount != 0
             earnings = where(entered, with_benefits(amount), earnings)
         tax_unit = person.tax_unit
         for role in ("head", "spouse"):
