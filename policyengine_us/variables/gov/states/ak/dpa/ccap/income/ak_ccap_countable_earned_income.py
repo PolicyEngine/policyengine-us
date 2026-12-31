@@ -12,7 +12,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 OTHER_BUSINESSES = (
     "sstb_self_employment_income",
     "farm_operations_income",
-    "partnership_s_corp_income",
+    "partnership_income",
+    "s_corp_income",
 )
 
 
@@ -23,7 +24,8 @@ def _raises_child(person, year):
     no_resident_parent = child & (first < 0) & (second < 0)
     parent = ~child & (
         (linked_child_count(person, year, child) > 0)
-        | (person("own_children_in_household", year) > 0)
+        # Someone whose counted children all name them has no unlinked child here.
+        | (person("own_children_in_household", year) > linked_child_count(person, year))
         | (
             person("is_tax_unit_head_or_spouse", year)
             & person.tax_unit.any(no_resident_parent)
@@ -63,10 +65,16 @@ class ak_ccap_countable_earned_income(Variable):
         earned_per_person = add(person, period, p_income.earned_sources)
         # The January 2023 manual (§4080-2 J) bars losses across businesses.
         if period.start.year >= 2023:
-            raises_child = _raises_child(person, period.this_year)
+            # A combined K-1 entry without its two parts is one business.
+            split = (person("partnership_income", period) != 0) | (
+                person("s_corp_income", period) != 0
+            )
+            combined = where(split, 0, person("partnership_s_corp_income", period))
+            profit = max_(combined, 0)
             for source in OTHER_BUSINESSES:
-                profit = max_(person(source, period), 0)
-                earned_per_person = earned_per_person + where(raises_child, profit, 0)
+                profit = profit + max_(person(source, period), 0)
+            raises_child = _raises_child(person, period.this_year)
+            earned_per_person = earned_per_person + where(raises_child, profit, 0)
         member = person("ak_ccap_family_member", period)
         # Manual §4220 excludes children's earnings until renewal.
         settled, parents, _ = ccap_family(person, period, parameters)
