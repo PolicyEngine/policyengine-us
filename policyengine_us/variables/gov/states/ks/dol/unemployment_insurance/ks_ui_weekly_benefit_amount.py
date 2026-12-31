@@ -8,10 +8,12 @@ class ks_ui_weekly_benefit_amount(Variable):
     documentation = """
     What the claim pays for a full week: 4.25% of the wages in the highest
     quarter, held to the minimum and maximum, with any fraction of a dollar
-    dropped (K.S.A. 44-704(b)).
+    dropped (K.S.A. 44-704(b)). The minimum and maximum are those in force on
+    the day in unemployment_insurance_benefit_year_start_day (44-704(c), (d)
+    and (e)). ks_ui says what to enter.
 
     Most claims use ks_ui_high_quarter_wages. A claimant who falls short of
-    ks_ui_meets_requalifying_test loses some wages (44-705(e)), so that claim
+    ks_ui_meets_requalifying_test can lose wages (44-705(e)), so that claim
     uses ks_ui_high_quarter_wages_after_removal. The result is never below the
     minimum, so a claimant with no wages left still shows an amount here,
     though ks_ui pays nothing.
@@ -29,10 +31,9 @@ class ks_ui_weekly_benefit_amount(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ks.dol.unemployment_insurance.wba
         high_quarter_wages = where(
             person("ks_ui_meets_requalifying_test", period),
             person("ks_ui_high_quarter_wages", period),
             person("ks_ui_high_quarter_wages_after_removal", period),
         )
-        return weekly_benefit_amount(high_quarter_wages, p)
+        return weekly_benefit_amount(high_quarter_wages, person, period, parameters)

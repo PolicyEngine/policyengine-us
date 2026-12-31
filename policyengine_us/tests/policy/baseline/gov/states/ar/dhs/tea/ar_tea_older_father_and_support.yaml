@@ -1,0 +1,882 @@
+# Both parents join. Three people with no income get $204.
+- name: A father of 32 earns 0 dollars beside a mother of 30
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child0: {age: 7, parent_1_id: 1, person_id: 2}
+      father: {age: 32, own_children_in_household: 1, person_id: 3}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [father]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [father]}
+    spm_units:
+      g0: {members: [mother, child0, father]}
+    households:
+      h: {members: [mother, child0, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 204
+
+# Both parents join. $1,800 x 80% = $1,440 exceeds $513.
+- name: A father of 32 earns 1800 dollars beside a mother of 30
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child0: {age: 7, parent_1_id: 1, person_id: 2}
+      father: {age: 32, own_children_in_household: 1, tanf_gross_earned_income: 1800, person_id: 3}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [father]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [father]}
+    spm_units:
+      g0: {members: [mother, child0, father]}
+    households:
+      h: {members: [mother, child0, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 0
+
+# Both parents join. Three people with no income get $204.
+- name: A father of 41 earns 0 dollars beside a mother of 30
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child0: {age: 7, parent_1_id: 1, person_id: 2}
+      father: {age: 41, own_children_in_household: 1, person_id: 3}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [father]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [father]}
+    spm_units:
+      g0: {members: [mother, child0, father]}
+    households:
+      h: {members: [mother, child0, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 204
+
+# Both parents join. $1,800 x 80% = $1,440 exceeds $513.
+- name: A father of 41 earns 1800 dollars beside a mother of 30
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child0: {age: 7, parent_1_id: 1, person_id: 2}
+      father: {age: 41, own_children_in_household: 1, tanf_gross_earned_income: 1800, person_id: 3}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [father]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [father]}
+    spm_units:
+      g0: {members: [mother, child0, father]}
+    households:
+      h: {members: [mother, child0, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 0
+
+# At 12 years or more the mother could be his own child. Only two get TEA, $162.
+- name: A father of 42 earns 0 dollars beside a mother of 30
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child0: {age: 7, parent_1_id: 1, person_id: 2}
+      father: {age: 42, own_children_in_household: 1, person_id: 3}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [father]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [father]}
+    spm_units:
+      g0: {members: [mother, child0, father]}
+    households:
+      h: {members: [mother, child0, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+
+# At 12 years or more the mother could be his own child. Only two get TEA, $162.
+- name: A father of 42 earns 1800 dollars beside a mother of 30
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child0: {age: 7, parent_1_id: 1, person_id: 2}
+      father: {age: 42, own_children_in_household: 1, tanf_gross_earned_income: 1800, person_id: 3}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [father]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [father]}
+    spm_units:
+      g0: {members: [mother, child0, father]}
+    households:
+      h: {members: [mother, child0, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+
+# At 12 years or more the mother could be his own child. Only two get TEA, $162.
+- name: A father of 43 earns 0 dollars beside a mother of 30
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child0: {age: 7, parent_1_id: 1, person_id: 2}
+      father: {age: 43, own_children_in_household: 1, person_id: 3}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [father]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [father]}
+    spm_units:
+      g0: {members: [mother, child0, father]}
+    households:
+      h: {members: [mother, child0, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+
+# At 12 years or more the mother could be his own child. Only two get TEA, $162.
+- name: A father of 43 earns 1800 dollars beside a mother of 30
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child0: {age: 7, parent_1_id: 1, person_id: 2}
+      father: {age: 43, own_children_in_household: 1, tanf_gross_earned_income: 1800, person_id: 3}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [father]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [father]}
+    spm_units:
+      g0: {members: [mother, child0, father]}
+    households:
+      h: {members: [mother, child0, father], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+
+# Her wages count as if she were the father. $2,000 x 80% exceeds $513, costing the pair $162.
+- name: The stepmother of 45 beside a mother of 34 with the same entries as a father
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 34, person_id: 1}
+      child0: {age: 9, parent_1_id: 1, person_id: 2}
+      stepmother: {age: 45, own_children_in_household: 1, tanf_gross_earned_income: 2000, person_id: 3}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [stepmother]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [stepmother]}
+    spm_units:
+      g0: {members: [mother, child0, stepmother]}
+    households:
+      h: {members: [mother, child0, stepmother], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 0
+
+# The other parent lives elsewhere. The mother and child get $162.
+- name: The stepmother of 45 beside a mother of 34 when both parents of the child are named
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 34, person_id: 1}
+      child0: {age: 9, parent_1_id: 1, parent_2_id: 99, person_id: 2}
+      stepmother: {age: 45, own_children_in_household: 1, tanf_gross_earned_income: 2000, person_id: 3}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [stepmother]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [stepmother]}
+    spm_units:
+      g0: {members: [mother, child0, stepmother]}
+    households:
+      h: {members: [mother, child0, stepmother], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false]
+    ar_tea: 162
+
+# Her one child is accounted for. The mother and child get $162 for two.
+- name: An aunt five years older has one child on SSI who names her
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child0: {age: 7, parent_1_id: 1, person_id: 2}
+      aunt: {age: 35, own_children_in_household: 1, tanf_gross_earned_income: 2000, person_id: 3}
+      cousin: {age: 5, parent_1_id: 3, receives_ssi: {2024: true}, person_id: 4}
+    tax_units:
+      g0: {members: [mother, child0]}
+      g1: {members: [aunt, cousin]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [child0]}
+      g2: {members: [aunt]}
+      g3: {members: [cousin]}
+    spm_units:
+      g0: {members: [mother, child0, aunt, cousin]}
+    households:
+      h: {members: [mother, child0, aunt, cousin], state_code: AR}
+  output:
+    ar_tea_unit_member: [true, true, false, false]
+    ar_tea: 162
+
+# $7,200 / 12 can go to the excluded dependent. Only the eight-year-old gets $81.
+- name: Support entered on the parent on SSI
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, receives_ssi: {2024: true}, own_children_in_household: 1, child_support_received: {2024: 7200}, person_id: 1}
+      child: {age: 8, parent_1_id: 1, person_id: 2}
+      other: {age: 6, receives_ssi: {2024: true}, person_id: 3}
+    tax_units:
+      g0: {members: [parent, child, other]}
+    marital_units:
+      g0: {members: [parent]}
+      g1: {members: [child]}
+      g2: {members: [other]}
+    spm_units:
+      g0: {members: [parent, child, other]}
+    households:
+      h: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# $7,200 / 12 can go to the excluded dependent. Only the eight-year-old gets $81.
+- name: Support entered on the six-year-old on SSI
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, receives_ssi: {2024: true}, own_children_in_household: 1, person_id: 1}
+      child: {age: 8, parent_1_id: 1, person_id: 2}
+      other: {age: 6, receives_ssi: {2024: true}, child_support_received: {2024: 7200}, person_id: 3}
+    tax_units:
+      g0: {members: [parent, child, other]}
+    marital_units:
+      g0: {members: [parent]}
+      g1: {members: [child]}
+      g2: {members: [other]}
+    spm_units:
+      g0: {members: [parent, child, other]}
+    households:
+      h: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 0
+    ar_tea: 81
+
+# $7,200 / 12 = $600 counts for eligibility and exceeds $513.
+- name: Support entered on the eight-year-old
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, receives_ssi: {2024: true}, own_children_in_household: 1, person_id: 1}
+      child: {age: 8, parent_1_id: 1, child_support_received: {2024: 7200}, person_id: 2}
+      other: {age: 6, receives_ssi: {2024: true}, person_id: 3}
+    tax_units:
+      g0: {members: [parent, child, other]}
+    marital_units:
+      g0: {members: [parent]}
+      g1: {members: [child]}
+      g2: {members: [other]}
+    spm_units:
+      g0: {members: [parent, child, other]}
+    households:
+      h: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 600
+    ar_tea: 0
+
+# $7,200 / 12 = $600 counts for eligibility and exceeds $513.
+- name: Support entered on the parent on SSI when the six-year-old files alone
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, receives_ssi: {2024: true}, own_children_in_household: 1, child_support_received: {2024: 7200}, person_id: 1}
+      child: {age: 8, parent_1_id: 1, person_id: 2}
+      other: {age: 6, receives_ssi: {2024: true}, person_id: 3}
+    tax_units:
+      g0: {members: [parent, child]}
+      g1: {members: [other]}
+    marital_units:
+      g0: {members: [parent]}
+      g1: {members: [child]}
+      g2: {members: [other]}
+    spm_units:
+      g0: {members: [parent, child, other]}
+    households:
+      h: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 600
+    ar_tea: 0
+
+# $7,200 / 12 = $600 counts for eligibility and exceeds $513.
+- name: Support entered on the parent on SSI when the six-year-old is off SSI
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, receives_ssi: {2024: true}, own_children_in_household: 1, child_support_received: {2024: 7200}, person_id: 1}
+      child: {age: 8, parent_1_id: 1, person_id: 2}
+      other: {age: 6, receives_ssi: {2024: false}, person_id: 3}
+    tax_units:
+      g0: {members: [parent, child, other]}
+    marital_units:
+      g0: {members: [parent]}
+      g1: {members: [child]}
+      g2: {members: [other]}
+    spm_units:
+      g0: {members: [parent, child, other]}
+    households:
+      h: {members: [parent, child, other], state_code: AR}
+  output:
+    ar_tea_countable_income: 600
+    ar_tea: 0
+
+# $2700 x 80% + $162 - $198 = $2124. SNAP pays $766 minus $638 (30% rounded up).
+- name: A mother of 17 earning 2700 dollars with no parent ids in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 128
+
+# $2700 x 80% + $204 - $198 = $2166. SNAP pays $766 minus $650 (30% rounded up).
+- name: A mother of 17 earning 2700 dollars with an id naming her mother in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, parent_1_id: 3, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    ar_tea: 204
+    snap: 116
+
+# No possible parent remains. Wages plus $162 exceed the ordinary gross limit.
+- name: A mother of 17 earning 2700 dollars with two ids naming parents elsewhere in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, parent_1_id: 91, parent_2_id: 92, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 0
+
+# $3000 x 80% + $162 - $198 = $2364. SNAP pays $766 minus $710 (30% rounded up).
+- name: A mother of 17 earning 3000 dollars with no parent ids in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 36000, is_in_k12_school: false, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 56
+
+# $3000 x 80% + $204 - $198 = $2406. SNAP pays $766 minus $722 (30% rounded up).
+- name: A mother of 17 earning 3000 dollars with an id naming her mother in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 36000, is_in_k12_school: false, parent_1_id: 3, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    ar_tea: 204
+    snap: 44
+
+# No possible parent remains. Wages plus $162 exceed the ordinary gross limit.
+- name: A mother of 17 earning 3000 dollars with two ids naming parents elsewhere in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 36000, is_in_k12_school: false, parent_1_id: 91, parent_2_id: 92, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    ar_tea: 162
+    snap: 0
+
+# $2700 x 80% + $162 - $204 = $2118. SNAP pays $768 minus $636 (30% rounded up).
+- name: A mother of 17 earning 2700 dollars with no parent ids in 2024-10
+  period: 2024-10
+  input:
+    people:
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 32400}, is_in_k12_school: {2024: false}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+    snap: 132
+
+# $2700 x 80% + $204 - $204 = $2160. SNAP pays $768 minus $648 (30% rounded up).
+- name: A mother of 17 earning 2700 dollars with an id naming her mother in 2024-10
+  period: 2024-10
+  input:
+    people:
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 32400}, is_in_k12_school: {2024: false}, parent_1_id: {2024: 3}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
+  output:
+    ar_tea: 204
+    snap: 120
+
+# No possible parent remains. Wages plus $162 exceed the ordinary gross limit.
+- name: A mother of 17 earning 2700 dollars with two ids naming parents elsewhere in 2024-10
+  period: 2024-10
+  input:
+    people:
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 32400}, is_in_k12_school: {2024: false}, parent_1_id: {2024: 91}, parent_2_id: {2024: 92}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+    snap: 0
+
+# $3000 x 80% + $162 - $204 = $2358. SNAP pays $768 minus $708 (30% rounded up).
+- name: A mother of 17 earning 3000 dollars with no parent ids in 2024-10
+  period: 2024-10
+  input:
+    people:
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 36000}, is_in_k12_school: {2024: false}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+    snap: 60
+
+# $3000 x 80% + $204 - $204 = $2400. SNAP pays $768 minus $720 (30% rounded up).
+- name: A mother of 17 earning 3000 dollars with an id naming her mother in 2024-10
+  period: 2024-10
+  input:
+    people:
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 36000}, is_in_k12_school: {2024: false}, parent_1_id: {2024: 3}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
+  output:
+    ar_tea: 204
+    snap: 48
+
+# No possible parent remains. Wages plus $162 exceed the ordinary gross limit.
+- name: A mother of 17 earning 3000 dollars with two ids naming parents elsewhere in 2024-10
+  period: 2024-10
+  input:
+    people:
+      mother: {age: {2024: 17}, own_children_in_household: {2024: 1}, employment_income_before_lsr: {2024: 36000}, is_in_k12_school: {2024: false}, parent_1_id: {2024: 91}, parent_2_id: {2024: 92}, person_id: {2024: 1}}
+      baby: {age: {2024: 0}, parent_1_id: {2024: 1}, parent_2_id: {2024: 93}, person_id: {2024: 2}}
+      woman: {age: {2024: 56}, person_id: {2024: 3}}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman]}
+    households:
+      h: {members: [mother, baby, woman], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+    snap: 0
+
+# Her wages count. $3,000 x 80% exceeds $513 and gross wages exceed $2,694.
+- name: A married mother of 17 earns 3000 dollars
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 36000, is_in_k12_school: false, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 3, person_id: 2}
+      husband: {age: 19, person_id: 3}
+    tax_units:
+      g0: {members: [mother, husband, baby]}
+    marital_units:
+      g0: {members: [mother, husband]}
+      g1: {members: [baby]}
+    spm_units:
+      g0: {members: [mother, baby, husband]}
+    households:
+      h: {members: [mother, baby, husband], state_code: AR}
+  output:
+    ar_tea_gross_earned_income: [3000, 0, 0]
+    ar_tea: 0
+    snap: 0
+
+# Three get $204 and $766 - ceil(30% x $6). Two get $162 below $198 and the full $535.
+- name: Only the first of two unrelated families has an older father
+  period: 2024-01
+  input:
+    people:
+      mother_0: {age: 30, person_id: 1}
+      child0_0: {age: 7, parent_1_id: 1, person_id: 2}
+      father_0: {age: 32, own_children_in_household: 1, person_id: 3}
+      parent_1: {age: 36, person_id: 101}
+      child_1: {age: 7, parent_1_id: 101, person_id: 102}
+    tax_units:
+      g0_0: {members: [mother_0, child0_0]}
+      g1_0: {members: [father_0]}
+      g0_1: {members: [parent_1, child_1]}
+    marital_units:
+      g0_0: {members: [mother_0]}
+      g1_0: {members: [child0_0]}
+      g2_0: {members: [father_0]}
+      g0_1: {members: [parent_1]}
+      g1_1: {members: [child_1]}
+    spm_units:
+      g0_0: {members: [mother_0, child0_0, father_0]}
+      g0_1: {members: [parent_1, child_1]}
+    households:
+      h_0: {members: [mother_0, child0_0, father_0], state_code: AR}
+      h_1: {members: [parent_1, child_1], state_code: AR}
+  output:
+    ar_tea: [204, 162]
+    snap: [764, 535]
+
+# The applicant would bring $641.26 x 80% = $513.01, over $513.
+# Without TEA, gross wages of $3,341.26 exceed both $2,888 and $2,960.
+# Child care reduces net income only. The two-person grant is 12 x $162.
+- name: Unknown parents leave the modeled two-person grant intact
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3, employment_income_before_lsr: 7695.12}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman], childcare_expenses: 14400}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: {2026-01: false}
+    ar_tea: 1944
+    snap: 0
+
+- name: A named grandmother puts the family over the TEA income limit
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, parent_1_id: 3, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3, employment_income_before_lsr: 7695.12}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman], childcare_expenses: 14400}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: {2026-01: false}
+    ar_tea: 0
+    snap: 0
+
+- name: Two absent parents leave the aunt outside TEA
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, parent_1_id: 91, parent_2_id: 92, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3, employment_income_before_lsr: 7695.12}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman], childcare_expenses: 14400}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: {2026-01: false}
+    ar_tea: 1944
+    snap: 0
+
+# After the work deduction the three applicants add $512.99, $513 and $513.01.
+- name: Only the third possible parent exceeds the TEA income limit
+  period: 2026-01
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 1}
+      baby_0: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 56, person_id: 3, employment_income_before_lsr: 7694.88}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 101}
+      baby_1: {age: 0, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 56, person_id: 103, employment_income_before_lsr: 7695}
+      mother_2: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 201}
+      baby_2: {age: 0, parent_1_id: 201, parent_2_id: 293, person_id: 202}
+      woman_2: {age: 56, person_id: 203, employment_income_before_lsr: 7695.12}
+    tax_units:
+      g0_0: {members: [mother_0, baby_0]}
+      g1_0: {members: [woman_0]}
+      g0_1: {members: [mother_1, baby_1]}
+      g1_1: {members: [woman_1]}
+      g0_2: {members: [mother_2, baby_2]}
+      g1_2: {members: [woman_2]}
+    marital_units:
+      g0_0: {members: [mother_0]}
+      g1_0: {members: [baby_0]}
+      g2_0: {members: [woman_0]}
+      g0_1: {members: [mother_1]}
+      g1_1: {members: [baby_1]}
+      g2_1: {members: [woman_1]}
+      g0_2: {members: [mother_2]}
+      g1_2: {members: [baby_2]}
+      g2_2: {members: [woman_2]}
+    spm_units:
+      g0_0: {members: [mother_0, baby_0, woman_0], childcare_expenses: 14400}
+      g0_1: {members: [mother_1, baby_1, woman_1], childcare_expenses: 14400}
+      g0_2: {members: [mother_2, baby_2, woman_2], childcare_expenses: 14400}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1], state_code: AR}
+      h_2: {members: [mother_2, baby_2, woman_2], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: [true, true, false]
+
+# $766 - ceil(30% x ($2,700 x 80% + $162 - $198)) = $128.
+# Above $3,000 the grant would end and $2,700 exceeds $2,694.
+- name: Only the third possible parent exceeds the TEA resource limit
+  period: 2024-01
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 1}
+      baby_0: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 56, person_id: 3, bank_account_assets: 2999.99}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 101}
+      baby_1: {age: 0, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 56, person_id: 103, bank_account_assets: 3000}
+      mother_2: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 201}
+      baby_2: {age: 0, parent_1_id: 201, parent_2_id: 293, person_id: 202}
+      woman_2: {age: 56, person_id: 203, bank_account_assets: 3000.01}
+    tax_units:
+      g0_0: {members: [mother_0, baby_0]}
+      g1_0: {members: [woman_0]}
+      g0_1: {members: [mother_1, baby_1]}
+      g1_1: {members: [woman_1]}
+      g0_2: {members: [mother_2, baby_2]}
+      g1_2: {members: [woman_2]}
+    marital_units:
+      g0_0: {members: [mother_0]}
+      g1_0: {members: [baby_0]}
+      g2_0: {members: [woman_0]}
+      g0_1: {members: [mother_1]}
+      g1_1: {members: [baby_1]}
+      g2_1: {members: [woman_1]}
+      g0_2: {members: [mother_2]}
+      g1_2: {members: [baby_2]}
+      g2_2: {members: [woman_2]}
+    spm_units:
+      g0_0: {members: [mother_0, baby_0, woman_0]}
+      g0_1: {members: [mother_1, baby_1, woman_1]}
+      g0_2: {members: [mother_2, baby_2, woman_2]}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1], state_code: AR}
+      h_2: {members: [mother_2, baby_2, woman_2], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: [true, true, false]
+    snap: [128, 128, 0]
+
+- name: Only the second family identifies the older woman as an aunt
+  period: 2026-01
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 1}
+      baby_0: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 56, person_id: 3, employment_income_before_lsr: 7695}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, parent_1_id: 191, parent_2_id: 192, person_id: 101}
+      baby_1: {age: 0, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 56, person_id: 103, employment_income_before_lsr: 7695}
+    tax_units:
+      g0_0: {members: [mother_0, baby_0]}
+      g1_0: {members: [woman_0]}
+      g0_1: {members: [mother_1, baby_1]}
+      g1_1: {members: [woman_1]}
+    marital_units:
+      g0_0: {members: [mother_0]}
+      g1_0: {members: [baby_0]}
+      g2_0: {members: [woman_0]}
+      g0_1: {members: [mother_1]}
+      g1_1: {members: [baby_1]}
+      g2_1: {members: [woman_1]}
+    spm_units:
+      g0_0: {members: [mother_0, baby_0, woman_0], childcare_expenses: 14400}
+      g0_1: {members: [mother_1, baby_1, woman_1], childcare_expenses: 14400}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: [true, false]

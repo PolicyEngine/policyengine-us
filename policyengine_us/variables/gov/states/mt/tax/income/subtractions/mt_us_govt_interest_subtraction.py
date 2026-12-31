@@ -21,7 +21,7 @@ class mt_us_govt_interest_subtraction(Variable):
         classified_interest = max_(0, person("us_govt_interest_person", period))
         tax_unit = person.tax_unit
         # Calculate AGI first so a branch override invalidates this subtraction.
-        tax_unit("adjusted_gross_income", period)
+        agi = tax_unit("adjusted_gross_income", period)
         supplied_agi = has_input_for_period(
             person.simulation, "adjusted_gross_income", period
         )
@@ -32,6 +32,30 @@ class mt_us_govt_interest_subtraction(Variable):
         unknown_components = supplied_agi & (interest == 0) & (dividends == 0)
         # Match the positive amounts included by irs_gross_income.
         cap = max_(0, interest) + max_(0, dividends)
+        if supplied_agi:
+            # Dividends don't tell us whether zero taxable interest was entered
+            # or omitted. Supplied AGI shows how much more could be included.
+            unexplained = (
+                agi
+                + tax_unit("above_the_line_deductions", period)
+                - tax_unit.sum(person("irs_gross_income", period))
+            )
+            # Reserve the two-zero filer's full amount before sharing the
+            # balance in proportion to each filer's uncovered interest.
+            reserved = tax_unit.sum(
+                on_return * unknown_components * classified_interest
+            )
+            available = max_(0, unexplained - reserved)
+            needs_interest = on_return & (interest == 0) & (dividends > 0)
+            shortfall = needs_interest * max_(0, classified_interest - dividends)
+            total_shortfall = tax_unit.sum(shortfall)
+            share = np.divide(
+                shortfall,
+                total_shortfall,
+                out=np.zeros_like(total_shortfall),
+                where=total_shortfall > 0,
+            )
+            cap = cap + share * min_(available, total_shortfall)
         classified_interest = on_return * where(
             unknown_components, classified_interest, min_(classified_interest, cap)
         )

@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 
+# Up to this much a month, twelve stored months are less than a quarter of a cent off.
+HALF_CENT_PRECISION_LIMIT = 4_096
+
 
 def msp_annual_fpg(
     person: Population, period: Period, parameters: ParameterNode
@@ -21,18 +24,25 @@ def msp_annual_income(person: Population, period: Period) -> ArrayLike:
     # Countable income for the year. It is a whole number of half cents, because
     # half of earnings count. The stored month is less than a quarter of a cent off
     # over twelve months, up to $4,096 a month, so the nearest half cent is exact.
+    # Some states' limits for couples are higher. Up to $8,192 a month the total is
+    # less than half a cent off, so take the nearest cent there.
     monthly = person("msp_countable_income", period).astype(float)
-    return np.round(monthly * MONTHS_IN_YEAR * 200) / 200
+    yearly = monthly * MONTHS_IN_YEAR
+    return where(
+        monthly <= HALF_CENT_PRECISION_LIMIT,
+        np.round(yearly * 200) / 200,
+        np.round(yearly, 2),
+    )
 
 
 def msp_annual_income_limit(
-    person: Population, period: Period, parameters: ParameterNode, fpl_limit: float
+    person: Population, period: Period, fpl_limit: ArrayLike
 ) -> ArrayLike:
     # A twelfth of the guideline is rarely a whole number of cents, so the stored
     # month can sit above or below the limit it stands for. Compare whole years.
-    guideline = msp_annual_fpg(person, period, parameters)
+    # Twelve stored months give the year's guideline to the cent. A guideline that
+    # somebody entered stands.
     stored = person("msp_fpg", period).astype(float) * MONTHS_IN_YEAR
-    # A guideline that somebody entered stands.
-    guideline = where(np.abs(stored - guideline) < 0.01, guideline, np.round(stored, 2))
+    guideline = np.round(stored, 2)
     # 1.35 has no exact binary form. Rounding makes equal amounts compare equal.
     return np.round(guideline * fpl_limit, 6)

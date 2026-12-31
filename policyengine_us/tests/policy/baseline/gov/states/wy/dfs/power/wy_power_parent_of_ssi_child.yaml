@@ -1,0 +1,133 @@
+# Table II, one person, supplied shelter: $298 from July 2025, $310 from July 2026.
+# Two people: $541 and $563. Section 507 leaves a child on SSI out of the unit,
+# section 503 keeps the parent eligible, and section 905(B)(1)(d) (code S) sets
+# the supplied-shelter amount.
+
+- name: One parent whose only child receives SSI, subsidized housing
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 0}
+      child: {age: 8, ssi: 2_400, own_children_in_household: 0}
+    spm_units:
+      unit: {members: [parent, child], receives_housing_assistance: true}
+    households:
+      household: {members: [parent, child], state_code: WY}
+  output:
+    wy_power_parent_of_ssi_child: {2026-01: [true, false]}
+    # 6 * 298 + 6 * 310 = 1,788 + 1,860 = 3,648
+    wy_power: {2026-01: 298, 2026-07: 310, 2026: 3_648}
+
+- name: Two parents whose only child receives SSI, subsidized housing
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      spouse: {age: 36}
+      child: {age: 8, ssi: 2_400}
+    tax_units:
+      joint: {members: [parent, spouse, child]}
+    spm_units:
+      unit: {members: [parent, spouse, child], receives_housing_assistance: true}
+    households:
+      household: {members: [parent, spouse, child], state_code: WY}
+  output:
+    wy_power_parent_of_ssi_child: {2026-01: [true, true, false]}
+    # 6 * 541 + 6 * 563 = 3,246 + 3,378 = 6,624
+    wy_power: {2026-01: 541, 2026-07: 563, 2026: 6_624}
+
+- name: Working parent whose only child receives SSI, no subsidy
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 10_800}
+      child: {age: 8, ssi: 2_400}
+    spm_units:
+      unit: {members: [parent, child], receives_housing_assistance: false}
+    households:
+      household: {members: [parent, child], state_code: WY}
+  output:
+    # Code S applies without a subsidy too. 900 - 600 = 300 of countable income:
+    # above 298 through June, 310 - 300 = 10 from July, 6 * 10 = 60.
+    wy_power: {2026-01: 0, 2026-07: 10, 2026: 60}
+
+- name: Parent of a child on SSI whom the other parent on SSI claims
+  period: 2026-07
+  input:
+    people:
+      father: {age: {2026: 40}, ssi: {2026: 2_400}}
+      child: {age: {2026: 8}, ssi: {2026: 2_400}}
+      mother: {age: {2026: 38}, own_children_in_household: {2026: 1}}
+    tax_units:
+      father_return: {members: [father, child]}
+      mother_return: {members: [mother]}
+    spm_units:
+      unit: {members: [father, child, mother]}
+    households:
+      household: {members: [father, child, mother], state_code: {2026: WY}}
+  output:
+    wy_power_parent_of_ssi_child: [true, false, true]
+    # Only the mother is left in the unit: one person, code S.
+    wy_power: 310
+
+- name: Must not move, all in the home receive SSI
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, ssi: {2026: 2_400}}
+      child: {age: {2026: 8}, ssi: {2026: 2_400}}
+    spm_units:
+      unit: {members: [parent, child], receives_housing_assistance: {2026: true}}
+    households:
+      household: {members: [parent, child], state_code: {2026: WY}}
+  output:
+    # Nobody is left in the unit.
+    wy_power: 0
+
+- name: Must not move, a grown child on SSI makes nobody eligible
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 50}, own_children_in_household: {2026: 1}}
+      grown_child: {age: {2026: 25}, ssi: {2026: 2_400}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, grown_child]}
+    households:
+      household: {members: [parent, grown_child], state_code: {2026: WY}}
+  output:
+    # Section 503 and W.S. 42-2-104 need a dependent child.
+    wy_power_parent_of_ssi_child: [false, false]
+    wy_power: 0
+
+- name: Must not move, nobody receives SSI
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      child: {age: {2026: 8}}
+    spm_units:
+      unit: {members: [parent, child], receives_housing_assistance: {2026: true}}
+    households:
+      household: {members: [parent, child], state_code: {2026: WY}}
+  output:
+    wy_power_parent_of_ssi_child: [false, false]
+    wy_power: 563
+
+- name: Husband of a minor on SSI is not her parent
+  period: 2026-07
+  input:
+    people:
+      husband: {age: {2026: 19}, is_tax_unit_head: {2026: true}}
+      wife: {age: {2026: 17}, is_tax_unit_spouse: {2026: true}, ssi: {2026: 2_400}}
+    tax_units:
+      joint: {members: [husband, wife]}
+    spm_units:
+      unit: {members: [husband, wife]}
+    households:
+      household: {members: [husband, wife], state_code: {2026: WY}}
+  output:
+    wy_power_parent_of_ssi_child: [false, false]
+    wy_power: 0

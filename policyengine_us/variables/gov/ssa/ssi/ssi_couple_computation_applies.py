@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living
     SSIFederalLivingArrangement,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_monthly_joint_claim,
     _ssi_spouse_index,
 )
 
@@ -13,12 +14,13 @@ class ssi_couple_computation_applies(Variable):
     label = "SSI couple computation applies"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/cfr/text/20/416.414",
+        "https://www.ecfr.gov/current/title-20/section-416.414",
+        "https://www.ecfr.gov/current/title-20/section-416.1801",
         "https://secure.ssa.gov/poms.nsf/lnx/0500501154",
     )
 
     def formula(person, period, parameters):
-        joint_claim = person("ssi_claim_is_joint", period.this_year)
+        joint_claim = _ssi_monthly_joint_claim(person, period)
 
         # 20 CFR 416.414(b)(2): Both in facility → couple computation
         # still applies ($60/month = $30 each).

@@ -37,3 +37,72 @@
     state_code: IL
   output:
     il_cta_rta_reduced_fare_eligible: false
+
+- name: Case 5, permanently and totally disabled without the general entry.
+  # https://www.transitchicago.com/reduced-fare-programs/: "individuals with
+  # disabilities under the age of 65". The benefit is the $75 full pass less
+  # the $35 reduced pass: 12 * $40 = $480.
+  period: 2026
+  input:
+    age: 45
+    employment_income: 33_562
+    is_permanently_and_totally_disabled: true
+    state_code: IL
+  output:
+    il_cta_rta_reduced_fare_eligible: true
+    il_cta_reduced_fare_benefit: 480
+
+- name: Case 6, both disability entries give the reduced fare once.
+  # 12 * $40 = $480, as in Case 5.
+  period: 2026
+  input:
+    age: 45
+    employment_income: 33_562
+    is_disabled: true
+    is_permanently_and_totally_disabled: true
+    state_code: IL
+  output:
+    il_cta_rta_reduced_fare_eligible: true
+    il_cta_reduced_fare_benefit: 480
+
+- name: Case 7, the same adult without a disability is ineligible.
+  # Under 65, no disability and no Medicare.
+  period: 2026
+  input:
+    age: 45
+    employment_income: 33_562
+    state_code: IL
+  output:
+    il_cta_rta_reduced_fare_eligible: false
+    il_cta_reduced_fare_benefit: 0
+    il_cta_benefit: 0
+
+- name: Case 8, permanently and totally disabled with income over the free ride limit.
+  # $33,563 is over the $33,562 Benefit Access Program limit for one person,
+  # so the reduced fare is the whole benefit: 12 * $40 = $480.
+  period: 2026
+  input:
+    age: 45
+    employment_income: 33_563
+    is_permanently_and_totally_disabled: true
+    state_code: IL
+  output:
+    il_bap_eligible: false
+    il_cta_rta_reduced_fare_eligible: true
+    il_cta_benefit: 480
+
+- name: Case 9, one member's disability doesn't give another member the fare.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        is_permanently_and_totally_disabled: true
+      person2:
+        age: 45
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IL
+  output:
+    il_cta_rta_reduced_fare_eligible: [true, false]

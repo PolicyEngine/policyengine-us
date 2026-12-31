@@ -272,3 +272,31 @@
   output:
     # Non-zero self-employment income (even a loss) counts as work activity.
     wa_wccc_activity_eligible: true
+
+- name: Case 10, equivalency student with no earnings before September 2020.
+  period: 2020-08
+  input:
+    people:
+      person1:
+        age: {"2020": 20}
+        is_tax_unit_head_or_spouse: {"2020": true}
+        is_in_k12_school: {"2020": false}
+        is_in_secondary_school: {"2020": true}
+      person2:
+        age: {"2020": 2}
+        is_tax_unit_dependent: {"2020": true}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {"2020": WA}
+  output:
+    # WAC 110-15-0045(2)(a)(i) (WSR 19-08-020) approves equivalency training under
+    # age 22 "without a minimum number of employment hours".
+    # https://lawfilesext.leg.wa.gov/law/wsr/2019/08/19-08-020.htm
+    wa_wccc_activity_eligible: true

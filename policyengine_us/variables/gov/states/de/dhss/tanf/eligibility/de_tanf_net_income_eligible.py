@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.income.earned.de_tanf_earned_income_disregard_month import (
+    received_tanf,
+)
 
 
 class de_tanf_net_income_eligible(Variable):
@@ -12,23 +15,25 @@ class de_tanf_net_income_eligible(Variable):
         "https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=6",
     )
     defined_for = StateCode.DE
+    documentation = (
+        "A family that received TANF in any of the four prior months takes the "
+        "recipient test. An entry for receives_tanf carries forward until the "
+        "next one, so enter false for the first month without TANF. An entry of "
+        "false for is_tanf_enrolled ends it too, for the family and the month or "
+        "year entered."
+    )
 
     def formula(spm_unit, period, parameters):
         # Per State Plan Exhibits 1 & 2:
         # Applicants: $90 + childcare, compare to Payment Standard
         # Recipients: $90 + childcare + $30+1/3, compare to Standard of Need
         # A family that received TANF in any of the four prior months takes the
-        # recipient test. Read reported receipt too: when another family in the
-        # run enters is_tanf_enrolled for a month, this one's reads false.
+        # recipient test, using each family's corrected receipt history.
         p = parameters(period).gov.states.de.dhss.tanf.income
-        is_recipient = spm_unit("is_tanf_enrolled", period)
+        is_recipient = received_tanf(spm_unit, period)
         for months_ago in range(1, int(p.recipient_lookback_months) + 1):
             month = period.offset(-months_ago, MONTH)
-            is_recipient = (
-                is_recipient
-                | spm_unit("is_tanf_enrolled", month)
-                | spm_unit("receives_tanf", month)
-            )
+            is_recipient = is_recipient | received_tanf(spm_unit, month)
 
         # Income must be below the limit. Round the gap, because amounts are
         # stored in single precision. Some limits end in half a cent, so keep

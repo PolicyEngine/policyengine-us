@@ -24,4 +24,6 @@ class va_tanf_is_qualifying_student(Variable):
         year = period.this_year
         secondary = person("is_in_secondary_school", year)
         full_time = person("is_full_time_student", year)
-        return secondary | full_time | person("is_in_k12_school", year)
+        part_time_college = person("is_part_time_college_student", year)
+        k12 = person("is_in_k12_school", year)
+        return secondary | full_time | part_time_college | k12

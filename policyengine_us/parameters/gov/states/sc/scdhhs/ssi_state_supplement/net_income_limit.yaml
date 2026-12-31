@@ -1,6 +1,9 @@
 description: South Carolina limits net income to this amount under the Optional State Supplementation program.
 
 values:
+  # Retain the existing baseline before the first documented limit.
+  2015-01-01: 1_626
+  2022-03-01: 1_526
   2022-07-01: 1_626
   2023-01-01: 1_699
   2023-07-01: 1_724
@@ -14,7 +17,7 @@ metadata:
   label: South Carolina SSI State Supplement net income limit
   reference:
     - title: S.C. Code Regs. 126-910(D)
-      href: https://www.law.cornell.edu/regulations/south-carolina/R-126-910
+      href: https://www.scstatehouse.gov/coderegs/Chapter%20126.pdf#page=28
     - title: SCDHHS MB# 26-001 - 2026 COLA Adjustments
       href: https://www.scdhhs.gov/communications/social-security-and-supplemental-security-income-cost-living-adjustment-increases-0
     - title: SCDHHS 2025 COLA Bulletin
@@ -25,3 +28,5 @@ metadata:
       href: https://www.scdhhs.gov/communications/optional-state-supplementation-oss-rate-increases-0
     - title: SCDHHS MB# 22-013 - OSS Rate Increases effective July 2022
       href: https://www.scdhhs.gov/communications/optional-state-supplementation-oss-rate-increases
+    - title: SCDHHS Medicaid Eligibility Programs effective March 1, 2022, page 3
+      href: https://www.scdhhs.gov/sites/dhhs/files/documents/Medicaid%20Eligibility%20Groups%20Effective%203.1.22%20Final.pdf#page=3

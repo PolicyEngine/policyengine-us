@@ -163,3 +163,56 @@
   output:
     # Both programs are in section 2A of the CARE application.
     ca_care_categorically_eligible: [true, true, false]
+
+- name: Case 13, a CalWORKs grant withheld under $10 all year still qualifies the household.
+  period: 2025
+  input:
+    people:
+      parent_withheld: {age: 35, medicaid_enrolled: false, employment_income: 29_304}
+      parent_over_the_limit: {age: 35, medicaid_enrolled: false, employment_income: 29_520}
+      parent_without_take_up: {age: 35, medicaid_enrolled: false, employment_income: 29_304}
+      child1: {age: 8, medicaid_enrolled: false}
+      child2: {age: 8, medicaid_enrolled: false}
+      child3: {age: 8, medicaid_enrolled: false}
+    spm_units:
+      withheld: {members: [parent_withheld, child1], is_tanf_enrolled: true, snap: 0}
+      over_the_limit: {members: [parent_over_the_limit, child2], is_tanf_enrolled: true, snap: 0}
+      without_take_up: {members: [parent_without_take_up, child3], is_tanf_enrolled: true, takes_up_tanf_if_eligible: false, snap: 0}
+    households:
+      withheld: {members: [parent_withheld, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      over_the_limit: {members: [parent_over_the_limit, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      without_take_up: {members: [parent_without_take_up, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($2,442 - $600) x 50% = $921. $930 - $921 = $9 a month is withheld, and
+    # the family is "considered to have received a payment for all other
+    # purposes" (MPP 44-315.5). At $2,460 a month the income is $930, so there
+    # is no grant to withhold. The last family does not take up CalWORKs.
+    ca_tanf: [0, 0, 0]
+    ca_care_categorically_eligible: [true, false, false]
+
+- name: Case 14, a withheld CalWORKs grant brings CARE to a home over the CARE income limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_withheld: {age: 35, medicaid_enrolled: false, employment_income: 29_304}
+      child1: {age: 8, medicaid_enrolled: false}
+      housemate1: {age: 35, medicaid_enrolled: false, employment_income: 30_000}
+      parent_over_the_limit: {age: 35, medicaid_enrolled: false, employment_income: 29_520}
+      child2: {age: 8, medicaid_enrolled: false}
+      housemate2: {age: 35, medicaid_enrolled: false, employment_income: 30_000}
+    spm_units:
+      withheld: {members: [parent_withheld, child1], is_tanf_enrolled: true, snap: 0, pre_subsidy_electricity_expense: 1_800}
+      alone1: {members: [housemate1], snap: 0}
+      over_the_limit: {members: [parent_over_the_limit, child2], is_tanf_enrolled: true, snap: 0, pre_subsidy_electricity_expense: 1_800}
+      alone2: {members: [housemate2], snap: 0}
+    households:
+      withheld: {members: [parent_withheld, child1, housemate1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      over_the_limit: {members: [parent_over_the_limit, child2, housemate2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Both homes have more than twice the poverty guideline for three, the CARE
+    # limit ($53,300), and less than two and a half times, the FERA limit
+    # ($66,625). $9 a month of CalWORKs is withheld in the first home, as in
+    # Case 13. CARE is 32.5% of $1,800 and FERA 18% of $1,800.
+    ca_care: [585, 0]
+    ca_fera: [0, 324]

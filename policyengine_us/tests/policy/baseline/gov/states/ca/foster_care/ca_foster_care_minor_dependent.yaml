@@ -24,3 +24,14 @@
     is_in_foster_care: false
   output:
     ca_foster_care_minor_dependent: false
+
+- name: Placement overrides old flags and distinguishes guardianship from foster care
+  period: 2022-10
+  input:
+    state_code: {2022: [CA, CA, CA, CA, CA]}
+    age: {2022: [17, 17, 17, 17, 21]}
+    is_in_foster_care: [true, false, false, false, false]
+    ca_foster_care_placement_type: [NONE, FOSTER_FAMILY_HOME, APPROVED_RELATIVE_CAREGIVER, KIN_GAP, STRTP]
+  output:
+    # Only AFDC-FC and ARC parents below 21 qualify as foster dependents.
+    ca_foster_care_minor_dependent: [false, true, true, false, false]

@@ -29,3 +29,97 @@
     state_code: NC
   output:
     nc_scca_parent_fee: 500
+
+- name: Chapter 8 drops fractional dollars starting in May
+  period: 2026
+  input:
+    people:
+      parent1: {age: 30, employment_income: 20000}
+      child1: {age: 3}
+    tax_units:
+      return1: {members: [parent1, child1]}
+    spm_units:
+      family1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      home1: {members: [parent1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca_parent_fee:
+      2026-04: 167
+      2026-05: 166
+    # Four months at $833 and eight at $834.
+    nc_scca: 10004
+
+- name: Direct monthly income of $1669.99 at the whole-dollar boundary
+  period: 2026
+  input:
+    state_code: NC
+    nc_scca_countable_income: {2026-05: 1669.99}
+  output:
+    nc_scca_parent_fee:
+      2026-05: 166
+
+- name: Direct monthly income of $1670 at the whole-dollar boundary
+  period: 2026
+  input:
+    state_code: NC
+    nc_scca_countable_income: {2026-05: 1670}
+  output:
+    nc_scca_parent_fee:
+      2026-05: 167
+
+- name: Direct monthly income of $1670.01 at the whole-dollar boundary
+  period: 2026
+  input:
+    state_code: NC
+    nc_scca_countable_income: {2026-05: 1670.01}
+  output:
+    nc_scca_parent_fee:
+      2026-05: 167
+
+- name: Each annual source contributes cents before division by twelve
+  period: 2026
+  input:
+    people:
+      parent1: {age: 30, employment_income: 20038.01}
+      child1: {age: 3, interest_income: 1.98}
+      parent2: {age: 30, employment_income: 20038.01}
+      child2: {age: 3, interest_income: 1.99}
+      parent3: {age: 30, employment_income: 20038.01}
+      child3: {age: 3, interest_income: 2}
+    tax_units:
+      return1: {members: [parent1, child1]}
+      return2: {members: [parent2, child2]}
+      return3: {members: [parent3, child3]}
+    spm_units:
+      family1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      family2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      family3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      home1: {members: [parent1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home2: {members: [parent2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home3: {members: [parent3, child3], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Annual totals $20,039.99, $20,040 and $20,040.01.
+    nc_scca_parent_fee:
+      2026-05: [166, 167, 167]
+    nc_scca:
+      2026-05: [834, 833, 833]
+
+- name: Wake County drops the fractional fee dollar in May 2026
+  period: 2026
+  input:
+    people:
+      p0: {age: 34, employment_income: 20000}
+      c0: {age: 3}
+    tax_units:
+      t0_0: {members: [p0, c0]}
+    spm_units:
+      s0: {members: [p0, c0], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      h0: {members: [p0, c0], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Four months at $633 and eight at $634.
+    nc_scca: [7604]
+    nc_scca_parent_fee:
+      2026-04: [167]
+      2026-05: [166]

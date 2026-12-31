@@ -1,0 +1,217 @@
+# The locality limit falls from $38,730 to $30,660 for two members.
+# At $24,500 or $36,000 (three members), 12 x ($480 - $60) = $5,040.
+- name: Only the excluded adult leaves the income and size calculations.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner_adult: {age: 35, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      partner_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      partner_other: {age: 20, employment_income: 24_500, weekly_hours_worked_before_lsr: 40}
+      listed_adult: {age: 35, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      listed_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      listed_other: {age: 20, employment_income: 24_500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: PARENT}
+      grown_adult: {age: 35, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      grown_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      grown_other: {age: 20, employment_income: 24_500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OUTSIDE_FAMILY}
+      student_adult: {age: 35, employment_income: 36000, weekly_hours_worked_before_lsr: 40}
+      student_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      student_other: {age: 20, is_full_time_student: true}
+      excluded_adult: {age: 35, employment_income: 36000, weekly_hours_worked_before_lsr: 40}
+      excluded_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      excluded_other: {age: 20, is_full_time_student: true, va_ccsp_family_role: OUTSIDE_FAMILY}
+    tax_units:
+      partner: {members: [partner_adult, partner_child]}
+      partner_other: {members: [partner_other]}
+      listed: {members: [listed_adult, listed_child]}
+      listed_other: {members: [listed_other]}
+      grown: {members: [grown_adult, grown_child]}
+      grown_other: {members: [grown_other]}
+      student: {members: [student_adult, student_child]}
+      student_other: {members: [student_other]}
+      excluded: {members: [excluded_adult, excluded_child]}
+      excluded_other: {members: [excluded_other]}
+    spm_units:
+      partner:
+        members: [partner_adult, partner_child, partner_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      listed:
+        members: [listed_adult, listed_child, listed_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      grown:
+        members: [grown_adult, grown_child, grown_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      student:
+        members: [student_adult, student_child, student_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      excluded:
+        members: [excluded_adult, excluded_child, excluded_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+    households:
+      partner:
+        members: [partner_adult, partner_child, partner_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      listed:
+        members: [listed_adult, listed_child, listed_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      grown:
+        members: [grown_adult, grown_child, grown_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      student:
+        members: [student_adult, student_child, student_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      excluded:
+        members: [excluded_adult, excluded_child, excluded_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # partner, listed, grown, student, excluded
+    va_ccsp: [0, 0, 5040, 5040, 0]
+
+- name: A grandmother can affect the work test or Medicaid waiver only inside the family.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retired_adult: {age: 35, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      retired_child:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      retired_other: {age: 68, social_security: 12_000}
+      unspecified_adult: {age: 35, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      unspecified_child:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      unspecified_other: {age: 68, social_security: 12_000, va_ccsp_family_role: NOT_STATED}
+      outside_adult: {age: 35, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      outside_child:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      outside_other: {age: 68, social_security: 12_000, va_ccsp_family_role: OUTSIDE_FAMILY}
+      medicaid_adult: {age: 35, employment_income: 45000, weekly_hours_worked_before_lsr: 40}
+      medicaid_child:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      medicaid_other: {age: 68, is_tax_unit_dependent: true, receives_medicaid: true}
+      uncovered_adult: {age: 35, employment_income: 45000, weekly_hours_worked_before_lsr: 40}
+      uncovered_child:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      uncovered_other: {age: 68, is_tax_unit_dependent: true, receives_medicaid: true, va_ccsp_family_role: OUTSIDE_FAMILY}
+    tax_units:
+      retired: {members: [retired_adult, retired_child]}
+      retired_other: {members: [retired_other]}
+      unspecified: {members: [unspecified_adult, unspecified_child]}
+      unspecified_other: {members: [unspecified_other]}
+      outside: {members: [outside_adult, outside_child]}
+      outside_other: {members: [outside_other]}
+      medicaid: {members: [medicaid_adult, medicaid_child, medicaid_other]}
+      uncovered: {members: [uncovered_adult, uncovered_child, uncovered_other]}
+    spm_units:
+      retired:
+        members: [retired_adult, retired_child, retired_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      unspecified:
+        members: [unspecified_adult, unspecified_child, unspecified_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      outside:
+        members: [outside_adult, outside_child, outside_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      medicaid:
+        members: [medicaid_adult, medicaid_child, medicaid_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      uncovered:
+        members: [uncovered_adult, uncovered_child, uncovered_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+    households:
+      retired:
+        members: [retired_adult, retired_child, retired_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      unspecified:
+        members: [unspecified_adult, unspecified_child, unspecified_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      outside:
+        members: [outside_adult, outside_child, outside_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      medicaid:
+        members: [medicaid_adult, medicaid_child, medicaid_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      uncovered:
+        members: [uncovered_adult, uncovered_child, uncovered_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # retired, unspecified, outside, medicaid, uncovered
+    va_ccsp: [0, 0, 5040, 5040, 0]
+
+- name: Exclude an adult's unearned income, support payment and WIC but ignore a minor's role.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 24_000
+      child:
+        age: 17
+        va_ccsp_family_role: OUTSIDE_FAMILY
+        interest_income: 1_200
+      other:
+        age: 18
+        va_ccsp_family_role: OUTSIDE_FAMILY
+        social_security: 12_000
+        child_support_expense: 2_400
+        receives_wic: true
+    spm_units:
+      family:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: VA
+  output:
+    va_ccsp_countable_income: 2_100
+    va_ccsp_income_test_waived: false
+    va_ccsp_family_size:
+      2024: 2
+    va_ccsp_fpg:
+      2024: 20_440
+    va_ccsp_smi: 6_864.03
+  absolute_error_margin: 0.01

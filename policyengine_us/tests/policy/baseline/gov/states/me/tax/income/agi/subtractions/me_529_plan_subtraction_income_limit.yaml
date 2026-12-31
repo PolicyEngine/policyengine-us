@@ -1,0 +1,131 @@
+# Maine denies the 529 subtraction only if federal AGI exceeds $200,000 on a joint
+# return (36 M.R.S. 5122(2)(YY); P.L. 2005, ch. 519, LLL-3 and LLL-4 for 2015).
+# Taxable Social Security is one amount of the return. The model splits it
+# between the spouses, and the parts need not be whole cents.
+- name: 2025 couples with Social Security at Maine's joint income limit
+  period: 2025
+  input:
+    people:
+      head_1: {age: 68, is_tax_unit_head: true, employment_income: 90_000, social_security_retirement: 19_000.57, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      spouse_1: {age: 67, is_tax_unit_spouse: true, employment_income: 76_000, social_security_retirement: 20_999.43}
+      head_2: {age: 68, is_tax_unit_head: true, employment_income: 90_000, social_security_retirement: 19_000.57, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      spouse_2: {age: 67, is_tax_unit_spouse: true, employment_income: 76_000.01, social_security_retirement: 20_999.43}
+      head_3: {age: 68, is_tax_unit_head: true, employment_income: 90_000, social_security_retirement: 19_000.76, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      spouse_3: {age: 67, is_tax_unit_spouse: true, employment_income: 76_000, social_security_retirement: 20_999.24}
+      head_4: {age: 40, is_tax_unit_head: true, employment_income: 120_000.01, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      spouse_4: {age: 40, is_tax_unit_spouse: true, employment_income: 79_999.99}
+      head_5: {age: 40, is_tax_unit_head: true, employment_income: 90_000, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      spouse_5: {age: 40, is_tax_unit_spouse: true}
+    tax_units:
+      unit_1: {members: [head_1, spouse_1], filing_status: JOINT}
+      unit_2: {members: [head_2, spouse_2], filing_status: JOINT}
+      unit_3: {members: [head_3, spouse_3], filing_status: JOINT}
+      unit_4: {members: [head_4, spouse_4], filing_status: JOINT}
+      unit_5: {members: [head_5, spouse_5], filing_status: JOINT}
+    households:
+      home_1: {members: [head_1, spouse_1], state_code: ME}
+      home_2: {members: [head_2, spouse_2], state_code: ME}
+      home_3: {members: [head_3, spouse_3], state_code: ME}
+      home_4: {members: [head_4, spouse_4], state_code: ME}
+      home_5: {members: [head_5, spouse_5], state_code: ME}
+  output:
+    # Benefits of 40,000 are taxable at 85%: 34,000. With wages of 166,000 that
+    # is exactly 200,000, and 200,000.01 for the second couple. The last two
+    # have wages only, 200,000 and 90,000.
+    me_529_plan_subtraction: [1_000, 0, 1_000, 1_000, 1_000]
+
+- name: 2015 couples with Social Security at Maine's joint income limit
+  period: 2015
+  input:
+    people:
+      head_1: {age: 68, is_tax_unit_head: true, employment_income: 90_000, social_security_retirement: 19_000.71, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse_1: {age: 67, is_tax_unit_spouse: true, employment_income: 76_000.01, social_security_retirement: 20_999.29}
+      head_2: {age: 68, is_tax_unit_head: true, employment_income: 90_000, social_security_retirement: 19_000.71, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse_2: {age: 67, is_tax_unit_spouse: true, employment_income: 76_000, social_security_retirement: 20_999.29}
+      head_3: {age: 68, is_tax_unit_head: true, employment_income: 90_000, social_security_retirement: 19_000.90, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse_3: {age: 67, is_tax_unit_spouse: true, employment_income: 76_000.01, social_security_retirement: 20_999.10}
+    tax_units:
+      unit_1: {members: [head_1, spouse_1], filing_status: JOINT}
+      unit_2: {members: [head_2, spouse_2], filing_status: JOINT}
+      unit_3: {members: [head_3, spouse_3], filing_status: JOINT}
+    households:
+      home_1: {members: [head_1, spouse_1], state_code: ME}
+      home_2: {members: [head_2, spouse_2], state_code: ME}
+      home_3: {members: [head_3, spouse_3], state_code: ME}
+  output:
+    # 166,000.01 + 34,000 = 200,000.01 exceeds the limit. 200,000 doesn't.
+    me_529_plan_subtraction: [0, 250, 0]
+
+- name: 2025 couple with taxable dependent care benefits at Maine's joint income limit
+  period: 2025
+  input:
+    people:
+      head_1: {age: 40, is_tax_unit_head: true, employment_income: 105_000, dependent_care_employer_benefits: 2_000.33, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      spouse_1: {age: 40, is_tax_unit_spouse: true, employment_income: 100_000, dependent_care_employer_benefits: 3_999.67}
+      child_1: {age: 5, is_tax_unit_dependent: true}
+      head_2: {age: 40, is_tax_unit_head: true, employment_income: 105_000, dependent_care_employer_benefits: 2_000.33, investment_in_529_plan_indv: 1_000, count_529_contribution_beneficiaries: 1}
+      spouse_2: {age: 40, is_tax_unit_spouse: true, employment_income: 100_000.01, dependent_care_employer_benefits: 3_999.67}
+      child_2: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      unit_1: {members: [head_1, spouse_1, child_1], filing_status: JOINT, dependent_care_assistance_qualified_expenses: 6_000}
+      unit_2: {members: [head_2, spouse_2, child_2], filing_status: JOINT, dependent_care_assistance_qualified_expenses: 6_000}
+    households:
+      home_1: {members: [head_1, spouse_1, child_1], state_code: ME}
+      home_2: {members: [head_2, spouse_2, child_2], state_code: ME}
+  output:
+    # 205,000 less 6,000 of benefits, of which 1,000 above 5,000 is taxable:
+    # exactly 200,000, and one cent more for the second couple.
+    me_529_plan_subtraction: [1_000, 0]
+
+- name: 2015 an adjusted gross income entered for 2014 does not decide Maine's income limit
+  period: 2015
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 110_000, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse: {age: 40, is_tax_unit_spouse: true, employment_income: 90_000.01}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, adjusted_gross_income: {2014: 45_000}}
+    households:
+      home: {members: [head, spouse], state_code: ME}
+  output:
+    # 110,000 + 90,000.01 = 200,000.01.
+    me_529_plan_subtraction: 0
+
+- name: 2015 an adjusted gross income entered for 2016 does not decide Maine's income limit
+  period: 2015
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 110_000, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse: {age: 40, is_tax_unit_spouse: true, employment_income: 90_000.01}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, adjusted_gross_income: {2016: 45_000}}
+    households:
+      home: {members: [head, spouse], state_code: ME}
+  output:
+    me_529_plan_subtraction: 0
+
+- name: 2015 the same couple without an entry
+  period: 2015
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 110_000, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse: {age: 40, is_tax_unit_spouse: true, employment_income: 90_000.01}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: ME}
+  output:
+    me_529_plan_subtraction: 0
+
+- name: 2015 an adjusted gross income entered for the same year decides Maine's income limit
+  period: 2015
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 110_000, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse: {age: 40, is_tax_unit_spouse: true, employment_income: 90_000.01}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, adjusted_gross_income: {2015: 45_000}}
+    households:
+      home: {members: [head, spouse], state_code: ME}
+  output:
+    me_529_plan_subtraction: 250

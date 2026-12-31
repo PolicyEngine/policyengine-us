@@ -1,0 +1,20 @@
+description: >-
+  The IRS charges this annual flat amount per adult before applying the family limit.
+values:
+  2014-01-01: 95
+  2015-01-01: 325
+  2016-01-01: 695
+  2019-01-01: 0
+metadata:
+  unit: currency-USD
+  period: year
+  label: Individual shared responsibility annual adult amount
+  reference:
+    - title: 26 U.S.C. 5000A(c)(3)(A)-(B) (2016)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleD-chap48-sec5000A.htm
+    - title: 2017 Instructions for Form 8965, Shared Responsibility Payment Worksheet
+      href: https://www.irs.gov/pub/irs-prior/i8965--2017.pdf
+    - title: 2018 Instructions for Form 8965, Shared Responsibility Payment Worksheet
+      href: https://www.irs.gov/pub/irs-prior/i8965--2018.pdf#page=16
+    - title: 26 U.S.C. 5000A(c)(3)(A), as amended by Pub. L. 115-97 section 11081
+      href: https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleD-chap48-sec5000A.htm

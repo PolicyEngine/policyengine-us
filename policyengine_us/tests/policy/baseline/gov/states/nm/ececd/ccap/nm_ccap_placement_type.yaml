@@ -1,0 +1,375 @@
+# Part-time and wrap-around rates of 8.9.3.17(G) and (J) NMAC, from September 9,
+# 2026 8.9.3.19(G) and (J). The model uses them from December 2025. Families with
+# yearly amounts have one parent who works, two-star providers and a bill above
+# every rate, unless something else is said.
+#
+# Monthly rates at two stars: center infant $1,200 full time and $600 part time;
+# center preschool $735, $368 and $552 wrap-around; family home preschool $914,
+# $457 and $686 through September 2026 and $1,046.78, $523.39 and $785.65 from
+# October; family home school age $730, $278 and $557.
+
+- name: Two children in a family home with 29 and 20 hours, by the placement of the older one.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent1: &parent_1 {age: 30, employment_income: 24_000, weekly_hours_worked: 40, immigration_status: CITIZEN}
+      child1a: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 29, nm_ccap_provider_type: FAMILY_HOME}
+      child1b: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME}
+      parent2: *parent_1
+      child2a: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 29, nm_ccap_provider_type: FAMILY_HOME}
+      child2b: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME, nm_ccap_placement_type: PART_TIME}
+      parent3: *parent_1
+      child3a: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 29, nm_ccap_provider_type: FAMILY_HOME}
+      child3b: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME, nm_ccap_placement_type: WRAP_AROUND}
+      parent4: *parent_1
+      child4a: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 29, nm_ccap_provider_type: FAMILY_HOME, nm_ccap_placement_type: NOT_STATED}
+      child4b: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME, nm_ccap_placement_type: NOT_STATED}
+    tax_units:
+      home1: {members: [parent1, child1a, child1b]}
+      home2: {members: [parent2, child2a, child2b]}
+      home3: {members: [parent3, child3a, child3b]}
+      home4: {members: [parent4, child4a, child4b]}
+    spm_units:
+      home1: {members: [parent1, child1a, child1b], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2a, child2b], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3a, child3b], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home4: {members: [parent4, child4a, child4b], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1a, child1b], state_code: NM}
+      home2: {members: [parent2, child2a, child2b], state_code: NM}
+      home3: {members: [parent3, child3a, child3b], state_code: NM}
+      home4: {members: [parent4, child4a, child4b], state_code: NM}
+  output:
+    # The younger child: $914 x 9 + $1,046.78 x 3 = $11,366.34.
+    # 1 and 4: nothing stated, $730 x 0.75 x 12 = $6,570. 2: $278 x 12 = $3,336.
+    # 3: $557 x 12 = $6,684.
+    nm_child_care_subsidies: [17_936.34, 14_702.34, 18_050.34, 17_936.34]
+
+- name: A preschool child with 20 hours in a center, by placement.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent1: &parent_2 {age: 30, employment_income: 24_000, weekly_hours_worked: 40, immigration_status: CITIZEN}
+      child1: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: CENTER}
+      parent2: *parent_2
+      child2: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: CENTER, nm_ccap_placement_type: PART_TIME}
+      parent3: *parent_2
+      child3: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: CENTER, nm_ccap_placement_type: WRAP_AROUND}
+      parent4: *parent_2
+      child4: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 40, nm_ccap_provider_type: CENTER, nm_ccap_placement_type: PART_TIME}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+      home3: {members: [parent3, child3]}
+      home4: {members: [parent4, child4]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home4: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: NM}
+      home2: {members: [parent2, child2], state_code: NM}
+      home3: {members: [parent3, child3], state_code: NM}
+      home4: {members: [parent4, child4], state_code: NM}
+  output:
+    # 1: $735 x 0.75 x 12. 2 and 4: $368 x 12, whatever the hours. 3: $552 x 12.
+    nm_child_care_subsidies: [6_615, 4_416, 6_624, 4_416]
+
+- name: A child without paid care gets nothing only if the placement says so.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent1: &parent_3 {age: 30, employment_income: 24_000, weekly_hours_worked: 40, immigration_status: CITIZEN}
+      child1a: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 40, nm_ccap_provider_type: FAMILY_HOME}
+      child1b: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 3, childcare_hours_per_week: 0, nm_ccap_provider_type: FAMILY_HOME}
+      parent2: *parent_3
+      child2a: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 40, nm_ccap_provider_type: FAMILY_HOME}
+      child2b: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 3, childcare_hours_per_week: 0, nm_ccap_provider_type: FAMILY_HOME, nm_ccap_placement_type: NO_PLACEMENT}
+      parent3: *parent_3
+      child3a: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 40, nm_ccap_provider_type: CENTER}
+      child3b: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 0, nm_ccap_provider_type: CENTER}
+    tax_units:
+      home1: {members: [parent1, child1a, child1b]}
+      home2: {members: [parent2, child2a, child2b]}
+      home3: {members: [parent3, child3a, child3b]}
+    spm_units:
+      home1: {members: [parent1, child1a, child1b], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2a, child2b], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3a, child3b], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1a, child1b], state_code: NM}
+      home2: {members: [parent2, child2a, child2b], state_code: NM}
+      home3: {members: [parent3, child3a, child3b], state_code: NM}
+  output:
+    # The older child: $914 x 9 + $1,046.78 x 3 = $11,366.34.
+    # 1: hours may have been left out, $457 x 9 + $523.39 x 3 = $5,683.17. 2: $0.
+    # 3: $735 x 12 = $8,820, and without hours $689 x 0.25 x 12 = $2,067.
+    nm_child_care_subsidies: [17_049.51, 11_366.34, 10_887]
+
+- name: Part-time care of infants and toddlers gets the part-time rate at every provider.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent1: &parent_4 {age: 30, employment_income: 24_000, weekly_hours_worked: 40, immigration_status: CITIZEN}
+      child1: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 0, childcare_hours_per_week: 20, nm_ccap_provider_type: CENTER}
+      parent2: *parent_4
+      child2: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 0, childcare_hours_per_week: 20, nm_ccap_provider_type: CENTER, nm_ccap_focus_level: FIVE_STAR}
+      parent3: *parent_4
+      child3: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 0, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME}
+      parent4: *parent_4
+      child4: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 2, childcare_hours_per_week: 20, nm_ccap_provider_type: CENTER}
+      parent5: *parent_4
+      child5: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 2, childcare_hours_per_week: 28, nm_ccap_provider_type: GROUP_HOME}
+      parent6: *parent_4
+      child6: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 2, childcare_hours_per_week: 29, nm_ccap_provider_type: GROUP_HOME}
+      parent7: *parent_4
+      child7: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 0, childcare_hours_per_week: 20, nm_ccap_provider_type: REGISTERED_HOME}
+      parent8: *parent_4
+      child8: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: REGISTERED_HOME}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+      home3: {members: [parent3, child3]}
+      home4: {members: [parent4, child4]}
+      home5: {members: [parent5, child5]}
+      home6: {members: [parent6, child6]}
+      home7: {members: [parent7, child7]}
+      home8: {members: [parent8, child8]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home4: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home5: {members: [parent5, child5], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home6: {members: [parent6, child6], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home7: {members: [parent7, child7], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home8: {members: [parent8, child8], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: NM}
+      home2: {members: [parent2, child2], state_code: NM}
+      home3: {members: [parent3, child3], state_code: NM}
+      home4: {members: [parent4, child4], state_code: NM}
+      home5: {members: [parent5, child5], state_code: NM}
+      home6: {members: [parent6, child6], state_code: NM}
+      home7: {members: [parent7, child7], state_code: NM}
+      home8: {members: [parent8, child8], state_code: NM}
+  output:
+    # $600, $1,088, $663, $438 and $575 x 12. At 29 hours $1,150 x 12. Registered
+    # home: $375 x 12, and $213 x 12 for the preschool child.
+    nm_child_care_subsidies: [7_200, 13_056, 7_956, 5_256, 6_900, 13_800, 4_500, 2_556]
+
+- name: A child of nine in a family home on both sides of eight hours.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent1: &parent_5 {age: 30, employment_income: 24_000, weekly_hours_worked: 40, immigration_status: CITIZEN}
+      child1: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 5, nm_ccap_provider_type: FAMILY_HOME}
+      parent2: *parent_5
+      child2: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 7.49, nm_ccap_provider_type: FAMILY_HOME}
+      parent3: *parent_5
+      child3: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 7.5, nm_ccap_provider_type: FAMILY_HOME}
+      parent4: *parent_5
+      child4: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 7.99, nm_ccap_provider_type: FAMILY_HOME}
+      parent5: *parent_5
+      child5: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 8, nm_ccap_provider_type: FAMILY_HOME}
+      parent6: *parent_5
+      child6: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+      home3: {members: [parent3, child3]}
+      home4: {members: [parent4, child4]}
+      home5: {members: [parent5, child5]}
+      home6: {members: [parent6, child6]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home4: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home5: {members: [parent5, child5], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home6: {members: [parent6, child6], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: NM}
+      home2: {members: [parent2, child2], state_code: NM}
+      home3: {members: [parent3, child3], state_code: NM}
+      home4: {members: [parent4, child4], state_code: NM}
+      home5: {members: [parent5, child5], state_code: NM}
+      home6: {members: [parent6, child6], state_code: NM}
+  output:
+    # Below 8 hours $278 x 12. From 8 hours the care may be wrap-around care, so
+    # the child keeps $730 x 0.75 x 12.
+    nm_child_care_subsidies: [3_336, 3_336, 3_336, 3_336, 6_570, 6_570]
+
+- name: Two part-time children in a family home get their bill if the rates are higher.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent1: &parent_6 {age: 30, employment_income: 24_000, weekly_hours_worked: 40, immigration_status: CITIZEN}
+      child1a: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME}
+      child1b: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 5, nm_ccap_provider_type: FAMILY_HOME}
+    tax_units:
+      home1: {members: [parent1, child1a, child1b]}
+    spm_units:
+      home1: {members: [parent1, child1a, child1b], spm_unit_pre_subsidy_childcare_expenses: 8_800}
+    households:
+      home1: {members: [parent1, child1a, child1b], state_code: NM}
+  output:
+    # $457 + $278 = $735 a month is more than $8,800 / 12 = $733.33.
+    nm_child_care_subsidies: [8_800]
+
+- name: Care by two providers is part-time care at any age.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent1: &parent_7 {age: 30, employment_income: 24_000, weekly_hours_worked: 40, immigration_status: CITIZEN}
+      child1: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 15, nm_ccap_provider_type: CENTER, nm_ccap_service_unit: PART_TIME_2}
+      parent2: *parent_7
+      child2: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 15, nm_ccap_provider_type: CENTER, nm_ccap_service_unit: PART_TIME_2, is_enrolled_in_head_start: true}
+      parent3: *parent_7
+      child3: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 9, childcare_hours_per_week: 15, nm_ccap_provider_type: CENTER, nm_ccap_service_unit: PART_TIME_1}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+      home3: {members: [parent3, child3]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: NM}
+      home2: {members: [parent2, child2], state_code: NM}
+      home3: {members: [parent3, child3], state_code: NM}
+  output:
+    # 1: $263 x 12. 2: $368 x 12, also in Head Start, because wrap-around care has
+    # a single provider. 3: one provider, $689 x 0.75 x 12.
+    nm_child_care_subsidies: [3_156, 4_416, 6_201]
+
+- name: A preschool child in Head Start gets the wrap-around rate.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent1: &parent_8 {age: 30, employment_income: 24_000, weekly_hours_worked: 40, immigration_status: CITIZEN}
+      child1: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME, is_enrolled_in_head_start: true}
+      parent2: *parent_8
+      child2: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME, is_enrolled_in_head_start: true, nm_ccap_focus_level: FIVE_STAR}
+      parent3: *parent_8
+      child3: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME, nm_ccap_focus_level: FIVE_STAR}
+      parent4: *parent_8
+      child4: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: CENTER, is_enrolled_in_head_start: true}
+      parent5: *parent_8
+      child5: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: REGISTERED_HOME, is_enrolled_in_head_start: true}
+      parent6: *parent_8
+      child6: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 20, nm_ccap_provider_type: FAMILY_HOME, is_enrolled_in_head_start: true, nm_ccap_placement_type: PART_TIME}
+      parent7: *parent_8
+      child7: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 7.99, nm_ccap_provider_type: FAMILY_HOME, is_enrolled_in_head_start: true}
+      parent8: *parent_8
+      child8: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 4, childcare_hours_per_week: 40, nm_ccap_provider_type: CENTER, is_enrolled_in_head_start: true}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+      home3: {members: [parent3, child3]}
+      home4: {members: [parent4, child4]}
+      home5: {members: [parent5, child5]}
+      home6: {members: [parent6, child6]}
+      home7: {members: [parent7, child7]}
+      home8: {members: [parent8, child8]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home4: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home5: {members: [parent5, child5], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home6: {members: [parent6, child6], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home7: {members: [parent7, child7], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home8: {members: [parent8, child8], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: NM}
+      home2: {members: [parent2, child2], state_code: NM}
+      home3: {members: [parent3, child3], state_code: NM}
+      home4: {members: [parent4, child4], state_code: NM}
+      home5: {members: [parent5, child5], state_code: NM}
+      home6: {members: [parent6, child6], state_code: NM}
+      home7: {members: [parent7, child7], state_code: NM}
+      home8: {members: [parent8, child8], state_code: NM}
+  output:
+    # 1: $686 x 9 + $785.65 x 3. 2: $914 x 9 + $1,046.78 x 3. 3: without Head
+    # Start $609 x 9 + $697.47 x 3. 4: $552 x 12. 5: $255 x 12.
+    # 6 and 7: $457 x 9 + $523.39 x 3. 8: full time, $735 x 12.
+    nm_child_care_subsidies: [8_530.95, 11_366.34, 7_573.41, 6_624, 3_060, 5_683.17, 5_683.17, 8_820]
+
+- name: The ordinary family with full-time center care keeps its subsidy, beside a family that enters a placement.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent1: &parent_9 {age: 30, employment_income: 24_000, weekly_hours_worked: 40, immigration_status: CITIZEN}
+      child1: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 3, childcare_hours_per_week: 40, nm_ccap_provider_type: CENTER}
+      parent2: *parent_9
+      child2: {is_tax_unit_dependent: true, immigration_status: CITIZEN, age: 3, childcare_hours_per_week: 40, nm_ccap_provider_type: CENTER, nm_ccap_placement_type: NO_PLACEMENT}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: NM}
+      home2: {members: [parent2, child2], state_code: NM}
+  output:
+    # 1: $735 x 12. 2: no paid care.
+    nm_child_care_subsidies: [8_820, 0]
+
+- name: The published rates start in December 2025, and an entry of no paid care counts before.
+  period: 2025-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      infant: {age: {2025: 0}, childcare_hours_per_week: {2025: 20}}
+      part_time: {age: {2025: 4}, childcare_hours_per_week: {2025: 20}, nm_ccap_placement_type: {2025: PART_TIME}}
+      wrap_around: {age: {2025: 4}, childcare_hours_per_week: {2025: 20}, nm_ccap_placement_type: {2025: WRAP_AROUND}}
+      head_start: {age: {2025: 4}, childcare_hours_per_week: {2025: 20}, is_enrolled_in_head_start: {2025: true}}
+      no_care: {age: {2025: 4}, childcare_hours_per_week: {2025: 20}, nm_ccap_placement_type: {2025: NO_PLACEMENT}}
+      nothing_stated: {age: {2025: 9}, childcare_hours_per_week: {2025: 20}}
+    households:
+      home:
+        members: [infant, part_time, wrap_around, head_start, no_care, nothing_stated]
+        state_code: {2025: NM}
+  output:
+    # On November 1 the rates of August 2023 apply: 75% of $1,075, $700 and $500.
+    # In December: $600, $368, $552, $552 and 75% of $689.
+    nm_ccap_monthly_rate:
+      2025-11: [806.25, 525, 525, 525, 0, 375]
+      2025-12: [600, 368, 552, 552, 0, 516.75]
+
+- name: Preschool rates of family homes change in October 2026, and nontraditional hours add their share.
+  period: 2026-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      part_time: &home_care
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 40}
+        nm_ccap_provider_type: {2026: FAMILY_HOME}
+        nm_ccap_placement_type: {2026: PART_TIME}
+      wrap_around: {<<: *home_care, nm_ccap_placement_type: {2026: WRAP_AROUND}}
+      four_star: {<<: *home_care, nm_ccap_placement_type: {2026: WRAP_AROUND}, nm_ccap_focus_level: {2026: FOUR_STAR}}
+      evenings: {<<: *home_care, nm_ccap_non_traditional_hours: {2026-09: 15, 2026-10: 15}}
+      no_care: {<<: *home_care, nm_ccap_placement_type: {2026: NO_PLACEMENT}, nm_ccap_non_traditional_hours: {2026-09: 15, 2026-10: 15}}
+    households:
+      home:
+        members: [part_time, wrap_around, four_star, evenings, no_care]
+        state_code: {2026: NM}
+  output:
+    # 15 nontraditional hours a week add 10%: $457 x 1.10 and $523.39 x 1.10.
+    nm_ccap_monthly_rate:
+      2026-09: [457, 686, 847, 502.70, 0]
+      2026-10: [523.39, 785.65, 970.04, 575.729, 0]

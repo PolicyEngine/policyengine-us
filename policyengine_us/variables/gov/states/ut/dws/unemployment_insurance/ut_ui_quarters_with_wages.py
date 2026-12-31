@@ -3,8 +3,12 @@ from policyengine_us.model_api import *
 
 class ut_ui_quarters_with_wages(Variable):
     documentation = """
-    The number of standard base-period calendar quarters, from zero through
-    four, in which wages were paid.
+    The number of calendar quarters, from zero through four, in which wages
+    were paid during the base period that applies to the claim: the regular
+    one, or the alternate one, the last four completed calendar quarters, for a
+    claimant without enough wages in the regular one (Utah Code
+    § 35A-4-201(1)). Use the same base period as ut_ui_base_period_wages, which
+    says how to tell which applies.
 
     DWS requires wages in at least two base-period quarters, a test that
     Utah Code § 35A-4-403(1)(f)(i) implies: base-period wages of at least 1.5

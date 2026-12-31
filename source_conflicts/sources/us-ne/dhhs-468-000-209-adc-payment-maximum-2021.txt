@@ -1,0 +1,24 @@
+Source: https://dhhs.ne.gov/Documents/468-000-209.pdf#page=1
+Retrieved: 2026-12-01
+Source SHA-256: 4e6a8e9b30e8059fc2ab27d497c2a9afba6fafe0c4858cbb75cfc19b67286404
+Extraction: Standard of Need and ADC Payment Maximum tables from PDF page 1, extracted with pdftotext -layout.
+
+Effective July 1, 2021, the ADC Standard of Need by unit size for the determination of eligibility and
+ADC Payment Maximum is as follows:
+
+
+Standard of Need Chart
+
+   Number in Unit      1       2       3       4        5       6       7        8       9       10
+   Standard           601     741     881    1,021    1,161   1,301   1,441    1,581   1,721   1,861
+
+      One hundred forty dollars ($140) are added for each eligible individual.
+
+
+
+ADC Payment Maximum
+
+   Number in Unit      1       2       3       4        5       6       7         8      9       10
+   Payment Max        331     408     485     562      639     716     793       870    947    1,024
+
+      Seventy-seven dollars ($77) are added for each additional eligible individual.

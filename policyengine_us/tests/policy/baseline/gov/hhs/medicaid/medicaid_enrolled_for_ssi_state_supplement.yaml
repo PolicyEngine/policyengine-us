@@ -123,3 +123,77 @@
     medicaid_enrolled: [true, false]
     # SAPN requires Medicaid.
     in_ssp: {2026-08: [0, 0]}
+
+# A reform starts Indiana's rules in July 2026 for applications. The resident
+# is in Medicaid's adult group, so the requirement applies, and TANF excludes
+# the resident from it. The requirement reads January SNAP. Once that amount is
+# entered, Medicaid no longer depends on the supplement.
+
+- name: Case 6, Indiana SAPN under a reform when January SNAP is entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hhs.medicaid.eligibility.work_requirements.early_enforcement_start_month.application.IN: 7
+    people:
+      resident:
+        <<: &adult_group_resident
+          age: 40
+          receives_ssi: true
+          ssi: 360
+          is_ssi_recipient_for_medicaid: false
+          ssi_lives_in_medical_treatment_facility: true
+          ssi_medicaid_pays_majority_of_care: true
+          medicaid_community_engagement_review: {2026-07: APPLICATION}
+    tax_units: &resident_unit
+      unit: {members: [resident]}
+    families: *resident_unit
+    marital_units: *resident_unit
+    spm_units:
+      unit:
+        members: [resident]
+        receives_tanf: true
+        meets_tanf_work_requirements: true
+        snap: {2026-01: 0}
+    households:
+      unit: {members: [resident], state_code: IN}
+  output:
+    # 52 personal needs allowance - 30 SSI in a medical facility = 22.
+    in_ssp: {2026-01: 22, 2026-08: 22}
+    medicaid_category: ADULT
+    is_medicaid_work_requirement_in_effect: true
+    medicaid_enrolled: true
+
+- name: Case 7, the same resident beside a household that enters no SNAP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hhs.medicaid.eligibility.work_requirements.early_enforcement_start_month.application.IN: 7
+    people:
+      resident:
+        <<: *adult_group_resident
+      neighbor:
+        <<: *adult_group_resident
+    tax_units: &neighbor_units
+      first: {members: [resident]}
+      second: {members: [neighbor]}
+    families: *neighbor_units
+    marital_units: *neighbor_units
+    spm_units:
+      first:
+        members: [resident]
+        receives_tanf: true
+        meets_tanf_work_requirements: true
+        snap: {2026-01: 0}
+      second:
+        members: [neighbor]
+        receives_tanf: true
+        meets_tanf_work_requirements: true
+    households:
+      first: {members: [resident], state_code: IN}
+      second: {members: [neighbor], state_code: IN}
+  output:
+    # The resident gets 52 - 30 = 22, as alone. The neighbor also gets what it
+    # gets alone: without an entered SNAP amount, the supplement's Medicaid
+    # test leaves out the SNAP and TANF exclusion, so SAPN is not paid.
+    in_ssp: {2026-01: [22, 0], 2026-08: [22, 0]}
+    is_medicaid_work_requirement_in_effect: [true, true]

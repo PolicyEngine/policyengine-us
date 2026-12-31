@@ -199,3 +199,198 @@
     second_residence_mortgage_insurance_premiums: 800
   output:
     al_interest_deduction: 2_000
+
+- name: Vehicle interest at the single federal phase-out threshold
+  # Section 163(h)(4)(C) takes $200 off $4,000 for the first cent over the limit.
+  period: 2025
+  input:
+    people:
+      p1:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 4_000
+      p2:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 4_000
+      p3:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 4_000
+    tax_units:
+      unit1:
+        members: [p1]
+        filing_status: SINGLE
+        adjusted_gross_income: 99_999.99
+      unit2:
+        members: [p2]
+        filing_status: SINGLE
+        adjusted_gross_income: 100_000.00
+      unit3:
+        members: [p3]
+        filing_status: SINGLE
+        adjusted_gross_income: 100_000.01
+    households:
+      unit1:
+        members: [p1]
+        state_code: AL
+      unit2:
+        members: [p2]
+        state_code: AL
+      unit3:
+        members: [p3]
+        state_code: AL
+  output:
+    al_interest_deduction: [4_000, 4_000, 3_800]
+
+- name: Vehicle interest at the joint federal phase-out threshold
+  # Section 163(h)(4)(C) takes $200 off $4,000 for the first cent over the limit.
+  period: 2025
+  input:
+    people:
+      p1:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 4_000
+      p2:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 4_000
+      p3:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 4_000
+    tax_units:
+      unit1:
+        members: [p1]
+        filing_status: JOINT
+        adjusted_gross_income: 199_999.99
+      unit2:
+        members: [p2]
+        filing_status: JOINT
+        adjusted_gross_income: 200_000.00
+      unit3:
+        members: [p3]
+        filing_status: JOINT
+        adjusted_gross_income: 200_000.01
+    households:
+      unit1:
+        members: [p1]
+        state_code: AL
+      unit2:
+        members: [p2]
+        state_code: AL
+      unit3:
+        members: [p3]
+        state_code: AL
+  output:
+    al_interest_deduction: [4_000, 4_000, 3_800]
+
+- name: Federal income controls even when Alabama income is lower
+  # Excess of $1 and $5,000 costs 1 and 5 steps of $200 from $4,000.
+  period: 2025
+  input:
+    people:
+      p1:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 4_000
+      p2:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 4_000
+    tax_units:
+      unit1:
+        members: [p1]
+        filing_status: SINGLE
+        adjusted_gross_income: 100_001
+        al_agi: 90_000
+      unit2:
+        members: [p2]
+        filing_status: SINGLE
+        adjusted_gross_income: 105_000
+        al_agi: 90_000
+    households:
+      unit1:
+        members: [p1]
+        state_code: AL
+      unit2:
+        members: [p2]
+        state_code: AL
+  output:
+    al_interest_deduction: [3_800, 3_000]
+
+- name: Vehicle loan interest cap before the phase-out
+  # Schedule A line 11c takes the smaller of interest and $10,000.
+  period: 2025
+  input:
+    people:
+      p1:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 9_999.99
+      p2:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 10_000
+      p3:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 10_000.01
+      p4:
+        is_tax_unit_head: true
+        qualified_passenger_vehicle_loan_interest_person: 12_000
+    tax_units:
+      unit1:
+        members: [p1]
+        filing_status: SINGLE
+        adjusted_gross_income: 80_000
+      unit2:
+        members: [p2]
+        filing_status: SINGLE
+        adjusted_gross_income: 80_000
+      unit3:
+        members: [p3]
+        filing_status: SINGLE
+        adjusted_gross_income: 80_000
+      unit4:
+        members: [p4]
+        filing_status: SINGLE
+        adjusted_gross_income: 80_000
+    households:
+      unit1:
+        members: [p1]
+        state_code: AL
+      unit2:
+        members: [p2]
+        state_code: AL
+      unit3:
+        members: [p3]
+        state_code: AL
+      unit4:
+        members: [p4]
+        state_code: AL
+  output:
+    al_interest_deduction: [9_999.99, 10_000, 10_000, 10_000]
+
+- name: Qualified vehicle interest in 2024
+  # Section 163(h)(4) allows the full $4,000 only in 2025 through 2028.
+  period: 2024
+  input:
+    state_code: AL
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    qualified_passenger_vehicle_loan_interest_person: 4_000
+  output:
+    al_interest_deduction: 0
+
+- name: Qualified vehicle interest in 2028
+  # Section 163(h)(4) allows the full $4,000 only in 2025 through 2028.
+  period: 2028
+  input:
+    state_code: AL
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    qualified_passenger_vehicle_loan_interest_person: 4_000
+  output:
+    al_interest_deduction: 4_000
+
+- name: Qualified vehicle interest in 2029
+  # Section 163(h)(4) allows the full $4,000 only in 2025 through 2028.
+  period: 2029
+  input:
+    state_code: AL
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    qualified_passenger_vehicle_loan_interest_person: 4_000
+  output:
+    al_interest_deduction: 0

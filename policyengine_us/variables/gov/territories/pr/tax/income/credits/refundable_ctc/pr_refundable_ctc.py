@@ -5,11 +5,18 @@ class pr_refundable_ctc(Variable):
     value_type = float
     entity = TaxUnit
     label = "Puerto Rico refundable Child Tax Credit"
+    documentation = (
+        "Positive Puerto Rico income identifies the exempt amount under section "
+        "933. Otherwise, assume local wages for the payroll alternative because "
+        "the model taxes all wages federally when the source is omitted."
+    )
     unit = USD
     definition_period = YEAR
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec24.htm",
         "https://www.irs.gov/pub/irs-prior/f1040s8--2024.pdf#page=2",
+        "https://www.irs.gov/pub/irs-prior/f1040ss--2024.pdf#page=2",
+        "https://uscode.house.gov/us/usc/t26/s933/",
         "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf",
         "https://www.law.cornell.edu/uscode/text/26/24#h_4_A",
         "https://www.law.cornell.edu/uscode/text/26/24#k_2_B_ii",
@@ -19,6 +26,12 @@ class pr_refundable_ctc(Variable):
     # This provision is part of the federal CTC legal code
     # will will merge the logic with the federal CTC once the puerto income tax structure is completed
     def formula(tax_unit, period, parameters):
+        ctc = tax_unit("ctc", period)
+        refundable = tax_unit("refundable_ctc", period)
+        # Section 24(i)(1) excludes other dependents and switches off (d).
+        if parameters(period).gov.irs.credits.ctc.refundable.fully_refundable:
+            return min_(refundable, ctc)
+
         # Schedule 8812 line 24 needs only the EITC here. As in
         # ctc_social_security_tax, the cap on employee Social Security tax
         # already excludes excess withholding (Schedule 3, line 11) from line 23.
@@ -30,11 +43,21 @@ class pr_refundable_ctc(Variable):
             tax_unit("pr_refundable_ctc_social_security_tax", period) - eitc,
         )
 
-        # line 26
-        base_credit = max_(tax_unit("refundable_ctc", period), reduced_ss_tax)
+        p = parameters(period).gov.territories.pr.tax.income.credits.refundable_ctc
+        eligible = tax_unit("ctc_qualifying_children", period) >= p.min_children
+        # Schedule 8812 lines 16b and 17 exclude the other dependent credit.
+        maximum = tax_unit("ctc_refundable_maximum", period)
+        # Line 16a subtracts credit used against federal tax. Without a source
+        # entry the model taxes even section 933 wages, so follow Form 1040-SS
+        # Part II, which has no federal tax offset, for those tax units.
+        unused = max_(0, ctc - tax_unit("ctc_limiting_tax_liability", period))
+        limit = where(
+            tax_unit("puerto_rico_income", period) > 0, min_(maximum, unused), maximum
+        )
+        payroll = where(eligible, min_(reduced_ss_tax, limit), 0)
 
-        # line 27
-        credit = min_(base_credit, tax_unit("ctc", period))
+        # Lines 26 and 27
+        credit = min_(max_(refundable, payroll), ctc)
         # Section 24(k)(2)(B)(ii) drops only the three-children condition for
         # residents of Puerto Rico. Section 24(d)(3) still denies the
         # refundable credit to a filer electing a section 911 exclusion.

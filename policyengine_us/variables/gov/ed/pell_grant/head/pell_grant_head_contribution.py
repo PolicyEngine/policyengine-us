@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
+    in_whole_dollars,
+    worksheet_step,
+)
 
 
 class pell_grant_head_contribution(Variable):
@@ -7,6 +11,11 @@ class pell_grant_head_contribution(Variable):
     unit = USD
     label = "Pell Grant head contribution"
     definition_period = YEAR
+    reference = (
+        "https://uscode.house.gov/us/usc/t20/s1087oo/#e",
+        "https://uscode.house.gov/us/usc/t20/s1087qq/#d",
+        "https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=18",
+    )
 
     def formula(person, period, parameters):
         adjusted_available_income = person(
@@ -17,6 +26,13 @@ class pell_grant_head_contribution(Variable):
         positive_head_contribution = p.head.marginal_rate.calc(
             adjusted_available_income
         )
+        if p.uses_sai:
+            # The award year's own table. Otherwise the earlier table stays.
+            positive_head_contribution = where(
+                in_whole_dollars(person, period),
+                p.sai.contribution_rate.calc(adjusted_available_income),
+                positive_head_contribution,
+            )
         negative_head_contribution = max_(
             adjusted_available_income * p.head.negative_rate,
             p.head.min_contribution,
@@ -33,7 +49,7 @@ class pell_grant_head_contribution(Variable):
         )
 
         if p.uses_sai:
-            return total
+            return worksheet_step(person, period, total)
         else:
             # EFC divides by number of dependents in college
             dependents = person.tax_unit("pell_grant_dependents_in_college", period)

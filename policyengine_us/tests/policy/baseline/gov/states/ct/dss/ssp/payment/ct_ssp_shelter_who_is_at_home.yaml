@@ -1,0 +1,252 @@
+# UPM 4520.15 C, P-4520.05 and the standards chart of January 1, 2026: SSI $994,
+# or $745.50 for each spouse; personal needs $197.35, or $198.55 for each spouse;
+# disregard $562; shelter up to $400, or $200 in a shared home and for each spouse.
+
+- name: The spouse limit stops while the spouse lives in a Medicaid facility
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: {"2026": 79}, immigration_status: {"2026": CITIZEN}, rent: {"2026": 7_920}}
+      spouse:
+        age: {"2026": 58}
+        immigration_status: {"2026": CITIZEN}
+        ssi_lives_in_medical_treatment_facility: {2026-02: false, 2026-03: true, 2026-10: true, 2026-11: false}
+        ssi_medicaid_pays_majority_of_care: {2026-02: false, 2026-03: true, 2026-10: true, 2026-11: false}
+    marital_units: {m: {members: [renter, spouse]}}
+    tax_units: {t: {members: [renter, spouse]}}
+    spm_units: {s: {members: [renter, spouse]}}
+    households: {h: {members: [renter, spouse], state_code: {"2026": CT}}}
+  output:
+    # At home together: $660 / 2 = $330 each, so $200 each. Alone: min($660, $400).
+    ct_ssp_shelter_allowance:
+      2026-02: [200, 200]
+      2026-03: [400, 0]
+      2026-10: [400, 0]
+      2026-11: [200, 200]
+    # Together, the need is below $994 - $562 = $432.
+    # Alone: $197.35 + $400 - $432 = $165.35.
+    ct_ssp_person:
+      2026-02: [0, 0]
+      2026-03: [165.35, 0]
+      2026-10: [165.35, 0]
+      2026-11: [0, 0]
+
+- name: A renter gets eight months of the supplement while the spouse is in care
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      renter: {age: 79, immigration_status: CITIZEN, rent: 7_920}
+      spouse:
+        age: 58
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: &stay {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: false, 2026-12: false}
+        ssi_medicaid_pays_majority_of_care: *stay
+    marital_units: {m: {members: [renter, spouse]}}
+    tax_units: {t: {members: [renter, spouse]}}
+    spm_units: {s: {members: [renter, spouse]}}
+    households: {h: {members: [renter, spouse], state_code: CT}}
+  output:
+    # 8 * $165.35 = $1,322.80.
+    ct_ssp: 1_322.80
+
+- name: The default of the monthly mortgage entered for the year is no report
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      owner:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 0
+        ct_ssp_lives_with_others: false
+        ct_ssp_joint_shelter_obligation: false
+        ct_ssp_monthly_mortgage_obligation: -1
+    spm_units: {s: {members: [owner], mortgage_payments: 6_000}}
+    households: {h: {members: [owner], state_code: CT}}
+  output:
+    # Shelter is min($6,000 / 12, $400) = $400, as without the entries.
+    # 12 * ($197.35 + $400 - $432) = $1,984.20.
+    ct_ssp: 1_984.20
+
+- name: A monthly mortgage entered for the year counts in full in each month
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people: {owner: {age: 70, immigration_status: CITIZEN, ct_ssp_monthly_mortgage_obligation: 300}}
+    spm_units: {s: {members: [owner], mortgage_payments: 6_000}}
+    households: {h: {members: [owner], state_code: CT}}
+  output:
+    # $300 a month replaces $6,000 / 12.
+    # 12 * ($197.35 + $300 - $432) = $784.20.
+    ct_ssp: 784.20
+
+- name: An owner with a child at home gets the shared amount for shelter
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 40, immigration_status: CITIZEN, is_disabled: true, meets_ssi_disability_criteria: true, is_tax_unit_head: true}
+      child: {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    marital_units: {m1: {members: [owner]}, m2: {members: [child]}}
+    tax_units: {t: {members: [owner, child]}}
+    spm_units: {s: {members: [owner, child], mortgage_payments: 6_000}}
+    households: {h: {members: [owner, child], state_code: CT}}
+  output:
+    # UPM 4520.15 C.2: min($500, $200). $197.35 + $200 = $397.35 is below $432.
+    ssi: [994, 0]
+    ct_ssp_shelter_allowance: [200, 0]
+    ct_ssp_countable_income: [432, 0]
+    ct_ssp: 0
+
+- name: A special diet lifts the same owner above the limit by 1.55
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 40, immigration_status: CITIZEN, is_disabled: true, meets_ssi_disability_criteria: true, is_tax_unit_head: true, ct_ssp_has_therapeutic_diet: true}
+      child: {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    marital_units: {m1: {members: [owner]}, m2: {members: [child]}}
+    tax_units: {t: {members: [owner, child]}}
+    spm_units: {s: {members: [owner, child], mortgage_payments: 6_000}}
+    households: {h: {members: [owner, child], state_code: CT}}
+  output:
+    # $197.35 + $200 + $36.20 = $433.55. $433.55 - $432 = $1.55.
+    ct_ssp_need_standard: [433.55, 197.35]
+    ct_ssp: 1.55
+
+- name: Rent a cent below, at and a cent above the shared limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 79, rent: 2_399.88}
+      a_child: {age: 58}
+      b: {age: 79, rent: 2_400}
+      b_child: {age: 58}
+      c: {age: 79, rent: 2_400.12}
+      c_child: {age: 58}
+      alone: {age: 79, rent: 2_400.12}
+    marital_units: {m1: {members: [a]}, m2: {members: [a_child]}, m3: {members: [b]}, m4: {members: [b_child]}, m5: {members: [c]}, m6: {members: [c_child]}, m7: {members: [alone]}}
+    tax_units: {t1: {members: [a]}, t2: {members: [a_child]}, t3: {members: [b]}, t4: {members: [b_child]}, t5: {members: [c]}, t6: {members: [c_child]}, t7: {members: [alone]}}
+    spm_units: {s1: {members: [a, a_child]}, s2: {members: [b, b_child]}, s3: {members: [c, c_child]}, s4: {members: [alone]}}
+    households:
+      h1: {members: [a, a_child], state_code: CT}
+      h2: {members: [b, b_child], state_code: CT}
+      h3: {members: [c, c_child], state_code: CT}
+      h4: {members: [alone], state_code: CT}
+  output:
+    # $199.99, $200 and $200.01 a month. Nobody shares the last home.
+    ct_ssp_shelter_allowance: [199.99, 0, 200, 0, 200, 0, 200.01]
+
+- name: An owner and a roommate who pays rent share the home
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 70}
+      roommate: {age: 66, rent: 4_800}
+    marital_units: {m1: {members: [owner]}, m2: {members: [roommate]}}
+    tax_units: {t1: {members: [owner]}, t2: {members: [roommate]}}
+    spm_units: {s1: {members: [owner], mortgage_payments: 6_000}, s2: {members: [roommate]}}
+    households: {h: {members: [owner, roommate], state_code: CT}}
+  output:
+    # min($500, $200) and min($400, $200).
+    ct_ssp_shelter_allowance: [200, 200]
+
+- name: Where everybody pays a rent of their own, the entry says whether they share
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 6_000}
+      b: {age: 66, rent: 4_800}
+      c: {age: 70, rent: 6_000, ct_ssp_lives_with_others: true}
+      d: {age: 66, rent: 4_800, ct_ssp_lives_with_others: true}
+    marital_units: {m1: {members: [a]}, m2: {members: [b]}, m3: {members: [c]}, m4: {members: [d]}}
+    tax_units: {t1: {members: [a]}, t2: {members: [b]}, t3: {members: [c]}, t4: {members: [d]}}
+    spm_units: {s1: {members: [a]}, s2: {members: [b]}, s3: {members: [c]}, s4: {members: [d]}}
+    households: {h1: {members: [a, b], state_code: CT}, h2: {members: [c, d], state_code: CT}}
+  output:
+    # UPM 4520.15 C.1.a(1) keeps $400 for own bedrooms in commercial housing.
+    # min($500, $400) and min($400, $400). With the entry, $200 at most.
+    ct_ssp_shelter_allowance: [400, 400, 200, 200]
+
+- name: Who is at home decides each month
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: {"2026": 72}, rent: {"2026": 7_920}}
+      parent:
+        age: {"2026": 93}
+        ssi_lives_in_medical_treatment_facility: {2026-01: false, 2026-02: true}
+        ssi_medicaid_pays_majority_of_care: {2026-01: false, 2026-02: true}
+    marital_units: {m1: {members: [renter]}, m2: {members: [parent]}}
+    tax_units: {t1: {members: [renter]}, t2: {members: [parent]}}
+    spm_units: {s: {members: [renter, parent]}}
+    households: {h: {members: [renter, parent], state_code: {"2026": CT}}}
+  output:
+    # $200 with the parent at home, and min($660, $400) alone.
+    ct_ssp_shelter_allowance:
+      2026-01: [200, 0]
+      2026-02: [400, 0]
+
+- name: A couple with a child splits a rent that stands on one spouse
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      a: {age: 70, immigration_status: CITIZEN, rent: 7_920}
+      b: {age: 69, immigration_status: CITIZEN}
+      child: {age: 11, immigration_status: CITIZEN}
+    marital_units: {m1: {members: [a, b]}, m2: {members: [child]}}
+    tax_units: {t: {members: [a, b, child]}}
+    spm_units: {s: {members: [a, b, child]}}
+    households: {h: {members: [a, b, child], state_code: CT}}
+  output:
+    # P-4520.05 step 3: min($660 / 2, $200) = $200 for each spouse.
+    # $198.55 + $200 - ($745.50 - $562) = $215.05. 24 * $215.05 = $5,161.20.
+    ct_ssp: 5_161.20
+
+- name: The same couple with every default entered for the year
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      a: {age: 70, immigration_status: CITIZEN, rent: 7_920, ct_ssp_monthly_mortgage_obligation: -1, ct_ssp_joint_shelter_obligation: false, ct_ssp_lives_with_others: false}
+      b: {age: 69, immigration_status: CITIZEN, rent: 0, ct_ssp_monthly_mortgage_obligation: -1, ct_ssp_joint_shelter_obligation: false, ct_ssp_lives_with_others: false}
+      child: {age: 11, immigration_status: CITIZEN, rent: 0, ct_ssp_monthly_mortgage_obligation: -1, ct_ssp_joint_shelter_obligation: false, ct_ssp_lives_with_others: false}
+    marital_units: {m1: {members: [a, b]}, m2: {members: [child]}}
+    tax_units: {t: {members: [a, b, child]}}
+    spm_units: {s: {members: [a, b, child], mortgage_payments: 0}}
+    households: {h: {members: [a, b, child], state_code: CT}}
+  output:
+    ct_ssp: 5_161.20
+
+- name: Known shares of a couple with a child stay separate
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 3_600, ct_ssp_monthly_mortgage_obligation: 0}
+      b: {age: 69}
+      a_child: {age: 11}
+      c: {age: 70, rent: 3_000}
+      d: {age: 69, rent: 1_200}
+      c_child: {age: 11}
+      e: {age: 70, rent: 3_600}
+      f: {age: 69}
+      e_child: {age: 11}
+    marital_units: {m1: {members: [a, b]}, m2: {members: [a_child]}, m3: {members: [c, d]}, m4: {members: [c_child]}, m5: {members: [e, f]}, m6: {members: [e_child]}}
+    tax_units: {t1: {members: [a, b, a_child]}, t2: {members: [c, d, c_child]}, t3: {members: [e, f, e_child]}}
+    spm_units: {s1: {members: [a, b, a_child]}, s2: {members: [c, d, c_child]}, s3: {members: [e, f, e_child]}}
+    households:
+      h1: {members: [a, b, a_child], state_code: CT}
+      h2: {members: [c, d, c_child], state_code: CT}
+      h3: {members: [e, f, e_child], state_code: CT}
+  output:
+    # A reported monthly mortgage of $0: the first spouse alone owes the $300.
+    # Two rents: min($250, $200) and $100. One rent and no report: $300 / 2 each.
+    ct_ssp_shelter_allowance: [200, 0, 0, 200, 100, 0, 150, 150, 0]

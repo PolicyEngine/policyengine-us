@@ -1,0 +1,101 @@
+- name: Case 1, steady income uses the annual amount when recent income is omitted.
+  period: 2026
+  input:
+    state_code: [OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
+    age: [35, 35]
+    employment_income: [23_475, 30_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [1_200, 1_200]
+  output:
+    oh_liheap_countable_income: [23_475, 30_000]
+    oh_liheap: [184, 0]
+
+- name: Case 2, a recent drop can increase the payment or restore eligibility.
+  period: 2026
+  input:
+    state_code: [OH, OH, OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
+    age: [35, 35, 35, 35]
+    employment_income: [23_475, 23_475, 23_475, 30_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [1_200, 1_200, 1_200, 1_200]
+    oh_liheap_recent_income: [500, 0, 3_000, 500]
+  output:
+    # 500 x 365 / 30 = 6,083.33; 3,000 a month is more than the annual amount.
+    oh_liheap_countable_income: [6_083, 0, 23_475, 6_083]
+    oh_liheap: [197, 197, 184, 197]
+
+# The 2026-2027 Guidelines, page 7, print $27,930 for 12 months and $2,295.62 for 30 days.
+# 2,295.62 x 365 / 30 = 27,930.04. Eight cents more make 27,931.02.
+- name: Case 3, the printed 30-day limit is eligible and a dollar a year more is not.
+  period: 2027
+  input:
+    state_code: [OH, OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH]
+    age: [35, 35, 35]
+    employment_income: [40_000, 40_000, 40_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [1_200, 1_200, 1_200]
+    oh_liheap_recent_income: [2_295.61, 2_295.62, 2_295.70]
+  output:
+    oh_liheap_income_limit: [27_930, 27_930, 27_930]
+    oh_liheap_countable_income: [27_929, 27_930, 27_931]
+    oh_liheap_eligible: [true, true, false]
+    oh_liheap: [184, 184, 0]
+
+- name: Case 4, a reported zero affects only the household reporting it.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 30_000
+      second:
+        age: 35
+        employment_income: 30_000
+    spm_units:
+      reported:
+        members: [first]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+        oh_liheap_recent_income: 0
+      omitted:
+        members: [second]
+        heating_type: NATURAL_GAS
+        heating_expense: 1_200
+    households:
+      one:
+        members: [first]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      two:
+        members: [second]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap_countable_income: [0, 30_000]
+    oh_liheap: [197, 0]
+
+# The entry is for 2026 only. In 2027 the annual $23,475 counts: 147.09% of $15,960 pays
+# (304 - 0.19 x 147.09) x 0.6693565 = $184.78. A carried entry would pay $197.
+- name: Case 5, recent income entered for one year does not carry into the next.
+  period: 2026
+  input:
+    people:
+      person:
+        age: {2026: 35, 2027: 35}
+        employment_income: {2026: 23_475, 2027: 23_475}
+    spm_units:
+      unit:
+        members: [person]
+        heating_type: {2026: NATURAL_GAS, 2027: NATURAL_GAS}
+        heating_expense: {2026: 1_200, 2027: 1_200}
+        oh_liheap_recent_income: {2026: 500}
+    households:
+      home:
+        members: [person]
+        state_code: {2026: OH, 2027: OH}
+        county: {2026: FRANKLIN_COUNTY_OH, 2027: FRANKLIN_COUNTY_OH}
+  output:
+    oh_liheap: {2026: 197, 2027: 185}

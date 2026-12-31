@@ -65,13 +65,18 @@ class vt_ccfap_child_bill(Variable):
         p = parameters(period).gov.states.vt.dcf.ccfap
         spm_unit = person.spm_unit
         year = period.this_year
-        eligible_child = person("vt_ccfap_eligible_child", period)
+        # Bill allocation describes attendance even when assets prevent payment.
+        eligible_child = person("vt_ccfap_child_before_assets", period) | person(
+            "vt_ccfap_eligible_child", period
+        )
         child_attends = person("vt_ccfap_has_care_schedule", period)
         # A schedule for anyone 13 or older whom the program doesn't cover, such as
         # a parent under 18, says nothing about which covered child attends. Nor
         # does a schedule for a child in reported free care say who runs up the
         # bill.
-        young_enough = (person("age", year) < p.age_threshold.base) | eligible_child
+        age = person("age_in_month", period)
+        minor = age < 18
+        young_enough = (age < p.age_threshold.base) | eligible_child
         # Only a positive charge in this unit displaces its pooled bill. A
         # separate after-school bill shows that its child shares the pooled bill.
         charges = person("pre_subsidy_childcare_expenses", year)
@@ -84,14 +89,14 @@ class vt_ccfap_child_bill(Variable):
         shares_bill = (
             where(
                 unit_has_schedule,
-                child_attends | (after_school & person("is_child", year)),
+                child_attends | (after_school & minor),
                 person("shares_childcare_bill", year),
             )
             & ~reports_charge
         )
         # shares_childcare_bill passes over a covered 18-year-old whenever the
         # unit has someone under 18, even one in reported free care.
-        minor_in_free_care = spm_unit.any(person("is_child", year) & reports_charge)
+        minor_in_free_care = spm_unit.any(minor & reports_charge)
         no_sharer = ~spm_unit.any(shares_bill) & minor_in_free_care
         shares_bill = shares_bill | (no_sharer & eligible_child & ~reports_charge)
         per_child = unit_bill / max_(spm_unit.sum(shares_bill), 1)

@@ -261,3 +261,57 @@
         state_code: AK
   output:
     ak_permanent_fund_dividend: [1_000, 0, 1_000]
+
+- name: Only the nonapplicant forgoes both 2024 Alaska payments
+  period: 2024
+  input:
+    people:
+      nonapplicant: {age: 40, employment_income: 47000, takes_up_ak_permanent_fund_dividend_if_eligible: false}
+      applicant: {age: 40, employment_income: 47000}
+      default_a: {age: 40, employment_income: 47000}
+      default_b: {age: 40, employment_income: 47000}
+      explicit_a: {age: 40, employment_income: 47000, takes_up_ak_permanent_fund_dividend_if_eligible: true}
+      explicit_b: {age: 40, employment_income: 47000, takes_up_ak_permanent_fund_dividend_if_eligible: true}
+    tax_units:
+      unit_nonapplicant: {members: [nonapplicant]}
+      unit_applicant: {members: [applicant]}
+      unit_default_a: {members: [default_a]}
+      unit_default_b: {members: [default_b]}
+      unit_explicit_a: {members: [explicit_a]}
+      unit_explicit_b: {members: [explicit_b]}
+    households:
+      mixed: {members: [nonapplicant, applicant], state_code: AK}
+      defaults: {members: [default_a, default_b], state_code: AK}
+      explicit: {members: [explicit_a, explicit_b], state_code: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, true, true, true, true, true]
+    ak_permanent_fund_dividend: [0, 1403.83, 1403.83, 1403.83, 1403.83, 1403.83]
+    ak_energy_relief: [0, 298.17, 298.17, 298.17, 298.17, 298.17]
+    irs_gross_income: [47000, 48702, 48702, 48702, 48702, 48702]
+
+- name: Only the nonapplicant forgoes both 2026 Alaska payments
+  period: 2026
+  input:
+    people:
+      nonapplicant: {age: 40, employment_income: 47000, takes_up_ak_permanent_fund_dividend_if_eligible: false}
+      applicant: {age: 40, employment_income: 47000}
+      default_a: {age: 40, employment_income: 47000}
+      default_b: {age: 40, employment_income: 47000}
+      explicit_a: {age: 40, employment_income: 47000, takes_up_ak_permanent_fund_dividend_if_eligible: true}
+      explicit_b: {age: 40, employment_income: 47000, takes_up_ak_permanent_fund_dividend_if_eligible: true}
+    tax_units:
+      unit_nonapplicant: {members: [nonapplicant]}
+      unit_applicant: {members: [applicant]}
+      unit_default_a: {members: [default_a]}
+      unit_default_b: {members: [default_b]}
+      unit_explicit_a: {members: [explicit_a]}
+      unit_explicit_b: {members: [explicit_b]}
+    households:
+      mixed: {members: [nonapplicant, applicant], state_code: AK}
+      defaults: {members: [default_a, default_b], state_code: AK}
+      explicit: {members: [explicit_a, explicit_b], state_code: AK}
+  output:
+    ak_permanent_fund_dividend_eligible: [true, true, true, true, true, true]
+    ak_permanent_fund_dividend: [0, 1000, 1000, 1000, 1000, 1000]
+    ak_energy_relief: [0, 200, 200, 200, 200, 200]
+    irs_gross_income: [47000, 48200, 48200, 48200, 48200, 48200]

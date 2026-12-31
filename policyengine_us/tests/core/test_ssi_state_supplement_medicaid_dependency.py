@@ -175,7 +175,9 @@ def test_co_oap_medicaid_without_a_consistent_outcome():
     pass-through; with the spouse exempt, OAP is higher and the unit gets no
     SNAP. co_adult_financial_medicaid_enrolled decides enrollment on the SNAP received
     while the spouse's income is still deemed, so the spouse is exempt and
-    the client gets the full 1,032/month."""
+    the client gets the full 1,032/month. Colorado ends no coverage over the
+    community engagement requirement before July 2027. Both adults aged 40
+    have a July renewal, which makes the requirement count for them."""
     year = 2027
     people = {
         "client": {"age": {year: 62}},
@@ -183,11 +185,13 @@ def test_co_oap_medicaid_without_a_consistent_outcome():
             "age": {year: 40},
             "employment_income": {year: 5_000},
             "is_snap_workfare_participant": {year: True},
+            "medicaid_community_engagement_review": {f"{year}-07": "RENEWAL"},
         },
         "adult": {
             "age": {year: 40},
             "pension_income": {year: 31_250},
             "is_snap_workfare_participant": {year: True},
+            "medicaid_community_engagement_review": {f"{year}-07": "RENEWAL"},
         },
     }
     couple = {"members": ["client", "spouse"]}
@@ -219,7 +223,10 @@ def test_co_oap_medicaid_branch_keeps_reported_coverage():
     Spouse B, 40, earns $5,000/year as a SNAP workfare participant. With A's
     income exempt the unit gets no SNAP, so B has no route to Medicaid and
     B's earnings are deemed: (5,000 / 12 - 65) / 2 = 175.83/month, a grant
-    of 856.17 paid as 856 (3.581(E)), or 10,272/year."""
+    of 856.17 paid as 856 (3.581(E)), or 10,272/year. Colorado ends no
+    coverage over the community engagement requirement before July 2027. The
+    three adults aged 40 have a July renewal, which makes the requirement
+    count for them."""
     year = 2027
     people = {
         "client_a": {"age": {year: 62}},
@@ -229,17 +236,20 @@ def test_co_oap_medicaid_branch_keeps_reported_coverage():
             "is_snap_workfare_participant": {year: True},
             "receives_medicaid": {year: True},
             "takes_up_medicaid_if_eligible": {year: False},
+            "medicaid_community_engagement_review": {f"{year}-07": "RENEWAL"},
         },
         "client_b": {"age": {year: 62}},
         "spouse_b": {
             "age": {year: 40},
             "employment_income": {year: 5_000},
             "is_snap_workfare_participant": {year: True},
+            "medicaid_community_engagement_review": {f"{year}-07": "RENEWAL"},
         },
         "adult": {
             "age": {year: 40},
             "pension_income": {year: 14_000},
             "is_snap_workfare_participant": {year: True},
+            "medicaid_community_engagement_review": {f"{year}-07": "RENEWAL"},
         },
     }
     units = {
@@ -507,14 +517,18 @@ def test_early_work_requirement_keeps_other_households_as_they_are_alone():
     # Without Medicaid, the spouse's income is deemed and lowers the grant.
     declines = co_oap_couple(2026)
     declines["people"]["spouse"]["takes_up_medicaid_if_eligible"] = {2026: False}
+    facility_resident = dict(
+        age=45,
+        meets_ssi_disability_criteria=True,
+        ssi_lives_in_medical_treatment_facility=True,
+        ssi_medicaid_pays_majority_of_care=True,
+    )
     households = [
         *EARLY_REVIEWS,
         co_couple(2026, snap_input=False),
         co_oap_couple(2026),
         declines,
-        situation(2026, "IN"),
-        situation(2026, "KS"),
-        situation(2026, "UT"),
+        *(one_adult(2026, state, **facility_resident) for state in ("IN", "KS", "UT")),
         one_adult(2026, "OH", age=65, oh_rss_certified=True),
     ]
     benefits = (
@@ -546,3 +560,60 @@ def test_early_work_requirement_keeps_other_households_as_they_are_alone():
         in_effect = together.calculate("is_medicaid_work_requirement_in_effect", 2026)
         assert in_effect[:3].all() and not in_effect[3:].any()
         assert not any("_medicaid_" in name for name in together.branches)
+
+
+def test_entered_snap_keeps_the_supplement_of_its_own_household():
+    """A reform starts Indiana's early rules in July 2026. Two residents in
+    Medicaid's adult group apply then, and TANF excludes both from the
+    requirement. One household enters January SNAP, which breaks the dependency
+    on SNAP, and gets 52 - 30 = 22 a month. Side by side, in either order, each
+    household gets what it gets alone. YAML cannot express that comparison."""
+    start = (
+        "gov.hhs.medicaid.eligibility.work_requirements.early_enforcement_start_month"
+    )
+    reform = {f"{start}.application.IN": {"2026-01-01.2026-12-31": 7}}
+    computed = one_adult(
+        2026,
+        "IN",
+        age=40,
+        receives_ssi=True,
+        ssi=360,
+        is_ssi_recipient_for_medicaid=False,
+        ssi_lives_in_medical_treatment_facility=True,
+        ssi_medicaid_pays_majority_of_care=True,
+        medicaid_community_engagement_review="APPLICATION",
+    )
+    computed["spm_units"] = {
+        "unit": {
+            "members": ["adult"],
+            "receives_tanf": {2026: True},
+            "meets_tanf_work_requirements": {2026: True},
+        }
+    }
+    entered = {
+        **computed,
+        "spm_units": {
+            "unit": {**computed["spm_units"]["unit"], "snap": {"2026-01": 0}}
+        },
+    }
+
+    def calculate(situation, variables):
+        simulation = Simulation(situation=situation, reform=reform)
+        results = {name: simulation.calculate(name, 2026) for name in variables}
+        assert not any("_medicaid_" in name for name in simulation.branches)
+        return results["in_ssp"].tolist()
+
+    variables = ("in_ssp", "snap", "medicaid_enrolled")
+    alone = {
+        "entered": calculate(entered, variables),
+        "computed": calculate(computed, variables),
+    }
+    assert alone["entered"] == [264]
+    assert calculate(side_by_side(entered, computed), variables) == [
+        *alone["entered"],
+        *alone["computed"],
+    ]
+    assert calculate(side_by_side(computed, entered), variables[::-1]) == [
+        *alone["computed"],
+        *alone["entered"],
+    ]

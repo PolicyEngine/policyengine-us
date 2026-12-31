@@ -191,3 +191,838 @@
     # 2,000 - 2,000 - 300 = -300. This is an adjustment, not a loss.
     educator_expense_ald_person: [0, 300]
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [20_000, -300]
+
+# 2023 MT instructions p.51, line 1: the income "starts with the Federal
+# Adjusted Gross Income of each member of the household". A dependent's federal
+# AGI holds their taxable dependent care benefits (Form 1040 line 1e). The
+# credit counts them and the IRA deduction they support once the taxable amount
+# is settled. If anybody enters one of 15 calculated amounts, such as
+# traditional_ira_contributions, both stay out for everybody. They also stay out
+# of a home where somebody may have another above-the-line deduction. Where the
+# law gives another amount, the case names it.
+- name: A dependent's taxable care benefits and the IRA deduction that takes them out both stay out
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_dependent: false
+        taxable_pension_income: 36_000
+        real_estate_taxes: 3_000
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+        income_tax_refundable_credits: 0
+    households:
+      household:
+        members: [claimant, student]
+        state_name: MT
+  output:
+    # 3,500 of wages less 3,500 of the IRA contribution. By law
+    # 3,500 + 2,000 - 5,500 = 0, the same.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 0]
+    # 36,000 - 12,600 = 23,400, times .05 = 1,170. 3,000 - 1,170 = 1,830,
+    # capped at 1,150. From 35,000 to 37,500 the credit is 40%.
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: With an IRA contribution of the box 1 wages, a dependent's taxable care benefits are missing from income
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_dependent: false
+        taxable_pension_income: 36_000
+        real_estate_taxes: 3_000
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 3_500
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+        income_tax_refundable_credits: 0
+    households:
+      household:
+        members: [claimant, student]
+        state_name: MT
+  output:
+    # By law the student has 3,500 + 2,000 - 3,500 = 2,000.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 0]
+    # By law 345: 38,000 - 12,600 = 25,400, times .05 = 1,270.
+    # 3,000 - 1,270 = 1,730, capped at 1,150, and from 37,501 to 40,000 the
+    # credit is 30%. With 36,000 it is 40%.
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: One cent more in the IRA than the box 1 wages takes nothing more out of income
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_dependent: false
+        taxable_pension_income: 36_000
+        real_estate_taxes: 3_000
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        traditional_ira_contributions: 3_500.01
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+        income_tax_refundable_credits: 0
+    households:
+      household:
+        members: [claimant, student]
+        state_name: MT
+  output:
+    # By law the student has 3,500 + 2,000 - 3,500.01 = 1,999.99.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 0]
+    # By law 345, as above.
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: Without care benefits, a dependent's IRA deduction takes out the wages alone
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant:
+        age: 70
+        is_tax_unit_dependent: false
+        taxable_pension_income: 36_000
+        real_estate_taxes: 3_000
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 5_500
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+        income_tax_refundable_credits: 0
+    households:
+      household:
+        members: [claimant, student]
+        state_name: MT
+  output:
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 0]
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: 2025 a sibling's open care benefits don't move a household at the income limit
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 16_700, real_estate_taxes: 4_000}
+      # Nothing shows how much of this student's care benefits is taxable.
+      student_1: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 21_000.21, dependent_care_employer_benefits: 1_000, traditional_ira_contributions: 5_000.07, social_security_survivors: 3_299.86}
+      # Box 1 wages of $3,000 plus $1,000.01 in box 10.
+      student_2: {age: 21, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_000.01, dependent_care_employer_benefits: 1_000.01, taxable_dependent_care_benefits_reported: 1_000.01, traditional_ira_contributions: 4_000.01}
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [claimant, student_1, student_2, child], income_tax_refundable_credits: 0}
+    households:
+      household: {members: [claimant, student_1, student_2, child], state_name: MT}
+  output:
+    # 20,000.21 - 5,000.07 + 3,299.86, and 3,000 - 3,000. By law the second
+    # student has 3,000 + 1,000.01 - 4,000.01 = 0 too.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [16_700, 18_300, 0, 0]
+    # The household has 35,000. Below that the whole credit is due, from it on 40%.
+    # 4,000 - 5% x (35,000 - 12,600) = 2,880, capped at 1,150.
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 0, 0]
+
+- name: 2020 a sibling's open care benefits don't move a household at the income limit
+  period: 2020
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 13_800, real_estate_taxes: 4_000}
+      # Nothing shows how much of this student's care benefits is taxable.
+      student_1: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 21_000.21, dependent_care_employer_benefits: 1_000, traditional_ira_contributions: 5_000.07, social_security_survivors: 3_299.86}
+      # Box 1 wages of $3,000 plus $1,000.01 in box 10.
+      student_2: {age: 21, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_000.01, dependent_care_employer_benefits: 1_000.01, taxable_dependent_care_benefits_reported: 1_000.01, traditional_ira_contributions: 4_000.01}
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [claimant, student_1, student_2, child], income_tax_refundable_credits: 0}
+    households:
+      household: {members: [claimant, student_1, student_2, child], state_name: MT}
+  output:
+    # The claimant's 13,800 and 2,900 of recovery rebates (1,200 + 500, and 600 + 600).
+    # 20,000.21 - 5,000.07 + 3,299.86, and 3,000 - 3,000. By law the second
+    # student has 3,000 + 1,000.01 - 4,000.01 = 0 too.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [16_700, 18_300, 0, 0]
+    # The household has 35,000. Below that the whole credit is due, from it on 40%.
+    # 4,000 - 5% x (35,000 - 6,300) = 2,565, capped at 1,000.
+    mt_elderly_homeowner_or_renter_credit: [400, 0, 0, 0]
+
+- name: 2025 a household one cent below the $45,000 limit keeps a tenth of the credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 13_999.65, real_estate_taxes: 4_000}
+      # Box 1 wages of $33,000.11 plus $1,000.06 in box 10.
+      student: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 34_000.17, dependent_care_employer_benefits: 1_000.06, taxable_dependent_care_benefits_reported: 1_000.06, traditional_ira_contributions: 3_000, taxable_interest_income: 0.17}
+      child: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [claimant, student, child], income_tax_refundable_credits: 0}
+    households:
+      household: {members: [claimant, student, child], state_name: MT}
+  output:
+    # 33,000.11 + 0.17 - 3,000. By law the student has 1,000.06 more, so
+    # 31,000.34, and the household has 44,999.99.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [13_999.65, 30_000.28, 0]
+    # By law 4,000 - 5% x (44,999.99 - 12,600) = 2,380, capped at 1,150. From
+    # 42,501 to below 45,000 the credit is 10%. With 43,999.93 it is 10% too.
+    mt_elderly_homeowner_or_renter_credit: [115, 0, 0]
+
+- name: 2025 a household at exactly $35,000 gets 40% of the credit
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 28_799.94, real_estate_taxes: 4_000}
+      # Box 1 wages of $3,000 plus $1,000.01 in box 10.
+      student: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_000.01, dependent_care_employer_benefits: 1_000.01, taxable_dependent_care_benefits_reported: 1_000.01, traditional_ira_contributions: 4_000.01, taxable_interest_income: 6_200.06}
+      child: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [claimant, student, child], income_tax_refundable_credits: 0}
+    households:
+      household: {members: [claimant, student, child], state_name: MT}
+  output:
+    # 3,000 - 3,000 + 6,200.06. By law 3,000 + 1,000.01 - 4,000.01 + 6,200.06,
+    # the same.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [28_799.94, 6_200.06, 0]
+    # 4,000 - 5% x (35,000 - 12,600) = 2,880, capped at 1,150. From 35,000 on
+    # the credit is 40%.
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 0]
+
+- name: 2025 an IRA deduction entered for 2024 alone doesn't count, and the credit is asked for first
+  # The results are asked for in the order in which they stand here.
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant:
+        age: {2024: 70, 2025: 70}
+        is_tax_unit_dependent: {2024: false, 2025: false}
+        taxable_pension_income: {2024: 36_000, 2025: 36_000}
+        real_estate_taxes: {2024: 3_000, 2025: 3_000}
+      student:
+        age: {2024: 20, 2025: 20}
+        is_full_time_student: {2024: true, 2025: true}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: {2024: 5_500, 2025: 5_500}
+        dependent_care_employer_benefits: {2024: 2_000, 2025: 2_000}
+        traditional_ira_contributions: {2024: 5_500, 2025: 5_500}
+        dependent_traditional_ira_deduction: {2024: 1_000}
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+    households:
+      household:
+        members: [claimant, student]
+        state_code: {2024: MT, 2025: MT}
+  output:
+    # 3,000 - 5% x (36,000 - 12,600) = 1,830, capped at 1,150. From 35,000 to
+    # 37,500 the credit is 40%.
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+    # 3,500 of wages less 3,500 of the IRA contribution. By law
+    # 3,500 + 2,000 - 5,500 = 0, the same.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 0]
+
+- name: 2025 an IRA deduction entered for 2024 alone doesn't count, and the deduction is asked for first
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      claimant:
+        age: {2024: 70, 2025: 70}
+        is_tax_unit_dependent: {2024: false, 2025: false}
+        taxable_pension_income: {2024: 36_000, 2025: 36_000}
+        real_estate_taxes: {2024: 3_000, 2025: 3_000}
+      student:
+        age: {2024: 20, 2025: 20}
+        is_full_time_student: {2024: true, 2025: true}
+        is_tax_unit_dependent: {2024: true, 2025: true}
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: {2024: 5_500, 2025: 5_500}
+        dependent_care_employer_benefits: {2024: 2_000, 2025: 2_000}
+        traditional_ira_contributions: {2024: 5_500, 2025: 5_500}
+        dependent_traditional_ira_deduction: {2024: 1_000}
+    tax_units:
+      tax_unit:
+        members: [claimant, student]
+    households:
+      household:
+        members: [claimant, student]
+        state_code: {2024: MT, 2025: MT}
+  output:
+    # Wages and benefits, 3,500 + 2,000.
+    dependent_traditional_ira_deduction: [0, 5_500]
+    # 3,500 of wages less 3,500 of the IRA contribution. By law
+    # 3,500 + 2,000 - 5,500 = 0, the same.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 0]
+    # 3,000 - 5% x (36,000 - 12,600) = 1,830, capped at 1,150. From 35,000 to
+    # 37,500 the credit is 40%.
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: 2025 mixed IRA requests with a 2024 Roth payment and credit requested first
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 33_000, real_estate_taxes: 3_300}
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 4_600
+        dependent_care_employer_benefits: 1_400
+        traditional_ira_contributions_desired: 3_000
+        roth_ira_contributions_desired: 3_000
+        roth_ira_contributions: {2024: 1_000}
+    tax_units:
+      unit: {members: [owner, student], income_tax_refundable_credits: 0}
+    households:
+      home: {members: [owner, student], state_name: MT}
+  output:
+    # No qualifying person. Compensation of 3,200 + 1,400 is below 7,000.
+    # Equal requests split 4,600 in half. 33,000 + 4,600 - 2,300 = 35,300.
+    # 3,300 - 5% x (35,300 - 12,600) = 2,165. 40% x 1,150 = 460.
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [33_000, 2_300]
+    dependent_traditional_ira_deduction: [0, 2_300]
+
+- name: 2025 mixed IRA requests without a prior payment and deduction requested first
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 33_000, real_estate_taxes: 3_300}
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 4_600
+        dependent_care_employer_benefits: 1_400
+        traditional_ira_contributions_desired: 3_000
+        roth_ira_contributions_desired: 3_000
+    tax_units:
+      unit: {members: [owner, student], income_tax_refundable_credits: 0}
+    households:
+      home: {members: [owner, student], state_name: MT}
+  output:
+    # No qualifying person. Compensation of 3,200 + 1,400 is below 7,000.
+    # Equal requests split 4,600 in half. 33,000 + 4,600 - 2,300 = 35,300.
+    # 3,300 - 5% x (35,300 - 12,600) = 2,165. 40% x 1,150 = 460.
+    dependent_traditional_ira_deduction: [0, 2_300]
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [33_000, 2_300]
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: 2025 mixed IRAs at the multiplier boundary and separate families with and without line 26
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner0: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 32_699.99, real_estate_taxes: 3_300}
+      student0: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_600, dependent_care_employer_benefits: 1_400, traditional_ira_contributions_desired: 3_000, roth_ira_contributions_desired: 3_000}
+      owner1: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 32_700, real_estate_taxes: 3_300}
+      student1: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_600, dependent_care_employer_benefits: 1_400, traditional_ira_contributions_desired: 3_000, roth_ira_contributions_desired: 3_000}
+      owner2: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 32_700.01, real_estate_taxes: 3_300}
+      student2: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_600, dependent_care_employer_benefits: 1_400, traditional_ira_contributions_desired: 3_000, roth_ira_contributions_desired: 3_000}
+      owner3: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 33_000, real_estate_taxes: 3_300}
+      student3: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_600, dependent_care_employer_benefits: 1_400, traditional_ira_contributions_desired: 3_000, roth_ira_contributions_desired: 3_000}
+      child3: {age: 3, is_tax_unit_dependent: true}
+      owner4: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 33_000, real_estate_taxes: 3_300}
+      student4: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_600, dependent_care_employer_benefits: 1_400, traditional_ira_contributions_desired: 3_000, roth_ira_contributions_desired: 3_000, taxable_dependent_care_benefits_reported: 1_400}
+      child4: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      unit0: {members: [owner0, student0], income_tax_refundable_credits: 0}
+      unit1: {members: [owner1, student1], income_tax_refundable_credits: 0}
+      unit2: {members: [owner2, student2], income_tax_refundable_credits: 0}
+      unit3: {members: [owner3, student3, child3], income_tax_refundable_credits: 0}
+      unit4: {members: [owner4, student4, child4], income_tax_refundable_credits: 0}
+    households:
+      home0: {members: [owner0, student0], state_name: MT}
+      home1: {members: [owner1, student1], state_name: MT}
+      home2: {members: [owner2, student2], state_name: MT}
+      home3: {members: [owner3, student3, child3], state_name: MT}
+      home4: {members: [owner4, student4, child4], state_name: MT}
+  output:
+    # Adding 2,300 gives 34,999.99, 35,000 and 35,000.01. The cap applies
+    # throughout, with 100% below 35,000 and 40% at and above it here.
+    # With a possible qualifying child, only the last family reports line 26.
+    # The other keeps 3,200 - 1,600 = 1,600, leaving its total below 35,000.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [32_699.99, 2_300, 32_700, 2_300, 32_700.01, 2_300, 33_000, 1_600, 0, 33_000, 2_300, 0]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 460, 0, 460, 0, 1_150, 0, 0, 460, 0, 0]
+
+- name: A 17-year-old student's taxable care benefits bring income to $36,668
+  period: 2025
+  absolute_error_margin: 0.004
+  input: &student_home
+    people:
+      owner: &pensioner {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 27_537, real_estate_taxes: 3_400}
+      student: &teen {age: 17, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 9_131, dependent_care_employer_benefits: 2_132}
+    tax_units:
+      unit: {members: [owner, student], income_tax_refundable_credits: 0}
+    households:
+      home: {members: [owner, student], state_name: MT}
+  output:
+    # $27,537 + $6,999 + $2,132 falls in the 40% band.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [27_537, 9_131]
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: Taxable care benefits bring income to exactly $35,000
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *student_home
+    people:
+      owner: &at_limit {<<: *pensioner, taxable_pension_income: 30_200}
+      student: &college {<<: *teen, age: 20, employment_income: 4_800, dependent_care_employer_benefits: 1_300}
+  output: &limit_credit
+    # $30,200 + $4,800 = $35,000, so 40% of $1,150 is due.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_200, 4_800]
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: One cent of taxable care benefits brings income to exactly $35,000
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *student_home
+    people:
+      owner: *at_limit
+      student: {<<: *college, dependent_care_employer_benefits: 0.01}
+  output: *limit_credit
+
+- name: Taxable care benefits move net income one cent into the 4.8 percent band
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *student_home
+    people:
+      owner: {<<: *pensioner, age: 62, taxable_pension_income: 18_800.01, real_estate_taxes: 920}
+      student: *college
+  output:
+    # $920 - 4.8% x ($23,600.01 - $12,600) = $391.99952.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [18_800.01, 4_800]
+    mt_elderly_homeowner_or_renter_credit: [391.99952, 0]
+
+- name: A possible qualifying child leaves the student's exclusion open
+  period: 2025
+  absolute_error_margin: 0.004
+  input: &child_home
+    people:
+      owner: &child_owner {<<: *pensioner, taxable_pension_income: 30_800}
+      student: *college
+      child: &young_child {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [owner, student, child], income_tax_refundable_credits: 0}
+    households:
+      home: {members: [owner, student, child], state_name: MT}
+  output:
+    # $30,800 + $3,500 stays below $35,000.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_800, 3_500, 0]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 0]
+
+- name: Identifying the owner as the child's parent settles the student's benefits
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *child_home
+    people:
+      owner: {<<: *child_owner, person_id: 1}
+      student: {<<: *college, person_id: 2}
+      child: {<<: *young_child, person_id: 3, parent_1_id: 1}
+  output: &settled_credit
+    # $30,800 + $4,800 = $35,600, giving 40% of the cap.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_800, 4_800, 0]
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 0]
+
+- name: Reporting taxable benefits settles the amount even without parent IDs
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *child_home
+    people:
+      owner: *child_owner
+      student: {<<: *college, taxable_dependent_care_benefits_reported: 1_300}
+      child: *young_child
+  output: *settled_credit
+
+- name: Net income one cent below and exactly at $11,000 with settled benefits
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      below: {<<: *pensioner, age: 62, taxable_pension_income: 18_799.99, real_estate_taxes: 920}
+      student1: *college
+      at: {<<: *pensioner, age: 62, taxable_pension_income: 18_800, real_estate_taxes: 920}
+      student2: *college
+    tax_units:
+      t1: {members: [below, student1], income_tax_refundable_credits: 0}
+      t2: {members: [at, student2], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [below, student1], state_name: MT}
+      h2: {members: [at, student2], state_name: MT}
+  output:
+    # $920 less 4.5% of $10,999.99 or 4.8% of $11,000.
+    mt_elderly_homeowner_or_renter_credit: [425.00045, 0, 392, 0]
+
+- name: A student's rental expenses don't move a household at the income limit
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      below: {<<: *pensioner, taxable_pension_income: 30_199.99}
+      student1: &landlord {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, rental_income: 4_800, expenses_deducted_from_business_and_rental_income: 2_500.22}
+      at: {<<: *pensioner, taxable_pension_income: 30_200}
+      student2: *landlord
+      above: {<<: *pensioner, taxable_pension_income: 30_200.01}
+      student3: *landlord
+    tax_units:
+      t1: {members: [below, student1], income_tax_refundable_credits: 0}
+      t2: {members: [at, student2], income_tax_refundable_credits: 0}
+      t3: {members: [above, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [below, student1], state_name: MT}
+      h2: {members: [at, student2], state_name: MT}
+      h3: {members: [above, student3], state_name: MT}
+  output:
+    # Rents of 7,300.22 less 2,500.22 of expenses count as 4,800.
+    dependent_gross_income: [0, 7_300.22, 0, 7_300.22, 0, 7_300.22]
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_199.99, 4_800, 30_200, 4_800, 30_200.01, 4_800]
+    # 34,999.99, 35,000 and 35,000.01. 3,400 - 5% x (35,000 - 12,600) = 2,280,
+    # capped at 1,150. From 35,000 on, 40% x 1,150 = 460.
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 460, 0, 460, 0]
+
+- name: One student's entered gross income comes before two families that enter none
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      entered: &entered_owner {<<: *pensioner, taxable_pension_income: 36_200}
+      student1: &entered_student {<<: *landlord, employment_income: 1_000, dependent_care_employer_benefits: 400, traditional_ira_contributions: 1_000, rental_income: 200, expenses_deducted_from_business_and_rental_income: 400, dependent_gross_income: 1_600}
+      at: &blank_at {<<: *pensioner, taxable_pension_income: 34_800}
+      student2: &blank_student {<<: *landlord, employment_income: 1_000, dependent_care_employer_benefits: 400, traditional_ira_contributions: 1_000, rental_income: 200, expenses_deducted_from_business_and_rental_income: 400}
+      below: &blank_below {<<: *pensioner, taxable_pension_income: 34_799.99}
+      student3: *blank_student
+    tax_units:
+      t1: {members: [entered, student1], income_tax_refundable_credits: 0}
+      t2: {members: [at, student2], income_tax_refundable_credits: 0}
+      t3: {members: [below, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [entered, student1], state_name: MT}
+      h2: {members: [at, student2], state_name: MT}
+      h3: {members: [below, student3], state_name: MT}
+  output:
+    # Without the benefits the IRA deduction is 600. The entered total is 600 +
+    # 400 + (200 + 400) = 1,600, and 1,600 - 400 of expenses - 600 = 600. The
+    # entry sets the blank totals to zero, so 0 - 400 - 600 = -1,000.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_200, 600, 34_800, -1_000, 34_799.99, -1_000]
+    # 36,800, 33,800 and 33,799.99. 40% x 1,150 = 460 from 35,000 on. By law
+    # each student has 600 + 400 + 200 - 1,000 = 200, and the second
+    # household, at 35,000, gets 460.
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 1_150, 0, 1_150, 0]
+
+- name: One student's entered gross income comes after two families that enter none
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      below: *blank_below
+      student3: *blank_student
+      at: *blank_at
+      student2: *blank_student
+      entered: *entered_owner
+      student1: *entered_student
+    tax_units:
+      t3: {members: [below, student3], income_tax_refundable_credits: 0}
+      t2: {members: [at, student2], income_tax_refundable_credits: 0}
+      t1: {members: [entered, student1], income_tax_refundable_credits: 0}
+    households:
+      h3: {members: [below, student3], state_name: MT}
+      h2: {members: [at, student2], state_name: MT}
+      h1: {members: [entered, student1], state_name: MT}
+  output:
+    # The same three households: 33,799.99, 33,800 and 36,800.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_799.99, -1_000, 34_800, -1_000, 36_200, 600]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 460, 0]
+
+- name: A family that enters income and an IRA payment comes after students without care benefits
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner: &wages_owner {<<: *pensioner, taxable_pension_income: 34_200}
+      student: &wages_student {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 1_000, traditional_ira_contributions_desired: 1_000}
+      below: &wages_below {<<: *pensioner, taxable_pension_income: 34_999.99}
+      student2: *wages_student
+      at: &wages_at {<<: *pensioner, taxable_pension_income: 35_000}
+      student3: *wages_student
+      other: &wages_other {<<: *pensioner, taxable_pension_income: 35_000}
+      entering: &wages_entering {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 2_000, dependent_gross_income: 2_000, traditional_ira_contributions: 1_000}
+    tax_units:
+      t1: {members: [owner, student], income_tax_refundable_credits: 0}
+      t2: {members: [below, student2], income_tax_refundable_credits: 0}
+      t3: {members: [at, student3], income_tax_refundable_credits: 0}
+      t4: {members: [other, entering], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner, student], state_name: MT}
+      h2: {members: [below, student2], state_name: MT}
+      h3: {members: [at, student3], state_name: MT}
+      h4: {members: [other, entering], state_name: MT}
+  output:
+    # The other family's entries set these students' income and deduction to
+    # zero. By law they have 1,000 - 1,000 = 0, the same. The other student has
+    # 2,000 - 1,000.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_200, 0, 34_999.99, 0, 35_000, 0, 35_000, 1_000]
+    # 3,400 - 5% x (35,000 - 12,600) = 2,280, capped at 1,150. 40% x 1,150 =
+    # 460 from 35,000 on, so 460 at 36,000 too.
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 460, 0, 460, 0]
+
+- name: A family that enters income and an IRA payment comes before students without care benefits
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      other: *wages_other
+      entering: *wages_entering
+      owner: *wages_owner
+      student: *wages_student
+      below: *wages_below
+      student2: *wages_student
+      at: *wages_at
+      student3: *wages_student
+    tax_units:
+      t1: {members: [other, entering], income_tax_refundable_credits: 0}
+      t2: {members: [owner, student], income_tax_refundable_credits: 0}
+      t3: {members: [below, student2], income_tax_refundable_credits: 0}
+      t4: {members: [at, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [other, entering], state_name: MT}
+      h2: {members: [owner, student], state_name: MT}
+      h3: {members: [below, student2], state_name: MT}
+      h4: {members: [at, student3], state_name: MT}
+  output:
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [35_000, 1_000, 34_200, 0, 34_999.99, 0, 35_000, 0]
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 1_150, 0, 1_150, 0, 460, 0]
+
+- name: A family that enters an IRA payment comes after students with care benefits and an IRA
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner: &desired_owner {<<: *pensioner, taxable_pension_income: 34_200}
+      student: &desired_student {<<: *college, employment_income: 1_000, dependent_care_employer_benefits: 400, traditional_ira_contributions_desired: 1_000}
+      below: &desired_below {<<: *pensioner, taxable_pension_income: 34_399.99}
+      student2: *desired_student
+      at: &desired_at {<<: *pensioner, taxable_pension_income: 34_400}
+      student3: *desired_student
+      other: &desired_other {<<: *pensioner, taxable_pension_income: 34_000}
+      entering: &desired_entering {<<: *college, employment_income: 2_000, dependent_care_employer_benefits: 500, traditional_ira_contributions: 1_000}
+    tax_units:
+      t1: {members: [owner, student], income_tax_refundable_credits: 0}
+      t2: {members: [below, student2], income_tax_refundable_credits: 0}
+      t3: {members: [at, student3], income_tax_refundable_credits: 0}
+      t4: {members: [other, entering], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner, student], state_name: MT}
+      h2: {members: [below, student2], state_name: MT}
+      h3: {members: [at, student3], state_name: MT}
+      h4: {members: [other, entering], state_name: MT}
+  output:
+    # The other family's entry sets these students' deduction to zero, and the
+    # benefits stay out for everybody: 1,000 - 400 = 600, and 2,000 - 500 -
+    # 1,000 = 500 for the other student.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_200, 600, 34_399.99, 600, 34_400, 600, 34_000, 500]
+    # 34,800, 34,999.99, 35,000 and 34,500. By law these students have
+    # 600 + 400 - 1,000 = 0, so the third household is at 34,400 and gets 1,150.
+    # The other student has 1,000, so the last is at 35,000 and gets 460.
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 460, 0, 1_150, 0]
+
+- name: A family that enters an IRA payment comes before students with care benefits and an IRA
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      other: *desired_other
+      entering: *desired_entering
+      owner: *desired_owner
+      student: *desired_student
+      below: *desired_below
+      student2: *desired_student
+      at: *desired_at
+      student3: *desired_student
+    tax_units:
+      t1: {members: [other, entering], income_tax_refundable_credits: 0}
+      t2: {members: [owner, student], income_tax_refundable_credits: 0}
+      t3: {members: [below, student2], income_tax_refundable_credits: 0}
+      t4: {members: [at, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [other, entering], state_name: MT}
+      h2: {members: [owner, student], state_name: MT}
+      h3: {members: [below, student2], state_name: MT}
+      h4: {members: [at, student3], state_name: MT}
+  output:
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_000, 500, 34_200, 600, 34_399.99, 600, 34_400, 600]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 1_150, 0, 460, 0]
+
+- name: A family that enters an IRA deduction comes after students with care benefits and an IRA
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner: &paid_owner {<<: *pensioner, taxable_pension_income: 34_200}
+      student: &paid_student {<<: *college, employment_income: 1_000, dependent_care_employer_benefits: 400, traditional_ira_contributions: 1_000}
+      below: &paid_below {<<: *pensioner, taxable_pension_income: 34_399.99}
+      student2: *paid_student
+      at: &paid_at {<<: *pensioner, taxable_pension_income: 34_400}
+      student3: *paid_student
+      other: &paid_other {<<: *pensioner, taxable_pension_income: 34_000}
+      entering: &paid_entering {<<: *college, employment_income: 2_000, dependent_care_employer_benefits: 500, dependent_traditional_ira_deduction: 1_000}
+    tax_units:
+      t1: {members: [owner, student], income_tax_refundable_credits: 0}
+      t2: {members: [below, student2], income_tax_refundable_credits: 0}
+      t3: {members: [at, student3], income_tax_refundable_credits: 0}
+      t4: {members: [other, entering], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner, student], state_name: MT}
+      h2: {members: [below, student2], state_name: MT}
+      h3: {members: [at, student3], state_name: MT}
+      h4: {members: [other, entering], state_name: MT}
+  output:
+    # The other family's entry sets these students' deduction to zero, and the
+    # benefits stay out for everybody: 1,000 - 400 = 600, and 2,000 - 500 -
+    # 1,000 = 500 for the other student.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_200, 600, 34_399.99, 600, 34_400, 600, 34_000, 500]
+    # 34,800, 34,999.99, 35,000 and 34,500. By law these students have
+    # 600 + 400 - 1,000 = 0, so the third household is at 34,400 and gets 1,150.
+    # The other student has 1,000, so the last is at 35,000 and gets 460.
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 460, 0, 1_150, 0]
+
+- name: A family that enters an IRA deduction comes before students with care benefits and an IRA
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      other: *paid_other
+      entering: *paid_entering
+      owner: *paid_owner
+      student: *paid_student
+      below: *paid_below
+      student2: *paid_student
+      at: *paid_at
+      student3: *paid_student
+    tax_units:
+      t1: {members: [other, entering], income_tax_refundable_credits: 0}
+      t2: {members: [owner, student], income_tax_refundable_credits: 0}
+      t3: {members: [below, student2], income_tax_refundable_credits: 0}
+      t4: {members: [at, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [other, entering], state_name: MT}
+      h2: {members: [owner, student], state_name: MT}
+      h3: {members: [below, student2], state_name: MT}
+      h4: {members: [at, student3], state_name: MT}
+  output:
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_000, 500, 34_200, 600, 34_399.99, 600, 34_400, 600]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 1_150, 0, 460, 0]
+
+- name: A student's interest and gains bring a household to the income limit
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      below: {<<: *pensioner, taxable_pension_income: 24_999.99}
+      student1: &investor {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, taxable_interest_income: 2_699.78, long_term_capital_gains: 4_800, short_term_capital_gains: 2_500.22}
+      at: {<<: *pensioner, taxable_pension_income: 25_000}
+      student2: *investor
+      above: {<<: *pensioner, taxable_pension_income: 25_000.01}
+      student3: *investor
+    tax_units:
+      t1: {members: [below, student1], income_tax_refundable_credits: 0}
+      t2: {members: [at, student2], income_tax_refundable_credits: 0}
+      t3: {members: [above, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [below, student1], state_name: MT}
+      h2: {members: [at, student2], state_name: MT}
+      h3: {members: [above, student3], state_name: MT}
+  output:
+    # 2,699.78 + 4,800 + 2,500.22 = 10,000.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [24_999.99, 10_000, 25_000, 10_000, 25_000.01, 10_000]
+    # 34,999.99, 35,000 and 35,000.01, with 40% x 1,150 = 460 from 35,000 on.
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 460, 0, 460, 0]
+
+- name: Desired IRA contributions of all compensation, of the box 1 wages and of one cent more
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      all: &whole_owner {<<: *pensioner, taxable_pension_income: 36_000, real_estate_taxes: 3_000}
+      student1: &whole_student {<<: *college, employment_income: 5_500, dependent_care_employer_benefits: 2_000, traditional_ira_contributions_desired: 5_500}
+      wages: *whole_owner
+      student2: {<<: *whole_student, traditional_ira_contributions_desired: 3_500}
+      cent: *whole_owner
+      student3: {<<: *whole_student, traditional_ira_contributions_desired: 3_500.01}
+    tax_units:
+      t1: {members: [all, student1], income_tax_refundable_credits: 0}
+      t2: {members: [wages, student2], income_tax_refundable_credits: 0}
+      t3: {members: [cent, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [all, student1], state_name: MT}
+      h2: {members: [wages, student2], state_name: MT}
+      h3: {members: [cent, student3], state_name: MT}
+  output:
+    # Wages of 3,500 and benefits of 2,000, less 5,500, 3,500 and 3,500.01.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_000, 0, 36_000, 2_000, 36_000, 1_999.99]
+    # 3,000 - 5% x (38,000 - 12,600) = 1,730, capped at 1,150. The credit is 40%
+    # of that at 36,000 and 30% from 37,501 to 40,000, 345.
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 345, 0, 345, 0]
+
+- name: An IRA contribution of all compensation leaves the household at exactly $35,000
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: {<<: *pensioner, taxable_pension_income: 1_999.99, ssi: 0}
+      student1: &all_paid {<<: *college, taxable_interest_income: 33_000, employment_income: 4_000.12, dependent_care_employer_benefits: 1_000.06, traditional_ira_contributions_desired: 4_000.12}
+      owner2: {<<: *pensioner, taxable_pension_income: 2_000, ssi: 0}
+      student2: *all_paid
+      owner3: {<<: *pensioner, taxable_pension_income: 2_000.01, ssi: 0}
+      student3: *all_paid
+    tax_units:
+      t1: {members: [owner1, student1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, student2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, student1], state_name: MT}
+      h2: {members: [owner2, student2], state_name: MT}
+      h3: {members: [owner3, student3], state_name: MT}
+  output:
+    # 33,000 of interest, 3,000.06 of wages and 1,000.06 of benefits less 4,000.12
+    # leave 33,000, and the homes have 34,999.99, 35,000 and 35,000.01. 3,400 - 5% x
+    # (35,000 - 12,600) = 2,280, capped at 1,150. 40% of that is 460.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [1_999.99, 33_000, 2_000, 33_000, 2_000.01, 33_000]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 460, 0, 460, 0]

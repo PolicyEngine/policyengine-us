@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_income_limit import (
-    msp_annual_income,
-    msp_annual_income_limit,
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
+    msp_tier_limits,
 )
 
 
@@ -17,11 +16,5 @@ class msp_income_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        # Income eligible if under the QI threshold (135% FPL)
-        # which is the highest threshold for standard MSP levels
-        p = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income.qi
-        # Use QI threshold (135% FPL) as the outer bound
-        qi_income_limit = msp_annual_income_limit(
-            person, period, parameters, p.fpl_limit
-        )
-        return msp_annual_income(person, period) < qi_income_limit
+        qmb, slmb, qi = msp_tier_limits(person, period, parameters)
+        return qmb | slmb | qi

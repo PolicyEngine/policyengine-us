@@ -8,9 +8,9 @@ values:
   # "However, the amount may not be less than the minimum". Each value is the
   # lowest whole dollar at or above 20% of the average weekly wage. Sec. 17,
   # Ch. 25, L. 2009 struck the rule that computed the minimum "to the nearest
-  # lower full dollar amount". A YEAR run reads the value in force on
-  # January 1, so a July value applies from the next calendar year (see
-  # mt_ui).
+  # lower full dollar amount". The model reads the value in force on the
+  # first day of the claim's benefit year, or on January 1 if that day is left
+  # blank (see mt_ui).
   # Candidate: us-mt:ui-weekly-benefit-limits-rounding
   # 2023-07-01: Schedule I for 2023 (DLI UI Quick Facts); 20% x $1,034.49
   # (SFY 2024 average weekly wage) = $206.898 -> $207, as DLI publishes.

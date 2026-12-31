@@ -1,0 +1,14 @@
+description: Mississippi counts a parent as unemployed below this number of hours worked in a month under the Temporary Assistance for Needy Families program.
+
+values:
+  2006-08-01: 100
+
+metadata:
+  unit: hour
+  period: month
+  label: Mississippi TANF unemployed parent hours limit
+  reference:
+    # "Full-time employment for purposes of determining TANF-UP eligibility is
+    # defined as 100 hours or more per month." Revised 08-01-06.
+    - title: Miss. Admin. Code tit. 18, pt. 13, TANF Policy Manual, Chapter 3, Unemployed Parent (TANF-UP)
+      href: https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=229

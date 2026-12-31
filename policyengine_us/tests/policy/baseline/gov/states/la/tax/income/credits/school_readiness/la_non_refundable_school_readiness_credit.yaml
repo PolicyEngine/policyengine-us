@@ -1,0 +1,203 @@
+- name: 2 eligible children at 5-star facilities with sufficient tax liability
+  # La. R.S. 47:6104(A), (C): 5-star facility rate is 200% of LA non-refundable CDCC potential.
+  period: 2021
+  input:
+    people:
+      person1:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 5
+      person2:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 5
+      person3:
+        la_school_readiness_credit_eligible_child: false
+    tax_units:
+      tax_unit:
+        la_non_refundable_cdcc_potential: 50
+        la_income_tax_before_non_refundable_credits: 500
+        members: [person1, person2, person3]
+    households:
+      household:
+        state_code: LA
+  output:
+    # 50 * 2.0 + 50 * 2.0 = 200 (remaining liability 500 - 50 = 450 >= 200)
+    la_non_refundable_school_readiness_credit_potential: 200
+    la_non_refundable_school_readiness_credit: 200
+
+- name: Mixed quality ratings across 3 eligible children (3, 2, 1 stars)
+  period: 2021
+  input:
+    people:
+      person1:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 3
+      person2:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 2
+      person3:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        la_non_refundable_cdcc_potential: 50
+        la_income_tax_before_non_refundable_credits: 200
+    households:
+      household:
+        state_code: LA
+  output:
+    # 50 * 1.0 + 50 * 0.5 + 50 * 0 = 75
+    la_non_refundable_school_readiness_credit_potential: 75
+    la_non_refundable_school_readiness_credit: 75
+
+- name: No eligible children gets zero non-refundable school readiness credit
+  period: 2021
+  input:
+    people:
+      person1:
+        la_school_readiness_credit_eligible_child: false
+        la_quality_rating_of_child_care_facility: 5
+      person2:
+        la_school_readiness_credit_eligible_child: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        la_non_refundable_cdcc_potential: 50
+        la_income_tax_before_non_refundable_credits: 200
+    households:
+      household:
+        state_code: LA
+  output:
+    la_non_refundable_school_readiness_credit_potential: 0
+    la_non_refundable_school_readiness_credit: 0
+
+- name: Non-refundable school readiness credit is capped by remaining tax liability after CDCC
+  # La. R.S. 47:6104(C) and Form IT-540 Nonrefundable School Readiness Credit Worksheet:
+  # Line 1 uses the worksheet non-refundable CDCC ($80), so potential = $80 * 1.5 = $120.
+  # After $80 of LA non-refundable CDCC reduces $150 tax to $70, only $70 is applied.
+  period: 2024
+  input:
+    people:
+      parent:
+        la_school_readiness_credit_eligible_child: false
+      child:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        la_non_refundable_cdcc_potential: 80
+        la_income_tax_before_non_refundable_credits: 150
+    households:
+      household:
+        members: [parent, child]
+        state_code: LA
+  output:
+    la_non_refundable_cdcc: 80
+    la_non_refundable_school_readiness_credit_potential: 120
+    la_non_refundable_school_readiness_credit: 70
+    la_non_refundable_credits: 150
+    la_income_tax_before_refundable_credits: 0
+
+- name: Non-refundable school readiness credit flows into Louisiana non-refundable credits and income tax
+  # AGI $30,000 (> $25,000, <= $35,000) -> 30% non-refundable CDCC match on $500 federal CDCC = $150.
+  # 4-star facility -> 150% * $150 = $225 potential; tax before credits = $500 -> full $225 applied.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+      child:
+        age: 4
+        la_quality_rating_of_child_care_facility: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 30_000
+        cdcc: 500
+        la_income_tax_before_non_refundable_credits: 500
+        la_refundable_credits: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: LA
+  output:
+    la_non_refundable_cdcc_potential: 150
+    la_non_refundable_cdcc: 150
+    la_non_refundable_school_readiness_credit_potential: 225
+    la_non_refundable_school_readiness_credit: 225
+    la_non_refundable_credits: 375
+    la_income_tax: 125
+
+- name: Filer with AGI of $25,000 or less gets zero non-refundable school readiness credit
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+      child:
+        age: 4
+        la_quality_rating_of_child_care_facility: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 25_000
+        cdcc: 500
+        la_income_tax_before_non_refundable_credits: 500
+    households:
+      household:
+        members: [parent, child]
+        state_code: LA
+  output:
+    la_non_refundable_cdcc_potential: 0
+    la_non_refundable_school_readiness_credit_potential: 0
+    la_non_refundable_school_readiness_credit: 0
+
+- name: Multiple Louisiana and New York tax units keep separate non-refundable credits
+  period: 2026
+  input:
+    people:
+      first_parent:
+        la_school_readiness_credit_eligible_child: false
+      first_child:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 4
+      other_adult:
+        la_school_readiness_credit_eligible_child: false
+      second_parent:
+        la_school_readiness_credit_eligible_child: false
+      second_child:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 5
+    tax_units:
+      first_family:
+        members: [first_parent, first_child]
+        la_non_refundable_cdcc_potential: 80
+        la_income_tax_before_non_refundable_credits: 300
+      other_tax_unit:
+        members: [other_adult]
+        la_non_refundable_cdcc_potential: 0
+        la_income_tax_before_non_refundable_credits: 0
+      second_family:
+        members: [second_parent, second_child]
+        la_non_refundable_cdcc_potential: 50
+        la_income_tax_before_non_refundable_credits: 100
+    households:
+      first_home:
+        members: [first_parent, first_child]
+        state_code: LA
+      other_home:
+        members: [other_adult]
+        state_code: NY
+      second_home:
+        members: [second_parent, second_child]
+        state_code: LA
+  output:
+    # First: potential 80 * 1.5 = 120, remaining tax 300 - 80 = 220 -> applied 120.
+    # Second: potential 50 * 2.0 = 100, remaining tax 100 - 50 = 50 -> applied 50.
+    la_non_refundable_school_readiness_credit_potential: [120, 0, 100]
+    la_non_refundable_school_readiness_credit: [120, 0, 50]
