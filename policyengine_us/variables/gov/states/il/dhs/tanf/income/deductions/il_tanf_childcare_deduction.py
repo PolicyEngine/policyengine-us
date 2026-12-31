@@ -30,7 +30,7 @@ class il_tanf_childcare_deduction(Variable):
             "is_incapable_of_self_care", period.this_year
         )
         age = person("age_in_month", period)
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        annual_bill = spm_unit("childcare_expenses", period.this_year)
         limit = p.calc(age)
 
         # PM 08-01-02-d. At intake and on the regular roll, the state
@@ -41,14 +41,18 @@ class il_tanf_childcare_deduction(Variable):
         )
         qualifying = max_(person("il_tanf_qualifying_childcare_expenses", period), 0)
         person_deduction = min_(own_care + qualifying, limit)
-        room = spm_unit.sum(older_dependent * (limit - person_deduction))
+        remaining = limit - person_deduction
+        room = spm_unit.sum(older_dependent * remaining)
         no_entry = spm_unit.sum(qualifying) == 0
         # An unassigned bill usually covers the younger child's direct
         # payment, so it should not use an older dependent's allowance.
         family_bill = where(
             il_tanf_family_bill_paid_directly(spm_unit, period),
-            il_tanf_older_dependents_bill(spm_unit, period, childcare_expenses),
-            childcare_expenses,
+            min_(
+                il_tanf_monthly_charge(annual_bill),
+                il_tanf_older_dependents_bill(spm_unit, period, remaining),
+            ),
+            annual_bill / MONTHS_IN_YEAR,
         )
         family_care = no_entry * min_(max_(family_bill, 0), room)
         deduction = spm_unit.sum(person_deduction) + family_care
@@ -81,9 +85,15 @@ def il_tanf_family_bill_paid_directly(spm_unit, period):
     )
 
 
-def il_tanf_older_dependents_bill(spm_unit, period, bill):
-    """The part of the bill that charges entered by recipient show is for
-    older dependents. A parent's charge is the family's, a teen parent's too."""
+def il_tanf_monthly_charge(annual):
+    # Recover annual cents from float32 storage before dividing.
+    return np.round(annual.astype(np.float64), 2) / MONTHS_IN_YEAR
+
+
+def il_tanf_older_dependents_bill(spm_unit, period, remaining):
+    """Direct payments cover younger children first. Each older dependent's
+    charge uses only their own remaining allowance. Parents report family bills.
+    """
     person = spm_unit.members
     year = period.this_year
     charge = max_(
@@ -94,8 +104,9 @@ def il_tanf_older_dependents_bill(spm_unit, period, bill):
         & (person("age_in_month", period) >= 13)
         & ~person("is_parent", year)
     )
-    total = spm_unit.sum(charge)
-    return bill * spm_unit.sum(charge * older_dependent) / where(total > 0, total, 1)
+    return spm_unit.sum(
+        older_dependent * min_(il_tanf_monthly_charge(charge), remaining)
+    )
 
 
 def il_tanf_intake_care(spm_unit, period, parameters):

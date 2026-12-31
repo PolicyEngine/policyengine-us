@@ -183,3 +183,82 @@
     spm_units: {first: *other_intake, second: *intake}
   output:
     il_tanf: [565, 0] # $617 - ($227 - $175). $623.21 > $616.88
+
+# PM 08-01-02-d: direct payment covers the child under 13 first.
+- name: Direct payment covers all of the younger child's charge
+  period: 2026-10
+  input: &subsidized
+    <<: *home
+    people: &charged
+      parent: *parent
+      younger: {<<: *young, pre_subsidy_childcare_expenses: {2026: 3600}}
+      older: {<<: *teen, pre_subsidy_childcare_expenses: {2026: 1200}}
+    spm_units:
+      unit: &paid {<<: *unit, child_care_subsidies: {2026: 3600}}
+  output:
+    il_tanf: 697 # $797 - ($200 - $1200 / 12)
+
+- name: Direct payment leaves $50 of the younger child's charge
+  period: 2026-10
+  input:
+    <<: *subsidized
+    spm_units:
+      unit: {<<: *unit, child_care_subsidies: {2026: 3000}}
+  output:
+    il_tanf: 697 # $150 remains, but only the teen's $100 reduces the $200.
+
+# 89 Ill. Adm. Code 112.143(b): cap each teen's monthly care at $175.
+- name: Direct payment leaves a teen charge one cent below the limit
+  period: 2026-10
+  input:
+    <<: *subsidized
+    people:
+      <<: *charged
+      older: {<<: *teen, pre_subsidy_childcare_expenses: {2026: 2099.88}}
+  output:
+    il_tanf_childcare_deduction: 174.9900 # $2099.88 / 12
+
+- name: Direct payment leaves a teen charge at the limit
+  period: 2026-10
+  input:
+    <<: *subsidized
+    people: {<<: *charged, older: *teen}
+  output:
+    il_tanf_childcare_deduction: 175.0000 # $2100 / 12
+
+- name: Direct payment leaves a teen charge one cent above the limit
+  period: 2026-10
+  input:
+    <<: *subsidized
+    people:
+      <<: *charged
+      older: {<<: *teen, pre_subsidy_childcare_expenses: {2026: 2100.12}}
+  output:
+    il_tanf_childcare_deduction: 175.0000 # min($2100.12 / 12, $175)
+
+- name: Direct payment for one family leaves the other family's charges alone
+  period: 2026-10
+  input: &separate_bills
+    <<: *two_families
+    people:
+      <<: *charged
+      other_parent: *parent
+      other_younger: {<<: *young, pre_subsidy_childcare_expenses: {2026: 1200}}
+      other_older: {<<: *teen, pre_subsidy_childcare_expenses: {2026: 720}}
+    spm_units:
+      first: *paid
+      second: &unpaid {<<: *unit, members: *others}
+  output:
+    il_tanf: [697, 657] # $797 - $200 plus $1200 / 12 or $720 / 12
+
+- name: Direct payment for the second family leaves the first family's charges alone
+  period: 2026-10
+  input:
+    <<: *separate_bills
+    households: {first: *second_house, second: *house}
+    tax_units:
+      first: {members: *others}
+      second: {members: *three}
+    spm_units: {first: *unpaid, second: *paid}
+  output:
+    il_tanf: [657, 697] # $797 - $200 plus $720 / 12 or $1200 / 12
