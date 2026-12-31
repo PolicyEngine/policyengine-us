@@ -110,6 +110,12 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             positive_business_income = positive_business_income + max_(0, amount)
         countable_business = max_(0, business_income)
         csrs_pay = person("csrs_retirement_pay", period)
+        # A public pension entered as such is in the income above already.
+        public_pension = add(
+            person,
+            period,
+            ["taxable_public_pension_income", "tax_exempt_public_pension_income"],
+        )
         person_adjustment = (
             p.benefit_income_rate * half_counted_benefits
             + tax_exempt_income
@@ -118,7 +124,7 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             - gambling_loss_offset
             - (positive_business_income - countable_business)
             + non_death_proceeds
-            + csrs_pay
+            + max_(csrs_pay - max_(public_pension, 0), 0)
             - min_(csrs_pay, p.csrs_income_exclusion)
         )
         income_before_death_benefits = (
