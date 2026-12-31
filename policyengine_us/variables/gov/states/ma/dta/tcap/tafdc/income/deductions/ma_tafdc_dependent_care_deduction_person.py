@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
-)
 from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deductions.ma_tafdc_dependent_care_payer import (
     care_payers,
 )
@@ -36,19 +33,22 @@ class ma_tafdc_dependent_care_deduction_person(Variable):
         # deducted and their hours do not set the cap.
         excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
         hours = person("weekly_hours_worked_before_lsr", period.this_year)
-        known = reported(person, "weekly_hours_worked_before_lsr", period.this_year)
-        payer = care_payers(person, period)
         unit = person.spm_unit
         p = parameters(period).gov.states.ma.dta.tcap.deductions.dependent_care_expenses
-        # Keep the old estimate when payer hours are missing or the bill
-        # cannot be assigned to a particular payer's hours band.
-        highest = unit.max(hours * payer)
-        # Both schedules have the same hour thresholds.
-        band = p.amount.younger.calc(hours)
-        uncertain = unit.any(
-            payer & (~known | (band != unit.max(band * payer)))
-        ) | ~unit.any(payer)
-        weekly_hours = where(uncertain, max_(1, unit.sum(hours * ~excluded)), highest)
+        weekly_hours = unit.sum(hours * ~excluded)
+        # Before TAFDC coverage starts in 2015, payer selection can require
+        # unavailable roomer expense rates. Keep the combined hours then.
+        if period.start.year >= 2015:
+            payer = care_payers(person, period)
+            # Both schedules have the same hour thresholds.
+            band = p.amount.younger.calc(hours)
+            # 106 CMR 704.275(A) starts at one hour. Zero is the default
+            # for missing hours. Use combined hours if a payer's hours are
+            # missing, payers fall in different bands or no payer is known.
+            uncertain = unit.any(
+                payer & ((hours <= 0) | (band != unit.max(band * payer)))
+            ) | ~unit.any(payer)
+            weekly_hours = where(uncertain, weekly_hours, unit.max(hours * payer))
         age = person("age_in_month", period)
         young_child = age < p.young_child_age_threshold
         amount = where(

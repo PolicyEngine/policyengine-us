@@ -19,10 +19,6 @@ brackets:
   - threshold:
       2000-01-01: 0
     amount:
-      2000-01-01: 0
-  - threshold:
-      2000-01-01: 1
-    amount:
       2000-01-01: 44
   - threshold:
       2000-01-01: 11

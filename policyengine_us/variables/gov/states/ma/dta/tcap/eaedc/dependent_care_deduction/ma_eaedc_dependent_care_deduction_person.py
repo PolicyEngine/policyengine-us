@@ -26,9 +26,6 @@ class ma_eaedc_dependent_care_deduction_person(Variable):
         total_weekly_hours = person.spm_unit.sum(
             person("weekly_hours_worked_before_lsr", period.this_year)
         )
-        # Preserve EAEDC's first-band estimate for unreported hours when
-        # using the shared schedule with TAFDC's zero-hour bracket.
-        total_weekly_hours = max_(1, total_weekly_hours)
         age = person("age_in_month", period)
         p = parameters(period).gov.states.ma.dta.tcap.deductions.dependent_care_expenses
         young_child = age < p.young_child_age_threshold
