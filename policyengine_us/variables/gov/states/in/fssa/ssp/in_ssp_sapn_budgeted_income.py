@@ -28,7 +28,8 @@ class in_ssp_sapn_budgeted_income(Variable):
         "in medicaid_ltss_reported_gross_earned_income or "
         "medicaid_ltss_reported_gross_unearned_income; enter zero when it stops. "
         "Federal SSI does not read those entries, so enter SSI by month as well "
-        "if the change affects it."
+        "if the change affects it. Give any SSI inside the unearned entry in "
+        "medicaid_ltss_ssi_income, so that it counts once."
     )
 
     def formula(person, period, parameters):
@@ -46,8 +47,12 @@ class in_ssp_sapn_budgeted_income(Variable):
         )
         sources = ssi_gross_unearned_sources(parameters, period)
         annual_unearned = max_(add(person, period.this_year, sources), 0)
+        # The month's unearned entry can include SSI, which is added below.
+        entry_ssi = max_(person("medicaid_ltss_ssi_income", period), 0)
         unearned = where(
-            unearned_entered, month_unearned, annual_unearned / MONTHS_IN_YEAR
+            unearned_entered,
+            max_(month_unearned - entry_ssi, 0),
+            annual_unearned / MONTHS_IN_YEAR,
         )
         gross = earned + unearned
         # A VA allowance comes off only the income that includes it, which is

@@ -144,3 +144,42 @@
     ssi: [30, 30]
     in_ssp_sapn_budgeted_income: [40, 50]
     in_ssp: [12, 2]
+
+- name: Case 7, SSI inside the month's unearned entry counts once.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        medicaid_ltss_reported_gross_unearned_income: 30
+        medicaid_ltss_ssi_income: 30
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        medicaid_ltss_reported_gross_unearned_income: 40
+        medicaid_ltss_ssi_income: 30
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person3:
+        age: 70
+        medicaid_ltss_reported_gross_earned_income: 10
+        medicaid_ltss_reported_gross_unearned_income: 0
+        medicaid_ltss_ssi_income: 30
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: IN}
+      household2: {members: [person2], state_code: IN}
+      household3: {members: [person3], state_code: IN}
+  output:
+    # The first person has only SSI, so $52 - $30 = $22. The second also has a
+    # $10 pension, so $52 - $40 = $12. The third entered SSI apart from the
+    # unearned entry. It cannot reduce the $10 of wages, so $52 - $40 = $12.
+    ssi: [30, 30, 30]
+    in_ssp_sapn_budgeted_income: [30, 40, 40]
+    in_ssp: [22, 12, 12]
