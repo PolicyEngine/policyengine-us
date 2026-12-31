@@ -1,1 +1,0 @@
-Tennessee and New Mexico child care assistance now counts profit from a specified service business, such as a law, health or consulting practice. A Tennessee parent earning $90,000 from such a practice with a $12,000 annual child care bill for a four-year-old no longer receives $11,112 in assistance in 2026. Losses from these businesses leave assistance unchanged.

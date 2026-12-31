@@ -1,1 +1,0 @@
-From July 2025, Idaho child care assistance excludes an aunt when the father's own-child count fits only the child in care. In 2026, an enrolled Ada County family with a three-year-old, a mother earning $40,000, a father earning $20,000 and an aunt earning $36,500 receives $11,100 instead of $0.

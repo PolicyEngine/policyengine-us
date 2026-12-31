@@ -1,1 +1,0 @@
-Correct New Mexico's projected low-income comprehensive tax rebate and child income tax credit amounts using September CPI-U, rounding down to whole dollars and preserving the previous year's minimum.
