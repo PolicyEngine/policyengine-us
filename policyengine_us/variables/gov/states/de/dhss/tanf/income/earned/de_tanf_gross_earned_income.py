@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
+    family_ties,
     is_unit_member,
+    on_ssi,
     own_total,
 )
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
@@ -18,16 +20,27 @@ def _parents_farm_profit(person, period):
     adult = ~child & ~person("is_grandparent_raising_grandchild", year)
     # Infer parenthood from the return only for children without parent IDs.
     unlinked_child = person.tax_unit.any(child & ~has_parent_ids(person, year))
-    # A grandparent's count may already be explained by a grown child.
+    # A grandparent's count may already be explained by a grown child. It shows
+    # no parent once every child in the family names two others.
     grown = linked_child_count(person, year, ~child)
+    names_two = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    open_slot = person.spm_unit.any(child & ~names_two)
     parent = adult & (
         (linked_child_count(person, year, child) > 0)
-        | (person("own_children_in_household", year) > grown)
+        | (open_slot & (person("own_children_in_household", year) > grown))
         | (person("is_tax_unit_head_or_spouse", year) & unlinked_child)
     )
-    parent_or_spouse = adult & person.marital_unit.any(parent)
+    # Without entered marital units, a parent and a grown child on one return can
+    # be paired. They are no couple.
+    age = person("age_in_month", period)
+    paired_with_parent = family_ties(person, period, age)[2]
+    couple = ~person.marital_unit.any(paired_with_parent)
+    # DSSM 4006(4): the income of a person on SSI doesn't count.
+    counts = (parent | (adult & couple & person.marital_unit.any(parent))) & ~on_ssi(
+        person, period
+    )
     # Schedule F is already net of expenses. Losses cannot offset other earnings.
-    return where(parent_or_spouse, max_(person("farm_operations_income", period), 0), 0)
+    return where(counts, max_(person("farm_operations_income", period), 0), 0)
 
 
 class de_tanf_gross_earned_income(Variable):

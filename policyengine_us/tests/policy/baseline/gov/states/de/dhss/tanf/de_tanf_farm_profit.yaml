@@ -408,3 +408,144 @@
     people: {<<: *family, parent: {age: 35, self_employment_income: 48_000}}
   # 48,000 / 12 - 90 = 3,910 exceeds both limits.
   output: {de_tanf: 0}
+
+- name: Grandfather's own-child count when both grandchildren name two parents
+  period: 2026
+  input:
+    <<: *separate
+    people: &named
+      parent: &mother {age: 35, person_id: 1}
+      older: &first {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      younger: &second {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      grandfather: &counting {age: 62, person_id: 4, own_children_in_household: 1, farm_operations_income: 30_000}
+  # The count can only be the grown child. No farm profit counts, so the
+  # four-person unit gets 9 * 407 + 3 * 488 = 5,127.
+  output: {de_tanf: 5_127}
+
+- name: Father's own-child count when the children name only their mother
+  period: 2026
+  input:
+    <<: *separate
+    people: &half_named
+      parent: *mother
+      older: &half_first {age: 8, person_id: 2, parent_1_id: 1}
+      younger: &half_second {age: 6, person_id: 3, parent_1_id: 1}
+      grandfather: &father {age: 36, person_id: 4, own_children_in_household: 2, farm_operations_income: 30_000}
+  # The count shows the second parent. 30,000 / 12 - 90 = 2,410 > 488.
+  output: {de_tanf: 0}
+
+- name: Grandfather and his grown daughter on one return without marital units
+  period: 2026
+  input: &one_return
+    people: &three_generations
+      parent: {age: 35, person_id: 1, parent_1_id: 4}
+      older: *first
+      younger: *second
+      grandfather: {age: 62, person_id: 4, farm_operations_income: 30_000}
+    tax_units:
+      return: {members: [grandfather, parent, older, younger]}
+    spm_units:
+      unit: {members: [grandfather, parent, older, younger]}
+    households:
+      home: {members: [grandfather, parent, older, younger], state_code: DE}
+  # The daughter names him as her parent, so he isn't her husband. Without his
+  # profit four people get 9 * 407 + 3 * 488 = 5,127.
+  output: {de_tanf: 5_127}
+
+- name: Mother and her farming husband on one return without marital units
+  period: 2026
+  input:
+    <<: *one_return
+    people:
+      <<: *three_generations
+      parent: *mother
+      grandfather: {age: 36, person_id: 4, farm_operations_income: 48_000}
+  # The only two adults on the return count as a couple. 4,000 - 90 = 3,910 > 488.
+  output: {de_tanf: 0}
+
+- name: Farm profit of a parent on SSI beside another family's farm profit
+  period: 2026-01
+  input:
+    people:
+      a: &on_ssi {age: {2026: 40}, person_id: {2026: 1}, receives_ssi: {2026: true}, farm_operations_income: {2026: 12_000}, de_tanf_earned_income_disregard_month: {2026-01: 2}}
+      a1: &other_adult {age: {2026: 38}, person_id: {2026: 2}}
+      a2: &names_one {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      b: &not_on_ssi {age: {2026: 40}, person_id: {2026: 1}, farm_operations_income: {2026: 12_000}}
+      b1: *names_one
+    tax_units:
+      ta: &sa {members: [a, a2]}
+      ta1: &sa1 {members: [a1]}
+      tb: &sb {members: [b, b1]}
+    spm_units:
+      ua: &ga {members: [a, a1, a2]}
+      ub: *sb
+    households:
+      ha: &ka {members: [a, a1, a2], state_code: {2026: DE}}
+      hb: &kb {members: [b, b1], state_code: {2026: DE}}
+  output:
+    # DSSM 4006(4) leaves out the first farmer's 12,000 / 12 = 1,000 also while an
+    # open place keeps everybody in the unit. The second farmer's 1,000 counts.
+    de_tanf_gross_earned_income: [0, 0, 0, 1_000, 0]
+
+- name: Farm profit of a parent on SSI with the two families in reverse order
+  period: 2026-01
+  input:
+    people:
+      b: *not_on_ssi
+      b1: *names_one
+      a: *on_ssi
+      a1: *other_adult
+      a2: *names_one
+    tax_units: {tb: *sb, ta1: *sa1, ta: *sa}
+    spm_units: {ub: *sb, ua: *ga}
+    households: {hb: *kb, ha: *ka}
+  output:
+    # 12,000 / 12 = 1,000 for the parent without SSI and nothing for the other.
+    de_tanf_gross_earned_income: [1_000, 0, 0, 0, 0]
+
+- name: A counting grandfather beside a counting father
+  period: 2026
+  input:
+    people:
+      a: *mother
+      a1: *first
+      a2: *second
+      a3: *counting
+      b: *mother
+      b1: *half_first
+      b2: *half_second
+      b3: *father
+    tax_units:
+      ta: &ra {members: [a, a1, a2]}
+      ta3: &ra3 {members: [a3]}
+      tb: &rb {members: [b, b1, b2]}
+      tb3: &rb3 {members: [b3]}
+    spm_units:
+      ua: &wa {members: [a, a1, a2, a3]}
+      ub: &wb {members: [b, b1, b2, b3]}
+    households:
+      ha: &za {<<: *wa, state_code: DE}
+      hb: &zb {<<: *wb, state_code: DE}
+  output:
+    # 9 * 407 + 3 * 488 = 5,127 without the grandfather's profit, and the father's
+    # 2,500 - 90 = 2,410 > 488.
+    de_tanf: [5_127, 0]
+
+- name: A counting father beside a counting grandfather
+  period: 2026
+  input:
+    people:
+      b: *mother
+      b1: *half_first
+      b2: *half_second
+      b3: *father
+      a: *mother
+      a1: *first
+      a2: *second
+      a3: *counting
+    tax_units: {tb: *rb, tb3: *rb3, ta: *ra, ta3: *ra3}
+    spm_units: {ub: *wb, ua: *wa}
+    households: {hb: *zb, ha: *za}
+  output:
+    # The same amounts in the other order: 2,410 > 488, and 5,127.
+    de_tanf: [0, 5_127]
