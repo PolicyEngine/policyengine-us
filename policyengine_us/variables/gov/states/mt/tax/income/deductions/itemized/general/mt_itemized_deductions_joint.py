@@ -20,6 +20,12 @@ class mt_itemized_deductions_joint(Variable):
         # 2023 Form 2 instructions, itemized deductions line 9: home mortgage
         # interest "allowed by federal law", limited to the first $750,000 of
         # acquisition debt incurred after Dec. 15, 2017
+        # From 2024 Montana starts from federal taxable income (MCA
+        # 15-30-2120(1)); Form 2 line 2 reports the federal itemized
+        # deduction, reduced in 2024 by the Worksheet A addback.
+        "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
+        "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=15",
+        "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=12",
     )
     defined_for = StateCode.MT
 
@@ -58,3 +64,20 @@ class mt_itemized_deductions_joint(Variable):
         )
         is_head = person("is_tax_unit_head", period)
         return is_head * (interest_ded + other_deductions + charitable_deduction)
+
+    def formula_2024(person, period, parameters):
+        # Montana's own itemized deductions schedule ends after 2023. The
+        # return reports the federal itemized deduction instead, as
+        # mt_standard_deduction_joint reports the federal standard deduction.
+        # This amount feeds only the state_itemized_deductions output;
+        # mt_taxable_income_joint reads the federal base directly.
+        tax_unit = person.tax_unit
+        itemized = tax_unit("itemized_taxable_income_deductions", period)
+        # In 2024 Worksheet A reduces the deduction by the state income tax
+        # addback; from 2025 the addback is a Schedule I addition.
+        p = parameters(period).gov.states.mt.tax.income.deductions.itemized
+        add_back = tax_unit("mt_state_income_tax_itemized_add_back", period)
+        deduction = max_(
+            0, itemized - add_back * p.state_income_tax_add_back_before_floor
+        )
+        return person("is_tax_unit_head", period) * deduction

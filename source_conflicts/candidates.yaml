@@ -17366,7 +17366,7 @@ candidates:
   program: income-tax
   years:
     from: 2019
-    to: 2025
+    to: 2026
     type: tax
   question: Does a resident's exempt active-duty military pay reduce the Montana earned income tax credit?
   sources:
@@ -17388,6 +17388,9 @@ candidates:
   - kind: instructions
     citation: 2025 Montana Form 2 Instructions, line 15, Worksheet A and example 4 (PDF pages 14–15)
     url: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14
+  - kind: instructions
+    citation: 2026 Montana Form 2 Instructions, line 16, Worksheet A and example 4 (PDF pages 14–15)
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14
   readings:
     statute: Section 15-30-2318 applies the federal credit match and reduces it for section 501(d) agricultural
       organization dividends included in federal EITC earned income. The 2019 version of section 15-30-2117(2)
@@ -17406,6 +17409,80 @@ candidates:
     - policyengine_us/variables/gov/states/mt/tax/income/credits/eitc/mt_eitc.py
     prs: []
   state: unreviewed
+- id: us-mt:eitc-tribal-reservation-earned-income
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Is the Montana earned income tax credit of an enrolled tribal member living on the reservation of the
+    member's tribe reduced by the share of earned income from services performed on the reservation?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2318(1)–(3) and (5)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0180/0150-0300-0230-0180.html
+  - kind: instructions
+    citation: 2026 Montana Form 2 Instructions, line 16, Worksheet A and example 2 (PDF page 14)
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2026_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14
+  readings:
+    statute: 'Section 15-30-2318 allows a resident taxpayer 20% of the federal earned income credit and reduces it only
+      by the reduction percentage for earned income treated as a section 501(d) dividend. "Earned income" is the
+      federal earned income used for the federal credit.'
+    other: 'The 2026 Form 2 instructions list "an enrolled tribal member living on the reservation of your tribe"
+      among the residents who must use Worksheet A, where Montana earned income "is the amount received for services
+      performed outside the reservation", and prorate the credit by Montana earned income over federal earned
+      income (example 2: $10,000 of $30,000 earned off the reservation and a $1,500 federal credit).'
+  example: In example 2, the statute gives 20% of $1,500 = $300; Worksheet A gives $300 x ($10,000 / $30,000) =
+    $100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/credits/eitc/mt_eitc.py
+    prs: []
+  state: unreviewed
+  note: The statute's only reduction is for section 501(d) dividends, so the statute-first rule keeps the full 20%
+    match. The model also has no input for enrolled tribal membership or for earned income sourced to a
+    reservation, so it could not apply Worksheet A for this group.
+- id: us-mt:able-2024-spousal-split-election
+  program: income-tax
+  years:
+    from: 2024
+    to: 2024
+    type: tax
+  question: In 2024, does a Montana joint return subtract up to $6,000 of ABLE account contributions when only one
+    spouse contributes, because the spouses may elect to treat half of their total contributions as made by each
+    spouse, or only $3,000, as the 2024 Form 2 instructions limit the $6,000 to returns where both spouses separately
+    make deposits?
+  sources:
+  - kind: statute
+    citation: 2023 MCA 15-30-2120(6)(a)
+    url: https://mca.legmt.gov/bills/2023/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: instructions
+    citation: 2024 Montana Form 2 instructions, Schedule I, line 19, PDF page 27
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=27
+  - kind: instructions
+    citation: 2025 Montana Form 2 instructions, Schedule I, line 17, PDF page 26
+    url: https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=26
+  readings:
+    statute: '2023 MCA 15-30-2120(6)(a): "In the case of married taxpayers, each spouse is entitled to a reduction, not
+      to exceed $3,000, for the spouses'' contributions to the accounts. Spouses may jointly elect to treat one-half of
+      the total contributions made by the spouses as being made by each spouse." With the election, a joint return
+      subtracts the smaller of the total and $6,000.'
+    other: 'The 2024 Form 2 instructions, line 19: "not to exceed $3,000 ($6,000 if married filing jointly and both
+      spouses separately make deposits)". The 2025 instructions, line 17, drop the condition: "$3,000 ($6,000 if
+      married filing jointly)".'
+  example: A 2024 joint couple where one spouse contributes $6,000 subtracts $6,000 under the statute and $3,000
+    under the 2024 instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/mt_able_contribution_subtraction.py
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/able/cap.yaml
+    prs: []
+  state: unreviewed
+  note: The statute gives the spouses the election and the 2024 instructions add a condition the statute does not
+    have, so the statute-first rule applies, as for us-mt:529-pre-2025-spousal-split-election. The YAML case "Joint
+    return where one spouse contributes $6,000 in 2024" in mt_able_contribution_subtraction.yaml pins the
+    statutory reading.
 - id: us-mo:ccs-transitional-level-three
   program: child-care-assistance
   years:
