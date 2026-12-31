@@ -1,0 +1,18 @@
+Source: https://www.legislature.maine.gov/doc/3584#page=7
+Extraction: pdftotext -layout (poppler), PDF page 7, lines verbatim: the Attachment 1 heading and the Medicare Buy-In row. The row's Current Asset Limits cell follows with its lines joined by single spaces.
+
+=== PDF page 7 ===
+                                                         Attachment 1- Maine Asset Limits
+                    For Benefits Listed in Chapter 41, LD 765, Resolve to Review Asset Limits for Social Service Programs
+Benefit          Current Asset Limits                            Source in State Rule and       Source in       Federal Threshold
+                                                                 Statute                        Federal Law
+Medicare Buy-    Liquid assets* only of no more than $50,000     Rules: 10-144 Chapter 332:     42 C.F.R. §     No minimum threshold; Asset
+In or Medicare   for individual or $75,000 for a couple          MaineCare Eligibility Manual, 423.773          limits may vary by state
+Savings                                                          Part 8- Medicare Buy-In
+Program          *Liquid assets are limited to checking and      (Medicare Savings Program);
+(MSP)            savings accounts, stocks, and bonds.            Statute: Assets not referenced
+                                                                 in 22 M.R.S.A. §254-D.
+
+=== Current Asset Limits cell, Medicare Buy-In row ===
+Liquid assets* only of no more than $50,000 for individual or $75,000 for a couple
+*Liquid assets are limited to checking and savings accounts, stocks, and bonds.

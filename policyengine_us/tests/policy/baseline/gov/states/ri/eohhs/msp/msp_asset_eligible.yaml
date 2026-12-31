@@ -1,0 +1,132 @@
+- name: Rhode Island applies the individual resource ceiling once a spouse receives ongoing Medicaid HCBS
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 67
+        is_medicare_eligible: true
+        bank_account_assets: 13_500
+      spouse:
+        age: 62
+        bank_account_assets: 1_000
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting: {2026-03: NONE, 2026-04: HCBS}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: RI}
+  output:
+    people:
+      applicant:
+        # $14,500 combined is within $14,910 in March. The applicant's
+        # own $13,500 exceeds the $9,950 individual limit in April.
+        msp_asset_eligible: {2026-03: true, 2026-04: false}
+        msp_qmb_slmb_asset_eligible: {2026-03: true, 2026-04: false}
+
+- name: Rhode Island QI excludes the resources of a spouse receiving ongoing Medicaid LTSS
+  period: 2026-04
+  input:
+    people:
+      applicant:
+        age: {2026: 67}
+        bank_account_assets: {2026: 9_950}
+      spouse:
+        age: {2026: 66}
+        bank_account_assets: {2026: 40_000}
+        is_in_medicaid_facility: {2026-04: true}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: {2026: RI}}
+  output:
+    people:
+      applicant:
+        msp_asset_eligible: true
+
+- name: Spouses in a qualifying residential care setting each have an individual budget.
+  period: 2026-07
+  input:
+    people:
+      spouse_1:
+        age: {2026: 70}
+        is_medicaid_eligible: {2026: true}
+        pension_income: {2026: 16_800}
+        bank_account_assets: {2026: 8_000}
+        is_in_residential_care_facility: {2026-06: true, 2026-07: true}
+      spouse_2:
+        age: {2026: 71}
+        is_medicaid_eligible: {2026: true}
+        pension_income: {2026: 16_800}
+        bank_account_assets: {2026: 8_000}
+        is_in_residential_care_facility: {2026-06: false, 2026-07: true}
+    marital_units:
+      couple:
+        members: [spouse_1, spouse_2]
+    households:
+      residence:
+        members: [spouse_1, spouse_2]
+        state_code: {2026: RI}
+  output:
+    # June, one spouse in care: $16,000 together is above $14,910.
+    # July, both in care: $8,000 each is within $9,950.
+    msp_asset_eligible: {2026-06: [false, false], 2026-07: [true, true]}
+
+- name: Rhode Island QMB and SLMB exclude a nonapplicant spouse's resources under the November 2016 rule
+  period: 2016
+  input:
+    people:
+      applicant:
+        age: 68
+        is_medicare_eligible: true
+        bank_account_assets: 1_000
+      spouse:
+        age: 62
+        is_medicare_eligible: false
+        bank_account_assets: 40_000
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: RI}
+  output:
+    people:
+      applicant:
+        # The first full month of the rule counts only the applicant's resources.
+        msp_qmb_slmb_asset_eligible: {2016-12: true}
+        msp_asset_eligible: {2016-12: false}
+
+- name: Rhode Island gives a spouse receiving Medicaid LTSS an individual resource budget
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        is_medicare_eligible: true
+        medicaid_ltss_setting: {2026-04: INSTITUTIONAL}
+        receives_medicaid_long_term_care_services: true
+        bank_account_assets: 2_000
+      spouse:
+        age: 68
+        is_medicare_eligible: true
+        medicaid_ltss_setting: {2026-04: NONE}
+        receives_medicaid_long_term_care_services: false
+        bank_account_assets: 100_000
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: RI}
+  output:
+    people:
+      applicant:
+        # The couple no longer lives together, so the applicant's own 2,000
+        # is tested against the 9,950 individual limit, not 102,000 against
+        # the 14,910 couple limit.
+        msp_asset_eligible: {2026-04: true}
+        msp_qmb_slmb_asset_eligible: {2026-04: true}

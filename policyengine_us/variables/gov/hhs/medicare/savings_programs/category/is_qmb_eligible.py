@@ -36,7 +36,7 @@ class is_qmb_eligible(Variable):
         immigration_eligible = federal_medicaid_immigration_status_eligible(
             person, period, parameters
         )
-        asset_eligible = person("msp_asset_eligible", period)
+        asset_eligible = person("msp_qmb_slmb_asset_eligible", period)
 
         income_eligible, _, _ = msp_tier_limits(person, period, parameters)
 

@@ -1,0 +1,26 @@
+Source: https://www.maine.gov/dhhs/documents/2020-MaineCare-Eligibility-Guidelines.pdf#page=2
+Extraction: pdftotext -layout (poppler), lines verbatim; the document title from PDF page 1, then the PDF page 2 table header, the QMB, SLMB and QI rows and the Assets note.
+
+=== PDF page 1 ===
+2020 MaineCare Eligibility Guidelines
+
+=== PDF page 2 ===
+                                                                                            Each
+ Coverage                                                                                 Additional
+ Group                   Benefit         FPL        1         2          3         4       Person    Asset Limits and Special Rules
+ QMB                  Pays Part B       150% $1,595        $2,155                                         Asset Limit: $50,000 per individual or $75,000 per couple
+ (Medicare              monthly
+ Savings               premiums,                                                                          Must be entitled to Medicare Part A. Only liquid assets count.
+ Program)            plus Medicare
+                      coinsurance
+                          and
+                      deductibles.
+ SLMB                 Pays Part B       170% $1,808        $2,443                                         Asset Limit: $50,000 per individual or $75,000 per couple
+ (Medicare              monthly
+ Savings               premiums                                                                           Must be entitled to Medicare Part A. Only liquid assets count.
+ Program)
+ QI (Medicare          Pays Part B      185% $1,968        $2,658                                         Asset Limit: $50,000 per individual or $75,000 per couple
+ Savings                monthly
+ Program)              premiums                                                                           Must be entitled to Medicare Part A. Only liquid assets count.
+Assets: Examples of assets include bank accounts, stocks, life insurance, bonds, vehicles, real estate, etc. Only liquid assets are counted for Medicare Savings Programs (Buy-
+in). These types of assets include cash or other resources that can be converted into cash on demand.

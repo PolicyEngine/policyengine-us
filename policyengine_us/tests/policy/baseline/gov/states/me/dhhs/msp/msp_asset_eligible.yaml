@@ -1,0 +1,64 @@
+- name: Maine includes the 2023 single liquid limit after its savings exclusion
+  period: 2023-11
+  input:
+    state_code:
+      2023: ME
+    age:
+      2023: 68
+    bank_account_assets:
+      2023: 58_000
+  output:
+    msp_asset_eligible: true
+
+- name: Maine counts one dollar above its combined single liquid and savings amounts
+  period: 2023-11
+  input:
+    state_code:
+      2023: ME
+    age:
+      2023: 68
+    bank_account_assets:
+      2023: 58_001
+  output:
+    msp_asset_eligible: false
+
+- name: Maine excludes assets again from January 2024
+  period: 2024-01
+  input:
+    state_code:
+      2024: ME
+    age:
+      2024: 68
+    bank_account_assets:
+      2024: 90_000
+  output:
+    msp_asset_eligible: true
+
+- name: Maine tests combined liquid assets and allows one twelve-thousand-dollar savings exclusion to a couple
+  period: 2023
+  input:
+    people:
+      person1: {age: 70, bank_account_assets: 42_000}
+      person2: {age: 60, bank_account_assets: 45_000}
+      person3: {age: 70, bank_account_assets: 42_000}
+      person4: {age: 60, bank_account_assets: 45_001}
+    marital_units:
+      couple1: {members: [person1, person2]}
+      couple2: {members: [person3, person4]}
+    households:
+      home1: {members: [person1, person2], state_code: ME}
+      home2: {members: [person3, person4], state_code: ME}
+  output:
+    # $42,000 + $45,000 is the $87,000 limit. The second couple is $1 over.
+    msp_asset_eligible: {2023-06: [true, true, false, false]}
+
+- name: A zero bank balance for the whole year does not replace aggregate resources in Maine.
+  period: 2023
+  input:
+    state_code: ME
+    age: 68
+    bank_account_assets: 0
+    ssi_countable_resources: 100_000
+  output:
+    # The $100,000 total is above $58,000.
+    msp_asset_eligible: {2023-11: false}

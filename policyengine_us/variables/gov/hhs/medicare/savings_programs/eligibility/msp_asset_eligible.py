@@ -1,10 +1,20 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ri.eohhs.msp._resources import (
+    ri_msp_resource_test,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
+    msp_spouse_value,
     msp_spouses_are_individuals,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+
+in_msp_spouse = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.msp._in_msp_spouse"
+).in_msp_spouse
 
 
 class msp_asset_eligible(Variable):
@@ -48,6 +58,17 @@ class msp_asset_eligible(Variable):
                 personal_resources,
             )
         )
+        if (
+            np.any(state_code == "IN")
+            and parameters(period).gov.states["in"].fssa.msp.community_resource_budget
+        ):
+            in_spouse = in_msp_spouse(person, period)
+            married = where(state_code == "IN", in_spouse >= 0, married)
+            countable_resources = where(
+                state_code == "IN",
+                personal_resources + msp_spouse_value(personal_resources, in_spouse),
+                countable_resources,
+            )
         # States may set a higher limit than the federal one, never a lower one.
         state_limit = p.asset.state_limit
         asset_limit = where(
@@ -56,4 +77,11 @@ class msp_asset_eligible(Variable):
             max_(p.asset.individual, state_limit.individual[state_code]),
         )
         meets_asset_test = countable_resources <= asset_limit
+        ri = parameters(period).gov.states.ri.eohhs.msp
+        if np.any(state_code == "RI") and ri.uses_tier_resource_deeming:
+            meets_asset_test = where(
+                state_code == "RI",
+                ri_msp_resource_test(person, period, parameters, True),
+                meets_asset_test,
+            )
         return where(asset_test_applies, meets_asset_test, True)

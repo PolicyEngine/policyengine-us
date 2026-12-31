@@ -25,9 +25,13 @@ def covered_premium(person, period, parameters, excludes_qi=False):
         immigration_eligible = federal_medicaid_immigration_status_eligible(
             person, month, parameters
         )
-        asset_eligible = person("msp_asset_eligible", month)
         qmb, slmb, _ = msp_tier_limits(person, month, parameters)
         in_qi_band = ~qmb & ~slmb
+        asset_eligible = where(
+            in_qi_band,
+            person("msp_asset_eligible", month),
+            person("msp_qmb_slmb_asset_eligible", month),
+        )
         qi_is_closed = excludes_qi & ~person(
             "pa_spouse_without_medicaid_as_couple", month
         )
@@ -38,7 +42,9 @@ def covered_premium(person, period, parameters, excludes_qi=False):
             & immigration_eligible
             & ~(qi_is_closed & in_qi_band)
         )
-        monthly_coverage += where(eligible_for_coverage, monthly_standard_premium, 0)
+        monthly_coverage = monthly_coverage + where(
+            eligible_for_coverage, monthly_standard_premium, 0
+        )
     return monthly_coverage
 
 

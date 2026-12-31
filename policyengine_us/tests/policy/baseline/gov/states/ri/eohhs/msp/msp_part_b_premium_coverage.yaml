@@ -1,0 +1,29 @@
+- name: Rhode Island pays the Part B premium through QMB when an affluent nonapplicant spouse excludes QI
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 68
+        medicare_enrolled: true
+        is_medicare_eligible: true
+        is_premium_free_part_a: true
+        base_part_b_premium: 1_200
+        bank_account_assets: 12_000
+      spouse:
+        age: 48
+        is_medicare_eligible: false
+        bank_account_assets: 40_000
+    tax_units:
+      family:
+        members: [applicant, spouse]
+    marital_units:
+      married:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: RI
+  output:
+    people:
+      applicant:
+        msp_part_b_premium_coverage: 1_200

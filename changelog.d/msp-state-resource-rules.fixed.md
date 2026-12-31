@@ -1,0 +1,1 @@
+Corrected Medicare Savings Program asset rules: when Connecticut, the District of Columbia and Vermont dropped the asset test, Maine's limits for 2014 to 2023, and how Indiana and Rhode Island count a spouse's savings.
