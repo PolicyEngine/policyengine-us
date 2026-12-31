@@ -10,9 +10,10 @@ class co_state_supplement(Variable):
     definition_period = MONTH
     defined_for = "co_state_supplement_eligible"
     reference = (
+        # PDF pages 64-65
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=64",
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=8577#page=76",
-        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=93",
+        # PDF pages 64, 91-96, 134
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=64",
     )
 
@@ -24,16 +25,21 @@ class co_state_supplement(Variable):
         # 9 CCR 2503-5 3.548(B), 3.549(B): the grant is the standard less
         # total countable income, SSI included.
         standard = p.grant_standard
-        adult_financial = parameters(period).gov.states.co.ssa
-        if hasattr(adult_financial, "personal_needs_allowance"):
-            # 3.543(G)-(I), subsequently 3.548(D)-(F). Treat the PNA as
-            # the reduced standard against which SSI and other income count.
-            months = person("co_adult_financial_facility_months", period)
-            standard = where(
-                months > p.facility_months_before_reduction,
-                adult_financial.personal_needs_allowance,
-                standard,
+        co = parameters(period).gov.states.co.ssa
+        if hasattr(co, "personal_needs_allowance"):
+            # 3.548(D), (F), formerly 3.543(G), (I): in a medical facility for the
+            # full month the personal needs allowance replaces the standard.
+            arrangement = person("ssi_federal_living_arrangement", period)
+            in_facility = (
+                arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
             )
+            if p.first_facility_month_protected:
+                # The month after admission is the first full month.
+                in_facility = in_facility & ~person(
+                    "medicaid_ltss_is_month_of_institutional_admission",
+                    period.last_month,
+                )
+            standard = where(in_facility, co.personal_needs_allowance, standard)
         grant = max_(0, standard - total_countable_income)
         # 3.520.781(A): a client whose total countable income equals or
         # exceeds the grant standard is not eligible. Since 2012 the standard
@@ -48,13 +54,6 @@ class co_state_supplement(Variable):
         # payment floor standard is raised to it by a state supplementary
         # payment.
         payment = where(eligible, max_(grant, p.payment_floor), 0)
-        # 3.543(B)(2), subsequently 3.548(B)(2).
-        days = person("co_state_supplement_partial_month_days", period)
-        partial = (days > 0) & (days < period.days)
-        # 3.581(D)(4) specifies a decimal for each partial month length.
-        # Earlier rules specify the remaining days without a decimal table.
-        fraction = days / period.days
-        if hasattr(p, "partial_month_fractions"):
-            table = np.array(p.partial_month_fractions)
-            fraction = table[np.clip(days - 1, 0, len(table) - 1)]
-        return where(partial, cents(payment * fraction), payment)
+        # 3.548(B)(2), formerly 3.543(B)(2), and 3.581(D): prorate the first month.
+        fraction = np.clip(person("co_oap_first_month_fraction", period), 0, 1)
+        return where(fraction < 1, cents(payment * fraction), payment)

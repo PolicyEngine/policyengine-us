@@ -2495,7 +2495,7 @@ programs:
     coverage: CO
     variable: co_oap
     parameter_prefix: gov.states.co.ssa.oap
-    verified_start_year: 2023
+    verified_start_year: 2017
 
   - id: co_chp
     name: Colorado CHP

@@ -1,8 +1,7 @@
-from policyengine_us.model_api import add, MONTH, max_, np, where
-from policyengine_us.variables.gov.states.co.ssa.oap._precision import (
-    PRECISION,
-    cents,
-    ssi_paid,
+from policyengine_us.model_api import add, MONTH, np, where
+from policyengine_us.variables.gov.states.co.ssa.oap.co_oap import co_oap
+from policyengine_us.variables.gov.states.co.ssa.state_supplement.co_state_supplement import (
+    co_state_supplement,
 )
 
 
@@ -86,29 +85,11 @@ def colorado_payment(person, period, parameters, benefit):
     # for full benefits, regardless of whether a payment was received.
     calculated = 0
     for month in period.get_subperiods(MONTH):
-        p = parameters(month).gov.states.co.ssa
-        ssi = person("ssi", month)
         if benefit == "co_oap":
-            # 9 CCR 2503-5 3.532, 3.533, 3.581 and 3.553: prorate before
-            # rounding, then preserve any award still payable under notice.
-            eligible = person("co_oap_eligible", period)
-            income = ssi_paid(ssi) + person("co_oap_countable_income", month)
-            grant = p.oap.grant_standard - income
-            payment = where(grant > PRECISION, max_(grant, p.oap.payment_floor), 0)
-            fraction = person("co_oap_first_month_fraction", month)
-            prorated = payment * np.clip(fraction, 0, 1)
-            rounded = where(ssi > 0, cents(prorated), np.floor(prorated + PRECISION))
-            amount = max_(rounded, person("co_oap_grant_under_notice", month))
+            eligible = person("co_oap_eligible_monthly", month)
+            amount = co_oap.formula(person, month, parameters)
         else:
-            # 9 CCR 2503-5 3.546, 3.548 and 3.549: apply the floor only
-            # if the grant is positive in cents.
             eligible = person("co_state_supplement_eligible", month)
-            income = ssi + person("co_state_supplement_countable_income", month)
-            grant = p.state_supplement.grant_standard - income
-            amount = where(
-                np.round(grant, 2) > 0,
-                max_(grant, p.state_supplement.payment_floor),
-                0,
-            )
+            amount = co_state_supplement.formula(person, month, parameters)
         calculated = calculated + where(eligible, amount, 0)
     return where((stored > 0) | reported_zero, stored, calculated)

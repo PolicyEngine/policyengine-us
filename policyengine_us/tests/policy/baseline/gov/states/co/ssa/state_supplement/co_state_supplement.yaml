@@ -973,24 +973,25 @@
     age: {2017: 50}
     meets_ssi_disability_criteria: {2017: true}
     ssi: {2017-04: 705, 2017-05: 705}
-    co_state_supplement_partial_month_days: {2017-04: 12}
+    co_oap_first_month_fraction: {2017-04: 0.4, 2017-05: 1}
   output:
     # ($735 - $705) times 12/30 in April, full grant in May.
     co_state_supplement: {2017-04: 12, 2017-05: 30}
 
-- name: Colorado excludes penal and unapproved settings even if a reduced SSI payment is reported.
+- name: Colorado excludes an inmate from AND-CS even if a reduced SSI payment is reported.
   period: 2019-01
   input:
     state_code: {2019: CO}
     age: {2019: 40}
     meets_ssi_disability_criteria: {2019: true}
-    ssi: {2019-01: 30, 2019-02: 30, 2019-03: 30}
+    ssi: {2019-01: 30, 2019-02: 30}
     is_incarcerated: {2019-01: true}
-    co_adult_financial_in_unapproved_facility: {2019-02: true}
-    co_adult_financial_facility_months: {2019-03: 1}
+    ssi_lives_in_medical_treatment_facility: {2019-02: true}
+    ssi_medicaid_pays_majority_of_care: {2019-02: true}
   output:
-    co_state_supplement_eligible: {2019-01: false, 2019-02: false, 2019-03: true}
-    co_state_supplement: {2019-01: 0, 2019-02: 0, 2019-03: 49}
+    # The February facility resident gets $79 less $30 of SSI.
+    co_state_supplement_eligible: {2019-01: false, 2019-02: true}
+    co_state_supplement: {2019-01: 0, 2019-02: 49}
 
 - name: Colorado protects the first full facility month under the March 2020 rule.
   period: 2020-03
@@ -1000,7 +1001,7 @@
     meets_ssi_disability_criteria: {2020: true}
     ssi_lives_in_medical_treatment_facility: {2020-03: true, 2020-04: true}
     ssi_medicaid_pays_majority_of_care: {2020-03: true, 2020-04: true}
-    co_adult_financial_facility_months: {2020-03: 1, 2020-04: 2}
+    medicaid_ltss_is_month_of_institutional_admission: {2020-02: true}
   output:
     ssi: {2020-03: 30, 2020-04: 30}
     # $783 then $79, less $30 of SSI.
@@ -1014,7 +1015,8 @@
     meets_ssi_disability_criteria: {2026: true}
     ssi: 30
     co_state_supplement_countable_income: 49
-    co_adult_financial_facility_months: 2
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
   output:
     co_state_supplement: 0
 
@@ -1041,23 +1043,8 @@
     meets_ssi_disability_criteria: true
     ssi_lives_in_medical_treatment_facility: true
     ssi_medicaid_pays_majority_of_care: true
-    co_adult_financial_facility_months: {2026-03: 2, 2026-04: 3}
-    co_adult_financial_in_unapproved_facility: {2026-05: true}
   output:
     # No overlapping grant. OAP does not raise the $49 facility grant to $189.
     ssi: {2026-03: 30, 2026-04: 30}
-    co_state_supplement: {2026-03: 49, 2026-04: 0, 2026-05: 0}
-    co_oap: {2026-03: 0, 2026-04: 49, 2026-05: 0}
-
-- name: Colorado uses the statutory partial month table from March 2020.
-  period: 2020
-  absolute_error_margin: 0.001
-  input:
-    age: 52
-    state_code: CO
-    meets_ssi_disability_criteria: true
-    ssi: {2020-02: 753, 2020-03: 753, 2020-04: 753}
-    co_state_supplement_partial_month_days: {2020-02: 12, 2020-03: 12}
-  output:
-    # $30 times 12/29 in February, then $30 times .39452 in March.
-    co_state_supplement: {2020-02: 12.41, 2020-03: 11.84, 2020-04: 30}
+    co_state_supplement: {2026-03: 49, 2026-04: 0}
+    co_oap: {2026-03: 0, 2026-04: 49}

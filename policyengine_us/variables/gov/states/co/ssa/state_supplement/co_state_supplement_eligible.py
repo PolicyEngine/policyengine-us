@@ -9,8 +9,8 @@ class co_state_supplement_eligible(Variable):
     defined_for = StateCode.CO
     reference = (
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=65",
+        # PDF pages 91-93
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=91",
-        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=93",
     )
 
     def formula(person, period, parameters):
@@ -25,8 +25,8 @@ class co_state_supplement_eligible(Variable):
         age = person("age_in_month", period)
         p = parameters(period).gov.states.co.ssa.state_supplement
         in_age_range = p.age_range.calc(age)
-        # 3.543(H), subsequently 3.548(E).
-        excluded = person("is_incarcerated", period) | person(
-            "co_adult_financial_in_unapproved_facility", period
-        )
-        return disabled_or_blind & receives_ssi & in_age_range & ~excluded
+        # 3.548(E), formerly 3.543(H): inmates of a penal institution are not
+        # eligible. NOTE: neither are residents of an unlicensed private or
+        # uncertified public facility, which no input identifies.
+        inmate = person("is_incarcerated", period)
+        return disabled_or_blind & receives_ssi & in_age_range & ~inmate

@@ -15,7 +15,6 @@ class co_oap(Variable):
     defined_for = "co_oap_eligible_monthly"
     reference = (
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=50",
-        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=76",
         "https://olls.info/crs/crs2026-title-26.pdf#page=173",  # § 26-2-114(2)(b)(I)
         # PDF pages 64, 74-77, 134
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=64",
@@ -35,14 +34,17 @@ class co_oap(Variable):
         # the payment floor standard is raised to it by a state
         # supplementary payment, month by month.
         payment = where(grant > PRECISION, max_(grant, p.payment_floor), 0)
-        # 3.532(D)-(F) limits qualifying facility residents to the PNA
-        # in every full calendar month. The first full month deferral
-        # in 3.548(F) applies only to AND-CS.
-        adult_financial = parameters(period).gov.states.co.ssa
-        if hasattr(adult_financial, "personal_needs_allowance"):
-            months = person("co_adult_financial_facility_months", period)
-            pna = max_(0, adult_financial.personal_needs_allowance - income)
-            payment = where(months > 0, pna, payment)
+        # 3.532(D), (F): a client in a medical facility for the full month gets at
+        # most the personal needs allowance. NOTE: the rule also covers assisted
+        # living, group homes and host homes, which no input identifies.
+        co = parameters(period).gov.states.co.ssa
+        if hasattr(co, "personal_needs_allowance"):
+            arrangement = person("ssi_federal_living_arrangement", period)
+            in_facility = (
+                arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+            )
+            allowance = max_(0, co.personal_needs_allowance - income)
+            payment = where(in_facility, allowance, payment)
         # 3.532(B)(2), 3.581(D): prorate the monthly award before rounding.
         fraction = person("co_oap_first_month_fraction", period)
         payment = payment * np.clip(fraction, 0, 1)
@@ -51,8 +53,7 @@ class co_oap(Variable):
         # 3.553(C)(2), 3.554(B)(1): advance notice delays a reduction.
         # Preserve the prior award to the cent without delaying increases.
         payment = max_(payment, person("co_oap_grant_under_notice", period))
-        # 3.532(E) excludes inmates and residents of unapproved facilities.
-        excluded = person("is_incarcerated", period) | person(
-            "co_adult_financial_in_unapproved_facility", period
-        )
-        return where(excluded, 0, payment)
+        # 3.532(E): inmates of a penal institution are not eligible. NOTE: neither
+        # are residents of an unlicensed private or uncertified public facility,
+        # which no input identifies.
+        return where(person("is_incarcerated", period), 0, payment)
