@@ -71,14 +71,15 @@ class ok_ptc(Variable):
         # A claimant is 65 or older or totally disabled and heads the household:
         # an owner or joint owner who maintained the home. Either spouse can be
         # the claimant, but the same spouse must meet all of the conditions.
+        head_claims = elderly_head | disabled_head
+        spouse_claims = elderly_spouse | disabled_spouse
         person = tax_unit.members
         ruled_out = ~person("ok_ptc_meets_claimant_conditions", period)
-        head_ruled_out = tax_unit.any(person("is_tax_unit_head", period) & ruled_out)
-        spouse_ruled_out = tax_unit.any(
-            person("is_tax_unit_spouse", period) & ruled_out
-        )
-        head_claims = (elderly_head | disabled_head) & ~head_ruled_out
-        spouse_claims = (elderly_spouse | disabled_spouse) & ~spouse_ruled_out
+        if ruled_out.any():
+            head = person("is_tax_unit_head", period)
+            spouse = person("is_tax_unit_spouse", period)
+            head_claims = head_claims & ~tax_unit.any(head & ruled_out)
+            spouse_claims = spouse_claims & ~tax_unit.any(spouse & ruled_out)
         unit_eligible = head_claims | spouse_claims
         # Step 2: Check income eligibility (gross income <= $12,000)
         income = tax_unit("ok_gross_income", period)
