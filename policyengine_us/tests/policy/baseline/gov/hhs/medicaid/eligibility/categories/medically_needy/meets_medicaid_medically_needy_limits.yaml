@@ -221,3 +221,87 @@
   output:
     # $12,000 entered for the couple. The other retiree has $36,000.
     medicaid_medically_needy_ssi_countable_income_monthly: [12_000, 0, 36_000]
+
+# Under 42 CFR 435.602 the unrelated adult's budget is separate.
+# The parent's $3,200 monthly pay includes $1,200 for the child's care.
+# The child's supplied budget already accounts for exclusions (VA M0530.300).
+- name: Mixed SSI budgets with the yearly entry first and a zero monthly entry
+  period: 2026
+  input: &mixed_budgets
+    people:
+      adult: &annual_adult {age: 70, ssi_countable_income: 24_000}
+      parent: &working_parent
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        employment_income: 38_400
+        va_medicaid_parent_eligible: false
+      child: &zero_child
+        person_id: 2
+        parent_1_id: 1
+        age: 16
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income_monthly: 0
+    marital_units:
+      adult: {members: [adult]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units: &separate_units
+      single: {members: [adult]}
+      family: {members: [parent, child]}
+    spm_units: *separate_units
+    families: *separate_units
+    households:
+      single: &single_home {members: [adult], state_code: ME}
+      family: &child_home {members: [parent, child], state_code: VA}
+  output: &zero_budget
+    people:
+      adult: &adult_budget
+        # $24,000 / 12 = $2,000.
+        medicaid_medically_needy_ssi_countable_income_monthly: {2026-01: 2_000.0000}
+      child:
+        # $0 each month is below Virginia's $493 limit.
+        medicaid_medically_needy_ssi_countable_income_monthly: 0.0000
+        meets_medicaid_medically_needy_limits: true
+
+- name: Mixed SSI budgets with the zero monthly entry first
+  period: 2026
+  input: &monthly_first
+    <<: *mixed_budgets
+    people:
+      parent: *working_parent
+      child: *zero_child
+      adult: *annual_adult
+    households:
+      family: *child_home
+      single: *single_home
+  output: *zero_budget
+
+- name: Mixed SSI budgets with the yearly entry first and a $300 monthly entry
+  period: 2026
+  input:
+    <<: *mixed_budgets
+    people:
+      adult: *annual_adult
+      parent: *working_parent
+      child: &positive_child
+        <<: *zero_child
+        ssi_countable_income_monthly: 3_600
+  output: &positive_budget
+    people:
+      adult: *adult_budget
+      child:
+        # $3,600 / 12 = $300 each month, below $493.
+        medicaid_medically_needy_ssi_countable_income_monthly: {2026-01: 300.0000, 2026: 3_600.0000}
+        meets_medicaid_medically_needy_limits: true
+
+- name: Mixed SSI budgets with the $300 monthly entry first
+  period: 2026
+  input:
+    <<: *monthly_first
+    people:
+      parent: *working_parent
+      child: *positive_child
+      adult: *annual_adult
+  output: *positive_budget

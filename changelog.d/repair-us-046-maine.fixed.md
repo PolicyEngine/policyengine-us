@@ -1,1 +1,1 @@
-Apply Maine’s savings exclusion to the medically needy Medicaid asset test for older adults and people who are blind or disabled. In that test, an SSI budget entered for one family no longer sets another family's income to zero.
+Apply Maine’s savings exclusion to the medically needy Medicaid asset test for older adults and people who are blind or disabled. In the income test, use each separate marital unit’s own SSI budget, even when one reports yearly income and another reports monthly income of zero.

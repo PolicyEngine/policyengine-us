@@ -62,6 +62,18 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
             entered = person.marital_unit.any(reported(person, name, when))
             if np.all(entered) or not np.any(entered):
                 return supplied
+            if name == "ssi_countable_income":
+                # Other marital units may have supplied this month's budget,
+                # including an explicit zero. Keep yearly entries first.
+                month_name = "ssi_countable_income_monthly"
+                monthly = monthly_input(person, period, month_name)
+                if monthly is not None:
+                    supplied = where(entered, supplied, monthly)
+                    entered = entered | person.marital_unit.any(
+                        reported(person, month_name, period)
+                    )
+                    if np.all(entered):
+                        return supplied
 
         unearned_income = medicaid_senior_or_disabled_marital_unearned_income(
             person, period
