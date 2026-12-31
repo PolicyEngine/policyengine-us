@@ -1,10 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     keeps_tea_grant,
     marital_partner,
     under_age_limit,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    TANF_CASE_MEMBER,
     savings_by_person,
     snap_savings_limit,
     tanf_cash_this_month,
@@ -21,13 +23,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 # With more people in doubt than this, there are too many combinations to try.
 MOST_IN_DOUBT = 6
-
-# Each of these states works out its grant for its own list of members.
-TANF_CASE_MEMBER = {
-    "MO": "mo_tanf_is_assistance_unit_member",
-    "MS": "ms_tanf_is_assistance_unit_member",
-    "SD": "sd_tanf_is_assistance_unit_member",
-}
 
 
 def passes_if_parent(spm_unit, period, parameters, outside):
@@ -261,13 +256,12 @@ class meets_snap_categorical_eligibility(Variable):
         # 7 CFR 273.2(j)(2)(i)(A) and (E): cash aid for a part of the home isn't enough.
         # Somebody outside the case with no SSI has neither. A person whom SNAP leaves
         # out doesn't count, and a case without any listed member says nothing.
-        # Even if the list misses someone, a grant covering all three people
-        # ends below SNAP's $2,888 gross limit through September 2026
-        # ($1,565.10 in MO, $1,074 in MS and $930 of wages in SD).
+        # The lists read parameters that begin after January 2010.
         # SNAP still excludes everyone's savings in a home receiving cash aid here.
         state = spm_unit.household("state_code_str", period)
+        modeled = period.start.year >= FIRST_MODELED_YEAR
         for code, case_member in TANF_CASE_MEMBER.items():
-            here = receives_tanf_cash & (state == code)
+            here = modeled & receives_tanf_cash & (state == code)
             if here.any():
                 member = person(case_member, period)
                 outside_case = (

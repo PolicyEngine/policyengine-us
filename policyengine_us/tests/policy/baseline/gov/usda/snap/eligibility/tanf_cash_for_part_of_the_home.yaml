@@ -310,3 +310,179 @@
     households: {home: {members: [grandma, mother, baby], state_code: SD}}
   # As in Missouri, $3,000 + $234 fails the regular gross test.
   output: *early
+
+# Pay entered by month for somebody outside the cash aid case.
+# July: 0.8 x $2,203 + $234 - $209 = $1,787.40, rent $1,500 above half of it
+# is $606.30, net $1,181, 785 - 355 = $430. October: $1,779.40, $610.30,
+# net $1,169, 808 - 351 = $457.
+- name: B with the grandmother's pay cut in July
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &cut
+    <<: *b
+    people: &cut_people
+      <<: *three
+      grandma: &cut_earner
+        <<: *earner
+        employment_income: 33_600
+        monthly_employment_income:
+          2026-01: 3397
+          2026-02: 3397
+          2026-03: 3397
+          2026-04: 3397
+          2026-05: 3397
+          2026-06: 3397
+          2026-07: 2203
+          2026-08: 2203
+          2026-09: 2203
+          2026-10: 2203
+          2026-11: 2203
+          2026-12: 2203
+  # $3,397 + $234 > $2,888 until June. 3 x $430 + 3 x $457.
+  output:
+    snap_counts_pay_by_month: true
+    snap: 2_661
+    meets_snap_categorical_eligibility: {2026-01: false, 2026-12: false}
+
+- name: B with the pay before the cut at the January gross limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *b
+    people:
+      <<: *three
+      grandma:
+        <<: *earner
+        employment_income: 29_142
+        monthly_employment_income:
+          2026-01: 2654
+          2026-02: 2654
+          2026-03: 2654
+          2026-04: 2654
+          2026-05: 2654
+          2026-06: 2654
+          2026-07: 2203
+          2026-08: 2203
+          2026-09: 2203
+          2026-10: 2203
+          2026-11: 2203
+          2026-12: 2203
+  # $2,654 + $234 = $2,888 gives $268 as above. 6 x $268 + $2,661.
+  output: {snap: 4_269}
+
+- name: B with the pay before the cut a cent over the January gross limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *b
+    people:
+      <<: *three
+      grandma:
+        <<: *earner
+        employment_income: 29_142.06
+        monthly_employment_income:
+          2026-01: 2654.01
+          2026-02: 2654.01
+          2026-03: 2654.01
+          2026-04: 2654.01
+          2026-05: 2654.01
+          2026-06: 2654.01
+          2026-07: 2203
+          2026-08: 2203
+          2026-09: 2203
+          2026-10: 2203
+          2026-11: 2203
+          2026-12: 2203
+  # $2,888.01 fails until June, so only the $2,661 from July.
+  output: {snap: 2_661}
+
+- name: C with the grandmother's pay cut in July
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *cut
+    households: {home: {members: [grandma, mother, baby], state_code: MS}}
+  # The grant is $236. July net $1,184, 785 - 356 = $429. October net
+  # $1,172, 808 - 352 = $456. 3 x $429 + 3 x $456.
+  output:
+    snap_counts_pay_by_month: true
+    snap: 2_655
+
+- name: B with the mother's own pay entered by month
+  period: 2026
+  input:
+    <<: *b
+    people:
+      <<: *three
+      mother:
+        <<: *daughter
+        employment_income: 1_200
+        monthly_employment_income:
+          2026-01: 100
+          2026-02: 100
+          2026-03: 100
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+          2026-07: 100
+          2026-08: 100
+          2026-09: 100
+          2026-10: 100
+          2026-11: 100
+          2026-12: 100
+  # She is in the case, and the yearly grant can't follow her monthly pay.
+  output: {snap_counts_pay_by_month: false}
+
+- name: B with a pay cut beside B with steady pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {cg: *cut_earner, cm: *daughter, cb: *baby, bg: *earner, bm: *daughter, bb: *baby}
+    marital_units: &six
+      cg: {members: [cg]}
+      cm: {members: [cm]}
+      cb: {members: [cb]}
+      bg: {members: [bg]}
+      bm: {members: [bm]}
+      bb: {members: [bb]}
+    tax_units: &pair
+      c: &cu {members: [cg, cm, cb]}
+      b: &sb {members: [bg, bm, bb]}
+    spm_units: *pair
+    households:
+      c: &ch {<<: *cu, state_code: MO}
+      b: &sh {<<: *sb, state_code: MO}
+  # Each as alone, $2,661 and $0.
+  output:
+    snap_counts_pay_by_month: [true, false]
+    snap: [2_661, 0]
+
+- name: B with steady pay beside B with a pay cut
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {bg: *earner, bm: *daughter, bb: *baby, cg: *cut_earner, cm: *daughter, cb: *baby}
+    marital_units: *six
+    tax_units: &pair_reverse {b: *sb, c: *cu}
+    spm_units: *pair_reverse
+    households: {b: *sh, c: *ch}
+  # Each as alone, $0 and $2,661.
+  output:
+    snap_counts_pay_by_month: [false, true]
+    snap: [0, 2_661]
+
+- name: Missouri B with reported cash in January 2010
+  period: 2010-01
+  input:
+    <<: *b
+    people:
+      grandma: {age: 50, person_id: 1, tax_unit_role_input: HEAD, ssi: 0, meets_snap_general_work_requirements: true}
+      mother: {<<: *daughter, ssi: 0, meets_snap_general_work_requirements: true}
+      baby: {<<: *baby, ssi: 0, meets_snap_general_work_requirements: true}
+    spm_units:
+      unit:
+        members: [grandma, mother, baby]
+        tanf: {2010: 2_808}
+        is_tanf_non_cash_eligible: false
+  # The model's case list starts later, so the reported $2,808 counts for all.
+  output: {meets_snap_categorical_eligibility: true}

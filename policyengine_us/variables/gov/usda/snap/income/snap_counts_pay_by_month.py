@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    TANF_CASE_MEMBER,
+)
 
 
 def entered_pay(person, year, variable):
@@ -29,6 +32,25 @@ def counted_pay(person, period, variable, average):
         return average
     entered = entered_pay(person, period.this_year, variable)
     return where(by_month & entered, person(variable, period), average)
+
+
+def pay_is_outside_tanf_case(spm_unit, year, entered):
+    """Whether a state's TANF case has members and none of them entered pay by month.
+
+    The grant in these states goes to a list of members, so the pay of somebody who
+    is on it in no month can count in its month beside the yearly grant.
+    """
+    person = spm_unit.members
+    state = spm_unit.household("state_code_str", year)
+    outside = np.zeros(spm_unit.count, dtype=bool)
+    for code, case_member in TANF_CASE_MEMBER.items():
+        here = state == code
+        if here.any():
+            months = year.get_subperiods(MONTH)
+            member = np.any([person(case_member, month) for month in months], axis=0)
+            paid_member = spm_unit.any(member & entered)
+            outside = outside | (here & spm_unit.any(member) & ~paid_member)
+    return outside
 
 
 class snap_counts_pay_by_month(Variable):
@@ -84,4 +106,10 @@ class snap_counts_pay_by_month(Variable):
             "wa_rca" if source == "wa_rca_countable_for_snap" else source
             for source in sources
         ]
-        return eligible & (add(spm_unit, period, paid) == 0)
+        besides_tanf = [source for source in paid if source != "snap_countable_tanf"]
+        aid = where(
+            pay_is_outside_tanf_case(spm_unit, period, entered),
+            add(spm_unit, period, besides_tanf),
+            add(spm_unit, period, paid),
+        )
+        return eligible & (aid == 0)
