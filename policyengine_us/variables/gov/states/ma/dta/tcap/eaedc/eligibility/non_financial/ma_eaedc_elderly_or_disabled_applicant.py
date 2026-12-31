@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
     meets_status_rule,
     tafdc_comes_first,
@@ -34,7 +37,8 @@ class ma_eaedc_elderly_or_disabled_applicant(Variable):
             & meets_status_rule(person, period)
             & ~tafdc_comes_first(person, period)
         )
-        elderly = person("age_in_month", period) >= p.elderly
+        age = person("age_in_month", period)
+        elderly = (age >= p.elderly) & ssi_age_reached(person, period, parameters)
         disabled = person("is_disabled", period.this_year)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         ssi_eligible = person("is_ssi_eligible", period)

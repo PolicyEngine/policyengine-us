@@ -373,3 +373,18 @@
     ma_tafdc_if_claimed: 301
     ma_tafdc: 0
     ma_eaedc: 441.10
+
+- name: A person who turns 65 in March can apply from March
+  period: 2026
+  input:
+    state_code: MA
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    is_ssi_eligible:
+      2026-02: false
+      2026-03: false
+  output:
+    ma_eaedc_elderly_or_disabled_applicant:
+      2026-02: false
+      2026-03: true
