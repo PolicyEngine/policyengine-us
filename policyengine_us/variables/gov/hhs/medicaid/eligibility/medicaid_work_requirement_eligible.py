@@ -130,9 +130,15 @@ class medicaid_work_requirement_eligible(Variable):
             | is_hospitalized
             | has_long_distance_medical_travel
         )
+        # SNAP's exemption takes thirty hours of work a week, or the minimum
+        # wage for them, in January. Both are more than eighty hours a month.
+        works_thirty_hours = person(
+            "is_snap_work_registration_exempt_employed", period.first_month
+        )
         meets_base_requirement = (
             meets_monthly_activity_hours
             | meets_monthly_income
+            | works_thirty_hours
             | meets_seasonal_worker_income
             | exempted_from_work
         )

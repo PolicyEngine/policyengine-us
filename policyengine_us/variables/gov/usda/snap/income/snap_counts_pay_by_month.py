@@ -5,6 +5,8 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 def entered_pay(person, year, variable):
     """Require an explicit nonnegative amount each month, ignoring carryover."""
+    if year.start.year < FIRST_MODELED_YEAR:
+        return np.zeros(person.count, dtype=bool)
     months = year.get_subperiods(MONTH)
     if not all(has_input_for_period(person.simulation, variable, m) for m in months):
         return np.zeros(person.count, dtype=bool)

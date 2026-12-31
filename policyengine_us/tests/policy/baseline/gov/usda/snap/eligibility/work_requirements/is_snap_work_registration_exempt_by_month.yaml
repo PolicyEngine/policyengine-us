@@ -226,3 +226,53 @@
     # Reversing the workers gives 3 x (135 + 146) = 843 then 6 x 120 + 933.
     is_snap_work_registration_exempt_employed: {2026-01: [false, true], 2026-07: [false, false]}
     snap: {2026-01: [0, 120], 2026: [843, 1653]}
+
+# From 2027, Medicaid asks for 80 hours of work a month, or $7.25 x 80 = $580 of
+# pay. Work of 10 hours a week is 43 hours a month, and 6,000 + 600 = 6,600 a
+# year is below 12 x 580 = 6,960. January's $1,000 is above $580. It exempts from
+# SNAP's work rules too, so SNAP receipt doesn't meet Medicaid's rule.
+- name: 14, a month's pay that exempts from SNAP's work rules meets Medicaid's
+  period: 2027
+  input:
+    people:
+      worker: &ohio
+        age: 35
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        employment_income: 6600
+        monthly_employment_income:
+          {2027-01: 1000, 2027-02: 1000, 2027-03: 1000, 2027-04: 1000, 2027-05: 1000, 2027-06: 1000,
+           2027-07: 100, 2027-08: 100, 2027-09: 100, 2027-10: 100, 2027-11: 100, 2027-12: 100}
+        snap_abawd_countable_months_used: 0
+    tax_units:
+      unit: {members: [worker]}
+    spm_units:
+      unit: {members: [worker]}
+    households:
+      unit: {members: [worker], state_code: OH}
+  output:
+    is_snap_work_registration_exempt_employed: {2027-01: true, 2027-07: false}
+    medicaid_work_requirement_eligible: true
+
+# 6 x 942.49 + 600 = 6,254.94. January's pay doesn't exempt from SNAP's work
+# rules. SNAP is due in the first of the three months, so its receipt meets
+# Medicaid's rule, as $942.49 of pay does.
+- name: 15, a cent less in January leaves SNAP receipt to meet Medicaid's rule
+  period: 2027
+  input:
+    people:
+      worker:
+        <<: *ohio
+        employment_income: 6254.94
+        monthly_employment_income:
+          {2027-01: 942.49, 2027-02: 942.49, 2027-03: 942.49, 2027-04: 942.49, 2027-05: 942.49, 2027-06: 942.49,
+           2027-07: 100, 2027-08: 100, 2027-09: 100, 2027-10: 100, 2027-11: 100, 2027-12: 100}
+    tax_units:
+      unit: {members: [worker]}
+    spm_units:
+      unit: {members: [worker]}
+    households:
+      unit: {members: [worker], state_code: OH}
+  output:
+    is_snap_work_registration_exempt_employed: {2027-01: false, 2027-07: false}
+    medicaid_work_requirement_eligible: true
