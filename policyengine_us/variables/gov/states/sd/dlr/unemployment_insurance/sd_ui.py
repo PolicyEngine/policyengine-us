@@ -59,7 +59,8 @@ class sd_ui(Variable):
       it began: nothing is payable, whichever wages the claim rests on.
     - If a claimant falls short and the wages left are blank, the model takes
       it that none are left and pays nothing. If the law takes nothing away,
-      enter the same two figures again.
+      enter the same two figures again. If you enter the same total and leave
+      the other blank, the model takes it from the full record.
     - Enter the wages left even if the claim would fail the 20-times test with
       all wages in. Only the wages left have to meet it. A claimant who meets
       the four-times test does not fall back on them, so that claimant can get
@@ -105,10 +106,6 @@ class sd_ui(Variable):
       wages since the earlier claim.
     - Then enter the highest quarter and the total that are left. The highest
       quarter may be a different one.
-    - Large amounts: when a total is above $131,072, single precision does not
-      hold every cent. A claimant within a few cents of a limit can then land
-      on either side of it: a cent or two just above $131,072, and about 12
-      cents at $2 million. The same is true of the full record.
     - Example: a claim filed Monday, March 24, 2025 has a benefit year that
       began on Sunday, March 23, and a base period of October 2023 to September
       2024. For the next claim, take out pay for work from October 1, 2024 to
@@ -275,18 +272,19 @@ class sd_ui(Variable):
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
       claim's own benefit year as an earlier one.
-    - Enter all four wage inputs again for the new year:
+    - Enter the day the benefit year began as a negative number, as explained
+      under the maximum weekly benefit amount. The model then keeps last year's
+      amounts of the four wage inputs that have no entry for the new year:
       sd_ui_high_quarter_wages, sd_ui_base_period_wages,
       sd_ui_high_quarter_wages_after_removal and
-      sd_ui_base_period_wages_after_removal. Unlike the claim history, they
-      grow with incomes when carried over. Growth can raise the weekly benefit
-      amount and with it the four-times test. A claimant who met the test can
-      then fall short, and is paid only on the wages left, or nothing if those
-      are blank. If only some are entered again, the wages left can grow past
-      the full ones, and the model then refuses the claim.
-      sd_ui_second_high_quarter_wages grows too, but no formula reads it.
-    - Enter the day the benefit year began as a negative number, as explained
-      under the maximum weekly benefit amount.
+      sd_ui_base_period_wages_after_removal. Entering the same amounts again
+      gives the same result. With several people, either enter an input again for
+      all of them or for none.
+    - Without that day, they grow with incomes, as for a new claim. Growth can
+      raise the weekly benefit amount and with it the four-times test. A
+      claimant who met the test can then fall short, and is paid only on the
+      wages left, or nothing if those are blank.
+      sd_ui_second_high_quarter_wages always grows, but no formula reads it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and sd_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.

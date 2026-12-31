@@ -353,7 +353,7 @@
     ca_ala_general_assistance: 0  # CAPI exceeds 336.
 
 - name: A4. Only the spouse remains in the modeled GA case
-  period: 2026
+  period: 2026-01
   absolute_error_margin: 0.1
   input:
     people: {parent: *recipient, spouse: *spouse}
@@ -367,7 +367,8 @@
   output:
     ca_tanf_receives_capi: [true, false]
     ca_tanf: 0  # No child.
-    ca_ala_general_assistance: 4_032  # 12 x 336 until spousal income is counted.
+    # January, a month that the county pays with or without its limit of three months.
+    ca_ala_general_assistance: 336  # Until spousal income is counted.
 
 - name: 8. Pension exhausts CAPI exactly
   period: 2026

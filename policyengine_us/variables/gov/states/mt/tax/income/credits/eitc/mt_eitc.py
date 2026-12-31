@@ -30,7 +30,17 @@ class mt_eitc(Variable):
             out=np.zeros_like(earned_income),
             where=earned_income > 0,
         )
-        state_eitc = federal_eitc * p.match * max_(1 - reduction, 0)
+        share = max_(1 - reduction, 0)
+        if period.start.year >= 2024:
+            # The entry already leaves out section 501(d) dividends.
+            entered = person.tax_unit("mt_eitc_montana_earned_income", period)
+            share = np.divide(
+                min_(entered, earned_income),
+                earned_income,
+                out=share,
+                where=(entered >= 0) & (earned_income > 0),
+            )
+        state_eitc = federal_eitc * p.match * share
         # Separate filers are inleigible for the Montana EITC, this case is currently
         # excluded as we only model separate filing on the same return
         return is_head * state_eitc

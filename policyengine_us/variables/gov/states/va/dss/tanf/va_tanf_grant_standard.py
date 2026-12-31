@@ -13,7 +13,7 @@ from policyengine_us.variables.gov.states.va.dss.tanf.eligibility.va_tanf_child_
 
 def standard_unit_size(spm_unit, period):
     size = spm_unit("va_tanf_unit_size", period)
-    if period.start < (2022, 7, 1):
+    if period.start < (2018, 10, 1):
         return size
     exclude = spm_unit("va_tanf_has_nonparticipating_relative", period.this_year)
     return where((size == 3) & exclude, 2, size)
@@ -104,6 +104,8 @@ def _linked_relative(person, year, dependent):
         person("own_children_in_household", year)[parent] > 0
     ) & _entered_zero_children(person, year)[other]
     step = married & (both_named | counts) & _can_be_parent(person, year, other)
+    # Manual §302.3(1) includes the spouse of an incapacitated parent.
+    step &= ~person("is_disabled", year)[parent]
     proven = child & ((grandparent & ~married) | step)
     result[other[proven]] = True
     return result

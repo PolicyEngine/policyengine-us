@@ -55,6 +55,7 @@ class dc_eitc_without_qualifying_child(Variable):
             & tax_unit.any(age_eligible)
             & tax_unit("eitc_investment_income_eligible", period)
             & eitc_filing_status_eligible(tax_unit, period, parameters)
+            & ~tax_unit("eitc_childless_filer_with_spouse_on_another_return", period)
             & eitc_section_911_eligible(tax_unit, period)
             & eitc_filing_requirement_met(tax_unit, period)
             & tax_unit("takes_up_eitc", period)
