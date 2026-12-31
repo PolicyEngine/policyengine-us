@@ -76,7 +76,7 @@ def entered_monthly_total(spm_unit, name, period, fallback):
         entry = row.get(name)
         if isinstance(entry, dict):
             entry = any(
-                str(key) in (str(period), str(period.this_year)) and value is not None
+                value is not None and to_period(str(key)) in (period, period.this_year)
                 for key, value in entry.items()
             )
         else:

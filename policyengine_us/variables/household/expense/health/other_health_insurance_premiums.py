@@ -18,6 +18,7 @@ class other_health_insurance_premiums(Variable):
         "deductions and employer-paid premiums. Pretax payroll payments belong "
         "only in pre_tax_health_insurance_premiums. The pretax and non-pretax "
         "sets are disjoint; total person-paid premiums equal their sum, with "
-        "modeled non-pretax components counted once. Leave out accident and wage "
-        "replacement policies, which Missouri's child care subsidy doesn't deduct."
+        "modeled non-pretax components counted once. In Missouri, leave out accident "
+        "and wage replacement policies, which the state's child care subsidy doesn't "
+        "deduct."
     )
