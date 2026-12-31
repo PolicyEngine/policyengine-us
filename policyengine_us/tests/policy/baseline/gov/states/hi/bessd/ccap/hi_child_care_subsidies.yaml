@@ -200,3 +200,43 @@
     # (4,749) and three (5,867). Care of 130 hours for the foster child waives
     # it: 12 x min(600, 600) = 7,200. The second foster child needs no care.
     hi_child_care_subsidies: [7_200, 0]
+
+- name: A placed foster child whose care is entered by its monthly rate
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *licensed}
+      placed: &rated_care
+        age: 4
+        immigration_status: CITIZEN
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        receives_or_needs_protective_services: true
+        hi_ccap_foster_placement: PLACED
+        hi_ccap_maximum_monthly_rate: {2022-01: 600, 2022-02: 600, 2022-03: 600, 2022-04: 600, 2022-05: 600, 2022-06: 600, 2022-07: 600, 2022-08: 600, 2022-09: 600, 2022-10: 600, 2022-11: 600, 2022-12: 600}
+      b: {<<: *licensed}
+      at_home:
+        age: 4
+        immigration_status: CITIZEN
+        hi_ccap_foster_placement: PLACED
+        hi_ccap_maximum_monthly_rate: {2022-01: 0, 2022-02: 0, 2022-03: 0, 2022-04: 0, 2022-05: 0, 2022-06: 0, 2022-07: 0, 2022-08: 0, 2022-09: 0, 2022-10: 0, 2022-11: 0, 2022-12: 0}
+      own: &own_rated {<<: *rated_care, hi_ccap_foster_placement: NOT_PLACED}
+      c: {<<: *licensed}
+      other: {<<: *own_rated}
+    tax_units:
+      t1: {members: [a, placed]}
+      t2: {members: [b, at_home, own]}
+      t3: {members: [c, other]}
+    spm_units:
+      s1: {<<: *bill, members: [a, placed]}
+      s2: {<<: *bill, members: [b, at_home, own]}
+      s3: {<<: *bill, members: [c, other]}
+    households:
+      h1: {members: [a, placed], state_code: HI}
+      h2: {members: [b, at_home, own], state_code: HI}
+      h3: {members: [c, other], state_code: HI}
+  output:
+    # The same ceilings. A rate of 600 shows the foster child's care: 12 x
+    # min(600, 600) = 7,200. A rate of 0 shows none, and the caretaker's own
+    # child doesn't waive the ceiling.
+    hi_child_care_subsidies: [7_200, 0, 0]
