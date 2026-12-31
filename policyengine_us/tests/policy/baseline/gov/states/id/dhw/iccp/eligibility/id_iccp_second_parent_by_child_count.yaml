@@ -1,0 +1,358 @@
+# IDAPA 16.06.12.104.02. Three at $60,000 get 12 x ($1,000 - $75).
+- name: Only the father reports an own child
+  period: 2026
+  input: &home
+    people: &people
+      mother: &mother {age: 40, person_id: 1, employment_income: 40000}
+      child: &child {age: 3, childcare_hours_per_week: 40, parent_1_id: 1}
+      father: &father {age: 38, person_id: 4, employment_income: 20000, own_children_in_household: 1}
+      aunt: &aunt {age: 37, employment_income: 36500}
+    households:
+      home: &ada {members: &members [mother, child, father, aunt], state_code: ID, county_str: ADA_COUNTY_ID}
+    tax_units: &returns
+      mother: {members: [mother, child]}
+      father: {members: [father]}
+      aunt: {members: [aunt]}
+    spm_units:
+      home: &unit
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp: 11100
+    id_iccp_family_size: {2026-10: 3}
+
+# The grandmother and aunt are outside the three at $60,000. 12 x $925.
+- name: Mother and aunt name their resident mother
+  period: 2026
+  input:
+    people:
+      <<: *people
+      mother: &linked_mother {<<: *mother, parent_1_id: 2}
+      aunt: &relative {<<: *aunt, parent_1_id: 2, person_id: 3}
+      grandmother: &grandmother {age: 65, person_id: 2}
+    households:
+      home: {<<: *ada, members: &extended [mother, child, father, aunt, grandmother]}
+    tax_units:
+      <<: *returns
+      grandmother: {members: [grandmother]}
+    spm_units:
+      home: {<<: *unit, members: *extended}
+  output:
+    id_iccp: 11100
+    id_iccp_family_size: {2026-10: 3}
+
+# Only the parents must work. $60,000 qualifies for 12 x $925.
+- name: Nonworking aunt
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, aunt: {<<: *aunt, employment_income: 0}}
+  output:
+    id_iccp: 11100
+
+# $40,000 + $35,143.50 equals the first limit. 12 x $925.
+- name: At the September limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *father, employment_income: 35143.50}}
+  output:
+    id_iccp: 11100
+
+# $75,143.51 exceeds $75,143.50 but fits under $77,877.408. 3 x $925.
+- name: One cent over the September limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *father, employment_income: 35143.51}}
+  output:
+    id_iccp: 2775
+
+# $40,000 + $37,877.40 is the highest whole-cent income under $77,877.408. 3 x $925.
+- name: At the October limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *father, employment_income: 37877.40}}
+  output:
+    id_iccp: 2775
+
+# $40,000 + $37,877.41 exceeds $77,877.408. 0 x $925.
+- name: One cent over the October limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *father, employment_income: 37877.41}}
+  output:
+    id_iccp: 0
+
+# Four at $82,000 qualified all year. Three at $76,000 get only 3 x $925.
+- name: Removing a low earning aunt reduces the benefit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, employment_income: 36000}
+      aunt: {<<: *aunt, employment_income: 6000}
+  output:
+    id_iccp: 2775
+
+# Four at $60,000 get 12 x ($1,000 + $784 - $75 - $35).
+- name: Both children have an open slot
+  period: 2026
+  input:
+    people:
+      <<: *people
+      older: {age: 9, parent_1_id: 1, childcare_hours_per_week: 20}
+      father: {<<: *father, own_children_in_household: 2}
+      aunt: {<<: *aunt, employment_income: 48000}
+    households:
+      home: {<<: *ada, members: &five [mother, child, older, father, aunt]}
+    tax_units:
+      <<: *returns
+      mother: {members: [mother, child, older]}
+    spm_units:
+      home: {<<: *unit, members: *five, spm_unit_pre_subsidy_childcare_expenses: 24000}
+  output:
+    id_iccp: 20088
+
+# 48 - 37 = 11, so only the child fits. 12 x $925.
+- name: Father eleven years older than aunt
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *father, age: 48}}
+  output:
+    id_iccp: 11100
+
+# 49 - 37 = 12, so the count could mean the aunt. $96,500 > $92,711.20.
+- name: Father twelve years older than aunt
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *father, age: 49}}
+  output:
+    id_iccp: 0
+
+# From July, $60,000 is below $69,490.05 and the October limit. 6 x $925.
+- name: Count first identifies the father in July 2025
+  period: 2025
+  input:
+    <<: *home
+    spm_units:
+      home:
+        <<: *unit
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+  output:
+    id_iccp: 5550
+
+# Only the first family reports a count. $60,000 gets 12 x $925, $96,500 gets zero.
+- name: Count precedes an omitted count
+  period: 2026
+  input: &pair
+    people:
+      <<: *people
+      other_mother: {<<: *mother}
+      other_child: {<<: *child}
+      other_father: &unmarked {age: 38, person_id: 4, employment_income: 20000}
+      other_aunt: {<<: *aunt}
+    households:
+      home: *ada
+      other: &other_home {<<: *ada, members: &others [other_mother, other_child, other_father, other_aunt]}
+    tax_units:
+      <<: *returns
+      other_mother: {members: [other_mother, other_child]}
+      other_father: {members: [other_father]}
+      other_aunt: {members: [other_aunt]}
+    spm_units:
+      home: *unit
+      other: &other_unit {<<: *unit, members: *others}
+  output:
+    id_iccp: [11100, 0]
+
+# Reverse both people and units. Only the second gets 12 x $925.
+- name: Omitted count precedes a count
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      other_mother: {<<: *mother}
+      other_child: {<<: *child}
+      other_father: {<<: *unmarked}
+      other_aunt: {<<: *aunt}
+      mother: {<<: *mother}
+      child: {<<: *child}
+      father: {<<: *father}
+      aunt: {<<: *aunt}
+    households: {other: *other_home, home: *ada}
+    spm_units: {other: *other_unit, home: *unit}
+  output:
+    id_iccp: [0, 11100]
+
+# A nonworking parent fails the activity test. 0 x $925.
+- name: Father without work
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *father, employment_income: 0}}
+  output:
+    id_iccp: 0
+
+# Two counts leave four at $96,500 above $92,711.20.
+- name: Aunt also reports one child
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, aunt: {<<: *aunt, own_children_in_household: 1}}
+  output:
+    id_iccp: 0
+
+# Two possible parents leave four at $96,500 above $92,711.20.
+- name: Aunt also indicates parenthood
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, aunt: {<<: *aunt, is_parent: true}}
+  output:
+    id_iccp: 0
+
+# No count ties the father to this child. $96,500 > $92,711.20.
+- name: Father reports only parenthood
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, father: {<<: *unmarked, is_parent: true}}
+  output:
+    id_iccp: 0
+
+# Section 104.01 includes the stepmother. $96,500 > $92,711.20.
+- name: Father and aunt file jointly
+  period: 2026
+  input:
+    <<: *home
+    tax_units:
+      mother: {members: [mother, child]}
+      father: {members: [father, aunt]}
+  output:
+    id_iccp: 0
+
+# The eight-year-old accounts for the count. Five at $96,500 fit under
+# $103,769.60. Only the three-year-old attends, for 12 x ($1,000 - $75).
+- name: Another child already names the father
+  period: 2026
+  input:
+    people:
+      <<: *people
+      older: {age: 8, parent_1_id: 4, childcare_hours_per_week: 0}
+    households:
+      home: {<<: *ada, members: *five}
+    tax_units:
+      <<: *returns
+      father: {members: [father, older]}
+    spm_units:
+      home: {<<: *unit, members: *five}
+  output:
+    id_iccp: 11100
+
+# Two named parents and one child at $60,000 get 12 x $925.
+- name: Child names the father directly
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, child: {<<: *child, parent_2_id: 4}}
+  output:
+    id_iccp: 11100
+
+# With the slot unresolved, $76,500 for three qualifies from October. 3 x $925.
+- name: Only the mother and aunt live with the child
+  period: 2026
+  input:
+    people: {mother: *mother, child: *child, aunt: *aunt}
+    households:
+      home: {<<: *ada, members: &three [mother, child, aunt]}
+    tax_units:
+      mother: {members: [mother, child]}
+      aunt: {members: [aunt]}
+    spm_units:
+      home: {<<: *unit, members: *three}
+  output:
+    id_iccp: 2775
+
+# One open parent slot with a relative or her joint filer.
+# Unmarked relatives leave two at $40,000 (12 x $925). A marked aunt
+# makes three at $76,500 (3 x $925). Counted or named, the couple makes
+# four at $121,500 > $92,711.20. The idle husband fails the work test.
+- name: A shared grandmother identifies the aunt in six households
+  period: 2026
+  input:
+    people:
+      m1: {<<: *linked_mother}
+      c1: {<<: *child}
+      g1: {<<: *grandmother}
+      a1: {<<: *relative}
+      m2: {<<: *linked_mother}
+      c2: {<<: *child}
+      g2: {<<: *grandmother}
+      a2: {<<: *relative, is_parent: true}
+      m3: {<<: *linked_mother}
+      c3: {<<: *child}
+      g3: {<<: *grandmother}
+      a3: {<<: *relative}
+      h3: &husband {age: 39, person_id: 4, employment_income: 45000, own_children_in_household: 1}
+      m4: {<<: *linked_mother}
+      c4: {<<: *child, parent_2_id: 4}
+      g4: {<<: *grandmother}
+      a4: {<<: *relative}
+      h4: &joint {age: 39, person_id: 4, employment_income: 45000}
+      m5: {<<: *linked_mother}
+      c5: {<<: *child}
+      g5: {<<: *grandmother}
+      a5: {<<: *relative}
+      h5: {<<: *husband, employment_income: 0}
+      m6: {<<: *linked_mother}
+      c6: {<<: *child}
+      g6: {<<: *grandmother}
+      a6: {<<: *relative}
+      h6: {<<: *joint}
+    households:
+      aunt: {<<: *ada, members: &single [m1, c1, g1, a1]}
+      marked: {<<: *ada, members: &marked [m2, c2, g2, a2]}
+      count: {<<: *ada, members: &count [m3, c3, g3, a3, h3]}
+      named: {<<: *ada, members: &named [m4, c4, g4, a4, h4]}
+      idle: {<<: *ada, members: &idle [m5, c5, g5, a5, h5]}
+      couple: {<<: *ada, members: &couple [m6, c6, g6, a6, h6]}
+    tax_units:
+      m1: {members: [m1, c1]}
+      g1: {members: [g1]}
+      a1: {members: [a1]}
+      m2: {members: [m2, c2]}
+      g2: {members: [g2]}
+      a2: {members: [a2]}
+      m3: {members: [m3, c3]}
+      g3: {members: [g3]}
+      a3: {members: [a3, h3]}
+      m4: {members: [m4, c4]}
+      g4: {members: [g4]}
+      a4: {members: [a4, h4]}
+      m5: {members: [m5, c5]}
+      g5: {members: [g5]}
+      a5: {members: [a5, h5]}
+      m6: {members: [m6, c6]}
+      g6: {members: [g6]}
+      a6: {members: [a6, h6]}
+    spm_units:
+      aunt: {<<: *unit, members: *single}
+      marked: {<<: *unit, members: *marked}
+      count: {<<: *unit, members: *count}
+      named: {<<: *unit, members: *named}
+      idle: {<<: *unit, members: *idle}
+      couple: {<<: *unit, members: *couple}
+  output:
+    id_iccp: [11100, 2775, 0, 0, 0, 11100]
+    id_iccp_family_size: {2026-10: [2, 3, 4, 4, 4, 2]}

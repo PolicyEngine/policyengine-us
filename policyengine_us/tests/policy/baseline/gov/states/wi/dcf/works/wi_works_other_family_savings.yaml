@@ -1,0 +1,279 @@
+# Wis. Stat. §§ 49.141(1)(s), 49.145(3)(a) and 49.148(1)(b).
+# Excluding Grandma leaves $22,500 < $30,647.50 and $31,418.
+# At most $2,500 in family resources allows 12 × $653 = $7,836.
+- name: No savings across three units
+  period: 2026
+  input: &home
+    people: &people
+      a: {age: 36, person_id: 1, parent_1_id: 4}
+      b: &parent {age: 35, person_id: 2}
+      c: &child {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 2, survivor_benefits: 22500}
+      g: {age: 62, person_id: 4, survivor_benefits: 16500}
+    marital_units: &single
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      g: {members: [g]}
+    tax_units: &tax
+      ac: {members: [a, c]}
+      b: {members: [b]}
+      g: {members: [g]}
+    families:
+      f: {members: [a, b, c, g]}
+    spm_units: &units
+      ag: {members: [a, g]}
+      b: {members: [b]}
+      c: {members: [c]}
+    households:
+      h: {members: [a, b, c, g], state_code: WI}
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000]  # $0 <= $2,500
+
+- name: Child in a third unit has substantial savings
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: {<<: *child, bank_account_assets: 3100}}
+  output:
+    wi_works: [0.0000, 0.0000, 0.0000]  # $3,100 > $2,500
+
+- name: Child savings just below the limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: {<<: *child, bank_account_assets: 2499.99}}
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000]  # $2,499.99 < $2,500
+
+- name: Child savings at the limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: {<<: *child, bank_account_assets: 2500}}
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000]  # $2,500 is allowed
+
+- name: Child savings just above the limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: {<<: *child, bank_account_assets: 2500.01}}
+  output:
+    wi_works: [0.0000, 0.0000, 0.0000]  # $2,500.01 > $2,500
+
+- name: Other parent owns available non-home equity
+  period: 2026
+  input:
+    <<: *home
+    people: &property
+      <<: *people
+      b: {<<: *parent, wi_works_available_other_real_estate_equity: 3000}
+  output:
+    wi_works: [0.0000, 0.0000, 0.0000]  # $3,000 > $2,500
+
+- name: Equity just below the limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      b: {<<: *parent, wi_works_available_other_real_estate_equity: 2499.99}
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000]  # $2,499.99 < $2,500
+
+- name: Equity at the limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      b: {<<: *parent, wi_works_available_other_real_estate_equity: 2500}
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000]  # $2,500 is allowed
+
+- name: Equity just above the limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      b: {<<: *parent, wi_works_available_other_real_estate_equity: 2500.01}
+  output:
+    wi_works: [0.0000, 0.0000, 0.0000]  # $2,500.01 > $2,500
+
+- name: Unreported equity
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      b: {<<: *parent, wi_works_available_other_real_estate_equity: -1}
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000]  # max(-1, 0) = $0
+
+- name: Unavailable equity
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      b: {<<: *parent, wi_works_available_other_real_estate_equity: 0}
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000]  # $0 < $2,500
+
+- name: Three child accounts plus equity at the limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      c: &portfolio {<<: *child, bank_account_assets: 1000, stock_assets: 300, bond_assets: 200}
+      b: {<<: *parent, wi_works_available_other_real_estate_equity: 1000}
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000]  # $1,000 + $300 + $200 + $1,000 = $2,500
+
+- name: Three child accounts plus equity above the limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      c: *portfolio
+      b: {<<: *parent, wi_works_available_other_real_estate_equity: 1000.01}
+  output:
+    wi_works: [0.0000, 0.0000, 0.0000]  # $1,500 + $1,000.01 = $2,500.01
+
+- name: Other parent holds cash and equity at the limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      b: {<<: *parent, bank_account_assets: 1000, wi_works_available_other_real_estate_equity: 1500}
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000]  # $1,000 + $1,500 = $2,500
+
+- name: Other parent holds cash and equity above the limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      b: {<<: *parent, bank_account_assets: 1000, wi_works_available_other_real_estate_equity: 1500.01}
+  output:
+    wi_works: [0.0000, 0.0000, 0.0000]  # $1,000 + $1,500.01 = $2,500.01
+
+- name: Two units without Grandma above the limit
+  period: 2026
+  input: &ordinary
+    people: &three
+      a: &adult {age: 36, person_id: 1}
+      b: {<<: *parent, wi_works_available_other_real_estate_equity: 3000}
+      c: &young {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units: &three_single
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    tax_units: &split
+      ac: {members: [a, c]}
+      b: {members: [b]}
+    families:
+      f: {members: [a, b, c]}
+    spm_units: *split
+    households:
+      h: {members: [a, b, c], state_code: WI}
+  output:
+    wi_works: [0.0000, 0.0000]  # $3,000 > $2,500
+
+- name: Two units without Grandma at the limit
+  period: 2026
+  input:
+    <<: *ordinary
+    people:
+      <<: *three
+      b: {<<: *parent, wi_works_available_other_real_estate_equity: 2500}
+  output:
+    wi_works: [7836.0000, 0.0000]  # $2,500 allows 12 × $653
+
+- name: A teenager linked only to an absent parent
+  period: 2026
+  input:
+    people:
+      <<: *people
+      t: {age: 15, person_id: 5, parent_1_id: 99, bank_account_assets: 9000}
+    marital_units: {<<: *single, t: {members: [t]}}
+    tax_units: {<<: *tax, g: {members: [g, t]}}
+    families:
+      f: {members: [a, b, c, g, t]}
+    spm_units: {<<: *units, t: {members: [t]}}
+    households:
+      h: {members: [a, b, c, g, t], state_code: WI}
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000, 0.0000]  # Exclude $9,000, leaving $0
+
+- name: Cash in the second unit already includes the second child's account
+  period: 2026
+  input:
+    people:
+      a: *adult
+      b: *parent
+      c: {<<: *young, age: 7}
+      d: {age: 9, person_id: 4, parent_1_id: 1, parent_2_id: 2, bank_account_assets: 1300}
+    marital_units: {<<: *three_single, d: {members: [d]}}
+    tax_units: &two_each
+      ac: {members: [a, c]}
+      bd: {members: [b, d]}
+    families:
+      f: {members: [a, b, c, d]}
+    spm_units: *two_each
+    households:
+      h: {members: [a, b, c, d], state_code: WI}
+  output:
+    wi_works: [7836.0000, 0.0000]  # 1 × $1,300 < $2,500 < 2 × $1,300
+
+- name: Only the first household has equity
+  period: 2026
+  input: &both
+    people:
+      <<: *property
+      e: &e {age: 36, person_id: 5, parent_1_id: 8}
+      f: {age: 35, person_id: 6}
+      k: &k {age: 16, person_id: 7, parent_1_id: 5, parent_2_id: 6, survivor_benefits: 22500}
+      m: &m {age: 62, person_id: 8, survivor_benefits: 16500}
+    marital_units:
+      <<: *single
+      e: {members: [e]}
+      f: {members: [f]}
+      k: {members: [k]}
+      m: {members: [m]}
+    tax_units:
+      <<: *tax
+      ek: {members: [e, k]}
+      f: {members: [f]}
+      m: {members: [m]}
+    families:
+      first: {members: [a, b, c, g]}
+      second: {members: [e, f, k, m]}
+    spm_units:
+      <<: *units
+      em: {members: [e, m]}
+      f: {members: [f]}
+      k: {members: [k]}
+    households:
+      first: {members: [a, b, c, g], state_code: WI}
+      second: {members: [e, f, k, m], state_code: WI}
+  output:
+    wi_works: [0.0000, 0.0000, 0.0000, 7836.0000, 0.0000, 0.0000]  # $3,000 > $2,500 > $0
+
+- name: Only the second household has equity
+  period: 2026
+  input:
+    <<: *both
+    people:
+      <<: *people
+      e: *e
+      f: {age: 35, person_id: 6, wi_works_available_other_real_estate_equity: 3000}
+      k: *k
+      m: *m
+  output:
+    wi_works: [7836.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]  # $0 < $2,500 < $3,000

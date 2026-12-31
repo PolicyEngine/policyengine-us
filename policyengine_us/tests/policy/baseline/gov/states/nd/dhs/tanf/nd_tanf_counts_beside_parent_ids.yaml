@@ -335,9 +335,9 @@
   output:
     nd_tanf: 609
 
-# These same entries would underpay a couple with one child each and a
-# niece if her child names an unmarked stepfather. Enter both parents of each
-# own child to distinguish that family.
+# If a child names an unmarked stepfather, the same entries could mean one
+# child each plus a niece. Use (1, 97) and (2, 98) for the two absent parents.
+# Four applicants get $1,175. With a niece naming (95, 96), five get $1,393.
 - name: Two nieces and monthly wages of 0
   period: 2026
   input:
@@ -675,3 +675,253 @@
     # Support shows that her child has a parent elsewhere, so the counts don't
     # show that the younger child is a relative's. $962 a month for three.
     nd_tanf: 11_544
+
+- name: A mother of fifteen or sixteen can be the baby's mother
+  period: 2026
+  input:
+    people:
+      grandmother_15: {age: 40, person_id: 1, own_children_in_household: 1}
+      grandfather_15: {age: 42, person_id: 2, own_children_in_household: 1, employment_income_before_lsr: 36_000}
+      mother_15: {age: 15, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_mother: true}
+      baby_15: {age: 0, person_id: 4}
+      grandmother_16: {age: 40, person_id: 1, own_children_in_household: 1}
+      grandfather_16: {age: 42, person_id: 2, own_children_in_household: 1, employment_income_before_lsr: 36_000}
+      mother_16: {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_mother: true}
+      baby_16: {age: 0, person_id: 4}
+    spm_units:
+      home_15: {members: [grandmother_15, grandfather_15, mother_15, baby_15]}
+      home_16: {members: [grandmother_16, grandfather_16, mother_16, baby_16]}
+    tax_units:
+      home_15: {members: [grandmother_15, grandfather_15, mother_15, baby_15]}
+      home_16: {members: [grandmother_16, grandfather_16, mother_16, baby_16]}
+    households:
+      home_15: {members: [grandmother_15, grandfather_15, mother_15, baby_15], state_code: ND}
+      home_16: {members: [grandmother_16, grandfather_16, mother_16, baby_16], state_code: ND}
+  output:
+    # The pay of a minor's parents counts: $3,000 x 73% - $739 = $1,451, above
+    # the $536 for the mother and baby (N.D.A.C. 75-02-01.2-31(2)).
+    nd_tanf: [0, 0]
+
+- name: April support with confirmation all year
+  period: 2026
+  input:
+    people:
+      mother_f0: {age: 30, person_id: 1, own_children_in_household: 1}
+      husband_f0: {age: 32, person_id: 2, own_children_in_household: 1}
+      child1_f0: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 2, nd_tanf_child_support_received: {2026-04: 50}, nd_tanf_is_left_out_child: *each_month}
+      child2_f0: {age: 2, person_id: 4}
+      child3_f0: {age: 4, person_id: 5}
+    spm_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0, child3_f0]}
+    tax_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0, child3_f0]}
+    households:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0, child3_f0], state_code: ND}
+  output:
+    nd_tanf: 6432
+
+- name: April support with no confirmation
+  period: 2026
+  input:
+    people:
+      mother_f0: {age: 30, person_id: 1, own_children_in_household: 1}
+      husband_f0: {age: 32, person_id: 2, own_children_in_household: 1}
+      child1_f0: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 2, nd_tanf_child_support_received: {2026-04: 50}}
+      child2_f0: {age: 2, person_id: 4}
+      child3_f0: {age: 4, person_id: 5}
+    spm_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0, child3_f0]}
+    tax_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0, child3_f0]}
+    households:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0, child3_f0], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: One child each with absent parents
+  period: 2026
+  input:
+    people:
+      mother_f0: {age: 30, person_id: 1, own_children_in_household: 1}
+      husband_f0: {age: 32, person_id: 2, own_children_in_household: 1}
+      child1_f0: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 97}
+      child2_f0: {age: 2, person_id: 4, parent_1_id: 2, parent_2_id: 98}
+    spm_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0]}
+    tax_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0]}
+    households:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: One child each with absent parents and a niece
+  period: 2026
+  input:
+    people:
+      mother_f0: {age: 30, person_id: 1, own_children_in_household: 1}
+      husband_f0: {age: 32, person_id: 2, own_children_in_household: 1}
+      child1_f0: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 97}
+      child2_f0: {age: 2, person_id: 4, parent_1_id: 2, parent_2_id: 98}
+      child3_f0: {age: 4, person_id: 5, parent_1_id: 95, parent_2_id: 96}
+    spm_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0, child3_f0]}
+    tax_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0, child3_f0]}
+    households:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0, child3_f0], state_code: ND}
+  output:
+    nd_tanf: 16716
+
+- name: Stepfather entered in April alone
+  period: 2026
+  input:
+    people:
+      mother_f0: {age: 30, person_id: 1, own_children_in_household: 2}
+      husband_f0: {age: 32, person_id: 2, own_children_in_household: 1, nd_tanf_is_stepparent: {2026-04: true}}
+      child1_f0: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      child2_f0: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0]}
+    tax_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0]}
+    households:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0], state_code: ND}
+  output:
+    nd_tanf: 739
+
+- name: Stepfather entered all year
+  period: 2026
+  input:
+    people:
+      mother_f0: {age: 30, person_id: 1, own_children_in_household: 2}
+      husband_f0: {age: 32, person_id: 2, own_children_in_household: 1, nd_tanf_is_stepparent: *each_month}
+      child1_f0: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      child2_f0: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0]}
+    tax_units:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0]}
+    households:
+      f0: {members: [mother_f0, husband_f0, child1_f0, child2_f0], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Four single links after sale without counts
+  period: 2016
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      father: {age: 36, person_id: 2}
+      a: {age: 2, person_id: 3, parent_1_id: 1}
+      b: {age: 4, person_id: 4, parent_1_id: 1}
+      c: {age: 6, person_id: 5, parent_1_id: 2}
+      d: {age: 8, person_id: 6, parent_1_id: 2}
+    marital_units:
+      spouses: {members: [mother, father]}
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      joint: {members: [mother, father, a, b, c, d]}
+    spm_units:
+      family: {members: [mother, father, a, b, c, d]}
+    households:
+      home: {members: [mother, father, a, b, c, d], state_code: ND, household_other_real_estate_equity: {2015: 20000, 2016: 0}}
+  output:
+    nd_tanf: 8772
+
+- name: Two spouses who each count both children, and each child names one of them
+  period: 2026
+  input:
+    people:
+      first: {age: 35, person_id: 1, own_children_in_household: 2}
+      second: {age: 36, person_id: 2, own_children_in_household: 2}
+      older: {age: 4, person_id: 3, parent_1_id: 1}
+      younger: {age: 3, person_id: 4, parent_1_id: 2}
+    marital_units:
+      spouses: {members: [first, second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      joint: {members: [first, second, older, younger]}
+    spm_units:
+      family: {members: [first, second, older, younger]}
+    households:
+      home: {members: [first, second, older, younger], state_code: ND}
+  output:
+    # One parent ID means that the other parent lives elsewhere, and the counts can
+    # include stepchildren. $1,175 for four people in twelve months. For children of
+    # both spouses, enter both IDs.
+    nd_tanf: 14_100
+
+- name: Two able spouses who each count one of the two children
+  period: 2026
+  input:
+    people:
+      first: {age: 35, person_id: 1, own_children_in_household: 1}
+      second: {age: 36, person_id: 2, own_children_in_household: 1}
+      older: {age: 4, person_id: 3, parent_1_id: 1}
+      younger: {age: 3, person_id: 4, parent_1_id: 2}
+    marital_units:
+      spouses: {members: [first, second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      joint: {members: [first, second, older, younger]}
+    spm_units:
+      family: {members: [first, second, older, younger]}
+    households:
+      home: {members: [first, second, older, younger], state_code: ND}
+  output:
+    # Each child has another parent elsewhere. $1,175 for four people in twelve months.
+    nd_tanf: 14_100
+
+- name: Children of both spouses who name both of them
+  period: 2026
+  input:
+    people:
+      first: {age: 35, person_id: 1, own_children_in_household: 2}
+      second: {age: 36, person_id: 2, own_children_in_household: 2}
+      older: {age: 4, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      younger: {age: 3, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      spouses: {members: [first, second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      joint: {members: [first, second, older, younger]}
+    spm_units:
+      family: {members: [first, second, older, younger]}
+    households:
+      home: {members: [first, second, older, younger], state_code: ND}
+  output:
+    # Both children live with both able parents, so neither lacks a parent.
+    nd_tanf: 0
+
+- name: A niece beside a daughter of fourteen whose own child lives elsewhere
+  period: 2026
+  input:
+    people:
+      aunt_1: {age: 40, person_id: 1, own_children_in_household: 1}
+      uncle_1: {age: 42, person_id: 2, own_children_in_household: 1}
+      daughter_1: {age: 14, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_mother: true}
+      niece_1: {age: 0, person_id: 4}
+      aunt_2: {age: 40, person_id: 1, own_children_in_household: 1}
+      uncle_2: {age: 42, person_id: 2, own_children_in_household: 1, employment_income_before_lsr: 38_400}
+      daughter_2: {age: 14, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_mother: true}
+      niece_2: {age: 0, person_id: 4}
+    spm_units:
+      home_1: {members: [aunt_1, uncle_1, daughter_1, niece_1]}
+      home_2: {members: [aunt_2, uncle_2, daughter_2, niece_2]}
+    tax_units:
+      home_1: {members: [aunt_1, uncle_1, daughter_1, niece_1]}
+      home_2: {members: [aunt_2, uncle_2, daughter_2, niece_2]}
+    households:
+      home_1: {members: [aunt_1, uncle_1, daughter_1, niece_1], state_code: ND}
+      home_2: {members: [aunt_2, uncle_2, daughter_2, niece_2], state_code: ND}
+  output:
+    # The grant covers the niece alone, $366 a month, and the couple's pay
+    # doesn't count.
+    nd_tanf: [4_392, 4_392]
