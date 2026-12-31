@@ -67,6 +67,8 @@
     households: *ks
   output:
     ssi_counts_pay_by_month: true
+    # NOTE: 416.1124(c)(6) also leaves out $60 a quarter of a payment that
+    # comes only once. The model doesn't have that exclusion.
     ssi: 10374 # 11 x 943 + (943 - 962 + 20)
 
 - name: Unemployment exactly exhausts June SSI
@@ -379,6 +381,139 @@
   output:
     ssi_counts_pay_by_month: false
     ssi: 9426 # 12 x (943 - (400 - 85)/2)
+
+- name: Business income doesn't hide two dollars of pretax premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: &business
+        age: 70
+        employment_income: 2301
+        monthly_employment_income: {<<: *june, 2024-06: 2301}
+        self_employment_income: 1020
+        pre_tax_health_insurance_premiums: 2
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    # (2301 + 1020 - 2)/12 = 276.5833, 12 x (943 - (276.5833 - 85)/2)
+    ssi: 10166.5000
+
+- name: One dollar of pretax premiums beside business income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {<<: *business, pre_tax_health_insurance_premiums: 1}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 10373 # 11 x 943, June's (2301 + 84.9167 - 85)/2 exceeds 943
+
+- name: Wages, business income and pretax premiums keep the average
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {<<: *business, pre_tax_health_insurance_premiums: 1020}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 10675.5000 # 12 x (943 - (2301/12 - 85)/2)
+
+- name: Work-study student with wages keeps the average in SSI and SNAP
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: &work_study
+        age: 25
+        is_blind: true
+        is_full_time_student: true
+        is_federal_work_study_participant: true
+        employment_income: 1501
+        monthly_employment_income: {<<: *june, 2024-06: 1501}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 11075.5000 # 12 x (943 - (1501/12 - 85)/2)
+    # SSI of 922.9583 a month and no work-study pay in SNAP.
+    # 291 - 218 = 73 through September, then 292 - 216 = 76.
+    snap: 885 # 9 x 73 + 3 x 76
+
+- name: Work-study student with unemployment pay alone goes by the month
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        <<: *work_study
+        employment_income: 0
+        monthly_employment_income: -1
+        unemployment_compensation: 1200
+        monthly_unemployment_compensation: {<<: *june, 2024-06: 1200}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 10373 # 11 x 943, since 1200 - 20 exceeds 943 in June
+    # 291 - 224 = 67 in eight months through September, the minimum of 23 in
+    # June, and 292 - 222 = 70 from October.
+    snap: 769 # 8 x 67 + 23 + 3 x 70
+
+- name: Entered yearly countable income keeps the average in SNAP
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: &entered_countable {<<: *claimant, ssi_countable_income: 10191}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 1125 # 12 x 943 - 10191
+    # 854 + 93.75 a month. 291 - 225 = 66 through September, then 292 - 224 = 68.
+    snap: 798 # 9 x 66 + 3 x 68
+
+- name: Entered countable income in the first of two homes
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: *entered_countable
+      second: *claimant
+    marital_units: &two_homes
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: &two_kansas
+      first_home: {members: [first], state_code: KS}
+      second_home: {members: [second], state_code: KS}
+  output:
+    ssi_counts_pay_by_month: [false, true]
+    # NOTE: the first home's entry gives the second $0 of countable income, so
+    # its SSI is 12 x 943. That is older than the monthly entries.
+    ssi: [1125, 11316]
+    # 9 x 66 + 3 x 68, and 6 x 67 + 3 x 70 with the minimum of 23 beside SSI
+    # from May to July. Alone, the second home gets 612.
+    snap: [798, 681]
+
+- name: Entered countable income in the second of two homes
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: *claimant
+      second: *entered_countable
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    ssi_counts_pay_by_month: [true, false]
+    ssi: [11316, 1125]
+    snap: [681, 798] # as above
 
 - name: Counted outside shelter support
   period: 2024

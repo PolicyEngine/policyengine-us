@@ -4,6 +4,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_eligible_apart_from_means,
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
     entered_pay,
 )
@@ -59,8 +62,9 @@ class ssi_counts_pay_by_month(Variable):
     wages or unemployment pay needs all twelve entries, matching the year's
     total within a dollar, and must be included in annual SSI income in full.
     The annual average still applies for the student earnings exclusion,
-    counted food or shelter support, and state or care payments that combine
-    monthly SSI with average pay.
+    wages of federal work-study students, wages with pretax premiums, an
+    entered yearly ssi_countable_income, counted food or shelter support,
+    and state or care payments that combine monthly SSI with average pay.
     """
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1382#c_1",
@@ -82,6 +86,17 @@ class ssi_counts_pay_by_month(Variable):
             # Pretax premiums or a business loss can reduce yearly income
             # without telling us which months to adjust.
             counts &= ~entered[entry] | (person(income, period) >= annual - 1)
+        # Business income must not hide the premiums from the test above.
+        counts &= ~entered["monthly_employment_income"] | (
+            person("pre_tax_health_insurance_premiums", period) <= 1
+        )
+        # POMS SI 00830.455 leaves federal work-study out of SSI, but the
+        # entries don't say which wages come from it.
+        counts &= ~person("is_federal_work_study_participant", period) | (
+            person("employment_income", period) <= 0
+        )
+        # An entered yearly amount replaces each month's budget.
+        counts &= ~reported(person, "ssi_countable_income", period)
 
         counts &= _ssi_eligible_apart_from_means(person, period)
         counts &= ~person("is_child", period)

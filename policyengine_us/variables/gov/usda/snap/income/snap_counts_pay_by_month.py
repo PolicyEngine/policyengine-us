@@ -28,11 +28,7 @@ def alone_with_ssi_by_month(person, year):
     Entered SSI can be a yearly average, so it keeps the average of the pay.
     """
     alone = person.spm_unit.nb_persons() == 1
-    result = (
-        alone
-        & person("ssi_counts_pay_by_month", year)
-        & ~person("is_federal_work_study_participant", year)
-    )
+    result = alone & person("ssi_counts_pay_by_month", year)
     if not np.any(result):
         return result
     takes_up = person("takes_up_ssi_if_eligible", year)
