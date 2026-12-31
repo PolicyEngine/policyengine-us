@@ -7,6 +7,7 @@ from policyengine_us.variables.household.demographic.person.dependent_lives_with
 )
 from policyengine_us.model_api import add, max_, min_, tax_unit_non_dep_add, where
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.aca.eligibility.aca_magi import own_aca_magi
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claiming_tax_unit_value,
     medicaid_external_claimed_sum,
@@ -170,7 +171,10 @@ def tax_family_income(tax_unit, period, parameters, side, own, gains):
     total = total + tax_unit.sum(files * own)
     # aca_magi stops at zero. Each person's own amount keeps its sign.
     signed = tax_unit.sum((filer | files) * person("medicaid_magi_person", period))
-    stored = tax_unit("aca_magi", period)
+    if has_input_for_period(tax_unit.simulation, "aca_magi", period):
+        stored = tax_unit("aca_magi", period)
+    else:
+        stored = own_aca_magi(tax_unit, period, parameters)
     stored = where(stored > 0, stored, min_(signed, 0))
     # aca_magi still includes dependents claimed on other returns.
     stored = where(tax_unit.any(elsewhere), signed, stored)
@@ -198,6 +202,9 @@ def with_claims(person, period, own, brought):
 def tax_family_size(person, period, *, own_rules=False):
     """The people of 26 CFR 1.36B-1(d), without expected children."""
     own = person.tax_unit("aca_tax_family_size", period)
+    # with_claims adds linked people separately under both sets of rules.
+    if not has_input_for_period(person.simulation, "aca_tax_family_size", period):
+        own = own - person.tax_unit("aca_dependents_in_other_tax_units", period)
     if not own_rules:
         tax_unit = person.tax_unit.reference_entity
         elsewhere = dependents_claimed_elsewhere(person, period)
