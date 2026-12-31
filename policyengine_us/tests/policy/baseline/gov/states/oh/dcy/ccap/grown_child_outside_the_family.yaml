@@ -147,6 +147,7 @@
 
 - name: Son and wife file together.
   period: 2026-01
+  absolute_error_margin: 0.01
   input:
     people:
       <<: *people
@@ -159,8 +160,8 @@
       family: {members: [mother, toddler, older, wife]}
     households:
       home: {<<: *franklin, members: [mother, toddler, older, wife]}
-  # Keep four, 2,166 + 2,500. The inactive spouse fails the activity test.
-  output: {oh_ccap_countable_income: 4666.0000, oh_ccap_activity_eligible: false, oh_ccap: 0.0000, oh_ccvp: 0.0000}
+  # Neither is the toddler's caretaker. 2,166 for two. 15,191.80 / 12 - 185.
+  output: {oh_ccap_countable_income: 2166.0000, oh_ccap_activity_eligible: true, oh_ccap: 1080.9833, oh_ccvp: 0.0000}
 
 - name: Mother and toddler alone.
   period: 2026
@@ -357,3 +358,152 @@
   # Exclude 1,000 profit and 100 interest. Keep floor(26,000 / 12) + 50.
   output:
     oh_ccap_countable_income: {2026-08: 2216.0000}
+
+- name: A resident grandmother has practice profit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: &daughter {<<: *mother, employment_income: 21_000, parent_1_id: 5}
+      toddler: *toddler
+      grandmother: {age: 64, person_id: 5, sstb_self_employment_income: 36_000, weekly_hours_worked_before_lsr: 40}
+    tax_units:
+      mother: *two
+      grandmother: &grandmother_return {members: [grandmother]}
+    spm_units:
+      family: &with_grandmother {members: [mother, toddler, grandmother]}
+    households:
+      home: {<<: *franklin, members: [mother, toddler, grandmother]}
+  # 1,750 <= 1,763, the guideline for two, so no copay. 292.15 * 52.
+  output: {oh_child_care_subsidies: 15191.8000}
+
+- name: A student and a working grandmother both stay out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &three_generations
+    people: &generations
+      mother: *daughter
+      toddler: *toddler
+      older: *unpaid
+      grandmother: &grandmother {age: 64, person_id: 5, employment_income: 36_000, weekly_hours_worked_before_lsr: 40}
+    tax_units:
+      mother: *three
+      grandmother: *grandmother_return
+    spm_units:
+      family: &four {members: [mother, toddler, older, grandmother]}
+    households:
+      home: {<<: *franklin, members: [mother, toddler, older, grandmother]}
+  # 1,750 for two, without copay. 292.15 * 52.
+  output: {oh_child_care_subsidies: 15191.8000}
+
+- name: An adult without a parent ID keeps everybody in the family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three_generations
+    people:
+      <<: *generations
+      mother: {<<: *mother, employment_income: 21_000}
+  # 1,750 + 3,000 = 4,750 for four, over 3,885 and up to 5,359.
+  # Voucher = 10 * 800 + 2 * 292.15 * 52 / 12.
+  output: {oh_child_care_subsidies: 10531.9667}
+
+- name: Grandparents who file together stay out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: *daughter
+      toddler: *toddler
+      grandmother: *grandmother
+      grandfather: {age: 66, person_id: 6}
+    tax_units:
+      mother: *two
+      grandparents: {members: [grandmother, grandfather]}
+    spm_units:
+      family: {members: [mother, toddler, grandmother, grandfather]}
+    households:
+      home: {<<: *franklin, members: [mother, toddler, grandmother, grandfather]}
+  # 1,750 for two, without copay. 292.15 * 52.
+  output: {oh_child_care_subsidies: 15191.8000}
+
+- name: A grandmother who claims the toddler stays in.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: *daughter
+      toddler: *toddler
+      grandmother: *grandmother
+    tax_units:
+      mother: {members: [mother]}
+      grandmother: {members: [grandmother, toddler]}
+    spm_units:
+      family: *with_grandmother
+    households:
+      home: {<<: *franklin, members: [mother, toddler, grandmother]}
+  # 1,750 + 3,000 = 4,750 for three, over 4,442 and from October 4,554.
+  output: {oh_child_care_subsidies: 0.0000}
+
+- name: A son who is a caretaker after Ohio Works First counts with his wages.
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *people
+      older: {<<: *son, oh_ccap_owf_transitional: true}
+  # 2,166 + 2,500 = 4,666 for three, over 4,442 and from October 4,554.
+  output: {oh_child_care_subsidies: 0.0000}
+
+- name: A son who is a caretaker after Ohio Works First has to work.
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *people
+      older: {age: 20, person_id: 3, parent_1_id: 1, oh_ccap_owf_transitional: true}
+  # One of two caretakers has no activity, so neither program pays.
+  output: {oh_child_care_subsidies: 0.0000}
+
+- name: A January enrollment precedes a family that enters the later months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ma: &continuing {<<: *mother, employment_income: 45_600}
+      ta: *toddler
+      oa: *unpaid
+      mb: &lower {<<: *mother, employment_income: 24_000}
+      tb: *toddler
+    tax_units:
+      a: *a
+      b: *breturn
+    spm_units:
+      a: &enrolled_in_january {<<: *a, oh_ccap_enrolled: {2026-01: true}}
+      b: &enrolled_later
+        <<: *breturn
+        oh_ccap_enrolled: {2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      a: *ha
+      b: &hb_two {<<: *franklin, members: [mb, tb]}
+  # 3,800 for two. 15,191.80 - 9 * round(3,878 * 0.12) - 3 * round(3,878 * 0.11).
+  # 2,000 for two. 15,191.80 - 9 * 156 - 3 * 160.
+  output:
+    oh_child_care_subsidies: [9725.8000, 13307.8000]
+
+- name: A family that enters the later months precedes a January enrollment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mb: *lower
+      tb: *toddler
+      ma: *continuing
+      ta: *toddler
+      oa: *unpaid
+    tax_units: {b: *breturn, a: *a}
+    spm_units: {b: *enrolled_later, a: *enrolled_in_january}
+    households: {b: *hb_two, a: *ha}
+  # 15,191.80 - 9 * 156 - 3 * 160 and 15,191.80 - 9 * 465 - 3 * 427.
+  output:
+    oh_child_care_subsidies: [13307.8000, 9725.8000]

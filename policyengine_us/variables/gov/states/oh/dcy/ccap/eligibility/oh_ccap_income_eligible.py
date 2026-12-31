@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._newest_entry import newest_entry
 from policyengine_us.variables.gov.states.oh.dcy.ccap.eligibility.oh_ccap_fpg import (
     monthly_fpg_ceiling,
 )
@@ -49,7 +50,8 @@ class oh_ccap_income_eligible(Variable):
             base_initial_rate,
             transitional_qualifies * p.transitional_eligibility,
         )
-        enrolled = spm_unit("oh_ccap_enrolled", period)
+        # Another family's entry for a month doesn't end this one's enrollment.
+        enrolled = newest_entry(spm_unit, "oh_ccap_enrolled", period)
         rate = where(enrolled, p.ongoing_eligibility, initial_rate)
         income_limit = monthly_fpg_ceiling(fpg, rate)
         return countable_income <= income_limit

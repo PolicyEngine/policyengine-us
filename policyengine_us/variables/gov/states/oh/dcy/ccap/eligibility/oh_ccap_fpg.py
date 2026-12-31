@@ -5,31 +5,43 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 def outside_family(spm_unit, period, parameters):
-    """Grown children of a caretaker, whom OAC 5180:6-1-02(A)(2)(a) leaves out.
+    """Adults whom OAC 5180:6-1-02(A)(2)(a) leaves out: they are nobody's caretaker.
 
-    The parent ids settle it: the grown child names a head or spouse in the
-    unit, no minor names the grown child, and each minor names a parent here.
+    The parent ids settle it. Caretakers are the parents whom the children here
+    name, their spouses and anybody entered as a former Ohio Works First
+    caretaker. A filer's grown children, a caretaker's parents and the spouses
+    of both stay out. If the ids leave anybody's place open, everybody counts.
     """
     person = spm_unit.members
     year = period.this_year
     p = parameters(period).gov.states.oh.dcy.ccap.income.countable_income
     minor = person("age", year) < p.minor_age_limit
+    # A child who turned 18 during the eligibility period keeps the aid.
+    child = minor | person("oh_ccap_eligible_child", period)
     filer = person("is_tax_unit_head_or_spouse", year)
     units = spm_unit.members_entity_id
-    parent_here = np.zeros(person.count, dtype=bool)
-    names_filer = np.zeros(person.count, dtype=bool)
-    parent_of_minor = np.zeros(person.count, dtype=bool)
-    for index in co_resident_parent_indices(person, year):
-        here = (index >= 0) & (units[index] == units)
+    links = [
+        (index, (index >= 0) & (units[index] == units))
+        for index in co_resident_parent_indices(person, year)
+    ]
+    flags = np.zeros((4, person.count), dtype=bool)
+    parent_here, names_filer, parent, grandparent = flags
+    for index, here in links:
         parent_here |= here
         names_filer |= here & filer[index]
-        parent_of_minor[index[minor & here]] = True
-    # A dependent, or somebody alone on a return of their own.
-    single = person("is_tax_unit_dependent", year) | (person.tax_unit.nb_persons() == 1)
-    open_minor = spm_unit.project(spm_unit.any(minor & ~parent_here))
-    # A child who turned 18 during the eligibility period keeps the aid.
-    in_care = person("oh_ccap_eligible_child", period)
-    return names_filer & single & ~(minor | parent_of_minor | in_care | open_minor)
+        parent[index[child & here]] = True
+    for index, here in links:
+        grandparent[index[parent & here]] = True
+
+    def with_spouse(people):
+        return people | (filer & person.tax_unit.any(people & filer))
+
+    caretaker = with_spouse(parent | person("oh_ccap_owf_transitional", period))
+    # Somebody who claims a child or a caretaker may be needed for the care.
+    claims = filer & person.tax_unit.any(child | caretaker)
+    outside = with_spouse(names_filer | grandparent) & ~(child | caretaker | claims)
+    is_open = where(child, ~parent_here, ~outside & (grandparent | ~caretaker))
+    return outside & ~spm_unit.project(spm_unit.any(is_open))
 
 
 class oh_ccap_fpg(Variable):
