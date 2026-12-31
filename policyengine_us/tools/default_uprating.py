@@ -117,6 +117,9 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "me_ui_benefits_already_paid_reported",
     # Mississippi TANF compares a reported equity balance with a fixed limit.
     "ms_tanf_reported_real_estate_equity",
+    # Orange County General Relief compares one vehicle's reported net value
+    # with a fixed $4,650.
+    "ca_oc_general_relief_exempt_vehicle_equity",
     # 42 U.S.C. § 1396r-5(c)(1)(A): the institutionalization resource snapshot
     # is legally fixed at the start of continuous institutionalization and must
     # not be uprated by AGI across calendar years.
@@ -173,6 +176,9 @@ DATA_YEAR_AMOUNTS = {
     "social_security_retirement_data_year_reported",
     # The income reported for one Washington property tax assessment year.
     "wa_pte_reported_combined_disposable_income",
+    # Oklahoma preceptor awards and unused balances apply only in the year entered.
+    "ok_faculty_preceptor_credit_awarded",
+    "ok_faculty_preceptor_credit_carryover",
 }
 
 # These amounts classify dispositions reported for a specific tax year.

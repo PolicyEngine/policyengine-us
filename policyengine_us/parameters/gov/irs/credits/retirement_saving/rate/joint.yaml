@@ -6,6 +6,10 @@ metadata:
   period: year
   label: Saver's Credit joint rate
   reference:
+    - title: 2015 Form 8880, line 9
+      href: https://www.irs.gov/pub/irs-prior/f8880--2015.pdf#page=1
+    - title: 2016 Form 8880, line 9
+      href: https://www.irs.gov/pub/irs-prior/f8880--2016.pdf#page=1
     - title: 2017 Form 8880
       href: https://www.irs.gov/pub/irs-prior/f8880--2017.pdf#page=1
     - title: "IRS Notice 2016-62 #page 2-3"
@@ -43,13 +47,19 @@ brackets:
   # The first row of the Form 8880 line 9 table has no lower bound ("---"), so
   # a negative adjusted gross income takes the highest rate.
   - threshold:
+      2015-01-01: -.inf
+      2016-01-01: -.inf
       2017-01-01: -.inf
       2018-01-01: -.inf
     amount:
+      2015-01-01: 0.5
+      2016-01-01: 0.5
       2017-01-01: 0.5
       2018-01-01: 0.5
   - threshold:
       values:
+        2015-01-01: 36_500
+        2016-01-01: 37_000
         2017-01-01: 37_000
         2018-01-01: 38_000
         2019-01-01: 38_500
@@ -62,10 +72,14 @@ brackets:
         2026-01-01: 48_500
         2027-01-01: 50_000
     amount:
+      2015-01-01: 0.2
+      2016-01-01: 0.2
       2017-01-01: 0.2
       2018-01-01: 0.2
   - threshold:
       values:
+        2015-01-01: 39_500
+        2016-01-01: 40_000
         2017-01-01: 40_000
         2018-01-01: 41_000
         2019-01-01: 41_500
@@ -78,10 +92,14 @@ brackets:
         2026-01-01: 52_500
         2027-01-01: 54_000
     amount:
+      2015-01-01: 0.1
+      2016-01-01: 0.1
       2017-01-01: 0.1
       2018-01-01: 0.1
   - threshold:
       values:
+        2015-01-01: 61_000
+        2016-01-01: 61_500
         2017-01-01: 62_000
         2018-01-01: 63_000
         2019-01-01: 64_000
@@ -94,5 +112,7 @@ brackets:
         2026-01-01: 80_500
         2027-01-01: 83_000
     amount:
+      2015-01-01: 0
+      2016-01-01: 0
       2017-01-01: 0
       2018-01-01: 0

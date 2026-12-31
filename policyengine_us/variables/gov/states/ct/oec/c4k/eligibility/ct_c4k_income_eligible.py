@@ -30,12 +30,22 @@ class ct_c4k_income_eligible(Variable):
         )
         return countable_income < smi * smi_limit
 
+    def formula_2023_10_01(spm_unit, period, parameters):
+        return meets_income_limit(
+            spm_unit, period, parameters, inclusive_enrolled=False
+        )
+
     def formula_2024_10_01(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ct.oec.c4k.income
-        countable_income = spm_unit("ct_c4k_countable_income", period)
-        annual_smi = spm_unit("ct_c4k_smi", period)
-        is_enrolled = add(spm_unit, period.this_year, ["is_enrolled_in_ccdf"]) > 0
-        share = where(is_enrolled, p.continuing_limit_smi, p.initial_limit_smi)
-        limit = monthly_smi_threshold_cents(annual_smi, share)
-        cents = income_cents(countable_income)
-        return (annual_smi > 0) & where(is_enrolled, cents <= limit, cents < limit)
+        return meets_income_limit(spm_unit, period, parameters, inclusive_enrolled=True)
+
+
+def meets_income_limit(spm_unit, period, parameters, *, inclusive_enrolled):
+    p = parameters(period).gov.states.ct.oec.c4k.income
+    countable_income = spm_unit("ct_c4k_countable_income", period)
+    annual_smi = spm_unit("ct_c4k_smi", period)
+    is_enrolled = add(spm_unit, period.this_year, ["is_enrolled_in_ccdf"]) > 0
+    share = where(is_enrolled, p.continuing_limit_smi, p.initial_limit_smi)
+    limit = monthly_smi_threshold_cents(annual_smi, share)
+    cents = income_cents(countable_income)
+    inclusive = is_enrolled & inclusive_enrolled
+    return (annual_smi > 0) & where(inclusive, cents <= limit, cents < limit)
