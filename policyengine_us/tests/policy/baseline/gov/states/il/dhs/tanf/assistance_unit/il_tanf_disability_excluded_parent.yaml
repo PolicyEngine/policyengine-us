@@ -524,3 +524,32 @@
     households: {hz: *hz, hl: *hl, hu: *hu, hr: *hr, hf: *hf, hb: *hb, ha: *ha}
   # 9 × 617 + 3 × 631, then homes 35, 34, 23, 20, 3 and 1.
   output: {il_tanf: [7446, 7446, 4584, 5586, 4128, 5586, 4128]}
+
+- name: Disability and filing unit - only the first family enters SSI
+  period: 2026
+  input:
+    people:
+      b: &pensioner {age: 40, immigration_status: CITIZEN, taxable_private_pension_income: 6000, ssi: 6168}
+      bc: *child
+      a: &beneficiary {age: 40, immigration_status: CITIZEN, meets_ssi_disability_criteria: true, social_security_disability: 2400}
+      ac: *child
+    tax_units: &two_cases
+      b: &entered {members: [b, bc]}
+      a: &calculated {members: [a, ac]}
+    spm_units: *two_cases
+    households:
+      b: &entered_home {<<: *entered, state_code: IL}
+      a: &calculated_home {<<: *calculated, state_code: IL}
+  # Both parents receive SSI. Under PM 10-04-04, $500 and $200 per
+  # month are each below $994. Each child gets 9 × 342 + 3 × 350.
+  output: {il_tanf: [4128.0000, 4128.0000]}
+
+- name: Disability and filing unit - only the second family enters SSI
+  period: 2026
+  input:
+    people: {a: *beneficiary, ac: *child, b: *pensioner, bc: *child}
+    tax_units: &reverse_cases {a: *calculated, b: *entered}
+    spm_units: *reverse_cases
+    households: {a: *calculated_home, b: *entered_home}
+  # Reversing the families leaves each child with 9 × 342 + 3 × 350.
+  output: {il_tanf: [4128.0000, 4128.0000]}

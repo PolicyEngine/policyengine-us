@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_assistance_unit_fpg import (
     il_tanf_monthly_fpg,
 )
+from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
+    il_tanf_receives_ssi,
+)
 from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_payment_level_for_initial_eligibility import (
     il_tanf_regional_with_adult_payment_level,
 )
@@ -51,7 +54,7 @@ class il_tanf_initial_employment_deduction_person(Variable):
         )
         # WAG 08-01-02-b (Barnes and Canyon): only the spouse's own
         # ineligible minor children increase the spouse's deduction.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = il_tanf_receives_ssi(person, period)
         minor = person("is_tax_unit_dependent", period) & (
             person("age_in_month", period) < tanf.age_threshold.minor_child
         )

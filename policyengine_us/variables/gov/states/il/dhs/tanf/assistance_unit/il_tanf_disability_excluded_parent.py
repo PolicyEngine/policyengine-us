@@ -4,6 +4,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_assistance_unit_fpg import (
     il_tanf_monthly_fpg,
 )
+from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
+    il_tanf_receives_ssi,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -34,7 +37,7 @@ class il_tanf_disability_excluded_parent(Variable):
 
     def formula_2018_10(person, period, parameters):
         adult = person("il_tanf_adult_in_filing_unit", period)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = il_tanf_receives_ssi(person, period)
         children = person.spm_unit.sum(person("il_tanf_payment_eligible_child", period))
         member = adult & person("il_tanf_payment_eligible_requirements", period)
         everybody = children + person.spm_unit.sum(member)
