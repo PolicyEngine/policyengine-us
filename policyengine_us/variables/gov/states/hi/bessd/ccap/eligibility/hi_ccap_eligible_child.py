@@ -67,6 +67,22 @@ def minor_parent_left_school(person, period, parameters):
         | person("is_part_time_college_student", year)
         | person("technical_institution_student", year)
         | person("hi_ccap_is_at_least_half_time_student", period)
+        # HAR 17-798.3-9(b)(3)(D) counts education and job, vocational
+        # or employment training without a minimum number of hours.
+        | person("hi_tanf_part_time_secondary_student", year)
+        | person(
+            "attends_eligible_educational_institution_for_lifetime_learning_credit",
+            year,
+        )
+        | (
+            person(
+                "medicaid_community_engagement_less_than_half_time_education_hours",
+                year,
+            )
+            > 0
+        )
+        | person("is_snap_employment_training_student", year)
+        | (person("weekly_snap_work_program_hours", year) > 0)
     )
     # Read the entered variables too. Another home's entry of a calculated
     # one leaves zero there for everybody else in the calculation.
@@ -80,6 +96,11 @@ def minor_parent_left_school(person, period, parameters):
         | (person("self_employment_income_before_lsr", year) > 0)
         | (person("sstb_self_employment_income", year) > 0)
         | (person("sstb_self_employment_income_before_lsr", year) > 0)
+        | (person("farm_operations_income", year) > 0)
+        | (person("farm_income", year) > 0)
+        # Work paid in kind may have no reported wages or usual hours.
+        | (person("weeks_worked", year) > 0)
+        | (person("snap_work_requirement_weekly_hours", year) > 0)
     )
     services = person("receives_or_needs_protective_services", year)
     excused = services | person("is_disabled", year)

@@ -401,3 +401,204 @@
     households: {h3: *home3, h2: *home2, h: *home}
   # One, two and two bills at 12 x $600 each.
   output: {hi_child_care_subsidies: [7_200.0000, 14_400.0000, 14_400.0000]}
+
+# HAR 17-798.3-9(b)(3)(D) and (I) count education or training without
+# a minimum number of hours. Under Exhibit I, 6 x 52 / 12 = 26 hours
+# gives a $362 cap for the baby. Both bills fit, with no family fee.
+- name: Reported activity through an employment training placement
+  period: 2026
+  input: &short_care
+    <<: *base
+    people: &short_people
+      <<: *people
+      m: &trainee {<<: *minor, is_snap_employment_training_student: true}
+      o: &older_bill {<<: *own, pre_subsidy_childcare_expenses: 5_400}
+      b: &baby_bill {<<: *baby, childcare_hours_per_week: 6, pre_subsidy_childcare_expenses: 3_000}
+    spm_units:
+      s: &short_unit {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+  # 12 x ($450 + $250).
+  output: &short_both {hi_child_care_subsidies: 8_400.0000}
+
+- name: Reported activity at a learning credit institution below half time
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m:
+        <<: *minor
+        attends_eligible_educational_institution_for_lifetime_learning_credit: true
+        medicaid_community_engagement_less_than_half_time_education_hours: 26
+  output: *short_both
+
+- name: Reported activity through weekly SNAP work program hours
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, weekly_snap_work_program_hours: 26}}
+  output: *short_both
+
+- name: Reported activity through part-time secondary study
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, hi_tanf_part_time_secondary_student: true}}
+  # Both full-time bills fit, 12 x ($600 + $600).
+  output: *both
+
+- name: Reported activity through weeks worked alone
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m: {<<: *minor, weeks_worked: 52}
+      b: {<<: *baby, childcare_hours_per_week: 24, pre_subsidy_childcare_expenses: 7_800}
+    spm_units:
+      s: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 13_200}
+  # Work under (A). At 104 monthly hours the baby's cap is $650.
+  # 12 x ($450 + $650).
+  output: {hi_child_care_subsidies: 13_200.0000}
+
+- name: Reported activity through farm income alone
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, farm_income: 4_200}}
+  # As with other business income, retain both bills when work is possible.
+  output: *short_both
+
+- name: Reported activity fields all false or zero
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m:
+        <<: *minor
+        is_snap_employment_training_student: false
+        attends_eligible_educational_institution_for_lifetime_learning_credit: false
+        medicaid_community_engagement_less_than_half_time_education_hours: 0
+        weekly_snap_work_program_hours: 0
+        hi_tanf_part_time_secondary_student: false
+        weeks_worked: 0
+        farm_income: 0
+        farm_operations_income: 0
+        snap_work_requirement_weekly_hours: 0
+  # No activity under (I), only 12 x $450.
+  output: {hi_child_care_subsidies: 5_400.0000}
+
+- name: Reported activity in the first home only
+  period: 2026
+  input:
+    people:
+      <<: *short_people
+      g2: *applicant
+      m2: *minor
+      o2: *older_bill
+      b2: *baby_bill
+    tax_units: {t: *family, t2: *family2}
+    spm_units: {s: *short_unit, s2: &short_second {<<: *short_unit, members: *second}}
+    households: {h: *home, h2: *home2}
+  # Only the trainee's home adds 12 x $250 to 12 x $450.
+  output: {hi_child_care_subsidies: [8_400.0000, 5_400.0000]}
+
+- name: Reported activity in the second home only
+  period: 2026
+  input:
+    people:
+      g2: *applicant
+      m2: *minor
+      o2: *older_bill
+      b2: *baby_bill
+      g: *applicant
+      m: *trainee
+      o: *older_bill
+      b: *baby_bill
+    tax_units: {t2: *family2, t: *family}
+    spm_units: {s2: *short_second, s: *short_unit}
+    households: {h2: *home2, h: *home}
+  output: {hi_child_care_subsidies: [5_400.0000, 8_400.0000]}
+
+- name: Reported activity through training across the September 2021 change
+  period: 2021
+  input: *short_care
+  output:
+    hi_ccap:
+      # Both bills before the change and under (D) afterwards, $450 + $250.
+      2021-08: 700.0000
+      2021-09: 700.0000
+
+# Under (D), attendance or even one hour shows activity. Each home
+# keeps both bills, 12 x ($450 + $250).
+- name: Reported activity through attendance alone
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m: {<<: *minor, attends_eligible_educational_institution_for_lifetime_learning_credit: true}
+  output: *short_both
+
+- name: Reported activity through one monthly study hour
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m: {<<: *minor, medicaid_community_engagement_less_than_half_time_education_hours: 1}
+  output: *short_both
+
+- name: Reported activity through one weekly training hour
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, weekly_snap_work_program_hours: 1}}
+  output: *short_both
+
+# Each positive entry alone can indicate work under (A). Keep both
+# bills, 12 x ($450 + $250), when the months worked are unknown.
+- name: Reported activity through one weekly hour of SNAP work
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, snap_work_requirement_weekly_hours: 1}}
+  output: *short_both
+
+- name: Reported activity through one week worked
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, weeks_worked: 1}}
+  output: *short_both
+
+- name: Reported activity through one cent of farm operations income
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, farm_operations_income: 0.01}}
+  output: *short_both
+
+- name: Reported activity through one cent of farm income
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, farm_income: 0.01}}
+  output: *short_both
+
+- name: Reported activity fields below zero do not show participation
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m:
+        <<: *minor
+        medicaid_community_engagement_less_than_half_time_education_hours: -1
+        weekly_snap_work_program_hours: -1
+        snap_work_requirement_weekly_hours: -1
+        weeks_worked: -1
+        farm_income: -0.01
+        farm_operations_income: -0.01
+  # Losses and invalid negative time do not establish activity, 12 x $450.
+  output: {hi_child_care_subsidies: 5_400.0000}
