@@ -4,7 +4,7 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_countable_income import (
     countable_income as countable_income_of,
-    counts_earnings,
+    is_adult_or_known_parent,
 )
 from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_smi import (
     income_cents,
@@ -167,10 +167,10 @@ def assessed_family_fee(
         ["employment_income", "self_employment_income", "farm_operations_income"],
     )
     member = person("ct_c4k_member", period)
-    # Specified service work counts too, unless a minor's earnings are excluded.
-    # Its loss doesn't cancel other pay.
+    # Specified service work counts too, but a minor's only if they are known to
+    # be the parent. Its loss doesn't cancel other pay.
     specified_service = person("sstb_self_employment_income", period) > 0
     has_earnings = (spm_unit.sum(member * earnings) > 0) | spm_unit.any(
-        counts_earnings(person, period) & specified_service
+        is_adult_or_known_parent(person, period) & specified_service
     )
     return where(has_earnings, countable_income * fee_rate, 0)

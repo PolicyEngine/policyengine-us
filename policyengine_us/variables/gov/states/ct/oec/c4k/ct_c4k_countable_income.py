@@ -1,31 +1,51 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
-    possible_parent,
+    linked_child_count,
 )
+
+
+def child_in_care(person, period):
+    # In a year without the state, or beside another family's own entry, nobody
+    # in the unit reads as eligible. The dependents then stand in.
+    child = person("ct_c4k_eligible_child", period)
+    dependent = person("is_tax_unit_dependent", period.this_year)
+    return where(person.spm_unit.any(child), child, dependent)
+
+
+def is_adult_or_known_parent(person, period):
+    # A parent under 18 is known if a child in care names them or is on their
+    # return, or if they enter an own child and the child in care names nobody.
+    # `age` is YEAR-defined; use period.this_year to read the annual
+    # value rather than age/12 in a monthly formula.
+    year = period.this_year
+    child = child_in_care(person, period)
+    is_filer = person("is_tax_unit_head_or_spouse", year)
+    is_parent = is_parent_of_child_in_spm_unit(person, year, child) | (
+        is_filer & person.tax_unit.any(child)
+    )
+    is_adult = person("age", year) >= 18
+    return person("ct_c4k_member", period) & (is_adult | is_parent)
 
 
 def counts_earnings(person, period):
     # Per RCSA 17b-749-05(b)(2)(E), "the earnings of a family member
     # who is under the age of eighteen who is not the parent of a
     # child for whom assistance is requested" are excluded from
-    # countable income. Parent IDs and own child counts say who the
-    # parent is. An own child whom no ID names may be a child in care
-    # with a blank parent ID. A tax role stands in on the return that
-    # claims the child, or where nobody is known as the parent.
-    # `age` is YEAR-defined; use period.this_year to read the annual
-    # value rather than age/12 in a monthly formula.
+    # countable income. A tax-unit head or spouse under 18 may be the
+    # parent even if no entry says so, unless they name the same parent
+    # as a child in care.
     year = period.this_year
-    child = person("ct_c4k_eligible_child", period)
-    blank_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
-    is_parent = is_parent_of_child_in_spm_unit(person, year, child) | (
-        possible_parent(person, year) & person.spm_unit.any(child & blank_id)
+    named = linked_child_count(person, year, child_in_care(person, period)) > 0
+    units = person.spm_unit.reference_entity.members_entity_id
+    sibling = np.zeros(person.count, dtype=bool)
+    for parent in co_resident_parent_indices(person, year):
+        sibling |= (parent >= 0) & named[parent] & (units[parent] == units)
+    is_filer = person("is_tax_unit_head_or_spouse", year) & ~sibling
+    return is_adult_or_known_parent(person, period) | (
+        person("ct_c4k_member", period) & is_filer
     )
-    is_filer = person("is_tax_unit_head_or_spouse", year) & (
-        person.tax_unit.any(child) | ~person.spm_unit.any(is_parent)
-    )
-    is_adult = person("age", year) >= 18
-    return person("ct_c4k_member", period) & (is_adult | is_parent | is_filer)
 
 
 def countable_income(spm_unit, period, parameters):
