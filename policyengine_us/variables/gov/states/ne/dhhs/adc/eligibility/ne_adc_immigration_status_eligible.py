@@ -106,7 +106,10 @@ def _military_connection(person, period, parameters):
     if not np.any(served):
         return connected
     # The default marital unit can contain unrelated adults and children.
-    couple = person("is_ssi_married", period) & (person.marital_unit.nb_persons() == 2)
+    # Another family's answer blanks is_ssi_married, but not the lookup at home.
+    at_home = person("ssi_co_resident_spouse_index", period) >= 0
+    married = at_home | person("is_ssi_married", period)
+    couple = married & (person.marital_unit.nb_persons() == 2)
     if situation:
         couple &= bool(situation.get("marital_units"))
     # The exemption asks for the marriage and not for a shared home.

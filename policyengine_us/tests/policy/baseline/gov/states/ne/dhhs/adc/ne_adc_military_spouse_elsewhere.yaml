@@ -291,3 +291,51 @@
   output:
     # Only the second marriage has a denial. The third mother has no spouse.
     ne_adc_immigration_status_eligible: [true, true, true, false, true, true, false, true, true]
+
+- name: Another family's marriage answer leaves the veteran at home a spouse
+  period: 2026
+  absolute_error_margin: 0
+  input: &answered
+    people:
+      mother: &answers {<<: *resident, is_ssi_married: true}
+      child: *child
+      husband: *soldier
+      m2: *resident
+      c2: *child
+      h2: &veteran {age: 32, immigration_status: CITIZEN, is_veteran: true}
+    marital_units:
+      <<: *marriage
+      spouses2: {members: [m2, h2]}
+      child2: {members: [c2]}
+    tax_units:
+      <<: *returns
+      family2: {members: [m2, c2, h2]}
+    spm_units:
+      <<: *units
+      family2: {members: [m2, c2, h2], spm_unit_cash_assets: 1_000, is_tanf_enrolled: true}
+    households:
+      <<: *homes
+      family2: {members: [m2, c2, h2], state_code: NE}
+  output:
+    # The first mother answers for herself alone. The second lives with a veteran.
+    # Two people get floor($897 x 55%) = floor($493.35) = $493 a month.
+    # Three people get floor($1,067 x 55%) = floor($586.85) = $586 a month.
+    ne_adc_immigration_status_eligible: [true, true, true, true, true, true]
+    ne_adc: {2026-01: [493, 0, 586]}
+
+- name: The order of the two families does not change the veteran's family
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    <<: *answered
+    people:
+      m2: *resident
+      c2: *child
+      h2: *veteran
+      mother: *answers
+      child: *child
+      husband: *soldier
+  output:
+    # The units keep their order, so the amounts are those of the case above.
+    ne_adc_immigration_status_eligible: [true, true, true, true, true, true]
+    ne_adc: {2026-01: [493, 0, 586]}
