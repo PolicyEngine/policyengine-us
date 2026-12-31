@@ -24,7 +24,7 @@ def parent_of_paid_child(person, period, excluded=None):
     paid = child & member & ~dc_tanf_receives_ssi(person, period)
     if excluded is not None:
         paid &= ~excluded
-    _, parent, _, _ = dc_tanf_parent_entries(person, period, paid)
+    old_enough, parent, _, _ = dc_tanf_parent_entries(person, period, paid)
     # A tax claim alone cannot distinguish a parent from a grandparent.
     # Use reported parenthood for unlinked children only in the same
     # return, without another generation of adults in the home.
@@ -42,11 +42,14 @@ def parent_of_paid_child(person, period, excluded=None):
     parent = person.spm_unit.any(paid) & (parent | reported)
     if excluded is None:
         return parent
-    # For POWER a spouse of the parent counts as a parent too, unless the child
-    # names the parents. Otherwise the spouse's pay would count nowhere.
-    return parent | (
-        person.spm_unit.any(unlinked) & with_spouse(person, period, parent)
-    )
+    # For POWER, if a child names no parents, any adult who is old enough counts as
+    # one. Otherwise the pay of a parent without entries would count nowhere. A count
+    # of own children on somebody else only shows that an adult is no parent, unless
+    # the two are married.
+    counted = person("own_children_in_household", year) > 0
+    known = with_spouse(person, period, parent | counted)
+    may_be_parent = filer & old_enough & (known | ~person.spm_unit.any(counted))
+    return parent | (person.spm_unit.any(unlinked) & may_be_parent)
 
 
 class dc_tanf_is_deemed_parent(Variable):

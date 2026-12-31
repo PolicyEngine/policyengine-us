@@ -4,6 +4,13 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
 )
 
 
+def listed_benefits(spm_unit, period, parameters):
+    """Whether anybody at home gets one of the listed benefits in the year."""
+    year = period.this_year
+    sources = parameters(year).gov.states.dc.dhs.power.disqualifying_benefits
+    return add(spm_unit, year, sources) != 0
+
+
 class dc_power_has_disqualifying_benefits(Variable):
     value_type = bool
     entity = SPMUnit
@@ -19,9 +26,7 @@ class dc_power_has_disqualifying_benefits(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        year = period.this_year
-        sources = parameters(year).gov.states.dc.dhs.power.disqualifying_benefits
-        return add(spm_unit, year, sources) != 0
+        return listed_benefits(spm_unit, period, parameters)
 
     def formula_2016_10_01(spm_unit, period, parameters):
         receives_tanf = spm_unit("receives_tanf", period) | (

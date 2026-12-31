@@ -5,8 +5,14 @@ from policyengine_us.variables.gov.states.dc.dhs.power.dc_power_assistance_unit_
 from policyengine_us.variables.gov.states.dc.dhs.power.dc_power_unemployment_received import (
     unemployment_pay,
 )
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_receives_ssi,
+)
 from policyengine_us.variables.gov.states.dc.dhs.tanf.eligibility.dc_tanf_is_deemed_parent import (
     parent_of_paid_child,
+)
+from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_countable_income import (
+    deemed_income,
 )
 from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_deemed_parent_income import (
     deemed_parent_income,
@@ -32,14 +38,15 @@ class dc_power_countable_income(Variable):
     def formula_2016_10_01(spm_unit, period, parameters):
         person = spm_unit.members
         excluded = unemployment_exclusions(person, period)
+        member = person("dc_tanf_is_assistance_unit_member", period)
+        outside = excluded | (~member & dc_tanf_receives_ssi(person, period))
         # TANF counts a twelfth of the year's unemployment pay. A member with an
         # entry for every month has none in this one, or would be excluded.
         average = person("total_unemployment_compensation", period)
         change = unemployment_pay(person, period) - average
-        member = person("dc_tanf_is_assistance_unit_member", period)
         members_change = spm_unit.sum(change * (member & ~excluded))
         tanf = spm_unit("dc_tanf_countable_income", period) + members_change
-        if not excluded.any():
+        if not outside.any():
             return tanf
 
         # Both TANF totals already exclude GAC children. Take out the recipient's
@@ -52,11 +59,12 @@ class dc_power_countable_income(Variable):
         unearned = spm_unit("dc_tanf_countable_unearned_income", period)
         unearned = unearned - spm_unit.sum((gross - support) * excluded)
         unearned = unearned + members_change
-        parent = excluded & parent_of_paid_child(person, period, excluded)
-        deemed = spm_unit.sum(
-            person("dc_tanf_deemed_parent_income", period)
-            + parent * deemed_parent_income(person, period, parameters, change)
+        parent = outside & parent_of_paid_child(person, period, excluded)
+        deemed = where(
+            parent,
+            deemed_parent_income(person, period, parameters, change),
+            deemed_income(person, period, parameters),
         )
         care = spm_unit("dc_tanf_childcare_deduction", period)
-        income = max_(earned - care, 0) + unearned + deemed
-        return where(spm_unit.any(excluded), max_(income, 0), tanf)
+        income = max_(earned - care, 0) + unearned + spm_unit.sum(deemed)
+        return where(spm_unit.any(outside), max_(income, 0), tanf)
