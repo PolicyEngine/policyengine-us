@@ -4,6 +4,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
+    linked_child_count,
 )
 
 # Assumption shared with Hawaii's hi_ccap_is_dependent_parent, not an RI rule.
@@ -52,6 +53,20 @@ def entered(population, name, period, annual_only=False):
     return np.ones(population.count, dtype=bool)
 
 
+def latest_entry(population, name, period):
+    """Carry each row's own last entry forward, whatever another row enters."""
+    simulation = population.simulation
+    value = population(name, period)
+    known = np.zeros(population.count, dtype=bool)
+    months = simulation.get_holder(name).get_input_periods(simulation.branch_name)
+    for month in sorted(months, reverse=True):
+        if month.start <= period.start and not known.all():
+            own = entered(population, name, month) & ~known
+            value = where(own, population(name, month), value)
+            known |= own
+    return value
+
+
 def cents(amount):
     """Recover a cent only if it round-trips to the stored source amount."""
     scaled = amount.astype(np.float64) * 100
@@ -76,7 +91,8 @@ def family_roles(spm_unit, year, p):
     dependent = person("is_tax_unit_dependent", year)
     age = person("age", year)
     limit = p.income.countable_income.child_age_limit
-    child = dependent & (age <= limit)
+    # A child of 18 counts until the nineteenth birthday.
+    child = dependent & (age < limit + 1)
     adult = dependent & ~child
     resolved = spm_unit.any(filer) & ~spm_unit.any(filer == dependent) & (limit > 0)
     if limit == 0 or (not adult.any() and not (spm_unit.sum(filer) > 1).any()):
@@ -90,6 +106,7 @@ def family_roles(spm_unit, year, p):
     has_filer_parent = np.zeros(person.count, dtype=bool)
     named = np.zeros(person.count, dtype=bool)
     possible = np.zeros(person.count, dtype=bool)
+    offspring = np.zeros(person.count, dtype=int)
     older_relative = person("is_parent_of_filer_or_spouse", year) | person(
         "is_grandparent_of_filer_or_spouse", year
     )
@@ -109,20 +126,22 @@ def family_roles(spm_unit, year, p):
         sibling = (
             (first != 0) & ((first == first[index]) | (first == second[index]))
         ) | ((second != 0) & ((second == first[index]) | (second == second[index])))
-        possible |= (
-            present
-            & child[index]
-            & ~both_known[index]
-            & ~sibling
-            & (age >= age[index] + PARENT_AGE_GAP)
-        )
+        open_child = ~both_known[index] & (age >= age[index] + PARENT_AGE_GAP)
+        possible |= present & child[index] & open_child & ~sibling
+        offspring += present & (names_me | open_child)
+
+    # A parent whose own-child count covers everybody who could be their child
+    # is the parent of them all, so another child of theirs is a sibling.
+    covered = person("own_children_in_household", year) >= offspring
+    possible &= ~((parent1 >= 0) & covered[parent1])
+    possible &= ~((parent2 >= 0) & covered[parent2])
 
     # A direct link takes precedence over age and relationship assumptions.
     unknown = adult & ~named & possible & ~older_relative & ~presumed_relative
     sole_filer = filer & (person.tax_unit.sum(filer) == 1)
     filing_child = sole_filer & has_filer_parent & ~named & ~possible
     filer = filer & ~filing_child
-    child = child | (filing_child & (age <= limit))
+    child = child | (filing_child & (age < limit + 1))
     return filer | (adult & named), child, resolved & ~spm_unit.any(unknown)
 
 
@@ -180,10 +199,16 @@ def family_amounts(spm_unit, period, parameters):
 def qualifying_worker(spm_unit, period, p):
     person = spm_unit.members
     year = period.this_year
-    parent, _, _ = family_roles(spm_unit, year, p)
+    parent, child, _ = family_roles(spm_unit, year, p)
+    # The law covers workers' own children, so a relative or partner on another
+    # return counts only when a child names that person.
+    own_child = person.tax_unit.any(child) | (
+        linked_child_count(person, year, child) > 0
+    )
     return (p.income.fpl_rate.child_care_worker > 0) & spm_unit.any(
         parent
-        & person("ri_ccap_works_in_child_care", period)
+        & own_child
+        & latest_entry(person, "ri_ccap_works_in_child_care", period)
         & (person("weekly_hours_worked", year) >= p.activity_requirements.weekly_hours)
     )
 
@@ -195,7 +220,9 @@ class ri_ccap_countable_income(Variable):
     documentation = (
         "Name a parent claimed as a dependent in the child's parent_1_id or "
         "parent_2_id. A grown child filing a separate return also needs a "
-        "parent entry naming the applicant. Give everyone in the home a "
+        "parent entry naming the applicant. If a younger child has no parent "
+        "entry, enter own_children_in_household for the applicant, counting "
+        "both children. Give everyone in the home a "
         "nonzero person_id and use "
         "a different number for a parent who lives elsewhere. If the entries "
         "leave open whether an adult dependent is a parent, the whole SPM "
