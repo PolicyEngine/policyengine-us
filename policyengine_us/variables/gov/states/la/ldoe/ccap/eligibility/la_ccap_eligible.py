@@ -28,6 +28,14 @@ class la_ccap_eligible(Variable):
             activity_eligible = activity_eligible | spm_unit(
                 "meets_ccdf_activity_test", period.this_year
             )
+        # LAC 28:CLXV.509.A.5.e waives the test for 90 days while a parent
+        # seeks work or training. Core carries an earlier month's answer
+        # forward, so only a month with an entry of its own counts.
+        name = "la_ccap_certified_while_seeking_work"
+        if (period.start.year, period.start.month) >= (2025, 4) and (
+            has_input_for_period(spm_unit.simulation, name, period)
+        ):
+            activity_eligible = activity_eligible | spm_unit(name, period)
         # The $1,000,000 asset limit follows the federal CCDF standard
         # (CCDF State Plan §2.2.6) and is not waived for any pathway.
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
