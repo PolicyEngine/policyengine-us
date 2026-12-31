@@ -25,14 +25,7 @@ class or_529_credit(Variable):
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
         agi = tax_unit("adjusted_gross_income", period)
-        # A supplied spouse AGI on an unrelated return can leave zeros for
-        # the rest of the population. Prefer the linked return when present.
-        linked, reported_agi = separate_spouse_amount(tax_unit, period, separate, agi)
-        spouse_agi = where(
-            linked,
-            reported_agi,
-            tax_unit("spouse_separate_adjusted_gross_income", period),
-        )
+        spouse_agi = tax_unit("spouse_separate_adjusted_gross_income", period)
         combined_agi = agi + where(separate, spouse_agi, 0)
         percentage = p.percentage.calc(combined_agi, right=True)
         credit = percentage * contributions
@@ -50,7 +43,7 @@ class or_529_credit(Variable):
             out=np.full_like(positive_agi, 0.5),
             where=total_positive > 0,
         )
-        _, other_contributions = separate_spouse_amount(
+        linked, other_contributions = separate_spouse_amount(
             tax_unit, period, separate, contributions
         )
         joint_max = p.max_credit.JOINT

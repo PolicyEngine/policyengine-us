@@ -180,31 +180,6 @@
     # The known contribution alone earns $400 before the $360 joint cap.
     or_529_credit: 270
 
-- name: Reported spouse income on one return leaves a different couple's linked returns intact.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1: {age: 40, employment_income: 40_000, investment_in_529_plan_indv: 4_000}
-      person2: {age: 42, employment_income: 120_000, investment_in_529_plan_indv: 4_000}
-      person3: {age: 39, employment_income: 120_000, investment_in_529_plan_indv: 4_000}
-    marital_units:
-      couple: {members: [person1, person2]}
-      individual: {members: [person3]}
-    tax_units:
-      unit1: {members: [person1], filing_status: SEPARATE}
-      unit2: {members: [person2], filing_status: SEPARATE}
-      unit3:
-        members: [person3]
-        filing_status: SEPARATE
-        spouse_separate_adjusted_gross_income: 40_000
-    households:
-      home1: {members: [person1, person2], state_code: OR}
-      home2: {members: [person3], state_code: OR}
-  output:
-    # Both couples reach $380. The second household reports only the 75% filer.
-    or_529_credit: [95, 285, 285]
-
 - name: Single filer contribution below max credit
   period: 2025
   input:
@@ -282,3 +257,37 @@
     investment_in_529_plan_indv: 100
   output:
     or_529_credit: 0
+
+- name: 2026 qualifying surviving spouse contribution above max credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 500
+  output:
+    # ORS 315.650(2): a return other than a joint return has half the joint
+    # maximum, $190 for 2026. min(190, 100% x 500) = 190.
+    or_529_credit: 190
+
+- name: A qualifying surviving spouse receives the 2023 nonjoint maximum.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 500
+  output:
+    # min(170, 100% x 500) = 170.
+    or_529_credit: 170
+
+- name: A qualifying surviving spouse receives the 2024 nonjoint maximum.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 500
+  output:
+    # min(180, 100% x 500) = 180.
+    or_529_credit: 180

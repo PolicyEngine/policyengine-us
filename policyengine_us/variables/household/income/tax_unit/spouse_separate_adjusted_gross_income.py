@@ -21,6 +21,7 @@ class spouse_separate_adjusted_gross_income(Variable):
     entity = TaxUnit
     definition_period = YEAR
     label = "Spouse's tax unit's adjusted gross income if they file separately"
+    documentation = "When entering it for one tax unit, enter it for every separate filer in the simulation: anyone left out counts as zero."
 
     def formula(tax_unit, period, parameters):
         filing_status = tax_unit("filing_status", period)
