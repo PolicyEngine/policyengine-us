@@ -1,0 +1,294 @@
+- name: Mother receives aid only in December
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &home
+    people:
+      mother: &december_mother
+        <<: &annual
+          <<: &worker {age: 35, own_children_in_household: 1, employment_income: 42_000}
+          ssi_receives_public_income_maintenance: true
+        ssi_public_income_maintenance_in_month: &december
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 1
+      child: &blind {age: 8, is_blind: true, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [mother, child]}}
+    marital_units: {mother: {members: [mother]}, child: {members: [child]}}
+    households: {home: {members: [mother, child], state_code: TX}}
+  # (42000/12 - 85)/2 - 994 - 20 = 693.50 counts without aid.
+  # 11 * (994 - 693.50) + 994 = 4299.50.
+  output:
+    ssi:
+      2026: [0, 4299.5000]
+      2026-11: [0, 300.5000]
+      2026-12: [0, 994.0000]
+
+- name: Mother receives aid January through June
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother:
+        <<: *annual
+        ssi_public_income_maintenance_in_month: &first_half
+          <<: &none
+            2026-01: 0
+            2026-02: 0
+            2026-03: 0
+            2026-04: 0
+            2026-05: 0
+            2026-06: 0
+            2026-07: 0
+            2026-08: 0
+            2026-09: 0
+            2026-10: 0
+            2026-11: 0
+            2026-12: 0
+          2026-01: 1
+          2026-02: 1
+          2026-03: 1
+          2026-04: 1
+          2026-05: 1
+          2026-06: 1
+      child: *blind
+  output: {ssi: [0, 7767.0000]} # 6 * 994 + 6 * 300.50
+
+- name: Mother reports all twelve months of aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother:
+        <<: *annual
+        ssi_public_income_maintenance_in_month:
+          <<: *first_half
+          2026-07: 1
+          2026-08: 1
+          2026-09: 1
+          2026-10: 1
+          2026-11: 1
+          2026-12: 1
+      child: *blind
+  output: &full {ssi: [0, 11928.0000]} # 12 * 994
+
+- name: Twelve zeros override the mother's yearly yes
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother: {<<: *annual, ssi_public_income_maintenance_in_month: *none}
+      child: *blind
+  output: {ssi: [0, 3606.0000]} # 12 * (994 - 693.50)
+
+- name: Mother reports December aid without a yearly answer
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother: {<<: *worker, ssi_public_income_maintenance_in_month: *december}
+      child: *blind
+  output: {ssi: [0, 4299.5000]} # 11 * 300.50 + 994
+
+- name: Mother reports only the yearly answer
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people: {mother: *annual, child: *blind}
+  output: *full # Yearly yes gives 12 * 994.
+
+- name: Missing value for the year leaves the yearly answer in force
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother: {<<: *annual, ssi_public_income_maintenance_in_month: -1}
+      child: *blind
+  output: *full # All months missing, 12 * 994.
+
+- name: Mother reports November aid but leaves December blank
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother:
+        <<: *annual
+        ssi_public_income_maintenance_in_month:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 1
+      child: *blind
+  output: *full # Incomplete year, 12 * 994.
+
+- name: December aid in 2022 when deemed income otherwise exceeds SSI
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother:
+        <<: *annual
+        ssi_public_income_maintenance_in_month:
+          2022-01: 0
+          2022-02: 0
+          2022-03: 0
+          2022-04: 0
+          2022-05: 0
+          2022-06: 0
+          2022-07: 0
+          2022-08: 0
+          2022-09: 0
+          2022-10: 0
+          2022-11: 0
+          2022-12: 1
+      child: *blind
+  # (3500 - 85)/2 - 841 - 20 = 846.50 exceeds 841. Only December pays.
+  output: {ssi: [0, 841.0000]}
+
+- name: Spouse receives December aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &couple
+    people:
+      claimant: &claimant {age: 45, meets_ssi_disability_criteria: true}
+      spouse:
+        <<: &spouse {age: 43, ssi_receives_public_income_maintenance: true}
+        employment_income: 24_012
+        ssi_public_income_maintenance_in_month: *december
+    tax_units: {unit: {members: [claimant, spouse]}}
+    marital_units: {couple: {members: [claimant, spouse]}}
+    households: {home: {members: [claimant, spouse], state_code: TX}}
+  # (24012/12 - 85)/2 = 958. Pay 11 * (1491 - 958) + 994.
+  output: {ssi: [6857.0000, 0]}
+
+- name: Spouse receives SNAP counting from October 2024
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    <<: *couple
+    people:
+      claimant: *claimant
+      spouse:
+        <<: *spouse
+        employment_income: 18_000
+        ssi_public_income_maintenance_in_month:
+          2024-01: 0
+          2024-02: 0
+          2024-03: 0
+          2024-04: 0
+          2024-05: 0
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 1
+          2024-11: 1
+          2024-12: 1
+  # (18000/12 - 85)/2 = 707.50. Pay 9 * (1415 - 707.50) + 3 * 943.
+  output: {ssi: [9196.5000, 0]}
+
+- name: Parents alternate aid without a month of joint receipt
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      father: {<<: *annual, ssi_public_income_maintenance_in_month: *first_half}
+      mother:
+        age: 34
+        own_children_in_household: 1
+        ssi_receives_public_income_maintenance: true
+        ssi_public_income_maintenance_in_month:
+          <<: *december
+          2026-07: 1
+          2026-08: 1
+          2026-09: 1
+          2026-10: 1
+          2026-11: 1
+      child: *blind
+    tax_units: {unit: {members: [father, mother, child]}}
+    marital_units: {parents: {members: [father, mother]}, child: {members: [child]}}
+    households: {home: {members: [father, mother, child], state_code: TX}}
+  # Keep the joint budget every month. 12 * (994 - (1707.50 - 1491 - 20)).
+  output: {ssi: [0, 0, 9570.0000]}
+
+- name: Ineligible child loses the allocation only in July
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      claimant: *claimant
+      spouse: {age: 43, employment_income: 19_200}
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        ssi_receives_public_income_maintenance: true
+        ssi_public_income_maintenance_in_month: {<<: *none, 2026-07: 1}
+    tax_units: {unit: {members: [claimant, spouse, child]}}
+    marital_units: {couple: {members: [claimant, spouse]}, child: {members: [child]}}
+    households: {home: {members: [claimant, spouse, child], state_code: TX}}
+  # 1491 - (1600 - 497 - 85)/2 = 982. July has no allocation,
+  # so 1491 - (1600 - 85)/2 = 733.50. Annual SSI is 11 * 982 + 733.50.
+  output:
+    ssi:
+      2026: [11535.5000, 0, 0]
+      2026-06: [982.0000, 0, 0]
+      2026-07: [733.5000, 0, 0]
+
+- name: December aid followed by an unrelated yearly recipient
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &mixed
+    people: {a: *december_mother, b: *blind, c: *annual, d: *blind}
+    tax_units: {one: {members: [a, b]}, two: {members: [c, d]}}
+    marital_units: {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}, d: {members: [d]}}
+    households: {one: {members: [a, b], state_code: TX}, two: {members: [c, d], state_code: TX}}
+  # First child receives 11 * 300.50 + 994, second receives 12 * 994.
+  output: {ssi: [0, 4299.5000, 0, 11928.0000]}
+
+- name: Yearly recipient followed by an unrelated December recipient
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *mixed
+    people: {a: *annual, b: *blind, c: *december_mother, d: *blind}
+  # First child receives 12 * 994, second receives 11 * 300.50 + 994.
+  output: {ssi: [0, 11928.0000, 0, 4299.5000]}
+
+- name: December aid leaves a mother's VA payment in the budget
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother:
+        age: 40
+        own_children_in_household: 1
+        veterans_benefits: 15_311
+        ssi_receives_public_income_maintenance: true
+        ssi_public_income_maintenance_in_month: *december
+      child: *blind
+  # Preserve the VA budget pending dependent shares, 12 * (994 + 20 + 994 + 20) - 15311.
+  output: {ssi: [0, 9025.0000]}

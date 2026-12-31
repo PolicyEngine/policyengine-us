@@ -22,7 +22,8 @@ class ssi_receives_public_income_maintenance(Variable):
         "so deriving it from modeled SNAP would make SSI depend on itself. "
         "For allocations, a positive Oklahoma TANF amount entered for a "
         "one-person SPM unit also counts in Oklahoma. In larger units, "
-        "enter this flag for each child receiving the grant."
+        "enter this flag for each child receiving the grant. For aid in part "
+        "of the year, enter the months in ssi_public_income_maintenance_in_month."
     )
     definition_period = YEAR
     default_value = False

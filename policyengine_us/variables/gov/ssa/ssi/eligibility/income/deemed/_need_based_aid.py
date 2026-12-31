@@ -1,5 +1,9 @@
 """People whose income SSI doesn't deem because they receive need-based aid."""
 
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._receives_public_income_maintenance import (
+    reported_aid,
+)
+
 
 def receives_need_based_aid(person, period):
     """Whether SSI leaves out all of this person's income when it deems.
@@ -19,4 +23,4 @@ def receives_need_based_aid(person, period):
     has_va_payment = person("receives_veterans_pension", year) | (
         person("veterans_benefits", year) > 0
     )
-    return person("ssi_receives_public_income_maintenance", year) & ~has_va_payment
+    return reported_aid(person, period) & ~has_va_payment
