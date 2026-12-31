@@ -1,14 +1,7 @@
 description: South Carolina provides this amount as a personal needs allowance under the Optional State Supplementation program for recipients with income beyond Supplemental Security Income.
 
 values:
-  # Preserve the prior model estimate before 2017.
-  2015-01-01: 97
-  2017-01-01: 87
-  2018-01-01: 89
-  2019-01-01: 91
-  # Carry the 2020 manual amount through February 2022. The exact date
-  # the allowance rose to $97 is uncertain. Resume the prior estimate in March.
-  2022-03-01: 97
+  2022-07-01: 97
   2023-01-01: 99
   2023-07-01: 99
   2024-01-01: 101
@@ -20,14 +13,6 @@ metadata:
   period: month
   label: South Carolina SSI State Supplement personal needs allowance (other income)
   reference:
-    - title: SCDHHS Medicaid Policy and Procedures Manual, March 2017, Section 103.10
-      href: https://apps.sceis.sc.gov/SCSolicitationWeb/attachmentDisplay.do?attachName=PL+006+Program+Financial+Limits&attachType=PDF&dateModified=05%2F15%2F2017+04%3A56%3A55+PM&phioClass=BBP_P_DOC&phioObject=005056AC04D71ED78EB59AD09FA24116&solicitNumber=5400013203&type=S#page=6
-    - title: SCDHHS Medicaid Policy and Procedures Manual, 2018, Section 103.10
-      href: https://web.archive.org/web/20180506151558id_/http://www1.scdhhs.gov/mppm/SCMPPM/Chapter_103.docx
-    - title: SCDHHS Medicaid Policy and Procedures Manual, 2019, Section 103.10
-      href: https://web.archive.org/web/20191203022331id_/http://www1.scdhhs.gov/mppm/SCMPPM/Chapter_103.docx
-    - title: SCDHHS Medicaid Policy and Procedures Manual, 2020, Section 103.10
-      href: https://web.archive.org/web/20200622234352id_/http://www1.scdhhs.gov/mppm/SCMPPM/Chapter_103.docx
     - title: S.C. Code Regs. 126-910(G)
       href: https://www.law.cornell.edu/regulations/south-carolina/R-126-910
     - title: SCDHHS MB# 26-001 - 2026 COLA Adjustments
@@ -40,5 +25,3 @@ metadata:
       href: https://www.scdhhs.gov/communications/optional-state-supplementation-oss-rate-increases-0
     - title: SCDHHS MB# 22-013 - OSS Rate Increases effective July 2022
       href: https://www.scdhhs.gov/communications/optional-state-supplementation-oss-rate-increases
-    - title: SCDHHS MB# 22-038, 2023 cost-of-living adjustments to 2022 allowances
-      href: https://www.scdhhs.gov/communications/social-security-and-ssi-cost-living-adjustment-increases-and-re-budgeting-cases

@@ -5,9 +5,10 @@ values:
   2015-01-01: 1_626
   2017-01-01: 1_420
   2018-01-01: 1_435
-  # SCDHHS continued to publish the 2019 limit through February 2022.
-  # Act 94, section 33.27 also directed a separate one-time payment for
-  # missed cost-of-living adjustments. This schedule covers monthly benefits.
+  # SCDHHS published this limit through February 2022. Act 94, section 33.27
+  # ordered it to adjust the limit from July 2021 so that payments would not
+  # fall, and to make a one-time payment for the adjustments missed in the
+  # prior two fiscal years. This schedule covers monthly benefits only.
   2019-01-01: 1_456
   2022-03-01: 1_526
   2022-07-01: 1_626
