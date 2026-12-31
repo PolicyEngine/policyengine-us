@@ -272,18 +272,18 @@ class sd_ui(Variable):
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
       claim's own benefit year as an earlier one.
-    - Enter all four wage inputs again for the new year:
+    - Enter the day the benefit year began as a negative number, as explained
+      under the maximum weekly benefit amount. The model then keeps last year's
+      amounts of the four wage inputs that have no entry for the new year:
       sd_ui_high_quarter_wages, sd_ui_base_period_wages,
       sd_ui_high_quarter_wages_after_removal and
-      sd_ui_base_period_wages_after_removal. Unlike the claim history, they
-      grow with incomes when carried over. Growth can raise the weekly benefit
-      amount and with it the four-times test. A claimant who met the test can
-      then fall short, and is paid only on the wages left, or nothing if those
-      are blank. If only some are entered again, the wages left can grow past
-      the full ones, and the model then refuses the claim.
-      sd_ui_second_high_quarter_wages grows too, but no formula reads it.
-    - Enter the day the benefit year began as a negative number, as explained
-      under the maximum weekly benefit amount.
+      sd_ui_base_period_wages_after_removal. Entering the same amounts again
+      gives the same result.
+    - Without that day, they grow with incomes, as for a new claim. Growth can
+      raise the weekly benefit amount and with it the four-times test. A
+      claimant who met the test can then fall short, and is paid only on the
+      wages left, or nothing if those are blank.
+      sd_ui_second_high_quarter_wages always grows, but no formula reads it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and sd_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
