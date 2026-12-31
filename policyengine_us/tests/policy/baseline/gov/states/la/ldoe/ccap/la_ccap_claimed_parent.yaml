@@ -540,3 +540,153 @@
     spm_units: {b: *b, a: *reported}
     households: {b: *hb, a: *ha}
   output: {la_ccap_activity_eligible: [false, true]}
+
+- name: Case 42, disability benefits without a disability entry.
+  # Section 509.A.5.a: receipt of SSDI or SSI establishes the disability, and so
+  # does a veterans' rating of at least 70%. ($24,000 + $6,000) / 12 = $2,500 is
+  # 36% of $6,869.59, no fee, so 22 x $31.50. The last family gets no benefit.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, social_security_disability: {2026: 6_000}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, ssi: 500}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *parent, person_id: {2026: 8}, parent_1_id: {2026: 7}, receives_ssi: true}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g4: {<<: *grandparent, person_id: {2026: 10}}
+      p4: {<<: *parent, person_id: {2026: 11}, parent_1_id: {2026: 10}, is_fully_disabled_service_connected_veteran: {2026: true}}
+      c4: {<<: *child, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      g5: {<<: *grandparent, person_id: {2026: 13}}
+      p5: {<<: *parent, person_id: {2026: 14}, parent_1_id: {2026: 13}, social_security_disability: {2026: 0}}
+      c5: {<<: *child, person_id: {2026: 15}, parent_1_id: {2026: 14}}
+    tax_units: &benefits
+      f1: &benefits1 {members: [g1, p1, c1]}
+      f2: &benefits2 {members: [g2, p2, c2]}
+      f3: &benefits3 {members: [g3, p3, c3]}
+      f4: &benefits4 {members: [g4, p4, c4]}
+      f5: &benefits5 {members: [g5, p5, c5]}
+    spm_units: *benefits
+    households:
+      f1: {<<: *benefits1, state_code: {2026: LA}}
+      f2: {<<: *benefits2, state_code: {2026: LA}}
+      f3: {<<: *benefits3, state_code: {2026: LA}}
+      f4: {<<: *benefits4, state_code: {2026: LA}}
+      f5: {<<: *benefits5, state_code: {2026: LA}}
+  output:
+    la_ccap: [693.0000, 693.0000, 693.0000, 693.0000, 0.0000]
+
+- name: Case 43, training entered for another program.
+  # Training of 20 hours meets 509.A.5.a.ii. Each entry can stand for it, so
+  # 22 x $31.50. The last family enters 0 hours.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_snap_employment_training_student: {2026: true}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, is_snap_employment_training_or_work_incentive_student: {2026: true}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *parent, person_id: {2026: 8}, parent_1_id: {2026: 7}, is_snap_work_program_participant: true}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g4: {<<: *grandparent, person_id: {2026: 10}}
+      p4: {<<: *parent, person_id: {2026: 11}, parent_1_id: {2026: 10}, medicaid_community_engagement_work_program_hours: {2026: 87}}
+      c4: {<<: *child, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      g5: {<<: *grandparent, person_id: {2026: 13}}
+      p5: {<<: *parent, person_id: {2026: 14}, parent_1_id: {2026: 13}, medicaid_community_engagement_less_than_half_time_education_hours: {2026: 87}}
+      c5: {<<: *child, person_id: {2026: 15}, parent_1_id: {2026: 14}}
+      g6: {<<: *grandparent, person_id: {2026: 16}}
+      p6: {<<: *parent, person_id: {2026: 17}, parent_1_id: {2026: 16}, medicaid_community_engagement_work_program_hours: {2026: 0}}
+      c6: {<<: *child, person_id: {2026: 18}, parent_1_id: {2026: 17}}
+    tax_units: &programs
+      f1: &programs1 {members: [g1, p1, c1]}
+      f2: &programs2 {members: [g2, p2, c2]}
+      f3: &programs3 {members: [g3, p3, c3]}
+      f4: &programs4 {members: [g4, p4, c4]}
+      f5: &programs5 {members: [g5, p5, c5]}
+      f6: &programs6 {members: [g6, p6, c6]}
+    spm_units: *programs
+    households:
+      f1: {<<: *programs1, state_code: {2026: LA}}
+      f2: {<<: *programs2, state_code: {2026: LA}}
+      f3: {<<: *programs3, state_code: {2026: LA}}
+      f4: {<<: *programs4, state_code: {2026: LA}}
+      f5: {<<: *programs5, state_code: {2026: LA}}
+      f6: {<<: *programs6, state_code: {2026: LA}}
+  output:
+    la_ccap: [693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 0.0000]
+
+- name: Case 44, another family's later months.
+  # The first parent's last entry is June's yes and stands until December,
+  # 12 x $693 = $8,316. The second starts in July, 6 x $693 = $4,158. The
+  # third stops in July and says so, 6 x $693 = $4,158.
+  period: 2026
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, is_in_work_program: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *parent, person_id: {2026: 8}, parent_1_id: {2026: 7}, is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+    tax_units: &months
+      f1: &months1 {members: [g1, p1, c1]}
+      f2: &months2 {members: [g2, p2, c2]}
+      f3: &months3 {members: [g3, p3, c3]}
+    spm_units: *months
+    households:
+      f1: {<<: *months1, state_code: {2026: LA}}
+      f2: {<<: *months2, state_code: {2026: LA}}
+      f3: {<<: *months3, state_code: {2026: LA}}
+  output:
+    la_ccap: [8_316.0000, 4_158.0000, 4_158.0000]
+
+- name: Case 45, the same families in reverse.
+  # 12 x $693 for the last family and 6 x $693 for the other two, as before.
+  period: 2026
+  input:
+    people:
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *parent, person_id: {2026: 8}, parent_1_id: {2026: 7}, is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, is_in_work_program: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: &months_reversed
+      f3: &months_reversed3 {members: [g3, p3, c3]}
+      f2: &months_reversed2 {members: [g2, p2, c2]}
+      f1: &months_reversed1 {members: [g1, p1, c1]}
+    spm_units: *months_reversed
+    households:
+      f3: {<<: *months_reversed3, state_code: {2026: LA}}
+      f2: {<<: *months_reversed2, state_code: {2026: LA}}
+      f1: {<<: *months_reversed1, state_code: {2026: LA}}
+  output:
+    la_ccap: [4_158.0000, 4_158.0000, 8_316.0000]
+
+- name: Case 46, the first family alone.
+  # 12 x $693 = $8,316, as beside the others.
+  period: 2026
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: &months_alone
+      f1: &months_alone1 {members: [g1, p1, c1]}
+    spm_units: *months_alone
+    households:
+      f1: {<<: *months_alone1, state_code: {2026: LA}}
+  output:
+    la_ccap: 8_316.0000

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
 from policyengine_us.variables.gov.states.la.ldoe.ccap.eligibility._work_hours import (
     has_unclear_hours,
 )
@@ -62,6 +65,24 @@ def meets_minimum(stored, entered, error, hours, weeks, wage):
     )
 
 
+def own_report(person, name, period):
+    """A monthly yes or no from the person's own last entry this year.
+
+    Core carries an entry on only until somebody else enters a later month.
+    """
+    report = person(name, period)
+    known = np.zeros(person.count, dtype=bool)
+    for back in range(period.start.month):
+        entries = entered_values(person, name, period.offset(-back, "month"))
+        if entries is None:
+            return report
+        entered = np.array([entry is not None for entry in entries])
+        own = np.array([bool(entry) for entry in entries])
+        report = where(entered & ~known, own, report)
+        known |= entered
+    return report
+
+
 def idle_claimed_parents(person, period, hours, required, estimated):
     """Grown dependents who show too few hours for the child they are a parent of.
 
@@ -81,10 +102,19 @@ def idle_claimed_parents(person, period, hours, required, estimated):
         named_by += np.bincount(row[link], minlength=person.count)
     parent_of_all = (named_by > 0) & (named_by == spm_unit.sum(child))
     # These entries leave open whether the parent meets or needs the test:
-    # training or study, work without usual hours, and a disability.
-    unsettled = np.zeros(person.count, dtype=bool)
-    unsettled |= person("is_in_work_program", period)
-    unsettled |= person("weekly_snap_work_program_hours", year) > 0
+    # training or study, work without usual hours, and a disability, which
+    # receipt of SSDI, SSI or a high veterans' rating establishes (509.A.5.a).
+    unsettled = person("ssi", period) > 0
+    for name in ("is_in_work_program", "is_snap_work_program_participant"):
+        unsettled |= own_report(person, name, period)
+    unsettled |= own_report(person, "receives_ssi", period)
+    for name in (
+        "weekly_snap_work_program_hours",
+        "medicaid_community_engagement_work_program_hours",
+        "medicaid_community_engagement_less_than_half_time_education_hours",
+        "social_security_disability",
+    ):
+        unsettled |= person(name, year) > 0
     for name in (
         "is_full_time_student",
         "is_full_time_college_student",
@@ -93,7 +123,12 @@ def idle_claimed_parents(person, period, hours, required, estimated):
         "four_year_college_student",
         "technical_institution_student",
         "is_snap_work_incentive_student",
+        "is_snap_employment_training_student",
+        "is_snap_employment_training_or_work_incentive_student",
         "is_disabled",
+        "is_blind",
+        "is_fully_disabled_service_connected_veteran",
+        "is_permanently_disabled_veteran",
         "is_permanently_and_totally_disabled",
         "is_incapable_of_self_care",
     ):
