@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    linked_child_count,
+    tax_unit_parent_indices,
+)
 from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
     fails_child_relationship_test,
 )
@@ -95,12 +103,13 @@ class head_of_household_eligible(Variable):
             own_child = own_child | stepchild
             # A foster placement under IRC 152(f)(1)(C) can coexist with
             # both natural parent IDs. Residence is tested separately.
-            foster_child = np.any(
-                [
-                    person("is_in_foster_care", month)
-                    for month in period.get_subperiods(MONTH)
-                ],
-                axis=0,
+            name = "is_in_foster_care"
+            months = period.get_subperiods(MONTH)
+            foster_child = np.any([person(name, month) for month in months], axis=0)
+            # Another family's entry for January stores false for a person
+            # without one, whom December's answer still describes.
+            foster_child = foster_child | (
+                person(name, months[0].last_month) & ~reported(person, name, months[0])
             )
             other_relative = other_relative & ~stepchild & ~foster_child
             # Missing parent links can also describe a dependent adult child.
@@ -115,12 +124,28 @@ class head_of_household_eligible(Variable):
                     | person("is_qualifying_relative_dependent", period)
                 )
             )
+            # IRC 7703(b)(1) also counts a child in the home whom the parent
+            # elsewhere claims under a release (IRC 152(e)).
+            released = person("is_tax_unit_dependent", period) & np.any(
+                [
+                    (claiming >= 0) & (home < 0)
+                    for claiming, home in zip(
+                        tax_unit_parent_indices(person, period),
+                        co_resident_parent_indices(person, period),
+                    )
+                ],
+                axis=0,
+            )
+            has_released_child = tax_unit.any(
+                person("is_tax_unit_head", period)
+                & (linked_child_count(person, period, released) > 0)
+            )
             # IRC 7703(a)(2) treats a filer under a decree as unmarried.
             under_decree = tax_unit.any(
                 is_head_or_spouse & person("is_separated_under_decree", period)
             )
             resident_child &= ~other_relative | tax_unit.project(
-                has_dependent_child | under_decree
+                has_dependent_child | has_released_child | under_decree
             )
         treated_unmarried_qualifies = tax_unit.sum(resident_child) > 0
         lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
