@@ -32,10 +32,9 @@ ADULT_FAMILY_CARE_HOME:
   2011-01-01: 0
 COST_REIMBURSED_BOARDING_HOME:
   2011-01-01: 0
-# Use the specific step IX list. The general residential care note in
-# §2.1 and the Chart 3.6 footnote do not spell out the historical switch.
-# MC Rule 287 corrected the exception in step IX from H to I.
-# Use the rule in force at the start of each payment month.
+# Step IX leaves some arrangements out of this disregard. MC Rule 287 corrected
+# its list, replacing H (Medicaid facility) with I (residential care). The
+# change starts in October 2018, the first full month.
 MEDICAID_FACILITY:
   2011-01-01: 0
   2018-09-09: 55

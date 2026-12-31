@@ -1,1 +1,1 @@
-Correct Maine's historical SSP income exclusions, spouse and facility calculations, payment timing and 2026 couple benefits.
+Correct which Maine facility residents get the SSI supplement's extra income disregard, and raise the supplement for couples at home or in residential care from August 2026.

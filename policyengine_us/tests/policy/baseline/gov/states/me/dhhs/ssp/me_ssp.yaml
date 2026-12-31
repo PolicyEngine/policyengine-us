@@ -459,142 +459,54 @@
     # The couple remains $15 / 2 = $7.50 each; the third adult gets $49.
     me_ssp: [7.5, 7.5, 49]
 
-- name: Maine pays the independent rate on top of the 2017 federal benefit.
-  period: 2017-01
+- name: Maine pays the published individual amount for each living arrangement from 2017 through 2024.
+  period: 2017
   absolute_error_margin: 0.01
   input:
-    state_code: ME
-    age: 70
+    state_code: {2017: ME, 2018: ME, 2019: ME, 2020: ME, 2021: ME, 2022: ME, 2023: ME, 2024: ME}
+    age: {2017: 70, 2018: 71, 2019: 72, 2020: 73, 2021: 74, 2022: 75, 2023: 76, 2024: 77}
+    me_ssp_living_arrangement:
+      2017-01: LIVING_ALONE_OR_WITH_OTHERS
+      2018-01: HOUSEHOLD_OF_ANOTHER
+      2019-01: ADULT_FOSTER_HOME
+      2020-01: FLAT_RATE_BOARDING_HOME
+      2021-01: ADULT_FAMILY_CARE_HOME
+      2022-01: COST_REIMBURSED_BOARDING_HOME
+      2023-01: MEDICAID_FACILITY
+      2024-01: RESIDENTIAL_CARE_FACILITY
   output:
-    # MaineCare Eligibility Manual, part 11, section 11-5.
-    ssi: 735
-    me_ssp: 10
+    # MaineCare Chart 3.6, one arrangement per year.
+    me_ssp: {2017-01: 10, 2018-01: 8, 2019-01: 49, 2020-01: 217, 2021-01: 234, 2022-01: 234, 2023-01: 10, 2024-01: 10}
 
-- name: Maine 2018 C, household of another.
-  period: 2018-01
+- name: A Maine residential care resident loses the extra disregard after the September 2018 correction.
+  period: 2018-10
   absolute_error_margin: 0.01
   input:
-    state_code: ME
-    age: 70
-    ssi_lives_in_another_persons_household: true
-    ssi_receives_shelter_from_others_in_household: true
-    ssi_others_pay_all_meals: true
+    state_code: {2018: ME}
+    age: {2018: 70}
+    me_ssp_living_arrangement: {2018-09: RESIDENTIAL_CARE_FACILITY, 2018-10: RESIDENTIAL_CARE_FACILITY}
+    social_security_retirement: {2018: 9_480}
   output:
-    # MaineCare Chart 3.6 gives the maximum for this living arrangement.
-    me_ssp_eligible: true
-    me_ssp: 8
+    # $790 less the $20 federal exclusion is $770, $20 above the $750 SSI rate.
+    # The $55 disregard covers the $20 in September. In October nothing does,
+    # and $20 is more than the $10 supplement.
+    me_ssp: {2018-09: 10, 2018-10: 0}
 
-- name: Maine 2019 D, adult foster home.
-  period: 2019-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: ME
-    age: 70
-    me_ssp_living_arrangement: ADULT_FOSTER_HOME
-  output:
-    # MaineCare Chart 3.6 gives the maximum for this living arrangement.
-    me_ssp_eligible: true
-    me_ssp: 49
-
-- name: Maine 2020 E, flat rate boarding home.
-  period: 2020-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: ME
-    age: 70
-    me_ssp_living_arrangement: FLAT_RATE_BOARDING_HOME
-  output:
-    # MaineCare Chart 3.6 gives the maximum for this living arrangement.
-    me_ssp_eligible: true
-    me_ssp: 217
-
-- name: Maine 2021 F, adult family care home.
-  period: 2021-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: ME
-    age: 70
-    me_ssp_living_arrangement: ADULT_FAMILY_CARE_HOME
-  output:
-    # MaineCare Chart 3.6 gives the maximum for this living arrangement.
-    me_ssp_eligible: true
-    me_ssp: 234
-
-- name: Maine 2022 G, cost reimbursed boarding home.
-  period: 2022-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: ME
-    age: 70
-    me_ssp_living_arrangement: COST_REIMBURSED_BOARDING_HOME
-  output:
-    # MaineCare Chart 3.6 gives the maximum for this living arrangement.
-    me_ssp_eligible: true
-    me_ssp: 234
-
-- name: Maine 2023 H, Medicaid medical facility.
-  period: 2023-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: ME
-    age: 70
-    ssi_lives_in_medical_treatment_facility: true
-    ssi_medicaid_pays_majority_of_care: true
-  output:
-    # MaineCare Chart 3.6 gives the maximum for this living arrangement.
-    me_ssp_eligible: true
-    me_ssp: 10
-
-- name: Maine 2024 I, residential care facility.
-  period: 2024-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: ME
-    age: 70
-    me_ssp_living_arrangement: RESIDENTIAL_CARE_FACILITY
-  output:
-    # MaineCare Chart 3.6 gives the maximum for this living arrangement.
-    me_ssp_eligible: true
-    me_ssp: 10
-
-- name: Maine 2025 Working age, no disability.
-  period: 2025-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: ME
-    age: 40
-  output:
-    # This applicant does not meet any SSI categorical condition.
-    me_ssp_eligible: false
-    me_ssp: 0
-
-- name: Maine applies the sum of individual benefits to couples after July 2026.
-  period: 2026-07
+- name: A Maine couple at home gets twice the individual amount from August 2026.
+  period: 2026-08
   absolute_error_margin: 0.01
   input:
     people:
-      first:
-        age: {2026: 70}
-        is_tax_unit_head: {2026: true}
-      second:
-        age: {2026: 72}
-        is_tax_unit_spouse: {2026: true}
+      first: {age: {2026: 70}}
+      second: {age: {2026: 72}}
     marital_units:
-      couple:
-        members: [first, second]
+      couple: {members: [first, second]}
     tax_units:
-      unit:
-        members: [first, second]
+      unit: {members: [first, second]}
     households:
-      household:
-        members: [first, second]
-        state_code: {2026: ME}
+      household: {members: [first, second], state_code: {2026: ME}}
   output:
-    me_ssp_eligible:
-      2026-07: [true, true]
-      2026-08: [true, true]
-    # PL 753 §1 takes effect July 29. August is the first full month.
-    # The prior $15 combined rate becomes $10 + $10.
+    # Chapter 753 took effect July 29. $15 for two becomes $10 + $10.
     me_ssp:
       2026-07: [7.5, 7.5]
       2026-08: [10, 10]

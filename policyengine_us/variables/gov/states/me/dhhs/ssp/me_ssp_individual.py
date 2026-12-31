@@ -25,10 +25,13 @@ class me_ssp_individual(Variable):
             | (category == categories.MEDICAID_FACILITY)
             | (category == categories.RESIDENTIAL_CARE_FACILITY)
         )
-        excess = person("me_ssp_excess_income", period)
+        # SS-only path: uncapped_ssi < 0 means income exceeds the federal
+        # SSI standard. Apply Maine's state disregard ($55 for A/C/H,
+        # $0 elsewhere) on top of federal exclusions per Part 7 §3.1.
+        federal_excess = max_(0, -person("uncapped_ssi", period))
         state_disregard = p.disregard.individual[category]
-        adjusted_excess = max_(0, excess - state_disregard)
-        within_limit = adjusted_excess < table_amount
+        adjusted_excess = max_(0, federal_excess - state_disregard)
+        within_limit = adjusted_excess <= table_amount
         return where(
             is_fixed,
             table_amount * within_limit,
