@@ -170,38 +170,16 @@
     is_ssi_disabled_only_under_section_1619a: false
     la_oss_eligible: true
 
-- name: Case 11, Medicaid coverage and vendor payment exclusions.
+- name: Case 11, a resident keeping full SSI during a temporary stay gets no supplement.
   period: 2026
   input:
     state_code: LA
     age: 70
     ssi_lives_in_medical_treatment_facility: true
     ssi_medicaid_pays_majority_of_care: true
-    la_oss_care_status:
-      2026-01: MEDICARE_SNF
-      2026-02: MAGI
-      2026-03: TRANSFER_PENALTY
-      2026-04: EXCESS_HOME_EQUITY
-      2026-05: OTHER_FACILITY
-      2026-06: REGULAR
-      2026-07: REGULAR
-      2026-08: REGULAR
-    medicaid_ltss_setting:
-      2026-06: HCBS
-      2026-07: INSTITUTIONAL
-      2026-08: INSTITUTIONAL
     ssi_temporary_institutionalization_applies: {2026-07: true, 2026-08: false}
     ssi: {2026-07: 994, 2026-08: 30}
   output:
-    # LDH J-300. Each exclusion alone prevents OSS. An ordinary
-    # Medicaid nursing facility stay qualifies in August.
-    la_oss_eligible:
-      2026-01: false
-      2026-02: false
-      2026-03: false
-      2026-04: false
-      2026-05: false
-      2026-06: false
-      2026-07: false
-      2026-08: true
-    la_oss: {2026-01: 0, 2026-06: 0, 2026-07: 0, 2026-08: 15}
+    # LDH J-300. An ordinary nursing facility stay qualifies in August.
+    la_oss_eligible: {2026-07: false, 2026-08: true}
+    la_oss: {2026-07: 0, 2026-08: 15}

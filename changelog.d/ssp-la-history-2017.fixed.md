@@ -1,1 +1,1 @@
-Apply Louisiana's gross income, minimum payment and care rules for SSI supplements.
+Count gross income and apply the $1 minimum payment in Louisiana's Optional State Supplement.
