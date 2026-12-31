@@ -1,0 +1,27 @@
+# 20 CFR 416.503: "When an SSI benefit amount of less than $1 is payable, the
+# benefit amount will be increased to $1." No benefit is payable at the limit.
+- name: Income one cent below, at and one cent above the SSI limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 70, employment_income: {2026: 24_605.04}, taxable_private_pension_income: {2026: 255.36}}
+      at_limit: {age: 70, employment_income: {2026: 24_605.04}, taxable_private_pension_income: {2026: 255.48}}
+      above: {age: 70, employment_income: {2026: 24_605.04}, taxable_private_pension_income: {2026: 255.60}}
+    households:
+      first: {members: [below], state_code: OH}
+      second: {members: [at_limit], state_code: OH}
+      third: {members: [above], state_code: OH}
+  output:
+    # ($2,050.42 - $65) / 2 = $992.71. With $21.28, $21.29 or $21.30 of pension
+    # less $20, countable income is $993.99, $994.00 or $994.01.
+    ssi: [1, 0, 0]
+
+- name: A stored remainder below a tenth of a cent is not raised
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    uncapped_ssi: [0.0009, 0.001, 0.01]
+    state_code: [OH, OH, OH]
+  output:
+    ssi_if_takes_up: [0.0009, 1, 1]

@@ -6,6 +6,10 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: "Ohio Administrative Code 5160:1-3-05(C)(1), Resource limits before January 15, 2015 #page 3"
+      href: https://www.registerofohio.state.oh.us/pdfs/5160/1/3/5160$1-3-05_FF_R_RU_20150105_0958.pdf#page=3
+    - title: "Ohio Administrative Code 5160:1-3-05.1(C)(1), Resource limits (January 15, 2015) #page 3"
+      href: https://www.registerofohio.state.oh.us/pdfs/5160/1/3/5160$1-3-05$1_FF_N_RU_20150105_0958.pdf#page=3
     - title: "Ohio Administrative Code 5160:1-3-05.1(B)(8) and (C)(1), Resource limits (August 1, 2016) #page 1-2"
       href: https://www.registerofohio.state.oh.us/pdfs/5160/1/3/5160$1-3-05$1_FF_N_RU_20160712_1259.pdf#page=1
     - title: "Ohio Administrative Code 5160:1-3-05.20(E)(3), Resources of spouses (June 1, 2021) #page 3"
@@ -113,9 +117,9 @@ NY:
   # exceed the applicable standard.
   2025-01-01: true
 OH:
-  2015-01-01: false
-  # OAC 5160:1-3-02.4(B)(4), new on August 1, 2016. The limits before that day were $1,500 and $2,250.
-  2016-08-01: true
+  # Ineligible only with resources "greater than the resource limit": OAC 5160:1-3-05(C)(1), from January 15, 2015
+  # 5160:1-3-05.1(C)(1), and 5160:1-3-02.4(B)(4) from August 1, 2016. The limits before that day were $1,500 and $2,250.
+  2015-01-01: true
 OK:
   2015-01-01: false
 OR:

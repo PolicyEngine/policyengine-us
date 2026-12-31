@@ -90,7 +90,8 @@ def _oracle_ssi(claimant_unearned, spouse_unearned, spouse_earned, claimant_earn
     couple rate less the individual rate. (d)(2): otherwise the couple's
     combined countable income is subtracted from the couple rate. (e)(2): the
     benefit is the lesser of that and the individual rate less the claimant's
-    own countable income.
+    own countable income. 416.503: without a federally administered State
+    supplement, as in Texas, a benefit of less than $1 is increased to $1.
     """
     alone = np.maximum(
         INDIVIDUAL_FBR - _countable(claimant_unearned, claimant_earned),
@@ -104,7 +105,8 @@ def _oracle_ssi(claimant_unearned, spouse_unearned, spouse_earned, claimant_earn
         0,
     )
     deems = spouse_unearned + spouse_earned > COUPLE_FBR - INDIVIDUAL_FBR
-    return np.where(deems, np.minimum(couple, alone), alone)
+    benefit = np.where(deems, np.minimum(couple, alone), alone)
+    return np.where(benefit > 0, np.maximum(benefit, 1), 0)
 
 
 def _income_situation(rows, claimant_earnings=None):

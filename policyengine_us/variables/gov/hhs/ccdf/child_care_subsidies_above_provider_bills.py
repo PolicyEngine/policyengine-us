@@ -22,9 +22,10 @@ class child_care_subsidies_above_provider_bills(Variable):
         "any regular bill the whole School Readiness payment is above the "
         "bill. Delaware compares each authorized child's rate with their "
         "charge and pools shares of unassigned bills before deducting the "
-        "family fee. Ohio compares each eligible child's PFCC rate with their "
-        "reported charge and accounts for the family copay. Other payments "
-        "add nothing here."
+        "family fee. Ohio compares the eligible children's PFCC rates with "
+        "their reported charges and accounts for the family copay. A charge "
+        "above the rate, which the provider may not collect, lowers the part "
+        "above the bills. Other payments add nothing here."
     )
     unit = USD
 

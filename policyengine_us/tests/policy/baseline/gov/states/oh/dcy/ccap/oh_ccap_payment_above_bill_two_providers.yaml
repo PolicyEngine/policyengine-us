@@ -1,0 +1,155 @@
+# OAC 5180:6-1-10(M)(2): "A program is not to ask a caretaker to pay the
+# difference between the program's payment rate and the program's customary
+# charge to the public when the customary charge is higher."
+# Franklin County, full-time preschool: 258 x 52 / 12 = 1,118 a month. A Gold
+# provider with a charge of 1,000 gets 1,000 x 1.25 = 1,250.
+- name: One provider gets more than its charge and the other less
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &two
+      parent: &parent
+        age: 39
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      gold: &gold
+        age: 4
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: GOLD
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 12_000
+      plain: &plain
+        age: 3
+        oh_ccap_provider_type: CENTER
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 16_416
+    spm_units:
+      unit: {members: [parent, gold, plain]}
+    households:
+      home: {members: [parent, gold, plain], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap_rate_with_addons: [0, 1_250, 1_118]
+    oh_ccap: 2_368  # No copay below the poverty line.
+    # 250 above the first charge covers the 250 that the second provider may
+    # not collect. The family pays nothing.
+    oh_ccap_payment_above_bill: 0
+    childcare_expenses:
+      2026: 0
+
+- name: The same family with a private bill for an older child
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *two
+      plain: {<<: *plain, pre_subsidy_childcare_expenses: 14_616}
+      older: {age: 14, pre_subsidy_childcare_expenses: 7_092}
+    spm_units:
+      unit: {members: [parent, gold, plain, older]}
+    households:
+      home: {members: [parent, gold, plain, older], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # 250 less 1,218 - 1,118 = 100 leaves 150. The private bill stays whole.
+    oh_ccap_payment_above_bill: 150
+    childcare_expenses:
+      2026: 7_092
+
+- name: No uncollectible charge beside a private bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *two
+      plain: {<<: *plain, pre_subsidy_childcare_expenses: 13_416}
+      older: {age: 14, pre_subsidy_childcare_expenses: 7_092}
+    spm_units:
+      unit: {members: [parent, gold, plain, older]}
+    households:
+      home: {members: [parent, gold, plain, older], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap_payment_above_bill: 250  # 1,250 - 1,000, and 1,118 - 1,118.
+    childcare_expenses:
+      2026: 7_092
+
+- name: A second eligible child in care that the program doesn't pay
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *two
+      plain: {<<: *plain, childcare_hours_per_week: 0, pre_subsidy_childcare_expenses: 7_092}
+    spm_units:
+      unit: {members: [parent, gold, plain]}
+    households:
+      home: {members: [parent, gold, plain], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # No authorized hours, so no rate. The second bill is the family's own.
+    oh_ccap: 1_250
+    oh_ccap_payment_above_bill: 250
+    childcare_expenses:
+      2026: 7_092
+
+- name: One dollar around the point where the excess is used up
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *parent
+      gold_1: *gold
+      plain_1: {<<: *plain, pre_subsidy_childcare_expenses: 16_404}
+      parent_2: *parent
+      gold_2: *gold
+      plain_2: {<<: *plain, pre_subsidy_childcare_expenses: 16_428}
+    spm_units:
+      unit_1: {members: [parent_1, gold_1, plain_1]}
+      unit_2: {members: [parent_2, gold_2, plain_2]}
+    households:
+      home_1: {members: [parent_1, gold_1, plain_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_2: {members: [parent_2, gold_2, plain_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # 250 - (1,367 - 1,118) = 1 and 250 - (1,369 - 1,118) = -1.
+    oh_ccap_payment_above_bill: [1, 0]
+
+- name: Two families with different providers
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *parent
+      gold_1: *gold
+      plain_1: *plain
+      parent_2: *parent
+      gold_2: *gold
+      older_2: &older {age: 14, pre_subsidy_childcare_expenses: 7_092}
+    spm_units:
+      unit_1: {members: [parent_1, gold_1, plain_1]}
+      unit_2: {members: [parent_2, gold_2, older_2]}
+    households:
+      home_1: {members: [parent_1, gold_1, plain_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_2: {members: [parent_2, gold_2, older_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap_payment_above_bill: [0, 250]  # 250 - 250, and 1,250 - 1,000.
+    childcare_expenses:
+      2026: [0, 7_092]
+
+- name: The same two families in reverse order
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_2: *parent
+      gold_2: *gold
+      older_2: *older
+      parent_1: *parent
+      gold_1: *gold
+      plain_1: *plain
+    spm_units:
+      unit_2: {members: [parent_2, gold_2, older_2]}
+      unit_1: {members: [parent_1, gold_1, plain_1]}
+    households:
+      home_2: {members: [parent_2, gold_2, older_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_1: {members: [parent_1, gold_1, plain_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap_payment_above_bill: [250, 0]
+    childcare_expenses:
+      2026: [7_092, 0]

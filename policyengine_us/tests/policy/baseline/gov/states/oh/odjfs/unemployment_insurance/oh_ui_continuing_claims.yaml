@@ -1,0 +1,90 @@
+# ORC 4141.29(B): "Not more than one week of waiting period shall be required
+# of any individual in any benefit year". ORC 4141.30(D) limits the total
+# benefits "in any benefit year".
+- name: Claims from December 21, 2025 have served their waiting week
+  period: 2026
+  input:
+    state_code: [OH, OH]
+    unemployment_insurance_benefit_year_start_day: [-11, -11]
+    oh_ui_base_period_wages: [40_000, 45_474]
+    oh_ui_qualifying_weeks: [20, 26]
+    oh_ui_dependents_count: [3, 1]
+    oh_ui_gross_weekly_earnings: [0, 200]
+    weeks_unemployed: [8, 27]
+  output:
+    # Half of $2,000 is above the 2025 cap of $810: 8 x $810.
+    # Half of $1,749 is above $728: 27 x floor($728 x 1.2 - $200) = 27 x $673.
+    oh_ui: [6_480, 18_171]
+
+- name: The waiting week falls in the year for a claim that began six days before it
+  period: 2026
+  input:
+    state_code: [OH, OH, OH, OH]
+    unemployment_insurance_benefit_year_start_day: [-7, -6, 0, 40]
+    oh_ui_base_period_wages: [20_000, 20_000, 20_000, 20_000]
+    oh_ui_qualifying_weeks: [20, 20, 20, 20]
+    weeks_unemployed: [8, 8, 8, 8]
+  output:
+    # Half of $1,000 a week, for eight weeks or for seven after the waiting week.
+    oh_ui: [4_000, 3_500, 3_500, 3_500]
+
+- name: Benefits already paid come off the maximum of a continuing claim
+  period: 2026
+  input:
+    state_code: [OH, OH, OH, OH, OH, OH]
+    unemployment_insurance_benefit_year_start_day: [-144, -144, -144, -144, -144, -144]
+    oh_ui_base_period_wages: [7_000, 7_000, 7_000, 7_000, 7_000, 7_000]
+    oh_ui_qualifying_weeks: [20, 20, 20, 20, 20, 20]
+    weeks_unemployed: [10, 10, 10, 10, 10, 10]
+    unemployment_insurance_benefits_already_paid: [3_325, 3_499, 3_500, 3_600, 0, -1]
+  output:
+    # Weekly $175, maximum 20 x $175 = $3,500 less the amount paid.
+    # With nothing paid or nothing entered: 10 x $175.
+    oh_ui: [175, 1, 0, 0, 1_750, 1_750]
+
+- name: Paid benefits without a start day before the year do not count
+  period: 2026
+  input:
+    state_code: [OH, OH]
+    unemployment_insurance_benefit_year_start_day: [0, 5]
+    oh_ui_base_period_wages: [7_200, 7_200]
+    oh_ui_qualifying_weeks: [20, 20]
+    weeks_unemployed: [10, 10]
+    unemployment_insurance_benefits_already_paid: [3_325, 3_325]
+  output:
+    # Nine weeks x $180 after the waiting week.
+    oh_ui: [1_620, 1_620]
+
+- name: A continuing and a new claim in one calculation
+  period: 2026
+  input:
+    people:
+      continuing: &continuing
+        age: 40
+        unemployment_insurance_benefit_year_start_day: -144
+        unemployment_insurance_benefits_already_paid: 3_325
+        oh_ui_base_period_wages: 7_000
+        oh_ui_qualifying_weeks: 20
+        weeks_unemployed: 10
+      new: &new
+        age: 40
+        oh_ui_base_period_wages: 7_200
+        oh_ui_qualifying_weeks: 20
+        weeks_unemployed: 10
+    households:
+      first: {members: [continuing], state_code: OH}
+      second: {members: [new], state_code: OH}
+  output:
+    oh_ui: [175, 1_620]  # $3,500 - $3,325, and 9 x $180.
+
+- name: The same two claims in reverse order
+  period: 2026
+  input:
+    people:
+      new: *new
+      continuing: *continuing
+    households:
+      first: {members: [new], state_code: OH}
+      second: {members: [continuing], state_code: OH}
+  output:
+    oh_ui: [1_620, 175]

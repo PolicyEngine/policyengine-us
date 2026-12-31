@@ -1697,15 +1697,16 @@
       couple_at: {members: [f, g], state_code: OH}
       couple_above: {members: [h, i], state_code: OH}
   output:
-    # Strict comparison: only $1,499 and $1,124 + $1,125 = $2,249 pass.
-    is_optional_senior_or_disabled_asset_eligible: [true, false, false, true, true, false, false, false, false]
+    # Only resources "greater than the resource limit" fail: $1,501 and
+    # $1,126 + $1,125 = $2,251.
+    is_optional_senior_or_disabled_asset_eligible: [true, true, false, true, true, true, true, false, false]
 
 - name: Ohio still uses the January limits for annual 2016 eligibility
   period: 2016
   input: *oh_resource_boundaries
   output:
-    # As of January 1, resources must still be below $1,500 or $2,250.
-    is_optional_senior_or_disabled_asset_eligible: [true, false, false, true, true, false, false, false, false]
+    # As of January 1, resources may still be at most $1,500 or $2,250.
+    is_optional_senior_or_disabled_asset_eligible: [true, true, false, true, true, true, true, false, false]
 
 - name: Ohio annual 2017 eligibility uses the August 2016 limits
   period: 2017

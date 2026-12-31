@@ -25,8 +25,10 @@ class oh_ccap_payment_above_bill(Variable):
         charge = person("pre_subsidy_childcare_expenses", period)
         # A pooled bill cannot establish a particular provider's excess.
         itemized = reports_childcare_charge(person, period.this_year)
-        eligible = person("oh_ccap_eligible_child", period)
-        excess = spm_unit.sum(where(eligible & itemized, max_(rate - charge, 0), 0))
+        # Under (M)(2) a provider may not ask the family for a charge above the
+        # rate. The family bill still holds that part, so another provider's
+        # excess covers it first.
+        excess = max_(spm_unit.sum(where(itemized & (rate > 0), rate - charge, 0)), 0)
         # The family pays its copay toward the bills. Only the remaining
         # payment can be kept by providers above their charges.
         covered = spm_unit.sum(rate) - excess

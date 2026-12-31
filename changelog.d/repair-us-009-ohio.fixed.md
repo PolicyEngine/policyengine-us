@@ -1,3 +1,3 @@
-Ohio unemployment insurance now uses the claim start week to set the qualifying wage and weekly benefit caps.
-Ohio child care payments above a provider's bill no longer reduce another child's expenses for SNAP and the supplemental poverty measure.
-Ohio Medicaid now uses resource limits of $1,500 for individuals and $2,250 for couples on the senior or disabled pathway from January 2015 through July 2016.
+Ohio unemployment insurance now uses the claim start week to set the qualifying wage and weekly benefit caps. A claim that began at least a week before January 1 serves no second waiting week, and what it was paid before the year comes off its maximum.
+Ohio child care payments above a provider's bill no longer reduce the bill of a child outside the program for SNAP and the supplemental poverty measure.
+Ohio Medicaid now uses resource limits of $1,500 for individuals and $2,250 for couples on the senior or disabled pathway from January 2015 through July 2016. Resources equal to the limit qualify.

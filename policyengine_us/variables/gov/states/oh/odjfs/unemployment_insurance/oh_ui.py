@@ -139,9 +139,15 @@ class oh_ui(Variable):
 
     Claims that continue past January 1, and later claims. The model does not
     follow a claim from one calendar year to the next: each year is worked out
-    on its own. It charges a new waiting week and gives a new maximum benefit
-    in each one, whatever the claim has already used. The law sets one of each
-    for a benefit year.
+    on its own. The law sets one waiting week and one maximum benefit for a
+    benefit year (ORC 4141.29(B) and 4141.30(D)).
+    - A claim whose unemployment_insurance_benefit_year_start_day is at least
+      seven days before January 1 served its waiting week, its first week,
+      before the year. Leave that week out of weeks_unemployed. Any other
+      claim serves it this year.
+    - Enter what the claim was paid before the year in
+      unemployment_insurance_benefits_already_paid. It comes off the maximum
+      of a claim with a negative start day. Left blank, nothing comes off.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history as filed, do not add later work or pay, and do not mark the
@@ -217,7 +223,14 @@ class oh_ui(Variable):
         weekly_payable = person("oh_ui_weekly_payable", period)
         maximum_benefit = person("oh_ui_maximum_benefit_amount", period)
         weeks_unemployed = person("weeks_unemployed", period)
-        # ORC 4141.30(D) limits total benefits in dollars, not weeks; the
-        # annual period stands in for the 52-week benefit year.
-        weeks_paid = max_(weeks_unemployed - p.duration.waiting_weeks, 0)
-        return min_(weekly_payable * weeks_paid, maximum_benefit)
+        start_day = person("unemployment_insurance_benefit_year_start_day", period)
+        # ORC 4141.29(B) and (C): one waiting week in a benefit year, the first
+        # week claimed. It is over if the claim began a week before January 1.
+        waiting_weeks = where(start_day <= -7, 0, p.duration.waiting_weeks)
+        weeks_paid = max_(weeks_unemployed - waiting_weeks, 0)
+        # ORC 4141.30(D) limits total benefits in dollars, not weeks, "in any
+        # benefit year".
+        already_paid = person("unemployment_insurance_benefits_already_paid", period)
+        paid_before = where(start_day < 0, max_(already_paid, 0), 0)
+        left_to_pay = max_(maximum_benefit - paid_before, 0)
+        return min_(weekly_payable * weeks_paid, left_to_pay)

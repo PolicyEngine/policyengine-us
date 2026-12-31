@@ -26,11 +26,17 @@ class ssi_if_takes_up(Variable):
         if states is None:
             return payment
 
+        # Income exactly at the limit can leave a stored remainder below a
+        # tenth of a cent. That isn't a payment.
+        minimum = ssi.minimum_payment(period.start)
+        below_minimum = (np.round(payment, 4) >= 0.001) & (payment < minimum)
+        if not np.any(below_minimum):
+            return payment
+
         # SI 02001.005 A.2 and B.2 apply to each member's combined check.
         # NOTE: Supplements can depend on SSI itself. Keep the existing
         # payment where SSA may also pay a supplement, to avoid applying
         # the minimum twice or introducing a circular dependency.
         state = person.household("state_code_str", period.this_year)
         federal_only = ~np.isin(state, states)
-        minimum = ssi.minimum_payment(period.start)
-        return where(federal_only & (payment > 0), max_(payment, minimum), payment)
+        return where(federal_only & below_minimum, minimum, payment)
