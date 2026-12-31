@@ -55,7 +55,9 @@ def family_eligible(person, period, parameters, children, candidates, pairs):
     child_income = source_cents(
         person, "tanf_gross_unearned_income", period
     ) - source_cents(person, "child_support_received", period)
-    adult_income = earned + child_income
+    # W-2 Manual 3.2.7.2 counts an adult's SSI, but not a child's.
+    ssi = where(person("is_adult", year), source_cents(person, "ssi", period), 0)
+    adult_income = earned + child_income + ssi
     outside_income = adult_income[other].copy()
     own_income = adult_income[parent].copy()
     own_size = np.ones_like(parent)
@@ -66,7 +68,10 @@ def family_eligible(person, period, parameters, children, candidates, pairs):
         + cents(person("stock_assets", year))
         + cents(person("bond_assets", year))
     )
-    child_savings = np.zeros(len(parent))
+    equity = max_(person("wi_works_available_other_real_estate_equity", year), 0)
+    savings = balances + cents(equity)
+    own_savings = savings[parent]
+    outside_savings = savings[other]
     # Count each child once even if both parents have custody. The other
     # unit's children are already in size, but their income is still missing.
     # W-2 Manual 3.2.7 and 3.2.8.1 exclude child earnings and support.
@@ -96,27 +101,37 @@ def family_eligible(person, period, parameters, children, candidates, pairs):
         other_size += dependent & there
         size += dependent & ~here & ~there
         outside_income += where(dependent & ~here, child_income[child], 0)
-        child_savings += where(dependent & ~here & ~there, balances[child], 0)
+        own_savings += where(dependent & here, savings[child], 0)
+        outside_savings += where(dependent & ~here, savings[child], 0)
 
-    # Keep the unit fallback for unidentified relatives and unlinked children.
+    # Take out the applicant's own parents if links identify everybody in the
+    # unit and each child in the other one. Otherwise keep the unit's totals.
     other_known = other_size == unit_size[other]
     resolved = (own_size + relatives == unit_size[parent]) & (
         other_size == 1 + other_children
     )
-    size -= where(resolved, relatives, 0)
+    removed = where(resolved, relatives, 0)
+    size -= removed
     unit_income = annual_cents(
         person.spm_unit("wi_works_countable_income", period)[parent]
     )
-    income = where(resolved, own_income, unit_income) + outside_income
+    # An entered unit total can exceed the amounts of its members.
+    extra_income = max_(unit_income - person.spm_unit.sum(adult_income)[parent], 0)
+    income = where(resolved, own_income + extra_income, unit_income) + outside_income
     state = person.household("state_group_str", year)[parent]
     limit = np.rint(fpg(size, state, year, parameters) * p.income_limit.rate * 100)
+    # Cash entered for a unit can exceed the accounts of its members.
+    cash = cents(person.spm_unit("spm_unit_cash_assets", year))
+    extra_cash = max_(cash - person.spm_unit.sum(balances), 0)
     # Only the applicant's resources include the home's vehicle allowance.
-    accounts = balances[other]
-    cash = cents(person.spm_unit("spm_unit_cash_assets", year)[other])
-    resources = cents(person.spm_unit("wi_works_countable_resources", year)[parent])
-    resources += where(other_known, max_(cash, accounts), accounts)
-    equity = max_(person("wi_works_available_other_real_estate_equity", year), 0)
-    resources += child_savings + cents(equity[other])
+    vehicles = person.household("household_vehicles_value", year)
+    vehicles = cents(max_(vehicles - p.asset.vehicle_exclusion, 0))
+    resources = where(
+        removed > 0,
+        own_savings + extra_cash[parent] + vehicles[parent],
+        cents(person.spm_unit("wi_works_countable_resources", year)[parent]),
+    )
+    resources += outside_savings + where(other_known, extra_cash[other], 0)
     eligible = candidates.copy()
     over_limit = (income > limit) | (resources > np.rint(p.asset.limit * 100))
     eligible[parent[over_limit]] = False

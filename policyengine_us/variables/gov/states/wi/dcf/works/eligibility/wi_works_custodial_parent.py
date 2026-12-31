@@ -2,10 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     dependent_children,
     has_linked_child,
-    reported_false,
+    reported_values,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
+    household_has_parent_ids,
     possible_parent,
 )
 
@@ -18,7 +19,8 @@ class wi_works_custodial_parent(Variable):
     documentation = (
         "When a dependent child lives in the unit, a positive own-child "
         "count or reported parenthood is taken as custody. The count can "
-        "include grown children. Parent IDs settle whose child it is. "
+        "include grown children, so without parent IDs reported parenthood "
+        "comes first. Parent IDs settle whose child it is. "
         "Without another custodial parent, a head or spouse "
         "claiming a child in the home can apply. Set this flag false for a "
         "noncustodial claimant. With IDs, report custody on each child using "
@@ -38,8 +40,8 @@ class wi_works_custodial_parent(Variable):
         children = dependent_children(person, period, parameters)
         custodial = has_linked_child(person, year, children)
         unlinked_child = children & ~has_parent_ids(person, year)
-        return custodial | (
-            possible_parent(person, year)
-            & ~reported_false(person, "is_parent", year)
-            & person.spm_unit.any(unlinked_child)
-        )
+        reported = reported_values(person, "is_parent", year)
+        parent = possible_parent(person, year) & ~np.equal(reported, False)
+        declared = np.equal(reported, True) & ~household_has_parent_ids(person, year)
+        parent &= declared | ~person.spm_unit.any(declared)
+        return custodial | (parent & person.spm_unit.any(unlinked_child))
