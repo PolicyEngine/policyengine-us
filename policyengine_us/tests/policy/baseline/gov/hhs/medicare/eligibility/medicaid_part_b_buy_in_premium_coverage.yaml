@@ -17,7 +17,7 @@
   output:
     medicaid_part_b_buy_in_premium_coverage: 0
 
-- name: A Part A-only SSI recipient has no Part B premium to pay.
+- name: California buys a Part A-only SSI recipient into Part B.
   period: 2025
   input:
     age: 70
@@ -26,7 +26,8 @@
     medicare_part_b_enrolled: false
     state_code: CA
   output:
-    medicaid_part_b_buy_in_premium_coverage: 0
+    medicaid_part_b_buy_in_premium_coverage: 2_220
+    medicare_part_b_premium: 0
 
 # $42,000 - $240 exceeds CT's 246% x $15,650 = $38,499. Raise both
 # the pension and expenses by $12,000 to preserve each spend-down margin.
@@ -174,6 +175,90 @@
     medicaid_part_b_buy_in_premium_coverage: 2_220
     medicare_part_b_premium: 0
 
+- name: Connecticut continues buy-in during protected SSI only with prior Medicaid eligibility.
+  period: 2026
+  input:
+    state_code: CT
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    ssi: 0
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-07: true
+      2026-09: true
+    was_medicaid_eligible_before_section_1619: {2026-07: true, 2026-09: false}
+  output:
+    medicaid_part_b_buy_in_premium_coverage: {2026-07: 202.90, 2026-09: 0}
+
+- name: Connecticut uses one prior Medicaid report for both months of Section 1619(b) status.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    ssi: 0
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-07: true
+      2026-08: true
+      2026-09: false
+    was_medicaid_eligible_before_section_1619: {2026-07: true}
+  output:
+    medicaid_part_b_buy_in_premium_coverage:
+      2026-07: 202.90
+      2026-08: 202.90
+      2026-09: 0
+
+- name: An SSI report for January alone carries through the year.
+  # The household of the January-only case above, with February to December
+  # left unreported. receives_ssi has no formula, so the January report
+  # carries into each later month, as it does for every other reader. Texas
+  # is a Section 1634 state: 202.90 x 12 = 2,434.80 bought in, and
+  # 2,434.80 - 2,434.80 = 0 for the enrollee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    taxable_pension_income: 30_000
+    receives_ssi:
+      2026-01: true
+    state_code: TX
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 2_434.8
+    medicare_part_b_premium: 0
+
+- name: Connecticut protects a continuing worker over 65 only with prior Medicaid eligibility.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [67, 67]
+    state_code: [CT, CT]
+    employment_income: [21_600, 21_600]
+    meets_ssi_disability_criteria: [true, true]
+    ssi_section_1619a_continuing_recipient: [true, true]
+    is_209b_ssi_recipient_income_eligible_for_medicaid: [false, false]
+    was_medicaid_eligible_before_section_1619:
+      2026-07: [true, false]
+  output:
+    is_ssi_disabled_only_under_section_1619a: [false, false]
+    medicaid_part_b_buy_in_premium_coverage:
+      2026-07: [202.90, 0]
+      2026-08: [202.90, 0]
+
+- name: A worker with protected SSI in Kansas needs a separate Medicaid application.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [67, 67]
+    state_code: [KS, KS]
+    takes_up_medicaid_if_eligible: [false, true]
+    employment_income: [48_000, 48_000]
+    ssi: [0, 0]
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-07: [true, true]
+  output:
+    medicaid_part_b_buy_in_premium_coverage:
+      2026-07: [0, 202.90]
+
 - name: Connecticut QMB covers Part B before the 209(b) spend-down.
   # $30,000 - $240 < 211% x $15,650. Only $12,000 is deductible,
   # leaving $23,580 - $12,000 = $11,580 above $10,016.
@@ -191,3 +276,59 @@
     is_209b_ssi_recipient_for_medicaid: false
     medicaid_part_b_buy_in_premium_coverage: 0
     medicare_part_b_premium: 0
+
+- name: Separate households report every SSI month when only one payment stops.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_pension_income: 30_000
+        receives_ssi:
+          2026-01: true
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      person2:
+        age: 70
+        taxable_pension_income: 30_000
+        receives_ssi:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      household1: {members: [person1], state_code: TX}
+      household2: {members: [person2], state_code: TX}
+  output:
+    medicaid_part_b_buy_in_premium_coverage: [202.90, 2_434.80]
+
+- name: Minnesota applies its own criteria to January-only reported SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 68
+    ssi: 0
+    receives_ssi: {2026-01: true, 2026-02: false}
+    medicaid_enrolled: true
+    medicare_part_b_enrolled: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: {2026-01: 202.90, 2026-02: 0}
