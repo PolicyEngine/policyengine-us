@@ -1,0 +1,550 @@
+- name: Stepfather on a joint return
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 20, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1}
+      student: {age: 19, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 9000
+
+- name: Stepfather filing separately
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 20, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1}
+      student: {age: 19, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, child]}
+      student: {members: [student]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 9000
+
+- name: Married parents with only the working parent counted
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 20, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1,
+          is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      student:
+        {age: 19, is_in_k12_school: true, is_in_secondary_school: true, is_tax_unit_head: false,
+          is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      child:
+        {age: 1, wa_wccc_provider_type: CENTER, is_tax_unit_head: false, is_tax_unit_spouse: false,
+          is_tax_unit_dependent: true}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 9000
+
+- name: Unmarried mother claims her child
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 21, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1}
+      student: {age: 18, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker]}
+      student: {members: [student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker]}
+      student: {members: [student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 9000
+
+- name: Unmarried father claims his child
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 21, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1}
+      student: {age: 19, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker]}
+      student: {members: [student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker]}
+      student: {members: [student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 9000
+
+- name: Grandmother reports her daughter who claims her own child
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 42, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1}
+      student: {age: 18, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker]}
+      student: {members: [student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker]}
+      student: {members: [student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 9000
+
+- name: Husband in equivalency training satisfies the activity test
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 22, employment_income: 40000, is_in_k12_school: false, own_children_in_household: 1}
+      student:
+        {age: 20, is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: false}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
+  output:
+    wa_wccc_activity_eligible: {2026-01: true}
+    wa_wccc: 9000
+
+- name: Son aged 16
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 38, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 2}
+      student: {age: 16, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 2, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    wa_wccc: 0
+
+- name: Son aged 19
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 38, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 2}
+      student: {age: 19, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 2, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    wa_wccc: 0
+
+- name: Son aged 20 in equivalency training without tax roles
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 38, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 2}
+      student:
+        {age: 20, is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: false}
+      child: {age: 2, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    wa_wccc: 0
+
+- name: Dependent sister aged 18
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 26, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1,
+          is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      student:
+        {age: 18, is_in_k12_school: true, is_in_secondary_school: true, is_tax_unit_head: false,
+          is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      child:
+        {age: 1, wa_wccc_provider_type: CENTER, is_tax_unit_head: false, is_tax_unit_spouse: false,
+          is_tax_unit_dependent: true}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    wa_wccc: 0
+
+- name: Dependent sister aged 19
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 26, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1,
+          is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      student:
+        {age: 19, is_in_k12_school: true, is_in_secondary_school: true, is_tax_unit_head: false,
+          is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      child:
+        {age: 1, wa_wccc_provider_type: CENTER, is_tax_unit_head: false, is_tax_unit_spouse: false,
+          is_tax_unit_dependent: true}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    wa_wccc: 0
+
+- name: Friend filing separately
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 21, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1}
+      student: {age: 19, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, child]}
+      student: {members: [student]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker]}
+      student: {members: [student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 0
+
+- name: Aunt claims a child with both parents named
+  period: 2026
+  input:
+    people:
+      worker1:
+        {age: 26, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1,
+          person_id: 11}
+      student1: {age: 18, is_in_k12_school: true, is_in_secondary_school: true, person_id: 12}
+      child1:
+        {age: 1, wa_wccc_provider_type: CENTER, person_id: 13, parent_1_id: 11, parent_2_id: 14}
+    spm_units:
+      worker1: {members: [worker1, student1, child1], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker1: {members: [worker1]}
+      student1: {members: [student1, child1]}
+    households:
+      worker1: {members: [worker1, student1, child1], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker1: {members: [worker1]}
+      student1: {members: [student1]}
+      child1: {members: [child1]}
+  output:
+    wa_wccc: 0
+
+- name: Aunt claims a child with neither parent named
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 26, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1}
+      student: {age: 18, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker]}
+      student: {members: [student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker]}
+      student: {members: [student]}
+      child: {members: [child]}
+  output:
+    # The correct amount is $0. The aunt earns less than the mother, so
+    # 26 USC 152(c)(4)(C) bars the claim. Both parent IDs resolve it above.
+    wa_wccc: 9000
+
+- name: Stepfather at the rounded 85 percent limit
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: {'2026': 20}
+        employment_income: {'2026': 99469.48}
+        is_in_k12_school: {'2026': false}
+        own_children_in_household: {'2026': 1}
+      student:
+        age: {'2026': 19}
+        is_in_k12_school: {'2026': true}
+        is_in_secondary_school: {'2026': true}
+      child: {age: {'2026': 1}, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: {'2026': 9000}, spm_unit_assets: {'2026': 0}, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: {'2026': WA}, county_str: {'2026': KING_COUNTY_WA}}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
+  output:
+    # $139,313 x 0.84 x 85% = $99,469.482. Care costs $9,000 / 12.
+    wa_wccc: 750
+
+- name: Stepfather one cent over the limit
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: {'2026': 20}
+        employment_income: {'2026': 99469.49}
+        is_in_k12_school: {'2026': false}
+        own_children_in_household: {'2026': 1}
+      student:
+        age: {'2026': 19}
+        is_in_k12_school: {'2026': true}
+        is_in_secondary_school: {'2026': true}
+      child: {age: {'2026': 1}, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: {'2026': 9000}, spm_unit_assets: {'2026': 0}, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: {'2026': WA}, county_str: {'2026': KING_COUNTY_WA}}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
+  output:
+    # $99,469.49 exceeds the unrounded limit.
+    wa_wccc: 0
+
+- name: Parent links in one home leave the other home’s filer fallback intact
+  period: 2026
+  input:
+    people:
+      worker1:
+        {age: 38, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 2,
+          person_id: 11}
+      student1:
+        {age: 16, is_in_k12_school: true, is_in_secondary_school: true, person_id: 12, parent_1_id: 11}
+      child1: {age: 2, wa_wccc_provider_type: CENTER, person_id: 13, parent_1_id: 11}
+      worker2: {age: 20, employment_income: 81900, is_in_k12_school: false}
+      student2: {age: 19, is_in_k12_school: true, is_in_secondary_school: true}
+      child2: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker1: {members: [worker1, student1, child1], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+      worker2: {members: [worker2, student2, child2], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker1: {members: [worker1, student1, child1]}
+      worker2: {members: [worker2, student2, child2]}
+    households:
+      worker1: {members: [worker1, student1, child1], state_code: WA, county_str: KING_COUNTY_WA}
+      worker2: {members: [worker2, student2, child2], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker1: {members: [worker1]}
+      student1: {members: [student1]}
+      child1: {members: [child1]}
+      worker2: {members: [worker2, student2]}
+      child2: {members: [child2]}
+  output:
+    wa_wccc: [0, 9000]
+
+- name: No links
+  period: 2026
+  input:
+    people:
+      worker: {age: 20, employment_income: 81900, is_in_k12_school: false}
+      student: {age: 19, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 9000
+
+- name: Explicit zero links
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 20, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 0,
+          parent_1_id: 0, parent_2_id: 0}
+      student:
+        {age: 19, is_in_k12_school: true, is_in_secondary_school: true, own_children_in_household: 0,
+          parent_1_id: 0, parent_2_id: 0}
+      child:
+        {age: 1, wa_wccc_provider_type: CENTER, own_children_in_household: 0, parent_1_id: 0,
+          parent_2_id: 0}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 9000
+
+- name: Spouse fourteen years younger
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 33, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1}
+      student: {age: 19, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 9000
+
+- name: Spouse fifteen years younger
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 34, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1}
+      student: {age: 19, is_in_k12_school: true, is_in_secondary_school: true}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+    marital_units:
+      worker: {members: [worker, student]}
+      child: {members: [child]}
+  output:
+    wa_wccc: 0
+
+- name: Sister in equivalency training mistaken for a spouse without roles
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 26, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1}
+      student:
+        {age: 20, is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: false}
+      child: {age: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    # The sister is not a parent. Supply her dependent status to prevent spouse inference.
+    wa_wccc: 9000
+
+- name: Sister in equivalency training with dependent status
+  period: 2026
+  input:
+    people:
+      worker:
+        {age: 26, employment_income: 81900, is_in_k12_school: false, own_children_in_household: 1,
+          is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      student:
+        {age: 20, is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: false,
+          is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      child:
+        {age: 1, wa_wccc_provider_type: CENTER, is_tax_unit_head: false, is_tax_unit_spouse: false,
+          is_tax_unit_dependent: true}
+    spm_units:
+      worker: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9000, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      worker: {members: [worker, student, child]}
+    households:
+      worker: {members: [worker, student, child], state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    # The sister is not a parent. Supply her dependent status to prevent spouse inference.
+    wa_wccc: 0
+
+- name: Ordinary working parent pays the usual January copay
+  period: 2026-01
+  input:
+    people:
+      worker90:
+        age: {'2026': 30}
+        employment_income: {'2026': 40000}
+        is_in_k12_school: {'2026': false}
+        own_children_in_household: {'2026': 1}
+      child90: {age: {'2026': 1}, wa_wccc_provider_type: CENTER}
+    spm_units:
+      worker90: {members: [worker90, child90], spm_unit_pre_subsidy_childcare_expenses: {'2026': 9000}, spm_unit_assets: {'2026': 0}, snap: 0}
+    tax_units:
+      worker90: {members: [worker90, child90]}
+    households:
+      worker90: {members: [worker90, child90], state_code: {'2026': WA}, county_str: {'2026': KING_COUNTY_WA}}
+  output:
+    # $40,000 / ($139,313 x 0.68) falls in the $90 tier. $750 - $90 = $660.
+    wa_wccc: 660

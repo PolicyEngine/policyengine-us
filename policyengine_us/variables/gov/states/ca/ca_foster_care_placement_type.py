@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.infant_supplement._birth_month import (
+    born_child_count,
+    unborn_children,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    linked_child_count,
+)
 
 
 class CaFosterCarePlacementType(Enum):
@@ -19,12 +27,13 @@ class CaFosterCarePlacementType(Enum):
     EMERGENCY_CAREGIVER = "Emergency caregiver"
     EMERGENCY_ASSISTANCE = "Emergency assistance"
     ADOPTION_ASSISTANCE = "Adoption assistance"
+    NOT_STATED = "Placement not stated"
 
 
 class ca_foster_care_placement_type(Variable):
     value_type = Enum
     possible_values = CaFosterCarePlacementType
-    default_value = CaFosterCarePlacementType.NONE
+    default_value = CaFosterCarePlacementType.NOT_STATED
     entity = Person
     definition_period = MONTH
     set_input = set_input_dispatch_by_period
@@ -32,8 +41,20 @@ class ca_foster_care_placement_type(Variable):
     documentation = (
         "An entered placement takes precedence over the older foster care "
         "and group home flags and a directly entered dependent status when "
-        "determining which programs qualify. Kin-GAP uses the family "
-        "rate by inference because CDSS lists no separate infant rate. "
+        "determining which programs qualify. NONE reports no placement. "
+        "A blank (NOT_STATED) uses this person's foster care and group home "
+        "answers for each pregnancy month, regardless of infant custody. "
+        "For the infant supplement, if two parents, one with a placement other "
+        "than NONE, each have a born child this month, the blank "
+        "counts as NONE unless parent IDs account for all children reported "
+        "by these parents. Enter each child's parent IDs and identify the "
+        "primary custodian for a shared child. For each born child shared "
+        "with a parent with a stated placement, the parent leaving placement "
+        "blank must have custody, the other parent must report no plan, and "
+        "the one-payment rule must apply. A residential placement does "
+        "not override another parent's flags for separate linked children. "
+        "CFL 16/17-07, page 1, sets the Kin-GAP rate outside group homes "
+        "at $900. Applying the July 2026 family rate to Kin-GAP is inferred. "
         "Neither emergency program nor adoption assistance appears in "
         "WIC 11465(a) or the CDSS letters as eligible for the infant supplement."
     )
@@ -44,14 +65,59 @@ class ca_foster_care_placement_type(Variable):
     )
 
     def formula(person, period, parameters):
-        placement = CaFosterCarePlacementType
-        foster = person("is_in_foster_care", period)
-        group = person("is_in_foster_care_group_home", period)
-        return select(
-            [foster & group, foster],
-            [placement.STRTP, placement.FOSTER_FAMILY_HOME],
-            default=placement.NONE,
-        )
+        return placement_from_flags(person, period)
+
+
+def placement_from_flags(person, period):
+    placement = CaFosterCarePlacementType
+    foster = person("is_in_foster_care", period)
+    group = person("is_in_foster_care_group_home", period)
+    return select(
+        [foster & group, foster],
+        [placement.STRTP, placement.FOSTER_FAMILY_HOME],
+        default=placement.NONE,
+    )
+
+
+def effective_placement(person, period, parameters, *, infant=True):
+    """Resolve blank rows when an input replaces the formula for the array."""
+    placement = person("ca_foster_care_placement_type", period)
+    types = placement.possible_values
+    missing = placement == types.NOT_STATED
+    if missing.any():
+        placement = placement.copy()
+        inferred = types.encode(placement_from_flags(person, period))
+        if not infant:
+            placement[missing] = inferred[missing]
+            return placement
+        unborn = unborn_children(person, period, parameters)
+        parent = born_child_count(person, period, unborn) > 0
+        entered = parent & ~missing & (placement != types.NONE)
+        mixed = missing & parent & person.household.any(entered)
+
+        reported = person("own_children_in_household", period.this_year)
+        incomplete = reported > linked_child_count(person, period.this_year)
+        unresolved = incomplete | person.household.any(entered & incomplete)
+
+        # Check each shared child against the particular entered co-parent.
+        first, second = co_resident_parent_indices(person, period.this_year)
+        linked = ~unborn & (first >= 0) & (second >= 0)
+        custody = person("ca_infant_supplement_primary_custody_parent_id", period)
+        ids = person("person_id", period.this_year)
+        plans = person("ca_infant_supplement_plan_children", period)
+        p = parameters(period).gov.states.ca.cdss.infant_supplement
+        for blank, other in ((first, second), (second, first)):
+            shared = linked & mixed[blank] & entered[other]
+            settled = (
+                p.one_payment_per_child & (custody == ids[blank]) & (plans[other] == 0)
+            )
+            unresolved[blank[shared & ~settled]] = True
+
+        # NONE can qualify through direct dependent status. Keep an
+        # unresolved infant claim distinct from that explicit placement.
+        inferred[mixed & unresolved] = types.NOT_STATED.index
+        placement[missing] = inferred[missing]
+    return placement
 
 
 def is_afdc_fc(placement):
@@ -77,8 +143,8 @@ def allows_dependent_payment(placement, arc_eligible):
     )
 
 
-def is_residential(person, period):
-    placement = person("ca_foster_care_placement_type", period)
+def is_residential(person, period, parameters, *, infant=True):
+    placement = effective_placement(person, period, parameters, infant=infant)
     types = placement.possible_values
     # Legacy callers can supply eligibility and the group flag directly
     # without setting is_in_foster_care.

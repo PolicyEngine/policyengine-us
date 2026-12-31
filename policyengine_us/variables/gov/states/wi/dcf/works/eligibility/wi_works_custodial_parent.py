@@ -2,11 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     dependent_children,
     has_linked_child,
+    reported_false,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
     household_has_parent_ids,
-    unlinked_parent,
+    possible_parent,
 )
 
 
@@ -38,6 +39,10 @@ class wi_works_custodial_parent(Variable):
         return where(
             household_has_parent_ids(person, period.this_year),
             custodial
-            | (unlinked_parent(person, year) & person.spm_unit.any(unlinked_child)),
+            | (
+                possible_parent(person, year)
+                & ~reported_false(person, "is_parent", year)
+                & person.spm_unit.any(unlinked_child)
+            ),
             person("is_parent", year) & person.spm_unit.any(children),
         )

@@ -108,7 +108,7 @@
   input:
     state_code: {2026: NM}
     spm_unit_size: {2026: 2}
-    is_demographic_tanf_eligible: true
+    nm_works_demographic_eligible: true
     nm_works_countable_earned_income: 0.515
     nm_works_countable_unearned_income: 438.48
   output:

@@ -1269,3 +1269,451 @@
     # The child is deprived both times: the father lives elsewhere or gets SSI.
     # 1 and 2: $739 - (($800 - $216) * 50% - $100) = $547. 3: nothing comes off: $447.
     nd_tanf: [547, 547, 447]
+
+- name: Eligible family receives zero below the minimum and a rounded payment at the minimum.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        nd_tanf_gross_unearned_income:
+          2026-01: 730
+          2026-04: 728.50
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+  output:
+    nd_tanf_countable_income:
+      2026-01: 730
+      2026-04: 728.50
+    nd_tanf_income_eligible:
+      2026-01: true
+      2026-04: true
+    nd_tanf_eligible:
+      2026-01: true
+      2026-04: true
+    nd_tanf:
+      # $739 - $730 = $9, below the $10 issuance minimum.
+      2026-01: 0
+      # $739 - $728.50 = $10.50, rounded down to $10 and issued.
+      2026-04: 10
+
+- name: Work-related child care reduces income for the payment calculation.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          "2026": 30
+        employment_income_before_lsr:
+          "2026": 12_000
+      child:
+        age:
+          "2026": 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        nd_tanf_work_child_care_expenses:
+          2026-04: 120
+          2026-05: 20  # The family pays $20 of the $120 bill.
+          2026-06: 120
+        nd_tanf_ccap_pays_for_care:
+          2026-05: PAYS  # CCAP pays the other $100.
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          "2026": ND
+  output:
+    # ($1,000 - $270 work expense disregard) x 50% = $365.
+    nd_tanf_countable_earned_income: 365
+    nd_tanf_eligible: true
+    nd_tanf:
+      # $739 - ($365 - $120) = $494.
+      2026-04: 494
+      # $739 - $365 = $374 when CCAP pays a share of the cost.
+      2026-05: 374
+      # CCAP does not pay in June. $739 - ($365 - $120) = $494.
+      2026-06: 494
+
+- name: Ten dollars issues and any tested amount below it does not
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        nd_tanf_gross_unearned_income: {2026-04: 729, 2026-05: 729.01, 2026-06: 729.001}
+      child: {age: {"2026": 8}}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households: &nd_home
+      household: {members: [parent, child], state_code: {"2026": ND}}
+  output:
+    nd_tanf_eligible: {2026-04: true, 2026-05: true, 2026-06: true}
+    # $739 less each month's income gives $10, $9.99 and $9.999.
+    nd_tanf: {2026-04: 10, 2026-05: 0, 2026-06: 0}
+
+- name: July child care changes only the July TANF budget
+  period: 2026-04
+  input: &nd_work_care
+    people: &nd_workers
+      parent: {age: {"2026": 30}, employment_income_before_lsr: {"2026": 12000}}
+      child: {age: {"2026": 8}}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        childcare_expenses: {"2026": 120}
+        nd_tanf_work_child_care_expenses: {2026-07: 120}
+    households: *nd_home
+  output:
+    nd_tanf:
+      # $739 - ($730 x 50%) = $374 without an April expense.
+      2026-04: 374
+      # $739 - ($730 x 65% - $120) = $384.50, rounded down to $384.
+      2026-07: 384
+      # $739 - ($730 x 65%) = $264.50, rounded down to $264.
+      2026-08: 264
+
+- name: Education-only care does not reduce TANF income
+  period: 2026-04
+  input:
+    <<: *nd_work_care
+    people:
+      <<: *nd_workers
+      parent:
+        age: {"2026": 30}
+        employment_income_before_lsr: {"2026": 12000}
+        is_full_time_student: {"2026": true}
+    spm_units:
+      spm_unit: {members: [parent, child], childcare_expenses: {"2026": 1440}}
+  output:
+    # $739 - $365 = $374 because the $120 bill is solely for education.
+    nd_tanf: 374
+
+- name: Designated caretaker can claim care while a tax dependent
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {"2026": 20}
+        is_full_time_student: {"2026": true}
+        employment_income_before_lsr: {"2026": 12000}
+        is_tax_unit_head_or_spouse: {"2026": false}
+      child: {age: {"2026": 2}}
+      relative: {age: {"2026": 45}, is_tax_unit_head_or_spouse: {"2026": true}}
+    spm_units:
+      spm_unit:
+        members: [parent, child, relative]
+        nd_tanf_standard_of_need: 739
+        nd_tanf_work_child_care_expenses: 120
+    households:
+      household: {members: [parent, child, relative], state_code: {"2026": ND}}
+  output:
+    # $739 - ($365 - $120) = $494 with the verified caretaker's claim.
+    nd_tanf: 494
+
+- name: A May CCAP payment leaves April TANF care intact
+  period: 2026-04
+  input:
+    <<: *nd_work_care
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 1440}
+        nd_ccap: {2026-05: 120}
+        nd_tanf_work_child_care_expenses: {2026-04: 120}
+        nd_tanf_ccap_pays_for_care: {2026-05: PAYS}
+  output:
+    nd_tanf:
+      # April's whole bill qualifies. $739 - ($365 - $120) = $494.
+      2026-04: 494
+      # CCAP pays the May bill. $739 - $365 = $374.
+      2026-05: 374
+
+- name: TANF care election applies despite a potential CCAP award
+  period: 2026-04
+  input:
+    <<: *nd_work_care
+    people:
+      <<: *nd_workers
+      child:
+        age: {"2026": 8}
+        nd_ccap_provider_type: CENTER
+        childcare_hours_per_week: {"2026": 20}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 1440}
+        nd_tanf_work_child_care_expenses: 120
+        nd_tanf_ccap_pays_for_care: PAYS_NOTHING
+  output:
+    # CCAP would pay $120, but the family elects TANF. $739 - ($365 - $120) = $494.
+    nd_ccap: 0
+    nd_tanf: 494
+
+- name: Without an answer about CCAP, the modeled benefit decides
+  period: 2026-04
+  input: &nd_no_answer
+    people:
+      parent: &nd_earns_1000 {age: {2026: 30}, employment_income_before_lsr: {2026: 12_000}}
+      child: &nd_child_in_care {age: {2026: 8}, nd_ccap_provider_type: {2026: CENTER}, childcare_hours_per_week: {2026: 20}}
+    spm_units:
+      family: &nd_bill_of_120
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_440}
+        nd_tanf_work_child_care_expenses: {2026: 1_440}
+    households:
+      home: {members: [parent, child], state_code: {2026: ND}}
+  output:
+    # CCAP would pay the $120, so nothing comes off: $739 - $365 = $374.
+    nd_ccap: 120
+    nd_tanf: 374
+
+- name: The stored default is no answer about CCAP
+  period: 2026-04
+  input:
+    <<: *nd_no_answer
+    spm_units:
+      family:
+        <<: *nd_bill_of_120
+        nd_tanf_ccap_pays_for_care: {2026: NOT_STATED}
+  output:
+    nd_ccap: 120
+    nd_tanf: 374
+
+- name: An answer about CCAP holds for its own month
+  period: 2026-04
+  input:
+    <<: *nd_no_answer
+    spm_units:
+      family:
+        <<: *nd_bill_of_120
+        nd_tanf_ccap_pays_for_care: {2026-04: PAYS_NOTHING}
+  output:
+    nd_ccap: {2026-04: 0, 2026-05: 120}
+    # April: $739 - ($365 - $120) = $494. May has no answer: $374.
+    nd_tanf: {2026-04: 494, 2026-05: 374}
+    # The other 11 months at $120.
+    nd_child_care_subsidies: {2026: 1_320}
+
+- name: One family's answer about CCAP leaves the other families as they are
+  period: 2026-04
+  input:
+    people: &nd_three_families
+      parent1: *nd_earns_1000
+      child1: *nd_child_in_care
+      parent2: *nd_earns_1000
+      child2: *nd_child_in_care
+      parent3: *nd_earns_1000
+      child3: *nd_child_in_care
+    spm_units:
+      ccap_pays_nothing: &nd_ccap_pays_nothing
+        members: [parent1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_440}
+        nd_tanf_work_child_care_expenses: 120
+        nd_tanf_ccap_pays_for_care: PAYS_NOTHING
+      no_answer: &nd_without_an_answer
+        members: [parent2, child2]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_440}
+        nd_tanf_work_child_care_expenses: 120
+      # The provider's bill isn't entered, so the model finds no benefit.
+      ccap_pays: &nd_ccap_pays
+        members: [parent3, child3]
+        nd_tanf_work_child_care_expenses: 20
+        nd_tanf_ccap_pays_for_care: PAYS
+    tax_units: &nd_three_returns
+      return_1: {members: [parent1, child1]}
+      return_2: {members: [parent2, child2]}
+      return_3: {members: [parent3, child3]}
+    households: &nd_three_homes
+      home_1: {members: [parent1, child1], state_code: {2026: ND}}
+      home_2: {members: [parent2, child2], state_code: {2026: ND}}
+      home_3: {members: [parent3, child3], state_code: {2026: ND}}
+  output:
+    nd_ccap: [0, 120, 0]
+    # $739 - ($365 - $120) = $494, and $374 where CCAP pays.
+    nd_tanf: [494, 374, 374]
+
+- name: The same families in reversed order
+  period: 2026-04
+  input:
+    people: &nd_three_families_reversed
+      parent3: *nd_earns_1000
+      child3: *nd_child_in_care
+      parent2: *nd_earns_1000
+      child2: *nd_child_in_care
+      parent1: *nd_earns_1000
+      child1: *nd_child_in_care
+    spm_units:
+      ccap_pays: *nd_ccap_pays
+      no_answer: *nd_without_an_answer
+      ccap_pays_nothing: *nd_ccap_pays_nothing
+    tax_units: &nd_three_returns_reversed
+      return_3: {members: [parent3, child3]}
+      return_2: {members: [parent2, child2]}
+      return_1: {members: [parent1, child1]}
+    households: &nd_three_homes_reversed
+      home_3: {members: [parent3, child3], state_code: {2026: ND}}
+      home_2: {members: [parent2, child2], state_code: {2026: ND}}
+      home_1: {members: [parent1, child1], state_code: {2026: ND}}
+  output:
+    nd_ccap: [0, 120, 0]
+    nd_tanf: [374, 374, 494]
+
+- name: A family for whom CCAP pays nothing has no subsidy in its benefits or in SNAP
+  period: 2026
+  input:
+    people: *nd_three_families
+    spm_units:
+      ccap_pays_nothing: &nd_nothing_all_year
+        members: [parent1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 1_440
+        nd_tanf_work_child_care_expenses: 1_440
+        nd_tanf_ccap_pays_for_care: PAYS_NOTHING
+      no_answer: &nd_no_answer_all_year
+        members: [parent2, child2]
+        spm_unit_pre_subsidy_childcare_expenses: 1_440
+        nd_tanf_work_child_care_expenses: 1_440
+      ccap_pays: &nd_pays_all_year
+        members: [parent3, child3]
+        spm_unit_pre_subsidy_childcare_expenses: 1_440
+        nd_tanf_work_child_care_expenses: 1_440
+        nd_tanf_ccap_pays_for_care: PAYS
+    tax_units: *nd_three_returns
+    households: *nd_three_homes
+  output:
+    child_care_subsidies: [0, 1_440, 1_440]
+    childcare_expenses: [1_440, 0, 0]
+    snap_dependent_care_deduction: {2026-04: [120, 0, 0]}
+    # $374 for three months, then $494, $384 and $311 for three months each. Without the
+    # $120 the last three are $374, $264 and $191. Until March no care comes off.
+    nd_tanf: [4_689, 3_609, 3_609]
+
+- name: The same in reversed order
+  period: 2026
+  input:
+    people: *nd_three_families_reversed
+    spm_units:
+      ccap_pays: *nd_pays_all_year
+      no_answer: *nd_no_answer_all_year
+      ccap_pays_nothing: *nd_nothing_all_year
+    tax_units: *nd_three_returns_reversed
+    households: *nd_three_homes_reversed
+  output:
+    child_care_subsidies: [1_440, 1_440, 0]
+    childcare_expenses: [0, 0, 1_440]
+    snap_dependent_care_deduction: {2026-04: [0, 0, 120]}
+    nd_tanf: [3_609, 3_609, 4_689]
+
+- name: A CCAP benefit entered as 0 for the year counts as no payment
+  period: 2026
+  input:
+    people: {parent: *nd_earns_1000, child: *nd_child_in_care}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 1_440
+        nd_tanf_work_child_care_expenses: 1_440
+        nd_ccap: 0
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    child_care_subsidies: 0
+    nd_tanf: 4_689
+
+- name: A CCAP benefit entered as 0 for April counts for April
+  period: 2026-04
+  input:
+    <<: *nd_no_answer
+    spm_units:
+      family:
+        <<: *nd_bill_of_120
+        nd_ccap: {2026-04: 0}
+  output:
+    nd_tanf: {2026-04: 494, 2026-05: 374}
+
+- name: An answer keeps its family apart from another family's CCAP benefit of 0
+  period: 2026-04
+  input:
+    people: *nd_three_families
+    spm_units:
+      # Core stores 0 for the others too. Their answers decide.
+      benefit_of_0: &nd_benefit_of_0
+        members: [parent1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_440}
+        nd_tanf_work_child_care_expenses: 120
+        nd_ccap: 0
+      ccap_pays: &nd_pays_beside_it
+        members: [parent2, child2]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_440}
+        nd_tanf_work_child_care_expenses: 120
+        nd_tanf_ccap_pays_for_care: PAYS
+      ccap_pays_nothing: &nd_nothing_beside_it
+        members: [parent3, child3]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_440}
+        nd_tanf_work_child_care_expenses: 120
+        nd_tanf_ccap_pays_for_care: PAYS_NOTHING
+    tax_units: *nd_three_returns
+    households: *nd_three_homes
+  output:
+    nd_tanf: [494, 374, 494]
+
+- name: The same three in reversed order
+  period: 2026-04
+  input:
+    people: *nd_three_families_reversed
+    spm_units:
+      ccap_pays_nothing: *nd_nothing_beside_it
+      ccap_pays: *nd_pays_beside_it
+      benefit_of_0: *nd_benefit_of_0
+    tax_units: *nd_three_returns_reversed
+    households: *nd_three_homes_reversed
+  output:
+    nd_tanf: [494, 374, 494]
+
+- name: Beside a yearly subsidy of 0, the answer still decides for TANF
+  period: 2026
+  input:
+    people: *nd_three_families
+    spm_units:
+      ccap_pays_nothing:
+        <<: *nd_nothing_all_year
+        child_care_subsidies: 0
+      no_answer: *nd_no_answer_all_year
+      ccap_pays: *nd_pays_all_year
+    tax_units: *nd_three_returns
+    households: *nd_three_homes
+  output:
+    nd_tanf: [4_689, 3_609, 3_609]
+
+- name: The answer about CCAP counts for a stepfather who pays for the care
+  period: 2026-04
+  input:
+    people:
+      mother1: &nd_mother_at_home {age: {2026: 30}, person_id: {2026: 1}}
+      stepfather1: &nd_stepfather_earns_1900 {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 22_800}}
+      child1: &nd_child_of_hers {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+      mother2: *nd_mother_at_home
+      stepfather2: *nd_stepfather_earns_1900
+      child2: *nd_child_of_hers
+    spm_units:
+      ccap_pays_nothing: {members: [mother1, stepfather1, child1], nd_tanf_work_child_care_expenses: 200, nd_tanf_ccap_pays_for_care: PAYS_NOTHING}
+      ccap_pays: {members: [mother2, stepfather2, child2], nd_tanf_work_child_care_expenses: 200, nd_tanf_ccap_pays_for_care: PAYS}
+    tax_units:
+      return_1: {members: [mother1, stepfather1, child1]}
+      return_2: {members: [mother2, stepfather2, child2]}
+    households:
+      home_1: {members: [mother1, stepfather1, child1], state_code: {2026: ND}}
+      home_2: {members: [mother2, stepfather2, child2], state_code: {2026: ND}}
+  output:
+    # $1,900 - $513 - $523 - $200 = $664, and $739 - $664 = $75. Without the $200
+    # his $864 is above the standard of $739.
+    nd_tanf: [75, 0]

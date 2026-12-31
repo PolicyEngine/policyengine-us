@@ -1,0 +1,43 @@
+- name: An adult who claims a related child looks like a parent, and another adult may be a relative
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_1: {age: {2026: 57}}
+      adult_on_ssi_1: {age: {2026: 66}, ssi: {2026: 9_600}}
+      child_1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      adult_2: {age: {2026: 58}}
+      child_on_ssi_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9_600}}
+      parent_3: {age: {2026: 45}}
+      grown_child_3: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent_4: {age: {2026: 45}}
+      child_4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      other_adult_4: {age: {2026: 35}}
+      unrelated_child_4: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      caretaker_5: {age: {2026: 45}}
+      unrelated_child_5: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    spm_units:
+      unit: {members: [adult_1, adult_on_ssi_1, child_1], is_tanf_enrolled: {2026-09: false}}
+      unit_2: {members: [adult_2, child_on_ssi_2], is_tanf_enrolled: {2026-09: false}}
+      unit_3: {members: [parent_3, grown_child_3, child_3], is_tanf_enrolled: {2026-09: false}}
+      unit_4: {members: [parent_4, child_4, other_adult_4, unrelated_child_4], is_tanf_enrolled: {2026-09: false}}
+      unit_5: {members: [caretaker_5, unrelated_child_5], is_tanf_enrolled: {2026-09: false}}
+    tax_units:
+      tax_unit: {members: [adult_1, adult_on_ssi_1, child_1]}
+      tax_unit_2: {members: [adult_2, child_on_ssi_2]}
+      tax_unit_3: {members: [parent_3, grown_child_3, child_3]}
+      tax_unit_4: {members: [parent_4, child_4]}
+      tax_unit_5: {members: [other_adult_4, unrelated_child_4]}
+      tax_unit_6: {members: [caretaker_5, unrelated_child_5]}
+    households:
+      home: {members: [adult_1, adult_on_ssi_1, child_1], state_code: {2026: DC}}
+      home_2: {members: [adult_2, child_on_ssi_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, grown_child_3, child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, child_4, other_adult_4, unrelated_child_4], state_code: {2026: DC}}
+      home_5: {members: [caretaker_5, unrelated_child_5], state_code: {2026: DC}}
+  output:
+    # The age of an adult who claims the child says nothing. A grown child, and an adult who claims
+    # only an unrelated child beside a related one, may be relatives. The caretaker of an unrelated
+    # child who is the only child at home is the caretaker of that child.
+    dc_tanf_is_possible_relative: [false, false, false, false, false, false, true, false, false, false, true, false, false, false]

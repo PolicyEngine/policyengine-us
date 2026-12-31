@@ -223,7 +223,8 @@ def selected_coparents(person, period, children, candidates, pairs):
     with_child = person.spm_unit.any(children)
     tie = where(
         with_child[parent] == with_child[other],
-        identifier[parent] > identifier[other],
+        (identifier[parent] > identifier[other])
+        | ((identifier[parent] == identifier[other]) & (parent > other)),
         with_child[other],
     )
     loses = (hours[parent] > hours[other]) | ((hours[parent] == hours[other]) & tie)

@@ -1,1 +1,0 @@
-Round Vermont Reach Up monthly grants down to whole dollars and withhold grants below $10 unless the family receives a parent share (entered by month, or monthly child support above the disregard). Preserve SNAP and Head Start status for families whose grants are withheld or rounded to zero.

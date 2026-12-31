@@ -4,6 +4,13 @@ from policyengine_us.variables.gov.states.mo.dese.ccs.mo_ccs_provider_type impor
 )
 
 
+def short_visit(person, period, parameters):
+    # Zero is also the default when the duration is unknown.
+    hours = person("childcare_hours_per_day", period.this_year)
+    minimum = parameters(period).gov.states.mo.dese.ccs.time_category.minimum_hours
+    return (hours > 0) & (hours < minimum)
+
+
 class mo_ccs_maximum_daily_benefit(Variable):
     value_type = float
     entity = Person
@@ -91,4 +98,5 @@ class mo_ccs_maximum_daily_benefit(Variable):
         is_protective = person("mo_ccs_protective_services", period)
         is_special_needs = person("mo_ccs_special_needs", period)
         base_rate = base * (1 + p.special_needs_enhancement * is_special_needs)
-        return where(is_protective, protective_services_rate, base_rate)
+        rate = where(is_protective, protective_services_rate, base_rate)
+        return where(short_visit(person, period, parameters), 0, rate)

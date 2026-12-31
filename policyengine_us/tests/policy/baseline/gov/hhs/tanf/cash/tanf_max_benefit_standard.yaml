@@ -38,7 +38,8 @@
         members: [person1, person2, person3]
         state_code: HI
   output:
-    tanf_max_benefit_standard: 610.56
+    # HAR 17-678-5 rounds down: floor(1,590 x .48 x .80) = 610.
+    tanf_max_benefit_standard: 610
 
 - name: Case 3, state without a published headline standard returns zero.
   period: 2024-01

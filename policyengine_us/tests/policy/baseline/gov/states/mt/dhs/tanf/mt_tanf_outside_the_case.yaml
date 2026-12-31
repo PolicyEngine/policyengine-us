@@ -1590,9 +1590,12 @@
       couple: {members: [parent, husband]}
       child: {members: [child]}
   output:
-    # The model includes her husband. $14,710 x 33% / 12 = $404.525.
-    # The lawful amount for her alone is $10,890 x 33% / 12 = $299.475.
-    mt_tanf: 404.525
+    # ARM 37.78.206(2)(e) and 37.78.208 count only the pregnant woman.
+    # ARM 37.78.420 uses $10,890 x 33% / 12 = $299.475 for one
+    # instead of $14,710 x 33% / 12 = $404.525 for two.
+    mt_tanf_payment_eligible_parent: [true, false, false]
+    mt_tanf_assistance_unit_size: 1
+    mt_tanf: 299.475
 
 - name: Only child enters paid foster care in December of pregnancy month six
   period: 2014
@@ -1695,3 +1698,91 @@
   output:
     # $425 - $0, $575 - ($675 - $200), and $725 - $0 respectively.
     mt_tanf: [425, 100, 725]
+
+- name: Pregnancy alone with monthly wages of 562.99 and a December foster placement
+  period: 2014-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {employment_income_before_lsr: {2014: 6755.88}, weekly_hours_worked: {2014: 15}, age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 6}, person_id: {2014: 1}, is_tax_unit_head: {2014: true}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}, parent_1_id: {2014: 1}, parent_2_id: {2014: 2}}
+      husband: {age: {2014: 32}, person_id: {2014: 2}, is_tax_unit_spouse: {2014: true}}
+    tax_units:
+      family: {members: [parent, child, husband]}
+    spm_units:
+      home: {members: [parent, child, husband], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child, husband], state_code: {2014: MT}}
+    marital_units:
+      couple: {members: [parent, husband]}
+      child: {members: [child]}
+  output:
+    # ($562.99 - $200) x 75% = $272.2425. The limit is $10,890 x 30% / 12 = $272.25.
+    # $299.475 - $272.2425 = $27.2325.
+    mt_tanf_countable_income: 272.2425
+    mt_tanf: 27.2325
+
+- name: Pregnancy alone with monthly wages of 563.00 and a December foster placement
+  period: 2014-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {employment_income_before_lsr: {2014: 6756}, weekly_hours_worked: {2014: 15}, age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 6}, person_id: {2014: 1}, is_tax_unit_head: {2014: true}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}, parent_1_id: {2014: 1}, parent_2_id: {2014: 2}}
+      husband: {age: {2014: 32}, person_id: {2014: 2}, is_tax_unit_spouse: {2014: true}}
+    tax_units:
+      family: {members: [parent, child, husband]}
+    spm_units:
+      home: {members: [parent, child, husband], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child, husband], state_code: {2014: MT}}
+    marital_units:
+      couple: {members: [parent, husband]}
+      child: {members: [child]}
+  output:
+    # ($563.00 - $200) x 75% = $272.25. The limit is $10,890 x 30% / 12 = $272.25.
+    # $299.475 - $272.25 = $27.225.
+    mt_tanf_countable_income: 272.25
+    mt_tanf: 27.225
+
+- name: Pregnancy alone with monthly wages of 563.01 and a December foster placement
+  period: 2014
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {employment_income_before_lsr: {2014: 6756.12}, weekly_hours_worked: {2014: 15}, age: {2014: 31}, is_pregnant: {2014: true}, current_pregnancy_month: {2014-12: 6}, person_id: {2014: 1}, is_tax_unit_head: {2014: true}}
+      child: {age: {2014: 8}, is_in_foster_care: {2014-12: true}, parent_1_id: {2014: 1}, parent_2_id: {2014: 2}}
+      husband: {age: {2014: 32}, person_id: {2014: 2}, is_tax_unit_spouse: {2014: true}}
+    tax_units:
+      family: {members: [parent, child, husband]}
+    spm_units:
+      home: {members: [parent, child, husband], childcare_expenses: {2014: 0}}
+    households:
+      home: {members: [parent, child, husband], state_code: {2014: MT}}
+    marital_units:
+      couple: {members: [parent, husband]}
+      child: {members: [child]}
+  output:
+    # ($563.01 - $200) x 75% = $272.2575. The limit is $10,890 x 30% / 12 = $272.25.
+    # December fails the one-person income test. Before placement,
+    # $18,530 x 33% / 12 - $272.2575 = $237.3175 for three.
+    # 11 x $237.3175 + $0 = $2,610.4925 for the year.
+    mt_tanf_assistance_unit_size:
+      2014-11: 3
+      2014-12: 1
+    mt_tanf_benefit_standard_eligible:
+      2014-12: false
+    mt_tanf:
+      2014: 2610.4925
+      2014-01: 237.3175
+      2014-02: 237.3175
+      2014-03: 237.3175
+      2014-04: 237.3175
+      2014-05: 237.3175
+      2014-06: 237.3175
+      2014-07: 237.3175
+      2014-08: 237.3175
+      2014-09: 237.3175
+      2014-10: 237.3175
+      2014-11: 237.3175
+      2014-12: 0

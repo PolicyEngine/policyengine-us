@@ -1,0 +1,66 @@
+# DFS sections 901 and 1101(F)(4): support for a member counts even when it is paid to
+# somebody on SSI. Code S for two members: $541 through June, then $563.
+- name: A child on SSI who turns 18 in December receives support for a younger member
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      older:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+        ssi: 2400
+        child_support_received: 3600
+        wy_power_child_support_beneficiary: MEMBER
+      younger: {age: 8, person_id: 3, parent_1_id: 1}
+    tax_units:
+      parents: {members: [parent, younger]}
+      own: {members: [older]}
+    spm_units:
+      unit: {members: [parent, older, younger], receives_housing_assistance: true}
+    households:
+      home: {members: [parent, older, younger], state_code: WY}
+  output:
+    # 6 * ($541 - $300) + 6 * ($563 - $300) = $3,024.
+    wy_power: 3_024
+
+- name: The same support without an answer for whom it is
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      older:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+        ssi: 2400
+        child_support_received: 3600
+      younger: {age: 8, person_id: 3, parent_1_id: 1}
+    tax_units:
+      parents: {members: [parent, younger]}
+      own: {members: [older]}
+    spm_units:
+      unit: {members: [parent, older, younger], receives_housing_assistance: true}
+    households:
+      home: {members: [parent, older, younger], state_code: WY}
+  output:
+    # While the older child is a dependent child, the support can be their own. A pupil
+    # who turns 18 in December still is one: 6 * $541 + 6 * $563 = $6,624.
+    wy_power: 6_624
+
+- name: A parent on SSI receives support for a member beside another child on SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, ssi: 2400, child_support_received: 3600, wy_power_child_support_beneficiary: MEMBER}
+      older: {age: 16, person_id: 2, parent_1_id: 1, ssi: 2400}
+      younger: {age: 8, person_id: 3, parent_1_id: 1}
+    spm_units:
+      unit: {members: [parent, older, younger], receives_housing_assistance: true}
+    households:
+      home: {members: [parent, older, younger], state_code: WY}
+  output:
+    # One member: 6 * max($298 - $300, 0) + 6 * ($310 - $300) = $60.
+    wy_power: 60

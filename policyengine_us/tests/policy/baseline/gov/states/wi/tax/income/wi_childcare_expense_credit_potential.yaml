@@ -202,3 +202,194 @@
     # Line 11: AGI $37,000, over $35,000 to $37,000: 0.39.
     # Line 12: $5,000 x 0.39 = $1,950.
     wi_childcare_expense_credit_potential: 1_950
+
+- name: Reported exclusion reduces the bill by 1500
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home:
+        members: [parent, child]
+        state_code: WI
+  output:
+    cdcc_credit_earned_income_limit: 5000
+    wi_childcare_expense_credit_potential: 525
+
+- name: Independent expenses establish the same exclusion
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 3000
+    households:
+      home:
+        members: [parent, child]
+        state_code: WI
+  output:
+    cdcc_credit_earned_income_limit: 5000
+    wi_childcare_expense_credit_potential: 525
+
+- name: Unknown benefits leave the 1500 earnings limit
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: WI
+  output:
+    cdcc_credit_earned_income_limit: 1500
+    wi_childcare_expense_credit_potential: 525
+
+- name: Net bill of 500 at 35 percent
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 2000
+    households:
+      home:
+        members: [parent, child]
+        state_code: WI
+  output:
+    cdcc_credit_earned_income_limit: 5000
+    wi_childcare_expense_credit_potential: 175
+
+- name: Reported and default returns keep separate expense and earnings limits
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child1: {age: 4}
+      parent2: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child2: {age: 4}
+      parent3: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child3: {age: 4}
+      parent4: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child4: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+      unit2:
+        members: [parent2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 3000
+      unit3:
+        members: [parent3, child3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 0
+      unit4:
+        members: [parent4, child4]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 2000
+    households:
+      home1:
+        members: [parent1, child1]
+        state_code: WI
+      home2:
+        members: [parent2, child2]
+        state_code: WI
+      home3:
+        members: [parent3, child3]
+        state_code: WI
+      home4:
+        members: [parent4, child4]
+        state_code: WI
+  output:
+    cdcc_credit_earned_income_limit: [5000, 5000, 1500, 5000]
+    wi_childcare_expense_credit_potential: [525, 525, 525, 175]
+
+- name: Default answers before a reported exclusion
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child1: {age: 4}
+      parent2: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child2: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 0
+      unit2:
+        members: [parent2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home1:
+        members: [parent1, child1]
+        state_code: WI
+      home2:
+        members: [parent2, child2]
+        state_code: WI
+  output:
+    cdcc_credit_earned_income_limit: [1500, 5000]
+    wi_childcare_expense_credit_potential: [525, 525]
+
+- name: WI-2441 caps reported exclusion at 5000 leaving 5000 at 35 percent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, dependent_care_employer_benefits: 7500, taxable_dependent_care_benefits_reported: 0}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 10000
+    households:
+      home:
+        members: [parent, child]
+        state_code: WI
+  output:
+    wi_childcare_expense_credit_potential: 1750
+
+- name: Half the federal credit of 525 before the separate state computation
+  period: 2023
+  input:
+    people:
+      parent: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home:
+        members: [parent, child]
+        state_code: WI
+  output:
+    wi_childcare_expense_credit_potential: 262.5

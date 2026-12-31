@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.income.earned.de_tanf_earned_income_disregard_month import (
+    effective_month,
+)
 
 
 class de_tanf_countable_earned_income_person(Variable):
@@ -20,7 +23,7 @@ class de_tanf_countable_earned_income_person(Variable):
         # 3. 1/3 of the remainder, for the first 4 of those months
         p = parameters(period).gov.states.de.dhss.tanf.income.deductions
         disregard = p.earned_income_disregard
-        month = person("de_tanf_earned_income_disregard_month", period)
+        month = effective_month(person, period, parameters)
         gross_earned = person("de_tanf_gross_earned_income", period)
 
         allowed = ~person("de_tanf_earned_income_disregard_denied", period)

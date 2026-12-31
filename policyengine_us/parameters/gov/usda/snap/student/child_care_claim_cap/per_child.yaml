@@ -60,8 +60,10 @@ metadata:
 # the same date. A state that is false in both keeps the uncapped federal
 # reading, which does not assert that the state allows unlimited claims.
 # A start date is the date of the oldest state text found, so the limit can
-# be older. The model reads the value on the first day of each month, so a
-# mid-month date counts from the next month.
+# be older. There are two exceptions: Utah's oldest text is older than the
+# model's first date, and Wyoming's has no date, so it starts on the day that
+# the page was read. The model reads the value on the first day of each month,
+# so a mid-month date counts from the next month.
 AK:
   2005-01-01: false
 AL:

@@ -41,7 +41,13 @@ class nj_ui_weekly_benefit_amount(Variable):
         # next lower multiple of $1.00, up to the maximum.
         basic = min_(
             np.floor(np.round(wages_cents * p.rate / divisor, 6) / 100),
-            claim_amount(person, period, parameters, lambda ui: ui.wba.max_amount),
+            claim_amount(
+                person,
+                period,
+                parameters,
+                lambda ui: ui.wba.max_amount,
+                first_year=2013,
+            ),
         )
         basic = where(base_weeks > 0, basic, 0)
         return basic + person("nj_ui_dependent_allowance", period)

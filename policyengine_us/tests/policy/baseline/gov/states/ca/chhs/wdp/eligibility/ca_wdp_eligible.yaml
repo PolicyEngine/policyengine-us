@@ -1430,7 +1430,7 @@
         # = 26,508.
         ca_wdp_eligible: false
 
-- name: Case 38, a teenager in school has a student deduction.
+- name: Case 38, a teenager keeps coverage after the student deduction runs out.
   period: 2026
   input:
     people:
@@ -1442,6 +1442,18 @@
         is_full_time_student: true
         employment_income: 60_000
       parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 48_600
+      teenager_3:
+        age: 17
+        is_tax_unit_dependent: true
+        ssi_countable_resources: 1_000
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        employment_income: 57_000
+      parent_3:
         age: 45
         is_tax_unit_head: true
         own_children_in_household: 1
@@ -1462,6 +1474,10 @@
         members: [teenager_1]
       parent_1_unit:
         members: [parent_1]
+      teenager_3_unit:
+        members: [teenager_3]
+      parent_3_unit:
+        members: [parent_3]
       teenager_2_unit:
         members: [teenager_2]
       parent_2_unit:
@@ -1469,11 +1485,16 @@
     tax_units:
       family_1:
         members: [teenager_1, parent_1]
+      family_3:
+        members: [teenager_3, parent_3]
       family_2:
         members: [teenager_2, parent_2]
     households:
       household_1:
         members: [teenager_1, parent_1]
+        state_code: CA
+      household_3:
+        members: [teenager_3, parent_3]
         state_code: CA
       household_2:
         members: [teenager_2, parent_2]
@@ -1481,15 +1502,18 @@
   output:
     people:
       teenager_1:
-        # The parent leaves (48,600 - 1,020) / 2 - 11,928 = 11,862. Less 240 it is
-        # 11,622, below 13,095.24. A student deducts 9,730 a year (2,410 a month):
-        # (60,000 - 9,730 - 780) / 2 + 11,622 = 36,367, below 39,900.
+        # The parent leaves ((48,600 - 1,020) / 2 - 11,928 - 240) / 12 = 968.50.
+        # January leaves (5,000 - 2,410 - 65) / 2 + 968.50 = 2,231 < 3,325.
+        # At 17, 42 CFR 435.926 keeps coverage after the deduction runs out.
+        ca_wdp_eligible: true
+      teenager_3:
+        # (4,750 - 65) / 2 + 968.50 = 3,311 < 3,325 in every month.
         ca_wdp_eligible: true
       teenager_2:
         # (60,000 - 780) / 2 + 11,622 = 41,232.
         ca_wdp_eligible: false
 
-- name: Case 39, a student aged 20 at home is a child for the worksheets.
+- name: Case 39, a student aged 20 at home uses the unrounded monthly worksheet.
   period: 2026
   input:
     people:
@@ -1500,6 +1524,17 @@
         meets_ssi_disability_criteria: true
         employment_income: 90_542
       parent_1:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 50_000
+      student_3:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        employment_income: 80_812
+      parent_3:
         age: 45
         is_tax_unit_head: true
         own_children_in_household: 1
@@ -1519,6 +1554,10 @@
         members: [student_1]
       parent_1_unit:
         members: [parent_1]
+      student_3_unit:
+        members: [student_3]
+      parent_3_unit:
+        members: [parent_3]
       student_2_unit:
         members: [student_2]
       parent_2_unit:
@@ -1526,11 +1565,16 @@
     tax_units:
       family_1:
         members: [student_1, parent_1]
+      family_3:
+        members: [student_3, parent_3]
       family_2:
         members: [student_2, parent_2]
     households:
       household_1:
         members: [student_1, parent_1]
+        state_code: CA
+      household_3:
+        members: [student_3, parent_3]
         state_code: CA
       household_2:
         members: [student_2, parent_2]
@@ -1538,8 +1582,11 @@
   output:
     people:
       student_1:
-        # (90,542 - 9,730 - 1,020) / 2 = 39,896, below 39,900. MC 338 B rounds
-        # nothing.
+        # (90,542 - 1,020) / 24 = 3,730.08. May leaves 3,685.08 after $90 off.
+        # Only January through April pass with $2,410 off.
+        ca_wdp_eligible: false
+      student_3:
+        # (80,812 - 1,020) / 24 = 3,324.67 < 3,325 even without a deduction.
         ca_wdp_eligible: true
       student_2:
         # Not in school: (80,812 - 1,020) / 2 = 39,896 is 3,324.67 a month. MC 338
@@ -2112,8 +2159,32 @@
         ssi_countable_resources: 10_000
         meets_ssi_disability_criteria: true
         employment_income: 57_000
-        medicaid_ltss_irwe_monthly_payments: {2026-03: 1_500, 2026-09: 1_500}
-        medicaid_ltss_irwe_working_when_paid: {2026-03: true, 2026-09: true}
+        medicaid_ltss_irwe_monthly_payments:
+          2026-01: 250
+          2026-02: 250
+          2026-03: 250
+          2026-04: 250
+          2026-05: 250
+          2026-06: 250
+          2026-07: 250
+          2026-08: 250
+          2026-09: 250
+          2026-10: 250
+          2026-11: 250
+          2026-12: 250
+        medicaid_ltss_irwe_working_when_paid:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
       spouse_1:
         age: 45
         is_tax_unit_spouse: true
@@ -2125,8 +2196,32 @@
         ssi_countable_resources: 10_000
         meets_ssi_disability_criteria: true
         employment_income: 70_000
-        medicaid_ltss_irwe_monthly_payments: {2026-03: 1_500, 2026-09: 1_500}
-        medicaid_ltss_irwe_working_when_paid: {2026-03: true, 2026-09: true}
+        medicaid_ltss_irwe_monthly_payments:
+          2026-01: 250
+          2026-02: 250
+          2026-03: 250
+          2026-04: 250
+          2026-05: 250
+          2026-06: 250
+          2026-07: 250
+          2026-08: 250
+          2026-09: 250
+          2026-10: 250
+          2026-11: 250
+          2026-12: 250
+        medicaid_ltss_irwe_working_when_paid:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
       spouse_2:
         age: 67
         is_tax_unit_spouse: true
@@ -2147,8 +2242,32 @@
         ssi_countable_resources: 10_000
         meets_ssi_disability_criteria: true
         employment_income: 30_000
-        medicaid_ltss_irwe_monthly_payments: {2026-03: 1_500, 2026-09: 1_500}
-        medicaid_ltss_irwe_working_when_paid: {2026-03: true, 2026-09: true}
+        medicaid_ltss_irwe_monthly_payments:
+          2026-01: 250
+          2026-02: 250
+          2026-03: 250
+          2026-04: 250
+          2026-05: 250
+          2026-06: 250
+          2026-07: 250
+          2026-08: 250
+          2026-09: 250
+          2026-10: 250
+          2026-11: 250
+          2026-12: 250
+        medicaid_ltss_irwe_working_when_paid:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
       spouse_4:
         age: 67
         is_tax_unit_spouse: true
@@ -2159,8 +2278,32 @@
         ssi_countable_resources: 1_000
         meets_ssi_disability_criteria: true
         employment_income: 82_000
-        medicaid_ltss_irwe_monthly_payments: {2026-03: 1_500, 2026-09: 1_500}
-        medicaid_ltss_irwe_working_when_paid: {2026-03: true, 2026-09: true}
+        medicaid_ltss_irwe_monthly_payments:
+          2026-01: 250
+          2026-02: 250
+          2026-03: 250
+          2026-04: 250
+          2026-05: 250
+          2026-06: 250
+          2026-07: 250
+          2026-08: 250
+          2026-09: 250
+          2026-10: 250
+          2026-11: 250
+          2026-12: 250
+        medicaid_ltss_irwe_working_when_paid:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
       parent_5:
         age: 45
         is_tax_unit_head: true
@@ -2277,8 +2420,32 @@
         own_children_in_household: 2
         employment_income: 62_500
         social_security_disability: 1_200
-        medicaid_ltss_irwe_monthly_payments: {2026-03: 1_500, 2026-09: 1_500}
-        medicaid_ltss_irwe_working_when_paid: {2026-03: true, 2026-09: true}
+        medicaid_ltss_irwe_monthly_payments:
+          2026-01: 250
+          2026-02: 250
+          2026-03: 250
+          2026-04: 250
+          2026-05: 250
+          2026-06: 250
+          2026-07: 250
+          2026-08: 250
+          2026-09: 250
+          2026-10: 250
+          2026-11: 250
+          2026-12: 250
+        medicaid_ltss_irwe_working_when_paid:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
       child_3a:
         age: 8
         is_tax_unit_dependent: true
@@ -2317,7 +2484,19 @@
         own_children_in_household: 2
         employment_income: 67_500
         is_blind: true
-        medicaid_ltss_blind_work_expenses: {2026-03: 3_000}
+        medicaid_ltss_blind_work_expenses:
+          2026-01: 250
+          2026-02: 250
+          2026-03: 250
+          2026-04: 250
+          2026-05: 250
+          2026-06: 250
+          2026-07: 250
+          2026-08: 250
+          2026-09: 250
+          2026-10: 250
+          2026-11: 250
+          2026-12: 250
       child_5a:
         age: 8
         is_tax_unit_dependent: true
@@ -2493,8 +2672,9 @@
         # entry.
         ca_wdp_eligible: false
       teenager_2:
-        # As in Case 38: 36,367 for a student and 41,232 for anybody else. The
-        # earlier test stands. It leaves the parent out: 29,490.
+        # January is uncertain, so the earlier result stands. Even without
+        # the student deduction, (60,000 - 1,020) / 2 < 39,900 without deeming.
+        # At 17, January coverage continues under 42 CFR 435.926.
         ca_wdp_eligible: true
 
 - name: Case 49, two children with different incomes, only one of them the couple's.

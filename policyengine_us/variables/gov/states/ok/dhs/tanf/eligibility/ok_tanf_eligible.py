@@ -41,17 +41,25 @@ class ok_tanf_eligible(Variable):
         person_demographic_eligible = person(
             "is_person_demographic_tanf_eligible", period
         )
-        has_barred_qualification = spm_unit.any(
-            person_demographic_eligible & cannot_qualify
+        # OAC 340:10-3-56(a): an outside adult cannot qualify the case,
+        # but a child receiving SSI can still qualify a parent.
+        outside_adult = person("ok_tanf_adult_outside_case", period) & ~member
+        # Under (a)(2)(C)(i) a child can qualify independently of pregnancy.
+        child = (age < age_limit.non_student) | (
+            (age < age_limit.student)
+            & person("is_in_secondary_school", year)
+            & person("is_full_time_student", year)
         )
-        has_other_qualification = spm_unit.any(
-            person_demographic_eligible & ~cannot_qualify
+        pregnancy_only = person("is_pregnant", year) & ~child
+        has_qualification = spm_unit.any(
+            person_demographic_eligible
+            & ~cannot_qualify
+            & ~outside_adult
+            & (member | ~pregnancy_only)
         )
-        # Apply these restrictions only when they remove every person-level
-        # qualification, preserving the SPM-unit input elsewhere.
-        nobody_qualifies = has_barred_qualification & ~has_other_qualification
-        demographic_eligible = (
-            spm_unit("is_demographic_tanf_eligible", period) & ~nobody_qualifies
+        # Preserve a unit input when no person qualifies under the federal test.
+        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period) & (
+            ~spm_unit.any(person_demographic_eligible) | has_qualification
         )
         # Only included members can supply citizenship or qualified
         # noncitizen status (OAC 340:10-15-1(a)).

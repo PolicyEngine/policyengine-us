@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
-)
+from policyengine_us.tools.sc_oss_inputs import oss_monthly_income
 
 
 class sc_ssi_state_supplement_pna(Variable):
@@ -34,36 +32,6 @@ class sc_ssi_state_supplement_pna(Variable):
         # "receives any income from other sources", before SSI's disregards.
         countable = person("sc_ssi_state_supplement_countable_income", period) != 0
 
-        year = period.this_year
-        own_earned = person("ssi_earned_income", year) > 0
-        own_unearned = person("ssi_unearned_income", year) > 0
-
-        # Without a couple's budget, the marital amounts are the resident's own
-        # income of the month: an entered month, or a twelfth of the year. A
-        # year whose months are all zero can come from another person's entry
-        # in the same calculation, so the year's own income then decides.
-        month_income = where(
-            add(person, year, ["ssi_marital_earned_income"]) > 0,
-            person("ssi_marital_earned_income", period) > 0,
-            own_earned,
-        ) | where(
-            add(person, year, ["ssi_marital_unearned_income"]) > 0,
-            person("ssi_marital_unearned_income", period) > 0,
-            own_unearned,
-        )
-
-        # A couple's marital amounts combine both spouses, so read each
-        # person's own income of the year.
-        couple = person("ssi_couple_computation_applies", period)
-        own_income = own_earned | own_unearned
-        # 126-920(B) treats two spouses in such homes as individuals. Half of
-        # the couple's countable income then says nothing about the spouse who
-        # has only SSI, unless the entries give neither of them an income.
-        spouse = np.maximum(_ssi_spouse_index(person, year), 0)
-        in_home = person("is_in_residential_care_facility", period)
-        both_in_homes = couple & in_home & in_home[spouse]
-        shows_whose_income = own_income | own_income[spouse]
-        countable_is_own = countable & ~(both_in_homes & shows_whose_income)
-
-        has_other_income = where(couple, own_income, month_income) | countable_is_own
+        earned, unearned = oss_monthly_income(person, period, parameters)
+        has_other_income = (earned > 0) | (unearned > 0) | countable
         return where(has_other_income, p.other_income, p.ssi_only)

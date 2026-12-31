@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.mo.dese.ccs.mo_ccs_maximum_daily_benefit import (
+    short_visit,
+)
 
 
 class mo_ccs(Variable):
@@ -24,6 +30,14 @@ class mo_ccs(Variable):
         is_child = person("is_child", year)
         eligible_child = person("mo_ccs_eligible_child", period)
         in_care = (is_child | eligible_child) & (days > 0)
+        # A short visit may still cost money. Exclude it from a pooled bill
+        # only when this family explicitly puts the charge on other care.
+        short = short_visit(person, period, parameters)
+        assigned = reported(person, "shares_childcare_bill", year)
+        shares = person("shares_childcare_bill", year)
+        pays_for_other_care = spm_unit.any(in_care & ~short & assigned & shares)
+        excluded = short & assigned & ~shares & spm_unit.project(pays_for_other_care)
+        in_care = in_care & ~excluded
         count_in_care = spm_unit.sum(in_care)
 
         # Without a person input, Core calculates equal shares for all children.
@@ -69,10 +83,7 @@ class mo_ccs(Variable):
         # funds the percentage "of the remaining state base rate"). Traditional
         # families are funded at the full rate, so the multiplier is 1 and the
         # order has no effect.
-        adjusted_income = spm_unit("mo_ccs_adjusted_income", period)
-        monthly_fpg = spm_unit("spm_unit_fpg", period)
-        fpl_ratio = where(monthly_fpg > 0, adjusted_income / monthly_fpg, 0)
-        funding_rate = p.transitional.funding_rate.calc(fpl_ratio)
+        funding_rate = spm_unit("mo_ccs_funding_rate", period)
         return protective_reimbursement + funding_rate * max_(
             ordinary_reimbursement - copay, 0
         )

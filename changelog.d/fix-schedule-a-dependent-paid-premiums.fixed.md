@@ -1,1 +1,0 @@
-Add an input for other medical bills that dependents paid themselves, leave those bills out of the filers' Schedule A, count them once for North Dakota's renter refund, and count only the filers' premiums in Missouri's premium subtraction.

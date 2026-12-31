@@ -93,7 +93,7 @@ class sc_ccap_maximum_weekly_benefit(Variable):
         # Other children qualify through activity and care requirements
         # or protective services.
         is_head_start = person("is_enrolled_in_head_start", period.this_year)
-        income_eligible = person.spm_unit("sc_ccap_income_eligible", period)
+        income_eligible = person("sc_ccap_child_income_eligible", period)
         asset_eligible = person.spm_unit("is_ccdf_asset_eligible", period.this_year)
         activity_and_care = person("sc_ccap_activity_and_care_eligible", period)
         protective = person.spm_unit("sc_ccap_protective_services", period)
