@@ -33,7 +33,12 @@ class nd_tanf_court_ordered_support_paid(Variable):
 MAX_ROUNDING_CENTS = 50
 
 
-def deductible_support(person, period, mixed=False):
+def deductible_support(person, period, mixed=False, yearly=None):
+    """The support that a month's budget deducts.
+
+    A budget in yearly amounts passes the year's payments and gets twelve times
+    the month's answer.
+    """
     year = period.this_year
     paid = max_(
         person("child_support_expense", year).astype(np.float64)
@@ -53,4 +58,8 @@ def deductible_support(person, period, mixed=False):
         reported_cents <= np.rint(paid * 100) + MAX_ROUNDING_CENTS
     )
     usual = max_(add(person, period, ["child_support_expense", "alimony_expense"]), 0)
-    return where(complete, answers[period.start.month - 1], where(mixed, 0, usual))
+    answer = answers[period.start.month - 1]
+    if yearly is not None:
+        answer = answer * MONTHS_IN_YEAR
+        usual = max_(yearly, 0)
+    return where(complete, answer, where(mixed, 0, usual))

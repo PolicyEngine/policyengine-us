@@ -255,3 +255,35 @@
       2026-11: *third
       2026-12: *third
       2026: [4_149, 5_337]
+
+# Two unrelated parents, each with one child, are separate families. The need of
+# two people is $739 a month. The first parent has $700 a month and paid $3,600
+# this year, $200 a month of it under a court order from January to June.
+- name: One of two separate families answers for each month
+  period: 2026
+  input:
+    people:
+      a:
+        age: 35
+        person_id: 1
+        unemployment_compensation: 8_400
+        child_support_expense: 3_600
+        nd_tanf_court_ordered_support_paid: {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    # 6 * (739 - 500) + 6 * (739 - 700) + 12 * 739.
+    nd_tanf: 10_536
