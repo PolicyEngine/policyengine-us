@@ -15,17 +15,25 @@ def _total(person, period, sources):
     return total
 
 
-def _gross_income(tax_unit, period, parameters):
+def _gross_income_without_social_security(tax_unit, period, parameters):
     # Through $50,080, storage error per person is below $0.0030 for the
     # sources together and $0.0020 for the total. Rounding the model's
     # gross income in float64 recovers the cent and respects reforms.
+    # Taxable Social Security can end in half a cent, so subtract first.
     person = tax_unit.members
     inputs = tax_unit.simulation.input_variables
     if "adjusted_gross_income" in inputs:
-        return _cents(tax_unit("adjusted_gross_income", period)) + _cents(
-            tax_unit("above_the_line_deductions", period)
+        return _cents(
+            tax_unit("adjusted_gross_income", period).astype(np.float64)
+            + tax_unit("above_the_line_deductions", period)
+            - tax_unit("tax_unit_taxable_social_security", period)
         )
-    gross = tax_unit.sum(_cents(person("irs_gross_income", period)))
+    gross = tax_unit.sum(
+        _cents(
+            person("irs_gross_income", period).astype(np.float64)
+            - person("taxable_social_security", period)
+        )
+    )
     if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
         gross += _cents(tax_unit("filer_basic_income", period))
     return gross
@@ -57,9 +65,8 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
         person = tax_unit.members
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        gross_income = _gross_income(tax_unit, period, parameters)
-        taxable_social_security = _cents(
-            tax_unit("tax_unit_taxable_social_security", period)
+        gross_income = _gross_income_without_social_security(
+            tax_unit, period, parameters
         )
         # pa_ssp includes the Supplement for Personal Needs for Medicaid
         # facility residents. The PA-1000 does not say whether it counts as SSP.
@@ -149,10 +156,8 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             + csrs_pay
             - min_(csrs_pay, p.csrs_income_exclusion)
         )
-        income_before_death_benefits = (
-            gross_income
-            - taxable_social_security
-            + tax_unit.sum(head_or_spouse * person_adjustment)
+        income_before_death_benefits = gross_income + tax_unit.sum(
+            head_or_spouse * person_adjustment
         )
 
         head = person("is_tax_unit_head", period)
@@ -232,8 +237,10 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         nonfiler_income = 0
         if np.any(nonfiling_spouse):
             nonfiler_income = (
-                _cents(person("dependent_gross_income", period))
-                - _cents(person("dependent_taxable_social_security", period))
+                _cents(
+                    person("dependent_gross_income", period).astype(np.float64)
+                    - person("dependent_taxable_social_security", period)
+                )
                 # Lines 9 and 10 take net rental and business income.
                 - _cents(person("dependent_gross_income_expense_add_back", period))
                 # Line 8 nets one owner's gains and losses, but a net loss

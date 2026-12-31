@@ -24,11 +24,11 @@ def _shared_claim(tax_unit, period, parameters):
     p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
     income = person.tax_unit("pa_property_tax_or_rent_rebate_income", period)
     same_income = unit.min(income) == unit.max(income)
-    # PA-1000 Schedule F (p. 11) and 61 Pa. Code §401.54 exclude
-    # other adults' shares from the spouses' combined payments.
-    included = person("is_tax_unit_head", period) | (
-        person("age", period.this_year) < 18
-    )
+    age = person("age", period.this_year)
+    individual = (age >= p.age_threshold) | _personal_exception(person, period, p)
+    # PA-1000 Schedule F (pp. 11 and 24) and 61 Pa. Code §401.54 exclude
+    # the shares of other adults who don't themselves qualify as claimants.
+    included = person("is_tax_unit_head", period) | (age < 18) | individual
     own_rent = tax_unit.project(tax_unit.sum(included * person("rent", period)))
     own_tax = tax_unit.project(
         tax_unit.sum(included * person("real_estate_taxes", period))
@@ -49,20 +49,20 @@ def _shared_claim(tax_unit, period, parameters):
     )
     candidate = (
         pair
+        & (income <= p.income_limit)
         & person("pa_property_tax_or_rent_rebate_claimant_eligible", period)
         & ((balance > 0) | (combined_tax > 0))
     )
-    chosen = (
-        candidate
-        & (income <= p.income_limit)
-        & person("pa_property_tax_or_rent_rebate_designated_claimant", period)
+    chosen = candidate & person(
+        "pa_property_tax_or_rent_rebate_designated_claimant", period
     )
     unique = unit.sum(chosen) == 1
     # Different incomes can make the election material. Without a unique
     # claimant, leave those returns on their original individual basis.
     shared = pair & (same_income | (unit.sum(candidate) == 1) | unique)
-    # Section 1305(d)(2): at equal income, use the larger Schedule D
-    # balance only when the spouses have left the choice open.
+    # Section 1305(d)(2) lets the spouses choose, or else the Department
+    # (61 Pa. Code §401.41). When nobody is named at equal income, the
+    # model assumes the spouse with the larger Schedule D balance.
     # Book that single claim to the sole eligible payer, then the first
     # listed eligible head for a tie. No comparison of rebate amounts.
     payer = candidate & ((own_rent > 0) | (own_tax > 0))
@@ -79,9 +79,6 @@ def _shared_claim(tax_unit, period, parameters):
     rent = where(same_income & ~unique, unit.max(where(candidate, balance, 0)), balance)
     # Never choose between different incomes by applying the cap. Pending
     # an election, each return uses its own age and its own expenses.
-    individual = (
-        person("age", period.this_year) >= p.age_threshold
-    ) | _personal_exception(person, period, p)
     allowed = where(shared, carrier, ~pair | individual)
     claim_tax = where(shared, combined_tax, tax_unit.project(taxes))
     property_tax = where(
