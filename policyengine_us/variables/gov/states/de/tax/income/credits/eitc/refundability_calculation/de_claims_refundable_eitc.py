@@ -27,13 +27,12 @@ def both_taxes_need_the_share(tax_unit, period, parameters):
 
     A tax doesn't need it if somebody enters a result between the two. A reform
     can make the share depend on the choice between the credits, or can supply
-    one of these results for all years. A read-only
-    itemizing branch can't work out the share itself, only its own branches can.
+    one of these results for all years. A read-only branch, such as the one that
+    decides whether to itemize, can't work out the share itself, only its own
+    branches can.
     """
     simulation = tax_unit.simulation
-    if simulation.branch_name == "itemizing" and getattr(
-        simulation, "read_only", False
-    ):
+    if getattr(simulation, "read_only", False):
         return False
     system = simulation.tax_benefit_system
     if any(
