@@ -66,7 +66,8 @@ def ssi_student_exclusion(
         return own_period
 
     claimant = not (family_budget or deemor)
-    # Medicaid can identify spouses through tax roles in separate marital units.
+    # A caller can name the couple itself, because Medicaid and CAPI count
+    # spouses together whom SSI pays separately.
     has_couple = claimant and (
         couple_test is not None or np.any(person.marital_unit.nb_persons() > 1)
     )

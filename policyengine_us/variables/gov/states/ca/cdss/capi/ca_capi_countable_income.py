@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.cdss.capi._ca_capi_ssi_ssp_standard import (
     ca_capi_couple_computation,
+    ca_capi_eligible_couple,
     ca_capi_income_budgets,
+    ca_capi_student_exclusion,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
@@ -59,7 +61,8 @@ class ca_capi_countable_income(Variable):
         countable = ssi_countable_income(
             person, period, parameters, parent_deemed=parent_deemed
         )
-        # CAPI shares a single exclusion even when SSI has no joint claim.
+        # The general and the earned income exclusion apply once to the couple,
+        # and so does the student exclusion if both are eligible spouses.
         joint = ca_capi_couple_computation(person, period)
         # MPP 49-035.522 and SI 00835.300 C.2 cap the couple's combined
         # support at one presumed maximum, even with separate SSI claims.
@@ -70,7 +73,14 @@ class ca_capi_countable_income(Variable):
         )
         support = person("ssi_in_kind_support_and_maintenance_monthly", period)
         couple_support = min_(_ssi_couple_total(person, period.this_year, support), cap)
+        student_exclusion = ca_capi_student_exclusion(
+            person, period, parameters, ca_capi_eligible_couple
+        )
         _, combined = ca_capi_income_budgets(
-            person, period, parameters, couple_support / 2 + parent_deemed
+            person,
+            period,
+            parameters,
+            couple_support / 2 + parent_deemed,
+            student_exclusion,
         )
         return where(joint, combined / 2, countable)

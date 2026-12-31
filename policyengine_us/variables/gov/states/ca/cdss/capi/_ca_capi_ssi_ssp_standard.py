@@ -1,8 +1,18 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
+    ssi_earned_in_month,
+    ssi_student_exclusion,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
@@ -29,17 +39,73 @@ def ca_capi_couple_computation(person, period):
     return pair & ~one_in_facility
 
 
-def ca_capi_income_budgets(person, period, parameters, other_unearned=0):
-    """Apply one set of SSI exclusions per budget (MPP 49-035.12)."""
-    earned = max_(
-        0,
-        person("ssi_earned_income", period)
-        - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
+def ca_capi_eligible_couple(person, period):
+    """Whether both spouses get CAPI, or one does and the other SSI or SSP.
+
+    MPP 49-005(e)(3) makes them eligible spouses. A spouse who is paid
+    neither is an ineligible spouse (MPP 49-005(i)(2)).
+    """
+    year = period.this_year
+    capi = person("ca_capi_eligible_person", year).astype(int)
+    recipients = _ssi_couple_total(person, year, capi)
+    paid = _ssi_couple_total(person, year, ca_capi_spouse_ssi_ssp(person, period)) > 0
+    return ca_capi_couple_computation(person, period) & (
+        (recipients == 2) | ((recipients == 1) & paid)
     )
+
+
+def ca_capi_student_exclusion(person, period, parameters, couple_test):
+    """Share one student exclusion between the spouses ``couple_test`` names.
+
+    SSI pays these spouses separately, so its own amount holds a full
+    exclusion for each (POMS SI 00820.510 E). An entered one is kept.
+    """
+    own = person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)
+    if (
+        not np.any(own)
+        or monthly_input(
+            person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
+        )
+        is not None
+        or annual_input(
+            person, period, "ssi_blind_or_disabled_working_student_exclusion"
+        )
+        is not None
+    ):
+        return own
+    eligible = person(
+        "is_ssi_blind_or_disabled_working_student_exclusion_eligible", period.this_year
+    )
+    shared = ssi_student_exclusion(
+        person,
+        period,
+        parameters,
+        lambda month: where(eligible, max_(0, ssi_earned_in_month(person, month)), 0),
+        couple_test=couple_test,
+    )
+    return where(couple_test(person, period), shared, own).astype(own.dtype)
+
+
+def ca_capi_income_budgets(
+    person, period, parameters, other_unearned=0, couple_student_exclusion=None
+):
+    """Apply one set of SSI exclusions per budget (MPP 49-035.12).
+
+    The first budget is the person's own, with their own student exclusion.
+    The second is the couple's.
+    """
+    wages = person("ssi_earned_income", period)
+    student_exclusion = person(
+        "ssi_blind_or_disabled_working_student_exclusion_monthly", period
+    )
+    if couple_student_exclusion is None:
+        couple_student_exclusion = student_exclusion
+    earned = max_(0, wages - student_exclusion)
+    couple_earned = max_(0, wages - couple_student_exclusion)
     unearned = person("ssi_unearned_income", period) + other_unearned
     own = _apply_ssi_exclusions_monthly(earned, unearned, parameters, period)
     combined = _apply_ssi_exclusions_monthly(
-        _ssi_couple_total(person, period.this_year, earned),
+        _ssi_couple_total(person, period.this_year, couple_earned),
         _ssi_couple_total(person, period.this_year, unearned),
         parameters,
         period,
@@ -71,7 +137,14 @@ def ca_spouse_receives_capi(person, period, parameters):
     # SPM units. The full CAPI test reads the payment and would recurse.
     resources = person.spm_unit("ca_capi_resource_eligible", period.this_year)
     candidate = candidate & resources[np.maximum(spouse, 0)]
-    own, combined = ca_capi_income_budgets(person, period, parameters)
+    # The payment can't be read here either, so the couple always shares the
+    # student exclusion. A spouse who is paid nothing gets nothing either way.
+    student_exclusion = ca_capi_student_exclusion(
+        person, period, parameters, ca_capi_couple_computation
+    )
+    own, combined = ca_capi_income_budgets(
+        person, period, parameters, couple_student_exclusion=student_exclusion
+    )
     individual, couple = ca_capi_ssi_ssp_standard(person, period, parameters)
     offset = parameters(period).gov.states.ca.cdss.capi.payment_standard_offset
     standard = couple - offset.mixed_couple
