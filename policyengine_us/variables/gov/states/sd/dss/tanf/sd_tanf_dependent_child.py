@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.sd.dss.tanf.eligibility.sd_tanf_school
 from policyengine_us.variables.gov.states.sd.dss.tanf.sd_tanf_secondary_attendance import (
     SdTanfSecondaryAttendance,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 # ARSD 67:10:01:01(5) defines both age limits.
 NON_STUDENT_AGE_LIMIT = 18
@@ -37,7 +40,20 @@ class sd_tanf_dependent_child(Variable):
 
     def formula(person, period, parameters):
         age = person("age_in_month", period)
-        attendance = person("sd_tanf_school_attendance", period)
+        year = period.this_year
+        unit = person.spm_unit
+        units = unit.reference_entity.members_entity_id
+        settled = (person("parent_1_id", year) != 0) & (
+            person("parent_2_id", year) != 0
+        )
+        for index in co_resident_parent_indices(person, year):
+            settled |= (index >= 0) & (units[index] == units)
+
+        # Without links, graduation can hide a younger child's parent and wages.
+        # Ignore monthly attendance for dependency only, preserving annual inputs.
+        unresolved = unit.any((age < NON_STUDENT_AGE_LIMIT) & ~settled)
+        attendance = person("sd_tanf_school_attendance", period).copy()
+        attendance[unresolved] = SDTANFSchoolAttendance.BELOW_HALF_TIME.index
         full_time_secondary = is_full_time_secondary(person, period, attendance)
         return age < where(
             full_time_secondary, FULL_TIME_SECONDARY_AGE_LIMIT, NON_STUDENT_AGE_LIMIT
