@@ -1,5 +1,15 @@
 description: Oklahoma sets this amount as the monthly need standard for an individual with an ineligible or essential spouse under the State Supplemental Payment program.
 values:
+  2017-01-01: 1_144
+  2018-01-01: 1_166
+  2019-01-01: 1_198
+  2020-01-01: 1_216
+  2021-01-01: 1_232
+  2022-01-01: 1_302
+  2023-01-01: 1_412
+  2024-01-01: 1_456
+  2025-01-01: 1_492
+  2025-04-01: 1_491
   2026-01-01: 1_532
   2027-01-01: 1_585
 
@@ -16,6 +26,26 @@ metadata:
       type: nearest
       interval: 1
   reference:
+    - title: OKDHS Maximum Income, Resource, and Payment Standards, Schedule VIII.A (2017)
+      href: https://web.archive.org/web/20180115162541id_/http://www.okdhslive.org/popups/IncomeStandardsPopup.aspx
+    - title: OKDHS Appendix C-1 (2018), Schedule VIII.A
+      href: https://web.archive.org/web/20180428184209id_/http://www.okdhs.org/OKDHS%20Form%20Library/C-1.pdf
+    - title: OKDHS Appendix C-1 (2019), Schedule VIII.A
+      href: https://web.archive.org/web/20190819080802id_/http://www.okdhs.org:80/OKDHS%20Form%20Library/C-1.pdf
+    - title: OKDHS Appendix C-1 (9/10/2020), Schedule VIII.A
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/Attachment%20A.pdf
+    - title: OKDHS Appendix C-1 (1/1/2021), Schedule VIII.A
+      href: https://web.archive.org/web/20210302080533id_/http://www.okdhs.org/OKDHS%20Form%20Library/C-1.pdf
+    - title: OKDHS Appendix C-1 (1/1/2022), Schedule VIII.A
+      href: https://web.archive.org/web/20220109135329id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf
+    - title: OKDHS Appendix C-1 (7/1/2023), Schedule VIII.A
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=25
+    - title: OKDHS Appendix C-1 (1/1/2024), Schedule VIII.A
+      href: https://web.archive.org/web/20231129152653id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf
+    - title: OKDHS Appendix C-1 (1/1/2025), Schedule VIII.A
+      href: https://web.archive.org/web/20250222193016id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
+    - title: OKDHS Appendix C-1 (4/1/2025), Schedule VIII.A
+      href: https://web.archive.org/web/20250311193059id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
     - title: OKDHS Appendix C-1 (7/1/2026), Schedule VIII.A
       href: https://web.archive.org/web/20260903155011id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
     - title: OKDHS Appendix C-1 (1/1/2027), Schedule VIII.A

@@ -1,5 +1,14 @@
 description: Oklahoma allocates this monthly amount for each ineligible child under the State Supplemental Payment program.
 values:
+  2017-01-01: 368
+  2018-01-01: 376
+  2019-01-01: 386
+  2020-01-01: 392
+  2021-01-01: 397
+  2022-01-01: 420
+  2023-01-01: 458
+  2024-01-01: 472
+  2025-01-01: 484
   2026-01-01: 498
   2027-01-01: 516
 
@@ -16,8 +25,26 @@ metadata:
       type: nearest
       interval: 1
   reference:
+    - title: OKDHS Maximum Income, Resource, and Payment Standards, Schedule VIII.C (2017)
+      href: https://web.archive.org/web/20180115162541id_/http://www.okdhslive.org/popups/IncomeStandardsPopup.aspx
+    - title: OKDHS Appendix C-1 (2018), Schedule VIII.C
+      href: https://web.archive.org/web/20180428184209id_/http://www.okdhs.org/OKDHS%20Form%20Library/C-1.pdf
+    - title: OKDHS Appendix C-1 (2019), Schedule VIII.C
+      href: https://web.archive.org/web/20190819080802id_/http://www.okdhs.org:80/OKDHS%20Form%20Library/C-1.pdf
+    - title: OKDHS Appendix C-1 (9/10/2020), Schedule VIII.C
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/Attachment%20A.pdf
+    - title: OKDHS Appendix C-1 (1/1/2021), Schedule VIII.C
+      href: https://web.archive.org/web/20210302080533id_/http://www.okdhs.org/OKDHS%20Form%20Library/C-1.pdf
+    - title: OKDHS Appendix C-1 (1/1/2022), Schedule VIII.C
+      href: https://web.archive.org/web/20220109135329id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf
+    - title: OKDHS Appendix C-1 (7/1/2023), Schedule VIII.C
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=25
+    - title: OKDHS Appendix C-1 (1/1/2024), Schedule VIII.C
+      href: https://web.archive.org/web/20231129152653id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf
+    - title: OKDHS Appendix C-1 (1/1/2025), Schedule VIII.C
+      href: https://web.archive.org/web/20250222193016id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3
     - title: OKDHS Appendix C-1 (7/1/2026), Schedule VIII.C
-      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
+      href: https://web.archive.org/web/20260903155011id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
     - title: OKDHS Appendix C-1 (1/1/2027), Schedule VIII.C
       href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
     - title: OAC 340:15-1-4(9)

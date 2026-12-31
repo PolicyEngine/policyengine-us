@@ -441,3 +441,55 @@
     ok_ssp:
       2025-03: 41
       2025-04: 40
+
+- name: Case 30, each year's spouse and child amounts for a family on Social Security.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Both benefits rise by SSA's yearly increase, rounded down to a dollar a month.
+      person1:
+        age: 70
+        social_security_retirement: {2017: 7_680, 2018: 7_824, 2019: 8_040, 2020: 8_160, 2021: 8_256, 2022: 8_736, 2023: 9_492, 2024: 9_792, 2025: 10_032}
+      person2:
+        age: 62
+        social_security_retirement: {2017: 10_416, 2018: 10_620, 2019: 10_908, 2020: 11_076, 2021: 11_208, 2022: 11_868, 2023: 12_900, 2024: 13_308, 2025: 13_632}
+      person3:
+        age: 10
+    marital_units:
+      couple:
+        members: [person1, person2]
+      child:
+        members: [person3]
+    families:
+      family:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2017: OK, 2018: OK, 2019: OK, 2020: OK, 2021: OK, 2022: OK, 2023: OK, 2024: OK, 2025: OK}
+  output:
+    # Appendix C-1 VIII.C, one child with no income.
+    ok_ssp_spouse_child_allocation:
+      2017-01: [368, 368, 368]
+      2018-01: [376, 376, 376]
+      2019-01: [386, 386, 386]
+      2020-01: [392, 392, 392]
+      2021-01: [397, 397, 397]
+      2022-01: [420, 420, 420]
+      2023-01: [458, 458, 458]
+      2024-01: [472, 472, 472]
+      2025-01: [484, 484, 484]
+    # Too much income for federal SSI. Appendix C-1 VIII.A standard less both
+    # benefits, after the child's amount and the $20 exclusion.
+    ok_ssp:
+      2017-01: [24, 0, 0]  # 1_144 - (640 + 868 - 368 - 20)
+      2018-01: [25, 0, 0]  # 1_166 - (652 + 885 - 376 - 20)
+      2019-01: [25, 0, 0]  # 1_198 - (670 + 909 - 386 - 20)
+      2020-01: [25, 0, 0]  # 1_216 - (680 + 923 - 392 - 20)
+      2021-01: [27, 0, 0]  # 1_232 - (688 + 934 - 397 - 20)
+      2022-01: [25, 0, 0]  # 1_302 - (728 + 989 - 420 - 20)
+      2023-01: [24, 0, 0]  # 1_412 - (791 + 1_075 - 458 - 20)
+      2024-01: [23, 0, 0]  # 1_456 - (816 + 1_109 - 472 - 20)
+      2025-01: [24, 0, 0]  # 1_492 - (836 + 1_136 - 484 - 20)
+      2025-04: [23, 0, 0]  # 1_491 - (836 + 1_136 - 484 - 20)
