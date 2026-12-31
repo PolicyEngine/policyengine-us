@@ -259,7 +259,9 @@
     households: {a: *ha, b: *hb, c: *hc, d: *hd, e: &he {<<: *e, state_code: OH}}
   output:
     # 60,001 - 600,000 + 540,000 = 1 and 1,201 - 1,000 - 1,000 + 800 = 1.
-    # 1,701 - 1 - 800 = 900 twice. T = 101,701 - 3,800 = 97,901.
+    # 1,701 - 1 - 800 = 900 with exempt interest. With Treasury interest the law
+    # leaves 901, and the model takes the addition for interest: 900.
+    # T = 101,701 - 3,800 = 97,901.
     # 6,200 - 200 - 5,000 = 1,000. T = 106,200 - 3,800 = 102,400.
     # Credits are 5% of 2,612.84488 and 2,778.768.
     oh_joint_filing_credit_eligible: [false, false, true, true, true]
