@@ -142,19 +142,24 @@
       2026-02: [QMB, SLMB, QMB, SLMB, QI, QI, QI, QMB, QMB, NONE]
     medicare_part_b_premium: [0, 0, 0, 0, 0, 202.90, 0, 0, 0, 2434.80]
 
-- name: Monthly cents at inclusive MA and WA QI limits, exclusive CT QI and inclusive DC QMB
-  # Subtract $240 annually. DC has no separate SLMB or QI band.
+- name: Monthly cents at inclusive MA QI and DC QMB limits and exclusive CT and WA QI limits
+  # CT budgets gross income. The other three states subtract $240 annually.
+  # MA and CT exclude the January increase until March, and WA until April.
   period: 2026
   absolute_error_margin: 0.01
   input:
     state_code: [MA, MA, CT, CT, DC, WA, WA]
     age: [70, 70, 70, 70, 70, 70, 70]
-    social_security_retirement: [36150, 36150.12, 39501.48, 39501.60, 48120.12, 22264.80, 22264.92]
+    social_security_retirement: [36156, 36156.12, 39261.48, 39261.60, 48120.12, 22264.68, 22264.80]
     bank_account_assets: [1000, 1000, 1000, 1000, 1000, 1000, 1000]
   output:
     msp_category:
-      2026-01: [QI, NONE, QI, NONE, NONE, QI, NONE]
-    medicare_part_b_premium: [0, 2434.80, 0, 2434.80, 2434.80, 0, 2434.80]
+      # MA rounds the QI ceiling up to $2,935 through February and
+      # $2,993 from March. The first two March budgets differ by one cent.
+      2026-01: [QI, QI, QI, QI, NONE, QI, QI]
+      2026-03: [QI, NONE, QI, NONE, NONE, QI, QI]
+      2026-04: [QI, NONE, QI, NONE, NONE, QI, NONE]
+    medicare_part_b_premium: [0, 2029, 0, 2029, 2434.80, 0, 1826.10]
 
 - name: DC spouses share one exclusion and the two-person guideline
   # $64,000 - $240 <= 3 x $21,640.
@@ -219,7 +224,8 @@
     bank_account_assets: 1_000
   output:
     msp_category:
-      2025-01: QMB
+      2025-01: SLMB
+      2025-03: QMB
 
 - name: Vermont before the 2026 expansion
   period: 2025
@@ -242,9 +248,11 @@
     bank_account_assets: [1_000, 1_000]
   output:
     msp_category:
-      2024-03: [SLMB, NONE]
-      2024-04: [QMB, NONE]
-      2024-06: [QMB, NONE]
+      # Maine counts $2,000 less $20 and $55. The $1,925 net amount
+      # is between the 150% and 170% limits until July.
+      2024-03: [SLMB, SLMB]
+      2024-04: [QMB, SLMB]
+      2024-06: [QMB, SLMB]
       2024-07: [QMB, QMB]
 
 - name: Indiana income screen changes in June 2014
@@ -298,14 +306,14 @@
     snap:
       2026-02: 91
 
-- name: SLMB includes its ceiling in Massachusetts, Indiana and Washington but excludes it in Connecticut and Texas
-  # Annual guideline $15,960 times 210%, 170%, 120%, 231% and 120%, plus $240.
+- name: SLMB includes its ceiling in Massachusetts and Indiana and excludes it in Washington, Connecticut and Texas
+  # $15,960 times 210%, 170%, 120%, 231% and 120%, plus $240 outside CT.
   period: 2026
   input:
     state_code: [MA, IN, WA, CT, TX]
     age: [70, 70, 70, 70, 70]
-    social_security_retirement: [33756, 27372, 19392, 37107.60, 19392]
+    social_security_retirement: [33756, 27372, 19392, 36867.60, 19392]
     bank_account_assets: [1000, 1000, 1000, 1000, 1000]
   output:
     is_slmb_eligible:
-      2026-01: [true, true, true, false, false]
+      2026-04: [true, true, false, false, false]

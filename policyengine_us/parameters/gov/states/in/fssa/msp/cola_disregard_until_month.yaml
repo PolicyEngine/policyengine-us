@@ -1,0 +1,10 @@
+description: Indiana excludes the January Social Security cost-of-living increase from income before this calendar month under the Medicare Savings Programs.
+values:
+  2014-06-01: 4
+metadata:
+  unit: month
+  period: year
+  label: Indiana MSP Social Security increase disregard end month
+  reference:
+    - title: "Indiana Medicaid Policy Manual 3455.05.05.10 and 3470.05.00 #page 19,44"
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=19

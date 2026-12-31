@@ -1,0 +1,16 @@
+description: Maine deducts this amount from monthly income after applying the federal earned and unearned income exclusions under the Medicare Savings Program.
+individual:
+  2007-04-01: 55
+couple:
+  2007-04-01: 80
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine Medicare Savings Program additional income disregard
+  reference:
+    - title: MaineCare Eligibility Manual, Part 7, sections 2.1 and 2.2
+      href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-7-2
+    - title: MaineCare Eligibility Manual, Part 7, section 4.3
+      href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-7-4
+    - title: MaineCare Eligibility Manual, Part 8, section 3
+      href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-8-3

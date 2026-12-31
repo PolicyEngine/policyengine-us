@@ -41,8 +41,7 @@ class is_qi_eligible(Variable):
         )
         asset_eligible = person("msp_asset_eligible", period)
 
-        # The state's own limits apply where they are higher. Income at the SLMB
-        # limit falls into QI (42 CFR 435.124(b) and 435.125(b)).
+        # The state may include the SLMB ceiling or fold SLMB into QMB.
         qmb, slmb, qi = msp_tier_limits(person, period, parameters)
         income_eligible = qi & ~qmb & ~slmb
 

@@ -1,0 +1,14 @@
+description: Washington publishes individual Medicare Savings Program standards through this family size, then adds a fixed amount per additional person.
+values:
+  2016-07-23: 10
+metadata:
+  unit: person
+  period: month
+  label: Washington MSP largest family size listed in the standards
+  reference:
+    - title: Washington HCA, Apple Health income and resource standards for April 2024
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20240401.pdf#page=2
+    - title: Washington HCA, Apple Health income and resource standards for April 2025
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf#page=2
+    - title: Washington HCA, Apple Health income and resource standards for April 2026
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260701.pdf#page=2

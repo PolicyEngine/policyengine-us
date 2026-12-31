@@ -1,0 +1,10 @@
+description: Maine deducts a living allowance for an ineligible child below this age without a student requirement under the Medicare Savings Program.
+values:
+  2007-04-01: 18
+metadata:
+  unit: year
+  period: month
+  label: Maine Medicare Savings Program ineligible child age limit
+  reference:
+    - title: MaineCare Eligibility Manual, Part 7, Section 2.2.1
+      href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-7-2

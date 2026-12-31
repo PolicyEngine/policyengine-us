@@ -1,0 +1,10 @@
+description: Indiana counts dependent children below this age without a student requirement for the Medicare Savings Programs.
+values:
+  2014-06-01: 18
+metadata:
+  unit: year
+  period: month
+  label: Indiana MSP child age limit
+  reference:
+    - title: "Indiana Medicaid Policy Manual 3225.00.00, MSP assistance groups"
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3200.pdf#page=20

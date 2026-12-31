@@ -1,0 +1,12 @@
+description: Washington counts dependent children below this age without a student requirement under the Medicare Savings Program.
+values:
+  2019-07-15: 18
+metadata:
+  unit: year
+  period: month
+  label: Washington MSP dependent child age limit
+  reference:
+    - title: Washington Administrative Code 182-512-0820(1)(e), dependent child definition
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=182-512-0820
+    - title: Washington State Register 19-12-085, effective date of the family-size method
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2019/12/19-12-085.htm

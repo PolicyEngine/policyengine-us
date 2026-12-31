@@ -14,20 +14,22 @@ metadata:
       href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-519-011
     - title: MassHealth EOM 20-03
       href: https://www.mass.gov/doc/eom-20-03-medicare-savings-buy-in-programs-0/download
+    - title: MassHealth EOM 23-04, income limits effective January 2023
+      href: https://www.mass.gov/doc/eom-23-04-medicare-savings-buy-in-programs-0/download#page=1
     - title: Connecticut General Statutes §17b-256f
       href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-256f
     - title: State plan supplement 8a to attachment 2.6-A §V
       href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8a.pdf#page=2
     - title: District of Columbia QMB eligibility
       href: https://dhcf.dc.gov/service/qualified-medicare-beneficiary-qmb
-    - title: Medicaid policy manual §§3010.35.05, .10 and .20
+    - title: "Indiana Medicaid Policy Manual 3010.35, monthly standards #page 18-19"
       href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=18
     - title: Indiana bulletin BT201417
       href: https://provider.indianamedicaid.com/ihcp/Bulletins/BT201417.pdf
     - title: 22 M.R.S. §3174-LLL(2)
       href: https://legislature.maine.gov/statutes/22/title22sec3174-LLL.html
     - title: MaineCare eligibility guidelines 2026
-      href: https://www.coverme.gov/sites/default/files/inline-files/2026%20MaineCare%20Eligibility%20Guidelines%206.23..26.pdf
+      href: https://www.coverme.gov/sites/default/files/inline-files/2026%20MaineCare%20Eligibility%20Guidelines%206.23..26.pdf#page=3
     - title: 210-RICR-40-05-1 §1.7.2(A)
       href: https://rules.sos.ri.gov/regulations/part/210-40-05-1
     - title: Rhode Island MSP income disregard notice
@@ -44,6 +46,34 @@ metadata:
       href: https://www.governor.ny.gov/news/governor-hochul-announces-expanded-assistance-income-eligible-medicare-beneficiaries
     - title: New York Social Services Law §367-a(3)
       href: https://www.nysenate.gov/legislation/laws/SOS/367-A
+    - title: MedPAC March 2008 Report to Congress, Medicare Savings Program expansion in Maine
+      href: https://www.medpac.gov/wp-content/uploads/import_data/scrape_files/docs/default-source/reports/Mar08_Ch05.pdf#page=11
+    - title: CMS Maine State Plan Amendment 12-010(A)
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-12-010A.pdf#page=2
+    - title: CMS Maine State Plan Amendment 19-0001
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-19-0001_0.pdf#page=3
+    - title: Maine DHHS rule MC 307A, Medicare Savings Program Income Eligibility Changes
+      href: https://www.maine.gov/dhhs/about/rulemaking/mc-307a-medicare-savings-program-income-eligibility-changes-2024-08-21
+    - title: Rhode Island Medicaid Code of Administrative Rules, section 1400, effective November 20, 2016
+      href: https://rules.sos.ri.gov/Regulations/part/210-XXX-XX-8352?reg_id=8352
+    - title: "Rhode Island Medicaid Code of Administrative Rules, section 1400 #page 90-92"
+      href: https://risos-apa-production-public.s3.amazonaws.com/EOHHS/8352.pdf#page=90
+    - title: "CMS Rhode Island State Plan Amendment 26-0003 #page 2,5,11,15-16"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/RI-26-0003.pdf#page=2
+    - title: Rhode Island EOHHS Medicare Premium Payment Program income limits
+      href: https://eohhs.ri.gov/Consumer/ProgramsServices/MedicarePremiumPaymentProgram.aspx
+    - title: Vermont Health Benefits Eligibility and Enrollment Rules, Medicaid group and financial responsibility of spouses
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules-Adopted/B13-46E.pdf#page=188
+    - title: "Vermont Health Benefits Eligibility and Enrollment Rules, section 8.07 #page 20-22"
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-2-Eligibility-Standards.pdf#page=20
+    - title: "CMS Vermont State Plan Amendment 26-0002 #page 2,5,11"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/VT-26-0002.pdf#page=2
+    - title: "CMS Indiana State Plan Amendment 13-012"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-13-012.pdf#page=2
+    - title: District of Columbia Municipal Regulations, 29 DCMR § 9511.2(b)
+      href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/Supplemental%20Security%20Income-Based%20Methodology%20for%20Certain%20NON-MAGI%20Eligibility%20Group%20Notice%20of%20Final%20Rulemaking.pdf#page=2
+    - title: Approved Medicaid State Plan Amendment WA-24-0018-2, SLMB limit
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WA-24-0018-2.pdf#page=14
 
 CT:
   0000-01-01: 0
@@ -57,18 +87,23 @@ IN:
 MA:
   0000-01-01: 0
   2020-01-01: 1.50
-  2023-05-12: 2.10
+  2023-01-01: 2.10
 ME:
   0000-01-01: 0
+  2007-04-01: 1.70
+  2013-03-01: 1.60
+  2020-02-01: 1.70
   2024-07-01: 1.85
 NY:
   0000-01-01: 0
   2023-01-01: 1.38
 RI:
   0000-01-01: 0
+  2016-11-20: 1.20
   2026-02-01: 1.25
 VT:
   0000-01-01: 0
+  2014-01-01: 1.20
   2026-01-01: 1.50
 WA:
   0000-01-01: 0

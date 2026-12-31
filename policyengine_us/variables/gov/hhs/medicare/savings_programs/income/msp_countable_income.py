@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dvha.msp._income import (
+    vt_msp_countable_income,
+)
+from policyengine_us.variables.gov.states.me.dhhs.msp._income import (
+    me_msp_countable_income,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_countable_amounts,
     msp_spouses_combine_income,
@@ -16,6 +22,10 @@ class msp_countable_income(Variable):
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396d#p",
+        # PDF pages 19,24
+        "https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download#page=19",
+        "https://www.law.cornell.edu/cfr/text/20/416.1123",
+        "https://www.ssa.gov/pubs/EN-05-10077.pdf#page=5",
         "https://www.law.cornell.edu/cfr/text/20/416.412",
         "https://www.law.cornell.edu/cfr/text/20/416.414",
         "https://www.law.cornell.edu/cfr/text/20/416.1160",
@@ -30,7 +40,12 @@ class msp_countable_income(Variable):
         "https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001200H03350R.html",
     )
     documentation = """
-    MSP countable income uses SSI methodology per 42 U.S.C. 1396d(p)(1)(B),
+    Maine and Vermont apply their state deductions and household budgets here.
+    Connecticut and Indiana compute income within the state tier test. Rhode
+    Island and Washington can also test a more favorable budget. The final
+    income decision for any MSP is available through msp_income_eligible.
+
+    The federal budget uses SSI methodology per 42 U.S.C. 1396d(p)(1)(B),
     which specifies income "determined under section 1382a" (SSI rules).
     This applies the standard SSI exclusions:
     1. $20 general income exclusion (from unearned first)
@@ -55,6 +70,24 @@ class msp_countable_income(Variable):
     The eligibility variables (is_qmb_eligible, is_slmb_eligible, is_qi_eligible)
     compare the result with msp_fpg, which is the couple FPL whenever
     msp_tests_as_couple is true.
+
+    In a month that still uses the prior year's poverty guideline (Massachusetts
+    in January and February), unearned income leaves out each spouse's Social
+    Security increase effective the previous December (42 U.S.C. 1396d(p)(2)(D);
+    130 CMR 520.015(F)). Estimate the increase from the applicable payment
+    year's historical or projected rate. A component first paid after the
+    increase or first exposed to a later COLA has no increase to exclude.
+
+    Connecticut leaves the increase out in January and February, before
+    its March guideline. Indiana and Washington leave it out from January
+    through March.
+
+    Massachusetts, Connecticut, Indiana, Maine, Rhode Island, Vermont and
+    Washington spread each annual Social Security
+    component over the months in which a check is due, starting the month after
+    entitlement. For an undated benefit assume continuing receipt. When only
+    the total and a single start date are supplied, use that date for the
+    entire benefit.
 
     Under 42 U.S.C. 1396a(r)(2) a state may exclude more than the $20 SSI
     general income exclusion; Illinois and Mississippi use their larger
@@ -83,4 +116,21 @@ class msp_countable_income(Variable):
             couple_countable,
             single_countable,
         )
-        return annual_countable / MONTHS_IN_YEAR
+        income = annual_countable / MONTHS_IN_YEAR
+        state = person.household("state_code", period)
+        limits = parameters(
+            period
+        ).gov.hhs.medicare.savings_programs.eligibility.income.state_fpl_limit
+        if np.any(state == StateCode.ME) and limits.qmb.ME:
+            income = where(
+                state == StateCode.ME,
+                me_msp_countable_income(person, period, parameters, spouse),
+                income,
+            )
+        if np.any(state == StateCode.VT) and limits.qmb.VT:
+            income = where(
+                state == StateCode.VT,
+                vt_msp_countable_income(person, period, parameters, spouse),
+                income,
+            )
+        return income

@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
+    ma_msp_annual_limit,
+    msp_guidelines,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_countable_amounts,
     msp_spouse_income,
@@ -17,6 +21,7 @@ class msp_tests_as_couple(Variable):
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396d#p",
+        "https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download#page=19",
         "https://www.law.cornell.edu/cfr/text/20/416.414",
         "https://www.law.cornell.edu/cfr/text/20/416.1160",
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
@@ -44,12 +49,16 @@ class msp_tests_as_couple(Variable):
     whom a Pennsylvania care home separates are tested alone from the next month
     (pa_ssp_spouse_is_individual). A person with no co-resident spouse
     (_ssi_spouse_index) is always tested alone.
+    Massachusetts compares the rounded monthly income standards for both
+    budgets when rounding changes which budget gives the lower benefit.
     """
 
     def formula(person, period, parameters):
         year = period.this_year
         spouse = _ssi_spouse_index(person, year)
-        spouse_earned, spouse_unearned = msp_spouse_income(person, period, spouse)
+        spouse_earned, spouse_unearned = msp_spouse_income(
+            person, period, parameters, spouse
+        )
         p = parameters(period).gov.ssa.ssi.amount
         rate_difference = (p.couple - p.individual) * MONTHS_IN_YEAR
         spouse_income_is_deemed = spouse_earned + spouse_unearned > rate_difference
@@ -64,13 +73,28 @@ class msp_tests_as_couple(Variable):
         own_countable, deemed_countable, _ = msp_countable_amounts(
             person, period, parameters, spouse
         )
-        fpg = parameters(period).gov.hhs.fpg
-        state_group = person.household("state_group_str", period)
-        individual_fpg = fpg.first_person[state_group]
-        couple_fpg = individual_fpg + fpg.additional_person[state_group]
+        individual_fpg, couple_fpg = msp_guidelines(person, period, parameters)
         deemed_test_is_stricter = (
             deemed_countable * individual_fpg > own_countable * couple_fpg
         )
+        # When one budget passes a rounded MassHealth ceiling and the other
+        # fails, the income-to-guideline ratio can pick the wrong budget.
+        # Retain the ratio as the tie-breaker when both give the same tier.
+        limits = parameters(
+            period
+        ).gov.hhs.medicare.savings_programs.eligibility.income.state_fpl_limit
+        in_ma = person.household("state_code", period) == StateCode.MA
+        if limits.qmb.MA and np.any(in_ma & spouse_income_is_deemed):
+            own = np.round(own_countable.astype(float), 2)
+            deemed = np.round(deemed_countable.astype(float), 2)
+            for rate in (limits.qmb.MA, limits.slmb.MA, limits.qi.MA):
+                own_passes = own <= ma_msp_annual_limit(individual_fpg, rate)
+                deemed_passes = deemed <= ma_msp_annual_limit(couple_fpg, rate)
+                deemed_test_is_stricter = where(
+                    in_ma & (own_passes != deemed_passes),
+                    own_passes,
+                    deemed_test_is_stricter,
+                )
         apart = split_by_facility | msp_spouses_are_individuals(person, period, spouse)
         return msp_spouses_combine_income(person, period, spouse) | (
             spouse_income_is_deemed & ~apart & deemed_test_is_stricter

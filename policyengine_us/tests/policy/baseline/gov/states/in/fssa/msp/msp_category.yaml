@@ -1,0 +1,205 @@
+- name: Case 1, Indiana includes all three March 2026 monthly net income ceilings.
+  period: 2026
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN]
+    age: [68, 68, 68, 68, 68, 68]
+    # Net ceilings 1,995 / 2,261 / 2,461 plus one $20 general exclusion.
+    pension_income: [24_180, 24_180.12, 27_372, 27_372.12, 29_772, 29_772.12]
+    is_medicaid_eligible: [false, false, false, false, false, false]
+    medicare_quarters_of_coverage: [40, 40, 40, 40, 40, 40]
+  output:
+    msp_category: {2026-03: [QMB, SLMB, SLMB, QI, QI, NONE]}
+
+- name: Case 2, Indiana counts a co-resident spouse and student stepchild but excludes an unrelated housemate.
+  period: 2026
+  input:
+    people:
+      person1: {age: 70, person_id: 1, pension_income: 40_800, medicare_quarters_of_coverage: 40}
+      person2: {age: 55, person_id: 2}
+      person3: {age: 21, person_id: 3, parent_1_id: 2, is_full_time_student: true}
+      person4: {age: 25, person_id: 4, employment_income: 96_000}
+    marital_units:
+      couple: {members: [person1, person2]}
+      child: {members: [person3]}
+      unrelated: {members: [person4]}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+      other: {members: [person4]}
+    households:
+      home: {members: [person1, person2, person3, person4], state_code: IN}
+  output:
+    # 3,400 - 20 = 3,380 under the three-person QMB ceiling of 3,415.
+    msp_category: {2026-03: [QMB, NONE, NONE, NONE]}
+
+- name: Case 3, a spouse receiving HCBS waiver services is budgeted separately.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, pension_income: 24_000, medicare_quarters_of_coverage: 40}
+      person2:
+        age: 59
+        pension_income: 48_000
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting: {2026-02: NONE, 2026-03: HCBS, 2026-04: NONE}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    # Only March excludes the spouse's income. The $6,000 combined
+    # monthly pension is over the two-person QI limit.
+    msp_category:
+      2026-02: [NONE, NONE]
+      2026-03: [QMB, NONE]
+      2026-04: [NONE, NONE]
+
+- name: Case 5, Indiana adopts the new income standard in March.
+  period: 2026
+  input:
+    state_code: IN
+    age: 70
+    medicare_quarters_of_coverage: 40
+    pension_income: 24_120
+  output:
+    msp_category: {2026-02: SLMB, 2026-03: QMB}
+
+- name: Case 7, Indiana compares a child's own income with the applicable tier standard before adding the child.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, person_id: 1, pension_income: 26_400, medicare_quarters_of_coverage: 40}
+      person2: {age: 17, person_id: 2, parent_1_id: 1, pension_income: 60_000}
+    marital_units:
+      adult: {members: [person1]}
+      child: {members: [person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    # The child cannot meet the two-person standard. The adult uses the single SLMB ceiling.
+    msp_category: {2026-03: [SLMB, NONE]}
+
+- name: Case 8, an included child's income cannot by itself disqualify an Indiana parent.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, person_id: 1, pension_income: 30_000, medicare_quarters_of_coverage: 40}
+      person2: {age: 17, person_id: 2, parent_1_id: 1, pension_income: 4_800}
+    marital_units:
+      adult: {members: [person1]}
+      child: {members: [person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    # $2,480 alone is under $2,705; the child's $400 is disregarded.
+    msp_category: {2026-03: [QMB, NONE]}
+
+# SSA's average retired-worker benefit after the 2.8 percent increase is
+# $2,071 a month (https://www.ssa.gov/news/en/cola/factsheets/2026.html).
+- name: Case 10, Indiana leaves the January Social Security increase out of income through March.
+  period: 2026
+  input:
+    state_code: IN
+    age: 67
+    medicare_quarters_of_coverage: 40
+    social_security_retirement: 24_852
+  output:
+    # Section 3455.05.05.10 disregards the increase until April:
+    # 2,071 x 0.028 / 1.028 = 56.41, so 2,071 - 56.41 - 20 = 1,994.59.
+    # February: above the 2025 QMB standard of $1,957. March: within the 2026
+    # QMB standard of $1,995. April: 2,071 - 20 = 2,051.
+    msp_category: {2026-02: SLMB, 2026-03: QMB, 2026-04: SLMB}
+
+- name: Case 12, two Indiana spouses on Medicare share one budget that counts court-ordered child support either pays.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, pension_income: 18_000, child_support_expense: 3_600, medicare_quarters_of_coverage: 40}
+      person2: {age: 67, pension_income: 15_600, child_support_expense: 0, medicare_quarters_of_coverage: 40}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    # Both spouses apply, so neither's support is disregarded:
+    # 1,500 + 1,300 - 20 = 2,780, above the two-person QMB standard of $2,705
+    # and within the SLMB standard of $3,066.
+    msp_category: {2026-03: [SLMB, SLMB]}
+
+- name: Case 13, Indiana disregards court-ordered child support paid by a spouse who is not on Medicare.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, pension_income: 18_000, child_support_expense: 0, medicare_quarters_of_coverage: 40}
+      person2: {age: 60, pension_income: 15_600, child_support_expense: 3_600}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    # 1,500 + (1,300 - 300) - 20 = 2,480, within the two-person QMB standard
+    # of $2,705; counting the support would give 2,780.
+    msp_category: {2026-03: [QMB, NONE]}
+
+- name: Case 15, Indiana excludes a reported VA Aid and Attendance allowance.
+  period: 2026
+  input:
+    state_code: IN
+    age: 70
+    medicare_quarters_of_coverage: 40
+    pension_income: 20_400
+    veterans_benefits: 4_800
+    medicaid_ltss_va_aid_and_attendance_income: {2026-03: 150}
+  output:
+    # 1,700 + 400 - 150 - 20 = 1,930, within the $1,995 QMB standard;
+    # counting the allowance would give 2,080.
+    msp_category: {2026-03: QMB}
+
+- name: Case 16, Indiana budgets spouses separately while one is in a Medicaid facility or a medical treatment facility.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, pension_income: 24_000, medicare_quarters_of_coverage: 40}
+      person2:
+        age: 59
+        pension_income: 48_000
+        is_in_medicaid_facility: {2026-03: true, 2026-04: false}
+        ssi_lives_in_medical_treatment_facility: {2026-03: false, 2026-04: true}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    # Alone: 2,000 - 20 = 1,980, within $1,995. Together the couple would
+    # count 5,980, above every two-person standard.
+    msp_category: {2026-03: [QMB, NONE], 2026-04: [QMB, NONE]}
+
+- name: Case 17, Indiana counts a couple's tax-unit children without parent links and adds the chart increment for a ninth member.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        social_security_disability: 21_600
+        months_receiving_social_security_disability: 36
+      person2:
+        age: 43
+        employment_income_before_lsr: 132_000
+      person3: {age: 16}
+      person4: {age: 14}
+      person5: {age: 12}
+      person6: {age: 10}
+      person7: {age: 8}
+      person8: {age: 6}
+      person9: {age: 3}
+    households:
+      home:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code: IN
+  output:
+    # No parent ids, so the seven tax-unit dependents are the couple's
+    # children: nine members. Section 3010.35.05 lists eight ($6,965) and adds
+    # $710 for each additional member, $7,675. April income:
+    # 1,800 - 20 + (11,000 - 65) / 2 = 7,247.50. Eight members would give SLMB
+    # and two members no tier.
+    msp_category:
+      2026-04: [QMB, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE]
