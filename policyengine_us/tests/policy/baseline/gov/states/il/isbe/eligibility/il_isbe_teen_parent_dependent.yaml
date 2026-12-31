@@ -110,8 +110,9 @@
     <<: *crowded
     people: {<<: *relatives, other: {<<: *other, parent_1_id: 1, parent_2_id: 99}}
   output:
-    # The count is still 1 < 2, and the head was 41 - 5 = 36.
-    il_pfae: [0, 0, 0, 0]
+    # The IDs show the head's child, so the count of 1 covers the other.
+    # 18 - 3 = 15 gives 25 + 25. The head was 41 - 5 = 36.
+    il_pfae: [0, 0, 8500, 0]
 
 - name: Reported first birth supersedes a count including a stepchild
   period: 2026
@@ -241,3 +242,66 @@
     # The same entries as a birth at 22 - 3 = 19 give 50 points even
     # if the first birth was actually at 20. The interview can correct it.
     il_pfae: [0, 0, 8500]
+
+# $19,340 < $23,000 < $38,680 for five gives 25 income points. The head's
+# two links use up her count of two, so only the daughter's first birth can
+# add 25 points in preschool and 10 in the Prevention Initiative.
+- name: The mother's little brother names two other parents
+  period: 2026
+  input: &with_brother
+    people: &five_people
+      head: {<<: *head, employment_income: 23000, own_children_in_household: 2}
+      daughter: &mother_of_two {age: 22, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1, own_children_in_household: 2}
+      brother: &brother {age: 7, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      older: {age: 4, person_id: 6}
+      younger: {age: 2, person_id: 7}
+    households:
+      h: {<<: *house, members: &five [head, daughter, brother, older, younger]}
+    spm_units:
+      s: {<<: *unit, members: *five}
+    tax_units:
+      t: {<<: *tax, members: *five}
+  output: &both_places
+    # The count of 2 covers the 4 and 2-year-old. 22 - 4 = 18 gives
+    # 25 + 25 = 50 in preschool and 25 + 10 + 10 + 10 = 55 in PI.
+    il_pfae: [0, 0, 0, 8500, 0]
+    il_pi_priority_score: [0, 0, 0, 0, 55]
+    il_pi: [0, 0, 0, 0, 13379]
+
+- name: The mother's little brother names only their shared parent
+  period: 2026
+  input:
+    <<: *with_brother
+    people:
+      <<: *five_people
+      daughter: {<<: *mother_of_two, age: 23}
+      brother: &shared_parent {age: 7, person_id: 5, parent_1_id: 1}
+  # 23 - 4 = 19 is still below 20.
+  output: *both_places
+
+- name: A little brother does not turn a first birth at twenty into one at seventeen
+  period: 2026
+  input:
+    <<: *with_brother
+    people:
+      <<: *five_people
+      daughter: {<<: *mother_of_two, age: 24}
+      brother: *shared_parent
+  output:
+    # 24 - 4 = 20, not 24 - 7 = 17. Preschool has 25 and PI 45 points.
+    il_pfae: [0, 0, 0, 0, 0]
+    il_pi_priority_score: [0, 0, 0, 0, 45]
+    il_pi: [0, 0, 0, 0, 0]
+
+- name: A seven-year-old without parent IDs could be the mother's third child
+  period: 2026
+  input:
+    <<: *with_brother
+    people:
+      <<: *five_people
+      brother: {age: 7, person_id: 5}
+  output:
+    # The mother's count is 2 < 3. The head's count of 2 less her one link
+    # leaves room for one more, and her own first birth was at 41 - 22 = 19.
+    il_pfae: [0, 0, 0, 8500, 0]
+    il_pi: [0, 0, 0, 0, 13379]

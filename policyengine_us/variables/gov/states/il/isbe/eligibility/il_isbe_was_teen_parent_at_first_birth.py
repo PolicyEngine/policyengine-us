@@ -157,19 +157,32 @@ def teens_at_first_birth(spm_unit, period, parameters):
     # No tax role points to a parent whom somebody claims as a dependent.
     # Linked children less than the minimum gap younger leave their count.
     # The estimate uses the rest if it covers everybody at home at least
-    # that much younger, grown-ups included.
+    # that much younger, grown-ups included. Whoever names two other parents
+    # or shares a named parent with this person is somebody else's child.
     younger = np.zeros(person.count, dtype=int)
+    oldest_counted = np.full_like(age, -np.inf)
     for member in group_member_indices(person.household):
-        younger = younger + ((member >= 0) & (age - age[member] >= PARENT_AGE_GAP))
+        others_child = names_two[member]
+        for parent in (parent_1, parent_2):
+            others_child |= (parent != 0) & (
+                (parent_1[member] == parent) | (parent_2[member] == parent)
+            )
+        own_link = (first[member] == row) | (second[member] == row)
+        possible_child = (
+            (member >= 0)
+            & (age - age[member] >= PARENT_AGE_GAP)
+            & (own_link | ~others_child)
+        )
+        younger = younger + possible_child
+        oldest_counted = where(
+            possible_child & minor[member],
+            max_(oldest_counted, age[member]),
+            oldest_counted,
+        )
     count_left = own_children - close_links
     dependent_parent = ~filer & (count_left > 0) & (count_left >= younger)
     oldest_child_age = max_(
-        oldest_child_age,
-        where(
-            dependent_parent,
-            oldest_possible_child_age(minor & ~names_two),
-            -np.inf,
-        ),
+        oldest_child_age, where(dependent_parent, oldest_counted, -np.inf)
     )
 
     # The interview covers firstborns living elsewhere and supersedes links.
