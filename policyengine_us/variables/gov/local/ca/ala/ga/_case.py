@@ -21,6 +21,14 @@ def case_total(person, period, values):
     return values + where(spouse >= 0, values[spouse], 0)
 
 
+def case_stands(person, period):
+    """One eligible adult of each case, the first of two eligible spouses."""
+    eligible = person("ca_ala_general_assistance_eligible_person", period)
+    spouse = spouse_in_case(person, period)
+    spouse_stands = (spouse >= 0) & eligible[spouse]
+    return eligible & ~(spouse_stands & (spouse < np.arange(person.count)))
+
+
 def case_grant(person, period, parameters):
     """Grant on each case member's row, including both spouses' income."""
     p = parameters(period).gov.local.ca.ala.general_assistance.amount

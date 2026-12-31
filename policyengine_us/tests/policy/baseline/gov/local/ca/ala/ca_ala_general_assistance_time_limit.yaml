@@ -657,3 +657,112 @@
   output:
     ca_ala_general_assistance_exempt_from_time_limit:
       2025-04: [true, true, true, true, true, false]
+
+# An income entered for the unit instead of its members. At 64 the time limit
+# doesn't apply, so twelve months are paid.
+- name: Unit income of $300 a month at age 64
+  period: 2025
+  input: {<<: *single, age: 64, ca_ala_general_assistance_countable_income: 3600}
+  # 12 x ($336 - $300) = $432.
+  output: {ca_ala_general_assistance: 432}
+
+- name: Unit income of $300 a month at age 35
+  period: 2025
+  input: {<<: *single, ca_ala_general_assistance_countable_income: 3600}
+  # 3 x ($336 - $300) = $108.
+  output:
+    ca_ala_general_assistance: {2025-03: 36, 2025-04: 0, 2025: 108}
+
+- name: Unit income a cent below, at and a cent above the single maximum
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      a: &senior {age: 64}
+      b: *senior
+      c: *senior
+    households:
+      one: {<<: *home, members: [a]}
+      two: {<<: *home, members: [b]}
+      three: {<<: *home, members: [c]}
+    spm_units:
+      first: {members: [a], ca_ala_general_assistance_countable_income: 4031.88}
+      second: {members: [b], ca_ala_general_assistance_countable_income: 4032}
+      third: {members: [c], ca_ala_general_assistance_countable_income: 4032.12}
+    tax_units: *separate
+    families: *separate
+    marital_units: *separate
+  # $336 - $335.99 = $0.01. $336 and $336.01 leave nothing.
+  output:
+    ca_ala_general_assistance: {2025-01: [0.01, 0, 0], 2025-12: [0.01, 0, 0]}
+
+- name: Unit income for a married couple and for two separate adults
+  period: 2025
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 34}
+      c: {age: 35}
+      d: {age: 34}
+    households:
+      one: {<<: *home, members: [a, b]}
+      two: {<<: *home, members: [c, d]}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 2400}
+      two: {members: [c, d], ca_ala_general_assistance_countable_income: 2400}
+    marital_units:
+      couple: {members: [a, b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+  # Couple 3 x ($548 - $200) = $1,044. Two adults 3 x (2 x $336 - $200) = $1,416.
+  output: {ca_ala_general_assistance: [1044, 1416]}
+
+- name: Unit income of the first family leaves the second family's wages alone
+  period: 2025
+  input:
+    people:
+      a: *senior
+      b: &senior_wages {age: 64, employment_income_before_lsr: 1200}
+    households: &two_homes
+      one: {<<: *home, members: [a]}
+      two: {<<: *home, members: [b]}
+    spm_units:
+      one: {members: [a], ca_ala_general_assistance_countable_income: 3600}
+      two: {members: [b]}
+    tax_units: &two_units
+      one: {members: [a]}
+      two: {members: [b]}
+    families: *two_units
+    marital_units: *two_units
+  # 12 x ($336 - $300) = $432 and 12 x ($336 - $1,200 / 12) = $2,832.
+  output: {ca_ala_general_assistance: [432, 2832]}
+
+- name: Unit income of the second family leaves the first family's wages alone
+  period: 2025
+  input:
+    people:
+      a: *senior_wages
+      b: *senior
+    households: *two_homes
+    spm_units:
+      one: {members: [a]}
+      two:
+        members: [b]
+        ca_ala_general_assistance_countable_income:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 300
+          2025-08: 300
+          2025-09: 300
+          2025-10: 300
+          2025-11: 300
+          2025-12: 300
+    tax_units: *two_units
+    families: *two_units
+    marital_units: *two_units
+  # 12 x ($336 - $1,200 / 12) = $2,832 and 12 x ($336 - $300) = $432.
+  output: {ca_ala_general_assistance: [2832, 432]}

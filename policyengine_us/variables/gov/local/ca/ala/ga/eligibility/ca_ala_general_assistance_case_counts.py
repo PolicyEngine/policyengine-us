@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.local.ca.ala.ga._case import spouse_in_case
+from policyengine_us.variables.gov.local.ca.ala.ga._case import case_stands
 
 
 class ca_ala_general_assistance_case_counts(Variable):
@@ -16,11 +16,7 @@ class ca_ala_general_assistance_case_counts(Variable):
     reference = "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=22"
 
     def formula(person, period, parameters):
-        eligible = person("ca_ala_general_assistance_eligible_person", period)
-        spouse = spouse_in_case(person, period)
-        # The first of two eligible spouses stands for their case.
-        spouse_stands = (spouse >= 0) & eligible[spouse]
-        stands = eligible & ~(spouse_stands & (spouse < np.arange(person.count)))
+        stands = case_stands(person, period)
         income = person("ca_ala_general_assistance_case_income", period)
         maximum = person("ca_ala_general_assistance_case_maximum", period)
         paid = stands & (income < maximum)
