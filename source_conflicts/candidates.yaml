@@ -45096,7 +45096,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/GA.yaml
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12600
+    - https://github.com/PolicyEngine/policyengine-us/pull/14756
   state: open
 - id: us-id:medicaid-worker-financial-rules
   program: medicaid
@@ -45120,7 +45120,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/ID.yaml
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12600
+    - https://github.com/PolicyEngine/policyengine-us/pull/14756
   state: open
 - id: us-sc:medicaid-worker-financial-rules
   program: medicaid
@@ -45144,5 +45144,5 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/SC.yaml
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12600
+    - https://github.com/PolicyEngine/policyengine-us/pull/14756
   state: open
