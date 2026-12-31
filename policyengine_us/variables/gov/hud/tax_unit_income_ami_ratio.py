@@ -26,16 +26,13 @@ class tax_unit_income_ami_ratio(Variable):
         # DOE counts "the occupant(s) living in a dwelling unit", so every tax unit
         # in the home counts, once each.
         first = tax_unit.members_position == 0
-
-        def in_home(values):
-            total = tax_unit.household.sum(tax_unit.project(values) * first)
-            return total.astype(values.dtype)
-
-        income = in_home(tax_unit("adjusted_gross_income", period))
+        agi = tax_unit("adjusted_gross_income", period)
+        income = tax_unit.household.sum(tax_unit.project(agi) * first).astype(agi.dtype)
         ami = tax_unit.household("ami", period)
-        size = in_home(tax_unit("tax_unit_size", period))
-        # HUD's table starts at one person. An entered size of zero uses that row.
-        size_capped_at_4 = clip(size, 1, 4)
+        # Count the people in the home, because a return can include somebody
+        # who lives elsewhere.
+        size = tax_unit.household.nb_persons()
+        size_capped_at_4 = min_(size, 4)
         size_exceeding_4 = max_(size - 4, 0)
         size_factor = (
             p.family_size.MODERATE[size_capped_at_4]
