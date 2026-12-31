@@ -9,9 +9,9 @@ def nd_ui_unbounded_weekly_amount(
 ):
     """1/65 of the two highest quarters and half the third, in whole dollars."""
     # Work in cents before dividing and rounding down. The inputs are in double
-    # precision; rounding to a ten-thousandth of a cent only removes float64 noise.
+    # precision; rounding to a millionth of a cent only removes float64 noise.
     two_and_half_quarters_cents = np.round(
-        (high_quarter + second_high_quarter + third_high_quarter / 2) * 100, 4
+        (high_quarter + second_high_quarter + third_high_quarter / 2) * 100, 6
     )
     return np.floor(two_and_half_quarters_cents / (divisor * 100))
 

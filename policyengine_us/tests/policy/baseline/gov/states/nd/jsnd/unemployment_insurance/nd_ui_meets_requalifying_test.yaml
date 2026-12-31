@@ -9825,7 +9825,7 @@
     nd_ui_monetarily_eligible: [true, false, false]
     nd_ui: [7_335, 0, 0]
 
-- name: Case 62, a lost quarter of a cent and a blank figure when wages carry into 2027.
+- name: Case 62, a lost quarter with one cent and a blank figure when wages carry into 2027.
   period: 2027
   input:
     people:

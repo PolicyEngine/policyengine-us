@@ -99,7 +99,7 @@
     id_ui_max_weeks: [23, 25]
 - name: Wages that single precision turns into a cent less, at and just past two table rows
   # 1.25 * $52,428.84 = $65,536.05, the 10-week row, and 1.6001 * $40,957.47 =
-  # $65,536.0478, which $65,536.05 reaches, the 11-week row. In single precision, 100
+  # $65,536.0477, which $65,536.05 reaches, the 11-week row. In single precision, 100
   # times $65,536.05 is 6,553,604.
   period: 2026
   input:

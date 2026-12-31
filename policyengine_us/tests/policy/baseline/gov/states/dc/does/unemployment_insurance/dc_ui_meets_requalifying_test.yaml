@@ -2612,7 +2612,7 @@
     dc_ui_maximum_benefit_amount: [5_980, 5_980, 5_980, 5_980, 5_980, 5_980]
     dc_ui: [2_070, 2_070, 2_070, 2_070, 2_070, 2_070]
 
-- name: Case 22, without the earlier weekly amount, only pay of 10 x 444 is enough.
+- name: Case 22, without the earlier weekly amount, pay of at least 10 x 444 is enough.
   period: 2026
   input:
     people:
@@ -9992,11 +9992,11 @@
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_250
       began_2014_below:
-        unemployment_insurance_benefit_year_start_day: -100
+        unemployment_insurance_benefit_year_start_day: -102
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_249.99
       began_2014_at:
-        unemployment_insurance_benefit_year_start_day: -100
+        unemployment_insurance_benefit_year_start_day: -102
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_250
     households:
