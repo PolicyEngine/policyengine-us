@@ -11,6 +11,7 @@ from decimal import Decimal
 import numpy as np
 
 from .cola import apply_colas, exposed_events, read_parameter_events
+from .history import LAST_YEAR
 from .pia import compute_pia
 
 # The calculator's formula and increases start with workers first eligible in
@@ -59,12 +60,13 @@ def eligibility_years(parameters, birth_year, year, entered=0, disabled=0):
     A worker who is still younger can only become eligible earlier through
     disability or death: in the entered year ``disabled``, or without one in
     the year asked for. A worker who reached the age before 1983 gets that
-    year, by the age of 1982.
+    year, by the age of 1982. The search ends with ``LAST_YEAR``, the last year
+    of the Social Security calculator.
     """
     birth_year = np.asarray(birth_year)
     minimum_age = parameters.gov.ssa.social_security.minimum_retirement_age
     result = np.where(np.greater(disabled, 0), np.minimum(disabled, year), year)
-    for candidate in range(year, FIRST_SUPPORTED_YEAR - 1, -1):
+    for candidate in range(min(year, LAST_YEAR), FIRST_SUPPORTED_YEAR - 1, -1):
         reached = np.floor(birth_year + minimum_age(f"{candidate}-01-01"))
         result = np.where(reached <= candidate, candidate, result)
     earlier = np.floor(birth_year + minimum_age(f"{FIRST_SUPPORTED_YEAR - 1}-01-01"))

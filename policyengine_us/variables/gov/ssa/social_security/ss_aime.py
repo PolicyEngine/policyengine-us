@@ -9,6 +9,7 @@ from policyengine_us.tools.social_security.earnings import (
     highest_earnings,
     index_covered_earnings,
 )
+from policyengine_us.tools.social_security.history import LAST_YEAR
 
 # 42 U.S.C. 415(b)(2)(B) counts no year before 1951.
 FIRST_BASE_YEAR = 1951
@@ -73,10 +74,11 @@ def _compute_aime(person, period, parameters, additional_earnings_variable=None)
         indexing_nawi[indexing_year == each] = parameters(each_period).gov.ssa.nawi
 
     # 415(f)(2): a year's earnings count from the next January on, so those of
-    # the year asked for stay out. Before the first entry there are none.
+    # the year asked for stay out. Before the first entry there are none, and
+    # none count from the calculator's last year on.
     first_entry = earliest_input_year(person.simulation) or year
     indexed_cents = [np.zeros(len(eligible), dtype=np.int64)]
-    for earnings_year in range(max(first_entry, FIRST_BASE_YEAR), year):
+    for earnings_year in range(max(first_entry, FIRST_BASE_YEAR), min(year, LAST_YEAR)):
         year_period = period.this_year.offset(earnings_year - year)
         employment_income = person("employment_income", year_period).astype(float)
         # 42 U.S.C. 411(b)(2): a loss is no self-employment income, so it takes

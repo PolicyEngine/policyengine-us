@@ -125,7 +125,7 @@ def compute(person, payment_year, additional=None, **policy):
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64, np.int32, np.int64])
-@pytest.mark.parametrize("payment_year", [1990, 2026, 2039])
+@pytest.mark.parametrize("payment_year", [1990, 2026, 2039, 2200])
 @pytest.mark.parametrize("additional", [None, DRAW])
 @pytest.mark.parametrize("entered", [False, True])
 def test_every_worker_gets_the_statutory_average(
@@ -145,6 +145,22 @@ def test_every_worker_gets_the_statutory_average(
     for i, age in enumerate(AGES):
         alone = AnnualPerson([age], dtype, person.eligible[i])
         assert compute(alone, payment_year, additional)[0] == actual[i]
+
+
+@pytest.mark.parametrize(
+    "payment_year, last", [(2026, 2025), (2200, 2199), (2201, 2199)]
+)
+def test_earnings_end_before_the_calculators_last_year(payment_year, last):
+    person, asked = AnnualPerson(AGES, np.float64), []
+
+    def recorder(name, instant):
+        if name == "employment_income":
+            asked.append(instant.start.year)
+        return person(name, instant)
+
+    recorder.simulation = person.simulation
+    compute(recorder, payment_year)
+    assert asked == list(range(FIRST_YEAR, last + 1))
 
 
 @pytest.mark.parametrize("years_of_earnings", [30, 35, 38, 40])

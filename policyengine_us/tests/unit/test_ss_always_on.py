@@ -7,6 +7,7 @@ in the middle of a career needs Python. This builds no model.
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
 from policyengine_us.tools.social_security.always_on import (
     eligibility_years,
@@ -55,6 +56,20 @@ def test_an_entered_year_stands_whatever_the_retirement_age():
         2024,
         2024,
     ]
+
+
+@pytest.mark.parametrize("year, last", [(2024, 2024), (2200, 2200), (2201, 2200)])
+def test_the_search_ends_with_the_calculators_last_year(year, last):
+    asked = []
+
+    def minimum_age(instant):
+        asked.append(int(instant[:4]))
+        return 62
+
+    born = np.array([year - 70, last - 62, year - 40])
+    years = eligibility_years(_tree(minimum_age), born, year)
+    assert years.tolist() == [year - 8, last, year]
+    assert max(asked) == last
 
 
 def test_whole_dollars_stay_and_fractions_are_cut():
