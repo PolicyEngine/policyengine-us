@@ -1027,7 +1027,7 @@ programs:
     agency: HHS
     status: partial
     coverage: US
-    notes: Every state and DC has a child care subsidy implementation; the program stays partial while the California, New York, North Dakota and South Dakota entries list gaps. In every state, the model uses the SPM unit in place of the program's family unit. Every implementation that varies rates by location reads the household's county in place of the provider's, except Oregon's, which takes the provider's rate area as an input. Without a county or county FIPS input, the model places a household in its state's alphabetically first county, except that California's rates use Los Angeles County. No implementation except Oklahoma's, which takes a family's application or renewal month as an input, tracks when a child's 12-month eligibility period under 45 CFR 98.21(a) began, and none models waitlists when funds run out.
+    notes: Every state and DC has a child care subsidy implementation; the program stays partial while the New York, North Dakota and South Dakota entries list gaps. In every state, the model uses the SPM unit in place of the program's family unit. Every implementation that varies rates by location reads the household's county in place of the provider's, except Oregon's, which takes the provider's rate area as an input. Without a county or county FIPS input, the model places a household in its state's alphabetically first county. No implementation except Oklahoma's, which takes a family's application or renewal month as an input, tracks when a child's 12-month eligibility period under 45 CFR 98.21(a) began, and none models waitlists when funds run out.
     state_implementations:
       - state: AK
         status: complete
@@ -2135,9 +2135,9 @@ programs:
         full_name: Montana State Supplementary Payment
         variable: mt_ssp
         parameter_prefix: gov.states.mt.dphhs.ssp
-        verified_years: "2026"
+        verified_years: "2017-2026"
         notes: >-
-          Models 2026 Montana optional supplements for state-certified
+          Models Montana optional supplements for state-certified
           personal care, group home, foster care and transitional living
           placements. Mandatory grandfathered supplementation and out-of-state
           custody placements are not modeled.
@@ -2169,8 +2169,8 @@ programs:
         full_name: New York State Supplement Program
         variable: ny_ssp
         parameter_prefix: gov.states.ny.otda.ssp
-        verified_years: '2026'
-        notes: Models 2026 living alone, living with others and congregate care supplements with
+        verified_years: '2017-2026'
+        notes: Models living alone, living with others and congregate care supplements with
           downstate premiums, plus the medical facility personal needs allowance. Grandfathered
           mandatory payments are not modeled.
           The 90-day wait for new recipients and the first-full-month start (18 NYCRR 398-4.1) are not applied,

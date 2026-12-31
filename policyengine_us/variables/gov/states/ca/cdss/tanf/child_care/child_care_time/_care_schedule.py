@@ -5,7 +5,11 @@ from policyengine_us.variables.gov.states.ne.dhhs.child_care_subsidy.rates.ne_ch
 
 
 def reports_no_care(person, period):
-    """Whether someone entered zero hours of care a week for the child."""
+    """Whether someone entered zero hours of care a week for the child.
+
+    If a branch replaces everyone's hours, a zero there for a child who had no
+    entry before, beside one who had, can't be told from a missing entry.
+    """
     year = period.this_year
     hours = person("childcare_hours_per_week", year)
     entered = input_rows(person, "childcare_hours_per_week", year, hours)
