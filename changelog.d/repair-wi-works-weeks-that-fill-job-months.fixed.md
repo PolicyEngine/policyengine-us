@@ -1,0 +1,1 @@
+Use the usual weekly hours for Wisconsin Works in the months of a job when `weeks_worked` fills them to within part of a week. In 2026, a parent with one child who works 30 hours a week for 30 weeks from January through July and marks August through December as months without the job gets $3,265 instead of $4,791. With 20 hours a week the parent gets $4,791 instead of $5,554.
