@@ -123,6 +123,14 @@ def dc_tanf_parent_entries(person, period, child):
     # One family also has a child who shares a parent with each of the others.
     one_family = home.any(parent_of_all | (child & (siblings == children)))
     linked = linked_child_count(person, year, child) > 0
+    if period.start >= (2016, 10, 1):
+        # A minor parent and their own child are not two sibling groups.
+        # The two links connect both children to the excluded grandparent.
+        minor_parent = child & linked
+        linked_grandparent = linked_child_count(person, year, minor_parent) > 0
+        one_family |= (children == 2) & home.any(
+            linked_grandparent & dc_tanf_receives_ssi(person, period)
+        )
     parent_unknown = child & ((ids[0] == 0) | (ids[1] == 0))
     parent = parent_of_all | linked
     named = (children > 0) & ~home.any(parent_unknown)

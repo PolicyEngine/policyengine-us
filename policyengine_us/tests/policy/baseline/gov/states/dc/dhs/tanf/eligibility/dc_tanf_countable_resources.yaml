@@ -82,3 +82,66 @@
   output:
     # $5,000 - $2,500 = $2,500.
     dc_tanf_countable_resources: 2_500
+
+- name: Entered savings, an excluded parent's accounts and a family without savings stay independent
+  # The first total replaces $100. In the second family $1,750 + $1,251
+  # exceeds $3,000. The third family's unreported accounts contribute $0.
+  period: 2026-04
+  input:
+    people:
+      a: {age: {2026: 35}, bank_account_assets: {2026: 100}}
+      b: {age: {2026: 35}, receives_ssi: true, person_id: {2026: 2}, bank_account_assets: {2026: 1750}}
+      c: {age: {2026: 35}}
+      x: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      y: {age: {2026: 8}, parent_1_id: {2026: 2}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 1251}}
+      z: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      first: {members: [a, x]}
+      second: {members: [b, y]}
+      third: {members: [c, z]}
+    spm_units:
+      first: {members: [a, x], spm_unit_cash_assets: {2026: 700}}
+      second: {members: [b, y]}
+      third: {members: [c, z]}
+    households:
+      first: {members: [a, x], state_code: {2026: DC}}
+      second: {members: [b, y], state_code: {2026: DC}}
+      third: {members: [c, z], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_resources: [700, 3001, 0]
+    dc_tanf_resources_eligible: [true, false, true]
+
+- name: A sibling on SSI keeps personal savings outside the payment unit
+  # $1,000 + $3,000 less the excluded sibling's $3,000 leaves $1,000.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, bank_account_assets: {2026: 1000}}
+      child: {age: {2026: 3}}
+      sibling: {age: {2026: 8}, receives_ssi: true, stock_assets: {2026: 3000}}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      unit: {members: [parent, child, sibling], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_resources: 1000
+
+- name: A grandmother on SSI does not own the adult daughter's TANF resources
+  # $4,800 - $1,900 = $2,900, within the limit. With $0 income the grant is $629.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, ssi: 0, is_parent: {2026: true}, weekly_hours_worked: {2026: 30}, bank_account_assets: {2026: 2900}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      child: {age: {2026: 8}, ssi: 0, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      grandmother: {age: {2026: 68}, ssi: 0, is_parent: {2026: true}, receives_ssi: true, person_id: {2026: 1}, bank_account_assets: {2026: 1900}}
+    spm_units:
+      family: {members: [grandmother, parent, child], is_tanf_enrolled: false}
+    tax_units:
+      grandparent: {members: [grandmother]}
+      family: {members: [parent, child]}
+    households:
+      family: {members: [grandmother, parent, child], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_resources: 2900
+    dc_tanf: 629

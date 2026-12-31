@@ -1,0 +1,61 @@
+# D.C. Code § 4-217.05(a)(2) takes the savings limit of a SNAP household with the
+# members of the assistance unit: $3,000, or $4,500 with somebody of 60 or older or
+# with a disability (April 2026).
+- name: A spouse outside the POWER unit does not raise its savings limit
+  # Each spouse gets $1,200 / 12 = $100 of unemployment pay and is out of the unit.
+  # $100 is below the $504 allowance, so a parent and child get $629 or nothing.
+  # 1. to 3. The parent is 45, the spouse 61. $3,000 fits, $3,000.01 and $3,500 don't.
+  # 4. A disability of the spouse doesn't raise the limit either.
+  # 5. to 7. The parent is 61, so $3,500 and $4,500 fit and $4,500.01 doesn't.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 45}, is_tax_unit_head: {2026: true}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, bank_account_assets: {2026: 3_000}, ssi: 0}
+      spouse0: {age: {2026: 61}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_200}, ssi: 0}
+      child0: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+      parent1: {age: {2026: 45}, is_tax_unit_head: {2026: true}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, bank_account_assets: {2026: 3_000.01}, ssi: 0}
+      spouse1: {age: {2026: 61}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_200}, ssi: 0}
+      child1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+      parent2: {age: {2026: 45}, is_tax_unit_head: {2026: true}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, bank_account_assets: {2026: 3_500}, ssi: 0}
+      spouse2: {age: {2026: 61}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_200}, ssi: 0}
+      child2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+      parent3: {age: {2026: 45}, is_tax_unit_head: {2026: true}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, bank_account_assets: {2026: 3_500}, ssi: 0}
+      spouse3: {age: {2026: 45}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_200}, ssi: 0, is_disabled: {2026: true}}
+      child3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+      parent4: {age: {2026: 61}, is_tax_unit_head: {2026: true}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, bank_account_assets: {2026: 3_500}, ssi: 0}
+      spouse4: {age: {2026: 45}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_200}, ssi: 0}
+      child4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+      parent5: {age: {2026: 61}, is_tax_unit_head: {2026: true}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, bank_account_assets: {2026: 4_500}, ssi: 0}
+      spouse5: {age: {2026: 45}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_200}, ssi: 0}
+      child5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+      parent6: {age: {2026: 61}, is_tax_unit_head: {2026: true}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, bank_account_assets: {2026: 4_500.01}, ssi: 0}
+      spouse6: {age: {2026: 45}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1_200}, ssi: 0}
+      child6: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+    spm_units:
+      family0: {members: [parent0, spouse0, child0], is_tanf_enrolled: false}
+      family1: {members: [parent1, spouse1, child1], is_tanf_enrolled: false}
+      family2: {members: [parent2, spouse2, child2], is_tanf_enrolled: false}
+      family3: {members: [parent3, spouse3, child3], is_tanf_enrolled: false}
+      family4: {members: [parent4, spouse4, child4], is_tanf_enrolled: false}
+      family5: {members: [parent5, spouse5, child5], is_tanf_enrolled: false}
+      family6: {members: [parent6, spouse6, child6], is_tanf_enrolled: false}
+    tax_units:
+      family0: {members: [parent0, spouse0, child0]}
+      family1: {members: [parent1, spouse1, child1]}
+      family2: {members: [parent2, spouse2, child2]}
+      family3: {members: [parent3, spouse3, child3]}
+      family4: {members: [parent4, spouse4, child4]}
+      family5: {members: [parent5, spouse5, child5]}
+      family6: {members: [parent6, spouse6, child6]}
+    households:
+      family0: {members: [parent0, spouse0, child0], state_code: {2026: DC}}
+      family1: {members: [parent1, spouse1, child1], state_code: {2026: DC}}
+      family2: {members: [parent2, spouse2, child2], state_code: {2026: DC}}
+      family3: {members: [parent3, spouse3, child3], state_code: {2026: DC}}
+      family4: {members: [parent4, spouse4, child4], state_code: {2026: DC}}
+      family5: {members: [parent5, spouse5, child5], state_code: {2026: DC}}
+      family6: {members: [parent6, spouse6, child6], state_code: {2026: DC}}
+  output:
+    dc_power_assistance_unit_size: [2, 2, 2, 2, 2, 2, 2]
+    dc_power: [629, 0, 0, 0, 629, 629, 0]

@@ -3,12 +3,15 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
     dc_cash_assets,
 )
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_countable_resources import (
+    deemed_savings_mask,
+)
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_receives_ssi,
     dc_tanf_unrelated_child,
 )
 from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_countable_income import (
-    deemed_parent_wages,
+    deemed_income,
 )
 from policyengine_us.variables.gov.states.dc.dhs.tanf.eligibility.dc_tanf_resources_eligible import (
     meets_dc_resource_limit,
@@ -80,8 +83,9 @@ class dc_tanf_is_working(Variable):
             spm_unit.sum(is_parent * weekly_hours_worked) >= p.two_parents.amount
         )
         outside_on_ssi = is_parent & ~is_member & dc_tanf_receives_ssi(person, period)
+        accounts = dc_cash_assets(person, period)
         savings = spm_unit("dc_tanf_countable_resources", period) + spm_unit.sum(
-            dc_cash_assets(person, period) * outside_on_ssi
+            accounts * (outside_on_ssi & ~deemed_savings_mask(person, period, accounts))
         )
         within_limit = meets_dc_resource_limit(
             spm_unit, period, parameters, is_member, savings
@@ -94,7 +98,7 @@ class dc_tanf_is_working(Variable):
             & person("dc_tanf_is_possible_relative", period)
         )
         all_parents_work = all_parents_work & ~spm_unit.any(separate_filer)
-        deemed = spm_unit.sum(deemed_parent_wages(person, period, parameters))
+        deemed = spm_unit.sum(deemed_income(person, period, parameters))
         affordable = deemed <= spm_unit("dc_tanf_standard_payment", period)
         return where(
             parents > 1,

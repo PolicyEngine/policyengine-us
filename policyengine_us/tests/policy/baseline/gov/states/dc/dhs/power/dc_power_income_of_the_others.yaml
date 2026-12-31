@@ -1,0 +1,182 @@
+# D.C. Code § 4-205.72(d)(3) leaves somebody who gets unemployment pay out of the
+# POWER unit. The income that TANF counts for the others stays the same.
+- name: An unrelated child's pension does not lower the POWER income of the others
+  # The spouse's unemployment pay is $10,800 / 12 = $900. The allowance covers the
+  # spouse and the unrelated child on the same return: $900 - $629 = $271.
+  # The unrelated child's $3,600 / 12 = $300 is not the unit's income, so
+  # $629 - $271 = $358 with or without it. The own child's $300 counts:
+  # $629 - $271 - $300 = $58.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 32}, person_id: {2026: 1}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse0: {age: {2026: 30}, person_id: {2026: 2}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}}
+      child0: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+      unrelated0: {age: {2026: 9}, person_id: {2026: 4}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}, pension_income: {2026: 3_600}}
+      parent1: {age: {2026: 32}, person_id: {2026: 5}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse1: {age: {2026: 30}, person_id: {2026: 6}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}}
+      child1: {age: {2026: 8}, person_id: {2026: 7}, parent_1_id: {2026: 5}, parent_2_id: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      unrelated1: {age: {2026: 9}, person_id: {2026: 8}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      parent2: {age: {2026: 32}, person_id: {2026: 9}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse2: {age: {2026: 30}, person_id: {2026: 10}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}}
+      child2: {age: {2026: 8}, person_id: {2026: 11}, parent_1_id: {2026: 9}, parent_2_id: {2026: 10}, is_tax_unit_dependent: {2026: true}, pension_income: {2026: 3_600}}
+      unrelated2: {age: {2026: 9}, person_id: {2026: 12}, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+    spm_units:
+      family0: {members: [parent0, spouse0, child0, unrelated0], is_tanf_enrolled: false}
+      family1: {members: [parent1, spouse1, child1, unrelated1], is_tanf_enrolled: false}
+      family2: {members: [parent2, spouse2, child2, unrelated2], is_tanf_enrolled: false}
+    tax_units:
+      family0: {members: [parent0, spouse0, child0, unrelated0]}
+      family1: {members: [parent1, spouse1, child1, unrelated1]}
+      family2: {members: [parent2, spouse2, child2, unrelated2]}
+    households:
+      family0: {members: [parent0, spouse0, child0, unrelated0], state_code: {2026: DC}}
+      family1: {members: [parent1, spouse1, child1, unrelated1], state_code: {2026: DC}}
+      family2: {members: [parent2, spouse2, child2, unrelated2], state_code: {2026: DC}}
+  output:
+    dc_power_assistance_unit_size: [2, 2, 2]
+    dc_power_countable_income: [271, 271, 571]
+    dc_power: [358, 358, 58]
+
+- name: Care costs come off earnings alone in POWER, as in TANF
+  # Each parent's $3,120 / 12 - $160 = $100 of earnings, less care of $99, $100
+  # or $200, leaves $1, $0 and $0. The child's $1,200 / 12 = $100 and the
+  # spouse's $900 - $504 = $396 stay. $629 less $497, $496 and $496.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 32}, person_id: {2026: 1}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, employment_income: {2026: 3_120}}
+      spouse0: {age: {2026: 30}, person_id: {2026: 2}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}}
+      child0: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, is_tax_unit_dependent: {2026: true}, pension_income: {2026: 1_200}}
+      parent1: {age: {2026: 32}, person_id: {2026: 4}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, employment_income: {2026: 3_120}}
+      spouse1: {age: {2026: 30}, person_id: {2026: 5}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}}
+      child1: {age: {2026: 8}, person_id: {2026: 6}, parent_1_id: {2026: 4}, parent_2_id: {2026: 5}, is_tax_unit_dependent: {2026: true}, pension_income: {2026: 1_200}}
+      parent2: {age: {2026: 32}, person_id: {2026: 7}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, employment_income: {2026: 3_120}}
+      spouse2: {age: {2026: 30}, person_id: {2026: 8}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}}
+      child2: {age: {2026: 8}, person_id: {2026: 9}, parent_1_id: {2026: 7}, parent_2_id: {2026: 8}, is_tax_unit_dependent: {2026: true}, pension_income: {2026: 1_200}}
+    spm_units:
+      family0: {members: [parent0, spouse0, child0], is_tanf_enrolled: false, dc_tanf_childcare_deduction: 99}
+      family1: {members: [parent1, spouse1, child1], is_tanf_enrolled: false, dc_tanf_childcare_deduction: 100}
+      family2: {members: [parent2, spouse2, child2], is_tanf_enrolled: false, dc_tanf_childcare_deduction: 200}
+    tax_units:
+      family0: {members: [parent0, spouse0, child0]}
+      family1: {members: [parent1, spouse1, child1]}
+      family2: {members: [parent2, spouse2, child2]}
+    households:
+      family0: {members: [parent0, spouse0, child0], state_code: {2026: DC}}
+      family1: {members: [parent1, spouse1, child1], state_code: {2026: DC}}
+      family2: {members: [parent2, spouse2, child2], state_code: {2026: DC}}
+  output:
+    dc_power_countable_income: [497, 496, 496]
+    dc_power: [132, 133, 133]
+
+- name: Cents that add up to the POWER payment leave nothing
+  # $10,801.20 / 12 - $504 = $396.10 from each spouse. With $2,794.68, $2,794.80
+  # or $2,794.92 / 12 of the child's own, $628.99, $629 or $629.01 counts
+  # against $629. Only the first leaves a grant, $0.01.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 32}, person_id: {2026: 1}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse0: {age: {2026: 30}, person_id: {2026: 2}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_801.20}}
+      child0: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, is_tax_unit_dependent: {2026: true}, pension_income: {2026: 2_794.68}}
+      parent1: {age: {2026: 32}, person_id: {2026: 4}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse1: {age: {2026: 30}, person_id: {2026: 5}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_801.20}}
+      child1: {age: {2026: 8}, person_id: {2026: 6}, parent_1_id: {2026: 4}, parent_2_id: {2026: 5}, is_tax_unit_dependent: {2026: true}, pension_income: {2026: 2_794.80}}
+      parent2: {age: {2026: 32}, person_id: {2026: 7}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse2: {age: {2026: 30}, person_id: {2026: 8}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_801.20}}
+      child2: {age: {2026: 8}, person_id: {2026: 9}, parent_1_id: {2026: 7}, parent_2_id: {2026: 8}, is_tax_unit_dependent: {2026: true}, pension_income: {2026: 2_794.92}}
+    spm_units:
+      family0: {members: [parent0, spouse0, child0], is_tanf_enrolled: false}
+      family1: {members: [parent1, spouse1, child1], is_tanf_enrolled: false}
+      family2: {members: [parent2, spouse2, child2], is_tanf_enrolled: false}
+    tax_units:
+      family0: {members: [parent0, spouse0, child0]}
+      family1: {members: [parent1, spouse1, child1]}
+      family2: {members: [parent2, spouse2, child2]}
+    households:
+      family0: {members: [parent0, spouse0, child0], state_code: {2026: DC}}
+      family1: {members: [parent1, spouse1, child1], state_code: {2026: DC}}
+      family2: {members: [parent2, spouse2, child2], state_code: {2026: DC}}
+  output:
+    dc_power_countable_income: [628.99, 629, 629.01]
+    dc_power_eligible: [true, false, false]
+    dc_power: [0.01, 0, 0]
+
+- name: A twelfth of the year's unemployment pay counts in every month of POWER
+  # The spouse gets $1,200 in the year, so $100 a month, below the $504 allowance.
+  # The spouse is out of the unit in every month: $629 for two, 12 x $629 = $7,548.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, person_id: 1, is_parent: true, is_incapable_of_self_care: true}
+      spouse: {age: 30, person_id: 2, is_parent: true, is_tax_unit_spouse: true, unemployment_compensation: 1_200}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, spouse, child]}
+    tax_units:
+      unit: {members: [parent, spouse, child]}
+    households:
+      unit: {members: [parent, spouse, child], state_code: DC}
+  output:
+    dc_power: {2026-01: 629, 2026-04: 629, 2026: 7_548}
+
+- name: Wages beside a deemed parent take the two-thirds disregard in POWER, as in TANF
+  # Each parent has $4,080 / 12 - $160 = $180 of wages in the test, $60 in the grant.
+  # The spouse on SSI deems $624 - $504 = $120 or $804 - $504 = $300.
+  # $629 - $60 - $120 = $449 and $629 - $60 - $300 = $269. TANF asks for 30 hours.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 32}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 4_080}, ssi: 0}
+      spouse0: {age: {2026: 32}, person_id: {2026: 2}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, weekly_hours_worked: {2026: 0}, pension_income: {2026: 7_488}, receives_ssi: true, ssi: 0}
+      child0: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+      parent1: {age: {2026: 32}, person_id: {2026: 4}, is_tax_unit_head: {2026: true}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 4_080}, ssi: 0}
+      spouse1: {age: {2026: 32}, person_id: {2026: 5}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, weekly_hours_worked: {2026: 0}, pension_income: {2026: 9_648}, receives_ssi: true, ssi: 0}
+      child1: {age: {2026: 8}, person_id: {2026: 6}, parent_1_id: {2026: 4}, parent_2_id: {2026: 5}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+    spm_units:
+      family0: {members: [parent0, spouse0, child0], is_tanf_enrolled: false}
+      family1: {members: [parent1, spouse1, child1], is_tanf_enrolled: false}
+    tax_units:
+      family0: {members: [parent0, spouse0, child0]}
+      family1: {members: [parent1, spouse1, child1]}
+    households:
+      family0: {members: [parent0, spouse0, child0], state_code: {2026: DC}}
+      family1: {members: [parent1, spouse1, child1], state_code: {2026: DC}}
+  output:
+    dc_tanf: [0, 0]
+    dc_power_countable_income: [300, 480]
+    dc_power: [449, 269]
+
+- name: Half-siblings whose fathers get unemployment pay and SSI
+  # Both fathers are out of the unit: $803 for the mother and two children. The first
+  # father's $1,200 / 12 = $100 is below $504. The second deems $7,488 / 12 - $504 = $120.
+  # The mother's $4,080 / 12 - $160 = $180 counts in full: $803 - $180 - $120 = $503.
+  # The state plan takes two thirds of it off: $803 - $60 - $120 = $623. The model leaves
+  # that out in POWER if somebody is out of the unit for unemployment pay.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, person_id: {2026: 1}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, weekly_hours_worked: {2026: 10}, employment_income: {2026: 4_080}, ssi: 0}
+      father_a: {age: {2026: 33}, person_id: {2026: 2}, unemployment_compensation: {2026: 1_200}, ssi: 0}
+      father_b: {age: {2026: 34}, person_id: {2026: 3}, pension_income: {2026: 7_488}, receives_ssi: true, ssi: 0}
+      child_a: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+      child_b: {age: {2026: 6}, person_id: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 3}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+    spm_units:
+      family: {members: [mother, father_a, father_b, child_a, child_b]}
+    tax_units:
+      family: {members: [mother, child_a, child_b]}
+      other: {members: [father_a]}
+      third: {members: [father_b]}
+    households:
+      family: {members: [mother, father_a, father_b, child_a, child_b], state_code: {2026: DC}}
+  output:
+    dc_power_assistance_unit_size: 3
+    dc_power_countable_income: 300
+    dc_power: 503

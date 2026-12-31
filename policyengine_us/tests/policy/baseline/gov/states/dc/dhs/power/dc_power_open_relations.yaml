@@ -1,0 +1,343 @@
+# What POWER does if the entries don't say who is a parent. Payments of 2026: $629 for two
+# people, $803 for three and $983 for four. The allowance of a parent outside the unit is $504.
+- name: Unmarried parents of 62 and 39 whose child names only the younger one
+  # The older parent heads the unit (D.C. Code § 4-205.72a(a)(5)). Neither parent works,
+  # so TANF pays nothing. Three people get $803 a month, 12 x $803 = $9,636.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      older: {age: 62, person_id: 1}
+      younger: {age: 39, person_id: 2}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 2, person_id: 3}
+    spm_units:
+      family: {members: [older, younger, child]}
+    tax_units:
+      family: {members: [younger, child]}
+      other: {members: [older]}
+    households:
+      family: {members: [older, younger, child], state_code: DC}
+  output:
+    dc_power_head_or_spouse_eligible: {2026-04: [true, false, false]}
+    dc_power: {2026-04: 803, 2026: 9_636}
+
+- name: Older adults whom the entries show, rule out or leave open
+  # 1. The home above: $803. The last home is the same one.
+  # 2. The older adult is 59, below 60: $0.
+  # 3. The younger adult gets $1,440 / 12 = $120 of unemployment pay. The entries don't say
+  #    whether the older one is a parent, who would get $629, or a grandparent, who gets
+  #    nothing (§ 4-205.15(d)). The rule from before October 2016 stays: $0.
+  # 4. The child names the younger adult and somebody who lives elsewhere, so the older one
+  #    is another relative: $0.
+  # 5. A mother and a stepfather claim the child. A count of one child shows the father of
+  #    62, because the two others are too old to be his children: $983 for four.
+  # 6. Without the count nothing shows him: $0.
+  # 7. The grandmother's count can be of the mother, who gets $120 of unemployment pay: $0.
+  # 8. The grandmother claims the child, the rest as in 7: $0.
+  # 9. The same as 7 with parent ids and a grandmother who can't care for herself: $0.
+  # 10. The same as 8 without a count. The daughter may be the mother: $0.
+  # 11. The child of 10 names two parents who live elsewhere. The daughter is out of the
+  #     unit for her unemployment pay, and the grandmother and the child get $629.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      older0: {age: {2026: 62}, person_id: {2026: 1}}
+      younger0: {age: {2026: 39}, person_id: {2026: 2}}
+      child0: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, person_id: {2026: 3}}
+      older1: {age: {2026: 59}, person_id: {2026: 4}}
+      younger1: {age: {2026: 39}, person_id: {2026: 5}}
+      child1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 5}, person_id: {2026: 6}}
+      older2: {age: {2026: 62}, person_id: {2026: 7}}
+      younger2: {age: {2026: 39}, unemployment_compensation: {2026: 1_440}, person_id: {2026: 8}}
+      child2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 8}, person_id: {2026: 9}}
+      older3: {age: {2026: 62}, person_id: {2026: 10}}
+      younger3: {age: {2026: 39}, person_id: {2026: 11}}
+      child3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 11}, parent_2_id: {2026: 99}, person_id: {2026: 12}}
+      father4: {age: {2026: 62}, own_children_in_household: {2026: 1}}
+      mother4: {age: {2026: 50}, is_tax_unit_spouse: {2026: true}}
+      stepfather4: {age: {2026: 52}}
+      child4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      father5: {age: {2026: 62}}
+      mother5: {age: {2026: 50}, is_tax_unit_spouse: {2026: true}}
+      stepfather5: {age: {2026: 52}}
+      child5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandmother6: {age: {2026: 62}, own_children_in_household: {2026: 1}}
+      mother6: {age: {2026: 39}, own_children_in_household: {2026: 1}, unemployment_compensation: {2026: 1_440}}
+      child6: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandmother7: {age: {2026: 62}, own_children_in_household: {2026: 1}}
+      mother7: {age: {2026: 39}, own_children_in_household: {2026: 1}, unemployment_compensation: {2026: 1_440}}
+      child7: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandmother8: {age: {2026: 62}, is_incapable_of_self_care: {2026: true}, person_id: {2026: 27}}
+      mother8: {age: {2026: 39}, unemployment_compensation: {2026: 1_440}, parent_1_id: {2026: 27}, person_id: {2026: 28}}
+      child8: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 28}, parent_2_id: {2026: 99}, person_id: {2026: 29}}
+      grandmother9: {age: {2026: 62}}
+      daughter9: {age: {2026: 39}, unemployment_compensation: {2026: 1_440}}
+      child9: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandmother10: {age: {2026: 62}, person_id: {2026: 33}}
+      daughter10: {age: {2026: 39}, unemployment_compensation: {2026: 1_440}, person_id: {2026: 34}}
+      child10: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 98}, parent_2_id: {2026: 99}, person_id: {2026: 35}}
+      older11: {age: {2026: 62}, person_id: {2026: 36}}
+      younger11: {age: {2026: 39}, person_id: {2026: 37}}
+      child11: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 37}, person_id: {2026: 38}}
+    spm_units:
+      family0: {members: [older0, younger0, child0]}
+      family1: {members: [older1, younger1, child1]}
+      family2: {members: [older2, younger2, child2]}
+      family3: {members: [older3, younger3, child3]}
+      family4: {members: [father4, mother4, stepfather4, child4]}
+      family5: {members: [father5, mother5, stepfather5, child5]}
+      family6: {members: [grandmother6, mother6, child6]}
+      family7: {members: [grandmother7, mother7, child7]}
+      family8: {members: [grandmother8, mother8, child8]}
+      family9: {members: [grandmother9, daughter9, child9]}
+      family10: {members: [grandmother10, daughter10, child10]}
+      family11: {members: [older11, younger11, child11]}
+    tax_units:
+      family0: {members: [younger0, child0]}
+      other0: {members: [older0]}
+      family1: {members: [younger1, child1]}
+      other1: {members: [older1]}
+      family2: {members: [younger2, child2]}
+      other2: {members: [older2]}
+      family3: {members: [younger3, child3]}
+      other3: {members: [older3]}
+      family4: {members: [mother4, stepfather4, child4]}
+      other4: {members: [father4]}
+      family5: {members: [mother5, stepfather5, child5]}
+      other5: {members: [father5]}
+      family6: {members: [mother6, child6]}
+      other6: {members: [grandmother6]}
+      family7: {members: [grandmother7, child7]}
+      other7: {members: [mother7]}
+      family8: {members: [mother8, child8]}
+      other8: {members: [grandmother8]}
+      family9: {members: [grandmother9, child9]}
+      other9: {members: [daughter9]}
+      family10: {members: [grandmother10, child10]}
+      other10: {members: [daughter10]}
+      family11: {members: [younger11, child11]}
+      other11: {members: [older11]}
+    households:
+      family0: {members: [older0, younger0, child0], state_code: {2026: DC}}
+      family1: {members: [older1, younger1, child1], state_code: {2026: DC}}
+      family2: {members: [older2, younger2, child2], state_code: {2026: DC}}
+      family3: {members: [older3, younger3, child3], state_code: {2026: DC}}
+      family4: {members: [father4, mother4, stepfather4, child4], state_code: {2026: DC}}
+      family5: {members: [father5, mother5, stepfather5, child5], state_code: {2026: DC}}
+      family6: {members: [grandmother6, mother6, child6], state_code: {2026: DC}}
+      family7: {members: [grandmother7, mother7, child7], state_code: {2026: DC}}
+      family8: {members: [grandmother8, mother8, child8], state_code: {2026: DC}}
+      family9: {members: [grandmother9, daughter9, child9], state_code: {2026: DC}}
+      family10: {members: [grandmother10, daughter10, child10], state_code: {2026: DC}}
+      family11: {members: [older11, younger11, child11], state_code: {2026: DC}}
+  output:
+    dc_power: [803, 0, 0, 0, 983, 0, 0, 0, 0, 0, 629, 803]
+
+- name: Married parents on separate returns without a count of children
+  # Only the incapacitated parent is entered as a parent. The spouse is out of the unit for
+  # $10,800 / 12 = $900 of unemployment pay. $900 less the allowance of $504 is $396
+  # (§ 4-205.22(b)(2)). $629 - $396 = $233, and 12 x $233 = $2,796.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 32, is_parent: true, is_incapable_of_self_care: true}
+      partner: {age: 30, unemployment_compensation: 10_800}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, partner, child]}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [partner]}
+    marital_units:
+      a: {members: [parent, partner]}
+      b: {members: [child]}
+    households:
+      family: {members: [parent, partner, child], state_code: DC}
+  output:
+    dc_power_countable_income: {2026-04: 396}
+    dc_power: {2026-04: 233, 2026: 2_796}
+
+- name: An adult outside the unit counts as a parent if no entry says otherwise
+  # 1. The home above: $233. The last home is the same one.
+  # 2. and 3. $6,048 / 12 = $504 leaves nothing to count: $629. $6,048.12 / 12 = $504.01
+  #    leaves $0.01: $628.99.
+  # 4. The same as 1 without a marriage: $233.
+  # 5. An adult of 20 can't be the parent of a child of 8: $629.
+  # 6. The spouse is out of the unit for SSI and has a pension of $900: $233.
+  # 7. and 8. A pension of $504 leaves $629, one of $504.01 leaves $628.99.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      partner0: {age: {2026: 30}, unemployment_compensation: {2026: 10_800}}
+      child0: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent1: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      partner1: {age: {2026: 30}, unemployment_compensation: {2026: 6_048}}
+      child1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent2: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      partner2: {age: {2026: 30}, unemployment_compensation: {2026: 6_048.12}}
+      child2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent3: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      partner3: {age: {2026: 30}, unemployment_compensation: {2026: 10_800}}
+      child3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent4: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      partner4: {age: {2026: 20}, unemployment_compensation: {2026: 10_800}}
+      child4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent5: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      partner5: {age: {2026: 30}, is_tax_unit_spouse: {2026: true}, receives_ssi: {2026: true}, ssi: 0, pension_income: {2026: 10_800}}
+      child5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent6: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      partner6: {age: {2026: 30}, is_tax_unit_spouse: {2026: true}, receives_ssi: {2026: true}, ssi: 0, pension_income: {2026: 6_048}}
+      child6: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent7: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      partner7: {age: {2026: 30}, is_tax_unit_spouse: {2026: true}, receives_ssi: {2026: true}, ssi: 0, pension_income: {2026: 6_048.12}}
+      child7: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent8: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      partner8: {age: {2026: 30}, unemployment_compensation: {2026: 10_800}}
+      child8: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family0: {members: [parent0, partner0, child0]}
+      family1: {members: [parent1, partner1, child1]}
+      family2: {members: [parent2, partner2, child2]}
+      family3: {members: [parent3, partner3, child3]}
+      family4: {members: [parent4, partner4, child4]}
+      family5: {members: [parent5, partner5, child5]}
+      family6: {members: [parent6, partner6, child6]}
+      family7: {members: [parent7, partner7, child7]}
+      family8: {members: [parent8, partner8, child8]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      other0: {members: [partner0]}
+      family1: {members: [parent1, child1]}
+      other1: {members: [partner1]}
+      family2: {members: [parent2, child2]}
+      other2: {members: [partner2]}
+      family3: {members: [parent3, child3]}
+      other3: {members: [partner3]}
+      family4: {members: [parent4, child4]}
+      other4: {members: [partner4]}
+      family5: {members: [parent5, partner5, child5]}
+      family6: {members: [parent6, partner6, child6]}
+      family7: {members: [parent7, partner7, child7]}
+      family8: {members: [parent8, child8]}
+      other8: {members: [partner8]}
+    marital_units:
+      a0: {members: [parent0, partner0]}
+      b0: {members: [child0]}
+      a1: {members: [parent1, partner1]}
+      b1: {members: [child1]}
+      a2: {members: [parent2, partner2]}
+      b2: {members: [child2]}
+      a3: {members: [parent3]}
+      b3: {members: [partner3]}
+      c3: {members: [child3]}
+      a4: {members: [parent4]}
+      b4: {members: [partner4]}
+      c4: {members: [child4]}
+      a5: {members: [parent5, partner5]}
+      b5: {members: [child5]}
+      a6: {members: [parent6, partner6]}
+      b6: {members: [child6]}
+      a7: {members: [parent7, partner7]}
+      b7: {members: [child7]}
+      a8: {members: [parent8, partner8]}
+      b8: {members: [child8]}
+    households:
+      family0: {members: [parent0, partner0, child0], state_code: {2026: DC}}
+      family1: {members: [parent1, partner1, child1], state_code: {2026: DC}}
+      family2: {members: [parent2, partner2, child2], state_code: {2026: DC}}
+      family3: {members: [parent3, partner3, child3], state_code: {2026: DC}}
+      family4: {members: [parent4, partner4, child4], state_code: {2026: DC}}
+      family5: {members: [parent5, partner5, child5], state_code: {2026: DC}}
+      family6: {members: [parent6, partner6, child6], state_code: {2026: DC}}
+      family7: {members: [parent7, partner7, child7], state_code: {2026: DC}}
+      family8: {members: [parent8, partner8, child8], state_code: {2026: DC}}
+  output:
+    dc_power_assistance_unit_size: [2, 2, 2, 2, 2, 2, 2, 2, 2]
+    dc_power: [233, 629, 628.99, 233, 629, 233, 629, 628.99, 233]
+
+- name: Unemployment pay from January to June of a parent on SSI, and TANF from July
+  # The mother can't care for herself and has a pension of $400 a month. The father on SSI
+  # gets $800 until June: $800 - $504 = $296, and $400 + $296 = $696 is above the $629 for
+  # two people. From July the family gets TANF. A twelfth of the year, $400, would leave
+  # 6 x ($629 - $400) = $1,374.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 32, is_tax_unit_spouse: true, is_incapable_of_self_care: true, pension_income: 4_800, person_id: 1}
+      father: {age: 43, receives_ssi: true, ssi: 0, unemployment_compensation: 4_800, monthly_unemployment_compensation: {2026-01: 800, 2026-02: 800, 2026-03: 800, 2026-04: 800, 2026-05: 800, 2026-06: 800, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, person_id: 2}
+      child: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 2, person_id: 3}
+    spm_units:
+      family: {members: [mother, father, child], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    tax_units:
+      family: {members: [mother, father, child]}
+    households:
+      family: {members: [mother, father, child], state_code: DC}
+  output:
+    dc_power_head_or_spouse_eligible: {2026-06: [true, false, false]}
+    dc_power_countable_income: {2026-06: 696, 2026-07: 400}
+    dc_power: {2026-06: 0, 2026-07: 0, 2026: 0}
+
+- name: Unemployment pay of a parent on SSI counts in the month it came
+  # 1. The home above. The last home is the same one.
+  # 2. Without TANF: nothing until June, then 6 x ($629 - $400) = $1,374.
+  # 3. $732.99 - $504 + $400 = $628.99 leaves $0.01 until June: $0.06 + $1,374 = $1,374.06.
+  # 4. $733 - $504 + $400 = $629 leaves nothing until June: $1,374.
+  # 5. Only the year's $4,800: $400 a month is below $504, so 12 x $229 = $2,748.
+  # 6. A mother of 60 and a child with a pension of $2,796 / 12 = $233. The father gets
+  #    $900 until July: $233 + $396 = $629 leaves nothing. Then 5 x $396 = $1,980.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother0: {age: 32, is_tax_unit_spouse: true, is_incapable_of_self_care: true, pension_income: 4_800, person_id: 1}
+      father0: {age: 43, receives_ssi: true, ssi: 0, unemployment_compensation: 4_800, monthly_unemployment_compensation: {2026-01: 800, 2026-02: 800, 2026-03: 800, 2026-04: 800, 2026-05: 800, 2026-06: 800, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, person_id: 2}
+      child0: {age: 8, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 2, person_id: 3}
+      mother1: {age: 32, is_tax_unit_spouse: true, is_incapable_of_self_care: true, pension_income: 4_800, person_id: 4}
+      father1: {age: 43, receives_ssi: true, ssi: 0, unemployment_compensation: 4_800, monthly_unemployment_compensation: {2026-01: 800, 2026-02: 800, 2026-03: 800, 2026-04: 800, 2026-05: 800, 2026-06: 800, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, person_id: 5}
+      child1: {age: 8, is_tax_unit_dependent: true, parent_1_id: 4, parent_2_id: 5, person_id: 6}
+      mother2: {age: 32, is_tax_unit_spouse: true, is_incapable_of_self_care: true, pension_income: 4_800, person_id: 7}
+      father2: {age: 43, receives_ssi: true, ssi: 0, unemployment_compensation: 4_397.94, monthly_unemployment_compensation: {2026-01: 732.99, 2026-02: 732.99, 2026-03: 732.99, 2026-04: 732.99, 2026-05: 732.99, 2026-06: 732.99, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, person_id: 8}
+      child2: {age: 8, is_tax_unit_dependent: true, parent_1_id: 7, parent_2_id: 8, person_id: 9}
+      mother3: {age: 32, is_tax_unit_spouse: true, is_incapable_of_self_care: true, pension_income: 4_800, person_id: 10}
+      father3: {age: 43, receives_ssi: true, ssi: 0, unemployment_compensation: 4_398, monthly_unemployment_compensation: {2026-01: 733, 2026-02: 733, 2026-03: 733, 2026-04: 733, 2026-05: 733, 2026-06: 733, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, person_id: 11}
+      child3: {age: 8, is_tax_unit_dependent: true, parent_1_id: 10, parent_2_id: 11, person_id: 12}
+      mother4: {age: 32, is_tax_unit_spouse: true, is_incapable_of_self_care: true, pension_income: 4_800, person_id: 13}
+      father4: {age: 43, receives_ssi: true, ssi: 0, unemployment_compensation: 4_800, person_id: 14}
+      child4: {age: 8, is_tax_unit_dependent: true, parent_1_id: 13, parent_2_id: 14, person_id: 15}
+      mother5: {age: 60, person_id: 16}
+      father5: {age: 43, is_tax_unit_spouse: true, receives_ssi: true, ssi: 0, unemployment_compensation: 6_300, monthly_unemployment_compensation: {2026-01: 900, 2026-02: 900, 2026-03: 900, 2026-04: 900, 2026-05: 900, 2026-06: 900, 2026-07: 900, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, person_id: 17}
+      child5: {age: 8, is_tax_unit_dependent: true, parent_1_id: 16, parent_2_id: 17, pension_income: 2_796, person_id: 18}
+      mother6: {age: 32, is_tax_unit_spouse: true, is_incapable_of_self_care: true, pension_income: 4_800, person_id: 19}
+      father6: {age: 43, receives_ssi: true, ssi: 0, unemployment_compensation: 4_800, monthly_unemployment_compensation: {2026-01: 800, 2026-02: 800, 2026-03: 800, 2026-04: 800, 2026-05: 800, 2026-06: 800, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, person_id: 20}
+      child6: {age: 8, is_tax_unit_dependent: true, parent_1_id: 19, parent_2_id: 20, person_id: 21}
+    spm_units:
+      family0: {members: [mother0, father0, child0], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      family1: {members: [mother1, father1, child1]}
+      family2: {members: [mother2, father2, child2]}
+      family3: {members: [mother3, father3, child3]}
+      family4: {members: [mother4, father4, child4]}
+      family5: {members: [mother5, father5, child5]}
+      family6: {members: [mother6, father6, child6], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    tax_units:
+      family0: {members: [mother0, father0, child0]}
+      family1: {members: [mother1, father1, child1]}
+      family2: {members: [mother2, father2, child2]}
+      family3: {members: [mother3, father3, child3]}
+      family4: {members: [mother4, father4, child4]}
+      family5: {members: [mother5, father5, child5]}
+      family6: {members: [mother6, father6, child6]}
+    households:
+      family0: {members: [mother0, father0, child0], state_code: DC}
+      family1: {members: [mother1, father1, child1], state_code: DC}
+      family2: {members: [mother2, father2, child2], state_code: DC}
+      family3: {members: [mother3, father3, child3], state_code: DC}
+      family4: {members: [mother4, father4, child4], state_code: DC}
+      family5: {members: [mother5, father5, child5], state_code: DC}
+      family6: {members: [mother6, father6, child6], state_code: DC}
+  output:
+    dc_power: {2026-01: [0, 0, 0.01, 0, 229, 0, 0], 2026-07: [0, 229, 229, 229, 229, 0, 0], 2026-08: [0, 229, 229, 229, 229, 396, 0], 2026: [0, 1_374, 1_374.06, 1_374, 2_748, 1_980, 0]}

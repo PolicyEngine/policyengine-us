@@ -4780,16 +4780,21 @@ candidates:
     so the child gets $0. The manual gives the child $504. With another parent and no other income the Code gives
     the family 629 - 506 = $123 a month.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/dc/dhs/tanf/dc_tanf_is_assistance_unit_member.py
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/eligibility/dc_tanf_is_deemed_parent.py
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/income/dc_tanf_deemed_parent_income.py
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/dc_tanf_countable_resources.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13248
     - https://github.com/PolicyEngine/policyengine-us/pull/13449
   state: ruled
-  note: The Code controls. The model checks a working SSI parent's wages when applicants rely on that parent's
-    hours or when excluding a separate filer who claims an unrelated child. In other homes it can still leave out
-    income and assets that the Code counts. In 2026 the Code counts nothing for a parent with one child up to
+  note: The Code controls. From October 2016 the model counts income and savings of an excluded SSI parent of a
+    paid child. Someone whom the child's parent ids name counts as a parent, also a stepparent.
+    A tax claim alone cannot establish parenthood. Where relationships are unclear, the existing applicant
+    hours and wage checks remain. If a possible nonparent relative's savings already count, the model
+    keeps the unit's existing savings calculation. In 2026 the Code counts nothing for a parent with one child up to
     $594 of monthly wages or $504 of other income alone.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax

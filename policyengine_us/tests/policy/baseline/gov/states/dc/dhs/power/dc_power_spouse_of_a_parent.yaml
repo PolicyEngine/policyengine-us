@@ -1,0 +1,117 @@
+# Somebody with unemployment pay is out of the POWER unit (D.C. Code § 4-205.72(d)(3)).
+# A parent's income above the standard of assistance still counts for the child
+# (§ 4-205.22(b)(2)): $504 for one person in 2026.
+- name: A spouse with unemployment pay counts as a parent if no entry says otherwise
+  # Only the incapacitated parent is entered as a parent. $10,800 / 12 = $900 of the
+  # spouse's pay less $504 is $396. $629 - $396 = $233, and 12 x $233 = $2,796.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 32, is_parent: true, is_incapable_of_self_care: true}
+      spouse: {age: 30, is_tax_unit_spouse: true, unemployment_compensation: 10_800}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, spouse, child]}
+    tax_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      family: {members: [parent, spouse, child], state_code: DC}
+  output:
+    dc_power_countable_income: {2026-04: 396}
+    dc_power: {2026-04: 233, 2026: 2_796}
+
+- name: What the entries say about the spouse of a parent, beside other families
+  # 1. The home above: $233. The last home is the same one.
+  # 2. The child names the parent and nobody else, which shows a stepparent, whose
+  #    income doesn't count (§ 4-205.22(b)(1A)(C)): $629.
+  # 3. The child names the parent and somebody who lives elsewhere: $629.
+  # 4. and 5. $6,048 / 12 = $504 leaves nothing to count: $629. $6,048.12 / 12 =
+  #    $504.01 leaves $0.01: $628.99.
+  # 6. The spouse is entered as a parent: $233.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse0: {age: {2026: 30}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}}
+      child0: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent1: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, person_id: {2026: 1}}
+      spouse1: {age: {2026: 30}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}, person_id: {2026: 2}}
+      child1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, person_id: {2026: 3}}
+      parent2: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, person_id: {2026: 4}}
+      spouse2: {age: {2026: 30}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}, person_id: {2026: 5}}
+      child2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 4}, parent_2_id: {2026: 99}, person_id: {2026: 6}}
+      parent3: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse3: {age: {2026: 30}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 6_048}}
+      child3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent4: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse4: {age: {2026: 30}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 6_048.12}}
+      child4: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent5: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse5: {age: {2026: 30}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}, is_parent: {2026: true}}
+      child5: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent6: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse6: {age: {2026: 30}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 10_800}}
+      child6: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family0: {members: [parent0, spouse0, child0]}
+      family1: {members: [parent1, spouse1, child1]}
+      family2: {members: [parent2, spouse2, child2]}
+      family3: {members: [parent3, spouse3, child3]}
+      family4: {members: [parent4, spouse4, child4]}
+      family5: {members: [parent5, spouse5, child5]}
+      family6: {members: [parent6, spouse6, child6]}
+    tax_units:
+      family0: {members: [parent0, spouse0, child0]}
+      family1: {members: [parent1, spouse1, child1]}
+      family2: {members: [parent2, spouse2, child2]}
+      family3: {members: [parent3, spouse3, child3]}
+      family4: {members: [parent4, spouse4, child4]}
+      family5: {members: [parent5, spouse5, child5]}
+      family6: {members: [parent6, spouse6, child6]}
+    households:
+      family0: {members: [parent0, spouse0, child0], state_code: {2026: DC}}
+      family1: {members: [parent1, spouse1, child1], state_code: {2026: DC}}
+      family2: {members: [parent2, spouse2, child2], state_code: {2026: DC}}
+      family3: {members: [parent3, spouse3, child3], state_code: {2026: DC}}
+      family4: {members: [parent4, spouse4, child4], state_code: {2026: DC}}
+      family5: {members: [parent5, spouse5, child5], state_code: {2026: DC}}
+      family6: {members: [parent6, spouse6, child6], state_code: {2026: DC}}
+  output:
+    dc_power_assistance_unit_size: [2, 2, 2, 2, 2, 2, 2]
+    dc_power: [233, 629, 629, 629, 628.99, 233, 233]
+
+- name: Married parents who file separately, beside partners who are not married
+  # Both homes have two returns and only the parent has a count of one child. The spouse
+  # counts as a parent: $629 - ($900 - $504) = $233. The entries don't say whether an
+  # unmarried partner is a parent, so that partner's pay isn't counted: $629.
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2026: 32}, is_parent: {2026: true}, own_children_in_household: {2026: 1}, is_incapable_of_self_care: {2026: true}}
+      partner0: {age: {2026: 30}, unemployment_compensation: {2026: 10_800}}
+      child0: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      parent1: {age: {2026: 32}, is_parent: {2026: true}, own_children_in_household: {2026: 1}, is_incapable_of_self_care: {2026: true}}
+      partner1: {age: {2026: 30}, unemployment_compensation: {2026: 10_800}}
+      child1: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      family0: {members: [parent0, partner0, child0]}
+      family1: {members: [parent1, partner1, child1]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      other0: {members: [partner0]}
+      family1: {members: [parent1, child1]}
+      other1: {members: [partner1]}
+    marital_units:
+      a0: {members: [parent0, partner0]}
+      b0: {members: [child0]}
+      a1: {members: [parent1]}
+      b1: {members: [partner1]}
+      c1: {members: [child1]}
+    households:
+      family0: {members: [parent0, partner0, child0], state_code: {2026: DC}}
+      family1: {members: [parent1, partner1, child1], state_code: {2026: DC}}
+  output:
+    dc_power: [233, 629]
