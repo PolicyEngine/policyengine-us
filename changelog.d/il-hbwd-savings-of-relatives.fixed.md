@@ -1,1 +1,1 @@
-Illinois's Medicaid for workers with disabilities no longer counts the savings of parents or other relatives who live with an adult applicant.
+Illinois's Medicaid for workers with disabilities no longer counts the savings of parents or other relatives who live with an adult applicant. This applies from April 2022, but not to savings entered as one total in `spm_unit_cash_assets`.
