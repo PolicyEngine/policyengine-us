@@ -1,5 +1,11 @@
 description: Iowa provides this amount as the monthly dependent-person supplement under the State Supplementary Assistance program.
 values:
+  2017-01-01: 379
+  2018-01-01: 387
+  2019-01-01: 398
+  2020-01-01: 405
+  2021-01-01: 411
+  2022-01-01: 436
   2023-01-01: 474
   2024-01-01: 490
   2025-01-01: 503
@@ -14,6 +20,20 @@ metadata:
   # cost-of-living adjustment but publishes no method, so this value stays at
   # its 2026 level until a later schedule is added.
   reference:
+    - title: 441 IAC 52.1(2) (01-04-2017 edition)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-04-2017.441.52.pdf#page=1
+    - title: POMS SI 01415.049 F.2, Iowa dependent-person payment levels (January 2017)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#f2
+    - title: POMS SI 01415.050 F.2, Iowa dependent-person payment levels (January 2018)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415050#f2
+    - title: POMS SI 01415.051 F.2, Iowa dependent-person payment levels (January 2019)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415051#f2
+    - title: POMS SI 01415.052 F.2, Iowa dependent-person payment levels (January 2020)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415052#f2
+    - title: POMS SI 01415.053 F.2, Iowa dependent-person payment levels (January 2021)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415053#f2
+    - title: POMS SI 01415.054 F.2, Iowa dependent-person payment levels (January 2022)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415054#f2
     - title: "Iowa HHS Employees' Manual 6-B (revised May 22, 2026), Dependent Person Supplement #page 24-28"
       href: https://hhs.iowa.gov/media/3987/download?inline=#page=24
     - title: 441 IAC 52.1 and 52.1(2)

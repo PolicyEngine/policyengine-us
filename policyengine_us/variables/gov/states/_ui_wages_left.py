@@ -7,6 +7,9 @@ the wages left. ui_wages_left_fit rejects a second record that taking wages
 out of the first can't give. It guards against entry errors. It is not a
 legal test, and a pair of records that passes need not be possible.
 
+read_wages_left reads that second record. If its total is the full total, the law
+took nothing away, and the full record supplies any other figure left blank.
+
 Sort each record's quarters from most wages to least. Taking wages out can't
 raise any place in that order: no quarter gains wages, so for every amount
 the number of quarters above it can't rise. So the highest quarter, the
@@ -25,6 +28,34 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     _sum_test,
     nearest_cents,
 )
+
+
+def read_wages_left(person, period, total, *others):
+    """The wages left, in the order of the names: the total, then the others.
+
+    The names are the inputs of the full base-period record. The wages left are in
+    the inputs of the same names that end in "after_removal". Both must have the same
+    dtype, so that equal amounts are stored alike and stay equal when they grow.
+
+    A total left that equals the full total means that no wages were lost, so no
+    other figure can have changed. One that is zero is then taken as blank, and the
+    full record supplies it. Any other entry stays as it is, for ui_wages_left_fit and
+    the state's own tests to check.
+
+    In single precision, two totals that differ by a cent or more can be stored alike
+    if they are above $131,072, as entered or once grown. So can totals above $65,536
+    that carry into a year in which incomes fell.
+    """
+    full_total = person(total, period)
+    total_left = person(f"{total}_after_removal", period)
+    nothing_lost = (total_left > 0) & (total_left == full_total)
+    others_left = [
+        np.where(nothing_lost & (left == 0), person(name, period), left)
+        for name, left in (
+            (name, person(f"{name}_after_removal", period)) for name in others
+        )
+    ]
+    return [total_left, *others_left]
 
 
 def ui_wages_left_fit(
