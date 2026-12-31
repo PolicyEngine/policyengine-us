@@ -1,3 +1,5 @@
+from policyengine_core.periods import instant
+
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -62,6 +64,23 @@ def _is_unit_caretaker(person, period):
     return is_hh_head | is_spouse | is_adult_parent | implied_head
 
 
+def _is_minor_for_pupil_wages(person, period, parameters):
+    """Keep the yearly child test and include the month of the 18th birthday."""
+    year = period.this_year
+    minor = person("is_child", year)
+    if period.start < instant("2010-07-01"):
+        return minor
+    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    # DSHS Income - Special Types uses age on the first day of the month.
+    return minor | (
+        (person("age", year) == p.non_student)
+        & (
+            (person("age_in_month", period) < p.non_student)
+            | (person("age_in_month", period.last_month) < p.non_student)
+        )
+    )
+
+
 def get_wa_pupil_wages_left_out(person, period, parameters):
     """Whether somebody's wages stay out because of school, up to the age of 18.
 
@@ -73,7 +92,7 @@ def get_wa_pupil_wages_left_out(person, period, parameters):
     p = parameters(period).gov.states.wa.dshs.tanf.income
     year = period.this_year
     age = person("age", year)
-    is_minor = person("is_child", year)
+    is_minor = _is_minor_for_pupil_wages(person, period, parameters)
     full_time_student = person("is_full_time_student", year)
     # Read is_in_k12_school unconditionally for dependency tracking, but
     # only treat it as an independent enrollment signal when explicitly
@@ -167,6 +186,8 @@ class wa_tanf_student_earnings_exempt(Variable):
     entity = Person
     label = "Washington TANF student earnings exemption"
     documentation = (
+        "A pupil's wages stay out through the month of the 18th birthday. "
+        "Enter monthly_age for that month and the month before to show it. "
         "The wages of a student of 19 or 20 stay out next to a younger sibling. "
         "They count when a child in the family could be the student's own: one who "
         "is at least 15 years younger. To show that the two are siblings, enter "

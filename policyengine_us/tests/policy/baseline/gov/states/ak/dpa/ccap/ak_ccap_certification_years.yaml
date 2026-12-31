@@ -88,8 +88,10 @@
     ak_ccap_copay:
       2019-06: [320, 320]
       2019-07: [5, 5]
-      2019-08: [320, 5]
-      2019-09: [320, 5]
+      # §4100-2 B preserves July's 1% x $500 = $5 until renewal
+      # for both families, even after the first family's recovery.
+      2019-08: [5, 5]
+      2019-09: [5, 5]
 
 - name: One low month in 2016.
   period: 2016
@@ -383,3 +385,215 @@
     # June 1 renews in June at 4,000: 12 * 600 = 7,200.
     # June 15 renews in July at 5,000: 6 * 600 + 6 * 500 = 6,600.
     ak_child_care_subsidies: [7200, 6600]
+
+- name: July reduction survives recovery and ends at January renewal.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: &anchorage_pair
+      parent: {age: 34, employment_income: 48_000}
+      child: {age: 4, ak_ccap_provider_type: LICENSED_CENTER, ak_ccap_care_schedule: FT_MONTH}
+    tax_units: {one: {members: [parent, child]}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2019: "2019-01-01", 2020-01: "2019-01-01"}
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 4000, 2019-04: 4000, 2019-05: 4000, 2019-06: 4000, 2019-07: 500, 2019-08: 500, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000, 2020-01: 4000}
+    households:
+      home: {members: [parent, child], state_code: {2019: AK, 2020: AK}, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # §4100-2 B. $800 less 8% of $4,000 or 1% of $500.
+    # 6 x 480 + 6 x 795. Renewal resets the income base.
+    ak_child_care_subsidies: 7650
+    ak_ccap_countable_income_at_certification:
+      2020-01: 0
+    ak_ccap_copay:
+      2019-12: 5
+      2020-01: 320
+
+- name: June reduction survives the August change.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *anchorage_pair
+    tax_units: {one: {members: [parent, child]}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2019: "2019-01-01"}
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 4000, 2019-04: 4000, 2019-05: 4000, 2019-06: 500, 2019-07: 500, 2019-08: 500, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: {2019: AK}, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # §4100-2 B. $800 less 8% of $4,000 or 1% of $500.
+    # 5 x 480 + 7 x 795.
+    ak_child_care_subsidies: 7965
+
+- name: New August reduction lasts only one month.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *anchorage_pair
+    tax_units: {one: {members: [parent, child]}}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2019: "2019-01-01"}
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 4000, 2019-04: 4000, 2019-05: 4000, 2019-06: 4000, 2019-07: 4000, 2019-08: 500, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: {2019: AK}, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # §4100-2 B. $800 less 8% of $4,000 or 1% of $500.
+    # 12 x 480 because the August decrease is temporary.
+    ak_child_care_subsidies: 5760
+
+- name: March drop continuing in April.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *anchorage_pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2019-01-01"
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 500, 2019-04: 500, 2019-05: 4000, 2019-06: 4000, 2019-07: 4000, 2019-08: 4000, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_child_care_subsidies: 6390
+
+- name: March drop continuing through May.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *anchorage_pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2019-01-01"
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 500, 2019-04: 500, 2019-05: 500, 2019-06: 4000, 2019-07: 4000, 2019-08: 4000, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_child_care_subsidies: 6705
+
+- name: April drop.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *anchorage_pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2019-01-01"
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 4000, 2019-04: 500, 2019-05: 4000, 2019-06: 4000, 2019-07: 4000, 2019-08: 4000, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_child_care_subsidies: 8595
+
+- name: May drop.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *anchorage_pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2019-01-01"
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 4000, 2019-04: 4000, 2019-05: 500, 2019-06: 4000, 2019-07: 4000, 2019-08: 4000, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_child_care_subsidies: 8280
+
+- name: June drop.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *anchorage_pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2019-01-01"
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 4000, 2019-04: 4000, 2019-05: 4000, 2019-06: 500, 2019-07: 4000, 2019-08: 4000, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_child_care_subsidies: 7965
+
+- name: July drop.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *anchorage_pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2019-01-01"
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 4000, 2019-04: 4000, 2019-05: 4000, 2019-06: 4000, 2019-07: 500, 2019-08: 4000, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_child_care_subsidies: 7650
+
+- name: A second reduction to a known zero for a student.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *anchorage_pair
+      parent: {age: 34, is_full_time_student: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2019-01-01"
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 4000, 2019-04: 2000, 2019-05: 4000, 2019-06: 0, 2019-07: 4000, 2019-08: 4000, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_child_care_subsidies: 8440
+
+- name: Only a strict April decrease holds the five dollar contribution.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AK, AK, AK]
+    spm_unit_size: [2, 2, 2]
+    ak_ccap_certification_start_date: ["2019-01-01", "2019-01-01", "2019-01-01"]
+    ak_ccap_countable_income:
+      2019-01: [4000, 4000, 4000]
+      2019-02: [4000, 4000, 4000]
+      2019-03: [499.99, 500, 500.01]
+      2019-04: [500, 500, 500]
+      2019-05: [4000, 4000, 4000]
+  output:
+    ak_ccap_copay:
+      2019-05: [320, 320, 5]
+
+- name: First month with an average on either side of August 1.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AK, AK, AK]
+    spm_unit_size: [2, 2, 2]
+    ak_ccap_certification_start_date: ["2019-07-31", "2019-08-01", "2019-08-02"]
+    ak_ccap_countable_income_at_certification: [4000, 4000, 4000]
+    ak_ccap_countable_income:
+      2019-07: [3400, 4000, 4000]
+      2019-08: [4000, 3400, 3400]
+      2019-09: [4000, 4000, 4000]
+  output:
+    ak_ccap_copay:
+      2019-07: [238, 320, 320]
+      2019-08: [320, 320, 320]

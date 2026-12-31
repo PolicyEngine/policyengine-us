@@ -85,8 +85,9 @@
       other: *one_other
       older: {<<: *older, parent_2_id: 1}
   output:
-    # $25,740 + $0.
-    vt_child_care_subsidies: 25_740
+    # CDD.1110 A.1.c puts both parents of the older child and the infant in
+    # one family, and A.2 asks for each adult's service need, $0 + $0.
+    vt_child_care_subsidies: 0
 
 - name: The two caretakers are spouses
   period: 2026
@@ -319,8 +320,8 @@
       other: *one_other
       older: *both_parents
   output:
-    # The other parent's one child is accounted for, $495 x 52 + $0 = $25,740.
-    vt_child_care_subsidies: 25_740
+    # The child at home is still a child in common (CDD.1110 A.1.c), $0 + $0.
+    vt_child_care_subsidies: 0
 
 - name: The infant names an absent parent without counts and the older child stays home
   period: 2026

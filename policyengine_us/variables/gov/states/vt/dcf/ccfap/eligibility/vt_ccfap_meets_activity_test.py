@@ -42,13 +42,15 @@ def service_need(spm_unit, period):
     school = person("is_in_secondary_school", year) | (
         entered(person, "is_in_k12_school", year) & person("is_in_k12_school", year)
     )
-    need = _has_caretaker_service_need(person, year) | school
+    own_need = _has_caretaker_service_need(person, year)
+    need = own_need | school
     adult = person("age_in_month", period) >= 18
     identified, missing = caretaker_checks(person, period, child, adult, need)
     checked = child & identified
     qualified = spm_unit.any(checked & ~missing)
-    # Without evidence of responsibility, keep the existing adult test.
-    activity = where(spm_unit.any(checked), qualified, spm_unit.any(adult & need))
+    # Without evidence of responsibility, keep the existing adult test. An
+    # older child in high school can't stand in for a parent who is at home.
+    activity = where(spm_unit.any(checked), qualified, spm_unit.any(adult & own_need))
     health = spm_unit.any((child | ~adult) & person("is_disabled", year))
     exception = health | spm_unit("meets_ccdf_activity_test", year)
     blocked = checked & missing & spm_unit.project(qualified & ~exception)
