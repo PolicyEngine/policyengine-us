@@ -761,3 +761,92 @@
     # The distributions offset the solo deferrals exactly.
     traditional_401k_contributions: [0.25, 0.50]
     savers_credit_qualified_contributions: [0.25, 0.50]
+
+- name: Washington part-time and full-time students filing separate returns
+  period: 2026
+  input:
+    people:
+      part_time: &saver
+        age: 20
+        is_tax_unit_head: true
+        claimed_as_dependent_on_another_return: false
+        employment_income: 20_000
+        roth_ira_contributions_desired: 800
+        is_in_secondary_school: true
+        wa_tanf_attends_school_part_time: true
+      full_time:
+        <<: *saver
+        is_full_time_student: true
+      unanswered:
+        <<: *saver
+        wa_tanf_attends_school_part_time: false
+    tax_units: &separate
+      first: {members: [part_time]}
+      second: {members: [full_time]}
+      third: {members: [unanswered]}
+    families: *separate
+    spm_units: *separate
+    households:
+      first: {members: [part_time], state_code: WA}
+      second: {members: [full_time], state_code: WA}
+      third: {members: [unanswered], state_code: WA}
+  output:
+    adjusted_gross_income: [20_000, 20_000, 20_000]
+    savers_credit_qualified_contributions: [800, 800, 800]
+    # IRC 25B(c) excludes full-time students. Before the tax limit,
+    # the eligible filer gets 50% of $800.
+    savers_credit_person: [400, 0, 0]
+
+# Form 8880 line 9 includes each ceiling in the higher band.
+# $300 times 50%, 20%, 10% or zero gives $150, $60, $30 or zero.
+- name: Historical rates - 2015 single filer at each ceiling and one cent either side
+  period: 2015
+  input:
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [18249.99, 18250, 18250.01, 18300, 19749.99, 19750, 19750.01, 30499.99, 30500, 30500.01]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true, true]
+    ira_compensation: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+    roth_ira_contributions_desired: [300, 300, 300, 300, 300, 300, 300, 300, 300, 300]
+  output:
+    savers_credit_person: [150.0000, 150.0000, 60.0000, 60.0000, 60.0000, 60.0000, 30.0000, 30.0000, 30.0000, 0.0000]
+
+- name: Historical rates - 2016 single filer at each ceiling and one cent either side
+  period: 2016
+  input: &nine_savers
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [18499.99, 18500, 18500.01, 19999.99, 20000, 20000.01, 30749.99, 30750, 30750.01]
+    savers_credit_eligible_person: [true, true, true, true, true, true, true, true, true]
+    ira_compensation: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+    roth_ira_contributions_desired: [300, 300, 300, 300, 300, 300, 300, 300, 300]
+  output: &band_credits
+    savers_credit_person: [150.0000, 150.0000, 60.0000, 60.0000, 60.0000, 30.0000, 30.0000, 30.0000, 0.0000]
+
+- name: Historical rates - 2015 joint ceilings
+  period: 2015
+  input: &joint_savers
+    <<: *nine_savers
+    filing_status: [JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT, JOINT]
+    adjusted_gross_income: [36499.99, 36500, 36500.01, 39499.99, 39500, 39500.01, 60999.99, 61000, 61000.01]
+  output: *band_credits
+
+- name: Historical rates - 2016 joint ceilings
+  period: 2016
+  input:
+    <<: *joint_savers
+    adjusted_gross_income: [36999.99, 37000, 37000.01, 39999.99, 40000, 40000.01, 61499.99, 61500, 61500.01]
+  output: *band_credits
+
+- name: Historical rates - 2015 head of household ceilings
+  period: 2015
+  input: &head_savers
+    <<: *nine_savers
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    adjusted_gross_income: [27374.99, 27375, 27375.01, 29624.99, 29625, 29625.01, 45749.99, 45750, 45750.01]
+  output: *band_credits
+
+- name: Historical rates - 2016 head of household ceilings
+  period: 2016
+  input:
+    <<: *head_savers
+    adjusted_gross_income: [27749.99, 27750, 27750.01, 29999.99, 30000, 30000.01, 46124.99, 46125, 46125.01]
+  output: *band_credits
