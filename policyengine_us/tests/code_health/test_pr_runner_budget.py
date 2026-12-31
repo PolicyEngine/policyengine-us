@@ -143,12 +143,13 @@ def test_uncapped_matrices_keep_a_pr_at_36_runners_at_once():
     assert baseline + contrib + python + sum(single.values()) == 36
 
 
-def test_only_release_contrib_waits_for_baseline():
-    assert needs(JOBS["Contrib"]) == ["ReleaseLock"]
+def test_contrib_starts_beside_baseline():
+    # On releases it used to wait for Baseline, which made the run 30 minutes
+    # longer. Publish needs both, so neither can fail unnoticed.
+    for jobs in (JOBS, PUSH_JOBS):
+        assert needs(jobs["Contrib"]) == needs(jobs["Baseline"]) == ["ReleaseLock"]
     assert "if" not in JOBS["Contrib"]
-    assert needs(PUSH_JOBS["Contrib"]) == ["ReleaseLock", "Baseline"]
-    for status in ("always()", "cancelled()", "failure()", "success()"):
-        assert status not in PUSH_JOBS["Contrib"]["if"]
+    assert PUSH_JOBS["Contrib"]["if"] == PUSH_JOBS["Baseline"]["if"]
 
 
 def test_publish_waits_for_every_release_suite():
@@ -164,6 +165,11 @@ def test_publish_waits_for_every_release_suite():
         "Microsimulation",
         "SPM",
     }
+    # Its needs hold it back only while no condition asks to run after a failure.
+    for name in needs(PUSH_JOBS["Publish"]) + ["Publish"]:
+        assert not PUSH_JOBS[name].get("continue-on-error"), name
+    for status in ("always()", "cancelled()", "failure()"):
+        assert status not in PUSH_JOBS["Publish"]["if"]
 
 
 def test_yaml_suites_run_two_memory_aware_workers_per_runner():

@@ -269,8 +269,8 @@ jobs:
       - name: Run Household API Partners YAML tests
         run: uv run --no-sync make test-yaml-no-structural-other-partners
   Contrib:
-    # Only releases wait for Baseline before starting Contrib.
-    needs: [ReleaseLock, Baseline]
+    # Starts beside Baseline, as on pull requests. Publish waits for both.
+    needs: ReleaseLock
     name: Full Suite - Contrib (${{ matrix.group }})
     runs-on: ubuntu-latest
     # The slowest group needs up to 60 minutes on a slow runner.

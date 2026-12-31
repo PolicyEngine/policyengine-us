@@ -221,7 +221,6 @@ jobs:
             simulation-*-resources.txt
   SPM:
     # Independent of Microsimulation. Run the full-population file serially here.
-    if: ${{ !cancelled() }}
     name: Full Suite - SPM
     runs-on: ubuntu-latest
     # SPM took about 15 minutes and the dataset file at least 25 in December.
