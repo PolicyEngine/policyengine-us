@@ -26,6 +26,19 @@ def supplement_ignores_limit(person, period):
     )
 
 
+def in_medicaid_facility(person, period):
+    """People in a medical facility where Medicaid pays most of the care.
+
+    SSA's federal code D also holds children whose $30 rate depends on private
+    insurance. A state's rate for Medicaid facilities doesn't include them,
+    in a private facility or a public one (F.4 and its note).
+    """
+    arrangement = person("ssi_federal_living_arrangement", period)
+    return (
+        arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+    ) & ~person(COMBINED_COVERAGE, period)
+
+
 def before_combined_limit(person, period, name):
     """A monthly SSI variable as it would be without the $30 limit.
 

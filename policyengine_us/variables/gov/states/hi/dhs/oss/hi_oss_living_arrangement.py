@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    in_medicaid_facility,
+)
 from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_care_facility_type import (
     HIOSSCareFacilityType,
 )
@@ -26,10 +29,7 @@ class hi_oss_living_arrangement(Variable):
     )
 
     def formula(person, period, parameters):
-        federal_la = person("ssi_state_supplement_living_arrangement", period)
-        in_medical_facility = (
-            federal_la == federal_la.possible_values.MEDICAL_TREATMENT_FACILITY
-        )
+        in_medical_facility = in_medicaid_facility(person, period)
         care_type = person("hi_oss_care_facility_type", period)
         p = parameters(period).gov.states.hi.dhs.oss
         age = person("age_in_month", period)

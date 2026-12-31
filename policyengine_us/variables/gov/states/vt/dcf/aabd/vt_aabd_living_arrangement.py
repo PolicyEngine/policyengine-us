@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    in_medicaid_facility,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -55,7 +58,7 @@ class vt_aabd_living_arrangement(Variable):
         # arrangement A, and code I only with federal arrangement D.
         return select(
             [
-                federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY,
+                in_medicaid_facility(person, period),
                 setting == settings.RESIDENTIAL_CARE_LEVEL_III,
                 setting == settings.RESIDENTIAL_CARE_LEVEL_IV,
                 setting == settings.CUSTODIAL_CARE,

@@ -24,9 +24,13 @@ class co_state_supplement_eligible(Variable):
         in_age_range = p.age_range.calc(age)
         # 3.548(D), (F): a resident of a hospital or nursing home can get only a
         # personal needs allowance of at most $79, which isn't modeled, not the
-        # grant that would fill the standard above SSI's $30.
+        # grant that would fill the standard above SSI's $30. The grant stays
+        # "until the month following the first full calendar month" there. Without
+        # an entry for the month before, a month counts as the first one.
         # NOTE: adult residents still get the grant.
-        child_in_facility = person(
-            "ssi_medical_facility_rate_applies", period
-        ) & person("is_child", period.this_year)
+        child_in_facility = (
+            person("ssi_medical_facility_rate_applies", period)
+            & person("ssi_lives_in_medical_treatment_facility", period.last_month)
+            & person("is_child", period.this_year)
+        )
         return disabled_or_blind & receives_ssi & in_age_range & ~child_in_facility

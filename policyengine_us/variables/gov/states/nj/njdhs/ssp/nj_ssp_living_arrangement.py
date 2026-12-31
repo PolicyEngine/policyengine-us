@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    in_medicaid_facility,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -40,8 +43,8 @@ class nj_ssp_living_arrangement(Variable):
 
     def formula(person, period, parameters):
         care = person("nj_ssp_care_setting", period)
-        federal = person("ssi_state_supplement_living_arrangement", period)
-        medical = federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+        federal = person("ssi_federal_living_arrangement", period)
+        medical = in_medicaid_facility(person, period)
         other_medical = (
             person("ssi_lives_in_medical_treatment_facility", period) & ~medical
         )
