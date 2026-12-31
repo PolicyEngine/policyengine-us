@@ -1,3 +1,81 @@
+## [2.301.19] - 2026-12-31
+
+### Fixed
+
+- For months from July 2010 onward, Arizona’s family income test for a child applying through a nonparent relative excludes the relative’s unmarried partner from income and family size if the partner is entered as such and everybody else in the family is on that relative’s return. A partner entered with a child at home, with a parent ID or as a grandparent raising a grandchild still counts, and so does a partner beside a kinship foster child. In 2026, a niece’s annual aid rises from $0 to $2,448 when her aunt earns $10,000 and the partner earns $40,000, and falls from $2,448 to $0 when her aunt earns $30,000 and the partner has no income. One person’s monthly income entry no longer sets the income of people without an entry to zero in Arizona’s child-only cases, or if a parent’s immigration status bars the parent from the aid.
+- From January through June 2015, Nebraska ADC no longer pays an adult without a child under 18 (under 19 in secondary school) for a month before pregnancy month six if that month's number or a later one shows it. A month that repeats the previous month's number counts as one without a number of its own. After the last number of its own the earlier result stands. If every month's age is entered, a child still counts in the month of the 18th birthday, or the 19th in secondary school, from February on. For a woman alone, an April start (A) reduces annual ADC from $2,973.30 to $1,188 and a July start (B) from $2,082.30 to $297, both down $1,785.30. For a married couple with an April start (E), ADC falls from $3,665.10 to $1,464, down $2,201.10. The model spreads annual ADC income over all twelve months of 2015, so the couple's food aid rises by $45 each month, from $1,788 to $2,328 for the year ($540 more).
+
+  From July the model still uses only the current month's number, so gaps can cost payments, while repeated sixes can give twelve payments. It still pays six months for a pregnancy entered without any number, can pay after a birth or early end, omits the unborn child from the grant and uses 55% of need before August 30, 2015, when the earlier ceiling was $300 a month for one child and one caretaker.
+
+
+## [2.301.18] - 2026-12-31
+
+### Fixed
+
+- From 2023 on, Covered Connecticut pays what the federal premium tax credit leaves of the chosen Silver plan's price instead of using the benchmark plan's price. In 2026 and 2027 a couple of whom only one qualifies keeps the benchmark price.
+  A 40-year-old earning $25,000 in 2026 gets $2,273.63 instead of $1,155 a year if the plan costs 10% more than the benchmark, and $0 instead of $1,155 if it costs 20% less.
+  A Gold plan entered as Silver at 1.2 times the benchmark gets $3,392.27 instead of $1,155, though by law it gets $0.
+  Reported months of family Medicaid no longer count if every adult with a Marketplace plan on the return has the same number of them: a parent of 39 with a child of 8, $35,706 of wages in 2027 and nine such months gets $449.90 instead of $1,799.58 at the benchmark price.
+  Entering no Marketplace enrollment now gives $0 in `assigned_ct_covered_connecticut`, and months entered at $0 in `monthly_selected_marketplace_plan_premium_proxy` don't count for a plan with its own price ratio.
+- Indiana's child care voucher now counts the bank accounts, stocks and bonds of a child's parents when the family's asset total is blank, starting in February 2024. If they exceed $1,000,000 combined for every eligible child, the voucher stops (from $7,200 to $0 a year for a parent earning $18,000 with $7,200 in care costs). The parents are those the parent IDs name, or else the filers who claim the child, unless somebody else at home, at least 12 years older than the child, may be the parent by their age or their own count of children. A nonzero family asset total still decides eligibility on its own.
+- Where Maryland publishes an income limit, Child Care Scholarship eligibility now multiplies an entered monthly income by twelve without rounding it. When applicants enter exact twelfths, a family of eight at $154,472 qualifies again, and a family of two at $76,117.01 no longer qualifies. An entered state median income that matches the model's to the cent, or in whole dollars as Maryland prints it, keeps Maryland's published limit.
+- Corrected Maine TANF residence for secondary pupils from the June 12, 1997 student rule. In 2026 an 18-year-old alone goes from $5,268 to $0, or $1,744 for pregnancy due April 1. A resident parent's count covering every possible child with an open parent slot, or siblings sharing an absent parent's ID, restores $8,289 from $1,744 with that pregnancy or $0 without a date.
+
+  From October 2019, an ineligible parent can establish residence without receiving payment. In 2026 the citizen pupil gets $3,141 instead of $0 and an eight-year-old gets $3,141 instead of $8,289. Rule 118A II F(1) includes siblings at home without a stated age cutoff, so a 22-year-old sibling entered as a dependent brings the grant from $0 to $8,289, or $3,141 if excluded from aid. Set `me_tanf_excluded_from_assistance_group` for an excluded sibling or roommate. An unresolved additional adult cannot start a new grant.
+
+  From October 2019, a worker can set aside the need of a spouse or child excluded for immigration status. With $16,800 of pay, an undocumented spouse and a citizen child, the 2026 grant rises from $4,950 to $7,773. From July 2024 the need of a spouse on SSI who files separately also counts beside a child whose parent IDs are blank. Only the spouse's own husband or wife can set it aside. Beside such a spouse, the other parent of a shared child sets nothing aside for a child whose two parent IDs name other people, or whose only entered ID does unless that parent claims the child. A parent whose only child is excluded for status gets no grant through that child. A person with Temporary Protected Status, or one who applied for asylum, can stay in the grant only with a hardship: no earnings, age 65 or older, blindness, a disability by the SSI rules, or domestic violence in the family. A pupil's spouse alone does not meet the relative requirement, also during pregnancy. From age 19, a pregnant pupil entered as not studying full time otherwise keeps the earlier residence test. For attendance alone, a blank counts as full time, whatever another person enters.
+- Starting in February 2025, the model limits the registration fees that Minnesota child care assistance pays in a calendar year to twice the home county's maximum for each child, added up for the family. It pays none while every eligible child has a legal nonlicensed provider. A Minneapolis family with one infant in family child care and $100 entered each month now receives $460 in registration fees for 2026 instead of $1,200. The rule of two fees in 12 months allows $200.
+- From 2024, Montana movers can enter `mt_eitc_montana_earned_income` (line 4 of Worksheet A, or of Worksheet B for 2024) and `mt_schedule_ii_capital_gains_ratio` separately. Active-duty pay still doesn't reduce the credit. Without these entries, a move still lowers neither the credit nor the tax on gains.
+
+  For a parent with three children earning $5,000 of $20,000 in Montana, the credit falls from $804.60 to $201.15 in 2025 and from $1,646.20 to $411.55 in 2026.
+
+  For a 2026 mover with a military pension, excluding a $10,000 pre-move gain reduces tax from $2,779.73 to $2,369.73. Keeping a child's $10,000 gain out of the parent's ordinary income ratio raises the parent's tax from $1,846.22 to $1,969.30.
+- New Hampshire Medicaid now counts twelve monthly decisions that a child is not deprived of parental support even when one or both parent IDs are missing, if two people in the home are old enough to be the parents. For two qualifying parents with $12,000 each in annual Medicaid costs in 2026, the federal share rises from $6,000 to $10,800 per parent. A parent and a husband or wife at home stay in the parent group while a child under 18 on their own return names that parent and no second parent at home, unless the child has twelve such decisions too.
+- Ended the federal earned income credit for Puerto Rico homes without a military filer, took exempt local pay out of the 15% calculation of the refundable child credit and included Puerto Rico’s earned income credit in household net income from 2021. Puerto Rico counts only earned income, including periodic pensions. Other income above $10,000 across both spouses bars the credit. Child support and Social Security are excluded from that limit. From 2015, the 15% calculation assumes local wages when `puerto_rico_income` is blank or zero, unless `actc_earned_income` or `eitc_earned_income` is entered. A parent with two children earning $20,000 in federal pay in 2025 then receives $1,530 instead of $2,625, a $1,095 annual shortfall. From 2015, without a military filer, a positive `puerto_rico_income` entry comes off gross income plus elected Medicaid waiver pay, and pay counts only up to what is left. An entered `actc_earned_income` or `eitc_earned_income` counts in full.
+- Connecticut Care 4 Kids now recognizes specified service and farm work and counts specified service earnings when assessing family fees.
+  Connecticut Care 4 Kids now uses the October 2023 median income chart for eligibility and new fee assessments starting that month.
+  Connecticut Care 4 Kids now leaves out grown children who are dependents, or who file alone and name a parent at home and aren't entered as head of the household, when it works out income, family size, fees and work. A dependent adult near the filer's age still counts until the child's two parent IDs are entered.
+  Connecticut Care 4 Kids now counts the earnings and work of a dependent under 18 whom a child in care names as a parent. It leaves out the earnings and work of somebody under 18 who files alone and names the same parent as a child in care. Specified service and farm work by somebody under 18 counts as the parents' work only if a child in care names them or is on their return, or if they enter an own child and the child in care names nobody.
+- Hawaii child care subsidies now distinguish foster placements from a caretaker’s own children and exclude the earnings of minors enrolled at least half time.
+- Restore Virginia's Auxiliary Grant maximums and personal allowances from 2017.
+- Apply Wyoming's household-specific supplement rates before July 2021.
+
+
+## [2.301.17] - 2026-12-31
+
+### Fixed
+
+- California LifeLine now counts eligible months above the unchanged federal 135% poverty limit. Starting in January 2025, the annual limits for one, two, three and four people are $23,400, $31,700, $40,000 and $48,400, plus $8,400 for each additional person. In June 2025 they rise to $24,200, $32,600, $41,100 and $49,600, plus $8,500. In June 2026 they rise to $24,600, $33,300, $42,100 and $50,800, plus $8,700.
+
+  California counts wages before payroll deductions such as 401(k) contributions, untaxed Social Security, alimony and disability benefits, tax-exempt pensions and interest, child support, workers' compensation, state disability insurance, paid leave, railroad, veterans and survivor benefits, general, financial and guaranteed-income assistance, school grants, strike pay meant as a gift, and excluded Medicaid waiver payments. With a $600 annual phone bill in 2025, two people receive $228 at $29,100 or $133 at $32,000. One person receives $133 at $24,000. When only the state income rule applies, the award covers a phone and not internet service. It is at most the eligible months' share of the year's phone bill, even if the bills came in other months.
+- Apply Alaska's Adult Public Assistance income limits and minimum payment in 2017.
+- Restore DC's 2017 foster care supplement rates.
+- Limit Georgia's SSI supplement to qualifying institutional payments.
+- Apply Hawaii's October 2024 supplement increases and private insurance rules.
+- Date Idaho's AABD payment caps to the rule in force in 2017.
+- Restore Illinois AABD grant adjustments for January and March 2017.
+- Apply Kansas's age and institutional SSI requirements in the payment month.
+- Backdate Maryland's Public Assistance to Adults provider rates.
+- Restore Missouri's 2017–2021 blind assistance income standards.
+- Apply Rhode Island's July 2023 institutional supplement increase.
+- Correct Vermont's historical federally administered AABD supplements.
+- Restore Wisconsin's historical SSI and Caretaker Supplement rates.
+
+
+## [2.301.16] - 2026-12-31
+
+### Fixed
+
+- Hold the FLSA overtime salary thresholds at the levels in 29 CFR part 541 ($684 per week and $107,432 per year) instead of growing them with the wage index after 2024.
+- Correct Hawaii temporary disability insurance contributions from 2000 under HRS 392-4, 392-5(6) and 392-43 and Act 30 of 1999. Mark the current year NOT_COVERED for wholly excluded work such as civilian federal service ($182.71 to $0 on $50,000 in 2003). Mark the prior year separately to override residence. With uncovered prior work and weeks reported for this year, assume even net pay and charge only payrolls after 14 qualifying weeks and $400 ($70.27 to $21.08 on $16,000 over 20 weeks in 2003).
+
+  Missing history does not imply a first job. A home without a state no longer counts as living in California because of a state axis on another household. Neither does a home whose state starts after January, beside one whose state covers the year ($0 to $3 on one $600 week after sufficient prior work).
+- Correct Iowa's historical dependent person and residential care payments.
+- Date Montana's certified care supplement rates to 2017.
+- Backdate New York's SSI supplements and downstate care premiums to 2017.
+- Restore Oklahoma's $41 supplement cap through March 2025.
+
+
 ## [2.301.15] - 2026-12-31
 
 ### Fixed
