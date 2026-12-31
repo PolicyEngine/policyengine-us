@@ -249,6 +249,10 @@ class dc_tanf_is_assistance_unit_member(Variable):
                 & (rest > limits.standard)
             )
             savings = where(total > 0, rest, savings)
+            # The listed accounts can add up to the whole total. Then nobody on
+            # SSI can have savings that the entries leave open.
+            unlisted = np.round(np.round(total, 2) - home.sum(accounts), 2) > 0
+            pooled_unknown = pooled_unknown & unlisted
 
         # A pooled amount replaces the individual accounts for both units.
         over_limit = np.round(savings, 2) > limits.standard

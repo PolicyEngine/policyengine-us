@@ -41,7 +41,7 @@ class ma_long_term_collectible_gains(Variable):
         carryover = max_(
             0,
             tax_unit_non_dep_add(
-                tax_unit, period, ["long_term_capital_loss_carryover"]
+                tax_unit, period, ["total_long_term_capital_loss_carryover"]
             ),
         )
         return reported_gain + where(

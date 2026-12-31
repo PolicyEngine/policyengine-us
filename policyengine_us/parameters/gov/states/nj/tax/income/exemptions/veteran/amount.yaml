@@ -1,4 +1,4 @@
-description: New Jersey provides this exemption amount when the filer (the head of the tax unit) is an honorably discharged veteran.
+description: New Jersey provides this exemption amount once for each return on which a filer is an honorably discharged veteran.
 metadata:
   period: year
   unit: currency-USD
@@ -10,7 +10,7 @@ metadata:
       href: https://pub.njleg.gov/bills/2016/PL16/57_.HTM
     - title: P.L.2019, c.146 (raises the exemption to $6,000 for taxable years beginning on or after January 1, 2019)
       href: https://pub.njleg.gov/bills/2018/PL19/146_.HTM
-    - title: 2017 NJ-1040 Instructions (Line 11)
+    - title: 2017 NJ-1040 Instructions (Line 12c)
       href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2017/1040i.pdf#page=19
     - title: 2018 NJ-1040 Instructions (Line 9)
       href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2018/1040i.pdf#page=9
