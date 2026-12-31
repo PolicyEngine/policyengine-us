@@ -11,10 +11,14 @@ class la_ccap_certified_while_seeking_work(Variable):
         "Enter true for each month the household is certified for child care "
         "aid because the head of household is actively seeking employment or "
         "training. Louisiana grants this certification for 90 days, normally "
-        "three months, and cannot grant it again within 24 months. A month "
-        "without its own entry counts as false. Leave meets_ccdf_activity_test "
-        "false because it reports the activity test for the whole year. "
-        "This monthly entry counts from April 2025 onward."
+        "three months, and cannot grant it again within 24 months. If the 90 "
+        "days touch four calendar months, enter the three that hold most of "
+        "them. A month without its own entry counts as false. Leave "
+        "meets_ccdf_activity_test false because it reports the activity test "
+        "for the whole year. This monthly entry counts from October 2020 onward."
     )
-    reference = "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=22"
+    reference = (
+        "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=22",
+        "https://doe.louisiana.gov/docs/default-source/child-care-providers/b-1110-eligibility-factor--employment-and-training.pdf#page=5",
+    )
     defined_for = StateCode.LA

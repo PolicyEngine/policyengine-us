@@ -145,7 +145,31 @@
   # No child under 13, so $0.
   output: *none
 
-- name: The first documented waiver month is April 2025.
+- name: The first documented waiver month is October 2020.
+  period: 2020
+  input:
+    people:
+      parent:
+        age: {2020: 26}
+        tax_unit_role_input: {2020: HEAD}
+        weekly_hours_worked_before_lsr: {2020: 0}
+      child:
+        age: {2020: 4}
+        tax_unit_role_input: {2020: DEPENDENT}
+        childcare_hours_per_week: {2020: 40}
+        pre_subsidy_childcare_expenses: {2020: 15_600}
+    tax_units: {unit: *two}
+    spm_units:
+      unit:
+        <<: *two
+        la_ccap_certified_while_seeking_work: {2020-09: true, 2020-10: true}
+    households: {home: {<<: *two, state_code: {2020: LA}}}
+  # Zero hours fail in September. Procedure B-1110 III.G, revised on October
+  # 1, 2020, allows the waiver. November has no entry.
+  output:
+    la_ccap_eligible: {2020-09: false, 2020-10: true, 2020-11: false}
+
+- name: The waiver applies before the April 2025 edition of Bulletin 139.
   period: 2025
   input:
     people:
@@ -164,9 +188,10 @@
         <<: *two
         la_ccap_certified_while_seeking_work: {2025-03: true, 2025-04: true}
     households: {home: {<<: *two, state_code: {2025: LA}}}
-  # Zero hours fail in March. The April 2025 edition allows the waiver.
+  # B-1110 III.G covers March, Bulletin 139 April. 22 x $31.50 = $693 each.
   output:
-    la_ccap_eligible: {2025-03: false, 2025-04: true}
+    la_ccap_eligible: {2025-02: false, 2025-03: true, 2025-04: true}
+    la_ccap: {2025-02: 0.0000, 2025-03: 693.0000, 2025-04: 693.0000}
 
 - name: Only the certified household and the worker receive each month's aid.
   period: 2026
