@@ -133,7 +133,10 @@ class is_aca_marketplace_enrollee(Variable):
         "bars. Reported Medicaid or CHIP coverage, including a supplied "
         "has_qualifying_non_marketplace_health_coverage_at_interview, still "
         "bars the credit. The model is annual, so the finding holds for the "
-        "whole year."
+        "whole year. Eligibility for a working disabled Medicaid Buy-In in "
+        "only some months does not bar enrollment in the other months. If "
+        "another enrollee on the return does not share those months, January's "
+        "Buy-In eligibility decides for the whole year."
     )
 
     def formula(person, period, parameters):
@@ -197,8 +200,15 @@ class is_aca_marketplace_enrollee(Variable):
         # the credit is unresolved. Preserve the credit for both groups
         # while still counting independently reported coverage.
         ny_non_magi = person("ny_non_magi_daca_medicaid_eligible", period)
-        exempt_medicaid = ny_non_magi | medicaid_requires_spend_down(
-            person, period, parameters
+        # A Buy-In that leaves months of the year free bars the credit only
+        # in its own months (26 U.S.C. 36B(b)(1) and (c)(2)(B)(i)), which
+        # marketplace_share_of_year_outside_family_medicaid takes off.
+        buy_in_fraction = person("medicaid_part_year_buy_in_fraction", period)
+        part_year_buy_in = buy_in_fraction > 0
+        exempt_medicaid = (
+            ny_non_magi
+            | medicaid_requires_spend_down(person, period, parameters)
+            | part_year_buy_in
         )
         if exempt_medicaid.any():
             inferred = ["is_medicaid_eligible"]
@@ -238,6 +248,16 @@ class is_aca_marketplace_enrollee(Variable):
         enrolled = (
             is_status_eligible & is_coverage_eligible & ~in_coverage_gap & has_exchange
         )
+        if part_year_buy_in.any():
+            # Enrollees with different months share one yearly credit, so no
+            # month can come off it. January's Buy-In status then decides for
+            # the worker's whole year.
+            longest = person.tax_unit.max(where(enrolled, buy_in_fraction, 0))
+            shortest = person.tax_unit.min(where(enrolled, buy_in_fraction, 1))
+            barred_by_january = part_year_buy_in & person(
+                "is_working_disabled_buy_in_for_medicaid_monthly", period.first_month
+            )
+            enrolled = enrolled & ~((shortest != longest) & barred_by_january)
         # Everyone who pays an age-rated premium is an enrollee, so a supplied
         # pays_aca_premium of true marks one. The formula of pays_aca_premium
         # reads this variable, so only a supplied value is read.

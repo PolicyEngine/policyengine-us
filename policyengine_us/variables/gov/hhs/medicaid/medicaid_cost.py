@@ -14,6 +14,6 @@ class medicaid_cost(Variable):
         share = where(
             person("medicaid_part_year_family_coverage", period),
             person("medicaid_transitional_coverage_fraction", period),
-            1,
+            person("medicaid_coverage_months_if_enrolled", period) / MONTHS_IN_YEAR,
         )
         return person("medicaid_cost_if_enrolled", period) * share

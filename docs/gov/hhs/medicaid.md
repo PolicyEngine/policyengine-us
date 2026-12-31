@@ -22,7 +22,15 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 
 `is_medicaid_eligible` (`policyengine_us/variables/gov/hhs/medicaid/eligibility/is_medicaid_eligible.py`) requires a category and an eligible immigration status. Where federal or Arkansas work requirements apply, it also requires the person to meet them. It also counts people eligible for California's Former Foster Youth Program (`ca_ffyp_eligible`), Illinois's Health Benefits for Immigrants (`il_hbi_eligible`) and Rhode Island's state-funded postpartum coverage (`ri_medicaid_state_funded_postpartum_eligible`).
 
-`medicaid_enrolled` marks an eligible person as enrolled when `takes_up_medicaid_if_eligible` is true, except for Rhode Island postpartum enrollees who take up CHIP postpartum coverage. `takes_up_medicaid_if_eligible` is a data-seeded input that defaults to true, so household calculations enroll every eligible person unless overridden; in population runs, the microdata supply it.
+`medicaid_enrolled` marks an eligible person as enrolled when `takes_up_medicaid_if_eligible` is true, subject to Rhode Island postpartum CHIP enrollment and the exclusion for Marketplace coverage with advance premium tax credit payments. `takes_up_medicaid_if_eligible` is a data-seeded input that defaults to true, so household calculations enroll every eligible person unless overridden; in population runs, the microdata supply it.
+
+### Working disabled Buy-In
+
+The annual Buy-In category considers eligibility in any month. The model selects one Medicaid category for the year. An eligible worker taking up Medicaid buys every eligible month, because the model has no input for declining single months. For a later start, enter the state's monthly eligibility variable, such as `il_hbwd_eligible`, as false for the earlier months. An ordinary Medicaid category takes priority. A quoted state premium can be positive even if the person declines Medicaid for the year. The household pays only for eligible months in the selected Buy-In category. Mississippi charges one couple premium, shared by the spouses enrolled that month.
+
+Months eligible for the Buy-In bar the premium tax credit, and the worker's other months keep it (26 U.S.C. 36B(b)(1) and (c)(2)(B)). The credit leaves these months out only if every Marketplace enrollee on the return has the same number of them. Otherwise the worker's January Buy-In eligibility decides for the whole year. A worker with `aca_advance_ptc_paid_on_eligible_estimate` keeps the credit for the year and pays no Buy-In premium.
+
+Family Medicaid months have no dates. If they came after the Buy-In, the model can charge the wrong months or none.
 
 ### When the Medicaid work requirement can end coverage
 
@@ -47,7 +55,7 @@ In states without a delay the federal requirement applies all year to applicable
 Three variables carry the value:
 
 - `medicaid` adds `medicaid_cost`.
-- `medicaid_cost` equals `medicaid_cost_if_enrolled` for people with `medicaid_enrolled` and 0 for everyone else.
+- `medicaid_cost` is zero for people who do not enroll. For someone with only part-year family coverage, it uses the reported [transitional family Medicaid](https://uscode.house.gov/us/usc/t42/s1396r-6/) fraction. The input gives a count without dates, so the model assigns these months from January and leaves the remaining months for the Buy-In. Otherwise the model multiplies `medicaid_cost_if_enrolled` by `medicaid_coverage_months_if_enrolled` divided by 12. This uses an even monthly cost approximation. Categories with annual eligibility retain a full year of costs.
 - `medicaid_cost_if_enrolled` (`policyengine_us/variables/gov/hhs/medicaid/costs/medicaid_cost_if_enrolled.py`) computes the annual value for person $i$ in state $s$ in year $t$:
 
 $$

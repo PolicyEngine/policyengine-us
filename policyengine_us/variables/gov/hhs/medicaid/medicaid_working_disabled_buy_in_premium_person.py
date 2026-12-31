@@ -4,17 +4,39 @@ from policyengine_us.model_api import *
 class medicaid_working_disabled_buy_in_premium_person(Variable):
     value_type = float
     entity = Person
-    label = "Medicaid working disabled Buy-In monthly premium per person"
+    label = "Monthly working disabled Buy-In premium paid per person"
     unit = USD
     definition_period = MONTH
+    documentation = (
+        "State premium variables give the quote. Only a worker enrolled in "
+        "the Buy-In category is charged, for each eligible month."
+    )
     reference = (
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
-        "https://hfs.illinois.gov/medicalprograms/hbwd/premiums.html",
-        "https://medicaid.ms.gov/medicaid-coverage/who-qualifies-for-coverage/working-disabled/",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
+        # PDF pages 33-35,42,53
+        "https://medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20400%20ABD%20and%20MAGI%20Eligibility%20Criteria%20and%20Budgeting.%20Revised%20July%202025.pdf#page=33",
     )
 
-    adds = [
-        "ca_wdp_premium",
-        "il_hbwd_premium",
-        "ms_wd_premium",
-    ]
+    def formula(person, period, parameters):
+        quote = add(
+            person,
+            period,
+            ["ca_wdp_premium", "il_hbwd_premium", "ms_wd_premium"],
+        )
+        if not quote.any():
+            return quote
+        category = person("medicaid_category", period.this_year)
+        active = (
+            (category == category.possible_values.WORKING_DISABLED_BUY_IN)
+            & person("medicaid_enrolled", period.this_year)
+            & person("is_working_disabled_buy_in_for_medicaid_monthly", period)
+        )
+        # Mississippi quotes one premium split across eligible spouses.
+        # Only those purchasing coverage share the actual bill.
+        in_ms = person.household("state_code", period.this_year) == StateCode.MS
+        if (active & in_ms).any():
+            invoice = person.marital_unit.sum(where(in_ms, quote, 0))
+            purchasers = person.marital_unit.sum(active & in_ms)
+            quote = where(in_ms, invoice / max_(purchasers, 1), quote)
+        return where(active, quote, 0)
