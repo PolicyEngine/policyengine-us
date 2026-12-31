@@ -1067,6 +1067,40 @@ candidates:
   state: ruled
   note: PolicyEngine follows DFA's tie-down practice where the General Assembly leaves the rounding direction
     unspecified.
+- id: us-ar:bracket-adjustment-step-spacing
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Do Arkansas's bracket adjustment steps above the high-income threshold stay $100 apart when indexed,
+    or is each step's bound adjusted and rounded on its own?
+  sources:
+  - kind: statute
+    citation: A.C.A. 26-51-201(d)(1), as amended by Act 532 of 2023, section 2
+    url: https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT532.pdf#page=4
+  - kind: statute
+    citation: A.C.A. 26-51-201(a)(4)(C), as amended by Act 1 of 2026, section 1
+    url: https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2026S1%2FPublic%2FACT1.pdf#page=2
+  - kind: agency-practice
+    citation: Arkansas DFA 2026 Indexed Tax Brackets
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxBrackets.pdf#page=1
+  - kind: agency-practice
+    citation: Arkansas DFA 2026 Regular Income Tax Table, file p.8
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf#page=8
+  readings:
+    statute: The General Assembly requires the secretary to adjust the bracket amounts and round to the nearest
+      $100, which moves the fifth step's $95,100 bound to $98,000 ($97,953 before rounding).
+    other: DFA indexes the first step to $97,500 and keeps the 30 steps $100 apart, so its fifth step starts above
+      $97,900 and every later step $100 below the statute's reading.
+  example: At $100,000 of taxable income the 2026 table prints $3,567 and the statute's reading gives $3,557.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ar/tax/income/rates/main/high_income/bracket_adjustment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14860
+  state: unreviewed
+  note: The difference is $10 from $97,901 through $100,500 of taxable income and nothing above that.
 - id: us-ar:casualty-loss-aggregate-agi-floor
   program: income-tax
   years:
@@ -1222,6 +1256,9 @@ candidates:
   - kind: guidance
     citation: Arkansas DFA Withholding Tax Formula, effective January 1, 2026
     url: https://www.dfa.arkansas.gov/wp-content/uploads/Withholding-Tax-Formula.pdf#page=1
+  - kind: agency-practice
+    citation: Arkansas DFA 2026 Indexed Tax Brackets
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxBrackets.pdf#page=1
   readings:
     statute: The General Assembly requires an adjustment for each calendar year under 26-51-201(a)(5) and (d)(1)
       but names no first year for the tables Act 1 of 2026 enacts.
@@ -1237,8 +1274,8 @@ candidates:
   state: ruled
   note: PolicyEngine settled this in November 2026 by indexing the tables from 2026, as DFA did for each newly
     enacted table on its 2022 through 2024 cards. DFA published the withholding formula before BLS published CPI
-    through August 2026, which the secretary needs for the 2026 adjustment. PolicyEngine follows the cards until
-    DFA publishes a 2026 indexed card. It reads the same tables for Arkansas withholding, so it estimates 2026
+    through August 2026, which the secretary needs for the 2026 adjustment. DFA's 2026 card indexes the tables for
+    2026 as well. PolicyEngine reads the same tables for Arkansas withholding, so it estimates 2026
     withholding from the indexed bounds, not the formula's.
 - id: us-ar:gambling-loss-deduction-before-2015
   program: income-tax
@@ -1302,7 +1339,7 @@ candidates:
   program: income-tax
   years:
     from: 2014
-    to: 2025
+    to: 2026
     type: tax
   question: Above the regular tax table, does Arkansas use the Indexed Tax Brackets formula or the lower booklet
     shortcut anchored to the last row?
@@ -1322,11 +1359,15 @@ candidates:
   - kind: instructions
     citation: AR1000F booklet note above the table, 2024 and 2025
     url: https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=30
+  - kind: instructions
+    citation: 2026 Regular Income Tax Table note, file p.8
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf#page=8
   readings:
     statute: 'Recorded as silent: no statutory formula above the table has been identified.'
     other: The bracket card applies its formula to exact income; the booklet adds the top rate to the last row's
       tax, producing less tax.
-  example: The booklet shortcut is $1.60 below the card formula in 2024 and $1.70 below it in 2025.
+  example: The booklet shortcut is $1.60 below the card formula in 2024, $1.70 below it in 2025 and $1.90 below
+    it in 2026.
   pe_us:
     follows: gap-fill
     code:
