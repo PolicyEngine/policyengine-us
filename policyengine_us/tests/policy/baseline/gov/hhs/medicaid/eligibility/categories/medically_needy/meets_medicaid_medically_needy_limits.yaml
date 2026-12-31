@@ -74,3 +74,150 @@
   output:
     # $9,000 + $6,000 - $12,000 = $3,000, at the couple limit.
     meets_medicaid_medically_needy_limits: [false, false]
+
+- name: Maine spouses whose cents add up to the limit remain ineligible.
+  period: 2026
+  input: &cents_couple
+    people:
+      head: {age: 70, bank_account_assets: 4_999.98}
+      spouse: {age: 72, bank_account_assets: 10_000.02}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      unit: {members: [head, spouse], tax_unit_is_joint: true}
+    households:
+      household: {members: [head, spouse], state_code: ME}
+  output:
+    # $4,999.98 + $10,000.02 - $12,000 = $3,000, at the couple limit.
+    meets_medicaid_medically_needy_limits: [false, false]
+
+- name: Maine spouses one cent below the limit are eligible.
+  period: 2026
+  input:
+    <<: *cents_couple
+    people:
+      head: {age: 70, bank_account_assets: 4_999.98}
+      spouse: {age: 72, bank_account_assets: 10_000.01}
+  output:
+    # $4,999.98 + $10,000.01 - $12,000 = $2,999.99, below $3,000.
+    meets_medicaid_medically_needy_limits: [true, true]
+
+# Each retiree below has $36,240 of Social Security: $3,020 - $20 = $3,000 a
+# month, $36,000 a year. $36,000 - $24,000 = $12,000, above Maine's $3,780.
+- name: Two Maine retirees who enter SSI budgets for different months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_retirees
+    people:
+      a: &january_to_april
+        age: 70
+        social_security_retirement: 36_240
+        medicaid_medically_needy_medical_expenses: 24_000
+        bank_account_assets: 9_000
+        ssi_countable_income_monthly: {2026-01: 3_000, 2026-02: 3_000, 2026-03: 3_000, 2026-04: 3_000}
+      b: &may_to_august
+        age: 70
+        social_security_retirement: 36_240
+        medicaid_medically_needy_medical_expenses: 24_000
+        bank_account_assets: 9_000
+        ssi_countable_income_monthly: {2026-05: 3_000, 2026-06: 3_000, 2026-07: 3_000, 2026-08: 3_000}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    spm_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    families:
+      a: {members: [a]}
+      b: {members: [b]}
+    households:
+      a: {members: [a], state_code: ME}
+      b: {members: [b], state_code: ME}
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly: [36_000, 36_000]
+    meets_medicaid_medically_needy_limits: [false, false]
+
+- name: The same two retirees in the other order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_retirees
+    people:
+      a: *may_to_august
+      b: *january_to_april
+  output:
+    medicaid_medically_needy_ssi_countable_income_monthly: [36_000, 36_000]
+    meets_medicaid_medically_needy_limits: [false, false]
+
+- name: Zeros entered for January to April count for that retiree only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_retirees
+    people:
+      a:
+        <<: *january_to_april
+        ssi_countable_income_monthly: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0}
+      b: *may_to_august
+  output:
+    # a: 8 months of $3,000 = $24,000, less $24,000 of expenses = $0.
+    medicaid_medically_needy_ssi_countable_income_monthly: [24_000, 36_000]
+    meets_medicaid_medically_needy_limits: [true, false]
+
+- name: A yearly SSI budget entered for one retiree leaves the other's income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_retirees
+    people:
+      a:
+        age: 70
+        medicaid_medically_needy_medical_expenses: 24_000
+        bank_account_assets: 9_000
+        ssi_countable_income: 24_000
+      b:
+        age: 70
+        social_security_retirement: 36_240
+        medicaid_medically_needy_medical_expenses: 24_000
+        bank_account_assets: 9_000
+  output:
+    # a: $24,000 - $24,000 = $0. b: $36,000 - $24,000 = $12,000.
+    medicaid_medically_needy_ssi_countable_income_monthly: [24_000, 36_000]
+    meets_medicaid_medically_needy_limits: [true, false]
+
+- name: A couple's SSI budget entered for one spouse stays the couple's.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        social_security_retirement: 18_120
+        ssi_countable_income_monthly: 12_000
+      spouse:
+        age: 70
+        social_security_retirement: 18_120
+      other:
+        age: 70
+        social_security_retirement: 36_240
+    marital_units:
+      couple: {members: [head, spouse]}
+      single: {members: [other]}
+    tax_units:
+      couple: {members: [head, spouse], tax_unit_is_joint: true}
+      single: {members: [other]}
+    spm_units:
+      couple: {members: [head, spouse]}
+      single: {members: [other]}
+    families:
+      couple: {members: [head, spouse]}
+      single: {members: [other]}
+    households:
+      couple: {members: [head, spouse], state_code: ME}
+      single: {members: [other], state_code: ME}
+  output:
+    # $12,000 entered for the couple. The other retiree has $36,000.
+    medicaid_medically_needy_ssi_countable_income_monthly: [12_000, 0, 36_000]

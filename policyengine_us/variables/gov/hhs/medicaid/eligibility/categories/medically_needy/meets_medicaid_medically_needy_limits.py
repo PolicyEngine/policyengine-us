@@ -148,7 +148,8 @@ def meets_limits(
         # Maine's optional ABD test, modeled SSI resources are savings.
         me = parameters(period).gov.states.me.dhhs.medicaid.savings_exclusion
         exclusion = where(is_joint, me.couple, me.individual)
-        remaining = max_(assets - exclusion, 0)
+        # Inputs are stored as float32, so compare whole cents with the limit.
+        remaining = max_(np.round(assets, 2) - exclusion, 0)
         within_asset_limit = where(
             state == "ME", remaining < asset_limit, within_asset_limit
         )
