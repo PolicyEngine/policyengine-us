@@ -66,23 +66,31 @@ class hi_tanf_payment_standard(Variable):
             # Each adult in the grant must be a minor parent in school.
             # Adults include people 18 or older who are no longer dependent
             # children, even if exempt from work. A minor is an adult only as
-            # the head of household (HAR 17-656.1-2). Without an entered minor
-            # head, each minor parent counts.
+            # the head of household, and only an adult can be work-eligible
+            # (HAR 17-656.1-2). Without an entered head, each minor parent
+            # counts.
             minor = person("age_in_month", period) < 18
             grown = ~minor & ~person("hi_tanf_child_eligible", period)
-            minor_head = member & minor & person("is_household_head", year)
+            head = member & (minor | grown) & person("is_household_head", year)
             adult = member & where(
-                minor & spm_unit.project(spm_unit.any(minor_head)),
-                minor_head,
+                minor & spm_unit.project(spm_unit.any(head)),
+                head,
                 work | minor_parent | grown,
             )
+            # A minor head who isn't known as a parent has no work status, so
+            # the other minors keep theirs.
+            known_head = spm_unit.any(head & (minor_parent | grown))
+            working = working & (adult | ~spm_unit.project(known_head))
             work_eligible = spm_unit.any(working) & spm_unit.any(
-                adult & ~student_parent & ~(minor_head & enrolled)
+                adult & ~student_parent & ~(minor & head & enrolled)
             )
         months = spm_unit("hi_tanf_full_months_received", period)
         # The month after an entered zero follows at most one full month.
-        last_month = spm_unit("hi_tanf_full_months_received", period.last_month)
-        months = where((months < 0) & (last_month == 0), 1, months)
+        name, last_month = "hi_tanf_full_months_received", period.last_month
+        first_month = (spm_unit(name, last_month) == 0) & has_entry(
+            spm_unit, name, last_month, "spm_units"
+        )
+        months = where((months < 0) & first_month, 1, months)
         # Pregnancy alone qualifies only from month nine (HAR 17-656.1-15(e)).
         new_pregnancy = spm_unit("hi_tanf_pregnancy_only", period) & ~is_enrolled(
             spm_unit, period

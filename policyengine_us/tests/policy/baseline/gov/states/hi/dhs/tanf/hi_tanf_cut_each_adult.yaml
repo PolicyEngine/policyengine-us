@@ -304,7 +304,8 @@
       spouse: {<<: *graduate, is_household_head: true}
       child: *baby
   output:
-    hi_tanf: 7_320  # 12 x 610
+    # The head is the only adult and is exempt, so nobody is work-eligible.
+    hi_tanf: 9_156  # 12 x 763
 
 - name: An entered minor head out of school counts without a parent entry
   period: 2022
@@ -422,3 +423,117 @@
     households: {b: *home_b, a: *home_a}
   output:
     hi_tanf: [7_320, 7_626]  # [12 x 610, 2 x 763 + 10 x 610]
+
+# HAR 17-656.1-2: only an adult can be work-eligible, and a minor is an adult
+# only as the head of household. Beside an entered adult head a minor isn't one.
+- name: The exempt adult spouse heads the household
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *three
+      spouse: {age: 20, hi_tanf_work_exempt: true, is_household_head: true}
+  output:
+    hi_tanf: 11_820  # 12 x 985
+
+- name: The minor parent in school heads the household of an exempt adult spouse
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *three
+      parent: {<<: *teen, is_household_head: true}
+  output:
+    hi_tanf: 9_456  # 12 x 788
+
+- name: The adult spouse who must work heads the household
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *three
+      spouse: {age: 20, is_household_head: true}
+  output:
+    hi_tanf: 9_456  # 12 x 788
+
+- name: The minor head who left school must work
+  period: 2022
+  input:
+    <<: *couple
+    people:
+      parent: *teen
+      spouse: {<<: *teen, is_in_k12_school: false, is_household_head: true}
+      child: *baby
+  output:
+    hi_tanf: 7_320  # 12 x 610
+
+- name: One family's adult head entry doesn't change a family without one
+  period: 2026
+  input: &two_spouses
+    <<: *two_couples
+    people:
+      parent: *teen
+      spouse: {age: 20, hi_tanf_work_exempt: true, is_household_head: true}
+      child: {age: 2}
+      other_parent: *teen
+      other_spouse: *excused
+      other_child: {age: 2}
+  output:
+    hi_tanf: [11_820, 9_456]  # 12 x [985, 788]
+
+- name: The adult head entry stays local in reverse order
+  period: 2026
+  input:
+    <<: *two_spouses
+    spm_units: {b: *unit_b, a: *unit_a}
+    families: *families_reversed
+    tax_units: *families_reversed
+    households: {b: *home_b, a: *home_a}
+  output:
+    hi_tanf: [9_456, 11_820]  # 12 x [788, 985]
+
+# In 2026, floor(1,265 x .62) = 784 and floor(784 x .8) = 627. The entries of
+# the other two families carry January's zero into February but not into March.
+- name: A January zero gives two full months beside a yearly and a March entry
+  period: 2026
+  input: &three_histories
+    people:
+      parent_a: &grown_parent {age: 35}
+      child_a: &young_child {age: 4}
+      parent_b: *grown_parent
+      child_b: *young_child
+      parent_c: *grown_parent
+      child_c: *young_child
+    marital_units:
+      a: {members: [parent_a]}
+      b: {members: [child_a]}
+      c: {members: [parent_b]}
+      d: {members: [child_b]}
+      e: {members: [parent_c]}
+      f: {members: [child_c]}
+    spm_units:
+      a: &zero_a {members: [parent_a, child_a], hi_tanf_full_months_received: {2026-01: 0}}
+      b: &year_b {members: [parent_b, child_b], hi_tanf_full_months_received: {2026: 2}}
+      c: &march_c {members: [parent_c, child_c], hi_tanf_full_months_received: {2026-03: 2}}
+    families: &three_families
+      a: &pair_a {members: [parent_a, child_a]}
+      b: &pair_b {members: [parent_b, child_b]}
+      c: &pair_c {members: [parent_c, child_c]}
+    tax_units: *three_families
+    households:
+      a: &house_a {<<: *pair_a, state_code: HI}
+      b: &house_b {<<: *pair_b, state_code: HI}
+      c: &house_c {<<: *pair_c, state_code: HI}
+  output:
+    hi_tanf: [7_838, 7_524, 7_524]  # [2 x 784 + 10 x 627, 12 x 627, 12 x 627]
+
+- name: The three histories in reverse order
+  period: 2026
+  input:
+    <<: *three_histories
+    spm_units: {c: *march_c, b: *year_b, a: *zero_a}
+    families: &three_reversed {c: *pair_c, b: *pair_b, a: *pair_a}
+    tax_units: *three_reversed
+    households: {c: *house_c, b: *house_b, a: *house_a}
+  output:
+    hi_tanf: [7_524, 7_524, 7_838]  # [12 x 627, 12 x 627, 2 x 784 + 10 x 627]
