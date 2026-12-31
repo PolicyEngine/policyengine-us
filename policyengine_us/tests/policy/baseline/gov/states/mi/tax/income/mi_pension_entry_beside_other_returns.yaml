@@ -1,0 +1,208 @@
+# MCL 206.30(1)(f) and (p): each return deducts its own retirement income and, for
+# filers born before 1946, investment income up to a limit less that deduction. An
+# entry of mi_pension_benefit counts only for the return that makes it.
+- name: Michigan retiree with interest and an IRA withdrawal alone
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      saver: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 10_000}
+    tax_units:
+      saver: {members: [saver], filing_status: SINGLE}
+    marital_units:
+      saver: {members: [saver]}
+    households:
+      saver: {members: [saver], state_code: MI}
+  output:
+    # The saver, born in 1944: $10,000 of retirement deduction and $11,259 - $10,000
+    # = $1,259 of interest. ($25,259 + $10,000 - $11,259 - $4,000) x 4.25% = $850.
+    tax_units:
+      saver: {mi_subtractions: 11_259, mi_income_tax_before_non_refundable_credits: 850}
+
+- name: Michigan retiree after a return that enters its retirement deduction
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner: {age: 73, taxable_private_pension_income: 5_000}
+      saver: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 10_000}
+    tax_units:
+      pensioner: {members: [pensioner], filing_status: SINGLE, mi_pension_benefit: 5_000}
+      saver: {members: [saver], filing_status: SINGLE}
+    marital_units:
+      pensioner: {members: [pensioner]}
+      saver: {members: [saver]}
+    households:
+      pensioner: {members: [pensioner], state_code: MI}
+      saver: {members: [saver], state_code: MI}
+  output:
+    # The pensioner deducts the entered $5,000 and owes nothing.
+    # The saver, born in 1944: $10,000 of retirement deduction and $11,259 - $10,000
+    # = $1,259 of interest. ($25,259 + $10,000 - $11,259 - $4,000) x 4.25% = $850.
+    tax_units:
+      pensioner: {mi_income_tax_before_non_refundable_credits: 0}
+      saver: {mi_subtractions: 11_259, mi_income_tax_before_non_refundable_credits: 850}
+
+- name: Michigan retiree before a return that enters its retirement deduction
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      saver: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 10_000}
+      pensioner: {age: 73, taxable_private_pension_income: 5_000}
+    tax_units:
+      saver: {members: [saver], filing_status: SINGLE}
+      pensioner: {members: [pensioner], filing_status: SINGLE, mi_pension_benefit: 5_000}
+    marital_units:
+      saver: {members: [saver]}
+      pensioner: {members: [pensioner]}
+    households:
+      saver: {members: [saver], state_code: MI}
+      pensioner: {members: [pensioner], state_code: MI}
+  output:
+    # The pensioner deducts the entered $5,000 and owes nothing.
+    # The saver, born in 1944: $10,000 of retirement deduction and $11,259 - $10,000
+    # = $1,259 of interest. ($25,259 + $10,000 - $11,259 - $4,000) x 4.25% = $850.
+    tax_units:
+      saver: {mi_subtractions: 11_259, mi_income_tax_before_non_refundable_credits: 850}
+      pensioner: {mi_income_tax_before_non_refundable_credits: 0}
+
+- name: Michigan withdrawals around the investment limit beside a return that enters zero
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: {age: 73}
+      below: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 11_258}
+      at: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 11_259}
+      above: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 11_260}
+    tax_units:
+      neighbor: {members: [neighbor], filing_status: SINGLE, mi_pension_benefit: 0}
+      below: {members: [below], filing_status: SINGLE}
+      at: {members: [at], filing_status: SINGLE}
+      above: {members: [above], filing_status: SINGLE}
+    marital_units:
+      neighbor: {members: [neighbor]}
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+    households:
+      neighbor: {members: [neighbor], state_code: MI}
+      below: {members: [below], state_code: MI}
+      at: {members: [at], state_code: MI}
+      above: {members: [above], state_code: MI}
+  output:
+    # Interest deducted: $11,259 minus the withdrawal, so $1, $0 and $0.
+    # ($25,259 - $1 - $4,000) x 4.25% = $903.465, then $21,259 x 4.25% = $903.5075.
+    tax_units:
+      below: {mi_subtractions: 11_259, mi_income_tax_before_non_refundable_credits: 903.465}
+      at: {mi_subtractions: 11_259, mi_income_tax_before_non_refundable_credits: 903.5075}
+      above: {mi_subtractions: 11_260, mi_income_tax_before_non_refundable_credits: 903.5075}
+
+- name: Michigan single filer and couple in 2025 after a return that enters zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: {age: 82}
+      single: {age: 82, taxable_interest_income: 42_000, taxable_ira_distributions: 10_000}
+      head: {age: 82, taxable_interest_income: 42_000, taxable_private_pension_income: 36_000}
+      spouse: {age: 71}
+    tax_units:
+      neighbor: {members: [neighbor], filing_status: SINGLE, mi_pension_benefit: 0}
+      single: {members: [single], filing_status: SINGLE}
+      couple: {members: [head, spouse], filing_status: JOINT}
+    marital_units:
+      neighbor: {members: [neighbor]}
+      single: {members: [single]}
+      couple: {members: [head, spouse]}
+    households:
+      neighbor: {members: [neighbor], state_code: MI}
+      single: {members: [single], state_code: MI}
+      couple: {members: [head, spouse], state_code: MI}
+  output:
+    # The single filer: $10,000 + ($14,688 - $10,000) = $14,688.
+    # ($52,000 - $14,688 - $5,800) x 4.25% = $1,339.26.
+    # The couple: $36,000 + max($0, $29,376 - $36,000) = $36,000.
+    # ($78,000 - $36,000 - 2 x $5,800) x 4.25% = $1,292.
+    tax_units:
+      single: {mi_subtractions: 14_688, mi_income_tax_before_non_refundable_credits: 1_339.26}
+      couple: {mi_subtractions: 36_000, mi_income_tax_before_non_refundable_credits: 1_292}
+
+- name: Michigan couple and single filer in 2025 before a return that enters zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 82, taxable_interest_income: 42_000, taxable_private_pension_income: 36_000}
+      spouse: {age: 71}
+      single: {age: 82, taxable_interest_income: 42_000, taxable_ira_distributions: 10_000}
+      neighbor: {age: 82}
+    tax_units:
+      couple: {members: [head, spouse], filing_status: JOINT}
+      single: {members: [single], filing_status: SINGLE}
+      neighbor: {members: [neighbor], filing_status: SINGLE, mi_pension_benefit: 0}
+    marital_units:
+      couple: {members: [head, spouse]}
+      single: {members: [single]}
+      neighbor: {members: [neighbor]}
+    households:
+      couple: {members: [head, spouse], state_code: MI}
+      single: {members: [single], state_code: MI}
+      neighbor: {members: [neighbor], state_code: MI}
+  output:
+    # The single filer: $10,000 + ($14,688 - $10,000) = $14,688.
+    # ($52,000 - $14,688 - $5,800) x 4.25% = $1,339.26.
+    # The couple: $36,000 + max($0, $29,376 - $36,000) = $36,000.
+    # ($78,000 - $36,000 - 2 x $5,800) x 4.25% = $1,292.
+    tax_units:
+      couple: {mi_subtractions: 36_000, mi_income_tax_before_non_refundable_credits: 1_292}
+      single: {mi_subtractions: 14_688, mi_income_tax_before_non_refundable_credits: 1_339.26}
+
+- name: Michigan filer born after 1945 after a return that enters zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered: {age: 64, taxable_private_pension_income: 20_000}
+      blank: {age: 64, employment_income: 30_000, taxable_private_pension_income: 20_000}
+    tax_units:
+      entered: {members: [entered], filing_status: SINGLE, mi_pension_benefit: 0}
+      blank: {members: [blank], filing_status: SINGLE}
+    marital_units:
+      entered: {members: [entered]}
+      blank: {members: [blank]}
+    households:
+      entered: {members: [entered], state_code: MI}
+      blank: {members: [blank], state_code: MI}
+  output:
+    # Both were born in 1961. The entered zero stands: ($20,000 - $5,800) x 4.25%
+    # = $603.50. The other filer has the expanded deduction, at most 75% of
+    # $65,897: ($50,000 - $20,000 - $5,800) x 4.25% = $1,028.50.
+    tax_units:
+      entered: {mi_subtractions: 0, mi_income_tax_before_non_refundable_credits: 603.5}
+      blank: {mi_subtractions: 20_000, mi_income_tax_before_non_refundable_credits: 1_028.5}
+
+- name: Michigan filer born after 1945 before a return that enters zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank: {age: 64, employment_income: 30_000, taxable_private_pension_income: 20_000}
+      entered: {age: 64, taxable_private_pension_income: 20_000}
+    tax_units:
+      blank: {members: [blank], filing_status: SINGLE}
+      entered: {members: [entered], filing_status: SINGLE, mi_pension_benefit: 0}
+    marital_units:
+      blank: {members: [blank]}
+      entered: {members: [entered]}
+    households:
+      blank: {members: [blank], state_code: MI}
+      entered: {members: [entered], state_code: MI}
+  output:
+    # Both were born in 1961. The entered zero stands: ($20,000 - $5,800) x 4.25%
+    # = $603.50. The other filer has the expanded deduction, at most 75% of
+    # $65,897: ($50,000 - $20,000 - $5,800) x 4.25% = $1,028.50.
+    tax_units:
+      blank: {mi_subtractions: 20_000, mi_income_tax_before_non_refundable_credits: 1_028.5}
+      entered: {mi_subtractions: 0, mi_income_tax_before_non_refundable_credits: 603.5}
