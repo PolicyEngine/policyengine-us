@@ -118,5 +118,5 @@ class ks_ccap_is_outside_case(Variable):
         # explains, keeps the whole unit as it is. So does a parent entered as
         # the partner of a head whom no entry names.
         unexplained = candidate & (partner | ~relative) & ~outside
-        infer &= unit.any(applicant & ~partner) & ~unit.any(unexplained)
+        infer &= unit.any(applicant & ~partner & ~outside) & ~unit.any(unexplained)
         return outside | (infer & relative & ~pupil)
