@@ -1,1 +1,1 @@
-Apply Ohio nonrefundable income tax credits in statutory order so the earned income credit uses only the tax remaining after the joint filing and earlier credits.
+Apply Ohio nonrefundable income tax credits in statutory order in every modeled year, so the earned income credit uses only the tax remaining after the joint filing and earlier credits. Under current law, Ohio tax and net income stay the same.
