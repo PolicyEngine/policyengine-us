@@ -8,12 +8,8 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
     unit = USD
     definition_period = MONTH
     documentation = (
-        "State premium variables give the quote. Only the selected Buy-In "
-        "route generates a household charge. Report premiums by coverage "
-        "month, including any retroactive months purchased. A worker with "
-        "advance premium tax credit payments pays only after declining the "
-        "Buy-In for at least one month of the year, and then for the other "
-        "eligible months."
+        "State premium variables give the quote. Only a worker enrolled in "
+        "the Buy-In category is charged, for each eligible month."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-117",
@@ -32,23 +28,11 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         if not quote.any():
             return quote
         category = person("medicaid_category", period.this_year)
-        enrolled = person("medicaid_enrolled", period.this_year)
-        year = period.this_year
-        advance_payments = person("aca_advance_ptc_paid_on_eligible_estimate", year)
-        if advance_payments.any():
-            # The yearly entry ends enrollment for all twelve months. A worker
-            # who declines some months elects the Buy-In in the other ones.
-            elected_months = person("takes_up_medicaid_buy_in", year, options=[ADD])
-            enrolled = enrolled | (
-                advance_payments
-                & (elected_months < MONTHS_IN_YEAR)
-                & person("is_medicaid_eligible", year)
-                & person("takes_up_medicaid_if_eligible", year)
-            )
-        buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
-        purchased = person("takes_up_medicaid_buy_in", period)
-        eligible = person("is_working_disabled_buy_in_for_medicaid_monthly", period)
-        active = enrolled & buy_in & purchased & eligible
+        active = (
+            (category == category.possible_values.WORKING_DISABLED_BUY_IN)
+            & person("medicaid_enrolled", period.this_year)
+            & person("is_working_disabled_buy_in_for_medicaid_monthly", period)
+        )
         # Mississippi quotes one premium split across eligible spouses.
         # Only those purchasing coverage share the actual bill.
         in_ms = person.household("state_code", period.this_year) == StateCode.MS

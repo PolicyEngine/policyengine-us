@@ -1,7 +1,7 @@
 from policyengine_us.model_api import max_, min_, np
 
 
-def tx_mbi_infrequent_exclusion(person, period, source, quarterly_cap):
+def ssi_infrequent_exclusion(person, period, source, quarterly_cap):
     """Apply the SSI cap to receipts in chronological order within the quarter."""
     received = max_(person(source, period), 0)
     if not received.any():

@@ -24,14 +24,12 @@
     people:
       person1:
         medicaid_household_size: 1
-        medicaid_household_income_monthly:
-          2026-07: 3_000
+        medicaid_household_income: 36_000
         medicaid_family_medically_needy_expenses:
           2026-07: 2_712
       person2:
         medicaid_household_size: 1
-        medicaid_household_income_monthly:
-          2026-07: 3_000
+        medicaid_household_income: 36_000
         medicaid_family_medically_needy_expenses:
           2026-07: 2_712
     households:
