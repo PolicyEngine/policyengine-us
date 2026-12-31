@@ -18,10 +18,10 @@ def ira_219g_magi_amount(tax_unit, period, parameters, excluded_sources=()):
         # 219(g)(3)(A)(ii): without regard to 85(c).
         sources.append("total_unemployment_compensation")
     person = tax_unit.members
-    not_dependent = ~person("is_tax_unit_dependent", period)
+    on_return = on_federal_return(person, period)
     gross = 0
     for source in sources:
-        gross += not_dependent * max_(0, add(person, period, [source]))
+        gross += on_return * max_(0, add(person, period, [source]))
     gross = tax_unit.sum(gross)
     # 219(g)(3)(A)(i): after section 86 (benefits figured before the IRA
     # deduction, Pub. 590-A App. B Worksheet 1 line 17).

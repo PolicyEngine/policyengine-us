@@ -58,6 +58,7 @@ HOMES = {
     # The student's own false for K-12, or every month entered: 12 x $575.
     "18 in July, K-12 false": ({**JULY, "is_in_k12_school": False}, 0, 6_900),
     "every month of training": ({TRAINING: by_month(True, True, 1)}, 0, 6_900),
+    "the whole year of training, entered once": ({TRAINING: True}, 0, 6_900),
     # No month of high school recorded: training as before, 12 x $575.
     "no high school": ({SCHOOL: "NONE"}, 0, 6_900),
 }
@@ -69,7 +70,7 @@ PUPIL = (
 )
 
 
-def check(homes):
+def simulation(homes):
     people, members = {}, {}
     for n, (entries, alimony, _) in enumerate(homes):
         parent = {"person_id": 2 * n + 1, "age": 41, "alimony_income": alimony}
@@ -86,7 +87,11 @@ def check(homes):
         situation[group] = {name: {"members": [*who]} for name, who in members.items()}
     for household in situation["households"].values():
         household["state_code"] = {2026: "MT"}
-    grants = Simulation(situation=situation).calculate("mt_tanf", 2026)
+    return Simulation(situation=situation)
+
+
+def check(homes):
+    grants = simulation(homes).calculate("mt_tanf", 2026)
     np.testing.assert_allclose(grants, [grant for _, _, grant in homes])
 
 
@@ -98,3 +103,15 @@ def test_a_home_alone(home):
 @pytest.mark.parametrize("order", [1, -1])
 def test_all_homes_beside_a_family_with_a_k12_entry(order):
     check([PUPIL, *HOMES.values()][::order])
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_a_program_corrects_an_entered_month(order):
+    # October entered as training, then corrected to false: $0 of 12 x $575.
+    # The other student's entry for the whole year keeps 12 x $575 = $6,900.
+    homes = [({TRAINING: OCTOBER}, 0, 0), ({TRAINING: True}, 0, 6_900)][::order]
+    corrected = simulation(homes)
+    october = [grant > 0 and member for _, _, grant in homes for member in (0, 1)]
+    corrected.set_input(TRAINING, "2026-10", np.array(october, dtype=bool))
+    grants = corrected.calculate("mt_tanf", 2026)
+    np.testing.assert_allclose(grants, [grant for _, _, grant in homes])
