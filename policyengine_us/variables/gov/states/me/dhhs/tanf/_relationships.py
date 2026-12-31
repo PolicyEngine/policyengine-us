@@ -100,7 +100,7 @@ def support_groups(person, period, group, member, supported, adult, moves):
     responsible = (
         linked
         | (parent & (np.bincount(group, unnamed)[group] > 0))
-        | (payer & filer & spouse[group])
+        | (married & spouse[group])
     )
     children = np.bincount(child_group[child_group >= 0], minlength=spouse.size)
     # Named parents, and whoever files with them, support the child. A child
