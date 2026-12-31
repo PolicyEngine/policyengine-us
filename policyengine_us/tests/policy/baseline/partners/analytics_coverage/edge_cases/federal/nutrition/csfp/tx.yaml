@@ -1,9 +1,13 @@
 # TX state variant: Texas applies its own 130% FPG income limit
 # (gov/states/tx/dta/csfp/fpg_limit.yaml, via tx_dta_csfp_income_eligible)
-# instead of the federal 150% limit, so incomes in the 130-150% FPG band are
-# eligible federally but ineligible in TX. Age 62 is used (CSFP-age-eligible
-# but below the SSI aged threshold of 65) so computed ssi stays out of the
-# school-meal income base and earnings alone set the FPG ratio.
+# instead of the federal 150% limit, so incomes in the 130-150% FPG band meet
+# the income test federally but not in TX. Since March 7, 2025, taking part in
+# SNAP, SSI or Medicare Part D Extra Help replaces the TX income test
+# (gov/states/tx/dta/csfp/categorical_eligibility.yaml). A request that leaves
+# out takes_up_snap_if_eligible takes SNAP whenever it is eligible.
+# Age 62 is used (CSFP-age-eligible but below the SSI aged threshold of 65) so
+# computed ssi stays out of the school-meal income base and earnings alone set
+# the FPG ratio.
 - name: csfp_tx_income_just_below_130_fpg (tx)
   period: 2026
   absolute_error_margin: 0.1
@@ -45,7 +49,7 @@
         # cutoff = 20,748; ratio 20,700 / 15,960 = 1.2970 <= 1.3 -> eligible
         # -> flat 651 (gov/usda/csfp/amount.yaml 2026 value).
         commodity_supplemental_food_program: 651.0
-- name: csfp_tx_income_between_130_and_150_fpg_ineligible (tx)
+- name: csfp_tx_income_between_130_and_150_fpg_eligible_through_snap (tx)
   period: 2026
   absolute_error_margin: 0.1
   input:
@@ -82,8 +86,73 @@
   output:
     people:
       head:
-        # State-policy differentiator: ratio 22,000 / 15,960 = 1.3784 is above
-        # the TX 130% limit but below the federal 150% limit -> $0 in TX
-        # (the same person in a federal-rule state gets 651; see
+        # The income test fails: 22,000 / 15,960 = 1.3784 is above the TX limit
+        # of 1.30 (1.30 x 15,960 = 20,748). SNAP replaces the test.
+        # Wages are 22,000 / 12 = 1,833.33 a month.
+        # January-September, each month:
+        #   gross limit 1.65 x 15,650 / 12 = 2,151.88 -> met
+        #   net income 1,833.33 x 0.8 - 209 = 1,257.67
+        #   net limit 15,650 / 12 = 1,304.17 -> met
+        #   30% of net income = 377.30, above the maximum allotment of 298
+        #   -> minimum benefit of 24
+        # October-December, each month:
+        #   gross limit 1.65 x 15,960 / 12 = 2,194.50 -> met
+        #   net income 1,833.33 x 0.8 - 217 = 1,249.67
+        #   net limit 15,960 / 12 = 1,330.00 -> met
+        #   30% of net income = 374.90, above the maximum allotment of 306
+        #   -> minimum benefit of 25
+        # Weekly wages of 22,000 / 52 = 423.08 are above 30 x 7.25 = 217.50, so
+        # the SNAP work rules exempt this person.
+        # SNAP in all 12 months gives 12 packages x 651 / 12 = 651.
+        # CSFP sources: 7 CFR 247.9(b)(1) and (3); Texas CSFP Handbook Revision
+        # Notice No. 25-01 (adds the list of programs) and Section 3, pages
+        # 13-14 (the list, with SNAP) and 17 (certification begins the first
+        # month with benefits).
+        # SNAP sources: 7 CFR 273.7(b)(1)(vii), 273.9(a), 273.10(e) and
+        # 273.24(c)(5); USDA's SNAP tables for fiscal years 2026 and 2027; and
+        # USDA's table of broad-based categorical eligibility (Texas: 165%).
+        commodity_supplemental_food_program: 651.0
+- name: csfp_tx_income_between_130_and_150_fpg_ineligible_without_snap (tx)
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 62
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        is_disabled: false
+        immigration_status_str: CITIZEN
+        employment_income_before_lsr: 22_000
+    households:
+      household:
+        members: &id003
+        - head
+        state_code: TX
+        zip_code: '75201'
+        county_str: DALLAS_COUNTY_TX
+    spm_units:
+      spm_unit:
+        members: *id003
+        takes_up_snap_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: *id003
+        tax_unit_is_joint: false
+    families:
+      family:
+        members: *id003
+    marital_units:
+      mu_head:
+        members:
+        - head
+  output:
+    people:
+      head:
+        # State-policy differentiator: the same person without SNAP. Ratio
+        # 22,000 / 15,960 = 1.3784 is above the TX 130% limit but below the
+        # federal 150% limit, and no listed program replaces the test -> $0 in
+        # TX (the same person in a federal-rule state gets 651; see
         # csfp_income_between_130_and_150_fpg in federal.yaml).
         commodity_supplemental_food_program: 0.0

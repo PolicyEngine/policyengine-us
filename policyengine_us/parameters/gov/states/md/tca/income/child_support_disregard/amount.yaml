@@ -1,0 +1,25 @@
+description: Maryland disregards this monthly amount of child support by number of children in the Temporary Cash Assistance unit.
+
+metadata:
+  period: month
+  label: Maryland TCA child support disregard amount
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: currency-USD
+  reference:
+    - title: Maryland Human Services § 5-310(a)(4)
+      href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-310&enactments=false
+    - title: Maryland Action Transmittal 19-19 - Child Support Pass-Through Initiative
+      href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2019/19-19-AT-CHILD%20SUPPORT%20PASS-THROUGH%20INITIATIVE.pdf
+
+brackets:
+  - threshold:
+      2010-07-01: 1
+    amount:
+      2010-07-01: 0
+      2019-07-01: 100
+  - threshold:
+      2010-07-01: 2
+    amount:
+      2010-07-01: 0
+      2019-07-01: 200

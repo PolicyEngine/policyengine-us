@@ -14,7 +14,7 @@
   output:
     il_pfae_is_low_income: false
 
-- name: An inferred spouse counts despite a parent link.
+- name: A sibling whom the parent ids show doesn't count as an inferred spouse.
   period: 2026
   input:
     people:
@@ -43,9 +43,9 @@
       family:
         members: [parent, child, sibling]
   output:
-    # Manual p. 68 excludes sibling income, but the model infers a spouse
-    # without a dependent flag. The parent proxy therefore counts $35,000,
-    # above both $27,320 and $13,660. This is a known limitation.
-    il_pfae_is_low_income: [false, false, false]
-    il_pfae_is_deep_poverty: [false, false, false]
-    il_pfae_eligible: [false, false, false]
+    # Manual p. 68 excludes sibling income. The model infers a spouse without a
+    # dependent flag, but the sibling and the child name the same parent. So only
+    # the parent's $10,000 counts, below $27,320 and half of it, $13,660.
+    il_pfae_is_low_income: [true, true, true]
+    il_pfae_is_deep_poverty: [true, true, true]
+    il_pfae_eligible: [false, true, false]

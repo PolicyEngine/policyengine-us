@@ -9,7 +9,15 @@ class in_ssp_rcap_countable_resources(Variable):
     defined_for = StateCode.IN
     reference = "https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=55"
     unit = USD
-    documentation = "Supply individual opening resources before adding a co-resident spouse. Otherwise use annual liquid assets and nonexempt second-home equity."
+    documentation = (
+        "The person's own savings on the first day of the month. Leave out "
+        "what 405 IAC 2-3-14(a) and (b) exclude by pointing to 42 U.S.C. "
+        "1382b and 20 CFR 416.1210, for example a federal tax refund for as "
+        "long as it is excluded. Don't add a spouse's savings: the model adds "
+        "them only if both spouses live in the same kind of facility. Without "
+        "an entry, the year's liquid assets and the equity of a second home "
+        "that isn't exempt count."
+    )
 
     def formula(person, period, parameters):
         year = period.this_year

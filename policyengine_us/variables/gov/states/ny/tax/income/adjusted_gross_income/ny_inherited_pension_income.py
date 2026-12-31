@@ -9,7 +9,10 @@ class ny_inherited_pension_income(Variable):
     documentation = (
         "Part of the pension and annuity income on Form IT-201 line 29 that "
         "a deceased person earned. Without an entry, the model reads it from "
-        "pension_survivors as far as the other pension entries show it. Enter "
+        "pension_survivors as far as the other pension entries show it. "
+        "Without an entry, the exclusion leaves room for early payments in "
+        "ny_pension_income_before_exclusion_age because those are the "
+        "person's own. Enter "
         "the taxable inherited amount if line 26 could cover the survivor "
         "pension or the person has pensions of their own too."
     )
@@ -25,6 +28,11 @@ class ny_inherited_pension_income(Variable):
 
 
 def infer_inherited_pension(person, period):
+    inherited, _ = inherited_pension_and_remainder(person, period)
+    return inherited
+
+
+def inherited_pension_and_remainder(person, period):
     def cents(name):
         amount = person(name, period).astype(np.float64)
         return np.round(max_(amount, 0) * 100)
@@ -33,6 +41,7 @@ def infer_inherited_pension(person, period):
     exempt = cents("tax_exempt_pension_income")
     other_state = cents("other_state_public_pension_income")
     line_26 = max_(cents("taxable_public_pension_income") - other_state, 0)
+    remainder = max_(survivor - line_26 - exempt, 0)
     private = max_(cents("taxable_pension_income") - line_26 - other_state, 0)
     line_29 = other_state + private
     # Each entry is rounded, and projected to later years, on its own.
@@ -60,6 +69,6 @@ def infer_inherited_pension(person, period):
             (exempt == 0) & (survivor - line_26 < survivor / 3),
         ],
         [0, 0, other_state, private, line_29, 0],
-        default=max_(survivor - line_26 - exempt, 0),
+        default=remainder,
     )
-    return min_(inherited, line_29) / 100
+    return min_(inherited, line_29) / 100, remainder / 100

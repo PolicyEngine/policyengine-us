@@ -1954,3 +1954,440 @@
       fourth: {members: [h, i, j], state_code: {2026: OR}}
   output:
     or_child_care_subsidies: [8_340, 8_400, 7_200, 0]
+
+- name: Two parents on one return both belong to the group when each has a child count.
+  # Nobody shares a marital unit, except in the fifth home. Each child is 4, and care costs $1,000 a
+  # month. OAR 414-175-0015(2)(d)(C) puts any parent of the child into the group.
+  # 1. A mother earns $20,400 / 12 = $1,700, and the child's father has no work, so he can provide
+  #    care: $0. 2. He earns $31,200 / 12 = $2,600. $4,300 is below the limits for three ($4,442, and
+  #    $4,554 from March) and pays $15: 12 x $985 = $11,820.
+  # 3. A grandmother earns $2,000 and lists her daughter of 25, who has no work, and the daughter's
+  #    child: $0. 4. The daughter earns $2,500. $4,500 is above $4,442 and below $4,554, so ten months
+  #    pay $985: $9,850.
+  # 5. Married parents who share a marital unit earn $1,700 and $1,000. $2,700 pays $5: 12 x $995.
+  # 6. The second adult is the brother of the mother and has no count. He stays outside: 12 x $1,000.
+  period: 2026
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 32}, own_children_in_household: {2026: 1}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      e: {age: {2026: 32}, employment_income: {2026: 31_200}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      g: {age: {2026: 50}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      h: {age: {2026: 25}, own_children_in_household: {2026: 1}}
+      i: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      j: {age: {2026: 50}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      k: {age: {2026: 25}, employment_income: {2026: 30_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      l: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      m: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      n: {age: {2026: 32}, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: {2026: 20}, own_children_in_household: {2026: 1}}
+      o: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      p: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      q: {age: {2026: 27}}
+      r: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+      t3: {members: [g, h, i]}
+      t4: {members: [j, k, l]}
+      t5: {members: [m, n, o]}
+      t6: {members: [p, q, r]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+      m3: {members: [c]}
+      m4: {members: [d]}
+      m5: {members: [e]}
+      m6: {members: [f]}
+      m7: {members: [g]}
+      m8: {members: [h]}
+      m9: {members: [i]}
+      m10: {members: [j]}
+      m11: {members: [k]}
+      m12: {members: [l]}
+      m13: {members: [m, n]}
+      m14: {members: [o]}
+      m15: {members: [p]}
+      m16: {members: [q]}
+      m17: {members: [r]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+      fourth: {members: [j, k, l]}
+      fifth: {members: [m, n, o]}
+      sixth: {members: [p, q, r]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+      fourth: {members: [j, k, l], state_code: {2026: OR}}
+      fifth: {members: [m, n, o], state_code: {2026: OR}}
+      sixth: {members: [p, q, r], state_code: {2026: OR}}
+  output:
+    or_child_care_subsidies: [0, 11_820, 0, 9_850, 11_940, 12_000]
+
+- name: Two unmarried parents on one return face February's income limit for three.
+  # She earns $36,000 / 12 = $3,000 and he earns $1,441.99, $1,442 or a cent more. The limit for three is
+  # $4,442, and income has to be less. Below it the copay is $15: $1,000 - $15 = $985.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 32}, employment_income: {2026: 17_303.88}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 34}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      e: {age: {2026: 32}, employment_income: {2026: 17_304}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      g: {age: {2026: 34}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      h: {age: {2026: 32}, employment_income: {2026: 17_304.12}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      i: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+      t3: {members: [g, h, i]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+      m3: {members: [c]}
+      m4: {members: [d]}
+      m5: {members: [e]}
+      m6: {members: [f]}
+      m7: {members: [g]}
+      m8: {members: [h]}
+      m9: {members: [i]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+  output:
+    or_erdc: [985, 0, 0]
+
+- name: Two unmarried parents on one return face March's income limit for three.
+  # She earns $36,000 / 12 = $3,000 and he earns $1,553.99, $1,554 or a cent more. The limit for three is
+  # $4,554, and income has to be less. Below it the copay is $15: $1,000 - $15 = $985.
+  period: 2026-03
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 32}, employment_income: {2026: 18_647.88}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 34}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      e: {age: {2026: 32}, employment_income: {2026: 18_648}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      g: {age: {2026: 34}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      h: {age: {2026: 32}, employment_income: {2026: 18_648.12}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      i: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+      t3: {members: [g, h, i]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+      m3: {members: [c]}
+      m4: {members: [d]}
+      m5: {members: [e]}
+      m6: {members: [f]}
+      m7: {members: [g]}
+      m8: {members: [h]}
+      m9: {members: [i]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+  output:
+    or_erdc: [985, 0, 0]
+
+- name: The count of a second filer means the children on the return that no id explains.
+  # First home: a mother who earns $1,700 lists her child and her brother of 30, who has no work. His
+  # count of 1 is his own son of 6, whom ids name and whose mother of 31, with $1,700, lists him. So he
+  # belongs to the son's group and not to his sister's: $1,000 for her, and $0 for the son's family.
+  # Second home: a mother with $1,700, the father with $1,000, their child and his grown son of 20, a
+  # dependent. The father counts two children, and the grown son stays outside. $2,700 pays $5.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, person_id: {2026: 1}}
+      b: {age: {2026: 30}, own_children_in_household: {2026: 1}, person_id: {2026: 2}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      d: {age: {2026: 31}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, person_id: {2026: 4}}
+      e: {age: {2026: 6}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 5}, parent_1_id: {2026: 4}, parent_2_id: {2026: 2}}
+      f: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, person_id: {2026: 6}}
+      g: {age: {2026: 40}, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: {2026: 20}, own_children_in_household: {2026: 2}, person_id: {2026: 7}}
+      h: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}, person_id: {2026: 8}}
+      i: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 9}}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e]}
+      t3: {members: [f, g, h, i]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+      m3: {members: [c]}
+      m4: {members: [d]}
+      m5: {members: [e]}
+      m6: {members: [f]}
+      m7: {members: [g]}
+      m8: {members: [h]}
+      m9: {members: [i]}
+    spm_units:
+      first: {members: [a, b, c, d, e]}
+      second: {members: [f, g, h, i]}
+    households:
+      first: {members: [a, b, c, d, e], state_code: {2026: OR}}
+      second: {members: [f, g, h, i], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_id: [1, 2, 1, 2, 2, 1, 1, 1, 0]
+    or_erdc: [1_000, 995]
+
+- name: Default entries for everyone give two adults on one return the same amounts.
+  # The three homes of 12 x $0, 12 x $0 and 12 x $1,000 with every blank entry at its default. First home:
+  # the father without work has a count. Second home: nobody has one, so everyone is in one group. Third
+  # home: only the mother has a count, and her brother stays outside.
+  period: 2026
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, or_erdc_filing_group_override: {2026: -1}, tax_unit_role_input: {2026: UNSPECIFIED}, is_pregnant: {2026: false}}
+      b: {age: {2026: 32}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, or_erdc_filing_group_override: {2026: -1}, tax_unit_role_input: {2026: UNSPECIFIED}, is_pregnant: {2026: false}}
+      c: {age: {2026: 4}, own_children_in_household: {2026: 0}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, or_erdc_filing_group_override: {2026: -1}, tax_unit_role_input: {2026: UNSPECIFIED}, is_pregnant: {2026: false}}
+      d: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 0}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, or_erdc_filing_group_override: {2026: -1}, tax_unit_role_input: {2026: UNSPECIFIED}, is_pregnant: {2026: false}}
+      e: {age: {2026: 32}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 0}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, or_erdc_filing_group_override: {2026: -1}, tax_unit_role_input: {2026: UNSPECIFIED}, is_pregnant: {2026: false}}
+      f: {age: {2026: 4}, own_children_in_household: {2026: 0}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, or_erdc_filing_group_override: {2026: -1}, tax_unit_role_input: {2026: UNSPECIFIED}, is_pregnant: {2026: false}}
+      g: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, or_erdc_filing_group_override: {2026: -1}, tax_unit_role_input: {2026: UNSPECIFIED}, is_pregnant: {2026: false}}
+      h: {age: {2026: 27}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 0}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, or_erdc_filing_group_override: {2026: -1}, tax_unit_role_input: {2026: UNSPECIFIED}, is_pregnant: {2026: false}}
+      i: {age: {2026: 4}, own_children_in_household: {2026: 0}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, or_erdc_filing_group_override: {2026: -1}, tax_unit_role_input: {2026: UNSPECIFIED}, is_pregnant: {2026: false}}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+      t3: {members: [g, h, i]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+      m3: {members: [c]}
+      m4: {members: [d]}
+      m5: {members: [e]}
+      m6: {members: [f]}
+      m7: {members: [g]}
+      m8: {members: [h]}
+      m9: {members: [i]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+  output:
+    or_child_care_subsidies: [0, 0, 12_000]
+
+- name: A mother entered as the head of the return applies without her older brother.
+  # She earns $34,500 / 12 = $2,875 in 25 hours. Her brother of 35, who earns $3,000, would head the
+  # return by age. Only she has a child count, and he stays outside. $2,875 for two pays $10 (from $2,644,
+  # and from $2,705 in March): 12 x $990 = $11,880.
+  period: 2026
+  input:
+    people:
+      a: {age: {2026: 29}, employment_income: {2026: 34_500}, weekly_hours_worked_before_lsr: {2026: 25}, own_children_in_household: {2026: 1}, is_tax_unit_head: {2026: true}}
+      b: {age: {2026: 35}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 30}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      t1: {members: [a, b, c]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+      m3: {members: [c]}
+    spm_units:
+      first: {members: [a, b, c]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+  output:
+    or_child_care_subsidies: 11_880
+
+- name: An entered place on the return shows the spouse without a shared marital unit.
+  # Only one person of each couple has a child count. OAR 414-175-0015(2)(d)(E) puts the spouse of the
+  # caretaker into the group. 1. She earns $1,700, and her husband has no work: $0. 2. He earns $2,600.
+  # $4,300 for three pays $15: 12 x $985 = $11,820. 3. A husband of 20 earns $2,400, and his wife of 17 has
+  # neither work nor school: $0. 4. The first couple beside a parent of 30 who earns $1,700 and applies
+  # for her own child: 12 x $1,000 for her. 5. A pregnant mother with $1,700, her husband with $1,000 in
+  # 20 hours, their child, and somebody who earns $6,000. The spouse is known, so the pregnancy leaves no
+  # doubt about the group. $2,700 for three pays $5: 12 x $995 = $11,940.
+  period: 2026
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, is_tax_unit_head: {2026: true}}
+      b: {age: {2026: 32}, is_tax_unit_spouse: {2026: true}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, is_tax_unit_head: {2026: true}}
+      e: {age: {2026: 32}, employment_income: {2026: 31_200}, weekly_hours_worked_before_lsr: {2026: 40}, is_tax_unit_spouse: {2026: true}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      g: {age: {2026: 20}, employment_income: {2026: 28_800}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, is_tax_unit_head: {2026: true}}
+      h: {age: {2026: 17}, is_tax_unit_spouse: {2026: true}}
+      i: {age: {2026: 1}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      j: {age: {2026: 30}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, is_tax_unit_head: {2026: true}}
+      k: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      l: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, is_tax_unit_head: {2026: true}}
+      m: {age: {2026: 32}, is_tax_unit_spouse: {2026: true}}
+      n: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      o: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, is_pregnant: {2026: true}, is_tax_unit_head: {2026: true}}
+      p: {age: {2026: 32}, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: {2026: 20}, is_tax_unit_spouse: {2026: true}}
+      q: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      r: {age: {2026: 40}, employment_income: {2026: 72_000}, weekly_hours_worked_before_lsr: {2026: 40}, is_tax_unit_head: {2026: true}}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+      t3: {members: [g, h, i]}
+      t4: {members: [j, k]}
+      t5: {members: [l, m, n]}
+      t6: {members: [o, p, q]}
+      t7: {members: [r]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+      m3: {members: [c]}
+      m4: {members: [d]}
+      m5: {members: [e]}
+      m6: {members: [f]}
+      m7: {members: [g]}
+      m8: {members: [h]}
+      m9: {members: [i]}
+      m10: {members: [j]}
+      m11: {members: [k]}
+      m12: {members: [l]}
+      m13: {members: [m]}
+      m14: {members: [n]}
+      m15: {members: [o]}
+      m16: {members: [p]}
+      m17: {members: [q]}
+      m18: {members: [r]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+      fourth: {members: [j, k, l, m, n]}
+      fifth: {members: [o, p, q, r]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+      fourth: {members: [j, k, l, m, n], state_code: {2026: OR}}
+      fifth: {members: [o, p, q, r], state_code: {2026: OR}}
+  output:
+    or_child_care_subsidies: [0, 11_820, 0, 12_000, 11_940]
+
+- name: An entered joint return shows the spouse without a shared marital unit.
+  # The first two couples above, with a joint return entered and only one child count: $0 and 12 x $985.
+  # In the third home the mother files as a head of household, and the second adult is her brother without
+  # work. Only his age gives him the place of a spouse, so he stays outside: 12 x $1,000.
+  period: 2026
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 32}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      e: {age: {2026: 32}, employment_income: {2026: 31_200}, weekly_hours_worked_before_lsr: {2026: 40}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      g: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      h: {age: {2026: 27}}
+      i: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      t1: {members: [a, b, c], filing_status: {2026: JOINT}}
+      t2: {members: [d, e, f], filing_status: {2026: JOINT}}
+      t3: {members: [g, h, i], filing_status: {2026: HEAD_OF_HOUSEHOLD}}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+      m3: {members: [c]}
+      m4: {members: [d]}
+      m5: {members: [e]}
+      m6: {members: [f]}
+      m7: {members: [g]}
+      m8: {members: [h]}
+      m9: {members: [i]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+  output:
+    or_child_care_subsidies: [0, 11_820, 12_000]
+
+- name: Supplied tax unit roles show the spouse without a shared marital unit.
+  # The first two couples above with a role for everyone and only one child count: $0 and 12 x $985. In
+  # the third home the second adult is a dependent, the brother of the mother: 12 x $1,000.
+  period: 2026
+  input:
+    people:
+      a: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, tax_unit_role_input: {2026: HEAD}}
+      b: {age: {2026: 32}, tax_unit_role_input: {2026: SPOUSE}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}, tax_unit_role_input: {2026: DEPENDENT}}
+      d: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, tax_unit_role_input: {2026: HEAD}}
+      e: {age: {2026: 32}, employment_income: {2026: 31_200}, weekly_hours_worked_before_lsr: {2026: 40}, tax_unit_role_input: {2026: SPOUSE}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}, tax_unit_role_input: {2026: DEPENDENT}}
+      g: {age: {2026: 34}, employment_income: {2026: 20_400}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}, tax_unit_role_input: {2026: HEAD}}
+      h: {age: {2026: 27}, tax_unit_role_input: {2026: DEPENDENT}}
+      i: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+      t3: {members: [g, h, i]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+      m3: {members: [c]}
+      m4: {members: [d]}
+      m5: {members: [e]}
+      m6: {members: [f]}
+      m7: {members: [g]}
+      m8: {members: [h]}
+      m9: {members: [i]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+  output:
+    or_child_care_subsidies: [0, 11_820, 12_000]
+
+- name: An explicit spouse identifies the younger student on a joint return.
+  # Ages alone select the relative of 27. With the spouse of 22,
+  # $4,500 for three exceeds $4,442 through February but falls below
+  # $4,554 in March. After a $15 copay, 10 x ($800 - $15) = $7,850.
+  period: 2026
+  input:
+    people:
+      worker0: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student0: {age: {2026: 22}, is_full_time_college_student: {2026: true}, employment_income: {2026: 28_800}, weekly_hours_worked_before_lsr: {2026: 35}, is_tax_unit_spouse: {2026: true}}
+      child0: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      relative0: {age: {2026: 27}}
+    tax_units:
+      worker0: {members: [worker0, student0, child0, relative0], filing_status: {2026: JOINT}}
+    marital_units:
+      worker0: {members: [worker0]}
+      student0: {members: [student0]}
+      child0: {members: [child0]}
+      relative0: {members: [relative0]}
+    spm_units:
+      explicit0: {members: [worker0, student0, child0, relative0]}
+    households:
+      explicit0: {members: [worker0, student0, child0, relative0], state_code: {2026: OR}}
+  output:
+    or_child_care_subsidies: 7_850

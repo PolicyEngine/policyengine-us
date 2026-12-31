@@ -15,16 +15,17 @@ class mi_ccap_countable_income(Variable):
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/500.pdf#page=3",
     )
 
-    # BEM 500/502/503/504: counts gross monthly income of the program group. We
-    # don't track each adult's relationship to the child at the moment, so all
-    # program group income is counted.
+    # BEM 500/502/503/504: count gross monthly income of the BEM 205 group.
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.mi.mdhhs.ccap.income.countable_income
         person = spm_unit.members
+        outside = person("mi_ccap_is_outside_program_group", period)
         loss_limited_sources = p.loss_limited_sources
         countable_income = 0
         for source in p.sources:
             income = person(source, period)
             countable = where(source in loss_limited_sources, max_(income, 0), income)
-            countable_income = countable_income + spm_unit.sum(countable)
+            countable_income = countable_income + spm_unit.sum(
+                where(outside, 0, countable)
+            )
         return countable_income

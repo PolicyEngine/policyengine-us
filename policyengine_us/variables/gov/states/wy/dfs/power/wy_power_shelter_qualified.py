@@ -12,11 +12,21 @@ class wy_power_shelter_qualified(Variable):
     )
     defined_for = StateCode.WY
     default_value = True
-    # Under Section 905(B), the payment standard checks code R separately
-    # using receives_housing_assistance. Set this flag to False for Y, M or S:
-    # - Code Y: No obligation to pay shelter costs (completely furnished)
-    # - Code M: Minor parent with dependent children living with parent(s),
-    #           adult relative, or court-appointed guardian/custodian
-    # - Code S: Unit excludes an individual due to receiving SSI
+    documentation = (
+        "Enter false if the family has no shelter obligation (code Y). "
+        "For a part-year rent subsidy, enter all twelve months. Enter false "
+        "for each subsidized month (code R) and true for each qualifying "
+        "month. If all months match, annual housing assistance still "
+        "disqualifies the unit for the year. DFS §905(B)(1)(c), code M, "
+        "applies automatically to an unmarried, unemancipated minor parent "
+        "living with their linked parent and dependent child. If the baby "
+        "does not name the minor parent, a positive own_children_in_household "
+        "can substitute only when the minor has exactly one other dependent "
+        "in both the household and the SPM unit, younger than the minor "
+        "and without parent IDs. Enter false "
+        "for other qualifying code M arrangements, including residence "
+        "with an adult relative or court-appointed guardian or custodian."
+    )
+    # Code S is automatic when the unit excludes an SSI recipient.
     #
     # Per ARW Chapter 1, Section 9.

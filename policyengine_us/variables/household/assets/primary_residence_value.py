@@ -6,7 +6,7 @@ class primary_residence_value(Variable):
     entity = Person
     label = "Primary residence value"
     documentation = (
-        "Market value of the person's primary residence, not assessed value."
+        "Enter only this person's share of the primary residence at market value."
     )
     unit = USD
     quantity_type = STOCK

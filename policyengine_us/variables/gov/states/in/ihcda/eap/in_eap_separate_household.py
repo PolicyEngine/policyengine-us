@@ -18,18 +18,27 @@ class in_eap_separate_household(Variable):
 
     def formula(spm_unit, period, parameters):
         # Section 3.2 makes everyone in the residence one household. The PY2025 manual
-        # counts roommates but not boarders, and the inputs cannot tell the two apart, so
-        # through PY2025 each SPM unit stands alone. From PY2026 all SPM units of a home
+        # counts roommates but not boarders. From PY2026 all SPM units of a home
         # stand alone in four kinds of homes, until an input settles them.
         p = parameters(period).gov.states["in"].ihcda.eap
         person = spm_unit.members
         age = person("age", period)
         adult = age >= p.eligibility.adult_age
+        resident = person("in_eap_resident_type", period)
+        unstated = resident == resident.possible_values.NOT_STATED
+        if not p.eligibility.boarder_counted:
+            # Keep the original treatment without entries. Otherwise two
+            # units with unstated adults still leave the boarder question open.
+            unknown = adult & unstated
+            other_unknown = person.household.sum(unknown) > person.spm_unit.sum(unknown)
+            return spm_unit.household.all(unstated) | spm_unit.household.any(
+                unknown & other_unknown
+            )
         # 1. Section 3.3 leaves out foster children and gives no age. A youth aged 18 or
         # over in foster care, alone or with an own child in an SPM unit in someone else's
         # home, can be a foster child or a roommate.
         foster = any_month(person, period, ["is_in_foster_care"])
-        foster_youth = adult & foster & ~person.spm_unit.any(adult & ~foster)
+        foster_youth = adult & unstated & foster & ~person.spm_unit.any(adult & ~foster)
         foster_home = spm_unit.household.any(foster_youth) & spm_unit.household.any(
             adult & ~foster
         )
@@ -61,7 +70,7 @@ class in_eap_separate_household(Variable):
         # units get alone. Leaving the student out gives that award if there is one other
         # unit, everyone in it counts and nobody has a caregiver's stipend.
         possible_student = person("in_eap_possible_exchange_student", period)
-        student = adult & possible_student & ~counted
+        student = adult & unstated & possible_student & ~counted
         has_roommate = counted & (
             person.household.sum(counted) > person.spm_unit.sum(counted)
         )
@@ -73,10 +82,4 @@ class in_eap_separate_household(Variable):
         # year counts or not depending on the month of the application.
         part_year = any_month(person, period, ["in_eap_excluded_in_month"]) & counted
         part_year_home = spm_unit.household.any(part_year)
-        return (
-            (not p.eligibility.boarder_counted)
-            | foster_home
-            | caregiver_home
-            | student_home
-            | part_year_home
-        )
+        return foster_home | caregiver_home | student_home | part_year_home

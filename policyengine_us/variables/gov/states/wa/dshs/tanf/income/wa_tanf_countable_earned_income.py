@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
-    get_wa_ssi_income_left_out,
+    get_wa_income_left_out,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
     _after_earned_income_disregards,
@@ -16,7 +16,7 @@ def get_wa_countable_earned_income(spm_unit, period, parameters, earnings_exempt
     """
     person = spm_unit.members
     earnings = max_(_person_gross_earned_f64(person, period, parameters), 0)
-    exempt = earnings_exempt | get_wa_ssi_income_left_out(person, period, parameters)
+    exempt = earnings_exempt | get_wa_income_left_out(person, period, parameters)
     gross_earned = spm_unit.sum(where(exempt, 0, earnings))
     return _after_earned_income_disregards(gross_earned, period, parameters)
 

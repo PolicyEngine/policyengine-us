@@ -29,9 +29,9 @@ class in_ccdf(Variable):
         # The copay comes off the youngest child's rate first, then the next
         # youngest's. What is left of a rate is that child's full-time subsidy,
         # and a part-time voucher pays half of it.
-        p = parameters(period).gov.states["in"].fssa.ccdf.rates
+        p = parameters(period).gov.states["in"].fssa.ccdf
         unpaid_share = person("in_ccdf_has_part_time_voucher", period) * (
-            1 - p.part_time_voucher_share
+            1 - p.rates.part_time_voucher_share
         )
         youngest_first = person.get_rank(
             spm_unit, person("age_in_month", period), condition=rate > 0
@@ -51,4 +51,12 @@ class in_ccdf(Variable):
             "spm_unit_pre_subsidy_childcare_expenses", period
         )
         charge_after_copay = pre_subsidy_childcare_expenses - monthly_copay
-        return max_(min_(charge_after_copay, voucher_subsidy), 0)
+        subsidy = max_(min_(charge_after_copay, voucher_subsidy), 0)
+        # Manual §2.6 keeps the pooled case active only on strict excess.
+        capped_expenses = min_(pre_subsidy_childcare_expenses, maximum_monthly_rate)
+        minimum = p.copay.minimum_weekly_subsidy * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        return where(
+            (capped_expenses > 0) & (monthly_copay > capped_expenses),
+            min_(minimum, capped_expenses),
+            subsidy,
+        )

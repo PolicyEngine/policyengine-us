@@ -1322,3 +1322,133 @@
   output:
     meets_tanf_non_cash_gross_income_test: false
     snap: 0
+
+# Oregon counts both wages in full against $5,500 x 12, including the
+# ineligible parent's earnings. The first three totals differ by one cent.
+- name: Oregon filing groups just below, at and above the annual limit
+  period: 2026
+  input:
+    people:
+      a1: {age: 40, employment_income: 65_536.15, weekly_hours_worked_before_lsr: 40}
+      a2: &excluded_parent {age: 38, employment_income: 463.84, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 40}
+      a3: &older_child {age: 9}
+      a4: &younger_child {age: 4}
+      b1: &at_limit_earner {age: 40, employment_income: 65_536.16, weekly_hours_worked_before_lsr: 40}
+      b2: *excluded_parent
+      b3: *older_child
+      b4: *younger_child
+      c1: {age: 40, employment_income: 65_536.17, weekly_hours_worked_before_lsr: 40}
+      c2: *excluded_parent
+      c3: *older_child
+      c4: *younger_child
+      d1: *at_limit_earner
+      d2: {age: 38, employment_income: 463.83, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 40}
+      d3: *older_child
+      d4: *younger_child
+    spm_units:
+      a: {members: &group_a [a1, a2, a3, a4], housing_cost: 36_000, childcare_expenses: 12_000, snap_utility_allowance: *no_amount, tanf: *no_amount}
+      b: {members: &group_b [b1, b2, b3, b4], housing_cost: 36_000, childcare_expenses: 12_000, snap_utility_allowance: *no_amount, tanf: *no_amount}
+      c: {members: &group_c [c1, c2, c3, c4], housing_cost: 36_000, childcare_expenses: 12_000, snap_utility_allowance: *no_amount, tanf: *no_amount}
+      d: {members: &group_d [d1, d2, d3, d4], housing_cost: 36_000, childcare_expenses: 12_000, snap_utility_allowance: *no_amount, tanf: *no_amount}
+    households:
+      a: {members: *group_a, state_code: OR}
+      b: {members: *group_b, state_code: OR}
+      c: {members: *group_c, state_code: OR}
+      d: {members: *group_d, state_code: OR}
+  output:
+    meets_tanf_non_cash_gross_income_test: {2026-06: [true, false, false, true]}
+    # No payment until March, then 7 x $34 + 3 x $67.
+    snap: [439, 0, 0, 439]
+
+- name: Oregon parents one cent below $66,000 qualify from March
+  period: 2026-06
+  input:
+    people:
+      earner: {age: {2026: 40}, employment_income: {2026: 65_536.02}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 38}, employment_income: {2026: 463.97}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}}
+      younger: {age: {2026: 4}}
+    spm_units: &limit_costs
+      spm_unit:
+        members: [earner, spouse, older, younger]
+        housing_cost: {2026: 24_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: *no_amount
+        tanf: *no_amount
+    tax_units: *oregon_four_tax_units
+    households: *oregon_four_households
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    snap: {2026-06: 164, 2026-11: 196}
+
+- name: Oregon parents exactly at $66,000 fail
+  period: 2026-06
+  input:
+    people:
+      earner: {age: {2026: 40}, employment_income: {2026: 65_536.16}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 38}, employment_income: {2026: 463.84}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}}
+      younger: {age: {2026: 4}}
+    spm_units: *limit_costs
+    tax_units: *oregon_four_tax_units
+    households: *oregon_four_households
+  output:
+    meets_tanf_non_cash_gross_income_test: false
+    snap: {2026-06: 0, 2026-11: 0}
+
+- name: Florida parents at $5,499 a month pass
+  period: 2026-11
+  input:
+    people:
+      earner: {age: {2026: 35}, employment_income: {2026: 30_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 36}, employment_income: {2026: 35_988}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}}
+      younger: {age: {2026: 4}}
+    spm_units: *limit_costs
+    tax_units: *oregon_four_tax_units
+    households:
+      household: {members: [earner, spouse, older, younger], state_code: {2026: FL}}
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # Net $2,755.30 gives a contribution of $827, leaving $1,023 - $827.
+    snap: 196
+
+- name: Florida keeps a three-person household at the exact percentage below the printed $4,554
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 54_640}}
+      older: {age: {2026: 9}}
+      younger: {age: {2026: 4}}
+    households:
+      household: {members: [parent, older, younger], state_code: {2026: FL}}
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+
+- name: Oregon and Florida families below the limit with only wages, ages and rent
+  # 2,500 - 500 - 229 = 1,771. The rent over half of it, 2,000 - 885.50 = 1,114.50
+  # (Oregon rounds the half to 886), is above the cap of 769. Net 1,002, and
+  # 30 percent rounds up to 301. 1,023 - 301 = 722.
+  period: 2026-11
+  input:
+    people:
+      o1: {age: {2026: 35}, employment_income: {2026: 30_000}, rent: {2026: 24_000}}
+      o2: {age: {2026: 36}}
+      o3: {age: {2026: 9}}
+      o4: {age: {2026: 4}}
+      f1: {age: {2026: 35}, employment_income: {2026: 30_000}, rent: {2026: 24_000}}
+      f2: {age: {2026: 36}}
+      f3: {age: {2026: 9}}
+      f4: {age: {2026: 4}}
+    spm_units: &ordinary_units
+      oregon: {members: [o1, o2, o3, o4]}
+      florida: {members: [f1, f2, f3, f4]}
+    tax_units: *ordinary_units
+    families: *ordinary_units
+    households:
+      oregon: {members: [o1, o2, o3, o4], state_code: {2026: OR}}
+      florida: {members: [f1, f2, f3, f4], state_code: {2026: FL}}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, true]
+    snap_excess_shelter_expense_deduction: [769, 769]
+    snap: [722, 722]

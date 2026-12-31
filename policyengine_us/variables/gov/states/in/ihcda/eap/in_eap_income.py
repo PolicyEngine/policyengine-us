@@ -79,6 +79,8 @@ class in_eap_income(Variable):
         # the members of every SPM unit in the residence, except where the units stand
         # alone, as in in_eap_household_size.
         member = person("in_eap_household_member", period)
-        amount = member * (other + ssa - support)
+        recent = person("in_eap_income_last_three_months", period)
+        annualized = in_cents(recent) * MONTHS_IN_YEAR / p.income.calculation_months
+        amount = member * where(recent >= 0, annualized, other + ssa - support)
         income = where(separate, spm_unit.sum(amount), spm_unit.household.sum(amount))
         return max_(np.round(income, 2), 0)

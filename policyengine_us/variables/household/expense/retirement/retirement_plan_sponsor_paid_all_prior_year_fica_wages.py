@@ -7,6 +7,9 @@ class retirement_plan_sponsor_paid_all_prior_year_fica_wages(Variable):
     label = "The employer plan sponsor paid all prior-year Social Security wages"
     definition_period = YEAR
     documentation = (
+        "Count only wages subject to Social Security tax. Public employees "
+        "whose pay is exempt should leave this unset and enter zero for "
+        "the plan sponsor’s wages. "
         "Set when all prior-year payroll wages are attributable to the "
         "contributing 401(k) or 403(b) sponsor under the Roth catch-up rule. "
         "If both plans are used, set only when the same wages apply to both. "

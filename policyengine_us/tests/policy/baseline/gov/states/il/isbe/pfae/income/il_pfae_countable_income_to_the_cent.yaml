@@ -1,0 +1,236 @@
+# A place in the full-day program is worth $8,500 a year and a half-day place
+# $3,900. Half of the 2026 guideline is $13,660 for three people and $16,500 for
+# four. The guideline is $27,320 and $33,000, and four times it $109,280 and
+# $132,000. The families take no TANF, which would qualify a child by itself.
+
+- name: Income of exactly half the guideline is inside the limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        employment_income: 9_152.23
+        child_support_received: 3_000.91
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 1_506.86
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    spm_units:
+      family:
+        members: [parent, spouse, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, spouse, child]
+    marital_units:
+      couple:
+        members: [parent, spouse]
+      child_alone:
+        members: [child]
+    households:
+      family_home:
+        members: [parent, spouse, child]
+        state_code: IL
+  output:
+    # $9,152.23 + $1,506.86 + $3,000.91 = $13,660.00.
+    il_pfae: [0, 0, 8_500]
+
+- name: A cent above half the guideline is outside
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        employment_income: 9_152.24
+        child_support_received: 3_000.91
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 1_506.86
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    spm_units:
+      family:
+        members: [parent, spouse, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, spouse, child]
+    marital_units:
+      couple:
+        members: [parent, spouse]
+      child_alone:
+        members: [child]
+    households:
+      family_home:
+        members: [parent, spouse, child]
+        state_code: IL
+  output:
+    # $13,660.01.
+    il_pfae: [0, 0, 0]
+
+- name: Income of exactly the guideline is inside the limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        employment_income: 18_304.46
+        child_support_received: 6_001.82
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 3_013.72
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    spm_units:
+      family:
+        members: [parent, spouse, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, spouse, child]
+    marital_units:
+      couple:
+        members: [parent, spouse]
+      child_alone:
+        members: [child]
+    households:
+      family_home:
+        members: [parent, spouse, child]
+        state_code: IL
+        parent_has_less_than_high_school_education: true
+  output:
+    # $27,320.00. A parent without a diploma is the second factor.
+    il_pfae: [0, 0, 8_500]
+
+- name: A cent above the guideline is outside
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        employment_income: 18_304.47
+        child_support_received: 6_001.82
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 3_013.72
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    spm_units:
+      family:
+        members: [parent, spouse, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, spouse, child]
+    marital_units:
+      couple:
+        members: [parent, spouse]
+      child_alone:
+        members: [child]
+    households:
+      family_home:
+        members: [parent, spouse, child]
+        state_code: IL
+        parent_has_less_than_high_school_education: true
+  output:
+    # $27,320.01.
+    il_pfae: [0, 0, 0]
+
+- name: Income of exactly four times the guideline is inside the limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        employment_income: 73_217.84
+        child_support_received: 24_007.28
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 12_054.88
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        has_individualized_education_program: true
+    spm_units:
+      family:
+        members: [parent, spouse, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, spouse, child]
+    marital_units:
+      couple:
+        members: [parent, spouse]
+      child_alone:
+        members: [child]
+    households:
+      family_home:
+        members: [parent, spouse, child]
+        state_code: IL
+  output:
+    # $109,280.00.
+    il_pfae: [0, 0, 8_500]
+
+- name: A cent above four times the guideline is outside
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        employment_income: 73_217.15
+        child_support_received: 3_000.55
+      spouse:
+        age: 40
+        person_id: 2
+        employment_income: 33_062.31
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        has_individualized_education_program: true
+    spm_units:
+      family:
+        members: [parent, spouse, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, spouse, child]
+    marital_units:
+      couple:
+        members: [parent, spouse]
+      child_alone:
+        members: [child]
+    households:
+      family_home:
+        members: [parent, spouse, child]
+        state_code: IL
+  output:
+    # $109,280.01.
+    il_pfae: [0, 0, 0]

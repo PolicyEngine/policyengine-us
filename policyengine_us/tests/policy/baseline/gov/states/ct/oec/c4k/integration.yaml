@@ -260,13 +260,14 @@
     ct_c4k_countable_income: 4_166.67
     ct_c4k_income_eligible: true
     ct_c4k_eligible: true
-    # Center FTP South Central infant/toddler = $495 * 1.05 = $519.75
-    ct_c4k_payment_rate: [0, 0, 519.75]
+    # Center FTP South Central infant/toddler, accredited center 25%:
+    # $495 * 1.25 = $618.75
+    ct_c4k_payment_rate: [0, 0, 618.75]
     # SMI ratio: 4,166.67 / 10,210 = 0.408 => 40%-60% => 5%
     # Monthly fee: 4,166.67 * 0.05 = 208.33
     ct_c4k_family_fee: 208.33
-    # min(519.75 * 4.3, 2500) - 50,000 / 12 * 0.05 = 2,026.59
-    ct_c4k: 2_026.59
+    # min(618.75 * 4.3 = 2,660.63, 2,500) - 50,000 / 12 * 0.05 = 2,291.67
+    ct_c4k: 2_291.67
 
 - name: Case 7, continuing recipient between initial and continuing thresholds.
   period: 2025-01
@@ -358,13 +359,14 @@
     ct_c4k_countable_income: 2_000
     ct_c4k_income_eligible: true
     ct_c4k_eligible: true
-    # Center FTP SW infant/toddler $627 * (1 + 0.25 + 0.05) = $815.10
-    ct_c4k_payment_rate: [0, 815.10]
+    # Center FTP SW infant/toddler, 25% for the accredited center on the rate
+    # with the 25% supplement in it: $627 * 1.25 * 1.25 = $979.69
+    ct_c4k_payment_rate: [0, 979.69]
     # SMI ratio: 2,000 / 8,265 = 0.242 => 20%-40% => 3%
     # Monthly fee: 2,000 * 0.03 = 60
     ct_c4k_family_fee: 60
-    # min(815.10 * 4.3, 50,000 / 12) - 60 = 3,444.93
-    ct_c4k: 3_444.93
+    # min(979.69 * 4.3 = 4,212.66, 50,000 / 12 = 4,166.67) - 60 = 4,106.67
+    ct_c4k: 4_106.67
 
 - name: Case 9, zero income family, fee waived, full subsidy.
   period: 2025-01

@@ -4,12 +4,39 @@ from policyengine_us.variables.gov.states._ui_dependent_allowance import (
     filers,
     parent_id_links,
 )
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_benefits_already_paid import (
+    benefits_left,
+)
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_benefit_amount import (
     claim_rate,
 )
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     benefit_year_start_dates,
 )
+
+
+class me_ui_child_meets_incapacity_conditions(Variable):
+    documentation = """
+    Enter true for this child only when the child is incapable of earning a
+    living and meets the support conditions of 39-A M.R.S. § 102(8)(C) as
+    incorporated by 26 M.R.S. § 1191(6) for the claim year. School attendance
+    is unnecessary. Disability alone does not establish these conditions.
+    False means no additional evidence for this year.
+    """
+    value_type = bool
+    entity = Person
+    label = "Child meets Maine UI incapacity and support conditions"
+    definition_period = YEAR
+    default_value = False
+    defined_for = StateCode.ME
+    reference = (
+        "https://www.legislature.maine.gov/statutes/26/title26sec1191.html",
+        "https://www.legislature.maine.gov/statutes/39-A/title39-Asec102.html",
+    )
+
+    def calculate_output(simulation, variable_name, period):
+        # Core skips carry-forward for inputs with an output hook.
+        return simulation.calculate(variable_name, period)
 
 
 class me_ui_dependent_allowance(Variable):
@@ -20,14 +47,17 @@ class me_ui_dependent_allowance(Variable):
     dependent doesn't count when the parent ids show that neither the head nor
     the spouse is a parent, such as a grandchild, a brother or sister, a niece
     or a nephew. A dependent without that information counts. On a separate
-    return the spouse is the other member of the claimant's marital unit. If
+    return the spouse is the other filer in the claimant's marital unit,
+    even if children share it. A two-person unit also identifies the spouse. If
     the only parent id names another dependent, such as the claimant's partner,
     the other parent is unknown. The child then counts, unless that dependent's
     own ids make them a child, brother or sister of a filer. The law also
     counts a child in the claimant's custody while a petition to adopt the
     child is pending: give that child the claimant's id as a parent. If the
     filing day of a filer's claim keeps the result of January 1 (see
-    me_ui_weekly_benefit_amount), every dependent below the age limits counts.
+    me_ui_weekly_benefit_amount), every dependent below the age limits counts
+    here. If the allowance then passes from the head to the spouse, me_ui leaves out
+    a child who is shown to be somebody else's.
 
     The allowance rose from $10 to $25 a child, and its cap from 50 to 75
     percent of the weekly benefit amount, on October 18, 2021 (P.L. 2021,
@@ -89,10 +119,18 @@ def claims_benefits(person, period, parameters):
     """Whether each person is paid for at least one week.
 
     A parent claims benefits when monetarily eligible, unemployed past the
-    waiting week, and earning less than the WBA plus the excess earnings cap.
+    waiting week, and earning less than the WBA plus the excess earnings cap,
+    with a balance left on the claim.
     The test reads inputs, not me_ui_weekly_payable, which depends on the
     allowance.
     """
+    return claims_weeks(person, period, parameters) & (
+        benefits_left(person, period) > 0
+    )
+
+
+def claims_weeks(person, period, parameters):
+    """Whether each person would be paid for at least one week if a balance is left."""
     p = parameters(period).gov.states.me.dol.unemployment_insurance
     wba = person("me_ui_weekly_benefit_amount", period)
     eligible = person("me_ui_monetarily_eligible", period)
@@ -155,7 +193,12 @@ def allowance_passes_to_spouse(person, period, parameters):
     return ~required & ~unsettled
 
 
-def child_allowance(person, period, parameters):
+def child_allowance(person, period, parameters, january_count=True):
+    """Return the weekly allowance for the children who count.
+
+    If the filing day of a filer's claim keeps the result of January 1, every
+    dependent below the age limits counts, unless ``january_count`` is false.
+    """
     tax_unit = person.tax_unit
     wba = person("me_ui_weekly_benefit_amount", period)
     age = person("age", period)
@@ -163,11 +206,16 @@ def child_allowance(person, period, parameters):
     student = person("is_full_time_student", period)
     p = parameters(period).gov.states.me.dol.unemployment_insurance.dependents
     age_eligible = (age < p.child_age_limit) | (student & (age < p.student_age_limit))
-    _, names_others = parent_id_links(person, period, count_open_links=True)
+    _, names_others = parent_id_links(
+        person, period, count_open_links=True, include_larger_units=True
+    )
     _, keeps_january = claim_rate(person, period, parameters)
-    counts = dependent & age_eligible
+    # Keep the January exception for age and study only. Incapacity cannot
+    # establish a relationship when the child names other parents.
+    incapacity = person("me_ui_child_meets_incapacity_conditions", period)
+    counts = dependent & (age_eligible | (incapacity & ~names_others))
     count = where(
-        keeps_january,
+        keeps_january & january_count,
         tax_unit.sum(counts),
         tax_unit.sum(counts & ~names_others),
     )

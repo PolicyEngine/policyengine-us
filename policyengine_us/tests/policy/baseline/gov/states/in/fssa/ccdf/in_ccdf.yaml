@@ -12,7 +12,7 @@
     people:
       person1:
         age: 35
-        employment_income: 22_720  # ~105% FPL -> copay factor 0.0116
+        employment_income: 22_720  # ~107% FPL -> copay factor 0.0116
       person2:
         age: 0.5
         is_tax_unit_dependent: true
@@ -65,7 +65,7 @@
     people:
       person1:
         age: 35
-        employment_income: 27_050  # ~125% FPL, factor 0.0163
+        employment_income: 27_050  # ~128% FPL, factor 0.0163
       person2:
         age: 8
         is_tax_unit_dependent: true
@@ -176,7 +176,7 @@
     people:
       person1:
         age: 35
-        employment_income: 22_720  # ~83% FPL (3-person) -> zero copay
+        employment_income: 22_720  # ~85% FPL (3-person) -> zero copay
       person2:
         age: 0.5  # infant
         is_tax_unit_dependent: true
@@ -198,7 +198,7 @@
   output:
     # Infant 387/week plus school-age before/after 51/week gives
     # (387 + 51) * 52/12 = 1,898/month. Expenses 5,000/month are capped at 1,898.
-    # Income 22,720 is below the 3-person guideline of 27,320, so the copay is zero.
+    # Income 22,720 is below the 3-person guideline of 26,650, so the copay is zero.
     in_ccdf: 1_898
 
 - name: Copays above and below the mixed ministry ceiling.
@@ -215,9 +215,10 @@
     spm_unit_pre_subsidy_childcare_expenses: {2026: [3_600, 3_600, 0, -12, 3_600]}
   output:
     # min(300/month in charges, 40/week * 52/12) = 173.33/month.
-    # The pooled benefit floors at zero when the copay exceeds the cap.
+    # When the 185 copay exceeds the cap, $1 a week stays: 52/12 = 4.33.
+    # Without a charge, nothing does.
     # With a 150 copay, the active voucher pays 173.33 - 150 = 23.33.
-    in_ccdf: [0, 0, 0, 0, 23.33]
+    in_ccdf: [4.33, 4.33, 0, 0, 23.33]
 
 - name: October copay exceeds the mixed ministry ceiling.
   period: 2026-10
@@ -233,7 +234,7 @@
     spm_unit_pre_subsidy_childcare_expenses: {2026: 3_600}
   output:
     # The copay exceeds the 40/week * 52/12 = 173.33 monthly cap.
-    # max(173.33 - 185, 0) = 0. The model omits the voucher minimum.
+    # max(173.33 - 185, 0) = 0. The $1 minimum starts in November.
     in_ccdf: 0
 
 - name: October 2025 uses the first-day ceiling for the whole month.
@@ -289,8 +290,8 @@
         spm_unit_pre_subsidy_childcare_expenses: {2026: 6240}
     households: *adams_household
   output:
-    # max(40 + 40 - 90, 0) * 52 / 12 = 0.
-    in_ccdf: 0
+    # The copay of 90/week exceeds 40 + 40, so $1 a week stays: 52 / 12 = 4.33.
+    in_ccdf: 4.33
 
 - name: Equal copay and capped charge pay zero under all filing statuses
   period: 2026-11
@@ -731,3 +732,42 @@
     # Urban toddler 332 * 52 / 12 = 1,438.67. The younger child bears the copay:
     # (1,438.67 - 130) / 2 + 1,438.67 = 2,093.
     in_ccdf: 2_093
+
+- name: October still pays zero when the copay exceeds covered care.
+  period: 2026-10
+  input:
+    state_code: {2026: IN}
+    in_ccdf_eligible: true
+    in_ccdf_max_rate_per_child: 50
+    spm_unit_pre_subsidy_childcare_expenses: {2026: 600}
+    in_ccdf_copay: 50.01
+  output:
+    in_ccdf: 0
+
+- name: November active voucher minimum applies only above a positive covered charge.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: [IN, IN, IN, IN, IN, IN, IN]}
+    in_ccdf_eligible: [true, true, true, true, true, true, false]
+    in_ccdf_max_rate_per_child: [50, 50, 50, 50, 50, 0, 50]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [600, 600, 720, 0, 24, 600, 600]}
+    in_ccdf_copay: [49.99, 50, 50.01, 3, 3, 3, 51]
+  output:
+    # Manual §2.6: $1 * 52/12 once per case, limited to covered care.
+    in_ccdf: [0.01, 0, 4.333333, 0, 2, 0, 0]
+
+- name: A part-time voucher also keeps the $1 minimum.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: [IN, IN, IN]}
+    in_ccdf_has_part_time_voucher: [true, true, true]
+    in_ccdf_eligible: [true, true, true]
+    in_ccdf_max_rate_per_child: [1_000, 1_000, 1_000]
+    spm_unit_pre_subsidy_childcare_expenses: {2026: [24_000, 24_000, 24_000]}
+    in_ccdf_copay: [1_100, 1_000, 900]
+  output:
+    # $1 * 52/12 when the copay exceeds the rate, nothing when they are equal,
+    # and half of 1,000 - 900 below that.
+    in_ccdf: [4.333333, 0, 50]

@@ -1,0 +1,32 @@
+- name: Perry County prorates only eligible Kentucky job tips
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 38
+        treasury_tipped_occupation_code: 102
+        employment_income: 40_000
+        sstb_self_employment_income: 10_000
+        tip_income: 1_900
+        self_employment_tip_income: 0
+        sstb_employer_tip_income: 900
+    tax_units:
+      unit:
+        members: [head]
+        filing_status: SINGLE
+        in_adjacent_state_locally_taxed_income: 40_000
+        in_adjacent_state_locally_taxed_qualified_tips: 1_000
+    households:
+      home:
+        members: [head]
+        state_code_str: IN
+        state_code: IN
+        county_str: PERRY_COUNTY_IN
+  output:
+    # Section 224(d)(2)(B) allows 1,900 - 900 = 1,000.
+    in_tip_income_deduction: 1_000
+    # IC 6-3-2-31(c) leaves 40,000 - 1,000 x (1,000 / 1,000).
+    in_county_tax_adjacent_state_income_exclusion: 39_000
+    # (50,000 - 706.48 - 1,000 exemption - 1,000 tips - 39,000) x 1.4%.
+    in_county_tax: 116.11

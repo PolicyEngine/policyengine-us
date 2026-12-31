@@ -1,0 +1,18 @@
+description: Maryland disregards at least this share of monthly child support for children in the Temporary Cash Assistance unit.
+
+values:
+  2010-07-01: 0
+  2027-07-01: 0.25
+  2028-07-01: 0.5
+  2029-07-01: 0.75
+  2030-07-01: 1
+
+metadata:
+  unit: /1
+  period: month
+  label: Maryland TCA child support disregard share
+  reference:
+    - title: Maryland Human Services § 5-310(a)(4)
+      href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-310&enactments=false
+    - title: Maryland Action Transmittal 19-19 - Child Support Pass-Through Initiative
+      href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2019/19-19-AT-CHILD%20SUPPORT%20PASS-THROUGH%20INITIATIVE.pdf

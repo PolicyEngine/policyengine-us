@@ -480,6 +480,8 @@
         ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0}
       spouse:
         age: {2026: 70}
+        medicaid_enrolled: {2026: false}
+        in_resides_in_licensed_residential_facility: true
         in_ssp_rcap_countable_resources: {2026-01: 1_500, 2026-02: 1_500, 2026-03: 1_500}
     marital_units:
       couple: {members: [resident, spouse]}

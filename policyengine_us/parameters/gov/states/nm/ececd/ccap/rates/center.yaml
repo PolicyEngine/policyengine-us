@@ -5,9 +5,9 @@ description: New Mexico provides these full-time monthly reimbursement rates for
 # in both the 2023 flyer and the 2025-11-04 NMAC schedule.
 # The 2025-11-04 amendment to 8.9.3.17 NMAC raised these base rates (e.g. the
 # 5-Star infant rate rose from 1_925 to 2_175). Only full-time base rates are
-# stored here; the NMAC schedule's separate Part-Time and Wrap-Around columns
-# and the accreditation/staff-pay "Enhanced Rate" tables are not modeled (see
-# the PR description).
+# stored here. The NMAC schedule's Part-Time and Wrap-Around columns are in
+# part_time/center.yaml and wrap_around/center.yaml. The accreditation/staff-pay
+# "Enhanced Rate" tables are not modeled.
 metadata:
   propagate_metadata_to_children: true
   period: month

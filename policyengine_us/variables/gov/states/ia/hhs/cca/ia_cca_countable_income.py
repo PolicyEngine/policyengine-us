@@ -36,7 +36,7 @@ class ia_cca_countable_income(Variable):
         # The model recognizes this only for a tax unit head or spouse.
         # Without parent ids we cannot observe who applies, so we treat
         # anyone with their own child in the household as applying.
-        age = person("age", period.this_year)
+        age = np.floor(person("age", period.this_year))
         is_full_time_student = person("is_full_time_student", period.this_year)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         is_parent = person("is_parent", period.this_year)

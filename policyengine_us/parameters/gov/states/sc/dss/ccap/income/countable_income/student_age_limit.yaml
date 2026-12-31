@@ -1,0 +1,13 @@
+description: South Carolina uses this secondary student age limit when excluding dependent children's earnings under the Child Care Scholarship Program.
+values:
+  2025-01-01: 21
+
+metadata:
+  unit: year
+  period: year
+  label: South Carolina CCAP secondary student age limit
+  reference:
+    - title: South Carolina Child Care Scholarship Policy Manual, January 2025
+      href: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=38
+    - title: South Carolina Child Care Scholarship Policy Manual, October 2026
+      href: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=40

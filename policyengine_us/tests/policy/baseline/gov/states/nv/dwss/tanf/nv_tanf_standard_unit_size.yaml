@@ -1,0 +1,276 @@
+# Unit tests for nv_tanf_standard_unit_size
+# A-630.1.2: members who don't meet the citizenship requirement are left out of
+# the household size, and their income counts in full.
+
+- name: Citizen child's standards exclude the ineligible parent
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 25
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 5
+        is_citizen_or_legal_immigrant: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+  output:
+    nv_tanf_standard_unit_size: 1
+    # C-140.1 gives $979 and $254 for one eligible member (2 - 1 = 1).
+    nv_tanf_need_standard: 979
+    nv_tanf_payment_standard: 254
+    # With no countable income, $254 - $0 = $254.
+    nv_tanf: 254
+
+- name: The ineligible parent's wages still count, less the work expense deduction
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 25
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: {"2026": 3_600}
+      child:
+        age: 5
+        is_citizen_or_legal_immigrant: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+  output:
+    nv_tanf_standard_unit_size: 1
+    # $300 - max($90, 20% x $300) = $210 countable. A-650.4 gives this parent no
+    # deduction, which the model doesn't know yet: by law no grant is left.
+    nv_tanf_countable_income: 210
+    # $254 - $210 = $44.
+    nv_tanf: 44
+
+- name: Citizen family of two keeps the standards for two
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 25
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+  output:
+    nv_tanf_standard_unit_size: 2
+    nv_tanf_need_standard: 1_322
+    nv_tanf_payment_standard: 320
+    nv_tanf: 320
+
+- name: Ten members with one ineligible use the increment for the ninth
+  period: 2025-01
+  input:
+    people:
+      p1: {immigration_status: UNDOCUMENTED}
+      p2: {is_citizen_or_legal_immigrant: true}
+      p3: {is_citizen_or_legal_immigrant: true}
+      p4: {is_citizen_or_legal_immigrant: true}
+      p5: {is_citizen_or_legal_immigrant: true}
+      p6: {is_citizen_or_legal_immigrant: true}
+      p7: {is_citizen_or_legal_immigrant: true}
+      p8: {is_citizen_or_legal_immigrant: true}
+      p9: {is_citizen_or_legal_immigrant: true}
+      p10: {is_citizen_or_legal_immigrant: true}
+    spm_units:
+      unit:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10]
+    households:
+      household:
+        members: [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10]
+        state_code: NV
+  output:
+    nv_tanf_standard_unit_size: 9
+    # $2,649 + 1 x $270 = $2,919
+    nv_tanf_need_standard: 2_919
+    # $716 + 1 x $66 = $782
+    nv_tanf_payment_standard: 782
+
+- name: Nobody meets the requirement, so the table lookup uses size one
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 25
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 5
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+  output:
+    nv_tanf_standard_unit_size: 1
+    nv_tanf_eligible: false
+    nv_tanf: 0
+
+- name: The size rule starts in May 2015
+  period: 2015-05
+  input:
+    people:
+      parent:
+        immigration_status: {"2015": UNDOCUMENTED}
+      child:
+        is_citizen_or_legal_immigrant: {"2015": true}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2015": NV}
+  output:
+    nv_tanf_standard_unit_size: {2015-04: 2, 2015-05: 1}
+
+- name: Homes in Nevada and in another state in one calculation
+  period: 2026-01
+  input:
+    people:
+      nv_parent:
+        age: 25
+      nv_child:
+        age: 5
+      ca_parent:
+        age: 25
+    spm_units:
+      nv_unit:
+        members: [nv_parent, nv_child]
+      ca_unit:
+        members: [ca_parent]
+    households:
+      nv_home:
+        members: [nv_parent, nv_child]
+        state_code: NV
+      ca_home:
+        members: [ca_parent]
+        state_code: CA
+  output:
+    nv_tanf_need_standard: [1_322, 0]
+    nv_tanf_payment_standard: [320, 0]
+    nv_tanf: [320, 0]
+
+- name: A child left blank beside a parent entered as true still counts
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        is_citizen_or_legal_immigrant: true
+      child:
+        age: 7
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+  output:
+    # The child's blank is stored as false, but the status is the default, citizen.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf_need_standard: 1_322
+    nv_tanf_payment_standard: 320
+    nv_tanf: 320
+
+- name: False for the parent without a status reads the same as a blank
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        is_citizen_or_legal_immigrant: false
+      child:
+        age: 7
+        is_citizen_or_legal_immigrant: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NV
+  output:
+    # Enter immigration_status to leave the parent out.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 320
+
+- name: Another family's entry doesn't change the size of a family that left it blank
+  period: 2026-01
+  input:
+    people:
+      parent_1:
+        age: 32
+        immigration_status_str: UNDOCUMENTED
+      child_1:
+        age: 7
+      parent_2:
+        age: 32
+      child_2:
+        age: 7
+      parent_3:
+        age: 32
+        is_citizen_or_legal_immigrant: true
+      child_3:
+        age: 7
+        is_citizen_or_legal_immigrant: true
+    spm_units:
+      unit_1:
+        members: [parent_1, child_1]
+      unit_2:
+        members: [parent_2, child_2]
+      unit_3:
+        members: [parent_3, child_3]
+    households:
+      household_1:
+        members: [parent_1, child_1]
+        state_code: NV
+      household_2:
+        members: [parent_2, child_2]
+        state_code: NV
+      household_3:
+        members: [parent_3, child_3]
+        state_code: NV
+  output:
+    nv_tanf_standard_unit_size: [1, 2, 2]
+    nv_tanf_payment_standard: [254, 320, 320]
+
+- name: A parent from a Compact of Free Association state counts from March 2024
+  period: 2024-03
+  input:
+    people:
+      parent:
+        age: {"2024": 32}
+        immigration_status_str: {"2024": COFA_RESIDENT}
+      child:
+        age: {"2024": 7}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2024": NV}
+  output:
+    # Pub. L. 118-42, div. G, section 209(f)(3), in force since March 9, 2024.
+    nv_tanf_standard_unit_size: {2024-02: 1, 2024-03: 2}
+    nv_tanf: {2024-02: 254, 2024-03: 320}

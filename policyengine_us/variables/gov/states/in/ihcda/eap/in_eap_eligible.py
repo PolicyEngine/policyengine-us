@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.hhs_smi import liheap_smi_limit
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -20,11 +21,20 @@ class in_eap_eligible(Variable):
         # Income is stored in 32 bits, which keep every cent below $131,072.
         income = np.round(spm_unit("in_eap_income", period).astype(np.float64), 2)
         limit = np.floor(spm_unit("in_eap_smi", period) * p.eligibility.income_limit)
+        size = spm_unit("in_eap_household_size", period)
+        # Truncating the four-person limit before adjusting for size matches
+        # the PY2023 Section 8.3 annual column. Points still use in_eap_smi.
+        max_size = p.eligibility.published_limit_max_size
+        if max_size > 0:
+            state = spm_unit.household("state_code_str", period)
+            published_limit = liheap_smi_limit(
+                size, state, p.eligibility.income_limit, period, parameters
+            )
+            limit = where((size > 0) & (size <= max_size), published_limit, limit)
         # 42 U.S.C. 8624(b)(2)(B) bars excluding a household on income below 110%
         # of the poverty guideline. The 60% SMI limit falls below that floor from
         # household size 15 in PY2025 and size 16 in PY2026 and PY2027.
         p_hhs = parameters(period).gov.hhs.liheap
-        size = spm_unit("in_eap_household_size", period)
         state_group = spm_unit.household("state_group_str", period)
         guideline = fpg(
             size, state_group, period, parameters, year_lag=p.eligibility.fpg_year_lag
@@ -49,9 +59,10 @@ class in_eap_eligible(Variable):
         )
         # Section 3.3 calls an exchange student "an ineligible applicant".
         exchange_student = person("in_eap_possible_exchange_student", period) & ~member
-        applicant = (
-            person("age", period) >= p.eligibility.adult_age
-        ) & ~exchange_student
+        resident = person("in_eap_resident_type", period)
+        unstated = resident == resident.possible_values.NOT_STATED
+        adult = person("age", period) >= p.eligibility.adult_age
+        applicant = adult & (member | (unstated & ~exchange_student))
         return (
             eligible_member
             & spm_unit.any(applicant)

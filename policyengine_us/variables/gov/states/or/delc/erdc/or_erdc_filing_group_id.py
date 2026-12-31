@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -24,6 +25,18 @@ def spread_lowest(values, links):
             np.minimum.at(values, right, values[left])
         if np.array_equal(previous, values):
             return values
+
+
+def entered_as_spouse(person, year):
+    """Whether an entry, and not only the age, shows the spouse on a return."""
+    simulation = person.simulation
+    shown = person.tax_unit("tax_unit_roles_supplied", year)
+    if has_input_for_period(simulation, "is_tax_unit_spouse", year):
+        shown = np.ones(person.count, dtype=bool)
+    if has_input_for_period(simulation, "filing_status", year):
+        status = person.tax_unit("filing_status", year)
+        shown = shown | (status == status.possible_values.JOINT)
+    return shown & person("is_tax_unit_spouse", year)
 
 
 def own_child_links(person, year, child, young, included, tax_head, partner, family):
@@ -204,6 +217,15 @@ def own_child_links(person, year, child, young, included, tax_head, partner, fam
         (member, applies & (left > 0) & certain)
         for member, applies in zip(members, open_children)
     ]
+    # The head of a return is linked to the children it lists. Another filer there
+    # can be a parent too, also without a shared marital unit, such as a father who
+    # isn't married to the mother or a daughter on her mother's return. A count
+    # above the number of children whose ids name this filer means the others there.
+    more_than_named = filer & (count > linked_child_count(person, year))
+    links += [
+        (member, fill & child[member] & more_than_named & on_return_with(member))
+        for member, fill in zip(members, fills)
+    ]
     return links, unclear
 
 
@@ -230,7 +252,13 @@ def filing_group_links(person, period):
     tax_head = where((tax_head >= 0) & (units == units[tax_head]), tax_head, -1)
     couple = person.marital_unit.nb_persons() == 2
     spouse = person.marital_unit.sum(rows).astype(int) - rows
-    spouse = where(couple, spouse, -1)
+    # An entered place on the return or an entered joint return shows a couple too
+    # when their marital units are apart. A place that only the ages suggest
+    # doesn't: a mother's younger brother gets the same one.
+    filing_spouse = entered_as_spouse(person, year) & ~head
+    spouse_row = person.tax_unit.max(where(filing_spouse, rows, -1)).astype(int)
+    on_return = where(filing_spouse, tax_head, where(head, spouse_row, -1))
+    spouse = where(couple, spouse, on_return)
     spouse = where((spouse >= 0) & (units == units[spouse]), spouse, -1)
     links = []
     placed = np.zeros(person.count, dtype=bool)
@@ -249,7 +277,7 @@ def filing_group_links(person, period):
             placed[rows[valid]] = True
             placed[target[valid]] = True
 
-    join([(tax_head, child), (first, child), (second, child), (spouse, couple)])
+    join([(tax_head, child), (first, child), (second, child), (spouse, spouse >= 0)])
     # OAR 414-175-0015(2)(d)(C) adds any parent of a child in the group.
     # Assumption: a second adult with no parent id, spouse or own child
     # count entered isn't a parent, and stays outside the group.
@@ -286,14 +314,23 @@ class or_erdc_filing_group_id(Variable):
         "parent ids to separate families. A child is then grouped with "
         "the head of the return that lists the child, the parents whom "
         "parent_1_id and parent_2_id name, a parent known from "
-        "own_children_in_household, and these people's spouses. A married "
+        "own_children_in_household, and these people's spouses. A shared "
+        "marital unit, an entered place on the return or an entered joint return "
+        "shows a spouse. A joint return alone doesn't identify which adult is "
+        "the spouse, so ages decide. If another adult is on the return, or "
+        "the spouse is under 19 or a full-time student under 24, enter "
+        "is_tax_unit_spouse for the spouse or put the couple in one marital "
+        "unit. When marital units are entered, a place that only the "
+        "ages suggest doesn't show a spouse. A married "
         "person isn't a child here, whatever the age. Any other "
         "adult is not taken for a parent and stays outside the group, even "
-        "one who might be the child's other parent, until own children or "
-        "parent ids are entered. A young parent who heads the return that "
+        "one who might be the child's other parent, until that adult's own "
+        "child count or parent ids show it. A young parent who heads the return that "
         "lists her child applies for herself, unless an id names her own "
         "parent at home. A child count means the children on the person's own "
-        "return first. A grown dependent there can also be a brother or a sister, "
+        "return first. This holds for both filers there, such as a mother and a "
+        "father who aren't married, or a grandmother and her daughter. "
+        "A grown dependent there can also be a brother or a sister, "
         "and a minor there can be the child of another dependent. The count is "
         "then unclear when a child on another return can explain it "
         "too. A married couple are taken for both parents when their "
@@ -307,7 +344,12 @@ class or_erdc_filing_group_id(Variable):
         "be the father or a grandfather. Or a mother of 30 lists her child, "
         "and the count of a woman of 55 can mean the mother or the child. So "
         "a grandmother with a child count is often in the group. Enter parent "
-        "ids or or_erdc_filing_group_override to separate them."
+        "ids or or_erdc_filing_group_override to separate them. A worker 15 "
+        "years older than a student can be a relative or the child's other "
+        "parent. With separate returns and marital units, name the student "
+        "in parent_1_id and the other parent, if present, in parent_2_id. "
+        "Alternatively give each applicant the same positive group number "
+        "and enter zero for a relative outside the application."
     )
     defined_for = StateCode.OR
     reference = (
@@ -353,8 +395,10 @@ class or_erdc_filing_group_unclear(Variable):
         "number, a child count has more than one reading, someone is entered as "
         "a parent without a child count or an id, a child has no parent "
         "shown at home, or a pregnancy has no spouse entered. The tax filers are "
-        "the caretakers then, and care is paid by their work hours. If several "
-        "of them live there and all have a disability, those hours are zero. "
+        "the caretakers then. With no family entries, school hours can count "
+        "and a working filer with a disability can limit overlap when another "
+        "studies. With ambiguous family entries, work hours apply. If several "
+        "filers live there and all have a disability, those hours are zero. "
         "Care is then only paid when a child count, a parent id or is_parent is "
         "entered, "
         "nobody gets cash assistance, each child in paid care is on the return "

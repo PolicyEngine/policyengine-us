@@ -1,0 +1,11 @@
+description: Rhode Island exempts minors from temporary disability insurance contributions starting at this age.
+values:
+  0000-01-01: 14
+
+metadata:
+  unit: year
+  period: year
+  label: Rhode Island TDI minor exemption lower age (inclusive)
+  reference:
+    - title: Rhode Island General Laws Section 28-40-2.1
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-40/28-40-2.1.htm

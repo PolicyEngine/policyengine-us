@@ -1,7 +1,8 @@
 description: New Mexico provides these full-time monthly reimbursement rates for licensed family homes under the Child Care Assistance Program.
-# See family_home_preschool_part_time for the separate standard part-time
-# preschool amounts from September 9, 2026. Other part-time rates use the
-# service-unit fractions. Wrap-around and enhanced rates are not modeled.
+# The schedule's Part-Time and Wrap-Around columns start on November 4, 2025,
+# and the model uses them from December 2025. They are in
+# part_time/family_home.yaml and wrap_around/family_home.yaml. Enhanced rates are
+# not modeled.
 metadata:
   propagate_metadata_to_children: true
   period: month

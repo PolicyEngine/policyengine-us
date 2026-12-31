@@ -13,6 +13,7 @@ class il_aabd_financial_eligible_person(Variable):
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=56693",
         "https://www.dhs.state.il.us/page.aspx?item=15961",
+        "https://www.dhs.state.il.us/page.aspx?item=56700",
     )
 
     def formula(person, period, parameters):
@@ -44,5 +45,6 @@ class il_aabd_financial_eligible_person(Variable):
             & receives_diversion[spouse]
             & income_eligible[spouse]
             & asset_eligible[spouse]
+            & person("il_aabd_cash_status_eligible_person", period)[spouse]
         )
         return asset_eligible & (income_eligible | zero_grant_eligible)

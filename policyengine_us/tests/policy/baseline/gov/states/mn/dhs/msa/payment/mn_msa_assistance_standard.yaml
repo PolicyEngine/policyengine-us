@@ -315,7 +315,7 @@
   output:
     mn_msa_assistance_standard: 128
 
-- name: The standards rise with SSI every January from 2012 to 2023
+- name: The standards follow SSI every January from 2012 to 2023
   # Alone: SSI plus $61 for one person and $91 for a couple. With others: the
   # 2011 standard plus two thirds of SSI's increase since 2011. House Research
   # lists the 2012, 2015, 2018 and 2021 standards in whole dollars, and DHS's
@@ -457,11 +457,12 @@
     households:
       home: {members: [a, b], state_code: {2023: MN, 2024: MN, 2025: MN, 2026: MN}}
   output:
-    # Before the first sourced rate the model falls back to the ordinary category.
+    # § 256D.44 subds. 1 and 3(e). $1,462 + ($1,263 - $1,248) = $1,477.
     mn_msa_payment_category:
-      2023-12: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE]
+      2023-12: [COUPLE_LIVING_ALONE_PRE_1994, COUPLE_LIVING_ALONE_PRE_1994]
     # § 256D.44 subd. 1. Add $1,450 - $1,415 = $35, then $1,491 - $1,450 = $41.
     mn_msa_assistance_standard:
+      2023-12: [1477, 1477]
       2024-01: [1521, 1521]
       2024-12: [1521, 1521]
       2025-01: [1556, 1556]
@@ -532,3 +533,98 @@
     mn_msa_net_income_eligible: [true, true, true, true, true, true]
     mn_msa_person: [173.50, 173.50, 42, 42, 0, 0]
     mn_msa: [347, 84]
+
+- name: One spouse enters the protected couple arrangement in each of two unrelated SSI households
+  period: 2023
+  input:
+    people:
+      a:
+        age: 80
+        is_blind: true
+        takes_up_ssi_if_eligible: true
+        ssi_claim_is_joint: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        mn_msa_living_arrangement: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+      b: &second_spouse
+        age: 79
+        is_blind: true
+        takes_up_ssi_if_eligible: true
+        ssi_claim_is_joint: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      c:
+        <<: *second_spouse
+        age: 80
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+        mn_msa_living_arrangement: COUPLE_LIVING_ALONE_PRE_1994
+      d:
+        <<: *second_spouse
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+    marital_units: &protected_pairs
+      shared: {members: [a, b]}
+      alone: {members: [c, d]}
+    tax_units: *protected_pairs
+    spm_units: *protected_pairs
+    households:
+      shared: {members: [a, b], state_code: MN}
+      alone: {members: [c, d], state_code: MN}
+  output:
+    mn_msa_assistance_standard:
+      2023-12: [1241, 1241, 1477, 1477]
+    # B pays 12 × ($1,241 - $1,371 × 2/3 + $20) = $4,164.
+    # A pays 12 × ($1,477 - $1,371 + $20) = $1,512.
+    mn_msa: [4164, 1512]
+
+- name: Without an arrangement entry both spouses must have received MSA continuously since before 1994
+  period: 2019-12
+  input:
+    people:
+      a: &continuous_recipient
+        age: {2019: 80}
+        is_blind: {2019: true}
+        takes_up_ssi_if_eligible: {2019: true}
+        ssi_claim_is_joint: {2019: true}
+        mn_msa_received_since_before_1994: true
+      b: {<<: *continuous_recipient, age: {2019: 79}}
+      c: *continuous_recipient
+      d: {<<: *continuous_recipient, age: {2019: 79}, mn_msa_received_since_before_1994: false}
+    marital_units: &continuity_pairs
+      both: {members: [a, b]}
+      one: {members: [c, d]}
+    tax_units: *continuity_pairs
+    spm_units: *continuity_pairs
+    households:
+      both: {members: [a, b], state_code: {2019: MN}}
+      one: {members: [c, d], state_code: {2019: MN}}
+  output:
+    mn_msa_assistance_standard: [1263, 1263, 1248, 1248]
+    # $1,263 - $1,157 + $20 = $126. With one flag, $1,248 - $1,157 + $20 = $111.
+    mn_msa: [126, 111]
+
+- name: A protected couple in 2021 and a different protected couple in 2026 share one simulation
+  period: 2021-01
+  input:
+    people:
+      a:
+        mn_msa_living_arrangement:
+          2021-01: COUPLE_LIVING_WITH_OTHERS_PRE_1994
+          2026-01: UNSETTLED
+      b: {}
+      c:
+        mn_msa_living_arrangement:
+          2021-01: UNSETTLED
+          2026-01: COUPLE_LIVING_ALONE_PRE_1994
+      d: {}
+    marital_units: &dated_pairs
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units: *dated_pairs
+    spm_units: *dated_pairs
+    households:
+      first: {members: [a, b], state_code: {2021: MN, 2026: MN}}
+      second: {members: [c, d], state_code: {2021: MN, 2026: MN}}
+  output:
+    mn_msa_assistance_standard:
+      # $858 + $263 for the first couple. The unsettled home keeps the 2011 individual rate.
+      2021-01: [1121, 1121, 735, 735]
+      # The first home now uses the 2026 individual rate. The second gets $1,582 + $15.
+      2026-01: [1055, 1055, 1597, 1597]

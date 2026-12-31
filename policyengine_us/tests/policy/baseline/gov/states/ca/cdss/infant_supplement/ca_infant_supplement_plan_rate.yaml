@@ -1,0 +1,13 @@
+# Test the increase separately because the base amount starts in 2015.
+- name: Whole family plan rate starts in January 2006
+  period: 2005-12
+  input:
+    state_code: {2005: CA, 2006: CA}
+    age: {2005: 17, 2006: 17}
+    ca_foster_care_placement_type:
+      2005-12: WHOLE_FAMILY_FOSTER_HOME
+      2006-01: WHOLE_FAMILY_FOSTER_HOME
+  output:
+    ca_infant_supplement_plan_rate:
+      2005-12: 0  # Before SB 500 took effect.
+      2006-01: 200  # CFL 05/06-34, p. 5, $200 per covered child.

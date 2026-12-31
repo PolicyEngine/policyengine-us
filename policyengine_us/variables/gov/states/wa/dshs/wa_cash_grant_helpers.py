@@ -2,8 +2,8 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_income_left_out,
     get_wa_ssi_income_deduction,
-    get_wa_ssi_income_left_out,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
     _after_earned_income_disregards,
@@ -44,7 +44,7 @@ def get_wa_countable_income(
     exact = get_wa_countable_earned_income(
         spm_unit, period, parameters, person(earnings_exempt, period)
     )
-    left_out = get_wa_ssi_income_left_out(person, period, parameters)
+    left_out = get_wa_income_left_out(person, period, parameters)
     for source in parameters(period).gov.hhs.tanf.cash.income.sources.unearned:
         amount = _monthly_exact_f64(person, source, period)
         exact = exact + spm_unit.sum(where(left_out, 0, amount))
@@ -110,8 +110,9 @@ def _get_grant_for_everybody(spm_unit, period, parameters):
         all_savings = spm_unit("wa_tanf_countable_resources", period) + min_(
             savings, spm_unit("spm_unit_cash_assets", year)
         )
-        limit = parameters(year).gov.states.wa.dshs.tanf.resource_limit
-        grant = where(all_savings <= limit, grant, 0)
+        limit = parameters(period).gov.states.wa.dshs.tanf.resource_limit
+        # Compare whole cents, because one of the two amounts is in single precision.
+        grant = where(np.round(all_savings, 2) <= limit, grant, 0)
     return grant
 
 

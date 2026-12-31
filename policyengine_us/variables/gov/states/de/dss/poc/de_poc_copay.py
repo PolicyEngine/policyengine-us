@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    monthly_income,
+    monthly_fpg,
+    outside_adults,
     income_period,
     reported,
 )
@@ -13,8 +16,8 @@ class de_poc_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.DE
     reference = (
+        "https://regulations.delaware.gov/api/AdminCode/title16/11000/d4a60754-55cf-4996-beda-0fc4138caea4#page=29",
         "https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/PurchaseofCareProviderHandbook_FINAL1_25_2023.pdf#page=104",
-        "https://regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/11004.shtml",
         "https://web.archive.org/web/20260614012446/https://dhss.delaware.gov/dss/childcr/",
     )
 
@@ -77,7 +80,7 @@ def _starting_income(spm_unit, month, parameters):
     if np.any(known) and not np.all(known):
         # Once one family enters this amount, Core reads zero for the others.
         # Add up the income sources of a family that did not enter it.
-        income = where(known, income, add(spm_unit, month, sources))
+        income = where(known, income, monthly_income(spm_unit, month, parameters))
     known = known | (income != 0)
     if np.all(known):
         return income, known
@@ -93,6 +96,13 @@ def _current_fee(spm_unit, period, parameters, countable_income=None):
     p = parameters(period).gov.states.de.dss.poc.copay
     if countable_income is None:
         countable_income = spm_unit("de_poc_countable_income", period)
-    fpg = spm_unit("spm_unit_fpg", period)
+    income = parameters(period).gov.states.de.dss.poc.income
+    excluded = outside_adults(spm_unit, period, income.countable_income)
+    fpg = monthly_fpg(spm_unit, period, parameters, excluded)
     fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
-    return where(fpl_ratio <= p.waiver_fpl_rate, 0, countable_income * p.rate)
+    # DSSM 11004.7(2)(C) waives the family's copayment.
+    dfs_waiver = spm_unit.any(
+        spm_unit.members("de_poc_has_active_dfs_referral", period)
+    )
+    waived = dfs_waiver | (fpl_ratio <= p.waiver_fpl_rate)
+    return where(waived, 0, countable_income * p.rate)

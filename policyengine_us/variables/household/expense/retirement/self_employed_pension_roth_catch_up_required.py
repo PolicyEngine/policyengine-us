@@ -19,5 +19,5 @@ class self_employed_pension_roth_catch_up_required(Variable):
             period,
             parameters,
             person("self_employed_pension_sponsor_prior_year_fica_wages", period),
-            person("retirement_plan_sponsor_prior_year_fica_wages", period),
+            0,  # A blank own-plan entry means no Social Security wages.
         )

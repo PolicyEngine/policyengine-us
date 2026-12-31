@@ -1,0 +1,482 @@
+# Rule 124A II A and F. Rule 120A IV B(4), D(7), E and G.
+# Rule 127A, page 4. Dollar amounts are monthly except where stated.
+
+- name: A Maine home with no other entries.
+  period: 2026-10
+  input:
+    state_code: {2026: ME}
+  output:
+    # One adult by default. No dependent child or pregnancy means no grant.
+    me_tanf_assistance_unit_size: 1
+    me_tanf_dependent_allocation: 0
+    me_tanf_eligible: false
+    me_tanf: 0
+
+- name: A loss in one home cannot reduce a child's income or change another home.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, rental_income: -2_400}
+      child: {age: 8, social_security_survivors: 3_600}
+      other_parent: {age: 35}
+      other_child: {age: 8, social_security_survivors: 3_600}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first: {members: [parent, child], state_code: ME}
+      second: {members: [other_parent, other_child], state_code: ME}
+  output:
+    # max(-200, 0) + 300 = 300, just like 0 + 300.
+    # 786 - 300 = 486, then 805 - 300 = 505. 9 * 486 + 3 * 505 = 5,889.
+    me_tanf_countable_income: {2026-10: [300, 300]}
+    me_tanf: {2026-01: [486, 486], 2026-10: [505, 505], 2026: [5_889, 5_889]}
+
+- name: Only the named resident parent can set earnings aside.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 11, employment_income_before_lsr: 18_000}
+      child: {age: 8, parent_1_id: 11, ssi: 7_200}
+      sibling: {age: 5}
+      aunt: {age: 35, person_id: 21, employment_income_before_lsr: 18_000}
+      niece: {age: 8, parent_1_id: 22, ssi: 7_200}
+      cousin: {age: 5}
+    tax_units:
+      first: {members: [parent, child, sibling]}
+      second: {members: [aunt, niece, cousin]}
+    spm_units:
+      first: {members: [parent, child, sibling]}
+      second: {members: [aunt, niece, cousin]}
+    households:
+      first: {members: [parent, child, sibling], state_code: ME}
+      second: {members: [aunt, niece, cousin], state_code: ME}
+  output:
+    # (1,500 - 108) / 2 = 696. Only the first child names the earner.
+    # 786 - (696 - 296) = 386 and 805 - (696 - 303) = 412.
+    # The aunt gets 786 - 696 = 90 and 805 - 696 = 109.
+    # 9 * 386 + 3 * 412 = 4,710. 9 * 90 + 3 * 109 = 1,137.
+    me_tanf_dependent_allocation: {2026-01: [296, 0], 2026-10: [303, 0]}
+    me_tanf_countable_income: {2026-10: [393, 696]}
+    me_tanf: {2026-01: [386, 90], 2026-10: [412, 109], 2026: [4_710, 1_137]}
+
+- name: A named parent on another return lives in the same home as the child.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 32}
+        person_id: {2026: 11}
+        employment_income_before_lsr: {2026: 18_000}
+      # Hold the grandparent's SSI at zero to isolate the linked return.
+      grandparent: {age: {2026: 65}, social_security: {2026: 2_400}, ssi: 0}
+      child: {age: {2026: 8}, parent_1_id: {2026: 11}, receives_ssi: true}
+      sibling: {age: {2026: 5}}
+    tax_units:
+      parent: {members: [parent, sibling]}
+      grandparent: {members: [grandparent, child]}
+    spm_units:
+      family: {members: [parent, grandparent, child, sibling]}
+    households:
+      home: {members: [parent, grandparent, child, sibling], state_code: {2026: ME}}
+  output:
+    # Only the parent may reserve 303 from (1,500 - 108) / 2 = 696.
+    # 696 - 303 + 200 = 593. min(943, 1,078 - 593) = 485.
+    me_tanf_dependent_allocation: 303
+    me_tanf_countable_income: 593
+    me_tanf: 485
+
+- name: A dependent adult in the same marital unit is not a spouse.
+  period: 2026-10
+  input:
+    people:
+      head:
+        age: {2026: 50}
+        tax_unit_role_input: {2026: HEAD}
+        employment_income_before_lsr: {2026: 18_000}
+      dependent:
+        age: {2026: 24}
+        tax_unit_role_input: {2026: DEPENDENT}
+        receives_ssi: true
+      child: {age: {2026: 8}, tax_unit_role_input: {2026: DEPENDENT}}
+    marital_units:
+      adults: {members: [head, dependent]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [head, dependent, child]}
+    spm_units:
+      family: {members: [head, dependent, child]}
+    households:
+      home: {members: [head, dependent, child], state_code: {2026: ME}}
+  output:
+    # No spouse or minor on SSI. 805 - (1,500 - 108) / 2 = 109.
+    me_tanf_dependent_allocation: 0
+    me_tanf: 109
+
+- name: Pregnancy cannot restore the one-person grant to an empty unit.
+  period: 2026-10
+  input:
+    people:
+      applicant:
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        me_tanf_expected_delivery_date: "2026-12-01"
+        receives_ssi: true
+        rent: {2026: 9_600}
+    spm_units:
+      family: {members: [applicant]}
+    households:
+      home: {members: [applicant], state_code: {2026: ME}}
+  output:
+    # The due date is 61 days away. One person minus one leaves no grant,
+    # including no $300 allowance even with $800 monthly rent.
+    me_tanf_assistance_unit_size: 0
+    me_tanf_standard_of_need: 0
+    me_tanf_maximum_benefit: 0
+    me_tanf_eligible: false
+    me_tanf: 0
+
+- name: A child on SSI has their own support at the annual shelter cutoff.
+  period: 2026
+  input:
+    people:
+      a: {age: 35, rent: 4_229.99}
+      b: {age: 35, rent: 4_230}
+      c: {age: 35, rent: 4_230.01}
+      x: {age: 8, receives_ssi: {2026-10: true}, child_support_received: 3_600}
+      y: {age: 8, receives_ssi: {2026-10: true}, child_support_received: 3_600}
+      z: {age: 8, receives_ssi: {2026-10: true}, child_support_received: 3_600}
+      first: {age: 5}
+      second: {age: 5}
+      third: {age: 5}
+    tax_units:
+      low: {members: [a, x, first]}
+      equal: {members: [b, y, second]}
+      high: {members: [c, z, third]}
+    spm_units:
+      low: {members: [a, x, first]}
+      equal: {members: [b, y, second]}
+      high: {members: [c, z, third]}
+    households:
+      low: {members: [a, x, first], state_code: ME}
+      equal: {members: [b, y, second], state_code: ME}
+      high: {members: [c, z, third], state_code: ME}
+  output:
+    # No included support. Annual threshold = 12 * (705 + 0) / 2 = 4,230.
+    # At or above it, add 300 to 705 for 1,005. Below it, pay just 705.
+    me_tanf_countable_income: {2026-10: [0, 0, 0]}
+    me_tanf: {2026-10: [705, 1_005, 1_005]}
+
+- name: Support one cent below, at and one cent above the monthly disregard.
+  period: 2026-10
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      a: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 599.88}}
+      b: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 600}}
+      c: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 600.12}}
+      x: {age: {2026: 5}}
+      y: {age: {2026: 5}}
+      z: {age: {2026: 5}}
+    spm_units:
+      low: {members: [a, x]}
+      equal: {members: [b, y]}
+      high: {members: [c, z]}
+    households:
+      low: {members: [a, x], state_code: {2026: ME}}
+      equal: {members: [b, y], state_code: {2026: ME}}
+      high: {members: [c, z], state_code: {2026: ME}}
+  output:
+    # max(0, annual / 12 - 50) gives 0, 0 and 0.01.
+    # Each remainder leaves at least 302.99, above the 267 cap.
+    me_tanf_countable_unearned_income: [0, 0, 0.01]
+    me_tanf: [267, 267, 267]
+
+- name: The excluded child's need caps the parent's unearned allocation.
+  period: 2026-10
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      a: {age: {2026: 35}, person_id: {2026: 11}, social_security: {2026: 3_635.88}}
+      b: {age: {2026: 35}, person_id: {2026: 21}, social_security: {2026: 3_636}}
+      c: {age: {2026: 35}, person_id: {2026: 31}, social_security: {2026: 3_636.12}}
+      x: {age: {2026: 8}, parent_1_id: {2026: 11}, receives_ssi: true}
+      y: {age: {2026: 8}, parent_1_id: {2026: 21}, receives_ssi: true}
+      z: {age: {2026: 8}, parent_1_id: {2026: 31}, receives_ssi: true}
+    tax_units:
+      low: {members: [a, x]}
+      equal: {members: [b, y]}
+      high: {members: [c, z]}
+    spm_units:
+      low: {members: [a, x]}
+      equal: {members: [b, y]}
+      high: {members: [c, z]}
+    households:
+      low: {members: [a, x], state_code: {2026: ME}}
+      equal: {members: [b, y], state_code: {2026: ME}}
+      high: {members: [c, z], state_code: {2026: ME}}
+  output:
+    # Annual / 12 gives 302.99, 303 and 303.01. Reserve at most 303.
+    # Need less the balance is at least 511.99, above the 448 adult cap.
+    me_tanf_dependent_allocation: [302.99, 303, 303]
+    me_tanf_countable_income: [0, 0, 0.01]
+    me_tanf: [448, 448, 448]
+
+- name: Only a strictly positive SSI payment excludes a person.
+  period: 2026-10
+  input:
+    state_code: {2026: [ME, ME, ME]}
+    ssi: [-0.01, 0, 0.01]
+  output:
+    # Negative and zero entries leave one member. A paid cent leaves none.
+    me_tanf_is_assistance_unit_member: [true, true, false]
+    me_tanf_assistance_unit_size: [1, 1, 0]
+
+- name: A loss stops at zero before adding another person's income.
+  period: 2026-10
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      a: {age: {2026: 35}, rental_income: {2026: -0.12}}
+      b: {age: {2026: 35}, rental_income: {2026: 0}}
+      c: {age: {2026: 35}, rental_income: {2026: 0.12}}
+      x: {age: {2026: 8}, social_security: {2026: 2_400}}
+      y: {age: {2026: 8}, social_security: {2026: 2_400}}
+      z: {age: {2026: 8}, social_security: {2026: 2_400}}
+    spm_units:
+      low: {members: [a, x]}
+      equal: {members: [b, y]}
+      high: {members: [c, z]}
+    households:
+      low: {members: [a, x], state_code: {2026: ME}}
+      equal: {members: [b, y], state_code: {2026: ME}}
+      high: {members: [c, z], state_code: {2026: ME}}
+  output:
+    # 200 + max(0, annual rent / 12) gives 200, 200, 200.01.
+    # Floor 805 - income to 605, 605, 604.
+    me_tanf_countable_unearned_income: [200, 200, 200.01]
+    me_tanf: [605, 605, 604]
+
+- name: The adult grant cap, last whole dollar and inclusive income limit.
+  period: 2026-10
+  input:
+    state_code: {2026: [ME, ME, ME, ME, ME, ME, ME, ME, ME]}
+    spm_unit_size: {2026: [2, 2, 2, 2, 2, 2, 2, 2, 2]}
+    me_tanf_demographic_eligible: [true, true, true, true, true, true, true, true, true]
+    me_tanf_countable_income: [99.99, 100, 100.01, 803.99, 804, 804.01, 804.99, 805, 805.01]
+  output:
+    # Need is 805. At 100 the cap binds, at 804 exactly one dollar remains.
+    # At 805 eligibility still holds. Round down min(705, max(805 - income, 0)).
+    me_tanf_income_eligible: [true, true, true, true, true, true, true, true, false]
+    me_tanf: [705, 705, 704, 1, 1, 0, 0, 0, 0]
+
+- name: The year before the automatic SSI exclusion and allocation start.
+  period: 2018-10
+  input:
+    people:
+      parent: {age: {2018: 35}, employment_income_before_lsr: {2018: 13_296}}
+      child: {age: {2018: 8}, receives_ssi: true}
+      sibling: {age: {2018: 5}}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2018: ME}}
+  output:
+    # All three count. min(594, 729 - (1,108 - 108) / 2) = 229.
+    me_tanf_assistance_unit_size: 3
+    me_tanf_dependent_allocation: 0
+    me_tanf: 229
+
+- name: The year before either chart starts does not require a chart lookup.
+  period: 2012-11
+  input:
+    state_code: {2012: ME}
+  output:
+    # The default adult remains. No chart selection or income reservation yet.
+    me_tanf_assistance_unit_size: 1
+    me_tanf_child_only: false
+    me_tanf_dependent_allocation: 0
+
+- name: A stored exclusion default leaves the other family's chart alone.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 35}, me_tanf_excluded_from_assistance_group: true}
+      b:
+        age: {2026: 35}
+        me_tanf_excluded_from_assistance_group: false
+        receives_ssi: false
+      c: {age: {2026: 35}}
+      x: {age: {2026: 8}}
+      y: {age: {2026: 8}}
+      z: {age: {2026: 8}}
+    tax_units:
+      excluded: {members: [a, x]}
+      stored: {members: [b, y]}
+      blank: {members: [c, z]}
+    spm_units:
+      excluded: {members: [a, x]}
+      stored: {members: [b, y]}
+      blank: {members: [c, z]}
+    households:
+      excluded: {members: [a, x], state_code: {2026: ME}}
+      stored: {members: [b, y], state_code: {2026: ME}}
+      blank: {members: [c, z], state_code: {2026: ME}}
+  output:
+    # Only the first adult leaves. min(303, 267) = 267 for one child.
+    # For both other homes min(805, 705) = 705 for an adult and child.
+    me_tanf_assistance_unit_size: [1, 2, 2]
+    me_tanf_child_only: [true, false, false]
+    me_tanf: [267, 705, 705]
+
+- name: A child marked unrelated to the filers has no parent on that return.
+  period: 2026-10
+  input:
+    people:
+      head: {age: {2026: 35}, employment_income_before_lsr: {2026: 18_000}}
+      child:
+        age: {2026: 8}
+        is_related_to_head_or_spouse: {2026: false}
+        receives_ssi: true
+      sibling: {age: {2026: 5}}
+    tax_units:
+      family: {members: [head, child, sibling]}
+    spm_units:
+      family: {members: [head, child, sibling]}
+    households:
+      home: {members: [head, child, sibling], state_code: {2026: ME}}
+  output:
+    # The head owes no support here. 805 - (1,500 - 108) / 2 = 109.
+    me_tanf_dependent_allocation: 0
+    me_tanf: 109
+
+- name: A spouse on SSI uses the adult need at the allocation limit.
+  period: 2026-10
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      a:
+        age: {2026: 35}
+        tax_unit_role_input: {2026: HEAD}
+        social_security: {2026: 6_143.88}
+      b:
+        age: {2026: 35}
+        tax_unit_role_input: {2026: HEAD}
+        social_security: {2026: 6_144}
+      c:
+        age: {2026: 35}
+        tax_unit_role_input: {2026: HEAD}
+        social_security: {2026: 6_144.12}
+      x: {age: {2026: 32}, tax_unit_role_input: {2026: SPOUSE}, receives_ssi: true}
+      y: {age: {2026: 32}, tax_unit_role_input: {2026: SPOUSE}, receives_ssi: true}
+      z: {age: {2026: 32}, tax_unit_role_input: {2026: SPOUSE}, receives_ssi: true}
+      first: {age: {2026: 5}, tax_unit_role_input: {2026: DEPENDENT}}
+      second: {age: {2026: 5}, tax_unit_role_input: {2026: DEPENDENT}}
+      third: {age: {2026: 5}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units:
+      low: {members: [a, x, first]}
+      equal: {members: [b, y, second]}
+      high: {members: [c, z, third]}
+    spm_units:
+      low: {members: [a, x, first]}
+      equal: {members: [b, y, second]}
+      high: {members: [c, z, third]}
+    households:
+      low: {members: [a, x, first], state_code: {2026: ME}}
+      equal: {members: [b, y, second], state_code: {2026: ME}}
+      high: {members: [c, z, third], state_code: {2026: ME}}
+  output:
+    # Annual / 12 gives 511.99, 512 and 512.01. Set aside up to 512.
+    # Each remainder leaves at least 804.99, above the 705 maximum.
+    me_tanf_dependent_allocation: [511.99, 512, 512]
+    me_tanf_countable_income: [0, 0, 0.01]
+    me_tanf: [705, 705, 705]
+
+- name: The first $108 of each earner's wages and the child allocation threshold.
+  period: 2026-10
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      a: {age: {2026: 35}, tanf_gross_earned_income: 107.99}
+      b: {age: {2026: 35}, tanf_gross_earned_income: 108}
+      c: {age: {2026: 35}, tanf_gross_earned_income: 108.01}
+      d: {age: {2026: 35}, tanf_gross_earned_income: 713.99}
+      e: {age: {2026: 35}, tanf_gross_earned_income: 714}
+      f: {age: {2026: 35}, tanf_gross_earned_income: 714.01}
+      x: {age: {2026: 8}, receives_ssi: true}
+      y: {age: {2026: 8}, receives_ssi: true}
+      z: {age: {2026: 8}, receives_ssi: true}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      low: {members: [d, x]}
+      equal: {members: [e, y]}
+      high: {members: [f, z]}
+    spm_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      low: {members: [d, x]}
+      equal: {members: [e, y]}
+      high: {members: [f, z]}
+    households:
+      a: {members: [a], state_code: {2026: ME}}
+      b: {members: [b], state_code: {2026: ME}}
+      c: {members: [c], state_code: {2026: ME}}
+      low: {members: [d, x], state_code: {2026: ME}}
+      equal: {members: [e, y], state_code: {2026: ME}}
+      high: {members: [f, z], state_code: {2026: ME}}
+  output:
+    # max(0, wages - 108) / 2 leaves 0, 0, .005 and 302.995, 303, 303.005.
+    # The last three homes can reserve at most 303 before the grant calculation.
+    me_tanf_dependent_allocation: [0, 0, 0, 302.995, 303, 303]
+    me_tanf_countable_earned_income: [0, 0, 0.005, 0, 0, 0.005]
+
+- name: Only one parent has a Step disregard alongside an SSI child.
+  period: 2026
+  input:
+    people:
+      a:
+        age: 35
+        employment_income_before_lsr: 13_296
+        me_tanf_step_earnings_disregard: {2026-10: 831}
+      b: {age: 35, employment_income_before_lsr: 13_296}
+      x: {age: 8, receives_ssi: {2026-10: true}}
+      y: {age: 8, receives_ssi: {2026-10: true}}
+      first: {age: 5}
+      second: {age: 5}
+    tax_units:
+      step: {members: [a, x, first]}
+      ordinary: {members: [b, y, second]}
+    spm_units:
+      step: {members: [a, x, first]}
+      ordinary: {members: [b, y, second]}
+    households:
+      step: {members: [a, x, first], state_code: ME}
+      ordinary: {members: [b, y, second], state_code: ME}
+  output:
+    # Ordinary earnings = (1,108 - 108) / 2 = 500. Reserve 303, leaving 197.
+    # Step earnings = 1,108 - 831 = 277. Reserve 277, leaving zero.
+    # Only the first grant rises from 805 - 197 = 608 to min(805, 705) = 705.
+    me_tanf_countable_earned_income: {2026-10: [0, 197]}
+    me_tanf: {2026-10: [705, 608]}
+
+- name: A child-only grant at the cap and income limit.
+  period: 2026-10
+  input:
+    state_code: {2026: [ME, ME, ME, ME, ME, ME]}
+    me_tanf_child_only: [true, true, true, true, true, true]
+    me_tanf_demographic_eligible: [true, true, true, true, true, true]
+    me_tanf_countable_income: [35.99, 36, 36.01, 302.99, 303, 303.01]
+  output:
+    # Child-only need 303 less 36 equals the cap of 267. A further cent
+    # leaves 266.99, issued as 266. The last cent below need pays no dollar.
+    # At 303 the income test passes. At 303.01 it fails.
+    me_tanf_income_eligible: [true, true, true, true, true, false]
+    me_tanf: [267, 267, 266, 0, 0, 0]

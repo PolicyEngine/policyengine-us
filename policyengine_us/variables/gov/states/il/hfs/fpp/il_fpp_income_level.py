@@ -22,17 +22,26 @@ class il_fpp_income_level(Variable):
         "https://hfs.illinois.gov/medicalclients/familyplanning.html",
         "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-G/section-435.603",
         "https://uscode.house.gov/us/usc/t26/s36B/",
+        "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
         # "the person who has the legal right to receive the benefits"
         "https://www.irs.gov/publications/p915",
     )
     documentation = (
         "The applicant's own Medicaid MAGI as a share of the federal poverty "
-        "guideline for two people. A married applicant's untaxed Social "
+        "guideline for two people. Calculated income excludes Medicaid waiver "
+        "pay excluded from federal gross income under IRS Notice 2014-7. "
+        "A married applicant's untaxed Social "
         "Security counts in full and a spouse's doesn't count. An entered "
         "medicaid_magi_person counts as entered. An entered AGI already "
         "contains the taxed part of the applicant's Social Security. If the "
-        "other entries don't explain all of that AGI, the rest counts as "
-        "taxed benefits, up to 85% of them. Income "
+        "applicant reports taxable Social Security, that amount takes priority. "
+        "Otherwise a sole filer can report it on the tax return. A joint total "
+        "cannot establish each spouse's taxable share. In a 2026 caregiver "
+        "example the return raises counted income from $41,000 to $47,500, "
+        "ending income eligibility. These figures measure income, not cash "
+        "payments. Without a report, unexplained AGI counts as taxed benefits up "
+        "to 85% of benefits. For dependents, the model calculates the untaxed "
+        "part separately and always applies this estimate. Income "
         "excluded under section 911 is entered for the whole return, so it "
         "counts for a person who files alone and is left out for a couple, "
         "whose entry doesn't say which spouse earned it."
@@ -46,13 +55,17 @@ class il_fpp_income_level(Variable):
 
         # A calculated medicaid_magi_person divides some amounts of the return
         # equally between spouses. Take those halves out again.
-        income = magi
+        # The shared filing test already excludes waiver pay for dependents.
+        dependent = magi_dependents(person, period)
+        waiver_pay = where(
+            dependent, 0, person("excluded_medicaid_waiver_payments", period)
+        )
+        income = magi - waiver_pay
         additions = parameters(period).gov.hhs.medicaid.income.modification
         equal_share = filer_share(person, period, person.filled_array(0.0))
         if "tax_exempt_social_security" in additions:
             # Each person's benefits are their own (IRS Publication 915). A
             # dependent's are already in medicaid_magi_person.
-            dependent = magi_dependents(person, period)
             shared = filer_social_security_addition(person.tax_unit, period, dependent)
             untaxed = max_(
                 0,
@@ -60,9 +73,10 @@ class il_fpp_income_level(Variable):
                 - person("taxable_social_security", period),
             )
             income = income - shared * equal_share + where(dependent, 0, untaxed)
+        filer = ~person("is_tax_unit_dependent", period)
+        filers = person.tax_unit.sum(filer)
         if "section_911_excluded_income" in additions:
             # No entry says which spouse earned the excluded income.
-            filers = person.tax_unit.sum(~person("is_tax_unit_dependent", period))
             excluded = person.tax_unit("section_911_excluded_income", period)
             income = income - where(filers > 1, excluded * equal_share, 0)
         # An entered amount is already the person's own and has no such halves.
@@ -74,7 +88,9 @@ class il_fpp_income_level(Variable):
         agi, has_agi = reported_amount(person, "adjusted_gross_income_person", period)
         use_agi = ~has_magi & (has_agi | has_magi.any())
         if use_agi.any():
-            calculated_agi = person("medicaid_adjusted_gross_income_person", period)
+            calculated_agi = (
+                person("medicaid_adjusted_gross_income_person", period) - waiver_pay
+            )
             base = where(has_agi, agi, calculated_agi)
             if "tax_exempt_interest_income" in additions:
                 base += person("tax_exempt_interest_income", period)
@@ -84,11 +100,35 @@ class il_fpp_income_level(Variable):
                     person("dependent_tax_exempt_social_security", period),
                     untaxed,
                 )
-                # An entered AGI already contains the taxed benefits. If it is
-                # higher than the other entries explain, the rest can be taxed
-                # benefits too. At most 85% of them are ever taxed (26 USC
-                # 86(a)(2)(B)), so the other 15% always counts on top.
-                unexplained = where(has_agi, max_(agi - calculated_agi, 0), 0)
+                # Estimate taxed benefits from unexplained AGI only when the
+                # filer omitted the taxed part. Dependents use a separate
+                # calculation that ignores this entry. At least 15% of benefits
+                # remain untaxed under 26 USC 86(a)(2)(B).
+                _, has_taxed_benefits = reported_amount(
+                    person, "taxable_social_security", period
+                )
+                tax_unit = person.tax_unit.reference_entity
+                taxed, has_taxed = reported_amount(
+                    tax_unit, "tax_unit_taxable_social_security", period
+                )
+                use_return = (
+                    has_agi
+                    & filer
+                    & (filers == 1)
+                    & ~has_taxed_benefits
+                    & tax_unit.project(has_taxed)
+                )
+                untaxed = where(
+                    use_return,
+                    person("social_security", period) - tax_unit.project(taxed),
+                    untaxed,
+                )
+                guesses_taxed_benefits = has_agi & (
+                    dependent | ~(has_taxed_benefits | use_return)
+                )
+                unexplained = where(
+                    guesses_taxed_benefits, max_(agi - calculated_agi, 0), 0
+                )
                 p_taxable = parameters(period).gov.irs.social_security.taxability
                 never_taxed = 1 - p_taxable.rate.additional.benefit_cap
                 benefits = max_(person("social_security", period), 0)

@@ -1,7 +1,9 @@
 # CalEITC (R&TC 17052) edge cases, 2026 parameters:
 # adjustment factor 0.85; phase-in/phase-out rates 0.0765/0.34/0.40 by child count;
-# phase-in ends (= phase-out starts) at $4,818.44 (0 kids) / $7,234.38 (1) / $10,154.80 (2+);
-# final phase-out runs linearly to $0 at earnings/AGI $32,901;
+# phase-in ends (= phase-out starts) at $4,819 (0 kids) / $7,236 (1) / $10,157 (2+);
+# final phase-out at 1.08% (0 kids) / 3.54% (1) / 4.94% (2) / 5.01% (3+) from
+# $5,636 / $12,199 / $18,383 / $18,599 (R&TC 17052(o)); earnings/AGI limit $34,051
+# (2026 FTB 3514 booklet);
 # investment income limit $4,976.61; min age 18 for childless filers.
 - name: ca_eitc_max_credit_two_children_at_phase_in_end (ca)
   period: 2026
@@ -82,10 +84,10 @@
   output:
     tax_units:
       tax_unit:
-        # Earnings $10,045 sit $109.80 below the 2-child phase-in end
-        # ($10,154.80, set from the actual June 2026 California CPI), so the
+        # Earnings $10,045 sit $112 below the 2-child phase-in end
+        # ($10,157, printed in the 2026 FTB 3514 booklet), so the
         # credit is still phasing in: 10,045 x 0.40 x 0.85 = 3,415.30
-        # (maximum 3,452.63); phase-out excess = $0.
+        # (maximum 3,453.38); phase-out excess = $0.
         ca_eitc: 3_415.3
         ca_eitc_eligible: true
         adjusted_gross_income: 10_045.0
@@ -180,9 +182,9 @@
     tax_units:
       tax_unit:
         # Age 18 passes the minimum-age boundary (contrast with the age-17 case).
-        # 0-kid final phase-out: credit = 260 x (32,901 - 15,000) /
-        # (32,901 - 5,638.41) = 260 x 0.65661 = 170.72.
-        ca_eitc: 170.72
+        # 0-kid final phase-out, R&TC 17052(o): 0.85 x (5.45% x 5,636 -
+        # 1.08% x (15,000 - 5,636)) = 175.13. The 2026 table prints $175.
+        ca_eitc: 175.13
         ca_eitc_eligible: true
         adjusted_gross_income: 15_000.0
 - name: ca_eitc_investment_income_at_limit_4923_eligible (ca)
@@ -232,8 +234,9 @@
         # the actual June 2026 California CPI), so eligibility holds. The $4,923
         # of capital gains lifts AGI ($19,923) above earned income ($15,000), so
         # the FTB 3514 worksheet's smaller-of earned-income/AGI credit is the
-        # AGI one: 260 x (32,901 - 19,923) / 27,262.59 = 123.77.
-        ca_eitc: 123.77
+        # AGI one: 0.85 x (5.45% x 5,636 - 1.08% x (19,923 - 5,636)) = 129.93.
+        # The 2026 table prints $130.
+        ca_eitc: 129.93
         ca_eitc_eligible: true
         adjusted_gross_income: 19_923.0
 - name: ca_eitc_investment_income_above_limit_4924_ineligible (ca)
@@ -282,8 +285,9 @@
         # Investment income $4,924 is below the 2026 limit ($4,976.61, set from
         # the actual June 2026 California CPI), so the filer qualifies; the case
         # name reflects the earlier projected limit ($4,923.10). AGI $19,924:
-        # 260 x (32,901 - 19,924) / 27,262.59 = 123.76.
-        ca_eitc: 123.76
+        # 0.85 x (5.45% x 5,636 - 1.08% x (19,924 - 5,636)) = 129.92.
+        # The 2026 table prints $130.
+        ca_eitc: 129.92
         ca_eitc_eligible: true
         adjusted_gross_income: 19_924.0
 - name: ca_eitc_earnings_at_max_32901_ineligible (ca)
@@ -298,7 +302,7 @@
         is_tax_unit_dependent: false
         is_disabled: false
         immigration_status_str: CITIZEN
-        employment_income_before_lsr: 32_901
+        employment_income_before_lsr: 34_051
         long_term_capital_gains_before_response: 0
         rent: 0
         was_in_foster_care: false
@@ -329,8 +333,41 @@
   output:
     tax_units:
       tax_unit:
-        # Eligibility requires AGI strictly below the $32,901 earnings cap
-        # (FTB 3514 Steps 7-8); AGI exactly at the cap fails.
+        # Eligibility requires AGI strictly below the 2026 limit of $34,051
+        # (2026 FTB 3514 booklet, Step 1); AGI exactly at the limit fails. The
+        # case name reflects the 2025 limit ($32,901), which the model used for
+        # 2026 before the 2026 booklet's limit went in.
         ca_eitc: 0.0
         ca_eitc_eligible: false
+        adjusted_gross_income: 34_051.0
+- name: ca_eitc_earnings_32901_eligible_2026 (ca)
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        is_disabled: false
+        immigration_status_str: CITIZEN
+        employment_income_before_lsr: 32_901
+    households:
+      household:
+        members:
+        - head
+        state_code: CA
+        zip_code: '90001'
+        county_str: LOS_ANGELES_COUNTY_CA
+    tax_units:
+      tax_unit:
+        members:
+        - head
+        tax_unit_is_joint: false
+  output:
+    tax_units:
+      tax_unit:
+        # The 2025 limit is no limit for 2026: 0.85 x (5.45% x 5,636 -
+        # 1.08% x (32,901 - 5,636)) = 10.79. The 2026 table prints $11.
+        ca_eitc: 10.79
+        ca_eitc_eligible: true
         adjusted_gross_income: 32_901.0

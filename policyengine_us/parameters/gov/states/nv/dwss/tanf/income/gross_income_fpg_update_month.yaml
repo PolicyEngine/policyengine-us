@@ -1,0 +1,14 @@
+description: Nevada adopts the current federal poverty guidelines for its whole-dollar TANF gross income chart in this month. A value of zero retains the calendar-year guideline.
+values:
+  1997-01-01: 0
+  2025-04-01: 4
+metadata:
+  unit: month
+  label: Nevada TANF gross income chart update month
+  reference:
+    - title: Nevada TANF State Plan, Section 2.7.A Need and Amount of Benefits
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/tanf/TANF_State_Plan_FINAL__Effective_12.31.20.pdf#page=15
+    - title: Nevada Eligibility and Payments Manual, C-140 TANF Need Standards (2025)
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-c_140.pdf#page=1
+    - title: Nevada Eligibility and Payments Manual, C-140 TANF Need Standards (2026)
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-c_140.pdf#page=1

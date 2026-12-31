@@ -1,0 +1,166 @@
+# In 2025, 60% of ($8,000 - 3.2% of $30,000) exceeds the $1,900 cap.
+- name: An earlier taxable value in one household leaves an unrelated owner's share blank
+  period: 2025
+  input:
+    people:
+      owner1:
+        age: 40
+        employment_income: 30_000
+        real_estate_taxes: 8_000
+        assessed_property_value: 205_400
+        mi_homestead_taxable_value:
+          '2024': 150_000
+      owner2:
+        age: 40
+        employment_income: 30_000
+        real_estate_taxes: 8_000
+        assessed_property_value: 205_400
+    tax_units:
+      first:
+        members: [owner1]
+      second:
+        members: [owner2]
+    households:
+      first:
+        members: [owner1]
+        state_code: MI
+      second:
+        members: [owner2]
+        state_code: MI
+  output:
+    # $158,880.86 <= $165,400 < $205,400.
+    mi_homestead_property_tax_credit: [1_900, 0]
+
+- name: The same blank owner alone exceeds the assessed value limit
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    assessed_property_value: 205_400
+  output:
+    mi_homestead_property_tax_credit: 0
+
+- name: Co-owners combine an earlier taxable share with each missing owner's assessed share
+  period: 2025
+  input:
+    people:
+      owner1:
+        age: 40
+        employment_income: 30_000
+        real_estate_taxes: 8_000
+        assessed_property_value: 110_000
+        mi_homestead_taxable_value:
+          '2024': 95_000
+      owner2:
+        age: 40
+        assessed_property_value: 110_000
+      owner3:
+        age: 40
+        employment_income: 30_000
+        real_estate_taxes: 8_000
+        assessed_property_value: 110_000
+        mi_homestead_taxable_value:
+          '2024': 95_000
+      owner4:
+        age: 40
+        assessed_property_value: 60_000
+    tax_units:
+      first:
+        members: [owner1, owner2]
+      second:
+        members: [owner3, owner4]
+    households:
+      first:
+        members: [owner1, owner2]
+        state_code: MI
+      second:
+        members: [owner3, owner4]
+        state_code: MI
+  output:
+    # $100,624.55 plus $110,000 exceeds $165,400, but adding $60,000 passes.
+    mi_homestead_property_tax_credit: [0, 1_900]
+
+- name: An explicit blank uses the same assessed value as an omitted entry
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    assessed_property_value: 205_400
+    mi_homestead_taxable_value: -1
+  output:
+    mi_homestead_property_tax_credit: 0
+
+- name: An explicit blank stays blank in the next year
+  period: 2026
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    assessed_property_value: 210_000
+    mi_homestead_taxable_value: {'2025': -1}
+  output:
+    mi_homestead_property_tax_credit: 0
+
+- name: A current taxable value replaces the earlier entry
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    assessed_property_value: 205_400
+    mi_homestead_taxable_value: {'2024': 150_000, '2025': 168_000}
+  output:
+    mi_homestead_property_tax_credit: 0
+
+# In both years, 60% of ($2,000 - 3.2% of $30,000) is $624.
+- name: Taxable value qualifies despite a higher assessment
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 2_000
+    assessed_property_value: 200_000
+    mi_homestead_taxable_value: 150_000
+  output:
+    mi_homestead_property_tax_credit: 624
+
+- name: A taxable value below the 2019 limit qualifies
+  period: 2019
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 2_000
+    assessed_property_value: 150_000
+    mi_homestead_taxable_value: 130_000
+  output:
+    mi_homestead_property_tax_credit: 624
+
+- name: A taxable value one dollar above the 2019 limit fails
+  period: 2019
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 2_000
+    assessed_property_value: 150_000
+    mi_homestead_taxable_value: 135_001
+  output:
+    mi_homestead_property_tax_credit: 0
+
+- name: An owner can omit both property values
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 2_000
+  output:
+    mi_homestead_property_tax_credit: 624

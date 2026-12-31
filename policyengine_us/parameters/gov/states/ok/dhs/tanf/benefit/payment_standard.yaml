@@ -1,4 +1,4 @@
-description: Oklahoma provides this amount as the payment standard under the Temporary Assistance for Needy Families program.
+description: Oklahoma provides this amount as the payment standard for assistance units with an adult under the Temporary Assistance for Needy Families program.
 
 metadata:
   amount_unit: currency-USD
@@ -7,10 +7,10 @@ metadata:
   type: single_amount
   threshold_unit: person
   reference:
-    - title: OAC 340:10-3-59(a)
+    - title: OAC 340:10-3-59(b)
       href: https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-59
     - title: OKDHS Appendix C-1, Schedule IX-A
-      href: https://www.okdhslive.org/popups/IncomeStandardsPopup.aspx
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
 
 # Schedule IX-A applies when the assistance payment includes an adult.
 brackets:
