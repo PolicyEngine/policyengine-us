@@ -1,3 +1,12 @@
+## [2.301.22] - 2026-12-31
+
+### Fixed
+
+- For tax years 2015 through 2024, Kansas's food sales tax credit now recognizes a filer or spouse entered as permanently and totally disabled at any age. In 2022, a single filer aged 35 with $20,000 of interest who was disabled all year gets $125 instead of $0, and a couple aged 55 and 45 filing jointly gets $250 instead of $0 if the first earns $30,000 and the second, who has no earnings, was disabled all year. This way to the credit needs a Social Security number for each filer and dependent on the return. The law asks for a disability that lasted the whole tax year. The model assumes that it did unless the new yes-or-no input `ks_fstc_disability_lasted_all_year` is entered as false for that year. Then that disability doesn't count.
+- From October 2024, Missouri child care aid leaves a child out of the split of the family's bill if the child is marked as off the bill or has an entered charge of $0, as long as another child in care is left. A Howard County family earning $39,972 with a $30,000 bill for its infant gets $16,600 for 2025 instead of $11,100. A Warren County family paying only for its eight-year-old gets $2,956.80 for 2026 instead of $11,956.80.
+- From 2015 through 2019, Hawaii child care aid now uses the income limits, family shares and maximum rates in effect at the time. In 2015, a parent of two earning $43,500 with one child in full-time family child care that costs at least $600 a month receives $720 instead of $6,768.
+
+
 ## [2.301.21] - 2026-12-31
 
 ### Fixed
