@@ -682,3 +682,46 @@
         state_code: {2027: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, KINDERGARTEN]
+
+- name: The year of the sixth birthday decides when the kindergarten rate ends.
+  period: 2027-02
+  input:
+    people:
+      birthday_december_20:
+        age: {2027: 6}
+        monthly_age: {2027-02: 6.12}
+        in_ccdf_school_status: NOT_STARTED
+      birthday_january_10:
+        age: {2027: 6}
+        monthly_age: {2027-02: 6.06}
+        in_ccdf_school_status: NOT_STARTED
+      yearly_age_with_a_fraction:
+        age: {2027: 6.25}
+        in_ccdf_school_status: NOT_STARTED
+      whole_yearly_age:
+        age: {2027: 6}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household:
+        members: [birthday_december_20, birthday_january_10, yearly_age_with_a_fraction, whole_yearly_age]
+        state_code: {2027: IN}
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, KINDERGARTEN, SCHOOL_AGE_BEFORE_AFTER, KINDERGARTEN]
+
+- name: A yearly age gives the same answer in every month before August.
+  period: 2027-04
+  input:
+    people:
+      birthday_january_10:
+        age: {2027: 6}
+        monthly_age: {2027-04: 6.22}
+        in_ccdf_school_status: NOT_STARTED
+      yearly_age_with_a_fraction:
+        age: {2027: 6.25}
+        in_ccdf_school_status: NOT_STARTED
+    households:
+      household:
+        members: [birthday_january_10, yearly_age_with_a_fraction]
+        state_code: {2027: IN}
+  output:
+    in_ccdf_age_group: [KINDERGARTEN, SCHOOL_AGE_BEFORE_AFTER]

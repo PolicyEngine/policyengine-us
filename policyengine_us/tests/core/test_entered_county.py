@@ -116,50 +116,28 @@ def test_a_string_stored_as_bytes():
     assert entered(simulation) == [name]
 
 
-def test_the_latest_entry_wins_after_a_move():
-    marion = "MARION_COUNTY_IN"
-    homes = {
-        "name_after_code": {"county_fips": {2023: "18089"}, "county": {2024: marion}},
-        "code_after_string": {
-            "county_str": {2023: marion},
-            "county_fips": {2024: "18089"},
-        },
-        "earlier_name_only": {"county": {2023: LAKE}},
-        "earlier_string_only": {"county_str": {2023: LAKE}},
-        "later_name_only": {"county": {2025: LAKE}},
-    }
-    units = {name: {"members": [name]} for name in homes}
-    states = {year: "IN" for year in (2023, 2024, 2025)}
+@pytest.mark.parametrize("when", [YEAR, f"{YEAR}-03"])
+def test_each_person_reads_their_household(when):
+    # Child care ceilings ask for each child, so a home can count several times.
+    people = {name: {"age": {YEAR: 4}} for name in "abcd"}
+    units = {"first": {"members": ["a", "b", "c"]}, "second": {"members": ["d"]}}
     simulation = Simulation(
         situation={
-            "people": {name: {"age": {2023: 4}} for name in homes},
-            "households": {
-                name: {"members": [name], "state_code": states, **entries}
-                for name, entries in homes.items()
-            },
+            "people": people,
             **{
                 group: units
                 for group in ("tax_units", "spm_units", "families", "marital_units")
             },
-        }
-    )
-    assert entered(simulation, 2023) == [LAKE, marion, LAKE, LAKE, "UNKNOWN"]
-    assert entered(simulation, 2024) == [marion, LAKE, LAKE, LAKE, "UNKNOWN"]
-    assert entered(simulation, 2025) == [marion, LAKE, LAKE, LAKE, LAKE]
-
-
-def test_an_entry_from_another_state_ends_with_the_move():
-    simulation = Simulation(
-        situation={
-            "people": {"person": {"age": {2023: 4}}},
             "households": {
-                "household": {
-                    "members": ["person"],
-                    "state_code": {2023: "IN", 2024: "CA"},
-                    "county": {2023: LAKE},
-                }
+                "first": {
+                    **units["first"],
+                    "state_code": {YEAR: "IN"},
+                    "county": {YEAR: LAKE},
+                },
+                "second": {**units["second"], "state_code": {YEAR: "CA"}},
             },
         }
     )
-    assert entered(simulation, 2023) == [LAKE]
-    assert entered(simulation, 2024) == ["UNKNOWN"]
+    household = simulation.populations["person"].household
+    names = entered_county_str(household, period(when)).tolist()
+    assert names == [LAKE, LAKE, LAKE, "UNKNOWN"]
