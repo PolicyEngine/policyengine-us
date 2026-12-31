@@ -54,14 +54,14 @@
   period: 2025
   input:
     people:
-      parent: {age: 35, employment_income: 30_000}
-      child: {age: 16, employment_income: 4_000, real_estate_taxes: 1_690}
+      parent: {age: 35, employment_income: 30_000, real_estate_taxes: 1_690}
+      child: {age: 16, employment_income: 4_000}
     tax_units:
       unit: {members: [parent, child]}
     households:
       home: {members: [parent, child], state_code: AL}
   output:
-    # 30,000 * 7.65% + 1,690 pooled property taxes = 3,985.
+    # 30,000 * 7.65% + 1,690 of the parent's property taxes = 3,985.
     al_itemized_deductions: 3_985
     al_standard_deduction: 3_985
     al_taxable_income: 22_015 # 30,000 - 3,985 - 4,000
@@ -86,3 +86,65 @@
     self_employment_income: 4_000
   output:
     al_payroll_tax_deduction: 3_060 # 40,000 * 7.65%
+
+- name: An entered total of employee payroll tax counts as entered
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      exempt: {age: 40, employment_income: 60_000}
+      medicare_only: {age: 40, employment_income: 60_000}
+      part: {age: 40, employment_income: 60_000}
+    tax_units:
+      exempt: {members: [exempt], employee_payroll_tax: 0}
+      medicare_only: {members: [medicare_only], employee_payroll_tax: 870}
+      part: {members: [part], employee_payroll_tax: 2_500}
+    households:
+      exempt: {members: [exempt], state_code: AL}
+      medicare_only: {members: [medicare_only], state_code: AL}
+      part: {members: [part], state_code: AL}
+  output:
+    al_payroll_tax_deduction: [0, 870, 2_500]
+    # Nobody itemizes more than the standard deduction of 2,500. Federal tax =
+    # 1,192.50 + 12% * (60,000 - 15,750 - 11,925) = 5,071.50. Taxable =
+    # 60,000 - 2,500 - 5,071.50 - 1,500 = 50,928.50.
+    # Tax = 110 + 5% * (50,928.50 - 3,000) = 2,506.425.
+    al_income_tax: [2_506.4250, 2_506.4250, 2_506.4250]
+
+- name: An entered total of the whole return leaves out the child's part
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 40_000}
+      child1: {age: 16, employment_income: 4_000}
+      parent2: {age: 35, employment_income: 40_000}
+      child2: {age: 16, employment_income: 4_000}
+      parent3: {age: 35, employment_income: 40_000}
+      child3: {age: 16, employment_income: 4_000}
+    tax_units:
+      whole: {members: [parent1, child1], employee_payroll_tax: 3_366}
+      above: {members: [parent2, child2], employee_payroll_tax: 307}
+      equal: {members: [parent3, child3], employee_payroll_tax: 306}
+    households:
+      whole: {members: [parent1, child1], state_code: AL}
+      above: {members: [parent2, child2], state_code: AL}
+      equal: {members: [parent3, child3], state_code: AL}
+  output:
+    # The child's 4,000 * 7.65% = 306 comes off each total.
+    al_payroll_tax_deduction: [3_060, 1, 0]
+
+- name: Both spouses count beside a supported parent when the roles are entered
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, employment_income: 54_000, is_tax_unit_head: true}
+      spouse: {age: 40, employment_income: 32_000, is_tax_unit_spouse: true}
+      grandparent: {age: 68, is_tax_unit_dependent: true}
+    tax_units:
+      joint: {members: [head, spouse, grandparent], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, grandparent], state_code: AL}
+  output:
+    al_payroll_tax_deduction: 6_579 # (54,000 + 32,000) * 7.65%
