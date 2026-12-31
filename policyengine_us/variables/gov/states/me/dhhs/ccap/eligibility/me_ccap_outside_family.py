@@ -1,4 +1,40 @@
+from datetime import date
+
 from policyengine_us.model_api import *
+
+
+def monthly_status(person, period, name):
+    """Keep a person's last monthly answer when another row fills a blank."""
+    current = person(name, period)
+    if period.start.date < date(2019, 11, 26):
+        return current
+    simulation = person.simulation
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    rows = (situation or {}).get("people")
+    if not rows or person.count % len(rows):
+        return current
+
+    def answer(row):
+        entries = row.get(name)
+        if not isinstance(entries, dict):
+            return None
+        # A yearly false supplied by the website is not a monthly stop.
+        active = None
+        for month in period.this_year.get_subperiods(MONTH):
+            if month.start > period.start:
+                break
+            value = entries.get(str(month))
+            if value is not None and (value or active is not None):
+                active = bool(value)
+        return active
+
+    answers = [answer(row) for row in rows.values()]
+    repeat = person.count // len(rows)
+    entered = np.tile([a is not None for a in answers], repeat)
+    values = np.tile([bool(a) for a in answers], repeat)
+    return where(entered, values, current)
 
 
 class me_ccap_outside_family(Variable):
@@ -13,7 +49,13 @@ class me_ccap_outside_family(Variable):
         "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf",
     )
     documentation = (
-        "No means unspecified. Enter yes for an SPM unit member outside the "
+        "Give every person a unique nonzero person_id and enter a resident "
+        "parent's or stepparent's ID as parent_1_id or parent_2_id on the "
+        "child. Enter me_ccap_outside_family on each excluded person and "
+        "is_in_foster_care on each foster child for each applicable month. "
+        "After July true, enter August false to end that person's status. "
+        "A blank cannot establish a return. An initial false is unspecified. "
+        "Enter yes for an SPM unit member outside the "
         "child's family under Maine's family size chart (§3.C.2, now §2). "
         "Include an unmarried partner with no child in common and that "
         "partner's own children. Do not mark the child's other parent, a "

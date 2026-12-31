@@ -247,3 +247,62 @@
           2026: CT
   output:
     ct_ssp_resource_eligible: [true, true, true]
+
+# 1,445.93 + 954.07 = 2,400.00, at the couple limit. The two stored balances
+# add to a fraction of a cent more unless rounded to cents.
+- name: Two balances that total exactly the couple limit pass
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 1_445.93
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 954.07
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: CT
+  output:
+    ct_ssp_resource_eligible: [true, true]
+
+# 1,445.93 + 954.08 = 2,400.01, a cent over the limit.
+- name: Two balances a cent over the couple limit fail
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 1_445.93
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 954.08
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: CT
+  output:
+    ct_ssp_resource_eligible: [false, false]
