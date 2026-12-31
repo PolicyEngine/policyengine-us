@@ -24,6 +24,10 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 
 `medicaid_enrolled` marks an eligible person as enrolled when `takes_up_medicaid_if_eligible` is true, subject to Rhode Island postpartum CHIP enrollment and the exclusion for Marketplace coverage with advance premium tax credit payments. `takes_up_medicaid_if_eligible` is a data-seeded input that defaults to true, so household calculations enroll every eligible person unless overridden; in population runs, the microdata supply it.
 
+### Section 1619 status
+
+[42 U.S.C. 1382h(b)](https://uscode.house.gov/us/usc/t42/s1382h/#b) counts a worker as receiving SSI only in the months of section 1619(b) status. Status in every month gives the `SSI_RECIPIENT` category for the year, and reported family Medicaid months count toward the twelve. With fewer months, a category that covers the year comes first. If none applies, the person is enrolled as an SSI recipient, but Medicaid pays only for those months and the premium tax credit covers the others. The credit stays whole if the Marketplace enrollees on the return have different numbers of Medicaid months. One month is enough for Medicare's Extra Help. Give a new answer to `was_medicaid_eligible_before_section_1619` for each new period of status, because an earlier answer carries forward.
+
 ### Working disabled Buy-In
 
 The annual Buy-In category considers eligibility in any month. The model selects one Medicaid category for the year. An eligible worker taking up Medicaid buys every eligible month, because the model has no input for declining single months. For a later start, enter the state's monthly eligibility variable, such as `il_hbwd_eligible`, as false for the earlier months. An ordinary Medicaid category takes priority. A quoted state premium can be positive even if the person declines Medicaid for the year. The household pays only for eligible months in the selected Buy-In category. Mississippi charges one couple premium, shared by the spouses enrolled that month.

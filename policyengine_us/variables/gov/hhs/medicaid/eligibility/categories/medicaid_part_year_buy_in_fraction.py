@@ -6,9 +6,9 @@ class medicaid_part_year_buy_in_fraction(Variable):
     entity = Person
     definition_period = YEAR
     unit = "/1"
-    label = "Share of the year barred from the Marketplace credit by a partial Buy-In"
+    label = "Share of the year barred from the Marketplace credit by part-year Medicaid"
     documentation = (
-        "Months eligible for a working disabled Buy-In plus reported family "
+        "Months of a working disabled Buy-In or section 1619 status plus family "
         "Medicaid months, as a share of the year, when they leave at least "
         "one month for the Marketplace. Zero for everyone else, including a "
         "person whose Marketplace coverage got advance payments."
@@ -21,8 +21,12 @@ class medicaid_part_year_buy_in_fraction(Variable):
     def formula_2015(person, period, parameters):
         category = person("medicaid_category", period)
         months = person("medicaid_coverage_months_if_enrolled", period)
+        categories = category.possible_values
         part_year = (
-            (category == category.possible_values.WORKING_DISABLED_BUY_IN)
+            (
+                (category == categories.WORKING_DISABLED_BUY_IN)
+                | (category == categories.SSI_RECIPIENT)
+            )
             & (months < MONTHS_IN_YEAR)
             & person("is_medicaid_eligible", period)
             & ~person("aca_advance_ptc_paid_on_eligible_estimate", period)

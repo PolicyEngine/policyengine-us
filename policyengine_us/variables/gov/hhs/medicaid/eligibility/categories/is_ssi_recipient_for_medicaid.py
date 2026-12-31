@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.transitional.medicaid_transitional_coverage_fraction import (
+    transitional_months,
+)
 
 
 class is_ssi_recipient_for_medicaid(Variable):
@@ -8,8 +11,9 @@ class is_ssi_recipient_for_medicaid(Variable):
     documentation = (
         "Qualifies for Medicaid due to receiving SSI in Section 1634 and "
         "SSI-criteria states, or due to satisfying a Section 209(b) state's "
-        "more restrictive SSI-recipient Medicaid criteria. A month in which "
-        "section 1619 status keeps Medicaid also qualifies for the year."
+        "more restrictive SSI-recipient Medicaid criteria. Section 1619 "
+        "status qualifies when its months, with any reported family Medicaid "
+        "months, fill the year. medicaid_category takes fewer months last."
     )
     definition_period = YEAR
     reference = (
@@ -30,8 +34,13 @@ class is_ssi_recipient_for_medicaid(Variable):
         receives_ssi = (person("ssi", period) > 0) | (
             add(person, period, ["receives_ssi"]) > 0
         )
+        # ADD counts the months. A plain yearly read returns December alone.
+        section_1619 = person(
+            "keeps_medicaid_under_section_1619", period, options=[ADD]
+        )
+        months = section_1619 + transitional_months(person, period)
         return (
             (receives_ssi & is_covered & covered_classification)
             | person("is_209b_ssi_recipient_for_medicaid", period)
-            | any_month(person, period, ["keeps_medicaid_under_section_1619"])
+            | ((section_1619 > 0) & (months >= MONTHS_IN_YEAR))
         )
