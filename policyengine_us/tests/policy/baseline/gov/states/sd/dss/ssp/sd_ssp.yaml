@@ -912,3 +912,19 @@
   output:
     # ARSD 67:12:14:02(2) requires age 18 even for a blind SSI recipient.
     sd_ssp_independent: {2017-01: 0, 2017-02: 15}
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: SD
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 26_400
+  output:
+    # 26,400 / 12 = 2,200 care cost, then 2,200 - 994 = 1,206.
+    sd_ssp_care:
+      2026-06: 0
+      2026-07: 2200
+      2026-08: 1206

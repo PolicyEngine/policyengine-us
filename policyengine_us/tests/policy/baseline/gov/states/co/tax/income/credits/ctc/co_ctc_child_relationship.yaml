@@ -1,0 +1,236 @@
+# C.R.S. 39-22-129(2)(a)(I), (3.5)(a) and IRC 24(c)(1), 152(c)(2).
+# Each trio compares an unrelated child, an omitted relationship and true.
+- name: 2022 single filers with a business loss and negative AGI
+  period: 2022
+  input: &loss
+    people:
+      f1: &loss_filer {age: 35, employment_income: 20_000, s_corp_income: -24_000, tax_unit_role_input: HEAD}
+      c1: &unrelated {age: 4, tax_unit_role_input: DEPENDENT, is_related_to_head_or_spouse: false}
+      f2: *loss_filer
+      c2: &unspecified {age: 4, tax_unit_role_input: DEPENDENT}
+      f3: *loss_filer
+      c3: &related {age: 4, tax_unit_role_input: DEPENDENT, is_related_to_head_or_spouse: true}
+    marital_units:
+      a: &a {members: [f1]}
+      b: &b {members: [c1]}
+      c: &c {members: [f2]}
+      d: &d {members: [c2]}
+      e: {members: [f3]}
+      f: {members: [c3]}
+    tax_units:
+      t1: &single1 {members: [f1, c1], filing_status: SINGLE}
+      t2: &single2 {members: [f2, c2], filing_status: SINGLE}
+      t3: {members: [f3, c3], filing_status: SINGLE}
+    households:
+      h1: &home1 {members: [f1, c1], state_code: CO}
+      h2: &home2 {members: [f2, c2], state_code: CO}
+      h3: {members: [f3, c3], state_code: CO}
+  # No tax at -$4,000. 60% x min($1,500, 15% x $17,500) per qualifying child.
+  output:
+    co_ctc: [0, 900, 900]
+
+- name: 2023 single filers with a business loss and negative AGI
+  period: 2023
+  input: *loss
+  # No tax. 60% x min($1,600, $2,625) for a qualifying child, zero otherwise.
+  output:
+    co_ctc: [0, 960, 960]
+
+- name: 2022 single filers with wages only
+  period: 2022
+  input: &wages
+    <<: *loss
+    people:
+      f1: &filer {age: 35, employment_income: 20_000, tax_unit_role_input: HEAD}
+      c1: *unrelated
+      f2: *filer
+      c2: *unspecified
+      f3: *filer
+      c3: *related
+  # 60% x ($705 tax + $1,295 refundable) for each eligible return.
+  output:
+    co_ctc: [0, 1_200, 1_200]
+
+- name: 2023 single filers with wages only
+  period: 2023
+  input: *wages
+  # 60% x ($615 tax + $1,385 refundable) for each eligible return.
+  output:
+    co_ctc: [0, 1_200, 1_200]
+
+- name: Joint filers at the last dollar of the 60 percent bracket
+  period: 2023
+  input:
+    people:
+      f1: &joint {age: 35, employment_income: 35_000, tax_unit_role_input: HEAD}
+      s1: &spouse {age: 34, tax_unit_role_input: SPOUSE}
+      c1: &unrelated3 {age: 3, tax_unit_role_input: DEPENDENT, is_related_to_head_or_spouse: false}
+      f2: *joint
+      s2: *spouse
+      c2: &unspecified3 {age: 3, tax_unit_role_input: DEPENDENT}
+      f3: *joint
+      s3: *spouse
+      c3: &related3 {age: 3, tax_unit_role_input: DEPENDENT, is_related_to_head_or_spouse: true}
+    marital_units:
+      a: {members: [f1, s1]}
+      b: *b
+      c: {members: [f2, s2]}
+      d: *d
+      e: {members: [f3, s3]}
+      f: {members: [c3]}
+    tax_units:
+      t1: {members: [f1, s1, c1], filing_status: JOINT}
+      t2: {members: [f2, s2, c2], filing_status: JOINT}
+      t3: {members: [f3, s3, c3], filing_status: JOINT}
+    households:
+      h1: {members: [f1, s1, c1], state_code: CO}
+      h2: {members: [f2, s2, c2], state_code: CO}
+      h3: {members: [f3, s3, c3], state_code: CO}
+  # At $35,000, 60% x $2,000 per qualifying child.
+  output:
+    co_ctc: [0, 1_200, 1_200]
+
+- name: Head of household with one own child and a second dependent
+  period: 2023
+  input:
+    people:
+      f1: *filer
+      own1: *unspecified
+      c1: *unrelated3
+      f2: *filer
+      own2: *unspecified
+      c2: *unspecified3
+      f3: *filer
+      own3: *unspecified
+      c3: *related3
+    marital_units:
+      a: *a
+      b: *b
+      c: *c
+      d: *d
+      e: {members: [f3]}
+      f: {members: [c3]}
+      g: {members: [own1]}
+      h: {members: [own2]}
+      i: {members: [own3]}
+    tax_units:
+      t1: {members: [f1, own1, c1], filing_status: HEAD_OF_HOUSEHOLD}
+      t2: {members: [f2, own2, c2], filing_status: HEAD_OF_HOUSEHOLD}
+      t3: {members: [f3, own3, c3], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      h1: {members: [f1, own1, c1], state_code: CO}
+      h2: {members: [f2, own2, c2], state_code: CO}
+      h3: {members: [f3, own3, c3], state_code: CO}
+  # 60% x min($1,600 x eligible children, 15% x $17,500).
+  output:
+    co_ctc: [960, 1_575, 1_575]
+
+- name: Unrelated child alone
+  period: 2023
+  input: &alone
+    people: {f1: *filer, c1: *unrelated}
+    marital_units: {a: *a, b: *b}
+    tax_units: {t1: *single1}
+    households: {h1: *home1}
+  # No qualifying child, so 60% x $0.
+  output:
+    co_ctc: 0
+
+- name: Related child alone, including an eligible foster or adoption placement
+  period: 2023
+  input:
+    <<: *alone
+    people: {f1: *filer, c1: *related}
+  # IRC 152(f)(1) placements use true. 60% x $2,000.
+  output:
+    co_ctc: 1_200
+
+- name: Unrelated child first in two separate households
+  period: 2023
+  input: &pair
+    people: {f1: *filer, c1: *unrelated, f2: *filer, c2: *related}
+    marital_units: {a: *a, b: *b, c: *c, d: *d}
+    tax_units: {t1: *single1, t2: *single2}
+    households: {h1: *home1, h2: *home2}
+  # 60% x [$0, $2,000], as when calculated separately.
+  output:
+    co_ctc: [0, 1_200]
+
+- name: Related child first in two separate households
+  period: 2023
+  input:
+    <<: *pair
+    people: {f1: *filer, c1: *related, f2: *filer, c2: *unrelated}
+  # 60% x [$2,000, $0], as when calculated separately.
+  output:
+    co_ctc: [1_200, 0]
+
+- name: Single filers at the upper edge of the 60 percent bracket
+  period: 2023
+  input:
+    <<: *pair
+    people:
+      f1: &limit {age: 35, employment_income: 25_000, tax_unit_role_input: HEAD}
+      c1: *unrelated
+      f2: *limit
+      c2: *related
+  # $25,000 still gives 60% x [$0, $2,000].
+  output:
+    co_ctc: [0, 1_200]
+
+- name: Single filers one dollar into the 30 percent bracket
+  period: 2023
+  input:
+    <<: *pair
+    people:
+      f1: &above {age: 35, employment_income: 25_001, tax_unit_role_input: HEAD}
+      c1: *unrelated
+      f2: *above
+      c2: *related
+  # $25,001 gives 30% x [$0, $2,000].
+  output:
+    co_ctc: [0, 600]
+
+- name: Related children aged five and six
+  period: 2023
+  input:
+    <<: *pair
+    people:
+      f1: *filer
+      c1: {<<: *related, age: 5}
+      f2: *filer
+      c2: {<<: *related, age: 6}
+  # Only the five-year-old is under six, giving 60% x [$2,000, $0].
+  output:
+    co_ctc: [1_200, 0]
+
+- name: Before Colorado introduced the credit
+  period: 2021
+  input: &young
+    <<: *pair
+    people: {f1: *filer, c1: *unrelated3, f2: *filer, c2: *related3}
+  # No credit before 2022, regardless of relationship.
+  output:
+    co_ctc: [0, 0]
+
+- name: Colorado uses child dependent status from 2024
+  period: 2024
+  input: *young
+  # At $20,000, $1,200 x [0, 1] eligible children.
+  output:
+    co_ctc: [0, 1_200]
+
+- name: Colorado waives the federal SSN test but keeps the relationship test
+  period: 2022
+  input:
+    <<: *wages
+    people:
+      f1: *filer
+      c1: {<<: *related3, ssn_card_type: OTHER_NON_CITIZEN}
+      f2: *filer
+      c2: {<<: *unrelated3, ssn_card_type: OTHER_NON_CITIZEN}
+      f3: *filer
+      c3: *unrelated3
+  # Adults fail the age test. Only the first child passes relationship.
+  output:
+    co_ctc_qualifying_child: [false, true, false, false, false, false]
