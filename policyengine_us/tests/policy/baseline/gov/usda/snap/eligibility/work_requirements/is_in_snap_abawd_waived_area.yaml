@@ -160,7 +160,7 @@
   output:
     is_in_snap_abawd_waived_area: false
     is_snap_abawd_exempt: false
-    # February was the first countable month, so March is the second of three.
+    # California counts no month before June 2026 (7 CFR 273.24(k)).
     meets_snap_abawd_work_requirements: true
 
 - name: Case 9, CA resident of waived Tulare County (2026-07, after CA adopts HR1 rules on 2026-06-01) remains exempt via the county waiver under the post-HR1 branch.
@@ -260,7 +260,7 @@
   output:
     is_in_snap_abawd_waived_area: false
     is_snap_abawd_exempt: false
-    # January is the first countable month (7 CFR 273.24(b)).
+    # D.C. counts no month before July 2026 (7 CFR 273.24(k)).
     meets_snap_abawd_work_requirements: true
 
 - name: Case 15, IL resident (2025-06, before HR1 takes effect) is exempt via the statewide waiver under the pre-HR1 branch.
@@ -385,7 +385,7 @@
   output:
     is_in_snap_abawd_waived_area: false
     is_snap_abawd_exempt: false
-    # February is the first countable month (7 CFR 273.24(b)).
+    # California counts no month before June 2026 (7 CFR 273.24(k)).
     meets_snap_abawd_work_requirements: true
 
 - name: Case 22, IL resident (2026-02, after the statewide waiver expired on 2026-01-31) is not exempt.
@@ -524,7 +524,7 @@
   output:
     is_in_snap_abawd_waived_area: false
     is_snap_abawd_exempt: false
-    # February was the first countable month, so March is the second of three.
+    # California counts no month before June 2026 (7 CFR 273.24(k)).
     meets_snap_abawd_work_requirements: true
 
 - name: Case 29, AK Anchorage resident remains subject when the FY2026 area waiver ends.
@@ -593,7 +593,7 @@
   output:
     is_in_snap_abawd_waived_area: false
     is_snap_abawd_exempt: false
-    # February is the first countable month (7 CFR 273.24(b)).
+    # California counts no month before June 2026 (7 CFR 273.24(k)).
     meets_snap_abawd_work_requirements: true
 
 # FY2025 partial-state waivers (FNS FY2025 Q1 status report; USDA February 26,
