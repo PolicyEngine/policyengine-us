@@ -341,3 +341,84 @@ def test_one_point_without_maximum_in_ohio():
     simulation = renters(units, rent=7_806, axes=[[one_point(0)]])
     simulation.set_input("state_code", YEAR, ["OH"])
     assert simulation.calculate("snap", 2026).round(2).tolist() == [324]
+
+
+# The renter with $1,250 a month and no bills gets 9 x 24 + 3 x 36 = 324 without the
+# heating allowance and 9 x 141 + 3 x 156 = 1,737 with it all year.
+def test_one_point_ignores_an_empty_maximum():
+    units = {"first": {ENTRY: {YEAR: False}}, "neighbor": {}}
+    income = {
+        "name": "social_security_retirement",
+        "period": YEAR,
+        "index": 0,
+        "min": 15_000,
+        "max": 16_200,
+        "count": 2,
+    }
+    # At 16,200 a year the allowance gives 96, then 111 (see above): 9 x 96 + 3 x 111.
+    axes = [[{**one_point(1), "max": None}], [income]]
+    assert snap(units, rent=7_806, axes=axes) == [1_737, 324, 1_197, 324]
+
+
+@pytest.mark.parametrize(
+    "entries",
+    # No entry beside the chart, or the year entered as a span of twelve months.
+    [{}, {ENTRY: {"month:2026-01:12": False}}],
+)
+def test_yearly_chart_answers_for_the_whole_year(entries):
+    axes = [[assistance_axis(YEAR)]]
+    assert snap({"first": entries}, rent=7_806, axes=axes) == [324, 1_737]
+
+
+@pytest.mark.parametrize("charted", [0, 1])
+def test_chart_keeps_a_neighbors_later_answers(charted):
+    # Nobody has an entry in the situation. The answers of both renters are set later.
+    axes = [[one_point(0, index=charted)]]
+    simulation = renters({"first": {}, "second": {}}, rent=7_806, axes=axes)
+    answers, expected = [1, 1], [1_737, 1_737]
+    answers[charted], expected[charted] = 0, 324
+    for month in MONTHS:
+        simulation.set_input(ENTRY, month, answers)
+    assert simulation.calculate("snap", 2026).round(2).tolist() == expected
+
+
+def test_chart_of_january_keeps_the_year_of_a_single_unit():
+    # Core also takes one unit under its singular name.
+    situation = {
+        "people": {
+            "renter": {
+                "age": {YEAR: 70},
+                "social_security_retirement": {YEAR: 15_000},
+                "weekly_hours_worked_before_lsr": {YEAR: 0},
+                "rent": {YEAR: 7_806},
+            }
+        },
+        "spm_unit": {"members": ["renter"], ENTRY: {YEAR: True}},
+        "household": {"members": ["renter"], "state_code": {YEAR: "KY"}},
+        "axes": [[{**one_point(1), "period": MONTHS[0]}]],
+    }
+    simulation = Simulation(situation=situation)
+    assert simulation.calculate("snap", 2026).round(2).tolist() == [1_737]
+
+
+def test_missing_chart_point_keeps_the_households_own_answers():
+    units = {
+        "assisted": {ENTRY: {YEAR: True, MONTHS[0]: False}},
+        "bills": utility_entries({YEAR: False, MONTHS[0]: False}),
+    }
+    # Assistance from February: 24 + 8 x 141 + 3 x 156 = 1,620.
+    # Bills of 80 without assistance: 9 x 48 + 3 x 60 = 612.
+    axes = [[one_point(-1), one_point(-1, index=1)]]
+    assert snap(units, rent=7_806, axes=axes) == [1_620, 612]
+    # Points of -1, 0 and 1 for the second renter, whose January stays false:
+    # 48 + 8 x 141 + 3 x 156 = 1,644 at the last one.
+    axes = [[{**assistance_axis(YEAR, index=1), "min": -1, "count": 3}]]
+    amounts = snap(units, rent=7_806, axes=axes)
+    assert amounts == [1_620, 612, 1_620, 612, 1_620, 1_644]
+
+
+@pytest.mark.parametrize("entries", [{}, {ENTRY: {YEAR: False}}])
+def test_chart_with_a_date_sets_its_month(entries):
+    # The date sets December, the other axis the year: 9 x 24 + 2 x 36 + 156 = 444.
+    axes = [[one_point(0), {**one_point(1), "period": "2026-12-01"}]]
+    assert snap({"first": entries}, rent=7_806, axes=axes) == [444]
