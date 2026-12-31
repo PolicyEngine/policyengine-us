@@ -41735,7 +41735,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12187
   state: ruled
   note: Follows the statute under the statute-first rule (2026-10-19), reading "taxpayer" in subsection (b) to exclude
-    the spouse, as items 2, 4 and 6 do.
+    the spouse, as items 2, 4 and 6 do. The couple chooses who is listed first, so a veteran on either side gives a
+    joint return its one exemption.
 - id: us-nj:anchor-homeowner-property-tax-year
   program: property-tax-credit
   years:

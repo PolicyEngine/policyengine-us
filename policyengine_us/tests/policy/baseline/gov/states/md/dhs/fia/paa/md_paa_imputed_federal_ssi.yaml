@@ -215,3 +215,81 @@
         md_paa_imputed_federal_ssi: 536.50
         # PAA: $1,500 − $457.50 − $536.50 = $506.
         md_paa: 506
+
+- name: Waiting for SSI after a July birthday at 65 does not raise Maryland's payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    social_security_retirement: 4_800
+    md_paa_living_arrangement:
+      2026-06: CARE_HOME_LEVEL_C
+      2026-07: CARE_HOME_LEVEL_C
+      2026-08: CARE_HOME_LEVEL_C
+    state_code: MD
+  output:
+    # Attains 65 on July 14, so SSI of $994 − ($400 − $20) = $614 starts in August.
+    ssi:
+      2026-06: 0
+      2026-07: 0
+      2026-08: 614
+    # The prospective rate comes off in the months before too.
+    md_paa_imputed_federal_ssi:
+      2026-06: 614
+      2026-07: 614
+      2026-08: 614
+    # ($1,173 + $106) − $380 − $614 = $285. June isn't checked against the rule:
+    # the state's age test goes by the year here.
+    md_paa:
+      2026-06: 285
+      2026-07: 285
+      2026-08: 285
+
+- name: A spouse's savings that rule out SSI leave nothing to impute before or after 65.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        social_security_retirement: 4_800
+        ssi_countable_resources: 1_000
+        md_paa_living_arrangement:
+          2026-06: CARE_HOME_LEVEL_C
+          2026-07: CARE_HOME_LEVEL_C
+          2026-08: CARE_HOME_LEVEL_C
+      spouse:
+        age: 60
+        ssi_countable_resources: 10_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+    spm_units:
+      spm_unit:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: MD
+  output:
+    # SSI counts $1,000 + $10,000 against the $3,000 limit, so it never starts.
+    ssi:
+      2026-07: [0, 0]
+      2026-08: [0, 0]
+    md_paa_imputed_federal_ssi:
+      2026-06: [0, 0]
+      2026-07: [0, 0]
+      2026-08: [0, 0]
+    # ($1,173 + $106) − ($400 − $20) − $0 = $899. PAA counts the applicant's own
+    # $1,000 against its $2,000 limit. June isn't checked against the rule.
+    md_paa:
+      2026-06: [899, 0]
+      2026-07: [899, 0]
+      2026-08: [899, 0]

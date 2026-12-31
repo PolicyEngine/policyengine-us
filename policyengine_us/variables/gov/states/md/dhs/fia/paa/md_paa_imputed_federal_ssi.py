@@ -5,6 +5,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
     monthly_input,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+    ssi_payment_deferred,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -119,6 +123,19 @@ class md_paa_imputed_federal_ssi(Variable):
         imputed_ssi = where(
             receipt_only, reported_ssi if payment is None else payment, imputed_ssi
         )
+        # In the year a person turns 65, SSI based on age starts the month after.
+        # Take off the prospective rate until then, so that the wait for SSI
+        # doesn't raise the state's payment. Somebody who fails SSI's resource
+        # or public institution test has no SSI to wait for.
+        waits_for_ssi = (
+            (
+                ~ssi_age_reached(person, period, parameters)
+                | ssi_payment_deferred(person, period, parameters)
+            )
+            & person("meets_ssi_resource_test", period)
+            & ~person("ssi_public_institution_exclusion_applies", period)
+        )
+        imputed_ssi = where(waits_for_ssi, reported_ssi, imputed_ssi)
         # A qualifying railroad annuity can establish PAA eligibility before
         # the recipient meets SSI's age, blindness, or disability test.
         meets_ssi_category = (
