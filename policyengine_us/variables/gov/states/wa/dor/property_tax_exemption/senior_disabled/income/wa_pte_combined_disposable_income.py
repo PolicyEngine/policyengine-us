@@ -10,6 +10,13 @@ class wa_pte_combined_disposable_income(Variable):
         "Washington Senior/Disabled Property Tax Exemption combined disposable income"
     )
     defined_for = StateCode.WA
+    documentation = (
+        "The claimant's and spouse's disposable income plus what "
+        "wa_pte_cotenant_disposable_income reports for resident co-owners and "
+        "for a spouse or domestic partner whose income is outside the "
+        "claimant's return, less the claimant's and spouse's own medical "
+        "expenses or the standard deduction."
+    )
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=84.36.383",
         "https://app.leg.wa.gov/WAC/default.aspx?cite=458-16A-120",

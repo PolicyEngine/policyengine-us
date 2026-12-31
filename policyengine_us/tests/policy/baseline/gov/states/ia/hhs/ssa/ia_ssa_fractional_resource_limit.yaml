@@ -1,0 +1,45 @@
+# Iowa divides what the parent has above the SSI limit among the children as SSI
+# does. A reform can set that limit to a fraction of a cent.
+- name: Iowa compares an exact share with a limit of 2,000.003
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input: &family
+    people:
+      parent: {person_id: 1, age: 40, bank_account_assets: 2_048.31}
+      first: &child
+        person_id: 2
+        parent_1_id: 1
+        age: 8
+        bank_account_assets: 1_983.90
+        ia_ssa_category: IN_HOME_CARE
+        ia_ssa_ihhrc_monthly_cost: 400
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+      second: {<<: *child, person_id: 3, age: 10}
+      third: {<<: *child, person_id: 4, age: 12}
+    marital_units:
+      parent: {members: [parent]}
+      first: {members: [first]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      family: {members: &members [parent, first, second, third]}
+    spm_units:
+      family: {members: *members}
+    households:
+      home: {members: *members, state_code: IA}
+    gov.ssa.ssi.eligibility.resources.limit.individual: 2_000.003
+  output:
+    # 2,048.31 - 2,000.003 = 48.307, and a third of it is 16.1023.
+    # 1,983.90 + 16.1023 = 2,000.0023, below 2,000.003.
+    ia_ssa_resources_deemed_from_parents: [0, 16.1023, 16.1023, 16.1023]
+    ia_ssa_eligible: [false, true, true, true]
+
+- name: Iowa refuses the same children at a limit of 2,000.002
+  period: 2026-01
+  input:
+    <<: *family
+    gov.ssa.ssi.eligibility.resources.limit.individual: 2_000.002
+  output:
+    # 48.308 / 3 = 16.1027, and 1,983.90 + 16.1027 = 2,000.0027.
+    ia_ssa_eligible: [false, false, false, false]

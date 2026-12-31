@@ -270,3 +270,386 @@
     vt_reach_up_grant_withheld:
       2026-01: [false, false, false, false, false, true, true, true]
       2026-02: [false, false, true, false, false, false, true, true]
+
+- name: Override a yearly parent share only in March
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        child_support_received: {2026: 1211}
+        taxable_pension_income: {2026: 7320}
+      c1: {age: {2026: 13}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026: RECEIVES, 2026-03: DOES_NOT_RECEIVE}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    # $620 - $610 - $11/12 floors to $9. Only March withholds it.
+    vt_reach_up: 99
+
+- name: Carry March through December beside an unanswered year
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        taxable_pension_income: {2026: 7332}
+      c1: {age: {2026: 13}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026-03: RECEIVES, 2026: NOT_STATED}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    # $620 - $611 = $9 for March through December, or 10 x $9 = $90.
+    vt_reach_up: 90
+
+- name: Report March alone without a yearly entry
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        taxable_pension_income: {2026: 7332}
+      c1: {age: {2026: 13}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026-03: RECEIVES}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    # $620 - $611 = $9, paid only in March.
+    vt_reach_up: 9
+
+- name: Infer the parent share from support alone
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        child_support_received: {2026: 1212}
+        taxable_pension_income: {2026: 7320}
+      c1: {age: {2026: 13}}
+    spm_units:
+      p1_unit: {members: [p1, c1]}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    # $620 - $610 - $1 = $9, paid all year.
+    vt_reach_up: 108
+
+- name: Keep each family's March answer separate from the rest of the year
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        child_support_received: {2026: 1211}
+        taxable_pension_income: {2026: 7320}
+      c1: {age: {2026: 13}}
+      p2:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        taxable_pension_income: {2026: 7332}
+      c2: {age: {2026: 13}}
+      p3:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        taxable_pension_income: {2026: 7332}
+      c3: {age: {2026: 13}}
+      p4:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        child_support_received: {2026: 1212}
+        taxable_pension_income: {2026: 7320}
+      c4: {age: {2026: 13}}
+      p5:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        child_support_received: {2026: 1212}
+        taxable_pension_income: {2026: 7320}
+      c5: {age: {2026: 13}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026: RECEIVES, 2026-03: DOES_NOT_RECEIVE}}
+      p2_unit: {members: [p2, c2], vt_reach_up_parent_share_status: {2026-03: RECEIVES, 2026: NOT_STATED}}
+      p3_unit: {members: [p3, c3], vt_reach_up_parent_share_status: {2026-03: RECEIVES}}
+      p4_unit: {members: [p4, c4]}
+      p5_unit: {members: [p5, c5], vt_reach_up_parent_share_status: {2026: NOT_STATED}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+      p2_tax: {members: [p2, c2]}
+      p3_tax: {members: [p3, c3]}
+      p4_tax: {members: [p4, c4]}
+      p5_tax: {members: [p5, c5]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p2_home: {members: [p2, c2], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p3_home: {members: [p3, c3], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p4_home: {members: [p4, c4], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p5_home: {members: [p5, c5], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    # All five grants floor to $9. Missing entries use each family's own support.
+    # Family two has an unanswered year, so March through December pay 10 x $9.
+    # Family three has no year and receives only March's $9.
+    vt_reach_up: [99, 90, 9, 108, 108]
+    vt_reach_up_receives_parent_share:
+      2026-02: [true, false, false, true, true]
+      2026-03: [false, true, true, true, true]
+      2026-04: [true, true, false, true, true]
+      2026-12: [true, true, false, true, true]
+
+- name: Resolve website defaults separately for March and June
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        taxable_pension_income: {2026: 7332}
+      c1: {age: {2026: 13}}
+      p2:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        child_support_received: {2026: 1212}
+        taxable_pension_income: {2026: 7320}
+      c2: {age: {2026: 13}}
+      p3:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3696}
+        child_support_received: {2026: 1211}
+        taxable_pension_income: {2026: 7320}
+      c3: {age: {2026: 13}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026: NOT_STATED, 2026-03: RECEIVES}}
+      p2_unit: {members: [p2, c2], vt_reach_up_parent_share_status: {2026: NOT_STATED}}
+      p3_unit: {members: [p3, c3], vt_reach_up_parent_share_status: {2026-06: DOES_NOT_RECEIVE, 2026: RECEIVES}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+      p2_tax: {members: [p2, c2]}
+      p3_tax: {members: [p3, c3]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p2_home: {members: [p2, c2], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p3_home: {members: [p3, c3], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    # Each grant floors to $9. March leaves the third family's yearly answer intact.
+    # Family one's March answer continues for ten months at $9 each.
+    vt_reach_up: [90, 108, 99]
+    vt_reach_up_receives_parent_share:
+      2026-03: [true, true, true]
+      2026-06: [true, true, false]
+      2026-07: [true, true, true]
+
+- name: Unanswered year with shares starting in March
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1197}
+      c1: {age: {2026: 8}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026: NOT_STATED, 2026-03: RECEIVES}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    vt_reach_up: 90
+
+- name: March share overrides a year without shares
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1197}
+      c1: {age: {2026: 8}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026: DOES_NOT_RECEIVE, 2026-03: RECEIVES}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    vt_reach_up: 9
+
+- name: Twelve answers with a March share only
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1197}
+      c1: {age: {2026: 8}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026-01: DOES_NOT_RECEIVE, 2026-02: DOES_NOT_RECEIVE, 2026-03: RECEIVES, 2026-04: DOES_NOT_RECEIVE, 2026-05: DOES_NOT_RECEIVE, 2026-06: DOES_NOT_RECEIVE, 2026-07: DOES_NOT_RECEIVE, 2026-08: DOES_NOT_RECEIVE, 2026-09: DOES_NOT_RECEIVE, 2026-10: DOES_NOT_RECEIVE, 2026-11: DOES_NOT_RECEIVE, 2026-12: DOES_NOT_RECEIVE}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    vt_reach_up: 9
+
+- name: Twelve answers with shares from March
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1197}
+      c1: {age: {2026: 8}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026-01: DOES_NOT_RECEIVE, 2026-02: DOES_NOT_RECEIVE, 2026-03: RECEIVES, 2026-04: RECEIVES, 2026-05: RECEIVES, 2026-06: RECEIVES, 2026-07: RECEIVES, 2026-08: RECEIVES, 2026-09: RECEIVES, 2026-10: RECEIVES, 2026-11: RECEIVES, 2026-12: RECEIVES}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    vt_reach_up: 90
+
+- name: Unanswered year with shares stopping in March
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1200.12}
+      c1: {age: {2026: 8}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026: NOT_STATED, 2026-03: DOES_NOT_RECEIVE}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    vt_reach_up: 18
+
+- name: March without a share overrides a year with shares
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1200.12}
+      c1: {age: {2026: 8}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026: RECEIVES, 2026-03: DOES_NOT_RECEIVE}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    vt_reach_up: 99
+
+- name: Resolve each family's monthly and yearly answers independently
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1197}
+      c1: {age: {2026: 8}}
+      p2:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1197}
+      c2: {age: {2026: 8}}
+      p3:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1197}
+      c3: {age: {2026: 8}}
+      p4:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1197}
+      c4: {age: {2026: 8}}
+      p5:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1200.12}
+      c5: {age: {2026: 8}}
+      p6:
+        age: {2026: 37}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        taxable_pension_income: {2026: 5988}
+        child_support_received: {2026: 1200.12}
+      c6: {age: {2026: 8}}
+    spm_units:
+      p1_unit: {members: [p1, c1], vt_reach_up_parent_share_status: {2026: NOT_STATED, 2026-03: RECEIVES}}
+      p2_unit: {members: [p2, c2], vt_reach_up_parent_share_status: {2026: DOES_NOT_RECEIVE, 2026-03: RECEIVES}}
+      p3_unit: {members: [p3, c3], vt_reach_up_parent_share_status: {2026-01: DOES_NOT_RECEIVE, 2026-02: DOES_NOT_RECEIVE, 2026-03: RECEIVES, 2026-04: DOES_NOT_RECEIVE, 2026-05: DOES_NOT_RECEIVE, 2026-06: DOES_NOT_RECEIVE, 2026-07: DOES_NOT_RECEIVE, 2026-08: DOES_NOT_RECEIVE, 2026-09: DOES_NOT_RECEIVE, 2026-10: DOES_NOT_RECEIVE, 2026-11: DOES_NOT_RECEIVE, 2026-12: DOES_NOT_RECEIVE}}
+      p4_unit: {members: [p4, c4], vt_reach_up_parent_share_status: {2026-01: DOES_NOT_RECEIVE, 2026-02: DOES_NOT_RECEIVE, 2026-03: RECEIVES, 2026-04: RECEIVES, 2026-05: RECEIVES, 2026-06: RECEIVES, 2026-07: RECEIVES, 2026-08: RECEIVES, 2026-09: RECEIVES, 2026-10: RECEIVES, 2026-11: RECEIVES, 2026-12: RECEIVES}}
+      p5_unit: {members: [p5, c5], vt_reach_up_parent_share_status: {2026: NOT_STATED, 2026-03: DOES_NOT_RECEIVE}}
+      p6_unit: {members: [p6, c6], vt_reach_up_parent_share_status: {2026: RECEIVES, 2026-03: DOES_NOT_RECEIVE}}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+      p2_tax: {members: [p2, c2]}
+      p3_tax: {members: [p3, c3]}
+      p4_tax: {members: [p4, c4]}
+      p5_tax: {members: [p5, c5]}
+      p6_tax: {members: [p6, c6]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p2_home: {members: [p2, c2], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p3_home: {members: [p3, c3], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p4_home: {members: [p4, c4], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p5_home: {members: [p5, c5], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p6_home: {members: [p6, c6], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    vt_reach_up: [90, 9, 9, 90, 18, 99]

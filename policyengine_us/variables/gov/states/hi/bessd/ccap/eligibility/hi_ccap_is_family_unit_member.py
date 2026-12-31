@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_d
     remaining_own_children,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
     linked_child_count,
 )
@@ -25,10 +26,16 @@ class hi_ccap_is_family_unit_member(Variable):
         "parents settles which children belong to each adult. "
         "If no parent information is entered for a single filer's child, "
         "another adult filing alone stays in the family as a possible second "
-        "parent. Everyone counts in homes without minors. To override the "
-        "result, enter a value for each person in the home. An adult entered "
-        "as false isn't tested for work or hours either, if another adult is "
-        "entered as true."
+        "parent. From September 2021 this presumption excludes adults who "
+        "name a caretaker in the unit as their parent. Everyone counts in "
+        "homes without minors. To override the "
+        "result, enter a value for each person in the home. A lone false "
+        "or all false leaves the calculated family in place. To exclude an "
+        "aunt from activity and hours, mark the parent and child true and "
+        "the aunt false. From September 2021, with exactly one person listed, "
+        "if an unlisted minor in care names that person and another parent "
+        "in the unit, both parents and all minors in the unit naming either "
+        "parent count, even without care hours."
     )
     reference = (
         "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=9",
@@ -66,8 +73,20 @@ def calculated_family(person, period, parameters):
     # Any other filer may be the second parent, unless the entries name
     # the parents or the home already has two caretakers.
     settled = spm_unit.any(linked) | (spm_unit.sum(caretaker & ~child) >= 2)
+    possible_parent = filer & ~settled
+    if period.start.year >= 2021:
+        possible_parent &= ~names_parent_in_unit(person, period, caretaker)
     # A home without a child has no family unit to narrow.
-    return child | caretaker | (filer & ~settled) | ~spm_unit.any(child)
+    return child | caretaker | possible_parent | ~spm_unit.any(child)
+
+
+def names_parent_in_unit(person, year, candidates):
+    """Whether either parent is among the candidates in this SPM unit."""
+    unit = person.spm_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    return ((first >= 0) & (unit[first] == unit) & candidates[first]) | (
+        (second >= 0) & (unit[second] == unit) & candidates[second]
+    )
 
 
 def family_entered(person, year):
@@ -89,4 +108,30 @@ def family_members(person, year, parameters):
     ):
         return member
     calculated = calculated_family(person, year, parameters)
-    return where(family_entered(person, year), member, calculated)
+    family = where(family_entered(person, year), member, calculated)
+    # The annual size first feeds Exhibit II in September 2021.
+    if year.start.year < 2021:
+        return family
+
+    # HAR 17-798.3-2. A single listed parent cannot exclude the other
+    # resident parent and their child in care from the same family.
+    first, second = co_resident_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    limit = parameters(year).gov.states.hi.bessd.ccap.age.protective_child_limit
+    omitted = (
+        (person("age", year) < limit)
+        & (person("childcare_hours_per_week", year) > 0)
+        & ~member
+        & (person.spm_unit.sum(member) == 1)
+        & (first >= 0)
+        & (second >= 0)
+        & (unit[first] == unit)
+        & (unit[second] == unit)
+        & (member[first] | member[second])
+    )
+    # Only the children triggering the correction establish parent pairs.
+    parents = linked_child_count(person, year, omitted) > 0
+    children = (person("age", year) < limit) & names_parent_in_unit(
+        person, year, parents
+    )
+    return family | parents | children

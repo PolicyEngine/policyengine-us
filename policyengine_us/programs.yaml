@@ -21,6 +21,18 @@ programs:
       source-based historical provision tests. See docs/gov/irs/historical-validation.md
       for the validation scope and limitations.
 
+  - id: federal_scholarship_tax_credit
+    name: Federal Scholarship Tax Credit
+    full_name: Federal Scholarship Tax Credit for qualified elementary and secondary education scholarships
+    category: Taxes
+    agency: IRS
+    status: partial
+    coverage: US
+    variable: federal_scholarship_tax_credit
+    parameter_prefix: gov.irs.credits.federal_scholarship
+    verified_start_year: 2027
+    notes: Donor credit with supplied SGO qualification and state-credit facts; historical balances require explicit annual vintage rollover with fixed TaxUnit membership. For mixed payments or designations, supply the total receipt-level state-credit deduction reduction, including the nondesignated part of each gift. SGO administration and scholarship awards are not modeled.
+
   - id: state_income_tax
     name: State income taxes
     full_name: State income taxes (including credits)
@@ -33,6 +45,18 @@ programs:
     parameter_prefix: gov.states
     verified_start_year: 2021
     notes: Validated against NBER TAXSIM for 2021+
+
+  - id: ok_faculty_preceptor_credit
+    name: Oklahoma faculty preceptor credit
+    full_name: Oklahoma Credit for a Faculty Preceptor
+    category: Taxes
+    agency: Oklahoma Tax Commission
+    status: partial
+    coverage: OK
+    variable: ok_faculty_preceptor_credit
+    parameter_prefix: gov.states.ok.tax.income.credits.faculty_preceptor
+    verified_start_year: 2026
+    notes: Uses claimant-supplied approved awards and unexpired carryover. Does not determine eligibility, allocate awards, or track balances across returns.
 
   - id: wi_blind_worker_transportation_credit
     name: Wisconsin blind worker transportation credit
@@ -1200,9 +1224,10 @@ programs:
       - state: OH
         status: complete
         name: Ohio Publicly Funded Child Care
-        full_name: Ohio Child Care Assistance Program (Publicly Funded Child Care)
+        full_name: Ohio Child Care Assistance Program (Publicly Funded Child Care and Child Care Choice Voucher Program)
         variable: oh_child_care_subsidies
         parameter_prefix: gov.states.oh.dcy.ccap
+        notes: Ohio launched the Child Care Choice Voucher Program in April 2024. The model starts monthly voucher payments in November 2025 using the payment chart in Procedure Letter 36. It excludes the initial enrollment payment. The voucher and Publicly Funded Child Care share the same child eligibility test, which excludes 13- and 14-year-olds unless an exception applies.
       - state: PA
         status: complete
         name: Pennsylvania CCW
@@ -1346,8 +1371,8 @@ programs:
         full_name: Alabama Low Income Home Energy Assistance Program
         variable: al_liheap
         parameter_prefix: gov.states.al.adeca.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating with the HUD allowance deduction and the funded IIJA supplement. Regular Cooling is a separate entry; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating with the HUD allowance deduction and the IIJA supplement funded through FY2026. Regular Cooling is a separate entry; crisis, weatherization and equipment assistance are out of scope.
       - state: AL
         status: partial
         name: Alabama LIHEAP cooling
@@ -1386,8 +1411,8 @@ programs:
         full_name: Arizona Low Income Home Energy Assistance Program
         variable: az_liheap
         parameter_prefix: gov.states.az.des.liheap
-        verified_years: "2026"
-        notes: FY2026 Standard benefit covering heating and cooling bills from the point-based benefit matrix. Crisis assistance, water for evaporative cooling and weatherization are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 Standard benefit covering heating and cooling bills from the point-based benefit matrix. Crisis assistance, water for evaporative cooling and weatherization are out of scope.
       - state: CA
         status: partial
         name: California utility HEAP
@@ -1525,8 +1550,8 @@ programs:
         full_name: Iowa Low Income Home Energy Assistance Program
         variable: ia_liheap
         parameter_prefix: gov.states.ia.hhs.liheap
-        verified_years: "2026"
-        notes: FY2026 Regular Assistance heating benefit from the points matrix, with a flat amount for households that buy propane or fuel oil. Iowa has no regular cooling payment, and cooling help comes only through crisis Emergency Cooling; crisis assistance and weatherization are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 Regular Assistance heating benefit from the points matrix, with a flat amount for households that buy propane or fuel oil. Iowa has no regular cooling payment, and cooling help comes only through crisis Emergency Cooling; crisis assistance and weatherization are out of scope.
       - state: IN
         status: partial
         name: Indiana EAP
@@ -1542,7 +1567,7 @@ programs:
         variable: ks_liheap
         parameter_prefix: gov.states.ks.dcf.liheap
         verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular heating only, with the FY2026 $130 minimum from the plan's estimated benefit levels. Kansas has no regular cooling payment, and cooling help comes only through weatherization; crisis and weatherization assistance are out of scope.
+        notes: FY2025-FY2026 regular heating only, within each plan's minimum and maximum; FY2027 keeps the FY2026 matrix within the FY2027 plan's $55 to $1,226 range. Kansas has no regular cooling payment, and cooling help comes only through weatherization; crisis and weatherization assistance are out of scope.
       - state: KY
         status: partial
         name: Kentucky LIHEAP
@@ -1565,16 +1590,16 @@ programs:
         full_name: Louisiana Low Income Home Energy Assistance Program
         variable: la_liheap
         parameter_prefix: gov.states.la.lhc.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating-season benefit from the energy burden matrix, including the $100 priority supplement. The cooling-season benefit is listed separately; crisis and weatherization assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating-season benefit from the energy burden matrix, including the $100 priority supplement. The cooling-season benefit is listed separately; crisis and weatherization assistance are out of scope.
       - state: LA
         status: partial
         name: Louisiana LIHEAP cooling
         full_name: Louisiana Low Income Home Energy Assistance Program cooling assistance
         variable: la_liheap_cooling
         parameter_prefix: gov.states.la.lhc.liheap
-        verified_years: "2026"
-        notes: FY2026 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with a positive electric bill, reported cooling costs or utilities included in rent. Subsidized households still need positive total energy cost, and their bill counts alone only with a positive utility allowance that is below the electric bill when no counted member is 60 or older, or with any positive allowance when every adult is 60 or older. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular cooling-season benefit from the same energy burden matrix as heating, including the $100 priority supplement, for households with a positive electric bill, reported cooling costs or utilities included in rent. Subsidized households still need positive total energy cost, and their bill counts alone only with a positive utility allowance that is below the electric bill when no counted member is 60 or older, or with any positive allowance when every adult is 60 or older. Supplemental cooling payments, crisis and weatherization assistance are out of scope.
       - state: MD
         status: partial
         name: Maryland MEAP
@@ -2109,9 +2134,9 @@ programs:
         full_name: Montana State Supplementary Payment
         variable: mt_ssp
         parameter_prefix: gov.states.mt.dphhs.ssp
-        verified_years: "2026"
+        verified_years: "2017-2026"
         notes: >-
-          Models 2026 Montana optional supplements for state-certified
+          Models Montana optional supplements for state-certified
           personal care, group home, foster care and transitional living
           placements. Mandatory grandfathered supplementation and out-of-state
           custody placements are not modeled.
@@ -2143,8 +2168,8 @@ programs:
         full_name: New York State Supplement Program
         variable: ny_ssp
         parameter_prefix: gov.states.ny.otda.ssp
-        verified_years: '2026'
-        notes: Models 2026 living alone, living with others and congregate care supplements with
+        verified_years: '2017-2026'
+        notes: Models living alone, living with others and congregate care supplements with
           downstate premiums, plus the medical facility personal needs allowance. Grandfathered
           mandatory payments are not modeled.
           The 90-day wait for new recipients and the first-full-month start (18 NYCRR 398-4.1) are not applied,
@@ -2246,7 +2271,7 @@ programs:
     coverage: US
     variable: hud_hap
     parameter_prefix: gov.hud
-    notes: "National rules with county-level income limits and fair market rents; utility allowance schedules encoded for Los Angeles County, the Texas TDHCA service area (28 counties), and four Kansas PHAs (Sedgwick, Shawnee, Wyandotte, and Johnson counties)"
+    notes: "National rules with county-level income limits and fair market rents; utility allowance schedules encoded for Los Angeles County, the Georgia DCA service area (149 counties), the Texas TDHCA service area (28 counties), and four Kansas PHAs (Sedgwick, Shawnee, Wyandotte, and Johnson counties)"
 
   # --- FCC programs ---
   - id: lifeline
@@ -2682,7 +2707,7 @@ programs:
     coverage: HI
     variable: hi_employee_temporary_disability_insurance_contribution
     parameter_prefix: gov.states.hi.tax.payroll.temporary_disability_insurance
-    verified_start_year: 2004
+    verified_start_year: 2000
     notes: Models the employee contribution as the HRS 392-43(a) limit times the employer's deduction share, which defaults to 1; benefits and employer costs are out of scope.
 
   - id: il_fpp

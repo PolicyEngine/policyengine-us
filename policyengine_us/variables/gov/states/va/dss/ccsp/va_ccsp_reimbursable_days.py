@@ -12,7 +12,8 @@ class va_ccsp_reimbursable_days(Variable):
         "monthly attendance. A number entered for a year holds for each month. "
         "A number entered for one month counts for that month only, unless "
         "the same person also has a number for the year. Then the month's "
-        "number holds to the end of the year, so enter each month instead."
+        "number lasts until the next entered month or year end. For isolated "
+        "exceptions to an annual schedule, enter all twelve months instead."
     )
     definition_period = MONTH
     unit = "days"
@@ -26,7 +27,8 @@ class va_ccsp_reimbursable_days(Variable):
         "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=85",
     )
 
-    # Read each month's entry without carrying it on to later months.
+    # Month-only entries stand alone. With a year too, each change lasts
+    # until the next entered month or year end.
     def calculate_output(simulation, variable_name, period):
         return simulation.calculate(variable_name, period)
 

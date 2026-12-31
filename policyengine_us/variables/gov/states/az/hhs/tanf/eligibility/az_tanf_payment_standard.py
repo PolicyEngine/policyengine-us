@@ -13,10 +13,8 @@ class az_tanf_payment_standard(Variable):
     )
     defined_for = StateCode.AZ
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Keep fractional dollars until the final grant is floored.
-        self.dtype = np.float64
+    # Keep fractional dollars until the final grant is floored.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         annual = spm_unit("az_tanf_fpg_baseline", period.this_year).astype(np.float64)
@@ -55,4 +53,8 @@ class az_tanf_payment_standard(Variable):
 
         reduced_standard = base_standard * (1 - p.reduction)
 
-        return where(has_shelter_costs, base_standard, reduced_standard)
+        # R6-12-705(A)(4)-(5) gives child-only units A1 regardless of rent.
+        full = has_shelter_costs | (
+            (children > 0) & getattr(p, "full_child_only", False)
+        )
+        return where(full, base_standard, reduced_standard)

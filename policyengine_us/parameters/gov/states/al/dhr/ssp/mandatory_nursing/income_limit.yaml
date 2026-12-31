@@ -1,0 +1,23 @@
+description: Alabama uses this income limit for mandatory nursing home supplementation by December 1973 assistance program.
+metadata:
+  propagate_metadata_to_children: true
+  label: Alabama SSP mandatory nursing income limit
+  unit: currency-USD
+  period: month
+  breakdown:
+    - al_ssp_1973_nursing_program
+  reference:
+    - title: Alabama DHR Public Assistance Payment Manual, Section 12012
+      href: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf#page=104
+
+NONE:
+  1995-01-01: 0
+
+OAP:
+  1995-01-01: 48
+
+APTD:
+  1995-01-01: 22
+
+AB:
+  1995-01-01: 32

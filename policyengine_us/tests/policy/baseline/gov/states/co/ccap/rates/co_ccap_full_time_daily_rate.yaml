@@ -220,3 +220,141 @@
         county_str: DENVER_COUNTY_CO
   output:
     co_ccap_full_time_daily_rate: [44.24, 50.61]
+
+# Denver pays $21.26 part time and Boulder $23.14. Both cover the
+# $3,929.76 / 12 = $327.48 bill for 16 days, less the $5 parent fee.
+- name: An unlisted Adams abbreviation gets Denver rates.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &adult {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child: &student
+        age: {2025: 8}
+        childcare_provider_type_group: {2025: DCC_SACC}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        after_school_expenses: {2025: 3_929.76}
+    households:
+      home: {members: [parent, child], state_code: {2025: CO}, county_str: {2025: ADAMS_CO}}
+  output:
+    co_ccap_full_time_daily_rate: [38.65, 38.65]
+    co_ccap_subsidy: 322.48
+
+- name: An unlisted Denver abbreviation gets Denver rates.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adult
+      child: *student
+    households:
+      home: {members: [parent, child], state_code: {2025: CO}, county_str: {2025: DENVER_CO}}
+  output:
+    co_ccap_subsidy: 322.48
+
+- name: Boulder alone takes its own rate.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adult
+      child: *student
+    households:
+      home: {members: [parent, child], state_code: {2025: CO}, county: {2025: BOULDER_COUNTY_CO}}
+  output:
+    co_ccap_subsidy: 322.48
+
+- name: An unlisted county next to Boulder leaves Boulder at its own rate.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adult
+      child: *student
+      other_parent: *adult
+      other_child: *student
+    households:
+      home: {members: &first [parent, child], state_code: {2025: CO}, county_str: {2025: ADAMS_CO}}
+      boulder: {members: &second [other_parent, other_child], state_code: {2025: CO}, county: {2025: BOULDER_COUNTY_CO}}
+    spm_units: &units
+      first: {members: *first}
+      second: {members: *second}
+    families: *units
+    tax_units: *units
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [other_parent]}
+      d: {members: [other_child]}
+  output:
+    co_ccap_full_time_daily_rate: [38.65, 38.65, 42.08, 42.08]
+    co_ccap_subsidy: [322.48, 322.48]
+
+- name: The Adams after-school ceiling starts at six in the month and covers every day length.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      younger:
+        age: 6
+        monthly_age: {2025-10: 5}
+        childcare_hours_per_day: 3
+        childcare_attending_days_per_month: 16
+        after_school_expenses: 4_800
+      part: &school
+        age: 5
+        monthly_age: {2025-10: 6}
+        childcare_hours_per_day: 5
+        childcare_attending_days_per_month: 16
+        after_school_expenses: 4_800
+      full: {<<: *school, childcare_hours_per_day: 6}
+      extended: {<<: *school, childcare_hours_per_day: 13}
+      double: {<<: *school, childcare_hours_per_day: 18}
+    households:
+      home: {members: [younger, part, full, extended, double], state_code: CO, county: ADAMS_COUNTY_CO}
+  output:
+    # At five, $44.24 x 55% rounds to $24.33. At six, the plan replaces
+    # $37.33 x (55%, 100%, 155%, 200%) with one $22.95 daily ceiling.
+    co_ccap_daily_rate:
+      2025-10: [24.33, 22.95, 22.95, 22.95, 22.95]
+
+- name: Before the rate tables the regular care unit still applies.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    state_code: CO
+    county: ADAMS_COUNTY_CO
+    age: 8
+    childcare_hours_per_day: 3
+    childcare_attending_days_per_month: 16
+    after_school_expenses: 4_800
+  output:
+    # The model extends the earliest regular rate back: $34.84 x 55%.
+    co_ccap_daily_rate:
+      2023-01: 19.16
+
+- name: A reported Adams name or FIPS identifies only its own home.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &student_2026
+        age: 8
+        childcare_hours_per_day: 3
+        childcare_attending_days_per_month: 16
+        after_school_expenses: 4_800
+      b: *student_2026
+      c: *student_2026
+      d: *student_2026
+    households:
+      blank: {members: [a], state_code: CO}
+      named: {members: [b], state_code: CO, county_str: ADAMS_COUNTY_CO}
+      coded: {members: [c], state_code: CO, county_fips: "08001"}
+      unknown: {members: [d], state_code: CO, county_str: ADAMS_CO}
+  output:
+    # Only reported Adams homes get $22.95. The other rates are
+    # $37.33 x 55% for the default and $38.65 x 55% for Denver.
+    co_ccap_daily_rate:
+      2026-01: [20.53, 22.95, 22.95, 21.26]

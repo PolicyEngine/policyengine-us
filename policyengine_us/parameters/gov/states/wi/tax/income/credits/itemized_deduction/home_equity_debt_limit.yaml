@@ -1,0 +1,20 @@
+description: Wisconsin limits qualifying home equity debt for the itemized deduction credit to this amount by filing status.
+SINGLE:
+  2026-01-01: 100_000
+JOINT:
+  2026-01-01: 100_000
+SEPARATE:
+  2026-01-01: 50_000
+HEAD_OF_HOUSEHOLD:
+  2026-01-01: 100_000
+SURVIVING_SPOUSE:
+  2026-01-01: 100_000
+metadata:
+  propagate_metadata_to_children: true
+  breakdown: filing_status
+  unit: currency-USD
+  period: year
+  label: Wisconsin home equity debt limit
+  reference:
+    - title: Wisconsin Department of Revenue 2026 Fall Tax Update for Practitioners, page 7
+      href: https://www.revenue.wi.gov/Documents/2026-Fall-Tax-Update-Practitioners.pdf#page=7

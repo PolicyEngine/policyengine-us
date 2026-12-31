@@ -4,9 +4,23 @@ from policyengine_us.variables.gov.irs.credits.earned_income.eitc_earned_income 
 )
 
 
+def own_earned_income(tax_unit, period):
+    """The return's own federal earned income, as in eitc_earned_income before
+    its floor at zero. An entry of eitc_earned_income does not change it."""
+    return (
+        earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
+        - tax_unit_non_dep_sum("inmate_pay", tax_unit, period)
+        - tax_unit_non_dep_sum(
+            "eitc_excluded_medicaid_waiver_payments", tax_unit, period
+        )
+    )
+
+
 def ny_earned_income_with_addition(tax_unit, period):
     """
-    Earned income for New York's 2021 earned income and child credits.
+    The 2021 New York child credit uses this calculation alone. The state
+    and city earned income credits first check the federal election and
+    use this calculation when the federal comparison selects no election.
 
     Form IT-215-I (Worksheet A, line 3) and Form IT-213-I (Worksheet C, line
     4a, and line 2 of the Line 11 worksheet) add A-022, the dependent care
@@ -15,22 +29,16 @@ def ny_earned_income_with_addition(tax_unit, period):
 
     Elected 2019 earnings get no addition. That choice exists only if 2021
     earnings are lower, so an entered amount counts as 2019 earnings only if it
-    is more than a dollar above the return's own 2021 earnings. A smaller
-    entry is 2021 earnings. Zero counts as left out: an entry in one family
+    is more than a dollar above the return's own 2021 earnings. This dollar
+    margin is a model assumption, not part of the instructions. Smaller
+    entries count as 2021 earnings. Zero counts as left out: an entry in one family
     sets the others in the same run to zero.
 
     Tax units without the addition keep their federal earned income.
     """
     federal = tax_unit("eitc_earned_income", period)
     addition = tax_unit("ny_dependent_care_addback", period)
-    # As in eitc_earned_income, before its floor at zero.
-    own = (
-        earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
-        - tax_unit_non_dep_sum("inmate_pay", tax_unit, period)
-        - tax_unit_non_dep_sum(
-            "eitc_excluded_medicaid_waiver_payments", tax_unit, period
-        )
-    )
+    own = own_earned_income(tax_unit, period)
     elected = np.zeros(tax_unit.count, dtype=bool)
     if has_input_for_period(tax_unit.simulation, "eitc_earned_income", period):
         elected = federal > max_(own, 0) + 1

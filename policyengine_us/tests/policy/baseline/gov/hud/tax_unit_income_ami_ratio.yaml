@@ -141,3 +141,23 @@
     tax_unit_income_ami_ratio: 0.5
     # Below 80% of AMI, the rebate covers 100% of costs.
     high_efficiency_electric_home_rebate_percent_covered: 1
+
+- name: Case 7, an entered size of zero uses the one-person factor.
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        adjusted_gross_income: 35_000
+        tax_unit_size: 0
+    households:
+      household:
+        members: [person1]
+        ami: 100_000
+  output:
+    # $35,000 / ($100,000 x 70% for one person) = 0.5
+    tax_unit_income_ami_ratio: 0.5

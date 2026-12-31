@@ -244,3 +244,121 @@
   output:
     # ($111 + 2 x $57 + 2 x $100) x 12.
     mn_msa: 5_100
+
+- name: Disaster displacement requires SSI arrangement A for shared homes in 2026
+  period: 2026
+  input:
+    people:
+      parent: &working_parent {age: 42, employment_income: 10_800, own_children_in_household: 1}
+      child: &displaced_child {age: 10, is_blind: true, mn_msa_is_displaced_by_disaster: true}
+      host: &unrelated_host {age: 47}
+      second_parent: *working_parent
+      payee_child: {<<: *displaced_child, mn_msa_uses_representative_payee: true}
+      second_host: *unrelated_host
+      guest: *guest
+      third_host: *unrelated_host
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      host: &first_return {members: [host]}
+      second_parent: {members: [second_parent]}
+      payee_child: {members: [payee_child]}
+      second_host: &second_return {members: [second_host]}
+      guest: &guest_return {members: [guest]}
+      third_host: &third_return {members: [third_host]}
+    tax_units:
+      family: {members: [parent, child]}
+      host: *first_return
+      second_family: {members: [second_parent, payee_child]}
+      second_host: *second_return
+      guest: *guest_return
+      third_host: *third_return
+    spm_units:
+      first: &first_home {members: [parent, child, host]}
+      second: &second_home {members: [second_parent, payee_child, second_host]}
+      third: &third_home {members: [guest, third_host]}
+    households:
+      first: {<<: *first_home, state_code: MN}
+      second: {<<: *second_home, state_code: MN}
+      third: {<<: *third_home, state_code: MN}
+  output:
+    ssi:
+      2026-01: [0, 994, 0, 0, 994, 0, 994, 0]
+    ssi_federal_living_arrangement:
+      2026-01:
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - OWN_HOUSEHOLD
+    mn_msa_living_arrangement:
+      2026-01:
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_ALONE
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+    # $994 - $20 = $974 exceeds both $755.33 and $755.33 + $57.
+    # Only the guest in A gets 12 x ($1,055 - $974).
+    mn_msa: [0, 0, 972]
+
+- name: A displaced SSI guest in A gets the higher standard only for January
+  period: 2026
+  input:
+    people:
+      guest: {age: 73, mn_msa_is_displaced_by_disaster: {2026-01: true, 2026-02: false}}
+      host: *unrelated_host
+      ordinary: {age: 73, mn_msa_is_displaced_by_disaster: false}
+      second_host: *unrelated_host
+      blank: *adult
+      third_host: *unrelated_host
+    marital_units: &separate_returns
+      guest: *guest_return
+      host: *first_return
+      ordinary: {members: [ordinary]}
+      second_host: *second_return
+      blank: {members: [blank]}
+      third_host: *third_return
+    tax_units: *separate_returns
+    spm_units:
+      january: &january {members: [guest, host]}
+      ordinary: &ordinary_home {members: [ordinary, second_host]}
+      blank: &blank_home {members: [blank, third_host]}
+    households:
+      january: {<<: *january, state_code: MN}
+      ordinary: {<<: *ordinary_home, state_code: MN}
+      blank: {<<: *blank_home, state_code: MN}
+  output:
+    # $81 in January plus eleven months at $0. Annual false equals omission.
+    mn_msa: [81, 0, 0]
+
+- name: A displaced child on full SSI keeps the earlier standard through March 2024
+  period: 2024
+  input:
+    people:
+      parent: *working_parent
+      child: *displaced_child
+      host: *unrelated_host
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      host: *first_return
+    tax_units:
+      family: {members: [parent, child]}
+      host: *first_return
+    spm_units:
+      unit: *first_home
+    households:
+      home: {<<: *first_home, state_code: MN}
+  output:
+    # $1,004 - ($943 - $20) under the earlier full-rate rule. Then arrangement A is
+    # required, and $923 is more than the standard for somebody who lives with others.
+    mn_msa:
+      2024-03: 81
+      2024-04: 0

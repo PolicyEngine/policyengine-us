@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    medicaid_claimed_by_absent_parent,
+    medicaid_claiming_tax_unit_value,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income import (
+    annual_income_in_cents,
+    calculated_medicaid_household_income,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -17,7 +25,25 @@ class medicaid_income_level(Variable):
         income = person("medicaid_household_income", period)
         size = person("medicaid_household_size", period)
         state_group = person.household("state_group_str", period)
-        return income / fpg(size, state_group, period, parameters)
+        level = income / fpg(size, state_group, period, parameters)
+        if period.start.year < 2014:
+            return level
+        claimed = medicaid_claimed_by_absent_parent(person, period)
+        if not np.any(claimed):
+            return level
+        # 42 CFR 435.603(i): a child over the limit with the family at home
+        # still qualifies if the claiming return's income is below the poverty
+        # guideline (26 CFR 1.36B-1(e)). Only a parent who files claims them.
+        files = ~person("medicaid_uses_non_filer_rules", period)
+        filer_level = where(files, level, np.inf)
+        claimant_level = where(
+            person("medicaid_has_known_claiming_tax_unit", period),
+            medicaid_claiming_tax_unit_value(person, period, filer_level),
+            person.tax_unit.max(
+                where(person("is_tax_unit_head", period), filer_level, 0)
+            ),
+        )
+        return where(claimed & (claimant_level < 1), min_(level, claimant_level), level)
 
 
 def _round_up_to_dollar(amount):
@@ -30,6 +56,30 @@ def _round_up_to_dollar(amount):
     nearest = np.rint(amount)
     is_whole = np.isclose(amount, nearest, rtol=0, atol=0.0001)
     return where(is_whole, nearest, np.ceil(amount))
+
+
+def _entered(person, name, period):
+    """Identify supplied rows, excluding the zeros Core fills in for others."""
+    sim = person.simulation
+    if not has_input_for_period(sim, name, period):
+        return None
+    situation = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
+    if not people:
+        # A whole-array input has no omitted rows.
+        return person.filled_array(True)
+    entered = []
+    for row in people.values():
+        value = row.get(name)
+        if isinstance(value, dict):
+            value = value.get(str(period), value.get(period.start.year))
+        entered.append(value is not None)
+    # A later set_input can supply a full array outside the original situation.
+    return (
+        np.resize(entered, person.count) if any(entered) else person.filled_array(True)
+    )
 
 
 def medicaid_income_eligible(
@@ -160,11 +210,46 @@ def medicaid_income_eligible(
         separately_rounded_limit,
         np.ceil(np.round(monthly_limit, 2)),
     )
-    effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
-    # Use the same inclusive comparison for every state. Matching the stored
-    # ratio's precision admits the exact limit without an isclose tolerance
-    # that could also admit distinguishable income above the limit.
-    return income <= np.asarray(effective_limit, dtype=income.dtype)
+    annual_limit = monthly_limit * MONTHS_IN_YEAR
+    ratio_limit = (annual_limit / annual_fpg).astype(income.dtype)
+    entered = _entered(person, f"{program}_income_level", period)
+    if chip:
+        # CHIP inherits Medicaid's level only for an equal guideline size.
+        medicaid_entry = _entered(person, "medicaid_income_level", period)
+        if medicaid_entry is not None:
+            same_size = household_size == person("medicaid_household_size", period)
+            use_medicaid = same_size & medicaid_entry
+            if entered is not None:
+                use_medicaid &= ~entered
+                income = where(
+                    use_medicaid, person("medicaid_income_level", period), income
+                )
+                entered = entered | use_medicaid
+            else:
+                entered = use_medicaid
+    if entered is not None and entered.all():
+        return income <= ratio_limit
+
+    stored = person("medicaid_household_income", period)
+    dollars = (
+        annual_income_in_cents(stored, period) / 100 if period.unit == MONTH else stored
+    )
+    supplied = _entered(person, "medicaid_household_income", period)
+    # Next to a whole-dollar ceiling, storage can hide which side a sum is on.
+    # Reuse the uncast sum there, to the whole cent, because the members'
+    # stored amounts can each be off by a fraction of a cent.
+    near_limit = np.abs(dollars - annual_limit) <= 0.02
+    needs_sum = near_limit if supplied is None else ~supplied
+    if needs_sum.any():
+        calculated = calculated_medicaid_household_income(person, period, parameters)
+        dollars = where(needs_sum, np.round(calculated, 2), dollars)
+
+    # The last eligible cent and the next can share a stored ratio. Compare
+    # dollars unless a level was supplied or differs at its own precision.
+    different = income != (stored / annual_fpg).astype(income.dtype)
+    # A missing row in a partly entered level array is a placeholder zero.
+    use_level = different if entered is None else entered | (different & (income != 0))
+    return where(use_level, income <= ratio_limit, dollars <= annual_limit)
 
 
 def medicaid_child_income_limit(person, period, category, income_limit):

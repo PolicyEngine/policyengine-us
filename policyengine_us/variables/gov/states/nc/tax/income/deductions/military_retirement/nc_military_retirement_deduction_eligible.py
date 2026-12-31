@@ -23,6 +23,16 @@ class nc_military_retirement_deduction_eligible(Variable):
     value_type = bool
     entity = Person
     label = "North Carolina military retirement deduction eligible"
+    documentation = (
+        "Enter your own years_in_military even if you receive early retired "
+        "pay. Under G.S. 105-153.5(b)(5a)a., fewer than 20 years in the "
+        "uniformed services means no deduction unless you retired medically "
+        "under 10 U.S.C. Chapter 61. The model uses "
+        "is_permanently_disabled_veteran as a proxy for medical retirement. "
+        "With positive own retired pay, zero and omitted years both lead to "
+        "presumed eligibility. Another person's years cannot establish yours. "
+        "Enter survivor annuities separately in military_retirement_pay_survivors."
+    )
     definition_period = YEAR
     defined_for = StateCode.NC
     reference = (

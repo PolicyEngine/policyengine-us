@@ -35,3 +35,61 @@
   output:
     # 8,000 - 10% x 50,000 = 3,000
     mn_medical_expense_deduction: 3_000
+
+# 26 U.S.C. 213(f): 7.5% in 2015 and 2016 when a filer or spouse is 65 or
+# older, and 7.5% for everyone in 2017. 2018 Schedule M1SA, line 3: 10%.
+- name: Minnesota medical expense floor in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [SINGLE, SINGLE, JOINT]
+    age_head: [64, 65, 64]
+    age_spouse: [0, 0, 65]
+    adjusted_gross_income: [50_000, 50_000, 50_000]
+    itemized_medical_expenses: [5_000, 6_250, 6_250]
+  output:
+    # 10% of 50,000, and 7.5% with a filer or a spouse aged 65.
+    mn_medical_expense_deduction: [0, 2_500, 2_500]
+
+- name: Minnesota medical expense floor in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [SINGLE, SINGLE, JOINT]
+    age_head: [64, 65, 64]
+    age_spouse: [0, 0, 65]
+    adjusted_gross_income: [50_000, 50_000, 50_000]
+    itemized_medical_expenses: [5_000, 6_250, 6_250]
+  output:
+    # 10% of 50,000, and 7.5% with a filer or a spouse aged 65.
+    mn_medical_expense_deduction: [0, 2_500, 2_500]
+
+- name: Minnesota medical expense floor in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [SINGLE, SINGLE, JOINT]
+    age_head: [64, 65, 64]
+    age_spouse: [0, 0, 65]
+    adjusted_gross_income: [50_000, 50_000, 50_000]
+    itemized_medical_expenses: [5_000, 5_000, 5_000]
+  output:
+    # 7.5% of 50,000 at every age.
+    mn_medical_expense_deduction: [1_250, 1_250, 1_250]
+
+- name: Minnesota medical expense floor in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN]
+    filing_status: [SINGLE, SINGLE, JOINT]
+    age_head: [64, 65, 64]
+    age_spouse: [0, 0, 65]
+    adjusted_gross_income: [50_000, 50_000, 50_000]
+    itemized_medical_expenses: [5_000, 5_000, 5_000]
+  output:
+    # 10% of 50,000 at every age.
+    mn_medical_expense_deduction: [0, 0, 0]

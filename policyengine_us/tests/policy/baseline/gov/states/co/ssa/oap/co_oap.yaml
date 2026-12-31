@@ -810,3 +810,16 @@
   output:
     co_oap: [1_032, 189, 189, 189, 189, 189, 0, 0]
     snap_unearned_income: [1_221, 756]
+
+- name: A pensioner in a correctional institution gets no Colorado OAP
+  period: 2026-01
+  # 3.520.61(B): inmates are not eligible. The full month also ends SSI, so
+  # without the rule the grant would rise to the $1,032 standard.
+  input:
+    age: 72
+    state_code: CO
+    is_incarcerated: true
+    ssi_in_public_institution_full_month: true
+  output:
+    ssi: 0
+    co_oap: 0

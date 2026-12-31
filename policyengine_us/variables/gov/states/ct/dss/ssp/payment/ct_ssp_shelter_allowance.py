@@ -64,22 +64,23 @@ class ct_ssp_shelter_allowance(Variable):
         # Monthly reports replace the unit estimate for that month.
         identifiable_payer = (adults == 1) | ((adults == 2) & spouses_in_same_unit)
         annual_mortgage = max_(spm_unit("mortgage_payments", year), 0)
+        max_allowance = p.shelter_allowance[arrangement]
+        at_home = max_allowance > 0
+        adults_at_home = spm_unit.sum(adult & at_home)
         annual_share = where(
-            adult & identifiable_payer & ~spm_unit.any(reported),
-            annual_mortgage / (MONTHS_IN_YEAR * max_(adults, 1)),
+            adult & at_home & identifiable_payer & ~spm_unit.any(reported),
+            annual_mortgage / (MONTHS_IN_YEAR * max_(adults_at_home, 1)),
             0,
         )
         mortgage_share = where(reported, max_(obligation, 0), annual_share)
         shelter_cost = rent + mortgage_share
 
-        max_allowance = p.shelter_allowance[arrangement]
         # UPM 4520.15 C.2 gives Level 2 to whoever shares a bathroom or
         # kitchen "with another individual", relatives included. Where
         # everybody pays a rent of their own, the home can be commercial
         # housing, which keeps Level 1 (C.1.a(1)). ct_ssp_lives_with_others
         # settles that case through the living arrangement.
         household = person.household
-        at_home = max_allowance > 0
         shares_home = (household.sum(at_home) > 1) & household.any(
             at_home & (rent <= 0)
         )
@@ -102,7 +103,7 @@ class ct_ssp_shelter_allowance(Variable):
             & (max_allowance > 0)
             & (max_allowance[spouse_row] > 0)
             & (
-                (household.nb_persons() == 2)
+                (household.sum(at_home) == 2)
                 | joint
                 | joint[spouse_row]
                 | shares_unknown

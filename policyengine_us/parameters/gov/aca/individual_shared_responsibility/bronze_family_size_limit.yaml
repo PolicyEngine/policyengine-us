@@ -1,0 +1,19 @@
+description: >-
+  The IRS counts up to this many liable family members each month for the bronze premium cap.
+values:
+  2014-01-01: 5
+metadata:
+  unit: person
+  period: year
+  label: Bronze premium family size limit
+  reference:
+    - title: Rev. Proc. 2014-46, national average bronze plan premium
+      href: https://www.irs.gov/pub/irs-drop/rp-14-46.pdf
+    - title: Rev. Proc. 2015-15, national average bronze plan premium
+      href: https://www.irs.gov/pub/irs-drop/rp-15-15.pdf
+    - title: Rev. Proc. 2016-43, national average bronze plan premium
+      href: https://www.irs.gov/pub/irs-drop/rp-16-43.pdf
+    - title: Rev. Proc. 2017-48, national average bronze plan premium
+      href: https://www.irs.gov/pub/irs-drop/rp-17-48.pdf
+    - title: Rev. Proc. 2018-43, national average bronze plan premium
+      href: https://www.irs.gov/pub/irs-drop/rp-18-43.pdf

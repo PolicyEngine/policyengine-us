@@ -21,7 +21,9 @@ class fl_sr_payment_above_bill(Variable):
         "eligible child in care lacks a charge, otherwise compare totals by "
         "provider type. Without a unit bill compare each child separately. "
         "A reported zero is a charge of zero. With no bills, the entire "
-        "payment stays with the provider."
+        "payment stays with the provider. Before pooling incomplete charges, "
+        "subtract positive reported charges for people outside the program "
+        "or without care days, unless those charges exceed the unit bill."
     )
     reference = (
         "https://flrules.org/gateway/RuleNo.asp?ID=6M-4.400",
@@ -40,23 +42,27 @@ class fl_sr_payment_above_bill(Variable):
         attending = person("is_fl_sr_child_eligible", period) & (
             person("childcare_attending_days_per_month", year) > 0
         )
-        charge = where(attending, max_(charge, 0), 0)
+        charge = max_(charge, 0)
+        attending_charge = where(attending, charge, 0)
         scheduled = fl_sr_scheduled_reimbursement(spm_unit, period)
-        covered = spm_unit.sum(min_(charge, scheduled))
+        covered = spm_unit.sum(min_(attending_charge, scheduled))
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         if np.any(unit_bill > 0):
-            missing = spm_unit.any(attending & ~reports_childcare_charge(person, year))
+            reported = reports_childcare_charge(person, year)
+            missing = spm_unit.any(attending & ~reported)
+            other = spm_unit.sum(where(reported & ~attending, charge, 0))
+            available = where(unit_bill >= other, unit_bill - other, unit_bill)
             # A unit total with complete charges identifies provider types,
             # but cannot distinguish providers within one type.
             provider = person("fl_sr_provider_type", period)
             by_type = sum(
                 min_(
-                    spm_unit.sum(where(provider == kind, charge, 0)),
+                    spm_unit.sum(where(provider == kind, attending_charge, 0)),
                     spm_unit.sum(where(provider == kind, scheduled, 0)),
                 )
                 for kind in provider.possible_values
             )
-            pooled = min_(unit_bill, spm_unit.sum(scheduled))
+            pooled = min_(available, spm_unit.sum(scheduled))
             covered = where(unit_bill > 0, where(missing, pooled, by_type), covered)
         copay = spm_unit("fl_sr_copay", period)
         paid_on_bill = max_(covered - copay, 0)

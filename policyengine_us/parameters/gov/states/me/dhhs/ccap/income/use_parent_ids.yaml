@@ -1,0 +1,18 @@
+description: Maine includes adults acting in loco parentis in its child-only family size chart, allowing the model to use two known absent parents as evidence.
+# The exact chart transition is unknown. Align the proxy cutoff with the
+# model's expanded income limit, since the newer chart omits this category.
+values:
+  2019-11-26: true
+  2024-07-01: false
+
+metadata:
+  unit: bool
+  period: month
+  label: Maine CCAP use of absent parent links for family size
+  reference:
+    - title: "10-148 C.M.R. Chapter 6 §3.C.2, family size chart #page 15-16"
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCSP%20Rules%2011.26.19.pdf#page=15
+    - title: 10-148 C.M.R. Chapter 6 §2, family size chart
+      href: https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf
+    - title: "Maine DHHS rulemaking report, expanded income limit #page 125-126"
+      href: https://legislature.maine.gov/doc/11515#page=125

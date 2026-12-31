@@ -1,0 +1,272 @@
+# One family's entry leaves the other family's grant as it is alone.
+- name: A pupil of 18 beside a pupil who left school in July
+  period: 2026-07
+  input:
+    people:
+      first_parent: {age: {2026: 40}}
+      first_pupil: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      second_parent: {age: {2026: 40}}
+      second_pupil:
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        ky_ktap_has_left_school: {2026-07: true}
+    spm_units:
+      first: {members: [first_parent, first_pupil]}
+      second: {members: [second_parent, second_pupil]}
+    households:
+      first: {members: [first_parent, first_pupil], state_code: {2026: KY}}
+      second: {members: [second_parent, second_pupil], state_code: {2026: KY}}
+  output:
+    # Two people without income receive the $293 maximum.
+    ky_ktap: [293, 0]
+
+- name: A child of 16 who left school in January beside one who left in February
+  period: 2022
+  input:
+    people:
+      first_parent: {age: {2022: 40}}
+      first_child: {age: {2022: 16}, ky_ktap_has_left_school: {2022-01: true}}
+      second_parent: {age: {2022: 40}}
+      second_child: {age: {2022: 16}, ky_ktap_has_left_school: {2022-02: true}}
+    spm_units:
+      first: {members: [first_parent, first_child]}
+      second: {members: [second_parent, second_child]}
+    households:
+      first: {members: [first_parent, first_child], state_code: {2022: KY}}
+      second: {members: [second_parent, second_child], state_code: {2022: KY}}
+  output:
+    # The second family receives $225 for January.
+    ky_ktap: [0, 225]
+
+- name: Support for an only child on SSI beside support for one of two children
+  period: 2026-01
+  input:
+    people:
+      first_parent: {age: {2026: 35}, child_support_received: {2026: 3_600}}
+      only_child: {age: {2026: 5}, receives_ssi: true}
+      second_parent: {age: {2026: 35}, child_support_received: {2026: 3_600}}
+      ssi_child: {age: {2026: 5}, receives_ssi: true}
+      other_child: {age: {2026: 10}}
+    spm_units:
+      first: {members: [first_parent, only_child]}
+      second:
+        members: [second_parent, ssi_child, other_child]
+        ky_ktap_support_for_ssi_children: 120
+    households:
+      first: {members: [first_parent, only_child], state_code: {2026: KY}}
+      second: {members: [second_parent, ssi_child, other_child], state_code: {2026: KY}}
+  output:
+    # First: $300 - $300 = $0. Second: $300 - $120 - $50 = $130.
+    ky_ktap_gross_unearned_income: [0, 130]
+    # One person receives $242. Two receive ($552 - $130) x 55% = $232.10.
+    ky_ktap: [242, 232.10]
+
+- name: Bank interest beside corporate interest
+  period: 2026-01
+  input:
+    people:
+      first_parent: {age: {2026: 30}, interest_income: {2026: 360}}
+      first_child: {age: {2026: 5}}
+      second_parent:
+        age: {2026: 30}
+        interest_income: {2026: 4_800}
+        ky_ktap_corporate_interest: 400
+      second_child: {age: {2026: 5}}
+    spm_units:
+      first: {members: [first_parent, first_child]}
+      second: {members: [second_parent, second_child]}
+    households:
+      first: {members: [first_parent, first_child], state_code: {2026: KY}}
+      second: {members: [second_parent, second_child], state_code: {2026: KY}}
+  output:
+    # First: all $30 is exempt. Second: ($552 - $400) x 55% = $83.60.
+    ky_ktap: [293, 83.60]
+
+- name: Rental losses with gross, net and missing TANF totals
+  period: 2026
+  absolute_error_margin: 0.001  # Twelve monthly float32 grants, below one cent.
+  input:
+    people:
+      gross_parent: {age: 35, unemployment_compensation: 4800, rental_income: -1200, tanf_gross_unearned_income: 4800}
+      gross_child: {age: 5}
+      net_parent: {age: 35, unemployment_compensation: 4800, rental_income: -1200, tanf_gross_unearned_income: 3600}
+      net_child: {age: 5}
+      sources_parent: {age: 35, unemployment_compensation: 4800, rental_income: -1200}
+      sources_child: {age: 5}
+    spm_units:
+      gross: {members: [gross_parent, gross_child]}
+      net: {members: [net_parent, net_child]}
+      sources: {members: [sources_parent, sources_child]}
+    households:
+      gross: {members: [gross_parent, gross_child], state_code: {2026: KY}}
+      net: {members: [net_parent, net_child], state_code: {2026: KY}}
+      sources: {members: [sources_parent, sources_child], state_code: {2026: KY}}
+  output:
+    # Annual totals of $4,800 and $3,600 report $400 gross and $300 net.
+    # 12 x ($552 - $400) x 55% = $1,003.20 in all three homes.
+    ky_ktap_gross_unearned_income: [4800, 4800, 4800]
+    ky_ktap: [1003.2, 1003.2, 1003.2]
+
+- name: Business losses with gross, net and missing TANF totals
+  period: 2026
+  absolute_error_margin: 0.001  # Twelve monthly float32 grants, below one cent.
+  input:
+    people:
+      gross_parent: {age: 35, employment_income_before_lsr: 4800, self_employment_income_before_lsr: -1200, tanf_gross_earned_income: 4800}
+      gross_child: {age: 5}
+      limit_parent: {age: 35, employment_income_before_lsr: 12000, sstb_self_employment_income_before_lsr: -1200, tanf_gross_earned_income: 12000}
+      limit_child: {age: 5}
+      net_parent: {age: 35, employment_income_before_lsr: 4800, self_employment_income_before_lsr: -1200, tanf_gross_earned_income: 3600}
+      net_child: {age: 5}
+      sources_parent: {age: 35, employment_income_before_lsr: 4800, self_employment_income_before_lsr: -1200}
+      sources_child: {age: 5}
+    spm_units:
+      gross: {members: [gross_parent, gross_child]}
+      limit: {members: [limit_parent, limit_child]}
+      net: {members: [net_parent, net_child]}
+      sources: {members: [sources_parent, sources_child]}
+    households:
+      gross: {members: [gross_parent, gross_child], state_code: {2026: KY}}
+      limit: {members: [limit_parent, limit_child], state_code: {2026: KY}}
+      net: {members: [net_parent, net_child], state_code: {2026: KY}}
+      sources: {members: [sources_parent, sources_child], state_code: {2026: KY}}
+  output:
+    # $400 less $175 leaves $225. Six months each at $112.50 and $225
+    # give 6 x 55% x (439.50 + 327). $1,000 passes $1,021 and pays
+    # 6 x 55% x (552 - 412.50) before the disregard ends.
+    ky_ktap_gross_earned_income: [4800, 0, 12000, 0, 4800, 0, 4800, 0]
+    ky_ktap: [2529.45, 460.35, 2529.45, 2529.45]
+
+- name: A marked wage earner beside entered group surpluses
+  period: 2026
+  absolute_error_margin: 0.001  # Twelve monthly float32 grants, below one cent.
+  input:
+    people:
+      blank_parent: {age: {2026: 35}}
+      blank_child: {age: {2026: 5}}
+      blank_step: {age: {2026: 36}, employment_income_before_lsr: {2026: 13872}, ky_ktap_stepparent_without_common_child: true}
+      entered_parent: {age: {2026: 35}}
+      entered_child: {age: {2026: 5}}
+      entered_step: {age: {2026: 36}, employment_income_before_lsr: {2026: 13872}, ky_ktap_stepparent_without_common_child: true}
+      zero_parent: {age: {2026: 35}}
+      zero_child: {age: {2026: 5}}
+      zero_step: {age: {2026: 36}, employment_income_before_lsr: {2026: 13872}, ky_ktap_stepparent_without_common_child: true}
+      unknown_parent: {age: {2026: 35}}
+      unknown_child: {age: {2026: 5}}
+      unknown_step: {age: {2026: 36}, employment_income_before_lsr: {2026: 13872}}
+    spm_units:
+      blank: {members: [blank_parent, blank_child, blank_step]}
+      entered: {members: [entered_parent, entered_child, entered_step], ky_ktap_attributed_income: 6000}
+      zero: {members: [zero_parent, zero_child, zero_step], ky_ktap_attributed_income: 0}
+      unknown: {members: [unknown_parent, unknown_child, unknown_step], ky_ktap_attributed_income: 6000}
+    households:
+      blank: {members: [blank_parent, blank_child, blank_step], state_code: {2026: KY}}
+      entered: {members: [entered_parent, entered_child, entered_step], state_code: {2026: KY}}
+      zero: {members: [zero_parent, zero_child, zero_step], state_code: {2026: KY}}
+      unknown: {members: [unknown_parent, unknown_child, unknown_step], state_code: {2026: KY}}
+  output:
+    # $1,156 - $175 - $481 = $500. Annual grant is 12 x $52 x 55%.
+    # Zero keeps 12 x $293. Without a marker $1,156 + $500 exceeds $1,169.
+    ky_ktap: [343.2, 343.2, 3516, 0]
+
+- name: Section 7 surplus at the half dollar rounding boundary
+  period: 2026-01
+  input:
+    people:
+      below_parent: {age: {2026: 35}}
+      below_child: {age: {2026: 5}}
+      below_step: {age: {2026: 36}, employment_income_before_lsr: {2026: 14489.88}, ky_ktap_stepparent_without_common_child: true}
+      half_parent: {age: {2026: 35}}
+      half_child: {age: {2026: 5}}
+      half_step: {age: {2026: 36}, employment_income_before_lsr: {2026: 14490}, ky_ktap_stepparent_without_common_child: true}
+      above_parent: {age: {2026: 35}}
+      above_child: {age: {2026: 5}}
+      above_step: {age: {2026: 36}, employment_income_before_lsr: {2026: 14490.12}, ky_ktap_stepparent_without_common_child: true}
+    spm_units:
+      below: {members: [below_parent, below_child, below_step]}
+      half: {members: [half_parent, half_child, half_step]}
+      above: {members: [above_parent, above_child, above_step]}
+    households:
+      below: {members: [below_parent, below_child, below_step], state_code: {2026: KY}}
+      half: {members: [half_parent, half_child, half_step], state_code: {2026: KY}}
+      above: {members: [above_parent, above_child, above_step], state_code: {2026: KY}}
+  output:
+    # After $656 in deductions, only $551.49 rounds below $552.
+    ky_ktap_attributed_income: [551.49, 551.5, 551.51]
+    ky_ktap: [0.55, 0, 0]
+
+- name: Departures persist across January until the same pupil returns
+  period: 2022
+  input:
+    people:
+      december_parent: {age: 40}
+      december_child: {age: 16, ky_ktap_has_left_school: {2021-12: true}}
+      february_parent: {age: 40}
+      february_child: {age: 16, ky_ktap_has_left_school: {2022-02: true}}
+      returning_parent: {age: 40}
+      returning_child: {age: 16, ky_ktap_has_left_school: {2021-12: true, 2022-07: false}}
+      omitted_parent: {age: 40}
+      omitted_child: {age: 16}
+      defaults_parent: {age: 40}
+      defaults_child: {age: 16, ky_ktap_has_left_school: {2022-01: false, 2022-02: false, 2022-03: false, 2022-04: false, 2022-05: false, 2022-06: false, 2022-07: false, 2022-08: false, 2022-09: false, 2022-10: false, 2022-11: false, 2022-12: false}}
+    spm_units:
+      december: {members: [december_parent, december_child]}
+      february: {members: [february_parent, february_child]}
+      returning: {members: [returning_parent, returning_child]}
+      omitted: {members: [omitted_parent, omitted_child]}
+      defaults: {members: [defaults_parent, defaults_child]}
+    households:
+      december: {members: [december_parent, december_child], state_code: {2022: KY}}
+      february: {members: [february_parent, february_child], state_code: {2022: KY}}
+      returning: {members: [returning_parent, returning_child], state_code: {2022: KY}}
+      omitted: {members: [omitted_parent, omitted_child], state_code: {2022: KY}}
+      defaults: {members: [defaults_parent, defaults_child], state_code: {2022: KY}}
+  output:
+    # At $225 per month these pupils qualify for 0, 1, 6, 12 and 12 months.
+    ky_ktap: [0, 225, 1350, 2700, 2700]
+
+- name: Monthly gross totals match the separate sources down to the cent
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 3600.11}
+        sstb_self_employment_income_before_lsr: {2026: 1205.89}
+        self_employment_income_before_lsr: {2026: -1200}
+        tanf_gross_earned_income: 400.50
+      child: {age: {2026: 5}}
+      renter:
+        age: {2026: 35}
+        unemployment_compensation: {2026: 4805.88}
+        rental_income: {2026: -1200}
+        tanf_gross_unearned_income: 400.49
+      infant: {age: {2026: 1}}
+    spm_units:
+      wages: {members: [worker, child]}
+      rent: {members: [renter, infant]}
+    households:
+      wages: {members: [worker, child], state_code: {2026: KY}}
+      rent: {members: [renter, infant], state_code: {2026: KY}}
+  output:
+    # $4,806 / 12 rounds up to $401. $4,805.88 / 12 rounds down to $400.
+    ky_ktap_gross_earned_income: [401, 0, 0, 0]
+    ky_ktap_countable_unearned_income: [0, 400]
+
+- name: December and February departures in separate homes
+  period: 2022
+  input:
+    people:
+      first_parent: {age: 40}
+      first_child: {age: 16, ky_ktap_has_left_school: {2021-12: true}}
+      second_parent: {age: 40}
+      second_child: {age: 16, ky_ktap_has_left_school: {2022-02: true}}
+    spm_units:
+      first: {members: [first_parent, first_child]}
+      second: {members: [second_parent, second_child]}
+    households:
+      first: {members: [first_parent, first_child], state_code: {2022: KY}}
+      second: {members: [second_parent, second_child], state_code: {2022: KY}}
+  output:
+    # Only the second pupil qualifies in January. Neither qualifies thereafter.
+    ky_ktap: [0, 225]

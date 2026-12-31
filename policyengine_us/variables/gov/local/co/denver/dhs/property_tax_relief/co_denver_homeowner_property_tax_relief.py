@@ -32,5 +32,7 @@ class co_denver_homeowner_property_tax_relief(Variable):
             spm_unit, period, parameters, income_limit, p.amount.homeowner
         )
         # The cap applies to the rounded amount (D.R.M.C. 53-497(d), now (b)).
-        property_taxes_paid = add(spm_unit, period, ["real_estate_taxes"])
+        property_taxes_paid = spm_unit(
+            "co_denver_property_tax_relief_applicant_property_taxes", period
+        )
         return min_(scaled_amount, property_taxes_paid)

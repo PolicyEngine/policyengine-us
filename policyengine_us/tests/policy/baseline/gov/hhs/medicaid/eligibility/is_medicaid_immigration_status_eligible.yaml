@@ -1090,3 +1090,17 @@
   output:
     # The insurance condition is Vermont's alone: 8 < 19.
     is_medicaid_immigration_status_eligible: true
+
+- name: DC Alliance covers an adult applicant without lawful presence while Pennsylvania does not.
+  period: 2025
+  input:
+    people:
+      pending: {age: 40, immigration_status: ASYLUM_APPLICANT}
+      authorized: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED}
+      pa: {age: 40, immigration_status: ASYLUM_APPLICANT}
+    households:
+      district: {members: [pending, authorized, undocumented], state_code: DC}
+      other: {members: [pa], state_code: PA}
+  output:
+    is_medicaid_immigration_status_eligible: [true, false, true, false]

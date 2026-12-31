@@ -24,15 +24,17 @@ class wa_cascade_care_savings_eligible(Variable):
         "least one member is "
         "a Cascade Care Savings enrollee (Group 1, eligible for the federal "
         "ACA premium tax credit; Group 2, enrolled outside the federal tax "
-        "family; or Group 3, undocumented and lacking minimum "
+        "family or, from 2027, visa holders and qualifying asylum applicants "
+        "such as work permit holders barred from the credit by status; or "
+        "Group 3, lacking lawful presence and minimum "
         "essential coverage through Washington Apple Health Expansion or Apple "
         "Health for Kids). Section 4(1)(c) imposes only the 250% FPL upper "
         "bound; it sets no income floor. Washington residency is enforced "
         "by defined_for. Not modeled: the Cascade Care standard-plan enrollment "
         "requirement (otherwise-eligible Marketplace enrollees are treated as "
-        "Cascade-enrolled), the filing-behavior exclusions of Section 4(3), "
-        "the COFA Islander Premium Assistance ineligibility test, and other "
-        "Group 2 members not identifiable in the model."
+        "Cascade-enrolled), some filing exclusions in Section 4(3), and the "
+        "COFA Islander Premium Assistance test. Refugees, asylees and others "
+        "losing the credit still get $0 through the status route (issue 9553)."
     )
 
     def formula(tax_unit, period, parameters):

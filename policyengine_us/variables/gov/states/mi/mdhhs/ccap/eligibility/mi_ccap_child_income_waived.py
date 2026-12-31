@@ -6,6 +6,28 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def _filing_apart(person, year, head_or_spouse, first, second):
+    """Identify two cohabiting spouses on distinct returns in one household."""
+    household = person.household
+    reports_spouse = (
+        head_or_spouse
+        & (person.marital_unit.nb_persons() == 1)
+        & person.tax_unit("cohabitating_spouses", year)
+    )
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    highest = household.max(where(reports_spouse, tax_unit, -1))
+    related = reports_spouse & (
+        ((first >= 0) & reports_spouse[first])
+        | ((second >= 0) & reports_spouse[second])
+    )
+    return (
+        reports_spouse
+        & (household.sum(reports_spouse) == 2)
+        & (household.sum(reports_spouse & (tax_unit == highest)) == 1)
+        & ~household.any(related)
+    )
+
+
 class mi_ccap_child_income_waived(Variable):
     value_type = bool
     entity = Person
@@ -45,23 +67,7 @@ class mi_ccap_child_income_waived(Variable):
         spouse = person("ssi_co_resident_spouse_index", year)
         first, second = co_resident_parent_indices(person, year)
         household = person.household
-        reports_spouse = (
-            head_or_spouse
-            & (person.marital_unit.nb_persons() == 1)
-            & person.tax_unit("cohabitating_spouses", year)
-        )
-        tax_unit = person.tax_unit.reference_entity.members_entity_id
-        highest = household.max(where(reports_spouse, tax_unit, -1))
-        related = reports_spouse & (
-            ((first >= 0) & reports_spouse[first])
-            | ((second >= 0) & reports_spouse[second])
-        )
-        filing_apart = (
-            reports_spouse
-            & (household.sum(reports_spouse) == 2)
-            & (household.sum(reports_spouse & (tax_unit == highest)) == 1)
-            & ~household.any(related)
-        )
+        filing_apart = _filing_apart(person, year, head_or_spouse, first, second)
         couple_receives_ssi = (
             receives_ssi
             | (head_or_spouse & filer_receives_ssi)
