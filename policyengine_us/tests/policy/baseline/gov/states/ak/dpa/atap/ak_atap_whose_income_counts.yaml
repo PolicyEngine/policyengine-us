@@ -352,3 +352,106 @@
       home: {members: [mother, adult, child], state_code: WA}
   output:
     ak_atap: 0  # Outside Alaska, no ATAP.
+
+- name: Part-time secondary pupil aged eighteen with high wages
+  period: 2026-01
+  absolute_error_margin: 1
+  input: &eighteen
+    <<: *school
+    people:
+      mother: {age: 42}
+      pupil: &part_time
+        <<: &finisher
+          age: 18
+          employment_income_before_lsr: 25_200
+          is_in_secondary_school: true
+          is_tax_unit_dependent: true
+        is_full_time_student: false
+  output:
+    ak_atap: 0  # 45 CFR 260.30: no child in the unit. 2,100 - 90 > 1,908.
+
+- name: Full-time secondary pupil aged eighteen with high wages
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *eighteen
+    people:
+      mother: {age: 42}
+      pupil: {<<: *finisher, is_full_time_student: true}
+  output:
+    ak_atap: 821  # Disregard all 2,100, leaving 1,908 * 821 / 1,908.
+
+- name: Part-time secondary pupil aged seventeen with high wages
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *eighteen
+    people:
+      mother: {age: 42}
+      pupil: {<<: *part_time, age: 17}
+  output:
+    ak_atap: 821  # Under 18, part-time attendance also excludes all 2,100.
+
+- name: Part-time pupil of eighteen beside a pupil without an entry
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    people:
+      mother: &parent {age: 42}
+      pupil: *part_time
+      father: *parent
+      senior: *finisher
+    marital_units:
+      m: {members: [mother]}
+      p: {members: [pupil]}
+      f: {members: [father]}
+      s: {members: [senior]}
+    spm_units: &two_schools
+      first: {members: [mother, pupil]}
+      second: {members: [father, senior]}
+    tax_units: *two_schools
+    households:
+      first: {members: [mother, pupil], state_code: AK}
+      second: {members: [father, senior], state_code: AK}
+  output:
+    ak_atap: [0, 821]  # As when calculated separately.
+
+- name: Pupil without an entry beside a part-time pupil of eighteen
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    people:
+      father: *parent
+      senior: *finisher
+      mother: *parent
+      pupil: *part_time
+    marital_units:
+      f: {members: [father]}
+      s: {members: [senior]}
+      m: {members: [mother]}
+      p: {members: [pupil]}
+    spm_units: &schools_reversed
+      first: {members: [father, senior]}
+      second: {members: [mother, pupil]}
+    tax_units: *schools_reversed
+    households:
+      first: {members: [father, senior], state_code: AK}
+      second: {members: [mother, pupil], state_code: AK}
+  output:
+    ak_atap: [821, 0]  # As when calculated separately.
+
+- name: Grown dependent who hands their Social Security to the mother
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult:
+        age: 19
+        person_id: 2
+        is_tax_unit_dependent: true
+        social_security: 4_800
+        ak_atap_outside_grown_child: false
+  output:
+    ak_atap: 648.88  # 45.325(c) counts the 400: (1,908 - 400) * 821 / 1,908.

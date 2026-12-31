@@ -17,7 +17,9 @@ class ak_atap_outside_grown_child(Variable):
         "or could be a parent. Use parent_1_id and parent_2_id to identify "
         "parents, or own_children_in_household to report parenthood. Enter "
         "this variable directly when the relationships are unclear, including "
-        "true for another resident without legal or financial responsibility."
+        "true for another resident without legal or financial responsibility "
+        "and false for a grown child who hands their income to the unit, "
+        "because 45.325(c) counts direct cash contributions."
     )
     definition_period = MONTH
     reference = (
