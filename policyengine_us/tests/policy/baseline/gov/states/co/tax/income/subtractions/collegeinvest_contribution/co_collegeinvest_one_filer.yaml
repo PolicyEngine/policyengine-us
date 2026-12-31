@@ -54,5 +54,442 @@
     households:
       home: {members: [older, younger, child], state_code: CO}
   output:
-    # The older adult may be a dependent parent of the filer.
-    co_collegeinvest_subtraction: 10_000
+    # C.R.S. § 39-22-104(4)(i)(II) allows only the filer’s payments.
+    # The sole earner paid $0, so none of the partner’s $10,000 counts.
+    co_collegeinvest_subtraction: 0
+
+- name: The younger sole earner pays below the limit
+  period: 2026
+  input:
+    people:
+      first: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 25_000, count_529_contribution_beneficiaries: 1}
+      second: {age: 38, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child: {age: 7}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [child]}
+    tax_units:
+      return: {members: [first, second, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [first, second, child], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 25_000
+
+- name: The younger sole earner pays above the limit
+  period: 2026
+  input:
+    people:
+      first: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 30_000, count_529_contribution_beneficiaries: 1}
+      second: {age: 38, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child: {age: 7}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [child]}
+    tax_units:
+      return: {members: [first, second, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [first, second, child], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 26_200
+
+- name: Reversing the ages leaves the sole earner's limit unchanged
+  period: 2026
+  input:
+    people:
+      first: {age: 38, employment_income: 100_000, investment_in_529_plan_indv: 30_000, count_529_contribution_beneficiaries: 1}
+      second: {age: 34, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child: {age: 7}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [child]}
+    tax_units:
+      return: {members: [first, second, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [first, second, child], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 26_200
+
+- name: Entered roles name the older filer despite the younger adult's earnings
+  period: 2026
+  input:
+    people:
+      first: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 30_000, count_529_contribution_beneficiaries: 1, tax_unit_role_input: DEPENDENT}
+      second: {age: 38, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2, tax_unit_role_input: HEAD}
+      child: {age: 7, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [child]}
+    tax_units:
+      return: {members: [first, second, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [first, second, child], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 100
+
+- name: Without earnings the oldest head still pays
+  period: 2026
+  input:
+    people:
+      first: {age: 34, investment_in_529_plan_indv: 30_000, count_529_contribution_beneficiaries: 1}
+      second: {age: 38, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child: {age: 7}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [child]}
+    tax_units:
+      return: {members: [first, second, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [first, second, child], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 100
+
+- name: With two earners the oldest head still pays
+  period: 2026
+  input:
+    people:
+      first: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 30_000, count_529_contribution_beneficiaries: 1}
+      second: {age: 38, employment_income: 50_000, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child: {age: 7}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [child]}
+    tax_units:
+      return: {members: [first, second, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [first, second, child], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 100
+
+- name: A return total replaces only that filer's dollars at the one-beneficiary limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer0: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 25_000, count_529_contribution_beneficiaries: 1}
+      partner0: {age: 38, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child0: {age: 7}
+      filer1: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 25_000, count_529_contribution_beneficiaries: 1}
+      partner1: {age: 38, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child1: {age: 7}
+      filer2: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 25_000, count_529_contribution_beneficiaries: 1}
+      partner2: {age: 38, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child2: {age: 7}
+      filer3: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 25_000, count_529_contribution_beneficiaries: 1}
+      partner3: {age: 38, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child3: {age: 7}
+      filer4: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 25_000, count_529_contribution_beneficiaries: 1}
+      partner4: {age: 38, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child4: {age: 7}
+      filer5: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 25_000, count_529_contribution_beneficiaries: 1}
+      partner5: {age: 38, investment_in_529_plan_indv: 100, count_529_contribution_beneficiaries: 2}
+      child5: {age: 7}
+    marital_units:
+      a0: {members: [filer0]}
+      b0: {members: [partner0]}
+      c0: {members: [child0]}
+      a1: {members: [filer1]}
+      b1: {members: [partner1]}
+      c1: {members: [child1]}
+      a2: {members: [filer2]}
+      b2: {members: [partner2]}
+      c2: {members: [child2]}
+      a3: {members: [filer3]}
+      b3: {members: [partner3]}
+      c3: {members: [child3]}
+      a4: {members: [filer4]}
+      b4: {members: [partner4]}
+      c4: {members: [child4]}
+      a5: {members: [filer5]}
+      b5: {members: [partner5]}
+      c5: {members: [child5]}
+    tax_units:
+      unit0: {members: [filer0, partner0, child0], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 30_000}
+      unit1: {members: [filer1, partner1, child1], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 26_199.99}
+      unit2: {members: [filer2, partner2, child2], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 26_200}
+      unit3: {members: [filer3, partner3, child3], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 26_200.01}
+      unit4: {members: [filer4, partner4, child4], filing_status: HEAD_OF_HOUSEHOLD}
+      unit5: {members: [filer5, partner5, child5], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 0}
+    households:
+      home0: {members: [filer0, partner0, child0], state_code: CO}
+      home1: {members: [filer1, partner1, child1], state_code: CO}
+      home2: {members: [filer2, partner2, child2], state_code: CO}
+      home3: {members: [filer3, partner3, child3], state_code: CO}
+      home4: {members: [filer4, partner4, child4], state_code: CO}
+      home5: {members: [filer5, partner5, child5], state_code: CO}
+  output:
+    # Only the fifth return uses the individual's $25,000. The sixth overrides it.
+    co_collegeinvest_subtraction: [26_200, 26_199.99, 26_200, 26_200, 25_000, 0]
+
+- name: Joint filers count their shared beneficiary once across both payments
+  period: 2026
+  input:
+    people:
+      first: {age: 34, investment_in_529_plan_indv: 30_000, count_529_contribution_beneficiaries: 1}
+      second: {age: 38, investment_in_529_plan_indv: 30_000}
+    tax_units:
+      return: {members: [first, second], filing_status: JOINT}
+    households:
+      home: {members: [first, second], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 39_200
+
+- name: An explicit nonpaying head leaves the other return without a head
+  period: 2026
+  input:
+    people:
+      head: {age: 38, is_tax_unit_head: true, count_529_contribution_beneficiaries: 1}
+      partner: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 30_000}
+      earner: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 25_000}
+      other: {age: 38, investment_in_529_plan_indv: 100}
+      child: {age: 16, employment_income: 500}
+    tax_units:
+      explicit: {members: [head, partner], filing_status: SINGLE}
+      inferred: {members: [earner, other, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      first: {members: [head, partner], state_code: CO}
+      second: {members: [earner, other, child], state_code: CO}
+  output:
+    # C.R.S. 39-22-104(4)(i)(II) allows the filer's own payments, $0 and
+    # $25,000 by law, both below $26,200. Under policyengine-core#810 the
+    # second home has no head and the younger filer counts as a dependent.
+    # Only the other adult's $100 remains in the fallback.
+    co_collegeinvest_subtraction: [0, 100]
+
+- name: A parent with pension income and a working child both pay before the cap
+  period: 2020
+  input:
+    people:
+      parent: {age: 43, taxable_private_pension_income: 115_000, investment_in_529_plan_indv: 43_475}
+      child: {age: 18, employment_income: 2_021, investment_in_529_plan_indv: 1_098}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 43_475
+
+- name: The parent's payment reaches the one-beneficiary cap despite the child's wages
+  period: 2026
+  input:
+    people:
+      parent: {age: 43, taxable_private_pension_income: 115_000, investment_in_529_plan_indv: 43_475}
+      child: {age: 18, employment_income: 2_021, investment_in_529_plan_indv: 1_098}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 26_200
+
+- name: Only the pensioner's payment counts before the cap even when the student works
+  period: 2020
+  input:
+    people:
+      parent: {age: 51, taxable_private_pension_income: 120_000, investment_in_529_plan_indv: 40_000, count_529_contribution_beneficiaries: 2}
+      student: {age: 18, is_full_time_student: true, employment_income: 1_800}
+      nonpayer: {age: 51, taxable_private_pension_income: 120_000}
+      payer: {age: 18, is_full_time_student: true, employment_income: 1_800, investment_in_529_plan_indv: 800}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [student]}
+      c: {members: [nonpayer]}
+      d: {members: [payer]}
+    tax_units:
+      first: {members: [parent, student], filing_status: HEAD_OF_HOUSEHOLD}
+      second: {members: [nonpayer, payer], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      one: {members: [parent, student], state_code: CO}
+      two: {members: [nonpayer, payer], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: [40_000, 0]
+
+- name: The pensioner's two beneficiaries count with and without a return total
+  period: 2022
+  input:
+    people:
+      parent: {age: 51, taxable_private_pension_income: 120_000, investment_in_529_plan_indv: 40_000, count_529_contribution_beneficiaries: 2}
+      student: {age: 18, is_full_time_student: true, employment_income: 1_800}
+      reporter: {age: 51, taxable_private_pension_income: 120_000, investment_in_529_plan_indv: 40_000, count_529_contribution_beneficiaries: 2}
+      child: {age: 18, is_full_time_student: true, employment_income: 1_800}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [student]}
+      c: {members: [reporter]}
+      d: {members: [child]}
+    tax_units:
+      first: {members: [parent, student], filing_status: HEAD_OF_HOUSEHOLD}
+      second: {members: [reporter, child], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 40_000}
+    households:
+      one: {members: [parent, student], state_code: CO}
+      two: {members: [reporter, child], state_code: CO}
+  output:
+    # Two beneficiaries at $20,000 each.
+    co_collegeinvest_subtraction: [40_000, 40_000]
+
+- name: A pensioner and a working son aged 25 both have gross income
+  period: 2026
+  input:
+    people:
+      parent: {age: 51, taxable_private_pension_income: 120_000, investment_in_529_plan_indv: 40_000, count_529_contribution_beneficiaries: 2}
+      son: {age: 25, is_full_time_student: false, employment_income: 4_000}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [son]}
+    tax_units:
+      unit: {members: [parent, son], filing_status: SINGLE}
+    households:
+      home: {members: [parent, son], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 40_000
+
+- name: Wages below the exemption leave the older head in place unless roles settle who files
+  period: 2020
+  input:
+    people:
+      older: {age: 40, investment_in_529_plan_indv: 2_500}
+      younger: {age: 33, employment_income: 2_000, investment_in_529_plan_indv: 500}
+      older_head: {age: 40, investment_in_529_plan_indv: 2_500, tax_unit_role_input: HEAD}
+      younger_dep: {age: 33, employment_income: 2_000, investment_in_529_plan_indv: 500, tax_unit_role_input: DEPENDENT}
+      older_dep: {age: 40, investment_in_529_plan_indv: 2_500, tax_unit_role_input: DEPENDENT}
+      younger_head: {age: 33, employment_income: 2_000, investment_in_529_plan_indv: 500, tax_unit_role_input: HEAD}
+    marital_units:
+      a: {members: [older]}
+      b: {members: [younger]}
+      c: {members: [older_head]}
+      d: {members: [younger_dep]}
+      e: {members: [older_dep]}
+      f: {members: [younger_head]}
+    tax_units:
+      unknown: {members: [older, younger], filing_status: SINGLE}
+      first: {members: [older_head, younger_dep], filing_status: SINGLE}
+      second: {members: [older_dep, younger_head], filing_status: SINGLE}
+    households:
+      one: {members: [older, younger], state_code: CO}
+      two: {members: [older_head, younger_dep], state_code: CO}
+      three: {members: [older_dep, younger_head], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: [2_500, 2_500, 500]
+
+- name: A working 18-year-old can be a qualifying child until roles identify the young filer
+  period: 2020
+  input:
+    people:
+      parent: {age: 52}
+      child: {age: 18, employment_income: 99_000, investment_in_529_plan_indv: 40_000, count_529_contribution_beneficiaries: 2}
+      dependent: {age: 52, tax_unit_role_input: DEPENDENT}
+      head: {age: 18, employment_income: 99_000, investment_in_529_plan_indv: 40_000, count_529_contribution_beneficiaries: 2, tax_unit_role_input: HEAD}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [dependent]}
+      d: {members: [head]}
+    tax_units:
+      unknown: {members: [parent, child], filing_status: SINGLE}
+      supplied: {members: [dependent, head], filing_status: SINGLE}
+    households:
+      one: {members: [parent, child], state_code: CO}
+      two: {members: [dependent, head], state_code: CO}
+  output:
+    # The qualifying-relative income test cannot rule out a qualifying child.
+    co_collegeinvest_subtraction: [0, 40_000]
+
+- name: Only the younger filer's own payments count before the cap
+  period: 2020
+  absolute_error_margin: 0.002
+  input:
+    people:
+      filer: {age: 34, employment_income: 130_000, investment_in_529_plan_indv: 52_400.01, count_529_contribution_beneficiaries: 2}
+      partner: {age: 41, investment_in_529_plan_indv: 150}
+      child: {age: 4}
+      nonpayer: {age: 39, employment_income: 103_287}
+      payer: {age: 44, investment_in_529_plan_indv: 4_950}
+      toddler: {age: 4}
+    marital_units:
+      a: {members: [filer]}
+      b: {members: [partner]}
+      c: {members: [child]}
+      d: {members: [nonpayer]}
+      e: {members: [payer]}
+      f: {members: [toddler]}
+    tax_units:
+      first: {members: [filer, partner, child], filing_status: HEAD_OF_HOUSEHOLD}
+      second: {members: [nonpayer, payer, toddler], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      one: {members: [filer, partner, child], state_code: CO}
+      two: {members: [nonpayer, payer, toddler], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: [52_400.01, 0]
+
+- name: Gross income at or above the 2026 exemption rules out a qualifying relative
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 34, employment_income: 5_299.99, investment_in_529_plan_indv: 25_000}
+      older1: {age: 38, investment_in_529_plan_indv: 100}
+      at: {age: 34, employment_income: 5_300, investment_in_529_plan_indv: 25_000}
+      older2: {age: 38, investment_in_529_plan_indv: 100}
+      above: {age: 34, employment_income: 5_300.01, investment_in_529_plan_indv: 25_000}
+      older3: {age: 38, investment_in_529_plan_indv: 100}
+    marital_units:
+      a: {members: [below]}
+      b: {members: [older1]}
+      c: {members: [at]}
+      d: {members: [older2]}
+      e: {members: [above]}
+      f: {members: [older3]}
+    tax_units:
+      first: {members: [below, older1], filing_status: SINGLE}
+      second: {members: [at, older2], filing_status: SINGLE}
+      third: {members: [above, older3], filing_status: SINGLE}
+    households:
+      one: {members: [below, older1], state_code: CO}
+      two: {members: [at, older2], state_code: CO}
+      three: {members: [above, older3], state_code: CO}
+  output:
+    irs_gross_income: [5_299.99, 0, 5_300, 0, 5_300.01, 0]
+    co_collegeinvest_subtraction: [100, 25_000, 25_000]
+
+- name: The younger filer counts when the household runs alone
+  period: 2026
+  input:
+    people:
+      earner: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 25_000}
+      other: {age: 38, investment_in_529_plan_indv: 100}
+      child: {age: 16, employment_income: 500}
+    tax_units:
+      inferred: {members: [earner, other, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      second: {members: [earner, other, child], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: 25_000
+
+- name: A dependent entered on another return leaves the younger filer's payments intact
+  period: 2026
+  input:
+    people:
+      parent: {age: 51, investment_in_529_plan_indv: 2_500}
+      student: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, investment_in_529_plan_indv: 800}
+      earner: {age: 34, employment_income: 100_000, investment_in_529_plan_indv: 25_000}
+      other: {age: 38, investment_in_529_plan_indv: 100}
+      child: {age: 16, employment_income: 500}
+    tax_units:
+      explicit: {members: [parent, student], filing_status: HEAD_OF_HOUSEHOLD}
+      inferred: {members: [earner, other, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      first: {members: [parent, student], state_code: CO}
+      second: {members: [earner, other, child], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: [2_500, 25_000]

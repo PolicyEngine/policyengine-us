@@ -47,7 +47,7 @@ class me_tanf_unearned_income_person(Variable):
             counted_then = counts_income(person, receipt_month)
             if receipt_month.this_year != period.this_year:
                 counted_then = prior_year_income_status(
-                    person, receipt_month, counted_then
+                    person, receipt_month, counted_then, period
                 )
             preceding_gifts += person.household.sum(counted_then * receipts)
         p = parameters(period).gov.states.me.dhhs.tanf.income
@@ -62,7 +62,7 @@ class me_tanf_unearned_income_person(Variable):
         return where(counted, income, 0)
 
 
-def prior_year_income_status(person, month, counted):
+def prior_year_income_status(person, month, counted, current):
     """An omitted prior state can mask all Maine membership in November/December."""
     home = person.household.reference_entity
     year = month.this_year
@@ -75,6 +75,8 @@ def prior_year_income_status(person, month, counted):
     # defaults the state to California. Keep Rule 120A spousal deeming.
     excluded = person("me_tanf_excluded_from_assistance_group", month)
     ssi = person("receives_ssi", month) | (person("ssi", month) > 0)
-    member = ~ssi & ~excluded
+    # The immigration test covers Maine homes only. Read it in the current month.
+    eligible_status = person("me_tanf_immigration_eligible_person", current)
+    member = eligible_status & ~ssi & ~excluded
     deemed = excluded & ~ssi & spouse_in_unit(person, month, member)
     return where(missing, member | deemed, counted)

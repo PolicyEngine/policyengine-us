@@ -1,0 +1,60 @@
+# Rule 124A II C(4)(b)(ii) and (c) give state-funded aid to people who applied for
+# asylum and have a hardship, such as waiting for a work permit.
+- name: People who applied for asylum get state-funded aid under the same hardship test
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      unpaid_adult: {age: 35, immigration_status: ASYLUM_APPLICANT}
+      unpaid_child: {age: 8}
+      couple_adult: {age: 35, is_tax_unit_head: true, immigration_status: ASYLUM_APPLICANT}
+      couple_partner: {age: 34, is_tax_unit_spouse: true, immigration_status: ASYLUM_APPLICANT}
+      couple_baby: {age: 1}
+      older_adult: {age: 35, is_tax_unit_head: true, immigration_status: ASYLUM_APPLICANT}
+      older_partner: {age: 34, is_tax_unit_spouse: true, immigration_status: ASYLUM_APPLICANT}
+      older_child: {age: 8, immigration_status: ASYLUM_APPLICANT}
+      older_baby: {age: 1}
+      paid_adult: {age: 35, immigration_status: ASYLUM_APPLICANT, employment_income: 4_800}
+      paid_child: {age: 8}
+      paid_blind_adult: {age: 35, is_blind: true, immigration_status: ASYLUM_APPLICANT, employment_income: 4_800}
+      paid_blind_child: {age: 8}
+    tax_units:
+      unpaid: {members: [unpaid_adult, unpaid_child]}
+      couple: {members: [couple_adult, couple_partner, couple_baby]}
+      older: {members: [older_adult, older_partner, older_child, older_baby]}
+      paid: {members: [paid_adult, paid_child]}
+      paid_blind: {members: [paid_blind_adult, paid_blind_child]}
+    families:
+      unpaid: {members: [unpaid_adult, unpaid_child]}
+      couple: {members: [couple_adult, couple_partner, couple_baby]}
+      older: {members: [older_adult, older_partner, older_child, older_baby]}
+      paid: {members: [paid_adult, paid_child]}
+      paid_blind: {members: [paid_blind_adult, paid_blind_child]}
+    spm_units:
+      unpaid: {members: [unpaid_adult, unpaid_child]}
+      couple: {members: [couple_adult, couple_partner, couple_baby]}
+      older: {members: [older_adult, older_partner, older_child, older_baby]}
+      paid: {members: [paid_adult, paid_child]}
+      paid_blind: {members: [paid_blind_adult, paid_blind_child]}
+    marital_units:
+      unpaid: {members: [unpaid_adult]}
+      unpaid_child: {members: [unpaid_child]}
+      couple: {members: [couple_adult, couple_partner]}
+      couple_baby: {members: [couple_baby]}
+      older: {members: [older_adult, older_partner]}
+      older_child: {members: [older_child]}
+      older_baby: {members: [older_baby]}
+      paid: {members: [paid_adult]}
+      paid_child: {members: [paid_child]}
+      paid_blind: {members: [paid_blind_adult]}
+      paid_blind_child: {members: [paid_blind_child]}
+    households:
+      unpaid: {members: [unpaid_adult, unpaid_child], state_code: ME}
+      couple: {members: [couple_adult, couple_partner, couple_baby], state_code: ME}
+      older: {members: [older_adult, older_partner, older_child, older_baby], state_code: ME}
+      paid: {members: [paid_adult, paid_child], state_code: ME}
+      paid_blind: {members: [paid_blind_adult, paid_blind_child], state_code: ME}
+  output:
+    # The full grants for two, three and four people. The applicant who works has
+    # no other hardship, so only the child is aided. Blindness is a hardship.
+    me_tanf: [8_289, 11_082, 13_956, 3_141, 7_737]
