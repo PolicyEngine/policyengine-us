@@ -617,9 +617,6 @@
   output:
     meets_snap_non_parent_student_exception:
       2027-01: [true, false]
-    # The pupil qualifies independently of the parent's cash-aid exception.
-    # Both count for nine months at $431 and three at $447.
-    snap: 431 * 9 + 447 * 3
 
 - name: WI student parent with a pupil and an older college student
   period: 2027

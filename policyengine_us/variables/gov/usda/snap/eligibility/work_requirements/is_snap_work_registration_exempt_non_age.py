@@ -44,12 +44,7 @@ class is_snap_work_registration_exempt_non_age(Variable):
             person("is_incapable_of_self_care", period)
         )
         # (viii) Enrolled at least half-time in school/training/higher ed
-        secondary = person("is_in_secondary_school", period.this_year)
-        full_time = person("is_full_time_student", period.this_year)
-        half_time = person("is_snap_half_time_secondary_student", period)
-        is_student = person("is_snap_higher_ed_student", period) | (
-            secondary & (full_time | half_time)
-        )
+        is_student = person("is_snap_higher_ed_student", period)
         # (v) Receiving unemployment compensation, or has applied for it
         # but not yet begun receiving it — 7 CFR 273.7(b)(1)(v). Receipt is
         # limited to the months allocated from weeks unemployed (all 12

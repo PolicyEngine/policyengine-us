@@ -64,12 +64,6 @@ supplied inputs:
 - `is_pregnant`: no survey source; defaults to false.
 - `is_incapable_of_self_care`: care-of-incapacitated-person exemption.
 - `is_homeless` and `is_veteran`: pre-HR1 ABAWD exemptions.
-- Secondary pupils (`is_in_secondary_school`) qualify at least half time.
-  Attendance defaults to full time. For part-time pupils set
-  `is_full_time_student` to false and `is_snap_half_time_secondary_student`
-  to true only at half time or above. When entering full-time status,
-  specify it for all full-time students. College eligibility stays separate.
-  Other recognized schools and training outside these inputs are unmodeled.
 - `is_snap_higher_ed_student` and `unemployment_compensation` (read through
   `total_unemployment_compensation`, which falls back to modeled state
   unemployment insurance when none is reported): non-age work registration
