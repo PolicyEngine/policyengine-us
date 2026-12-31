@@ -283,6 +283,45 @@ def test_a_year_leaves_a_month_in_the_records_alone():
     assert who_entered(simulation, EARNED, april) == [True, True]
 
 
+def test_a_blank_charge_that_is_read_and_set_again_stays_blank():
+    charge = "pre_subsidy_childcare_expenses"
+    adult = {"age": {YEAR: 35}}
+    child = {
+        "age": {YEAR: 4},
+        "is_tax_unit_dependent": {YEAR: True},
+        "is_in_foster_care": {MONTHS[0]: True},
+        "childcare_hours_per_day": {YEAR: 8},
+        "childcare_days_per_week": {YEAR: 5},
+    }
+    itemized = child | {charge: {YEAR: 15_000}}
+    records = families(
+        "ME", {"adult": adult, "child": itemized}, {"adult": adult, "child": child}
+    )
+    units = records["spm_units"]
+    records["tax_units"] = {name: dict(unit) for name, unit in units.items()}
+    for name, bill in (("home_0", 15_000), ("home_1", 12_000)):
+        units[name][f"spm_unit_{charge}"] = {YEAR: bill}
+
+    def ward_charges(simulation):
+        return simulation.calculate("me_ccap_ward_charge", MONTHS[0])
+
+    # The first child's own charge is $15,000 / 12 a month. The second one, the only
+    # child in care there, takes the family's bill of $12,000 / 12.
+    np.testing.assert_allclose(
+        ward_charges(Simulation(situation=records)), [0, 1_250, 0, 1_000]
+    )
+    # Beside an entered charge, the model stores -0.0 for each blank.
+    again = Simulation(situation=records)
+    again.set_input(charge, YEAR, again.calculate(charge, YEAR))
+    assert who_entered(again, charge) == [False, True, False, False]
+    np.testing.assert_allclose(ward_charges(again), [0, 1_250, 0, 1_000])
+    # A script's own zero is an entry of free care, so the bill has no child.
+    free = Simulation(situation=records)
+    free.set_input(charge, YEAR, np.array([0.0, 15_000.0, 0.0, 0.0]))
+    assert who_entered(free, charge) == [True] * 4
+    np.testing.assert_allclose(ward_charges(free), [0, 1_250, 0, 0])
+
+
 @pytest.mark.parametrize("name", [WAGES, f"{WAGES}_before_lsr"])
 def test_wages_count_under_either_name(name):
     simulation = parent_and_child("DE", WAGES, [9_000, None])

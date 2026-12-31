@@ -124,12 +124,20 @@ def entered_values(population, name, period):
     for stored in (name, base):
         later = stored and later_entry(simulation, stored, period)
         if later:
+            array = later[1]
             # An amount that a script read from the simulation and set again has
             # only 32 bits. The entered number stands if it is the same in these.
-            return [
+            values = [
                 old if isinstance(old, float) and float(np.float32(old)) == new else new
-                for old, new in zip(values, later[1].tolist())
+                for old, new in zip(values, array.tolist())
             ]
+            # A default of -0.0 tells a blank from an entered zero. A blank that a
+            # script read and set again stays one.
+            variable = simulation.get_holder(stored).variable
+            if variable.value_type is float and np.signbit(variable.default_value):
+                blank = (array == 0) & np.signbit(array)
+                values = [None if b else value for b, value in zip(blank, values)]
+            return values
     return values
 
 
