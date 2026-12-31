@@ -8,4 +8,4 @@ class sd_ssp_approved_care_cost(Variable):
     definition_period = MONTH
     unit = USD
     reference = "https://sdlegislature.gov/Rules/Administrative/67:46:04:15"
-    documentation = "Actual approved charge for covered days. Required for both care settings; the assisted living schedule caps the payment from December 2018. For earlier months provide the charge after applying the state rate."
+    documentation = "Actual approved charge for covered days. Required for both care settings; the assisted living schedule additionally caps the payment."

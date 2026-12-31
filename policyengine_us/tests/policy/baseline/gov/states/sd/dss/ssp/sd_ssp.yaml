@@ -831,96 +831,31 @@
     # ARSD 67:46:05:30 and 67:46:06:03. Approved cost less $735 SSI.
     sd_ssp: 765
 
-- name: South Dakota limits a full assisted living month to $1,633 in 2018-12.
-  period: 2018-12
+- name: South Dakota limits a full assisted living month to the monthly rate through 2024.
+  period: 2018
   absolute_error_margin: 0.01
   input:
-    state_code: {2018: SD}
-    age: {2018: 70}
-    sd_ssp_care_certified: true
-    sd_ssp_approved_care_cost: 3_000
+    state_code: {2018: SD, 2019: SD, 2020: SD, 2021: SD, 2022: SD, 2023: SD, 2024: SD}
+    age: {2018: 70, 2019: 71, 2020: 72, 2021: 73, 2022: 74, 2023: 75, 2024: 76}
+    sd_ssp_care_certified: {2018-11: true, 2019-01: true, 2020-12: true, 2021-01: true, 2022-01: true, 2023-01: true, 2024-02: true}
+    sd_ssp_approved_care_cost: {2018-11: 3_000, 2019-01: 3_000, 2020-12: 3_000, 2021-01: 3_000, 2022-01: 3_000, 2023-01: 3_000, 2024-02: 3_000}
   output:
-    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
-    ssi: 750
-    sd_ssp: 883
+    # Monthly rate less SSI, ARSD 67:46:06:10: 1,633 - 750, 1,679 - 771,
+    # 1,746 - 783, 1,816 - 794, 1,923 - 841, 2,090 - 914 and 2,195 - 943.
+    sd_ssp_care: {2018-11: 883, 2019-01: 908, 2020-12: 963, 2021-01: 1_022, 2022-01: 1_082, 2023-01: 1_176, 2024-02: 1_252}
 
-- name: South Dakota limits a full assisted living month to $1,679 in 2019-01.
-  period: 2019-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2019: SD}
-    age: {2019: 70}
-    sd_ssp_care_certified: true
-    sd_ssp_approved_care_cost: 3_000
-  output:
-    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
-    ssi: 771
-    sd_ssp: 908
-
-- name: South Dakota limits a full assisted living month to $1,746 in 2020-12.
-  period: 2020-12
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2020: SD}
-    age: {2020: 70}
-    sd_ssp_care_certified: true
-    sd_ssp_approved_care_cost: 3_000
-  output:
-    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
-    ssi: 783
-    sd_ssp: 963
-
-- name: South Dakota limits a full assisted living month to $1,816 in 2021-01.
-  period: 2021-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2021: SD}
-    age: {2021: 70}
-    sd_ssp_care_certified: true
-    sd_ssp_approved_care_cost: 3_000
-  output:
-    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
-    ssi: 794
-    sd_ssp: 1_022
-
-- name: South Dakota limits a full assisted living month to $1,923 in 2022-01.
+- name: South Dakota limits a three-day stay to three daily rates in January 2022.
   period: 2022-01
   absolute_error_margin: 0.01
   input:
-    state_code: {2022: SD}
-    age: {2022: 70}
+    state_code: SD
+    age: 70
     sd_ssp_care_certified: true
-    sd_ssp_approved_care_cost: 3_000
+    sd_ssp_approved_care_cost: 1_000
+    sd_ssp_care_partial_month_days: 3
   output:
-    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
-    ssi: 841
-    sd_ssp: 1_082
-
-- name: South Dakota limits a full assisted living month to $2,090 in 2023-01.
-  period: 2023-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2023: SD}
-    age: {2023: 70}
-    sd_ssp_care_certified: true
-    sd_ssp_approved_care_cost: 3_000
-  output:
-    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
-    ssi: 914
-    sd_ssp: 1_176
-
-- name: South Dakota limits a full assisted living month to $2,195 in 2024-02.
-  period: 2024-02
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2024: SD}
-    age: {2024: 70}
-    sd_ssp_care_certified: true
-    sd_ssp_approved_care_cost: 3_000
-  output:
-    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
-    ssi: 943
-    sd_ssp: 1_252
+    # 3 x $63.22, with no contribution in an ordinary partial month.
+    sd_ssp_care: 189.66
 
 - name: South Dakota uses the non-waiver daily rate for a partial stay in July 2023.
   period: 2023-07
@@ -965,20 +900,6 @@
     # $2,196 is above the $2,195 monthly limit, even in a 31-day month.
     sd_ssp: 0
 
-- name: South Dakota applies income on a partial assisted living transfer in 2024.
-  period: 2024-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: SD
-    age: 70
-    sd_ssp_care_certified: true
-    sd_ssp_approved_care_cost: 2_000
-    sd_ssp_care_partial_month_days: 20
-    sd_ssp_care_died_or_transferred: true
-  output:
-    # ARSD 67:46:06:09. Twenty days at $72.15 less $943 SSI.
-    sd_ssp: 500
-
 - name: South Dakota tests age in the month of the independent living payment.
   period: 2017
   absolute_error_margin: 0.01
@@ -991,150 +912,3 @@
   output:
     # ARSD 67:12:14:02(2) requires age 18 even for a blind SSI recipient.
     sd_ssp_independent: {2017-01: 0, 2017-02: 15}
-
-- name: South Dakota protects a dependent relative at home in January 2017.
-  period: 2017-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: SD
-    age: 70
-    sd_ssp_care_certified: true
-    sd_ssp_care_setting: ADULT_FOSTER_CARE
-    sd_ssp_approved_care_cost: 1_500
-    sd_ssp_care_dependent_family_size: 1
-    sd_ssp_care_dependent_income: 58
-  output:
-    # ARSD 67:46:06:07 and 67:12:06:04.01. Protect $358 - $58 at home.
-    # The resident contributes $735 SSI minus $300.
-    sd_ssp: 1_065
-
-- name: South Dakota uses reported care income only in the month received.
-  period: 2018
-  absolute_error_margin: 0.01
-  input:
-    state_code: SD
-    age: 70
-    social_security_retirement: 1_200
-    medicaid_ltss_reported_gross_unearned_income: {2018-01: 0}
-    medicaid_ltss_reported_gross_earned_income: {2018-01: 50}
-    ssi: {2018-01: 750}
-    sd_ssp_care_certified: {2018-01: true, 2018-02: true}
-    sd_ssp_care_setting: {2018-01: ADULT_FOSTER_CARE, 2018-02: ADULT_FOSTER_CARE}
-    sd_ssp_approved_care_cost: {2018-01: 1_500, 2018-02: 1_500}
-  output:
-    # ARSD 67:46:04:06. January counts $750 SSI, $50 wages and no pension.
-    # In February the annual pension yields $100 monthly and reduces SSI
-    # to $750 - ($100 - $20). The state counts all $100 plus $670 SSI.
-    ssi: {2018-01: 750, 2018-02: 670}
-    sd_ssp: {2018-01: 700, 2018-02: 730}
-
-- name: South Dakota keeps the family standard across the December 2025 rule revision.
-  period: 2025
-  absolute_error_margin: 0.01
-  input:
-    state_code: SD
-    age: 70
-    sd_ssp_care_certified: {2025-11: true, 2025-12: true}
-    sd_ssp_approved_care_cost: {2025-11: 1_500, 2025-12: 1_500}
-    sd_ssp_care_dependent_family_size: {2025-11: 2, 2025-12: 2}
-    sd_ssp_care_dependent_income: {2025-11: 100, 2025-12: 100}
-  output:
-    # ARSD 67:12:06:04.01. $1,500 - ($967 SSI - ($448 - $100)).
-    sd_ssp: {2025-11: 881, 2025-12: 881}
-
-- name: South Dakota limits dependent protection to unmet need without a community spouse.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    state_code: SD
-    age: 70
-    sd_ssp_care_certified: {2026-01: true, 2026-02: true}
-    sd_ssp_approved_care_cost: {2026-01: 1_500, 2026-02: 1_500}
-    sd_ssp_care_dependent_family_size: {2026-01: 2, 2026-02: 2}
-    sd_ssp_care_dependent_income: {2026-01: 500, 2026-02: 0}
-    medicaid_ltss_has_community_spouse: {2026-01: false, 2026-02: true}
-  output:
-    # ARSD 67:46:06:07. January income exceeds $448. In February the
-    # community spouse prevents this deduction. Each month costs $1,500 - $994.
-    sd_ssp_care: {2026-01: 506, 2026-02: 506}
-
-- name: South Dakota excludes irregular unearned receipts only through the monthly limit.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    state_code: SD
-    age: 70
-    sd_ssp_care_certified: {2026-01: true, 2026-02: true, 2026-04: true}
-    sd_ssp_approved_care_cost: {2026-01: 1_500, 2026-02: 1_500, 2026-04: 1_500}
-    medicaid_ltss_reported_gross_unearned_income: {2026-01: 20, 2026-02: 20, 2026-04: 20.01}
-    sd_ssp_care_irregular_unearned_income: {2026-01: 20, 2026-04: 20.01}
-    ssi: {2026-01: 994, 2026-02: 994, 2026-04: 994}
-  output:
-    # ARSD 67:46:04:03(5). January's $20 is excluded. February's $20
-    # is regular income. April exceeds the limit, so the entire $20.01 counts.
-    sd_ssp_care: {2026-01: 506, 2026-02: 486, 2026-04: 485.99}
-
-- name: South Dakota tests a partial stay at the provider monthly rate and one cent above.
-  period: 2017
-  absolute_error_margin: 0.01
-  input:
-    state_code: SD
-    age: 70
-    social_security_retirement: 18_000
-    medicaid_ltss_reported_gross_unearned_income: {2017-01: 1_500.01, 2017-03: 1_500.01}
-    sd_ssp_care_certified: {2017-01: true, 2017-02: true, 2017-03: true}
-    sd_ssp_approved_care_cost: {2017-01: 500, 2017-02: 500, 2017-03: 500}
-    sd_ssp_care_partial_month_days: {2017-01: 10, 2017-02: 10, 2017-03: 10}
-    sd_ssp_care_provider_monthly_rate: {2017-01: 1_500, 2017-02: 1_500}
-  output:
-    # ARSD 67:46:04:15 and 67:46:06:09. The provider's $1,500 full rate
-    # applies to both stays. January income exceeds it. February income
-    # equals it, so the full partial charge is payable. March has no rate
-    # on file and falls back to $500 x 31 / 10.
-    ssi: {2017-01: 0, 2017-02: 0, 2017-03: 0}
-    sd_ssp: {2017-01: 0, 2017-02: 500, 2017-03: 500}
-
-- name: South Dakota caps the supplied provider rate at the verified assisted living ceiling.
-  period: 2024-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: SD
-    age: 70
-    social_security_retirement: 26_352
-    sd_ssp_care_certified: true
-    sd_ssp_approved_care_cost: 900
-    sd_ssp_care_partial_month_days: 10
-    sd_ssp_care_provider_monthly_rate: 2_300
-  output:
-    # The $2,195 state maximum controls. $2,196 of income is over it.
-    sd_ssp_care: 0
-
-- name: South Dakota limits the approved care bill to the lower verified provider rate.
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: SD
-    age: 70
-    sd_ssp_care_certified: true
-    sd_ssp_approved_care_cost: 2_500
-    sd_ssp_care_provider_monthly_rate: 2_300
-  output:
-    # ARSD 67:46:06:10. $2,300 is below the 31-day ceiling, less $994 SSI.
-    sd_ssp: 1_306
-
-- name: South Dakota limits a reported monthly assisted living rate by the daily schedule.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    state_code: SD
-    age: 70
-    social_security_retirement: 27_000
-    sd_ssp_care_certified: {2026-02: true, 2026-03: true}
-    sd_ssp_approved_care_cost: {2026-02: 850, 2026-03: 850}
-    sd_ssp_care_partial_month_days: {2026-02: 10, 2026-03: 10}
-    sd_ssp_care_provider_monthly_rate: {2026-02: 2_300, 2026-03: 2_300}
-  output:
-    # February's 28 x $77.16 = $2,160.48 is below $2,250 income.
-    # March's 31-day cap permits the $2,300 provider rate. The approved
-    # partial payment remains limited to ten days at $77.16.
-    sd_ssp_care: {2026-02: 0, 2026-03: 771.60}

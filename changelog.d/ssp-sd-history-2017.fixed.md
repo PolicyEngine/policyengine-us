@@ -1,1 +1,1 @@
-Backdate South Dakota's long-term care resource limits and assisted living rates, apply monthly income and family deductions in care settings, and test independent eligibility in the birthday month.
+Backdate South Dakota's long-term care resource limits and assisted living rates, and test independent living eligibility in the birthday month.

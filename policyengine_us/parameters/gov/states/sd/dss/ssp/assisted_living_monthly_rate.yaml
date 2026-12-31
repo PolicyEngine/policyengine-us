@@ -1,6 +1,7 @@
 description: South Dakota sets this monthly rate for regular assisted living under the State Optional Supplemental Assisted Living program.
 values:
-  # The January 2019 letter identifies the immediately preceding rate.
+  # The January 2019 letter gives $1,633 as the rate just before it. No earlier
+  # letter was found, so the model applies $1,633 to earlier months too.
   2018-12-01: 1_633
   2019-01-01: 1_679
   # The January 2021 increase was from $1,746. The starting month of
@@ -10,6 +11,7 @@ values:
   2022-01-01: 1_923
   2023-01-01: 2_090
   2024-01-01: 2_195
+  # Later fee schedules list only the daily rate.
   2025-01-01: null
 
 metadata:

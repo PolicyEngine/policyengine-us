@@ -1,6 +1,15 @@
 description: South Dakota limits the assisted living payment to this daily rate, including room and board, under the State Optional Supplemental Assisted Living program.
 values:
-  2023-07-01: 68.72
+  # DHS lists no daily rate before July 2023. The values through 2022 convert
+  # each monthly rate at 12 months per 365 days, the relation between the daily
+  # and monthly rates it lists for 2023 and 2024. The 2023 monthly rate began in
+  # January, so the July 2023 daily rate is dated to January too.
+  2018-12-01: 53.69
+  2019-01-01: 55.2
+  2020-01-01: 57.4
+  2021-01-01: 59.7
+  2022-01-01: 63.22
+  2023-01-01: 68.72
   2024-01-01: 72.15
   2025-01-01: 75.05
   2026-01-01: 77.16

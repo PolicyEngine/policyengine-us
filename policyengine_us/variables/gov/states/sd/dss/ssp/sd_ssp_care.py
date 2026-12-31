@@ -9,11 +9,7 @@ class sd_ssp_care(Variable):
     definition_period = MONTH
     unit = USD
     reference = (
-        "https://sdlegislature.gov/Rules/Administrative/67:46:04:01",
-        "https://sdlegislature.gov/Rules/Administrative/67:46:04:03",
-        "https://sdlegislature.gov/Rules/Administrative/67:46:04:06",
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:10",
-        "https://sdlegislature.gov/Rules/Administrative/67:46:06:07",
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:13",
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:15",
         "https://sdlegislature.gov/Rules/Administrative/67:46:05:30",
@@ -24,13 +20,6 @@ class sd_ssp_care(Variable):
         "https://sdlegislature.gov/Rules/Administrative/67:46:01:14",
     )
     defined_for = StateCode.SD
-    documentation = (
-        "Report monthly gross earnings and non-SSI unearned income in "
-        "medicaid_ltss_reported_gross_earned_income and "
-        "medicaid_ltss_reported_gross_unearned_income. Unreported months "
-        "use yearly averages. Supply SSI separately in months when the "
-        "actual payment differs from the federal calculation."
-    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.sd.dss.ssp
@@ -81,68 +70,26 @@ class sd_ssp_care(Variable):
         cost = max_(person("sd_ssp_approved_care_cost", period), 0)
         setting = person("sd_ssp_care_setting", period)
         foster = setting == setting.possible_values.ADULT_FOSTER_CARE
-        # ARSD 67:46:04:15 tests the monthly rate even on a partial stay.
-        # Use the provider's full monthly rate when known. Otherwise
-        # estimate it from the approved charge for the covered days.
-        provider_rate = person("sd_ssp_care_provider_monthly_rate", period)
-        monthly_rate = cost * period.days / days
-        if (2018, 12, 1) <= period.start < (2025, 1, 1):
-            # ARSD 67:46:06:10 uses the monthly provider rate. For a
-            # partial stay the approved charge already covers only those
-            # days. The regular program also publishes a per diem from
-            # July 2023. Do not convert it to a different monthly ceiling.
-            full_rate = p.assisted_living_monthly_rate
-            charge = min_(cost, full_rate)
-            if period.start >= (2023, 7, 1):
-                daily_cap = days * p.assisted_living_daily_rate
-                cost_cents = np.round(np.asarray(cost, dtype=np.float64) * 100)
-                at_daily_rate = partial_month & (
-                    cost_cents >= np.round(daily_cap * 100)
-                )
-                monthly_rate = where(~foster & at_daily_rate, full_rate, monthly_rate)
-                charge = where(partial_month, min_(charge, daily_cap), charge)
-            cost = where(foster, cost, charge)
-            monthly_rate = where(foster, monthly_rate, min_(monthly_rate, full_rate))
-            provider_rate = where(foster, provider_rate, min_(provider_rate, full_rate))
-        elif period.start >= (2025, 1, 1):
-            # The later fee schedules publish only the daily state rate.
-            daily_rate = p.assisted_living_daily_rate
-            cost = where(foster, cost, min_(cost, days * daily_rate))
-            monthly_rate = cost * period.days / days
-            provider_rate = where(
-                foster, provider_rate, min_(provider_rate, period.days * daily_rate)
-            )
-        # The actual monthly rate controls eligibility and caps the bill.
-        # The state limits above still apply to both.
-        monthly_rate = where(provider_rate > 0, provider_rate, monthly_rate)
-        cost = min_(cost, monthly_rate)
-
-        # ARSD 67:46:04:06 counts income when received. A reported month
-        # (including zero) replaces the annual average for that source.
-        def monthly_income(report, annual_source):
-            average = max_(person(annual_source, period), 0)
-            # A single report can carry forward in Core. Only use it in
-            # the reported period. Each person can report zero or omit it.
-            holder = person.get_holder(report)
-            inputs = holder.get_input_periods(person.simulation.branch_name)
-            if period not in inputs and period.this_year not in inputs:
-                return average
-            amount = person(report, period)
-            return where(amount >= 0, amount, average)
-
-        earned = monthly_income(
-            "medicaid_ltss_reported_gross_earned_income", "ssi_earned_income"
+        # DHS set a monthly rate for full months through 2024. Its later fee
+        # schedules set only a daily rate.
+        daily_cap = days * p.assisted_living_daily_rate
+        monthly_cap = period.days * p.assisted_living_daily_rate
+        if hasattr(p, "assisted_living_monthly_rate"):
+            monthly_cap = p.assisted_living_monthly_rate
+        cap = where(partial_month, daily_cap, monthly_cap)
+        cost = where(foster, cost, min_(cost, cap))
+        # ARSD 67:46:04:15 makes a resident whose net income exceeds the monthly
+        # care rate ineligible. 67:46:06:01 applies this chapter 67:46:04 test
+        # before the 67:46:06:09 partial-month rule, so the covered-days charge
+        # is scaled to a full month.
+        monthly_rate = cost * where(foster, period.days / days, monthly_cap / cap)
+        # Care uses gross income, including SSI, before state-approved
+        # deductions. Federal SSI's $20/$65 exclusions are not applied.
+        own_income = (
+            max_(person("ssi_earned_income", period), 0)
+            + max_(person("ssi_gross_unearned_income", period), 0)
+            + person("ssi", period)
         )
-        unearned = monthly_income(
-            "medicaid_ltss_reported_gross_unearned_income", "ssi_gross_unearned_income"
-        )
-        # ARSD 67:46:04:03(5) excludes the whole irregular amount only
-        # when all such receipts together are within the monthly limit.
-        irregular = max_(person("sd_ssp_care_irregular_unearned_income", period), 0)
-        excluded = where(
-            irregular <= p.irregular_unearned_income_limit, min_(irregular, unearned), 0
-        )
-        own_income = earned + unearned - excluded + person("ssi", period)
         # ARSD 67:46:04:10(6), applied to the payment by 67:46:06:03: when both
         # spouses enter care in the same month, their combined income is shared
         # equally in that month. The share is taken before each spouse's own
@@ -155,18 +102,7 @@ class sd_ssp_care(Variable):
             combined_income / 2,
             where(single_entry, combined_income, own_income),
         )
-        # ARSD 67:46:06:07 protects the independent living standard for
-        # dependents at home when the recipient has no community spouse.
-        size = person("sd_ssp_care_dependent_family_size", period)
-        need = p.dependent_need_standard.calc(size)
-        dependent_income = max_(person("sd_ssp_care_dependent_income", period), 0)
-        allowance = where(
-            person("medicaid_ltss_has_community_spouse", period),
-            0,
-            max_(need - dependent_income, 0),
-        )
-        deductions = person("sd_ssp_care_income_deductions", period)
-        net_income = max_(income - deductions - allowance, 0)
+        net_income = max_(income - person("sd_ssp_care_income_deductions", period), 0)
         # 67:46:06:09: income is not applied in a partial month unless the
         # recipient died or transferred to another long-term care facility.
         income_not_applied = partial_month & ~person(
