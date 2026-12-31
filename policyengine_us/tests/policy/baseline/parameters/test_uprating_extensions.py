@@ -535,12 +535,18 @@ def test_social_security_payroll_cap_formula_matches_known_values():
 def _cap_grown_from_1994(nawi_1993):
     """The payroll cap grown for 1995 by the growth block its file states,
     from the 1994 base of $60,600 and a NAWI of 404 in 1992 and
-    ``nawi_1993`` in 1993."""
+    ``nawi_1993`` in 1993. Core grows the cap in the years NAWI has a value,
+    so NAWI runs to 1995; 1995 reads 1993's."""
     tree = tree_from_data(
         data_at(
             {
                 "gov.ssa.nawi": {
-                    "values": {"1992-01-01": 404, "1993-01-01": nawi_1993}
+                    "values": {
+                        "1992-01-01": 404,
+                        "1993-01-01": nawi_1993,
+                        "1994-01-01": 420,
+                        "1995-01-01": 430,
+                    }
                 },
                 "gov.irs.payroll.social_security.cap": {
                     "values": {"1994-01-01": 60_600},

@@ -915,7 +915,8 @@ def test_medicaid_totals_refuse_missing_and_overflowing_values():
 def test_medicaid_enrollment_is_positive_wherever_spending_is():
     """Spending per enrollee divides by enrollment, so the two tables list
     the same states, and a state with spending has enrollment on every date
-    either of its values changes, mid-year dates included, through 2100."""
+    either of its values changes, mid-year dates included, from 2000 through
+    2100. The values before 2000 are the backdated first values."""
     totals = system.parameters.calibration.gov.hhs.medicaid.totals
     assert set(totals.spending.children) == set(totals.enrollment.children)
     for state, spending in totals.spending.children.items():
@@ -923,7 +924,7 @@ def test_medicaid_enrollment_is_positive_wherever_spending_is():
         change_dates = {
             entry.instant_str
             for entry in (*spending.values_list, *enrollment.values_list)
-            if entry.instant_str <= "2100-12-31"
+            if "2000-01-01" <= entry.instant_str <= "2100-12-31"
         }
         for date in sorted(change_dates):
             if spending(date) > 0:
