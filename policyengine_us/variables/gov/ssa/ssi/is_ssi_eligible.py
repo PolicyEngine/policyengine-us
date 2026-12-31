@@ -15,6 +15,11 @@ class is_ssi_eligible(Variable):
         immigration_status = person("immigration_status", period)
         is_citizen = immigration_status == immigration_status.possible_values.CITIZEN
         meets_immigration_status = is_qualified_noncitizen | is_citizen
+        # 42 U.S.C. 1382(f): no eligibility for a month spent entirely
+        # outside the United States.
+        outside_us = person("ssi_outside_us_full_month", period) & ~person(
+            "ssi_absence_from_us_exception_applies", period
+        )
 
         institutional_exclusion = person(
             "ssi_public_institution_exclusion_applies", period
@@ -24,4 +29,5 @@ class is_ssi_eligible(Variable):
             & meets_resource_test
             & meets_immigration_status
             & ~institutional_exclusion
+            & ~outside_us
         )

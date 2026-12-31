@@ -107,3 +107,20 @@
     ssi_countable_income: 0
     # 994 x 12 = 11,928. Counting the interest would give 9,768.
     ssi: 11_928
+
+- name: An aged permanent resident gets no SSI for months treated as outside the United States.
+  # 20 CFR 416.1327, Example 1: leaving on March 1 and returning on April 1
+  # makes the person ineligible for March and, after 30 days away, April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    ssi_outside_us_full_month:
+      2026-03: true
+      2026-04: true
+      # Monthly inputs carry forward, so mark the return to eligibility.
+      2026-05: false
+  output:
+    # 2026 federal benefit rate of 994 x 10 eligible months = 9,940.
+    ssi: 9_940
