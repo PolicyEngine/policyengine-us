@@ -14,9 +14,7 @@ from fractions import Fraction
 from typing import Dict, Mapping, Optional, Tuple
 
 from policyengine_us.model_api import *
-from policyengine_core.parameters.operations.uprate_parameters import (
-    normalize_uprating_metadata,
-)
+from policyengine_core.parameters import read_uprating
 from policyengine_core.periods import instant
 from policyengine_us.parameter_calculations.long_range import (
     ACA_EXCESS_HEALTH_COST_LONG_RANGE_GROWTH,
@@ -125,12 +123,13 @@ def extend_ar_income_tax_uprating(parameters: ParameterNode, end_year: int) -> N
         meta = parameter.metadata.get("uprating")
         if meta is None:
             continue
-        # Either form a file writes, as a mapping with the keys core read
-        # before its four-part structure.
-        meta = normalize_uprating_metadata(meta)
-        if meta.get("parameter") != AR_INCOME_TAX_INDEX:
+        # Whichever form the file writes, as core's four-part structure.
+        rule = read_uprating(meta, parameter=parameter).rule
+        if getattr(rule, "index", None) is None:
             continue
-        interval = meta["rounding"]["interval"]
+        if rule.index.parameter != AR_INCOME_TAX_INDEX:
+            continue
+        interval = rule.rounding.interval
         base = parameter(base_instant)
         starts_at_base = parameter.values_list[-1].instant_str >= base_instant
         bound = base

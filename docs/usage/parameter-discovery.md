@@ -216,18 +216,29 @@ threshold:
 
 ### Indexed parameters
 
-Parameters with inflation adjustment include uprating metadata:
+Parameters with inflation adjustment include uprating metadata, in
+policyengine-core's four-part structure: the index the amount grows with, what
+it grows from (its last value unless the block says otherwise), its rounding
+and its limits:
 
 ```yaml
 values:
   2024-01-01: 14_600
 metadata:
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 50
 ```
+
+An amount that only grows with an index can name the index alone, as in
+`uprating: gov.bls.cpi.cpi_u`. Indexes such as `gov.irs.uprating` and each
+national total's series per person (`<total>_per_capita`) are calculated
+parameters: their `metadata.calculated` names the function in
+`policyengine_us/parameter_calculations` that policyengine-core runs to work out
+their values from the series it lists as inputs.
 
 ## Using parameters in reforms
 

@@ -25,7 +25,12 @@ import pytest
 import yaml
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
-from policyengine_core.parameters import Parameter, ParameterNode
+from policyengine_core.parameters import (
+    Parameter,
+    ParameterNode,
+    UpratingRule,
+    read_uprating,
+)
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 from policyengine_core.reforms import Reform
 
@@ -568,10 +573,8 @@ def test_the_tree_has_the_expected_readers():
     """A new reader of either path needs a look before it joins the reach."""
 
     def reads(parameter, path):
-        uprating = parameter.metadata.get("uprating")
-        if isinstance(uprating, dict):
-            uprating = uprating.get("parameter")
-        return uprating == path
+        rule = _rule(parameter)
+        return rule is not None and rule["index"]["parameter"] == path
 
     parameters = [
         parameter
@@ -1048,12 +1051,23 @@ def _core_thresholds_under(reforms):
     return nawi, thresholds
 
 
+def _rule(parameter):
+    """``parameter``'s uprating in core's four-part structure, as
+    ``UpratingRule.to_dict`` gives it, whichever form its file writes; None
+    when it has no uprating or core calculates it."""
+    uprating = parameter.metadata.get("uprating")
+    if uprating is None:
+        return None
+    rule = read_uprating(uprating, parameter=parameter).rule
+    return rule.to_dict() if isinstance(rule, UpratingRule) else None
+
+
 def _statutory_base(parameter):
     """A base-mode parameter's base amount, else None."""
-    uprating = parameter.metadata.get("uprating")
-    if not isinstance(uprating, dict) or "base" not in uprating:
+    grow_from = (_rule(parameter) or {}).get("grow_from")
+    if not isinstance(grow_from, dict):
         return None
-    base = uprating["base"]
+    base = grow_from["base"]
     if base.get("value") is not None:
         return base["value"]
     return parameter(f"{base['period']}-01-01")
@@ -1106,7 +1120,7 @@ def test_core_thresholds_follow_the_trustees_2026_nawi(order):
     assert len(thresholds) > 100
     for path, values in thresholds.items():
         default = get_parameter(system.parameters, path)
-        rounding = _rounding(default.metadata["uprating"])
+        rounding = (_rule(default) or {}).get("rounding")
         statutory_base = _statutory_base(default)
         base = default("2034-01-01")
         for year, value in values.items():
@@ -1124,7 +1138,7 @@ def test_core_thresholds_follow_the_trustees_2026_nawi(order):
         "gov.irs.deductions.standard.amount.SINGLE",
     ):
         default = get_parameter(system.parameters, path)
-        rounding = _rounding(default.metadata["uprating"])
+        rounding = (_rule(default) or {}).get("rounding")
         for year in (2035, 2060, 2100):
             on_default_nawi = _round_like_core_thresholds(
                 default("2034-01-01") * default_nawi[year - 1] / default_nawi[2033],

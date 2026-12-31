@@ -39,7 +39,7 @@ from typing import Optional, Union
 
 import pytest
 from hypothesis import given, settings, strategies as st
-from policyengine_core.parameters import Parameter
+from policyengine_core.parameters import Parameter, UpratingRule, read_uprating
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 from policyengine_core.parameters.operations.uprate_parameters import project_from_base
 
@@ -57,13 +57,23 @@ LTC = PARAMETERS.gov.irs.deductions.itemized.medical.long_term_care_premium_limi
 CTC = PARAMETERS.gov.irs.credits.ctc
 
 
+def _rule(parameter):
+    """``parameter``'s uprating in core's four-part structure, as
+    ``UpratingRule.to_dict`` gives it, whichever form its file writes; None
+    when it has no uprating or core calculates it."""
+    uprating = parameter.metadata.get("uprating")
+    if uprating is None:
+        return None
+    rule = read_uprating(uprating, parameter=parameter).rule
+    return rule.to_dict() if isinstance(rule, UpratingRule) else None
+
+
 def _base_mode_parameters():
     return [
         parameter
         for parameter in PARAMETERS.get_descendants()
         if isinstance(parameter, Parameter)
-        and isinstance(parameter.metadata.get("uprating"), dict)
-        and "base" in parameter.metadata["uprating"]
+        and isinstance((_rule(parameter) or {}).get("grow_from"), dict)
     ]
 
 
@@ -169,14 +179,15 @@ def _at(period):
 
 def _spec(parameter):
     """Index, base period, base value, rounding and floor of a parameter."""
-    meta = parameter.metadata["uprating"]
-    base = meta["base"]
+    rule = _rule(parameter)
+    base = rule["grow_from"]["base"]
     period = base["period"]
     value = base.get("value")
     if value is None:
         value = parameter(_at(period))
-    index = get_parameter(PARAMETERS, meta["parameter"])
-    return index, period, value, meta.get("rounding"), base.get("floor", False)
+    index = get_parameter(PARAMETERS, rule["index"]["parameter"])
+    floor = rule.get("limits", {}).get("minimum") == "base"
+    return index, period, value, rule.get("rounding"), floor
 
 
 def _last_stated_year(parameter):
@@ -621,15 +632,21 @@ def _statute(name):
 
 
 def _metadata_spec(statute):
-    """The uprating metadata block the statute implies."""
+    """The uprating the statute implies, in core's four-part structure: the
+    index, the base it grows from, the rounding of the increase over the base,
+    and the base as a minimum where the statute floors the adjustment."""
     base = {"period": statute.period}
     if statute.base is not None:
         base["value"] = statute.base
-    if statute.floor:
-        base["floor"] = True
-    spec = {"parameter": statute.index, "base": base}
+    spec = {"index": {"parameter": statute.index}, "grow_from": {"base": base}}
     if statute.rounding is not None:
-        spec["rounding"] = {"type": statute.rounding, "interval": statute.interval}
+        spec["rounding"] = {
+            "type": statute.rounding,
+            "interval": statute.interval,
+            "applies_to": "increase",
+        }
+    if statute.floor:
+        spec["limits"] = {"minimum": "base"}
     return spec
 
 
@@ -640,7 +657,7 @@ def test_the_statute_table_covers_every_base_mode_parameter():
 
 @pytest.mark.parametrize("parameter", BASE_MODE_PARAMETERS, ids=BASE_MODE_IDS)
 def test_uprating_metadata_matches_the_statute(parameter):
-    assert parameter.metadata["uprating"] == _metadata_spec(_statute(parameter.name))
+    assert _rule(parameter) == _metadata_spec(_statute(parameter.name))
 
 
 def _exact(value):

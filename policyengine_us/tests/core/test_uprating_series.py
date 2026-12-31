@@ -7,6 +7,7 @@ premiums, and the statutory limit for capped contributions."""
 from pathlib import Path
 
 import pytest
+from policyengine_core.parameters import read_uprating
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 
 from policyengine_us.data.economic_assumptions import (
@@ -315,7 +316,7 @@ def test_soi_series_follows_its_projection_from_its_last_authored_year(series):
     uprating = total.metadata["uprating"]
     uprater = get_parameter(
         system.parameters,
-        uprating["parameter"] if isinstance(uprating, dict) else uprating,
+        read_uprating(uprating, parameter=total).rule.index.parameter,
     )
     last = get_parameter_last_year(total)
     for year in range(last + 1, 2036):
