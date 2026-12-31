@@ -31,7 +31,13 @@ class mi_ccap_block_payment(Variable):
             p.reported_hours_count.licensed,
         )
         # Use reported weekly care as the billing proxy when available.
-        reported_hours = person("childcare_hours_per_week", period.this_year) * 2
+        # Another family's weekly entry stores zero weekly hours for a family
+        # that enters days a week and hours a day.
+        year = period.this_year
+        weekly_hours = person("childcare_hours_per_week", year)
+        daily_hours = person("childcare_hours_per_day", year)
+        days = person("childcare_days_per_week", year)
+        reported_hours = where(weekly_hours > 0, weekly_hours, days * daily_hours) * 2
         billed_hours = where(
             counts & (reported_hours > 0),
             min_(reported_hours, authorized_hours),
