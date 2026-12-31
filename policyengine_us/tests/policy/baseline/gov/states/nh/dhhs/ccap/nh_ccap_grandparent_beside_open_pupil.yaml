@@ -185,3 +185,87 @@
   output:
     # $13,000 less 7% x 52 / 51.96 of $38,500 and $68,500 respectively, then less $5 x 52.
     nh_ccap: [10302.9253, 8201.3087, 12740.0000]
+
+- name: A grandparent who also applies for an own child counts beside an open pupil
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: &applicant {age: 45, is_grandparent_raising_grandchild: true, nh_ccap_caretaker_relative_status: NOT_EXCLUDED, employment_income: 71000, weekly_hours_worked_before_lsr: 40}
+      own: *care
+      grandchild: &grandchild {age: 10, immigration_status: CITIZEN}
+      pupil: &earner {<<: *working, employment_income: 4700}
+    tax_units: &own_child
+      unit: {members: [grandparent, own, grandchild, pupil]}
+    spm_units: *own_child
+    households:
+      home: {members: [grandparent, own, grandchild, pupil], state_code: NH}
+  output:
+    # $71,000 + $4,700 = $75,700. $13,000 - $75,700 x 7% x 52 / 51.96.
+    nh_ccap_countable_income: 75700.0000
+    nh_ccap: 7696.9207
+
+- name: The same answer counts the grandparent without a pupil
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: *applicant
+      own: *care
+      grandchild: *grandchild
+    tax_units: &no_pupil
+      unit: {members: [grandparent, own, grandchild]}
+    spm_units: *no_pupil
+    households:
+      home: {members: [grandparent, own, grandchild], state_code: NH}
+  output:
+    # $13,000 - $71,000 x 7% x 52 / 51.96.
+    nh_ccap: 8026.1740
+
+- name: Only the first grandparent also applies for an own child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *applicant
+      b: *care
+      c: *grandchild
+      d: *earner
+      e: &raises {age: 45, is_grandparent_raising_grandchild: true, employment_income: 71000, weekly_hours_worked_before_lsr: 40}
+      f: *care
+      g: *grandchild
+      h: *earner
+    tax_units: &applicant_first
+      applies: {members: [a, b, c, d]}
+      raises: {members: [e, f, g, h]}
+    spm_units: *applicant_first
+    households:
+      applies: &applies {members: [a, b, c, d], state_code: NH}
+      raises: &raising {members: [e, f, g, h], state_code: NH}
+  output:
+    # $13,000 - $75,700 x 7% x 52 / 51.96. Then $4,700 is below $33,000, so no fee.
+    nh_ccap: [7696.9207, 13000.0000]
+
+- name: Only the last grandparent also applies for an own child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      e: *raises
+      f: *care
+      g: *grandchild
+      h: *earner
+      a: *applicant
+      b: *care
+      c: *grandchild
+      d: *earner
+    tax_units: &applicant_last
+      raises: {members: [e, f, g, h]}
+      applies: {members: [a, b, c, d]}
+    spm_units: *applicant_last
+    households:
+      raises: *raising
+      applies: *applies
+  output:
+    # No fee on $4,700, then $13,000 - $75,700 x 7% x 52 / 51.96.
+    nh_ccap: [13000.0000, 7696.9207]

@@ -29,7 +29,10 @@ def excluded_relatives(person, period):
     parents[step[care & (step >= 0)]] = True
     status = person("nh_ccap_caretaker_relative_status", year)
     caretaker = status == status.possible_values.EXCLUDED
-    raising = person("is_grandparent_raising_grandchild", year)
+    # He-C 6910.06(c)(5) counts a caretaker who also applies for an own child.
+    raising = person("is_grandparent_raising_grandchild", year) & (
+        status != status.possible_values.NOT_EXCLUDED
+    )
     return ~parents & (
         raising | caretaker | (grandparents & reliable_ids(person, year))
     )
