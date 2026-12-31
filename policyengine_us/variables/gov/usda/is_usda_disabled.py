@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
+from policyengine_us.variables.gov.usda._ssi_entries_of_others import (
+    rests_on_another_entry,
 )
 
 
@@ -38,25 +38,15 @@ class is_usda_disabled(Variable):
 
         supplements = parameters(period).gov.usda.state_supplement_programs
         simulation = person.simulation
-        amounts = ["ssi_countable_income_monthly", "uncapped_ssi", "ssi_if_takes_up"]
         paid = []
         for month in period.get_subperiods(MONTH):
-            # Once anybody enters one of these amounts, the engine stores zero for
-            # everybody who left it blank (PolicyEngine/policyengine-core#810). A
-            # supplement calculated from that zero shows nothing.
-            entries = [("ssi_countable_income", period)]
-            entries += [(name, month) for name in amounts]
-            blank = np.logical_or.reduce(
-                [
-                    has_input_for_period(simulation, name, when)
-                    & ~reported(person, name, when)
-                    for name, when in entries
-                ]
-            )
+            # A supplement calculated from another home's entry shows nothing.
             # People who get SSI qualify above. Anybody else with a federal payment
             # due doesn't take it up, so a calculated supplement to it isn't paid
             # either. A supplement that was entered counts in both cases.
-            calculated_counts = ~blank & (person("ssi_if_takes_up", month) <= 0)
+            calculated_counts = ~rests_on_another_entry(person, month, parameters) & (
+                person("ssi_if_takes_up", month) <= 0
+            )
             # Round to cents, so that a remainder of the subtraction isn't a payment.
             paid.append(
                 np.logical_or.reduce(
