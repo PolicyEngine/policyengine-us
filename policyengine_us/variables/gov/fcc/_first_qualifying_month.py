@@ -14,6 +14,9 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     SchoolMealTier,
     compute_school_meal_tier,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+)
 
 MEALS = "is_approved_for_free_or_reduced_price_school_meals"
 # Benefits on the FCC's lists that the model has month by month.
@@ -29,6 +32,9 @@ BY_MONTH = (
 # Reported receipt, which each person or each SPM unit answers by month.
 PERSON_ANSWERS = ("receives_ssi", "receives_wic")
 UNIT_ANSWERS = ("receives_snap", "receives_tanf")
+# Benefits that the model works out for each person or each SPM unit.
+PERSON_AMOUNTS = ("pell_grant", "ssi", "wic", "head_start")
+UNIT_AMOUNTS = ("snap", "tanf")
 UNIT_MEAL_TIERS = (
     "school_meal_tier",
     "school_meal_breakfast_tier",
@@ -61,6 +67,54 @@ def last_own_answer(spm_unit, name, month):
     return spm_unit.any(answer) if name in PERSON_ANSWERS else answer
 
 
+def hidden_by_entry(spm_unit, name, period):
+    """Units that left this blank while another home entered it.
+
+    The engine then stores zero instead of the unit's own result. Nobody can
+    tell when it began, so callers count it from the start.
+    """
+    group = spm_unit.members if name in PERSON_AMOUNTS else spm_unit
+    if not has_input_for_period(spm_unit.simulation, name, period):
+        return np.zeros(spm_unit.count, dtype=bool)
+    own = reported(group, name, period)
+    return ~(spm_unit.any(own) if name in PERSON_AMOUNTS else own)
+
+
+def tanf_hidden_from_wic(spm_unit, month):
+    """Units whose own TANF answer WIC misses because another home answered."""
+    category = spm_unit.members("wic_category", month)
+    could_get_wic = spm_unit.any(category != category.possible_values.NONE)
+    own_answer = last_own_answer(spm_unit, "receives_tanf", month)
+    return could_get_wic & own_answer & ~spm_unit("receives_tanf", month)
+
+
+def unmarried_adult_left_open(spm_unit, period):
+    """Units with a child and an unmarried adult who may have Medicaid.
+
+    Without parent ids the Medicaid rules can take a partner for the filer's
+    child, and they don't count a parent on another return as a caretaker. So
+    their no is not taken for an answer if the adult's own income is within the
+    poverty guideline and nothing is entered about their Medicaid.
+    """
+    person = spm_unit.members
+    child = person("is_child", period)
+    joint = person.tax_unit("tax_unit_is_joint", period)
+    married = (joint & person("is_tax_unit_head_or_spouse", period)) | (
+        person.marital_unit.nb_persons() == 2
+    )
+    guideline = person.tax_unit("tax_unit_fpg", period)
+    left_open = (
+        ~child
+        & ~married
+        & ~has_parent_ids(person, period)
+        & ~person("is_qualifying_child_dependent", period)
+        & ~reported(person, "medicaid_enrolled", period)
+        & person("takes_up_medicaid_if_eligible", period)
+        & (person("irs_gross_income", period) <= guideline)
+    )
+    return spm_unit.any(child) & spm_unit.any(left_open)
+
+
 def medicaid_left_blank(spm_unit, period):
     """Units with a blank for a Medicaid-eligible member beside another entry."""
     person = spm_unit.members
@@ -78,13 +132,21 @@ def first_month(spm_unit, period, programs):
     if by_year:
         first = where(add(spm_unit, period, by_year) > 0, 1, first)
     if "medicaid_enrolled" in by_year:
-        first = where(medicaid_left_blank(spm_unit, period), 1, first)
+        left_open = unmarried_adult_left_open(spm_unit, period)
+        first = where(medicaid_left_blank(spm_unit, period) | left_open, 1, first)
+    for name in by_year:
+        if name in PERSON_AMOUNTS + UNIT_AMOUNTS:
+            first = where(hidden_by_entry(spm_unit, name, period), 1, first)
     if by_month:
         for number, month in enumerate(period.get_subperiods(MONTH), 1):
             received = add(spm_unit, month, by_month) > 0
             for name in by_month:
                 if name in PERSON_ANSWERS + UNIT_ANSWERS:
                     received = received | last_own_answer(spm_unit, name, month)
+                else:
+                    received = received | hidden_by_entry(spm_unit, name, month)
+            if "wic" in by_month:
+                received = received | tanf_hidden_from_wic(spm_unit, month)
             first = where((first == NO_MONTH) & received, number, first)
     return first
 
@@ -140,4 +202,6 @@ def first_month_of_meals(spm_unit, period, parameters):
     starts = where(covered > 0, NO_MONTH - covered, 1)
     receipt = ["snap", "receives_snap", "receives_tanf"]
     starts = min_(starts, first_month(spm_unit, period, receipt))
-    return where(approved, where(all_year, 1, starts), NO_MONTH)
+    first = where(approved, where(all_year, 1, starts), NO_MONTH)
+    hidden = hidden_by_entry(spm_unit, MEALS, period) & spm_unit.any(in_school)
+    return where(hidden, 1, first)

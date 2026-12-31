@@ -56,6 +56,7 @@ class ebb_first_month(Variable):
             spm_unit("is_lifeline_income_eligible", period)
             | (blank & (spm_unit("fcc_fpg_ratio", period) <= limit))
             | spm_unit("enrolled_in_ebb", period)
+            | entered(spm_unit, "lifeline", period)
             | entered(spm_unit, "is_lifeline_eligible", period)
         )
         return where(all_year | (first == NO_MONTH), 1, first)

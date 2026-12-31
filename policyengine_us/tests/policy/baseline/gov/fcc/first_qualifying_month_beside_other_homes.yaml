@@ -61,7 +61,7 @@
       january_home: {members: [january_adult], state_code: OH, is_on_tribal_land: true}
       continuing_home: {members: [continuing_adult], state_code: OH, is_on_tribal_land: true}
   output:
-    # In the order continuing, January, December: 12 x $75, 12 x $75 and 1 x $75.
+    # In reverse order here. For continuing, January, December: 12 x $75, 12 x $75 and 1 x $75.
     acp: [75.0000, 900.0000, 900.0000]
 
 - name: SNAP since December 2021 beside SNAP entered for January 2022
@@ -107,7 +107,7 @@
       january_home: {members: [january_adult], state_code: OH}
       continuing_home: {members: [continuing_adult], state_code: OH}
   output:
-    # In the order continuing, January, November: 12 x $30, 12 x $30 and 2 x $30.
+    # In reverse order here. For continuing, January, November: 12 x $30, 12 x $30 and 2 x $30.
     acp: [60.0000, 360.0000, 360.0000]
 
 - name: SNAP since December 2020 beside SNAP entered for January 2021
@@ -153,7 +153,7 @@
       january_home: {members: [january_adult], state_code: OH}
       continuing_home: {members: [continuing_adult], state_code: OH}
   output:
-    # In the order continuing, January, December: 8 x $50, 8 x $50 and 1 x $50.
+    # In reverse order here. For continuing, January, December: 8 x $50, 8 x $50 and 1 x $50.
     ebb: [50.0000, 400.0000, 400.0000]
 
 - name: An entered free meal tier counts from January 2023
@@ -205,7 +205,7 @@
       blank_home: {members: [blank_parent, blank_child], state_code: OH}
       free_home: {members: [free_parent, free_child], state_code: OH}
   output:
-    # In the order free, blank, paid: 12 x $30, then SNAP from November, 2 x $30 twice.
+    # In reverse order here. For free, blank, paid: 12 x $30, then SNAP from November, 2 x $30 twice.
     acp: [60.0000, 60.0000, 360.0000]
 
 - name: A free meal tier under the 2022 federal waiver shows no approval
@@ -289,7 +289,7 @@
       blank_home: {members: [blank_parent, blank_child], state_code: OH}
       free_home: {members: [free_parent, free_child], state_code: OH}
   output:
-    # In the order free, blank: 12 x $30 and 2 x $30.
+    # In reverse order here. For free, blank: 12 x $30 and 2 x $30.
     acp: [60.0000, 360.0000]
 
 - name: An entered value of free meals counts from January 2023
@@ -331,7 +331,7 @@
       blank_home: {members: [blank_parent, blank_child], state_code: OH}
       free_home: {members: [free_parent, free_child], state_code: OH}
   output:
-    # In the order free, blank: 12 x $30 and 2 x $30.
+    # In reverse order here. For free, blank: 12 x $30 and 2 x $30.
     acp: [60.0000, 360.0000]
 
 - name: Entered approval covers a school that feeds every child free
@@ -396,7 +396,7 @@
       eligible_home: {members: [eligible_adult], state_code: OH}
   output:
     # Wages of $48,000 are over 200 percent of $14,580.
-    # In the order eligible, blank, over: 12 x $30, 2 x $30 and 2 x $30.
+    # In reverse order here. For eligible, blank, over: 12 x $30, 2 x $30 and 2 x $30.
     acp: [60.0000, 60.0000, 360.0000]
 
 - name: A home within 135 percent of $12880 beside entered income eligibility
@@ -452,7 +452,7 @@
       eligible_home: {members: [eligible_adult], state_code: FL}
   output:
     # 1.35 x $12,880 = $17,388. Two blanks use their own income, an entered false stands.
-    # In the order eligible, at limit, over limit, said no: 8, 8, 2 and 2 x $50.
+    # In reverse order here. For eligible, at limit, over limit, said no: 8, 8, 2 and 2 x $50.
     ebb: [100.0000, 100.0000, 400.0000, 400.0000]
 
 - name: A child on Medicaid beside entered Medicaid enrollment
@@ -506,3 +506,229 @@
     # $27,000 / $17,420 = 155 percent, over 135 and under Ohio's 211 percent for a child.
     # $69,000 is 396 percent. In the order enrolled, covered, uncovered: 8, 8 and 2 x $50.
     ebb: [100.0000, 400.0000, 400.0000]
+
+- name: An entered Lifeline amount for 2021 covers every funded month
+  period: 2021
+  input:
+    age: [39, 39, 39]
+    employment_income: [48000, 48000, 48000]
+    state_code: [OH, AZ, OH]
+    is_on_tribal_land: [false, true, false]
+    broadband_cost: [720, 1320, 720]
+    receives_snap: {2021-01: [false, false, false], 2021-11: [true, true, true]}
+    lifeline: [111, 411, 0]
+  output:
+    # 12 x $9.25 = $111 and 12 x $34.25 = $411. That is 8 x $50, 8 x $75 and 2 x $50.
+    ebb: [400.0000, 600.0000, 100.0000]
+
+- name: WIC through TANF since December 2021 beside TANF entered for January 2022
+  period: 2022
+  input:
+    people:
+      continuing_parent: {age: 36, employment_income: 69000, head_start: 0}
+      continuing_child: {age: 4, head_start: 0, is_in_k12_school: false}
+      january_parent: {age: 36, employment_income: 69000, head_start: 0}
+      january_child: {age: 4, head_start: 0, is_in_k12_school: false}
+      restarted_parent: {age: 36, employment_income: 69000, head_start: 0}
+      restarted_child: {age: 4, head_start: 0, is_in_k12_school: false}
+    tax_units:
+      continuing_tax: {members: [continuing_parent, continuing_child]}
+      january_tax: {members: [january_parent, january_child]}
+      restarted_tax: {members: [restarted_parent, restarted_child]}
+    spm_units:
+      continuing: {members: [continuing_parent, continuing_child], broadband_cost: 1320, snap: 0, receives_tanf: {2021-12: true, 2022-11: true}}
+      january: {members: [january_parent, january_child], broadband_cost: 1320, snap: 0, receives_tanf: {2022-01: true}}
+      restarted: {members: [restarted_parent, restarted_child], broadband_cost: 1320, snap: 0, receives_tanf: {2021-12: true, 2022-01: false, 2022-11: true}}
+    households:
+      continuing_home: {members: [continuing_parent, continuing_child], state_code: AZ}
+      january_home: {members: [january_parent, january_child], state_code: AZ}
+      restarted_home: {members: [restarted_parent, restarted_child], state_code: AZ}
+  output:
+    # A child of 4 whose family has TANF gets WIC. The restarted home said no for January.
+    # 12 x $30, 12 x $30 and 2 x $30.
+    acp: [360.0000, 360.0000, 60.0000]
+
+- name: WIC through TANF since December 2021 beside TANF entered for January 2022, other order
+  period: 2022
+  input:
+    people:
+      restarted_parent: {age: 36, employment_income: 69000, head_start: 0}
+      restarted_child: {age: 4, head_start: 0, is_in_k12_school: false}
+      january_parent: {age: 36, employment_income: 69000, head_start: 0}
+      january_child: {age: 4, head_start: 0, is_in_k12_school: false}
+      continuing_parent: {age: 36, employment_income: 69000, head_start: 0}
+      continuing_child: {age: 4, head_start: 0, is_in_k12_school: false}
+    tax_units:
+      restarted_tax: {members: [restarted_parent, restarted_child]}
+      january_tax: {members: [january_parent, january_child]}
+      continuing_tax: {members: [continuing_parent, continuing_child]}
+    spm_units:
+      restarted: {members: [restarted_parent, restarted_child], broadband_cost: 1320, snap: 0, receives_tanf: {2021-12: true, 2022-01: false, 2022-11: true}}
+      january: {members: [january_parent, january_child], broadband_cost: 1320, snap: 0, receives_tanf: {2022-01: true}}
+      continuing: {members: [continuing_parent, continuing_child], broadband_cost: 1320, snap: 0, receives_tanf: {2021-12: true, 2022-11: true}}
+    households:
+      restarted_home: {members: [restarted_parent, restarted_child], state_code: AZ}
+      january_home: {members: [january_parent, january_child], state_code: AZ}
+      continuing_home: {members: [continuing_parent, continuing_child], state_code: AZ}
+  output:
+    # Restarted, January, continuing: 2 x $30, 12 x $30 and 12 x $30.
+    acp: [60.0000, 360.0000, 360.0000]
+
+- name: A calculated Pell Grant covers all of 2022
+  period: 2022
+  input:
+    people:
+      student_adult: {age: 39, employment_income: 48000, cost_of_attending_college: 30000, pell_grant_months_in_school: 9}
+    tax_units:
+      student_tax: {members: [student_adult]}
+    spm_units:
+      student: {members: [student_adult], broadband_cost: 720, receives_snap: {2022-11: true}}
+    households:
+      student_home: {members: [student_adult], state_code: OH}
+  output:
+    # 12 x $30.
+    acp: [360.0000]
+
+- name: A calculated Pell Grant beside an entered one
+  period: 2022
+  input:
+    people:
+      student_adult: {age: 39, employment_income: 48000, cost_of_attending_college: 30000, pell_grant_months_in_school: 9}
+      entered_adult: {age: 39, employment_income: 48000, pell_grant: 0}
+    tax_units:
+      student_tax: {members: [student_adult]}
+      entered_tax: {members: [entered_adult]}
+    spm_units:
+      student: {members: [student_adult], broadband_cost: 720, receives_snap: {2022-11: true}}
+      entered: {members: [entered_adult], broadband_cost: 720, receives_snap: {2022-11: true}}
+    households:
+      student_home: {members: [student_adult], state_code: OH}
+      entered_home: {members: [entered_adult], state_code: OH}
+  output:
+    # The entry stores zero for the student's own grant, so the year stays whole.
+    # 12 x $30 and 2 x $30.
+    acp: [360.0000, 60.0000]
+
+- name: A calculated Pell Grant beside an entered one, other order
+  period: 2022
+  input:
+    people:
+      entered_adult: {age: 39, employment_income: 48000, pell_grant: 0}
+      student_adult: {age: 39, employment_income: 48000, cost_of_attending_college: 30000, pell_grant_months_in_school: 9}
+    tax_units:
+      entered_tax: {members: [entered_adult]}
+      student_tax: {members: [student_adult]}
+    spm_units:
+      entered: {members: [entered_adult], broadband_cost: 720, receives_snap: {2022-11: true}}
+      student: {members: [student_adult], broadband_cost: 720, receives_snap: {2022-11: true}}
+    households:
+      entered_home: {members: [entered_adult], state_code: OH}
+      student_home: {members: [student_adult], state_code: OH}
+  output:
+    # 2 x $30 and 12 x $30.
+    acp: [60.0000, 360.0000]
+
+- name: A blank SNAP amount beside an entered one keeps every funded month of 2021
+  period: 2021
+  input:
+    people:
+      blank_adult: {age: 39, employment_income: 48000}
+      entered_adult: {age: 39, employment_income: 48000}
+    tax_units:
+      blank_tax: {members: [blank_adult]}
+      entered_tax: {members: [entered_adult]}
+    spm_units:
+      blank: {members: [blank_adult], broadband_cost: 720, receives_snap: {2021-11: true}}
+      entered: {members: [entered_adult], broadband_cost: 720, snap: 0, receives_snap: {2021-11: true}}
+    households:
+      blank_home: {members: [blank_adult], state_code: OH}
+      entered_home: {members: [entered_adult], state_code: OH}
+  output:
+    # 8 x $50 and 2 x $50.
+    ebb: [400.0000, 100.0000]
+
+- name: A migratory child beside entered school meal approval
+  period: 2023
+  input:
+    people:
+      approved_parent: {age: 36, employment_income: 69000}
+      approved_child: {age: 10, is_in_k12_school: true}
+      migratory_parent: {age: 36, employment_income: 69000}
+      migratory_child: {age: 10, is_in_k12_school: true, is_migratory_child: true}
+      denied_parent: {age: 36, employment_income: 69000}
+      denied_child: {age: 10, is_in_k12_school: true}
+    tax_units:
+      approved_tax: {members: [approved_parent, approved_child]}
+      migratory_tax: {members: [migratory_parent, migratory_child]}
+      denied_tax: {members: [denied_parent, denied_child]}
+    spm_units:
+      approved: {members: [approved_parent, approved_child], broadband_cost: 1200, receives_snap: {2023-11: true}, is_approved_for_free_or_reduced_price_school_meals: true}
+      migratory: {members: [migratory_parent, migratory_child], broadband_cost: 1200, receives_snap: {2023-11: true}}
+      denied: {members: [denied_parent, denied_child], broadband_cost: 1200, receives_snap: {2023-11: true}, is_approved_for_free_or_reduced_price_school_meals: false}
+    households:
+      approved_home: {members: [approved_parent, approved_child], state_code: OH}
+      migratory_home: {members: [migratory_parent, migratory_child], state_code: OH}
+      denied_home: {members: [denied_parent, denied_child], state_code: OH}
+  output:
+    # The entry hides the migratory child's own approval. 12 x $30, 12 x $30 and 2 x $30.
+    acp: [360.0000, 360.0000, 60.0000]
+
+- name: An unmarried partner without income leaves the first month open
+  period: 2022
+  input:
+    people:
+      one_return_earner: {age: 48, employment_income: 74819, own_children_in_household: 1}
+      one_return_partner: {age: 32, own_children_in_household: 1, is_tax_unit_dependent: true}
+      one_return_child: {age: 8, is_in_k12_school: true, is_tax_unit_dependent: true}
+      two_returns_earner: {person_id: 11, age: 48, employment_income: 74819}
+      two_returns_partner: {person_id: 12, age: 32}
+      two_returns_child: {person_id: 13, age: 8, is_in_k12_school: true, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 12}
+      said_no_earner: {age: 48, employment_income: 74819, own_children_in_household: 1, medicaid_enrolled: false}
+      said_no_partner: {age: 32, own_children_in_household: 1, is_tax_unit_dependent: true, medicaid_enrolled: false}
+      said_no_child: {age: 8, is_in_k12_school: true, is_tax_unit_dependent: true, medicaid_enrolled: false}
+      paid_partner_earner: {age: 48, employment_income: 74819}
+      paid_partner_partner: {age: 32, employment_income: 30000}
+      paid_partner_child: {age: 8, is_in_k12_school: true, is_tax_unit_dependent: true}
+      grown_student_parent: {age: 48, employment_income: 74819}
+      grown_student_student: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true}
+      grown_student_child: {age: 8, is_in_k12_school: true, is_tax_unit_dependent: true}
+    tax_units:
+      one_return_tax: {members: [one_return_earner, one_return_partner, one_return_child]}
+      two_returns_tax1: {members: [two_returns_earner, two_returns_child]}
+      two_returns_tax2: {members: [two_returns_partner]}
+      said_no_tax: {members: [said_no_earner, said_no_partner, said_no_child]}
+      paid_partner_tax1: {members: [paid_partner_earner, paid_partner_child]}
+      paid_partner_tax2: {members: [paid_partner_partner]}
+      grown_student_tax: {members: [grown_student_parent, grown_student_student, grown_student_child]}
+    marital_units:
+      one_return_earner_unit: {members: [one_return_earner]}
+      one_return_partner_unit: {members: [one_return_partner]}
+      one_return_child_unit: {members: [one_return_child]}
+      two_returns_earner_unit: {members: [two_returns_earner]}
+      two_returns_partner_unit: {members: [two_returns_partner]}
+      two_returns_child_unit: {members: [two_returns_child]}
+      said_no_earner_unit: {members: [said_no_earner]}
+      said_no_partner_unit: {members: [said_no_partner]}
+      said_no_child_unit: {members: [said_no_child]}
+      paid_partner_earner_unit: {members: [paid_partner_earner]}
+      paid_partner_partner_unit: {members: [paid_partner_partner]}
+      paid_partner_child_unit: {members: [paid_partner_child]}
+      grown_student_parent_unit: {members: [grown_student_parent]}
+      grown_student_student_unit: {members: [grown_student_student]}
+      grown_student_child_unit: {members: [grown_student_child]}
+    spm_units:
+      one_return: {members: [one_return_earner, one_return_partner, one_return_child], broadband_cost: 1200, receives_snap: {2022-11: true}}
+      two_returns: {members: [two_returns_earner, two_returns_partner, two_returns_child], broadband_cost: 1200, receives_snap: {2022-11: true}}
+      said_no: {members: [said_no_earner, said_no_partner, said_no_child], broadband_cost: 1200, receives_snap: {2022-11: true}}
+      paid_partner: {members: [paid_partner_earner, paid_partner_partner, paid_partner_child], broadband_cost: 1200, receives_snap: {2022-11: true}}
+      grown_student: {members: [grown_student_parent, grown_student_student, grown_student_child], broadband_cost: 1200, receives_snap: {2022-11: true}}
+    households:
+      one_return_home: {members: [one_return_earner, one_return_partner, one_return_child], state_code: OH}
+      two_returns_home: {members: [two_returns_earner, two_returns_partner, two_returns_child], state_code: FL}
+      said_no_home: {members: [said_no_earner, said_no_partner, said_no_child], state_code: OH}
+      paid_partner_home: {members: [paid_partner_earner, paid_partner_partner, paid_partner_child], state_code: OH}
+      grown_student_home: {members: [grown_student_parent, grown_student_student, grown_student_child], state_code: OH}
+  output:
+    # A partner without income may have had Medicaid since January, and nobody said no. 12 x $30 twice.
+    # An entered no, a partner with $30,000 and a student of 20 leave November SNAP. 2 x $30 each.
+    acp: [360.0000, 360.0000, 60.0000, 60.0000, 60.0000]
