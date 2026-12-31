@@ -767,7 +767,8 @@
     snap: 3_600
 
 # $994 + $20 = $1,014 is the first pension without a federal payment. There is
-# nothing to decline there. One cent less leaves one cent of SSI.
+# nothing to decline there. One cent less leaves a calculated cent of SSI, for
+# which SSA would pay its $1 minimum (POMS SI 02001.005).
 - name: Massachusetts pensions on both sides of the federal limit
   period: 2026
   absolute_error_margin: 0.01
@@ -904,3 +905,182 @@
     pa_ssp: [265.20, 0, 193.20]
     is_usda_disabled: [false, false, true]
     snap_excess_medical_expense_deduction: [0, 840]
+
+# The first home declines SSI and has the $342 from above. Beside a home that enters
+# ssi_if_takes_up, its blank entry is $0, but Massachusetts still calculates $114.39.
+# The second home gets the $14 of SSI that it entered. The third has a $1,014
+# pension and entered zero, so no federal payment is due and its supplement counts.
+# Both have $1,128.39 - $209 - ($250 - $35) = $704.39, less than $300 + $914 - $352.195
+# = $861.805 of excess shelter, so $298. From October $696.39, less than $300 + $945
+# - $348.195 = $896.805, so $306. 9 * $298 + 3 * $306 = $3,600.
+- name: Massachusetts renter who declines SSI beside homes that enter the SSI they could get
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      declines: &declines_ssi
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_000
+        rent: 3_600
+        other_medical_expenses: 3_000
+        takes_up_ssi_if_eligible: false
+      enters_amount: &enters_amount
+        <<: *declines_ssi
+        takes_up_ssi_if_eligible: true
+        ssi_if_takes_up: {2026-01: 14, 2026-02: 14, 2026-03: 14, 2026-04: 14, 2026-05: 14, 2026-06: 14, 2026-07: 14, 2026-08: 14, 2026-09: 14, 2026-10: 14, 2026-11: 14, 2026-12: 14}
+      enters_zero: &enters_zero
+        <<: *declines_ssi
+        pension_income: 12_168
+        takes_up_ssi_if_eligible: true
+        ssi_if_takes_up: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: &ssi_entry_units
+      unit_1: {members: [declines]}
+      unit_2: {members: [enters_amount]}
+      unit_3: {members: [enters_zero]}
+    spm_units: *ssi_entry_units
+    families: *ssi_entry_units
+    marital_units: *ssi_entry_units
+    households:
+      unit_1: {members: [declines], state_code: MA, tenant_pays_utilities: false}
+      unit_2: {members: [enters_amount], state_code: MA, tenant_pays_utilities: false}
+      unit_3: {members: [enters_zero], state_code: MA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 168, 0]
+    ma_state_supplement: [1_372.68, 1_372.68, 1_372.68]
+    is_usda_disabled: [false, true, true]
+    snap_excess_medical_expense_deduction: [0, 2_580, 2_580]
+    snap: [342, 3_600, 3_600]
+
+- name: The same Massachusetts homes with the entered SSI first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters_zero: *enters_zero
+      enters_amount: *enters_amount
+      declines: *declines_ssi
+    tax_units: &ssi_entry_units_reversed
+      unit_1: {members: [enters_zero]}
+      unit_2: {members: [enters_amount]}
+      unit_3: {members: [declines]}
+    spm_units: *ssi_entry_units_reversed
+    families: *ssi_entry_units_reversed
+    marital_units: *ssi_entry_units_reversed
+    households:
+      unit_1: {members: [enters_zero], state_code: MA, tenant_pays_utilities: false}
+      unit_2: {members: [enters_amount], state_code: MA, tenant_pays_utilities: false}
+      unit_3: {members: [declines], state_code: MA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 168, 0]
+    ma_state_supplement: [1_372.68, 1_372.68, 1_372.68]
+    is_usda_disabled: [true, true, false]
+    snap_excess_medical_expense_deduction: [2_580, 2_580, 0]
+    snap: [3_600, 3_600, 342]
+
+# The same with uncapped_ssi, the amount from which SSI and the supplement come.
+- name: Massachusetts renter who declines SSI beside a home that enters its uncapped SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      declines: *declines_ssi
+      enters_uncapped: &enters_uncapped
+        <<: *declines_ssi
+        takes_up_ssi_if_eligible: true
+        uncapped_ssi: {2026-01: 14, 2026-02: 14, 2026-03: 14, 2026-04: 14, 2026-05: 14, 2026-06: 14, 2026-07: 14, 2026-08: 14, 2026-09: 14, 2026-10: 14, 2026-11: 14, 2026-12: 14}
+    tax_units: &uncapped_units
+      unit_1: {members: [declines]}
+      unit_2: {members: [enters_uncapped]}
+    spm_units: *uncapped_units
+    families: *uncapped_units
+    marital_units: *uncapped_units
+    households:
+      unit_1: {members: [declines], state_code: MA, tenant_pays_utilities: false}
+      unit_2: {members: [enters_uncapped], state_code: MA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 168]
+    ma_state_supplement: [1_372.68, 1_372.68]
+    is_usda_disabled: [false, true]
+    snap: [342, 3_600]
+
+- name: The same Massachusetts homes with the entered uncapped SSI first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters_uncapped: *enters_uncapped
+      declines: *declines_ssi
+    tax_units: &uncapped_units_reversed
+      unit_1: {members: [enters_uncapped]}
+      unit_2: {members: [declines]}
+    spm_units: *uncapped_units_reversed
+    families: *uncapped_units_reversed
+    marital_units: *uncapped_units_reversed
+    households:
+      unit_1: {members: [enters_uncapped], state_code: MA, tenant_pays_utilities: false}
+      unit_2: {members: [declines], state_code: MA, tenant_pays_utilities: false}
+  output:
+    ssi: [168, 0]
+    ma_state_supplement: [1_372.68, 1_372.68]
+    is_usda_disabled: [true, false]
+    snap: [3_600, 342]
+
+# The couple above, beside a home that enters its SSI countable income by month:
+# $22.10 - ($1,000 - $994) = $16.10 a month, and 12 * ($105 - $35) = $840 deducted.
+- name: Pennsylvania couple with help for shelter beside a home that enters its monthly SSI countable income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: &shelter_claimant
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 13_200
+        other_medical_expenses: 1_260
+        ssi_receives_outside_shelter_support: true
+      spouse: &shelter_spouse
+        age: 45
+        pension_income: 9_600
+      enters_income: &monthly_income_entered
+        <<: *pennsylvania_person
+        ssi_countable_income_monthly: {2026-01: 1_000, 2026-02: 1_000, 2026-03: 1_000, 2026-04: 1_000, 2026-05: 1_000, 2026-06: 1_000, 2026-07: 1_000, 2026-08: 1_000, 2026-09: 1_000, 2026-10: 1_000, 2026-11: 1_000, 2026-12: 1_000}
+    tax_units: &monthly_income_units
+      unit_1: {members: [claimant, spouse]}
+      unit_2: {members: [enters_income]}
+    spm_units: *monthly_income_units
+    families: *monthly_income_units
+    marital_units: *monthly_income_units
+    households:
+      unit_1: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [enters_income], state_code: PA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0, 0]
+    pa_ssp: [265.20, 0, 193.20]
+    is_usda_disabled: [false, false, true]
+    snap_excess_medical_expense_deduction: [0, 840]
+
+- name: The same Pennsylvania couple with the entered monthly income first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters_income: *monthly_income_entered
+      claimant: *shelter_claimant
+      spouse: *shelter_spouse
+    tax_units: &monthly_income_units_reversed
+      unit_1: {members: [enters_income]}
+      unit_2: {members: [claimant, spouse]}
+    spm_units: *monthly_income_units_reversed
+    families: *monthly_income_units_reversed
+    marital_units: *monthly_income_units_reversed
+    households:
+      unit_1: {members: [enters_income], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0, 0]
+    pa_ssp: [193.20, 265.20, 0]
+    is_usda_disabled: [true, false, false]
+    snap_excess_medical_expense_deduction: [840, 0]
