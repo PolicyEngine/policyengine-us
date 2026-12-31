@@ -1652,26 +1652,6 @@
     medicaid_optional_senior_or_disabled_countable_income: 15_960
     is_optional_senior_or_disabled_income_eligible: true
 
-- name: Illinois estimates withholding for the worker who omitted it.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1: {age: 70, employment_income: 12_000, taxable_private_pension_income: 6_000, il_withheld_income_tax: 0}
-      person2: {age: 70, employment_income: 12_000, taxable_private_pension_income: 6_000}
-    marital_units:
-      first: {members: [person1]}
-      second: {members: [person2]}
-    tax_units:
-      first: {members: [person1]}
-      second: {members: [person2]}
-    households:
-      first: {members: [person1], state_code: IL}
-      second: {members: [person2], state_code: IL}
-  output:
-    medicaid_optional_senior_or_disabled_countable_income: [16_356, 15_906.79]
-    is_optional_senior_or_disabled_income_eligible: [false, true]
-
 # Section 120.330(c) drops the 50 cents from each source:
 # 467 interest + 900 Social Security - 25 = 1,342 a month.
 - name: Illinois drops cents from interest and Social Security payments.

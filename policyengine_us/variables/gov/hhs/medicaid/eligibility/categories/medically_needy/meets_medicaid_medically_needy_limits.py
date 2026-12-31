@@ -5,9 +5,6 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_pa_ssp
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.is_pa_spouse_within_medically_needy_limits import (
     pa_spouse_within_medically_needy_limits,
 )
-from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
-    _entered,
-)
 from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     couple_budget_total,
     spouses_split_by_facility,
@@ -41,7 +38,10 @@ class meets_medicaid_medically_needy_limits(Variable):
         "limits; and subtracts modeled medical expenses from countable income. "
         "It does not model non-ABD medically needy groups, state budget-period "
         "timing, anticipated-expense rules, or state-specific spenddown "
-        "administration beyond the annual expense proxy."
+        "administration beyond the annual expense proxy. In Illinois an entered "
+        "ssi_countable_income replaces the state's own income count. When "
+        "entering it for one person, enter it for everyone in the simulation: "
+        "anyone left out counts as zero."
     )
     definition_period = YEAR
     reference = (
@@ -107,12 +107,15 @@ def meets_limits(
         "medicaid_medically_needy_income_from_spouse", period
     )
     # Illinois tests the same MANG(AABD) income before and after
-    # spenddown. Its count already includes any spouse income. Keep
-    # supplied SSI budgets, including a supplied zero, as given.
-    if np.any(state == "IL"):
+    # spenddown. Its count already includes any spouse income. A
+    # supplied annual SSI amount is used as given.
+    if (
+        np.any(state == "IL")
+        and annual_input(person, period, "ssi_countable_income") is None
+    ):
         unit_income = where(
             state == "IL",
-            _illinois_spenddown_income(person, period, unit_income),
+            person("medicaid_optional_senior_or_disabled_countable_income", period),
             unit_income,
         )
     income = (
@@ -198,29 +201,6 @@ def meets_limits(
         )
     under_limits = (couple_passes & couple_test_counts) | own_test
     return is_aged_blind_or_disabled & in_category & under_limits
-
-
-def _illinois_spenddown_income(person, period, ssi_income):
-    # A reported budget applies to the applicant and period it covers.
-    # An omitted row can contain a zero supplied by Core.
-    reported = annual_input(person, period, "ssi_countable_income")
-    if reported is not None:
-        entered = _entered(person, "ssi_countable_income", period)
-        if entered is None or entered.all():
-            return ssi_income
-    total = 0
-    for month in period.get_subperiods(MONTH):
-        budget = person(
-            "medicaid_optional_senior_or_disabled_countable_income_monthly", month
-        )
-        supplied = monthly_input(person, month, "ssi_countable_income_monthly")
-        if supplied is not None:
-            rows = _entered(person, "ssi_countable_income_monthly", month)
-            budget = supplied if rows is None else where(rows, supplied, budget)
-        total = total + budget
-    if reported is None:
-        return total
-    return where(entered, ssi_income, total)
 
 
 def _pa_couple_passes_in_other_groups(person, period, parameters):

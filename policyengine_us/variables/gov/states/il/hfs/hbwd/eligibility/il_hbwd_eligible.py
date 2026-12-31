@@ -1,17 +1,10 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
-    _entered,
-)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_209b_ssi_recipient_for_medicaid import (
     meets_209b_ssi_recipient_criteria,
     receives_ssi_for_209b_medicaid,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_optional_senior_or_disabled_income_eligible import (
     meets_optional_income_limit,
-)
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
-    annual_input,
 )
 
 
@@ -42,6 +35,9 @@ class il_hbwd_eligible(Variable):
         # group for a person it covers only after a spenddown (42 CFR
         # 435.121(e)(5)), so an SSI recipient counts only with income within
         # the limit before any spenddown.
+        # The section 1115 group is left out. The model has no such program for
+        # Illinois, and another state's can lead back to this buy-in when both
+        # states appear in one simulation.
         year = period.this_year
         categories = parameters(period).gov.hhs.medicaid.eligibility.categories.covered
         without_spenddown = [
@@ -55,14 +51,6 @@ class il_hbwd_eligible(Variable):
                 "is_medicaid_1115_mec_adult",
             )
         ]
-        # Illinois only has reported section 1115 adult coverage. Evaluating
-        # another state's demonstration can lead back to this buy-in when
-        # both states appear in one simulation.
-        demonstration = "is_medicaid_1115_mec_adult"
-        if demonstration in categories and has_input_for_period(
-            person.simulation, demonstration, year
-        ):
-            without_spenddown.append(demonstration)
         ssi_recipient_without_spenddown = (
             "is_ssi_recipient_for_medicaid" in categories
         ) & _ssi_coverage_without_spenddown(person, period, parameters)
@@ -83,30 +71,15 @@ class il_hbwd_eligible(Variable):
 
 def _ssi_coverage_without_spenddown(person, period, parameters):
     # Reported SSI is a monthly flag. Its December value does not establish
-    # receipt in other months. Keep explicit annual category overrides.
+    # receipt in other months.
     year = period.this_year
-    receives_ssi = receives_ssi_for_209b_medicaid(person, period)
-    recipient = receives_ssi & meets_209b_ssi_recipient_criteria(
-        person, year, parameters
-    )
-    recipient = _with_override(
-        person, year, "is_209b_ssi_recipient_for_medicaid", recipient
-    )
-    recipient = _with_override(person, year, "is_ssi_recipient_for_medicaid", recipient)
     monthly_income = person(
         "medicaid_optional_senior_or_disabled_countable_income_monthly", period
     )
-    income_eligible = meets_optional_income_limit(
-        person, year, parameters, monthly_income * MONTHS_IN_YEAR
+    return (
+        receives_ssi_for_209b_medicaid(person, period)
+        & meets_209b_ssi_recipient_criteria(person, year, parameters)
+        & meets_optional_income_limit(
+            person, year, parameters, monthly_income * MONTHS_IN_YEAR
+        )
     )
-    return recipient & _with_override(
-        person, year, "is_optional_senior_or_disabled_income_eligible", income_eligible
-    )
-
-
-def _with_override(person, year, name, calculated):
-    supplied = annual_input(person, year, name)
-    if supplied is None:
-        return calculated
-    entered = _entered(person, name, year)
-    return supplied if entered is None else where(entered, supplied, calculated)

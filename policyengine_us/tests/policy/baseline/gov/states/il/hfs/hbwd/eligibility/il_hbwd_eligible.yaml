@@ -299,18 +299,6 @@
     il_hbwd_eligible:
       2026-01: false
 
-- name: Case 19, reported demonstration coverage bars the Illinois buy-in.
-  period: 2026
-  input:
-    state_code: IL
-    age: 40
-    is_disabled: true
-    employment_income: 40_000
-    is_medicaid_1115_mec_adult: true
-  output:
-    il_hbwd_eligible:
-      2026-01: false
-
 # A January SSI report establishes receipt for that month. The Illinois
 # budget is 1,500 - 50 - 25 - 93 - 62.18 = 1,269.82, below 1,330.
 - name: Case 20, January SSI coverage without spenddown bars the January buy-in.

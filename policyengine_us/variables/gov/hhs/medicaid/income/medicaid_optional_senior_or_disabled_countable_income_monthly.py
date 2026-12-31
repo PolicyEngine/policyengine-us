@@ -2,9 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_209b_ssi_recipient_for_medicaid import (
     receives_ssi_for_209b_medicaid,
 )
-from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
-    _entered,
-)
 from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
     _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
@@ -18,6 +15,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_couple_income,
     _ssi_couple_total,
     _ssi_spouse_index,
+)
+from policyengine_us.variables.gov.states.il.dhs.aabd.income.earned.il_aabd_earned_income_after_exemption_person import (
+    apply_earnings_schedule,
 )
 
 
@@ -258,34 +258,29 @@ def _illinois_countable_income(person, period, parameters, couple_computation):
     # unavailable. Cash AABD's wage-based child care deduction is inapplicable.
     # Section 120.372(d) takes child care off profits, which is not modeled:
     # childcare_expenses is net of subsidies that depend on Medicaid.
-    tax = gov.states.il.tax.income
-    wages = person("employment_income", period)
-    il_withholding = max_(wages - tax.exemption.personal / MONTHS_IN_YEAR, 0) * tax.rate
     withheld = annual_input(person, period, "il_withheld_income_tax")
-    if withheld is not None:
-        # An omitted row also contains zero when another worker reports withholding.
-        entered = _entered(person, "il_withheld_income_tax", period.this_year)
-        il_withholding = where(
-            True if entered is None else entered,
-            withheld / MONTHS_IN_YEAR,
-            il_withholding,
+    if withheld is None:
+        tax = gov.states.il.tax.income
+        wages = person("employment_income", period)
+        il_withholding = (
+            max_(wages - tax.exemption.personal / MONTHS_IN_YEAR, 0) * tax.rate
         )
-    il_expenses = person("employee_social_security_tax", period) + il_withholding
-    # 120.362(b) exempts "the first $20.00 of gross earned income and one-half
-    # of the next $60.00" or, for blind people, "The first $85.00 of the gross
-    # earned income and one-half of the amount in excess of $85.00".
-    il_earned_exemption = where(
-        person("is_blind", period.this_year),
-        il_aabd.exemption.blind.calc(il_earnings),
-        il_aabd.exemption.elderly_or_disabled.calc(il_earnings),
+    else:
+        il_withholding = withheld / MONTHS_IN_YEAR
+    # 120.362(b) exempts part of gross wages and net profits. These expenses
+    # come out of wages, so none reduce profits before the exemption.
+    il_remaining, il_expenses = apply_earnings_schedule(
+        il_earnings,
+        profits=0,
+        expenses=person("employee_social_security_tax", period) + il_withholding,
+        care=0,
+        blind=person("is_blind", period.this_year),
+        exemption=il_aabd.exemption,
     )
     il_own_countable = (
         contributions
         + max_(il_unearned - il_flat, 0)
-        + max_(
-            il_earnings - il_earned_exemption - il_expenses - il_flat_on_earnings,
-            0,
-        )
+        + max_(il_remaining - il_expenses - il_flat_on_earnings, 0)
     )
     return where(
         couple_computation,
