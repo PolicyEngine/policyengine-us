@@ -591,13 +591,13 @@ def _assert_recovery_social_security(sim, base_person):
     [
         # Some amounts are last stated in 2026, and grow on from that year.
         (SSA_UPRATING, 2026),
-        # Some amounts grow from a stated base amount, which needs a positive
-        # index in every year.
+        # Some amounts grow from a stated base amount, and need a positive
+        # index in 2030 for that year's amount.
         ("gov.irs.uprating", 2030),
     ],
 )
 def test_a_zero_in_an_index_that_amounts_grow_from_stops_the_build(index_path, year):
-    """Core refuses a reform that leaves an amount no index to grow with."""
+    """Core refuses each of these reforms instead of calculating with it."""
     with pytest.raises(ValueError, match="index"):
         system.derive_reform_system({index_path: {f"{year}-01-01.{year}-12-31": 0}})
 
