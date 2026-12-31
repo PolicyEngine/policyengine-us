@@ -9,17 +9,20 @@ standard:
     2026-10-01: 3_000
   metadata:
     uprating:
-      parameter: gov.usda.snap.uprating
+      index:
+        parameter: gov.usda.snap.uprating
       # 7 U.S.C. 2014(g)(1)(B): from October 1, 2008, the $2,000 in
       # (g)(1)(A) rises with June CPI-U, rounded down to a $250 increment
       # and based on the unrounded amount. The index's October value is
       # the preceding June's CPI-U, so the June 2007 base is 2007-10-01.
-      base:
-        period: 2007-10-01
-        value: 2_000
+      grow_from:
+        base:
+          period: 2007-10-01
+          value: 2_000
       rounding:
         type: downwards
         interval: 250
+        applies_to: increase
 
 elderly_disabled:
   description: Maximum value of SNAP-visible assets for households with elderly or disabled members
@@ -32,14 +35,17 @@ elderly_disabled:
     2026-10-01: 4_750
   metadata:
     uprating:
-      parameter: gov.usda.snap.uprating
+      index:
+        parameter: gov.usda.snap.uprating
       # The same adjustment applied to the $3,000 limit.
-      base:
-        period: 2007-10-01
-        value: 3_000
+      grow_from:
+        base:
+          period: 2007-10-01
+          value: 3_000
       rounding:
         type: downwards
         interval: 250
+        applies_to: increase
 
 metadata:
   unit: currency-USD

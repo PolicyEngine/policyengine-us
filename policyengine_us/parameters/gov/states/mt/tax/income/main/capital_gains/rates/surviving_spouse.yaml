@@ -25,9 +25,11 @@ brackets:
         2027-01-01: 130_000
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount: 
       2024-01-01: 0.041

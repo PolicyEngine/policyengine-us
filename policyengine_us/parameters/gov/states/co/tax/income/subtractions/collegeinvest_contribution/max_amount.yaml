@@ -11,10 +11,12 @@ metadata:
   # supplies annual tuition, room and board cost changes for state colleges.
   # The Department of Revenue may round limits to the nearest $100.
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 100
+      halves: even
   reference:
     - title: "C.R.S. 39-22-104(4)(i)(II)(B)-(C) #page 392-393"
       href: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf#page=392

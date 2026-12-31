@@ -287,10 +287,12 @@ metadata:
   # CPI-U, the measure in USDA's simplified method. A state may use its own
   # method, so add its published amount here once it's out.
   uprating:
-    parameter: gov.usda.snap.uprating
+    index:
+      parameter: gov.usda.snap.uprating
     rounding:
       type: nearest
       interval: 1
+      halves: even
   breakdown:
     - [AZ, NC, TN]
     - range(1, 11)

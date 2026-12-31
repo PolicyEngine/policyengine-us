@@ -86,10 +86,12 @@ brackets:
         2027-01-01: 83.70
       metadata:
         uprating:
-          parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
+          index:
+            parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
           rounding:
             type: nearest
             interval: 0.1
+            halves: even
   - threshold:
       2015-01-01: 214_001
       2016-01-01: 214_001
@@ -121,10 +123,12 @@ brackets:
         2027-01-01: 209.40
       metadata:
         uprating:
-          parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
+          index:
+            parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
           rounding:
             type: nearest
             interval: 0.1
+            halves: even
   - threshold:
       2015-01-01: 320_001
       2016-01-01: 320_001
@@ -156,10 +160,12 @@ brackets:
         2027-01-01: 335.00
       metadata:
         uprating:
-          parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
+          index:
+            parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
           rounding:
             type: nearest
             interval: 0.1
+            halves: even
   - threshold:
       2015-01-01: 428_001
       2016-01-01: 428_001
@@ -191,10 +197,12 @@ brackets:
         2027-01-01: 460.60
       metadata:
         uprating:
-          parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
+          index:
+            parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
           rounding:
             type: nearest
             interval: 0.1
+            halves: even
   - threshold:
       # The 85% tier begins in 2019 (Bipartisan Budget Act of 2018, section 53114).
       2015-01-01: .inf
@@ -228,7 +236,9 @@ brackets:
         2027-01-01: 502.40
       metadata:
         uprating:
-          parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
+          index:
+            parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
           rounding:
             type: nearest
             interval: 0.1
+            halves: even

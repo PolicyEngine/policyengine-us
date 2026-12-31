@@ -27,7 +27,8 @@ metadata:
   period: year
   label: 401(k) contribution limit
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 500

@@ -21,7 +21,8 @@ metadata:
   period: year
   label: Child tax credit refundable maximum amount
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     # 26 U.S.C. 24(i)(1) and (3): the $1,400 in 24(h)(5), plus its 1(f)(3)
     # cost-of-living increase with calendar year 2017 as the base year,
     # rounded down to a multiple of $100. The index's 2018 value covers
@@ -30,13 +31,16 @@ metadata:
     # equals gov.irs.indexing.c_cpi_u (the dependent amounts' and educator
     # cap's index) from tax year 2017;
     # gov/irs/deductions/standard/amount.yaml explains the split.
-    base:
-      period: 2018
-      value: 1_400
-      floor: true
+    grow_from:
+      base:
+        period: 2018
+        value: 1_400
     rounding:
       type: downwards
       interval: 100
+      applies_to: increase
+    limits:
+      minimum: base
   reference:
     - title: 26 U.S. Code § 24(h)(5)(A) - Child tax credit refundable portion
       href: https://uscode.house.gov/us/usc/t26/s24/

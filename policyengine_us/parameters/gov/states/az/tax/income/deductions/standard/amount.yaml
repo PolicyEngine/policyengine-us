@@ -49,14 +49,18 @@ JOINT:
     # year. Growing from the index rather than from the single amount keeps
     # this amount in place when a policy changes the single one.
     uprating:
-      parameter: gov.irs.uprating
-      base:
-        period: 2025
-        value: 31_500
-        floor: true
+      index:
+        parameter: gov.irs.uprating
+      grow_from:
+        base:
+          period: 2025
+          value: 31_500
       rounding:
         type: downwards
         interval: 100
+        applies_to: increase
+      limits:
+        minimum: base
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 18_800
@@ -75,14 +79,18 @@ HEAD_OF_HOUSEHOLD:
     # rounded down to a multiple of $50. The index's 2025 value covers
     # calendar year 2024.
     uprating:
-      parameter: gov.irs.uprating
-      base:
-        period: 2025
-        value: 23_625
-        floor: true
+      index:
+        parameter: gov.irs.uprating
+      grow_from:
+        base:
+          period: 2025
+          value: 23_625
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 SINGLE:
   values:
     2021-01-01: 12_550
@@ -101,14 +109,18 @@ SINGLE:
     # rounded down to a multiple of $50. The index's 2025 value covers
     # calendar year 2024.
     uprating:
-      parameter: gov.irs.uprating
-      base:
-        period: 2025
-        value: 15_750
-        floor: true
+      index:
+        parameter: gov.irs.uprating
+      grow_from:
+        base:
+          period: 2025
+          value: 15_750
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 SEPARATE:
   values:
     2021-01-01: 12_550
@@ -127,11 +139,15 @@ SEPARATE:
     # rounded down to a multiple of $50. The index's 2025 value covers
     # calendar year 2024.
     uprating:
-      parameter: gov.irs.uprating
-      base:
-        period: 2025
-        value: 15_750
-        floor: true
+      index:
+        parameter: gov.irs.uprating
+      grow_from:
+        base:
+          period: 2025
+          value: 15_750
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base

@@ -38,10 +38,12 @@ brackets:
         2027-01-01: 1_060
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
   - threshold:
       2023-01-01: 2
     amount:
@@ -53,10 +55,12 @@ brackets:
         2027-01-01: 2_400
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
   - threshold:
       2023-01-01: 3
     amount:
@@ -68,7 +72,9 @@ brackets:
         2027-01-01: 2_860
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even

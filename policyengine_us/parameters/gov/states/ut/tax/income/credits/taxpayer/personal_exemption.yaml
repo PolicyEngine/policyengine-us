@@ -15,14 +15,18 @@ metadata:
     # nearest whole dollar. (6)(c) takes the CPI from 26 U.S.C. 1(f)(4)-(5),
     # the unchained CPI-U, not the chained index gov.irs.uprating holds. The
     # index's 2021 value covers calendar year 2020.
-    parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
-    base:
-      period: 2021
-      value: 1_750
-      floor: true
+    index:
+      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+    grow_from:
+      base:
+        period: 2021
+        value: 1_750
     rounding:
       type: nearest
       interval: 1
+      applies_to: increase
+    limits:
+      minimum: base
   period: year
   label: Utah taxpayer credit personal exemption
   reference:

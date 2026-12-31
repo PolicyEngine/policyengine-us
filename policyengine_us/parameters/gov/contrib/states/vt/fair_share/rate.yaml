@@ -51,7 +51,8 @@ brackets:
         2026-01-01: 250_000
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -63,7 +64,8 @@ brackets:
         2026-01-01: 500_000
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50

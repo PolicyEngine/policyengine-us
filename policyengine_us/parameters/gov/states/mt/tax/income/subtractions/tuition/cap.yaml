@@ -11,13 +11,16 @@ metadata:
   # the previous tax year over the CPI-U for June 2024 and rounds to the
   # nearest $100, for each tax year after 2025.
   uprating:
-    parameter: gov.states.mt.tax.income.subtractions.tuition.cpi
-    base:
-      period: 2025
-      value: 4_500
+    index:
+      parameter: gov.states.mt.tax.income.subtractions.tuition.cpi
+    grow_from:
+      base:
+        period: 2025
+        value: 4_500
     rounding:
       type: nearest
       interval: 100
+      applies_to: increase
   reference:
   - title: 2017 Montana Form 2 instructions, line 20, family education savings accounts
     href: https://revenuefiles.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2017_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=25

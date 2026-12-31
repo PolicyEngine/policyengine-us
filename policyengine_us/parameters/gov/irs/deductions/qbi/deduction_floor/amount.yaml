@@ -14,14 +14,18 @@ brackets:
           # 26 U.S.C. 199A(i): the $1,000 plus its 1(f)(3) cost-of-living
           # increase with calendar year 2025 as the base year, rounded to the
           # nearest $5. The index's 2026 value covers calendar year 2025.
-          parameter: gov.irs.uprating
-          base:
-            period: 2026
-            value: 1_000
-            floor: true
+          index:
+            parameter: gov.irs.uprating
+          grow_from:
+            base:
+              period: 2026
+              value: 1_000
           rounding:
             type: nearest
             interval: 5
+            applies_to: increase
+          limits:
+            minimum: base
     amount:
       values:
         2026-01-01: 400
@@ -30,14 +34,18 @@ brackets:
         uprating:
           # 26 U.S.C. 199A(i): the same formula from $400. On the model's index
           # it gives $410 for 2027, where the IRS published $415.
-          parameter: gov.irs.uprating
-          base:
-            period: 2026
-            value: 400
-            floor: true
+          index:
+            parameter: gov.irs.uprating
+          grow_from:
+            base:
+              period: 2026
+              value: 400
           rounding:
             type: nearest
             interval: 5
+            applies_to: increase
+          limits:
+            minimum: base
 
 metadata:
   type: single_amount

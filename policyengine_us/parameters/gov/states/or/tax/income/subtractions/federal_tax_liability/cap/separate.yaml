@@ -37,7 +37,8 @@ brackets:
         2026-01-01: 4_375
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -53,7 +54,8 @@ brackets:
         2026-01-01: 3_500
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -69,7 +71,8 @@ brackets:
         2026-01-01: 2_625
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -85,7 +88,8 @@ brackets:
         2026-01-01: 1_750
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -101,7 +105,8 @@ brackets:
         2026-01-01: 875
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25

@@ -32,10 +32,12 @@ metadata:
 HEAD_OF_HOUSEHOLD:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
   values:
     2013-01-01: .inf
     # CARES Act section 2304 suspends the limitation through 2020.
@@ -50,11 +52,13 @@ HEAD_OF_HOUSEHOLD:
 JOINT:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         # Twice the rounded nonjoint threshold under section 461(l)(3).
         type: nearest
         interval: 2_000
+        halves: even
   values:
     2013-01-01: .inf
     2018-01-01: .inf
@@ -68,10 +72,12 @@ JOINT:
 SEPARATE:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
   values:
     2013-01-01: .inf
     # CARES Act section 2304 suspends the limitation through 2020.
@@ -86,10 +92,12 @@ SEPARATE:
 SINGLE:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
   values:
     2013-01-01: .inf
     # CARES Act section 2304 suspends the limitation through 2020.
@@ -104,10 +112,12 @@ SINGLE:
 SURVIVING_SPOUSE:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
   # Section 461(l)(3)(A) doubles the threshold only for a joint return.
   values:
     2013-01-01: .inf

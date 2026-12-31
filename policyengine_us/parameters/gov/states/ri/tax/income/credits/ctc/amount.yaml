@@ -7,7 +7,8 @@ metadata:
   period: year
   label: Rhode Island Child Tax Credit amount
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 5

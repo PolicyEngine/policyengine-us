@@ -30,8 +30,12 @@ brackets:
         2026-01-01: 261
       metadata:
         uprating:
-          parameter: gov.states.ca.cpi
-          rounding: 1.
+          index:
+            parameter: gov.states.ca.cpi
+          rounding:
+            type: nearest
+            interval: 1.0
+            halves: even
   - threshold:
       2021-01-01: 1
     amount:
@@ -46,5 +50,9 @@ brackets:
         2026-01-01: 658
       metadata:
         uprating:
-          parameter: gov.states.ca.cpi
-          rounding: 1.
+          index:
+            parameter: gov.states.ca.cpi
+          rounding:
+            type: nearest
+            interval: 1.0
+            halves: even

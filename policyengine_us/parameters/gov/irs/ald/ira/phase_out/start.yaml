@@ -49,10 +49,12 @@ SINGLE:
     2026-01-01: 81_000
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
 JOINT:
   values:
     2015-01-01: 98_000
@@ -69,10 +71,12 @@ JOINT:
     2026-01-01: 129_000
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
 SEPARATE:
   2015-01-01: 0
 HEAD_OF_HOUSEHOLD:
@@ -91,10 +95,12 @@ HEAD_OF_HOUSEHOLD:
     2026-01-01: 81_000
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
 SURVIVING_SPOUSE:
   values:
     2015-01-01: 98_000
@@ -111,7 +117,9 @@ SURVIVING_SPOUSE:
     2026-01-01: 129_000
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even

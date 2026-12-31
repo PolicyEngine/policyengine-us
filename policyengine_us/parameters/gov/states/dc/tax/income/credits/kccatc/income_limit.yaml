@@ -4,7 +4,8 @@ metadata:
   label: DC KCCATC DC taxable income limit
   propagate_metadata_to_children: true
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 100

@@ -15,13 +15,16 @@ SINGLE:
       # to the nearest whole dollar. (5)(d) takes the CPI from 26 U.S.C.
       # 1(f)(4)-(5), the unchained CPI-U. The index's 2021 value covers
       # calendar year 2020.
-      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
-      base:
-        period: 2021
-        value: 15_095
+      index:
+        parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+      grow_from:
+        base:
+          period: 2021
+          value: 15_095
       rounding:
         type: nearest
         interval: 1
+        applies_to: increase
 JOINT:
   values:
     2021-01-01: 30_190
@@ -37,13 +40,16 @@ JOINT:
       # $2, is twice the single threshold in every projected year. Growing from
       # the index rather than from the single threshold keeps this one in place
       # when a policy changes the single one.
-      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
-      base:
-        period: 2021
-        value: 30_190
+      index:
+        parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+      grow_from:
+        base:
+          period: 2021
+          value: 30_190
       rounding:
         type: nearest
         interval: 2
+        applies_to: increase
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 22_643
@@ -56,13 +62,16 @@ HEAD_OF_HOUSEHOLD:
     uprating:
       # Utah Code 59-10-1018(5)(a)-(b): the $22,643 in (4)(b), indexed and
       # rounded like the (4)(a) amount.
-      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
-      base:
-        period: 2021
-        value: 22_643
+      index:
+        parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+      grow_from:
+        base:
+          period: 2021
+          value: 22_643
       rounding:
         type: nearest
         interval: 1
+        applies_to: increase
 SEPARATE:
   values:
     2021-01-01: 15_095
@@ -76,13 +85,16 @@ SEPARATE:
       # A married individual filing separately has single filing status
       # (59-10-1018(1)(d)(ii)), so this follows the (4)(a) amount: $15,095
       # indexed under (5)(a)-(b) and (d).
-      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
-      base:
-        period: 2021
-        value: 15_095
+      index:
+        parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+      grow_from:
+        base:
+          period: 2021
+          value: 15_095
       rounding:
         type: nearest
         interval: 1
+        applies_to: increase
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 30_190
@@ -96,13 +108,16 @@ SURVIVING_SPOUSE:
       # A surviving spouse has joint filing status (59-10-1018(1)(b)(ii)), so
       # this is twice the single threshold, as under (5)(c), and grows like the
       # joint one.
-      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
-      base:
-        period: 2021
-        value: 30_190
+      index:
+        parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+      grow_from:
+        base:
+          period: 2021
+          value: 30_190
       rounding:
         type: nearest
         interval: 2
+        applies_to: increase
 metadata:
   label: Utah taxpayer credit phase-out threshold
   breakdown:

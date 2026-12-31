@@ -7,10 +7,12 @@ values:
   2025-01-01: 2_850
 metadata:
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 25
+      halves: even
   unit: currency-USD
   period: year
   label: Illinois personal exemption amount

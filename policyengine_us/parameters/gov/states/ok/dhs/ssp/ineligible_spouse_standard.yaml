@@ -11,10 +11,12 @@ metadata:
   # along the SSI cost-of-living adjustment; the next Appendix C-1 edition
   # replaces the projection.
   uprating:
-    parameter: gov.ssa.uprating
+    index:
+      parameter: gov.ssa.uprating
     rounding:
       type: nearest
       interval: 1
+      halves: even
   reference:
     - title: OKDHS Appendix C-1 (7/1/2026), Schedule VIII.A
       href: https://web.archive.org/web/20260903155011id_/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=3

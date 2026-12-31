@@ -118,10 +118,12 @@ NV:
 NY:
   metadata:
     uprating:
-      parameter: gov.hhs.fpg_uprating
+      index:
+        parameter: gov.hhs.fpg_uprating
       rounding:
         type: nearest
         interval: 1
+        halves: even
   values:
     2018-01-01: 15_150
     2022-01-01: 16_800

@@ -25,14 +25,18 @@ brackets:
         2027-01-01: 500
       metadata:
         uprating:
-          parameter: gov.irs.indexing.medical_care_c_cpi_u
-          base:
-            period: 1997
-            value: 200
-            floor: true
+          index:
+            parameter: gov.irs.indexing.medical_care_c_cpi_u
+          grow_from:
+            base:
+              period: 1997
+              value: 200
           rounding:
             type: nearest
             interval: 10
+            applies_to: increase
+          limits:
+            minimum: base
   - threshold:
       values:
         2013-01-01: 40
@@ -57,14 +61,18 @@ brackets:
         2027-01-01: 945
       metadata:
         uprating:
-          parameter: gov.irs.indexing.medical_care_c_cpi_u
-          base:
-            period: 1997
-            value: 375
-            floor: true
+          index:
+            parameter: gov.irs.indexing.medical_care_c_cpi_u
+          grow_from:
+            base:
+              period: 1997
+              value: 375
           rounding:
             type: nearest
             interval: 10
+            applies_to: increase
+          limits:
+            minimum: base
   - threshold:
       values:
         2013-01-01: 50
@@ -87,14 +95,18 @@ brackets:
         2027-01-01: 1_890
       metadata:
         uprating:
-          parameter: gov.irs.indexing.medical_care_c_cpi_u
-          base:
-            period: 1997
-            value: 750
-            floor: true
+          index:
+            parameter: gov.irs.indexing.medical_care_c_cpi_u
+          grow_from:
+            base:
+              period: 1997
+              value: 750
           rounding:
             type: nearest
             interval: 10
+            applies_to: increase
+          limits:
+            minimum: base
   - threshold:
       values:
         2013-01-01: 60
@@ -117,14 +129,18 @@ brackets:
         2027-01-01: 5_030
       metadata:
         uprating:
-          parameter: gov.irs.indexing.medical_care_c_cpi_u
-          base:
-            period: 1997
-            value: 2_000
-            floor: true
+          index:
+            parameter: gov.irs.indexing.medical_care_c_cpi_u
+          grow_from:
+            base:
+              period: 1997
+              value: 2_000
           rounding:
             type: nearest
             interval: 10
+            applies_to: increase
+          limits:
+            minimum: base
   - threshold:
       values:
         2013-01-01: 70
@@ -147,14 +163,18 @@ brackets:
         2027-01-01: 6_290
       metadata:
         uprating:
-          parameter: gov.irs.indexing.medical_care_c_cpi_u
-          base:
-            period: 1997
-            value: 2_500
-            floor: true
+          index:
+            parameter: gov.irs.indexing.medical_care_c_cpi_u
+          grow_from:
+            base:
+              period: 1997
+              value: 2_500
           rounding:
             type: nearest
             interval: 10
+            applies_to: increase
+          limits:
+            minimum: base
 metadata:
   type: single_amount
   threshold_unit: year

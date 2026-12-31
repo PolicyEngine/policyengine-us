@@ -4,7 +4,8 @@ metadata:
   period: year
   unit: currency-USD
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: upwards
       interval: 1

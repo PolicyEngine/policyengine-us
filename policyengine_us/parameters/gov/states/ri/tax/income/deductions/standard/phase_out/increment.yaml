@@ -12,7 +12,8 @@ metadata:
   period: year
   label: Rhode Island standard deduction phase out increment
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 50

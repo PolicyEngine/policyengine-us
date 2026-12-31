@@ -9,9 +9,18 @@ SINGLE:
     2026-01-01: 349_750
   metadata:
     uprating:
-      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
-      base: {period: 2013, value: 250_000, floor: true}
-      rounding: {type: downwards, interval: 50}
+      index:
+        parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+      grow_from:
+        base:
+          period: 2013
+          value: 250_000
+      rounding:
+        type: downwards
+        interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 JOINT:
   values:
     2021-01-01: 338_850
@@ -22,9 +31,18 @@ JOINT:
     2026-01-01: 419_700
   metadata:
     uprating:
-      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
-      base: {period: 2013, value: 300_000, floor: true}
-      rounding: {type: downwards, interval: 50}
+      index:
+        parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+      grow_from:
+        base:
+          period: 2013
+          value: 300_000
+      rounding:
+        type: downwards
+        interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 338_850
@@ -35,9 +53,18 @@ SURVIVING_SPOUSE:
     2026-01-01: 419_700
   metadata:
     uprating:
-      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
-      base: {period: 2013, value: 300_000, floor: true}
-      rounding: {type: downwards, interval: 50}
+      index:
+        parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+      grow_from:
+        base:
+          period: 2013
+          value: 300_000
+      rounding:
+        type: downwards
+        interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 SEPARATE:
   values:
     # Candidate: us-ny:separate-itemized-phase-out-rounding
@@ -54,9 +81,18 @@ SEPARATE:
       # half the joint threshold in every projected year. Growing from the index
       # rather than from the joint threshold keeps this one in place when a
       # policy changes the joint one.
-      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
-      base: {period: 2013, value: 150_000, floor: true}
-      rounding: {type: downwards, interval: 25}
+      index:
+        parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+      grow_from:
+        base:
+          period: 2013
+          value: 150_000
+      rounding:
+        type: downwards
+        interval: 25
+        applies_to: increase
+      limits:
+        minimum: base
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 310_600
@@ -67,9 +103,18 @@ HEAD_OF_HOUSEHOLD:
     2026-01-01: 384_750
   metadata:
     uprating:
-      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
-      base: {period: 2013, value: 275_000, floor: true}
-      rounding: {type: downwards, interval: 50}
+      index:
+        parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+      grow_from:
+        base:
+          period: 2013
+          value: 275_000
+      rounding:
+        type: downwards
+        interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 metadata:
   propagate_metadata_to_children: true
   label: New York itemized deduction AGI phase out threshold

@@ -31,5 +31,9 @@ metadata:
   # zero at a multiple of the indexed earned income amount, so the limit follows
   # the same index after the last published booklet.
   uprating:
-    parameter: gov.states.ca.cpi
-    rounding: 1.
+    index:
+      parameter: gov.states.ca.cpi
+    rounding:
+      type: nearest
+      interval: 1.0
+      halves: even

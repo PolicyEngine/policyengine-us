@@ -34,10 +34,12 @@ brackets:
         2025-01-01: 335
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 5
+            halves: even
   - threshold:
       2022-01-01: 1
     amount:
@@ -49,10 +51,12 @@ brackets:
         2025-01-01: 660
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 5
+            halves: even
   - threshold:
       2022-01-01: 2
     amount:
@@ -64,10 +68,12 @@ brackets:
         2025-01-01: 995
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 5
+            halves: even
   - threshold:
       2022-01-01: 3
     amount:
@@ -79,7 +85,9 @@ brackets:
         2025-01-01: 1_330
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 5
+            halves: even

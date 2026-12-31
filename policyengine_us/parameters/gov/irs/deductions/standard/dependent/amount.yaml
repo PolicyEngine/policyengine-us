@@ -19,14 +19,18 @@ metadata:
     # rounded down to a multiple of $50 under 1(f)(7)(A). The index's 1988
     # value covers calendar year 1987. Base mode adds values only after the
     # last IRS value, above.
-    parameter: gov.irs.indexing.c_cpi_u
-    base:
-      period: 1988
-      value: 500
-      floor: true
+    index:
+      parameter: gov.irs.indexing.c_cpi_u
+    grow_from:
+      base:
+        period: 1988
+        value: 500
     rounding:
       type: downwards
       interval: 50
+      applies_to: increase
+    limits:
+      minimum: base
   reference:
     - title: 2017 Form 1040 instructions, Standard Deduction Worksheet for Dependents
       href: https://www.irs.gov/pub/irs-prior/i1040gi--2017.pdf#page=39

@@ -1,7 +1,8 @@
 description: Oregon provides a standard deduction of this amount.
 metadata:
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 5

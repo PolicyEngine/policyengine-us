@@ -17,10 +17,12 @@ values:
   2027-01-01: 1_112
 metadata:
   uprating:
-    parameter: gov.ssa.uprating
+    index:
+      parameter: gov.ssa.uprating
     rounding:
       type: nearest
       interval: 1
+      halves: even
   unit: currency-USD
   period: month
   label: Missouri SAB consolidated standard

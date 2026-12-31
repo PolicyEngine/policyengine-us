@@ -25,11 +25,16 @@ metadata:
   # Published amounts apply for the entire calendar year. For years without
   # a published amount, use December-to-December CPI-U as an annual forecast proxy.
   uprating:
-    parameter: gov.bls.cpi.cpi_u
-    at_defined_interval:
-      start: "0001-12-01"
-      end: "0002-12-01"
-      enactment: "0003-01-01"
+    index:
+      parameter: gov.bls.cpi.cpi_u
+      read:
+        month: 12
+        day: 1
+        years_before: 1
+      values_start:
+        month: 1
+        day: 1
+    grow_from: previous_rounded_value
   label: Census SPM weekly work-expense deduction amount
   reference:
     - title: Supplemental Poverty Measure (SPM) Technical Documentation

@@ -28,10 +28,12 @@ values:
   2027-01-01: 2_500
 metadata:
   uprating:
-    parameter: gov.ssa.uprating
+    index:
+      parameter: gov.ssa.uprating
     rounding:
       type: nearest
       interval: 10
+      halves: even
   label: SSI blind or disabled working student earned income exclusion amount
   unit: currency-USD
   period: month

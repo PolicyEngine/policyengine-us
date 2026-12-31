@@ -138,10 +138,12 @@ NM:
 NY:
   metadata:
     uprating:
-      parameter: gov.hhs.fpg_uprating
+      index:
+        parameter: gov.hhs.fpg_uprating
       rounding:
         type: nearest
         interval: 1
+        halves: even
   values:
     2015-01-01: 3_000
     2024-01-01: 42_312

@@ -87,10 +87,12 @@ brackets:
         2027-01-01: 460.60
       metadata:
         uprating:
-          parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
+          index:
+            parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
           rounding:
             type: nearest
             interval: 0.1
+            halves: even
   - threshold:
       # The 80% tier before 2018 and the 85% tier from 2019. Married filing
       # separately reduces each individual dollar amount by the $85,000
@@ -127,7 +129,9 @@ brackets:
         2027-01-01: 502.40
       metadata:
         uprating:
-          parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
+          index:
+            parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
           rounding:
             type: nearest
             interval: 0.1
+            halves: even

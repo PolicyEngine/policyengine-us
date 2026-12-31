@@ -69,10 +69,12 @@ brackets:
       metadata:
         unit: currency-USD
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
   - threshold:
       values:
         1995-01-01: 1
@@ -96,10 +98,12 @@ brackets:
       metadata:
         unit: currency-USD
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
   - threshold:
       values:
         1995-01-01: 2
@@ -123,10 +127,12 @@ brackets:
       metadata:
         unit: currency-USD
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
   - threshold:
       values:
         1995-01-01: 3
@@ -150,7 +156,9 @@ brackets:
       metadata:
         unit: currency-USD
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even

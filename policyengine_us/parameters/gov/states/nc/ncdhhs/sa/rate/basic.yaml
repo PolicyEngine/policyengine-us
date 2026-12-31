@@ -13,10 +13,12 @@ metadata:
   # unrounded CPI-W ratio in gov.ssa.uprating. Years after the last listed one
   # are projected from gov.ssa.uprating until SSA announces the COLA.
   uprating:
-    parameter: gov.ssa.uprating
+    index:
+      parameter: gov.ssa.uprating
     rounding:
       type: nearest
       interval: 1
+      halves: even
   reference:
     - title: North Carolina General Statutes § 108A-42.1(a)
       href: https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-42.1.pdf

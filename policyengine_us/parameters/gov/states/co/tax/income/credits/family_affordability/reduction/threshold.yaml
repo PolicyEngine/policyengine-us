@@ -2,10 +2,12 @@ description: Colorado reduces the family affordability tax credit starting at th
 metadata:
   propagate_metadata_to_children: true
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 1_000
+      halves: even
   period: year
   unit: currency-USD
   label: Colorado family affordability tax credit income-based reduction start

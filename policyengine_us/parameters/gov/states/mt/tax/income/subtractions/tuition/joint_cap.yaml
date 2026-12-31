@@ -16,13 +16,16 @@ metadata:
   # the previous tax year over the CPI-U for June 2024 and rounds to the
   # nearest $100, for each tax year after 2025.
   uprating:
-    parameter: gov.states.mt.tax.income.subtractions.tuition.cpi
-    base:
-      period: 2025
-      value: 9_000
+    index:
+      parameter: gov.states.mt.tax.income.subtractions.tuition.cpi
+    grow_from:
+      base:
+        period: 2025
+        value: 9_000
     rounding:
       type: nearest
       interval: 100
+      applies_to: increase
   reference:
   - title: Montana Code Annotated 2017, TITLE 15, CHAPTER 30, Part 21, 15-30-2110(11)(a)
     href: https://leg.mt.gov/bills/2017/mca/title_0150/chapter_0300/part_0210/section_0100/0150-0300-0210-0100.html

@@ -7,10 +7,12 @@ metadata:
   # projected standard premium, rounded to the nearest 10 cents as 42 U.S.C.
   # 1395r(c) requires.
   uprating:
-    parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
+    index:
+      parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
     rounding:
       type: nearest
       interval: 0.1
+      halves: even
   reference:
     - title: Medicare Part B premium rates beginning January 1, 2015 (79 FR 61314)
       href: https://www.govinfo.gov/content/pkg/FR-2014-10-10/pdf/2014-24248.pdf#page=1

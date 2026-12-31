@@ -2,7 +2,8 @@ description: Rhode Island sets this adjusted gross income threshold under the Ch
 metadata:
   propagate_metadata_to_children: true
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 5

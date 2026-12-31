@@ -15,11 +15,13 @@ metadata:
   period: year
   unit: currency-USD
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       # MCL 206.30(2): "rounded to the nearest $100.00 increment".
       type: nearest
       interval: 100
+      halves: even
   label: Michigan exemption base amount
   reference:
   # Legal code specified $3,700.

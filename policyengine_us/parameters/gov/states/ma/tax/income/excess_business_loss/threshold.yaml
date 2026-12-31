@@ -43,10 +43,12 @@ metadata:
 HEAD_OF_HOUSEHOLD:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
   values:
     2022-01-01: 270_000
     2023-01-01: 289_000
@@ -56,11 +58,13 @@ HEAD_OF_HOUSEHOLD:
 JOINT:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         # Twice the rounded nonjoint threshold under section 461(l)(3).
         type: nearest
         interval: 2_000
+        halves: even
   values:
     2022-01-01: 540_000
     2023-01-01: 578_000
@@ -70,10 +74,12 @@ JOINT:
 SEPARATE:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
   values:
     2022-01-01: 270_000
     2023-01-01: 289_000
@@ -83,10 +89,12 @@ SEPARATE:
 SINGLE:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
   values:
     2022-01-01: 270_000
     2023-01-01: 289_000
@@ -96,10 +104,12 @@ SINGLE:
 SURVIVING_SPOUSE:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: nearest
         interval: 1_000
+        halves: even
   # Section 461(l)(3)(A) doubles the threshold only for a joint return.
   values:
     2022-01-01: 270_000

@@ -11,10 +11,12 @@ brackets:
         2026-01-01: 461
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 1_000
     amount:
@@ -26,10 +28,12 @@ brackets:
         2026-01-01: 597
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold:
       2021-01-01: 7_500
     amount:
@@ -41,10 +45,12 @@ brackets:
         2026-01-01: 586
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold:
       2021-01-01: 8_000
     amount:
@@ -56,10 +62,12 @@ brackets:
         2026-01-01: 568
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 9_000
     amount: 
@@ -71,10 +79,12 @@ brackets:
         2026-01-01: 503
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 10_000
     amount: 
@@ -86,10 +96,12 @@ brackets:
         2026-01-01: 426
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 11_500
     amount: 
@@ -101,10 +113,12 @@ brackets:
         2026-01-01: 349
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 13_000
     amount: 
@@ -116,10 +130,12 @@ brackets:
         2026-01-01: 325
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 14_500
     amount: 
@@ -131,10 +147,12 @@ brackets:
         2026-01-01: 278
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 16_500
     amount: 
@@ -146,10 +164,12 @@ brackets:
         2026-01-01: 248
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 18_000
     amount: 
@@ -161,10 +181,12 @@ brackets:
         2026-01-01: 213
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 19_500
     amount: 
@@ -176,10 +198,12 @@ brackets:
         2026-01-01: 195
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 23_000
     amount: 
@@ -191,10 +215,12 @@ brackets:
         2026-01-01: 171
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 24_500
     amount: 
@@ -206,10 +232,12 @@ brackets:
         2026-01-01: 165
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 26_000
     amount: 
@@ -221,10 +249,12 @@ brackets:
         2026-01-01: 153
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 27_500
     amount: 
@@ -236,10 +266,12 @@ brackets:
         2026-01-01: 136
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 29_500
     amount: 
@@ -251,10 +283,12 @@ brackets:
         2026-01-01: 118
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 31_000
     amount: 
@@ -266,10 +300,12 @@ brackets:
         2026-01-01: 94
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 32_500
     amount: 
@@ -281,10 +317,12 @@ brackets:
         2026-01-01: 76
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 34_000
     amount: 
@@ -296,10 +334,12 @@ brackets:
         2026-01-01: 65
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 1
+            halves: even
   - threshold: 
       2021-01-01: 36_000
     amount: 

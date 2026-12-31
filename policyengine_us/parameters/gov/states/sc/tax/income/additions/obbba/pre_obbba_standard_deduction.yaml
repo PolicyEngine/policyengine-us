@@ -19,10 +19,12 @@ metadata:
     - filing_status
   propagate_metadata_to_children: true
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 50
+      halves: even
   reference:
     - title: SC Code § 12-6-40(A)(1)(a) — IRC conformity as amended through December 31, 2024
       href: https://www.scstatehouse.gov/code/t12c006.php

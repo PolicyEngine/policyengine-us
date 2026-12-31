@@ -11,7 +11,8 @@ metadata:
   unit: currency-USD
   label: Minnesota itemized deduction alternate reduction income threshold
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 50

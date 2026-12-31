@@ -23,9 +23,11 @@ brackets:
         2026-01-01: 4_700
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     rate:
       2026-01-01: 0.037

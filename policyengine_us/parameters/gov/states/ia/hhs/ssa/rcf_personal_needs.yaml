@@ -27,10 +27,12 @@ metadata:
   # approximates projected years. The published allowance replaces the
   # projection.
   uprating:
-    parameter: gov.ssa.uprating
+    index:
+      parameter: gov.ssa.uprating
     rounding:
       type: nearest
       interval: 1
+      halves: even
   reference:
     - title: 441 IAC 52.1(3) (01-04-2017 edition)
       href: https://www.legis.iowa.gov/docs/iac/chapter/01-04-2017.441.52.pdf#page=1

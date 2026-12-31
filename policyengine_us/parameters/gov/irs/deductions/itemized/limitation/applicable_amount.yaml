@@ -77,7 +77,8 @@ JOINT:
   metadata:
     unit: currency-USD
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 50
@@ -106,7 +107,8 @@ SINGLE:
   metadata:
     unit: currency-USD
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 50
@@ -135,7 +137,8 @@ SEPARATE:
   metadata:
     unit: currency-USD
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 25
@@ -164,7 +167,8 @@ HEAD_OF_HOUSEHOLD:
   metadata:
     unit: currency-USD
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 50
@@ -193,7 +197,8 @@ SURVIVING_SPOUSE:
   metadata:
     unit: currency-USD
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 50

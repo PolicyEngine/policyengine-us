@@ -8,8 +8,7 @@ values:
 metadata:
   period: year
   unit: currency-USD
-  uprating:
-    parameter: gov.irs.uprating
+  uprating: gov.irs.uprating
   label: Michigan standard home heating credit income ceiling increase per additional exemption
   reference:
     - title: Michigan 2021 Book MI-1040CR-7 Home Heating Instructions, Table A

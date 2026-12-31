@@ -43,7 +43,8 @@ metadata:
 HEAD_OF_HOUSEHOLD:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 50
@@ -62,7 +63,8 @@ HEAD_OF_HOUSEHOLD:
 JOINT:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         # Twice the rounded amount for other filers under section 199A(e)(2).
         type: downwards
@@ -82,7 +84,8 @@ JOINT:
 SEPARATE:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 25
@@ -101,7 +104,8 @@ SEPARATE:
 SINGLE:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 50
@@ -120,7 +124,8 @@ SINGLE:
 SURVIVING_SPOUSE:
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         # A surviving spouse does not file a joint return, so section
         # 199A(e)(2) gives them the amount for other filers.

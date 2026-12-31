@@ -32,10 +32,12 @@ brackets:
         2027-01-01: 9_350
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0.011
   - threshold:
@@ -46,10 +48,12 @@ brackets:
         2027-01-01: 11_690
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0.012
   - threshold:
@@ -60,10 +64,12 @@ brackets:
         2027-01-01: 16_390
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0.013
   - threshold:
@@ -74,10 +80,12 @@ brackets:
         2027-01-01: 21_080
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0.014
   - threshold:
@@ -88,10 +96,12 @@ brackets:
         2027-01-01: 25_730
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0.015
   - threshold:
@@ -102,10 +112,12 @@ brackets:
         2027-01-01: 30_430
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0.016
   - threshold:
@@ -116,10 +128,12 @@ brackets:
         2027-01-01: 32_770
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0.017
   - threshold:
@@ -130,10 +144,12 @@ brackets:
         2027-01-01: 35_100
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0.018
   - threshold:
@@ -144,10 +160,12 @@ brackets:
         2027-01-01: 39_790
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0.019
   - threshold:
@@ -158,10 +176,12 @@ brackets:
         2027-01-01: 42_120
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0.02
   - threshold:
@@ -172,9 +192,11 @@ brackets:
         2027-01-01: 81_900
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
     amount:
       2024-01-01: 0

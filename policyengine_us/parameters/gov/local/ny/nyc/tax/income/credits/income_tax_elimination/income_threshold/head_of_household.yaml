@@ -28,10 +28,13 @@ brackets:
         2025-01-01: 31_503
       metadata:
         uprating:
-          parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
-          base:
-            period: 2025
-            floor: true
+          index:
+            parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
+          grow_from:
+            base:
+              period: 2025
+          limits:
+            minimum: base
   - threshold:
       2025-01-01: 2
     amount:
@@ -39,10 +42,13 @@ brackets:
         2025-01-01: 36_824
       metadata:
         uprating:
-          parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
-          base:
-            period: 2025
-            floor: true
+          index:
+            parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
+          grow_from:
+            base:
+              period: 2025
+          limits:
+            minimum: base
   - threshold:
       2025-01-01: 3
     amount:
@@ -50,10 +56,13 @@ brackets:
         2025-01-01: 46_512
       metadata:
         uprating:
-          parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
-          base:
-            period: 2025
-            floor: true
+          index:
+            parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
+          grow_from:
+            base:
+              period: 2025
+          limits:
+            minimum: base
   - threshold:
       2025-01-01: 4
     amount:
@@ -61,10 +70,13 @@ brackets:
         2025-01-01: 53_711
       metadata:
         uprating:
-          parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
-          base:
-            period: 2025
-            floor: true
+          index:
+            parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
+          grow_from:
+            base:
+              period: 2025
+          limits:
+            minimum: base
   - threshold:
       2025-01-01: 5
     amount:
@@ -72,10 +84,13 @@ brackets:
         2025-01-01: 59_928
       metadata:
         uprating:
-          parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
-          base:
-            period: 2025
-            floor: true
+          index:
+            parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
+          grow_from:
+            base:
+              period: 2025
+          limits:
+            minimum: base
   - threshold:
       2025-01-01: 6
     amount:
@@ -83,10 +98,13 @@ brackets:
         2025-01-01: 65_712
       metadata:
         uprating:
-          parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
-          base:
-            period: 2025
-            floor: true
+          index:
+            parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
+          grow_from:
+            base:
+              period: 2025
+          limits:
+            minimum: base
   - threshold:
       2025-01-01: 7
     amount:
@@ -94,10 +112,13 @@ brackets:
         2025-01-01: 74_565
       metadata:
         uprating:
-          parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
-          base:
-            period: 2025
-            floor: true
+          index:
+            parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
+          grow_from:
+            base:
+              period: 2025
+          limits:
+            minimum: base
   - threshold:
       2025-01-01: 8
     amount:
@@ -105,7 +126,10 @@ brackets:
         2025-01-01: 88_361
       metadata:
         uprating:
-          parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
-          base:
-            period: 2025
-            floor: true
+          index:
+            parameter: gov.local.ny.nyc.tax.income.credits.income_tax_elimination.cpi
+          grow_from:
+            base:
+              period: 2025
+          limits:
+            minimum: base
