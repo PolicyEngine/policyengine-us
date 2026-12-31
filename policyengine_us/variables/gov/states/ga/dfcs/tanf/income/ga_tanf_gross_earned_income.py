@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     sum_monthly_sources,
     truncate_monthly_amount,
@@ -41,16 +44,17 @@ class ga_tanf_gross_earned_income(Variable):
             person("age_in_month", period) < p.eligibility.age_limit.student
         )
         student_child = is_child & is_student & under_student_age
-        # A supplied monthly total takes the place of its component sources.
-        if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
-            earned = person("tanf_gross_earned_income", period)
-        else:
-            # Section 1540 combines each person's self-employment income
-            # before dropping fractional cents from the monthly amount.
-            sources = p.income.sources.earned
-            business = [s for s in sources if s in SELF_EMPLOYMENT_SOURCES]
-            other = [s for s in sources if s not in SELF_EMPLOYMENT_SOURCES]
-            earned = sum_monthly_sources(person, period, other)
-            if business:
-                earned = earned + truncate_monthly_amount(add(person, period, business))
+        # Section 1540 combines each person's self-employment income
+        # before dropping fractional cents from the monthly amount.
+        sources = p.income.sources.earned
+        business = [s for s in sources if s in SELF_EMPLOYMENT_SOURCES]
+        other = [s for s in sources if s not in SELF_EMPLOYMENT_SOURCES]
+        earned = sum_monthly_sources(person, period, other)
+        if business:
+            earned = earned + truncate_monthly_amount(add(person, period, business))
+        # A supplied monthly total takes the place of that person's sources.
+        entered = reported(person, "tanf_gross_earned_income", period)
+        if np.any(entered):
+            total = person("tanf_gross_earned_income", period)
+            earned = where(entered, total, earned)
         return where(student_child, 0, earned)

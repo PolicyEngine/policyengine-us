@@ -1,6 +1,7 @@
 import numpy as np
 
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
@@ -76,18 +77,60 @@ def unnamed_second_parent(person, year):
     second = person.spm_unit.sum(other_row) - other_row[parent]
     found = both_home & (known == 1) & adult[parent] & (others == 1)
     second = np.where(found, second, -1).astype(int)
+    if not np.any(found):
+        return second, found
     # With adults a generation apart, one may be a grandparent. Even
     # with closer ages, a teenager filing separately may be the parent.
     # A child count can raise doubt without identifying a specific child.
     age = person("age", year)
     teenager = (age >= YOUNGEST_PARENT_AGE) & ~adult & ~both_home
-    has_own_child = person("own_children_in_household", year) > 0
+    reported = person("own_children_in_household", year)
+    remaining = reported - linked_child_count(person, year)
+    has_own_child = reported > 0
     separate_filer = person("is_tax_unit_head", year) & (
         ~person("claimed_as_dependent_on_another_return", year) | has_own_child
     )
     adults_apart = np.abs(age[second] - age[parent]) >= YOUNGEST_PARENT_AGE
     first_id, second_id = co_resident_parent_indices(person, year)
     named = (first_id == parent) | (second_id == parent)
+    # A count covers only children still available after named links.
+    # Count across returns in the home, using the general 12-year proxy
+    # for reported children. A full pair of IDs leaves no slot open.
+    household = person.household.reference_entity.members_entity_id
+    open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    available = ~adult & open_slot & (~has_parent_ids(person, year) | both_home)
+    candidates = np.zeros(person.count, dtype=int)
+    own_row = np.arange(person.count)
+    for row in group_member_indices(person.household):
+        candidates += (
+            (row >= 0)
+            & available[row]
+            & (age - age[row] >= PARENT_AGE_GAP)
+            & (first_id[row] != own_row)
+            & (second_id[row] != own_row)
+        )
+    # An entered is_parent also reports a child.
+    teen_reports = person.household.sum(
+        teenager & ((remaining > 0) | unlinked_parent(person, year))
+    )
+    complete = (remaining > 0) & (remaining == candidates)
+    covers_child = named | (available & (age[parent] - age >= PARENT_AGE_GAP))
+    covers_all = (
+        complete[parent]
+        & covers_child
+        & (household[parent] == household)
+        # A third adult could be a grown child included in the count.
+        & (person.household.sum(adult) == 2)
+        & (teen_reports == 0)
+    )
+
+    def sibling_of_child(row):
+        linked = (first_id[row] == parent) | (second_id[row] == parent)
+        counted = available[row] & (age[parent] - age[row] >= PARENT_AGE_GAP)
+        return (named & linked) | (
+            covers_all & (household[row] == household) & (linked | counted)
+        )
+
     # A teenager on the known parent's return may be the child's mother or
     # father, and the known parent the grandparent, unless an id says otherwise.
     tax_unit = person.tax_unit.reference_entity.members_entity_id
@@ -99,15 +142,14 @@ def unnamed_second_parent(person, year):
             & (age[row] - age >= YOUNGEST_PARENT_AGE)
             & (tax_unit[row] == tax_unit[parent])
             & ~named
+            & ~sibling_of_child(row)
         )
     for row in group_member_indices(person.spm_unit):
-        # A teenager with the same named parent is the child's sibling.
-        sibling = named & ((first_id[row] == parent) | (second_id[row] == parent))
         possible_parent = (
             (row >= 0)
             & teenager[row]
             & (age[row] - age >= YOUNGEST_PARENT_AGE)
-            & ~sibling
+            & ~sibling_of_child(row)
         )
         # The known parent's partner is no generation younger. If only the other
         # adult reports a child, the teenager does not raise a doubt.
