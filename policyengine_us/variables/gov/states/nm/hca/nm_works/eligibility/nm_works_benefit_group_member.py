@@ -74,14 +74,13 @@ class nm_works_benefit_group_member(Variable):
         linked = ((first >= 0) & (units[first] == units)) | (
             (second >= 0) & (units[second] == units)
         )
-        # 8.102.400.11(B) applies to the relative and their spouse together.
-        relative = adult & ~parent & ~child & ~unlinked
+        # 27-2B-3(K) NMSA. The spouse of an eligible child's parent is a parent.
         couple = person.marital_unit
-        spouse = (
-            (couple.nb_persons() == 2)
-            & (couple.min(units) == couple.max(units))
-            & couple.any(grandparent & relative)
-        )
+        pair = (couple.nb_persons() == 2) & (couple.min(units) == couple.max(units))
+        stepparent = pair & couple.any(parent)
+        relative = adult & ~parent & ~child & ~unlinked & ~stepparent
+        # 8.102.400.11(B) applies to the relative and their spouse together.
+        spouse = pair & couple.any(grandparent & relative)
         outside = relative & (grandparent | spouse)
         unresolved = unit.any(
             (child & ~linked & ~counted_child) | (adult & ~parent & ~child & ~outside)

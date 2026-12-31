@@ -105,6 +105,10 @@ class capital_gains_behavioral_response(Variable):
 
 class long_term_capital_gains_before_response(Variable):
     label = "capital gains before responses"
+    documentation = (
+        "Leave out gain on the sale of a main home excluded from gross income "
+        "under IRC 121."
+    )
     entity = Person
     definition_period = YEAR
     value_type = float

@@ -31,9 +31,9 @@ class nm_works_dependent_child_eligible(Variable):
                 enrolled = where(stated < 0, enrolled, stated > 0)
         turns_19 = (age >= 19) & (age < 20) & (previous_age < 19)
         ordinary_student = enrolled & (((age >= 18) & (age < 19)) | turns_19)
+        # 27-2B-3(E)(3) NMSA asks for the services, not for high school.
         special_education = (
-            enrolled
-            & (age >= 18)
+            (age >= 18)
             & (age < 22)
             & person("nm_works_receives_special_education", period)
             & person("has_individualized_education_program", period.this_year)

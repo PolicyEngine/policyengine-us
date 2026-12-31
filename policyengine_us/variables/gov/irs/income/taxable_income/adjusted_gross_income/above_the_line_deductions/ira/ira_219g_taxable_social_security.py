@@ -32,10 +32,10 @@ class ira_219g_taxable_social_security(Variable):
             sources.append("total_unemployment_compensation")
         sources.append("tax_exempt_interest_income")
         person = tax_unit.members
-        not_dependent = ~person("is_tax_unit_dependent", period)
+        on_return = on_federal_return(person, period)
         gross = 0
         for source in sources:
-            gross += not_dependent * max_(0, add(person, period, [source]))
+            gross += on_return * max_(0, add(person, period, [source]))
         gross = tax_unit.sum(gross)
         gross += tax_unit("section_911_excluded_income", period)
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:

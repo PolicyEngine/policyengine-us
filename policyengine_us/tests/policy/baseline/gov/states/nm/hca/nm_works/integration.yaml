@@ -1258,7 +1258,7 @@
     # All four remain in the case. 12 x ($663 - $114 - $262).
     nm_works: 3444.0000
 
-- name: Parent deduction H retains the single filer result without a grandparent
+- name: Parent deduction H counts both named parents without a grandparent
   period: 2025
   input:
     people:
@@ -1282,8 +1282,8 @@
     households:
       family: {members: [a, b, c], state_code: NM}
   output:
-    # Known limitation. 12 x ($549 - floor(($750 - $125) / 2)) instead of $3,444.
-    nm_works: 2844.0000
+    # The child names both parents. 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
 
 - name: Parent deduction for two named parents before a separate single parent family
   period: 2025
@@ -1345,3 +1345,197 @@
   output:
     # 12 x ($439 - $312) and 12 x ($549 - $262).
     nm_works: [1524.0000, 3444.0000]
+
+- name: A teenager who files is a child and not a second parent
+  period: 2025
+  input: &teen_home
+    people: &teen_people
+      parent: &teen_parent {<<: *first_parent, parent_1_id: 5}
+      young: &teen_young {<<: *second_parent, age: 5, person_id: 2, parent_1_id: 1}
+      teen: &teen_filer {<<: *first_parent, age: 17, person_id: 3, parent_1_id: 1, employment_income_before_lsr: 1200}
+      elder: &teen_elder {<<: *grandparent_a, person_id: 5, social_security_retirement: 1800}
+    marital_units: &teen_marital
+      parent: {members: [parent]}
+      young: {members: [young]}
+      teen: {members: [teen]}
+      elder: {members: [elder]}
+    tax_units: &teen_returns
+      parent: {members: [parent, young]}
+      teen: {members: [teen]}
+      elder: {members: [elder]}
+    spm_units:
+      teen: &teen_unit {members: [parent, young, teen, elder]}
+    households:
+      teen: &teen_house {members: [parent, young, teen, elder], state_code: NM}
+  output:
+    # The grandmother and her pension are outside the case, and a minor's wages
+    # are exempt. One parent. 12 x ($549 - floor(($750 - $125) / 2)).
+    nm_works: 2844.0000
+
+- name: A teenager who files beside a parent and no grandparent
+  period: 2025
+  input:
+    people:
+      parent: {<<: *first_parent, parent_1_id: 0}
+      young: *teen_young
+      teen: *teen_filer
+    marital_units:
+      parent: {members: [parent]}
+      young: {members: [young]}
+      teen: {members: [teen]}
+    tax_units:
+      parent: {members: [parent, young]}
+      teen: {members: [teen]}
+    spm_units:
+      teen: {members: [parent, young, teen]}
+    households:
+      teen: {members: [parent, young, teen], state_code: NM}
+  output:
+    # One parent. 12 x ($549 - floor(($750 - $125) / 2)).
+    nm_works: 2844.0000
+
+- name: Two parents on one return whom different children name
+  period: 2025
+  input:
+    people: &split_people
+      a: *first_parent
+      b: *second_parent
+      c: &split_first {<<: *second_parent, age: 4, person_id: 3, parent_1_id: 1}
+      e: &split_second {<<: *second_parent, age: 7, person_id: 6, parent_1_id: 2}
+      d: &split_elder {<<: *grandparent_a, social_security_retirement: 1344}
+    marital_units: &split_marital
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      e: {members: [e]}
+      d: {members: [d]}
+    tax_units: &split_returns
+      abce: {members: [a, b, c, e]}
+      d: {members: [d]}
+    spm_units:
+      split: &split_unit {members: [a, b, c, e, d]}
+    households:
+      split: &split_house {members: [a, b, c, e, d], state_code: NM}
+  output:
+    # The grandparent is outside. 12 x ($663 - floor(($750 - $225) / 2)).
+    nm_works: 4812.0000
+
+- name: Split parents before a parent with a filing teenager
+  period: 2025
+  input:
+    people:
+      <<: [*split_people, *teen_people]
+      parent: {<<: *teen_parent, person_id: 11, parent_1_id: 15}
+      young: {<<: *teen_young, person_id: 12, parent_1_id: 11}
+      teen: {<<: *teen_filer, person_id: 13, parent_1_id: 11}
+      elder: {<<: *teen_elder, person_id: 15}
+    marital_units:
+      <<: [*split_marital, *teen_marital]
+    tax_units:
+      <<: [*split_returns, *teen_returns]
+    spm_units:
+      split: *split_unit
+      teen: *teen_unit
+    households:
+      split: *split_house
+      teen: *teen_house
+  output:
+    # 12 x ($663 - $262) and 12 x ($549 - $312).
+    nm_works: [4812.0000, 2844.0000]
+
+- name: A parent with a filing teenager before split parents
+  period: 2025
+  input:
+    people:
+      parent: {<<: *teen_parent, person_id: 11, parent_1_id: 15}
+      young: {<<: *teen_young, person_id: 12, parent_1_id: 11}
+      teen: {<<: *teen_filer, person_id: 13, parent_1_id: 11}
+      elder: {<<: *teen_elder, person_id: 15}
+      a: *first_parent
+      b: *second_parent
+      c: *split_first
+      e: *split_second
+      d: *split_elder
+    marital_units:
+      parent: {members: [parent]}
+      young: {members: [young]}
+      teen: {members: [teen]}
+      elder: {members: [elder]}
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      e: {members: [e]}
+      d: {members: [d]}
+    tax_units:
+      parent: {members: [parent, young]}
+      teen: {members: [teen]}
+      elder: {members: [elder]}
+      abce: {members: [a, b, c, e]}
+      d: {members: [d]}
+    spm_units:
+      teen: *teen_unit
+      split: *split_unit
+    households:
+      teen: *teen_house
+      split: *split_house
+  output:
+    # 12 x ($549 - $312) and 12 x ($663 - $262).
+    nm_works: [2844.0000, 4812.0000]
+
+- name: A minor parent living with her own parent keeps the filer count
+  period: 2025
+  input:
+    people:
+      elder: {<<: *first_parent, age: 40, person_id: 1, parent_1_id: 0}
+      mother: {<<: *second_parent, age: 17, person_id: 2, parent_1_id: 1}
+      baby: {<<: *second_parent, age: 1, person_id: 3, parent_1_id: 2}
+    marital_units:
+      elder: {members: [elder]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+    tax_units:
+      family: {members: [elder, mother, baby]}
+    spm_units:
+      family: {members: [elder, mother, baby]}
+    households:
+      family: {members: [elder, mother, baby], state_code: NM}
+  output:
+    # One filer. 12 x ($549 - floor(($750 - $125) / 2)).
+    nm_works: 2844.0000
+
+- name: A grandmother who is another child's stepmother stays in the case
+  period: 2025
+  input:
+    people:
+      a: &step_parent {age: 35, person_id: 1, parent_1_id: 2}
+      b: &step_child {age: 5, person_id: 3, parent_1_id: 1}
+      c: &step_grandmother {age: 62, person_id: 2}
+      d: &step_grandfather {age: 64, person_id: 4}
+      e: {age: 10, person_id: 5, parent_1_id: 4}
+      f: *step_parent
+      g: *step_child
+      h: *step_grandmother
+      i: *step_grandfather
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      cd: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      hi: {members: [h, i]}
+    tax_units:
+      ab: {members: [a, b]}
+      cde: {members: [c, d, e]}
+      fg: {members: [f, g]}
+      hi: {members: [h, i]}
+    spm_units:
+      stepmother: {members: [a, b, c, d, e]}
+      grandparents: {members: [f, g, h, i]}
+    households:
+      stepmother: {members: [a, b, c, d, e], state_code: NM}
+      grandparents: {members: [f, g, h, i], state_code: NM}
+  output:
+    # 27-2B-3(K) NMSA. 12 x $775 for five. Without her husband's child both
+    # grandparents are outside. 12 x $439.
+    nm_works: [9300, 5268]
