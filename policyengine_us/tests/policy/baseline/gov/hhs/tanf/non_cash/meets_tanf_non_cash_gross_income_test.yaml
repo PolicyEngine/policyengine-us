@@ -1458,7 +1458,8 @@
   input:
     people:
       a: {age: {2018: 66, 2020: 68}}
-      b: {age: {2018: 35, 2020: 37}}
+      # Works full time, so the SNAP time limit doesn't take b out.
+      b: {age: {2018: 35, 2020: 37}, weekly_hours_worked_before_lsr: {2018: 40, 2020: 40}}
       c: {age: {2018: 66, 2020: 68}}
       d: {age: {2018: 65, 2020: 67}}
     spm_units:
@@ -1485,6 +1486,7 @@
   period: 2019-01
   input:
     state_code: [KY, KY, KY, KY]
+    weekly_hours_worked_before_lsr: [40, 40, 40, 40]
     snap_unit_size: [2, 2, 2, 2]
     has_snap_elderly_disabled_member: [true, true, true, true]
     has_all_usda_elderly_disabled: [false, false, true, true]

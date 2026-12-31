@@ -161,3 +161,76 @@
     # $3,525 applies to the $2,700 of income.
     is_tanf_non_cash_hheod: true
     is_tanf_non_cash_eligible: true
+
+# 7 CFR 273.2(j)(2)(ix)(B): an ineligible student isn't a member of the
+# household, so the student doesn't stop "all members" from being elderly.
+- name: States that ask for all members leave out a student who can't get SNAP
+  period: 2020-01
+  input:
+    people:
+      # Kentucky, with a student who has no exception.
+      a: {age: 62}
+      b: {age: 61}
+      c: {age: 20, is_full_time_college_student: true}
+      # Kentucky, with a student who works 20 hours a week and is a member.
+      d: {age: 62}
+      e: {age: 61}
+      f: {age: 20, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 20}
+      # Alabama, with a student who has no exception.
+      g: {age: 62}
+      h: {age: 20, is_full_time_college_student: true}
+    spm_units: &student_units
+      ky_ineligible: {members: [a, b, c]}
+      ky_eligible: {members: [d, e, f]}
+      al_ineligible: {members: [g, h]}
+    tax_units: *student_units
+    households:
+      ky_ineligible: {members: [a, b, c], state_code: KY}
+      ky_eligible: {members: [d, e, f], state_code: KY}
+      al_ineligible: {members: [g, h], state_code: AL}
+  output:
+    is_tanf_non_cash_hheod: [true, false, true]
+
+- name: A Kentucky household whose only elderly person is left out has no elderly member
+  period: 2020-01
+  input:
+    people:
+      person1: {age: 62, is_snap_excluded_member: true}
+      person2: {age: 40, is_snap_excluded_member: false}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: KY}
+  output:
+    is_tanf_non_cash_hheod: false
+
+- name: Kentucky SNAP in 2020 for elderly parents with a student who can't get SNAP
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, employment_income: 26_400}
+      b: {age: 61}
+      c: {age: 20, is_full_time_college_student: true}
+      d: {age: 62, employment_income: 21_600}
+      e: {age: 20, is_full_time_college_student: true}
+    marital_units:
+      couple: {members: [a, b]}
+      student: {members: [c]}
+      parent: {members: [d]}
+      other_student: {members: [e]}
+    tax_units: &elderly_units
+      couple: {members: [a, b, c]}
+      single: {members: [d, e]}
+    spm_units: *elderly_units
+    households:
+      couple: {members: [a, b, c], state_code: KY}
+      single: {members: [d, e], state_code: KY}
+  output:
+    # Couple: $2,200 a month is above 130% ($1,831.92) and below 200%
+    # ($2,818.33) of $16,910 / 12. Net income of 80% x $2,200 - $167 = $1,593
+    # leaves the $16 minimum in January and February, and the maximum with
+    # emergency allotments from March: 2 x 16 + 7 x 355 + 3 x 374 = 3,639.
+    # Parent: $1,800 is above 130% ($1,353.08) and below 200% ($2,081.67) of
+    # $12,490 / 12: 2 x 16 + 7 x 194 + 3 x 204 = 2,002.
+    snap: [3_639, 2_002]

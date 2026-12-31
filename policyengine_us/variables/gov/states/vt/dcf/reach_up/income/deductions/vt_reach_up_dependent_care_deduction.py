@@ -8,7 +8,12 @@ def claimed_care_cents(spm_unit, period, limit):
     """Rule 2252.2 caps each participant's claim against their own earnings."""
     person = spm_unit.members
     claims = person("vt_reach_up_claimed_care_expenses", period)
-    entered = spm_unit.any(claims >= 0)
+    # A zero speaks only for the person who enters it, so the estimate stays
+    # while the head or spouse has left theirs blank.
+    blank = person("is_tax_unit_head_or_spouse", period) & (claims < 0)
+    entered = spm_unit.any(claims > 0) | (
+        spm_unit.any(claims == 0) & ~spm_unit.any(blank)
+    )
     if not np.any(entered):
         return entered, spm_unit.empty_array()
     earned = person("vt_reach_up_countable_earned_income_person", period)
