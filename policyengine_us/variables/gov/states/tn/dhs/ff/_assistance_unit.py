@@ -87,6 +87,16 @@ def outside_relative(person, period, child, parent, parameters):
     married = person.marital_unit.any(parent) | (
         filer & person.tax_unit.any(filer & parent)
     )
+    # A marriage entered only as yes or no can be the parent's, so everybody
+    # stays unless a marital unit or a joint return shows whose it is.
+    couple = person.marital_unit.nb_persons() > 1
+    couple |= person("is_tax_unit_spouse", year)
+    reported = unit("spm_unit_is_married", year)
+    reported = reported | person.tax_unit("cohabitating_spouses", year)
+    # Without entered families, a calculated is_married spans every home.
+    if has_input_for_period(person.simulation, "is_married", year):
+        reported = reported | person.family("is_married", year)
+    married |= unit.any(reported) & ~unit.any(couple)
     related |= (
         every_child_names_two_parents(person, period, child, parent)
         & ~married
