@@ -107,7 +107,7 @@ class nm_works_benefit_group_member(Variable):
             )
             # If one of them has savings, only a parent without support leaves.
             saver = unit.any(undocumented & ~no_savings)
-            unsupported = ~child & no_parental_support(person, period, cash)
+            unsupported = parent & adult & no_parental_support(person, period, cash)
             leaves = undocumented & where(saver, unsupported, no_savings)
             outside = ~unresolved & known_cash & (outside | leaves)
         pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
