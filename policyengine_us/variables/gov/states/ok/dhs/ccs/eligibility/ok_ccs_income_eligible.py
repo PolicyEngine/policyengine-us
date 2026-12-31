@@ -102,7 +102,8 @@ def _months_followed(period, parameters):
     while months < longest and ccs.income.smi_rate.in_effect(month.start):
         months += 1
         month = month.offset(-1, MONTH)
-    for months_ago in reversed(range(months)):
+    # The reader stops at the last month, so this loop never runs out.
+    for months_ago in reversed(range(months)):  # pragma: no branch
         yield period.offset(-months_ago, MONTH)
 
 
@@ -119,7 +120,8 @@ def _follow_records(spm_unit, period, parameters):
     months_since = np.zeros(spm_unit.count)
     months_over = np.zeros(spm_unit.count)
     in_effect = parameters.gov.states.ok.dhs.ccs.income.smi_rate.in_effect
-    for month in _months_followed(period, parameters):
+    # The last month returns below.
+    for month in _months_followed(period, parameters):  # pragma: no branch
         recorded = spm_unit("ok_ccs_certified_assets", month) >= 0
         months_since = months_since + 1
         # Only the family's own false entry during an approval shows it left.
