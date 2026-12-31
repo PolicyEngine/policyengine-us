@@ -238,3 +238,37 @@
     ia_modified_income: [20_000, 12_000]
     ia_is_tax_exempt: [true, false]
     ia_income_tax_before_refundable_credits: [0, 0]
+
+- name: The federal senior deduction is still added back in 2028
+  period: 2028
+  absolute_error_margin: 0.01
+  input: &senior_worker
+    state_code: IA
+    age: 66
+    employment_income: 23_000
+  output: &below_the_senior_limit
+    # Taxable income plus the deductions that lowered it is the wages again.
+    ia_modified_income: 23_000
+    ia_is_tax_exempt: true
+    ia_income_tax_before_refundable_credits: 0
+
+- name: The federal senior deduction ends after 2028 and so does its add-back
+  period: 2029
+  absolute_error_margin: 0.01
+  input: *senior_worker
+  output: *below_the_senior_limit
+
+- name: A head of household of 66 pays the alternate tax in 2029
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 66, employment_income: 40_000}
+      child: {age: 10}
+    tax_units:
+      unit: {members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [head, child], state_code: IA}
+  output:
+    # ($40,000 - $32,000) x 4.3% = $344, less $140 of credits.
+    ia_income_tax_before_refundable_credits: 204

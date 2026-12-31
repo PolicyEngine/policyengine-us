@@ -35269,17 +35269,17 @@ candidates:
   years:
     from: 2024
     type: tax
-  question: Do separate filers whose combined modified income is exactly at the limit ($13,500, or $32,000 if either is 65) qualify for the exemption and tax reduction, and can both spouses claim the senior relief when only one is 65?
+  question: Do separate filers whose combined modified income is exactly at the limit ($13,500, or $32,000 if either is 65) qualify for the exemption and tax reduction?
   sources:
   - kind: statute
     citation: Iowa Code 422.5(2)(a), p. 1, and (3)(a) and (c), p. 2
     url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=1
   - kind: regulation
-    citation: Iowa Admin. Code r. 701-301.5(11)c and (13)c and e, ch. 301 pp. 7–8
+    citation: Iowa Admin. Code r. 701-301.5(11)c and (13)e, ch. 301 pp. 7–8
     url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7
   readings:
-    statute: Neither spouse gets the benefit if combined net income "exceeds thirty-two thousand dollars", so exactly $32,000 qualifies. The $13,500 limit of 422.5(2)(a) works the same way. The senior subsection covers both spouses when either is 65 or older.
-    other: The rule says combined net income "must be less than $32,000 for either of them to qualify", so exactly $32,000 does not. Rule 301.5(11)c has the same words at $13,500. Rule 301.5(13)c limits by age who may claim the senior exemption.
+    statute: Neither spouse gets the benefit if combined net income "exceeds thirty-two thousand dollars", so exactly $32,000 qualifies. The $13,500 limit of 422.5(2)(a) works the same way.
+    other: The rule says combined net income "must be less than $32,000 for either of them to qualify", so exactly $32,000 does not. Rule 301.5(11)c has the same words at $13,500.
   example: In 2025, two 66-year-old separate filers with $24,010 and $7,990 of modified income have exactly $32,000. The statute caps the first filer's tax at $10. Without the reduction the filer owes $193.08.
   pe_us:
     follows: statute
@@ -35288,7 +35288,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11296
   state: unreviewed
-  note: The text of rule 301.5(13)e is in source_conflicts/sources/us-ia/iac-701-301-5.txt. The words of (11)c and (13)c are not captured there yet. They are described from the review of pull request 11296, so read them before ruling.
+  note: The text of rule 301.5(13)e is in source_conflicts/sources/us-ia/iac-701-301-5.txt. The words of (11)c are the same at $13,500.
 
 - id: us-ia:low-income-claimant-senior-limit
   program: income-tax

@@ -84,8 +84,11 @@ def separate_filer_income_limits(tax_unit, period, parameters, spouse):
     couple_qualifies = (
         income + spouse_income <= combined_limit
     ) & ~separate_filer_carries_loss(tax_unit, period)
-    # Iowa Code 422.5(2)-(3): test the whole unit against the couple's limit.
-    unit_limit = np.where(
-        tax_unit("tax_unit_married", period), combined_limit, individual_limit
+    # Iowa Code 422.5(2)-(3): test the whole unit against the couple's limit, but
+    # only if the spouse has no linked return. Another adult in the unit, such as
+    # a grown child, isn't the spouse then.
+    spouse_in_unit = tax_unit("tax_unit_married", period) & (
+        spouse == np.arange(tax_unit.count)
     )
+    unit_limit = np.where(spouse_in_unit, combined_limit, individual_limit)
     return income, unit_limit, couple_qualifies
