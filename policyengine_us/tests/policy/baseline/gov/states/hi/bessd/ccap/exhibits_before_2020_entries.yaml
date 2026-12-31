@@ -1,0 +1,349 @@
+# HAR 17-798.2, Exhibits I and III, for families that enter some months of care,
+# a foster license or a court order. Family of three unless the case says otherwise.
+- name: Infant in a center from January through June
+  period: 2019
+  absolute_error_margin: 0.001
+  input: &part_year
+    people: &people
+      parent: &parent
+        age: 30
+        employment_income: 24000
+        weekly_hours_worked_before_lsr: 40
+        is_tax_unit_head_or_spouse: true
+        immigration_status: CITIZEN
+      child: &infant
+        age: 1
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+        hi_ccap_monthly_care_hours: &january_to_june
+          2019-01: 160
+          2019-02: 160
+          2019-03: 160
+          2019-04: 160
+          2019-05: 160
+          2019-06: 160
+          2019-07: 0
+          2019-08: 0
+          2019-09: 0
+          2019-10: 0
+          2019-11: 0
+          2019-12: 0
+      sibling: &sibling
+        age: 8
+        immigration_status: CITIZEN
+    tax_units:
+      tax: {members: &members [parent, child, sibling]}
+    spm_units:
+      unit: &unit
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: 8940
+    households:
+      household: {members: *members, state_code: HI}
+  output:
+    # 24,000 / 12 = 2,000, over 1,878 and at most 2,253, so the share is 50%.
+    # 8,940 / 6 = 1,490 is the infant rate. 6 x 50% x 1,490 = 4,470.
+    hi_child_care_subsidies: 4470.0000
+    hi_ccap: {2019-06: 745.0000, 2019-07: 0.0000}
+
+- name: One hour of care in July gives that month a part of the bill
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    <<: *part_year
+    people:
+      <<: *people
+      child:
+        <<: *infant
+        hi_ccap_monthly_care_hours: {<<: *january_to_june, 2019-07: 1}
+  output:
+    # 8,940 / 7 = 1,277.142857 a month. January to June pay 50% of it, 638.5714.
+    # July pays 50% of the lowest rate, 332. 6 x 638.571429 + 166 = 3,997.4286.
+    hi_child_care_subsidies: 3997.4286
+    hi_ccap: {2019-06: 638.5714, 2019-07: 166.0000}
+
+- name: Months that nobody enters keep a twelfth of the bill
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *parent
+      child:
+        age: 1
+        immigration_status: CITIZEN
+        hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME
+        hi_ccap_monthly_care_hours: {2019-06: 160}
+      sibling: *sibling
+    tax_units:
+      tax: {members: *members}
+    spm_units:
+      unit: *unit
+    households:
+      household: {members: *members, state_code: HI}
+  output:
+    # A blank month is no answer. 50% x 8,940 / 12.
+    hi_ccap: {2019-06: 372.5000, 2019-07: 0.0000}
+
+- name: A sibling in care all year keeps the same half of the bill
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    <<: *part_year
+    people:
+      parent: *parent
+      child: {<<: *infant, childcare_hours_per_week: 0}
+      sibling: {<<: *sibling, age: 4, childcare_hours_per_week: 40, hi_ccap_provider_category: REGISTERED_FAMILY}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 14400}
+  output:
+    # Each child has 7,200. The infant pays 1,200 for 6 months, the sibling
+    # 600 for 12. Both stay within 1,490 and 600. 50% x 14,400 = 7,200.
+    hi_child_care_subsidies: 7200.0000
+    hi_ccap: {2019-06: 900.0000, 2019-07: 300.0000}
+
+- name: Two families that enter different months of the year
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *parent
+      child: &first_half
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        hi_ccap_monthly_care_hours: {2019-01: 160, 2019-02: 160, 2019-03: 160, 2019-04: 160, 2019-05: 160, 2019-06: 160}
+      sibling: *sibling
+      other_parent: *parent
+      other_child: &second_half
+        <<: *first_half
+        hi_ccap_monthly_care_hours: {2019-07: 160, 2019-08: 160, 2019-09: 160, 2019-10: 160, 2019-11: 160, 2019-12: 160}
+      other_sibling: *sibling
+    tax_units:
+      tax: {members: *members}
+      other_tax: {members: &others [other_parent, other_child, other_sibling]}
+    spm_units:
+      unit: &full_year {members: *members, spm_unit_pre_subsidy_childcare_expenses: 7200}
+      other_unit: {<<: *full_year, members: *others}
+    households:
+      household: {members: *members, state_code: HI}
+      other_household: {members: *others, state_code: HI}
+  output:
+    # Months without an entry have 40 x 52 / 12 = 173.33 hours, over 97 like
+    # the 160 entered. Each family gets 12 x 50% x 600, as it does alone.
+    hi_child_care_subsidies: [3600.0000, 3600.0000]
+
+- name: The same two families in reverse order
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other_parent: *parent
+      other_child: *second_half
+      other_sibling: *sibling
+      parent: *parent
+      child: *first_half
+      sibling: *sibling
+    tax_units:
+      other_tax: {members: *others}
+      tax: {members: *members}
+    spm_units:
+      other_unit: {<<: *full_year, members: *others}
+      unit: *full_year
+    households:
+      other_household: {members: *others, state_code: HI}
+      household: {members: *members, state_code: HI}
+  output:
+    hi_child_care_subsidies: [3600.0000, 3600.0000]  # 12 x 50% x 600 each.
+
+- name: Part-year family beside a family that enters no month
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *parent
+      child: *infant
+      sibling: *sibling
+      other_parent: *parent
+      other_child: &no_month
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      other_sibling: *sibling
+    tax_units:
+      tax: {members: *members}
+      other_tax: {members: *others}
+    spm_units:
+      unit: *unit
+      other_unit: {<<: *full_year, members: *others}
+    households:
+      household: {members: *members, state_code: HI}
+      other_household: {members: *others, state_code: HI}
+  output:
+    # 6 x 50% x 1,490 for the infant and 12 x 50% x 600 for the other child.
+    hi_child_care_subsidies: [4470.0000, 3600.0000]
+
+- name: Family that enters no month before the part-year family
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other_parent: *parent
+      other_child: *no_month
+      other_sibling: *sibling
+      parent: *parent
+      child: *infant
+      sibling: *sibling
+    tax_units:
+      other_tax: {members: *others}
+      tax: {members: *members}
+    spm_units:
+      other_unit: {<<: *full_year, members: *others}
+      unit: *unit
+    households:
+      other_household: {members: *others, state_code: HI}
+      household: {members: *members, state_code: HI}
+  output:
+    hi_child_care_subsidies: [3600.0000, 4470.0000]  # As each does alone.
+
+- name: Licensed foster parent above the income limit for two
+  period: 2015
+  absolute_error_margin: 0.001
+  input: &foster
+    people: &foster_people
+      parent: &foster_parent {<<: *parent, employment_income: 42000, is_licensed_foster_parent: true}
+      child: *no_month
+    tax_units:
+      tax: {members: &pair [parent, child]}
+    spm_units:
+      unit: &pair_unit
+        members: *pair
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        takes_up_tanf_if_eligible: false
+    households:
+      household: {members: *pair, state_code: HI}
+  output:
+    # 42,000 / 12 = 3,500 is over 3,179, but the limit doesn't bind a licensed
+    # foster parent. Exhibit III has no share there, so the fallback of 8%
+    # stays. 42,000 / 18,330 = 2.29 times the guideline. 92% x 7,200.
+    hi_child_care_subsidies: 6624.0000
+
+- name: Licensed foster parent at the income limit for two
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *foster
+    people:
+      <<: *foster_people
+      parent: {<<: *foster_parent, employment_income: 38148}
+  output:
+    hi_child_care_subsidies: 720.0000  # 38,148 / 12 = 3,179 has the 90% share.
+
+- name: Licensed and unlicensed parents one cent a month above the limit
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {<<: *foster_parent, employment_income: 38148.12}
+      child: *no_month
+      other_parent: &unlicensed {<<: *parent, employment_income: 38148.12}
+      other_child: *no_month
+    tax_units:
+      tax: {members: *pair}
+      other_tax: {members: &other_pair [other_parent, other_child]}
+    spm_units:
+      unit: *pair_unit
+      other_unit: &other_pair_unit {<<: *pair_unit, members: *other_pair}
+    households:
+      household: {members: *pair, state_code: HI}
+      other_household: {members: *other_pair, state_code: HI}
+  output:
+    # 3,179.01 is over the limit. Only the license lifts it, with the 8% fallback.
+    hi_child_care_subsidies: [6624.0000, 0.0000]
+
+- name: Unlicensed parent before the licensed parent
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other_parent: *unlicensed
+      other_child: *no_month
+      parent: {<<: *foster_parent, employment_income: 38148.12}
+      child: *no_month
+    tax_units:
+      other_tax: {members: *other_pair}
+      tax: {members: *pair}
+    spm_units:
+      other_unit: *other_pair_unit
+      unit: *pair_unit
+    households:
+      other_household: {members: *other_pair, state_code: HI}
+      household: {members: *pair, state_code: HI}
+  output:
+    hi_child_care_subsidies: [0.0000, 6624.0000]  # As each does alone.
+
+- name: Care ordered by a court beside protective services without an order
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: &high {<<: *parent, employment_income: 43500}
+      child: &protected {<<: *no_month, receives_or_needs_protective_services: true}
+      sibling: *sibling
+      other_parent: *high
+      other_child: *protected
+      other_sibling: *sibling
+    tax_units:
+      tax: {members: *members}
+      other_tax: {members: *others}
+    spm_units:
+      unit: &ordered {<<: *full_year, hi_ccap_has_court_ordered_child_care_plan: true}
+      other_unit: &not_ordered {<<: *full_year, members: *others}
+    households:
+      household: {members: *members, state_code: HI}
+      other_household: {members: *others, state_code: HI}
+  output:
+    # State plan, p. 157: the order takes the whole share away, 12 x 600.
+    # Without it 43,500 / 12 = 3,625 has the 90% share, 12 x 60.
+    hi_child_care_subsidies: [7200.0000, 720.0000]
+
+- name: Protective services without an order before care ordered by a court
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other_parent: *high
+      other_child: *protected
+      other_sibling: *sibling
+      parent: *high
+      child: *protected
+      sibling: *sibling
+    tax_units:
+      other_tax: {members: *others}
+      tax: {members: *members}
+    spm_units:
+      other_unit: *not_ordered
+      unit: *ordered
+    households:
+      other_household: {members: *others, state_code: HI}
+      household: {members: *members, state_code: HI}
+  output:
+    hi_child_care_subsidies: [720.0000, 7200.0000]  # As each does alone.
+
+- name: Care ordered by a court above the income limit
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {<<: *parent, employment_income: 60000}
+      child: *protected
+      sibling: *sibling
+    tax_units:
+      tax: {members: *members}
+    spm_units:
+      unit: *ordered
+    households:
+      household: {members: *members, state_code: HI}
+  output:
+    hi_child_care_subsidies: 7200.0000  # No limit and no share, 12 x 600.

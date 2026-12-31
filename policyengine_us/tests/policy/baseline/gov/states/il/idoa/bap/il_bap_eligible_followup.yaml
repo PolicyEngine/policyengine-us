@@ -772,3 +772,153 @@
     il_bap_eligible: [false, false]
     # Each saves 12 × ($105 - $50) = $660, or $1,320 together.
     il_cta_benefit: [660, 660]
+
+# The 2026 limits are $33,562 alone and $44,533 with a supported child.
+# Free rides are 12 x $75 = $900, reduced fares 12 x ($75 - $35) = $480.
+- name: Support fell after the claim year, with another family missing prior entries
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: {2025: 38000, 2026: 38000}}
+      child: {age: 12, il_bap_support_share: {2025: MORE_THAN_HALF, 2026: HALF_OR_LESS}}
+      other: {age: 70, employment_income: 38000}
+      second: {age: 12, il_bap_support_share: HALF_OR_LESS}
+    tax_units:
+      first: {members: [senior, child]}
+      next: {members: [other, second]}
+    households:
+      home: {members: [senior, child], state_code: IL}
+      elsewhere: {members: [other, second], state_code: IL}
+  output:
+    il_bap_eligible: [true, false, false, false]
+    il_cta_benefit: [900, 0, 480, 0]
+
+- name: Support rose after the claim year
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: {2025: 38000, 2026: 38000}}
+      child: {age: 12, il_bap_support_share: {2025: HALF_OR_LESS, 2026: MORE_THAN_HALF}}
+    households:
+      home: {members: [senior, child], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [480, 0]
+
+- name: Wages rose after the claim year, with another family reporting only current wages
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: {2025: 30000, 2026: 38000}}
+      child: {age: 12, il_bap_support_share: {2025: HALF_OR_LESS, 2026: HALF_OR_LESS}}
+      other: {age: 70, employment_income: 38000}
+      second: {age: 12, il_bap_support_share: {2025: NOT_STATED, 2026: HALF_OR_LESS}}
+    tax_units:
+      first: {members: [senior, child]}
+      next: {members: [other, second]}
+    households:
+      home: {members: [senior, child], state_code: IL}
+      elsewhere: {members: [other, second], state_code: IL}
+  output:
+    il_bap_eligible: [true, false, false, false]
+    il_cta_benefit: [900, 0, 480, 0]
+
+- name: Wages fell after the claim year
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income_before_lsr: {2025: 38000, 2026: 30000}}
+      child: {age: 12, il_bap_support_share: {2025: HALF_OR_LESS, 2026: HALF_OR_LESS}}
+    households:
+      home: {members: [senior, child], state_code: IL}
+  output:
+    il_bap_eligible: [false, false]
+    il_cta_benefit: [480, 0]
+
+- name: Prior support applies independently of missing prior income
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: 38000}
+      child: {age: 12, il_bap_support_share: {2025: MORE_THAN_HALF, 2026: HALF_OR_LESS}}
+    households:
+      home: {members: [senior, child], state_code: IL}
+  output:
+    il_bap_eligible: [true, false]
+    il_cta_benefit: [900, 0]
+
+- name: Excluded unemployment increases taxable Social Security in entered AGI
+  period: 2020
+  input:
+    people:
+      parent: {age: 55}
+      adult: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, employment_income: 21000, total_unemployment_compensation: 10000, social_security: 12000, adjusted_gross_income_person: 28050}
+    households:
+      home: {members: [parent, adult], state_code: IL}
+  output:
+    # IRC 85(c), 86: $37,000 combined, $4,500 + 85% x $3,000 = $7,050 taxable.
+    # Assuming 320 ILCS 25/3.07 retains the exclusion, $28,050 + $12,000 - $7,050 = $33,000.
+    il_bap_eligible: [false, true]
+
+- name: Only identified equivalent Tier I enters the taxable benefit estimate
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      known: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, employment_income: 21000, adjusted_gross_income_person: 22000, social_security: 6000, railroad_benefits: 6000, il_bap_railroad_social_security_equivalent: 6000}
+      other: {age: 55}
+      unknown: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, employment_income: 21000, adjusted_gross_income_person: 22000, social_security: 6000, railroad_benefits: 6000}
+    tax_units:
+      first: {members: [parent, known]}
+      second: {members: [other, unknown]}
+    households:
+      home: {members: [parent, known], state_code: IL}
+      elsewhere: {members: [other, unknown], state_code: IL}
+  output:
+    # Half of $27,000 - $25,000 is $1,000. Count $34,000 less $1,000 only for known.
+    il_bap_eligible: [false, true, false, false]
+    il_cta_benefit: [0, 900, 0, 480]
+
+- name: Complete entered AGI controls even when wages suggest another amount
+  period: 2026
+  input:
+    people:
+      parent: {age: 55}
+      complete: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, employment_income: 22000, social_security: 12000, adjusted_gross_income_person: 23500}
+      lower: {age: 30, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true, employment_income: 22000, social_security: 12000, adjusted_gross_income_person: 22000}
+    households:
+      home: {members: [parent, complete, lower], state_code: IL}
+  output:
+    # $23,500 + $12,000 - $1,500 = $34,000. The lower AGI implies $1,000 taxable and $33,000 total.
+    il_bap_eligible: [false, false, true]
+    il_cta_benefit: [0, 480, 900]
+
+- name: Missing spouse wages or a missing pension keeps the whole grant-year calculation
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: {2025: 20000, 2026: 30000}}
+      spouse: {age: 68, employment_income: 16000}
+      other: {age: 70, employment_income: {2025: 20000, 2026: 30000}, taxable_pension_income: 5000}
+    tax_units:
+      joint: {members: [senior, spouse]}
+      single: {members: [other]}
+    households:
+      home: {members: [senior, spouse], state_code: IL}
+      elsewhere: {members: [other], state_code: IL}
+  output:
+    # $46,000 exceeds $44,533 and $35,000 exceeds $33,562.
+    il_bap_eligible: [false, false, false]
+    il_cta_benefit: [480, 480, 480]
+
+- name: A declared qualified additional resident takes precedence over prior half support
+  period: 2026
+  input:
+    people:
+      senior: {age: 70, employment_income: 38000}
+      child: {age: 12, is_il_bap_qualified_additional_resident: true, il_bap_support_share: {2025: HALF_OR_LESS}}
+    households:
+      home: {members: [senior, child], state_code: IL}
+  output:
+    il_bap_eligible: [true, false]
+    il_cta_benefit: [900, 0]
