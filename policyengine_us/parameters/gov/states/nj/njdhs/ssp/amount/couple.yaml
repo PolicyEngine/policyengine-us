@@ -9,6 +9,8 @@ metadata:
   reference:
     - title: POMS SI 01415.049 J.2.b, New Jersey couple payment levels (January 2017)
       href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#j2b
+    - title: New Jersey P.L.2017, c.99, fiscal year 2018 appropriations, Department of Human Services language
+      href: https://www.nj.gov/treasury/omb/publications/18approp/FullAppropAct.pdf#page=136
     - title: POMS SI 01415.050 J.2.b, New Jersey couple payment levels (January 2018)
       href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415050#j2b
     - title: POMS SI 01415.051 J.2.b, New Jersey couple payment levels (January 2019)
@@ -44,9 +46,12 @@ HOUSEHOLD_OF_ANOTHER:
   2017-01-01: 93.09
   2021-01-01: 93.08
 
+# The fiscal year 2018 budget act sets a $50 allowance per person from July
+# 2017, and federal SSI pays $30 of it. SSA's tables first list the rest in
+# January 2019.
 MEDICAID_INSTITUTION:
   2017-01-01: 20
-  2019-01-01: 40
+  2017-07-01: 40
 
 NONE:
   2017-01-01: 0
