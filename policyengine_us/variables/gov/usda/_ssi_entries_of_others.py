@@ -1,4 +1,4 @@
-"""Zeros that a calculation stores for blank SSI entries.
+"""Zeros that a calculation stores for blank SSI entries and income totals.
 
 Once anybody enters a calculated amount or flag, the engine stores zero or false for
 everybody who left it blank (PolicyEngine/policyengine-core#810).
@@ -40,6 +40,50 @@ STATE_INCOMES = [
     "va_ag_countable_income",
     "vt_aabd_ep_countable_income",
 ]
+
+# Totals of income, and the entries that each one adds up.
+INCOME_TOTALS = {
+    "pension_income": ["taxable_pension_income", "tax_exempt_pension_income"],
+    "taxable_pension_income": [
+        "taxable_private_pension_income",
+        "taxable_public_pension_income",
+    ],
+    "tax_exempt_pension_income": [
+        "tax_exempt_private_pension_income",
+        "tax_exempt_public_pension_income",
+    ],
+    "social_security": [
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
+    ],
+    "retirement_distributions": [
+        "taxable_retirement_distributions",
+        "tax_exempt_retirement_distributions",
+    ],
+    "taxable_retirement_distributions": [
+        "taxable_ira_distributions",
+        "taxable_401k_distributions",
+        "taxable_sep_distributions",
+        "taxable_403b_distributions",
+        "keogh_distributions",
+    ],
+    "tax_exempt_retirement_distributions": [
+        "tax_exempt_ira_distributions",
+        "tax_exempt_401k_distributions",
+        "tax_exempt_sep_distributions",
+        "tax_exempt_403b_distributions",
+    ],
+    "military_retirement_income": [
+        "military_retirement_pay",
+        "military_retirement_pay_survivors",
+    ],
+    "total_unemployment_compensation": [
+        "unemployment_compensation",
+        "modeled_state_unemployment_compensation",
+    ],
+}
 
 
 def rests_on_another_entry(person, month, parameters):
@@ -88,14 +132,13 @@ def rests_on_another_entry(person, month, parameters):
             lambda: True,
         ),
         (
-            ["ssi_earned_income", "ssi_marital_earned_income"],
+            ["ssi_marital_earned_income"],
             lambda: anybody_has(p.income.sources.earned),
         ),
         (
-            ["ssi_unearned_income", "ssi_marital_unearned_income"],
+            ["ssi_marital_unearned_income"],
             lambda: anybody_has(p.income.sources.unearned),
         ),
-        (["ssi_rental_income"], lambda: anybody_has(["rental_income"])),
         (
             [
                 "ssi_in_kind_support_and_maintenance",
@@ -161,4 +204,17 @@ def rests_on_another_entry(person, month, parameters):
         ]
         if np.any(blank):
             wrong = wrong | (np.logical_or.reduce(blank) & is_wrong())
+
+    # Income that a blank total leaves out. A spouse's or a parent's counts for the
+    # claimant too, so it matters whoever at home left the total blank.
+    totals = {
+        **INCOME_TOTALS,
+        "ssi_earned_income": p.income.sources.earned,
+        "ssi_unearned_income": p.income.sources.unearned,
+        "ssi_rental_income": ["rental_income"],
+    }
+    for name, parts in totals.items():
+        if has_input_for_period(person.simulation, name, year):
+            left_out = ~reported(person, name, year) & (add(person, year, parts) > 0)
+            wrong = wrong | home.any(left_out)
     return wrong

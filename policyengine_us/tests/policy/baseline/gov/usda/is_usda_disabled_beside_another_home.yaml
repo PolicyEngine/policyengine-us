@@ -486,3 +486,255 @@
     ok_ssp: [480, 0, 408]
     is_usda_disabled: [false, true, true]
     snap: [291, 3_600, 1_041]
+
+# $1,020 of private disability benefits and a $300 pension, entered as its taxable part.
+# $1,320 - $20 = $1,300 is above $994 + $22.10, so no supplement is due. SNAP: 30% of
+# $1,320 - $209 is above $298, so $291 as above.
+- name: Pennsylvania renter with a taxable pension alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: &taxable_pension
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        disability_benefits: 12_240
+        taxable_pension_income: 3_600
+        rent: 5_040
+        other_medical_expenses: 1_260
+    households:
+      unit_1: {members: [left_blank], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: 0
+    is_usda_disabled: false
+    snap: 291
+
+# Beside a home that enters the total, the blank total is $0, so the $300 is gone from
+# SSI's income and from SNAP's. The $16.10 that is left gives no status. SNAP: $827.10,
+# net $821, $51, and from October $63, as in the case about savings: $648.
+# The second home has no pension. Its blank total is right, so its $16.10 counts.
+- name: Pennsylvania renter with a taxable pension beside a home that enters its total pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: *taxable_pension
+      paid: &no_taxable_pension
+        <<: *taxable_pension
+        taxable_pension_income: 0
+      enters: *paid
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [false, true, true]
+    snap: [648, 3_600, 3_600]
+
+- name: The same Pennsylvania homes with the entered total pension first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters: *paid
+      paid: *no_taxable_pension
+      left_blank: *taxable_pension
+    tax_units: &single_reversed
+      unit_1: {members: [enters]}
+      unit_2: {members: [paid]}
+      unit_3: {members: [left_blank]}
+    spm_units: *single_reversed
+    families: *single_reversed
+    marital_units: *single_reversed
+    households: &single_homes_reversed
+      unit_1: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [paid], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [left_blank], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [true, true, false]
+    snap: [3_600, 3_600, 648]
+
+# The same amounts with survivor benefits from Social Security instead of the pension.
+- name: Pennsylvania renter with survivor benefits beside a home that enters its total Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: &survivor
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        disability_benefits: 12_240
+        social_security_survivors: 3_600
+        rent: 5_040
+        other_medical_expenses: 1_260
+      paid: &no_survivor_benefits
+        <<: *survivor
+        social_security_survivors: 0
+      enters: &enters_social_security
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        social_security: 12_240
+        rent: 5_040
+        other_medical_expenses: 1_260
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [false, true, true]
+    snap: [648, 3_600, 3_600]
+
+- name: The same Pennsylvania homes with the entered total Social Security first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters: *enters_social_security
+      paid: *no_survivor_benefits
+      left_blank: *survivor
+    tax_units: *single_reversed
+    spm_units: *single_reversed
+    families: *single_reversed
+    marital_units: *single_reversed
+    households: *single_homes_reversed
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [true, true, false]
+    snap: [3_600, 3_600, 648]
+
+# The blind worker from above, whose $300 pension is entered as its taxable part. The
+# $8.60 that is left without it gives no status.
+- name: Pennsylvania blind worker with a taxable pension beside a home that enters its total pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: &blind_worker_taxable_pension
+        age: 45
+        is_blind: true
+        employment_income: 25_200
+        taxable_pension_income: 3_600
+        rent: 5_040
+      paid:
+        <<: *blind_worker_taxable_pension
+        taxable_pension_income: 0
+      enters: *paid
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [103.20, 103.20, 193.20]
+    is_usda_disabled: [false, true, true]
+
+# Each of the first four homes has $1,020 of disability benefits and $300 of another
+# income. The last home enters $0 as the total of each of these incomes.
+- name: Pennsylvania renters with four kinds of income beside a home that enters their totals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      private_pension:
+        <<: *no_survivor_benefits
+        taxable_private_pension_income: 3_600
+      ira:
+        <<: *no_survivor_benefits
+        taxable_ira_distributions: 3_600
+      military:
+        <<: *no_survivor_benefits
+        military_retirement_pay: 3_600
+      unemployed:
+        <<: *no_survivor_benefits
+        unemployment_compensation: 3_600
+      enters:
+        <<: *paid
+        taxable_pension_income: 0
+        taxable_retirement_distributions: 0
+        military_retirement_income: 0
+        total_unemployment_compensation: 0
+    tax_units: &five_units
+      unit_1: {members: [private_pension]}
+      unit_2: {members: [ira]}
+      unit_3: {members: [military]}
+      unit_4: {members: [unemployed]}
+      unit_5: {members: [enters]}
+    spm_units: *five_units
+    families: *five_units
+    marital_units: *five_units
+    households:
+      unit_1: {members: [private_pension], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [ira], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [military], state_code: PA, tenant_pays_utilities: false}
+      unit_4: {members: [unemployed], state_code: PA, tenant_pays_utilities: false}
+      unit_5: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 193.20, 193.20, 193.20, 193.20]
+    is_usda_disabled: [false, false, false, false, true]
+
+# The couple from the first case. The claimant also enters the total that SSI reads, so
+# the spouse's blank one is $0 and nothing is deemed. The claimant's $16.10 gives no
+# status, so SNAP stays $291 as beside another home.
+- name: Pennsylvania couple in which only the claimant enters SSI unearned income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        <<: *claimant
+        ssi_unearned_income: 12_240
+      spouse: *spouse
+    marital_units: &one_couple
+      unit_1: {members: [claimant, spouse]}
+    households: &one_couple_home
+      unit_1: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 0]
+    is_usda_disabled: [false, false]
+    snap: 291
+
+# The spouse's $1,100 is entered as the taxable part, so it is gone from SNAP's income as
+# well. $1,036.10 - $209 = $827.10, $700 - $413.55 = $286.45 of excess shelter, net $541,
+# $298 - $163 = $135. From October $819.10, $290.45, net $529, $306 - $159 = $147.
+# 9 * $135 + 3 * $147 = $1,656.
+- name: Pennsylvania couple whose pensions are entered as a total and as a taxable part
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse:
+        age: 45
+        taxable_pension_income: 13_200
+    marital_units: *one_couple
+    households: *one_couple_home
+  output:
+    pa_ssp: [193.20, 0]
+    is_usda_disabled: [false, false]
+    snap: 1_656
+
+# A spouse without income leaves the total blank, and $0 is right. The $16.10 counts.
+# $1,036.10 - $209 - $70 = $757.10, less than $700 + $857 - $378.55 of excess shelter, so
+# $298, and $306 from October. 9 * $298 + 3 * $306 = $3,600.
+- name: Pennsylvania couple in which the spouse has no income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse:
+        age: 45
+    marital_units: *one_couple
+    households: *one_couple_home
+  output:
+    pa_ssp: [193.20, 0]
+    is_usda_disabled: [true, false]
+    snap: 3_600
