@@ -1,5 +1,6 @@
 # One child uses 2 half days x 5 days x 52 weeks = 520 units per year.
 # Each July chart therefore applies to 260 units of the annual bill.
+# The parents are paid once a month, so a month is a twelfth of the year's wages.
 - name: A family of three earning $24,000 stops paying a fee in July 2023.
   period: 2023
   absolute_error_margin: 0.001
@@ -8,6 +9,7 @@
       parent: &parent
         age: {2022: 30, 2023: 30, 2024: 30, 2025: 30, 2026: 30}
         employment_income: {2023: 24000, 2024: 24000}
+        ia_cca_employment_pay_frequency: {2022: MONTHLY, 2023: MONTHLY, 2024: MONTHLY, 2025: MONTHLY, 2026: MONTHLY}
         weekly_hours_worked_before_lsr: &forty {2022: 40, 2023: 40, 2024: 40, 2025: 40, 2026: 40}
         is_full_time_student: {2022: false, 2023: false, 2024: false, 2025: false, 2026: false}
       child: &child

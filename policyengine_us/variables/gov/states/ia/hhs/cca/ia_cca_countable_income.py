@@ -31,7 +31,10 @@ class ia_cca_countable_income(Variable):
     Four weekly or two biweekly paychecks count as a month's wages
     (ia_cca_employment_pay_frequency). Iowa counts other weekly and biweekly
     income the same way. The model incorrectly counts a twelfth of the year
-    for it, and for weekly and biweekly wages without that entry.
+    for it. Without that entry, wages count as weekly pay from July 2022
+    through June 2024, which is wrong for pay once or twice a month, and as a
+    twelfth of the year in other months, which is wrong for weekly and
+    biweekly pay.
     """
     reference = (
         "https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4",

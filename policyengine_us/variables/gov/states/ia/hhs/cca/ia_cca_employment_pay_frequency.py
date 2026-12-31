@@ -21,9 +21,11 @@ class ia_cca_employment_pay_frequency(Variable):
         "How often the wages in employment_income are paid. Iowa counts four "
         "weekly or two biweekly paychecks as a month's wages. The year's wages "
         "stand for 52 weekly or 26 biweekly paychecks of the same size. For "
-        "every other answer, a month is a twelfth of the year's wages. Leave "
-        "it out for seasonal work, for several jobs with different paydays, or "
-        "if it isn't known."
+        "pay once or twice a month, a month is a twelfth of the year's wages. "
+        "Without the entry, the model assumes weekly pay from July 2022 "
+        "through June 2024 and counts a twelfth of the year's wages in other "
+        "months. Enter MONTHLY to count a twelfth in every month, for example "
+        "for seasonal work or for several jobs with different paydays."
     )
     # IAC 441-170.2(1)"c"(3) through December 2026, and page 59 of the manual
     reference = (

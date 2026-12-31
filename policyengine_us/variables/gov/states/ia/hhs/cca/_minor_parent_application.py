@@ -317,14 +317,21 @@ def monthly_wages(person, period, parameters):
 
     Iowa counts four weekly or two biweekly paychecks, however many paydays a month
     has (Employees' Manual 13-G, page 59). Other wages are a twelfth of the year's.
+    From July 2022 through June 2024, wages without a pay schedule count as weekly.
     """
     year = period.this_year
     p = parameters(period).gov.states.ia.hhs.cca.income
     wages = add(person, year, p.countable_income.earned_sources).astype(np.float64)
     frequency = person("ia_cca_employment_pay_frequency", year)
     schedules = frequency.possible_values
+    assumed_weekly = p.count_unspecified_wages_as_weekly & (
+        frequency == schedules.UNSPECIFIED
+    )
     return select(
-        [frequency == schedules.WEEKLY, frequency == schedules.BIWEEKLY],
+        [
+            (frequency == schedules.WEEKLY) | assumed_weekly,
+            frequency == schedules.BIWEEKLY,
+        ],
         [
             wages / WEEKS_IN_YEAR * p.paychecks_per_month.WEEKLY,
             wages / (WEEKS_IN_YEAR / 2) * p.paychecks_per_month.BIWEEKLY,
