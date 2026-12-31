@@ -1,0 +1,192 @@
+# OAC 317:35-5-42(l)(2), (m)(1) and OKDHS Appendix C-1, Schedule VIII.A.
+- name: Case 1, ineligible spouse on aid earns $24,000.
+  period: 2026-07
+  input: &home
+    people:
+      claimant: &claimant {age: {"2026": 66}}
+      spouse: &worker
+        age: {"2026": 60}
+        employment_income: {"2026": 24_000}
+        ssi_receives_public_income_maintenance: {"2026": true}
+    marital_units: {couple: {members: [claimant, spouse]}}
+    families: {family: {members: [claimant, spouse]}}
+    tax_units: {tax: {members: [claimant, spouse]}}
+    spm_units: {spm: {members: [claimant, spouse]}}
+    households: {home: {members: [claimant, spouse], state_code: {"2026": OK}}}
+  # Exclude ($2,000 - $85) / 2 = $957.50. Only SSI counts, so
+  # $1,532 - $994 = $538, capped at $40.
+  output:
+    ssi: [994.0000, 0.0000]
+    ok_ssp: [40.0000, 0.0000]
+
+- name: Case 2, spouse explicitly reports no aid.
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      spouse: &unaided
+        <<: *worker
+        ssi_receives_public_income_maintenance: {"2026": false}
+  # SSI = $1,491 - $957.50. SSP = min($40, $1,532 - $957.50 - $533.50).
+  output:
+    ssi: [533.5000, 0.0000]
+    ok_ssp: [40.0000, 0.0000]
+
+- name: Case 3, wages at the former full payment boundary.
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      spouse: {<<: *worker, employment_income: {"2026": 12_972}}
+  # ($1,081 - $85) / 2 = $498 formerly left $40. Excluding it leaves
+  # $1,532 - $994 = $538, still capped at $40.
+  output:
+    ssi: [994.0000, 0.0000]
+    ok_ssp: [40.0000, 0.0000]
+
+- name: Case 4, wages formerly left a partial payment.
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      spouse: {<<: *worker, employment_income: {"2026": 13_452}}
+  # ($1,121 - $85) / 2 = $518 formerly left $20. Excluding it leaves
+  # $1,532 - $994 = $538, capped at $40.
+  output:
+    ssi: [994.0000, 0.0000]
+    ok_ssp: [40.0000, 0.0000]
+
+- name: Case 5, wages at the former zero payment boundary.
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      spouse: {<<: *worker, employment_income: {"2026": 13_932}}
+  # ($1,161 - $85) / 2 = $538 formerly closed the gap. Excluding it
+  # leaves $1,532 - $994 = $538, capped at $40.
+  output:
+    ssi: [994.0000, 0.0000]
+    ok_ssp: [40.0000, 0.0000]
+
+- name: Case 6, claimant's retirement still counts.
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      claimant: {age: {"2026": 66}, social_security_retirement: {"2026": 7_200}}
+      spouse: *worker
+  # $600 - $20 = $580. SSI = $994 - $580. SSP = min($40, $1,532 - $580 - $414).
+  output:
+    ssi: [414.0000, 0.0000]
+    ok_ssp: [40.0000, 0.0000]
+
+- name: Case 7, VA payment keeps the spouse's income in the calculation.
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      spouse: {<<: *worker, veterans_benefits: {"2026": 1_200}}
+  # $100 - $20 + ($2,000 - $65) / 2 = $1,047.50. SSI = $1,491 - $1,047.50.
+  # $1,532 - $1,491 = $41, capped at $40.
+  output:
+    ssi: [443.5000, 0.0000]
+    ok_ssp: [40.0000, 0.0000]
+
+- name: Case 8, spouse on aid has no wages.
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      spouse: {age: {"2026": 60}, ssi_receives_public_income_maintenance: {"2026": true}}
+  # Full SSI of $994 leaves $1,532 - $994 = $538, capped at $40.
+  output:
+    ssi: [994.0000, 0.0000]
+    ok_ssp: [40.0000, 0.0000]
+
+- name: Case 9, both spouses are eligible and report aid.
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      claimant: &recipient
+        age: {"2026": 66}
+        ssi_receives_public_income_maintenance: {"2026": true}
+      spouse: *recipient
+  # SSI = $1,491 / 2 each. The couple standard adds 2 x $40, split equally.
+  output:
+    ssi: [745.5000, 745.5000]
+    ok_ssp: [40.0000, 40.0000]
+
+- name: Case 10, Texas couple.
+  period: 2026-07
+  input:
+    <<: *home
+    households: {home: {members: [claimant, spouse], state_code: {"2026": TX}}}
+  # SSI = $994 with no deemed wages. Oklahoma pays $0 outside the state.
+  output:
+    ssi: [994.0000, 0.0000]
+    ok_ssp: [0.0000, 0.0000]
+
+- name: Case 11, September 2022 retains the prior calculation.
+  period: 2022-09
+  input: &early
+    <<: *home
+    people:
+      claimant: {age: {"2022": 66}}
+      spouse:
+        age: {"2022": 60}
+        employment_income: {"2022": 24_000}
+        ssi_receives_public_income_maintenance: {"2022": true}
+    households: {home: {members: [claimant, spouse], state_code: {"2022": OK}}}
+  # $841 SSI + ($2,000 - $85) / 2 = $1,798.50, above the standard.
+  output:
+    ssi: [841.0000, 0.0000]
+    ok_ssp: [0.0000, 0.0000]
+
+- name: Case 12, October 2022 is the first full month after September 12.
+  period: 2022-10
+  input: *early
+  # Excluding $957.50 leaves only $841 SSI, more than $40 below the standard.
+  output:
+    ssi: [841.0000, 0.0000]
+    ok_ssp: [40.0000, 0.0000]
+
+- name: Case 13, unrelated couples with the aided spouse first.
+  period: 2026-07
+  input: &pair
+    people: {a: *claimant, b: *worker, c: *claimant, d: *unaided}
+    marital_units: {first: {members: [a, b]}, second: {members: [c, d]}}
+    families: {first: {members: [a, b]}, second: {members: [c, d]}}
+    tax_units: {first: {members: [a, b]}, second: {members: [c, d]}}
+    spm_units: {first: {members: [a, b]}, second: {members: [c, d]}}
+    households:
+      first: {members: [a, b], state_code: {"2026": OK}}
+      second: {members: [c, d], state_code: {"2026": OK}}
+  # SSI = $994 and $1,491 - $957.50. Gaps of $538 and $41 both cap at $40.
+  output:
+    ssi: [994.0000, 0.0000, 533.5000, 0.0000]
+    ok_ssp: [40.0000, 0.0000, 40.0000, 0.0000]
+
+- name: Case 14, unrelated couples with the unaided spouse first.
+  period: 2026-07
+  input:
+    <<: *pair
+    people: {a: *claimant, b: *unaided, c: *claimant, d: *worker}
+  # SSI = $1,491 - $957.50 and $994. Gaps of $41 and $538 both cap at $40.
+  output:
+    ssi: [533.5000, 0.0000, 994.0000, 0.0000]
+    ok_ssp: [40.0000, 0.0000, 40.0000, 0.0000]
+
+- name: Case 15, spouse receives aid all year.
+  period: 2026
+  input: *home
+  # Twelve months of $994 SSI and min($40, $1,532 - $994) SSP.
+  output:
+    ssi: [11_928.0000, 0.0000]
+    ok_ssp: [480.0000, 0.0000]

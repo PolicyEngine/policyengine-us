@@ -1,0 +1,1 @@
+Starting in October 2022, Oklahoma's State Supplemental Payment excludes the income of an ineligible spouse who receives need-based aid. For example, a couple whose working spouse earns $24,000 and receives aid throughout 2026 gets $480 for the year instead of $0.

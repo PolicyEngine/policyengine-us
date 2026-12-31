@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed._need_based_aid import (
+    receives_need_based_aid,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -63,6 +66,13 @@ def ok_ssp_income(person, period, parameters, *, combined):
     ism = where(joint, ism / 2, ism)
     if combined:
         eligible = person("ok_ssp_eligible", period)
+        # 317:35-5-42(l)(2) excludes an ineligible spouse's need-based aid and
+        # all income that the aid's own test considered. This text took effect
+        # on September 12, 2022; the model starts with the first full month.
+        if (period.start.year, period.start.month) >= (2022, 10):
+            aided = ~eligible & receives_need_based_aid(person, period)
+            earned = where(aided, 0, earned)
+            unearned = where(aided, 0, unearned)
         # 317:35-5-42(l)(12) excludes an ineligible spouse's in-kind support
         # and maintenance.
         unearned = unearned + ism * eligible
@@ -71,10 +81,7 @@ def ok_ssp_income(person, period, parameters, *, combined):
         unearned = max_(unearned - allocation, 0)
         earned = _ssi_couple_total(person, period.this_year, earned)
         unearned = _ssi_couple_total(person, period.this_year, unearned)
-        # 317:35-5-42(l)(2) excludes an ineligible spouse's SSI. Its exclusion
-        # of "any income that was counted or excluded in figuring the amount
-        # of that payment" is not modeled; the spouse's other income stays
-        # counted.
+        # Exclude the spouse's SSI separately from the aid exclusion above.
         benefit = _ssi_couple_total(person, period.this_year, benefit * eligible)
         # 317:35-5-42(b)(8)(A) counts the one-third value once, for the
         # individual or the eligible couple, never for an ineligible spouse.
