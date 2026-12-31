@@ -111,10 +111,8 @@ class ms_ccpp_countable_earned_income(Variable):
     defined_for = StateCode.MS
     reference = "https://www.mdhs.ms.gov/wp-content/uploads/2026/01/CCPP-Policy-Manual_Final_1142025.pdf#page=28"
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Keep annual cents through monthly proration.
-        self.dtype = np.dtype(np.float64)
+    # Keep annual cents through monthly proration.
+    dtype = np.float64
 
     def formula(person, period, parameters):
         return countable_earned_income(person, period, parameters, add)

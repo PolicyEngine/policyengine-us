@@ -54,7 +54,12 @@ class nv_tanf_income_eligible(Variable):
         caregiver = spm_unit.any(outside) & ~nv_tanf_has_other_adult_or_parent(
             spm_unit, period, parameters
         )
-        size = spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(outside)
+        # A-630.1 leaves out the needs of ineligible siblings and other payees.
+        size = spm_unit.sum(
+            person("nv_tanf_is_assistance_unit_member", period)
+            & person("nv_tanf_meets_immigration_requirement", period)
+            & ~outside
+        )
         p = parameters(period).gov.states.nv.dwss.tanf.income
         limit = nv_tanf_gross_income_limit(
             spm_unit,
