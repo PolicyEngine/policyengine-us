@@ -14,7 +14,8 @@ class is_separated_under_decree(Variable):
     informal separation, so is_separated alone keeps the married reading
     for the EITC and Income-Contingent Repayment. Only the EITC marital test
     (IRC 32(d)), New Jersey's separate-filer rule, Wisconsin's unemployment
-    compensation subtraction and the Income-Contingent Repayment table for a
+    compensation subtraction, Colorado's Old Age Pension, Idaho's cash
+    assistance (TAFI) and the Income-Contingent Repayment table for a
     borrower claimed as a dependent read this input, and the federal EITC
     test reads it only from 2021. Filing status and other rules do not read
     it yet.
