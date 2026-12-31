@@ -12,6 +12,8 @@ entry_or_calculated = import_module(
     "policyengine_us.variables.gov.states.in.fssa.ccdf.rates._child_entries"
 ).entry_or_calculated
 
+DAYS_IN_YEAR = 365.25
+
 
 class INCCDFAgeGroup(Enum):
     INFANT = "Infant"
@@ -69,18 +71,20 @@ def calculated_age_group(person, period, parameters):
         # Only a child who hasn't started school, and only until August of the
         # year that the child turns six. Without an entry, a child of six is in
         # school.
-        months_since_six = np.round(age_months - p.preschool_max_months, 1)
+        years_since_six = (age_months - p.preschool_max_months) / MONTHS_IN_YEAR
         # An age entered for the month is the age on its first day. A yearly
-        # age stands for the age on January 1 in every month.
+        # age stands for the age on January 1 in every month. Half a day more
+        # keeps a child born on January 1 in the new year.
         has_monthly_age = person(
             "medicaid_ltss_monthly_age_explicit_marker", period
         ) | reported(person, "age_in_month", period)
-        months_of_the_year = where(has_monthly_age, month - 1, 0)
+        days_of_the_year = period.start.date.timetuple().tm_yday - 1
+        days_since_new_year = where(has_monthly_age, days_of_the_year, 0) + 0.5
         birth_year = person("birth_year", period.this_year)
         turned_six_this_year = where(
             reported(person, "birth_year", period.this_year),
             period.start.year - birth_year == p.preschool_max_months / MONTHS_IN_YEAR,
-            months_since_six <= months_of_the_year,
+            years_since_six * DAYS_IN_YEAR <= days_since_new_year,
         )
         kindergarten = (
             kindergarten

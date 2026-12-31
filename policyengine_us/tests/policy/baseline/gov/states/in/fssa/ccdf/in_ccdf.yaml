@@ -1021,3 +1021,19 @@
     # A bill of 380 a week against 332 for the child of 2, 54 for the child of 8,
     # or both ceilings, 386.
     in_ccdf: [1_438.67, 234, 1_646.67, 0]
+
+- name: A part-time voucher takes half as much of the family's bill as its ceiling.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      one: {age: {2026: 1}, in_ccdf_eligible_child: true}
+      two: {age: {2026: 2}, in_ccdf_eligible_child: true, in_ccdf_has_part_time_voucher: true}
+      eight: {age: {2026: 8}, in_ccdf_eligible_child: true, pre_subsidy_childcare_expenses: {2026: 0}}
+    spm_units:
+      spm_unit: {members: [one, two, eight], in_ccdf_eligible: true, in_ccdf_copay: 0, spm_unit_pre_subsidy_childcare_expenses: {2026: 25_896}}
+    households:
+      household: {members: [one, two, eight], state_code: {2026: IN}, county: {2026: MARION_COUNTY_IN}}
+  output:
+    # 498 a week: 332 on the full-time voucher and 166, half of 332, on the other.
+    in_ccdf: 2_158

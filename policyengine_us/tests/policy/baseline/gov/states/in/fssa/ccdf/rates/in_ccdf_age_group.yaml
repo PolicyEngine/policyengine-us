@@ -937,3 +937,16 @@
       household: {members: [this_year, last_year], state_code: {2027: IN}}
   output:
     in_ccdf_age_group: [KINDERGARTEN, SCHOOL_AGE_BEFORE_AFTER]
+
+- name: A child who turned six at the end of December turned six in the old year.
+  period: 2027-03
+  input:
+    people:
+      # 62, 60 and 59 days before March 1.
+      december_29: {age: {2027: 6}, age_in_month: 6.16986, in_ccdf_school_status: NOT_STARTED}
+      december_31: {age: {2027: 6}, age_in_month: 6.16438, in_ccdf_school_status: NOT_STARTED}
+      january_1: {age: {2027: 6}, age_in_month: 6.16164, in_ccdf_school_status: NOT_STARTED}
+    households:
+      household: {members: [december_29, december_31, january_1], state_code: {2027: IN}}
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER, KINDERGARTEN]

@@ -32,16 +32,16 @@ class in_ccdf(Variable):
         rate = person("in_ccdf_max_rate_per_child", period)
         monthly_copay = spm_unit("in_ccdf_copay", period)
         family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        child_charge, itemizes = child_charges(spm_unit, year, rate)
-        # Without charges per child, no charge limits a single voucher.
-        person_itemizes = spm_unit.project(itemizes)
-        charge = where(person_itemizes, child_charge / MONTHS_IN_YEAR, np.inf)
-        covered = min_(charge, rate)
         voucher_share = where(
             person("in_ccdf_has_part_time_voucher", period),
             p.rates.part_time_voucher_share,
             1,
         )
+        child_charge, itemizes = child_charges(spm_unit, year, rate, voucher_share)
+        # Without charges per child, no charge limits a single voucher.
+        person_itemizes = spm_unit.project(itemizes)
+        charge = where(person_itemizes, child_charge / MONTHS_IN_YEAR, np.inf)
+        covered = min_(charge, rate)
         minimum = p.copay.minimum_weekly_subsidy * WEEKS_IN_YEAR / MONTHS_IN_YEAR
         # The copay comes off the youngest child's voucher first, then the next
         # youngest's. A part-time voucher pays half of the full-time subsidy,
@@ -79,14 +79,15 @@ class in_ccdf(Variable):
         return where(itemizes, subsidy, pooled_subsidy)
 
 
-def child_charges(spm_unit, year, rate):
+def child_charges(spm_unit, year, rate, voucher_share):
     """Each child's charge, and whether the family's entries tell them apart.
 
     A parent's entry is the family's bill and says nothing about one child's
     charge. What the children's charges leave open of the family's bill is for
-    the children without an entry, in proportion to their ceilings. If every
-    covered child is entered as free care, a family bill contradicts that, and
-    the entries say nothing about it.
+    the children without an entry, in proportion to what their vouchers can pay:
+    the ceiling, or half of it if the voucher is part-time. If every covered
+    child is entered as free care, a family bill contradicts that, and the
+    entries say nothing about it.
     """
     person = spm_unit.members
     charge = person("pre_subsidy_childcare_expenses", year)
@@ -101,9 +102,9 @@ def child_charges(spm_unit, year, rate):
     family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
     open_bill = family_bill - spm_unit.sum(charge * entered)
     open_bill = where(np.round(open_bill) > 0, open_bill, 0)
-    open_rate = rate * ~entered
-    total_rate = spm_unit.sum(open_rate)
-    # The open part of the bill as a multiple of those children's ceilings.
-    bill_to_rate = open_bill / where(total_rate > 0, total_rate, 1)
-    share = open_rate * spm_unit.project(bill_to_rate)
+    voucher = rate * voucher_share * ~entered
+    vouchers = spm_unit.sum(voucher)
+    # The open part of the bill as a multiple of those children's vouchers.
+    bill_to_vouchers = open_bill / where(vouchers > 0, vouchers, 1)
+    share = voucher * spm_unit.project(bill_to_vouchers)
     return where(entered, charge, share), itemizes
