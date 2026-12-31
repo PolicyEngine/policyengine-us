@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     linked_child_count,
+    possible_parent,
     unlinked_parent,
 )
 
@@ -21,56 +23,8 @@ class ak_atap_assistance_unit_size(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
-        # Use the TANF age test. Pregnancy alone also qualifies an adult
-        # for demographic eligibility but does not make her a child.
-        p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        student = person("is_in_secondary_school", year)
-        age_eligible_child = person("age", year) < where(
-            student, p.student, p.non_student
-        )
-        # Resolve parental roles before counting qualifying children so an
-        # 18-year-old secondary-school student who is a parent or spouse is
-        # not counted as an additional child.
-        unlinked = unlinked_parent(person, year)
-        has_open_parent_slot = (person("parent_1_id", year) == 0) | (
-            person("parent_2_id", year) == 0
-        )
-        open_age_child = age_eligible_child & has_open_parent_slot
-        other_open_age_child_in_spm = (
-            person.spm_unit.sum(open_age_child) - open_age_child > 0
-        )
-        known_parent = (linked_child_count(person, year, age_eligible_child) > 0) | (
-            unlinked & other_open_age_child_in_spm
-        )
-        # When no parent link or own_children_in_household input identifies a
-        # parent, fall back to tax-unit spouse or a tax-unit head with another
-        # age-eligible child in their tax unit.
-        fallback_caretaker = person("is_tax_unit_spouse", year) | (
-            person("is_tax_unit_head", year)
-            & (person.tax_unit.sum(age_eligible_child) - age_eligible_child > 0)
-        )
-        child = age_eligible_child & ~where(
-            person.spm_unit.any(known_parent),
-            known_parent,
-            fallback_caretaker,
-        )
+        child, parent, incapacitated = _unit_roles(spm_unit, period, parameters)
         children = spm_unit.sum(child)
-
-        # Identify parents of qualifying children across the SPM unit, keeping
-        # unlinked parents when a qualifying child has an omitted parent slot.
-        open_child = child & has_open_parent_slot
-        identified_parent = (linked_child_count(person, year, child) > 0) | (
-            unlinked & (person.spm_unit.sum(open_child) - open_child > 0)
-        )
-        parent = ~child & where(
-            person.spm_unit.any(identified_parent),
-            identified_parent,
-            person("is_tax_unit_head_or_spouse", year),
-        )
-        # Approximate inability to work full time with the available indicators.
-        incapacitated = person("is_incapable_of_self_care", year) | person(
-            "is_permanently_and_totally_disabled", year
-        )
         count_both_parents = (spm_unit.sum(parent) >= 2) & spm_unit.any(
             parent & incapacitated
         )
@@ -85,3 +39,71 @@ class ak_atap_assistance_unit_size(Variable):
             1,
             where(adult_included, children + 1 + count_both_parents, 0),
         )
+
+
+def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
+    person = spm_unit.members
+    year = period.this_year
+    # Use the TANF age test. Pregnancy alone also qualifies an adult
+    # for demographic eligibility but does not make her a child.
+    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    student = person("is_in_secondary_school", year)
+    age_eligible_child = person("age", year) < where(student, p.student, p.non_student)
+    # Resolve parental roles before counting qualifying children so an
+    # 18-year-old secondary-school student who is a parent or spouse is
+    # not counted as an additional child.
+    unlinked = (
+        possible_parent(person, year)
+        if require_evidence
+        else unlinked_parent(person, year)
+    )
+    has_open_parent_slot = (person("parent_1_id", year) == 0) | (
+        person("parent_2_id", year) == 0
+    )
+    open_age_child = age_eligible_child & has_open_parent_slot
+    other_open_age_child_in_spm = (
+        person.spm_unit.sum(open_age_child) - open_age_child > 0
+    )
+    known_parent = (linked_child_count(person, year, age_eligible_child) > 0) | (
+        unlinked & other_open_age_child_in_spm
+    )
+    # When no parent link or own_children_in_household input identifies a
+    # parent, fall back to tax-unit spouse or a tax-unit head with another
+    # age-eligible child in their tax unit.
+    fallback_caretaker = person("is_tax_unit_spouse", year) | (
+        person("is_tax_unit_head", year)
+        & (person.tax_unit.sum(age_eligible_child) - age_eligible_child > 0)
+    )
+    child = age_eligible_child & ~where(
+        person.spm_unit.any(known_parent),
+        known_parent,
+        fallback_caretaker,
+    )
+    # Identify parents of qualifying children across the SPM unit, keeping
+    # unlinked parents when a qualifying child has an omitted parent slot.
+    open_child = child & has_open_parent_slot
+    if require_evidence:
+        # Household links may cross SPM units. Only local children establish
+        # two parents for the summer schedule.
+        unit = spm_unit.members_entity_id
+        linked = person.filled_array(False)
+        for index in co_resident_parent_indices(person, year):
+            local = child & (index >= 0) & (unit[index] == unit)
+            linked[index[local]] = True
+    else:
+        linked = linked_child_count(person, year, child) > 0
+    identified_parent = linked | (
+        unlinked & (person.spm_unit.sum(open_child) - open_child > 0)
+    )
+    parent = ~child & identified_parent
+    if not require_evidence:
+        parent |= (
+            ~child
+            & ~person.spm_unit.any(identified_parent)
+            & person("is_tax_unit_head_or_spouse", year)
+        )
+    # Approximate inability to work full time with the available indicators.
+    incapacitated = person("is_incapable_of_self_care", year) | person(
+        "is_permanently_and_totally_disabled", year
+    )
+    return child, parent, incapacitated

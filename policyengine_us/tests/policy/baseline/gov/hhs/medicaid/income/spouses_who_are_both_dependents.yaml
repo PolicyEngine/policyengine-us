@@ -663,3 +663,37 @@
     medicaid_claimed_by_parent_in_tax_unit: [false, false, true, false, false, true, true, false]
     medicaid_household_size: [1, 2, 3, 2, 2, 3, 3, 2]
     medicaid_household_income: [0, 9_305, 45_305, 36_000, 28_000, 28_000, 36_000, 36_000]
+
+- name: Another couple answering false does not change the first couple's filing test or household.
+  # The first couple still exceeds the joint deduction by $1. Each
+  # spouse adds $27,291 to just their own parent's pay.
+  period: 2025
+  input:
+    people:
+      <<: *counts
+      other_parent_a: {<<: *parent_a, employment_income: 40_000}
+      other_a: {age: 19, employment_income: 17_000, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+      other_b: {age: 19, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+      other_parent_b: {<<: *parent_b, employment_income: 40_000}
+    tax_units:
+      <<: *two_returns
+      other_return_a: {members: [other_parent_a, other_a]}
+      other_return_b: {members: [other_parent_b, other_b]}
+    marital_units:
+      <<: *couple_of_dependents
+      other_parent_a_alone: {members: [other_parent_a]}
+      other_couple: {members: [other_a, other_b]}
+      other_parent_b_alone: {members: [other_parent_b]}
+    families: &both_families
+      family: *all_four
+      other_family: *other_four
+    spm_units: *both_families
+    households:
+      household: {<<: *all_four, state_code: OH}
+      other_household: {<<: *other_four, state_code: OH}
+  output:
+    people:
+      parent_a: {medicaid_household_income: 43_727}
+      a: {medicaid_household_income: 55_291}
+      b: {medicaid_household_income: 63_291}
+      parent_b: {medicaid_household_income: 47_564}

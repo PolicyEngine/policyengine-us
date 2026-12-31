@@ -16,10 +16,12 @@ metadata:
     href: https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download#page=24
   - title: 2025 IT-511 Individual Income Tax Booklet, Page 24
     href: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=24
-  - title: Georgia Rule 560-7-4-.02(3) and (4)(b), Retirement Income Exclusion
+  - title: Georgia Rule 560-7-4-.02(3), (4)(b) and (6), Retirement Income Exclusion
     href: https://www.law.cornell.edu/regulations/georgia/Ga-Comp-R-Regs-R-560-7-4-.02
 values:
-  # Preserve the previous source list before the 2021 worksheet.
+  # Under Rule 560-7-4-.02(3) and (6), only income included for Georgia
+  # tax qualifies from 2011, before the first cited worksheet. The federal
+  # repeal first affects alimony receipts in 2019.
   0000-01-01:
   - taxable_interest_income
   - ga_non_georgia_municipal_bond_interest
@@ -35,7 +37,7 @@ values:
   - keogh_distributions
   - taxable_roth_conversions
   - military_retirement_pay_survivors
-  2021-01-01:
+  2019-01-01:
   - taxable_interest_income
   - ga_non_georgia_municipal_bond_interest
   - dividend_income
