@@ -11,6 +11,12 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligible_child_allocation_monthly import (
     ssi_child_allocation,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed._need_based_aid import (
+    receives_need_based_aid,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent.ssi_unearned_income_deemed_from_ineligible_parent_monthly import (
+    all_parents_receive_need_based_aid,
+)
 
 
 class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
@@ -21,7 +27,7 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
     definition_period = MONTH
     defined_for = StateCode.OK
     reference = (
-        # OAC 317:35-5-42(b)(9)(A), (i), (l)(4), (n)(1) and (n)(2).
+        # OAC 317:35-5-42(b)(9)(A), (i), (l)(2), (l)(4), (n)(1) and (n)(2).
         "https://www.oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html",
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-15-1-6",
         # OKDHS Appendix C-1, Schedule VIII.C.
@@ -88,7 +94,7 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
             gov.states.ok.dhs.ssp.excluded_unearned_sources,
         )
 
-        return ssi_parental_deemed_income(
+        deemed = ssi_parental_deemed_income(
             person,
             period,
             parameters,
@@ -98,3 +104,7 @@ class ok_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
             unearned=unearned,
             earned_income=earned_for_month,
         )
+        # OAC 317:35-5-42(l)(2) leaves out the income behind need-based aid.
+        if not np.any(receives_need_based_aid(person, period)):
+            return deemed
+        return where(all_parents_receive_need_based_aid(person, period), 0, deemed)

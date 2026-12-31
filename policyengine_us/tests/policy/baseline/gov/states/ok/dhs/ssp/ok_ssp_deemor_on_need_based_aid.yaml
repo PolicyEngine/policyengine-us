@@ -1,0 +1,174 @@
+# OAC 317:35-5-42(l)(2) leaves out the need-based aid of an ineligible spouse or
+# parent "and any income that was counted or excluded in figuring the amount of
+# that payment". Amounts are for a year, twelve times the month's.
+- name: Oklahoma leaves out the wages of a spouse on aid
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &couple
+    people:
+      claimant: &claimant {age: 45, meets_ssi_disability_criteria: true}
+      spouse: &spouse {age: 43, employment_income: 24_000, ssi_receives_public_income_maintenance: true}
+    tax_units: &pair {unit: {members: [claimant, spouse]}}
+    marital_units: *pair
+    families: *pair
+    spm_units: *pair
+    households: {home: {members: [claimant, spouse], state_code: OK}}
+  output:
+    ssi: [11_928, 0] # 12 x 994
+    # 1,532 - 994 = 538, capped at 40. Counting (2,000 - 85)/2 = 957.50 beside
+    # 994 of SSI would exceed 1,532 and pay nothing.
+    ok_ssp: [480, 0]
+
+- name: Oklahoma still counts the wages of a spouse without aid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: *claimant
+      spouse: {<<: *spouse, ssi_receives_public_income_maintenance: false}
+  output:
+    ssi: [6_402, 0] # 12 x (1,491 - 957.50)
+    ok_ssp: [480, 0] # 1,532 - 957.50 - 533.50 = 41, capped at 40
+
+- name: Oklahoma still counts the wages of a spouse with a VA payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: *claimant
+      spouse: {<<: *spouse, employment_income: 37_800, veterans_benefits: 1_200}
+  output:
+    # 100 - 20 + (3,150 - 65)/2 = 1,622.50 exceeds 1,491 and 1,532.
+    ssi: [0, 0]
+    ok_ssp: [0, 0]
+
+- name: Claimant's own income just below Oklahoma's limit beside a spouse on aid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: {<<: *claimant, social_security_disability: 12_636}
+      spouse: *spouse
+  output:
+    ssi: [0, 0] # 1,053 - 20 = 1,033 exceeds 994
+    # 1,033 is below 994 + 40, and 1,532 - 1,033 is capped at 40.
+    # NOTE: if the spouse's aid is TANF, OAC 340:15-1-5(c)(4) takes the
+    # individual standard, 1,034 - 1,033 = 1. The entry doesn't name the aid.
+    ok_ssp: [480, 0]
+
+- name: Claimant's own income at Oklahoma's limit beside a spouse on aid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: {<<: *claimant, social_security_disability: 12_648}
+      spouse: *spouse
+  output:
+    ssi: [0, 0] # 1,054 - 20 = 1,034 exceeds 994
+    ok_ssp: [0, 0] # 1,034 isn't less than 994 + 40
+
+- name: Oklahoma leaves out the wages of a mother on aid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 40, person_id: 1, employment_income: 33_600, ssi_receives_public_income_maintenance: true}
+      child: {age: 9, person_id: 2, parent_1_id: 1, meets_ssi_disability_criteria: true}
+    tax_units: &family {unit: {members: [mother, child]}}
+    marital_units: {mother: {members: [mother]}, child: {members: [child]}}
+    families: *family
+    spm_units: *family
+    households: {home: {members: [mother, child], state_code: OK}}
+  output:
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 0]
+    ssi: [0, 11_928] # 12 x 994
+    # 1,034 - 994 = 40. Counting (2,800 - 85)/2 - 994 - 20 = 343.50 beside 994
+    # of SSI would exceed 1,034 and pay nothing.
+    ok_ssp: [0, 480]
+
+- name: Oklahoma keeps the budget of two parents when only the father has aid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 41, person_id: 1, employment_income: 42_000, ssi_receives_public_income_maintenance: true}
+      mother: {age: 40, person_id: 2}
+      child: {age: 9, person_id: 3, parent_1_id: 1, parent_2_id: 2, meets_ssi_disability_criteria: true}
+    tax_units: &parents {unit: {members: [father, mother, child]}}
+    marital_units: {parents: {members: [father, mother]}, child: {members: [child]}}
+    families: *parents
+    spm_units: *parents
+    households: {home: {members: [father, mother, child], state_code: OK}}
+  output:
+    # 12 x ((3,500 - 85)/2 - 1,491) = 12 x 216.50. By law nothing is deemed.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 0, 2_598]
+    ssi: [0, 0, 9_570] # 12 x (994 - 196.50)
+    ok_ssp: [0, 0, 480] # 1,034 - 196.50 - 797.50 = 40
+
+- name: Four Oklahoma families, with aid first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: *claimant
+      s1: &spouse_on_aid {<<: *spouse, employment_income: 37_800}
+      a2: *claimant
+      s2: &spouse_off_aid {age: 43, employment_income: 37_800}
+      m3: &mother_on_aid {age: 40, person_id: 5, employment_income: 50_172, ssi_receives_public_income_maintenance: true}
+      c3: &child_3 {age: 9, person_id: 6, parent_1_id: 5, meets_ssi_disability_criteria: true}
+      m4: &mother_off_aid {age: 40, person_id: 7, employment_income: 50_148}
+      c4: &child_4 {age: 9, person_id: 8, parent_1_id: 7, meets_ssi_disability_criteria: true}
+    tax_units: &units
+      u1: {members: [a1, s1]}
+      u2: {members: [a2, s2]}
+      u3: {members: [m3, c3]}
+      u4: {members: [m4, c4]}
+    marital_units: &marital
+      p1: {members: [a1, s1]}
+      p2: {members: [a2, s2]}
+      p3: {members: [m3]}
+      p4: {members: [c3]}
+      p5: {members: [m4]}
+      p6: {members: [c4]}
+    families: *units
+    spm_units: *units
+    households:
+      h1: {members: [a1, s1], state_code: OK}
+      h2: {members: [a2, s2], state_code: OK}
+      h3: {members: [m3, c3], state_code: OK}
+      h4: {members: [m4, c4], state_code: OK}
+  output:
+    # Without aid (3,150 - 85)/2 = 1,532.50 exceeds 1,491 and 1,532, and
+    # (4,179 - 85)/2 - 994 - 20 = 1,033 exceeds 994 but leaves 1 of 1,034.
+    ssi: [11_928, 0, 0, 0, 0, 11_928, 0, 0]
+    ok_ssp: [480, 0, 0, 0, 0, 480, 0, 12]
+
+- name: The same four Oklahoma families, with aid last
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m4: *mother_off_aid
+      c4: *child_4
+      m3: *mother_on_aid
+      c3: *child_3
+      a2: *claimant
+      s2: *spouse_off_aid
+      a1: *claimant
+      s1: *spouse_on_aid
+    tax_units: *units
+    marital_units: *marital
+    families: *units
+    spm_units: *units
+    households:
+      h4: {members: [m4, c4], state_code: OK}
+      h3: {members: [m3, c3], state_code: OK}
+      h2: {members: [a2, s2], state_code: OK}
+      h1: {members: [a1, s1], state_code: OK}
+  output:
+    ssi: [0, 0, 0, 11_928, 0, 0, 11_928, 0]
+    ok_ssp: [0, 12, 0, 480, 0, 0, 480, 0]
