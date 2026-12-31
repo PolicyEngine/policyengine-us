@@ -40,7 +40,9 @@ Only married people file separately
 ([26 USC 1(d)](https://www.law.cornell.edu/uscode/text/26/1#d)), so when a
 household holds exactly two tax units whose `filing_status` input is
 `SEPARATE`, their two filers are then paired, unless either is separated, a
-family they share has a false `is_married` input, or either is already in a
+family they share has a false `is_married` input, they belong to different
+supplied families and neither return has a true `cohabitating_spouses` input,
+or either is already in a
 couple from the steps above. A unit's filer is its one true `is_tax_unit_head`
 input, or else its only adult who isn't input as a dependent; a `SEPARATE` unit
 with no such filer still counts toward the two, so it blocks the pairing. A

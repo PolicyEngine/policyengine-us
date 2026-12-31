@@ -1217,3 +1217,35 @@ def test_residence_history_respects_each_explicit_change():
     units = infer_missing_marital_units(situation)["marital_units"]
     assert units["a"][key] == {2024: True, "2025": True, 2026: False, "2027": False}
     assert units["c"][key] == {"2025": False, "2026": False, "2027": True}
+
+
+@pytest.mark.parametrize(
+    "one, two, paired",
+    [
+        # Either return can say that its spouses live together,
+        (True, True, True),
+        (None, True, True),
+        (True, False, True),
+        # in any year that it names.
+        ({"2024": True, "2025": False}, None, True),
+        # False is the default, so the two families keep them apart.
+        (False, False, False),
+        (None, None, False),
+    ],
+)
+def test_spouses_who_live_together_pair_across_two_families(one, two, paired):
+    situation = {
+        "people": {"first": {"age": 65}, "second": {"age": 65}},
+        "tax_units": {
+            name: {
+                "members": [member],
+                "filing_status": "SEPARATE",
+                "cohabitating_spouses": value,
+            }
+            for name, member, value in (("a", "first", one), ("b", "second", two))
+        },
+        "families": {"a": {"members": ["first"]}, "b": {"members": ["second"]}},
+        "households": {"home": {"members": ["first", "second"]}},
+    }
+    units = infer_missing_marital_units(situation, "2024", system)["marital_units"]
+    assert (len(units) == 1) is paired
