@@ -159,3 +159,38 @@
     hi_oss:
       2026-01: 0
       2026-08: 829
+
+- name: A privately insured child's federal facility rate does not establish Hawaii code D.
+  period: 2019-04
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2019: HI}
+    age: {2019: 12}
+    meets_ssi_disability_criteria: {2019: true}
+    ssi_lives_in_medical_treatment_facility: {2019-04: true, 2019-05: true}
+    ssi_private_insurance_helps_pay_majority_of_care: {2019-04: true}
+    ssi_medicaid_pays_majority_of_care: {2019-05: true}
+  output:
+    # POMS SI SF01415.210 B and E. Federal D applies both months,
+    # but the $20 state supplement requires majority Medicaid funding.
+    ssi: {2019-04: 30, 2019-05: 30}
+    hi_oss_living_arrangement: {2019-04: NONE, 2019-05: MEDICAID_INSTITUTION}
+    hi_oss_eligible: {2019-04: false, 2019-05: true}
+    hi_oss: {2019-04: 0, 2019-05: 20}
+
+- name: Hawaii excludes a private-insurance-only stay after the facility rate increase.
+  period: 2025-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: HI}
+    age: {2025: 15}
+    meets_ssi_disability_criteria: {2025: true}
+    ssi_lives_in_medical_treatment_facility: {2025-06: true, 2025-07: true}
+    ssi_private_insurance_helps_pay_majority_of_care: {2025-06: true, 2025-07: true}
+    ssi_medicaid_pays_majority_of_care: {2025-07: true}
+  output:
+    # SI 01415.057 E.2.a and SI SF01415.210 E. Medicaid alone pays
+    # more than half in July, even though other coverage also exists.
+    ssi: {2025-06: 30, 2025-07: 30}
+    hi_oss_living_arrangement: {2025-06: NONE, 2025-07: MEDICAID_INSTITUTION}
+    hi_oss: {2025-06: 0, 2025-07: 45}

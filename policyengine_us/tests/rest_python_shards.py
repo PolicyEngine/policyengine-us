@@ -67,8 +67,7 @@ from xml.etree import ElementTree
 
 REPO = Path(__file__).resolve().parents[2]
 
-# Each shard aims at about this many minutes. The Baseline and Contrib chain
-# takes about 70, so the Python shards finish well inside it.
+# Each shard aims at about this many minutes.
 TARGET_MINUTES = 25
 # Bounds on the shard count whatever the reports say: missing or tiny times
 # cannot pile every group onto one runner. With these defaults, a plan with
@@ -77,9 +76,10 @@ TARGET_MINUTES = 25
 # each process its own shard unless processes with zero estimates tie onto
 # one shard; a shard left empty fails check_plan. With a positive per-process overhead, as by
 # default, no estimate is zero. These are the defaults of
-# make_plan's min_shards and max_shards, which the plan command uses.
+# make_plan's min_shards and max_shards, which the plan command uses. The
+# other PR jobs can occupy 22 runners while these shards run.
 MIN_SHARDS = 4
-MAX_SHARDS = 12
+MAX_SHARDS = 14
 # A shard may run up to this many times its baseline: the target, or its own
 # longest process when that is longer. A shard past it makes the planner try
 # one more shard, up to the cap. The tolerance limits only how far a shard may

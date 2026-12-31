@@ -14,6 +14,7 @@ class dc_tanf_countable_unearned_income(Variable):
     definition_period = MONTH
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11#(a)(8)",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15",
         # An SSI recipient's income is never deemed to the assistance unit.
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=101",
     )
@@ -48,12 +49,9 @@ class dc_tanf_countable_unearned_income(Variable):
         parent_support = spm_unit.sum(child_support * parent) * count_support
         own_support = child_support * (parent & member)
 
-        # dc_tanf_countable_income removes a GAC child's gross unearned income,
-        # child support included, so it is in this total, and only the TANF
-        # unit's child support is disregarded here.
+        # Membership excludes GAC children from both income and support.
         total_unearned_income = (
-            spm_unit.sum(unearned_income * (member | gac_child) - own_support)
-            + parent_support
+            spm_unit.sum(unearned_income * member - own_support) + parent_support
         )
         unit_support = (
             spm_unit.sum(child_support * member - own_support) + parent_support
