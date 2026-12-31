@@ -118,8 +118,10 @@ def dependent_count(person, period, p):
     # In a home with parent IDs, a married minor who names nobody there can
     # still be meant.
     settled_minor = newly_married & (at_home | ~person.household.any(named))
-    # A step-parent can be close in age, so measure from the older spouse.
+    # A step-parent can be close in age, so measure from the older spouse,
+    # who can also file alone or be missing from the entered roles.
     oldest = where(filer, tax_unit.max(where(filer, age, 0)), age)
+    oldest = max_(oldest, person.marital_unit.max(age))
     eligible = person.household.sum(possible) - possible.astype(int)
     ineligible = np.zeros(person.count, dtype=int)
     ambiguous = np.zeros(person.count, dtype=bool)
@@ -132,8 +134,11 @@ def dependent_count(person, period, p):
         ambiguous |= excluded & ~settled_minor[member]
     clear = ~ambiguous | (own >= eligible + ineligible)
     use_total = (unnamed > 0) & ~person.household.any(absent_parent) & clear
+    # The unnamed children come on top of those who name the claimant.
+    linked = linked_child_count(person, year, child)
+    others = eligible - linked_child_count(person, year, possible)
     claimant_count = where(
-        use_total, max_(claimant_count, min_(unnamed, eligible)), claimant_count
+        use_total, max_(claimant_count, linked + min_(unnamed, others)), claimant_count
     )
     entered = person("ak_ui_qualifying_children", period)
     return min_(where(entered >= 0, entered, claimant_count), p.max_dependents)

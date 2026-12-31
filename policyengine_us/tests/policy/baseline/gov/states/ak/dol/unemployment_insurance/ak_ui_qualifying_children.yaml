@@ -1896,3 +1896,172 @@
       second: {age: 17, person_id: 3, parent_1_id: 4}
   output:
     ak_ui: [7880, 0, 0, 0, 0]  # Two less the teenager. 20 x ($370 + $24).
+
+# The spouses file separately. Their marital unit still shows the older one.
+- name: A stepdaughter can be the counted child when the spouses file separately
+  period: 2026
+  input: &step_apart
+    <<: *step_grand
+    tax_units:
+      claimant: {members: [claimant]}
+      spouse: {members: [spouse]}
+      daughter: {members: [daughter, baby]}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # 45 - 24 = 21. The daughter or the baby. 20 x $370.
+
+- name: A spouse twelve years older who files alone can be the parent of the adult
+  period: 2026
+  input:
+    <<: *step_apart
+    people:
+      <<: *step_grand_family
+      spouse: {age: 36, person_id: 2}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # 36 - 24 = 12. The daughter or the baby. 20 x $370.
+
+- name: With both separate filers eleven years older the adult is not taken for a child
+  period: 2026
+  input:
+    <<: *step_apart
+    people:
+      <<: *step_grand_family
+      spouse: {age: 35, person_id: 2}
+  output:
+    ak_ui: [7880, 0, 0, 0]  # 35 - 24 = 11. The baby counts. 20 x ($370 + $24).
+
+# The other home enters who its spouse is. That stores "not a spouse" for the
+# claimant, whose result stays the one that this home gets alone.
+- name: A stepdaughter can be the counted child before a home that enters its spouse
+  period: 2026
+  input:
+    people:
+      claimant: *step_claimant
+      spouse: &step_spouse {age: 45, person_id: 2}
+      daughter: &step_daughter {age: 24, person_id: 3}
+      baby: &step_baby {age: 0, person_id: 4}
+      other_head: &other_head {age: 40, person_id: 5}
+      other_spouse: &other_spouse {age: 40, person_id: 6, is_tax_unit_spouse: true}
+    tax_units: &step_and_other_returns
+      couple: {members: [claimant, spouse]}
+      daughter: {members: [daughter, baby]}
+      other: {members: [other_head, other_spouse]}
+    marital_units: &step_and_other_units
+      couple: {members: [claimant, spouse]}
+      daughter: {members: [daughter]}
+      baby: {members: [baby]}
+      other: {members: [other_head, other_spouse]}
+    households: &step_and_other_homes
+      home: {members: [claimant, spouse, daughter, baby], state_code: AK}
+      other: {members: [other_head, other_spouse], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 0, 0, 0]  # 20 x $370.
+
+- name: A stepdaughter can be the counted child after a home that enters its spouse
+  period: 2026
+  input:
+    people:
+      other_head: *other_head
+      other_spouse: *other_spouse
+      claimant: *step_claimant
+      spouse: *step_spouse
+      daughter: *step_daughter
+      baby: *step_baby
+    tax_units: *step_and_other_returns
+    marital_units: *step_and_other_units
+    households: *step_and_other_homes
+  output:
+    ak_ui: [0, 0, 7400, 0, 0, 0]  # 20 x $370.
+
+# One child names the claimant. The rest of the own-child count can be the two
+# babies on the grandparent's return.
+- name: A child who names the claimant and two babies without parent IDs add up
+  period: 2026
+  input: &added
+    people: &added_family
+      claimant: &added_claimant {<<: *young, age: 40, own_children_in_household: 3}
+      eight: {age: 8, person_id: 2, parent_1_id: 1}
+      grandparent: {age: 65, person_id: 3}
+      baby: {age: 0, person_id: 4}
+      second: {age: 0, person_id: 5}
+    tax_units:
+      claimant: {members: [claimant, eight]}
+      grand: {members: [grandparent, baby, second]}
+    marital_units:
+      claimant: {members: [claimant]}
+      eight: {members: [eight]}
+      grand: {members: [grandparent]}
+      baby: {members: [baby]}
+      second: {members: [second]}
+    households:
+      home: {members: [claimant, eight, grandparent, baby, second], state_code: AK}
+  output:
+    ak_ui: [8840, 0, 0, 0, 0]  # 1 + 2 = 3. 20 x ($370 + 3 x $24).
+
+- name: The added babies stay within the claimant's own-child count
+  period: 2026
+  input:
+    <<: *added
+    people:
+      <<: *added_family
+      claimant: {<<: *added_claimant, own_children_in_household: 2}
+  output:
+    ak_ui: [8360, 0, 0, 0, 0]  # 1 + 1 = 2. 20 x ($370 + 2 x $24).
+
+- name: A claimant whose only own child names them gets nothing for the babies
+  period: 2026
+  input:
+    <<: *added
+    people:
+      <<: *added_family
+      claimant: {<<: *added_claimant, own_children_in_household: 1}
+  output:
+    ak_ui: [7880, 0, 0, 0, 0]  # 20 x ($370 + $24).
+
+- name: Two married teenagers and one of three younger children name the claimant
+  period: 2026
+  input:
+    people:
+      claimant: {<<: *young, age: 45, own_children_in_household: 5}
+      first: {age: 17, person_id: 2, parent_1_id: 1}
+      second: {age: 17, person_id: 3, parent_1_id: 1}
+      other: {age: 44, person_id: 4}
+      ten: {age: 10, person_id: 5, parent_1_id: 1}
+      eight: {age: 8, person_id: 6}
+      five: {age: 5, person_id: 7}
+    tax_units:
+      parent: {members: [claimant, ten]}
+      teens: {members: [first, second]}
+      other: {members: [other, eight, five]}
+    marital_units:
+      parent: {members: [claimant]}
+      teens: {members: [first, second]}
+      other: {members: [other]}
+      ten: {members: [ten]}
+      eight: {members: [eight]}
+      five: {members: [five]}
+    households:
+      home: {members: [claimant, first, second, other, ten, eight, five], state_code: AK}
+  output:
+    ak_ui: [8840, 0, 0, 0, 0, 0, 0]  # Five less the two teenagers. 20 x ($370 + 3 x $24).
+
+- name: A child who names both parents and a baby who names only the mother add up
+  period: 2026
+  input:
+    people:
+      father: {<<: *young, age: 30, own_children_in_household: 2}
+      mother: {age: 28, person_id: 2}
+      five: {age: 5, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      grandmother: {age: 55, person_id: 4}
+      baby: {age: 0, person_id: 5, parent_1_id: 2}
+    tax_units:
+      parents: {members: [father, mother, five]}
+      grand: {members: [grandmother, baby]}
+    marital_units:
+      parents: {members: [father, mother]}
+      five: {members: [five]}
+      grand: {members: [grandmother]}
+      baby: {members: [baby]}
+    households:
+      home: {members: [father, mother, five, grandmother, baby], state_code: AK}
+  output:
+    ak_ui: [8360, 0, 0, 0, 0]  # 1 + 1 = 2. 20 x ($370 + 2 x $24).
