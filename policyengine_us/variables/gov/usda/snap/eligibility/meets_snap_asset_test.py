@@ -29,7 +29,8 @@ class meets_snap_asset_test(Variable):
         # (7 CFR 273.8(e)(17)).
         has_elderly_or_disabled = spm_unit("has_snap_elderly_disabled_member", period)
         asset_test = parameters(period).gov.usda.snap.asset_test
-        assets = spm_unit("snap_countable_resources", period)
+        # Totals are stored as float32, so compare whole cents with the limit.
+        assets = round_to_cents(spm_unit("snap_countable_resources", period))
         asset_limit = where(
             has_elderly_or_disabled,
             asset_test.limit.elderly_disabled,

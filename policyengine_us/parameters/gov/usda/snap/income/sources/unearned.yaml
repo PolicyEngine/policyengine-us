@@ -85,6 +85,7 @@ values:
     - total_unemployment_compensation
     - disability_benefits
     - workers_compensation
+    - strike_benefits
     - social_security
     - survivor_benefits
     - retirement_distributions

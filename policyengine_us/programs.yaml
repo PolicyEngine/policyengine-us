@@ -1227,7 +1227,7 @@ programs:
         full_name: Ohio Child Care Assistance Program (Publicly Funded Child Care and Child Care Choice Voucher Program)
         variable: oh_child_care_subsidies
         parameter_prefix: gov.states.oh.dcy.ccap
-        notes: The Child Care Choice Voucher Program starts in November 2025 with Procedure Letter 36's monthly payment chart; the model leaves out the voucher from its April 2024 launch until then and the initial enrollment payment the letter adds on top of the monthly payments.
+        notes: Ohio launched the Child Care Choice Voucher Program in April 2024. The model starts monthly voucher payments in November 2025 using the payment chart in Procedure Letter 36. It excludes the initial enrollment payment. The voucher and Publicly Funded Child Care share the same child eligibility test, which excludes 13- and 14-year-olds unless an exception applies.
       - state: PA
         status: complete
         name: Pennsylvania CCW
@@ -1303,14 +1303,14 @@ programs:
         full_name: Oklahoma Child Care Subsidy Program
         variable: ok_ccs
         parameter_prefix: gov.states.ok.dhs.ccs
-        notes: From February 2027, calculates the income limits from the state's 55% (entry) and 70% (renewal) shares of state median income, because the state has not printed dollar limits. Treats a family as new unless ok_ccs_enrolled is true. In the months after an application or renewal that ok_ccs_certified_assets records, for up to 12 months, a family that passed every test in that month stays eligible up to the Appendix C-4 limit, 85% of the median (45 CFR 98.21(a)(1)).
+        notes: From February 2027, calculates the income limits from the state's 55% (entry) and 70% (renewal) shares of state median income, because the state has not printed dollar limits. Treats a family as new unless ok_ccs_enrolled is true or ok_ccs_certified_assets records it again exactly 12 months after an approval. For that month to count as a renewal, the family itself must have no entry of ok_ccs_enrolled in that month and must not have entered false in a month after the approval. Its income must have stayed within the Appendix C-4 limit in between, and it must not need a new application because the income exemption of a child in or adopted from foster care has ended. In the months after an application or renewal that ok_ccs_certified_assets records, for up to 12 months, a family that passed every test in that month stays eligible up to the Appendix C-4 limit, 85% of the median (45 CFR 98.21(a)(1)). From February 2027, two months in a row over that limit end the approval.
       - state: SD
         status: partial
         name: South Dakota CCA
         full_name: South Dakota Child Care Assistance
         variable: sd_cca
         parameter_prefix: gov.states.sd.dss.cca
-        notes: Models the hourly county-based rate schedule effective 2024-07-01 and the weekly region-based rate schedule effective 2026-08-03 with the billed-expense cap and co-payment, the income and asset tests, the citizen or lawful-permanent-resident child test, and the reason-for-care test. For a child under court supervision or incapable of self-care, the model applies South Dakota's age extension, which raises the age limit from under 13 to under 18, or under 19 while in school. The hourly rate lookup starts with the June 1, 2016 schedule and uses the schedule in force at the start of each month. It first uses the June 16, 2018 schedule in July 2018. The model starts calculating benefits in July 2024. When callers omit county, the model uses Aurora County, which can overstate or understate hourly rates. For an unrecognized county, the model uses the lowest hourly rate for each provider type and age group, which can understate rates. The model uses reported care hours for authorized need and leaves out negotiated special-needs rates above the published ceiling. Before August 2026, the model applies the special-needs ceiling only when the caller records DSS approval; from August 2026, it treats a disabled child as having special needs.
+        notes: Models the hourly county-based rate schedules effective 2022-07-01 and 2024-07-01 and the weekly region-based rate schedule effective 2026-08-03 with the billed-expense cap and co-payment, the income and asset tests, the citizen or lawful-permanent-resident child test, and the reason-for-care test. For a child under court supervision or incapable of self-care, the model applies South Dakota's age extension, which raises the age limit from under 13 to under 18, or under 19 while in school. The hourly rate lookup starts with the June 1, 2016 schedule and uses the schedule in force at the start of each month. It first uses the June 16, 2018 schedule in July 2018. The model starts calculating benefits in October 2022 and carries the later family fee scale and the 4.3 weeks a month back to then. When callers omit county, the model uses Aurora County, which can overstate or understate hourly rates. For an unrecognized county, the model uses the lowest hourly rate for each provider type and age group, which can understate rates. The model uses reported care hours for authorized need and leaves out negotiated special-needs rates above the published ceiling. Before August 2026, the model applies the special-needs ceiling only when the caller records DSS approval; from August 2026, it treats a disabled child as having special needs.
       - state: UT
         status: complete
         name: Utah CCAP
@@ -2134,9 +2134,9 @@ programs:
         full_name: Montana State Supplementary Payment
         variable: mt_ssp
         parameter_prefix: gov.states.mt.dphhs.ssp
-        verified_years: "2026"
+        verified_years: "2017-2026"
         notes: >-
-          Models 2026 Montana optional supplements for state-certified
+          Models Montana optional supplements for state-certified
           personal care, group home, foster care and transitional living
           placements. Mandatory grandfathered supplementation and out-of-state
           custody placements are not modeled.
@@ -2168,8 +2168,8 @@ programs:
         full_name: New York State Supplement Program
         variable: ny_ssp
         parameter_prefix: gov.states.ny.otda.ssp
-        verified_years: '2026'
-        notes: Models 2026 living alone, living with others and congregate care supplements with
+        verified_years: '2017-2026'
+        notes: Models living alone, living with others and congregate care supplements with
           downstate premiums, plus the medical facility personal needs allowance. Grandfathered
           mandatory payments are not modeled.
           The 90-day wait for new recipients and the first-full-month start (18 NYCRR 398-4.1) are not applied,

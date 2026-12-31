@@ -36,59 +36,91 @@ class aca_magi(Variable):
         "$4,200 a separate tax unit ($5,400 including Alaska payments, above "
         "the $5,300 qualifying relative limit). Enter a $2,000 business loss "
         "behind a zero medicaid_magi so it can absorb the relief. A zero "
-        "alone leaves $298.17 in 2024 or $200 in 2026."
+        "alone leaves $298.17 in 2024 or $200 in 2026. "
+        "Last, add signed income from linked "
+        "required filers, with their relief, before flooring the combined "
+        "total at zero."
     )
 
     def formula(tax_unit, period, parameters):
-        person = tax_unit.members
-        dependent = ~person("is_aca_filer", period)
-        family = person("is_aca_tax_family_member", period)
-        needs_exclusion = tax_unit.any(dependent & ~family)
-        income = tax_unit("medicaid_magi", period)
-        if needs_exclusion.any():
-            income = where(
-                needs_exclusion,
-                magi_household_income(tax_unit, period, parameters, family),
-                income,
+        own = own_aca_magi(tax_unit, period, parameters)
+        if not tax_unit("aca_dependents_in_other_tax_units", period).any():
+            return own
+        brought = tax_unit("aca_magi_of_dependents_in_other_tax_units", period)
+        # Recover losses only where a positive addition could offset them.
+        recover = (own == 0) & (brought > 0)
+        if recover.any():
+            family = tax_unit.members("is_aca_tax_family_member", period)
+            relief, dividend = alaska_payments(tax_unit, period, parameters)
+            signed = (
+                signed_magi_household_income(tax_unit, period, parameters, family)
+                - dividend
+                + relief
             )
+            own = where(recover, min_(signed, 0), own)
+        return where(brought != 0, max_(0, own + brought), own)
 
-        # IRC 36B(d)(2) and 26 CFR 1.36B-1(d), (e). An inferred false
-        # alone cannot distinguish an outsider from a family member.
-        outside = person("aca_nondependent_entered", period) & dependent
-        if outside.any():
-            status = tax_unit("filing_status", period)
-            roles = person("is_tax_unit_head_or_spouse", period)
-            complete = (status == status.possible_values.JOINT) & (
-                tax_unit.sum(roles & ~dependent) == 2
-            )
-            outside = (
-                outside
-                & person.tax_unit.project(complete)
-                & ~roles
-                & ~person("is_tax_unit_dependent", period)
-                & (person("age", period) >= 18)
-            )
 
-        relief = household_energy_relief(tax_unit, period, parameters, family, outside)
-        dividend = tax_unit.empty_array()
-        if (
-            outside.any()
-            and "ak_permanent_fund_dividend"
-            in parameters(period).gov.irs.gross_income.sources
-        ):
-            dividend = tax_unit.sum(
-                outside * max_(0, person("ak_permanent_fund_dividend", period))
-            )
-        if not relief.any() and not dividend.any():
-            return income
-        # At the zero floor, a loss may first absorb some or all of the relief.
-        signed_income = (
-            signed_magi_household_income(tax_unit, period, parameters, family)
-            - dividend
+def alaska_payments(tax_unit, period, parameters):
+    """The energy relief to add, and the outsiders' dividend to take off."""
+    person = tax_unit.members
+    dependent = ~person("is_aca_filer", period)
+    family = person("is_aca_tax_family_member", period)
+    # IRC 36B(d)(2) and 26 CFR 1.36B-1(d), (e). An inferred false
+    # alone cannot distinguish an outsider from a family member.
+    outside = person("aca_nondependent_entered", period) & dependent
+    if outside.any():
+        status = tax_unit("filing_status", period)
+        roles = person("is_tax_unit_head_or_spouse", period)
+        complete = (status == status.possible_values.JOINT) & (
+            tax_unit.sum(roles & ~dependent) == 2
         )
-        if dividend.any():
-            # Only calculated bases contain the outsider's dividend by construction.
-            recalculate = (dividend > 0) & ~tax_unit("aca_base_income_entered", period)
-            income = where(recalculate, max_(0, signed_income), income)
-        above_zero = min_(relief, max_(0, signed_income + relief))
-        return income + where(income > 0, relief, above_zero)
+        outside = (
+            outside
+            & person.tax_unit.project(complete)
+            & ~roles
+            & ~person("is_tax_unit_dependent", period)
+            & (person("age", period) >= 18)
+        )
+
+    # The year's modified AGI includes Alaska's one-time energy relief.
+    relief = household_energy_relief(tax_unit, period, parameters, family, outside)
+    dividend = tax_unit.empty_array()
+    if (
+        outside.any()
+        and "ak_permanent_fund_dividend"
+        in parameters(period).gov.irs.gross_income.sources
+    ):
+        dividend = tax_unit.sum(
+            outside * max_(0, person("ak_permanent_fund_dividend", period))
+        )
+    return relief, dividend
+
+
+def own_aca_magi(tax_unit, period, parameters):
+    """Income of the tax family members listed on this return."""
+    person = tax_unit.members
+    dependent = ~person("is_aca_filer", period)
+    family = person("is_aca_tax_family_member", period)
+    needs_exclusion = tax_unit.any(dependent & ~family)
+    income = tax_unit("medicaid_magi", period)
+    if needs_exclusion.any():
+        income = where(
+            needs_exclusion,
+            magi_household_income(tax_unit, period, parameters, family),
+            income,
+        )
+
+    relief, dividend = alaska_payments(tax_unit, period, parameters)
+    if not relief.any() and not dividend.any():
+        return income
+    # At the zero floor, a loss may first absorb some or all of the relief.
+    signed_income = (
+        signed_magi_household_income(tax_unit, period, parameters, family) - dividend
+    )
+    if dividend.any():
+        # Only calculated bases contain the outsider's dividend by construction.
+        recalculate = (dividend > 0) & ~tax_unit("aca_base_income_entered", period)
+        income = where(recalculate, max_(0, signed_income), income)
+    above_zero = min_(relief, max_(0, signed_income + relief))
+    return income + where(income > 0, relief, above_zero)
