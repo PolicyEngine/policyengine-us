@@ -127,3 +127,68 @@
     household_net_income: [10_000.0000, 10_000.0000, 10_000.0000]
     healthcare_benefit_value: [6_000.0000, 6_000.0000, 0.0000]
     household_net_income_including_health_benefits: [16_000.0000, 16_000.0000, 10_000.0000]
+
+- name: A reform's own list that names the aid before take-up counts it once.
+  period: 2024
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    gov.household.household_health_benefits: [co_omnisalud]
+    people: *people
+    tax_units: *units
+    households: *homes
+  output:
+    # The reform's list adds $6,000 to every eligible home's net income.
+    household_net_income: [16_000.0000, 16_000.0000, 16_000.0000]
+    healthcare_benefit_value: [0.0000, 6_000.0000, 6_000.0000]
+    # Declines: $16,000 + $0 - $6,000. Recipients: $16,000 + $6,000 - $6,000.
+    household_net_income_including_health_benefits: [10_000.0000, 16_000.0000, 16_000.0000]
+
+- name: A reform's own list gives the same totals in reverse order.
+  period: 2024
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    gov.household.household_health_benefits: [co_omnisalud]
+    people: *reverse_people
+    tax_units: *reverse_units
+    households: *reverse_homes
+  output:
+    household_net_income: [16_000.0000, 16_000.0000, 16_000.0000]
+    household_net_income_including_health_benefits: [16_000.0000, 16_000.0000, 10_000.0000]
+
+- name: A reform's list that names the aid before and after take-up counts it once.
+  period: 2024
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    gov.household.household_health_benefits: [co_omnisalud, assigned_co_omnisalud]
+    people: *people
+    tax_units: *units
+    households: *homes
+  output:
+    household_net_income: [16_000.0000, 22_000.0000, 22_000.0000]
+    # Declines: $16,000 + $0 - $6,000. Recipients: $22,000 + $6,000 - $12,000.
+    household_net_income_including_health_benefits: [10_000.0000, 16_000.0000, 16_000.0000]
+
+- name: One adult with $16,000 and a $7,200 premium under a reform's own list.
+  period: 2025
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    gov.household.household_health_benefits: [co_omnisalud]
+    people:
+      adult: {age: 30, immigration_status: UNDOCUMENTED, medicaid_income_level: 1}
+    tax_units:
+      unit: {members: [adult], slcsp: 7_200, takes_up_aca_if_eligible: true}
+    households:
+      home:
+        members: [adult]
+        state_code: CO
+        household_market_income: 16_000
+        household_refundable_tax_credits: 0
+        household_tax_before_refundable_credits: 0
+        household_health_costs: 0
+  output:
+    household_net_income: 23_200  # $16,000 + $7,200
+    household_net_income_including_health_benefits: 23_200  # + $7,200 - $7,200
