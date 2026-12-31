@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -47,6 +48,15 @@ class ak_atap_outside_grown_child(Variable):
         married = person("is_tax_unit_spouse", year) | (
             (couple.nb_persons() > 1) & ~couple("is_couple_inferred_from_ages", year)
         )
+        # Another household's tax roles can hide a spouse. Recover each
+        # couple separately, keeping age-only guesses off the tax unit head.
+        couples = couples_by_household(person.simulation)
+        if couples is not None:
+            rows, from_ages = couples
+            copies = person.count // len(rows)
+            guessed_head = np.tile(from_ages, copies) & person("is_tax_unit_head", year)
+            married = married | (np.tile(rows >= 0, copies) & ~guessed_head)
+
         parent = possible_parent(person, year) | (linked_child_count(person, year) > 0)
 
         # Keep possible parents when either of a child's parents is unknown.
