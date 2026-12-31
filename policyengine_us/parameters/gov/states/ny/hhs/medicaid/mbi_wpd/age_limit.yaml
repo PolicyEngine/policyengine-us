@@ -1,0 +1,13 @@
+description: New York requires workers to be younger than this age under its Medicaid Buy-In Program for Working People with Disabilities.
+values:
+  2003-07-01: 65
+
+metadata:
+  unit: year
+  period: month
+  label: New York MBI-WPD age limit
+  reference:
+    - title: New York Social Services Law § 366(1)(c)(5)-(6)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: New York DOH 10 OHIP/ADM-2, Medicaid Buy-In for Working People with Disabilities
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/adm/10adm-2.pdf#page=2

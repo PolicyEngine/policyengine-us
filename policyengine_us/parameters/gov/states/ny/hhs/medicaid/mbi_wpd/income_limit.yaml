@@ -1,0 +1,15 @@
+description: New York limits monthly net income to this share of the applicable poverty guideline under its Medicaid Buy-In Program for Working People with Disabilities.
+values:
+  2003-07-01: 2.5
+
+metadata:
+  unit: /1
+  period: month
+  label: New York MBI-WPD net income limit
+  reference:
+    - title: New York Social Services Law § 366(1)(c)(5)-(6)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: New York DOH 10 OHIP/ADM-2, Medicaid Buy-In for Working People with Disabilities
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/adm/10adm-2.pdf#page=2
+    - title: New York DOH GIS 26 MA/05, Attachment I, 2026 non-MAGI eligibility standards
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=2
