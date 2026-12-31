@@ -20,7 +20,10 @@ class ny_heap_categorically_eligible(Variable):
         "in the federal own-household arrangement, so the SPM unit may hold no one "
         "but the recipient or the recipient couple, foster members aside, unless "
         "a recipient counts as living alone under 18 NYCRR 398-4.5(a)(1). Two "
-        "recipients count as a couple if they share a return or a marital unit. "
+        "recipients count as a couple if they share a return or a marital unit, if "
+        "both returns are separate, or if is_married, spm_unit_is_married, "
+        "cohabitating_spouses or a joint SSI claim shows the marriage. A member in "
+        "a care setting, such as family care, doesn't end living alone. "
         "Set ny_ssp_living_arrangement to LIVING_ALONE for a recipient who "
         "prepares most meals separately or has them prepared separately. Recurring "
         "receipt on the application date is approximated; expedited/emergency-only "
@@ -41,8 +44,15 @@ class ny_heap_categorically_eligible(Variable):
         )
         excluded = person("ny_heap_is_excluded_person", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        january = period.first_month
         included = ~excluded
         people = spm_unit.sum(included)
+        # A member in a care setting doesn't end living alone. Read the setting
+        # here because another family's ny_ssp_living_arrangement entry stops
+        # Core from working out this family's.
+        care = person("ny_ssp_care_setting", january)
+        in_facility = person("ssi_lives_in_medical_treatment_facility", january)
+        at_home = included & (care == care.possible_values.NONE) & ~in_facility
         tax_unit = person.tax_unit.reference_entity.members_entity_id
         marital_unit = person.marital_unit.reference_entity.members_entity_id
 
@@ -50,15 +60,38 @@ class ny_heap_categorically_eligible(Variable):
             low = spm_unit.min(where(included, unit, np.inf))
             return low == spm_unit.max(where(included, unit, -1))
 
-        # Two recipients can be a couple unless both their returns and their
-        # marital units differ.
-        couple = (people == 2) & (in_one(tax_unit) | in_one(marital_unit))
+        # Two recipients are a couple if they share a return or a marital unit, if
+        # both file separate returns or if one of them reports the marriage. A
+        # spouse on a return makes is_married and spm_unit_is_married true, so
+        # those two count as a report only where no return has one.
+        role = person("is_tax_unit_spouse", period)
+        family_married = person.family("is_married", period) & ~person.family.any(role)
+        unit_married = spm_unit("spm_unit_is_married", period) & ~spm_unit.any(role)
+        reports_spouse = (
+            family_married
+            | person.tax_unit("cohabitating_spouses", period)
+            | person("ssi_claim_is_joint", period)
+            | person("ssi_couple_computation_applies", january)
+        )
+        status = person.tax_unit("filing_status", period)
+        separate = status == status.possible_values.SEPARATE
+        files_apart = separate & ~person("is_separated", period)
+        couple = (people == 2) & (
+            in_one(tax_unit)
+            | in_one(marital_unit)
+            | (spm_unit.sum(included & files_apart) == 2)
+            | unit_married
+            | spm_unit.any(included & reports_spouse)
+        )
         # 18 NYCRR 398-4.5(a)(1): somebody who lives with others but, for
         # example, prepares meals separately counts as living alone.
-        state = person("ny_ssp_living_arrangement", period.first_month)
+        state = person("ny_ssp_living_arrangement", january)
         state_alone = included & (state == state.possible_values.LIVING_ALONE)
         living_alone = spm_unit.all(excluded | (receives_ssi & head_or_spouse)) & (
-            (people <= 1) | couple | spm_unit.any(state_alone)
+            (people <= 1)
+            | (spm_unit.sum(at_home) == 1)
+            | couple
+            | spm_unit.any(state_alone)
         )
         qualifying_ssi = living_alone & spm_unit.any(
             receives_ssi

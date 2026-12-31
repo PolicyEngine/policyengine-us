@@ -575,3 +575,242 @@
     # Outside New York the award is zero regardless of $3,873 income.
     ny_heap_categorically_eligible: false
     ny_heap: 0
+
+# Spouses on two returns, with marital units left out, report the marriage in
+# another entry. Income is 2 x ($1,000 + $266.75) = $2,533.50 > $2,291.
+- name: Separate filers entered as married through the family
+  period: 2026
+  input: &reported26
+    <<: *unspecified26
+    people: &spouses
+      a: &husband
+        <<: *a26
+        age: 69
+        employment_income: 12_000
+        ssi: &aged_ssi
+          2026-01: 266.75
+          2026-02: 266.75
+          2026-03: 266.75
+          2026-04: 266.75
+          2026-05: 266.75
+          2026-06: 266.75
+          2026-07: 266.75
+          2026-08: 266.75
+          2026-09: 266.75
+          2026-10: 266.75
+          2026-11: 266.75
+          2026-12: 266.75
+      b: &wife {<<: *husband, age: 67}
+    families:
+      home: {members: [a, b], is_married: true}
+  output:
+    # A couple living alone gets $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496
+
+- name: Separate filers entered as married through the SPM unit
+  period: 2026
+  input:
+    <<: *reported26
+    families: *pair
+    spm_units:
+      home: {<<: *gas, spm_unit_is_married: true}
+  output:
+    # A couple living alone gets $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496
+
+- name: Both returns report spouses who live together
+  period: 2026
+  input:
+    <<: *reported26
+    families: *pair
+    tax_units:
+      first: {members: [a], cohabitating_spouses: true}
+      second: {members: [b], cohabitating_spouses: true}
+  output:
+    # A couple living alone gets $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496
+
+- name: One return's report of a spouse in the home is enough
+  period: 2026
+  input:
+    <<: *reported26
+    families: *pair
+    tax_units:
+      first: {members: [a], cohabitating_spouses: true}
+      second: {members: [b]}
+  output:
+    # The spouse can only be the other recipient, $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496
+
+- name: No entry shows the marriage of two separate filers
+  period: 2026
+  input:
+    <<: *reported26
+    families: *pair
+  output:
+    # Same entries as two siblings. $2,291 < $2,533 <= $4,542, so $400 + $35.
+    ny_heap_categorically_eligible: false
+    ny_heap: 435
+
+- name: The SSI couple computation is entered for both spouses
+  period: 2026
+  input:
+    <<: *reported26
+    families: *pair
+    people:
+      a: {<<: *husband, ssi_couple_computation_applies: {2026-01: true}}
+      b: {<<: *wife, ssi_couple_computation_applies: {2026-01: true}}
+  output:
+    # An SSI couple living alone gets $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496
+
+- name: The SSI couple computation is entered for one spouse
+  period: 2026
+  input:
+    <<: *reported26
+    families: *pair
+    people:
+      a: {<<: *husband, ssi_couple_computation_applies: {2026-01: true}}
+      b: *wife
+  output:
+    # An SSI couple living alone gets $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496
+
+- name: A yearly joint claim beside a couple that enters January
+  period: 2026
+  input:
+    <<: *two_homes
+    marital_units: *four
+    people:
+      a: &claims {<<: *husband, ssi_claim_is_joint: true}
+      b: {<<: *wife, ssi_claim_is_joint: true}
+      c: &january {<<: *husband, ssi_couple_computation_applies: {2026-01: true}}
+      d: {<<: *wife, ssi_couple_computation_applies: {2026-01: true}}
+  output:
+    # Two couples living alone, $400 + $35 + $61 each.
+    ny_heap_categorically_eligible: [true, true]
+    ny_heap: [496, 496]
+
+- name: A couple that enters January beside a yearly joint claim
+  period: 2026
+  input:
+    <<: *two_homes
+    marital_units: *four
+    people:
+      a: *january
+      b: {<<: *wife, ssi_couple_computation_applies: {2026-01: true}}
+      c: *claims
+      d: {<<: *wife, ssi_claim_is_joint: true}
+  output:
+    # Two couples living alone, $400 + $35 + $61 each.
+    ny_heap_categorically_eligible: [true, true]
+    ny_heap: [496, 496]
+
+- name: Two separate returns with a marital unit for each spouse
+  period: 2026
+  input:
+    <<: *reported26
+    families: *pair
+    marital_units: *separate
+    tax_units: &apart_returns
+      first: {members: [a], filing_status: SEPARATE}
+      second: {members: [b], filing_status: SEPARATE}
+  output:
+    # Only married people file separate returns, $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496
+
+- name: Two siblings who are each separated from a spouse elsewhere
+  period: 2026
+  input:
+    <<: *reported26
+    families: *pair
+    marital_units: *separate
+    people:
+      a: {<<: *husband, is_separated: true}
+      b: {<<: *wife, is_separated: true}
+  output:
+    # Not a couple. $2,291 < $2,533 <= $4,542, so $400 + $35.
+    ny_heap_categorically_eligible: false
+    ny_heap: 435
+
+- name: Siblings followed by a couple entered as married through the family
+  period: 2026
+  input:
+    <<: *two_homes
+    marital_units: *four
+    families:
+      first: {members: [a, b]}
+      second: {members: [c, d], is_married: true}
+  output:
+    # At $3,873 both get $400 + $35. Only the couple gets $61 more.
+    ny_heap_categorically_eligible: [false, true]
+    ny_heap: [435, 496]
+
+- name: A couple entered as married through the family followed by siblings
+  period: 2026
+  input:
+    <<: *two_homes
+    marital_units: *four
+    families:
+      first: {members: [a, b], is_married: true}
+      second: {members: [c, d]}
+  output:
+    # $435 + $61 for the couple, $435 for the siblings.
+    ny_heap_categorically_eligible: [true, false]
+    ny_heap: [496, 435]
+
+# 18 NYCRR 398-4.5(a)(1)(viii): a recipient who lives only with a family care
+# resident counts as living alone.
+- name: A recipient who lives only with a family care resident
+  period: 2026
+  input:
+    <<: *siblings26
+    people:
+      a: *a26
+      b: &resident {<<: *b26, ny_ssp_care_setting: {2026-01: FAMILY_CARE}}
+  output:
+    # Code A at $3,873 gives $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496
+
+- name: The host of a family care resident beside a home that reports separate meals
+  period: 2026
+  input:
+    <<: *two_homes
+    marital_units: *four
+    people: {a: *a26, b: *resident, c: *alone26, d: *apart26}
+  output:
+    # Both homes hold a Code A recipient, $400 + $35 + $61 each.
+    ny_heap_categorically_eligible: [true, true]
+    ny_heap: [496, 496]
+
+- name: A home that reports separate meals beside the host of a family care resident
+  period: 2026
+  input:
+    <<: *two_homes
+    marital_units: *four
+    people: {a: *alone26, b: *apart26, c: *a26, d: *resident}
+  output:
+    # Both homes hold a Code A recipient, $400 + $35 + $61 each.
+    ny_heap_categorically_eligible: [true, true]
+    ny_heap: [496, 496]
+
+- name: Two siblings with a family care resident don't live alone
+  period: 2026
+  input:
+    <<: *three
+    people:
+      a: *a26
+      b: *b26
+      c: {<<: *resident, age: 41, employment_income: 0}
+  output:
+    # $2,887 < floor(2 x $1,800 + 3 x $136.50) = $4,009 <= $5,611. $400 + $35.
+    ny_heap_categorically_eligible: false
+    ny_heap: 435
