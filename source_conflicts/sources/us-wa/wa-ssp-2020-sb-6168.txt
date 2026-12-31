@@ -1,4 +1,0 @@
-Source: https://lawfilesext.leg.wa.gov/biennium/2019-20/Htm/Bills/Session%20Laws/Senate/6168-S.SL.htm
-Extracted from official HTML using pandoc -f html -t plain --wrap=none. Selected passages.
-
-(40) $17,000 of the general fund—state appropriation for fiscal year 2021 and $12,000 of the general fund—federal appropriation is provided solely for a cost of living adjustment to the personal needs allowance pursuant to RCW 74.09.340.

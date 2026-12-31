@@ -1,4 +1,0 @@
-Source: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/Senate/5118.SL.htm
-Extracted from official HTML using pandoc -f html -t plain --wrap=none. Selected passages.
-
-Effective July 1, 2017, and each fiscal year thereafter, subject to the availability of amounts appropriated for this specific purpose, the personal needs allowance shall be adjusted for economic trends and conditions by increasing the allowance by the percentage cost-of-living adjustment for old-age, survivors, and disability social security benefits as published by the federal social security administration. However, in no case shall the personal needs allowance exceed the maximum personal needs allowance permissible under the federal social security act.

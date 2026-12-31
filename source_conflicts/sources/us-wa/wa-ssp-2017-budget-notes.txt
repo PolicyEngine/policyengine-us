@@ -1,8 +1,0 @@
-Source: https://fiscal.wa.gov/lbns/2017LBN.pdf#page=228
-Extracted selected lines with pdftotext -raw from PDF page 228.
-
-2. Personal Needs Allowance
-Funding is provided for an annual cost-of-living adjustment (COLA) to the Personal Needs Allowance (PNA) of State
-Supplemental Payment clients in institutional settings, consistent with Chapter 270, Laws of 2017 (SB 5118). The
-PNA is the amount of a client's own income that he or she may keep to spend on small personal items, rather than
-contributing it to the cost of care. (General Fund-State; General Fund-Federal)

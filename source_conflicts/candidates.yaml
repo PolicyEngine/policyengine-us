@@ -28562,7 +28562,7 @@ candidates:
     and 52e also enact, and its trust fund report, submitted January 31, 2026, says the $60 rider "will be replaced
     by a $25 increase to all weekly benefit amounts in the new system".
 - id: us-wa:ssp-institutional-2018
-  program: ssp
+  program: ssi-state-supplement
   years:
     from: 2018
     to: 2018
@@ -28572,51 +28572,15 @@ candidates:
   - kind: regulation
     citation: WSR 13-22-037, WAC 388-478-0055(3) and (4), effective December 1, 2013
     url: https://lawfilesext.leg.wa.gov/law/wsr/2013/22/13-22-037.htm
-  - kind: regulation
-    citation: WSR 18-24-032, amendment to WAC 388-478-0055(3), effective January 1, 2019
-    url: https://lawfilesext.leg.wa.gov/law/wsr/2018/24/18-24-032.htm
-  - kind: guidance
-    citation: Washington DSHS ESA Briefing Book SFY 2018, Program Descriptions, SSP item 5, PDF page 36
-    url: https://www.dshs.wa.gov/sites/default/files/2026-05/2018Program_Descriptions.pdf#page=36
   - kind: statute
     citation: Washington Laws of 2017 chapter 270, SB 5118 section 2
     url: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/Senate/5118.SL.htm
-  - kind: statute
-    citation: Washington Laws of 2017, third special session, SSB 5883 section 207(10)
-    url: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/Senate/5883-S.SL.htm
-  - kind: guidance
-    citation: 2017 Legislative Budget Notes, Economic Services Administration item 2, PDF page 228
-    url: https://fiscal.wa.gov/lbns/2017LBN.pdf#page=228
-  - kind: regulation
-    citation: WSR 17-23-039, WAC 182-513-1105(5), (6) and (8), effective January 1, 2018
-    url: https://lawfilesext.leg.wa.gov/law/wsr/2017/23/17-23-039.htm
-  - kind: guidance
-    citation: Washington Apple Health Income and Resource Standards, January 2018, All other PNA Medical Institution
-    url: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20180101.pdf#page=1
-  - kind: guidance
-    citation: Washington DSHS fiscal note for SB 5118, State Supplemental Payment, PDF page 4
-    url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=47566#page=4
   - kind: guidance
     citation: Washington DSHS final fiscal note for SHB 2651, section II.C.2, PDF page 3
     url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=3
-  - kind: plan
-    citation: Washington Medicaid State Plan Amendment 17-0036, attachment 2.6-A page 4a, effective January 1, 2018
-    url: https://web.archive.org/web/20230331102934id_/https://www.hca.wa.gov/assets/program/17-0036-Personal-Needs-Allowance-Approval-Pkt-10-20-17.pdf#page=4
-  - kind: statute
-    citation: Washington Laws of 2018 chapter 137, SHB 2651 section 1, approved March 21, 2018
-    url: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/House/2651-S.SL.htm
-  - kind: statute
-    citation: Washington Laws of 2018 chapter 299, ESSB 6032 section 207(10) and (13), Economic Services Program
-    url: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/Senate/6032-S.SL.htm
-  - kind: guidance
-    citation: 2018 Legislative Budget Notes, Economic Services Administration item 5, PDF pages 180 and 181
-    url: https://fiscal.wa.gov/lbns/2018LBN.pdf#page=180
-  - kind: worksheet
-    citation: Washington DSHS final fiscal note for SHB 2651, CY18 base and ESA institutional caseload, PDF page 5
-    url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=5
   readings:
-    statute: SB 5118 conditions the allowance adjustment on funding. The Legislature funded adjustments for institutional SSP clients. The Apple Health chart gives $58.43 and the DSHS fiscal note identifies $28.43 as the SSP after subtracting $30 in federal SSI.
-    other: The SSP rule in effect during 2018 gives $27.28. The 2019 amendment replaces that amount with $40. The 2018 ESA briefing book also prints $27.28.
+    statute: SB 5118 adjusts the personal needs allowance when funded. The DSHS fiscal note puts the 2018 allowance at $58.43 and the SSP at $28.43 after $30 in federal SSI.
+    other: The SSP rule in effect during 2018 lists $27.28.
   example: A medical institution resident receiving $30 in federal SSI in January 2018 gets $57.28 in combined payments under the printed SSP table or $58.43 under the DSHS fiscal note.
   pe_us:
     follows: unknown
@@ -28625,15 +28589,9 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/14163
   state: unreviewed
-  note: >-
-    The model retains the published $27.28 SSP pending review. The statute requires a funded personal needs allowance
-    adjustment but does not specify a separate SSP dollar amount. The approved Medicaid state plan dates the funded
-    adjustment to January 1, 2018. For the January 2019 increase to a $40 SSP, section 207(13) appropriated $58,000.
-    At the DSHS estimate of 841 institutional clients for six months, a $28.43 baseline implies $58,382.22 in added
-    costs, which rounds to the appropriation. A $27.28 baseline implies $64,185.12. This corroborates the budget
-    assumption without establishing actual 2018 payments. DSHS expressly linked the two amounts in WAC 388-478-0055(5) from 2021.
+  note: The model keeps the published $27.28 pending review. The statute adjusts the allowance but sets no separate SSP amount.
 - id: us-wa:ssp-institutional-allowance
-  program: ssp
+  program: ssi-state-supplement
   years:
     from: 2021
     to: 2023
@@ -28643,48 +28601,15 @@ candidates:
   - kind: regulation
     citation: WSR 20-23-053, WAC 388-478-0055(3) and (5), effective January 1, 2021
     url: https://lawfilesext.leg.wa.gov/law/wsr/2020/23/20-23-053.htm
-  - kind: regulation
-    citation: WSR 21-02-086, purpose and WAC 182-513-1105(5) and (6)
-    url: https://lawfilesext.leg.wa.gov/law/wsr/2021/02/21-02-086.htm
-  - kind: statute
-    citation: Washington 2020 session laws, ESSB 6168 section 204(40)
-    url: https://lawfilesext.leg.wa.gov/biennium/2019-20/Htm/Bills/Session%20Laws/Senate/6168-S.SL.htm
-  - kind: statute
-    citation: Washington 2021 session laws, ESSB 5092 section 204(44)
-    url: https://lawfilesext.leg.wa.gov/biennium/2021-22/Htm/Bills/Session%20Laws/Senate/5092-S.SL.htm
-  - kind: statute
-    citation: Washington 2022 session laws, ESSB 5693 section 204(43)
-    url: https://lawfilesext.leg.wa.gov/biennium/2021-22/Htm/Bills/Session%20Laws/Senate/5693-S.SL.htm
-  - kind: instructions
-    citation: Washington DSHS Home and Community Services management bulletin H20-103, January 2021 medical institution allowance
-    url: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2020/h20-103%20january%202021%20changes%20with%20cola.docx
-  - kind: instructions
-    citation: Washington DSHS Home and Community Services management bulletin H21-101, January 2022 medical institution allowance
-    url: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2021/h21-101%20january%202022%20changes%20with%20cola.docx
   - kind: instructions
     citation: Washington DSHS Home and Community Services management bulletin H22-025, July 2022 medical institution SSP calculation
     url: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2022/h22-025%20july%202022%20changes%20with%20the%20long-term%20services%20and%20supports%20personal%20needs%20allowance.docx
-  - kind: instructions
-    citation: Washington DSHS Home and Community Services management bulletin H22-057, January 2023 changes, continuation through June 2023
-    url: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2022/h22-057%20january%202023%20cola.docx
-  - kind: guidance
-    citation: Washington DSHS ESA Briefing Book SFY 2021, Program Descriptions, SSP items 2 and 5, PDF page 44
-    url: https://www.dshs.wa.gov/sites/default/files/2026-05/2021Program_Descriptions.pdf#page=44
-  - kind: guidance
-    citation: Washington DSHS ESA Briefing Book SFY 2022, Program Descriptions, SSP items 2 and 5, PDF page 43
-    url: https://www.dshs.wa.gov/sites/default/files/2026-05/2022Program_Descriptions.pdf#page=43
   - kind: guidance
     citation: Washington DSHS ESA Briefing Book SFY 2023, Program Descriptions, SSP items 2 and 5, PDF page 46
     url: https://www.dshs.wa.gov/sites/default/files/2026-05/2023Program_Descriptions.pdf#page=46
-  - kind: guidance
-    citation: Washington DSHS fiscal note for SB 5118, State Supplemental Payment, PDF page 4
-    url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=47566#page=4
-  - kind: guidance
-    citation: Washington DSHS final fiscal note for SHB 2651, section II.C.2, PDF page 3
-    url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=3
   readings:
-    statute: The Legislature funded personal needs allowance adjustments. WAC 388-478-0055(5) links the medical institution SSP to the funded allowance less federal SSI. DSHS fiscal notes for SB 5118 and SHB 2651 assign any funded allowance increase to the SSP share. In July 2022 DSHS explicitly instructs its eligibility system to apply that calculation.
-    other: The table in WAC 388-478-0055(3) and the ESA program descriptions for state fiscal years 2021 through 2023 list $40. Subsection (5) permits an adjustment subject to funding.
+    statute: WAC 388-478-0055(5) raises the federal allowance to the state institutional allowance, subject to funding. H22-025 calculates the SSP that way from July 2022.
+    other: The table in WAC 388-478-0055(3) and the ESA briefing book for state fiscal year 2023 list $40.
   example: An SSI recipient receiving $30 in a medical institution in January 2022 gets $42.05 under the $72.05 allowance calculation or $40 under the table. In July 2022 the explicit DSHS calculation is $75.36 minus $30, or $45.36.
   pe_us:
     follows: gap-fill
@@ -28693,7 +28618,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/14163
   state: unreviewed
-  note: DSHS confirms allowances of $71.12 from January 2021 and $72.05 from January 2022. The corresponding $41.12 and $42.05 SSP amounts are inferred. H22-025 gives $45.36 directly and H22-057 confirms the allowance continued through June 2023. The briefing books also carry forward the old $40 community rate after its reduction to $38.25.
+  note: The Apple Health standards give allowances of $71.12 from January 2021 and $72.05 from January 2022, so the $41.12 and $42.05 SSP amounts are inferred. H22-025 gives $45.36 directly.
 - id: us-wa:eceap-2024-25-income-basis
   program: eceap
   years:

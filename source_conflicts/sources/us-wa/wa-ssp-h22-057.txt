@@ -1,9 +1,0 @@
-Source: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2022/h22-057%20january%202023%20cola.docx
-Extracted selected paragraphs of word/document.xml from the official DOCX with lxml, preserving paragraph text.
-
-H22-057 – Policy & Procedure
-December 12, 2022
-
-Note:  The Medical Institution Personal Needs Allowance (PNA) and HCS and DDA Waiver Residential PNA was increased by legislation effective July 2022 and included budget calculation through June 2023.
-
-The new room and board amount for all HCS and DDA residential settings is $838.64. This amount is determined by using the following formula:  Federal Benefit Rate – Residential PNA = Room and Board Standard ($914 - $75.36 =  $838.64). Current residential authorizations with R&B rate of $765.64 are automatically updated to $838.64 by ProviderOne by January 1, 2023, for clients in the following non-MAGI based programs:

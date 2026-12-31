@@ -1,4 +1,0 @@
-Source: https://lawfilesext.leg.wa.gov/biennium/2021-22/Htm/Bills/Session%20Laws/Senate/5693-S.SL.htm
-Extracted from official HTML using pandoc -f html -t plain --wrap=none. Selected passages.
-
-(44)))(43) $15,000 of the general fund—state appropriation for fiscal year 2022, (($51,000))$111,000 of the general fund—state appropriation for fiscal year 2023, and (($32,000))$61,000 of the general fund—federal appropriation are provided solely for a cost of living adjustment to the personal needs allowance pursuant to RCW 74.09.340.

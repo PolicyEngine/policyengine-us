@@ -197,10 +197,9 @@
     ssi_lives_in_medical_treatment_facility: {2020: true, 2021: true, 2022: true, 2023: true}
     ssi_medicaid_pays_majority_of_care: {2020: true, 2021: true, 2022: true, 2023: true}
   output:
-    # WAC 388-478-0055(5) under WSR 20-23-053, with H20-103 and H21-101,
-    # gives $71.12 - $30 in January 2021 and $72.05 - $30 in January 2022.
-    # H22-025 specifies $75.36 - $30 from July 2022. H22-057 confirms
-    # that the same allowance continued through June 2023.
+    # WAC 388-478-0055(5) under WSR 20-23-053. The Apple Health standards give
+    # allowances of $71.12, $72.05 and $75.36, each less $30 of federal SSI.
+    # The $75.36 allowance continues through June 2023.
     wa_ssp:
       2020-12: 40
       2021-01: 41.12

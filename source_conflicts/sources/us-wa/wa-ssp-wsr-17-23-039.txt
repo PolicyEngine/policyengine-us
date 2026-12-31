@@ -1,9 +1,0 @@
-Source: https://lawfilesext.leg.wa.gov/law/wsr/2017/23/17-23-039.htm
-Extracted selected passages from official HTML using pandoc -f html -t plain --wrap=none, removing outer table padding.
-
-WAC 182-513-1105 Personal needs allowance (PNA) and room and board standards in a medical institution and alternate living facility (ALF).
-(5) The PNA for clients not described in subsections (2), (3), and (4) of this section:
-(a) Is $57.28 for clients who reside in a medical institution; or
-(b) Is $62.79 for clients who reside in an ALF.
-(6) Effective January 1, 2018, and each year thereafter, the amount of the PNA in subsection (5) of this section may be adjusted by the percentage of the cost-of-living adjustment (COLA) for old-age, survivors, and disability social security benefits as published by the federal Social Security Administration. This adjustment is subject to state legislative funding.
-(8) The current PNA and room and board standards used in long-term services and supports are published under the institutional standards on the Washington apple health (medicaid) income and resource standards chart located at www.hca.wa.gov/free-or-low-cost-health-care/program-administration/program-standard-income-and-resources.

@@ -1,8 +1,0 @@
-Source: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20180101.pdf#page=1
-Extracted selected lines with pdftotext -raw from PDF page 1.
-
-WASHINGTON APPLE HEALTH INCOME AND RESOURCE STANDARDS
-
-*January 1, 2018 Changes
-
-All other PNA Medical Institution 1/1/2018* $58.43

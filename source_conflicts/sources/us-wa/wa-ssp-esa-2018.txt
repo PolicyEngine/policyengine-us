@@ -1,5 +1,0 @@
-Source: https://www.dshs.wa.gov/sites/default/files/2026-05/2018Program_Descriptions.pdf#page=36
-Extracted selected lines with pdftotext -raw from PDF page 36.
-
-5. The SSP for an eligible person who is residing in a medical
-institution is $27.28 per month.

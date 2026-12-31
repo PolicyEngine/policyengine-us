@@ -1,8 +1,0 @@
-Source: https://lawfilesext.leg.wa.gov/law/wsr/2021/02/21-02-086.htm
-Extracted from official HTML using pandoc -f html -t plain --wrap=none. Selected passages.
-
-Purpose: The agency amended these rules to increase the personal needs allowance from $70.00 to $71.12 effective January 1, 2021. Funding is approved for this increase which affects those receiving long-term services and supports in medical institutions and alternate living facilities. The agency also amended subsection (2)(a), (b), and (5) to reflect $71.12, added references to WAC 388-478-0006 in subsections (3) and (4), and amended the publication web address in subsection (8).
-
-(5) The PNA for clients not described in subsections (2), (3), and (4) of this section, who reside in a medical institution or in an ALF, is (($70))$71.12, effective January 1, 2021.
-
-(6) Effective January 1, 2018, and each year thereafter, the amount of the PNA in subsection (5) of this section may be adjusted by the percentage of the cost-of-living adjustment (COLA) for old-age, survivors, and disability social security benefits as published by the federal Social Security Administration. This adjustment is subject to state legislative funding.

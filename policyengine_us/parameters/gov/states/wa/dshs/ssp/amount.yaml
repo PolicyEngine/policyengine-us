@@ -1,11 +1,12 @@
 description: Washington provides this amount as the supplement under the State Supplementary Payment program.
 
-# From January 2021, WAC 388-478-0055(3) still listed $40. Subsection
-# (5) tied the institutional SSP to the funded personal needs allowance.
-# H20-103 and H21-101 confirm the allowances. Subtract $30 federal SSI
-# to derive the first two rates. H22-025 gives this calculation directly.
-# RCW 74.09.340 makes the annual adjustment mandatory from January 2024.
-# Apply the adjustment to the allowance before deducting federal SSI.
+# From January 2021, WAC 388-478-0055(5) ties the medical institution rate to
+# the Apple Health personal needs allowance, while the table in subsection (3)
+# still listed $40 through June 2023. The rate is the allowance ($71.12 in
+# January 2021, $72.05 in January 2022, $75.36 from July 2022) less $30 of
+# federal SSI. H22-025 gives the July 2022 calculation directly. RCW 74.09.340
+# makes the annual adjustment mandatory from January 2024. Apply it to the
+# allowance before deducting federal SSI.
 
 metadata:
   unit: currency-USD
@@ -30,36 +31,14 @@ metadata:
       href: https://lawfilesext.leg.wa.gov/law/wsr/2008/16/08-16-067.htm
     - title: WSR 13-22-037 (eff. 2013-12-01)
       href: https://lawfilesext.leg.wa.gov/law/wsr/2013/22/13-22-037.htm
-    - title: Washington SB 5118 (2017) section 2, funded personal needs allowance adjustments
-      href: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/Senate/5118.SL.htm
     - title: Washington DSHS fiscal note for SHB 2651, section II.C.2, 2018 allowance and state share
       href: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=3
     - title: WSR 18-24-032 (eff. 2019-01-01)
       href: https://lawfilesext.leg.wa.gov/law/wsr/2018/24/18-24-032.htm
     - title: WSR 20-23-053 (eff. 2021-01-01)
       href: https://lawfilesext.leg.wa.gov/law/wsr/2020/23/20-23-053.htm
-    - title: WSR 21-02-086, funding approved for $71.12 institutional allowance from January 1, 2021
-      href: https://lawfilesext.leg.wa.gov/law/wsr/2021/02/21-02-086.htm
-    - title: WSR 22-08-104, WAC 182-513-1105(5) and (8), Apple Health institutional allowance chart
-      href: https://lawfilesext.leg.wa.gov/law/wsr/2022/08/22-08-104.htm
-    - title: Washington 2020 supplemental operating budget, SB 6168 section 204(40), funding for the FY 2021 adjustment
-      href: https://lawfilesext.leg.wa.gov/biennium/2019-20/Htm/Bills/Session%20Laws/Senate/6168-S.SL.htm
-    - title: Washington 2021 operating budget, SB 5092 section 204(44), funding for personal needs allowance adjustments
-      href: https://lawfilesext.leg.wa.gov/biennium/2021-22/Htm/Bills/Session%20Laws/Senate/5092-S.SL.htm
-    - title: Washington 2022 supplemental operating budget, SB 5693 section 204(43), revised allowance funding
-      href: https://lawfilesext.leg.wa.gov/biennium/2021-22/Htm/Bills/Session%20Laws/Senate/5693-S.SL.htm
-    - title: Washington DSHS H20-103, January 2021 medical institution allowance of $71.12
-      href: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2020/h20-103%20january%202021%20changes%20with%20cola.docx
-    - title: Washington DSHS H21-101, January 2022 medical institution allowance of $72.05
-      href: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2021/h21-101%20january%202022%20changes%20with%20cola.docx
     - title: Washington DSHS H22-025, July 2022 institutional SSP of $75.36 less $30
       href: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2022/h22-025%20july%202022%20changes%20with%20the%20long-term%20services%20and%20supports%20personal%20needs%20allowance.docx
-    - title: Washington DSHS H22-057, continuation of the July 2022 allowance through June 2023
-      href: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2022/h22-057%20january%202023%20cola.docx
-    - title: Washington DSHS H23-028, July 2023 institutional SSP of $100 less $30
-      href: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2023/h23-028%20july%202023%20changes%20with%20the%20institutional%20and%20residential%20pna.docx
-    - title: Washington House Bill Report HB 1128, $75.36 baseline before July 2023
-      href: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bill%20Reports/House/1128%20HBR%20APH%2023.pdf#page=2
     - title: WSR 23-14-065 (emergency, eff. 2023-07-01) — initial $70 medical institution rate per HB 1128
       href: https://lawfilesext.leg.wa.gov/law/wsr/2023/14/23-14-065.htm
     - title: WSR 23-24-009 (permanent, eff. 2023-12-28) — permanent adoption

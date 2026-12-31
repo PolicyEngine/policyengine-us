@@ -1,8 +1,0 @@
-Source: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/House/2651-S.SL.htm
-Extracted from official HTML using pandoc -f html -t plain --wrap=none. Selected passages.
-
-Sec. 1.  RCW 74.09.340 and 2017 c 270 s 2 are each amended to read as follows:
-
-((Effective July 1, 2017)) (1) Except as provided in RCW 72.36.160, beginning January 1, 2019, the personal needs allowance for clients being served in medical institutions and in residential settings is seventy dollars.
-
-Approved by the Governor March 21, 2018.
