@@ -21,6 +21,11 @@ class mo_ccs_income_eligible(Variable):
         p = parameters(period).gov.states.mo.dese.ccs.income.fpl_rate
         p_ccdf = parameters(period).gov.hhs.ccdf
         adjusted_income = spm_unit("mo_ccs_adjusted_income", period)
+        # An income that another family entered stores zero here. Read this
+        # family's own income then, as the fee chart does.
+        cents, _ = chart_income(spm_unit, period, parameters)
+        own_income = cents / (100 * MONTHS_IN_YEAR)
+        adjusted_income = where(adjusted_income == 0, own_income, adjusted_income)
         monthly_fpg = spm_unit("mo_ccs_fpg", period)
         # New applicants use the traditional FPG limit; existing families may
         # qualify up to the higher transitional limit.
@@ -55,7 +60,6 @@ class mo_ccs_income_eligible(Variable):
             return chart_eligible
 
         # Compare annual cents before monthly conversion can erase a cent.
-        cents, _ = chart_income(spm_unit, period, parameters)
         annual_smi = spm_unit("hhs_smi", period.this_year).astype(np.float64)
         limit_cents = annual_smi * 100 * p_ccdf.income_limit_smi
         return where(continuing, cents <= limit_cents, chart_eligible)
