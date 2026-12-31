@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.geography.county_helpers import county_has_state_suffix
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.expense.childcare.childcare_provider_county import (
     childcare_county_str,
 )
@@ -21,7 +24,7 @@ def rate_ceiling(person, period, parameters, rate_category):
         return p.standard[age_group][county][provider][rate_category]
 
     # "2 through 5 Years" runs to the sixth birthday.
-    age = np.floor(person("age_in_month", period))
+    age = np.floor(each_age_in_month(person, period))
     center = provider == provider.possible_values.CHILD_CARE_CENTER
     school_age_classroom = center & person(
         "ca_calworks_child_care_in_school_age_classroom", period

@@ -437,3 +437,16 @@
     # School Age for the first child. Without an age for the month, the second
     # keeps the age for the year.
     ca_calworks_child_care_payment_standard: [752.63, 1_006.20]
+
+- name: A monthly age entered for one child leaves the other child's age alone.
+  period: 2026-01
+  input:
+    people:
+      newborn: {age: 3, age_in_month: 0, ca_calworks_child_care_full_time: true}
+      eight: {age: 8, ca_calworks_child_care_full_time: true}
+    households:
+      first: {members: [newborn], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+      second: {members: [eight], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The entry outranks the yearly age. Weekly: under 2, and school age.
+    ca_calworks_child_care_payment_standard: [406.72, 277.15]

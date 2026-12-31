@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_time._care_schedule import (
     billed_time_category,
+    entered_time_category,
     extra_hours,
     reports_no_care,
 )
@@ -45,8 +46,10 @@ def regional_market_rate_payment(person, period, parameters):
         weekly = rate_ceiling(person, period, parameters, "FULL_TIME_WEEKLY")
         ceiling += min_(hours * hourly, weekly) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
     # WIC 10374.5(k)(1)(B): a month of daily payments stays within the full-time
-    # monthly ceiling.
-    daily = billed_time_category(person, period, parameters) == "DAILY"
+    # monthly ceiling. So does daily care on too many days for the daily rate.
+    daily = (entered_time_category(person, period) == "DAILY") | (
+        billed_time_category(person, period, parameters) == "DAILY"
+    )
     if daily.any():
         monthly = rate_ceiling(person, period, parameters, "FULL_TIME_MONTHLY")
         ceiling = where(daily, min_(ceiling, monthly * payment_factor), ceiling)

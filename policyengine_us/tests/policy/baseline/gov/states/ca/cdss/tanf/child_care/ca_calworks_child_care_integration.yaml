@@ -444,7 +444,7 @@
       second: {members: [parent_b, eight], state_code: CA, county: ALPINE_COUNTY_CA}
       third: {members: [parent_c, ten_days], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
   output:
-    # 20 * 73.99 = 1,479.80 against 1,253.26. 14 * 47.17 = 660.38 against 659.18.
+    # 20 days are paid by the week, 1,343.03 against 1,253.26. 14 * 47.17 = 660.38 against 659.18.
     # 10 * 73.99 = 739.90.
     ca_calworks_child_care: [1_253.26, 659.18, 739.90]
 
@@ -502,3 +502,22 @@
   output:
     # 277.15 * 52 / 12. 30 hours are too many for the hourly rate: 309.93 * 52 / 12.
     ca_calworks_child_care_payment: [0, 1_200.98, 1_343.03, 0]
+
+- name: Daily care on more than 14 days a month is paid by the week.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      fourteen: {age: 1, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: 6, childcare_attending_days_per_month: 14}
+      fifteen: {age: 1, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: 6, childcare_attending_days_per_month: 15}
+      sixteen: {age: 1, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: 6, childcare_attending_days_per_month: 16}
+      no_hours: {age: 1, ca_calworks_child_care_time_category: DAILY, childcare_attending_days_per_month: 20}
+    spm_units:
+      spm_unit: {members: [parent, fourteen, fifteen, sixteen, no_hours], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 144_000}
+    households:
+      household: {members: [parent, fourteen, fifteen, sixteen, no_hours], state_code: CA, county: SAN_FRANCISCO_COUNTY_CA}
+  output:
+    # 14 * 131.91. Three and four days of six hours a week are part-time:
+    # 370.17 * 52 / 12. Without hours the full-time monthly ceiling is the limit.
+    ca_calworks_child_care_payment: [0, 1_846.74, 1_604.07, 1_604.07, 2_194.88]

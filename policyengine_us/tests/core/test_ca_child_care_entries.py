@@ -97,7 +97,10 @@ CHILD_ENTRIES = [
     ("childcare_provider_county", "ALAMEDA_COUNTY_CA"),
     ("pre_subsidy_childcare_expenses", 6_000),
     ("pre_subsidy_childcare_expenses", 0),
-    ("monthly_age", 5.9),
+    ("monthly_age", {month: 5.9 for month in MONTHS}),
+    ("age_in_month", {month: 0.5 for month in MONTHS}),
+    ("age_in_month", {month: 0 for month in MONTHS}),
+    ("age", 12),
 ]
 HOUSEHOLD_ENTRIES = [
     ("county", "ALAMEDA_COUNTY_CA"),
@@ -113,7 +116,10 @@ def simulate(homes):
         people[members[0]] = {"age": every_year(30)}
         for i, child in enumerate(children):
             members.append(f"{name}_child_{i}")
-            people[members[-1]] = {key: every_year(v) for key, v in child.items()}
+            people[members[-1]] = {
+                key: v if isinstance(v, dict) else every_year(v)
+                for key, v in child.items()
+            }
         units[name] = {"members": members}
         households[name] = {
             "members": members,

@@ -104,10 +104,18 @@ def billed_time_category(person, period, parameters):
         & (days_per_month > 0)
         & (days_per_month <= p.daily_care.child_care_days_limit)
     )
-    category = np.where(
-        (category == "HOURLY") & too_long,
-        np.where(few_long_days, "DAILY", "WEEKLY"),
-        category,
+    # Daily care has a limit on its days: more of them are paid by the week.
+    many_days = (days_per_month > p.daily_care.child_care_days_limit) & (
+        weekly_hours > 0
+    )
+    category = np.select(
+        [
+            (category == "HOURLY") & too_long & few_long_days,
+            (category == "HOURLY") & too_long,
+            (category == "DAILY") & many_days,
+        ],
+        ["DAILY", "WEEKLY", "WEEKLY"],
+        default=category,
     )
     # The tables of 2018 give 0 for part-time license-exempt care by the week or
     # month, because the state set no such ceiling. The ceiling is then the hourly
