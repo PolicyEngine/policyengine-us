@@ -55,6 +55,13 @@ def excluded_for_long_custody(person, period, p):
     away = current & (
         in_jail_all_month(period.last_month) | in_jail_all_month(period.offset(1))
     )
+    # 20 CAR § 502-909(a)(2): a family on TEA keeps the grant for the month in which
+    # somebody leaves. In January a blank December doesn't show when that was.
+    if period.start.month > 1:
+        away = away & (
+            person("is_incarcerated", period.last_month)
+            | ~person.spm_unit("is_tanf_enrolled", period)
+        )
     if not away.any():
         return away
     caretaker = parent_or_stepparent(person, period, p) | caretaker_candidates(

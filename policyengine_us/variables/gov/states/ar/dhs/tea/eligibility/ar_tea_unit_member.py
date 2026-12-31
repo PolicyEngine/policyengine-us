@@ -21,7 +21,8 @@ class ar_tea_unit_member(Variable):
         "outside an application for a minor parent and her child stay out. "
         "Parents in jail for more than 45 days stay out when two consecutive "
         "full months show the absence, another caretaker remains at home "
-        "and no other TEA family shares the unit. "
+        "and no other TEA family shares the unit. A family on TEA keeps the "
+        "grant for the month in which they leave. "
         "Without a qualifying child there is no grant. Then this marks every "
         "adult without SSI, whatever their status, for the amounts shown."
     )
@@ -36,6 +37,8 @@ class ar_tea_unit_member(Variable):
         "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F20CARpt502.pdf#page=62",
         # Manual § 2210.
         "https://humanservices.arkansas.gov/wp-content/uploads/TEA_MANUAL-10.1.24.pdf#page=43",
+        # 20 CAR § 502-909(a)(2).
+        "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F20CARpt502.pdf#page=156",
     )
 
     def formula(person, period, parameters):
