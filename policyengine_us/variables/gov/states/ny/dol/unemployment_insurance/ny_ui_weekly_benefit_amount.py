@@ -30,10 +30,10 @@ class ny_ui_weekly_benefit_amount(Variable):
         # value across a threshold or the statute's final whole-dollar floor.
         high_cents = whole_cents(person("ny_ui_high_quarter_wages", period))
         second_cents = whole_cents(person("ny_ui_second_high_quarter_wages", period))
-        low = high_cents <= p.low_high_quarter_threshold * 100
+        low = high_cents <= whole_cents(p.low_high_quarter_threshold)
         four_quarters = quarters == 4
         two_or_three_standard = (~four_quarters) & (
-            high_cents > p.two_quarter_threshold * 100
+            high_cents > whole_cents(p.two_quarter_threshold)
         )
         raw = where(
             low,
