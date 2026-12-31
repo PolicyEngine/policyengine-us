@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
+from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
+    il_tanf_receives_ssi,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
@@ -30,14 +30,7 @@ def _claimed_second_parent(person, period, child):
             "social_security_survivors_reported",
         ],
     )
-    # Another home's entry of a calculated amount leaves zero here
-    # (policyengine-core#810). Work out the SSI then.
-    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-    entered = reported(person, "ssi", period)
-    if np.any(entered) and not np.all(entered):
-        takes_up = person("takes_up_ssi_if_eligible", year)
-        payable = takes_up & (person("ssi_if_takes_up", period) > 0)
-        receives_ssi = receives_ssi | (~entered & payable)
+    receives_ssi = il_tanf_receives_ssi(person, period)
     outside = (
         receives_ssi
         | (person("social_security_disability", year) > 0)

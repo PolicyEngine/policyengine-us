@@ -1150,3 +1150,173 @@
   output:
     # The third home: 9 x (617 - 600) + 3 x (631 - 600) = 246.
     il_tanf: [0.0000, 3.0000, 246.0000]
+
+# PM 08-01-07-c: $100 and $200 are below the $617 - $342 = $275
+# difference and the SSI level. Keep 9 x 617 + 3 x 631 = 7,446.
+# The unrelated adult in these cases has no child or pregnancy (PM 04-01-02).
+- name: Mixed entries with 100 monthly disability and another Social Security total
+  period: 2026
+  input: &lone_first
+    people:
+      filer: &disabled_100 {<<: *filer, age: 38, social_security_disability_reported: 1200}
+      child: &only_child {<<: *six, parent_1_id: 1}
+      other: &ss_total {<<: *second_filer, social_security: 2400}
+    marital_units: &apart
+      filer: {members: [filer]}
+      child: {members: [child]}
+      other: &alone {members: [other]}
+    tax_units: &lone_returns {first: &pair {members: [filer, child]}, second: *alone}
+    spm_units:
+      first: &pair_unit {<<: *pair, is_tanf_enrolled: *months}
+      second: *alone
+    households: &lone_houses
+      first: &pair_house {<<: *pair, state_code: IL}
+      second: &alone_house {<<: *alone, state_code: IL}
+  output:
+    il_tanf: [7446.0000, 0.0000]
+
+- name: Mixed entries with another Social Security total before 100 monthly disability
+  period: 2026
+  input: &lone_last
+    people: {other: *ss_total, filer: *disabled_100, child: *only_child}
+    marital_units: *apart
+    tax_units: &reverse_returns {first: *alone, second: *pair}
+    spm_units: {first: *alone, second: *pair_unit}
+    households: &reverse_houses {first: *alone_house, second: *pair_house}
+  output:
+    il_tanf: [0.0000, 7446.0000]
+
+- name: Mixed entries with 200 monthly disability and another Social Security total
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &disabled_200 {<<: *disabled_100, social_security_disability_reported: 2400}
+      child: *only_child
+      other: *ss_total
+  output:
+    il_tanf: [7446.0000, 0.0000]
+
+- name: Mixed entries with another Social Security total before 200 monthly disability
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *ss_total, filer: *disabled_200, child: *only_child}
+  output:
+    il_tanf: [0.0000, 7446.0000]
+
+# 42 USC 402(k)(5)(A): 2/3 x $300 offsets the entire $200 survivor benefit.
+# In January 2023 the two-person grant less the pension floors to $457 - $300.
+- name: Mixed entries with an offset survivor benefit before a direct benefit
+  period: 2023
+  input:
+    <<: *lone_first
+    people:
+      filer: &widow
+        <<: *filer
+        age: 38
+        is_surviving_spouse: true
+        taxable_public_pension_income: 3600
+        noncovered_government_pension: 3600
+        social_security_survivors_reported: 2400
+      child: *only_child
+      other: &survivor {<<: *second_filer, social_security_survivors: 1200}
+    spm_units:
+      first: &january {<<: *pair, is_tanf_enrolled: {2023-01: true}}
+      second: *alone
+  output:
+    il_tanf: {2023-01: [157.0000, 0.0000]}
+
+- name: Mixed entries with a direct survivor benefit before an offset benefit
+  period: 2023
+  input:
+    <<: *lone_last
+    people: {other: *survivor, filer: *widow, child: *only_child}
+    spm_units: {first: *alone, second: *january}
+  output:
+    il_tanf: {2023-01: [0.0000, 157.0000]}
+
+# 820 ILCS 405/401, 403 and 500: round(16,150 / 26) = 621.
+# ceil(47% x 621) + ceil(17.3% x 621) = 292 + 108 = 400.
+# (25 - 1) x 400 / 12 = 800 exceeds February's $777 grant.
+- name: Mixed entries with modeled unemployment before an entered total
+  period: 2026
+  input: &family_first
+    people:
+      filer: &laid_off
+        <<: *filer
+        il_ui_base_period_wages: 16150
+        il_ui_high_quarter_wages: 8100
+        il_ui_second_high_quarter_wages: 8050
+        weeks_unemployed: 25
+      partner: *partner
+      child: *child
+      other: &ui_total {<<: *second_filer, total_unemployment_compensation: 1200}
+    marital_units: &four_singles {<<: *single, other: *alone}
+    tax_units: {first: *return, second: *alone}
+    spm_units: {first: *unit, second: *alone}
+    households: {first: *house, second: *alone_house}
+  output:
+    il_tanf: {2026-02: [0.0000, 0.0000]}
+
+- name: Mixed entries with an entered unemployment total before modeled benefits
+  period: 2026
+  input: &family_last
+    people: {other: *ui_total, filer: *laid_off, partner: *partner, child: *child}
+    marital_units: *four_singles
+    tax_units: {first: *alone, second: *return}
+    spm_units: {first: *alone, second: *unit}
+    households: {first: *alone_house, second: *house}
+  output:
+    il_tanf: {2026-02: [0.0000, 0.0000]}
+
+# The only child receives SSI. The parents alone get 25% of the two-person
+# level, floored monthly (PM 10-01-02): 9 x 154 + 3 x 157 = 1,857.
+- name: Mixed entries with calculated child SSI before monthly SSI
+  period: 2026
+  input:
+    <<: *family_first
+    people:
+      filer: *filer
+      partner: *partner
+      child: &ssi_child {<<: *child, meets_ssi_disability_criteria: true}
+      other: &ssi_adult {<<: *second_filer, ssi: {<<: [*early_ssi, *late_ssi]}}
+  output:
+    il_tanf: [1857.0000, 0.0000]
+
+- name: Mixed entries with monthly SSI before calculated child SSI
+  period: 2026
+  input:
+    <<: *family_last
+    people: {other: *ssi_adult, filer: *filer, partner: *partner, child: *ssi_child}
+  output:
+    il_tanf: [0.0000, 1857.0000]
+
+# PM 08-01-07 counts both spouses' pensions. In either order,
+# 9 x 777 + 3 x 797 - 1,200 - 3,600 = 4,584.
+- name: Mixed entries with the pension total first in a married couple
+  period: 2026
+  input: &married_pensions
+    <<: *home
+    people:
+      filer: &total_spouse {<<: *filer, pension_income: 1200}
+      partner: &private_spouse
+        age: 28
+        person_id: 2
+        immigration_status: CITIZEN
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 3600
+      child: *child
+    marital_units:
+      couple: {members: [filer, partner]}
+      child: {members: [child]}
+  output:
+    il_tanf: 4584.0000
+
+- name: Mixed entries with the private pension first in a married couple
+  period: 2026
+  input:
+    <<: *married_pensions
+    people: {partner: *private_spouse, filer: *total_spouse, child: *child}
+  output:
+    il_tanf: 4584.0000

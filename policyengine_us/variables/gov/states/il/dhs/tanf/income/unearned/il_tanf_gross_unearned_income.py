@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security_benefit_levers import (
+    benefit_with_levers,
+    government_pension_offsets,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
 )
@@ -6,13 +10,15 @@ from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_income i
     _INCOME_PARTS,
 )
 
+# Don't restore disability benefits. PM 08-01-07-c exempts a parent's own
+# benefit up to the SSI payment level, but this formula counts it in full.
 _BENEFIT_KINDS = [
     "social_security_dependents",
-    "social_security_disability",
     "social_security_retirement",
     "social_security_survivors",
 ]
-# Keep these parts in sync with each variable's adds list.
+# Keep additive totals in sync with their adds lists. For calculated totals,
+# _own_amount applies the benefit rules when another person enters a total.
 _PARTS = {
     **_INCOME_PARTS,
     "social_security": _BENEFIT_KINDS,
@@ -42,6 +48,20 @@ _PARTS = {
 }
 
 
+def _own_amount(person, name, year):
+    """What the total gives a person when nobody enters it."""
+    if name == "total_unemployment_compensation":
+        entered = person("unemployment_compensation", year)
+        modeled = person("modeled_state_unemployment_compensation", year)
+        return where(entered != 0, entered, modeled)
+    if name in ("social_security_dependents", "social_security_survivors"):
+        component = name.removeprefix("social_security_")
+        spouse, survivor = government_pension_offsets(person, year)
+        offset = spouse if component == "dependents" else survivor
+        return max_(benefit_with_levers(person, year, component) - offset, 0)
+    return add(person, year, _PARTS[name])
+
+
 def _hidden_amount(person, name, year):
     """What other people's entries of a total hide from a person's own amount.
 
@@ -54,7 +74,7 @@ def _hidden_amount(person, name, year):
     blank = np.array([entry is None for entry in entries or [None]])
     if np.all(blank):
         return missing
-    return where(blank, add(person, year, parts) + missing, 0)
+    return where(blank, _own_amount(person, name, year) + missing, 0)
 
 
 class il_tanf_gross_unearned_income(Variable):
