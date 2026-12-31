@@ -1116,3 +1116,160 @@
     ssi: [0, 0, 11928, 0]
     ny_ssp: [0, 0, 276, 0]
     household_net_income: [12015, 24036]
+
+# The sister's $398 × 12 is separate. The shared SPM unit still gets
+# (336 + 30 + 23 + 400) × 12 in Family Assistance, or $14,244 combined.
+- name: Pregnant sister names her own payment and both parents are known
+  period: 2026
+  input: &sisterHome
+    people: &sisterPeople
+      mother: &mother {age: 30, person_id: 1, pre_subsidy_rent: 10800}
+      child: &linkedChild {age: 4, person_id: 3, parent_1_id: 1, parent_2_id: 4}
+      sister: &namedSister {age: 28, person_id: 2, is_pregnant: true, census_group_income_sources_received: ny_safety_net_assistance}
+    tax_units: &sisterReturns
+      parent: {members: [mother, child]}
+      relative: {members: [sister]}
+    families: *sisterReturns
+    spm_units:
+      shared: &sharedGrant {members: [mother, child, sister], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
+    households:
+      shared: &sharedHome {members: [mother, child, sister], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    tanf: 9468
+
+# SSL § 131-a rounds $252 + $22.50 + $17 + $283 down to $574.
+# $574 × 12 + $4,776 = $11,664.
+- name: Pregnant sister receives her payment in a separate SPM unit
+  period: 2026
+  input:
+    <<: *sisterHome
+    spm_units:
+      parent: {members: [mother, child], takes_up_housing_assistance_if_eligible: false}
+      relative: {<<: *sharedGrant, members: [sister]}
+  output:
+    ny_safety_net_assistance_for_benefits: [0, 4776]
+    tanf: [6888, 0]
+
+- name: Unmarried parents with missing links and omitted counts
+  period: 2026
+  input: &unmarriedHome
+    people: &unmarriedPeople
+      father: *mother
+      minor: &noLinks {age: 4, person_id: 3}
+      partner: *namedSister
+    tax_units: &unmarriedReturns
+      fatherUnit: {members: [father, minor]}
+      partnerUnit: {members: [partner]}
+    families: *unmarriedReturns
+    spm_units:
+      unmarried: &unmarriedGrant {<<: *sharedGrant, members: [father, minor, partner]}
+    households:
+      unmarried: &unmarriedHouse {<<: *sharedHome, members: [father, minor, partner]}
+  output: &familyPayment
+    ny_safety_net_assistance_for_benefits: 4776
+    tanf: 0
+
+- name: Explicit zero counts do not rule out unmarried parents
+  period: 2026
+  input:
+    <<: *unmarriedHome
+    people:
+      father: {<<: *mother, own_children_in_household: 0}
+      minor: *noLinks
+      partner: {<<: *namedSister, own_children_in_household: 0}
+  output: *familyPayment
+
+- name: The child names the pregnant unmarried parent despite a zero count
+  period: 2026
+  input:
+    <<: *unmarriedHome
+    people:
+      <<: *unmarriedPeople
+      minor: {<<: *linkedChild, parent_2_id: 2}
+      partner: {<<: *namedSister, own_children_in_household: 0}
+  output: *familyPayment
+
+- name: A positive own child count overrides apparently unrelated links
+  period: 2026
+  input:
+    <<: *unmarriedHome
+    people:
+      <<: *unmarriedPeople
+      minor: *linkedChild
+      partner: {<<: *namedSister, own_children_in_household: 1}
+  output: *familyPayment
+
+- name: Nobody identifies the beneficiary in the sisters' home
+  period: 2026
+  input:
+    <<: *sisterHome
+    people:
+      <<: *sisterPeople
+      sister: {age: 28, person_id: 2, is_pregnant: true}
+  output: *familyPayment
+
+- name: Sister using the benefits name leaves unrelated unmarried parents unchanged
+  period: 2026
+  input:
+    people:
+      <<: [*sisterPeople, *unmarriedPeople]
+      sister: {<<: *namedSister, census_group_income_sources_received: ny_safety_net_assistance_for_benefits}
+      minor: {<<: *noLinks, parent_1_id: 1}
+    tax_units: &bothReturns
+      <<: [*sisterReturns, *unmarriedReturns]
+    families: *bothReturns
+    spm_units:
+      shared: *sharedGrant
+      unmarried: *unmarriedGrant
+    households:
+      shared: *sharedHome
+      unmarried: *unmarriedHouse
+  output:
+    ny_safety_net_assistance_for_benefits: [4776, 4776]
+    tanf: [9468, 0]
+
+# $4,776 + 12 × ($994 + $23) = $16,980 cash. The collector keeps
+# $12,204 more than the named older beneficiary, including in net income.
+- name: Older parent only collects the nine-year-old child's payment
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *namedCouple
+    people:
+      a: {age: 70, pre_subsidy_rent: 10800}
+      b: {age: 9}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    tanf: 0
+    ssi: [11928, 0]
+    ny_ssp: [276, 0]
+    household_net_income: 25913.60
+
+# Omit $4,776 already recovered from gross SSI. $11,928 + 12 × $87 = $12,972.
+- name: Older adult reports gross SSI after repaying the advance
+  period: 2026
+  input:
+    <<: *annualAid
+    people:
+      april0: {age: 70, pre_subsidy_rent: 10800, ssi: 11928}
+    spm_units:
+      april: {members: [april0], takes_up_housing_assistance_if_eligible: false}
+  output:
+    ny_safety_net_assistance_for_benefits: 0
+    ssi: 11928
+    ny_ssp: 1044
+
+# $11,928 + $783 = $12,711. Dating both streams instead gives
+# 3 × $398 + 9 × ($994 + $87) = $10,923 in the dated case above.
+- name: Assistance ends in March but annual SSP spreads across all months
+  period: 2026
+  input:
+    <<: *annualAid
+    people:
+      april0: {age: 70, pre_subsidy_rent: 10800, ny_ssp: 783}
+    spm_units: *spm_unitsapril
+  output:
+    ny_safety_net_assistance_for_benefits: 0
+    ssi: 11928
+    ny_ssp: 783
