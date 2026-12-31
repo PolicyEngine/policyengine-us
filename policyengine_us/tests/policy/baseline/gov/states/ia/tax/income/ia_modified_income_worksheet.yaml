@@ -272,3 +272,63 @@
   output:
     # ($40,000 - $32,000) x 4.3% = $344, less $140 of credits.
     ia_income_tax_before_refundable_credits: 204
+
+- name: A survivor's exempt lump sum leaves other homes' lump sums alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      survivor: &survivor {age: 50, employment_income: 9_000}
+      aged_54: &aged_54 {age: 54, employment_income: 8_900}
+      aged_55: &aged_55 {age: 55, employment_income: 8_900}
+      filer: &filer_90 {age: 90, taxable_interest_income: 23_900}
+      spouse: &spouse_86 {age: 86, taxable_interest_income: 3_000}
+    tax_units:
+      survivor: &survivor_return {members: [survivor], filing_status: SINGLE, form_4972_lumpsum_distributions: 1_000, ia_exempt_lump_sum_distributions: 1_000}
+      aged_54: &return_54 {members: [aged_54], filing_status: SINGLE, form_4972_lumpsum_distributions: 200}
+      aged_55: &return_55 {members: [aged_55], filing_status: SINGLE, form_4972_lumpsum_distributions: 200}
+      filer: &filer_return {members: [filer], filing_status: SEPARATE, form_4972_lumpsum_distributions: 500}
+      spouse: &spouse_return {members: [spouse], filing_status: SEPARATE}
+    marital_units: &lump_sum_marriages
+      survivor: {members: [survivor]}
+      aged_54: {members: [aged_54]}
+      aged_55: {members: [aged_55]}
+      couple: {members: [filer, spouse]}
+    households: &lump_sum_homes
+      survivor: {members: [survivor], state_code: IA}
+      aged_54: {members: [aged_54], state_code: IA}
+      aged_55: {members: [aged_55], state_code: IA}
+      couple: {members: [filer, spouse], state_code: IA}
+  output:
+    # The survivor enters the $1,000 as exempt: $9,000 + $1,000 - $1,000.
+    # Iowa taxes the lump sum of the filer of 54: $8,900 + $200 = $9,100, over
+    # the $9,000 limit. From 55 on it is exempt, whatever another home enters:
+    # $8,900 + $200 - $200, and $23,900 + $500 - $500, within $24,000. The
+    # couple has $23,900 + $3,000 = $26,900, within $32,000.
+    ia_modified_income: [9_000, 9_100, 8_900, 23_900, 3_000]
+    ia_is_tax_exempt: [true, false, true, true, true]
+    ia_income_tax_before_refundable_credits: [0, 0, 0, 0, 0]
+
+- name: A survivor's exempt lump sum leaves other homes alone in the other order
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: *filer_90
+      spouse: *spouse_86
+      aged_55: *aged_55
+      aged_54: *aged_54
+      survivor: *survivor
+    tax_units:
+      filer: *filer_return
+      spouse: *spouse_return
+      aged_55: *return_55
+      aged_54: *return_54
+      survivor: *survivor_return
+    marital_units: *lump_sum_marriages
+    households: *lump_sum_homes
+  output:
+    # The same homes as above.
+    ia_modified_income: [23_900, 3_000, 8_900, 9_100, 9_000]
+    ia_is_tax_exempt: [true, true, true, false, true]
+    ia_income_tax_before_refundable_credits: [0, 0, 0, 0, 0]

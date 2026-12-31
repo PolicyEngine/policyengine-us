@@ -1,5 +1,9 @@
 import numpy as np
 
+# Stands for a spouse's income that nobody reported. The web API publishes
+# defaults as JSON, which has no infinity. Single precision stores it exactly.
+UNREPORTED_INCOME = 1_000_000_000
+
 
 def _separate_heads(tax_unit, period):
     filing_status = tax_unit("filing_status", period)
@@ -61,6 +65,7 @@ def separate_filer_spouse_income(tax_unit, period, spouse):
     Adding zero leaves the unit with the full share of alternate tax.
     """
     reported = tax_unit("ia_nonfiling_spouse_modified_income", period)
+    reported = np.where(reported >= UNREPORTED_INCOME, np.inf, reported)
     return np.where(
         spouse != np.arange(tax_unit.count),
         tax_unit("ia_modified_income", period)[spouse],

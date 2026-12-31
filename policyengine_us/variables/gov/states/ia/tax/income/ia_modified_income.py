@@ -38,5 +38,11 @@ class ia_modified_income(Variable):
         income = ia_modified_income.formula_2023(tax_unit, period, parameters)
         # Lump sums count only as far as Iowa taxes them from 2025.
         lump_sum = tax_unit("form_4972_lumpsum_distributions", period)
-        exempt = tax_unit("ia_exempt_lump_sum_distributions", period)
+        # Another home's entry of the exempt amount stores zero here. If every
+        # filer qualifies by age or disability, the whole lump sum is exempt.
+        person = tax_unit.members
+        filer = person("is_tax_unit_head_or_spouse", period)
+        qualifies = person("ia_pension_exclusion_eligible", period)
+        entered = tax_unit("ia_exempt_lump_sum_distributions", period)
+        exempt = where(tax_unit.any(filer & ~qualifies), entered, lump_sum)
         return income - min_(lump_sum, exempt)

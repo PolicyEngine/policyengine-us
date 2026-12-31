@@ -222,3 +222,18 @@
     # $774 × $24,525 / $50,000 = $379.65.
     ia_alternate_tax_consolidated: [379.65, 394.35]
     ia_income_tax_before_refundable_credits: [319.65, 0]
+
+- name: The website's default for a spouse's income counts as not reported
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 66
+    filing_status: SEPARATE
+    employment_income: 33_000
+    ia_nonfiling_spouse_modified_income: 1_000_000_000
+  output:
+    # The same as without an entry: ($33,000 - $17,350) × 3.8% = $594.70, less
+    # $60 of credits.
+    ia_alternate_tax_consolidated: 0
+    ia_income_tax_before_refundable_credits: 534.70

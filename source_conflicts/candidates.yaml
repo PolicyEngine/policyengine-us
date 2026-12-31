@@ -35314,7 +35314,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11296
   state: unreviewed
-  note: The rule's words on the claimant are not captured here. Read them before ruling.
+  note: Rule 701-301.5(13)c(1) exempts the claimed person if the claimant 'has a net income of $9,000 or less ($24,000 or less if the person is 65 years of age or older)'.
 
 - id: us-ia:lump-sum-relief-exclusion
   program: income-tax
