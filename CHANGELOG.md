@@ -1,3 +1,10 @@
+## [2.302.6] - 2026-12-31
+
+### Fixed
+
+- Oklahoma's faculty preceptor credit no longer counts an award or a carryover in later years left blank. An award of $835 entered only for 2026 previously counted as $861.03 in 2027.
+
+
 ## [2.302.5] - 2026-12-31
 
 ### Fixed
