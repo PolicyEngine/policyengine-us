@@ -421,3 +421,224 @@
   # 2 x (40, 40, 5) + 10, using the head only in the first unit.
   output:
     mi_ccap_authorized_hours: [90, 90, 20]
+
+- name: A stepfather's longer hours count when the infant names an absent father.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &step
+    people: &step_people
+      <<: *people
+      grandmother:
+        <<: *grandmother
+        employment_income: {2026: 4_680}
+        weekly_hours_worked_before_lsr: {2026: 6}
+      mother:
+        <<: *mother
+        employment_income: {2026: 3_120}
+        weekly_hours_worked_before_lsr: {2026: 4}
+      husband: &husband
+        <<: *younger
+        person_id: {2026: 4}
+        age: {2026: 26}
+        employment_income: {2026: 4_680}
+        weekly_hours_worked_before_lsr: {2026: 6}
+    tax_units: &with_husband
+      unit: {members: &blended [grandmother, mother, infant, husband]}
+    spm_units: *with_husband
+    marital_units:
+      g: {members: [grandmother]}
+      m: {members: [mother, husband]}
+      i: {members: [infant]}
+    households:
+      home: {members: *blended, state_code: *mi}
+  # BEM 703 p. 4 lists the stepparent. 2 x 6 + 10 = 22 -> 40. 12 x 1,248 = 14,976.
+  output:
+    mi_ccap_is_outside_program_group: *four_flags
+    mi_ccap_authorized_hours: 40
+    mi_child_care_subsidies: {2026: 14976.0000}
+
+- name: A stepfather who works five hours stays in the 20-hour tier.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *step
+    people:
+      <<: *step_people
+      husband: {<<: *husband, weekly_hours_worked_before_lsr: {2026: 5}}
+  # The higher need is 2 x 5 + 10 = 20. 3 x 1,248 + 9 x 624 = 9,360.
+  output:
+    mi_ccap_is_outside_program_group: *four_flags
+    mi_ccap_authorized_hours: 20
+    mi_child_care_subsidies: {2026: 9360.0000}
+
+- name: Two claimed sisters with short care hours keep the head's hours.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &sisters
+    people: &sister_people
+      <<: *people
+      grandmother: &four_hours
+        <<: *grandmother
+        employment_income: {2026: 3_120}
+        weekly_hours_worked_before_lsr: {2026: 4}
+      mother: &short_mother
+        <<: *mother
+        employment_income: {2026: 3_120}
+        weekly_hours_worked_before_lsr: {2026: 4}
+      infant: {<<: *infant, childcare_hours_per_week: {2026: 16}}
+      aunt: &aunt
+        <<: *younger
+        person_id: {2026: 4}
+        parent_1_id: {2026: 2}
+        age: {2026: 23}
+        employment_income: {2026: 4_680}
+        weekly_hours_worked_before_lsr: {2026: 6}
+      cousin: &cousin
+        <<: *infant
+        person_id: {2026: 5}
+        parent_1_id: {2026: 4}
+        parent_2_id: {2026: 92}
+        childcare_hours_per_week: {2026: 15}
+    tax_units: &with_aunt
+      unit: {members: &sister_home [grandmother, mother, infant, aunt, cousin]}
+    spm_units: *with_aunt
+    marital_units: &sister_singles
+      <<: *singles
+      a: {members: [aunt]}
+      c: {members: [cousin]}
+    households:
+      home: {members: *sister_home, state_code: *mi}
+  # The infant is due 2 x 4 + 10 = 18 -> 20 hours, so 624 a month. The cousin is
+  # due 2 x 6 + 10 = 22 -> 40, but only 2 x 15 = 30 are billed, so 624 too.
+  # 12 x 2 x 624 = 14,976.
+  output:
+    mi_ccap_is_outside_program_group: [true, false, false, false, false]
+    mi_ccap_authorized_hours: 20
+    mi_child_care_subsidies: {2026: 14976.0000}
+
+- name: Two claimed sisters with very different hours keep the head's hours.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *people
+      grandmother: *four_hours
+      mother: *short_mother
+      aunt: {<<: *aunt, weekly_hours_worked_before_lsr: {2026: 40}}
+      cousin: {<<: *cousin, childcare_hours_per_week: {2026: 40}}
+      twin: {<<: *infant, person_id: {2026: 6}}
+    tax_units: &with_twin_and_aunt
+      unit: {members: &six [grandmother, mother, infant, aunt, cousin, twin]}
+    spm_units: *with_twin_and_aunt
+    marital_units:
+      <<: *sister_singles
+      t: {members: [twin]}
+    households:
+      home: {members: *six, state_code: *mi}
+  # The head supplies 2 x 4 + 10 = 18 -> 20 for all. 12 x 3 x 624 = 22,464.
+  # By law from April 2 x 624 + 1,872. 3 x 1,872 + 9 x 3,120 = 33,696.
+  output:
+    mi_ccap_authorized_hours: 20
+    mi_child_care_subsidies: {2026: 22464.0000}
+
+- name: Half-siblings of a claimed mother keep the head's hours.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *both_people
+      twin: {<<: *infant, person_id: {2026: 5}}
+    tax_units: &half
+      unit: {members: &half_home [grandmother, mother, infant, father, twin]}
+    spm_units: *half
+    marital_units:
+      <<: *singles
+      f: {members: [father]}
+      t: {members: [twin]}
+    households:
+      home: {members: *half_home, state_code: *mi}
+  # The head supplies 2 x 40 + 10 = 90 for both. 12 x 2 x 1,872 = 44,928.
+  # By law from April 1,248 with the father's 16 hours and 624 without him.
+  # 3 x 3,744 + 9 x 1,872 = 28,080.
+  output:
+    mi_ccap_authorized_hours: 90
+    mi_child_care_subsidies: {2026: 44928.0000}
+
+- name: A mother of 18 in high school keeps the head's hours.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: &pupil
+        age: {2026: 18}
+        employment_income: {2026: 3_900}
+        weekly_hours_worked_before_lsr: {2026: 5}
+        is_in_secondary_school: {2026: true}
+        tax_unit_role_input: {2026: DEPENDENT}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 2}
+  # The grandmother's entry of is_full_time_student doesn't hide the school.
+  # 2 x 40 + 10 = 90 and 12 x 1,872 = 22,464.
+  output:
+    mi_ccap_is_outside_program_group: [true, false, false]
+    mi_ccap_authorized_hours: 90
+    mi_child_care_subsidies: {2026: 22464.0000}
+
+- name: Another family's student entry leaves a college student's family alone.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &college
+    people:
+      <<: *people
+      g2:
+        age: {2026: 50}
+        employment_income: {2026: 31_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        tax_unit_role_input: {2026: HEAD}
+        person_id: {2026: 12}
+      m2:
+        age: {2026: 24}
+        employment_income: {2026: 3_900}
+        weekly_hours_worked_before_lsr: {2026: 5}
+        is_full_time_college_student: {2026: true}
+        tax_unit_role_input: {2026: DEPENDENT}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 11}
+        parent_1_id: {2026: 12}
+      i2: {<<: *infant, person_id: {2026: 13}, parent_1_id: {2026: 11}}
+    tax_units: &two
+      a: {members: *members}
+      b: {members: *second}
+    spm_units: *two
+    marital_units:
+      <<: *singles
+      g2: {members: [g2]}
+      m2: {members: [m2]}
+      i2: {members: [i2]}
+    households:
+      a: {members: *members, state_code: *mi}
+      b: {members: *second, state_code: *mi}
+  # 2 x 5 + 10 = 20 gives 11,232. The student keeps 90 hours and 22,464.
+  output:
+    mi_ccap_authorized_hours: [20, 90]
+    mi_child_care_subsidies: {2026: [11232.0000, 22464.0000]}
+
+- name: The college student's family comes first.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *college
+    tax_units: &two_backwards
+      b: {members: *second}
+      a: {members: *members}
+    spm_units: *two_backwards
+    households:
+      b: {members: *second, state_code: *mi}
+      a: {members: *members, state_code: *mi}
+  # The student keeps 90 hours and 22,464. 2 x 5 + 10 = 20 gives 11,232.
+  output:
+    mi_ccap_authorized_hours: [90, 20]
+    mi_child_care_subsidies: {2026: [22464.0000, 11232.0000]}

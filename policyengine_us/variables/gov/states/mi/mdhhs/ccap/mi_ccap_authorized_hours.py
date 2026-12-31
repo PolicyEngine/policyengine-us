@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
+    linked_child_count,
 )
 
 
@@ -44,24 +45,43 @@ class mi_ccap_authorized_hours(Variable):
                 # across their parents, including adult tax dependents.
                 year = period.this_year
                 outside = person("mi_ccap_is_outside_program_group", period)
-                linked_parent = (
-                    person("age", year) >= 18
-                ) & is_parent_of_child_in_spm_unit(
-                    person, year, person("mi_ccap_child_in_care", period)
+                in_care = person("mi_ccap_child_in_care", period)
+                adult = ~outside & (person("age", year) >= 18)
+                linked_parent = adult & is_parent_of_child_in_spm_unit(
+                    person, year, in_care
                 )
-                parent = ~outside & (is_head_or_spouse | linked_parent)
+                # A stepparent counts too, but not a couple paired by age alone.
+                couple = person.marital_unit
+                stepparent = adult & couple.any(linked_parent)
+                stepparent &= ~couple("is_couple_inferred_from_ages", year)
+                filer = ~outside & is_head_or_spouse
+                parent = filer | linked_parent | stepparent
                 # Work hours cannot measure school or protective services.
                 # Keep the unit maximum if any parent's hours are incomplete.
+                # An entry of is_full_time_student for one person hides the
+                # school of everybody without one, so read its inputs too.
+                school = [
+                    "is_full_time_student",
+                    "is_full_time_college_student",
+                    "is_in_secondary_school",
+                ]
                 measured = (
                     (weekly_hours > 0)
-                    & ~person("is_full_time_student", year)
+                    & (add(person, year, school) == 0)
                     & ~person("receives_or_needs_protective_services", year)
                 )
                 # A parent may be a dependent on the return of a relative
-                # who left the program group.
+                # who left the program group. The shared maximum fits such a
+                # parent only if every child in care has the same parents.
+                every_child = linked_child_count(
+                    person, year, in_care
+                ) == person.spm_unit.sum(in_care)
+                same_parents = spm_unit.any(linked_parent) & ~spm_unit.any(
+                    linked_parent & ~every_child
+                )
                 use_parent_hours = (
                     spm_unit.any(outside)
-                    & spm_unit.any(parent)
+                    & (spm_unit.any(filer) | same_parents)
                     & ~spm_unit.any(parent & ~measured)
                 )
                 head_spouse_need = where(
