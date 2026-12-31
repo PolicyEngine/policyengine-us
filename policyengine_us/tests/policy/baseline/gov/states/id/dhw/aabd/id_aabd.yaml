@@ -105,3 +105,26 @@
     # Per 501.02: COUPLE requires both to be AABD participants
     # Person1 gets individual rate ($53), not couple rate ($10)
     id_aabd: [53, 0]
+
+- name: Case 7, 2017 Idaho maximum payments vary by living arrangement.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, id_aabd_living_arrangement: SINGLE}
+      person2: {age: 70, id_aabd_living_arrangement: ESSENTIAL_PERSON}
+      person3: {age: 70, id_aabd_living_arrangement: SIGRIF}
+      person4: {age: 70, id_aabd_living_arrangement: ROOM_AND_BOARD}
+      person5: {age: 70, id_aabd_living_arrangement: COUPLE}
+      person6: {age: 70, id_aabd_living_arrangement: COUPLE}
+    marital_units:
+      couple: {members: [person5, person6]}
+    households:
+      first: {members: [person1], state_code: ID}
+      second: {members: [person2], state_code: ID}
+      third: {members: [person3], state_code: ID}
+      fourth: {members: [person4], state_code: ID}
+      fifth: {members: [person5, person6], state_code: ID}
+  output:
+    # IDAPA 16.03.05.514.01-.04. The two spouses split the $20 maximum.
+    id_aabd: [53, 18, 169, 198, 10, 10]

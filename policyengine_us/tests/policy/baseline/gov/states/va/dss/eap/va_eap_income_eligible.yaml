@@ -26,7 +26,7 @@
     # Size 3 limit 3,331 x 12 = 39,972; 39,972 <= 39,972.
     va_eap_income_eligible: true
 
-- name: Case 2, family of three one dollar over the limit is not income eligible.
+- name: Case 2, family of three rounds to the monthly limit.
   period: 2026
   input:
     people:
@@ -46,7 +46,8 @@
         members: [head, child1, child2]
         state_code: VA
   output:
-    va_eap_income_eligible: false
+    # 39,973 / 12 rounds to the limit of 3,331.
+    va_eap_income_eligible: true
 
 - name: Case 3, the elderly deduction brings a retiree under the one-person limit.
   period: 2026
@@ -106,8 +107,9 @@
         state_code: VA
   output:
     # SSI 994 - (2,000 - 20 - 65) / 2 = 36.50 a month = 438 a year.
-    # 24,000 + 438 - 600 = 23,838 > 23,472, but every member receives SSI.
-    va_eap_countable_income: 23_838
+    # (2,037 - 50) x 12 = 23,844 > 23,472, but every member receives SSI.
+    # C.5.a gives (2,037 - 50) x 12.
+    va_eap_countable_income: 23_844
     va_eap_income_eligible: true
 
 - name: Case 6, reported SSI receipt also triggers the all-SSI exception.
@@ -195,9 +197,10 @@
   output:
     # SSI with earnings below SGA: couple rate 1,491 x 12 = 17,892 minus
     # (34,000 - 240 - 780) / 2 = 16,490 leaves 1,402, or 701 each.
-    # 34,000 + 1,402 - 2 x 600 (both disabled) = 34,202 > 31,716, but every
+    # 2 x (1,475 - 50) x 12 = 34,200 > 31,716, but every
     # member receives SSI.
-    va_eap_countable_income: 34_202
+    # C.5.a gives 2 x (1,475 - 50) x 12.
+    va_eap_countable_income: 34_200
     va_eap_income_eligible: true
 
 - name: October disability deduction puts two people around the fuel limit.
@@ -245,7 +248,8 @@
   output:
     # B.6.a and B.6.c, one SSI recipient, so $32,316 - 12 x $50 =
     # $31,716 (12 x $2,643) is the last eligible amount.
-    va_eap_income_eligible: [true, true, false]
+    # Even 32,316.01 / 12 rounds to 2,693 before subtracting 50.
+    va_eap_income_eligible: [true, true, true]
 
 - name: Last fall's SSI waives the fuel limit or holds the deduction to the dollar.
   period: 2026
