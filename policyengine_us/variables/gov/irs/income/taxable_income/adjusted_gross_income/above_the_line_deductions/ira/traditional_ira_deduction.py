@@ -30,11 +30,10 @@ class traditional_ira_deduction(Variable):
         # gross income". Excluded Medicaid waiver pay raises only the limit on
         # nondeductible contributions (section 408(o)(5)).
         compensation = person("ira_compensation", period)
-        # Supplied compensation already excludes nontaxable pay.
+        # An entered amount is taxable compensation already, as its help says.
         if not has_input_for_period(person.simulation, "ira_compensation", period):
-            compensation = max_(
-                0, compensation - person("excluded_medicaid_waiver_payments", period)
-            )
+            excluded = person("excluded_medicaid_waiver_payments", period)
+            compensation = max_(0, compensation - excluded)
         filer = person("is_tax_unit_head_or_spouse", period)
         joint = person.tax_unit("tax_unit_is_joint", period)
         total_compensation = person.tax_unit.sum(compensation * filer)

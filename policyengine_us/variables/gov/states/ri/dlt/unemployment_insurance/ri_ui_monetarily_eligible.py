@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
     ui_wage_record_fits,
+    whole_cents,
 )
 
 
@@ -10,6 +12,7 @@ class ri_ui_monetarily_eligible(Variable):
     Gen. Laws § 28-44-11(b)(1) and, for a claimant paid in an earlier benefit
     year, the § 28-44-11(b)(2) test of wages earned since that year began
     (ri_ui_meets_requalifying_test).
+    The test for 1.5 times the highest quarter compares wages in whole cents.
 
     The formula also rejects wage inputs that no real four-quarter base period
     could produce: base-period, high-quarter and second-highest quarter wages
@@ -35,7 +38,11 @@ class ri_ui_monetarily_eligible(Variable):
         base_period = person("ri_ui_base_period_wages", period)
         regular_test = (
             (high_quarter >= p.high_quarter_multiplier * p.minimum_wage)
-            & (base_period >= p.base_period_high_quarter_multiplier * high_quarter)
+            & reaches_multiple(
+                whole_cents(base_period),
+                p.base_period_high_quarter_multiplier,
+                whole_cents(high_quarter),
+            )
             & (base_period >= p.base_period_minimum_multiplier * p.minimum_wage)
         )
         alternate_test = (

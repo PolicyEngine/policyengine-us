@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.ccap.co_ccap_eligible import (
+    application_open,
+)
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
@@ -57,7 +60,7 @@ class co_ccap_child_eligible(Variable):
         spm_unit = person.spm_unit.reference_entity
         authorized = person("co_ccap_child_has_authorized_care", period)
         has_authorization = spm_unit.any(authorized)
-        entry = spm_unit("co_ccap_is_in_entry_process", period)
+        entry = application_open(spm_unit, period, has_authorization)
         redetermination = spm_unit("co_ccap_is_in_re_determination_process", period)
         ongoing = spm_unit.project(~(entry | redetermination) & has_authorization)
         # Age-outs wait until redetermination, and the county checks citizenship or
