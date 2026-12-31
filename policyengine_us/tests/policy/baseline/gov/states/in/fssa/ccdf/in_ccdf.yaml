@@ -876,7 +876,7 @@
     # $1 * 52/12 a month, and half of it.
     in_ccdf: [4.333333, 2.166667]
 
-- name: The family's bill counts whole when a child's charge is missing.
+- name: The rest of the family's bill is for the child without a charge.
   period: 2026-11
   absolute_error_margin: 0.01
   input:
@@ -908,8 +908,9 @@
       second: {members: [three, four], state_code: {2026: IN}}
       third: {members: [other_three, other_four], state_code: {2026: IN}}
   output:
-    # 15,600 / 12 and 19,760 / 12 are below the ceilings. The last family pays
-    # 250 a week, above the ceiling of 203, and 100: 879.67 + 433.33.
+    # 15,600 / 12 = 1,300 is below the ceiling. The second family pays 180 a week
+    # for one child, so 200 for the other, both below 203: 380 * 52 / 12. The last
+    # pays 250, above the ceiling of 203, and 100: 879.67 + 433.33.
     in_ccdf: [1_300, 1_646.67, 1_313]
 
 - name: The $1 that a voucher keeps isn't paid on top of the family's bill.
@@ -944,3 +945,51 @@
     state_code: {2026: IN}
   output:
     in_ccdf: 1_000
+
+- name: An entered charge meets its own ceiling when a sibling's is missing.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      two_a: {age: 2, in_ccdf_eligible_child: true, pre_subsidy_childcare_expenses: 20_800}
+      four_a: {age: 4, in_ccdf_eligible_child: true}
+      two_b: {age: 2, in_ccdf_eligible_child: true, pre_subsidy_childcare_expenses: 20_800}
+      four_b: {age: 4, in_ccdf_eligible_child: true, pre_subsidy_childcare_expenses: 0}
+      two_c: {age: 2, in_ccdf_eligible_child: true, pre_subsidy_childcare_expenses: 20_800}
+      four_c: {age: 4, in_ccdf_eligible_child: true}
+      five_c: {age: 5, in_ccdf_eligible_child: true}
+      two_d: {age: 2, in_ccdf_eligible_child: true, pre_subsidy_childcare_expenses: 20_800}
+      four_d: {age: 4, in_ccdf_eligible_child: true}
+    spm_units:
+      sibling_left_blank: {members: [two_a, four_a], in_ccdf_eligible: true, in_ccdf_copay: 0, spm_unit_pre_subsidy_childcare_expenses: 26_000}
+      sibling_in_free_care: {members: [two_b, four_b], in_ccdf_eligible: true, in_ccdf_copay: 0, spm_unit_pre_subsidy_childcare_expenses: 26_000}
+      two_siblings_left_blank: {members: [two_c, four_c, five_c], in_ccdf_eligible: true, in_ccdf_copay: 0, spm_unit_pre_subsidy_childcare_expenses: 52_000}
+      with_a_copay: {members: [two_d, four_d], in_ccdf_eligible: true, in_ccdf_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 26_000}
+    households:
+      a: {members: [two_a, four_a], state_code: IN, county: MARION_COUNTY_IN}
+      b: {members: [two_b, four_b], state_code: IN, county: MARION_COUNTY_IN}
+      c: {members: [two_c, four_c, five_c], state_code: IN, county: MARION_COUNTY_IN}
+      d: {members: [two_d, four_d], state_code: IN, county: MARION_COUNTY_IN}
+  output:
+    # Marion's ceilings are 332 a week at age 2 and 203 at ages 4 and 5. The bill
+    # is 500, or 1,000 in the third family, with 400 for the child of 2.
+    # 332 + 100 = 432. 332 alone. 332 + min(600, 2 * 203) = 738. 432 less 100 a month.
+    in_ccdf: [1_872, 1_438.67, 3_198, 1_772]
+
+- name: Part-time care in the summer of 2024 keeps the before and after school rate.
+  period: 2024-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      part_time: {age: {2024: 8}, in_ccdf_eligible_child: true, in_ccdf_has_part_time_voucher: true}
+      full_time: {age: {2024: 8}, in_ccdf_eligible_child: true}
+    spm_units:
+      first: {members: [part_time], in_ccdf_eligible: true, in_ccdf_copay: 0, spm_unit_pre_subsidy_childcare_expenses: {2024: 30_000}}
+      second: {members: [full_time], in_ccdf_eligible: true, in_ccdf_copay: 0, spm_unit_pre_subsidy_childcare_expenses: {2024: 30_000}}
+    households:
+      first: {members: [part_time], state_code: {2024: IN}, county: {2024: MARION_COUNTY_IN}}
+      second: {members: [full_time], state_code: {2024: IN}, county: {2024: MARION_COUNTY_IN}}
+  output:
+    # 110 * 52 / 12 and 218 * 52 / 12. Two days of care had a daily rate, 2 * 50 a
+    # week, which the model leaves out.
+    in_ccdf: [476.67, 944.67]

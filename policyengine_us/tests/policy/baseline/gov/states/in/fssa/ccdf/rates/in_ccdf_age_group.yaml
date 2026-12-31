@@ -857,3 +857,58 @@
         state_code: {2027: IN}
   output:
     in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_OTHER, KINDERGARTEN]
+
+- name: A part-time voucher and the school break rate, 2024-06.
+  period: 2024-06
+  input:
+    people:
+      part_time: {age: {2024: 8}, in_ccdf_has_part_time_voucher: true}
+      no_entry: {age: {2024: 8}}
+    households:
+      household: {members: [part_time, no_entry], state_code: {2024: IN}}
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_OTHER]
+
+- name: A part-time voucher and the school break rate, 2025-06.
+  period: 2025-06
+  input:
+    people:
+      part_time: {age: {2025: 8}, in_ccdf_has_part_time_voucher: true}
+      no_entry: {age: {2025: 8}}
+    households:
+      household: {members: [part_time, no_entry], state_code: {2025: IN}}
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_OTHER]
+
+- name: A part-time voucher and the school break rate, 2026-06.
+  period: 2026-06
+  input:
+    people:
+      part_time: {age: {2026: 8}, in_ccdf_has_part_time_voucher: true}
+      no_entry: {age: {2026: 8}}
+    households:
+      household: {members: [part_time, no_entry], state_code: {2026: IN}}
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_OTHER]
+
+- name: Part-time care outside traditional hours, 2024-09.
+  period: 2024-09
+  input:
+    people:
+      part_time: {age: {2024: 8}, in_ccdf_has_part_time_voucher: true, in_ccdf_has_nontraditional_care: true}
+      full_time: {age: {2024: 8}, in_ccdf_has_nontraditional_care: true}
+    households:
+      household: {members: [part_time, full_time], state_code: {2024: IN}}
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_BEFORE_AFTER, SCHOOL_AGE_OTHER]
+
+- name: Part-time care outside traditional hours, 2024-10.
+  period: 2024-10
+  input:
+    people:
+      part_time: {age: {2024: 8}, in_ccdf_has_part_time_voucher: true, in_ccdf_has_nontraditional_care: true}
+      full_time: {age: {2024: 8}, in_ccdf_has_nontraditional_care: true}
+    households:
+      household: {members: [part_time, full_time], state_code: {2024: IN}}
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_OTHER]

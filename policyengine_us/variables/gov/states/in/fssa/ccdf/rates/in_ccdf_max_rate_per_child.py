@@ -9,6 +9,9 @@ from policyengine_us.variables.household.expense.childcare.childcare_provider_co
 provider_region = import_module(
     "policyengine_us.variables.gov.states.in.fssa.ccdf.rates.in_ccdf_rate_region"
 ).provider_region
+child_rate_category = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.ccdf.rates.in_ccdf_county_rate_category"
+).child_rate_category
 child_age_group = import_module(
     "policyengine_us.variables.gov.states.in.fssa.ccdf.rates.in_ccdf_age_group"
 ).child_age_group
@@ -41,7 +44,7 @@ class in_ccdf_max_rate_per_child(Variable):
         county = childcare_county_str(person, period)
         in_indiana = county_has_state_suffix(county, "IN")
         county = np.where(in_indiana, county, "MARION_COUNTY_IN")
-        rate_category = person("in_ccdf_county_rate_category", period)
+        rate_category = child_rate_category(person, period)
         age_group = child_age_group(person, period, parameters)
         weekly_rate = p.full_time[county][rate_category][age_group]
         if str(period) == "2025-10":

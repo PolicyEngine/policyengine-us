@@ -11,9 +11,8 @@ class in_ccdf(Variable):
     label = "Indiana CCDF benefit amount"
     documentation = (
         "Enter each child's own pre_subsidy_childcare_expenses to compare it with "
-        "that child's ceiling, and 0 for free care. When the children's charges "
-        "leave part of the family's bill open, the whole bill is compared with "
-        "the sum of the children's ceilings."
+        "that child's ceiling, and 0 for free care. The rest of the family's bill "
+        "is compared with the combined ceilings of the children without an entry."
     )
     definition_period = MONTH
     defined_for = "in_ccdf_eligible"
@@ -30,14 +29,10 @@ class in_ccdf(Variable):
         rate = person("in_ccdf_max_rate_per_child", period)
         monthly_copay = spm_unit("in_ccdf_copay", period)
         family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        itemizes = itemizes_family_bill(spm_unit, year, rate)
+        child_charge, itemizes = child_charges(spm_unit, year, rate)
         # Without charges per child, no charge limits a single voucher.
         person_itemizes = spm_unit.project(itemizes)
-        charge = where(
-            person_itemizes,
-            person("pre_subsidy_childcare_expenses", period),
-            np.inf,
-        )
+        charge = where(person_itemizes, child_charge / MONTHS_IN_YEAR, np.inf)
         covered = min_(charge, rate)
         voucher_share = where(
             person("in_ccdf_has_part_time_voucher", period),
@@ -68,8 +63,8 @@ class in_ccdf(Variable):
             )
             subsidy += spm_unit.sum(where(is_ranked, child_subsidy, 0))
             copay_left = copay_left - spm_unit.sum(child_copay)
-        # The charge of some child isn't known: compare the family's bill with
-        # the pooled ceilings, and keep one minimum for the family.
+        # No child's charge is known: compare the family's bill with the pooled
+        # ceilings, and keep one minimum for the family.
         pooled_rate = spm_unit.sum(rate)
         capped_bill = min_(family_bill, pooled_rate)
         largest_share = spm_unit.max(where(rate > 0, voucher_share, 0))
@@ -81,17 +76,25 @@ class in_ccdf(Variable):
         return where(itemizes, subsidy, pooled_subsidy)
 
 
-def itemizes_family_bill(spm_unit, year, rate):
-    """Whether the charges entered on children add up to the family's bill.
+def child_charges(spm_unit, year, rate):
+    """Each child's charge, and whether the family enters one for any child.
 
     A parent's entry is the family's bill and says nothing about one child's
-    charge. A bill of its own that is higher than the children's charges means
-    that some child's charge is missing.
+    charge. What the children's charges leave open of the family's bill is for
+    the children without an entry, in proportion to their ceilings.
     """
     person = spm_unit.members
     charge = person("pre_subsidy_childcare_expenses", year)
-    entered = reports_childcare_charge(person, year) & (charge > 0)
-    has_voucher_charge = spm_unit.any(entered & (rate > 0))
-    children_charges = spm_unit.sum(charge * entered * person("is_child", year))
+    # A household that enters is_child for one person leaves the others False.
+    is_child = (person("age", year) < 18) | (rate > 0)
+    entered = reports_childcare_charge(person, year) & is_child
+    itemizes = spm_unit.any(entered & (charge > 0) & (rate > 0))
     family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
-    return has_voucher_charge & (np.round(family_bill - children_charges) <= 0)
+    open_bill = family_bill - spm_unit.sum(charge * entered)
+    open_bill = where(np.round(open_bill) > 0, open_bill, 0)
+    open_rate = rate * ~entered
+    total_rate = spm_unit.sum(open_rate)
+    # The open part of the bill as a multiple of those children's ceilings.
+    bill_to_rate = open_bill / where(total_rate > 0, total_rate, 1)
+    share = open_rate * spm_unit.project(bill_to_rate)
+    return where(entered, charge, share), itemizes

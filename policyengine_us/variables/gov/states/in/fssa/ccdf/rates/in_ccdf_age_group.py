@@ -31,7 +31,9 @@ class in_ccdf_age_group(Variable):
         "June and July stand for the summer break, when school-age children take "
         "the School Age Other rate. in_ccdf_has_nontraditional_care gives it for "
         "evening or weekend care. Enter the group for a shorter school break or "
-        "for half-day kindergarten."
+        "for half-day kindergarten, which has the Kindergarten rate through "
+        "September 2026 and the rate for ages three to five after that. An entered "
+        "group outranks the school entries."
     )
     reference = (
         "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=15",
@@ -55,8 +57,8 @@ def calculated_age_group(person, period, parameters):
     kindergarten = (age_months >= p.preschool_max_months) & (
         age_months < p.kindergarten_max_months
     )
-    # The rule began on October 4, 2026, and covers 28 of that month's 31 days.
-    # So read it on the month's last day.
+    # The rules that began on October 14, 2024 and October 4, 2026 cover 18 and 28
+    # of the month's 31 days. So read them on the month's last day.
     month_end = parameters(str(period.stop)).gov.states["in"].fssa.ccdf.age_group
     if month_end.kindergarten_ends_at_school_start:
         # Only a child who hasn't started school, and only until August of the
@@ -81,6 +83,8 @@ def calculated_age_group(person, period, parameters):
         )
     on_break = p.school_break.start_month <= month <= p.school_break.end_month
     takes_other_rate = on_break | person("in_ccdf_has_nontraditional_care", period)
+    if not month_end.school_age_other_covers_part_time_care:
+        takes_other_rate &= ~person("in_ccdf_has_part_time_voucher", period)
     return np.select(
         [
             age_months < p.infant_max_months,
@@ -95,7 +99,12 @@ def calculated_age_group(person, period, parameters):
 
 
 def known_school_status(person, period, school_start_month):
-    """in_ccdf_school_status or, without one, what is_in_k12_school shows."""
+    """in_ccdf_school_status or, without one, what is_in_k12_school shows.
+
+    School counts as all day. In 2019, 96 percent of Indiana's kindergartners in
+    public schools attended all day (Gibbs, Wikle and Wilson, "A Matter of Time?",
+    table C1). Enter in_ccdf_age_group for half-day kindergarten.
+    """
     year = period.this_year
     status = person("in_ccdf_school_status", period).decode_to_str().astype(str)
     in_school = person("is_in_k12_school", year)
