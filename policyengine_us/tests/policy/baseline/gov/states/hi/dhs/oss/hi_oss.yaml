@@ -480,15 +480,48 @@
     # SI 01415.056 and .057 E: $784 - $0 excess.
     hi_oss: 784
 
-- name: Scheduled Hawaii rate in 2024-12 with no excess income
-  period: 2024-12
+- name: Hawaii institutional payment increases in October 2024.
+  period: 2024-09
   input:
     state_code: {2024: HI}
     age: {2024: 70}
-    ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+    ssi_lives_in_medical_treatment_facility: {2024-09: true, 2024-10: true, 2024-12: true}
+    ssi_medicaid_pays_majority_of_care: {2024-09: true, 2024-10: true, 2024-12: true}
   output:
-    # SI 01415.056 and .057 E: $20 - $0 excess.
-    hi_oss: 20
+    # Act 18 sections 2 and 4. The allowance rises from $50 to $75.
+    ssi: {2024-09: 30, 2024-10: 30, 2024-12: 30}
+    hi_oss: {2024-09: 20, 2024-10: 45, 2024-12: 45}
+
+- name: Hawaii institutional couple payment before October 2024.
+  period: 2024-09
+  input: &institutional_couple
+    people:
+      claimant:
+        age: {2024: 70}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      spouse:
+        age: {2024: 68}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: {2024: HI}}
+  output:
+    # SI 01415.056 E.2.b. ($100 - $60) / 2 = $20.
+    hi_oss_couple_rate_applies: [true, true]
+    hi_oss: [20, 20]
+
+- name: Hawaii institutional couple payment from October 2024.
+  period: 2024-10
+  input: *institutional_couple
+  output:
+    # Act 18 and CMS HI-24-0012. ($150 - $60) / 2 = $45.
+    hi_oss_couple_rate_applies: [true, true]
+    hi_oss: [45, 45]
 
 - name: Scheduled Hawaii rate in 2025-01 with no excess income
   period: 2025-01
@@ -499,3 +532,14 @@
   output:
     # SI 01415.056 and .057 E: $45 - $0 excess.
     hi_oss: 45
+
+- name: January 2017 domiciliary care II.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 70
+    hi_oss_care_facility_type: DOMICILIARY_CARE_II
+  output:
+    # POMS SI 01415.049 E.2.a, OS I total $1,494.90 less $735 federal SSI.
+    hi_oss: 759.9

@@ -252,9 +252,9 @@
     households:
       home: {members: [parent, child, nonrecipient], state_code: {2026: IN}}
   output:
-    # $2,100 × 25% = $525 > $513. No participating caretaker has wages, so the
-    # family receives $0.
-    in_tanf_countable_income_for_payment: 525
+    # FSSA 3450.45.10.05 deems $2,100 - $90 - $248 = $1,762.
+    # No participating caretaker has wages, so the family receives $0.
+    in_tanf_countable_income_for_payment: 1_762
     in_tanf_eligible: true
     in_tanf: 0
 
@@ -542,8 +542,10 @@
     households:
       home: {members: [first, second, grandmother, child], state_code: {2026: IN}}
   output:
-    # $2,500 x 25% = $625 > $617. Gross income is below the $2,750 guideline.
-    in_tanf: 10
+    # FSSA 3215.05.20 excludes the grandmother, who gets $994 of SSI.
+    # $625 exceeds the three-person $513 grant and $2,500 exceeds the
+    # three-person $2,277 guideline, so there is no minimum grant.
+    in_tanf: 0
 
 - name: Caretakers in three families without tax units
   period: 2026-11

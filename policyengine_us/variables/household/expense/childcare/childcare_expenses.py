@@ -1,7 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import any_entered
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.gov.hhs.ccdf.child_care_charges_providers_absorb import (
+    counted_programs,
     listed_amounts,
+)
+from policyengine_us.variables.gov.hhs.ccdf.child_care_subsidies_above_provider_bills import (
+    COMPARED_PAYMENTS,
+    PAYMENTS_ABOVE_BILLS,
+)
+from policyengine_us.variables.gov.hhs.ccdf.regular_child_care_charges_providers_absorb import (
+    REGULAR_CARE_WRITE_OFFS,
 )
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_childcare_bill,
@@ -15,10 +24,28 @@ SUBSIDIES_AND_WRITE_OFFS = (
     "child_care_charges_providers_absorb",
 )
 
+# What the formula takes off a bill.
+PAYMENTS = (
+    "child_care_subsidies",
+    "child_care_subsidies_above_provider_bills",
+    "regular_child_care_charges_providers_absorb",
+)
+
 # The part of each program's payment that covers after-school care. Colorado's
 # is the only state program that adds after_school_expenses to the charges it
 # pays. Vermont's reads them only to see which children share a bill.
 AFTER_SCHOOL_SUBSIDIES = {"co_child_care_subsidies": "co_ccap_after_school_subsidy"}
+
+
+def payment_names(spm_unit, period, parameters):
+    """The payments and write-offs, then the amounts that they add up."""
+    yield from PAYMENTS
+    yield from counted_programs(spm_unit, period, parameters)
+    yield from COMPARED_PAYMENTS
+    yield from PAYMENTS_ABOVE_BILLS
+    yield from REGULAR_CARE_WRITE_OFFS.values()
+    # An entered share can exceed the rate that Vermont takes it off.
+    yield "vt_ccfap_assigned_family_share"
 
 
 def reported_childcare_expenses(spm_unit, period):
@@ -59,6 +86,8 @@ class childcare_expenses(Variable):
     value_type = float
     entity = SPMUnit
     label = "Child care expenses"
+    # Keep omitted annual inputs distinct from reported zero net expenses.
+    default_value = -0.0
     definition_period = YEAR
     documentation = (
         "What the family pays for child care after subsidies, as deductions in "
@@ -73,6 +102,19 @@ class childcare_expenses(Variable):
         # and CCFAP tuition (PDF pages 1 and 6), Vermont's Child Development
         # Division takes the state's payment off tuition.
         bill = get_childcare_bill(spm_unit, period, minors_only=True)
+        # The payments and write-offs that the programs calculate only lower a
+        # bill. Without any charge, skip every state's program: tax branches
+        # ask for this often. Charges that offset each other, a bill without a
+        # charge per person, or an entered payment need them all.
+        charges = spm_unit.members("pre_subsidy_childcare_expenses", period)
+        if not (
+            charges.any()
+            or bill.any()
+            or any_entered(
+                spm_unit.simulation, payment_names(spm_unit, period, parameters)
+            )
+        ):
+            return spm_unit.filled_array(0.0)
         subsidies = spm_unit("child_care_subsidies", period)
         # What one provider collects above its bill pays none of another's.
         above_bills = spm_unit("child_care_subsidies_above_provider_bills", period)

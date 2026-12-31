@@ -1,8 +1,9 @@
 description: The following states give the Standard Utility Allowance to a household that gets more than $20 a year of energy assistance under the Supplemental Nutrition Assistance Program.
 # 7 U.S.C. 2014(e)(6)(C)(iv)(I) asks this of every state with a heating and cooling
-# allowance. Only Kentucky has been checked. False means that the model doesn't read
-# energy assistance for the state's allowance, not that the state has no such rule. The
-# monthly entry has_snap_qualifying_energy_assistance says whether the assistance counts.
+# allowance. Only Georgia and Kentucky have been checked. False means that the model
+# doesn't read energy assistance for the state's allowance, not that the state has no
+# such rule. The monthly entry has_snap_qualifying_energy_assistance says whether the
+# assistance counts.
 # heat_and_eat_requires_elderly_disabled.yaml holds the date from which the household
 # also needs an elderly or disabled member. heat_and_eat_until_recertification.yaml holds
 # the months in which one that was certified before that date can do without.
@@ -28,6 +29,13 @@ FL:
   2010-01-01: false
 GA:
   2010-01-01: false
+  # 2015-10-01 is the first fiscal year researched for Georgia's utility allowances, not a
+  # sourced date. The participant guide of April 12, 2010 already gives the allowance to
+  # a household with energy assistance (LIHEAP) in the last 12 months. The elderly or
+  # disabled member applies from July 4, 2025 (heat_and_eat_requires_elderly_disabled),
+  # and Georgia's manual adds it from November 1, 2025 (MT-85). Both keep the payment of
+  # more than $20 a year.
+  2015-10-01: true
 GU:
   2010-01-01: false
 HI:
@@ -128,6 +136,14 @@ metadata:
   reference:
     - title: 7 U.S.C. 2014(e)(6)(C)(iv)(I) - Availability of allowance to recipients of energy assistance
       href: https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_iv_I
+    - title: Georgia SNAP Policy Manual, section 3617, Heating/Cooling Standard Utility Allowance (MT-87, June 2026)
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3617/
+    - title: Georgia SNAP Policy Manual, section 3617 (MT-84, October 2025)
+      href: https://gitlab.com/gadhs/pamms-sources/dfcs-snap/-/blob/173b090e838b39825b134ae7b83342618b824938/modules/snap/pages/3617.adoc#L181
+    - title: Georgia SNAP Manual Transmittal 85, effective November 1, 2025
+      href: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-85.pdf#page=3
+    - title: Georgia DFCS Food Stamp Phase I Participant Guide, Utility Expense Chart (April 12, 2010)
+      href: https://dfcs.georgia.gov/document/document/participant-guide-food-stamp-phase-i-case-manager-online-policy-training/download#page=73
     - title: 921 KAR 3:020, Section 6(5)(a), effective October 25, 2023
       href: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6
     - title: 921 KAR 3:020, Section 6(5)(a), as amended through June 24, 2021

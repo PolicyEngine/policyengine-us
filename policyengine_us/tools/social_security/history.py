@@ -32,10 +32,20 @@ def _money(value, name):
     return amount
 
 
+# The first and last year that a caller can supply.
+FIRST_YEAR, LAST_YEAR = 1900, 2200
+
+
+def year_in_range(year):
+    if not FIRST_YEAR <= year <= LAST_YEAR:
+        raise ValueError(f"A year must be between {FIRST_YEAR} and {LAST_YEAR}")
+    return year
+
+
 def _year(value):
     if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError("History years must be integer calendar years")
-    return value
+    return year_in_range(value)
 
 
 @dataclass(frozen=True)
@@ -286,7 +296,7 @@ def compute_history(
     """Compute a complete career, including earnings after 62 through Q-1."""
     eligibility = _year(eligibility_year)
     _check_supported_eligibility(eligibility)
-    if claim_year < eligibility:
+    if _year(claim_year) < eligibility:
         raise ValueError("Claim year cannot precede eligibility")
     records = history.through_claim(claim_year, birth_year)
     mini_share = _number(parameters.mini_share, "mini-PIA share")
