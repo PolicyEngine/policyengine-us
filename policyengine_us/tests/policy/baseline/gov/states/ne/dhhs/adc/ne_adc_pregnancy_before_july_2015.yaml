@@ -493,7 +493,7 @@
     ne_adc_eligible: &birthday_gap {2015-01: true, 2015-06: true, 2015-07: false, 2015-08: false, 2015-09: true}
     ne_adc: {2015: 2_973.3000}  # 6 × $297.55 + 4 × $297
 
-- name: N - A child turning 18 in April qualifies the home through March
+- name: N - A child turning 18 in April qualifies the home through April
   keywords: [monthly_age]
   absolute_error_margin: 0.001
   period: 2015
@@ -509,8 +509,9 @@
           2015-05: 18
           2015-06: 18
   output:
-    ne_adc_eligible: {2015-03: true, 2015-04: false, 2015-06: false, 2015-07: false, 2015-09: true}
-    ne_adc: {2015: 2_080.6500}  # 3 × $297.55 + 4 × $297
+    # 468 NAC 2-007 counts the month of the 18th birthday.
+    ne_adc_eligible: {2015-03: true, 2015-04: true, 2015-05: false, 2015-06: false, 2015-07: false, 2015-09: true}
+    ne_adc: {2015: 2_378.2000}  # 4 × $297.55 + 4 × $297
 
 - name: O - A secondary school student turning 19 in July qualifies the home through June
   keywords: [monthly_age]
@@ -637,3 +638,144 @@
       2015-07: [false, false]
       2015-09: [true, true]
     ne_adc: {2015: [1_188.0000, 2_973.3000]}  # 4 × $297, then 6 × $297.55 + 4 × $297
+
+- name: U - A June birthday keeps June, for 18 and for 19 in secondary school
+  keywords: [monthly_age]
+  absolute_error_margin: 0.001
+  period: 2015
+  input:
+    people:
+      woman: *april
+      parent1: *parent
+      child1:
+        <<: *dependent
+        monthly_age: &june_eighteen
+          <<: *turns_eighteen
+          2015-06: 18
+      parent2: *parent
+      child2:
+        <<: *dependent
+        age: {2015: 19}
+        is_in_secondary_school: {2015: true}
+        monthly_age:
+          2015-01: 18
+          2015-02: 18
+          2015-03: 18
+          2015-04: 18
+          2015-05: 18
+          2015-06: 19
+          2015-07: 19
+          2015-08: 19
+          2015-09: 19
+          2015-10: 19
+          2015-11: 19
+          2015-12: 19
+    tax_units: &june_homes
+      single: {members: [woman]}
+      one: {members: [parent1, child1]}
+      two: {members: [parent2, child2]}
+    spm_units: *june_homes
+    households:
+      single: {members: [woman], state_code: {2015: NE}}
+      one: {members: [parent1, child1], state_code: {2015: NE}}
+      two: {members: [parent2, child2], state_code: {2015: NE}}
+  output:
+    ne_adc_eligible:
+      2015-05: [false, true, true]
+      2015-06: [false, true, true]
+      2015-07: [false, false, false]
+      2015-09: [true, true, true]
+    ne_adc: {2015: [1_188.0000, 2_973.3000, 2_973.3000]}  # 4 × $297, then 6 × $297.55 + 4 × $297 twice
+
+- name: V - A June birthday beside a woman without a child, the family first
+  keywords: [monthly_age]
+  absolute_error_margin: 0.001
+  period: 2015
+  input:
+    people:
+      parent: *parent
+      child: {<<: *dependent, monthly_age: *june_eighteen}
+      woman: *april
+    tax_units: &family_first
+      one: {members: [parent, child]}
+      single: {members: [woman]}
+    spm_units: *family_first
+    households:
+      one: {members: [parent, child], state_code: {2015: NE}}
+      single: {members: [woman], state_code: {2015: NE}}
+  output:
+    ne_adc: {2015: [2_973.3000, 1_188.0000]}  # 6 × $297.55 + 4 × $297, then 4 × $297
+
+# W has one in January, three in March and five in May, so June is month six.
+# January to May are early. June pays $297.55. From July five doesn't qualify.
+- name: W - One, three and five in January, March and May alone
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      woman: &odd_months
+        <<: *adult
+        current_pregnancy_month: {2015-01: 1, 2015-03: 3, 2015-05: 5}
+  output:
+    ne_adc_eligible: {2015-01: false, 2015-02: false, 2015-04: false, 2015-05: false, 2015-06: true, 2015-07: false}
+    ne_adc: {2015: 297.5500}
+
+# X has one in February and three in April. January to April are early. No later
+# number follows, so May and June keep 2 × $297.55 = $595.10.
+- name: X - One and three in February and April alone
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      woman: &even_months
+        <<: *adult
+        current_pregnancy_month: {2015-02: 1, 2015-04: 3}
+  output:
+    ne_adc_eligible: {2015-01: false, 2015-02: false, 2015-03: false, 2015-04: false, 2015-05: true, 2015-06: true, 2015-07: false}
+    ne_adc: {2015: 595.1000}
+
+- name: W before X - The other home's months change neither
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *neighbors
+    people: {first: *odd_months, second: *even_months}
+  output:
+    ne_adc: {2015: [297.5500, 595.1000]}  # as in W and in X
+
+- name: W after X - The other home's months change neither
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *neighbors
+    people: {first: *even_months, second: *odd_months}
+  output:
+    ne_adc: {2015: [595.1000, 297.5500]}  # as in X and in W
+
+- name: Y - Before 2015 a family with entered answers still gets a result
+  period: 2014-06
+  input:
+    people:
+      parent: {age: {2014: 30}, is_citizen_or_legal_immigrant: {2014: true}}
+      child: {age: {2014: 8}, is_citizen_or_legal_immigrant: {2014: true}}
+      woman: {age: {2014: 30}, is_citizen_or_legal_immigrant: {2014: true}, is_pregnant: {2014: true}}
+    tax_units:
+      one: {members: [parent, child]}
+      two: {members: [woman]}
+    spm_units:
+      one:
+        members: [parent, child]
+        ne_adc_income_eligible: {2014-06: true}
+        ne_adc_resources_eligible: {2014-06: true}
+      two:
+        members: [woman]
+        ne_adc_income_eligible: {2014-06: true}
+        ne_adc_resources_eligible: {2014-06: true}
+    households:
+      one: {members: [parent, child], state_code: {2014: NE}}
+      two: {members: [woman], state_code: {2014: NE}}
+  output:
+    # The timing of a pregnancy is read from 2015 on.
+    ne_adc_eligible: {2014-06: [true, true]}
