@@ -8,8 +8,11 @@ values:
   # 20 x $15.49 = $309.80 -> $310 (2026); and
   # 20 x $15.92 = $318.40 -> $319 (2027).
   # NJDOL's rate information page lists each year from 2015 on.
-  # Keep the fallback for years before 2015.
+  # Keep the fallback for starts before 2014.
   0000-01-01: 303
+  # Derived separately from the October 1, 2013 New Jersey minimum wage:
+  # 20 x $7.25 = $145.
+  2014-01-01: 145
   2015-01-01: 165
   2016-01-01: 168
   2017-01-01: 168
@@ -29,6 +32,8 @@ metadata:
   period: week
   label: New Jersey UI base-week amount
   reference:
+    - title: US Department of Labor, Historical State Minimum Wage Rates, New Jersey (2013)
+      href: https://www.dol.gov/agencies/whd/state/minimum-wage/history
     - title: N.J.S.A. 43:21-19(t)(3)
       href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41289?f=templates$fn=document-frameset.htm
     - title: NJDOL, Unemployment Compensation Law, N.J.S.A. 43:21-4(e)(4)(A)

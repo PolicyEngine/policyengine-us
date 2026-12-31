@@ -12,14 +12,20 @@ class ct_c4k_family_fee_assessment_date(Variable):
     documentation = (
         "Enter the effective date of the latest application, redetermination, "
         "or reassessment after an ongoing income decrease for each covered month. "
-        "From October 2024, a missing or future date uses current income and, "
+        "From October 2023, a missing or future date uses current income and, "
         "in October through December, September's standard unless the family "
-        "could only enter under the October limit. If the prior assessment "
-        "year has no countable income in that month, current income is used "
-        "with the assessment standard."
+        "could only enter under the October limit. Dates before model coverage "
+        "are treated as missing. Enter complete prior income if it changed. "
+        "Benefits alone can look like an assessment without earnings. For each covered month with a prior-year assessment, "
+        "confirm zero with ct_c4k_zero_income_at_assessment or enter zero "
+        "countable income directly for the assessment month. An unconfirmed "
+        "zero uses current income with the assessment standard, estimated "
+        "using the assessment year's family size if available."
     )
     default_value = date.max
     reference = (
+        "https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_17bSubtitle_17b-749Section_17b-749-13/",
+        "https://www.ctoec.org/wp-content/uploads/2024/10/Family-Fee-Transmittal-Update.pdf#page=2",
         "https://www.ctoec.org/forms-documents/c4k-annual-state-median-incomes-transmittal-fy-2025.pdf#page=2",
         "https://www.ctoec.org/care-4-kids-regulations/#parent-fee",
     )

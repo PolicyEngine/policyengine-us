@@ -1,0 +1,65 @@
+# W.S. 42-2-202(d)(iii): a dependent full-time student's wages don't count before 18.
+# Each person's own school entry decides, whatever another family enters.
+- name: A pupil of 16 entered as in school, alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      younger: {age: 8}
+      older: {age: 16, employment_income: 18_516, is_in_k12_school: true}
+    tax_units:
+      home: {members: [parent, younger, older]}
+    spm_units:
+      home: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: WY}
+  output:
+    # The younger child of 8 is a pupil by age.
+    wy_power_student_earnings_exempt:
+      2026-02: [false, true, true]
+
+- name: The same pupil beside a family that enters full-time status
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      younger: {age: 8}
+      older: {age: 16, employment_income: 18_516, is_in_k12_school: true}
+      zparent: {age: 40}
+      zchild: {age: 16, is_full_time_student: false}
+    tax_units:
+      home: {members: [parent, younger, older]}
+      zhome: {members: [zparent, zchild]}
+    spm_units:
+      home: {members: [parent, younger, older]}
+      zhome: {members: [zparent, zchild]}
+    households:
+      home: {members: [parent, younger, older], state_code: WY}
+      zhome: {members: [zparent, zchild], state_code: WY}
+  output:
+    # The other child has their own answer.
+    wy_power_student_earnings_exempt:
+      2026-02: [false, true, true, false, false]
+
+- name: A child of 16 entered as out of school beside a family that enters full-time status
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      younger: {age: 8}
+      older: {age: 16, employment_income: 18_516, is_in_k12_school: false}
+      zparent: {age: 40}
+      zchild: {age: 16, is_full_time_student: true}
+    tax_units:
+      home: {members: [parent, younger, older]}
+      zhome: {members: [zparent, zchild]}
+    spm_units:
+      home: {members: [parent, younger, older]}
+      zhome: {members: [zparent, zchild]}
+    households:
+      home: {members: [parent, younger, older], state_code: WY}
+      zhome: {members: [zparent, zchild], state_code: WY}
+  output:
+    # Own entries on both sides.
+    wy_power_student_earnings_exempt:
+      2026-02: [false, true, false, false, true]

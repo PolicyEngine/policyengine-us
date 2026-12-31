@@ -25,9 +25,9 @@
     dc_tanf_childcare_deduction: 200
     dc_tanf_earned_income_after_disregard_person: [340, 0]
     dc_tanf_countable_income: 140
-    dc_tanf_standard_payment: 560
+    dc_tanf_standard_payment: 588  # Floor(545 * 1.08)
     dc_tanf_eligible: true 
-    dc_tanf: 420
+    dc_tanf: 448  # 588 - 140
     dc_gac_eligible: false
     dc_gac: 0
     dc_power_eligible: false
@@ -60,7 +60,7 @@
     dc_tanf_eligible: false
     dc_tanf: 0
     dc_gac_eligible: true
-    dc_gac: 450
+    dc_gac: 471 # Floor($437 × 1.08) - $0 countable income.
 
 - name: Case 3, testing TANF and POWER, applicants is working and has an incapacitated member, take TANF. 
   period: 2024-01
@@ -89,8 +89,8 @@
     dc_tanf_assistance_unit_size: 2
     dc_tanf_eligible: true
     dc_tanf_countable_income: 340
-    dc_tanf_standard_payment: 560
-    dc_tanf: 220
+    dc_tanf_standard_payment: 588  # Floor(545 * 1.08)
+    dc_tanf: 248  # 588 - 340
     dc_power_eligible: false
     dc_power: 0
 
@@ -122,12 +122,12 @@
     dc_tanf_assistance_unit_size: 2
     dc_tanf_eligible: false
     dc_tanf_countable_income: 0
-    dc_tanf_standard_payment: 560
+    dc_tanf_standard_payment: 588  # Floor(545 * 1.08)
     dc_tanf: 0
     dc_tanf_basic_eligibility_requirements: true
     dc_power_head_or_spouse_eligible: [true, false]
     dc_power_eligible: true
-    dc_power: 560
+    dc_power: 588  # 588 - 0
 
 - name: Case 5, testing GAC and TANF and POWER, applicant has two child, one related to head or spouse, one is not related, 
   period: 2024-01
@@ -164,8 +164,8 @@
     dc_power_eligible: true
     dc_gac_eligible: true
     dc_tanf: 0
-    dc_gac: 450
+    dc_gac: 471 # Floor($437 × 1.08) - $0 countable income.
     dc_tanf_countable_income: 340
-    dc_tanf_standard_payment: 560
-    dc_power: 220
+    dc_tanf_standard_payment: 588  # Floor(545 * 1.08)
+    dc_power: 248  # 588 - 340
 
