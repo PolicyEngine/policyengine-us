@@ -453,6 +453,10 @@ FORMULA_READS = {
         "checks only whether the household entered id_tafi_grant_standard "
         "itself and adds no income"
     ),
+    "id_aabd": (
+        f"{OFFSET}, after its own business income rules, which it applies on a "
+        "branch that keeps the Social Security inputs"
+    ),
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": f"{INCOME_TEST}; {RECEIPT}",
@@ -518,13 +522,7 @@ FORMULA_READS = {
 RULED_READS = {
     # The first three reads identify self-employment alone. The last two
     # detect entered SSI. None of these reads adds income to the payment.
-    "ak_ssp": {
-        "employment_income",
-        "self_employment_income",
-        "sstb_self_employment_income",
-        "ssi",
-        "ssi_if_takes_up",
-    },
+    "ak_ssp": {"employment_income", "ssi", "ssi_if_takes_up"},
     "al_ssp": {"employment_income", "ssi"},
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
@@ -569,16 +567,27 @@ RULED_READS = {
     # January and February compare last year's amounts with this year's, count a
     # rise in the claimant's own Social Security at once and need a payment in
     # November and December (_hi_oss_budget_month.py).
-    "hi_oss": {
-        "self_employment_income",
-        "social_security",
-        "ssi",
-        "sstb_self_employment_income",
-    },
+    "hi_oss": {"social_security", "ssi"},
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
+    # Idaho restores a farm loss that SSI takes off other income. Idaho and
+    # Indiana budget their own business income on a branch, which keeps the
+    # Social Security inputs when it drops inherited values (period_branch.py).
+    "id_aabd": {
+        "farm_operations_income",
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
+    },
     "in_ssp_rcap": {"ssi"},
-    "in_ssp_sapn": {"ssi"},
+    "in_ssp_sapn": {
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
+        "ssi",
+    },
     "ks_tanf": {"child_support_received", "ssi"},
     "la_oss": {"ssi"},
     "me_tanf": {"child_support_received", "housing_assistance"},
@@ -689,6 +698,11 @@ RULED_READS = {
 # SSI's helpers, to test whether income uses up the payment standard.
 # mo_ssp reads each month of is_receiving_unemployment_compensation, to find the
 # months in which unemployment pay counts.
+# id_aabd and in_ssp_sapn pass SSI's earned and countable income to helpers
+# that check whether a caller supplied them, and put the state's measure of
+# business income through SSI's budget on a branch, whose helpers check which
+# overridden variables and Social Security sources the simulation holds. The
+# result is the income that lowers the payment.
 # The scan cannot see which variables these reads reach, so a formula that
 # starts to read by a computed name needs a reading first.
 # ne_aabd loops over its own list of earnings and SSI's unearned income sources
@@ -709,6 +723,8 @@ READS_BY_COMPUTED_NAME = {
     "free_school_meals",
     "hi_oss",
     "ia_ssa",
+    "id_aabd",
+    "in_ssp_sapn",
     "ks_tanf",
     "ma_state_supplement",
     "id_tafi",
