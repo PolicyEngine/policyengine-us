@@ -10,8 +10,9 @@ class ca_tanf_farm_rent(Variable):
     label = "California CalWORKs net rent from farmland"
     documentation = (
         "CalWORKs counts positive net farm rent as earnings for a parent whom "
-        "every child at home names, for a parent or a parent's spouse in a clear "
-        "case and for a pregnant person without a child."
+        "every child at home names, for the named parent of a half-sibling, for "
+        "a parent or a parent's spouse in a clear case and for a pregnant person "
+        "without a child."
     )
     unit = USD
     definition_period = YEAR
