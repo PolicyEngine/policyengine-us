@@ -350,3 +350,130 @@
   # E, D and A get 770 - 4% x 30,695 / 12. C gets 770 and B gets 0.
   output:
     ar_sra: [667.6833, 667.6833, 770.0000, 0.0000, 667.6833]
+
+- <<: *case
+  name: A grandfather's own child is the toddler's mother
+  input: &grown_daughter
+    people: &generations
+      parent: &daughter
+        age: 30
+        is_full_time_college_student: true
+        immigration_status: CITIZEN
+        person_id: 1
+        parent_1_id: 3
+      child: &grandchild {<<: *child, person_id: 2, parent_1_id: 1}
+      relative: &grandfather
+        <<: *farmer
+        person_id: 3
+        own_children_in_household: 1
+        farm_operations_income: 90_000
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [relative]}
+    spm_units:
+      family: *three_budget
+    households:
+      home: {<<: *house, members: [parent, child, relative]}
+  # The one own child is the daughter. Her income is 0, so 22 x 35 is payable.
+  output: {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: A grandfather with one own child whom no parent ID explains
+  input:
+    <<: *grown_daughter
+    people:
+      <<: *generations
+      relative: {<<: *grandfather, own_children_in_household: 2}
+  # The second own child may be the toddler. 90,000 > 85% x 75,835.20 = 64,459.92.
+  output: {ar_sra_countable_income: 7500.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: A grandfather with a teenage son who needs no care
+  input:
+    people:
+      parent: *daughter
+      child: *grandchild
+      relative: {<<: *grandfather, own_children_in_household: 2}
+      son: &teenager
+        age: 16
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [relative, son]}
+    spm_units:
+      family: {<<: *budget, members: [parent, child, relative, son]}
+    households:
+      home: {<<: *house, members: [parent, child, relative, son]}
+  # He is a parent of the daughter and the son, not of the toddler. 22 x 35 = 770.
+  output: {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: A father of a teenager and a toddler
+  input:
+    people:
+      parent: {<<: *mother, person_id: 1}
+      child: {<<: *child, person_id: 2, parent_1_id: 1, parent_2_id: 3}
+      relative: {<<: *father, person_id: 3, own_children_in_household: 2}
+      son: *teenager
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [relative, son]}
+    spm_units:
+      family: {<<: *budget, members: [parent, child, relative, son]}
+    households:
+      home: {<<: *house, members: [parent, child, relative, son]}
+  # 30,695 + 60,000 = 90,695 > 85% x 90,280 = 76,738.
+  output: {ar_sra_countable_income: 7557.9167, ar_sra: 0.0000}
+
+- <<: *case
+  name: A grandfather and a father with one own child each, in one calculation
+  input:
+    people:
+      parent: *daughter
+      child: *grandchild
+      relative: *grandfather
+      mother: *mother
+      toddler: *child
+      father: {<<: *father, own_children_in_household: 1}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [relative]}
+      second: {members: [mother, toddler]}
+      fourth: {members: [father]}
+    spm_units:
+      family: *three_budget
+      second: &second_budget {<<: *budget, members: [mother, toddler, father]}
+    households:
+      home: &first_home {<<: *house, members: [parent, child, relative]}
+      second: &second_home {<<: *house, members: [mother, toddler, father]}
+  # The first has income 0. The second has 30,695 + 60,000 = 90,695 > 64,459.92.
+  output:
+    ar_sra: [770.0000, 0.0000]
+
+- <<: *case
+  name: The father's home before the grandfather's
+  input:
+    people:
+      mother: *mother
+      toddler: *child
+      father: {<<: *father, own_children_in_household: 1}
+      parent: *daughter
+      child: *grandchild
+      relative: *grandfather
+    tax_units:
+      second: {members: [mother, toddler]}
+      fourth: {members: [father]}
+      family: {members: [parent, child]}
+      other: {members: [relative]}
+    spm_units:
+      second: *second_budget
+      family: *three_budget
+    households:
+      second: *second_home
+      home: *first_home
+  # 90,695 > 64,459.92 in the first home, income 0 in the second.
+  output:
+    ar_sra: [0.0000, 770.0000]
