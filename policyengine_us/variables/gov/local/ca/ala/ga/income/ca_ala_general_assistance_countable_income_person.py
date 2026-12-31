@@ -7,28 +7,38 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 def capi_received(person, period):
     """Each person's CAPI for the month, as far as the family receives it.
 
-    ca_capi_person can be positive in a family that fails the resource test,
-    and for a person whose status bars CAPI (WIC 18938). An entry of the
-    person's or of the family's CAPI goes before what the model works out.
+    A person's entry for a month counts as entered. The rest of the family's
+    entered total goes to the people and months without one, in proportion to
+    what the model works out for them. Without a family total the model's
+    amount counts, but ca_capi_person can be positive in a family that fails
+    the resource test, and for a person whose status bars CAPI (WIC 18938).
     """
     year = period.this_year
     unit = person.spm_unit.reference_entity
-    computed = add(unit, year, ["ca_capi_person"])
+    entered = modeled = np.zeros(unit.count)
+    for month in year.get_subperiods(MONTH):
+        amount = person("ca_capi_person", month)
+        known = reported(person, "ca_capi_person", month)
+        entered = entered + unit.sum(where(known, amount, 0))
+        modeled = modeled + unit.sum(where(known, 0, amount))
     family_entry = reported(unit, "ca_capi", year)
-    total = where(
+    rest = where(
         family_entry,
-        unit("ca_capi", year),
-        unit("ca_capi_eligible", year) * computed,
+        max_(unit("ca_capi", year) - entered, 0),
+        unit("ca_capi_eligible", year) * modeled,
     )
     share = np.zeros(unit.count)
-    paid = computed > 0
-    share[paid] = total[paid] / computed[paid]
-    settled = (
-        reported(person, "ca_capi_person", period)
-        | unit.project(family_entry)
-        | person("ca_ala_general_assistance_immigration_status_eligible", period)
+    paid = modeled > 0
+    share[paid] = rest[paid] / modeled[paid]
+    settled = unit.project(family_entry) | person(
+        "ca_ala_general_assistance_immigration_status_eligible", period
     )
-    return where(settled, person("ca_capi_person", period) * unit.project(share), 0)
+    amount = person("ca_capi_person", period)
+    return where(
+        reported(person, "ca_capi_person", period),
+        amount,
+        settled * amount * unit.project(share),
+    )
 
 
 class ca_ala_general_assistance_countable_income_person(Variable):

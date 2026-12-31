@@ -252,3 +252,107 @@
     # The first gets 12 x (336 - 100). Core #810 stores 0 for the
     # missing person entry, leaving the second with 12 x 336.
     ca_ala_general_assistance: [2_832.0000, 4_032.0000]
+
+- name: A person's own small amount stays beside the family total
+  period: 2026
+  absolute_error_margin: 0.02
+  input: &shared
+    people:
+      parent: &retired {<<: *elder, age: 89, social_security_retirement: 6_000}
+      child: &small {<<: *elder, age: 66, ca_capi_person: 120}
+    tax_units: &alone {parent: {members: [parent]}, child: {members: [child]}}
+    marital_units: *alone
+    spm_units: {family: {members: [parent, child], ca_capi: 8_400}}
+    households:
+      home: {<<: *home, members: [parent, child]}
+  output:
+    # The child's 120 / 12 = 10 counts, the other 8,280 are the parent's.
+    # The parent's 500 exceeds 336. The child gets 12 x (336 - 10).
+    ca_ala_general_assistance: 3_912.0000
+
+- name: A person's own amount for half the year stays beside the family total
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    <<: *shared
+    people:
+      parent: *retired
+      child:
+        <<: *elder
+        age: 66
+        ca_capi_person: {2026-01: 10, 2026-02: 10, 2026-03: 10, 2026-04: 10, 2026-05: 10, 2026-06: 10, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+  output:
+    # 6 x (336 - 10) + 6 x 336 = 1,956 + 2,016.
+    ca_ala_general_assistance: 3_972.0000
+
+- name: CAPI starts in September when the person turns 65
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    <<: *single
+    people:
+      elder:
+        <<: *elder
+        age: 65
+        monthly_age: {2026-01: 64, 2026-02: 64, 2026-03: 64, 2026-04: 64, 2026-05: 64, 2026-06: 64, 2026-07: 64, 2026-08: 64, 2026-09: 65, 2026-10: 65, 2026-11: 65, 2026-12: 65}
+        ca_capi_person: {2026-09: 1_233.94, 2026-10: 1_233.94, 2026-11: 1_233.94, 2026-12: 1_233.94}
+    spm_units: {family: {members: [elder], ca_capi: 4_935.76}}
+  output:
+    # The entries reach 4 x 1,233.94 = 4,935.76, so nothing is left for
+    # January to August (9-5-1.2). GA is 8 x 336, then 1,233.94 exceeds 336.
+    ca_ala_general_assistance: 2_688.0000
+
+- name: The rest of the family total goes to the months without an entry
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    <<: *single
+    people:
+      elder:
+        <<: *elder
+        ca_capi_person: {2026-01: 150, 2026-02: 150, 2026-03: 150, 2026-04: 150, 2026-05: 150, 2026-06: 150}
+    spm_units: {family: {members: [elder], ca_capi: 1_200}}
+  output:
+    # 1,200 - 6 x 150 = 300, or 50 a month from July.
+    # 6 x (336 - 150) + 6 x (336 - 50) = 1,116 + 1,716.
+    ca_ala_general_assistance: 2_832.0000
+
+- name: Family with one person's amount beside a denied neighbor
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people: {parent: *retired, child: *small, neighbor: *elder}
+    tax_units: &three
+      parent: {members: [parent]}
+      child: {members: [child]}
+      neighbor: {members: [neighbor]}
+    marital_units: *three
+    spm_units:
+      family: {members: [parent, child], ca_capi: 8_400}
+      other: {members: [neighbor], ca_capi: 0}
+    households:
+      home: {<<: *home, members: [parent, child]}
+      next: {<<: *home, members: [neighbor]}
+  output:
+    # As when calculated separately: 12 x 326 and 12 x 336.
+    ca_ala_general_assistance: [3_912.0000, 4_032.0000]
+
+- name: Denied neighbor beside a family with one person's amount
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people: {neighbor: *elder, parent: *retired, child: *small}
+    tax_units: &three_reversed
+      neighbor: {members: [neighbor]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    marital_units: *three_reversed
+    spm_units:
+      other: {members: [neighbor], ca_capi: 0}
+      family: {members: [parent, child], ca_capi: 8_400}
+    households:
+      next: {<<: *home, members: [neighbor]}
+      home: {<<: *home, members: [parent, child]}
+  output:
+    # As when calculated separately: 12 x 336 and 12 x 326.
+    ca_ala_general_assistance: [4_032.0000, 3_912.0000]
