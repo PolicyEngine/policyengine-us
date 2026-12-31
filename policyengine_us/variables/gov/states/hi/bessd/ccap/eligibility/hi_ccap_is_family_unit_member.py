@@ -21,7 +21,8 @@ class hi_ccap_is_family_unit_member(Variable):
         "in parent_1_id and parent_2_id, also one who lives elsewhere. Adults "
         "can report all their own children in the home, including grown ones, "
         "in own_children_in_household. A grown child who names both parents "
-        "counts only for those two. An unnamed dependent counts only if "
+        "counts only for those two and a stepparent married to one of them. "
+        "An unnamed dependent counts only if "
         "the remaining count covers every minor in the unit with an empty "
         "parent entry and all children in care are theirs. Naming both "
         "parents settles which children belong to each adult. "
@@ -118,7 +119,13 @@ def named_as_parent_in_unit(person, year, candidates, child):
     # The husband or wife of a caretaker's parent is a grandparent or a
     # step-grandparent too. Ages alone don't show a marriage.
     guessed = person.marital_unit("is_couple_inferred_from_ages", year)
-    return named | (person.marital_unit.any(named) & ~guessed & ~raising)
+    married = person.marital_unit.any(named) & ~guessed
+    # Marital units entered for another home leave this one without any, so a
+    # joint return with entered roles shows the marriage too.
+    filer = person("is_tax_unit_head_or_spouse", year)
+    joint = filer & person.tax_unit("tax_unit_roles_supplied", year)
+    married |= joint & person.tax_unit.any(named & filer)
+    return named | (married & ~raising)
 
 
 def family_entered(person, year):

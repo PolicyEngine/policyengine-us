@@ -869,3 +869,173 @@
   output:
     hi_child_care_subsidies: [2070.0000, 4470.0000, 0.0000]
     hi_ccap_family_size: [3, 2, 3]
+
+# The mother is her stepfather's one reported child. $1,621 a month is below
+# the poverty guideline for two, so nothing comes off 12 x $600 = $7,200.
+- name: Stepfather reports the grown mother who names both parents
+  period: 2026
+  input: &stepfamily
+    <<: *couple
+    people: &stepfamily_people
+      mother: {<<: *mother, employment_income_before_lsr: 19_452, parent_2_id: 97,
+        own_children_in_household: 1}
+      grandmother: {<<: *grandmother, own_children_in_household: 1}
+      child: {<<: *child, parent_1_id: 11}
+      grandfather: &stepfather {age: 54, person_id: 14, tax_unit_role_input: HEAD,
+        own_children_in_household: 1}
+  output: &whole_bill
+    hi_child_care_subsidies: 7200.0000
+    hi_ccap_family_size: 2
+
+# Beyond the mother he reports one more, who can only be the small child.
+# An idle parent fails the activity test in every month.
+- name: Stepfather reports two children
+  period: 2026
+  input:
+    <<: *stepfamily
+    people:
+      <<: *stepfamily_people
+      grandfather: {<<: *stepfather, own_children_in_household: 2}
+  output: {hi_child_care_subsidies: 0.0000}
+
+# The joint return shows the same marriage. 12 x $600 = $7,200.
+- name: Stepfather and grandmother file jointly
+  period: 2026
+  input:
+    <<: *stepfamily
+    people:
+      <<: *stepfamily_people
+      grandfather: {<<: *stepfather, tax_unit_role_input: SPOUSE}
+    tax_units:
+      family: {members: [mother, child]}
+      joint: {members: [grandmother, grandfather]}
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      g: {members: [grandmother]}
+      h: {members: [grandfather]}
+  output: *whole_bill
+
+# Only the second home lists marital units. $57,600 is over 12 x $4,749 for
+# the first mother and child. The second gets 12 x ($600 - 7% x $3,200).
+- name: Joint grandparents before a home with marital units
+  period: 2026
+  input:
+    people:
+      m1: &m1 {<<: *mother, employment_income_before_lsr: 57_600}
+      g1: *grandmother
+      c1: *child
+      h1: &h1 {<<: *grandfather, tax_unit_role_input: SPOUSE,
+        employment_income_before_lsr: 9_600}
+      m2: &named_m2 {<<: *m2, parent_1_id: 22}
+      g2: *g2
+      c2: *c2
+    tax_units:
+      family1: &family1 {members: [m1, c1]}
+      joint1: &joint1 {members: [g1, h1]}
+      family2: &family2 {members: [m2, c2]}
+      separate2: &separate2 {members: [g2]}
+    marital_units: &second_only
+      mm2: {members: [m2]}
+      gg2: {members: [g2]}
+      cc2: {members: [c2]}
+    families:
+      first: &first {members: [m1, g1, c1, h1]}
+      second: &second {members: [m2, g2, c2]}
+    spm_units:
+      first: &first_unit {<<: [*first, *unit]}
+      second: &second_unit {<<: [*second, *unit]}
+    households:
+      first: &first_home {<<: [*first, *household]}
+      second: &second_home {<<: [*second, *household]}
+  output:
+    hi_child_care_subsidies: [0.0000, 4512.0000]
+    hi_ccap_family_size: [2, 2]
+
+# Reverse the homes. 12 x $376 first, then nothing over the limit for two.
+- name: Joint grandparents after a home with marital units
+  period: 2026
+  input:
+    people:
+      m2: *named_m2
+      g2: *g2
+      c2: *c2
+      m1: *m1
+      g1: *grandmother
+      c1: *child
+      h1: *h1
+    tax_units:
+      family2: *family2
+      separate2: *separate2
+      family1: *family1
+      joint1: *joint1
+    marital_units: *second_only
+    families:
+      second: *second
+      first: *first
+    spm_units:
+      second: *second_unit
+      first: *first_unit
+    households:
+      second: *second_home
+      first: *first_home
+  output:
+    hi_child_care_subsidies: [4512.0000, 0.0000]
+    hi_ccap_family_size: [2, 2]
+
+# $57,600 and $60,000 are over 12 x $4,749 = $56,988 in every month. Each home
+# enters one month's income, which leaves the other home's month as calculated.
+- name: Two mothers over the limit enter different months
+  period: 2026
+  input:
+    people:
+      m1: *m1
+      g1: *grandmother
+      c1: *child
+      m2: &richer_m2 {<<: *named_m2, employment_income_before_lsr: 60_000}
+      g2: *g2
+      c2: *c2
+    tax_units:
+      family1: *family1
+      separate1: &separate1 {members: [g1]}
+      family2: *family2
+      separate2: *separate2
+    families:
+      first: &january {members: [m1, g1, c1]}
+      second: *second
+    spm_units:
+      first: &january_unit {<<: [*january, *unit], hi_ccap_countable_income: {2026-01: 4_800}}
+      second: &february_unit {<<: [*second, *unit], hi_ccap_countable_income: {2026-02: 5_000}}
+    households:
+      first: &january_home {<<: [*january, *household]}
+      second: *second_home
+  output:
+    hi_child_care_subsidies: [0.0000, 0.0000]
+
+# Reverse the homes. Both stay over the limit in every month.
+- name: Two mothers over the limit enter different months in reverse
+  period: 2026
+  input:
+    people:
+      m2: *richer_m2
+      g2: *g2
+      c2: *c2
+      m1: *m1
+      g1: *grandmother
+      c1: *child
+    tax_units:
+      family2: *family2
+      separate2: *separate2
+      family1: *family1
+      separate1: *separate1
+    families:
+      second: *second
+      first: *january
+    spm_units:
+      second: *february_unit
+      first: *january_unit
+    households:
+      second: *second_home
+      first: *january_home
+  output:
+    hi_child_care_subsidies: [0.0000, 0.0000]
