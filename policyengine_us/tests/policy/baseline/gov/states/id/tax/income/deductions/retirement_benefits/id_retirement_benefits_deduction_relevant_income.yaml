@@ -101,6 +101,7 @@
   input:
     state_code: ID
     age: 63
+    id_retirement_benefits_disability_classification: DISABLED
     social_security_disability: 10_000
     taxable_public_pension_income: 20_000
     id_nonqualifying_public_pension_income: 20_000
@@ -118,6 +119,7 @@
   input:
     state_code: ID
     age: 63
+    id_retirement_benefits_disability_classification: DISABLED
     social_security_disability: 10_000
     taxable_public_pension_income: 20_000
   output:

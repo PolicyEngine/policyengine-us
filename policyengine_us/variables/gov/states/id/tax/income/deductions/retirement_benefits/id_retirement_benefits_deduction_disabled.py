@@ -13,7 +13,10 @@ class id_retirement_benefits_deduction_disabled(Variable):
     definition applies to the whole section, so it governs both the test of
     63-3022A(1)(a) (age 62 and classified as disabled) and, from 2025, the
     disability test for military retirement benefits in (1)(b)(i). Before
-    2025 the same definition was 63-3022A(d).
+    2025 the same definition was 63-3022A(d). The model uses this variable
+    only for military retirement benefits. For public pensions it uses
+    the supplied classification or is_disabled because the payment of
+    disability benefits does not identify the pension plan.
 
     Section 63-701(1)(d) describes "A disabled person who is recognized as
     disabled by the social security administration pursuant to title 42 of

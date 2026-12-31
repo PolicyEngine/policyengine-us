@@ -677,6 +677,7 @@
     state_code: ID
     age: 63
     social_security_disability: 10_000
+    id_retirement_benefits_disability_classification: DISABLED
     tax_exempt_public_pension_income: 20_000
   output:
     # $20,000 gross public pension - $20,000 exempt = $0 eligible.
@@ -688,6 +689,7 @@
     state_code: ID
     age: 63
     social_security_disability: 10_000
+    id_retirement_benefits_disability_classification: DISABLED
     public_pension_income: 20_000
     tax_exempt_public_pension_income: 5_000
   output:

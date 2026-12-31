@@ -33,9 +33,10 @@ class id_retirement_benefits_disability_classification(Variable):
     physician certifies a permanent disability under 49-117(7)(b)(iv).
     NOT_DISABLED: anyone else, including a person whose only disability
     finding comes from outside those groups. UNSPECIFIED, the default, means
-    not supplied: id_retirement_benefits_deduction_disabled then uses this
-    person's own Social Security disability insurance benefits and
-    is_disabled, whatever other people's classifications are. A
+    no classification was supplied. Public pensions then use is_disabled
+    alone. For military retired pay, the model also considers the person's
+    Social Security disability insurance benefits and evidence of VA
+    disability as described in id_retirement_benefits_deduction_disabled. A
     classification supplied for a calendar year applies only to that year,
     and one keyed by a period of several years or by a year that starts
     after January, such as year:2024:3 or year:2025-07, applies to no year.
