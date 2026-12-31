@@ -1,1 +1,1 @@
-For 2022 and 2023, dependents unrelated to the filer or spouse no longer count toward Colorado's child tax credit. A single filer with $20,000 in wages and one such child under six now receives $0 instead of $1,200 a year. The credit is unchanged from 2024 onward.
+For 2022 and 2023, dependents entered as unrelated to the filer or spouse no longer count toward Colorado's child tax credit. A single filer with $20,000 in wages and one such child under six now receives $0 instead of $1,200 a year. The credit is unchanged from 2024 onward.
