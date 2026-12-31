@@ -16,7 +16,12 @@ def standard_unit_size(spm_unit, period):
     if period.start < (2018, 10, 1):
         return size
     exclude = spm_unit("va_tanf_has_nonparticipating_relative", period.this_year)
-    return where(exclude & (size == spm_unit.nb_persons()), size - 1, size)
+    # A child left out for SSI or immigration status doesn't take the
+    # relative's place. An adult who is left out does (§302.3, one caretaker).
+    person = spm_unit.members
+    left_out = ~person("va_tanf_unit_member", period)
+    child = person("va_tanf_is_dependent_child", period)
+    return where(exclude & ~spm_unit.any(left_out & ~child), size - 1, size)
 
 
 class va_tanf_has_nonparticipating_relative(Variable):
@@ -27,7 +32,8 @@ class va_tanf_has_nonparticipating_relative(Variable):
     label = "Virginia TANF unit includes a nonparticipating grandparent or stepparent"
     documentation = (
         "With several children, each must identify the same sole resident "
-        "parent alongside the same grandparent or stepparent without income."
+        "parent alongside the same grandparent or stepparent without income. "
+        "Enter false for a relative approved as an essential person (§302.6)."
     )
     reference = (
         "https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section30/",

@@ -1,24 +1,15 @@
-from policyengine_core.holders.helpers import (
-    _drop_calculated_overlapping,
-    _store_input,
-    get_input_branch,
-    get_stored_input,
-)
+from policyengine_core.holders.helpers import get_input_branch, get_stored_input
 from policyengine_us.model_api import *
 
 
 def set_annual_hours(holder, period, array):
     # Stock dispatch normally carries a monthly override into later months.
     # Use the annual schedule for each worker’s unreported months instead.
-    schedule = holder._to_array(array, validate_nan=True)
     branch = get_input_branch(holder)
     for month in period.get_subperiods(MONTH):
         reported = get_stored_input(holder, month, branch)
-        hours = (
-            schedule if reported is None else where(reported >= 0, reported, schedule)
-        )
-        _store_input(holder, month, hours, branch)
-    _drop_calculated_overlapping(holder, period, branch)
+        hours = array if reported is None else where(reported >= 0, reported, array)
+        holder.set_input(month, hours, branch)
 
 
 class va_tanf_dependent_care_monthly_hours(Variable):

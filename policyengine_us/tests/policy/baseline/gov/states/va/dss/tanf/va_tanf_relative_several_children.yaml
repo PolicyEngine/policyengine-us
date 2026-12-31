@@ -164,7 +164,7 @@
     <<: *home
     people: {<<: *people, younger: {<<: *younger, receives_ssi: true}}
   output:
-    va_tanf: 7_044 # Already reduced to three, 12 × $587.
+    va_tanf: 5_868 # Mother and older child (§§ 302.3 and 302.7), 12 × $489.
 
 - name: Grandmother receives SSI
   period: 2026
@@ -180,7 +180,7 @@
     <<: *home
     people: {<<: *people, younger: {<<: *younger, immigration_status: UNDOCUMENTED}}
   output:
-    va_tanf: 7_044 # Already reduced to three, 12 × $587.
+    va_tanf: 5_868 # Mother and older child (§§ 302.3 and 302.7), 12 × $489.
 
 - name: Grandmother fails the immigration test
   period: 2026
@@ -339,3 +339,95 @@
   output:
     # Sizes 3, 2, 4, 3 give 12 × ($587, $489, $681, $587).
     va_tanf: [7_044, 5_868, 8_172, 7_044]
+
+# A child who receives SSI or fails the immigration test is left out (§302.7).
+# Only one caretaker counts (§302.3), so the relative is left out as well.
+- name: An entered yes leaves the relative out beside a child on SSI
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, younger: {<<: *younger, receives_ssi: true}}
+    spm_units:
+      unit: {members: *members, va_tanf_has_nonparticipating_relative: true}
+  output:
+    va_tanf: 5_868 # Mother and older child, 12 × $489.
+
+- name: An entered yes keeps the grandmother as caretaker when the mother receives SSI
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, mother: {<<: *mother, receives_ssi: true}}
+    spm_units:
+      unit: {members: *members, va_tanf_has_nonparticipating_relative: true}
+  output:
+    va_tanf: 7_044 # Grandmother and two children, 12 × $587.
+
+- name: The only child receives SSI
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      relative: *grandmother
+      older: {<<: *older, receives_ssi: true}
+    tax_units: *three
+    families: *three
+    spm_units: *three
+    households:
+      home: {<<: *arlington, members: *three_members}
+  output:
+    va_tanf: 4_392 # 22VAC40-295-30(C) keeps the mother alone, 12 × $366.
+
+- name: A veteran stepfather's service lets one child in while the other receives SSI
+  period: 2026
+  input:
+    <<: *married
+    people:
+      mother: {age: 33, person_id: 11}
+      relative: {age: 35, person_id: 12, is_veteran: true}
+      older: {age: 8, parent_1_id: 11, parent_2_id: 99, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      younger: {age: 5, parent_1_id: 11, parent_2_id: 99, receives_ssi: true}
+  output:
+    # 8 USC 1613(b)(2)(C) waives the five years for the older child.
+    va_tanf: 5_868 # Mother and older child, 12 × $489.
+
+- name: A family with a child on SSI beside a family without one
+  period: 2026
+  input: &ssi_pair
+    people:
+      a1: *mother
+      a2: *grandmother
+      a3: *older
+      a4: &a4 {<<: *younger, receives_ssi: true}
+      e1: &e1 {age: 33, person_id: 51, parent_1_id: 52}
+      e2: &e2 {age: 60, person_id: 52}
+      e3: &e3 {age: 8, parent_1_id: 51}
+      e4: &e4 {age: 5, parent_1_id: 51}
+    tax_units: &pair_units
+      a: *a
+      e: &e {members: &em [e1, e2, e3, e4]}
+    families: *pair_units
+    spm_units: *pair_units
+    households:
+      a: *ha
+      e: &he {<<: *arlington, members: *em}
+  output:
+    va_tanf: [5_868, 7_044] # Two and three members, 12 × ($489, $587).
+
+- name: The same two families in the other order
+  period: 2026
+  input:
+    people:
+      e1: *e1
+      e2: *e2
+      e3: *e3
+      e4: *e4
+      a1: *mother
+      a2: *grandmother
+      a3: *older
+      a4: *a4
+    tax_units: &reversed_pair {e: *e, a: *a}
+    families: *reversed_pair
+    spm_units: *reversed_pair
+    households: {e: *he, a: *ha}
+  output:
+    va_tanf: [7_044, 5_868] # Three and two members, 12 × ($587, $489).
