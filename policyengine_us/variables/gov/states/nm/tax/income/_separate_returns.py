@@ -76,7 +76,7 @@ def _include_nonresident(person, period, source, amount):
     if np.all(resident):
         return amount
     if source == _GAINS:
-        carryover = max_(0, person("long_term_capital_loss_carryover", period))
+        carryover = max_(0, person("total_long_term_capital_loss_carryover", period))
         other = person("long_term_capital_gains", period) + carryover
     else:
         partnership = person("partnership_income", period)
