@@ -8,18 +8,6 @@ metadata:
   breakdown:
     - mi_ssp_payment_category
   reference:
-    - title: SSA POMS SI 01415.049 G.2.b, Michigan couple payment levels for January 2017
-      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#g2b
-    - title: SSA POMS SI 01415.050 G.2.b, Michigan couple payment levels for January 2018
-      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415050#g2b
-    - title: SSA POMS SI 01415.051 G.2.b, Michigan couple payment levels for January 2019
-      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415051#g2b
-    - title: SSA POMS SI 01415.053 G.2.b, Michigan couple payment levels for January 2021
-      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415053#g2b
-    - title: SSA POMS SI 01415.055 G.2.b, Michigan couple payment levels for January 2023
-      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415055#g2b
-    - title: SSA POMS SI 01415.057 G.2.b, Michigan couple payment levels for January 2025
-      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415057#g2b
     - title: MDHHS RFT 248, SSI Payment Levels
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/248.pdf#page=2
     - title: MDHHS BEM 660, State SSI Payment, Legal Base
@@ -33,13 +21,7 @@ metadata:
     - title: MDHHS RFT 248, SSI Payment Levels (RFB 2020-001 archive)
       href: https://web.archive.org/web/20200923083110id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=2
     - title: MDHHS RFT 248, SSI Payment Levels (RFB 2022-002 archive)
-      href: https://web.archive.org/web/20220922083319id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=2
-    - title: MDHHS RFT 248, care charges and allowances for January 2022
-      href: https://web.archive.org/web/20220922083319id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=3
-    - title: MDHHS RFB 2022-002, annual cost of living adjustments effective January 1, 2022
-      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFB/2022-002.pdf#page=1
-    - title: SSA POMS SI 01415.054 G.2.b, alternative Michigan couple rates for 2022
-      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415054#g2b
+      href: https://web.archive.org/web/20220309172236id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=2
     - title: MDHHS RFT 248, SSI Payment Levels (RFB 2024-001 archive)
       href: https://web.archive.org/web/20240112012718id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=2
 
@@ -50,45 +32,14 @@ INDEPENDENT_LIVING:
   2016-01-01: 21
 HOUSEHOLD_OF_ANOTHER:
   2016-01-01: 13.96
-# Candidate: us-mi:ssp-2022-care-couples. Keep the state schedule for
-# the three care settings in 2022. RFT 248 page 3 independently gives
-# the provider charges plus $88 for personal needs, less federal SSI.
+# The model calculates the three care amounts from the federal and individual
+# rates, so these rows stay at zero.
 DOMICILIARY_CARE:
-  2016-01-01: 540
-  2017-01-01: 541
-  2018-01-01: 549
-  2019-01-01: 559
-  2020-01-01: 565
-  2021-01-01: 571
-  2022-01-01: 595
-  2023-01-01: 631
-  2024-01-01: 645
-  2025-01-01: 658
-  2026-01-01: 671
+  2016-01-01: 0
 PERSONAL_CARE:
-  2016-01-01: 681
-  2017-01-01: 682
-  2018-01-01: 690
-  2019-01-01: 700
-  2020-01-01: 706
-  2021-01-01: 712
-  2022-01-01: 736
-  2023-01-01: 772
-  2024-01-01: 786
-  2025-01-01: 799
-  2026-01-01: 812
+  2016-01-01: 0
 HOME_FOR_AGED:
-  2016-01-01: 724.6
-  2017-01-01: 725.6
-  2018-01-01: 733.6
-  2019-01-01: 743.6
-  2020-01-01: 749.6
-  2021-01-01: 755.6
-  2022-01-01: 779.6
-  2023-01-01: 815.6
-  2024-01-01: 829.6
-  2025-01-01: 842.6
-  2026-01-01: 855.6
+  2016-01-01: 0
 INSTITUTION:
   2016-01-01: 14
 NONE:

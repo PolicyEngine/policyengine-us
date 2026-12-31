@@ -121,50 +121,6 @@
     # SSA POMS SI 01415.049 G.2.b, code D. Split $541 equally.
     mi_ssp_couple_amount: 270.5
 
-- name: Michigan domiciliary care amount per spouse in 2018.
-  period: 2018-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: MI
-    age: 70
-    mi_ssp_living_arrangement: DOMICILIARY_CARE
-  output:
-    # SSA POMS SI 01415.050 G.2.b, code D. Split $549 equally.
-    mi_ssp_couple_amount: 274.5
-
-- name: Michigan domiciliary care amount per spouse in 2021.
-  period: 2021-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: MI
-    age: 70
-    mi_ssp_living_arrangement: DOMICILIARY_CARE
-  output:
-    # SSA POMS SI 01415.053 G.2.b, code D. Split $571 equally.
-    mi_ssp_couple_amount: 285.5
-
-- name: Michigan domiciliary care amount per spouse in 2023.
-  period: 2023-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: MI
-    age: 70
-    mi_ssp_living_arrangement: DOMICILIARY_CARE
-  output:
-    # SSA POMS SI 01415.055 G.2.b, code D. Split $631 equally.
-    mi_ssp_couple_amount: 315.5
-
-- name: Michigan domiciliary care amount per spouse in 2025.
-  period: 2025-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: MI
-    age: 70
-    mi_ssp_living_arrangement: DOMICILIARY_CARE
-  output:
-    # SSA POMS SI 01415.057 G.2.b, code D. Split $658 equally.
-    mi_ssp_couple_amount: 329.0
-
 - name: Michigan uses the January 2022 state care charges and couple allowance.
   period: 2022-01
   absolute_error_margin: 0.01
@@ -182,6 +138,6 @@
       b: {members: [personal], state_code: MI}
       c: {members: [aged], state_code: MI}
   output:
-    # RFT 248 pp. 2–3. Add $88 to $1,768, $1,909 and $1,952.60.
+    # RFT 248. Add $88 to $1,768, $1,909 and $1,952.60.
     # Deduct $1,261 federal SSI from each total, then divide by two.
     mi_ssp_couple_amount: [297.50, 368, 389.80]

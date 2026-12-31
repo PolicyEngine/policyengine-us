@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mi.mdhhs.ssp._mi_ssp_budget import (
     care_balance,
+    couple_standard,
     has_care_cutoff,
 )
 from policyengine_us.variables.gov.states.mi.mdhhs.ssp.mi_ssp_living_arrangement import (
@@ -58,9 +59,12 @@ class mi_ssp_eligible(Variable):
         eligible = mi_ssp_eligible.formula(person, period, parameters)
         category = person("mi_ssp_payment_category", period)
         # The amount variables themselves depend on eligibility.
-        p = parameters(period).gov.states.mi.mdhhs.ssp.payment
+        individual = parameters(period).gov.states.mi.mdhhs.ssp.payment.individual
         balance = care_balance(
-            person, period, p.individual[category], p.couple[category]
+            person,
+            period,
+            individual[category],
+            couple_standard(category, period, parameters),
         )
         # Annual wages divided into months can land one float32 step below
         # an exact cutoff. A supplied monthly budget has no such conversion.

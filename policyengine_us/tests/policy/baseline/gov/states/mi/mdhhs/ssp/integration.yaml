@@ -374,7 +374,7 @@
     mi_ssp_person: [282.50, 282.50]
     mi_ssp: 565
 
-- name: Case 13, Personal Care couple at 2023-01 reflects pre-COLA rate.
+- name: Case 13, Personal Care couple in 2023 receives the January adjustment.
   absolute_error_margin: 0.01
   period: 2023-01
   input:
@@ -444,7 +444,7 @@
     mi_ssp_person: [393, 393]
     mi_ssp: 786
 
-- name: Case 15, Home for Aged couple at 2025-01 reflects pre-COLA rate.
+- name: Case 15, Home for Aged couple in 2025 receives the January adjustment.
   absolute_error_margin: 0.01
   period: 2025-01
   input:
