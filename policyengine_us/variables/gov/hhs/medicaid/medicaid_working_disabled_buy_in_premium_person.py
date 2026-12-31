@@ -22,7 +22,12 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         quote = add(
             person,
             period,
-            ["ca_wdp_premium", "il_hbwd_premium", "ms_wd_premium"],
+            [
+                "ca_wdp_premium",
+                "il_hbwd_premium",
+                "ms_wd_premium",
+                "medicaid_worker_buy_in_premium",
+            ],
         )
         if not quote.any():
             return quote

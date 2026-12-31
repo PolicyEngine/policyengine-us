@@ -1,0 +1,118 @@
+# Each month starts from ($6,885 - $20 - $65) / 2 = $3,400 unless noted.
+- name: Case 1, Georgia deducts impairment-related work expenses before halving earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 82_620
+    medicaid_ltss_impairment_related_work_expenses: {2026-03: 100}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-03: 3_350, 2026-04: 3_400}
+
+- name: Case 2, Oregon deducts impairment-related work expenses after halving earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 82_620
+    medicaid_ltss_impairment_related_work_expenses: {2026-03: 100}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-03: 3_300, 2026-04: 3_400}
+
+- name: Case 3, Georgia deducts a blind worker's expenses after halving earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 40
+    is_blind: true
+    employment_income_before_lsr: 82_620
+    medicaid_ltss_blind_work_expenses: {2026-03: 100}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-03: 3_300, 2026-04: 3_400}
+
+- name: Case 4, Maryland deducts a couple's premiums for the plan that covers the worker.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 42_000
+        has_esi: true
+        health_insurance_premiums_without_medicare_part_b: 1_200
+      person2:
+        age: 42
+        employment_income_before_lsr: 12_000
+        health_insurance_premiums_without_medicare_part_b: 600
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: MD}
+  output:
+    # ($4,500 - $85) / 2 = $2,207.50. The plan covers only the first person.
+    medicaid_worker_buy_in_countable_income: {2026-10: [2_057.50, 2_207.50]}
+
+- name: Case 5, New Jersey leaves out a worker's own disability benefits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 40
+    employment_income_before_lsr: 48_000
+    social_security_disability: 21_600
+    veterans_benefits: 2_400
+  output:
+    # $200 - $20 + ($4,000 - $65) / 2.
+    medicaid_worker_buy_in_countable_income: {2026-10: 2_147.50}
+
+- name: Case 6, wages, farm income and partnership income all count as earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 12_000
+    farm_operations_income: 6_000
+    partnership_self_employment_net_earnings: 3_000
+  output:
+    # ($1,000 + $500 + $250 - $85) / 2.
+    medicaid_worker_buy_in_countable_income: {2026-10: 832.50}
+
+- name: Case 7, Louisiana takes a child's allowance off a spouse's pay before counting it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 56_400
+      person2: {age: 42, employment_income_before_lsr: 18_000}
+      person3: {age: 8}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: LA}
+  output:
+    # ($4,700 + $1,500 - $497 - $85) / 2.
+    medicaid_worker_buy_in_countable_income: {2026-10: [2_809, 2_809, 0]}

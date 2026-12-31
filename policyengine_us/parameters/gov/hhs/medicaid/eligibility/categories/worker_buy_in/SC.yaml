@@ -1,0 +1,61 @@
+description: South Carolina sets these rules for its Working Disabled Medicaid program.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: SCDHHS, Program Eligibility and Income Limits, Working Disabled
+      href: https://www.scdhhs.gov/members/program-eligibility-and-income-limits
+    - title: SCDHHS, Medicaid Eligibility Groups, effective March 1, 2026
+      href: https://www.scdhhs.gov/sites/dhhs/files/pdf/links/Medicaid%20Eligibility%20Groups%20Effective%201.1.pdf#page=1
+    - title: South Carolina Medicaid Policy and Procedures Manual, sections 307.03 and 307.04
+      href: https://img1.scdhhs.gov/mppm/SCMPPM/Section_300.docx
+age_limit:
+  description: South Carolina's Working Disabled program covers workers below this age.
+  values:
+    2026-01-01: 65
+  metadata:
+    unit: year
+    label: South Carolina Working Disabled age limit
+individual_resource_limit:
+  description: South Carolina's Working Disabled program limits the worker's own countable resources to this amount.
+  values:
+    2026-01-01: 9_950
+    2027-01-01: 10_320
+  metadata:
+    unit: currency-USD
+    label: South Carolina Working Disabled resource limit
+income_limit_fpl:
+  description: South Carolina's Working Disabled program limits the family's countable income to this multiple of the federal poverty guideline.
+  values:
+    2026-01-01: 2.5
+  metadata:
+    unit: /1
+    label: South Carolina Working Disabled income limit
+fpl_month:
+  description: South Carolina's Working Disabled program starts using the new year's federal poverty guideline in this month.
+  values:
+    2026-01-01: 3
+  metadata:
+    unit: month
+    label: South Carolina Working Disabled guideline month
+counts_spouse_income:
+  description: South Carolina's Working Disabled program counts a couple's income together.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: South Carolina Working Disabled counts a spouse's income
+counts_minor_children:
+  description: South Carolina's Working Disabled program counts the worker's minor children in the family's income and size.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: South Carolina Working Disabled counts minor children
+unearned_income_limit_fpl:
+  description: South Carolina's Working Disabled program limits the worker's own unearned income, after the general exclusion, to this multiple of the federal poverty guideline for one person.
+  values:
+    2026-01-01: 1
+  metadata:
+    unit: /1
+    label: South Carolina Working Disabled unearned income limit

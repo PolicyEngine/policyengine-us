@@ -1,0 +1,69 @@
+description: New Jersey sets these rules for NJ WorkAbility, which has no income or resource limit.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: New Jersey Department of Human Services, NJ WorkAbility
+      href: https://www.nj.gov/humanservices/dds/programs/njworkability/
+    - title: New Jersey Medicaid Communication 24-05
+      href: https://web.archive.org/web/20260211224446/https://www.nj.gov/humanservices/dmahs/info/resources/medicaid/2024/24-05_NJ_WorkAbility_Phase-2.pdf#page=1
+    - title: N.J.A.C. 10:72-9.4
+      href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-72-9-4
+# People found disabled before 65 can also join later. The model has no input for when that was.
+min_age:
+  description: NJ WorkAbility covers workers of at least this age.
+  values:
+    2026-01-01: 16
+  metadata:
+    unit: year
+    label: New Jersey WorkAbility minimum age
+age_limit:
+  description: NJ WorkAbility covers workers below this age.
+  values:
+    2026-01-01: 65
+  metadata:
+    unit: year
+    label: New Jersey WorkAbility age limit
+excludes_disability_benefits:
+  description: NJ WorkAbility leaves a worker's own Social Security disability benefits out of countable income.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: New Jersey WorkAbility excludes disability benefits
+premium_amount:
+  description: NJ WorkAbility charges this monthly premium, by the worker's own countable income as a share of the federal poverty guideline.
+  metadata:
+    type: single_amount
+    threshold_unit: /1
+    amount_unit: currency-USD
+    label: New Jersey WorkAbility premium
+  brackets:
+    - threshold:
+        2026-01-01: -.inf
+      amount:
+        2026-01-01: 0
+    - threshold:
+        2026-01-01: 2.5
+      amount:
+        2026-01-01: 203
+    - threshold:
+        2026-01-01: 3.5
+      amount:
+        2026-01-01: 406
+    - threshold:
+        2026-01-01: 4.5
+      amount:
+        2026-01-01: 609
+    - threshold:
+        2026-01-01: 5.5
+      amount:
+        2026-01-01: 812
+    - threshold:
+        2026-01-01: 6.5
+      amount:
+        2026-01-01: 1_015
+    - threshold:
+        2026-01-01: 7.5
+      amount:
+        2026-01-01: 1_218

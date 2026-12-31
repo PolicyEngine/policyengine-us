@@ -1,0 +1,24 @@
+description: Hawaii sets these rules for its Medicaid Ticket to Work Basic group, which has no income or resource limit.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: "Hawaii Medicaid State Plan, HI-25-0016 #page 11-16"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/HI-25-0016.pdf#page=11
+    - title: Public Law 119-75, section 6102, no upper age limit from 2028
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm
+min_age:
+  description: Hawaii's Ticket to Work Basic group covers workers of at least this age.
+  values:
+    2026-01-01: 16
+  metadata:
+    unit: year
+    label: Hawaii Ticket to Work Basic minimum age
+age_limit:
+  description: Hawaii's Ticket to Work Basic group covers workers below this age.
+  values:
+    2026-01-01: 65
+    2028-01-01: .inf
+  metadata:
+    unit: year
+    label: Hawaii Ticket to Work Basic age limit

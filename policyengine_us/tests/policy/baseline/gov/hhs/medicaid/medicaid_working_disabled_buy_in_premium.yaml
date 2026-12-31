@@ -230,3 +230,16 @@
   output:
     medicaid_enrolled: false
     medicaid_working_disabled_buy_in_premium: 0
+
+- name: A Louisiana worker pays the state premium for each month on the Buy-In.
+  period: 2026
+  input:
+    state_code: LA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 54_000
+  output:
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: true
+    # $131 x 12.
+    medicaid_working_disabled_buy_in_premium: 1_572

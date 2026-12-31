@@ -1,0 +1,231 @@
+# Monthly federal poverty guideline in 2026: $1,330 for one person and $1,803.33
+# for two.
+- name: Case 1, Arkansas charges no premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 36_000
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Case 2, Colorado charges $25 in its first paid band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 42_000
+  output:
+    # ($3,500 - $85) / 2 = $1,707.50, below 133%.
+    medicaid_worker_buy_in_premium: {2026-10: 25}
+
+- name: Case 3, Colorado waives the premium after a pregnancy ends.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 30
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 42_000
+    count_days_postpartum: 180
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Case 4, Georgia charges $35 at exactly 150 percent of the guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 18
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 48_900
+  output:
+    # ($4,075 - $85) / 2 = $1,995.
+    medicaid_worker_buy_in_premium: {2026-10: 35}
+
+- name: Case 5, Georgia charges no premium before age 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 17
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 48_900
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Case 6, Idaho charges $10 at 250 percent and 7.5 percent of any income above it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-09: 6_735, 2026-10: 6_935}
+  output:
+    # Income of $3,325, then $3,425.
+    medicaid_worker_buy_in_premium: {2026-09: 10, 2026-10: 7.50}
+
+- name: Case 7, Louisiana charges $131 only above 150 percent of the guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-09: 4_075, 2026-10: 4_077}
+  output:
+    # Income of $1,995, then $1,996.
+    medicaid_worker_buy_in_premium: {2026-09: 0, 2026-10: 131}
+
+- name: Case 8, a member of a tribe pays no premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 40
+    meets_ssi_disability_criteria: true
+    is_american_indian_or_alaska_native_for_medicaid_ce: true
+    employment_income_before_lsr: 54_000
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Case 9, Maryland compares a couple's income with the guideline for two.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 65_820
+      person2: {age: 42}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: MD}
+  output:
+    # ($5,485 - $85) / 2 = $2,700: 150% for two people and 203% for one.
+    medicaid_worker_buy_in_premium: {2026-10: [25, 0]}
+
+- name: Case 10, Maryland charges 4 percent of income above three times the guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 97_020
+  output:
+    # ($8,085 - $85) / 2 = $4,000.
+    medicaid_worker_buy_in_premium: {2026-10: 160}
+
+- name: Case 11, New Jersey charges $203 only above 250 percent of the guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-09: 6_735, 2026-10: 6_737}
+  output:
+    # The state's 2026 chart lets a worker earn $80,820 a year, or $6,735 a
+    # month, without a premium.
+    medicaid_worker_buy_in_premium: {2026-09: 0, 2026-10: 203}
+
+- name: Case 12, Oregon charges $150 when gross income reaches 250 percent of the guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 40
+    employment_income_before_lsr: 30_000
+    social_security_disability: 9_900
+  output:
+    # $2,500 + $825 = $3,325.
+    medicaid_worker_buy_in_premium: {2026-10: 150}
+
+- name: Case 13, Oregon's fee falls when the guideline rises in March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 15_720
+  output:
+    # $1,310 is above $1,304.17 in February and below $1,330 in March.
+    medicaid_worker_buy_in_premium: {2026-02: 100, 2026-03: 50}
+
+- name: Case 14, Wyoming charges 7.5 percent of pay and of unearned income above $50.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 40
+    employment_income_before_lsr: 42_000
+    social_security_disability: 1_800
+  output:
+    # ($3,500 + $150 - $50) x 7.5%.
+    medicaid_worker_buy_in_premium: {2026-10: 270}
+
+- name: Case 15, Louisiana counts a spouse's pay only once it's above $497, as SSI does.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-09: 4_700, 2026-10: 4_700}
+      person2:
+        age: 42
+        medicaid_worker_buy_in_earnings: {2026-09: 497, 2026-10: 498}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: LA}
+  output:
+    # The worker's own $2,307.50 is 173% of the guideline for one person. The
+    # couple's $2,556.50 is 142% of the guideline for two.
+    medicaid_worker_buy_in_premium: {2026-09: [131, 0], 2026-10: [0, 0]}
+
+- name: Case 16, Idaho leaves out a spouse without income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 97_020
+      person2: {age: 42}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: ID}
+  output:
+    # ($8,085 - $85) / 2 = $4,000, which is $675 above 250% for one person.
+    medicaid_worker_buy_in_premium: {2026-10: [50.625, 0]}

@@ -1,0 +1,86 @@
+description: Louisiana sets these rules for its Medicaid Purchase Plan.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: Louisiana Administrative Code 50:III.2309, in Louisiana Register, May 2025
+      href: https://doa.la.gov/media/smzgkwis/2505.pdf#page=41
+    - title: "Louisiana Medicaid Eligibility Manual, H-2100 #page 1-6"
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-2100m.pdf#page=1
+    - title: "Louisiana Medicaid Eligibility Manual, I-1400 #page 7,11-13"
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-1400.pdf#page=7
+    - title: "Louisiana Medicaid Eligibility Manual, Z-2500 #page 1-2"
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-2500.pdf#page=1
+    - title: Public Law 119-75, section 6102, no upper age limit from 2028
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm
+min_age:
+  description: Louisiana's Medicaid Purchase Plan covers workers of at least this age.
+  values:
+    2014-01-01: 16
+  metadata:
+    unit: year
+    label: Louisiana Medicaid Purchase Plan minimum age
+age_limit:
+  description: Louisiana's Medicaid Purchase Plan covers workers below this age.
+  values:
+    2014-01-01: 65
+    2028-01-01: .inf
+  metadata:
+    unit: year
+    label: Louisiana Medicaid Purchase Plan age limit
+individual_resource_limit:
+  description: Louisiana's Medicaid Purchase Plan limits one person's countable resources to this amount.
+  values:
+    2014-01-01: 10_000
+    2025-07-01: 25_000
+  metadata:
+    unit: currency-USD
+    label: Louisiana Medicaid Purchase Plan individual resource limit
+couple_resource_limit:
+  description: Louisiana's Medicaid Purchase Plan limits a couple's countable resources to this amount.
+  values:
+    2014-01-01: 10_000
+    2025-07-01: 25_000
+  metadata:
+    unit: currency-USD
+    label: Louisiana Medicaid Purchase Plan couple resource limit
+income_limit_fpl:
+  description: Louisiana's Medicaid Purchase Plan limits countable income to this multiple of the federal poverty guideline.
+  values:
+    2014-01-01: 1
+    2025-07-01: 2
+  metadata:
+    unit: /1
+    label: Louisiana Medicaid Purchase Plan income limit
+follows_ssi_deeming:
+  description: Louisiana's Medicaid Purchase Plan counts a spouse's income as SSI's deeming rules do.
+  values:
+    2014-01-01: true
+  metadata:
+    unit: bool
+    label: Louisiana Medicaid Purchase Plan follows SSI deeming rules
+fpl_month:
+  description: Louisiana's Medicaid Purchase Plan starts using the new year's federal poverty guideline in this month.
+  values:
+    2014-01-01: 3
+  metadata:
+    unit: month
+    label: Louisiana Medicaid Purchase Plan guideline month
+premium_amount:
+  description: Louisiana's Medicaid Purchase Plan charges this monthly premium, by countable income as a share of the federal poverty guideline.
+  metadata:
+    type: single_amount
+    threshold_unit: /1
+    amount_unit: currency-USD
+    label: Louisiana Medicaid Purchase Plan premium
+  # The premium starts the month after approval. The model has no input for that month, so it charges a new member from the start.
+  brackets:
+    - threshold:
+        2014-01-01: -.inf
+      amount:
+        2014-01-01: 0
+    - threshold:
+        2014-01-01: 1.5
+      amount:
+        2014-01-01: 0
+        2025-07-01: 131

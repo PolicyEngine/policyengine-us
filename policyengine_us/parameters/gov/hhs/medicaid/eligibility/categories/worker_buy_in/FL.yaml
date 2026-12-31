@@ -1,0 +1,53 @@
+description: Florida sets these rules for its Working People with Disabilities program, which began in 2020.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: Florida Statutes, section 409.9041
+      href: https://www.flsenate.gov/Laws/Statutes/2026/409.9041
+    - title: Florida DCF, The Working People with Disabilities Program
+      href: https://www.myflfamilies.com/documents/The%20Working%20People%20with%20Disabilities%20%28WPwD%29%20Program%20Flyer.pdf
+    - title: Florida DCF, Financial Eligibility Standards, July 2026
+      href: https://myflfamilies.com/documents/30451.pdf
+    - title: Florida DCF ESS Program Policy Manual, passage 2240.0613
+      href: https://ffic.myflfamilies.com/manual/2200.pdf#page=42
+    - title: Florida DCF ESS Program Policy Manual, passage 2640.0214
+      href: https://ffic.myflfamilies.com/manual/2600.pdf#page=63
+# The program also requires a developmental disability. The model has no input for one.
+# Spouses who both get waiver services may choose to be tested as a couple. The model leaves out that choice.
+min_age:
+  description: Florida's Working People with Disabilities program covers workers of at least this age.
+  values:
+    2026-01-01: 18
+  metadata:
+    unit: year
+    label: Florida Working People with Disabilities minimum age
+requires_waiver_services:
+  description: Florida's Working People with Disabilities program covers only people who get home and community-based waiver services.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Florida Working People with Disabilities requires waiver services
+individual_resource_limit:
+  description: Florida's Working People with Disabilities program limits the worker's own countable resources to this amount.
+  values:
+    # $2,000, plus the $13,000 the statute disregards.
+    2026-01-01: 15_000
+  metadata:
+    unit: currency-USD
+    label: Florida Working People with Disabilities individual resource limit
+income_limit_ssi:
+  description: Florida's Working People with Disabilities program limits the worker's own gross income to this multiple of the individual federal SSI rate.
+  values:
+    2026-01-01: 5.5
+  metadata:
+    unit: /1
+    label: Florida Working People with Disabilities income limit
+counts_gross_income:
+  description: Florida's Working People with Disabilities program counts gross income, before any exclusions.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Florida Working People with Disabilities counts gross income

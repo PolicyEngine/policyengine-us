@@ -29,4 +29,5 @@ class is_working_disabled_buy_in_for_medicaid_monthly(Variable):
             person("ca_wdp_eligible", period.this_year)
             | person("il_hbwd_eligible", period)
             | person("ms_wd_eligible", period)
+            | person("medicaid_worker_buy_in_eligible", period)
         )

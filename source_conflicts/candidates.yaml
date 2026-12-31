@@ -45074,3 +45074,75 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
+- id: us-ga:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does a worker need a monthly disability payment to join Georgia Medicaid for Workers with Disabilities?
+  sources:
+  - kind: plan
+    citation: 'Georgia Medicaid State Plan, attachments 2.2-A and 2.6-A #page 292,443'
+    url: https://medicaid.georgia.gov/document/document/posted-state-georgiamedicaid-state-plan-final0/download#page=292
+  - kind: manual
+    citation: Georgia Medicaid Policy Manual, section 2149
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2149/
+  readings:
+    statute: The plan covers workers who would get SSI except for their earnings, with unearned income below the SSI rate. It names no minimum payment.
+    other: The manual lists disability income from $600 through $699 a month.
+  example: A worker with a disability, $3,000 of monthly pay and no disability payment qualifies under the plan.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/GA.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12600
+  state: open
+- id: us-id:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does Idaho's premium above 250 percent of the poverty guideline have a minimum or a maximum?
+  sources:
+  - kind: statute
+    citation: Idaho Code 56-209n
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title56/T56CH2/SECT56-209n/
+  - kind: guidance
+    citation: Idaho Department of Health and Welfare, Medicaid program income limits
+    url: https://healthandwelfare.idaho.gov/medicaid-program-income-limits
+  readings:
+    statute: Above 250 percent, the premium is 7.5 percent of the income over that line, with no minimum or maximum.
+    other: The department's chart shows premiums from $10 to $200 for one person and from $10 to $270 for a couple.
+  example: A worker with countable income $100 over the line owes $7.50 under the statute and $10 under the chart. A single worker at 500 percent owes $249.38 under the statute and $200 under the chart.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/ID.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12600
+  state: open
+- id: us-sc:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does South Carolina take $20 or $50 off monthly income for Working Disabled Medicaid?
+  sources:
+  - kind: regulation
+    citation: 20 CFR 416.1124(c)(12)
+    url: https://www.law.cornell.edu/cfr/text/20/416.1124
+  - kind: manual
+    citation: South Carolina Medicaid Policy and Procedures Manual, sections 307.04.01 and 307.08
+    url: https://img1.scdhhs.gov/mppm/SCMPPM/Section_300.docx
+  readings:
+    statute: SSI's general exclusion is $20 a month, and the manual's procedure takes off $20.
+    other: The manual's three budgeting examples take off $50.
+  example: A worker with $1,360 of monthly disability benefits has $1,340 counted under the procedure, above the $1,330 limit, and $1,310 under the examples.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/SC.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12600
+  state: open
