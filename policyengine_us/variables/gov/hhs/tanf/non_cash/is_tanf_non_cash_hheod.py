@@ -31,12 +31,20 @@ class is_tanf_non_cash_hheod(Variable):
         elderly_or_disabled = person("is_usda_elderly", period.this_year) | person(
             "is_usda_disabled", period.this_year
         )
+        # 7 CFR 273.2(j)(2)(ix) excludes students and noncitizens who are
+        # ineligible and people sanctioned under 273.7. An adult past the
+        # 273.24 time limit still counts as a member under 273.11(c)(2).
+        outside = (
+            person("is_snap_ineligible_student", period)
+            | ~person("is_snap_immigration_status_eligible", period)
+            | ~person("meets_snap_general_work_requirements", period)
+        )
         return select(
             [is_in(state, bbce.all_adults_hheod_states), requires_all],
             [
                 has_member & ~spm_unit.any(adult_member & ~elderly_or_disabled),
                 spm_unit("has_all_usda_elderly_disabled", period)
-                | (has_member & ~spm_unit.any(included & ~elderly_or_disabled)),
+                | (has_member & ~spm_unit.any(~outside & ~elderly_or_disabled)),
             ],
             default=has_member,
         )

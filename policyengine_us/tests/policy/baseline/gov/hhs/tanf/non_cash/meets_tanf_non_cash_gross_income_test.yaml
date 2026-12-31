@@ -1494,3 +1494,48 @@
   output:
     # 16,460 / 12 times 1.3 or 2 gives 1,783.166... or 2,743.333...
     meets_tanf_non_cash_gross_income_test: [true, false, true, false]
+
+# Under 7 CFR 273.2(j)(2)(ix) the younger adult counts even past
+# the time limit. The $1,900 pension alone exceeds 130% of even
+# the two-person guideline ($16,910 / 12 x 1.3). The other home
+# has no income. Its receipt entry cannot change the first result.
+- name: SNAP time limit with a separate unemployment entry last
+  period: 2020-01
+  input:
+    people:
+      parent: &sc_pensioner
+        age: 67
+        pension_income: {2020: 22_800}
+      adult: &sc_unemployed
+        age: 35
+        unemployment_compensation: {2020: 1_200}
+        unemployment_compensation_months: {2020: 2}
+      neighbor: &sc_neighbor
+        age: 35
+        is_receiving_unemployment_compensation: true
+    spm_units: &neighbor_last
+      family: {members: [parent, adult]}
+      other: {members: [neighbor]}
+    tax_units: *neighbor_last
+    households:
+      family: {members: [parent, adult], state_code: SC}
+      other: {members: [neighbor], state_code: SC}
+  output:
+    meets_tanf_non_cash_gross_income_test: [false, true]
+
+- name: SNAP time limit with a separate unemployment entry first
+  period: 2020-01
+  input:
+    people:
+      neighbor: *sc_neighbor
+      parent: *sc_pensioner
+      adult: *sc_unemployed
+    spm_units: &neighbor_first
+      other: {members: [neighbor]}
+      family: {members: [parent, adult]}
+    tax_units: *neighbor_first
+    households:
+      other: {members: [neighbor], state_code: SC}
+      family: {members: [parent, adult], state_code: SC}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
