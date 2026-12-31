@@ -4,6 +4,7 @@ import numpy as np
 
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
@@ -88,8 +89,15 @@ def caretaker_checks(person, period, child, adult, need):
     tax = person.tax_unit.reference_entity.members_entity_id
     dependent = person("is_tax_unit_dependent", year)
     unnamed = ~has_parent_ids(person, year)
+    # CDD.1110 A.1.a.ii and A.1.c include a caretaker's spouse and the other
+    # parent of a child in common. An omitted marital unit can group the
+    # whole household together.
+    pair = person.marital_unit.nb_persons() == 2
+    partner = np.where(pair, person.marital_unit.sum(row) - row, row).astype(int)
     responsible = np.zeros_like(adult)
     known = np.zeros(person.count, dtype=int)
+    grown = np.zeros(person.count, dtype=int)
+    age = person("age", year)
     for member in group_member_indices(person.household):
         resident = (member >= 0) & (member != row)
         named = (first[member] == row) | (second[member] == row)
@@ -98,27 +106,35 @@ def caretaker_checks(person, period, child, adult, need):
         responsible |= resident & child[member] & caretaker
         # Count all known minors, including siblings who stay home.
         known += resident & ~adult[member] & (named | (claims & unnamed[member]))
+        both_here = (first[member] >= 0) & (second[member] >= 0)
+        in_common = resident & ~adult[member] & named & both_here & ~pair
+        partner = np.where(in_common, first[member] + second[member] - row, partner)
+        # A grown child or a young parent can explain a higher count.
+        older = resident & (adult[member] | ~dependent[member])
+        grown += older & (age >= age[member] + PARENT_AGE_GAP)
 
-    idle = adult & ~need & responsible
+    idle = ~need & responsible
     count = person("own_children_in_household", year)
-    accounted_for = (count > 0) & (count <= known)
+    # A minor without a count has only the children who are known.
+    accounted_for = (count <= known) & (~adult | (count > 0))
+    # A caretaker who counts more children than that shares one of the others.
+    sharing = count > known + grown
+    shares = ~linked & person.tax_unit.any(filer & sharing)
+    for parent in (first, second):
+        shares |= (parent >= 0) & sharing[parent]
     # An absent parent still fills a slot. A repeated ID does not.
     p1 = person("parent_1_id", year)
     p2 = person("parent_2_id", year)
     both_named = (p1 != 0) & (p2 != 0) & (p1 != p2)
 
-    # CDD.1110 A.1.a.ii includes a caretaker's spouse. An omitted
-    # marital unit can group the whole household together.
-    pair = person.marital_unit.nb_persons() == 2
-    partner = np.where(pair, person.marital_unit.sum(row) - row, row).astype(int)
     for member in group_member_indices(person.spm_unit):
         resident = (member >= 0) & (home[member] == home) & (member != row)
         other = partner[member]
         claims = ~linked & filer[other] & (tax == tax[other])
         caretaker = (first == other) | (second == other) | claims
-        spouse = pair[member] & (home[other] == home) & caretaker
-        possible = ~both_named & ~accounted_for[member]
-        blocked = child & resident & idle[member] & (possible | spouse)
+        joint = (other != member) & (home[other] == home) & caretaker
+        possible = shares | (~both_named & ~accounted_for[member])
+        blocked = child & resident & idle[member] & (possible | joint)
         identified |= blocked
         missing |= blocked
     return identified, missing
