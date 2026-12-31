@@ -1,11 +1,26 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.income.nd_tanf_unsettled_child_support import (
+    support_counts,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_child_support_income import (
     allocate_support,
 )
 
 
-def _unearned_income(spm_unit, period, counted_support, mixed=None):
-    person = spm_unit.members
+def _support_to_count(person, period):
+    """Return the support that counts, and where only a part of it does."""
+    if not support_counts(period):
+        # All child support is treated as assigned to the Child Support Division.
+        # Enter what the family got directly as financial_assistance.
+        return 0, None
+    support = max_(person("nd_tanf_child_support_received", period), 0)
+    excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
+    mixed = (excluded > 0) & (excluded < support)
+    return max_(support - excluded, 0), mixed
+
+
+def unearned_by_person(person, period):
+    counted_support, mixed = _support_to_count(person, period)
     gross = person("nd_tanf_gross_unearned_income", period)
     support = person("nd_tanf_child_support_received", period)
     # The income of an SSI recipient, a left-out child or an adult outside the
@@ -30,7 +45,7 @@ def _unearned_income(spm_unit, period, counted_support, mixed=None):
         )
     own_income = where(outside, 0, gross - support + counted_support)
     income = own_income + person("nd_tanf_stepparent_income", period)
-    return spm_unit.sum(where(failed, 0, income))
+    return where(failed, 0, income)
 
 
 class nd_tanf_countable_unearned_income(Variable):
@@ -49,14 +64,4 @@ class nd_tanf_countable_unearned_income(Variable):
     defined_for = StateCode.ND
 
     def formula(spm_unit, period, parameters):
-        # All child support is treated as assigned to the Child Support Division.
-        # Enter what the family got directly as financial_assistance.
-        return _unearned_income(spm_unit, period, 0)
-
-    def formula_2026_04_01(spm_unit, period, parameters):
-        person = spm_unit.members
-        support = max_(person("nd_tanf_child_support_received", period), 0)
-        excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
-        counted = max_(support - excluded, 0)
-        mixed = (excluded > 0) & (excluded < support)
-        return _unearned_income(spm_unit, period, counted, mixed)
+        return spm_unit.sum(unearned_by_person(spm_unit.members, period))
