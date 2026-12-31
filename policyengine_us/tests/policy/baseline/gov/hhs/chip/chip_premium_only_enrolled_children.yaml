@@ -656,3 +656,57 @@
   output:
     is_chip_eligible: [false, false]
     tx_chip_premium: 35.0000  # 1 family × $35
+
+# BadgerCare Plus Handbook 48.1 at 277% of poverty ($75,676.40 / $27,320)
+# charges $55 monthly per enrolled child. The other family is also at
+# 277% ($59,942.80 / $21,640). Neither family opts out.
+- name: Wisconsin eligibility entered with enrollment leaves the first family alone.
+  period: 2026
+  input: &wi_neighbors
+    people:
+      <<: *family
+      adult: &wi_adult {age: 35, employment_income: 59942.80, immigration_status: CITIZEN}
+      c: &wi_enrolled {<<: *older, is_chip_eligible: true, chip_enrolled: true}
+    tax_units:
+      unit: &wi_unit {members: [parent, a, b]}
+      other: &wi_other {members: [adult, c]}
+    families:
+      family: *wi_unit
+      other: *wi_other
+    households:
+      home: &wi_home {members: [parent, a, b], state_code: WI}
+      other: &wi_other_home {members: [adult, c], state_code: WI}
+  output: &wi_two_first
+    wi_chip_premium: [1320.0000, 660.0000]  # [2, 1] × $55 × 12
+
+- name: Wisconsin eligibility entered with enrollment leaves the second family alone.
+  period: 2026
+  input: &wi_reversed
+    people:
+      adult: *wi_adult
+      c: *wi_enrolled
+      parent: &wi_parent {age: 35, employment_income: 75676.40, immigration_status: CITIZEN}
+      a: *older
+      b: *younger
+    tax_units: {other: *wi_other, unit: *wi_unit}
+    families: {other: *wi_other, family: *wi_unit}
+    households: {other: *wi_other_home, home: *wi_home}
+  output: &wi_one_first
+    wi_chip_premium: [660.0000, 1320.0000]  # [1, 2] × $55 × 12
+
+- name: Wisconsin eligibility entered alone leaves the first family alone.
+  period: 2026
+  input:
+    <<: *wi_neighbors
+    people:
+      <<: *family
+      adult: *wi_adult
+      c: &wi_eligible {<<: *older, is_chip_eligible: true}
+  output: *wi_two_first
+
+- name: Wisconsin eligibility entered alone leaves the second family alone.
+  period: 2026
+  input:
+    <<: *wi_reversed
+    people: {adult: *wi_adult, c: *wi_eligible, parent: *wi_parent, a: *older, b: *younger}
+  output: *wi_one_first

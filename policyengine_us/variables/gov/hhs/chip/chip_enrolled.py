@@ -16,17 +16,33 @@ def modeled_enrollment(person, period):
     return takes_up & ~marketplace_with_advance_payments
 
 
+def _entered(person, name, year):
+    """An array supplied after the household was built answers for everyone."""
+    writes = getattr(person.simulation.get_holder(name), "_ltss_set_inputs", None) or ()
+    return reported(person, name, year) | any(when == year for _, when in writes)
+
+
 def enrolled_in_chip(person, year):
     """Who is enrolled, also beside people whose enrollment was entered.
 
-    Core fills the blanks with false once anybody enters chip_enrolled. Those people
-    keep the answer that the model works out.
+    Core fills blanks with false when anyone enters chip_enrolled or
+    is_chip_eligible. Keep the modeled answer for each missing entry.
     """
     enrolled = person("chip_enrolled", year)
-    if not has_input_for_period(person.simulation, "chip_enrolled", year):
+    names = ("chip_enrolled", "is_chip_eligible")
+    if not any(has_input_for_period(person.simulation, name, year) for name in names):
         return enrolled
-    modeled = person("is_chip_eligible", year) & modeled_enrollment(person, year)
-    return where(reported(person, "chip_enrolled", year), enrolled, modeled)
+    entered = _entered(person, "chip_enrolled", year)
+    if entered.all():
+        return enrolled
+    category = person("chip_category", year)
+    eligible = where(
+        _entered(person, "is_chip_eligible", year),
+        person("is_chip_eligible", year),
+        category != category.possible_values.NONE,
+    )
+    modeled = eligible & modeled_enrollment(person, year)
+    return where(entered, enrolled, modeled)
 
 
 class chip_enrolled(Variable):
