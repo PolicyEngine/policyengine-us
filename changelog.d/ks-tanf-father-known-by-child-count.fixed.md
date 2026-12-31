@@ -1,0 +1,1 @@
+Kansas cash aid (TANF) now treats a lone adult without qualifying immigration status who reports an own child as the parent when the child's only parent ID names someone outside the home. With $1,200 in annual wages in Allen County, the child receives $816 in 2026 instead of $3,660 in the last published version.

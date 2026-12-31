@@ -1,0 +1,265 @@
+- &home
+  name: A lone father counts his child who names only the absent parent
+  period: 2026
+  input: &unit
+    people:
+      adult: &father
+        age: 35
+        person_id: 1
+        is_tax_unit_head: true
+        immigration_status_str: UNDOCUMENTED
+        own_children_in_household: 1
+        employment_income_before_lsr: 1200
+      child: &child
+        age: 8
+        person_id: 2
+        parent_1_id: 9
+        is_tax_unit_dependent: true
+        immigration_status_str: CITIZEN
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      family: {members: [adult, child], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    # KEESM 4111, 4113 and 6510 exclude Dad but count all wages. 12 x (168 - 100).
+    ks_tanf: 816.0000
+    ks_tanf_excluded_for_immigration_status: [true, false]
+
+- <<: *home
+  name: The father remains excluded with no wages
+  input:
+    <<: *unit
+    people:
+      adult: {<<: *father, employment_income_before_lsr: 0}
+      child: *child
+  output:
+    # 12 x (168 - 0) = 2,016.
+    ks_tanf: 2016.0000
+    ks_tanf_excluded_for_immigration_status: [true, false]
+
+- <<: *home
+  name: The excluded father's wages exceed the grant
+  input:
+    <<: *unit
+    people:
+      adult: {<<: *father, employment_income_before_lsr: 18000}
+      child: *child
+  output: &no_grant
+    # 18,000 / 12 = 1,500 exceeds 168.
+    ks_tanf: 0.0000
+    ks_tanf_excluded_for_immigration_status: [true, false]
+
+- <<: *home
+  name: The monthly minimum is payable
+  input:
+    <<: *unit
+    people:
+      adult: {<<: *father, employment_income_before_lsr: 1896}
+      child: *child
+  output:
+    # 12 x (168 - 1,896 / 12) = 12 x 10.
+    ks_tanf: 120.0000
+    ks_tanf_excluded_for_immigration_status: [true, false]
+
+- <<: *home
+  name: One more dollar of monthly wages takes the grant below the minimum
+  input:
+    <<: *unit
+    people:
+      adult: {<<: *father, employment_income_before_lsr: 1908}
+      child: *child
+  # 168 - 1,908 / 12 = 9, below 10.
+  output: *no_grant
+
+- <<: *home
+  name: Zero own children leaves the adult's wages out
+  input:
+    <<: *unit
+    people:
+      adult: {<<: *father, own_children_in_household: 0}
+      child: *child
+  output: &child_only
+    # Table II pays 12 x 168 with no responsible adult identified.
+    ks_tanf: 2016.0000
+    ks_tanf_excluded_for_immigration_status: [false, false]
+
+- <<: *home
+  name: A missing count leaves the adult's wages out
+  input:
+    <<: *unit
+    people:
+      adult: &unknown
+        age: 35
+        person_id: 1
+        is_tax_unit_head: true
+        immigration_status_str: UNDOCUMENTED
+        employment_income_before_lsr: 1200
+      child: *child
+  # No evidence of parenthood, so 12 x 168.
+  output: *child_only
+
+- <<: *home
+  name: Zero own children leaves even high wages out
+  input:
+    <<: *unit
+    people:
+      adult: {<<: *unknown, own_children_in_household: 0, employment_income_before_lsr: 18000}
+      child: *child
+  # The adult's 1,500 a month is ignored, leaving 12 x 168.
+  output: *child_only
+
+- <<: *home
+  name: A missing count leaves even high wages out
+  input:
+    <<: *unit
+    people:
+      adult: {<<: *unknown, employment_income_before_lsr: 18000}
+      child: *child
+  # The adult's 1,500 a month is ignored, leaving 12 x 168.
+  output: *child_only
+
+- <<: *home
+  name: An explicit nonparent overrides a positive count
+  input:
+    <<: *unit
+    people:
+      adult: {<<: *father, is_parent: false}
+      child: *child
+  # The nonparent's wages do not count, leaving 12 x 168.
+  output: *child_only
+
+- <<: *home
+  name: Two distinct absent parents rule out a third parent at home
+  input:
+    <<: *unit
+    people:
+      adult: *father
+      child: {<<: *child, parent_2_id: 8}
+  # Neither parent lives here, so 12 x 168.
+  output: *child_only
+
+- <<: *home
+  name: The second ID identifies the father at home
+  input:
+    <<: *unit
+    people:
+      adult: *father
+      child: {<<: *child, parent_2_id: 1}
+  # The named father's wages count in full, 12 x (168 - 100).
+  output:
+    ks_tanf: 816.0000
+    ks_tanf_excluded_for_immigration_status: [true, false]
+
+- <<: *home
+  name: A citizen father receives the earnings disregards
+  input:
+    <<: *unit
+    people:
+      adult: &citizen {<<: *father, immigration_status_str: CITIZEN}
+      child: *child
+  output:
+    # 12 x (309 - (100 - 90) x 0.40) = 3,660.
+    ks_tanf: 3660.0000
+    ks_tanf_excluded_for_immigration_status: [false, false]
+
+- &siblings
+  name: Both children name only the absent parent and Dad counts both
+  period: 2026
+  input: &three
+    people:
+      adult: {<<: *father, own_children_in_household: 2}
+      child: *child
+      younger: &younger {<<: *child, age: 6, person_id: 3}
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family: {members: [adult, child, younger]}
+    households:
+      family: {members: [adult, child, younger], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    # Table II, Group I for two children. 12 x (263 - 100) = 1,956.
+    ks_tanf: 1956.0000
+    ks_tanf_excluded_for_immigration_status: [true, false, false]
+
+- <<: *siblings
+  name: Counting one of two children also identifies Dad
+  input:
+    <<: *three
+    people:
+      adult: *father
+      child: *child
+      younger: *younger
+  # Dad's income counts once for the unit, 12 x (263 - 100).
+
+- name: A citizen aunt filing separately leaves two adults in the unit
+  period: 2026
+  input:
+    people:
+      adult: *father
+      child: *child
+      aunt:
+        person_id: 3
+        age: 40
+        is_tax_unit_head: true
+        immigration_status_str: CITIZEN
+    tax_units:
+      family: {members: [adult, child]}
+      separate: {members: [aunt]}
+    spm_units:
+      family: {members: [adult, child, aunt]}
+    households:
+      family: {members: [adult, child, aunt], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    # With two adults the count alone leaves Dad's pay out, 12 x 263.
+    ks_tanf: 3156.0000
+    ks_tanf_excluded_for_immigration_status: [false, false, false]
+
+- name: The count applies only to the first of three families
+  period: 2026
+  input:
+    people:
+      dad: *father
+      first: *child
+      relative: &relative {<<: *unknown, person_id: 11}
+      second: &second {<<: *child, person_id: 12, parent_1_id: 19}
+      citizen: &third_dad {<<: *citizen, person_id: 21}
+      third: &third {<<: *child, person_id: 22, parent_1_id: 29}
+    tax_units: &forward
+      one: {members: [dad, first]}
+      two: {members: [relative, second]}
+      three: {members: [citizen, third]}
+    spm_units: *forward
+    households:
+      one: &one {members: [dad, first], state_code: KS, county: ALLEN_COUNTY_KS}
+      two: &two {members: [relative, second], state_code: KS, county: ALLEN_COUNTY_KS}
+      three: &last {members: [citizen, third], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    # 12 x (168 - 100), 12 x 168, 12 x (309 - 10 x 0.40).
+    ks_tanf: [816.0000, 2016.0000, 3660.0000]
+    ks_tanf_excluded_for_immigration_status: [true, false, false, false, false, false]
+
+- name: Reversing the families leaves each grant unchanged
+  period: 2026
+  input:
+    people:
+      citizen: *third_dad
+      third: *third
+      relative: *relative
+      second: *second
+      dad: *father
+      first: *child
+    tax_units: &reverse
+      three: {members: [citizen, third]}
+      two: {members: [relative, second]}
+      one: {members: [dad, first]}
+    spm_units: *reverse
+    households:
+      three: *last
+      two: *two
+      one: *one
+  output:
+    # 12 x (309 - 10 x 0.40), 12 x 168, 12 x (168 - 100).
+    ks_tanf: [3660.0000, 2016.0000, 816.0000]
+    ks_tanf_excluded_for_immigration_status: [false, false, false, false, true, false]

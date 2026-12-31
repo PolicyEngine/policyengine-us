@@ -6,9 +6,11 @@ from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_
     entered_by_person,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
+    linked_child_count,
 )
 
 
@@ -37,6 +39,36 @@ def entered_nonparent(person, period):
     return entered & ~person("is_parent", period)
 
 
+def lone_parent_by_count(person, period, child):
+    """The only adult beside a child whose one parent id names nobody at home.
+
+    An uncle or aunt has the same entries, except for a count of own
+    children that no id explains. Two parent ids that both name somebody
+    elsewhere leave no room for a parent at home.
+    """
+    alone = ~child & (person.spm_unit.sum(~child) == 1)
+    counts_child = person("own_children_in_household", period) > linked_child_count(
+        person, period
+    )
+    first, second = co_resident_parent_indices(person, period)
+    parent_1 = person("parent_1_id", period)
+    parent_2 = person("parent_2_id", period)
+    both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+    one_parent_elsewhere = (
+        child
+        & has_parent_ids(person, period)
+        & ~both_named
+        & (first < 0)
+        & (second < 0)
+    )
+    return (
+        alone
+        & counts_child
+        & person.spm_unit.any(one_parent_elsewhere)
+        & ~entered_nonparent(person, period)
+    )
+
+
 class ks_tanf_excluded_for_immigration_status(Variable):
     value_type = bool
     entity = Person
@@ -58,7 +90,10 @@ class ks_tanf_excluded_for_immigration_status(Variable):
             return lacks_status
 
         child = tanf_children(person, period, parameters)
-        parent = is_parent_of_child_in_spm_unit(person, period, child)
+        # A child's one id can name the absent parent only.
+        parent = is_parent_of_child_in_spm_unit(
+            person, period, child
+        ) | lone_parent_by_count(person, period, child)
         filer = person("is_tax_unit_head_or_spouse", period)
         if period.start.year < FIRST_MODELED_YEAR:
             # Federal filing status needs tax rules that start in 2015.
