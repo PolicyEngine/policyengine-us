@@ -732,3 +732,102 @@
     # A partner without income may have had Medicaid since January, and nobody said no. 12 x $30 twice.
     # An entered no, a partner with $30,000 and a student of 20 leave November SNAP. 2 x $30 each.
     acp: [360.0000, 360.0000, 60.0000, 60.0000, 60.0000]
+
+- name: Meal amounts beside a free tier preserve both January approvals
+  period: 2023
+  input:
+    people:
+      pa: &meal_parent {age: 36, employment_income: 69000}
+      ca: &meal_child {age: 10, is_in_k12_school: true}
+      pb: *meal_parent
+      cb: *meal_child
+    tax_units:
+      ta: &tax_a {members: [pa, ca]}
+      tb: &tax_b {members: [pb, cb]}
+    spm_units:
+      tier: &tier_unit {members: [pa, ca], broadband_cost: 1200, receives_snap: {2023-11: true}, school_meal_tier: FREE}
+      value: &value_unit {members: [pb, cb], broadband_cost: 1200, receives_snap: {2023-11: true}, free_school_meals: 500}
+    households:
+      ha: &tier_home {members: [pa, ca], state_code: OH}
+      hb: &value_home {members: [pb, cb], state_code: OH}
+  output:
+    # Both have school meal approval before November SNAP. 12 x $30 each.
+    acp: [360.0000, 360.0000]
+
+- name: Meal amounts before a free tier preserve both January approvals
+  period: 2023
+  input:
+    people: {pb: *meal_parent, cb: *meal_child, pa: *meal_parent, ca: *meal_child}
+    tax_units: {tb: *tax_b, ta: *tax_a}
+    spm_units: {value: *value_unit, tier: *tier_unit}
+    households: {hb: *value_home, ha: *tier_home}
+  output:
+    acp: [360.0000, 360.0000] # Both approved in January, 12 x $30 each.
+
+- name: Meal amounts leave blank and paid homes on November SNAP and a migratory child on January approval
+  period: 2023
+  input:
+    people:
+      pa: *meal_parent
+      ca: *meal_child
+      pb: *meal_parent
+      cb: *meal_child
+      pc: *meal_parent
+      cc: *meal_child
+      pd: *meal_parent
+      cd: *meal_child
+      pe: *meal_parent
+      ce: &migrant_child {<<: *meal_child, is_migratory_child: true}
+    tax_units:
+      ta: *tax_a
+      tb: *tax_b
+      tc: &tax_c {members: [pc, cc]}
+      td: &tax_d {members: [pd, cd]}
+      te: &tax_e {members: [pe, ce]}
+    spm_units:
+      tier: *tier_unit
+      value: *value_unit
+      blank: &blank_unit {members: [pc, cc], broadband_cost: 1200, receives_snap: {2023-11: true}}
+      paid: &paid_unit {<<: *blank_unit, members: [pd, cd], school_meal_tier: PAID}
+      migrant: &migrant_unit {<<: *blank_unit, members: [pe, ce]}
+    households:
+      ha: *tier_home
+      hb: *value_home
+      hc: &blank_home {members: [pc, cc], state_code: OH}
+      hd: &paid_home {members: [pd, cd], state_code: OH}
+      he: &migrant_home {members: [pe, ce], state_code: OH}
+  output:
+    # Tier, value and migratory status qualify independently (12 x $30).
+    # Blank and paid first qualify through November SNAP (2 x $30).
+    acp: [360.0000, 360.0000, 60.0000, 60.0000, 360.0000]
+
+- name: Meal amounts in reverse order leave the same three January and two November starts
+  period: 2023
+  input:
+    people:
+      pe: *meal_parent
+      ce: *migrant_child
+      pd: *meal_parent
+      cd: *meal_child
+      pc: *meal_parent
+      cc: *meal_child
+      pb: *meal_parent
+      cb: *meal_child
+      pa: *meal_parent
+      ca: *meal_child
+    tax_units: {te: *tax_e, td: *tax_d, tc: *tax_c, tb: *tax_b, ta: *tax_a}
+    spm_units:
+      migrant: *migrant_unit
+      paid: *paid_unit
+      blank: *blank_unit
+      value: *value_unit
+      tier: *tier_unit
+    households:
+      he: *migrant_home
+      hd: *paid_home
+      hc: *blank_home
+      hb: *value_home
+      ha: *tier_home
+  output:
+    # Migratory status, value and tier give 12 x $30, November SNAP gives 2 x $30.
+    acp: [360.0000, 60.0000, 60.0000, 360.0000, 360.0000]

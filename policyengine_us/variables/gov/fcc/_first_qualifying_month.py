@@ -194,9 +194,15 @@ def first_month_of_meals(spm_unit, period, parameters):
         tier != SchoolMealTier.PAID
     ) | _school_meal_child_categorical_eligibility(person, period, parameters)
     waiver = spm_unit.project(spm_unit("federal_universal_free_school_meals", period))
-    all_year = entered(spm_unit, MEALS, period) | spm_unit.any(
-        in_school & where(waiver, own_approval, own_meals)
+    own = spm_unit.any(in_school & where(waiver, own_approval, own_meals))
+    all_year = entered(spm_unit, MEALS, period) | own
+    # Another home's meal amount can turn a blank into zero and hide approval.
+    # Use the child's own qualification unless the household answered directly.
+    masked = hidden_by_entry(spm_unit, "free_school_meals", period) | hidden_by_entry(
+        spm_unit, "reduced_price_school_meals", period
     )
+    takes_up = spm_unit("takes_up_school_meals_if_eligible", period)
+    approved = approved | (masked & own & takes_up & ~reported(spm_unit, MEALS, period))
     # Coverage runs from the first month of SNAP or TANF through December.
     covered = spm_unit("school_meal_categorical_eligibility_months", period)
     starts = where(covered > 0, NO_MONTH - covered, 1)
