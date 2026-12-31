@@ -8,31 +8,14 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 def _ma_state_supplement_rate(person, period, parameters, claim_size):
     """Look up one recipient's rate by living arrangement and claim size."""
     living_arrangement = person.household("ma_state_living_arrangement", period)
-    # 106 CMR 327.220(C) and (E) identify arrangements C and F by
-    # the federal one-third reduction and Medicaid's share of care.
-    # These circumstances can differ between members of one household.
-    federal = person("ssi_federal_living_arrangement", period)
-    state = living_arrangement.possible_values
-    another = federal == federal.possible_values.ANOTHER_PERSONS_HOUSEHOLD
-    medicaid = (federal == federal.possible_values.MEDICAL_TREATMENT_FACILITY) & person(
-        "ssi_medicaid_pays_majority_of_care", period
-    )
-    arrangement = state.encode(
-        select(
-            [another, medicaid],
-            [state.HOUSEHOLD_OF_ANOTHER.index, state.MEDICAID_FACILITY.index],
-            default=living_arrangement,
-        )
-    )
     p = parameters(period).gov.states.ma.dta.ssp
-    amounts = p.amount[arrangement]
+    amounts = p.amount[living_arrangement]
     blind = person("is_blind", period.this_year)
     disabled = person("is_ssi_disabled", period.this_year)
     # The 2026 SLA E footnote treats blind rest home residents as
     # disabled too. Apply the highest qualifying rate before averaging.
-    also_disabled = (
-        p.blind_rest_home_disabled_category & blind & (arrangement == state.REST_HOME)
-    )
+    rest_home = living_arrangement == living_arrangement.possible_values.REST_HOME
+    also_disabled = p.blind_rest_home_disabled_category & blind & rest_home
     categories = person("ssi_category", period.this_year).possible_values
     qualifying_categories = (
         (categories.AGED, person("is_ssi_aged", period.this_year)),
@@ -56,7 +39,6 @@ class ma_maximum_state_supplement(Variable):
     defined_for = "is_ssi_eligible"
     reference = (
         "https://www.mass.gov/doc/chapter-327-state-supplement-program-0/download#page=5",
-        "https://www.mass.gov/doc/chapter-327-state-supplement-program-0/download#page=7",
         "https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2026/download#page=1",
     )
 

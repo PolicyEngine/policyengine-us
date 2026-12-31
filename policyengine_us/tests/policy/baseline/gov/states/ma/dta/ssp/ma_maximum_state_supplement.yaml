@@ -582,30 +582,6 @@
   output:
     ma_maximum_state_supplement: [454.00, 340.50, 340.50, 454.00, 340.50, 340.50, 454.00, 340.50, 340.50]
 
-- name: Massachusetts blind individual in the household of another in 2017.
-  period: 2017-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: MA
-    age: 52
-    is_blind: true
-    ma_state_living_arrangement: HOUSEHOLD_OF_ANOTHER
-  output:
-    # CY 2017 state payment levels, SLA C, blind individual.
-    ma_maximum_state_supplement: 394.74
-
-- name: Massachusetts blind individual in the household of another in 2026.
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: MA
-    age: 52
-    is_blind: true
-    ma_state_living_arrangement: HOUSEHOLD_OF_ANOTHER
-  output:
-    # CY 2026 state payment levels, SLA C, blind individual.
-    ma_maximum_state_supplement: 481.07
-
 - name: A blind Massachusetts rest home resident receives the higher disabled rate under the 2026 chart.
   period: 2025-12
   absolute_error_margin: 0.01
@@ -641,22 +617,3 @@
     ssi: [745.5, 745.5]
     ma_maximum_state_supplement: [541.5, 541.5]
     ma_state_supplement: [541.5, 541.5]
-
-- name: Massachusetts uses the recipient's one-third reduction and Medicaid facility status.
-  period: 2019-07
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2019: MA}
-    age: {2019: 46}
-    is_blind: {2019: true}
-    ssi_lives_in_another_persons_household: {2019-08: true}
-    ssi_receives_shelter_from_others_in_household: {2019-08: true}
-    ssi_others_pay_all_meals: {2019-08: true}
-    ssi_lives_in_medical_treatment_facility: {2019-09: true}
-    ssi_medicaid_pays_majority_of_care: {2019-09: true}
-  output:
-    # CY 2019 charts and 106 CMR 327.220(C), (E). Full and reduced
-    # federal payments both bring this blind recipient to $920.74.
-    ssi: {2019-07: 771, 2019-08: 514, 2019-09: 30}
-    ma_maximum_state_supplement: {2019-07: 149.74, 2019-08: 406.74, 2019-09: 42.8}
-    ma_state_supplement: {2019-07: 149.74, 2019-08: 406.74, 2019-09: 42.8}
