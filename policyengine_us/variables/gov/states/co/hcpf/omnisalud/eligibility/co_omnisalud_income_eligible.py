@@ -20,6 +20,7 @@ class co_omnisalud_income_eligible(Variable):
     to individuals with income below 150% of the Federal Poverty Level. From
     2023 that is the guideline of the year before, and a dependent is tested
     on the income of the return that claims them.
+    The family is the return's, without expected children.
     Those with higher income can still enroll but pay full premium.
     """
 
@@ -39,7 +40,10 @@ class co_omnisalud_income_eligible(Variable):
         # year's guideline instead. 2025 takes the same rule.
         level = person("medicaid_income_level", period).astype(np.float64)
         income = np.round(level * fpg(size, group, period, parameters), 2)
-        prior_guideline = fpg(size, group, period, parameters, year_lag=1)
+        # Medicaid counts expected children. The family of 26 USC 36B(d)(1), whose
+        # income state law takes, has only the people on the return.
+        family = size - person("medicaid_household_pregnancies", period)
+        prior_guideline = fpg(family, group, period, parameters, year_lag=1)
         passes = income < p.income_limit * prior_guideline
         # Medicaid can give a dependent a household of their own. State law
         # counts the income of the whole return, which is the filer's.

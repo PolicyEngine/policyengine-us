@@ -810,3 +810,101 @@
   output:
     # $42,000 is above $40,980 and $40,000 is below it.
     co_omnisalud: [0, 7_838.88]
+
+# Medicaid counts an expected child in the household, the return doesn't. For
+# two people the limit is 1.5 x ($14,580 + $5,140) = $29,580 in 2024.
+- name: An expected child does not raise a couple's limit
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      pregnant_1: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 12_579.99}
+      spouse_1: &undocumented_spouse {age: 55, immigration_status: UNDOCUMENTED, employment_income: 17_000}
+      pregnant_2: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 12_580}
+      spouse_2: *undocumented_spouse
+      pregnant_3: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 18_000}
+      spouse_3: *undocumented_spouse
+    marital_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+      third: {members: [pregnant_3, spouse_3]}
+    tax_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+      third: {members: [pregnant_3, spouse_3]}
+    households:
+      first: {members: [pregnant_1, spouse_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [pregnant_2, spouse_2], state_code: CO, slcsp_age_0: 4_800}
+      third: {members: [pregnant_3, spouse_3], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Below $29,580 the aid is $4,800 x 2.9150.
+    co_omnisalud: [13_992, 0, 0]
+
+- name: An expected child does not raise the limit of a claimed adult
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer_1: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 29_579.99}
+      adult_1: &claimed_55 {age: 55, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      filer_2: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 29_580}
+      adult_2: *claimed_55
+      filer_3: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 35_000}
+      adult_3: *claimed_55
+    marital_units:
+      filer_1: {members: [filer_1]}
+      adult_1: {members: [adult_1]}
+      filer_2: {members: [filer_2]}
+      adult_2: {members: [adult_2]}
+      filer_3: {members: [filer_3]}
+      adult_3: {members: [adult_3]}
+    tax_units:
+      first: {members: [filer_1, adult_1]}
+      second: {members: [filer_2, adult_2]}
+      third: {members: [filer_3, adult_3]}
+    households:
+      first: {members: [filer_1, adult_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [filer_2, adult_2], state_code: CO, slcsp_age_0: 4_800}
+      third: {members: [filer_3, adult_3], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud: [13_992, 0, 0]
+
+- name: An undocumented applicant's own expected child does not raise the limit
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      low: {age: 35, immigration_status: UNDOCUMENTED, is_pregnant: true, employment_income: 21_869.99}
+      high: {age: 35, immigration_status: UNDOCUMENTED, is_pregnant: true, employment_income: 21_870}
+    tax_units:
+      first: {members: [low]}
+      second: {members: [high]}
+    households:
+      first: {members: [low], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [high], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # The limit is 1.5 x $14,580 = $21,870. Below it the aid is $4,800 x 1.5974.
+    co_omnisalud: [7_667.52, 0]
+
+- name: Twins do not raise the limit of a visa holder's couple in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      pregnant_1: {age: 35, immigration_status: CITIZEN, is_pregnant: true, current_pregnancies: 2, employment_income: 32_459.99}
+      spouse_1: &visa_spouse {age: 40, immigration_status: NONIMMIGRANT}
+      pregnant_2: {age: 35, immigration_status: CITIZEN, is_pregnant: true, current_pregnancies: 2, employment_income: 32_460}
+      spouse_2: *visa_spouse
+    marital_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+    tax_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+    households:
+      first: {members: [pregnant_1, spouse_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [pregnant_2, spouse_2], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # The limit is 1.5 x ($15,960 + $5,680) = $32,460. Below it the aid is
+    # 12 x ($400 x 1.6706 - $15).
+    co_omnisalud: [7_838.88, 0]
