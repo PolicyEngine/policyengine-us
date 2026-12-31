@@ -10199,9 +10199,9 @@
   output:
     # The other quarters hold a cent each. The law takes out pay received between the
     # earlier base period and the earlier benefit year, which can touch two quarters at
-    # most. So the first has two of its four quarters left. The second has less than its
-    # highest quarter was, so that quarter lost three cents and at most one other is
-    # gone: two of three are left. Both get 10 x 444 = 4,440. The third can have lost both
+    # most. So the first has two or more of its four quarters left. The second has less
+    # than its highest quarter was, so that quarter lost at least a cent and at most one
+    # other is gone: two or more are left. Both get 10 x 444 = 4,440. The third can have lost both
     # its small quarters, so the entries don't settle it, and the model refuses it.
     dc_ui_meets_requalifying_test: [false, false, false]
     dc_ui_monetarily_eligible: [true, true, false]

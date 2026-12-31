@@ -97,9 +97,10 @@ class dc_ui(Variable):
       quarter left can stay blank if nothing was lost, or if it gives the maximum
       weekly benefit amount even after losing all that was lost. With both blank and
       wages lost, the other entries must also show that two quarters are left. They
-      do if the total left is more than the full record's highest quarter, or if the
-      full record has four quarters, because the law takes pay out of two at most.
-      Otherwise the model refuses the claim. To be safe, enter all three.
+      do if the total left is more than the full record's highest quarter. The law
+      takes pay out of two quarters at most, so they also do if the full record has
+      four quarters, or if it has three and the total left is less than its highest
+      one. Otherwise the model refuses the claim. To be safe, enter all three.
     - If the new year begins six or more calendar quarters after the quarter in
       which the earlier year began, the new base period holds no such pay. In
       the example, that is a new year from July 2026 on.

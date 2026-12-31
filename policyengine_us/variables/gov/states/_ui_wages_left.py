@@ -95,8 +95,8 @@ def infer_wages_left(
 
     Otherwise the figure stays blank or the number of quarters is one, and the state's
     own tests refuse the claim. So a claim with both figures blank is refused if the
-    total left is no more than the full record's highest quarter: that quarter may hold
-    all of it.
+    total left is no more than the full record's highest quarter and that quarter may
+    hold all of it. If the law can't reach enough quarters for that, it is not refused.
     """
     full_total = person(total, period)
     full_high = person(high_quarter, period)
