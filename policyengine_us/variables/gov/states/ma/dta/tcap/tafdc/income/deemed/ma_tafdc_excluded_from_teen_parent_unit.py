@@ -18,10 +18,11 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
     defined_for = StateCode.MA
 
     def formula(person, period, parameters):
-        # The teen parent's own unit excludes the deeming parents' tax units
-        # and, from 2022, separate returns of linked adult siblings and
-        # grandparents without a case of their own. The teen parent and
-        # their children stay in the unit regardless of who claims them.
+        # The teen parent's own unit excludes the deeming parents' tax units.
+        # From 2022, it and the parents' unit both exclude separate returns of
+        # linked adult siblings and grandparents without a case of their own.
+        # The teen parent, their children and the children's other parent stay
+        # in the unit regardless of who claims them.
         year = period.this_year
         teen_parent = person("ma_tafdc_teen_parent_living_with_parents", year)
         deeming_parent = person("ma_tafdc_teen_parent_deeming_parent", year)
@@ -32,7 +33,7 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
         in_deeming_tax_unit = person.tax_unit.any(deeming_parent)
         own_unit = person.spm_unit("ma_tafdc_teen_parent_own_unit", period)
         teen_or_child = teen_parent | child_of_teen_parent
-        outside = in_deeming_tax_unit
+        outside = own_unit & in_deeming_tax_unit
         # The text of 106 CMR 704.320 and 704.305 read for this rule is in force
         # since January 4, 2022.
         if period.start.year >= 2022:
@@ -54,7 +55,12 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
                 person("ma_tafdc_eligible_dependent", year)
                 | person("ma_tafdc_pregnancy_eligible", year)
             ) & ~teen_or_child
+            # 106 CMR 704.305(A)(1)(b) requires each parent of the child.
+            other_parent = linked_child_count(person, year, child_of_teen_parent) > 0
             outside = outside | (
-                person.tax_unit.any(relative) & ~person.tax_unit.any(own_case)
+                person.spm_unit.any(teen_parent)
+                & person.tax_unit.any(relative)
+                & ~person.tax_unit.any(own_case)
+                & ~other_parent
             )
-        return own_unit & outside & ~teen_or_child
+        return outside & ~teen_or_child
