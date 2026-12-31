@@ -4,12 +4,15 @@ import numpy as np
 
 from policyengine_us.model_api import MONTHS_IN_YEAR, where
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
-from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import family_total
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    care_family_size,
+    family_total,
+)
 
 
 def income_limit(spm_unit, period, parameters):
     p = parameters(period).gov.states.ky.dcbs.ccap.income
-    size = np.maximum(spm_unit("ky_ccap_family_size", period), 2)
+    size = np.maximum(care_family_size(spm_unit, period), 2)
     # HB 7 and DCC-113 end at eight. MS 2505 lists through fifteen
     # from October 2026. The increment starts after the final row.
     table = p.smi_limit

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    care_family_size,
     family_care_days,
     family_total,
 )
@@ -31,7 +32,7 @@ class ky_ccap_copay(Variable):
         # copay (Section 11(2)) at the moment.
         p = parameters(period).gov.states.ky.dcbs.ccap.copay
         countable_income = spm_unit("ky_ccap_countable_income", period)
-        family_size = spm_unit("ky_ccap_family_size", period)
+        family_size = care_family_size(spm_unit, period)
 
         person = spm_unit.members
         is_eligible_child = person("ky_ccap_eligible_child", period)
@@ -93,7 +94,7 @@ class ky_ccap_copay(Variable):
         # (Section 11(2)) at the moment.
         p = parameters(period).gov.states.ky.dcbs.ccap.copay
         countable_income = spm_unit("ky_ccap_countable_income", period)
-        family_size = spm_unit("ky_ccap_family_size", period)
+        family_size = care_family_size(spm_unit, period)
         base = p.base.calc(countable_income)
         escalation = (
             np.floor(max_(countable_income - p.escalation.start, 0) / p.escalation.band)

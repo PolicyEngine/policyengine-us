@@ -257,3 +257,71 @@
   output:
     ky_ccap_income_eligible: {2020-01: [true, true, true, false]}
     ky_ccap: [6_960.0000, 6_960.0000, 7_200.0000, 0.0000]
+
+# Core stores a size of zero for every family beside one that enters its size.
+# $36,000 / 12 = $3,000 is below 2 x ($12,760 + 2 x $4,480) / 12 = $3,620 for
+# three people and above $2,873.33 for two. A family of three with one child in
+# care pays $13 a day, so ($41 - $13) x 240 = $6,720. The last family gets
+# ($41 - $11) x 240 = $7,200 as in case 2.
+- name: Case 10, each family of three enters its size for another month.
+  period: 2020
+  input:
+    people:
+      a: &a3 {<<: *parent, employment_income: 36_000}
+      ac: *child
+      as: &a7 {age: 7, person_id: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+      b: &b3 {<<: *a3, person_id: 41}
+      bc: &b4 {<<: *child, person_id: 43}
+      bs: &b7 {<<: *a7, person_id: 44}
+      c: &c2 {<<: *low, person_id: 51}
+      cc: &c4 {<<: *child, person_id: 53}
+    tax_units:
+      ta: &three_a {members: [a, ac, as]}
+      tb: &three_b {members: [b, bc, bs]}
+      tc: &two_c {members: [c, cc]}
+    spm_units:
+      ua: &january {<<: *three_a, ky_ccap_family_size: {2020-01: 3}}
+      ub: &february {<<: *three_b, ky_ccap_family_size: {2020-02: 3}}
+      uc: *two_c
+    households:
+      ha: &home_a {<<: *county, members: [a, ac, as]}
+      hb: &home_b {<<: *county, members: [b, bc, bs]}
+      hc: &home_c {<<: *county, members: [c, cc]}
+  output:
+    ky_ccap: [6_720.0000, 6_720.0000, 7_200.0000]
+
+- name: Case 10b, the same families in reverse order.
+  period: 2020
+  input:
+    people: {c: *c2, cc: *c4, b: *b3, bc: *b4, bs: *b7, a: *a3, ac: *child, as: *a7}
+    tax_units: {tc: *two_c, tb: *three_b, ta: *three_a}
+    spm_units: {uc: *two_c, ub: *february, ua: *january}
+    households: {hc: *home_c, hb: *home_b, ha: *home_a}
+  output:
+    ky_ccap: [7_200.0000, 6_720.0000, 6_720.0000]
+
+- name: Case 10c, the limit for three people beside a family that enters its size.
+  period: 2020
+  input:
+    people:
+      <<: *pair
+      second: {age: 7, tax_unit_role_input: DEPENDENT}
+      other: {age: 40, tax_unit_role_input: HEAD}
+      other_child: {age: 4, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      t: {members: [parent, child, second]}
+      o: {members: [other, other_child]}
+    spm_units:
+      u:
+        members: [parent, child, second]
+        ky_ccap_countable_income: {2020-01: 3_620, 2020-02: 3_620.01}
+      v:
+        members: [other, other_child]
+        ky_ccap_family_size: {2020-01: 2, 2020-02: 2}
+        ky_ccap_countable_income: {2020-01: 2_873.33, 2020-02: 2_873.34}
+    households:
+      h: {members: [parent, child, second], state_code: KY}
+      i: {members: [other, other_child], state_code: KY}
+  output:
+    # $3,620 for three people and $34,480 / 12 = $2,873.33 for two.
+    ky_ccap_income_eligible: {2020-01: [true, true], 2020-02: [false, false]}

@@ -117,6 +117,22 @@ def family_total(spm_unit, period, values):
     return np.bincount(index, weights=values, minlength=spm_unit.count)
 
 
+def counted_family_size(spm_unit, period):
+    """Count the family from its members."""
+    # Preserve a supplied size for members missing from a partial roster.
+    # An entered zero elsewhere cannot erase this family's members.
+    size = spm_unit("spm_unit_size", period.this_year)
+    unlisted = np.maximum(size - spm_unit.nb_persons(), 0)
+    member = spm_unit.members("ky_ccap_is_family_member", period)
+    return family_total(spm_unit, period, member) + unlisted
+
+
+def care_family_size(spm_unit, period):
+    """The family size, counted where another family's entry left a zero."""
+    size = spm_unit("ky_ccap_family_size", period)
+    return np.where(size > 0, size, counted_family_size(spm_unit, period))
+
+
 def family_care_days(spm_unit, period, days):
     """Charge for overlapping days only once across all siblings."""
     index = family_rows(spm_unit.members, period)
