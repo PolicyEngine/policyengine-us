@@ -45074,3 +45074,58 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
+- id: us:medicaid-section-1619-prior-eligibility
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does a section 209(b) state require issuance of a Medicaid card for every worker protected by section 1619(b)(3)?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382h(b)(3)
+    url: https://www.law.cornell.edu/uscode/text/42/1382h#b_3
+  - kind: regulation
+    citation: 42 CFR 435.121(b)(1) and (b)(3)(ii)
+    url: https://www.ecfr.gov/current/title-42/section-435.121#p-435.121(b)
+  - kind: manual
+    citation: POMS SI 02302.010 D
+    url: https://secure.ssa.gov/poms.nsf/lnx/0502302010#d
+  readings:
+    statute: The statute requires eligibility under the state plan in the month before the current period. Paragraph (b)(1) separately preserves this statutory group.
+    other: Applying the definition in paragraph (b)(3)(ii) to all workers would require a card issued for the reference month under the more restrictive state criteria.
+  example: An eligible Connecticut worker awaiting a card enters section 1619(b) the next month. Under the statutory reading, prior eligibility suffices.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/was_medicaid_eligible_before_section_1619.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/keeps_medicaid_under_section_1619.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12529
+  state: open
+  note: Cases 13 and 14 in is_ssi_recipient_for_medicaid.yaml compare workers with and without prior Medicaid eligibility. Case 17 shows that a single report carries forward for the same worker while section 1619(b) status continues.
+- id: us:medicaid-section-1619a-sga-equality
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does a continuing worker earning exactly the substantial gainful activity amount qualify for section 1619(a) Medicaid continuation?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1382h(a)(1)
+    url: https://www.law.cornell.edu/uscode/text/42/1382h#a_1
+  - kind: manual
+    citation: POMS SI 02302.010 B
+    url: https://secure.ssa.gov/poms.nsf/lnx/0502302010#b
+  readings:
+    statute: The worker's earnings must exceed the substantial gainful activity amount.
+    other: The manual describes earnings at or above the amount.
+  example: At $1,690 per month in 2026, a worker otherwise eligible under section 1619(a) falls outside this continuation route under the statute and inside it under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ssa/ssi/eligibility/income/ssi_engaged_in_sga.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/keeps_medicaid_under_section_1619.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12529
+  state: open
+  note: Case 20 in is_ssi_recipient_for_medicaid.yaml tests equality. The annual earnings screen assumes level earnings within the year.
