@@ -1,5 +1,11 @@
 description: Iowa limits the residential care facility daily rate to this amount under the State Supplementary Assistance program.
 values:
+  2017-01-01: 30.11
+  2018-01-01: 30.6
+  # The 2018 amount carries through 2019 pending the 2019 schedule.
+  2020-01-01: 31.66
+  2021-01-01: 32.01
+  2022-01-01: 33.53
   2023-01-01: 35.89
   2024-01-01: 36.82
   2025-01-01: 37.6
@@ -15,6 +21,16 @@ metadata:
   # percent COLA). Later years carry the 2026 rate as a frozen projection until
   # a new rate is published.
   reference:
+    - title: 441 IAC 52.1(3) (01-04-2017 edition)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-04-2017.441.52.pdf#page=1
+    - title: 441 IAC 52.1(3) (07-04-2018 edition)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/07-04-2018.441.52.pdf#page=1
+    - title: Iowa DHS Employees' Manual 6-B (revised September 4, 2020), Billing and Payments (RCF)
+      href: https://wayback.archive-it.org/all/20210204211643/https://dhs.iowa.gov/sites/default/files/6-B.pdf?020420212116#page=82
+    - title: Iowa DHS State Supplementary Assistance Standards, Residential Care (January 2021)
+      href: https://wayback.archive-it.org/all/20210205032028/https://dhs.iowa.gov/sites/default/files/SSA_Standards_2021.pdf?010420211419#page=1
+    - title: Iowa DHS Employees' Manual 6-B (revised February 4, 2022), Billing and Payments (RCF)
+      href: https://wayback.archive-it.org/all/20230204215417/https://hhs.iowa.gov/sites/default/files/6-B.pdf#page=82
     - title: Iowa HHS Employees' Manual 6-B (revised May 22, 2026), Billing and Payments (RCF)
       href: https://hhs.iowa.gov/media/3987/download?inline=#page=72
     - title: "441 IAC 52.1 and 52.1(3) #page 1-2"

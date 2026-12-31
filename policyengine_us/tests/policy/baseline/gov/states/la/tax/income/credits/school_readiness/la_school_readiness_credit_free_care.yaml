@@ -1,0 +1,342 @@
+# IT-540 instructions (2024), pp. 16 and 29: expenses must be for a
+# dependent under six. R.S. 47:6104 gives a five-star facility 200%.
+# In 2022 and 2024, $2,000 * 35% = $700 before the federal tax limit.
+# Louisiana CDCC = $700 * 50% = $350. One qualifying child gives $700.
+- name: Only the eight-year-old has paid care
+  period: 2024
+  input: &older_paid
+    people:
+      parent: &parent {age: 30, employment_income: 10_000}
+      older: &older {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_000}
+      young: &free
+        age: 4
+        is_tax_unit_dependent: true
+        la_quality_rating_of_child_care_facility: 5
+        pre_subsidy_childcare_expenses: 0
+    tax_units:
+      unit: {members: [parent, older, young], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, older, young], state_code: LA}
+  output: &older_only
+    la_refundable_cdcc: 350.0000
+    la_refundable_school_readiness_credit: 0.0000
+
+- name: Only the eight-year-old has paid care in 2022
+  period: 2022
+  input: *older_paid
+  output: *older_only
+
+- name: Only the four-year-old has paid care
+  period: 2024
+  input: &young_paid
+    <<: *older_paid
+    people:
+      parent: *parent
+      older: &older_free {<<: *older, pre_subsidy_childcare_expenses: 0}
+      young: &paid {<<: *free, pre_subsidy_childcare_expenses: 2_000}
+  output: &one_child
+    la_refundable_school_readiness_credit: 700.0000
+
+- name: The four-year-old's charge is blank
+  period: 2024
+  input:
+    <<: *older_paid
+    people:
+      parent: *parent
+      older: *older
+      young: &blank {age: 4, is_tax_unit_dependent: true, la_quality_rating_of_child_care_facility: 5}
+  output: *one_child
+
+- name: Paid care for a three-year-old preserves both young children's ratings
+  period: 2024
+  input:
+    people:
+      parent: *parent
+      older: *older
+      young: *free
+      youngest: {<<: *paid, age: 3}
+    tax_units:
+      unit: {members: [parent, older, young, youngest], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, older, young, youngest], state_code: LA}
+  output:
+    # min($4,000, $6,000) * 35% = $1,400. Half is $700.
+    # Keep both attendees on worksheet line 2: $700 * (2 + 2).
+    la_refundable_school_readiness_credit: 2_800.0000
+
+- name: Only the family total is entered
+  period: 2024
+  input:
+    <<: *older_paid
+    people:
+      parent: *parent
+      older: &older_blank {age: 8, is_tax_unit_dependent: true}
+      young: *blank
+    spm_units:
+      family: {members: [parent, older, young], spm_unit_pre_subsidy_childcare_expenses: 2_000}
+  output: *one_child
+
+- name: The parent reports the bill and the four-year-old has a zero charge
+  period: 2024
+  input:
+    <<: *older_paid
+    people:
+      parent: {<<: *parent, pre_subsidy_childcare_expenses: 2_000}
+      older: *older_blank
+      young: *free
+  output: *one_child
+
+- name: The return shows a cost despite the only child's zero charge
+  period: 2024
+  input:
+    people:
+      parent: *parent
+      young: *free
+    tax_units:
+      unit: {members: [parent, young], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 2_000}
+    households:
+      home: {members: [parent, young], state_code: LA}
+  output: *one_child
+
+- name: Only the spouse has paid care
+  period: 2024
+  input:
+    people:
+      earner: &earner {age: 30, employment_income: 20_000}
+      spouse: &spouse {age: 30, is_incapable_of_self_care: true, pre_subsidy_care_expenses: 3_000}
+      child: *free
+    tax_units:
+      couple: &joint {members: [earner, spouse, child], filing_status: JOINT}
+    marital_units:
+      adults: {members: [earner, spouse]}
+      minor: {members: [child]}
+    households:
+      home: {members: [earner, spouse, child], state_code: LA}
+  output:
+    # $3,000 * 32% = $960. Preserve the model's $960 * 50% CDCC.
+    la_refundable_cdcc: 480.0000
+    la_refundable_school_readiness_credit: 0.0000
+
+- name: Nonrefundable credit excludes care paid only for the older child
+  period: 2024
+  input:
+    <<: *older_paid
+    people:
+      parent: &higher_income {age: 30, employment_income: 45_000}
+      older: {<<: *older, pre_subsidy_childcare_expenses: 3_000}
+      young: *free
+  output:
+    # No qualifying expense under six, so the multiplier is zero.
+    la_non_refundable_school_readiness_credit_potential: 0.0000
+
+- name: Nonrefundable credit includes paid care for the four-year-old
+  period: 2024
+  input:
+    <<: *older_paid
+    people:
+      parent: *higher_income
+      older: *older_free
+      young: {<<: *paid, pre_subsidy_childcare_expenses: 3_000}
+  output:
+    # $3,000 * 20% * 10% * 2 = $120.
+    la_non_refundable_school_readiness_credit_potential: 120.0000
+
+- name: Free care at age five
+  period: 2024
+  input:
+    <<: *older_paid
+    people: {parent: *parent, older: *older, young: {<<: *free, age: 5}}
+  output: *older_only
+
+- name: Age six is outside the credit
+  period: 2024
+  input:
+    <<: *older_paid
+    people: {parent: *parent, older: *older, young: {<<: *free, age: 6}}
+  output: *older_only
+
+- name: Paid care at age five
+  period: 2024
+  input:
+    <<: *young_paid
+    people: {parent: *parent, older: *older_free, young: {<<: *paid, age: 5}}
+  output: *one_child
+
+- name: Separate returns pay for an older child, a young child and a spouse
+  period: 2024
+  input: &mixed
+    people:
+      a: *parent
+      a8: *older
+      a4: *free
+      b: *parent
+      b8: *older_free
+      b4: *paid
+      earner: *earner
+      spouse: *spouse
+      child: *free
+    tax_units:
+      first: &first {members: [a, a8, a4], filing_status: HEAD_OF_HOUSEHOLD}
+      second: &second {members: [b, b8, b4], filing_status: HEAD_OF_HOUSEHOLD}
+      couple: *joint
+    households:
+      first: &home_a {members: [a, a8, a4], state_code: LA}
+      second: &home_b {members: [b, b8, b4], state_code: LA}
+      couple: &home_c {members: [earner, spouse, child], state_code: LA}
+    families: &groups
+      first: {members: [a, a8, a4]}
+      second: {members: [b, b8, b4]}
+      couple: {members: [earner, spouse, child]}
+    spm_units: *groups
+    marital_units:
+      a: {members: [a]}
+      a8: {members: [a8]}
+      a4: {members: [a4]}
+      b: {members: [b]}
+      b8: {members: [b8]}
+      b4: {members: [b4]}
+      adults: {members: [earner, spouse]}
+      minor: {members: [child]}
+  output:
+    # Only the middle return qualifies for $350 * 2.
+    la_refundable_cdcc: [350.0000, 350.0000, 480.0000]
+    la_refundable_school_readiness_credit: [0.0000, 700.0000, 0.0000]
+
+- name: Reverse the returns paying for a spouse, a young child and an older child
+  period: 2024
+  input:
+    <<: *mixed
+    people:
+      earner: *earner
+      spouse: *spouse
+      child: *free
+      b: *parent
+      b8: *older_free
+      b4: *paid
+      a: *parent
+      a8: *older
+      a4: *free
+    tax_units: {couple: *joint, second: *second, first: *first}
+    households: {couple: *home_c, second: *home_b, first: *home_a}
+    families: &reverse
+      couple: {members: [earner, spouse, child]}
+      second: {members: [b, b8, b4]}
+      first: {members: [a, a8, a4]}
+    spm_units: *reverse
+  output:
+    la_refundable_cdcc: [480.0000, 350.0000, 350.0000]
+    la_refundable_school_readiness_credit: [0.0000, 700.0000, 0.0000]
+
+- name: Separate after-school bill for the five-year-old in five-star care
+  period: 2024
+  input: &after_school
+    <<: *older_paid
+    people:
+      parent: &worker {age: 35, employment_income: 12_000}
+      older: &eight {<<: *older, pre_subsidy_childcare_expenses: 6_000}
+      young: &five {<<: *free, age: 5, after_school_expenses: 2_000}
+  output: &five_star
+    # The older child's regular bill reaches the cap. $6,000 * 35% * 50% * 200%.
+    la_refundable_school_readiness_credit: 2_100.0000
+
+- name: Separate after-school bill for the five-year-old in 2026
+  period: 2026
+  input: *after_school
+  output:
+    # $6,000 * 50% * 50% * 200%.
+    la_refundable_school_readiness_credit: 3_000.0000
+
+- name: Zero after-school bill leaves the five-year-old in free care
+  period: 2024
+  input:
+    <<: *after_school
+    people:
+      parent: *worker
+      older: *eight
+      young: &no_bill {<<: *five, after_school_expenses: 0}
+  output: &no_credit
+    la_refundable_school_readiness_credit: 0.0000
+
+- name: One cent of after-school care is a positive expense
+  period: 2024
+  input:
+    <<: *after_school
+    people:
+      parent: *worker
+      older: *eight
+      young: {<<: *five, after_school_expenses: 0.01}
+  output: *five_star
+
+- name: Only the eight-year-old has an after-school bill
+  period: 2024
+  input:
+    <<: *after_school
+    people:
+      parent: *worker
+      older: {<<: *eight, after_school_expenses: 2_000}
+      young: {<<: *free, age: 5}
+  output: *no_credit
+
+- name: Separate after-school bill qualifies for the nonrefundable credit
+  period: 2024
+  input:
+    <<: *after_school
+    people:
+      parent: {<<: *worker, employment_income: 65_000}
+      older: *eight
+      young: *five
+  output:
+    # Above $60,000, the Louisiana CDCC is $25. $25 * 200% = $50.
+    la_non_refundable_school_readiness_credit_potential: 50.0000
+
+- name: One after-school bill preserves both young children's ratings
+  period: 2024
+  input:
+    people:
+      parent: *worker
+      older: {<<: *eight, pre_subsidy_childcare_expenses: 2_400}
+      young: *five
+      third: {<<: *free, age: 3, la_quality_rating_of_child_care_facility: 4}
+    tax_units:
+      unit: {members: [parent, older, young, third], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, older, young, third], state_code: LA}
+  output:
+    # Preserve the worksheet calculation: $2,400 * 35% * 50% * (200% + 150%).
+    la_refundable_school_readiness_credit: 1_470.0000
+
+- name: Only the first return has a positive after-school bill
+  period: 2024
+  input: &two_returns
+    people: {a: *worker, a8: *eight, a5: *five, b: *worker, b8: *eight, b5: *no_bill}
+    tax_units:
+      paid: &paid_unit {members: [a, a8, a5], filing_status: HEAD_OF_HOUSEHOLD}
+      free: &free_unit {members: [b, b8, b5], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      paid: &paid_home {members: [a, a8, a5], state_code: LA}
+      free: &free_home {members: [b, b8, b5], state_code: LA}
+    families: &both
+      paid: &paid_group {members: [a, a8, a5]}
+      free: &free_group {members: [b, b8, b5]}
+    spm_units: *both
+    marital_units:
+      a: {members: [a]}
+      a8: {members: [a8]}
+      a5: {members: [a5]}
+      b: {members: [b]}
+      b8: {members: [b8]}
+      b5: {members: [b5]}
+  output:
+    la_refundable_school_readiness_credit: [2_100.0000, 0.0000]
+
+- name: Only the second return has a positive after-school bill
+  period: 2024
+  input:
+    <<: *two_returns
+    people: {b: *worker, b8: *eight, b5: *no_bill, a: *worker, a8: *eight, a5: *five}
+    tax_units: {free: *free_unit, paid: *paid_unit}
+    households: {free: *free_home, paid: *paid_home}
+    families: &both_reversed {free: *free_group, paid: *paid_group}
+    spm_units: *both_reversed
+  output:
+    la_refundable_school_readiness_credit: [0.0000, 2_100.0000]
