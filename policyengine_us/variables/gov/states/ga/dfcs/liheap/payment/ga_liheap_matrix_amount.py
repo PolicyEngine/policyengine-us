@@ -13,6 +13,7 @@ class ga_liheap_matrix_amount(Variable):
     label = "Georgia LIHEAP heating matrix amount"
     defined_for = StateCode.GA
     reference = (
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/GA_BenefitMatrix_2027.xlsx",
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/GA_BenefitMatrix_Heat-Cool_2026.pdf",
         "https://liheapch.acf.gov/docs/2025/benefits-matricies/GA_BenefitMatrix_2025.pdf",
         "https://liheapch.acf.gov/docs/2026/state-plans/GA_Plan_2026.pdf#page=30",
@@ -27,12 +28,7 @@ class ga_liheap_matrix_amount(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ga.dfcs.liheap.payment
-        size = spm_unit("ga_liheap_household_size", period)
-        income = spm_unit("ga_liheap_income", period)
-        # The published lower-income thresholds end at size 16. Capping this
-        # lookup is provisional for larger units, not verified policy coverage.
-        lookup_size = clip(size, 1, p.maximum_table_size)
-        lower_income = income <= p.lower_income_limit[lookup_size]
+        lower_income = spm_unit("ga_liheap_lower_income", period)
         heating_type = spm_unit("heating_type", period)
         fuel = heating_type.possible_values
         base_amounts = [
@@ -66,9 +62,9 @@ class ga_liheap_matrix_amount(Variable):
         # separate electric bill (row 3: "Paid to electric vendor because gas usage is
         # indeterminate") or main heating fuel bill (row 1: "Paid to vendor") takes a
         # vendor payment instead, subsidized or not (page 4) and whatever
-        # tenant_pays_utilities says. The FY2024 matrix note says "The main fuel type
-        # is not always where the benefit is applied", so vendor payments use the step
-        # 2 amount for the main heating fuel.
+        # tenant_pays_utilities says. The FY2024 and FY2027 matrix note says "The main
+        # fuel type is not always where the benefit is applied", so vendor payments use
+        # the step 2 amount for the main heating fuel.
         electric_vendor = ga_liheap_has_electric_vendor_route(spm_unit, period)
         main_fuel_bill = spm_unit("heating_expense", period) > 0
         direct_payment = (

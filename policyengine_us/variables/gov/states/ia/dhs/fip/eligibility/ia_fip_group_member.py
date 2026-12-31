@@ -19,6 +19,13 @@ class ia_fip_group_member(Variable):
             | (role == r.PARENT)
             | (role == r.INCLUDED_RELATIVE)
         )
+        applicant = person("ia_fip_separate_applicant", period)
+        # The only adults in a separate grant are the applying parents.
+        family_member = where(
+            person.spm_unit.any(applicant),
+            applicant | person("ia_fip_child_has_caretaker", period),
+            family_member,
+        )
         return (
             family_member
             & person("ia_fip_immigration_status_eligible_person", period)
