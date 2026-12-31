@@ -7,7 +7,8 @@ jobs:
   Contrib:
     name: Full Suite - Contrib (${{ matrix.group }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The slowest group needs up to 60 minutes on a slow runner.
+    timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: 1
       PYTEST_ADDOPTS: "--durations=25 -p no:unraisableexception -p no:threadexception"
