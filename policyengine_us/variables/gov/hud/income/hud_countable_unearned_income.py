@@ -20,6 +20,12 @@ class hud_countable_unearned_income(Variable):
         # SFA is unit income under 24 CFR 5.609(a)(1). In display months
         # Washington shows alternative grants alongside TANF, not extra aid.
         for month in period.get_subperiods(MONTH):
+            # The payment standards start in 2015. Before that only an entered
+            # grant counts.
+            if month.start.year < 2015 and not has_input_for_period(
+                spm_unit.simulation, "wa_sfa", month
+            ):
+                continue
             display = spm_unit("wa_show_all_cash_assistance_programs", month)
             unearned_income = unearned_income + where(
                 display, 0, spm_unit("wa_sfa", month)

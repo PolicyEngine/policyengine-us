@@ -8,8 +8,11 @@ class wa_cash_approval_month(Variable):
     documentation = (
         "Enter true only in the month TANF, SFA or RCA was approved, "
         "when eligibility began on the first day. Enter verified costs "
-        "for each dependent and the hours worked in that month."
+        "for each dependent and the hours worked in that month. Care in "
+        "later months of the year then counts as after approval."
     )
     definition_period = MONTH
+    # An entry counts in its own month only.
+    calculate_output = calculate_output_add
     defined_for = StateCode.WA
     reference = "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0170"

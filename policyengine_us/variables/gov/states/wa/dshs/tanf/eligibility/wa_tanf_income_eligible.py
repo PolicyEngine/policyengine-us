@@ -96,13 +96,16 @@ def _support_and_care_costs(spm_unit, period):
         _monthly_exact_f64(person, "pre_subsidy_childcare_expenses", period)
     )
     after_approval = spm_unit("is_tanf_enrolled", period)
-    # A statement about this month's expenses must not carry into later
-    # months. Only the units that confirmed timing lose the open deduction.
-    if np.any(care > 0) and has_input_for_period(
-        spm_unit.simulation, "wa_cash_care_after_approval", period
-    ):
-        after_approval = after_approval | spm_unit(
-            "wa_cash_care_after_approval", period
+    if np.any(care > 0):
+        # In the months after an approval, all care comes after it.
+        approved_earlier = np.zeros_like(care, dtype=bool)
+        for month in period.this_year.get_subperiods(MONTH):
+            if month.start < period.start:
+                approved_earlier |= spm_unit("wa_cash_approval_month", month)
+        after_approval = (
+            after_approval
+            | spm_unit("wa_cash_care_after_approval", period)
+            | (approved_earlier & ~spm_unit("wa_cash_approval_month", period))
         )
     return support, where(after_approval, 0, care)
 
@@ -277,7 +280,7 @@ def get_wa_missing_deduction(spm_unit, period, parameters):
         spm_unit, period, parameters
     )
     # The verified bill replaces the general expense. Neither the part
-    # above a cap nor an amount above available earnings is still due.
+    # above a cap nor an amount above the available income is still due.
     resolved = comes_off & (verified_approval_care(spm_unit, period, parameters) > 0)
     # With another adult in the home, the rules may have a smaller unit and a
     # higher grant. Next to support paid, a grant below $10 stays there.
@@ -314,20 +317,7 @@ def _support_off_gross_earnings(spm_unit, period, parameters):
 def verified_approval_care(spm_unit, period, parameters):
     """Cap each recipient's verified expenses under WAC 388-450-0170(4)."""
     approved = spm_unit("wa_cash_approval_month", period)
-    # Monthly inputs can carry forward. Approval, expenses and hours
-    # describe only the month for which the family supplied them.
-    if (
-        period.start < instant("2024-08-01")
-        or not np.any(approved)
-        or not all(
-            has_input_for_period(spm_unit.simulation, name, period)
-            for name in (
-                "wa_cash_approval_month",
-                "wa_cash_care_work_hours",
-                "wa_cash_verified_care",
-            )
-        )
-    ):
+    if period.start < instant("2024-08-01") or not np.any(approved):
         return np.zeros_like(approved, dtype=float)
     person = spm_unit.members
     hours = person.spm_unit("wa_cash_care_work_hours", period)
@@ -338,9 +328,7 @@ def verified_approval_care(spm_unit, period, parameters):
         p.other_care.calc(hours),
     )
     paid = np.round(person("wa_cash_verified_care", period).astype(np.float64), 2)
-    eligible = approved
-    if has_input_for_period(spm_unit.simulation, "wa_cash_care_after_approval", period):
-        eligible = approved & ~spm_unit("wa_cash_care_after_approval", period)
+    eligible = approved & ~spm_unit("wa_cash_care_after_approval", period)
     return where(eligible, spm_unit.sum(clip(paid, 0, cap)), 0)
 
 
@@ -383,7 +371,8 @@ def _support_and_care_off(spm_unit, period, parameters):
     )
     care_off = where(
         verified > 0,
-        min_(verified, max_(earned - support_off, 0)),
+        # Up to the gross income (WAC 388-450-0170(4)(a)(ii)), not the earnings.
+        min_(verified, max_(adults_income - support_off, 0)),
         min_(care, max_(from_losses - support_off, 0)),
     )
     return tuple(
