@@ -866,6 +866,7 @@ FEDERAL_GAPS = {
         "Texas now reads Lifeline income, which omits Railroad Retirement benefits. "
         "Repair due by January 15, 2027."
     ),
+    "is_lifeline_eligible": "Lifeline income test: TX LifeLine",
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
     # RCW 84.36.383(7)(g) also counts railroad retirement benefits that AGI leaves
     # out. PolicyEngine/policyengine-us#10696 splits out the tax-free amounts.
@@ -906,6 +907,12 @@ FEDERAL_GAPS = {
         "RCW 84.36.383(7)(g) counts untaxed railroad benefits too, "
         "but the model has no separate amount for them."
     ),
+    # IRC 85(c)(2)(A) tests AGI after section 86, which also taxes the Social
+    # Security-equivalent share of tier 1. The federal amount omits that share.
+    # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
+    "taxable_unemployment_compensation": (
+        "Taxable unemployment: IL BAP finds the 2020 exclusion from it"
+    ),
     # IL FPP reads the list to see which additions medicaid_magi_person divides.
     "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",
@@ -931,6 +938,10 @@ FEDERAL_GAPS = {
     "is_aca_coverage_family_member": "ACA coverage family: NM and RI premium help",
     "is_aca_marketplace_enrollee": "Marketplace enrollment: WA Cascade Care",
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
+    # The share reads which members are Marketplace enrollees.
+    "marketplace_share_of_year_outside_family_medicaid": (
+        "Marketplace months after family Medicaid: Covered Connecticut"
+    ),
     # The take-up price response reads ACA MAGI and the credit, so it carries
     # the MAGI gap above.
     "effective_takes_up_aca": "ACA take-up response: CT, NM and RI premium help",
@@ -972,12 +983,25 @@ NOT_A_GAP = {
     "aca_ptc_coverage_family_premium_by_month": (
         "the price of a health plan; the household's income isn't read here"
     ),
+    "enrolls_in_aca_marketplace": (
+        "Marketplace enrollment: Covered Connecticut reads only an entered answer"
+    ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only
     # to see whether a reform repealed it. No Social Security amount enters either.
     "loss_ald": "Loss deduction: IL SCRETD checks whether a reform repealed it",
+    # il_bap_eligible compares the names of a person's income entries for two years.
+    # It reads no amount from these, and railroad_benefits is one of its names.
+    "gov.irs.gross_income.sources": "Gross income list: IL BAP reads only the names",
+    "long_term_capital_gains_before_response": (
+        "Capital gains: IL BAP checks only whether they were entered"
+    ),
     # The guideline is a limit and holds no income. The ratio above has the gap.
     "school_meal_fpg": "School meal poverty guideline: TX Lifeline free lunch test",
+    # Puerto Rico's own credit stands in the list of refundable state credits. It
+    # takes taxable Social Security out of earned gross income, and Puerto Rico's
+    # gross income list holds no railroad benefits to take out.
+    "pr_earned_income_credit": "Puerto Rico credit: earned gross income only",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.
