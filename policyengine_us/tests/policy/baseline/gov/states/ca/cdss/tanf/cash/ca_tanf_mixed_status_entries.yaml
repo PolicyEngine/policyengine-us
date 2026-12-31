@@ -1,0 +1,162 @@
+# MPP 44-133.5 and 44-315.34-.38. Los Angeles MAP for one and two people in 2026,
+# 734 and 930 a month, from October 747 and 947.
+- &case
+  name: Two homes each enter the same wages for one month, January first
+  period: 2026
+  absolute_error_margin: 0.1
+  input: &january_first
+    people:
+      a: &january
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income: 28_800
+        ca_tanf_earned_income_person: {2026-01: 2_400}
+      c: &child {age: 8}
+      b: &october
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income: 28_800
+        ca_tanf_earned_income_person: {2026-10: 2_400}
+      d: *child
+    marital_units: {a: {members: [a]}, c: {members: [c]}, b: {members: [b]}, d: {members: [d]}}
+    tax_units: {t: {members: [a, c]}, u: {members: [b, d]}}
+    spm_units:
+      s: {members: [a, c], is_tanf_enrolled: true}
+      r: {members: [b, d], is_tanf_enrolled: true}
+    households:
+      h: &home {members: [a, c], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      i: {<<: *home, members: [b, d]}
+  output:
+    # (2,400 - 600) / 2 = 900 counts every month. 9 x (930 - 900) + 3 x (947 - 900),
+    # the same as each home alone.
+    ca_tanf: [411, 411]
+
+- <<: *case
+  name: Two homes each enter the same wages for one month, October first
+  input:
+    <<: *january_first
+    people: {a: *october, c: *child, b: *january, d: *child}
+  # As above.
+  output: {ca_tanf: [411, 411]}
+
+- <<: *case
+  name: An entered month beside a home that enters only yearly wages
+  input:
+    <<: *january_first
+    people:
+      a: *january
+      c: *child
+      b: {age: 35, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+      d: *child
+  # The second home counts (1,500 - 600) / 2 = 450. 9 x (930 - 450) + 3 x (947 - 450).
+  output: {ca_tanf: [411, 5_811]}
+
+- <<: *case
+  name: Undocumented parent and a citizen pupil of 18 who studies part time
+  input: &pupil
+    people:
+      a: &parent {age: 45, immigration_status: UNDOCUMENTED}
+      c: &part_time {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+    marital_units: {a: {members: [a]}, c: {members: [c]}}
+    tax_units: {t: {members: [a, c]}}
+    spm_units: {s: {members: [a, c], is_tanf_enrolled: true}}
+    households: {h: *home}
+  # 45 CFR 260.30 asks for full-time study from 18 on. No eligible child, $0.
+  output: {ca_tanf: 0, ca_tanf_mixed_status_aided_members: 0}
+
+- <<: *case
+  name: The same pupil studies full time
+  input:
+    <<: *pupil
+    people: {a: *parent, c: {<<: *part_time, is_full_time_student: true}}
+  # One aided. 9 x 734 + 3 x 747.
+  output: {ca_tanf: 8_847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: The same pupil without an entry about full-time study
+  input:
+    <<: *pupil
+    people: {a: *parent, c: {age: 18, is_in_secondary_school: true}}
+  # Attendance is taken as full time. 9 x 734 + 3 x 747.
+  output: {ca_tanf: 8_847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: A part-time pupil of 17 is a child
+  input:
+    <<: *pupil
+    people: {a: *parent, c: {<<: *part_time, age: 17}}
+  # Below 18, attendance doesn't matter. 9 x 734 + 3 x 747.
+  output: {ca_tanf: 8_847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: Citizen parent, undocumented child and part-time pupil of 18
+  input: &three
+    people: {a: {age: 45}, b: {age: 8, immigration_status: UNDOCUMENTED}, c: *part_time}
+    marital_units: {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}}
+    tax_units: {t: {members: [a, b, c]}}
+    spm_units: {s: {members: [a, b, c], is_tanf_enrolled: true}}
+    households: {h: {<<: *home, members: [a, b, c]}}
+  # No eligible child under MPP 82-820.2, $0.
+  output: {ca_tanf: 0, ca_tanf_mixed_status_aided_members: 0}
+
+- <<: *case
+  name: The pupil gets no aid beside an eligible child
+  input:
+    <<: *three
+    people: {a: *parent, b: *child, c: *part_time}
+  # Only the child of 8 is aided. 9 x 734 + 3 x 747.
+  output: {ca_tanf: 8_847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: Part-time and full-time pupils in two homes, part time first
+  input: &pupils
+    people: {a: *parent, c: *part_time, b: *parent, d: &blank {age: 18, is_in_secondary_school: true}}
+    marital_units: {a: {members: [a]}, c: {members: [c]}, b: {members: [b]}, d: {members: [d]}}
+    tax_units: {t: {members: [a, c]}, u: {members: [b, d]}}
+    spm_units:
+      s: {members: [a, c], is_tanf_enrolled: true}
+      r: {members: [b, d], is_tanf_enrolled: true}
+    households: {h: *home, i: {<<: *home, members: [b, d]}}
+  # The first home's entry says nothing about the second's pupil.
+  output: {ca_tanf: [0, 8_847]}
+
+- <<: *case
+  name: Part-time and full-time pupils in two homes, part time second
+  input:
+    <<: *pupils
+    people: {a: *parent, c: *blank, b: *parent, d: *part_time}
+  # As above.
+  output: {ca_tanf: [8_847, 0]}
+
+- <<: *case
+  name: Pregnant citizen with wages and an undocumented husband without income
+  period: 2025
+  input: &expecting
+    people:
+      a: &working {age: 30, is_pregnant: true, employment_income: 18_000}
+      c: &husband {age: 32, immigration_status: UNDOCUMENTED}
+    marital_units: {ac: {members: [a, c]}}
+    tax_units: {t: {members: [a, c]}}
+    spm_units: {s: {members: [a, c], is_tanf_enrolled: true}}
+    households: {h: *home}
+  # MPP 44-133.51 and .514 count his needs only if he has income.
+  # 12 x (734 + 100 - (1,500 - 600) / 2).
+  output: {ca_tanf: 4_608, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: The husband has income, so his needs and his income count
+  period: 2025
+  input:
+    <<: *expecting
+    people: {a: *working, c: {<<: *husband, employment_income: 1_200}}
+  # 12 x (930 + 100 - (1,600 - 600) / 2).
+  output: {ca_tanf: 6_360, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: Neither spouse has income
+  period: 2025
+  input:
+    <<: *expecting
+    people: {a: {age: 30, is_pregnant: true}, c: *husband}
+  # 12 x (734 + 100).
+  output: {ca_tanf: 10_008, ca_tanf_mixed_status_aided_members: 1}

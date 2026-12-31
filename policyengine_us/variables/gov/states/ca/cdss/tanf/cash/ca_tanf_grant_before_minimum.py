@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
+    parent_roles,
+)
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_maximum_payment import (
     is_set_directly,
     monthly_maximum_payment,
@@ -7,6 +10,9 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_countable_income_recipient import (
     recipient_income,
     yearly_income,
+)
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_earned_income_person import (
+    earned_in_month,
 )
 
 HALF_CENTS_PER_DOLLAR = 200
@@ -43,7 +49,7 @@ def monthly_income(spm_unit, period, parameters, annual_amount, has_other_adult)
     months = year.get_subperiods(MONTH)
     earnings = [
         spm_unit.sum(
-            np.rint(person("ca_tanf_earned_income_person", month).astype(float) * 100)
+            np.rint(earned_in_month(person, month, parameters).astype(float) * 100)
         )
         for month in months
     ]
@@ -134,7 +140,18 @@ class ca_tanf_grant_before_minimum(Variable):
         # MPP 44-315.35-.38 and 44-133.54, Example 2: compare the family's
         # MAP less income with the aided members' MAP, adding the special
         # need to both amounts.
-        family_maximum = monthly_maximum_payment(spm_unit, period, parameters)
+        # The father of an unborn child is left out whatever his status (MPP
+        # 82-832.1(c)). Without income, his needs don't count (MPP 44-133.51).
+        sources = parameters(period).gov.states.ca.cdss.tanf.cash.income.sources
+        unearned = [*sources.db_unearned, *sources.other_unearned, *sources.pension]
+        income = add(person, year, ["ca_tanf_earned_income_person", *unearned])
+        child, _, _, _ = parent_roles(person, year, parameters)
+        no_needs = is_member & ~immigration_eligible & (income <= 0)
+        without_needs = spm_unit.sum(no_needs) * ~spm_unit.any(child)
+        family_size = (au_size - without_needs).astype(int)
+        family_maximum = monthly_maximum_payment(
+            spm_unit, period, parameters, family_size
+        )
         own_maximum = monthly_maximum_payment(spm_unit, period, parameters, aided)
         lesser = min_(
             family_maximum + pregnancy_special_need - countable_income,

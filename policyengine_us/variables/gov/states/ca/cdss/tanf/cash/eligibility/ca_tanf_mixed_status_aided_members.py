@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
     parent_roles,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class ca_tanf_mixed_status_aided_members(Variable):
@@ -21,6 +24,7 @@ class ca_tanf_mixed_status_aided_members(Variable):
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=25",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=53",
+        "https://www.ecfr.gov/current/title-45/section-260.30",
     )
 
     def formula(spm_unit, period, parameters):
@@ -31,10 +35,17 @@ class ca_tanf_mixed_status_aided_members(Variable):
         if not excluded.any():
             return spm_unit.filled_array(-1, dtype=int)
 
-        aided = member & status
         pregnant = person("is_pregnant", period)
+        child, parent, _, _ = parent_roles(person, period, parameters)
+        # From 18 on only a full-time pupil is a child (45 CFR 260.30).
+        limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        part_time = reported(person, "is_full_time_student", period) & ~person(
+            "is_full_time_student", period
+        )
+        too_old = child & (person("age", period) >= limit) & part_time
+        child = child & ~too_old
+        aided = member & status & ~(too_old & ~parent & ~pregnant)
         expecting = aided & pregnant
-        child, _, _, _ = parent_roles(person, period, parameters)
         # An SSI/SSP child can qualify a caretaker (MPP 82-820.21 and .23).
         # Otherwise, without an eligible child, only a pregnant person can
         # form a unit of one (MPP 82-836.1).
