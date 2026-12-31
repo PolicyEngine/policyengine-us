@@ -58,7 +58,6 @@ from .tools.alaska_pfd_inputs import record_alaska_pfd_input_sources
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
-from .tools.medicare_irmaa import prepare_irmaa_statuses
 from .tools.only_household import put_everyone_in_only_household
 from .tools.tax_unit_roles import complete_missing_tax_unit_roles
 from .tools.tob import TobCalculationMixin
@@ -1546,7 +1545,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 }
                 if entered:
                     record[marker] = entered
-        prepare_irmaa_statuses(situation, default_period)
         situation = complete_missing_tax_unit_roles(situation, default_period)
         situation = _mark_mt_rebate_unmarried_filers(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
