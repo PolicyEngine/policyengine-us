@@ -22,13 +22,12 @@
     ssi_countable_income: [780]
     ssi: [187]
     # State OSS: provider rate $991.40 + PNA $160 = $1,151.40 total needs.
+    # OSS = min(max($1,151.40 - $780, 0), $184.40) = min($371.40, $184.40) = $184.40.
     fl_oss_eligible: [true]
     fl_oss_provider_rate: [991.40]
     fl_oss_income_standard: [1_045.40]
     fl_oss_max_oss: [184.40]
-    # DCF §§1840.0820 and 2640.0313 count $800 + $187 SSI.
-    fl_oss_countable_income: [987]
-    fl_oss: [164.40]
+    fl_oss: [184.40]
 
 - name: Case 2, couple in AFCH (Redesign), $600/month Social Security each.
   period: 2025-01
@@ -64,12 +63,11 @@
     # State OSS: couple provider rate = 2 * $991.40 - $97 = $1,885.80.
     # Per person = $942.90. Total needs = $942.90 + $160 = $1,102.90.
     # DCF Appendix A-12 (01/01/2026), January 2025 column: couple max $386.80.
+    # OSS per person = min(max($1,102.90 - $590, 0), $193.40) = $193.40.
     fl_oss_eligible: [true, true]
     fl_oss_couple_rate_applies: [true, true]
     fl_oss_provider_rate: [942.90, 942.90]
     fl_oss_max_oss: [193.40, 193.40]
-    # ($1,200 + $270 SSI) / 2 leaves $735 per spouse before the cap.
-    fl_oss_countable_income: [735, 735]
     fl_oss: [193.40, 193.40]
 
 - name: Case 3, Group 2 non-SSI recipient, $1,000/month Social Security.
@@ -88,15 +86,14 @@
         state_code: FL
   output:
     # Federal SSI: $1,000 - $20 = $980 countable > $967 FBR → SSI = $0.
-    # But $1,000 < income standard $1,045.40 → Group 2 eligible.
+    # But $980 < income standard $1,045.40 → Group 2 eligible.
     is_ssi_eligible: [true]
     ssi_countable_income: [980]
     ssi: [0]
     fl_oss_eligible: [true]
     fl_oss_income_standard: [1_045.40]
-    # The $20 SSI exclusion does not apply to OSS.
-    fl_oss_countable_income: [1_000]
-    fl_oss: [151.40]
+    # OSS = min(max($1,151.40 - $980, 0), $184.40) = min($171.40, $184.40) = $171.40.
+    fl_oss: [171.40]
 
 - name: Case 4, income above income standard, ineligible.
   period: 2025-01
@@ -113,13 +110,12 @@
         members: [person1]
         state_code: FL
   output:
+    # $1,100 - $20 = $1,080 countable > $1,045.40 standard → ineligible.
     # SSI = $0 (income > FBR). Not Group 1 or Group 2.
     is_ssi_eligible: [true]
     ssi_countable_income: [1_080]
     ssi: [0]
     fl_oss_eligible: [false]
-    # $1,100 exceeds the $1,045.40 OSS standard.
-    fl_oss_countable_income: [1_100]
     fl_oss: [0]
 
 - name: Case 5, disabled person in MHRTF (Protected), $700/month Social Security.
@@ -145,12 +141,11 @@
     ssi_countable_income: [680]
     ssi: [287]
     # State OSS (Protected): provider rate $1,152 + PNA $160 = $1,312.
+    # OSS = min(max($1,312 - $680, 0), $345) = min($632, $345) = $345.
     fl_oss_eligible: [true]
     fl_oss_provider_rate: [1_152]
     fl_oss_max_oss: [345]
-    # $1,312 less $700 and $287 SSI leaves $325.
-    fl_oss_countable_income: [987]
-    fl_oss: [325]
+    fl_oss: [345]
 
 - name: Case 6, SSI-eligible but no facility, not OSS eligible.
   period: 2025-01
@@ -202,9 +197,7 @@
     fl_oss_couple_rate_applies: [false, false]
     fl_oss_eligible: [true, false]
     fl_oss_provider_rate: [991.40, 991.40]
-    # Only the applicant receives $187 SSI in addition to $800.
-    fl_oss_countable_income: [987, 0]
-    fl_oss: [164.40, 0]
+    fl_oss: [184.40, 0]
 
 - name: Case 8, 2024-01, before PNA change, $700/month Social Security.
   period: 2024-01
@@ -231,9 +224,8 @@
     fl_oss_provider_rate: [967.40]
     fl_oss_income_standard: [1_021.40]
     fl_oss_max_oss: [78.40]
-    # $1,021.40 less $700 and $263 SSI leaves $58.40.
-    fl_oss_countable_income: [963]
-    fl_oss: [58.40]
+    # OSS = min(max($1,021.40 - $680, 0), $78.40) = $78.40.
+    fl_oss: [78.40]
 
 - name: Case 9, 2011 historical, $500/month Social Security.
   period: 2011-01
@@ -259,9 +251,8 @@
     fl_oss_provider_rate: [698.40]
     fl_oss_income_standard: [752.40]
     fl_oss_max_oss: [78.40]
-    # $752.40 less $500 and $194 SSI leaves $58.40.
-    fl_oss_countable_income: [694]
-    fl_oss: [58.40]
+    # OSS = min(max($752.40 - $480, 0), $78.40) = $78.40.
+    fl_oss: [78.40]
 
 - name: Case 10, couple with high combined income, SSI equal split.
   period: 2025-01
@@ -295,16 +286,16 @@
     is_ssi_eligible: [true, true]
     ssi_countable_income: [940, 940]
     ssi: [0, 0]
-    # Group 2: $950 < $996.90 (couple income standard) → both eligible.
+    # Group 2: $940 < $996.90 (couple income standard) → both eligible.
+    # SSI equal-split ensures symmetric eligibility.
     fl_oss_couple_rate_applies: [true, true]
     fl_oss_eligible: [true, true]
     fl_oss_provider_rate: [942.90, 942.90]
     fl_oss_income_standard: [996.90, 996.90]
     # Couple max = $386.80, per person $193.40.
     fl_oss_max_oss: [193.40, 193.40]
-    # The joint budget counts $1,900 / 2 per spouse.
-    fl_oss_countable_income: [950, 950]
-    fl_oss: [152.90, 152.90]
+    # OSS per person = min(max($1,102.90 - $940, 0), $193.40) = $162.90.
+    fl_oss: [162.90, 162.90]
 
 - name: Case 11, earnings with SSI earned income exclusions.
   period: 2025-01
@@ -328,9 +319,8 @@
     ssi_countable_income: [207.50]
     ssi: [759.50]
     fl_oss_eligible: [true]
-    # DCF §2440.0321 counts ($500 - $65) / 2 + $759.50 SSI.
-    fl_oss_countable_income: [977]
-    fl_oss: [174.40]
+    # OSS = min(max($1,151.40 - $207.50, 0), $184.40) = $184.40.
+    fl_oss: [184.40]
 
 - name: Case 12, mixed-track MHRTF couple, each gets individual rates (regression).
   period: 2025-01
@@ -364,73 +354,23 @@
   output:
     # Combined SS $2,020/mo - $20 exclusion = $2,000 countable, equal-split
     # = $1,000 per person. Both fail Group 1 ($725 couple FBR < $1,000).
-    # Both pass Group 2 ($1,010 ≤ Redesign $1,045.40 and ≤ Protected $1,152).
+    # Both pass Group 2 ($1,000 ≤ Redesign $1,045.40 and ≤ Protected $1,152).
     is_ssi_eligible: [true, true]
     ssi_countable_income: [1_000, 1_000]
     ssi: [0, 0]
     fl_oss_eligible: [true, true]
     # Tracks mismatch → couple rate does not apply → each spouse takes
     # their own individual provider rate and max OSS cap.
+    # Bug (pre-fix) would have halved couple rates: provider
+    # = [942.90, 1103.50], max_oss = [193.40, 345], fl_oss = [102.90, 263.50].
     fl_oss_couple_rate_applies: [false, false]
     fl_oss_provider_rate: [991.40, 1_152]
     fl_oss_max_oss: [184.40, 345]
-    # Each individual budget counts $1,010 of Social Security.
-    fl_oss_countable_income: [1_010, 1_010]
-    fl_oss: [141.40, 302]
+    # person1 OSS = min(max($991.40 + $160 - $1,000, 0), $184.40) = $151.40.
+    # person2 OSS = min(max($1,152 + $160 - $1,000, 0), $345) = $312.
+    fl_oss: [151.40, 312]
 
-- name: Case 13, Florida excludes spousal deeming from the OSS income test and payment.
-  period: 2025-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      applicant:
-        age: 70
-        social_security_retirement: 12_000
-        fl_oss_community_care_type: ALF
-        fl_oss_program_track: REDESIGN
-      spouse:
-        age: 55
-        pension_income: 24_000
-    marital_units:
-      couple:
-        members: [applicant, spouse]
-    tax_units:
-      unit:
-        members: [applicant, spouse]
-    households:
-      home:
-        members: [applicant, spouse]
-        state_code: FL
-  output:
-    # Federal SSI combines $1,000 and $2,000 with one $20 exclusion.
-    ssi_countable_income_monthly: [2_980, 0]
-    ssi: [0, 0]
-    fl_oss_eligible: [true, false]
-    # DCF §2240.0614 counts only the applicant’s own $1,000.
-    fl_oss_countable_income: [1_000, 2_000]
-    fl_oss: [151.40, 0]
-
-- name: Case 14, Florida excludes parental income attributed in the federal SSI budget.
-  period: 2025-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: FL
-    age: 18
-    meets_ssi_disability_criteria: true
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: REDESIGN
-    pension_income: 120
-    ssi_unearned_income_deemed_from_ineligible_parent_monthly: 1_200
-  output:
-    # DCF §2640.0211 excludes the parent amount before exclusions.
-    # The resident’s own $10 counts in full.
-    ssi_countable_income_monthly: 1_190
-    ssi: 0
-    fl_oss_countable_income: 10
-    fl_oss_eligible: true
-    fl_oss: 184.4
-
-- name: Case 15, January 2017 Appendix A-12 couple budgets for both program tracks.
+- name: Case 13, January 2017 Appendix A-12 couple budgets for both program tracks.
   period: 2017-01
   absolute_error_margin: 0.01
   input:

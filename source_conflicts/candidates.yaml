@@ -5063,42 +5063,38 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/14150
   state: unreviewed
   note: The October 26, 2021 edition remained in effect through June 23, 2025. The draft retains the department's published provider schedule. The July 2024 increase in personal needs to $160 did not change the $54 gap between the two rows.
-- id: us-fl:oss-third-party-facility-payment
+- id: us-fl:oss-twenty-dollar-exclusion
   program: ssi-state-supplement
   years:
     from: 2017
-    to: 2026
     type: calendar
-  question: How much may a third party voluntarily pay toward a resident's cost of care without Florida counting the payment as income?
+  question: Does Florida leave out the first $20 of monthly income when it tests a resident's income and sets the payment?
   sources:
-  - kind: statute
-    citation: Florida Statutes section 409.212(4) and (5), 2017
-    url: https://www.flsenate.gov/Laws/Statutes/2017/409.212
-  - kind: statute
-    citation: Florida Statutes section 409.212(4) and (5), 2026
-    url: https://www.flsenate.gov/Laws/Statutes/2026/409.212
-  - kind: statute
-    citation: Laws of Florida chapter 2015-126, sections 4 and 18, PDF pages 5 and 19
-    url: https://laws.flrules.org/2015/126#page=5
   - kind: regulation
-    citation: Florida Administrative Code rule 65A-2.035(1)(c)
+    citation: Florida Administrative Code rule 65A-2.035(1)(a) and (b)
     url: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-2-035
+  - kind: regulation
+    citation: Florida Administrative Code rule 65A-2.036(5), effective June 24, 2025
+    url: https://web.archive.org/web/20251015203049id_/https://flrules.org/gateway/readFile.asp?sid=0&tid=29657185&type=1&file=65A-2.036.doc
   - kind: manual
-    citation: DCF ESS Program Policy Manual sections 1840.0118 and 1840.1302, PDF pages 17 and 41
-    url: https://ffic.myflfamilies.com/manual/1830.pdf#page=17
+    citation: Florida DCF ESS Program Policy Manual, section 2440.0322, PDF page 42
+    url: https://ffic.myflfamilies.com/manual/2400.pdf#page=42
+  - kind: manual
+    citation: Florida DCF ESS Program Policy Manual, section 2640.0313, PDF page 64
+    url: https://ffic.myflfamilies.com/manual/2600.pdf#page=64
   readings:
-    statute: Exclude voluntary payments to the facility up to four times the provider rate. Section 1840.1302 agrees.
-    other: Section 1840.0118 counts the payment as income above twice the recognized cost of care.
-  example: With the January 2017 Redesign provider rate of $759.40, a $2,000 payment is below $3,037.60 but above $1,518.80. The statute excludes it and the general vendor passage counts it.
+    statute: The rule subtracts $65 plus half of the remaining earnings, then "Other federal exclusions to the individual's income". SSI's $20 general exclusion is a federal exclusion. Rule 65A-2.036(5) uses the same exclusions to set the payment.
+    other: Section 2440.0322 lists the programs that get the $20 disregard and leaves this one out. The example in section 2640.0313 counts $370 of Social Security and $181 of SSI in full.
+  example: In January 2025 a Redesign resident with $300 of Social Security and $687 of SSI gets $184.40 with the exclusion and $164.40 without it.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/gov/states/fl/dcf/oss/facility_contribution_multiple.yaml
-    - policyengine_us/variables/gov/states/fl/dcf/oss/fl_oss_countable_income.py
+    - policyengine_us/variables/gov/states/fl/dcf/oss/fl_oss.py
+    - policyengine_us/variables/gov/states/fl/dcf/oss/fl_oss_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/14150
-  state: unreviewed
-  note: Chapter 2015-126 raised the ceiling from two times to four effective July 1, 2015. Above four times, the exclusion is unavailable and the manual counts the entire payment.
+  state: ruled
+  note: The rule doesn't name the $20 exclusion. PE-US keeps it because a regulation outranks a manual. The manual's example suggests the department pays the lower amount.
 - id: us-fl:tca-student-earnings-school-level
   program: tanf
   years:

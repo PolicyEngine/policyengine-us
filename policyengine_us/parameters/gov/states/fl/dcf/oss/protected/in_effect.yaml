@@ -1,7 +1,8 @@
 description: Florida uses this indicator to determine whether the Protected program track applies under the Optional State Supplementation program.
 values:
   2011-01-01: false
-  # Start of the requested history. Rule 65A-2.036(4)(b) predates 2017.
+  # The 2002 rule and the January 2014 schedule already list these rates.
+  # The model starts them in 2017, the first year of this history.
   2017-01-01: true
 
 metadata:
@@ -15,10 +16,6 @@ metadata:
       href: https://web.archive.org/web/20230120172624id_/https://www.flrules.org/gateway/ruleNo.asp?id=65A-2.036
     - title: FL DCF Appendix A-12, December 2013 and January 2014 Protected and Redesign standards
       href: https://web.archive.org/web/20141021061828id_/http://www.dcf.state.fl.us/programs/access/docs/esspolicymanual/a_12.pdf
-    # Common Crawl CC-MAIN-2017-43, October 22, 2017. The archived
-    # table and byte range appear in oss-appendix-a12-2017.txt.
-    - title: FL DCF Appendix A-12, December 2016 and January 2017 Protected and Redesign standards
-      href: https://www.dcf.state.fl.us/programs/access/docs/esspolicymanual/a_12.pdf#page=1
     - title: FL DCF Appendix A-12, December 2018 and January 2019 standards
       href: https://web.archive.org/web/20190726012357id_/https://www.myflfamilies.com/programs/access/docs/esspolicymanual/a_12.pdf
     - title: FL DCF Appendix A-12, January 2019 and January 2020 standards

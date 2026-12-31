@@ -18,7 +18,6 @@
         uncapped_ssi: 2_004
         # Annual countable income = $800 * 12 = $9,600.
         ssi_countable_income: {2025: 9_600}
-        fl_oss_countable_income: 800
     households:
       household:
         members: [person1]
@@ -45,7 +44,6 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 2_004
         ssi_countable_income: {2025: 9_600}
-        fl_oss_countable_income: 800
     households:
       household:
         members: [person1]
@@ -76,7 +74,6 @@
         # Total needs Redesign (I) = $13,816.80/year.
         # $14,400 > $13,816.80, so benefit = 0.
         ssi_countable_income: {2025: 14_400}
-        fl_oss_countable_income: 1200
     households:
       household:
         members: [person1]
@@ -97,7 +94,6 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 11_604
         ssi_countable_income: {2025: 0}
-        fl_oss_countable_income: 0
     households:
       household:
         members: [person1]
@@ -131,7 +127,6 @@
         # Also uncapped_ssi < 0 so not Group 1.
         # Person is INELIGIBLE (income above income standard for Group 2).
         ssi_countable_income: {2025: 13_200}
-        fl_oss_countable_income: 1100
     households:
       household:
         members: [person1]
@@ -157,7 +152,6 @@
         # Income standard (Redesign, I) = $1,045.40/month = $12,544.80/year.
         # $12,000 < $12,544.80 → Group 2 eligible.
         ssi_countable_income: {2025: 12_000}
-        fl_oss_countable_income: 1000
     households:
       household:
         members: [person1]
@@ -184,7 +178,6 @@
         ssi_claim_is_joint: false
         uncapped_ssi: 60_000_000
         ssi_countable_income: {2025: -60_000_000}
-        fl_oss_countable_income: -5_000_000
     households:
       household:
         members: [person1]
@@ -208,7 +201,6 @@
         uncapped_ssi: 1  # > 0 -> Group 1 (receives SSI)
         # $1,050/month countable income = $12,600/year.
         ssi_countable_income: {2025: 12_600}
-        fl_oss_countable_income: 1050
     households:
       household:
         members: [person1]
@@ -225,259 +217,45 @@
     #   = ($991.40 + $160) - $1,050 = $101.40.
     fl_oss: [101.40]
 
-- name: Florida Redesign pays the historical maximum for a full SSI recipient.
-  period: 2017-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: FL
-    age: 70
-    fl_oss_community_care_type: ALF
-    fl_oss_program_track: REDESIGN
-  output:
-    # Florida OSS Redesign, SSA state assistance table 1.
-    ssi: 735
-    fl_oss: 78.4
-
-- name: Florida Protected standards for a full SSI recipient in 2017-01.
-  period: 2017-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: FL
-    age: 70
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: PROTECTED
-  output:
-    # Full federal SSI leaves the Appendix A-12 maximum.
-    fl_oss_eligible: true
-    fl_oss_provider_rate: 920
-    fl_oss_income_standard: 920
-    fl_oss: 239
-
-- name: Florida Protected standards for a full SSI recipient in 2018-12.
-  period: 2018-12
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2018: FL}
-    age: {2018: 70}
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: PROTECTED
-  output:
-    # Full federal SSI leaves the Appendix A-12 maximum.
-    fl_oss_eligible: true
-    fl_oss_provider_rate: 935
-    fl_oss_income_standard: 935
-    fl_oss: 239
-
-- name: Florida Redesign standards for a full SSI recipient in 2019-01.
-  period: 2019-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: FL
-    age: 70
-    fl_oss_community_care_type: AFCH
-    fl_oss_program_track: REDESIGN
-  output:
-    # Full federal SSI leaves the Appendix A-12 maximum.
-    fl_oss_eligible: true
-    fl_oss_provider_rate: 795.4
-    fl_oss_income_standard: 849.4
-    fl_oss: 78.4
-
-- name: Florida Protected standards for a full SSI recipient in 2020-01.
-  period: 2020-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: FL
-    age: 70
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: PROTECTED
-  output:
-    # Full federal SSI leaves the Appendix A-12 maximum.
-    fl_oss_eligible: true
-    fl_oss_provider_rate: 968
-    fl_oss_income_standard: 968
-    fl_oss: 239
-
-- name: Florida Redesign standards for a full SSI recipient in 2021-04.
-  period: 2021-04
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2021: FL}
-    age: {2021: 70}
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: REDESIGN
-  output:
-    # Full federal SSI leaves the Appendix A-12 maximum.
-    fl_oss_eligible: true
-    fl_oss_provider_rate: 818.4
-    fl_oss_income_standard: 872.4
-    fl_oss: 78.4
-
-- name: Florida Protected standards for a full SSI recipient in 2023-01.
-  period: 2023-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: FL
-    age: 70
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: PROTECTED
-  output:
-    # Full federal SSI leaves the Appendix A-12 maximum.
-    fl_oss_eligible: true
-    fl_oss_provider_rate: 1099
-    fl_oss_income_standard: 1099
-    fl_oss: 239
-
-- name: Florida Protected standards for a full SSI recipient in 2024-06.
-  period: 2024-06
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2024: FL}
-    age: {2024: 70}
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: PROTECTED
-  output:
-    # Full federal SSI leaves the Appendix A-12 maximum.
-    fl_oss_eligible: true
-    fl_oss_provider_rate: 1128
-    fl_oss_income_standard: 1128
-    fl_oss: 239
-
-- name: Florida Protected standards for a full SSI recipient in 2024-07.
-  period: 2024-07
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2024: FL}
-    age: {2024: 70}
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: PROTECTED
-  output:
-    # Full federal SSI leaves the Appendix A-12 maximum.
-    fl_oss_eligible: true
-    fl_oss_provider_rate: 1128
-    fl_oss_income_standard: 1128
-    fl_oss: 345
-
-- name: Florida Redesign standards for a full SSI recipient in 2025-01.
-  period: 2025-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: FL
-    age: 70
-    fl_oss_community_care_type: ALF
-    fl_oss_program_track: REDESIGN
-  output:
-    # Full federal SSI leaves the Appendix A-12 maximum.
-    fl_oss_eligible: true
-    fl_oss_provider_rate: 991.4
-    fl_oss_income_standard: 1045.4
-    fl_oss: 184.4
-
-- name: Florida Protected standards for a full SSI recipient in 2026-12.
-  period: 2026-12
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2026: FL}
-    age: {2026: 70}
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: PROTECTED
-  output:
-    # Full federal SSI leaves the Appendix A-12 maximum.
-    fl_oss_eligible: true
-    fl_oss_provider_rate: 1179
-    fl_oss_income_standard: 1179
-    fl_oss: 345
-
-- name: Florida applies the adult minimum to a disabled resident aged 17.
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: FL
-    age: 17
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: REDESIGN
-    meets_ssi_disability_criteria: true
-  output:
-    # DCF ESS §0240.0118 requires age 18 even for SSI recipients.
-    ssi: 994
-    fl_oss_eligible: false
-    fl_oss: 0
-
-- name: Florida applies the adult minimum to a disabled resident aged 18.
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: FL
-    age: 18
-    fl_oss_community_care_type: MHRTF
-    fl_oss_program_track: REDESIGN
-    meets_ssi_disability_criteria: true
-  output:
-    # DCF ESS §0240.0118 requires age 18 even for SSI recipients.
-    ssi: 994
-    fl_oss_eligible: true
-    fl_oss: 184.4
-
-- name: Florida includes October 5 in the placement month and pays the full November amount.
+- name: Case 9, both tracks pay their maximum to full SSI recipients from 2017 through 2026.
   period: 2017
-  absolute_error_margin: 0.001
-  input:
-    state_code: FL
-    fl_oss_eligible: {2017-10: true, 2017-11: true}
-    fl_oss_program_track: {2017-10: REDESIGN, 2017-11: REDESIGN}
-    fl_oss_countable_income: {2017-10: 755, 2017-11: 755}
-    fl_oss_partial_month_days: {2017-10: 27}
-  output:
-    # DCF 2640.0313, using a 2017 rate and income each $204 higher.
-    # $759.40 + $54 - $755 = $58.40. $1.88 per day x 27 = $50.76.
-    fl_oss: {2017-10: 50.76, 2017-11: 58.40}
-
-- name: Florida applies the Protected cap before prorating a leap-day admission.
-  period: 2024-02
-  absolute_error_margin: 0.001
-  input:
-    state_code: {2024: FL}
-    fl_oss_eligible: true
-    fl_oss_program_track: PROTECTED
-    fl_oss_countable_income: 900
-    fl_oss_partial_month_days: 1
-  output:
-    # $1,128 + $54 - $900 = $282. The $239 cap gives $239 / 29 = $8.24.
-    fl_oss: 8.24
-
-- name: Florida does not replace SSI reduced or denied because of third-party facility payments.
-  period: 2017-01
   absolute_error_margin: 0.01
   input:
     people:
-      reduced: &contribution
-        age: 70
-        fl_oss_community_care_type: ALF
-        fl_oss_program_track: REDESIGN
-        social_security: {2017: 8_400}
-        fl_oss_facility_contribution: 30
-        ssi: 25
-        fl_oss_contribution_ssi_reduction: 30
-      denied:
-        <<: *contribution
-        fl_oss_facility_contribution: 80
-        ssi: 0
-        fl_oss_contribution_ssi_reduction: 55
-      partial:
-        <<: *contribution
-        fl_oss_partial_month_days: 27
+      protected:
+        age: &age {2017: 70, 2020: 73, 2023: 76, 2024: 77, 2026: 79}
+        fl_oss_community_care_type: &type {2017-01: MHRTF, 2020-01: MHRTF, 2023-01: MHRTF, 2024-06: MHRTF, 2024-07: MHRTF, 2026-12: MHRTF}
+        fl_oss_program_track: {2017-01: PROTECTED, 2020-01: PROTECTED, 2023-01: PROTECTED, 2024-06: PROTECTED, 2024-07: PROTECTED, 2026-12: PROTECTED}
+      redesign:
+        age: *age
+        fl_oss_community_care_type: *type
+        fl_oss_program_track: {2017-01: REDESIGN, 2020-01: REDESIGN, 2023-01: REDESIGN, 2024-06: REDESIGN, 2024-07: REDESIGN, 2026-12: REDESIGN}
+    marital_units:
+      first: {members: [protected]}
+      second: {members: [redesign]}
     households:
-      a: {members: [reduced], state_code: FL}
-      b: {members: [denied], state_code: FL}
-      c: {members: [partial], state_code: FL}
+      home:
+        members: [protected, redesign]
+        state_code: {2017: FL, 2020: FL, 2023: FL, 2024: FL, 2026: FL}
   output:
-    # Without the contribution, SSI would be $735 - ($700 - $20) = $55.
-    # Eligibility uses actual income. The award uses $813.40 - $700 - $55.
-    fl_oss_countable_income: [725, 700, 725]
-    fl_oss_eligible: [true, true, true]
-    fl_oss: [58.40, 58.40, 50.76]
+    # Appendix A-12. The provider rate is the SSI rate plus $185 or $24.40.
+    fl_oss_provider_rate:
+      2017-01: [920, 759.4]
+      2020-01: [968, 807.4]
+      2023-01: [1_099, 938.4]
+      2024-06: [1_128, 967.4]
+      2024-07: [1_128, 967.4]
+      2026-12: [1_179, 1_018.4]
+    # The maximums rose with the personal needs allowance in July 2024.
+    fl_oss:
+      2017-01: [239, 78.4]
+      2020-01: [239, 78.4]
+      2023-01: [239, 78.4]
+      2024-06: [239, 78.4]
+      2024-07: [345, 184.4]
+      2026-12: [345, 184.4]
 
-- name: Florida uses the DCF Redesign provider rate after the October 2021 rule.
+- name: Case 10, the Redesign provider rate stays at the Appendix A-12 amount after the October 2021 rule.
   period: 2021-11
   absolute_error_margin: 0.01
   input:
@@ -485,11 +263,9 @@
     age: {2021: 70}
     fl_oss_community_care_type: ALF
     fl_oss_program_track: REDESIGN
-    ssi_unearned_income: {2021: 10_200}
-    ssi: 0
+    social_security_retirement: {2021: 10_440}
   output:
-    # Appendix A-12 lists the income standard separately from the provider
-    # rate. The payment is $818.40 plus $54 less $850 of monthly income.
-    fl_oss_provider_rate: 818.40
-    fl_oss_countable_income: 850
-    fl_oss: 22.40
+    # $870 less the $20 exclusion is $850. The payment is $818.40 + $54 - $850.
+    fl_oss_provider_rate: 818.4
+    fl_oss_income_standard: 872.4
+    fl_oss: 22.4

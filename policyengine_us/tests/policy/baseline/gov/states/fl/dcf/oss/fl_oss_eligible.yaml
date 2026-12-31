@@ -88,7 +88,6 @@
         # Redesign income standard (I) 2025 = $991.40 + $54 = $1,045.40/month
         # = $12,544.80/year. Set income below that.
         ssi_countable_income: {2025: 12_000}
-        fl_oss_countable_income: 1000
     households:
       household:
         members: [person1]
@@ -108,7 +107,6 @@
         uncapped_ssi: -500
         # Income well above income standard of $12,544.80/year.
         ssi_countable_income: {2025: 15_000}
-        fl_oss_countable_income: 1250
     households:
       household:
         members: [person1]
@@ -127,7 +125,6 @@
         is_ssi_eligible: true
         ssi: 0
         ssi_countable_income: {2025: 5_000}
-        fl_oss_countable_income: 416.66667
         receives_ssi: true
     households:
       household:
@@ -164,9 +161,9 @@
     fl_oss_eligible: [true]
     # Redesign provider rate: $967 + $24.40 = $991.40.
     # Total needs: $991.40 + $160 personal needs allowance = $1,151.40.
-    # OSS counts ($1,800 - $65) / 2 + $109.50 SSI.
-    fl_oss_countable_income: [977]
-    fl_oss: [174.4]
+    # $1,151.40 - $857.50 countable income = $293.90, capped at the $184.40
+    # Redesign maximum OSS payment.
+    fl_oss: [184.4]
 
 - name: Case 9, section 1619(a) continuing recipient earning below SGA is OSS eligible.
   period: 2025-01

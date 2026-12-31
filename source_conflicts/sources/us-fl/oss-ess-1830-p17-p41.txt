@@ -1,8 +1,0 @@
-Source: https://ffic.myflfamilies.com/manual/1830.pdf#page=17
-Selected paragraphs. Whitespace normalized.
-
-1840.0118 (PDF page 17)
-Note: There is one exception to the above rule: For OSS, if the vendor payment to the facility is more than twice the recognized cost of care, the payment is included as income to the SFU/individual.
-
-1840.1302 (PDF page 41)
-Contributions to a Facility: For OSS, contributions made to the facility on behalf of the individual are not considered as income as long as the payment is made directly to the facility and does not exceed four times the recognized cost of care. Note: Social Security does consider contributions as income (in-kind support and maintenance) to determine the amount of an SSI payment. If an OSS applicant/recipient's SSI is decreased, rejected or terminated because of contributions to the facility, the OSS payment cannot be increased to offset the SSI reduction.
