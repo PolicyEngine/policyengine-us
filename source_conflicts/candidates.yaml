@@ -32153,18 +32153,18 @@ candidates:
     from: 2018
     to: 2025
     type: tax
-  question: Is a married dependent whose spouse can also be claimed tested on the couple's combined gross income, or alone?
+  question: Is a married dependent tested on the couple's combined gross income and shared home, or alone, whether or not the spouse can also be claimed?
   sources:
   - kind: statute
-    citation: 26 U.S.C. 6012(f)(2)(A)
+    citation: 26 U.S.C. 6012(f)(2)(A)-(B)
     url: https://www.law.cornell.edu/uscode/text/26/6012#f
   - kind: guidance
     citation: IRS Publication 501 (2025), Table 2 (Chart B of the Form 1040 instructions)
     url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4
   readings:
-    statute: Section 6012(f)(2)(A) compares the gross income of both spouses with the standard deduction of their joint return. It has no separate limit for one spouse's earned income.
+    statute: Section 6012(f)(2)(A)-(B) requires a shared home at year end and combined gross income no greater than the joint deduction. It has no separate limit for one spouse's earned income.
     other: Table 2 tests each married dependent alone. For 2025 a dependent under 65 who isn't blind must file with earned income above $15,750, or with gross income above the larger of $1,350 and earned income (up to $15,300) plus $450.
-  example: In 2025 one spouse has $3,200 of wages and the other $451 of interest. Under the statute both must file ($3,651 is above $3,650), and under Table 2 neither. If one has $16,000 of wages and the other no income, neither must file under the statute ($16,000 is below $16,450), and the first must under Table 2.
+  example: In 2025 one claimed spouse has $3,200 of wages and the other $451 of interest. Under the statute both must file ($3,651 is above $3,650), and under Table 2 neither. Conversely, a dependent earning $20,000 who lives with an unclaimed spouse with no income and no separate return need not file under the statute ($20,000 is below $20,450) but must under Table 2 ($20,000 exceeds $15,750).
   pe_us:
     follows: statute
     code:

@@ -1,3 +1,18 @@
+## [2.302.3] - 2026-12-31
+
+### Fixed
+
+- For Washington's senior property tax exemption, enter an unmarried partner's Social Security in `wa_pte_cotenant_disposable_income` with the partner's other income. Since 2.301.24, a partner entered with `is_related_to_head_or_spouse: false` is off the owner's federal return, so the estimate no longer adds those benefits by itself.
+
+
+## [2.302.2] - 2026-12-31
+
+### Fixed
+
+- Medicaid and ACA now test a married dependent's combined income with an unclaimed spouse and ignore the claiming parent's spouse-itemization flag. In 2025, a parent earning $40,000 who claims a child earning $17,000 has annual household income of $40,000 instead of $57,000 when the child lives with a spouse who has no income and files no return.
+  For a spouse who files separately, enter `filing_status: SEPARATE`, `tax_unit_is_filer: true` or `would_file_taxes_voluntarily: true`. Without one of them or an advance premium tax credit entered for the spouse, the model can leave out the dependent's income, such as $20,700 a year in 2025.
+
+
 ## [2.302.1] - 2026-12-31
 
 ### Fixed
