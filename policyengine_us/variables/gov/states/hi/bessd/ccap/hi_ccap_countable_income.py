@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
-)
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
     family_members,
 )
@@ -62,10 +60,11 @@ def annual_income_cents(spm_unit, period, parameters):
     # Preserve direct monthly inputs. For calculated income, compare before
     # Core stores the monthly result in single precision. Core also stores zero
     # for a home without an entry once another home enters the month.
-    entered = reported(spm_unit, "hi_ccap_countable_income", period)
+    name = "hi_ccap_countable_income"
+    entered = has_entry(spm_unit, name, period, "spm_units")
     direct = np.zeros(spm_unit.count)
     if entered.any():
-        monthly = spm_unit("hi_ccap_countable_income", period).astype(np.float64)
+        monthly = spm_unit(name, period).astype(np.float64)
         direct = np.rint(monthly * 100) * MONTHS_IN_YEAR
     if entered.all():
         return direct

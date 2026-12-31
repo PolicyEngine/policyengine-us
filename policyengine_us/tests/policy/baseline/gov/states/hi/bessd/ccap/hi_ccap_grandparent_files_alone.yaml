@@ -1039,3 +1039,13 @@
       first: *january_home
   output:
     hi_child_care_subsidies: [0.0000, 0.0000]
+
+# The chart enters the month's income itself, not the mother's $3,200 of wages.
+- name: A chart over the month's income around the limit for two
+  period: 2026
+  input:
+    <<: *home
+    axes:
+      - - {name: hi_ccap_countable_income, period: 2026-01, min: 4_749, max: 4_750, count: 2}
+  output:
+    hi_ccap_income_eligible: {2026-01: [true, false]}
