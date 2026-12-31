@@ -552,6 +552,7 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         "ssi_receives_shelter_from_others_in_household": zero.astype(bool),
         "ssi_food_from_others_only_on_or_after_food_exclusion": zero.astype(bool),
         "ssi_shelter_support_value": zero,
+        "receives_veterans_pension": zero.astype(bool),
         "ssi_marital_earned_income": zero,
         "ssi_blind_or_disabled_working_student_exclusion": zero,
         "ssi_blind_or_disabled_working_student_exclusion_monthly": zero,
