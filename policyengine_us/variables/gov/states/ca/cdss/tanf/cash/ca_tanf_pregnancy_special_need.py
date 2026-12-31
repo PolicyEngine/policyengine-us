@@ -8,7 +8,7 @@ LAST_MONTH = 9
 
 
 def _payment_covers_month(person, period):
-    """Use only each person's own entries in this calendar year."""
+    """Use each person's own entries this year and, for January, last December."""
     months = period.this_year.get_subperiods(MONTH)
     entries = [
         where(reported(person, ENTRY, month), person(ENTRY, month), -1)
@@ -40,9 +40,12 @@ def _payment_covers_month(person, period):
 
     index = period.start.month - 1
     covered = pregnant(index)
+    # MPP 44-211.652 includes the month following the report.
     if index > 0:
-        # MPP 44-211.652 includes the month following the report.
         covered |= pregnant(index - 1)
+    else:
+        december = period.last_month
+        covered |= reported(person, ENTRY, december) & (person(ENTRY, december) > 0)
     return ~entered | covered
 
 
@@ -76,15 +79,15 @@ class ca_tanf_pregnancy_special_need(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        return _payment(spm_unit, period, parameters)
+        return pregnancy_payment(spm_unit, period, parameters)
 
     def formula_2022_07_01(spm_unit, period, parameters):
         person = spm_unit.members
         covered = _payment_covers_month(person, period)
-        return _payment(spm_unit, period, parameters, covered)
+        return pregnancy_payment(spm_unit, period, parameters, covered)
 
 
-def _payment(spm_unit, period, parameters, covered=True):
+def pregnancy_payment(spm_unit, period, parameters, covered=True):
     p = parameters(period).gov.states.ca.cdss.tanf.cash.special_needs
     person = spm_unit.members
     pregnant = person("is_pregnant", period.this_year)
