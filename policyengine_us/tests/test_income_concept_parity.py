@@ -596,6 +596,9 @@ RULED_READS = {
         "sstb_self_employment_income_before_lsr",
         "total_unemployment_compensation",
     },
+    # The income test reads the support that came in to give each child the share
+    # that is for it. The payment never returns that support.
+    "nd_tanf": {"child_support_received"},
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
