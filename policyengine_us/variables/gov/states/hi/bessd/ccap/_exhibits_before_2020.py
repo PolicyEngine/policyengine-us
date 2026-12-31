@@ -1,7 +1,13 @@
 import numpy as np
-from policyengine_us.model_api import select, where
+from policyengine_us.model_api import MONTH, MONTHS_IN_YEAR, select, where
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.hi.bessd.ccap.hi_ccap_age_group import (
     HICCAPAgeGroup,
+)
+from policyengine_us.variables.gov.states.hi.bessd.ccap.hi_ccap_monthly_care_hours import (
+    calculated_care_hours,
 )
 from policyengine_us.variables.gov.states.hi.bessd.ccap.hi_ccap_provider_category import (
     HICCAPProviderCategory,
@@ -28,14 +34,45 @@ def exhibit_iii_share(spm_unit, period, exhibits, otherwise):
     """The family's share of the payment, by the first column that holds its income.
 
     A family above the limit is only eligible through a waiver. Exhibit III
-    has no share for it, so the fallback rate stays.
+    has no share for it, so the fallback rate stays. A family with care ordered
+    by a court pays no share (Hawaii CCDF Plan FFY 2019–2021, p. 157, under
+    HAR 17-798.2-9(b)(1) and -14(b)(2)).
     """
     income, limit, row, extra = _income_and_limit(spm_unit, period, exhibits)
     tops = np.asarray(exhibits.copay_band_tops, dtype=float)[row]
     more = np.asarray(exhibits.additional_person_copay_band_tops, dtype=float)
     in_band = income[:, None] <= (tops + extra[:, None] * more) * 100
     share = np.asarray(exhibits.copay_rates, dtype=float)[in_band.argmax(axis=1)]
-    return where(income <= limit, share, otherwise)
+    court_ordered = spm_unit.any(
+        spm_unit.members("hi_ccap_court_ordered_protective_care", period)
+    )
+    return where(court_ordered, 0, where(income <= limit, share, otherwise))
+
+
+def _care_hours(person, period):
+    """Monthly hours of care, and whether they were entered for this child.
+
+    Once one home enters hours for a month, every child without an entry is
+    stored with zero hours. Calculate that child's hours instead.
+    """
+    entered = reported(person, "hi_ccap_monthly_care_hours", period)
+    hours = person("hi_ccap_monthly_care_hours", period)
+    return where(entered, hours, calculated_care_hours(person, period)), entered
+
+
+def months_of_care(person, year):
+    """Whether a child has care in the year, and how many months share its bill.
+
+    Hawaii pays for one month's care at a time (HAR 17-798.2-13(e)), so a month
+    entered with zero hours has no part of the yearly bill.
+    """
+    in_care = np.zeros(person.count, dtype=bool)
+    months = np.full(person.count, MONTHS_IN_YEAR)
+    for month in year.get_subperiods(MONTH):
+        hours, entered = _care_hours(person, month)
+        in_care |= hours > 0
+        months -= entered & (hours <= 0)
+    return in_care, np.maximum(months, 1)
 
 
 def exhibit_i_rate(person, period, exhibits):
@@ -81,7 +118,7 @@ def exhibit_i_rate(person, period, exhibits):
         [0, 1, 3, 4, 5, 6, 7, 8],
         default=2,
     ).astype(int)
-    hours = person("hi_ccap_monthly_care_hours", period)
+    hours, _ = _care_hours(person, period)
     floors = exhibits.hours_from
     standard = (hours[:, None] >= np.asarray(floors.standard)).argmax(axis=1)
     school = (hours[:, None] >= np.asarray(floors.before_after_school)).argmax(axis=1)
