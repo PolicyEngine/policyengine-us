@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
@@ -91,6 +92,15 @@ def outside_relative(person, period, child, parent, parameters):
     # stays unless a marital unit or a joint return shows whose it is.
     couple = person.marital_unit.nb_persons() > 1
     couple |= person("is_tax_unit_spouse", year)
+    # Another household's tax roles can hide a couple on a joint return.
+    couples = couples_by_household(person.simulation)
+    if couples is not None:
+        partner, _ = couples
+        paired = partner >= 0
+        # Each point on a chart repeats the same people in the same order.
+        parents = parent.reshape(-1, len(partner))
+        married |= (paired & parents[:, partner]).ravel()
+        couple |= np.tile(paired, len(parents))
     reported = unit("spm_unit_is_married", year)
     reported = reported | person.tax_unit("cohabitating_spouses", year)
     # Without entered families, a calculated is_married spans every home.

@@ -495,3 +495,134 @@
       b: {members: [b1, b2, b3], is_married: true}
   output:
     tn_ff: [343, 387]  # Two without the aunt, three with the stepparent.
+
+# Rule 1240-01-50-.13(7)-(8) and .20. Both joint returns include the
+# stepparent. With no wages the three-person payment is $387. With wages,
+# $36,000 / 12 - $250 = $2,750 exceeds the $1,549 need, so pay $0.
+# The aunt files separately and her wages do not count. Two receive $343.
+- name: Joint return without roles beside a home with an entered spouse
+  period: 2026-01
+  input: &joint_homes
+    people: &spouse_second
+      a1: *parent
+      a2: *child
+      a3: *earner
+      b1: *parent
+      b2: *child
+      b3: &entered_spouse {<<: *aunt, is_tax_unit_spouse: true}
+      c1: *parent
+      c2: *child
+      c3: *earner
+    tax_units:
+      a: {members: [a1, a2, a3], filing_status: JOINT}
+      b: {members: [b1, b2, b3], filing_status: JOINT}
+      c: {members: [c1, c2]}
+      aunt: {members: [c3]}
+    spm_units:
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2, c3]}
+    households:
+      a: {members: [a1, a2, a3], state_code: TN}
+      b: {members: [b1, b2, b3], state_code: TN}
+      c: {members: [c1, c2, c3], state_code: TN}
+  output:
+    tn_ff: [0, 387, 343]
+
+- name: Entered spouse before a joint return without roles
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: &spouse_first
+      <<: *spouse_second
+      a3: *entered_spouse
+      b3: *earner
+  output:
+    tn_ff: [387, 0, 343]
+
+- name: Joint return without roles or wages before an entered spouse
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: {<<: *spouse_second, a3: *aunt}
+  output:
+    tn_ff: [387, 387, 343]
+
+- name: Entered spouse before a joint return without roles or wages
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: {<<: *spouse_first, b3: *aunt}
+  output:
+    tn_ff: [387, 387, 343]
+
+- name: Joint return without roles before an entered head
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: &head_second
+      <<: *spouse_second
+      b1: &entered_head {<<: *parent, is_tax_unit_head: true}
+      b3: *aunt
+  output:
+    tn_ff: [0, 387, 343]
+
+- name: Entered head before a joint return without roles
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: &head_first
+      <<: *head_second
+      a1: *entered_head
+      a3: *aunt
+      b1: *parent
+      b3: *earner
+  output:
+    tn_ff: [387, 0, 343]
+
+- name: Joint return without roles or wages before an entered head
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: {<<: *head_second, a3: *aunt}
+  output:
+    tn_ff: [387, 387, 343]
+
+- name: Entered head before a joint return without roles or wages
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: {<<: *head_first, b3: *aunt}
+  output:
+    tn_ff: [387, 387, 343]
+
+# Rule .20. Exclude the aunt, then compare the two-person deficit with $10.
+- name: Parent without roles earns one cent below the last payable wage
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: {<<: *parent, employment_income: 19_319.88}
+  output:
+    tn_ff: 10.0100  # $1,370 - ($19,319.88 / 12 - $250) = $10.01.
+
+- name: Parent without roles earns the last payable wage
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: {<<: *parent, employment_income: 19_320}
+  output:
+    tn_ff: 10.0000  # $1,370 - ($19,320 / 12 - $250) = $10.
+
+- name: Parent without roles earns one cent above the last payable wage
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: {<<: *parent, employment_income: 19_320.12}
+  output:
+    tn_ff: 0.0000  # $1,370 - ($19,320.12 / 12 - $250) = $9.99, below $10.
