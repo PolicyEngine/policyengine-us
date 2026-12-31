@@ -2679,3 +2679,394 @@
     hi_child_care_subsidies: 0
     hi_ccap_family_size: 4
     hi_ccap_activity_eligible: {2026-01: false}
+
+# Exhibit II at $4,800 monthly charges 9%, 7% or 5% for three, four or five.
+# Annual subsidy is 12 times the difference between $600 and the fee.
+
+- name: One listed parent and a sibling outside care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 36, person_id: 11, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40,
+        hi_ccap_is_family_unit_member: true}
+      father: {age: 35, person_id: 12, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, person_id: 14, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 11, parent_2_id: 12}
+      older: {age: 9, person_id: 15, tax_unit_role_input: DEPENDENT,
+        parent_1_id: 11, parent_2_id: 12}
+    tax_units:
+      family1: {members: [mother, child, older]}
+      separate1: {members: [father]}
+    spm_units:
+      unit1:
+        members: [mother, father, child, older]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [mother, father, child, older], state_code: HI}
+  output:
+    hi_ccap_family_size: 4
+    hi_ccap_countable_income: {2026-01: 4800}
+    hi_ccap_income_limit: {2026-01: 6985}
+    hi_ccap_income_eligible: {2026-01: true}
+    hi_ccap_activity_eligible: {2026-01: true}
+    hi_ccap_copay: {2026-01: 336}
+    hi_child_care_subsidies: 3168
+
+- name: Each parent has another minor child outside care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 36, person_id: 11, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40,
+        hi_ccap_is_family_unit_member: true}
+      father: {age: 35, person_id: 12, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, person_id: 14, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 11, parent_2_id: 12}
+      older: {age: 9, person_id: 15, tax_unit_role_input: DEPENDENT,
+        parent_1_id: 11}
+      other: {age: 12, person_id: 16, tax_unit_role_input: DEPENDENT,
+        parent_2_id: 12}
+    tax_units:
+      family1: {members: [mother, child, older, other]}
+      separate1: {members: [father]}
+    spm_units:
+      unit1:
+        members: [mother, father, child, older, other]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [mother, father, child, older, other], state_code: HI}
+  output:
+    hi_ccap_family_size: 5
+    hi_ccap_countable_income: {2026-01: 4800}
+    hi_ccap_income_limit: {2026-01: 8102}
+    hi_ccap_income_eligible: {2026-01: true}
+    hi_ccap_activity_eligible: {2026-01: true}
+    hi_ccap_copay: {2026-01: 240}
+    hi_child_care_subsidies: 4320
+
+- name: Sibling age boundary with one listed parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 36, person_id: 11, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40,
+        hi_ccap_is_family_unit_member: true}
+      father1: {age: 35, person_id: 12, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 4, person_id: 14, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 11, parent_2_id: 12}
+      older1: {age: 17, person_id: 15, tax_unit_role_input: DEPENDENT,
+        parent_1_id: 11, parent_2_id: 12}
+      mother2: {age: 36, person_id: 21, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40,
+        hi_ccap_is_family_unit_member: true}
+      father2: {age: 35, person_id: 22, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 4, person_id: 24, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 21, parent_2_id: 22}
+      older2: {age: 18, person_id: 25, tax_unit_role_input: DEPENDENT,
+        parent_1_id: 21, parent_2_id: 22}
+      mother3: {age: 36, person_id: 31, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40,
+        hi_ccap_is_family_unit_member: true}
+      father3: {age: 35, person_id: 32, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 40}
+      child3: {age: 4, person_id: 34, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 31, parent_2_id: 32}
+      older3: {age: 19, person_id: 35, tax_unit_role_input: DEPENDENT,
+        parent_1_id: 31, parent_2_id: 32}
+    tax_units:
+      family1: {members: [mother1, child1, older1]}
+      separate1: {members: [father1]}
+      family2: {members: [mother2, child2, older2]}
+      separate2: {members: [father2]}
+      family3: {members: [mother3, child3, older3]}
+      separate3: {members: [father3]}
+    spm_units:
+      unit1:
+        members: [mother1, father1, child1, older1]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+      unit2:
+        members: [mother2, father2, child2, older2]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+      unit3:
+        members: [mother3, father3, child3, older3]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [mother1, father1, child1, older1], state_code: HI}
+      home2: {members: [mother2, father2, child2, older2], state_code: HI}
+      home3: {members: [mother3, father3, child3, older3], state_code: HI}
+  output:
+    hi_ccap_family_size: [4, 3, 3]
+    hi_ccap_countable_income: {2026-01: [4800, 4800, 4800]}
+    hi_ccap_income_limit: {2026-01: [6985, 5867, 5867]}
+    hi_ccap_income_eligible: {2026-01: [true, true, true]}
+    hi_ccap_activity_eligible: {2026-01: [true, true, true]}
+    hi_ccap_copay: {2026-01: [336, 432, 432]}
+    hi_child_care_subsidies: [3168, 2016, 2016]
+
+# Four people exceed the $37,950 waiver limit. A student co-parent
+# satisfies section 9(b)(3)(G), giving 12 x ($600 - 2% x $3,200).
+
+- name: Disabled daughter and dependent student named together
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 52, person_id: 11, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40}
+      daughter: {age: 22, person_id: 12, tax_unit_role_input: DEPENDENT,
+        is_disabled: true, ssi: 0, parent_1_id: 11}
+      father: {age: 23, person_id: 13, tax_unit_role_input: DEPENDENT,
+        is_full_time_student: true}
+      child: {age: 4, person_id: 14, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 12, parent_2_id: 13}
+    tax_units:
+      family1: {members: [grandmother, daughter, father, child]}
+    spm_units:
+      unit1:
+        members: [grandmother, daughter, father, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [grandmother, daughter, father, child], state_code: HI}
+  output:
+    hi_ccap_family_size: 4
+    hi_ccap_countable_income: {2026-01: 3200}
+    hi_ccap_income_eligible: {2026-01: true}
+    hi_ccap_activity_eligible: {2026-01: true}
+    hi_ccap_copay: {2026-01: 64}
+    hi_child_care_subsidies: 6432
+
+- name: Disabled daughter and idle dependent named together
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 52, person_id: 11, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40}
+      daughter: {age: 22, person_id: 12, tax_unit_role_input: DEPENDENT,
+        is_disabled: true, ssi: 0, parent_1_id: 11}
+      father: {age: 23, person_id: 13, tax_unit_role_input: DEPENDENT,
+        is_full_time_student: false}
+      child: {age: 4, person_id: 14, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 12, parent_2_id: 13}
+    tax_units:
+      family1: {members: [grandmother, daughter, father, child]}
+    spm_units:
+      unit1:
+        members: [grandmother, daughter, father, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [grandmother, daughter, father, child], state_code: HI}
+  output:
+    hi_ccap_family_size: 4
+    hi_ccap_countable_income: {2026-01: 3200}
+    hi_ccap_income_eligible: {2026-01: true}
+    hi_ccap_activity_eligible: {2026-01: false}
+    hi_child_care_subsidies: 0
+
+# At $3,200 monthly, two people pay 7% and three pay 4%.
+
+- name: Separate filer names his working mother
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 36, person_id: 11, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40}
+      son: {age: 22, person_id: 12, tax_unit_role_input: HEAD,
+        is_disabled: true, ssi: 0, parent_1_id: 11}
+      child: {age: 4, person_id: 14, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY}
+    tax_units:
+      family1: {members: [mother, child]}
+      separate1: {members: [son]}
+    spm_units:
+      unit1:
+        members: [mother, son, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [mother, son, child], state_code: HI}
+  output:
+    hi_ccap_family_size: 2
+    hi_ccap_countable_income: {2026-01: 3200}
+    hi_ccap_income_eligible: {2026-01: true}
+    hi_ccap_activity_eligible: {2026-01: true}
+    hi_ccap_copay: {2026-01: 224}
+    hi_child_care_subsidies: 4512
+
+- name: Separate filer with no parent link
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 36, person_id: 11, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40}
+      son: {age: 22, person_id: 12, tax_unit_role_input: HEAD,
+        is_disabled: true, ssi: 0}
+      child: {age: 4, person_id: 14, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY}
+    tax_units:
+      family1: {members: [mother, child]}
+      separate1: {members: [son]}
+    spm_units:
+      unit1:
+        members: [mother, son, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [mother, son, child], state_code: HI}
+  output:
+    hi_ccap_family_size: 3
+    hi_ccap_countable_income: {2026-01: 3200}
+    hi_ccap_income_eligible: {2026-01: true}
+    hi_ccap_activity_eligible: {2026-01: true}
+    hi_ccap_copay: {2026-01: 128}
+    hi_child_care_subsidies: 5664
+
+- name: Listed family alongside two calculated families
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 36, person_id: 11, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40,
+        hi_ccap_is_family_unit_member: true}
+      father1: {age: 35, person_id: 12, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 4, person_id: 14, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 11, parent_2_id: 12}
+      older1: {age: 9, person_id: 15, tax_unit_role_input: DEPENDENT,
+        parent_1_id: 11, parent_2_id: 12}
+      grandmother2: {age: 52, person_id: 21, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40}
+      daughter2: {age: 22, person_id: 22, tax_unit_role_input: DEPENDENT,
+        is_disabled: true, ssi: 0, parent_1_id: 21}
+      father2: {age: 23, person_id: 23, tax_unit_role_input: DEPENDENT,
+        is_full_time_student: true}
+      child2: {age: 4, person_id: 24, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 22, parent_2_id: 23}
+      mother3: {age: 36, person_id: 31, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40}
+      son3: {age: 22, person_id: 32, tax_unit_role_input: HEAD,
+        is_disabled: true, ssi: 0, parent_1_id: 31}
+      child3: {age: 4, person_id: 34, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY}
+    tax_units:
+      family1: {members: [mother1, child1, older1]}
+      separate1: {members: [father1]}
+      family2: {members: [grandmother2, daughter2, father2, child2]}
+      family3: {members: [mother3, child3]}
+      separate3: {members: [son3]}
+    spm_units:
+      unit1:
+        members: [mother1, father1, child1, older1]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+      unit2:
+        members: [grandmother2, daughter2, father2, child2]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+      unit3:
+        members: [mother3, son3, child3]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [mother1, father1, child1, older1], state_code: HI}
+      home2: {members: [grandmother2, daughter2, father2, child2], state_code: HI}
+      home3: {members: [mother3, son3, child3], state_code: HI}
+  output:
+    hi_ccap_family_size: [4, 4, 2]
+    hi_ccap_countable_income: {2026-01: [4800, 3200, 3200]}
+    hi_ccap_income_eligible: {2026-01: [true, true, true]}
+    hi_ccap_activity_eligible: {2026-01: [true, true, true]}
+    hi_ccap_copay: {2026-01: [336, 64, 224]}
+    hi_child_care_subsidies: [3168, 6432, 4512]
+
+- name: Listed family alongside two all-false lists
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 36, person_id: 11, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40,
+        hi_ccap_is_family_unit_member: true}
+      father1: {age: 35, person_id: 12, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 4, person_id: 14, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 11, parent_2_id: 12}
+      older1: {age: 9, person_id: 15, tax_unit_role_input: DEPENDENT,
+        parent_1_id: 11, parent_2_id: 12}
+      grandmother2: {age: 52, person_id: 21, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40, hi_ccap_is_family_unit_member: false}
+      daughter2: {age: 22, person_id: 22, tax_unit_role_input: DEPENDENT,
+        is_disabled: true, ssi: 0, parent_1_id: 21, hi_ccap_is_family_unit_member: false}
+      father2: {age: 23, person_id: 23, tax_unit_role_input: DEPENDENT,
+        is_full_time_student: true, hi_ccap_is_family_unit_member: false}
+      child2: {age: 4, person_id: 24, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, parent_1_id: 22, parent_2_id: 23, hi_ccap_is_family_unit_member: false}
+      mother3: {age: 36, person_id: 31, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 38_400, weekly_hours_worked_before_lsr: 40, hi_ccap_is_family_unit_member: false}
+      son3: {age: 22, person_id: 32, tax_unit_role_input: HEAD,
+        is_disabled: true, ssi: 0, parent_1_id: 31, hi_ccap_is_family_unit_member: false}
+      child3: {age: 4, person_id: 34, tax_unit_role_input: DEPENDENT,
+        immigration_status: CITIZEN, is_in_k12_school: false, childcare_hours_per_week: 30,
+        hi_ccap_provider_category: REGISTERED_FAMILY, hi_ccap_is_family_unit_member: false}
+    tax_units:
+      family1: {members: [mother1, child1, older1]}
+      separate1: {members: [father1]}
+      family2: {members: [grandmother2, daughter2, father2, child2]}
+      family3: {members: [mother3, child3]}
+      separate3: {members: [son3]}
+    spm_units:
+      unit1:
+        members: [mother1, father1, child1, older1]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+      unit2:
+        members: [grandmother2, daughter2, father2, child2]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+      unit3:
+        members: [mother3, son3, child3]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: [mother1, father1, child1, older1], state_code: HI}
+      home2: {members: [grandmother2, daughter2, father2, child2], state_code: HI}
+      home3: {members: [mother3, son3, child3], state_code: HI}
+  output:
+    hi_ccap_family_size: [4, 4, 2]
+    hi_ccap_countable_income: {2026-01: [4800, 3200, 3200]}
+    hi_ccap_income_eligible: {2026-01: [true, true, true]}
+    hi_ccap_activity_eligible: {2026-01: [true, true, true]}
+    hi_ccap_copay: {2026-01: [336, 64, 224]}
+    hi_child_care_subsidies: [3168, 6432, 4512]
