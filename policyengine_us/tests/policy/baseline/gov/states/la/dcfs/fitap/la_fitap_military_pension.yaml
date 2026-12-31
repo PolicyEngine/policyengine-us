@@ -250,3 +250,82 @@
     <<: *mixed
     people: {a: *pay, b: *older, c: *younger, d: *head, e: *student, f: *child}
   output: {la_fitap: [2208.0000, 5808.0000]} # Only the first loses 3600.
+
+- name: Aunt raising a niece whose two parents live elsewhere
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 59, person_id: 1, military_retirement_pay: 18000}, child: {age: 7, person_id: 2, parent_1_id: 98, parent_2_id: 99}}
+  output: {la_fitap: 4512} # 12 × 376 without the aunt's pension. 12 × 244 = 2928 if only the child is in the case
+
+- name: The niece's own survivor annuity counts
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 59, person_id: 1, military_retirement_pay: 18000}, child: {age: 7, person_id: 2, parent_1_id: 98, parent_2_id: 99, military_retirement_pay_survivors: 3600}}
+  output: {la_fitap: 912} # 12 × (376 - 300)
+
+- name: The entered unearned income already contains the pension
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: &entered {age: 42, military_retirement_pay: 2904, tanf_gross_unearned_income: 2904}}
+  output: {la_fitap: 2904} # 12 × (484 - 242)
+
+- name: Entered unearned income beside a family that enters only the pension
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, a: *entered, d: *pay}
+  output: {la_fitap: [2904, 2208]} # The second family, 5808 - 3600
+
+- name: Only the pension beside a family that enters the unearned income
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, a: *pay, d: *entered}
+  output: {la_fitap: [2208, 2904]} # The first family, 5808 - 3600
+
+# 11 × 484. December's 500 exceeds 484. The case size still counts the child in the
+# months on SSI, as it did without the annuity. By law the 11 months pay 376, or 4136.
+- name: A child on SSI from January to November draws a survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 45}
+      older:
+        age: 10
+        military_retirement_pay_survivors: 6000
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: false}
+      younger: {age: 4}
+  output: {la_fitap: 5324}
+
+- name: A child on SSI only in December draws a survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 45}
+      older: {age: 10, military_retirement_pay_survivors: 3600, receives_ssi: {2026-12: true}}
+      younger: {age: 4}
+  output: {la_fitap: 2508} # 11 × (484 - 300) + 484
+
+# LAC 67:III.1229(G). The case size still counts the sister, as it did without the
+# annuity. By law she stays out of it too, 12 × 376 = 4512.
+- name: An undocumented sister draws a survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people: &sisters
+      parent: {age: 45}
+      older: {age: 10, immigration_status: UNDOCUMENTED, military_retirement_pay_survivors: 6000}
+      younger: {age: 4}
+  output: *full # 5808 - 0
+
+- name: A sister with refugee status draws a survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *sisters, older: {age: 10, immigration_status: REFUGEE, military_retirement_pay_survivors: 3600}}
+  output: *partial # 5808 - 3600

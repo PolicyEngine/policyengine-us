@@ -19,7 +19,7 @@ class nm_works_countable_unearned_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("nm_works_benefit_group_member", period)
-        pension = counted_military_pension(person, period.this_year) / MONTHS_IN_YEAR
+        pension = counted_military_pension(person, period) / MONTHS_IN_YEAR
         if np.any(pension > 0):
             pension = where(is_clear_member(person, period.this_year), pension, 0)
         gross_unearned = spm_unit.sum(

@@ -49,7 +49,7 @@ def gross_cents(person, period, parameters, kind):
     for source in sources[kind]:
         total += annual_cents(person, source, period)
     if kind == "unearned":
-        pension = counted_military_pension(person, period.this_year)
+        pension = counted_military_pension(person, period)
         if np.any(pension > 0):
             pension = np.where(is_clear_member(person, period.this_year), pension, 0)
             total += np.rint(pension.astype(np.float64) * 100)

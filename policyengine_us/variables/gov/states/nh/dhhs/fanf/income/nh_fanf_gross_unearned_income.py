@@ -41,7 +41,7 @@ class nh_fanf_gross_unearned_income(Variable):
         # Current He-W 654.04(c)-(d). Earlier years were not checked.
         counts = person("nh_fanf_ssi_counts", period)
         ssi = where(counts, fanf_amount(person("ssi", period)), 0)
-        yearly = counted_military_pension(person, period.this_year)
+        yearly = counted_military_pension(person, period)
         if np.any(yearly > 0):
             yearly = where(is_clear_member(person, period.this_year), yearly, 0)
         pension = fanf_amount(yearly / MONTHS_IN_YEAR)

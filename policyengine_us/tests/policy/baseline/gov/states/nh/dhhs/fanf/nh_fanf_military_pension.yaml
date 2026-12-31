@@ -257,3 +257,38 @@
     <<: *mixed
     people: {a: *pay, b: *older, c: *younger, d: *head, e: *student, f: *child}
   output: {nh_fanf: [12792.0000, 16392.0000]} # Only the first loses 3600.
+
+- name: Aunt raising a niece whose two parents live elsewhere
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 59, person_id: 1, military_retirement_pay: 18000}, child: {age: 7, person_id: 2, parent_1_id: 98, parent_2_id: 99}}
+  output: {nh_fanf: 12984} # 12 × 1082 without the aunt's pension. 12 × 798 = 9576 if only the child is in the case
+
+- name: The niece's own survivor annuity counts
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 59, person_id: 1, military_retirement_pay: 18000}, child: {age: 7, person_id: 2, parent_1_id: 98, parent_2_id: 99, military_retirement_pay_survivors: 3600}}
+  output: {nh_fanf: 9384} # 12 × (1082 - 300)
+
+- name: The entered unearned income already contains the pension
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: &entered {age: 42, military_retirement_pay: 8196, tanf_gross_unearned_income: 8196}}
+  output: {nh_fanf: 8196} # 12 × (1366 - 683)
+
+- name: Entered unearned income beside a family that enters only the pension
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, a: *entered, d: *pay}
+  output: {nh_fanf: [8196, 12792]} # The second family, 16392 - 3600
+
+- name: Only the pension beside a family that enters the unearned income
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, a: *pay, d: *entered}
+  output: {nh_fanf: [12792, 8196]} # The first family, 16392 - 3600

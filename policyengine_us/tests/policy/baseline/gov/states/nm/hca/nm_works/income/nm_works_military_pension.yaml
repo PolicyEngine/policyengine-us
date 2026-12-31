@@ -270,3 +270,78 @@
     <<: *mixed
     people: {a: *pay, b: *older, c: *younger, d: *head, e: *student, f: *child}
   output: {nm_works: [2991.0000, 6591.0000]} # Only the first loses 3600.
+
+- name: Aunt raising a niece whose two parents live elsewhere
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 59, person_id: 1, military_retirement_pay: 18000}, child: {age: 7, person_id: 2, parent_1_id: 98, parent_2_id: 99}}
+  output: {nm_works: 5268} # 12 × 439 without the aunt's pension. 12 × 327 = 3924 if only the child is in the case
+
+- name: The niece's own survivor annuity counts
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 59, person_id: 1, military_retirement_pay: 18000}, child: {age: 7, person_id: 2, parent_1_id: 98, parent_2_id: 99, military_retirement_pay_survivors: 3600}}
+  output: {nm_works: 1668} # 12 × (439 - 300)
+
+- name: A mother who enters only the father who lives elsewhere
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 34, person_id: 1, military_retirement_pay: 3600}, child: {age: 7, person_id: 2, parent_2_id: 99}}
+  output: {nm_works: 1668} # Her pension counts, 12 × (439 - 300)
+
+- name: A parent with an own child and a niece
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: {age: 42, person_id: 1, military_retirement_pay: 3600}, older: {age: 12, person_id: 2, parent_1_id: 1}, younger: {age: 9, person_id: 3, parent_1_id: 98, parent_2_id: 99}}
+  output: *partial # The parent's 3600 counts.
+
+- name: Default answers entered for everybody
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 42, military_retirement_pay: 3600, parent_1_id: 0, parent_2_id: 0, receives_ssi: false, is_grandparent_raising_grandchild: false}
+      older: {age: 12, parent_1_id: 0, parent_2_id: 0, receives_ssi: false, is_grandparent_raising_grandchild: false}
+      younger: {age: 9, parent_1_id: 0, parent_2_id: 0, receives_ssi: false, is_grandparent_raising_grandchild: false}
+  output: *partial # The same as without them.
+
+- name: The entered unearned income already contains the pension
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: &entered {age: 42, military_retirement_pay: 3300, tanf_gross_unearned_income: 3300}}
+  output: {nm_works: 3291} # 9 × (549 - 275) + 3 × (550 - 275)
+
+- name: Entered unearned income beside a family that enters only the pension
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, a: *entered, d: *pay}
+  output: {nm_works: [3291, 2991]} # The second family, 6591 - 3600
+
+- name: Only the pension beside a family that enters the unearned income
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, a: *pay, d: *entered}
+  output: {nm_works: [2991, 3291]} # The first family, 6591 - 3600
+
+- name: Unearned income entered for January to June only
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 42, military_retirement_pay: 3600, tanf_gross_unearned_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400}}
+  output: {nm_works: 2391} # 6 × (549 - 400) + 3 × (549 - 300) + 3 × (550 - 300)
+
+- name: A child's entered income leaves the parent's pension in
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, older: {age: 12, tanf_gross_unearned_income: 1200}}
+  output: {nm_works: 1791} # 9 × (549 - 300 - 100) + 3 × (550 - 300 - 100)

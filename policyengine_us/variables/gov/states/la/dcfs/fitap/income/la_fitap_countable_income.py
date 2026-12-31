@@ -18,7 +18,9 @@ def is_clear_member(person, year):
     home = person.spm_unit
     head_age = home.max(where(head, age, 0))
     maybe_grown_child = spouse & (age <= head_age - PARENT_AGE_GAP)
-    member = (age < 18) | head | spouse
+    # LAC 67:III.1229(G) leaves out the income of disqualified alien siblings.
+    child = (age < 18) & person("is_citizen_or_legal_immigrant", year)
+    member = child | head | spouse
     return member & ~home.any(maybe_grown_child)
 
 
@@ -47,12 +49,12 @@ class la_fitap_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        yearly = counted_military_pension(person, period.this_year)
+        yearly = counted_military_pension(person, period)
         if np.any(yearly > 0):
             yearly = where(is_clear_member(person, period.this_year), yearly, 0)
         pension = spm_unit.sum(yearly) / MONTHS_IN_YEAR
         p = parameters(period).gov
-        income = add(
+        income = pension + add(
             spm_unit,
             period,
             ["la_fitap_earned_income_after_disregard", "tanf_gross_unearned_income"],
@@ -62,7 +64,7 @@ class la_fitap_countable_income(Variable):
         previous = income - spm_unit.sum(where(excluded, child_support, 0))
         applies = spm_unit("la_fitap_ssi_income_rule_applies", period.this_year)
         if not np.any(applies):
-            return previous + pension
+            return previous
 
         earned = person("la_fitap_earned_income_after_disregard", period)
         unearned = person("tanf_gross_unearned_income", period)
@@ -103,4 +105,4 @@ class la_fitap_countable_income(Variable):
             + spm_unit.sum(unearned)
             + where(all_children_included, adult_support, 0)
         )
-        return where(applies, countable, previous) + pension
+        return where(applies, countable + pension, previous)

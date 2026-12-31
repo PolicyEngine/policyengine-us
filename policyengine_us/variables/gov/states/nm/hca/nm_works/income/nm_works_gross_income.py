@@ -39,7 +39,7 @@ class nm_works_gross_income(Variable):
             period,
             ["nm_works_earned_income_person", "tanf_gross_unearned_income"],
         )
-        pension = counted_military_pension(person, period.this_year) / MONTHS_IN_YEAR
+        pension = counted_military_pension(person, period) / MONTHS_IN_YEAR
         if np.any(pension > 0):
             pension = where(is_clear_member(person, period.this_year), pension, 0)
         return spm_unit.sum(where(member, income + pension, 0))
