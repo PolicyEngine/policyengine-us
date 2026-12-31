@@ -311,3 +311,30 @@
     # Neither owner has positive rent. The existing loss stays at -$1,200 / 12.
     ga_tanf_managed_rental_income: [0, 0]
     ga_tanf_gross_unearned_income: [0, -100]
+
+- name: Georgia households managing rent just below, at and above 20 weekly hours
+  period: 2025-01
+  input:
+    people:
+      below: {age: 35, rental_income: 3600, ga_tanf_rental_management_hours: 19.99}
+      at: {age: 35, rental_income: 3600, ga_tanf_rental_management_hours: 20}
+      above: {age: 35, rental_income: 3600, ga_tanf_rental_management_hours: 20.01}
+      first: {age: 9}
+      second: {age: 9}
+      third: {age: 9}
+    tax_units:
+      one: {members: [below, first]}
+      two: {members: [at, second]}
+      three: {members: [above, third]}
+    spm_units:
+      one: {members: [below, first], is_tanf_enrolled: true}
+      two: {members: [at, second], is_tanf_enrolled: true}
+      three: {members: [above, third], is_tanf_enrolled: true}
+    households:
+      one: {members: [below, first], state_code: GA}
+      two: {members: [at, second], state_code: GA}
+      three: {members: [above, third], state_code: GA}
+  output:
+    # $3,600 / 12 = $300. Below 20 hours, $356 - $300 = $56.
+    # At 20 hours or more, min($235, $356 - ($300 - $250)) = $235.
+    ga_tanf: [56, 235, 235]
