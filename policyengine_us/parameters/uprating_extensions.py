@@ -271,8 +271,8 @@ AR_INCOME_TAX_INDEX = "gov.states.ar.tax.income.uprating"
 # us-ar:first-indexed-year-after-act-1-2026. Neither (a)(5) nor (d) names it.
 # DFA indexed newly enacted tables in its 2022-2024 cards, but lists unindexed
 # bounds in its withholding formula effective January 2026, before the
-# adjustment's August 2026 CPI window ends. We follow the cards' timing
-# pending DFA's 2026 card.
+# adjustment's August 2026 CPI window ends. DFA's 2026 card indexes Act 1's
+# tables for 2026 too.
 AR_FIRST_INDEXED_YEAR = 2026
 
 
