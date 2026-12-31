@@ -13,6 +13,7 @@ class me_heap_points(Variable):
     reference = (
         # PDF pages 1-2
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/ME_BenefitMatrix_2026.pdf#page=1",
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/ME_BenefitMatrix_2027.xlsx",
         "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/346c024.docx",
         # PDF pages 15-17
         "https://www.mainehousing.org/docs/default-source/msha-rules/ch24-home-energy-assistance-program-rule.pdf#page=15",

@@ -12,6 +12,9 @@
 # (period 2027), then the band that starts at or below the percent applies.
 # Guidelines lag one year: 2026 uses 15,650 for one person; 2027 uses 33,000 for
 # four (15,960 + 3 x 5,680). Size and income are set directly to place the percent.
+# From period 2027, TANF households get at least the 0-10.99% row and SNAP households
+# at least the 101-125.99% row, which the FY2027 matrix labels "TANF Categorical" and
+# "SNAP Categorical": https://liheapch.acf.gov/docs/2027/benefits-matrices/ME_BenefitMatrix_2027.xlsx
 
 - name: Case 1, threshold edge, 25.4 percent rounds to 25 and 25.5 percent rounds to 26 in 2026.
   period: 2026
@@ -53,6 +56,8 @@
     state_code: [ME, ME, ME, ME, ME, ME]
     me_heap_household_size: [4, 4, 4, 4, 4, 4]
     me_heap_income: [3_626.7, 3_630, 25_076.7, 25_080, 58_076.7, 58_080]
+    snap: [0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0]
   output:
     # 3,626.70 / 33,000 = 10.99%: 1.8. 3,630 / 33,000 = 11.00%: 1.6. Whole-percent
     # rounding would put 10.99 in the 1.6 band.
@@ -69,6 +74,39 @@
     # Full-time work at Maine's 2026 minimum wage of $15.10 (15.10 x 40 x 52 =
     # 31,408) plus a second earner's 10 or 20 hours a week (7,852 or 15,704).
     me_heap_income: [0, 39_260, 47_112]
+    snap: [0, 0, 0]
+    tanf: [0, 0, 0]
   output:
     # 0%: 1.8. 39,260 / 33,000 = 118.97%: 1.0. 47,112 / 33,000 = 142.76%: 0.9.
     me_heap_income_multiplier: [1.8, 1.0, 0.9]
+
+- name: Case 5, TANF and SNAP households take the higher of the set and actual-income multipliers in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [ME, ME, ME]
+    me_heap_household_size: [3, 4, 4]
+    # The Maine TANF maximum for three (895 x 12 = 10,740); the Case 4 earners at
+    # 47,112; and 20 hours a week at $15.10 (15,704). SNAP is 100 a month.
+    me_heap_income: [10_740, 47_112, 15_704]
+    tanf: [10_740, 0, 0]
+    snap: [0, 1_200, 1_200]
+  output:
+    # TANF: 10,740 / 27,320 = 39.31% is the 1.4 band, below the TANF row's 1.8.
+    # SNAP: 47,112 / 33,000 = 142.76% is the 0.9 band, below the SNAP row's 1.0.
+    # SNAP: 15,704 / 33,000 = 47.59% is the 1.4 band, above the SNAP row's 1.0.
+    me_heap_income_multiplier: [1.8, 1, 1.4]
+
+- name: Case 6, TANF and SNAP households keep the actual-income multiplier in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [ME, ME]
+    me_heap_household_size: [3, 1]
+    me_heap_income: [10_740, 30_472]
+    tanf: [10_740, 0]
+    snap: [0, 1_200]
+  output:
+    # 10,740 / (15,650 + 2 x 5,500 = 26,650) = 40.30% -> 40: 1.20.
+    # 30,472 / 15,650 = 194.71% -> 195: 0.70.
+    me_heap_income_multiplier: [1.2, 0.7]

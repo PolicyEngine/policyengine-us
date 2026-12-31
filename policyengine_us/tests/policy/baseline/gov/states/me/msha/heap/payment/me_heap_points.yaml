@@ -325,8 +325,8 @@
     # Base 8 + stick-built 3 + Kennebec 1 + oil 4 + child under 7 5 = 21.
     # 21 x 0.9 x 2/3 = 12.6, rounded up to 13.
     me_heap_points: 13
-    # 13 x 22 = 286.
-    me_heap: 286
+    # 13 x 28 = 364.
+    me_heap: 364
 
 - name: Case 12, a household whose county is not in the table earns no county points.
   period: 2026

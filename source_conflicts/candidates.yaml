@@ -14259,6 +14259,33 @@ candidates:
     self_employment_income, cannot be separated; neither can a short-term carryover, which has no input of its own.
     YAML cases in me_fairness_credit_federal_income.yaml and me_sales_and_property_tax_fairness_credit_income.yaml pin
     the statute reading. The 2021, 2022, 2023, 2024 and 2025 instructions have the line 2d text.
+- id: us-me:liheap-fy2026-value-per-point
+  program: liheap
+  years:
+    from: 2026
+    to: 2026
+    type: federal-fiscal
+  question: Does Maine HEAP pay $22 or $25 per benefit point in FFY2026?
+  sources:
+  - kind: plan
+    citation: Maine FY2026 LIHEAP State Plan, Section 2.6
+    url: https://liheapch.acf.gov/docs/2026/state-plans/ME_Plan_2026.pdf#page=10
+  - kind: worksheet
+    citation: Maine FY2027 Benefit Matrix workbook, "Benefit Matrix Calculator 2026" sheet
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/ME_BenefitMatrix_2027.xlsx
+  readings:
+    statute: Rule 4(A) leaves the value to a MaineHousing announcement, and none is published. The plan's $1,012
+      maximum benefit is 46 points, the highest score on the 2025-edition matrix, times $22.
+    other: The calculator's example multiplies 29 points by $25 and pays $725.
+  example: A household with 46 points receives $1,012 at $22 a point and $1,150 at $25.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/me/msha/heap/payment/value_per_point.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10437
+  state: open
+  note: PE-US keeps $22 for FFY2026. For FFY2027 the plan's $1,512 maximum and the calculator's example both give $28.
 - id: us-me:liheap-size-ten-income-limit
   program: liheap
   years:
@@ -14320,7 +14347,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10437
   state: ruled
-  note: PE-US counts both under the 2026-10-19 statute-governs rule.
+  note: PE-US counts both under the 2026-10-19 statute-governs rule. The FY2027 plan still leaves TANF unchecked but
+    lists long-term disability payments under Other (section 1.9, page 7), so only TANF differs from FY2027.
 - id: us-me:property-tax-credit-unknown-utilities
   program: income-tax
   years:
