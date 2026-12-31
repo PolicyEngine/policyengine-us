@@ -116,10 +116,14 @@ class medicaid_household_income_member(Variable):
             tax_unit_id = person.tax_unit("tax_unit_id", period)
             claimant = person("medicaid_claiming_tax_unit_id", period)
             known = person("medicaid_has_known_claiming_tax_unit", period)
+            # Without an entered claimant, the student's own return tells.
+            unit = person.tax_unit.reference_entity.members_entity_id
+            dependent = person("is_tax_unit_dependent", period)
 
             def counts_the_student(parent):
-                claims = known & files[parent] & (tax_unit_id[parent] == claimant)
-                return (parent >= 0) & (non_filer[parent] | claims)
+                same_return = dependent & (unit[parent] == unit)
+                claims = where(known, tax_unit_id[parent] == claimant, same_return)
+                return (parent >= 0) & (non_filer[parent] | (files[parent] & claims))
 
             in_parents_household &= ~without_resident_parent(person, period)
             in_parents_household |= person(
