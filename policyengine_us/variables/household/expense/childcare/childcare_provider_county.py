@@ -15,8 +15,9 @@ class childcare_provider_county(Variable):
     label = "County of the child's care provider"
     documentation = (
         "Enter the county where the child's care is given if it isn't the "
-        "family's own. Indiana's child care vouchers read it. A blank, UNKNOWN "
-        "or a county in another state uses the family's county."
+        "family's own. A blank, UNKNOWN or a county in another state uses the "
+        "family's county. Only the state programs whose notes name this entry "
+        "read it. The others use the family's county."
     )
     definition_period = YEAR
 
