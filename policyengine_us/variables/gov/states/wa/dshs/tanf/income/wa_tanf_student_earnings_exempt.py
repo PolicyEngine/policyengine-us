@@ -2,6 +2,9 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
 )
@@ -100,6 +103,10 @@ def get_wa_pupil_wages_left_out(person, period, parameters):
     age = person("age", year)
     is_minor = _is_minor_for_pupil_wages(person, period, parameters)
     full_time_student = person("is_full_time_student", year)
+    # An entry for somebody else stores false for this student.
+    not_entered = has_input_for_period(
+        person.simulation, "is_full_time_student", year
+    ) and ~entered_by_person(person, "is_full_time_student", year)
     # Read is_in_k12_school unconditionally for dependency tracking, but
     # only treat it as an independent enrollment signal when explicitly
     # supplied or reformed (so its age 5-17 default does not override an
@@ -129,7 +136,7 @@ def get_wa_pupil_wages_left_out(person, period, parameters):
     secondary_student_under_max_age = (
         (age < p.student_secondary_max_age)
         & person("is_in_secondary_school", year)
-        & full_time_student
+        & (full_time_student | not_entered)
         & ~person("wa_tanf_attends_school_part_time", year)
     )
     return (enrolled_minor | secondary_student_under_max_age) & ~_is_unit_caretaker(

@@ -876,11 +876,11 @@
       home: {members: [parent, student, child], state_code: {2026: WA}}
       other_home: {members: [other_parent, full_time_student, other_child], state_code: {2026: WA}}
   output:
-    # The entry for the second student sets the first one to false, so these wages
-    # count: ($1,000 - $500) / 2 = $250. The deduction of $706 - $570 = $136 comes
-    # off them, and $570 - $114 = $456. The wages of the full-time student don't
-    # count (WAC 388-450-0070(2)(a)).
-    wa_tanf: [456, 570]
+    # The entry for the second student says nothing about the first one, whose
+    # school is taken as full time, as in a calculation without the other home.
+    # The wages of full-time students don't count (WAC 388-450-0070(2)(a)):
+    # $570 for the student and the child, without the parent on SSI.
+    wa_tanf: [570, 570]
 
 - name: SSI that the model works out doesn't take anybody out of the unit
   period: 2026-11

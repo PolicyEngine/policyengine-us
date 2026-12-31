@@ -39,12 +39,21 @@ class wa_tanf_eligible(Variable):
             year = period.this_year
             p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
             student = person("is_in_secondary_school", year)
-            child = (
-                person("age", year) < where(student, p.student, p.non_student)
-            ) & ~(get_wa_too_old_for_part_time_school(person, period, parameters))
+            age = person("age", year)
+            # Aid lasts through the month of the 18th birthday. Monthly ages show it.
+            turns_18 = (age == p.non_student) & (
+                (person("age_in_month", period) < p.non_student)
+                | (person("age_in_month", period.last_month) < p.non_student)
+            )
+            child = (turns_18 | (age < where(student, p.student, p.non_student))) & ~(
+                get_wa_too_old_for_part_time_school(person, period, parameters)
+            )
+            # WAC 388-424-0015(1)(b) gives SFA to residents with any lawful status.
             sfa = person("wa_sfa_immigration_status_eligible", period)
+            status = person("immigration_status", year)
+            documented = status != status.possible_values.UNDOCUMENTED
             has_tanf_eligible_immigrant = has_tanf_eligible_immigrant & (
-                spm_unit.any(child & (sfa | tanf))
+                spm_unit.any(child & (sfa | tanf | documented))
                 | spm_unit.any(person("is_pregnant", period))
                 | (spm_unit.nb_persons() == 1)
                 | spm_unit.any(person("wa_sfa_student_pathway_eligible", period))
