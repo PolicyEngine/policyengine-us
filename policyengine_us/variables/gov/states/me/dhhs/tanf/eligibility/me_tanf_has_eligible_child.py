@@ -62,12 +62,17 @@ class me_tanf_has_eligible_child(Variable):
         tax = person.tax_unit.reference_entity.members_entity_id
         related = person("is_related_to_head_or_spouse", year)
         member = person("me_tanf_is_assistance_unit_member", period)
+        couple = person.marital_unit.reference_entity.members_entity_id
+        guessed = person.marital_unit("is_couple_inferred_from_ages", year)
         for row, relative, previous, spouse in pupil_links(person, year):
             earlier |= previous
             other = (row >= 0) & (row != np.arange(person.count)) & (home == home[row])
             same_return = tax == tax[row]
             unrelated = same_return & (~related | ~related[row])
-            possible |= other & ~spouse & (relative | ~unrelated)
+            # Below 19 only a known marriage rules somebody out. The yearly age and
+            # another family's attendance answer can make a parent a tax spouse.
+            married = (couple == couple[row]) & ~guessed
+            possible |= other & (relative | (~married & ~unrelated))
             # A separate adult may be a roommate. Do not start a grant
             # that pays them until their exclusion or relationship is known.
             unresolved |= (
