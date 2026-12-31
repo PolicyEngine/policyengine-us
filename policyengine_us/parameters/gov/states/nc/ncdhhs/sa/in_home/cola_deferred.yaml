@@ -1,5 +1,7 @@
 description: North Carolina excludes the current Social Security and veterans benefit cost-of-living increase from the State-County Special Assistance in-home budget when this is true.
 values:
+  # The letters below cover 2017 to 2022. SSI did not rise in 2016.
+  2015-01-01: false
   2017-01-01: true
   2017-04-01: false
   2018-01-01: true

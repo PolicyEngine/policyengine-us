@@ -9,9 +9,6 @@ class nc_sa(Variable):
     unit = USD
     defined_for = "nc_sa_eligible"
     reference = (
-        "https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2011-2012/SL2012-142.html",
-        "https://policies.ncdhhs.gov/wp-content/uploads/daas-18-02-sa-ih-cola-2018.pdf#page=2",
-        "https://policies.ncdhhs.gov/wp-content/uploads/SAIH-CM-MANUAL-CHANGE-NOTICE-3_17_23-1.pdf#page=1",
         # PDF pages 207-210
         "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=207",
         # PDF pages 42-43
@@ -32,14 +29,6 @@ class nc_sa(Variable):
         daily_cents = np.floor(rate_cents / period.days + 0.5)
         allowance_cents = np.floor(p.personal_needs_allowance * 100 + 0.5)
         partial = np.floor((daily_cents * days + allowance_cents) / 100 + 0.5)
-        payment = where(
-            partial_month, partial, person("nc_sa_full_month_amount", period)
-        )
-        if p.in_home.uses_facility_schedule:
-            return payment
-        setting = person("nc_sa_care_setting", period)
-        settings = setting.possible_values
-        at_home = (setting == settings.IN_HOME) | (setting == settings.IN_HOME_ENHANCED)
-        # A local assessment could authorize less than the standard payment.
-        adjusted = person("nc_sa_in_home_adjusted_payment", period)
-        return where(at_home & (adjusted > 0), min_(payment, adjusted), payment)
+        # NOTE: before January 2023 a county case manager could approve less than
+        # this for in-home care (former G.S. 108A-47.1). The model pays the standard.
+        return where(partial_month, partial, person("nc_sa_full_month_amount", period))
