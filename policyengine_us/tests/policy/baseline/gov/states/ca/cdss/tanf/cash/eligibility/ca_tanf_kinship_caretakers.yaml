@@ -195,3 +195,172 @@
     ca_tanf_exempt: [true, false]
     ca_tanf_assistance_unit_size: [1, 2]
     ca_tanf: [9_753, 11_211]
+
+# MPP 82-828.21 and 89-110.211. Each aided caretaker must qualify.
+- name: Kinship care with only the SSI recipient marked.
+  period: 2026
+  input: &joint_caretakers
+    people:
+      grandparent: {age: 56, receives_ssi: true, is_grandparent_raising_grandchild: true}
+      spouse: {age: 57}
+      child: {age: 7}
+    marital_units:
+      couple: {members: [grandparent, spouse]}
+      child: {members: [child]}
+    tax_units:
+      joint: {members: [grandparent, spouse, child]}
+    spm_units:
+      family: {members: [grandparent, spouse, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [grandparent, spouse, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: false
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf: 11_211  # 9 x $930 + 3 x $947
+
+- name: Kinship care with only the SSI recipient marked in 2025.
+  period: 2025
+  input: *joint_caretakers
+  output:
+    ca_tanf_exempt: false
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf: 11_160  # 12 x $930
+
+- name: Kinship care with only the spouse without SSI marked.
+  period: 2026
+  input:
+    <<: *joint_caretakers
+    people:
+      grandparent: {age: 56, receives_ssi: true}
+      spouse: {age: 57, is_grandparent_raising_grandchild: true}
+      child: {age: 7}
+  output:
+    ca_tanf_exempt: false
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf: 11_211
+
+- name: Kinship care with both spouses marked and one receiving SSI.
+  period: 2026
+  input:
+    <<: *joint_caretakers
+    people:
+      grandparent: {age: 56, receives_ssi: true, is_grandparent_raising_grandchild: true}
+      spouse: {age: 57, is_grandparent_raising_grandchild: true}
+      child: {age: 7}
+  output:
+    ca_tanf_exempt: false
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf: 11_211
+
+- name: Kinship care with both spouses receiving SSI.
+  period: 2026
+  input:
+    <<: *joint_caretakers
+    people:
+      grandparent: {age: 56, receives_ssi: true, is_grandparent_raising_grandchild: true}
+      spouse: {age: 57, receives_ssi: true}
+      child: {age: 7}
+  output:
+    ca_tanf_exempt: true
+    ca_tanf_assistance_unit_size: 1
+    ca_tanf: 9_753  # 9 x $809 + 3 x $824
+
+- name: Kinship care with neither spouse receiving SSI.
+  period: 2026
+  input:
+    <<: *joint_caretakers
+    people:
+      grandparent: {age: 56, is_grandparent_raising_grandchild: true}
+      spouse: {age: 57}
+      child: {age: 7}
+  output:
+    ca_tanf_exempt: false
+    ca_tanf_assistance_unit_size: 3
+    ca_tanf: 14_100  # The model keeps January's $1,175 for two aided adults.
+
+# MPP 89-110.23, Example 4. An unaided non-parent caretaker qualifies.
+- name: Kinship care with both spouses outside the assistance unit.
+  period: 2026
+  input:
+    <<: *joint_caretakers
+    people:
+      grandparent: {age: 56, receives_ssi: true, is_grandparent_raising_grandchild: true, ca_tanf_is_assistance_unit_member: false}
+      spouse: {age: 57, ca_tanf_is_assistance_unit_member: false}
+      child: {age: 7, ca_tanf_is_assistance_unit_member: true}
+  output:
+    ca_tanf_exempt: true
+    ca_tanf_assistance_unit_size: 1
+    ca_tanf: 9_753
+
+- name: Kinship care with a sole unaided grandparent without benefits.
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 58, is_grandparent_raising_grandchild: true, ca_tanf_is_assistance_unit_member: false}
+      child: {age: 7, ca_tanf_is_assistance_unit_member: true}
+    tax_units:
+      single: {members: [grandparent, child]}
+    spm_units:
+      family: {members: [grandparent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [grandparent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: true
+    ca_tanf_assistance_unit_size: 1
+    ca_tanf: 9_753
+
+- name: Kinship care followed by an unrelated SSI parent.
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 56, receives_ssi: true, is_grandparent_raising_grandchild: true}
+      spouse: {age: 57}
+      child: {age: 7}
+      parent: {age: 35, receives_ssi: true}
+      other_child: {age: 8}
+    marital_units:
+      couple: {members: [grandparent, spouse]}
+      child: {members: [child]}
+      parent: {members: [parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      joint: {members: [grandparent, spouse, child]}
+      single: {members: [parent, other_child]}
+    spm_units:
+      kin: {members: [grandparent, spouse, child], is_tanf_enrolled: true}
+      unrelated: {members: [parent, other_child], is_tanf_enrolled: true}
+    households:
+      kin: {members: [grandparent, spouse, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      unrelated: {members: [parent, other_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: [false, true]
+    ca_tanf_assistance_unit_size: [2, 1]
+    ca_tanf: [11_211, 9_753]
+
+- name: Kinship care preceded by an unrelated SSI parent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true}
+      other_child: {age: 8}
+      grandparent: {age: 56, receives_ssi: true, is_grandparent_raising_grandchild: true}
+      spouse: {age: 57}
+      child: {age: 7}
+    marital_units:
+      parent: {members: [parent]}
+      other_child: {members: [other_child]}
+      couple: {members: [grandparent, spouse]}
+      child: {members: [child]}
+    tax_units:
+      single: {members: [parent, other_child]}
+      joint: {members: [grandparent, spouse, child]}
+    spm_units:
+      unrelated: {members: [parent, other_child], is_tanf_enrolled: true}
+      kin: {members: [grandparent, spouse, child], is_tanf_enrolled: true}
+    households:
+      unrelated: {members: [parent, other_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      kin: {members: [grandparent, spouse, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: [true, false]
+    ca_tanf_assistance_unit_size: [1, 2]
+    ca_tanf: [9_753, 11_211]

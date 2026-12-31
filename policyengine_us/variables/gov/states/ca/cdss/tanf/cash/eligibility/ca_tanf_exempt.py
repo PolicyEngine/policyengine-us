@@ -28,17 +28,26 @@ class ca_tanf_exempt(Variable):
         parent = person("ca_tanf_parent_or_spouse", period)
         child, _, _, _ = parent_roles(person, period, parameters)
         has_child = person.spm_unit.any(child)
-        # Without parents, test each caretaker, including unaided relatives
-        # (MPP 89-110.23). Use the child's return only absent a marked adult.
+        # MPP 82-828.21 and 89-110.211. Without parents, test each caretaker.
+        # Include the marked caretaker's co-filer in the same unit. Only
+        # fall back to the child's return when no adult is marked.
         marked = ~child & person("is_grandparent_raising_grandchild", period)
-        fallback = has_child & ~person.spm_unit.any(parent | marked)
-        caretaker = marked & has_child & ~person.spm_unit.any(parent)
-        if fallback.any():
+        no_parent = has_child & ~person.spm_unit.any(parent)
+        caretaker = marked & no_parent
+        if no_parent.any():
             unit = spm_unit.members_entity_id
-            filer = fallback & ~child & person("is_tax_unit_head_or_spouse", period)
+            filer = no_parent & ~child & person("is_tax_unit_head_or_spouse", period)
+            marked_filer = marked & filer
+            fallback = ~person.spm_unit.any(marked)
             for member in group_member_indices(person.tax_unit):
-                claims_child = (member >= 0) & child[member] & (unit[member] == unit)
-                caretaker = caretaker | (filer & claims_child)
+                same_unit = (member >= 0) & (unit[member] == unit)
+                linked = marked_filer[member] | (fallback & child[member])
+                caretaker = caretaker | (filer & same_unit & linked)
+            # MPP 89-110.23, Example 4. An unaided non-parent caretaker
+            # qualifies even without one of the benefits in .22.
+            qualifies = qualifies | (
+                caretaker & ~person("ca_tanf_is_assistance_unit_member", period)
+            )
         responsible = parent | caretaker
         # MPP 89-110.213 tests only the pregnant person without a child.
         pregnant = person("is_pregnant", period)
