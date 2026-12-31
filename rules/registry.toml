@@ -1090,6 +1090,13 @@ reason = "The function compares stored entries with the input's own default, whi
 until = "Core lets a formula ask whether an input holds something other than its default, or this row says why the read must stay."
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/states/ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py"
+function = "_january_pay"
+finding = "holder.variable"
+reason = "The helper needs the variable's own check of an entered expression to recover reported January pay."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_us/variables/household/expense/childcare/childcare_expenses.py"
 function = "reported_childcare_expenses"
