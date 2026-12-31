@@ -556,6 +556,90 @@
     # 8,000 + 7,471 = 15,471 > 15,470
     msp_asset_eligible: [false, false]
 
+# 150,000.01 + 44,999.99 = 195,000.00, at the California couple limit.
+- name: California MSP accepts uneven balances at the January 2026 couple limit
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 70
+        bank_account_assets: 150_000.01
+      second:
+        age: 68
+        bank_account_assets: 44_999.99
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+        spm_unit_is_married: true
+    households:
+      home:
+        members: [first, second]
+        state_code: CA
+  output:
+    msp_asset_eligible: [true, true]
+
+# 9,939.48 + 4,530.52 = 14,470.00, at the couple limit. The two stored balances
+# add to a fraction of a cent more unless rounded to cents.
+- name: Two balances that total exactly the couple limit pass
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 9_939.48
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 4_530.52
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: TX
+  output:
+    msp_asset_eligible: [true, true]
+
+# 9,939.48 + 4,530.53 = 14,470.01, a cent over the limit.
+- name: Two balances a cent over the couple limit fail
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 9_939.48
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 4_530.53
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: TX
+  output:
+    msp_asset_eligible: [false, false]
+
 - name: Texas MSP counts cents across owners, asset types and supplied totals
   period: 2027-01
   input:

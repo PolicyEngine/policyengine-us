@@ -29,9 +29,8 @@ class msp_asset_eligible(Variable):
         state_code = person.household("state_code_str", period)
         # Check if asset test applies (some states have eliminated it)
         asset_test_applies = p.asset.applies[state_code]
-        # Include direct resource inputs and combine spouses in whole cents.
-        resources = person("ssi_countable_resources", period.this_year)
-        personal_cents = np.rint(resources.astype(np.float64) * 100)
+        # If asset test doesn't apply, everyone is asset-eligible
+        personal_resources = person("ssi_countable_resources", period.this_year)
         # SSI's resource rules (42 U.S.C. 1396d(p)(1)(C), 1382b) count a
         # spouse's resources and the couple limit only for a person's own
         # spouse (20 CFR 416.1202, 416.1205), not for anyone who shares an SPM
@@ -41,10 +40,13 @@ class msp_asset_eligible(Variable):
         married = (
             person.marital_unit.nb_persons() == 2
         ) & ~msp_spouses_are_individuals(person, period, spouse)
-        countable_cents = where(
-            married,
-            person.marital_unit.sum(personal_cents),
-            personal_cents,
+        # Compare whole cents after combining both spouses' resources.
+        countable_resources = round_to_cents(
+            where(
+                married,
+                person.marital_unit.sum(personal_resources),
+                personal_resources,
+            )
         )
         # States may set a higher limit than the federal one, never a lower one.
         state_limit = p.asset.state_limit
@@ -53,5 +55,5 @@ class msp_asset_eligible(Variable):
             max_(p.asset.couple, state_limit.couple[state_code]),
             max_(p.asset.individual, state_limit.individual[state_code]),
         )
-        meets_asset_test = countable_cents <= np.rint(asset_limit * 100)
+        meets_asset_test = countable_resources <= asset_limit
         return where(asset_test_applies, meets_asset_test, True)

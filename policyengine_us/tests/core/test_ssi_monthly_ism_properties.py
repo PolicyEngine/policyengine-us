@@ -52,6 +52,9 @@ from policyengine_us.variables.household.demographic.person.immigration_status i
 
 YEARS = (2023, 2024, 2025)
 STATES = ("CA", "CO", "FL", "IN", "KY", "LA", "MO", "MT", "NY", "OK")
+# Months in which a supplement's own amounts change. Oklahoma's cap falls from
+# $41 to $40 in April 2025.
+SUPPLEMENT_CHANGE_MONTHS = {("OK", 2025): (4,)}
 SUPPLEMENTS = {
     "AK": "ak_ssp",
     "AL": "al_ssp",
@@ -334,9 +337,12 @@ def test_months_match_when_nothing_changes_within_the_year(results, year):
     ):
         values = _months(out, year, name)
         _assert_constant(values)
-    for name in ("ssi", *(SUPPLEMENTS[state] for state in STATES)):
-        values = _months(out, year, name)
-        _assert_constant(values)
+    _assert_constant(_months(out, year, "ssi"))
+    for state in STATES:
+        values = _months(out, year, SUPPLEMENTS[state])
+        starts = SUPPLEMENT_CHANGE_MONTHS.get((state, year), ())
+        for months in np.split(values, [month - 1 for month in starts]):
+            _assert_constant(months)
     np.testing.assert_allclose(
         out[year][:N],
         12 * _months(out, year, "ssi_countable_income_monthly")[0],

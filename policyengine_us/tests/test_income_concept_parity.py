@@ -465,7 +465,7 @@ FORMULA_READS = {
     "mn_msa_person": INCOME_TEST,
     "mo_ssp": OFFSET,
     "mt_ssp": SPLITS,
-    "nd_tanf": SUPPORT_PAID,
+    "nd_tanf": f"{SUPPORT_PAID}; {INCOME_TEST}",
     "ne_aabd": f"{OFFSET}, {SPLITS}, {INCOME_TEST} and {RECEIPT}",
     "nh_ssp": SPLITS,
     "nj_ssp": SPLITS,
