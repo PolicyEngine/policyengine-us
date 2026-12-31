@@ -138,16 +138,17 @@
   output:
     base_part_a_premium: [6_780, 3_732]
 
-- name: Spouses in different households keep their own premiums
+- name: A spouse in another household qualifies the enrollee
   period: 2026
   input:
     <<: *couple
     households:
       one: {members: [a], state_code: TX}
       two: {members: [b], state_code: TX}
-  # The residence test leaves $565 x 12 = $6,780 and $311 x 12 = $3,732.
+  # 42 USC 1395i-2(d)(4)(B)(ii) asks for a marriage, not for a shared home.
+  # Each owes $311 x 12 = $3,732.
   output:
-    base_part_a_premium: [6_780, 3_732]
+    base_part_a_premium: [3_732, 3_732]
 
 - name: Spousal reduction in 2015
   period: 2015
@@ -198,3 +199,99 @@
   # $565 x 12 = $6,780 and $0, then $311 x 12 = $3,732 each.
   output:
     base_part_a_premium: [6_780, 0, 3_732, 3_732]
+
+- name: A tax role entered for only one spouse doesn't stop the calculation
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *first, tax_unit_role_input: HEAD}
+      b: *second
+  # Each owes $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: Spouses who lived apart all year are still married
+  period: 2026
+  input:
+    <<: *couple
+    marital_units:
+      couple: {members: [a, b], marital_unit_lived_apart: true}
+  # Each owes $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: Relatives and partners on one return without marital units aren't married
+  period: 2026
+  input:
+    people:
+      mother: {<<: *first, age: 88, medicare_quarters_of_coverage: 20, own_children_in_household: 1}
+      daughter: {<<: *second, age: 66, medicare_quarters_of_coverage: 35}
+      sibling: *first
+      other_sibling: {<<: *second, medicare_quarters_of_coverage: 35}
+      head: *first
+      partner: {<<: *second, medicare_quarters_of_coverage: 35, is_unmarried_partner_of_household_head: true}
+    tax_units: &three_homes
+      one: {members: [mother, daughter]}
+      two: {members: [sibling, other_sibling]}
+      three: {members: [head, partner]}
+    spm_units: *three_homes
+    households:
+      one: {members: [mother, daughter], state_code: TX}
+      two: {members: [sibling, other_sibling], state_code: TX}
+      three: {members: [head, partner], state_code: TX}
+  # Own records give $565 x 12 = $6,780 to the first and $311 x 12 = $3,732 to
+  # the second person of each home.
+  output:
+    base_part_a_premium: [6_780, 3_732, 6_780, 3_732, 6_780, 3_732]
+
+- name: A joint return shows the marriage when marital units are omitted
+  period: 2026
+  input:
+    people: {a: *first, b: *second}
+    tax_units:
+      joint: {members: [a, b], filing_status: JOINT}
+    households: *home
+  # Each owes $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: Entered head and spouse roles qualify only the first home
+  period: 2026
+  input: &roles_and_ages
+    people:
+      a: &head {<<: *first, is_tax_unit_head: true}
+      b: &spouse {<<: *second, is_tax_unit_spouse: true}
+      c: *first
+      d: *second
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    households:
+      one: {members: [a, b], state_code: TX}
+      two: {members: [c, d], state_code: TX}
+  # Marital units are omitted, and only ages suggest the second couple. It keeps
+  # $565 x 12 = $6,780 and $311 x 12 = $3,732, as it does alone. A marital unit
+  # would give the first of them $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732, 6_780, 3_732]
+
+- name: Entered head and spouse roles qualify only the second home
+  period: 2026
+  input:
+    <<: *roles_and_ages
+    people: {a: *first, b: *second, c: *head, d: *spouse}
+  # The same amounts in the other order.
+  output:
+    base_part_a_premium: [6_780, 3_732, 3_732, 3_732]
+
+- name: The home without roles has the same premiums alone
+  period: 2026
+  input:
+    people: {a: *first, b: *second}
+    tax_units:
+      one: {members: [a, b]}
+    households: *home
+  # $565 x 12 = $6,780 and $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [6_780, 3_732]
