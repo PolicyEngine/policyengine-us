@@ -1,0 +1,294 @@
+# Denver Property Tax Relief Program, Instructions – 2023 Program Year, page 1.
+- name: Owner above the two-person limit even after excluding dependent wages.
+  period: 2023
+  input:
+    people:
+      parent: &parent {age: 45, employment_income: 59_767, real_estate_taxes: 3_000}
+      child: &child {age: 17, employment_income: 8_705, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households:
+      home: &denver {members: [parent, child], state_code: CO, in_denver: true, county_fips: "08031"}
+  output:
+    # 59,767 + 8,705 - 8,705 = 59,767 > 59,580.
+    co_denver_property_tax_relief: 0
+
+- name: Owner at the one-person limit.
+  period: 2023
+  input: &single_owner
+    people:
+      applicant: &owner {age: 66, employment_income: 52_140, real_estate_taxes: 3_000, bank_account_assets: 3_000}
+    tax_units: {unit: {members: [applicant]}}
+    spm_units: {unit: {members: [applicant]}}
+    households:
+      home: {<<: *denver, members: [applicant]}
+  output:
+    # 1,800 - 1,428 x 52,140 / 52,140 = 372.
+    co_denver_property_tax_relief: 372
+
+- name: Owner one dollar above the one-person limit.
+  period: 2023
+  input:
+    <<: *single_owner
+    people:
+      applicant: {<<: *owner, employment_income: 52_141}
+  output:
+    # 52,141 > 52,140.
+    co_denver_property_tax_relief: 0
+
+- name: Married owners below the two-person limit.
+  period: 2023
+  input: &owners
+    people:
+      applicant: {<<: *owner, employment_income: 40_000}
+      spouse: {age: 64, bank_account_assets: 3_000}
+    tax_units: {unit: {members: [applicant, spouse]}}
+    spm_units: {unit: {members: [applicant, spouse]}}
+    households:
+      home: {<<: *denver, members: [applicant, spouse]}
+  output:
+    # 1,800 - 1,428 x 40,000 / 59,580 = 841.29, rounded to 841.
+    co_denver_property_tax_relief: 841
+
+- name: Single renter at the printed limit.
+  period: 2023
+  input: &single_renter
+    <<: *single_owner
+    people:
+      applicant: &renter {age: 70, employment_income: 21_718, rent: 12_000, bank_account_assets: 3_000}
+  output:
+    # 1,000 - 628 x 21,718 / 21,718 = 372.
+    co_denver_property_tax_relief: 372
+
+- name: Single renter one dollar above the printed limit.
+  period: 2023
+  input:
+    <<: *single_renter
+    people:
+      applicant: {<<: *renter, employment_income: 21_719}
+  output:
+    # 21,719 > 21,718.
+    co_denver_property_tax_relief: 0
+
+- name: Married renters at the printed limit.
+  period: 2023
+  input: &renters
+    <<: *owners
+    people:
+      applicant: &joint {<<: *renter, employment_income: 29_800}
+      spouse: &spouse {age: 68, bank_account_assets: 3_000}
+  output:
+    # 1,000 - 628 x 29,800 / 29,800 = 372.
+    co_denver_property_tax_relief: 372
+
+- name: Married renters one dollar above the printed limit.
+  period: 2023
+  input:
+    <<: *renters
+    people:
+      applicant: {<<: *joint, employment_income: 29_801}
+      spouse: *spouse
+  output:
+    # 29,801 > 29,800.
+    co_denver_property_tax_relief: 0
+
+- name: Single renter at the limit without a county entry.
+  period: 2023
+  input:
+    <<: *single_renter
+    households:
+      home: {members: [applicant], state_code: CO, in_denver: true}
+  output:
+    # Denver still uses 21,718, leaving 372 + 628 x 0 = 372.
+    co_denver_property_tax_relief: 372
+
+- name: Owners with five or four dependent children at the limit and one dollar above.
+  period: 2023
+  input: &families
+    people:
+      a: {<<: *parent, employment_income: 86_400}
+      a1: &kid {age: 10, is_tax_unit_dependent: true}
+      a2: *kid
+      a3: *kid
+      a4: *kid
+      a5: *kid
+      b: {<<: *parent, employment_income: 86_401}
+      b1: *kid
+      b2: *kid
+      b3: *kid
+      b4: *kid
+      b5: *kid
+      c: {<<: *parent, employment_income: 80_460}
+      c1: *kid
+      c2: *kid
+      c3: *kid
+      c4: *kid
+      d: {<<: *parent, employment_income: 80_461}
+      d1: *kid
+      d2: *kid
+      d3: *kid
+      d4: *kid
+    tax_units: &returns
+      first: {members: &a [a, a1, a2, a3, a4, a5]}
+      second: {members: &b [b, b1, b2, b3, b4, b5]}
+      third: {members: &c [c, c1, c2, c3, c4]}
+      fourth: {members: &d [d, d1, d2, d3, d4]}
+    spm_units: *returns
+    households:
+      first: {<<: *denver, members: *a}
+      second: {<<: *denver, members: *b}
+      third: {<<: *denver, members: *c}
+      fourth: {<<: *denver, members: *d}
+  output:
+    # At 86,400 or 80,460 the gap is zero, leaving 372. One dollar over disqualifies.
+    co_denver_property_tax_relief: [372, 0, 372, 0]
+
+- name: Published six- and five-person homeowner limits.
+  period: 2023
+  absolute_error_margin: 0.01
+  input: *families
+  output:
+    # 72,000 x 1.2 = 86,400 and 67,050 x 1.2 = 80,460.
+    co_denver_property_tax_relief_homeowner_income_limit: [86_400.0000, 86_400.0000, 80_460.0000, 80_460.0000]
+
+- name: Seven, eight and nine owners across the end of the HUD table.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &adult {<<: *parent, employment_income: 86_400}
+      a1: *kid
+      a2: *kid
+      a3: *kid
+      a4: *kid
+      a5: *kid
+      a6: *kid
+      b: *adult
+      b1: *kid
+      b2: *kid
+      b3: *kid
+      b4: *kid
+      b5: *kid
+      b6: *kid
+      b7: *kid
+      c: *adult
+      c1: *kid
+      c2: *kid
+      c3: *kid
+      c4: *kid
+      c5: *kid
+      c6: *kid
+      c7: *kid
+      c8: *kid
+    tax_units: &large
+      seven: {members: &seven [a, a1, a2, a3, a4, a5, a6]}
+      eight: {members: &eight [b, b1, b2, b3, b4, b5, b6, b7]}
+      nine: {members: &nine [c, c1, c2, c3, c4, c5, c6, c7, c8]}
+    spm_units: *large
+    households:
+      seven: {<<: *denver, members: *seven}
+      eight: {<<: *denver, members: *eight}
+      nine: {<<: *denver, members: *nine}
+  output:
+    # Multiply 76,950, 81,950 and 62,050 x (1 + 5 x 0.08) by 60/50.
+    co_denver_property_tax_relief_homeowner_income_limit: [92_340.0000, 98_340.0000, 104_244.0000]
+
+- name: Eight- and nine-person renter limits.
+  period: 2023
+  absolute_error_margin: 0.01
+  input: &large_renters
+    people:
+      b: {<<: *renter, employment_income: 50_560}
+      b1: *spouse
+      b2: *kid
+      b3: *kid
+      b4: *kid
+      b5: *kid
+      b6: *kid
+      b7: *kid
+      c: *renter
+      c1: *spouse
+      c2: *kid
+      c3: *kid
+      c4: *kid
+      c5: *kid
+      c6: *kid
+      c7: *kid
+      c8: *kid
+    tax_units: &large_returns
+      eight: {members: *eight}
+      nine: {members: *nine}
+    spm_units: *large_returns
+    households:
+      eight: {<<: *denver, members: *eight}
+      nine: {<<: *denver, members: *nine}
+  output:
+    # HUD gives 50,560 for eight. For nine, 37,250 x (1 + 5 x 0.08) = 52,150.
+    co_denver_property_tax_relief_renter_income_limit: [50_560.0000, 52_150.0000]
+
+- name: Renters at the eight-person limit and below the nine-person limit.
+  period: 2023
+  input: *large_renters
+  output:
+    # At 50,560 the gap is zero. For nine, wages plus OAP give 21,718 + 12,432.
+    # 1,000 - 628 x 34,150 / 52,150 = 588.76, rounded to 589.
+    co_denver_property_tax_relief: [372, 589]
+
+- name: Married owners retain the 2022 calculation.
+  period: 2022
+  input: *owners
+  output:
+    # 1,800 - 1,428 x 40,000 / (117,800 x 0.8 x 0.6) rounds to 790.
+    co_denver_property_tax_relief: 790
+
+- name: Single owner retains the 2024 limit.
+  period: 2024
+  input: *single_owner
+  output:
+    # 1,800 - 1,428 x 52,140 / 54,768 = 440.52, rounded to 441.
+    co_denver_property_tax_relief: 441
+
+- name: Single renter retains the 2024 limit.
+  period: 2024
+  input: *single_renter
+  output:
+    # 1,000 - 628 x 21,718 / 22,820 = 402.33, rounded to 402.
+    co_denver_property_tax_relief: 402
+
+- name: Mixed homes keep their individual thresholds.
+  period: 2023
+  input: &mixed
+    people:
+      parent: *parent
+      child: *child
+      owner: *owner
+      renter: *renter
+      joint: *joint
+      spouse: *spouse
+    tax_units: &mixed_returns
+      first: {members: [parent, child]}
+      second: {members: [owner]}
+      third: {members: [renter]}
+      fourth: {members: [joint, spouse]}
+    spm_units: *mixed_returns
+    households:
+      first: *denver
+      second: {<<: *denver, members: [owner]}
+      third: {<<: *denver, members: [renter]}
+      fourth: {<<: *denver, members: [joint, spouse]}
+  output:
+    # 59,767 > 59,580. The others earn exactly 52,140, 21,718 and 29,800.
+    co_denver_property_tax_relief: [0, 372, 372, 372]
+
+- name: Reversing the SPM units reverses the same four payments.
+  period: 2023
+  input:
+    <<: *mixed
+    spm_units:
+      fourth: {members: [joint, spouse]}
+      third: {members: [renter]}
+      second: {members: [owner]}
+      first: {members: [parent, child]}
+  output:
+    # Three zero gaps leave 372 each. The parent exceeds the limit by 187.
+    co_denver_property_tax_relief: [372, 372, 372, 0]

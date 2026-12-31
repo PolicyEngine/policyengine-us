@@ -226,8 +226,9 @@
       home: {members: [renter], state_code: CO, in_denver: true}
       comparison: {members: [other], state_code: CO, in_denver: true, county_fips: "08031"}
   output:
-    # 125,500 x 0.7 x 0.25 = 21,962.50. Both round 1,000 - 628 x 10,000 / 21,962.50 to 714.
-    co_denver_property_tax_relief: [714, 714]
+    # Denver 2023 instructions, page 1. With or without a county entry,
+    # 1,000 - 628 x 10,000 / 21,718 = 710.84, rounded to 711.
+    co_denver_property_tax_relief: [711, 711]
 
 - name: Dependent parent paying rent is the applicant.
   period: 2025

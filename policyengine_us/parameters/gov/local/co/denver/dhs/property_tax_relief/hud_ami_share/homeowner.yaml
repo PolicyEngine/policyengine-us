@@ -1,5 +1,7 @@
-description: HUD's published low-income limit represents this share of area median income for Denver's homeowner property tax relief calculation.
+description: HUD's published income limit represents this share of area median income for Denver's homeowner property tax relief calculation.
 values:
+  # HUD's very low-income limit represents half the median in 2023.
+  2023-01-01: 0.5
   2025-01-01: 0.8
 metadata:
   unit: /1
@@ -8,5 +10,7 @@ metadata:
   reference:
     - title: Denver Council Bill 26-0096 (signed), D.R.M.C. 53-495(d)(5), p. 4
       href: https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=4
+    - title: Denver Property Tax Relief Program, Instructions – 2023 Program Year, p. 1
+      href: https://web.archive.org/web/20240803030400/https://denvergov.org/files/assets/public/v/2/denver-human-services/documents/property-tax-relief/dptr-instructions-2023.pdf#page=1
     - title: Denver Property Tax Relief Program, 2025 homeowner income limits
       href: https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Housing-Stability/Resident-Resources/Property-Tax-Relief

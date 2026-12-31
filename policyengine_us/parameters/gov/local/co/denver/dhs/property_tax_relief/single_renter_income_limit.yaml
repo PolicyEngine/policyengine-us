@@ -1,0 +1,10 @@
+description: Denver sets this income limit for a renter living alone in tax year 2023.
+values:
+  2023-01-01: 21_718
+metadata:
+  unit: currency-USD
+  period: year
+  label: Denver property tax relief income limit for a renter alone in tax year 2023
+  reference:
+    - title: Denver Property Tax Relief Program, Instructions – 2023 Program Year, p. 1
+      href: https://web.archive.org/web/20240803030400/https://denvergov.org/files/assets/public/v/2/denver-human-services/documents/property-tax-relief/dptr-instructions-2023.pdf#page=1

@@ -22,6 +22,20 @@ class co_denver_property_tax_relief_homeowner_income_limit(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
+        if period.start.year == 2023:
+            # The city printed these limits for one to six people.
+            size = spm_unit("spm_unit_size", period)
+            denver_fips = np.full(size.shape, DENVER_COUNTY_FIPS)
+            limit = lookup_sized_income_limit(
+                denver_fips, where(size > 8, 4, size), 2023, "very_low_income"
+            )
+            # HUD's table ends at eight people. Beyond it, 24 CFR 81.17 adds a
+            # share of the four-person amount for each person above four.
+            increment = parameters(
+                period
+            ).gov.hud.ami_limit.per_person_exceeding_4.MODERATE
+            limit = where(size > 8, limit * (1 + (size - 4) * increment), limit)
+            return np.rint(limit * (p.ami_rate.homeowner / p.hud_ami_share.homeowner))
         ami = denver_median_income(spm_unit, period)
         moderate_factor = spm_unit("hud_moderate_income_factor", period)
         return ami * moderate_factor * p.ami_rate.homeowner

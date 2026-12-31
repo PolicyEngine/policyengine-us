@@ -12,15 +12,14 @@
     county_fips: "08031"
   output:
     co_denver_property_tax_relief_income: 52_000
-    # 125,500 AMI x 0.7 x 0.6 = 52,710.
-    co_denver_property_tax_relief_homeowner_income_limit: 52_710
+    # Denver 2023 instructions, page 1. One owner at 52,000 is below 52,140.
+    co_denver_property_tax_relief_homeowner_income_limit: 52_140
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_renter_eligible: false
-    # 372 + (1,800 - 372) x (52,710 - 52,000) / 52,710 = 391.24, rounded to
-    # 391 through 2024, under the 1,000 of property taxes paid.
-    co_denver_homeowner_property_tax_relief: 391
+    # 372 + 1,428 x 140 / 52,140 = 375.83, rounded to 376 below the 1,000 cap.
+    co_denver_homeowner_property_tax_relief: 376
     co_denver_renter_property_tax_relief: 0
-    co_denver_property_tax_relief: 391
+    co_denver_property_tax_relief: 376
 
 - name: Case 2, renter with income more than ami, ineligible. 
   period: 2023
@@ -71,15 +70,14 @@
 
   output:
     co_denver_property_tax_relief_income: 50_000
-    # 125,500 AMI x 0.8 (two people) x 0.6 = 60,240.
-    co_denver_property_tax_relief_homeowner_income_limit: 60_240
+    # Denver 2023 instructions, page 1. 30,000 + 20,000 is below 59,580 for two.
+    co_denver_property_tax_relief_homeowner_income_limit: 59_580
     co_denver_property_tax_relief_homeowner_eligible: true
     co_denver_property_tax_relief_renter_eligible: false
-    # 372 + 1,428 x (60,240 - 50,000) / 60,240 = 614.74, rounded to 615
-    # through 2024, under the 1,000 of property taxes paid.
-    co_denver_homeowner_property_tax_relief: 615
+    # 372 + 1,428 x 9,580 / 59,580 = 601.61, rounded to 602 below the 1,000 cap.
+    co_denver_homeowner_property_tax_relief: 602
     co_denver_renter_property_tax_relief: 0
-    co_denver_property_tax_relief: 615
+    co_denver_property_tax_relief: 602
 
 # Cases 4 and 5: the 2025 renter limit for one person is $29,450, from
 # Denver's published 30% AMI table. Keep the income inclusion cases just

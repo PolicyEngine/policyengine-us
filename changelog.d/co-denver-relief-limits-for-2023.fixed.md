@@ -1,0 +1,1 @@
+Denver property tax relief now uses the income limits the city printed for tax year 2023, about 1 percent below the model's previous limits. An owner with $59,767 in wages and a child gets $0 for 2023 instead of $383.
