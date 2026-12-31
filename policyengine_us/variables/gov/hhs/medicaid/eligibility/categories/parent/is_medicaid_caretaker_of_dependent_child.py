@@ -17,7 +17,8 @@ class is_medicaid_caretaker_of_dependent_child(Variable):
         "deprivation rule to this relationship. Nationwide, a dependent "
         "named as a parent by a qualifying child at home can be a caretaker "
         "even across tax units. The link is a proxy for primary care, "
-        "which a tax return alone cannot establish."
+        "which a tax return alone cannot establish. A named resident parent "
+        "can report primary responsibility regardless of filing status."
     )
     definition_period = YEAR
     reference = (
@@ -49,4 +50,20 @@ class is_medicaid_caretaker_of_dependent_child(Variable):
         # A dependent needs a co-resident child's parent link, even when
         # inferred to be the tax-unit spouse.
         named_parent = linked_child_count(person, period, is_dependent_child) > 0
-        return filer | (is_dependent & named_parent)
+        default = filer | (is_dependent & named_parent)
+        status = person("medicaid_primary_care_status", period)
+        answers = status.possible_values
+        stated = named_parent & (status != answers.NOT_STATED)
+        if not stated.any():
+            return default
+
+        # 42 CFR 435.4 includes the caretaker's spouse living at home.
+        # A negative answer concerns personal duties only. A blank must
+        # not extend the filer proxy to a spouse on another return.
+        responsible = stated & (status == answers.RESPONSIBLE)
+        caretaker = responsible | (default & ~stated)
+        couple = person.marital_unit
+        home = person.household.reference_entity.members_entity_id
+        together = (couple.nb_persons() == 2) & (couple.min(home) == couple.max(home))
+        spouse = together & couple.any(caretaker) & (stated | couple.any(responsible))
+        return caretaker | spouse
