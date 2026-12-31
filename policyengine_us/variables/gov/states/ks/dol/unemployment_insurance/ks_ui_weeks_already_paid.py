@@ -133,5 +133,7 @@ class ks_ui_weeks_already_paid(Variable):
         count = person("ks_ui_weeks_already_paid_reported", period)
         valid = valid_paid_weeks(person, period, already_paid)
         if np.any(same_claim):
-            valid = valid & (~has_weeks | (count <= weeks_out - waiting))
+            # A count can include a waiting week that Kansas paid later.
+            unpaid = claim_waiting_weeks(person, last_year, parameters, weeks_out)
+            valid = valid & (~has_weeks | (count <= weeks_out - unpaid))
         return where(valid, count, where(already_paid > 0, weeks, 0))

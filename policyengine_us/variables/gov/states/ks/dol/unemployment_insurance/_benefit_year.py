@@ -117,6 +117,13 @@ def rows_with_entry(simulation, name, period, count):
             )
         else:
             entered.append(values is not None)
+    # An axis enters its amounts for one person, a zero included.
+    default = getattr(simulation, "_ltss_builder_default_period", None)
+    for group in situation.get("axes") or ():
+        for axis in group:
+            when = axis.get("period") or default
+            if axis.get("name") == name and str(when) == str(period):
+                entered[axis.get("index") or 0] = True
     if not any(entered) or count % len(entered):
         return None
     return np.tile(entered, count // len(entered))
@@ -218,11 +225,12 @@ def remaining_benefit(weeks, max_weeks, weeks_paid, already_paid, maximum, payab
     return np.minimum(np.minimum(weeks, weeks_left) * payable, left_to_pay)
 
 
-def claim_waiting_weeks(person, period, parameters):
+def claim_waiting_weeks(person, period, parameters, weeks_out=0):
     """Return the waiting weeks that the law asks of each claim, by its start day.
 
     New claims filed from April 5 through December 26, 2020 needed none (K.S.A.
-    44-705(d)(2)(A)(ii)). A blank start day reads January 1.
+    44-705(d)(2)(A)(ii)). A blank start day reads January 1. With ``weeks_out``, the
+    weeks out of work, leave out a week that Kansas could pay later (44-705(d)(3)).
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
     dates = claim_start_dates(days, period, LONGEST_BENEFIT_YEAR_DAYS)
@@ -230,7 +238,9 @@ def claim_waiting_weeks(person, period, parameters):
     dates = np.maximum(dates, np.datetime64(f"{FIRST_MODELED_YEAR}-01-01"))
 
     def weeks_at(tree):
-        return tree.gov.states.ks.dol.unemployment_insurance.waiting_weeks
+        p = tree.gov.states.ks.dol.unemployment_insurance
+        could_be_paid = weeks_out - p.waiting_weeks >= p.waiting_week_paid_after
+        return np.where(could_be_paid, 0, p.waiting_weeks)
 
     if not dates.size:
         return weeks_at(parameters(period))

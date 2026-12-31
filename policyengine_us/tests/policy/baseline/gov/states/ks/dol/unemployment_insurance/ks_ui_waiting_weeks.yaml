@@ -304,3 +304,80 @@
     # March pays (3 - 1) x 408 = 816. June pays 20 x 408 = 8,160.
     ks_ui_waiting_weeks: [1, 0]
     ks_ui: [816, 8_160]
+
+# K.S.A. 44-705(d)(3) pays the waiting week of claims from before April 1, 2021, after
+# three more weeks out of work in a row. A count of paid weeks can then include it.
+- name: Twenty-five weeks out of work from March 15 2020, all paid
+  period: 2021
+  input:
+    people:
+      every_week: &march_2020
+        age: {2020: 40, 2021: 41}
+        ks_ui_high_quarter_wages: {2020: 8_000, 2021: 8_000}
+        ks_ui_base_period_wages: {2020: 27_000, 2021: 27_000}
+        ks_ui_quarters_with_wages: {2020: 4, 2021: 4}
+        unemployment_insurance_benefit_year_start_day: {2020: 75, 2021: -292}
+        weeks_unemployed: {2020: 25, 2021: 8}
+        ks_ui_benefits_already_paid_reported: {2021: 4_420}
+        ks_ui_weeks_already_paid_reported: {2021: 25}
+      one_less: {<<: *march_2020, ks_ui_weeks_already_paid_reported: {2021: 24}}
+      one_more: {<<: *march_2020, ks_ui_weeks_already_paid_reported: {2021: 26}}
+    households:
+      first: {members: [every_week], state_code: {2020: KS, 2021: KS}}
+      second: {members: [one_less], state_code: {2020: KS, 2021: KS}}
+      third: {members: [one_more], state_code: {2020: KS, 2021: KS}}
+  output:
+    # A week pays 4.25% x 8,000 = 340. The dollars leave 26 x 340 - 4,420 = 4,420.
+    # 25 and 24 paid weeks leave 1 and 2 of 26. 26 can't be, with 25 weeks out of work,
+    # so the 4,420 count as 4,420 / 340 = 13 weeks, which leaves room for all 8 x 340.
+    ks_ui_weeks_already_paid: [25, 24, 13]
+    ks_ui: [340, 680, 2_720]
+
+- name: The waiting week is paid only after three more weeks out of work
+  period: 2021
+  input:
+    people:
+      three_weeks:
+        <<: *march_2020
+        weeks_unemployed: {2020: 3, 2021: 8}
+        ks_ui_benefits_already_paid_reported: {2021: 510}
+        ks_ui_weeks_already_paid_reported: {2021: 3}
+      four_weeks:
+        <<: *march_2020
+        weeks_unemployed: {2020: 4, 2021: 8}
+        ks_ui_benefits_already_paid_reported: {2021: 680}
+        ks_ui_weeks_already_paid_reported: {2021: 4}
+    households:
+      first: {members: [three_weeks], state_code: {2020: KS, 2021: KS}}
+      second: {members: [four_weeks], state_code: {2020: KS, 2021: KS}}
+  output:
+    # After three weeks Kansas had paid two at most, so 510 counts as 510 / 340 = 1.5,
+    # rounded up to 2. After four weeks it had paid all four. Both get 8 x 340.
+    ks_ui_weeks_already_paid: [2, 4]
+    ks_ui: [2_720, 2_720]
+
+- name: Claims from March 28 and April 4 2021 with every week out of work reported as paid
+  period: 2022
+  input:
+    people:
+      march_28: &march_2021
+        age: {2021: 40, 2022: 41}
+        ks_ui_high_quarter_wages: {2021: 8_000, 2022: 8_000}
+        ks_ui_base_period_wages: {2021: 27_000, 2022: 27_000}
+        ks_ui_quarters_with_wages: {2021: 4, 2022: 4}
+        unemployment_insurance_benefit_year_start_day: {2021: 87, 2022: -279}
+        weeks_unemployed: {2021: 12, 2022: 10}
+        ks_ui_benefits_already_paid_reported: {2022: 2_040}
+        ks_ui_weeks_already_paid_reported: {2022: 12}
+      april_4:
+        <<: *march_2021
+        unemployment_insurance_benefit_year_start_day: {2021: 94, 2022: -272}
+    households:
+      first: {members: [march_28], state_code: {2021: KS, 2022: KS}}
+      second: {members: [april_4], state_code: {2021: KS, 2022: KS}}
+  output:
+    # The model uses 16 weeks in 2022. The March claim has 16 - 12 = 4 weeks left, 4 x 340.
+    # Kansas never paid the waiting week of the April claim. So 12 paid weeks can't be,
+    # the 2,040 count as 2,040 / 340 = 6 weeks, and 10 x 340 are left.
+    ks_ui_weeks_already_paid: [12, 6]
+    ks_ui: [1_360, 3_400]

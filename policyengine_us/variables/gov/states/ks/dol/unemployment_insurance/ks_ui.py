@@ -283,8 +283,8 @@ class ks_ui(Variable):
       entered in ks_ui for that year counts without weeks if the year has no weekly
       earnings or this year's ks_ui_weeks_already_paid_reported gives a
       consistent count. Enter that count with the actual prior dollars to
-      settle partial weeks even without last year's weeks out of work. Leave
-      the waiting week out. Dollars and weeks reduce separate limits.
+      settle partial weeks even without last year's weeks out of work. Leave an
+      unpaid waiting week out. Dollars and weeks reduce separate limits.
     - If some of those weeks had earnings, enter last year's
       ks_ui_gross_weekly_earnings too. Left blank, every week counts as paid in full.
       Then the model takes off too much money if it works out last year's benefit
@@ -405,7 +405,8 @@ class ks_ui(Variable):
     injury (44-705(g)), which has no eight-times test of its own; waiting-week
     waivers for specified closures; payment for the waiting week itself on claims
     before April 1, 2021, after three more weeks out of work in a row
-    (44-705(d)(3)); non-monetary eligibility;
+    (44-705(d)(3)), unless the dollars and weeks entered as paid include it;
+    non-monetary eligibility;
     disqualifications; pension, severance, separation-pay and workers'
     compensation offsets; Extended Benefits and training extensions; and shared
     work.
