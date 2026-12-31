@@ -3,7 +3,6 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     reported,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    PARENT_AGE_GAP,
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
 )
@@ -70,33 +69,25 @@ def de_poc_amounts(spm_unit, period, parameters):
     )
     if full_rate:
         dependent = person("is_tax_unit_dependent", year)
-        needs_care = person("is_disabled", year) | person(
-            "is_incapable_of_self_care", year
+        incapable = person("is_incapable_of_self_care", year)
+        in_care = (hours > 0) | (person("childcare_hours_per_week", year) > 0)
+        # A dependent who is disabled and in care, or unable to care for
+        # themselves, reports a charge for their own care.
+        own_care = (in_care & (incapable | person("is_disabled", year))) | (
+            incapable & (own_children == 0)
         )
-        teen_in_care = (age < p.age_threshold.disabled_child) & (hours > 0)
-        child = child | (dependent & (needs_care | teen_in_care))
-
-        # A dependent parent may carry the bill for a child in care.
-        named = has_parent_ids(person, year)
-        linked = is_parent_of_child_in_spm_unit(person, year, attending & named)
-        unlinked = attending & ~named
-        youngest = person.spm_unit.min(where(unlinked, age, np.inf))
-        whole_bill = cents == spm_unit.project(total_cents)
-        presumed_parent = (age >= youngest + PARENT_AGE_GAP) & whole_bill
-        incomplete = (person("parent_1_id", year) == 0) | (
-            person("parent_2_id", year) == 0
-        )
-        reported_parent = (own_children > 0) & person.spm_unit.any(
-            attending & incomplete
+        # Only a parent whom the unpriced child names may carry its bill.
+        linked = is_parent_of_child_in_spm_unit(
+            person, year, attending & has_parent_ids(person, year)
         )
         family_bill = (
             dependent
             & ~eligible
             & (age >= p.age_threshold.child)
-            & (hours == 0)
-            & (linked | reported_parent | presumed_parent)
+            & ~(incapable | in_care)
+            & linked
         )
-        child = child & ~family_bill
+        child = (child | (dependent & own_care)) & ~family_bill
     assigned = spm_unit.sum(where(child & entered, cents, 0))
     balance = max_(total_cents - assigned, 0)
     has_hours = spm_unit.any(attending)
