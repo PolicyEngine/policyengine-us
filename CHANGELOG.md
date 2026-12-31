@@ -1,3 +1,26 @@
+## [2.303.3] - 2026-12-31
+
+### Fixed
+
+- Colorado OmniSalud can now cover DACA recipients from 2026, and from 2027 refugees, asylees, people with temporary protected status, parolees and others who lose the federal premium tax credit. Places are limited, so enter `co_omnisalud_place: HAS_PLACE` for them. A 40-year-old refugee with a place, $20,000 of earnings and a monthly premium of $668.24 receives $7,838.88 in 2027 instead of $0. Undocumented adults, visa holders entered as `NONIMMIGRANT` and asylum applicants with a work permit are assumed to have a place unless `NO_PLACE` is entered.
+- Maine TANF now limits each parent's SSI allocation to that parent's support duties (Rule 120A IV B(4)(a) and E(5)). In 2026, when the second child names only the other resident parent and an absent parent, $8,172 or $5,820 becomes $4,923. Enter both children's parent IDs regardless of who claims them. A blank second ID keeps the earlier amount. Two shared needs still allow $8,172. Report child support on the recipient child. At $3,600 a year, the included sibling gets a family grant of $6,489 versus $8,289 for support belonging to the child on SSI.
+
+  Under 22 M.R.S. § 3762(3)(B)(4) and (5) and Rule 124A II A and E, an explicit negative full-time answer takes a secondary pupil's $3,141 to zero. A blank retains presumed attendance through age 21, subject to the relative test and monthly part-time reports. For a lone pregnant minor due December 30, the statutory 90 days govern despite the manual's sixth month. The grant falls from $5,268 to $1,344 or from $8,868 to $2,244 with $600 monthly rent. Enter the due date or pregnancy month. Two minors without an adult at home get zero instead of $5,982, or $9,582 with rent, if both of the younger one's parent IDs name people elsewhere.
+
+  Rule 118A II E(3)(b) counts young caretakers' wages. Identify both parents by both of the baby's parent IDs or, without any parent ID, by unambiguous own-child counts, and married filers by their roles. At $7,200 or $9,900 of wages, $11,082 becomes $9,750 or $8,394. Married parents with another adult get $13,032 instead of $13,956. Enter me_tanf_minor_maintains_home for a minor maintaining the home beside another adult, and me_tanf_excluded_from_assistance_group each month for an outsider. At $7,200, the grant is $9,750 with that adult included or $6,537 without them. Separate filing alone leaves membership unchanged. A dependent pupil with their mother retains $11,082, including when a spurious spouse pairing previously reduced it to $9,750. An excluded grandmother's $18,000 workers' compensation leaves $8,289 versus zero if included.
+
+  Rules 118A and 126A III B(2)(k) apply the household's $150 gift exclusion using membership when each gift arrived. Report me_tanf_cash_gifts by month. A prior $120 gift changes February from $486 to $366 when the recipient leaves and from $632 to $752 when they join, changing the year by $120 either way. Figures use Rules 125A and 127A for January–September and October–December 2026 respectively.
+- Oklahoma’s sales tax credit falls from $160 to $120 for a couple with two children when one spouse reports state prison after a felony conviction in January alone (68 O.S. § 5011(D)(2) and (E)). Enter custody_authority alongside is_incarcerated to keep the $40 exemption for county jail or federal prison, even in December. Without the authority, the December rule can still overpay $40 per person released from state prison earlier in the year or underpay $40 per person in county jail or federal prison in December.
+- SSI's savings test for a disabled child now counts both unmarried parents when each reports the home's only child as their own and nobody's age or parent ID points to another child, even if they file separate returns and enter no parent IDs. The parents can keep $3,000 instead of $2,000 before their savings count toward the child's limit. In 2026, a child otherwise eligible for full SSI gets $11,928 a year instead of $0 if the claiming parent has $4,800 and the other has nothing, or $0 instead of $11,928 if the claiming parent has nothing and the other has $6,000.
+- Keep the wages of a South Dakota unemployment insurance claim that began the year before as they were, instead of growing them with incomes.
+- From May 2019, Washington's Working Connections Child Care also checks the activity of a parent of 18 or older who is claimed on a tax return, if the other parent is a filer or spouse. An eligible child of the same family must name both parents by ID. A work program in one month keeps the aid for the year.
+  In 2026, unmarried parents on one return with $36,000 in wages, a four-year-old and a $12,000 child care bill receive $0 instead of $11,103 when nothing is entered about work, training, study or a disability of the claimed parent.
+  Families without both parent IDs keep their previous result.
+- Count qualifying managed net rent as earnings for SNAP and Nebraska energy assistance.
+  Match Nebraska cooling assistance to children under six covered by paid ADC grants.
+- Nebraska LIHEAP now excludes the reported value of goods received as strike benefits from household income while continuing to count cash strike pay.
+
+
 ## [2.303.2] - 2026-12-31
 
 ### Changed
