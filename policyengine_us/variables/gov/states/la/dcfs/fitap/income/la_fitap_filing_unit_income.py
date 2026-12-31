@@ -21,6 +21,9 @@ class la_fitap_filing_unit_income(Variable):
 
     def formula(spm_unit, period, parameters):
         countable = spm_unit("la_fitap_countable_income", period)
+        # Nobody is left out of the unit before 2018.
+        if period.start.year < 2018:
+            return countable
         person = spm_unit.members
         earned = person("la_fitap_earned_income_after_disregard", period)
         unearned = person("tanf_gross_unearned_income", period)
@@ -50,7 +53,7 @@ def _income_left_out_for_status(person, period, parameters):
     lacks = ~person("is_citizen_or_legal_immigrant", year) & ~person(
         "la_fitap_ssi_recipient_excluded", period
     )
-    if period.start.year < 2018 or not lacks.any():
+    if not lacks.any():
         nobody = np.zeros(person.count, dtype=bool)
         return nobody, nobody
     age = person("age", year)
