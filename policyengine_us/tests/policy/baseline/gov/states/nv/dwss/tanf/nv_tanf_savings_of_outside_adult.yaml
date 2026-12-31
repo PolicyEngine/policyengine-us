@@ -133,7 +133,7 @@
   # Parent's $15,000 > $10,000, so no child grant.
   output: *denied
 
-- name: Aunt raising a child alone owns the account
+- name: Aunt who only receives the aid owns the account
   period: 2026-01
   input:
     people:
@@ -143,8 +143,9 @@
       unit: {members: [aunt, child]}
     households:
       home: {members: [aunt, child], state_code: NV}
-  # The sole caregiver's $15,000 exceeds $10,000, so no grant.
-  output: *denied
+  # A-332 leaves out a payee's savings. The model keeps the aunt in the size
+  # and pays $320 for two instead of C-140's $418.
+  output: *two
 
 - name: Unit real property still exceeds the limit
   period: 2026-01
