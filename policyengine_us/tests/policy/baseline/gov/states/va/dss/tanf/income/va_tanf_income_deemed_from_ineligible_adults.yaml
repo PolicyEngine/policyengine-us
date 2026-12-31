@@ -282,3 +282,200 @@
       mother: {<<: *daughter, person_id: 0, parent_1_id: 0, own_children_in_household: 1}
       toddler: {age: 2}
   output: {va_tanf: 2_940}
+
+- name: Claimed sister earns $1,200 and parents only an excluded toddler
+  period: 2026
+  input: &sister_home
+    people: &sister_family
+      woman: &woman {age: 45, person_id: 1}
+      sister: &sister {<<: *daughter, age: 21, employment_income_before_lsr: 14_400}
+      son: &son {age: 8, person_id: 3, parent_1_id: 1}
+      baby: &baby {age: 2, person_id: 4, parent_1_id: 2, immigration_status: UNDOCUMENTED}
+    tax_units: &sister_return
+      first: &first_group {members: [woman, sister, son, baby]}
+    families: *sister_return
+    spm_units: *sister_return
+    households:
+      first: &first_home {<<: *arlington, members: [woman, sister, son, baby]}
+  # Only the woman and her son receive assistance. 12 x $489 = $5,868.
+  output: {va_tanf: 5_868.0000}
+
+- name: Claimed sister earns $700 and parents only an excluded toddler
+  period: 2026
+  input:
+    <<: *sister_home
+    people:
+      <<: *sister_family
+      sister: &lower_pay {<<: *sister, employment_income_before_lsr: 8_400}
+  # 12 x $489 = $5,868.
+  output: {va_tanf: 5_868.0000}
+
+- name: Claimed sister is neither of the two parents her brother names
+  period: 2026
+  input:
+    <<: *sister_home
+    people:
+      <<: *sister_family
+      son: {<<: *son, parent_2_id: 91}
+  # 12 x $489 = $5,868.
+  output: {va_tanf: 5_868.0000}
+
+- name: Claimed sister earns $1,200 and her brother receives SSI
+  period: 2026
+  input:
+    <<: *sister_home
+    people: &ssi_family
+      <<: *sister_family
+      son: {<<: *son, parent_2_id: 92, receives_ssi: true}
+      baby: {<<: *baby, parent_2_id: 93}
+  # Neither child is in the grant. 12 x $366 = $4,392.
+  output: {va_tanf: 4_392.0000}
+
+- name: Claimed sister earns $700 and her brother receives SSI
+  period: 2026
+  input:
+    <<: *sister_home
+    people:
+      <<: *ssi_family
+      sister: *lower_pay
+  # 12 x $366 = $4,392.
+  output: {va_tanf: 4_392.0000}
+
+- name: Claimed sister earns $700 and parents one of two grant children
+  period: 2026
+  input:
+    <<: *sister_home
+    people:
+      <<: *sister_family
+      sister: *lower_pay
+      baby: &citizen_baby {age: 2, person_id: 4, parent_1_id: 2}
+  # Section 302.8 B forms two units. Keep main's single grant, 12 x $587 = $7,044.
+  output: {va_tanf: 7_044.0000}
+
+- name: Claimed sister earns $1,200 and parents one of two grant children
+  period: 2026
+  input:
+    <<: *sister_home
+    people:
+      <<: *sister_family
+      baby: *citizen_baby
+  # Section 302.8 B forms two units. Keep main's single grant, 12 x $587 = $7,044.
+  output: {va_tanf: 7_044.0000}
+
+- name: Claimed sister reports one child among two minors without IDs
+  period: 2026
+  input:
+    <<: *sister_home
+    people:
+      woman: {age: 45}
+      sister: {age: 21, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true, employment_income_before_lsr: 14_400, own_children_in_household: 1}
+      son: {age: 8}
+      baby: {age: 2}
+  # Section 302.8 B forms two units. Keep main's single grant, 12 x $587 = $7,044.
+  output: {va_tanf: 7_044.0000}
+
+- name: Senior parent earns $700 and the excluded mother is 17
+  period: 2026
+  input: &senior_home
+    people: &senior_family
+      senior: &senior {age: 45, person_id: 31, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 8_400}
+      mother: &young_mother {age: 17, person_id: 32, parent_1_id: 31, immigration_status: UNDOCUMENTED}
+      infant: &infant {age: 1, person_id: 33, parent_1_id: 32}
+    tax_units: &senior_return
+      unit: {members: [senior, mother, infant]}
+    families: *senior_return
+    spm_units: *senior_return
+    households:
+      home: {<<: *arlington, members: [senior, mother, infant]}
+  # Section 305.4 E.1.g applies even when the mother is excluded.
+  # 12 x ($366 - ($700 - $90 - $489)) = $2,940.
+  output: {va_tanf: 2_940.0000}
+
+- name: Senior parent earns $1,200 and the excluded mother is 17
+  period: 2026
+  input:
+    <<: *senior_home
+    people:
+      <<: *senior_family
+      senior: {<<: *senior, employment_income_before_lsr: 14_400}
+  # $1,200 - $90 - $489 = $621 exceeds $366. 12 x $0 = $0.
+  output: {va_tanf: 0.0000}
+
+- name: Senior parent counts when the baby also names an absent parent
+  period: 2026
+  input:
+    <<: *senior_home
+    people:
+      <<: *senior_family
+      infant: {<<: *infant, parent_2_id: 99}
+  # 12 x ($366 - ($700 - $90 - $489)) = $2,940.
+  output: {va_tanf: 2_940.0000}
+
+- name: Senior parent stops counting when the mother turns 18
+  period: 2026
+  input:
+    <<: *senior_home
+    people:
+      <<: *senior_family
+      mother: {<<: *young_mother, age: 18}
+  # Section 305.4 E.1 ends deeming at 18. 12 x $366 = $4,392.
+  output: {va_tanf: 4_392.0000}
+
+- name: Senior parent remains outside the grant when the mother is 19
+  period: 2026
+  input:
+    <<: *senior_home
+    people:
+      <<: *senior_family
+      mother: {<<: *young_mother, age: 19, is_tax_unit_dependent: true}
+  # The daughter remains a dependent. Senior parent deeming ended at 18.
+  # 12 x $366 = $4,392.
+  output: {va_tanf: 4_392.0000}
+
+- name: Claimed sister followed by claimed parents
+  period: 2026
+  input:
+    people:
+      <<: *sister_family
+      grandmother: &other_grandmother {<<: *grandmother, person_id: 11}
+      mother: &other_mother {<<: *mother, person_id: 12}
+      father: &other_father {<<: *father, person_id: 13}
+      toddler: &other_toddler {<<: *toddler, person_id: 14, parent_1_id: 12, parent_2_id: 13}
+    tax_units: &two_returns
+      first: *first_group
+      second: &second_group {members: [grandmother, mother, father, toddler]}
+    families: *two_returns
+    spm_units: *two_returns
+    households: {first: *first_home, second: *arlington}
+  # 12 x $489 = $5,868. The couple's $921 deemed income exceeds $489, giving $0.
+  output: {va_tanf: [5_868.0000, 0.0000]}
+
+- name: Claimed parents followed by claimed sister
+  period: 2026
+  input:
+    people:
+      grandmother: *other_grandmother
+      mother: *other_mother
+      father: *other_father
+      toddler: *other_toddler
+      woman: *woman
+      sister: *sister
+      son: *son
+      baby: *baby
+    tax_units: &reversed_returns {second: *second_group, first: *first_group}
+    families: *reversed_returns
+    spm_units: *reversed_returns
+    households: {second: *arlington, first: *first_home}
+  # $921 exceeds $489, giving $0. The other grant is 12 x $489 = $5,868.
+  output: {va_tanf: [0.0000, 5_868.0000]}
+
+- name: Claimed father reports one child who names only the mother
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *claimed
+      father: {<<: *father, own_children_in_household: 1}
+      toddler: {<<: *toddler, parent_2_id: 0}
+  # $1,500 - $90 - $489 = $921 exceeds $489. 12 x $0 = $0.
+  output: {va_tanf: 0.0000}

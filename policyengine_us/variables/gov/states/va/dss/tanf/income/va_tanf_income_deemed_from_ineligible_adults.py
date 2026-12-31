@@ -27,12 +27,15 @@ class va_tanf_income_deemed_from_ineligible_adults(Variable):
     unit = USD
     defined_for = StateCode.VA
     documentation = (
-        "Count an excluded adult dependent as a parent when a child's parent "
-        "ID, is_mother, is_father or positive own_children_in_household "
-        "identifies them. Otherwise presume nondependent adults are parents "
+        "Count an excluded adult tax dependent as a parent only when every "
+        "grant child names them or the unit has just one person under 18 and "
+        "is_mother, is_father or a positive own_children_in_household identifies "
+        "them as a parent. Presume other excluded adults are parents "
         "unless all grant children name two distinct other parents or all "
         "name a resident parent whose IDs identify the adult as that parent's "
-        "parent or sibling. Preserve joint filers and entered spouses of a "
+        "parent or sibling. Do not apply these exclusions when a grant child "
+        "names a parent under 18 because Virginia counts the senior parent's "
+        "income. Preserve joint filers and entered spouses of a "
         "resident parent. Exclude SSI recipients and child support received. "
         "Deduct work allowances, support paid and the standard for nonmembers "
         "on the parents' returns and their linked minor children outside the grant."
@@ -76,7 +79,9 @@ def _linked_children(person, links, parent):
 
 def _deeming_parents(person, year, adult, minor, member, links):
     dependent = person("is_tax_unit_dependent", year)
-    identified = (
+    unit = person.spm_unit
+    # Without a name these entries can mean only the one child of the unit.
+    identified = (unit.sum(minor) == 1) & (
         person("is_mother", year)
         | person("is_father", year)
         | (person("own_children_in_household", year) > 0)
@@ -87,7 +92,6 @@ def _deeming_parents(person, year, adult, minor, member, links):
     grant_child = minor & member
     # Two distinct IDs settle both slots even if a parent lives elsewhere.
     complete = (one != 0) & (two != 0) & (one != two)
-    unit = person.spm_unit
     ruled_out = unit.any(grant_child) & ~unit.any(grant_child & ~complete)
     if not np.any((first >= 0) | (second >= 0)):
         return adult & (~dependent | identified) & ~ruled_out
@@ -98,19 +102,22 @@ def _deeming_parents(person, year, adult, minor, member, links):
     tax = person.tax_unit.reference_entity.members_entity_id
     joint = person.tax_unit("tax_unit_is_joint", year) & ~dependent
     protected = np.zeros(person.count, dtype=bool)
+    young = np.zeros(person.count, dtype=bool)
     # Each position represents the same potential parent across a unit.
     # Require a common named parent before using that parent's kinship.
     for resident in group_member_indices(unit):
         names = (resident >= 0) & ((first == resident) | (second == resident))
         named = unit.any(grant_child & names)
-        identified |= (row == resident) & unit.any(minor & names)
         if not np.any(named):
             continue
+        # Section 305.4 F.2.a deems a senior parent's income to a parent under 18.
+        young |= named & minor[resident]
         married = couple & couple[resident] & (marriage == marriage[resident])
         filing = joint & joint[resident] & (tax == tax[resident])
         protected |= named & ((row == resident) | married | filing)
         common = named & ~unit.any(grant_child & ~names)
+        identified |= (row == resident) & common
         grandparent = (first[resident] == row) | (second[resident] == row)
         sibling = _share_a_parent(person, year, row, resident)
         ruled_out |= common & (grandparent | sibling)
-    return adult & (~dependent | identified) & (~ruled_out | protected)
+    return adult & (~dependent | identified) & (~ruled_out | protected | young)
