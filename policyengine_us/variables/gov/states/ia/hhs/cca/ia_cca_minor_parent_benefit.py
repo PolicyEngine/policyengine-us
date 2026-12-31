@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
     income_limit_rate,
     is_within_fpg_limit,
+    is_young,
     minor_parent_family,
     needs_aid,
     parents_meet_need,
@@ -31,7 +32,7 @@ class ia_cca_minor_parent_benefit(Variable):
     unit = USD
     label = "Iowa CCA benefit on a minor parent's application"
     documentation = """
-    From January 2027, the parent on an application is the parent of the child
+    From January 2023, the parent on an application is the parent of the child
     in care. For a minor parent, only the income and size of that parent's own
     family count. This is zero unless parent ids show that a minor's child is
     in paid care.
@@ -56,25 +57,33 @@ class ia_cca_minor_parent_benefit(Variable):
         size = max_(spm_unit.sum(in_family), 1).astype(int)
         fee_column = min_(size, 13)
 
-        # Each parent of the child in care needs full-time school or enough
-        # hours of work: fewer if the family includes a special needs child
-        # (IAC 441-170.2(2)"d"(2)). Where the Code asks for more, the household
-        # doesn't get here (hours_are_open).
+        # Iowa Code 237A.13(1)(c) ties the hours to the care provided
+        # from 2027. Previously a child at home could lower the threshold.
         activity = p.activity_requirements
-        includes_special_needs = spm_unit.any(
-            in_family & person("ia_cca_eligible_child", period) & is_disabled
+        basic_activity = parents_meet_need(
+            spm_unit, period, is_parent, activity.weekly_hours
         )
-        min_hours = where(
-            includes_special_needs,
-            activity.weekly_hours_special_needs,
-            activity.weekly_hours,
-        )
-        activity_eligible = parents_meet_need(
-            spm_unit, period, is_parent, spm_unit.project(min_hours)
+        reduced_hours = special_needs
+        if period.start.year < 2027:
+            reduced_hours = spm_unit.any(
+                in_family & person("ia_cca_eligible_child", period) & is_disabled
+            )
+        activity_eligible = basic_activity | (
+            reduced_hours
+            & parents_meet_need(
+                spm_unit, period, is_parent, activity.weekly_hours_special_needs
+            )
         )
 
+        # 170.2(1)(d)(13) and (35) exclude wages through 14, or 18 for
+        # full-time students, until the applying-parent exception takes effect.
+        counts_earnings = where(
+            p.income.count_minor_parent_earnings,
+            is_parent,
+            ~is_young(person, period, parameters),
+        )
         income = spm_unit.sum(
-            yearly_income(person, period, parameters, is_parent) * in_family
+            yearly_income(person, period, parameters, counts_earnings) * in_family
         )
         within_smi = income <= annual_smi_cap(spm_unit, period, parameters, size)
         income_eligible, basic_care_eligible = [
@@ -98,6 +107,8 @@ class ia_cca_minor_parent_benefit(Variable):
         # aid. Families eligible without regard to income have no limit.
         income_exception = spm_unit("ia_cca_income_exception", period)
         covers_basic_care = basic_care_eligible | ~special_needs | income_exception
+        if period.start.year >= 2027:
+            covers_basic_care &= basic_activity | income_exception
         in_care = in_care & (is_disabled | spm_unit.project(covers_basic_care))
 
         # The fee per unit applies once, to the child with the most units. The

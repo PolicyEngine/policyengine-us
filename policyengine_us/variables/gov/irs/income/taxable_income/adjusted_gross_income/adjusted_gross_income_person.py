@@ -13,7 +13,15 @@ class adjusted_gross_income_person(Variable):
         "that belongs to one spouse, such as their IRA deduction, lowers only "
         "that spouse's AGI. The head's and spouse's amounts add up to the tax "
         "unit's adjusted_gross_income. Dependents and unrelated nonfilers "
-        "report their own income and deductions separately."
+        "report their own income and deductions separately, so their "
+        "calculated amount here is zero. A dependent claiming Illinois "
+        "Benefit Access independently "
+        "can enter their own complete federal AGI, including taxable Social "
+        "Security and equivalent Tier I benefits (26 USC 86). Report the "
+        "equivalent portion separately in il_bap_railroad_social_security_equivalent "
+        "when the taxable amount is unknown. For 2020, the estimate restores "
+        "unemployment excluded under 26 USC 85(c) only for combined income, "
+        "assuming Illinois retains the exclusion under 320 ILCS 25/3.07."
     )
     definition_period = YEAR
     reference = "https://uscode.house.gov/us/usc/t26/s62/"

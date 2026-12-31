@@ -7,11 +7,18 @@ description: >-
   represented separately in gov.irs.income.exemption.suspended.
 metadata:
   unit: currency-USD
-  uprating: gov.irs.uprating
+  # The base is a multiple of $50, so rounding the total rounds the increase.
+  uprating:
+    parameter: gov.irs.uprating
+    rounding:
+      type: downwards
+      interval: 50
   period: year
   reference:
-    - title: 26 U.S. Code § 151(d)(1) - Exemption amount
-      href: https://uscode.house.gov/us/usc/t26/s151/#d-1
+    - title: 26 U.S. Code § 151(d) - Exemption amount and inflation adjustment
+      href: https://uscode.house.gov/us/usc/t26/s151/#d
+    - title: 26 U.S. Code § 1(f)(7) - Rounding the increase
+      href: https://uscode.house.gov/us/usc/t26/s1/#f-7
     - title: IRS Notice 2018-70 - Guidance on qualifying relative exemption amount
       href: https://www.irs.gov/pub/irs-drop/n-18-70.pdf
 values:
