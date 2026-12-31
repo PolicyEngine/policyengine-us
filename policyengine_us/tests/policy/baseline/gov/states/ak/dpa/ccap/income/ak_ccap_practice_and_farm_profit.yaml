@@ -1,5 +1,6 @@
 # Anchorage, January 2026. The $1,200 monthly bill exceeds the $1,019 cap.
 # Manual §§4080-2 H, I and J count each business's positive profit separately.
+# Partnership and S corporation amounts are one entry, so they are added first.
 - name: A minor's practice does not contribute to family earnings
   period: 2026-01
   input:
