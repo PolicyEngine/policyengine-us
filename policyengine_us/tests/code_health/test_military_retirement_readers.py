@@ -251,7 +251,7 @@ PENSION_EXCEPTIONS = {
         "recipient's income, which the formula counts",
     ),
     "gov/states/nc/ncdhhs/tanf/income/unearned.yaml": PensionException(
-        {"1997-01-01"},
+        {"1997-01-01", "2017-02-01"},
         "North Carolina WF-114 I excludes a non-parent caretaker's income, which the "
         "formula counts",
     ),
