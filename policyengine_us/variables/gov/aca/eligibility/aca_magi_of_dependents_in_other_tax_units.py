@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
     one_time_energy_relief,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class aca_magi_of_dependents_in_other_tax_units(Variable):
@@ -21,9 +24,7 @@ class aca_magi_of_dependents_in_other_tax_units(Variable):
         if not claims.any():
             return tax_unit.empty_array()
         person = tax_unit.members
-        required = person(
-            "medicaid_person_is_required_to_file", period
-        ) | at_filing_threshold(person, period, parameters)
+        required = must_file(person, period, parameters)
         # The year's modified AGI includes Alaska's one-time energy relief,
         # which medicaid_magi_person leaves out.
         magi = person("medicaid_magi_person", period) + one_time_energy_relief(
@@ -34,22 +35,27 @@ class aca_magi_of_dependents_in_other_tax_units(Variable):
         )
 
 
-def at_filing_threshold(person, period, parameters):
-    """Whether gross income is exactly the deduction of an unmarried dependent.
+def must_file(person, period, parameters):
+    """Whether an unmarried dependent with a tax unit of their own must file.
 
-    IRC 6012(a)(1)(A) and (D)(ii) ask for a return at that amount itself, except
-    from 2018 to 2025 (IRC 6012(f)). medicaid_person_is_required_to_file asks for
-    more than that amount from somebody who heads a tax unit.
+    The person's own entry of medicaid_person_is_required_to_file decides.
+    Somebody else's entry makes that variable false for everybody without one,
+    so the gross income test stands here too. IRC 6012(a)(1)(A) and (D)(ii) ask
+    for a return at the threshold itself, which only age raises. From 2018 to
+    2025 (IRC 6012(f)) it takes more than the standard deduction, which
+    blindness raises as well.
     """
+    name = "medicaid_person_is_required_to_file"
     irs = parameters(period).gov.irs
-    if irs.income.filing_requirement.standard_deduction_rule.applies:
-        return False
+    more_than_deduction = irs.income.filing_requirement.standard_deduction_rule.applies
     p = irs.deductions.standard
     earned = person("standard_deduction_worksheet_earned_income_person", period)
     earned_limit = p.dependent.additional_earned_income + max_(earned, 0)
     limited_basic = min_(p.amount.SINGLE, max_(p.dependent.amount, earned_limit))
     aged = person("age", period) >= p.aged_or_blind.age_threshold
-    additions = aged.astype(int) + person("is_blind", period)
+    additions = aged.astype(int) + more_than_deduction * person("is_blind", period)
     threshold = limited_basic + additions * p.aged_or_blind.amount.SINGLE
-    gross_income = person("medicaid_irs_gross_income", period)
-    return np.round(gross_income - threshold, 2) == 0
+    excess = np.round(person("medicaid_irs_gross_income", period) - threshold, 2)
+    reached = excess > 0 if more_than_deduction else excess >= 0
+    required = person(name, period)
+    return where(reported(person, name, period), required, required | reached)

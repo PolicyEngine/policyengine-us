@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
+    filed_in_dollars,
     from_income_year,
+    return_agi,
+    schedule_se,
+    separate_returns,
     in_whole_dollars,
     whole_dollars,
     worksheet_step,
@@ -70,6 +74,42 @@ def minimum_tax_difference(tax_unit, year, parameters, difference):
     )
 
 
+def filed_tax(tax_unit, period, year, parameters, sources):
+    """Recompute deductions, minimum tax and credits on a Pell-only return."""
+    p = parameters(year).gov.irs
+    tax, deduction = schedule_se(tax_unit.members, year, p)
+    inputs = {
+        "adjusted_gross_income": return_agi(
+            tax_unit, period, year, parameters, separated=True
+        ),
+        "self_employment_tax": tax,
+        "self_employment_tax_ald_person": deduction,
+    }
+    with temporary_override_branch(
+        tax_unit.simulation, "pell_grant_return", year, inputs
+    ) as branch:
+        unit = branch.populations["tax_unit"]
+        if not any(has_input_for_period(branch, name, year) for name in TAX_LINES):
+            income = tax_table_income(unit, year)
+            if not has_input_for_period(branch, "taxable_income", year):
+                # Line 13 (the business deduction) is itself a whole-dollar line.
+                qbi = unit("qualified_business_income_deduction", year)
+                income = max_(0, whole_dollars(income + qbi) - whole_dollars(qbi))
+            table = tax_in_table(income, unit("filing_status", year), p.income)
+            # Keep the return used to calculate the row intact. Mutating an
+            # already read branch forces Core to restart the entire award.
+            with temporary_override_branch(
+                branch,
+                "pell_grant_filed_tax",
+                year,
+                {"taxable_income": income, "income_tax_main_rates": table},
+            ) as taxed:
+                return tax_unit_non_dep_add(
+                    taxed.populations["tax_unit"], year, sources
+                )
+        return tax_unit_non_dep_add(unit, year, sources)
+
+
 class pell_grant_head_income_tax_paid(Variable):
     value_type = float
     entity = TaxUnit
@@ -98,10 +138,31 @@ class pell_grant_head_income_tax_paid(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.ed.pell_grant.sai.allowances
 
-        def line_24(year):
-            tax = tax_unit_non_dep_add(tax_unit, year, p.income_tax_paid_sources)
+        def amount(year):
             if year == period:
-                return tax
+                return tax_unit_non_dep_add(tax_unit, year, p.income_tax_paid_sources)
+            return separate_returns(
+                tax_unit,
+                year,
+                [
+                    *TAX_LINES,
+                    "adjusted_gross_income",
+                    "above_the_line_deductions",
+                    "taxable_income",
+                    "alternative_minimum_tax",
+                ],
+                lambda unit: line_24(unit, year),
+            )
+
+        def line_24(tax_unit, year):
+            filed = filed_in_dollars(tax_unit, period, year, parameters)
+            if np.any(filed):
+                reported = filed_tax(
+                    tax_unit, period, year, parameters, p.income_tax_paid_sources
+                )
+                if np.all(filed):
+                    return worksheet_step(tax_unit, period, reported)
+            tax = tax_unit_non_dep_add(tax_unit, year, p.income_tax_paid_sources)
             difference = tax_table_difference(tax_unit, year, parameters)
             moves = in_whole_dollars(tax_unit, period) & (difference != 0)
             if np.any(moves):
@@ -124,7 +185,9 @@ class pell_grant_head_income_tax_paid(Variable):
                     )
                 at_rates = tax_unit("income_tax_before_refundable_credits", year)
                 tax = where(moves, tax - at_rates + after_credits, tax)
+            if np.any(filed):
+                tax = where(filed, reported, tax)
             return worksheet_step(tax_unit, period, tax)
 
         # Form 1040 line 24 cannot be negative.
-        return max_(0, from_income_year(tax_unit, period, line_24))
+        return max_(0, from_income_year(tax_unit, period, amount))

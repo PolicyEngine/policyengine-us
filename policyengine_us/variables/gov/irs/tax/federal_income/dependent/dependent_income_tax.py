@@ -70,10 +70,10 @@ def _regular_tax_with_preferential_gains(
     return min_(all_main_tax, ordinary_tax + main_cg_tax + u1250_tax + r28_tax)
 
 
-class dependent_income_tax(Variable):
+class dependent_income_tax_before_credits(Variable):
     value_type = float
     entity = Person
-    label = "Dependent's own federal income tax"
+    label = "Dependent's own federal income tax before credits"
     unit = USD
     documentation = (
         "Federal individual income tax liability on a tax unit dependent's "
@@ -330,3 +330,40 @@ class dependent_income_tax(Variable):
 
         # IRC 1(g)(1): greater of regular tax without 1(g) or Kiddie Tax.
         return where(dep_nui > 0, max_(child_own_tax, kiddie_tax), child_own_tax)
+
+
+class dependent_income_tax(Variable):
+    value_type = float
+    entity = Person
+    label = "Dependent's own federal income tax"
+    unit = USD
+    documentation = (
+        "From 2027, a lone filer's Federal Scholarship Tax Credit reduces "
+        "their own federal income tax to the extent it exceeds the tax "
+        "that earlier credits leave on the tax unit's return."
+    )
+    definition_period = YEAR
+    defined_for = "is_tax_unit_dependent"
+    reference = (
+        "https://uscode.house.gov/us/usc/t26/s1/#c",
+        "https://uscode.house.gov/us/usc/t26/s1/#g",
+        "https://uscode.house.gov/us/usc/t26/s1/#h",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-5",
+        "https://www.irs.gov/pub/irs-prior/i8615--2025.pdf",
+        "https://uscode.house.gov/us/usc/t26/s25F/",
+    )
+
+    def formula(person, period, parameters):
+        return person("dependent_income_tax_before_credits", period)
+
+    def formula_2027_01_01(person, period, parameters):
+        before = person("dependent_income_tax_before_credits", period)
+        sole_filer = person.tax_unit.nb_persons() == 1
+        credit = person.tax_unit("federal_scholarship_tax_credit", period)
+        return_tax = person.tax_unit("income_tax_before_credits", period)
+        p = parameters(period).gov.irs.credits.federal_scholarship
+        if p.preceding_credits:
+            earlier_credits = add(person.tax_unit, period, p.preceding_credits)
+            return_tax = max_(return_tax - earlier_credits, 0)
+        remaining_credit = max_(credit - return_tax, 0)
+        return where(sole_filer, max_(before - remaining_credit, 0), before)
