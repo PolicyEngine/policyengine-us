@@ -59,11 +59,15 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
 
         if above_the_line(parameters, period, ["loss_ald"]):
             # Michigan worksheet line 7 counts only income included in AGI.
-            # Add back losses disallowed this year by 26 U.S.C. 1211(b).
-            losses = tax_unit_non_dep_sum("capital_losses", tax_unit, period)
-            allowed = tax_unit("capital_losses_allowed_against_gains", period)
-            limited = tax_unit("limited_capital_loss", period)
-            income = income + max_(0, losses - allowed - limited)
+            # Add back the net loss that 26 U.S.C. 1211(b) disallows this year.
+            gains = tax_unit_non_dep_sum("capital_gains", tax_unit, period)
+            # Capital gain distributions also absorb losses.
+            distributions = tax_unit_non_dep_sum(
+                "non_sch_d_capital_gains", tax_unit, period
+            )
+            gains = gains + max_(0, distributions)
+            limit = parameters(period).gov.irs.ald.loss.capital.max[filing_status]
+            income = income + max_(0, -gains - limit)
 
         # Only a positive worksheet amount carries to Schedule 1.
         return max_(0, min_(reduced_amount, income))

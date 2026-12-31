@@ -227,3 +227,94 @@
   output:
     # 5,000 - 0 allowed loss
     mi_interest_dividends_capital_gains_deduction: 5_000.0000
+
+- name: A loss entered as a positive amount creates no deduction for a couple
+  period: 2023
+  input:
+    people:
+      head: &wages {age: 84, is_tax_unit_head: true, employment_income: 52_000, capital_losses: 30_000}
+      spouse: &partner {age: 70, is_tax_unit_spouse: true}
+    tax_unit: &couple {members: [head, spouse], filing_status: JOINT}
+    household: &couple_home {members: [head, spouse], state_code: MI}
+  output:
+    # No interest, dividends or gains are in federal income.
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: A loss entered as a positive amount creates no deduction in 2026
+  period: 2026
+  input:
+    state_code: MI
+    age: 84
+    employment_income: 52_000
+    capital_losses: 30_000
+  output:
+    # No interest, dividends or gains are in federal income.
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: Another family's positive loss entry leaves the federal allowance
+  period: 2023
+  input:
+    people:
+      signed: &signed {age: 80, employment_income: 50_000, qualified_dividend_income: 5_000, long_term_capital_gains: -10_000}
+      head: *wages
+      spouse: *partner
+    tax_units:
+      signed: &signed_unit {members: [signed], filing_status: SINGLE}
+      couple: *couple
+    households:
+      signed: &signed_home {members: [signed], state_code: MI}
+      couple: *couple_home
+  output:
+    # 5,000 - 3,000, then no investment income.
+    mi_interest_dividends_capital_gains_deduction: [2_000.0000, 0.0000]
+
+- name: The family with the positive loss entry comes first
+  period: 2023
+  input:
+    people:
+      head: *wages
+      spouse: *partner
+      signed: *signed
+    tax_units:
+      couple: *couple
+      signed: *signed_unit
+    households:
+      couple: *couple_home
+      signed: *signed_home
+  output:
+    # No investment income, then 5,000 - 3,000.
+    mi_interest_dividends_capital_gains_deduction: [0.0000, 2_000.0000]
+
+- name: Another return's own allowed loss leaves a couple's netting alone
+  period: 2023
+  input:
+    people:
+      a: &gain {age: 80, is_tax_unit_head: true, employment_income: 50_000, qualified_dividend_income: 2_000, long_term_capital_gains: 10_000}
+      b: &loss {age: 80, is_tax_unit_spouse: true, long_term_capital_gains: -10_000}
+      other: &other {age: 40, employment_income: 50_000}
+    tax_units:
+      couple: &netted {members: [a, b], filing_status: JOINT}
+      other: &other_unit {members: [other], filing_status: SINGLE, capital_losses_allowed_against_gains: 1_000}
+    households:
+      couple: &netted_home {members: [a, b], state_code: MI}
+      other: &other_home {members: [other], state_code: MI}
+  output:
+    # 2,000 + 10,000 - 10,000, then a filer born after 1945.
+    mi_interest_dividends_capital_gains_deduction: [2_000.0000, 0.0000]
+
+- name: The return with its own allowed loss comes first
+  period: 2023
+  input:
+    people:
+      other: *other
+      a: *gain
+      b: *loss
+    tax_units:
+      other: *other_unit
+      couple: *netted
+    households:
+      other: *other_home
+      couple: *netted_home
+  output:
+    # A filer born after 1945, then 2,000 + 10,000 - 10,000.
+    mi_interest_dividends_capital_gains_deduction: [0.0000, 2_000.0000]
