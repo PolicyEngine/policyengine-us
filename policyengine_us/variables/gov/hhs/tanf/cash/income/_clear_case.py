@@ -1,7 +1,22 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 # A person this much older than a child could be the child's parent.
 PARENT_AGE_GAP = 12
+
+
+def _receives_ssi(person, year):
+    """Whether a person gets SSI in any month, entered or calculated."""
+    receives = add(person, year, ["receives_ssi"]) > 0
+    takes_up = person("takes_up_ssi_if_eligible", year)
+    for month in year.get_subperiods(MONTH):
+        # An entered payment leaves zero for everybody else (Core #810).
+        calculated = takes_up & (person("ssi_if_takes_up", month) > 0)
+        own = reported(person, "ssi", month)
+        receives = receives | where(own, person("ssi", month) > 0, calculated)
+    return receives
 
 
 def income_is_in_case(person, year):
@@ -22,13 +37,10 @@ def income_is_in_case(person, year):
         age >= youngest + PARENT_AGE_GAP
     )
     raises_grandchild = person("is_grandparent_raising_grandchild", year)
-    receives_ssi = (person("ssi", year) > 0) | (
-        add(person, year, ["receives_ssi"]) > 0
-    )
     return (
         home.any(child)
         & one_return
         & ~home.any(possible_parent)
         & ~home.any(raises_grandchild)
-        & ~receives_ssi
+        & ~_receives_ssi(person, year)
     )

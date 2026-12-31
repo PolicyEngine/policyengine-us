@@ -7,7 +7,8 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
 
 def is_clear_member(person, year):
     """Whether the entries show that a person is in the home's cash aid case."""
-    # ARM 37.78.208 includes minor children, their parents and stepparents.
+    # ARM 37.78.208 includes the child and minors of the second degree of
+    # kinship, their parents and stepparents, but no unrelated child.
     # A student of 19 is outside the case under ARM 37.78.103(35).
     age = person("age", year)
     head = person("is_tax_unit_head", year)
@@ -16,7 +17,8 @@ def is_clear_member(person, year):
     home = person.spm_unit
     head_age = home.max(where(head, age, 0))
     maybe_grown_child = spouse & (age <= head_age - PARENT_AGE_GAP)
-    member = (age < 18) | head | spouse
+    related_child = (age < 18) & person("is_related_to_head_or_spouse", year)
+    member = related_child | head | spouse
     return income_is_in_case(person, year) & member & ~home.any(maybe_grown_child)
 
 
@@ -28,7 +30,7 @@ class mt_tanf_farm_and_partnership_profit(Variable):
     definition_period = YEAR
     documentation = (
         "Montana counts farm profit and active partnership profit as earnings, "
-        "treating each loss as zero. Only minor children, the tax head and the "
+        "treating each loss as zero. Only related minors, the tax head and the "
         "spouse contribute this income, and only in a home with one return "
         "where nobody else could be a child's parent. A spouse at least 12 "
         "years younger than the head could be a grown child, so the whole "

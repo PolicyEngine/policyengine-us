@@ -12,7 +12,7 @@ class mt_tanf_disability_pay(Variable):
     definition_period = YEAR
     documentation = (
         "Montana counts disability pay as unearned income and treats a "
-        "negative amount as zero. Only minor children, the tax head and the "
+        "negative amount as zero. Only related minors, the tax head and the "
         "spouse contribute this income, and only in a home with one return "
         "where nobody else could be a child's parent. If the spouse is at "
         "least 12 years younger than the head, disability pay stays out "
