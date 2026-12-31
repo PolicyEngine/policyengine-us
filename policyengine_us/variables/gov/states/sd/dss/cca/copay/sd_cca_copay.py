@@ -73,7 +73,8 @@ class sd_cca_copay(Variable):
         # children, and BEES 9.2 divides it among the children in care. So an
         # ordinary child without care doesn't owe it beside a waived child
         # who is in care. Any entered hours, days or bill of the child's own,
-        # or an entered share of the family's bill, shows care.
+        # care after school included, or an entered share of the family's bill
+        # shows care. So does a fee that the state has already assigned.
         if period.start >= (2024, 10, 1):
             year = period.this_year
             hours = person("childcare_hours_per_week", year)
@@ -82,6 +83,8 @@ class sd_cca_copay(Variable):
                 | (person("childcare_days_per_week", year) > 0)
                 | (person("childcare_hours_per_day", year) > 0)
                 | (person("childcare_attending_days_per_month", year) > 0)
+                | (person("after_school_expenses", year) > 0)
+                | spm_unit.project(active_certification & (certified_copay > 0))
             )
             # Without an entered bill the model splits the family's bill among
             # all its children, so a calculated share doesn't show care.
