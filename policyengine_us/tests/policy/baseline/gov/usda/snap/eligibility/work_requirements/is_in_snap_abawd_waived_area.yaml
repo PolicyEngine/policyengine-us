@@ -1673,7 +1673,9 @@
       2028-01: true
       2028-02: false
 
-- name: Case 110, CA resident of Los Angeles County uses three countable months after the statewide waiver ends on 2026-01-31 (see Cases 8, 21, 28 and 32).
+# California counts no month before June 2026 and D.C. none before July 2026,
+# because they hadn't screened anybody (7 CFR 273.24(k), Cases 110 and 112).
+- name: Case 110, CA resident of Los Angeles County uses three countable months from June 2026 after the statewide waiver ends on 2026-01-31 (see Cases 8, 21, 28 and 32).
   period: 2026
   input:
     age: 30
@@ -1686,8 +1688,9 @@
       2026-02: false
     meets_snap_abawd_work_requirements:
       2026-02: true
-      2026-04: true
-      2026-05: false
+      2026-05: true
+      2026-08: true
+      2026-09: false
 
 - name: Case 111, NV resident without county geography uses three countable months after the statewide waiver ends on 2026-01-31 (see Case 12).
   period: 2026
@@ -1704,7 +1707,7 @@
       2026-04: true
       2026-05: false
 
-- name: Case 112, DC resident uses three countable months after the districtwide waiver ends on 2025-12-31 (see Case 14).
+- name: Case 112, DC resident uses three countable months from July 2026 after the districtwide waiver ends on 2025-12-31 (see Case 14).
   period: 2026
   input:
     age: 30
@@ -1716,8 +1719,9 @@
       2026-01: false
     meets_snap_abawd_work_requirements:
       2026-01: true
-      2026-03: true
-      2026-04: false
+      2026-06: true
+      2026-09: true
+      2026-10: false
 
 - name: Case 113, CA resident of Tulare County uses the third countable month in January 2028 after the county waiver ends on 2027-10-31 (see Case 20).
   period: 2028
