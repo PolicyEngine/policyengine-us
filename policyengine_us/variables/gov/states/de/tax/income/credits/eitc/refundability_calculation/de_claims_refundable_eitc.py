@@ -12,9 +12,14 @@ def both_taxes_need_the_share(tax_unit, period, parameters):
     """Whether the comparison works out the allowed share of itemized deductions.
 
     An entered tax doesn't need it. A reform can make the share depend on the
-    choice between the credits, or can supply a tax for all years.
+    choice between the credits, or can supply a tax for all years. A read-only
+    itemizing branch can't work out the share itself, only its own branches can.
     """
     simulation = tax_unit.simulation
+    if simulation.branch_name == "itemizing" and getattr(
+        simulation, "read_only", False
+    ):
+        return False
     system = simulation.tax_benefit_system
     if any(
         reform_changed_variable(system, name, period)
@@ -28,7 +33,7 @@ def both_taxes_need_the_share(tax_unit, period, parameters):
         return False
     if any(
         has_input_for_period(simulation, name, period)
-        for name in ("de_income_tax", *TAXES)
+        for name in ("de_income_tax", "de_income_tax_before_refundable_credits", *TAXES)
     ):
         return False
     # The federal limitation has no values before 2009.

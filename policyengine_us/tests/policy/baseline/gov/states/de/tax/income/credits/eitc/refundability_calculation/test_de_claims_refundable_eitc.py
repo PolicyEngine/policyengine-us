@@ -65,3 +65,17 @@ def test_entered_income_tax_leaves_the_share_alone():
     simulation = simulate(de_income_tax=501, **{WITH_REFUNDABLE: 500})
     assert simulation.calculate("de_claims_refundable_eitc", 2026).tolist() == [True]
     assert not simulation.get_holder(SHARE).get_known_periods()
+
+
+def test_entered_tax_before_refundable_credits_leaves_the_share_alone():
+    simulation = simulate(
+        de_income_tax_before_refundable_credits=501, de_refundable_credits=0
+    )
+    assert simulation.calculate("de_claims_refundable_eitc", 2026).tolist() == [False]
+    assert not simulation.get_holder(SHARE).get_known_periods()
+
+
+def test_read_only_itemizing_branch_can_compare_the_credits():
+    branch = simulate().get_branch("itemizing")
+    branch.make_read_only()
+    assert branch.calculate("de_claims_refundable_eitc", 2026).tolist() == [False]
