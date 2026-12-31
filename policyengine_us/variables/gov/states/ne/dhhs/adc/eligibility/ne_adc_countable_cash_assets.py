@@ -1,4 +1,29 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
+    _entered,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
+
+
+class ne_adc_parent_for_assets(Variable):
+    value_type = bool
+    entity = Person
+    label = "Parent for Nebraska ADC cash asset attribution"
+    definition_period = YEAR
+    reference = "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/468%20NAC%202%20%2808-29-2022%29.pdf#page=9"
+
+    def formula(person, period, parameters):
+        parent = person("is_parent", period)
+        entered = _entered(person, "is_parent", period)
+        if not isinstance(entered, np.ndarray):
+            return parent
+        own = person("own_children_in_household", period) > 0
+        # Savings count for the parent of a child, not of a grown person alone.
+        child = person("is_child", period) | person("is_in_secondary_school", period)
+        linked = linked_child_count(person, period, child) > 0
+        return where(entered, parent, own | linked)
 
 
 class ne_adc_countable_cash_assets(Variable):
@@ -10,7 +35,10 @@ class ne_adc_countable_cash_assets(Variable):
         "sanctioned parents. Exclude an identified adult dependent's own "
         "accounts outside the unit unless they are a parent or caretaker. "
         "An entered SPM unit total counts in full. Enter the monthly countable "
-        "cash directly when ownership or availability is unclear."
+        "cash directly when ownership or availability is unclear. A grown "
+        "child's own parent link cannot show whether a younger child is "
+        "their sibling. Enter the parent's person_id on the younger child "
+        "or give the parent a positive own_children_in_household count."
     )
     reference = "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/468%20NAC%202%20%2808-29-2022%29.pdf#page=7"
     definition_period = MONTH
@@ -76,7 +104,7 @@ def _countable_cash(spm_unit, period):
             )
         )
         & ~person("ne_adc_unit_member", period)
-        & ~person("is_parent", year)
+        & ~person("ne_adc_parent_for_assets", year)
         & ~person("ne_adc_caretaker", year)
     )
     # Recover each account's cents before any addition in double precision.

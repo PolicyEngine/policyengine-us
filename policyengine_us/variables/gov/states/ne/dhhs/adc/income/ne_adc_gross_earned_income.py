@@ -23,9 +23,11 @@ class ne_adc_gross_earned_income(Variable):
         in_school = person("is_in_secondary_school", year) | person(
             "is_full_time_student", year
         )
-        student = in_school & (
-            person("age", year) <= p.student_earnings_exclusion_age_limit
-        )
+        age = person("age", year)
+        if period.start >= (2022, 9, 1):
+            # The unit counts a child by the age in each month from here on.
+            age = person("age_in_month", period)
+        student = in_school & (age <= p.student_earnings_exclusion_age_limit)
         return _unit_earnings(spm_unit, period, student)
 
 

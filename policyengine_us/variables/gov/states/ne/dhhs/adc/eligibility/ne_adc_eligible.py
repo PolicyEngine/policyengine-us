@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
+    dependent_child,
     monthly_qualification,
 )
 
@@ -83,12 +84,7 @@ class ne_adc_eligible(Variable):
     def formula_2015_07_01(spm_unit, period, parameters):
         members = spm_unit.members
         p = parameters(period).gov
-        age = members("age_in_month", period)
-        is_student = members("is_in_secondary_school", period)
-        age_limits = p.hhs.tanf.cash.eligibility.age_limit
-        dependent_child = age < where(
-            is_student, age_limits.student, age_limits.non_student
-        )
+        child = dependent_child(members, period, parameters)
         pregnancy_month = members("current_pregnancy_month", period)
         qualifying_pregnancy = members("is_pregnant", period.this_year) & (
             pregnancy_month >= p.states.ne.dhhs.adc.eligibility.first_pregnancy_month
@@ -97,7 +93,7 @@ class ne_adc_eligible(Variable):
             members, period, parameters, grant=True
         )
         has_qualifying_member = spm_unit.any(
-            immigration_eligible & (dependent_child | qualifying_pregnancy)
+            immigration_eligible & (child | qualifying_pregnancy)
         )
         income_eligible = spm_unit("ne_adc_income_eligible", period)
         resources_eligible = spm_unit("ne_adc_resources_eligible", period)

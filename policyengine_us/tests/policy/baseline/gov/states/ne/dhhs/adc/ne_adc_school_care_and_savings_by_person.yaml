@@ -1,0 +1,273 @@
+# 2026 standards of need are $727, $897 and $1,067 for one, two and three
+# people. The payment is at most 55 percent, in whole dollars: $399, $493, $586.
+- name: From age 16 only full-time school or training keeps a sibling in the unit
+  period: 2026
+  input:
+    people:
+      p1: &parent {age: 35, employment_income_before_lsr: 18_000}
+      c1: &child {age: 6}
+      t1: {age: 17, is_in_k12_school: false}
+      p2: *parent
+      c2: *child
+      t2: {age: 17, is_full_time_student: false}
+      p3: *parent
+      c3: *child
+      t3: {age: 17}
+      p4: *parent
+      c4: *child
+      t4: {age: 15, is_in_k12_school: false}
+      p5: *parent
+      c5: *child
+      t5: {age: 16, is_in_k12_school: false}
+      p6: *parent
+      c6: *child
+      t6: {age: 17, is_in_k12_school: false, is_full_time_student: true}
+      p7: *parent
+      c7: *child
+      t7: {age: 17, is_in_k12_school: false}
+    tax_units:
+      h1: {members: [p1, c1, t1]}
+      h2: {members: [p2, c2, t2]}
+      h3: {members: [p3, c3, t3]}
+      h4: {members: [p4, c4, t4]}
+      h5: {members: [p5, c5, t5]}
+      h6: {members: [p6, c6, t6]}
+      h7: {members: [p7, c7, t7]}
+    spm_units:
+      h1: {members: [p1, c1, t1], ne_adc_qualifying_child_care_expenses: 3_600}
+      h2: {members: [p2, c2, t2], ne_adc_qualifying_child_care_expenses: 3_600}
+      h3: {members: [p3, c3, t3], ne_adc_qualifying_child_care_expenses: 3_600}
+      h4: {members: [p4, c4, t4], ne_adc_qualifying_child_care_expenses: 3_600}
+      h5: {members: [p5, c5, t5], ne_adc_qualifying_child_care_expenses: 3_600}
+      h6: {members: [p6, c6, t6], ne_adc_qualifying_child_care_expenses: 3_600}
+      h7: {members: [p7, c7, t7], ne_adc_qualifying_child_care_expenses: 3_636.12}
+    households:
+      h1: {members: [p1, c1, t1], state_code: NE}
+      h2: {members: [p2, c2, t2], state_code: NE}
+      h3: {members: [p3, c3, t3], state_code: NE}
+      h4: {members: [p4, c4, t4], state_code: NE}
+      h5: {members: [p5, c5, t5], state_code: NE}
+      h6: {members: [p6, c6, t6], state_code: NE}
+      h7: {members: [p7, c7, t7], state_code: NE}
+  output:
+    # 468 NAC 2-007.10(2). $1,500 x 80% - $300 = $900 at entry fails $897 for
+    # two people and passes $1,067 for three. Then $1,067 - ($750 - $300) = $617
+    # is capped at $586, and 12 x $586 = $7,032. In the last home $303.01 of care
+    # gives $896.99, and 12 x whole dollars of $897 - $446.99 = $5,400.
+    ne_adc_unit_size: {2026-01: [2, 2, 3, 3, 2, 3, 2]}
+    ne_adc: [0, 0, 7_032, 7_032, 0, 7_032, 5_400]
+
+- name: Neither a part-time pupil nor a teenager out of school joins by monthly age
+  period: 2026
+  input:
+    people:
+      p1: &jobless {age: 35}
+      part_time: &part_time
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: false
+        monthly_age: &turns_19 {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 19}
+      p2: *jobless
+      part_time_2: *part_time
+      sibling_2: &sibling {age: 10}
+      p3: *jobless
+      out: &out
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_k12_school: false
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+      p4: *jobless
+      out_4: {<<: *out, employment_income_before_lsr: 18_000}
+      sibling_4: *sibling
+    tax_units:
+      h1: {members: [p1, part_time]}
+      h2: {members: [p2, part_time_2, sibling_2]}
+      h3: {members: [p3, out]}
+      h4: {members: [p4, out_4, sibling_4]}
+    spm_units:
+      h1: {members: [p1, part_time]}
+      h2: {members: [p2, part_time_2, sibling_2]}
+      h3: {members: [p3, out]}
+      h4: {members: [p4, out_4, sibling_4]}
+    households:
+      h1: {members: [p1, part_time], state_code: NE}
+      h2: {members: [p2, part_time_2, sibling_2], state_code: NE}
+      h3: {members: [p3, out], state_code: NE}
+      h4: {members: [p4, out_4, sibling_4], state_code: NE}
+  output:
+    # Without another child there is no grant. With one, two people get
+    # 12 x $493 = $5,916, and the teenager's wages aren't the unit's.
+    ne_adc: [0, 5_916, 0, 5_916]
+
+- name: A full-time pupil's wages stay out by the age in the month
+  period: 2026
+  input:
+    people:
+      p1: *jobless
+      pupil: &pupil {age: 19, is_in_secondary_school: true, employment_income_before_lsr: 18_000, monthly_age: *turns_19}
+      sibling_1: *sibling
+      p2: *jobless
+      pupil_2: {<<: *pupil, employment_income_before_lsr: 0}
+      p3: *jobless
+      pupil_3: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 18_000}
+      sibling_3: *sibling
+    tax_units:
+      h1: {members: [p1, pupil, sibling_1]}
+      h2: {members: [p2, pupil_2]}
+      h3: {members: [p3, pupil_3, sibling_3]}
+    spm_units:
+      h1: {members: [p1, pupil, sibling_1]}
+      h2: {members: [p2, pupil_2]}
+      h3: {members: [p3, pupil_3, sibling_3]}
+    households:
+      h1: {members: [p1, pupil, sibling_1], state_code: NE}
+      h2: {members: [p2, pupil_2], state_code: NE}
+      h3: {members: [p3, pupil_3, sibling_3], state_code: NE}
+  output:
+    # 468 NAC 2-009.09(A). At 18 the $1,500 a month don't count: three people get
+    # $586 and two get $493, in each month before the 19th birthday.
+    ne_adc_gross_earned_income: {2026-01: [0, 0, 0], 2026-11: [0, 0, 0]}
+    ne_adc: {2026-01: [586, 493, 586], 2026-11: [586, 493, 586]}
+
+- name: A Compact teenager out of school brings no grant to a Compact parent
+  period: 2024
+  input:
+    people:
+      p1: {age: 35, immigration_status: COFA_RESIDENT}
+      t1: {age: 17, immigration_status: COFA_RESIDENT, is_in_k12_school: false}
+      p2: {age: 35, immigration_status: COFA_RESIDENT}
+      t2: {age: 17, immigration_status: COFA_RESIDENT}
+    tax_units:
+      h1: {members: [p1, t1]}
+      h2: {members: [p2, t2]}
+    spm_units:
+      h1: {members: [p1, t1]}
+      h2: {members: [p2, t2]}
+    households:
+      h1: {members: [p1, t1], state_code: NE}
+      h2: {members: [p2, t2], state_code: NE}
+  output:
+    # In school, April through December pay 9 x $463 (55% of $843) = $4,167.
+    ne_adc: [0, 4_167]
+
+- name: Care entered for one month counts in that month and home only
+  period: 2026
+  input:
+    people:
+      p1: &enrolled {age: 35, employment_income_before_lsr: 19_200}
+      c1: *child
+      p2: *enrolled
+      c2: *child
+      p3: *enrolled
+      c3: *child
+    tax_units:
+      h1: {members: [p1, c1]}
+      h2: {members: [p2, c2]}
+      h3: {members: [p3, c3]}
+    spm_units:
+      h1: {members: [p1, c1], is_tanf_enrolled: true, ne_adc_qualifying_child_care_expenses: {2026-01: 300}}
+      h2: {members: [p2, c2], is_tanf_enrolled: true, ne_adc_qualifying_child_care_expenses: {2026-02: 300}}
+      h3: {members: [p3, c3], is_tanf_enrolled: true}
+    households:
+      h1: {members: [p1, c1], state_code: NE}
+      h2: {members: [p2, c2], state_code: NE}
+      h3: {members: [p3, c3], state_code: NE}
+  output:
+    # $897 - $1,600 x 50% = $97 a month, and $300 more in the month with care:
+    # 11 x $97 + $397 = $1,464. Without care 12 x $97 = $1,164.
+    ne_adc:
+      2026-01: [397, 97, 97]
+      2026-02: [97, 397, 97]
+      2026-03: [97, 97, 97]
+      2026-12: [97, 97, 97]
+      2026: [1_464, 1_464, 1_164]
+
+- name: Care entered for one month counts in that month and home only, other order
+  period: 2026
+  input:
+    people:
+      p3: *enrolled
+      c3: *child
+      p2: *enrolled
+      c2: *child
+      p1: *enrolled
+      c1: *child
+    tax_units:
+      h3: {members: [p3, c3]}
+      h2: {members: [p2, c2]}
+      h1: {members: [p1, c1]}
+    spm_units:
+      h3: {members: [p3, c3], is_tanf_enrolled: true}
+      h2: {members: [p2, c2], is_tanf_enrolled: true, ne_adc_qualifying_child_care_expenses: {2026-02: 300}}
+      h1: {members: [p1, c1], is_tanf_enrolled: true, ne_adc_qualifying_child_care_expenses: {2026-01: 300}}
+    households:
+      h3: {members: [p3, c3], state_code: NE}
+      h2: {members: [p2, c2], state_code: NE}
+      h1: {members: [p1, c1], state_code: NE}
+  output:
+    # The amounts of the case above.
+    ne_adc: [1_164, 1_464, 1_464]
+
+- name: Savings of the parent of a grown person only stay out beside another home's entry
+  period: 2026
+  input:
+    people:
+      mother_1: &mother {age: 60, person_id: 10, immigration_status: UNDOCUMENTED}
+      brother_1: &brother {age: 40, person_id: 20, parent_1_id: 10, immigration_status: UNDOCUMENTED, bank_account_assets: 5_000}
+      grown_son: &grown_son {age: 20, person_id: 30, parent_1_id: 20}
+      applicant_1: &applicant {age: 9, person_id: 40, parent_1_id: 10}
+      mother_2: *mother
+      brother_2: *brother
+      young_son: &young_son {age: 17, person_id: 30, parent_1_id: 20}
+      applicant_2: *applicant
+      other: &other {age: 35, is_parent: true}
+      other_child: &other_child {age: 8}
+    tax_units:
+      h1: {members: [mother_1, brother_1, grown_son, applicant_1]}
+      h2: {members: [mother_2, brother_2, young_son, applicant_2]}
+      h3: {members: [other, other_child]}
+    spm_units:
+      h1: {members: [mother_1, brother_1, grown_son, applicant_1]}
+      h2: {members: [mother_2, brother_2, young_son, applicant_2]}
+      h3: {members: [other, other_child]}
+    households:
+      h1: {members: [mother_1, brother_1, grown_son, applicant_1], state_code: NE}
+      h2: {members: [mother_2, brother_2, young_son, applicant_2], state_code: NE}
+      h3: {members: [other, other_child], state_code: NE}
+  output:
+    # 468 NAC 2-008.05. The first unit is the applicant alone: 12 x $399 = $4,788.
+    # In the second the son of 17 is a child of the unit. His father's $5,000 count
+    # and stay below $6,000 for two people: 12 x $493 = $5,916.
+    ne_adc_countable_cash_assets: {2026-01: [0, 5_000, 0]}
+    ne_adc: [4_788, 5_916, 5_916]
+
+- name: Savings of the parent of a grown person only stay out, other order
+  period: 2026
+  input:
+    people:
+      other: *other
+      other_child: *other_child
+      mother_2: *mother
+      brother_2: *brother
+      young_son: *young_son
+      applicant_2: *applicant
+      mother_1: *mother
+      brother_1: *brother
+      grown_son: *grown_son
+      applicant_1: *applicant
+    tax_units:
+      h3: {members: [other, other_child]}
+      h2: {members: [mother_2, brother_2, young_son, applicant_2]}
+      h1: {members: [mother_1, brother_1, grown_son, applicant_1]}
+    spm_units:
+      h3: {members: [other, other_child]}
+      h2: {members: [mother_2, brother_2, young_son, applicant_2]}
+      h1: {members: [mother_1, brother_1, grown_son, applicant_1]}
+    households:
+      h3: {members: [other, other_child], state_code: NE}
+      h2: {members: [mother_2, brother_2, young_son, applicant_2], state_code: NE}
+      h1: {members: [mother_1, brother_1, grown_son, applicant_1], state_code: NE}
+  output:
+    # The amounts of the case above.
+    ne_adc: [5_916, 5_916, 4_788]

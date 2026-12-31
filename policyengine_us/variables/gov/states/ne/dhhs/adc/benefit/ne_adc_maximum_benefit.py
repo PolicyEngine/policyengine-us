@@ -1,7 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.income.ne_adc_countable_earned_income import (
+    net_after_care,
+)
 
 
 class ne_adc_maximum_benefit(Variable):
+    dtype = np.float64
     value_type = float
     entity = SPMUnit
     label = "Nebraska ADC maximum benefit before unearned income deduction"
@@ -25,7 +29,12 @@ class ne_adc_maximum_benefit(Variable):
         countable_earned = where(
             spm_unit("is_tanf_enrolled", period),
             spm_unit("ne_adc_countable_earned_income", period),
-            spm_unit("ne_adc_gross_earned_income", period) * (1 - p.ongoing),
+            net_after_care(
+                spm_unit,
+                period,
+                spm_unit("ne_adc_gross_earned_income", period),
+                p.ongoing,
+            ),
         )
         return _maximum_from_gap(spm_unit, period, countable_earned)
 

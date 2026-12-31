@@ -862,3 +862,416 @@
   output:
     # The explicit federal denial overrides the child's April Compact qualification.
     ne_adc_unit_member: false
+
+- name: Compact children aged 15 and secondary students remain eligible from April.
+  period: 2024
+  input:
+    people:
+      a1: {age: 35}
+      b1: {age: 15, immigration_status: COFA_RESIDENT, is_full_time_student: false, is_in_secondary_school: false}
+      a2: {age: 35}
+      b2: {age: 17, immigration_status: COFA_RESIDENT, is_in_secondary_school: true}
+    tax_units:
+      t1: {members: [a1, b1]}
+      t2: {members: [a2, b2]}
+    spm_units:
+      u1: {members: [a1, b1]}
+      u2: {members: [a2, b2]}
+    households:
+      h1: {members: [a1, b1], state_code: NE}
+      h2: {members: [a2, b2], state_code: NE}
+  output:
+    # April through December pay 9 × floor(843 × 55%).
+    ne_adc: [4167, 4167]
+
+- name: Compact caretakers join the grant in April.
+  period: 2024
+  input:
+    people:
+      a1: {age: 35, immigration_status: COFA_RESIDENT}
+      b1: {age: 8}
+      a2: {age: 35, immigration_status: COFA_RESIDENT}
+      b2: {age: 8, immigration_status: COFA_RESIDENT}
+    tax_units:
+      t1: {members: [a1, b1]}
+      t2: {members: [a2, b2]}
+    spm_units:
+      u1: {members: [a1, b1]}
+      u2: {members: [a2, b2]}
+    households:
+      h1: {members: [a1, b1], state_code: NE}
+      h2: {members: [a2, b2], state_code: NE}
+  output:
+    # March still pays floor(683 × 55%) or zero. April adds nine payments of floor(843 × 55%).
+    ne_adc:
+      2024-03: [375, 0]
+      2024-04: [463, 463]
+      2024: [5292, 4167]
+
+- name: Federal decisions alone preserve all three waiting-period exceptions.
+  period: 2024
+  input:
+    people:
+      a1: {age: 35, immigration_status: {2023: REFUGEE, 2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true}
+      b1: {age: 8, is_citizen_or_legal_immigrant: true}
+      c1: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+      a2: {age: 35, immigration_status: {2023: ASYLEE, 2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true}
+      b2: {age: 8, is_citizen_or_legal_immigrant: true}
+      c2: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+      a3: {age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true, is_veteran: true}
+      b3: {age: 8, is_citizen_or_legal_immigrant: true}
+      c3: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+      a4: {age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true}
+      b4: {age: 8, is_citizen_or_legal_immigrant: true}
+      c4: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+    tax_units:
+      t1: {members: [a1, b1, c1]}
+      t2: {members: [a2, b2, c2]}
+      t3: {members: [a3, b3, c3]}
+      t4: {members: [a4, b4, c4]}
+    spm_units:
+      u1: {members: [a1, b1, c1]}
+      u2: {members: [a2, b2, c2]}
+      u3: {members: [a3, b3, c3]}
+      u4: {members: [a4, b4, c4]}
+    households:
+      h1: {members: [a1, b1, c1], state_code: NE}
+      h2: {members: [a2, b2, c2], state_code: NE}
+      h3: {members: [a3, b3, c3], state_code: NE}
+      h4: {members: [a4, b4, c4], state_code: NE}
+  output:
+    # 12 × 463 for each exception. The five-year wait leaves 12 × 375 for the fourth family.
+    ne_adc: [5556, 5556, 5556, 4500]
+
+- name: Federal approvals preserve Nebraska exemptions with a separate denial last.
+  period: 2024
+  input:
+    people:
+      a1: {age: 35, immigration_status: {2023: REFUGEE, 2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true}
+      b1: {age: 8, is_citizen_or_legal_immigrant: true}
+      c1: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+      a2: {age: 35, immigration_status: {2023: ASYLEE, 2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true}
+      b2: {age: 8, is_citizen_or_legal_immigrant: true}
+      c2: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+      a3: {age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true, is_veteran: true}
+      b3: {age: 8, is_citizen_or_legal_immigrant: true}
+      c3: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+      a4: {age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true}
+      b4: {age: 8, is_citizen_or_legal_immigrant: true}
+      c4: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+      a5: {age: 35, is_citizen_or_legal_immigrant: true}
+      b5: {age: 8, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false, ne_adc_immigration_status_eligible: false}
+    tax_units:
+      t1: {members: [a1, b1, c1]}
+      t2: {members: [a2, b2, c2]}
+      t3: {members: [a3, b3, c3]}
+      t4: {members: [a4, b4, c4]}
+      t5: {members: [a5, b5]}
+    spm_units:
+      u1: {members: [a1, b1, c1]}
+      u2: {members: [a2, b2, c2]}
+      u3: {members: [a3, b3, c3]}
+      u4: {members: [a4, b4, c4]}
+      u5: {members: [a5, b5]}
+    households:
+      h1: {members: [a1, b1, c1], state_code: NE}
+      h2: {members: [a2, b2, c2], state_code: NE}
+      h3: {members: [a3, b3, c3], state_code: NE}
+      h4: {members: [a4, b4, c4], state_code: NE}
+      h5: {members: [a5, b5], state_code: NE}
+  output:
+    # 468 NAC 2-003 exempts prior refugees, asylees and veterans. Twelve months at 463 or 375. Denied children add nothing.
+    ne_adc: [5556, 5556, 5556, 4500, 0]
+
+- name: Federal approvals preserve Nebraska exemptions with a separate denial first.
+  period: 2024
+  input:
+    people:
+      a1: {age: 35, is_citizen_or_legal_immigrant: true}
+      b1: {age: 8, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false, ne_adc_immigration_status_eligible: false}
+      a2: {age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true}
+      b2: {age: 8, is_citizen_or_legal_immigrant: true}
+      c2: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+      a3: {age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true, is_veteran: true}
+      b3: {age: 8, is_citizen_or_legal_immigrant: true}
+      c3: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+      a4: {age: 35, immigration_status: {2023: ASYLEE, 2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true}
+      b4: {age: 8, is_citizen_or_legal_immigrant: true}
+      c4: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+      a5: {age: 35, immigration_status: {2023: REFUGEE, 2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 1, snap_alien_qualifying_quarters: 0, is_citizen_or_legal_immigrant: true}
+      b5: {age: 8, is_citizen_or_legal_immigrant: true}
+      c5: {age: 6, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+    tax_units:
+      t1: {members: [a1, b1]}
+      t2: {members: [a2, b2, c2]}
+      t3: {members: [a3, b3, c3]}
+      t4: {members: [a4, b4, c4]}
+      t5: {members: [a5, b5, c5]}
+    spm_units:
+      u1: {members: [a1, b1]}
+      u2: {members: [a2, b2, c2]}
+      u3: {members: [a3, b3, c3]}
+      u4: {members: [a4, b4, c4]}
+      u5: {members: [a5, b5, c5]}
+    households:
+      h1: {members: [a1, b1], state_code: NE}
+      h2: {members: [a2, b2, c2], state_code: NE}
+      h3: {members: [a3, b3, c3], state_code: NE}
+      h4: {members: [a4, b4, c4], state_code: NE}
+      h5: {members: [a5, b5, c5], state_code: NE}
+  output:
+    # 468 NAC 2-003 exempts prior refugees, asylees and veterans. Twelve months at 463 or 375. Denied children add nothing.
+    ne_adc: [0, 4500, 5556, 5556, 5556]
+
+- name: A separate filer without family links remains a presumed caretaker.
+  period: 2024
+  input:
+    people:
+      a1: {age: 35, person_id: 1, employment_income_before_lsr: 13800}
+      b1: {age: 8, immigration_status: COFA_RESIDENT}
+      c1: {age: 20}
+      a2: {age: 35, person_id: 2, survivor_benefits: 5448}
+      b2: {age: 8, immigration_status: COFA_RESIDENT}
+      c2: {age: 20}
+    tax_units:
+      t1: {members: [a1, b1]}
+      filer1: {members: [c1]}
+      t2: {members: [a2, b2]}
+      filer2: {members: [c2]}
+    spm_units:
+      u1: {members: [a1, b1, c1]}
+      u2: {members: [a2, b2, c2]}
+    households:
+      h1: {members: [a1, b1, c1], state_code: NE}
+      h2: {members: [a2, b2, c2], state_code: NE}
+  output:
+    # 920 passes 1,003. Nine months at 1,003 - 575 or floor(551.65 - 454).
+    ne_adc: [3852, 873]
+
+- name: A separate filer identified as a grown child leaves the unit.
+  period: 2024
+  input:
+    people:
+      a1: {age: 35, person_id: 1, employment_income_before_lsr: 13800}
+      b1: {age: 8, immigration_status: COFA_RESIDENT}
+      c1: {age: 20, parent_1_id: 1}
+      a2: {age: 35, person_id: 2, survivor_benefits: 5448}
+      b2: {age: 8, immigration_status: COFA_RESIDENT}
+      c2: {age: 20, parent_1_id: 2}
+    tax_units:
+      t1: {members: [a1, b1]}
+      filer1: {members: [c1]}
+      t2: {members: [a2, b2]}
+      filer2: {members: [c2]}
+    spm_units:
+      u1: {members: [a1, b1, c1]}
+      u2: {members: [a2, b2, c2]}
+    households:
+      h1: {members: [a1, b1, c1], state_code: NE}
+      h2: {members: [a2, b2, c2], state_code: NE}
+  output:
+    # 920 exceeds 843 and 463.65 - 454 falls below the minimum.
+    ne_adc: [0, 0]
+
+- name: A secondary student's own monthly ages determine membership at 18.
+  period: 2024
+  input:
+    people:
+      parent: {age: 35}
+      student:
+        age: 19
+        is_in_secondary_school: true
+        monthly_age: {2024-01: 18, 2024-02: 18, 2024-03: 18, 2024-04: 18, 2024-05: 18, 2024-06: 18, 2024-07: 19, 2024-08: 19}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: NE}
+  output:
+    ne_adc: {2024-06: 463, 2024-08: 0}
+
+- name: A direct denial leaves a different family's annual defaults intact.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: {2023: ASYLEE, 2024: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: 1
+      child: {age: 8}
+      other: {age: 35}
+      denied: {age: 8, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other, denied]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other, denied]}
+    households:
+      first: {members: [parent, child], state_code: NE}
+      second: {members: [other, denied], state_code: NE}
+  output:
+    # Prior asylum waives the wait for all twelve months.
+    ne_adc: [5556, 0]
+
+- name: A grown child's savings depend on parentage.
+  period: 2026
+  input:
+    people:
+      a1: {age: 60, immigration_status: UNDOCUMENTED, person_id: 10}
+      b1: {age: 30, immigration_status: UNDOCUMENTED, person_id: 20, parent_1_id: 10, bank_account_assets: 5000}
+      c1: {age: 8, parent_1_id: 20}
+      a2: {age: 60, immigration_status: UNDOCUMENTED, person_id: 11}
+      b2: {age: 30, immigration_status: UNDOCUMENTED, person_id: 21, parent_1_id: 11, bank_account_assets: 5000, own_children_in_household: 1}
+      c2: {age: 8}
+      a3: {age: 60, immigration_status: UNDOCUMENTED, person_id: 12}
+      b3: {age: 30, immigration_status: UNDOCUMENTED, person_id: 22, parent_1_id: 12, bank_account_assets: 5000}
+      c3: {age: 8, parent_1_id: 12}
+      a4: {age: 60, immigration_status: UNDOCUMENTED, person_id: 13}
+      b4: {age: 30, immigration_status: UNDOCUMENTED, person_id: 23, parent_1_id: 13, bank_account_assets: 5000}
+      c4: {age: 8}
+    tax_units:
+      t1: {members: [a1, b1, c1]}
+      t2: {members: [a2, b2, c2]}
+      t3: {members: [a3, b3, c3]}
+      t4: {members: [a4, b4, c4]}
+    spm_units:
+      u1: {members: [a1, b1, c1]}
+      u2: {members: [a2, b2, c2]}
+      u3: {members: [a3, b3, c3]}
+      u4: {members: [a4, b4, c4]}
+    households:
+      h1: {members: [a1, b1, c1], state_code: NE}
+      h2: {members: [a2, b2, c2], state_code: NE}
+      h3: {members: [a3, b3, c3], state_code: NE}
+      h4: {members: [a4, b4, c4], state_code: NE}
+  output:
+    # 5,000 exceeds 4,000 for a parent by ID or count. A sibling or unresolved link leaves 12 × floor(727 × 55%).
+    ne_adc: [0, 0, 4788, 4788]
+    ne_adc_countable_cash_assets: [5000, 5000, 0, 0]
+
+- name: A grown child's savings depend on parentage beside a direct parent decision.
+  period: 2026
+  input:
+    people:
+      a1: {age: 60, immigration_status: UNDOCUMENTED, person_id: 10}
+      b1: {age: 30, immigration_status: UNDOCUMENTED, person_id: 20, parent_1_id: 10, bank_account_assets: 5000}
+      c1: {age: 8, parent_1_id: 20}
+      a2: {age: 60, immigration_status: UNDOCUMENTED, person_id: 11}
+      b2: {age: 30, immigration_status: UNDOCUMENTED, person_id: 21, parent_1_id: 11, bank_account_assets: 5000, own_children_in_household: 1}
+      c2: {age: 8}
+      a3: {age: 60, immigration_status: UNDOCUMENTED, person_id: 12}
+      b3: {age: 30, immigration_status: UNDOCUMENTED, person_id: 22, parent_1_id: 12, bank_account_assets: 5000}
+      c3: {age: 8, parent_1_id: 12}
+      a4: {age: 60, immigration_status: UNDOCUMENTED, person_id: 13}
+      b4: {age: 30, immigration_status: UNDOCUMENTED, person_id: 23, parent_1_id: 13, bank_account_assets: 5000}
+      c4: {age: 8}
+      a5: {age: 35, is_parent: true}
+      b5: {age: 8}
+    tax_units:
+      t1: {members: [a1, b1, c1]}
+      t2: {members: [a2, b2, c2]}
+      t3: {members: [a3, b3, c3]}
+      t4: {members: [a4, b4, c4]}
+      t5: {members: [a5, b5]}
+    spm_units:
+      u1: {members: [a1, b1, c1]}
+      u2: {members: [a2, b2, c2]}
+      u3: {members: [a3, b3, c3]}
+      u4: {members: [a4, b4, c4]}
+      u5: {members: [a5, b5]}
+    households:
+      h1: {members: [a1, b1, c1], state_code: NE}
+      h2: {members: [a2, b2, c2], state_code: NE}
+      h3: {members: [a3, b3, c3], state_code: NE}
+      h4: {members: [a4, b4, c4], state_code: NE}
+      h5: {members: [a5, b5], state_code: NE}
+  output:
+    # 5,000 exceeds 4,000 for a parent by ID or count. A sibling or unresolved link leaves 12 × floor(727 × 55%).
+    ne_adc: [0, 0, 4788, 4788, 5916]
+    ne_adc_countable_cash_assets: [5000, 5000, 0, 0, 0]
+
+- name: Only verified care reduces both applicant budgets.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, employment_income_before_lsr: 14400}
+      b1: {age: 6}
+      a2: {age: 35, employment_income_before_lsr: 14400}
+      b2: {age: 6}
+      a3: {age: 35, employment_income_before_lsr: 14400}
+      b3: {age: 6}
+      a4: {age: 35, employment_income_before_lsr: 21600}
+      b4: {age: 6}
+    tax_units:
+      t1: {members: [a1, b1]}
+      t2: {members: [a2, b2]}
+      t3: {members: [a3, b3]}
+      t4: {members: [a4, b4]}
+    spm_units:
+      u1: {members: [a1, b1], ne_adc_qualifying_child_care_expenses: 1200}
+      u2: {members: [a2, b2], childcare_expenses: 1200}
+      u3: {members: [a3, b3], ne_adc_qualifying_child_care_expenses: 0}
+      u4: {members: [a4, b4], ne_adc_qualifying_child_care_expenses: 1200, is_tanf_enrolled: true}
+    households:
+      h1: {members: [a1, b1], state_code: NE}
+      h2: {members: [a2, b2], state_code: NE}
+      h3: {members: [a3, b3], state_code: NE}
+      h4: {members: [a4, b4], state_code: NE}
+  output:
+    # 960 - 100 passes. Applicants get 12 × (897 - 500), recipients 12 × (897 - 800).
+    ne_adc_countable_earned_income: {2026-01: [860, 960, 960, 800]}
+    ne_adc: [4764, 0, 0, 1164]
+
+- name: Direct entry earnings leave the approved applicant budget separate.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, employment_income_before_lsr: 14400}
+      b1: {age: 6}
+      a2: {age: 35, employment_income_before_lsr: 14400}
+      b2: {age: 6}
+    tax_units:
+      t1: {members: [a1, b1]}
+      t2: {members: [a2, b2]}
+    spm_units:
+      u1: {members: [a1, b1], ne_adc_qualifying_child_care_expenses: 1200, ne_adc_countable_earned_income: 10320}
+      u2: {members: [a2, b2], ne_adc_countable_earned_income: 10320}
+    households:
+      h1: {members: [a1, b1], state_code: NE}
+      h2: {members: [a2, b2], state_code: NE}
+  output:
+    # Both enter at 860. Payment uses 600 less verified care only, giving 397 or 297 per month.
+    ne_adc_countable_earned_income: {2026-01: [860, 860]}
+    ne_adc: [4764, 3564]
+
+- name: Annual wages alone cannot identify unpaid months.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, employment_income_before_lsr: 10800}
+      b1: {age: 6}
+    tax_units:
+      t1: {members: [a1, b1]}
+    spm_units:
+      u1: {members: [a1, b1]}
+    households:
+      h1: {members: [a1, b1], state_code: NE}
+  output:
+    # 12 × (897 - 450).
+    ne_adc: 5364
+
+- name: Monthly seasonal wages identify three unpaid months.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, tanf_gross_earned_income: {2026-01: 1200, 2026-02: 1200, 2026-03: 1200, 2026-04: 1200, 2026-05: 1200, 2026-06: 1200, 2026-07: 1200, 2026-08: 1200, 2026-09: 1200, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      b1: {age: 6}
+    tax_units:
+      t1: {members: [a1, b1]}
+    spm_units:
+      u1: {members: [a1, b1]}
+    households:
+      h1: {members: [a1, b1], state_code: NE}
+  output:
+    # Nine months fail at 960. Three pay floor(897 × 55%).
+    ne_adc: 1479
