@@ -259,3 +259,59 @@
     ky_ccap_is_caretaker:
       2025-01: [true, true, false, false]
     ky_ccap: 0.0000
+
+- name: Sisters on one return when the second child names an absent parent.
+  period: 2025
+  input: &one_return
+    people: &same_return_people
+      sister_a: {<<: *sister_a, weekly_hours_worked_before_lsr: 30, employment_income: 24_000}
+      partner_a: {<<: *partner_a, weekly_hours_worked_before_lsr: 10, employment_income: 4_800}
+      child_a: *child_a
+      sister_b: {<<: *sister_b, tax_unit_role_input: DEPENDENT, weekly_hours_worked_before_lsr: 5, employment_income: 4_800}
+      child_b: &older_child {age: 10, person_id: 15, tax_unit_role_input: DEPENDENT, parent_1_id: 14, parent_2_id: 99}
+    tax_units: *sisters_home
+    spm_units: *sisters_home
+    households:
+      home: &same_home {<<: [*sisters, *ky]}
+  output: &one_return_result
+    # Sections 1(28) and 4(1): B is named only by her own child. A and her
+    # partner work 30 + 10 = 40 hours, both at least 5. Only A's child is in care.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, false, true, false]
+    # ($24,000 + $4,800) / 12 = $2,400 for three. Section 11(3) and DCC-300
+    # give ($41 - $5) x 20 days x 12 months = $8,640.
+    ky_ccap: 8_640.0000
+
+- name: Sisters on one return when each child names only their mother.
+  period: 2025
+  input:
+    <<: *one_return
+    people:
+      <<: *same_return_people
+      child_b: {<<: *older_child, parent_2_id: 0}
+  # Leaving B's second parent field blank changes neither A's hours nor her fee.
+  output: *one_return_result
+
+- name: Sisters on one return beside parents and a grandmother.
+  period: 2025
+  input:
+    people:
+      <<: [*same_return_people, *people]
+    tax_units: &both_returns {home: *sisters, one: *one}
+    spm_units: *both_returns
+    households: {home: *same_home, one: *ky}
+  output:
+    # ($41 - $5) x 240 for A. The other parents work 30 + 5 < 40 hours.
+    ky_ccap: [8_640.0000, 0.0000]
+
+- name: Sisters on one return after parents and a grandmother.
+  period: 2025
+  input:
+    people:
+      <<: [*people, *same_return_people]
+    tax_units: &both_reversed {one: *one, home: *sisters}
+    spm_units: *both_reversed
+    households: {one: *ky, home: *same_home}
+  output:
+    # The 35-hour couple fails first, then A receives ($41 - $5) x 240.
+    ky_ccap: [0.0000, 8_640.0000]
