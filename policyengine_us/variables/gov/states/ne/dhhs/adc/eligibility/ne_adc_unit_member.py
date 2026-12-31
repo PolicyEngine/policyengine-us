@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_immigration_status_eligible import (
+    passes_waiting_period,
+)
 
 
 def _entered(person, name, period):
@@ -62,32 +65,45 @@ def monthly_qualification(person, period, parameters, *, grant):
     return where(person.spm_unit.any(compact_child), qualified, annual)
 
 
-def calculated_unit_member(person, period, parameters):
+def calculated_unit_member(person, period, parameters, *, qualified=None):
     # 468 NAC 2-007.01 and 2-007.10.
     year = period.this_year
     family_member = person("ne_adc_caretaker", year) | person(
         "is_person_demographic_tanf_eligible", period
     )
-    qualified = monthly_qualification(person, period, parameters, grant=False)
+    if qualified is None:
+        qualified = monthly_qualification(person, period, parameters, grant=False)
     return family_member & qualified & (person("ssi", period) <= 0)
 
 
 def covered_by_grant(person, period, parameters):
     """Whether a paid ADC grant covers each person in this month.
 
-    An entry speaks only for its own person. Beside one, calculate the membership of
-    people left blank, and don't take a blank immigration answer for a no.
+    An entry applies only to that person. Calculate each missing answer
+    from that person's circumstances.
     """
-    member = person("ne_adc_unit_member", period)
-    entered = _entered(person, "ne_adc_unit_member", period)
+    year = period.this_year
+    federal = monthly_qualification(person, period, parameters, grant=False)
+    entered = _entered(person, "is_citizen_or_legal_immigrant", year)
     if isinstance(entered, np.ndarray):
-        calculated = calculated_unit_member(person, period, parameters)
-        member = where(entered, member, calculated)
-    qualified = monthly_qualification(person, period, parameters, grant=True)
-    name = "ne_adc_immigration_status_eligible"
-    entered = _entered(person, name, period.this_year)
-    if isinstance(entered, np.ndarray):
-        qualified = qualified | ~entered
+        status = person("immigration_status", year)
+        legal = parameters(year).gov.dhs.immigration.qualified_noncitizen_status
+        own = (status == status.possible_values.CITIZEN) | np.isin(
+            status.decode_to_str(), legal
+        )
+        # Keep any monthly qualification for Compact residents.
+        federal = where(entered, federal, federal | own)
+
+    member = where(
+        _entered(person, "ne_adc_unit_member", period),
+        person("ne_adc_unit_member", period),
+        calculated_unit_member(person, period, parameters, qualified=federal),
+    )
+    qualified = where(
+        _entered(person, "ne_adc_immigration_status_eligible", year),
+        monthly_qualification(person, period, parameters, grant=True),
+        federal & passes_waiting_period(person, year, parameters),
+    )
     return member & qualified
 
 

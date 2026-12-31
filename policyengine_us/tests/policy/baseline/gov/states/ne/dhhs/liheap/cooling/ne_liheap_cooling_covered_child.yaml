@@ -616,3 +616,75 @@
     spm_units:
       unit: {<<: *withheld_unit, members: *members}
   output: *none
+
+# Under 476 NAC 2-003(A), the citizen aged 4 is covered even when only
+# the other two citizens answer. $1,067 x 55% pays $586 x 12 = $7,032
+# for three, below $18,655, so the single-family payment is $700.
+- name: Individual answers for the parent and older citizen child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, immigration_status: CITIZEN, is_citizen_or_legal_immigrant: true}
+      older: {<<: *older, is_citizen_or_legal_immigrant: true}
+      young: &young_citizen {age: 4, immigration_status: CITIZEN, ssi: 0}
+  output: *full
+
+# In either order the $7,032 grant covers the citizen aged 4, giving
+# $700 under 476 NAC 2-003(A). The adult alone has no qualifying member.
+- name: Individual answers in another home after the paid family
+  period: 2026
+  input:
+    people:
+      parent: &citizen_parent {<<: *parent, immigration_status: CITIZEN}
+      older: *older
+      young: *young_citizen
+      adult: &answering_adult {age: 45, ssi: 0, is_citizen_or_legal_immigrant: true}
+    tax_units: &paid_groups
+      family: &family_group {members: *members}
+      single: &single_group {members: [adult]}
+    families: *paid_groups
+    spm_units:
+      family: &paid_family {<<: *unit, tanf: 7_032}
+      single: &single_unit {<<: *unit, members: [adult]}
+    households:
+      family: *house
+      single: &single_home {<<: *house, members: [adult]}
+  output:
+    ne_liheap_cooling_eligible: [true, false]
+    ne_liheap_cooling: [700.0000, 0.0000]
+
+- name: Individual answers in another home before the paid family
+  period: 2026
+  input:
+    people:
+      adult: *answering_adult
+      parent: *citizen_parent
+      older: *older
+      young: *young_citizen
+    tax_units: &reversed_groups
+      single: *single_group
+      family: *family_group
+    families: *reversed_groups
+    spm_units:
+      single: *single_unit
+      family: *paid_family
+    households:
+      single: *single_home
+      family: *house
+  output:
+    ne_liheap_cooling_eligible: [false, true]
+    ne_liheap_cooling: [0.0000, 700.0000]
+
+# Only the two people with determinations qualify under 468 NAC 2-003(B).
+# $897 x 55% pays $493 x 12 = $5,916. The child aged 4 still waits
+# after two years, so 476 NAC 2-003(A) gives $0.
+- name: Individual answers for two permanent residents leave the youngest waiting
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *waiting, age: 30, ne_adc_immigration_status_eligible: true}
+      older: {<<: *waiting, age: 9, ne_adc_immigration_status_eligible: true}
+      young: *waiting
+  output: *none
