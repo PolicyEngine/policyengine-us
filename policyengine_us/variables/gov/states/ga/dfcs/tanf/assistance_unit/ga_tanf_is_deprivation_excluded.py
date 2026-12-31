@@ -4,12 +4,55 @@ from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation 
     is_parent_of,
     is_second_parent_of,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def _beside_named_parents(person, period, parameters, child):
+    """Adults who are no child's parent, where the ids settle every parent.
+
+    An id that resolves to nobody in the home names a parent who lives
+    elsewhere, and 0 means unknown.
+    """
+    year = period.this_year
+    home = person.spm_unit
+    unit = home.reference_entity.members_entity_id
+    age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    minor = person("age_in_month", period) < age_limit.non_student
+    dependent_child = child & person("ga_tanf_child_age_eligible", period)
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    both_named = (first != 0) & (second != 0) & (first != second)
+    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+
+    parent = person.filled_array(False)
+    has_parent = person.filled_array(False)
+    for row in co_resident_parent_indices(person, year):
+        here = dependent_child & (row >= 0) & (unit[row] == unit)
+        parent[row[here]] = True
+        has_parent |= here & ~receives_ssi[row]
+    settled = (
+        home.any(dependent_child)
+        & ~home.any((dependent_child | minor) & ~both_named)
+        & ~home.any(dependent_child & ~has_parent)
+    )
+
+    # A pregnant woman can have a case of her own. A stepparent beside a
+    # parent who fails the citizenship rule keeps the previous treatment.
+    pregnant = person("current_pregnancies", year) > 0
+    status = person("ga_tanf_immigration_status_eligible_person", period)
+    couple = person.marital_unit
+    open_case = couple.any(pregnant) | couple.any(parent & ~status)
+    return settled & ~child & ~minor & ~parent & ~open_case
 
 
 class ga_tanf_is_deprivation_excluded(Variable):
     value_type = bool
     entity = Person
-    label = "Left out of the Georgia TANF unit because a child is not deprived"
+    label = (
+        "Left out of the Georgia TANF unit because of the deprivation or parent rules"
+    )
     definition_period = MONTH
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/tanf/1205/",
@@ -49,4 +92,4 @@ class ga_tanf_is_deprivation_excluded(Variable):
             left_out
             & ~is_parent_of(person, year, deprived)
             & ~is_second_parent_of(person, year, deprived)
-        )
+        ) | _beside_named_parents(person, period, parameters, child)

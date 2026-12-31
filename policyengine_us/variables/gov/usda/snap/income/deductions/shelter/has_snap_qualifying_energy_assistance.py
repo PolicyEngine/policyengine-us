@@ -20,11 +20,23 @@ class has_snap_qualifying_energy_assistance(Variable):
         "certified before July 4, 2025. Enter false from its next recertification. "
         "Enter true (1) or false (0) for all twelve months. A yearly entry sets "
         "all twelve unless a month has its own entry, which takes precedence. "
+        "A monthly answer does not carry forward. For January approval with "
+        "coverage through December, enter false for January and true for each "
+        "month from February through December, or true for the year and false "
+        "for January. The end of coverage is not inferred. "
         "If any month is missing (-1), the household keeps the previous "
         "utility calculation for the whole year. A home with a member who can't get "
         "SNAP because of immigration status keeps it too. Only the states that are true in "
         "standard_with_energy_assistance read this, and where the law asks for an "
         "elderly or disabled member, an entry doesn't replace that condition."
+        " Georgia gives the allowance at an application or recertification in the "
+        "month of a payment or the 12 months after it: enter true for the months of "
+        "such a certification period. If a household without an elderly or disabled "
+        "member first applies there on or after July 4, 2025, enter false from its "
+        "first month, even if that is July 2025. Georgia applies its rules without a "
+        "full year of entries, so a missing month counts as false there, and a member "
+        "who can't get SNAP because of immigration status changes nothing "
+        "(full_year_entries_required)."
     )
     definition_period = MONTH
     reference = (
@@ -32,6 +44,7 @@ class has_snap_qualifying_energy_assistance(Variable):
         "https://web.archive.org/web/20260221193826/https://www.fns.usda.gov/snap/admin/energy-assistance-payments",
         # MS 5500(B).
         "https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=219",
+        "https://pamms.dhs.ga.gov/dfcs/snap/3617/",
     )
 
     def formula(spm_unit, period, parameters):

@@ -25,9 +25,14 @@ class nv_tanf_meets_immigration_requirement(Variable):
     def formula_2015_05_01(person, period, parameters):
         year = period.this_year
         p = parameters(period.stop).gov.dhs.immigration
-        status = person("immigration_status", year)
-        qualifies = (status == status.possible_values.CITIZEN) | np.isin(
-            status.decode_to_str(), p.qualified_noncitizen_status
+        # Core stores citizen for blanks when another person supplies a status.
+        status = where(
+            reported(person, "immigration_status", year),
+            person("immigration_status", year).decode_to_str(),
+            person("immigration_status_str", year).decode_to_str(),
+        )
+        qualifies = (status == "CITIZEN") | np.isin(
+            status, p.qualified_noncitizen_status
         )
         # Core stores false for blanks when another person supplies an answer.
         return where(
@@ -83,4 +88,8 @@ def nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters):
     adult = person("age_in_month", period) >= adult_age
     child = person("nv_tanf_is_dependent_child", period)
     parent = person("nv_tanf_is_obligated_parent", period)
-    return spm_unit.any(~outside & ((adult & ~child) | parent))
+    # A-332: a nonmember who meets the citizenship requirement is another payee.
+    # One who doesn't meet it may be the child's parent.
+    member = person("nv_tanf_is_assistance_unit_member", period)
+    payee = ~member & person("nv_tanf_meets_immigration_requirement", period)
+    return spm_unit.any(~outside & ((adult & ~child & ~payee) | parent))

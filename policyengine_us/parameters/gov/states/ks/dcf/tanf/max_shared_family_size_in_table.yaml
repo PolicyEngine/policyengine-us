@@ -1,0 +1,14 @@
+description: Kansas lists shared-living payment standards up to this assistance unit size in the Temporary Assistance for Needy Families program.
+
+values:
+  1997-03-01: 8
+
+metadata:
+  unit: person
+  period: year
+  label: Kansas TANF maximum assistance unit size in the shared-living payment table
+  reference:
+    - title: KEESM Appendix F-5 - Table II, TANF Shared Living
+      href: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-5_TABLEII-TAFSharedLiving.htm
+    - title: "K.A.R. 30-4-100 and 30-4-101 - Payment Standards #page 29-30"
+      href: https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=29

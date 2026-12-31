@@ -1,0 +1,78 @@
+# POMS SI 01415.058 K.2.b NOTE; POMS SI PHI01415.010, Appendix I, note 2.
+- name: PA couple gets the couple rate in the month of the move and individual tests after it
+  period: 2026
+  input:
+    people:
+      husband:
+        age: 72
+        taxable_private_pension_income: 20_400
+        pa_ssp_care_home: &from_june
+          2026-05: NONE
+          2026-06: PERSONAL_CARE
+          2026-07: PERSONAL_CARE
+          2026-08: PERSONAL_CARE
+          2026-09: PERSONAL_CARE
+          2026-10: PERSONAL_CARE
+          2026-11: PERSONAL_CARE
+          2026-12: PERSONAL_CARE
+      wife:
+        age: 69
+        taxable_private_pension_income: 13_200
+        pa_ssp_care_home: *from_june
+    marital_units:
+      m1: {members: [husband, wife]}
+    tax_units:
+      t1: {members: [husband, wife]}
+    households:
+      h1: {members: [husband, wife], state_code: PA}
+  output:
+    is_pa_ssp_payable_for_medicaid:
+      # At home the couple's 2,780 is above 1,491 + 33.30 = 1,524.30.
+      2026-05: [false, false]
+      # In the month of the move 2,780 is below 1,491 + 1,357.40 = 2,848.40.
+      2026-06: [true, true]
+      # Then 1,680 is above and 1,080 is below 994 + 639.30 = 1,633.30.
+      2026-07: [false, true]
+      2026-12: [false, true]
+    # One payable month is enough for the yearly group.
+    is_pa_ssp_only_for_medicaid: [true, true]
+
+- name: PA supplement that a personal care home couple reports stays payable
+  period: 2026
+  input:
+    people:
+      husband: {age: 72, taxable_private_pension_income: 20_400, pa_ssp_care_home: PERSONAL_CARE, pa_ssp: 240}
+      wife: {age: 69, taxable_private_pension_income: 13_200, pa_ssp_care_home: PERSONAL_CARE, pa_ssp: 0}
+    marital_units:
+      m1: {members: [husband, wife]}
+    tax_units:
+      t1: {members: [husband, wife]}
+    households:
+      h1: {members: [husband, wife], state_code: PA}
+  output:
+    is_pa_ssp_payable_for_medicaid:
+      2026-01: [true, false]
+      2026-12: [true, false]
+    is_pa_ssp_only_for_medicaid: [true, false]
+
+- name: PA nursing facility spouse of a personal care home resident needs SSI for the supplement
+  period: 2026-01
+  input:
+    people:
+      resident: {age: 70, taxable_private_pension_income: {2026: 13_200}, pa_ssp_care_home: PERSONAL_CARE}
+      facility_spouse:
+        age: 70
+        taxable_private_pension_income: {2026: 720}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      m1: {members: [resident, facility_spouse]}
+    tax_units:
+      t1: {members: [resident, facility_spouse]}
+    households:
+      h1: {members: [resident, facility_spouse], state_code: PA}
+  output:
+    # Long-Term Care Handbook 450.243: 60 - 20 = 40 is above the 30 federal
+    # payment, so there is no SSI and no supplement for personal needs.
+    ssi: [0, 0]
+    is_pa_ssp_payable_for_medicaid: [true, false]
