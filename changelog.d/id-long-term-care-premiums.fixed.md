@@ -1,1 +1,1 @@
-Idaho's income tax now subtracts premiums for long-term care insurance that the return hasn't used already (Form 39R, line 19).
+Idaho Form 39R, line 19 now excludes long-term care premiums already deducted on the federal return, including coverage for a dependent. A self-employed dependent's own deduction also identifies premiums they paid. When no deduction identifies the payer, Idaho assumes the filer paid. In 2025, that can overstate the subtraction by $8,200 if a dependent paid an $8,200 premium from savings.

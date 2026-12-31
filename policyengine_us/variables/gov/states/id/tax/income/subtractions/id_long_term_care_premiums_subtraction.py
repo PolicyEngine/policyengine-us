@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.self_employed_health_insurance_ald_person import (
+    form_7206_line_14,
+)
 
 
 class id_long_term_care_premiums_subtraction(Variable):
@@ -25,7 +28,12 @@ class id_long_term_care_premiums_subtraction(Variable):
         )
         # Section 63-3022Q covers premiums the taxpayer paid. A dependent who
         # deducts the premium as self-employed is its payer.
-        counted = filer | (own_care <= 0)
+        # Another household's entry can turn a blank deduction into zero.
+        # Check whether Form 7206 also covers more than medical premiums.
+        form_care = form_7206_line_14(person, period) - person(
+            "self_employed_health_insurance_premiums", period
+        )
+        counted = filer | ((own_care <= 0) & (form_care <= 0))
         # Line 11 includes the full premium, even above the federal age limit.
         premiums = person("long_term_health_insurance_premiums", period)
         paid = tax_unit.sum(premiums * counted)
