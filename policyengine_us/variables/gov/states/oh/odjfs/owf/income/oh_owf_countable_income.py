@@ -12,7 +12,9 @@ class oh_owf_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         # Get gross earned income from federal TANF variable
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
+        person = spm_unit.members
+        member = person("oh_owf_in_assistance_group", period)
+        gross_earned = spm_unit.sum(member * person("tanf_gross_earned_income", period))
 
         # Apply earned income disregard: $250 + 50% of remainder
         # ORC 5107.10(D)(3) specifies "the two hundred-fifty dollar and
@@ -31,7 +33,9 @@ class oh_owf_countable_income(Variable):
         countable_earned = max_(remainder - percent_disregarded, 0)
 
         # Get gross unearned income from federal variable
-        gross_unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        gross_unearned = spm_unit.sum(
+            member * person("tanf_gross_unearned_income", period)
+        )
         dependent_care = max_(spm_unit("oh_owf_dependent_care_deduction", period), 0)
 
         # ORC 5107.10(D)(3) protects all gross unearned income.

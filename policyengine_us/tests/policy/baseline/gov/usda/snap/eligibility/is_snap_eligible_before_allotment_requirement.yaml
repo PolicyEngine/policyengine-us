@@ -1,0 +1,52 @@
+# The income, asset, categorical and member rules, before the rules of states that
+# deny a household of three or more with a zero allotment (7 CFR
+# 273.10(e)(2)(iii)). Texas denies it: Texas Works Handbook A-1341.
+
+- name: Case 1, only Texas denies a categorically eligible household of three at a zero allotment.
+  period: 2026-01
+  input:
+    people:
+      tx_adult: {age: {2026: 35}}
+      tx_child1: {age: {2026: 7}}
+      tx_child2: {age: {2026: 9}}
+      fl_adult: {age: {2026: 35}}
+      fl_child1: {age: {2026: 7}}
+      fl_child2: {age: {2026: 9}}
+    spm_units:
+      tx:
+        members: [tx_adult, tx_child1, tx_child2]
+        meets_snap_categorical_eligibility: true
+        snap_net_income: 2_900
+      fl:
+        members: [fl_adult, fl_child1, fl_child2]
+        meets_snap_categorical_eligibility: true
+        snap_net_income: 2_900
+    tax_units:
+      tx: {members: [tx_adult, tx_child1, tx_child2]}
+      fl: {members: [fl_adult, fl_child1, fl_child2]}
+    households:
+      tx: {members: [tx_adult, tx_child1, tx_child2], state_code: {2026: TX}}
+      fl: {members: [fl_adult, fl_child1, fl_child2], state_code: {2026: FL}}
+  output:
+    # The maximum for three is $785, and 30% x $2,900 = $870, so nothing is left.
+    snap_allotment_before_eligibility: [0, 0]
+    is_snap_eligible_before_allotment_requirement: [true, true]
+    is_snap_eligible: [false, true]
+
+- name: Case 2, a household that meets no income test and no category isn't eligible.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: {2026: 35}}
+    spm_units:
+      unit:
+        members: [adult]
+        meets_snap_categorical_eligibility: false
+        meets_snap_net_income_test: false
+        meets_snap_gross_income_test: true
+        meets_snap_asset_test: true
+    households:
+      household: {members: [adult], state_code: {2026: TX}}
+  output:
+    is_snap_eligible_before_allotment_requirement: false
+    is_snap_eligible: false

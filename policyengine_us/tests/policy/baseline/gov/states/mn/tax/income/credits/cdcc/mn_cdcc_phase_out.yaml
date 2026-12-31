@@ -686,3 +686,29 @@
         state_code: MN
   output:
     mn_cdcc_phase_out: [600, 550, 0, 1200, 1150, 0]
+
+# Schedule M1CD, Table for Line 7: $720 ($1,440 for two or more) up to the
+# threshold, then $18 ($36) less for each $350 of income or part of it.
+- name: Minnesota dependent care credit table in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    mn_cdcc_eligible: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mn_cdcc_dependent_count: [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2]
+    adjusted_gross_income: [20000, 25750, 25750.01, 26100, 26100.01, 39399.99, 39400, 39400.01, 20000, 25750, 25750.01, 26100, 26100.01, 39399.99, 39400, 39400.01]
+  output:
+    mn_cdcc_phase_out: [720, 720, 702, 702, 684, 18, 18, 0, 1440, 1440, 1404, 1404, 1368, 36, 36, 0]
+
+- name: Minnesota dependent care credit table in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN, MN]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    mn_cdcc_eligible: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    mn_cdcc_dependent_count: [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2]
+    adjusted_gross_income: [20000, 25860, 25860.01, 26210, 26210.01, 39509.99, 39510, 39510.01, 20000, 25860, 25860.01, 26210, 26210.01, 39509.99, 39510, 39510.01]
+  output:
+    mn_cdcc_phase_out: [720, 720, 702, 702, 684, 18, 18, 0, 1440, 1440, 1404, 1404, 1368, 36, 36, 0]

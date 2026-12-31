@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
+)
 
 
 class mo_ccs(Variable):
@@ -24,6 +30,14 @@ class mo_ccs(Variable):
         is_child = person("is_child", year)
         eligible_child = person("mo_ccs_eligible_child", period)
         in_care = (is_child | eligible_child) & (days > 0)
+        # A child entered as off the bill, or with a charge of $0, takes no share of
+        # it, as long as another child in care is left. A blank entry stays on the
+        # bill. Core fills blank entries with False once anybody enters one.
+        entered = reported(person, "shares_childcare_bill", year)
+        marked_off = entered & ~person("shares_childcare_bill", year)
+        off_bill = in_care & (marked_off | reports_childcare_charge(person, year))
+        bill_has_child = spm_unit.any(in_care & ~off_bill)
+        in_care = in_care & ~(off_bill & spm_unit.project(bill_has_child))
         count_in_care = spm_unit.sum(in_care)
 
         # Without a person input, Core calculates equal shares for all children.
@@ -69,10 +83,7 @@ class mo_ccs(Variable):
         # funds the percentage "of the remaining state base rate"). Traditional
         # families are funded at the full rate, so the multiplier is 1 and the
         # order has no effect.
-        adjusted_income = spm_unit("mo_ccs_adjusted_income", period)
-        monthly_fpg = spm_unit("spm_unit_fpg", period)
-        fpl_ratio = where(monthly_fpg > 0, adjusted_income / monthly_fpg, 0)
-        funding_rate = p.transitional.funding_rate.calc(fpl_ratio)
+        funding_rate = spm_unit("mo_ccs_funding_rate", period)
         return protective_reimbursement + funding_rate * max_(
             ordinary_reimbursement - copay, 0
         )

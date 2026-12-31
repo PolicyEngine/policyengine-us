@@ -1004,3 +1004,421 @@
   output:
     dependent_care_assistance_exclusion: 4_000
     mn_cdcc: 0
+
+- name: Reported and default returns keep separate expense and earnings limits
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child1: {age: 4}
+      parent2: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child2: {age: 4}
+      parent3: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child3: {age: 4}
+      parent4: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child4: {age: 4}
+      parent5: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child5: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+      unit2:
+        members: [parent2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 3000
+      unit3:
+        members: [parent3, child3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 0
+      unit4:
+        members: [parent4, child4]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 2000
+      unit5:
+        members: [parent5, child5]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 10000
+    households:
+      home1:
+        members: [parent1, child1]
+        state_code: MN
+      home2:
+        members: [parent2, child2]
+        state_code: MN
+      home3:
+        members: [parent3, child3]
+        state_code: MN
+      home4:
+        members: [parent4, child4]
+        state_code: MN
+      home5:
+        members: [parent5, child5]
+        state_code: MN
+  output:
+    cdcc_credit_earned_income_limit: [5000, 5000, 1500, 5000, 5000]
+    mn_cdcc: [525, 525, 525, 175, 525]
+
+- name: Default answers before a reported exclusion
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child1: {age: 4}
+      parent2: {age: 35, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child2: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+        dependent_care_assistance_qualified_expenses: 0
+      unit2:
+        members: [parent2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home1:
+        members: [parent1, child1]
+        state_code: MN
+      home2:
+        members: [parent2, child2]
+        state_code: MN
+  output:
+    cdcc_credit_earned_income_limit: [1500, 5000]
+    mn_cdcc: [525, 525]
+
+# 2015 Schedule M1CD, line 9: the smaller of the table amount and the amount
+# from line 9 of federal Form 2441, at every income.
+- name: Minnesota dependent care credit in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income: 24_000
+      child1a:
+        age: 5
+      parent2:
+        age: 35
+        employment_income: 24_000
+      child2a:
+        age: 5
+      parent3:
+        age: 35
+        employment_income: 30_000
+      child3a:
+        age: 5
+      child3b:
+        age: 6
+      parent4:
+        age: 35
+        employment_income: 45_000
+      child4a:
+        age: 5
+      child4b:
+        age: 6
+    tax_units:
+      unit1:
+        members: [parent1, child1a]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+      unit2:
+        members: [parent2, child2a]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 2_000
+      unit3:
+        members: [parent3, child3a, child3b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+      unit4:
+        members: [parent4, child4a, child4b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+    households:
+      home1:
+        members: [parent1, child1a]
+        state_code: MN
+      home2:
+        members: [parent2, child2a]
+        state_code: MN
+      home3:
+        members: [parent3, child3a, child3b]
+        state_code: MN
+      home4:
+        members: [parent4, child4a, child4b]
+        state_code: MN
+  output:
+    # 30% of 3,000 is 900, above 720; 30% of 2,000; 27% of 6,000 is
+    # 1,620, above 1,440 - 13 * 36; nothing above 39,400.
+    mn_cdcc: [720, 600, 972, 0]
+
+- name: Minnesota dependent care credit in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income: 24_000
+      child1a:
+        age: 5
+      parent2:
+        age: 35
+        employment_income: 24_000
+      child2a:
+        age: 5
+      parent3:
+        age: 35
+        employment_income: 30_000
+      child3a:
+        age: 5
+      child3b:
+        age: 6
+      parent4:
+        age: 35
+        employment_income: 45_000
+      child4a:
+        age: 5
+      child4b:
+        age: 6
+    tax_units:
+      unit1:
+        members: [parent1, child1a]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+      unit2:
+        members: [parent2, child2a]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 2_000
+      unit3:
+        members: [parent3, child3a, child3b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+      unit4:
+        members: [parent4, child4a, child4b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+    households:
+      home1:
+        members: [parent1, child1a]
+        state_code: MN
+      home2:
+        members: [parent2, child2a]
+        state_code: MN
+      home3:
+        members: [parent3, child3a, child3b]
+        state_code: MN
+      home4:
+        members: [parent4, child4a, child4b]
+        state_code: MN
+  output:
+    # As in 2015, but 12 steps above 25,860: 1,440 - 12 * 36.
+    mn_cdcc: [720, 600, 1_008, 0]
+
+- name: Deferred wages exhaust the 2016 cap for twins
+  period: 2016
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 40_000, traditional_401k_contributions: 15_000, person_id: 1}
+      parent_b: {age: 30, person_id: 2}
+      infant: {age: 0, person_id: 3}
+      twin: {age: 0, person_id: 4}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant, twin], filing_status: JOINT}
+    households:
+      home: {members: [parent_a, parent_b, infant, twin], state_code: MN}
+  output:
+    # ceil((25,000 + 15,000 - 25,860) / 350) = 41. 41 * 36 exceeds 1,440.
+    adjusted_gross_income: 25_000
+    mn_cdcc_phase_out: 0
+    mn_cdcc: 0
+    mn_income_tax: -2_047.10
+
+- name: One cent above the 2015 retirement-inclusive threshold costs 18
+  period: 2015
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a1: {age: 30, employment_income: 25_000, traditional_401k_contributions: 749.99}
+      parent_b1: {age: 30}
+      infant1: {age: 0}
+      parent_a2: {age: 30, employment_income: 25_000, traditional_401k_contributions: 750.00}
+      parent_b2: {age: 30}
+      infant2: {age: 0}
+      parent_a3: {age: 30, employment_income: 25_000, traditional_401k_contributions: 750.01}
+      parent_b3: {age: 30}
+      infant3: {age: 0}
+    tax_units:
+      unit1: {members: [parent_a1, parent_b1, infant1], filing_status: JOINT, adjusted_gross_income: 25_000}
+      unit2: {members: [parent_a2, parent_b2, infant2], filing_status: JOINT, adjusted_gross_income: 25_000}
+      unit3: {members: [parent_a3, parent_b3, infant3], filing_status: JOINT, adjusted_gross_income: 25_000}
+    households:
+      home1: {members: [parent_a1, parent_b1, infant1], state_code: MN}
+      home2: {members: [parent_a2, parent_b2, infant2], state_code: MN}
+      home3: {members: [parent_a3, parent_b3, infant3], state_code: MN}
+  output:
+    mn_cdcc_phase_out: [720, 720, 702]
+
+- name: One cent above the 2016 retirement-inclusive threshold costs 18
+  period: 2016
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a1: {age: 30, employment_income: 25_000, traditional_401k_contributions: 859.99}
+      parent_b1: {age: 30}
+      infant1: {age: 0}
+      parent_a2: {age: 30, employment_income: 25_000, traditional_401k_contributions: 860.00}
+      parent_b2: {age: 30}
+      infant2: {age: 0}
+      parent_a3: {age: 30, employment_income: 25_000, traditional_401k_contributions: 860.01}
+      parent_b3: {age: 30}
+      infant3: {age: 0}
+    tax_units:
+      unit1: {members: [parent_a1, parent_b1, infant1], filing_status: JOINT, adjusted_gross_income: 25_000}
+      unit2: {members: [parent_a2, parent_b2, infant2], filing_status: JOINT, adjusted_gross_income: 25_000}
+      unit3: {members: [parent_a3, parent_b3, infant3], filing_status: JOINT, adjusted_gross_income: 25_000}
+    households:
+      home1: {members: [parent_a1, parent_b1, infant1], state_code: MN}
+      home2: {members: [parent_a2, parent_b2, infant2], state_code: MN}
+      home3: {members: [parent_a3, parent_b3, infant3], state_code: MN}
+  output:
+    mn_cdcc_phase_out: [720, 720, 702]
+
+- name: Joint parents with no paid care in 2020
+  period: 2020
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 45_000}
+      parent_b: {age: 30}
+      infant: {age: 0}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant], filing_status: JOINT}
+    households:
+      home: {members: [parent_a, parent_b, infant], state_code: MN}
+  output:
+    mn_cdcc: 600
+
+- name: Joint parents with no paid care in 2021
+  period: 2021
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 45_000}
+      parent_b: {age: 30}
+      infant: {age: 0}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant], filing_status: JOINT}
+    households:
+      home: {members: [parent_a, parent_b, infant], state_code: MN}
+  output:
+    mn_cdcc: 600
+
+- name: Joint parents with no paid care in 2022
+  period: 2022
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 45_000}
+      parent_b: {age: 30}
+      infant: {age: 0}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant], filing_status: JOINT}
+    households:
+      home: {members: [parent_a, parent_b, infant], state_code: MN}
+  output:
+    mn_cdcc: 600
+
+- name: Joint parents with no paid care in 2023
+  period: 2023
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 45_000}
+      parent_b: {age: 30}
+      infant: {age: 0}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant], filing_status: JOINT}
+    households:
+      home: {members: [parent_a, parent_b, infant], state_code: MN}
+  output:
+    mn_cdcc: 600
+
+- name: Joint parents with no paid care in 2024
+  period: 2024
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 45_000}
+      parent_b: {age: 30}
+      infant: {age: 0}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant], filing_status: JOINT}
+    households:
+      home: {members: [parent_a, parent_b, infant], state_code: MN}
+  output:
+    mn_cdcc: 600
+
+- name: Joint parents with no paid care in 2025
+  period: 2025
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 45_000}
+      parent_b: {age: 30}
+      infant: {age: 0}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant], filing_status: JOINT}
+    households:
+      home: {members: [parent_a, parent_b, infant], state_code: MN}
+  output:
+    mn_cdcc: 600
+
+- name: Joint parents with no paid care in 2026
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 45_000}
+      parent_b: {age: 30}
+      infant: {age: 0}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant], filing_status: JOINT}
+    households:
+      home: {members: [parent_a, parent_b, infant], state_code: MN}
+  output:
+    mn_cdcc: 0
+
+- name: Single parent with no paid care in 2022
+  period: 2022
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 45_000}
+      infant: {age: 0}
+    tax_units:
+      unit: {members: [parent_a, infant], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent_a, infant], state_code: MN}
+  output:
+    mn_cdcc: 0
+
+- name: Single parent with no paid care in 2023
+  period: 2023
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 45_000}
+      infant: {age: 0}
+    tax_units:
+      unit: {members: [parent_a, infant], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent_a, infant], state_code: MN}
+  output:
+    mn_cdcc: 600

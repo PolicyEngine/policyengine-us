@@ -1,415 +1,957 @@
-- name: 2024 Joint household, neither claimable elsewhere, base income less than $5,550
+- name: 2024 Joint household, neither claimed elsewhere, base income less than $5,550
   period: 2024
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,775 personal exemption.
-    state_code: IL
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 2_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
   output:
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
 
-- name: 2024 Joint household, neither claimable elsewhere, base income greater than $5,550
+- name: 2024 Joint household, neither claimed elsewhere, base income greater than $5,550
   period: 2024
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 6_000 # More than $2,775 personal exemption.
-    state_code: IL
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 6_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
   output:
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
 
-- name: 2024 Single household, claimable elsewhere, base income less than $2,775
+- name: 2024 Single household, claimed elsewhere, base income less than $2,775
   period: 2024
   input:
+    age: 30
     filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    il_base_income: 2_000 # Less than $2,775 personal exemption.
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+    il_base_income: 2_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: 2024 Single household, claimable elsewhere, base income greater than $2,775
+- name: 2024 Single household, claimed elsewhere, base income greater than $2,775
   period: 2024
   input:
+    age: 30
     filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    il_base_income: 6_000 # More than $2,775 personal exemption.
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+    il_base_income: 6_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: NOT_ELIGIBLE
 
-- name: 2024 Single household, not claimable elsewhere, base income less than $2,775
+- name: 2024 Single household, not claimed elsewhere, base income less than $2,775
   period: 2024
   input:
+    age: 30
     filing_status: SINGLE
-    head_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,775 personal exemption.
+    claimable_as_dependent_on_another_return: false
+    claimed_as_dependent_on_another_return: false
+    il_base_income: 2_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: 2024 Single household, not claimable elsewhere, base income greater than $2,775
+- name: 2024 Single household, not claimed elsewhere, base income greater than $2,775
   period: 2024
   input:
+    age: 30
     filing_status: SINGLE
-    head_is_dependent_elsewhere: false
-    il_base_income: 6_000  # More than $2,775 personal exemption.
+    claimable_as_dependent_on_another_return: false
+    claimed_as_dependent_on_another_return: false
+    il_base_income: 6_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: 2024 Joint household, both claimable elsewhere, base income less than $5,550
+- name: 2024 Joint household, both claimed elsewhere, base income less than $5,550
   period: 2024
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: true
-    il_base_income: 2_000 # Less than $2,775 personal exemption.
-    state_code: IL
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 2_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
   output:
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
 
-- name: 2024 Joint household, both claimable elsewhere, base income greater than $5,550
+- name: 2024 Joint household, both claimed elsewhere, base income greater than $5,550
   period: 2024
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: true
-    il_base_income: 6_000 # More than $2,775 personal exemption.
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 6_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
+
+- name: 2024 Joint household, one claimed elsewhere, base income less than $2,775
+  period: 2024
+  input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 2_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+
+- name: 2024 Joint household, one claimed elsewhere, base income greater than $2,775
+  period: 2024
+  input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 6_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: 2024 Joint household, neither claimed elsewhere, base income less than $5,550
+  period: 2024
+  input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 2_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+
+- name: 2024 Joint household, neither claimed elsewhere, base income greater than $5,550
+  period: 2024
+  input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 6_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+
+- name: 2024 Single household, claimed elsewhere, base income less than $2,775
+  period: 2024
+  input:
+    age: 30
+    filing_status: SINGLE
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+    il_base_income: 2_000
+    state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: 2024 Single household, claimed elsewhere, base income greater than $2,775
+  period: 2024
+  input:
+    age: 30
+    filing_status: SINGLE
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+    il_base_income: 6_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: NOT_ELIGIBLE
 
-- name: 2024 Joint household, one claimable elsewhere, base income less than $2,775
+- name: 2024 Single household, not claimed elsewhere, base income less than $2,775
   period: 2024
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,775 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
-
-- name: 2024 Joint household, one claimable elsewhere, base income greater than $2,775
-  period: 2024
-  input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 6_000 # More than $2,775 personal exemption.
+    age: 30
+    filing_status: SINGLE
+    claimable_as_dependent_on_another_return: false
+    claimed_as_dependent_on_another_return: false
+    il_base_income: 2_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: 2024 Joint household, neither claimable elsewhere, base income less than $5,550
+- name: Single household, not claimed elsewhere, base income greater than $2,775
   period: 2024
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,775 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
-
-- name: 2024 Joint household, neither claimable elsewhere, base income greater than $5,550
-  period: 2024
-  input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 6_000 # More than $2,775 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
-
-- name: 2024 Single household, claimable elsewhere, base income less than $2,775
-  period: 2024
-  input:
+    age: 30
     filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    il_base_income: 2_000 # Less than $2,775 personal exemption.
+    claimable_as_dependent_on_another_return: false
+    claimed_as_dependent_on_another_return: false
+    il_base_income: 6_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: 2024 Single household, claimable elsewhere, base income greater than $2,775
-  period: 2024
+- name: Joint household, neither claimed elsewhere, base income less than $4,750
+  period: 2021
   input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 2_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+
+- name: Joint household, neither claimed elsewhere, base income greater than $4,750
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 5_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+
+- name: Single household, claimed elsewhere, base income less than $2,375
+  period: 2021
+  input:
+    age: 30
     filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    il_base_income: 6_000 # More than $2,775 personal exemption.
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+    il_base_income: 2_000
+    state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: Single household, claimed elsewhere, base income greater than $2,375
+  period: 2021
+  input:
+    age: 30
+    filing_status: SINGLE
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+    il_base_income: 5_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: NOT_ELIGIBLE
 
-- name: 2024 Single household, not claimable elsewhere, base income less than $2,775
-  period: 2024
-  input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,775 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
-
-- name: Single household, not claimable elsewhere, base income greater than $2,775
-  period: 2024
-  input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: false
-    il_base_income: 6_000  # More than $2,775 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
-
-- name: Joint household, neither claimable elsewhere, base income less than $4,750
+- name: Single household, not claimed elsewhere, base income less than $2,375
   period: 2021
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,375 personal exemption.
+    age: 30
+    filing_status: SINGLE
+    claimable_as_dependent_on_another_return: false
+    claimed_as_dependent_on_another_return: false
+    il_base_income: 2_000
     state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: Single household, not claimed elsewhere, base income greater than $2,375
+  period: 2021
+  input:
+    age: 30
+    filing_status: SINGLE
+    claimable_as_dependent_on_another_return: false
+    claimed_as_dependent_on_another_return: false
+    il_base_income: 5_000
+    state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: Joint household, both claimed elsewhere, base income less than $4,750
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 2_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
   output:
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
 
-- name: Joint household, neither claimable elsewhere, base income greater than $4,750
+- name: Joint household, both claimed elsewhere, base income greater than $4,750
   period: 2021
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 5_000 # More than $2,375 personal exemption.
-    state_code: IL
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 5_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
+
+- name: Joint household, one claimed elsewhere, base income less than $2,375
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 2_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
   output:
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
 
-- name: Single household, claimable elsewhere, base income less than $2,375
+- name: Joint household, one claimed elsewhere, base income greater than $2,375
   period: 2021
   input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 5_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: Joint household, neither claimed elsewhere, base income less than $4,750
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 2_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+
+- name: Joint household, neither claimed elsewhere, base income greater than $4,750
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        il_base_income: 5_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+
+- name: Single household, claimed elsewhere, base income less than $2,375
+  period: 2021
+  input:
+    age: 30
     filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    il_base_income: 2_000 # Less than $2,375 personal exemption.
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+    il_base_income: 2_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: Single household, claimable elsewhere, base income greater than $2,375
+- name: Single household, claimed elsewhere, base income greater than $2,375
   period: 2021
   input:
+    age: 30
     filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    il_base_income: 5_000 # More than $2,375 personal exemption.
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+    il_base_income: 5_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: NOT_ELIGIBLE
 
-- name: Single household, not claimable elsewhere, base income less than $2,375
+- name: Single household, not claimed elsewhere, base income less than $2,375
   period: 2021
   input:
+    age: 30
     filing_status: SINGLE
-    head_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,375 personal exemption.
+    claimable_as_dependent_on_another_return: false
+    claimed_as_dependent_on_another_return: false
+    il_base_income: 2_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: Single household, not claimable elsewhere, base income greater than $2,375
+- name: Single household, not claimed elsewhere, base income greater than $2,375
   period: 2021
   input:
+    age: 30
     filing_status: SINGLE
-    head_is_dependent_elsewhere: false
-    il_base_income: 5_000  # More than $2,375 personal exemption.
+    claimable_as_dependent_on_another_return: false
+    claimed_as_dependent_on_another_return: false
+    il_base_income: 5_000
     state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: Joint household, both claimable elsewhere, base income less than $4,750
-  period: 2021
+- name: Claimability alone does not exclude a single filer from the 2025 exemption
+  period: 2025
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: true
-    il_base_income: 2_000 # Less than $2,375 personal exemption.
+    age: 30
     state_code: IL
+    filing_status: SINGLE
+    il_base_income: 10_000
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: false
   output:
-    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
 
-- name: Joint household, both claimable elsewhere, base income greater than $4,750
-  period: 2021
+- name: An actual claim permits one exemption below the basic amount
+  period: 2025
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: true
-    il_base_income: 5_000 # More than $2,375 personal exemption.
+    age: 30
     state_code: IL
+    filing_status: SINGLE
+    il_base_income: 2_849
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: An actual claim permits one exemption at the basic amount
+  period: 2025
+  input:
+    age: 30
+    state_code: IL
+    filing_status: SINGLE
+    il_base_income: 2_850
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: An actual claim excludes a single filer above the basic amount
+  period: 2025
+  input:
+    age: 30
+    state_code: IL
+    filing_status: SINGLE
+    il_base_income: 2_851
+    claimable_as_dependent_on_another_return: true
+    claimed_as_dependent_on_another_return: true
   output:
     il_personal_exemption_eligibility_status: NOT_ELIGIBLE
 
-- name: Joint household, one claimable elsewhere, base income less than $2,375
-  period: 2021
+- name: Joint exemption eligibility counts actual claims symmetrically for the head and spouse
+  period: 2025
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,375 personal exemption.
-    state_code: IL
+    people:
+      claimed_head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      unclaimed_spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+      unclaimed_head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+      claimed_spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      neither_claimed_head:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+      neither_claimed_spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      head_claimed:
+        members: [claimed_head, unclaimed_spouse]
+        filing_status: JOINT
+        il_base_income: 10_000
+      spouse_claimed:
+        members: [unclaimed_head, claimed_spouse]
+        filing_status: JOINT
+        il_base_income: 10_000
+      neither_claimed:
+        members: [neither_claimed_head, neither_claimed_spouse]
+        filing_status: JOINT
+        il_base_income: 10_000
+    households:
+      household:
+        members: [claimed_head, unclaimed_spouse, unclaimed_head, claimed_spouse, neither_claimed_head, neither_claimed_spouse]
+        state_code: IL
+  output:
+    # One value per tax unit, in input order: head_claimed, spouse_claimed,
+    # neither_claimed.
+    il_personal_exemption_eligibility_status:
+      [PARTIALLY_ELIGIBLE, PARTIALLY_ELIGIBLE, BOTH_ELIGIBLE]
+
+- name: An actual claim of a child does not exclude the unclaimed filer's exemption
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 30
+        claimed_as_dependent_on_another_return: false
+      child:
+        age: 10
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+        il_base_income: 10_000
+    households:
+      household:
+        members: [filer, child]
+        state_code: IL
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+
+- name: Both Illinois spouses keep their exemption at $2,850 when only one is claimed
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 30
+        employment_income: 2_850
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: IL
   output:
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5_700
 
-- name: Joint household, one claimable elsewhere, base income greater than $2,375
-  period: 2021
+- name: Only the unclaimed Illinois spouse keeps the exemption at $2,851
+  period: 2025
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 5_000 # More than $2,375 personal exemption.
-    state_code: IL
+    people:
+      filer:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+      spouse:
+        age: 29
+        employment_income: 2_851
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2_850
 
-- name: Joint household, neither claimable elsewhere, base income less than $4,750
-  period: 2021
+- name: A 2025 Illinois joint return with $4,000 and one claimed spouse owes $56.93
+  period: 2025
+  absolute_error_margin: 0.001
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,375 personal exemption.
-    state_code: IL
+    people:
+      filer:
+        age: 30
+        employment_income: 4_000
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: IL
   output:
-    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_income_tax: 56.925
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2_850
 
-- name: Joint household, neither claimable elsewhere, base income greater than $4,750
+- name: Only the unclaimed Illinois spouse keeps the 2021 exemption at $2,376
   period: 2021
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 5_000 # More than $2,375 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
-
-- name: Single household, claimable elsewhere, base income less than $2,375
-  period: 2021
-  input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    il_base_income: 2_000 # Less than $2,375 personal exemption.
-    state_code: IL
+    people:
+      filer:
+        age: 30
+        employment_income: 2_376
+      spouse:
+        age: 29
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: IL
   output:
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2_375
 
-- name: Single household, claimable elsewhere, base income greater than $2,375
-  period: 2021
-  input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    il_base_income: 5_000 # More than $2,375 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
-
-- name: Single household, not claimable elsewhere, base income less than $2,375
-  period: 2021
-  input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: false
-    il_base_income: 2_000 # Less than $2,375 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
-
-- name: Single household, not claimable elsewhere, base income greater than $2,375
-  period: 2021
-  input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: false
-    il_base_income: 5_000  # More than $2,375 personal exemption.
-    state_code: IL
-  output:
-    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
-
-# Every claimable row of the 2024 chart for Line 10a:
-# https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/2024/individual/il-1040-instr.pdf#page=8
-- name: 2024 Single filer claimable elsewhere at exactly one exemption
+- name: 2024 Illinois single return with 1 claimed at $2775 base income
   period: 2024
   input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_775
-    state_code: IL
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head], filing_status: SINGLE, il_base_income: 2775}
+    households:
+      home: {members: [head], state_code: IL}
   output:
-    # $2,775 or below: $2,775.
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
-    il_personal_exemption: 2_775
+    il_personal_exemption: 2775
 
-- name: 2024 Single filer claimable elsewhere one dollar above one exemption
+- name: 2024 Illinois single return with 1 claimed at $2776 base income
   period: 2024
   input:
-    filing_status: SINGLE
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_776
-    state_code: IL
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head], filing_status: SINGLE, il_base_income: 2776}
+    households:
+      home: {members: [head], state_code: IL}
   output:
-    # $2,776 or greater: $0.
     il_personal_exemption_eligibility_status: NOT_ELIGIBLE
     il_personal_exemption: 0
 
-- name: 2024 Joint filers, one claimable elsewhere, at exactly one exemption
+- name: 2024 Illinois joint return with 1 claimed at $2775 base income
   period: 2024
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: false
-    il_base_income: 2_775
-    state_code: IL
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: false}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 2775}
+    households:
+      home: {members: [head, spouse], state_code: IL}
   output:
-    # $2,775 or below: $5,550.
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
-    il_personal_exemption: 5_550
+    il_personal_exemption: 5550
 
-- name: 2024 Joint filers, one claimable elsewhere, one dollar above one exemption
+- name: 2024 Illinois joint return with 1 claimed at $2776 base income
   period: 2024
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: false
-    spouse_is_dependent_elsewhere: true
-    il_base_income: 2_776
-    state_code: IL
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: false}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 2776}
+    households:
+      home: {members: [head, spouse], state_code: IL}
   output:
-    # $2,776 or greater: $2,775.
     il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
-    il_personal_exemption: 2_775
+    il_personal_exemption: 2775
 
-- name: 2024 Joint filers, both claimable elsewhere, at exactly two exemptions
+- name: 2024 Illinois joint return with 2 claimed at $5550 base income
   period: 2024
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: true
-    il_base_income: 5_550
-    state_code: IL
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 5550}
+    households:
+      home: {members: [head, spouse], state_code: IL}
   output:
-    # $5,550 or below: $5,550.
     il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
-    il_personal_exemption: 5_550
+    il_personal_exemption: 5550
 
-- name: 2024 Joint filers, both claimable elsewhere, one dollar above two exemptions
+- name: 2024 Illinois joint return with 2 claimed at $5551 base income
   period: 2024
   input:
-    filing_status: JOINT
-    head_is_dependent_elsewhere: true
-    spouse_is_dependent_elsewhere: true
-    il_base_income: 5_551
-    state_code: IL
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 5551}
+    households:
+      home: {members: [head, spouse], state_code: IL}
   output:
-    # $5,551 or greater: $0.
+    il_personal_exemption_eligibility_status: NOT_ELIGIBLE
+    il_personal_exemption: 0
+
+- name: 2025 Illinois joint return with 1 claimed at $2849.99 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: false}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 2849.99}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5700
+
+- name: 2025 Illinois joint return with 1 claimed at $2850 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: false}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 2850}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5700
+
+- name: 2025 Illinois joint return with 1 claimed at $2850.01 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: false}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 2850.01}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: PARTIALLY_ELIGIBLE
+    il_personal_exemption: 2850
+
+- name: 2025 Illinois joint return with 2 claimed at $5699.99 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 5699.99}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5700
+
+- name: 2025 Illinois joint return with 2 claimed at $5700 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 5700}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
+    il_personal_exemption_eligibility_status: BOTH_ELIGIBLE
+    il_personal_exemption: 5700
+
+- name: 2025 Illinois joint return with 2 claimed at $5700.01 base income
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      spouse: {age: 29, is_tax_unit_spouse: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT, il_base_income: 5700.01}
+    households:
+      home: {members: [head, spouse], state_code: IL}
+  output:
     il_personal_exemption_eligibility_status: NOT_ELIGIBLE
     il_personal_exemption: 0

@@ -7,7 +7,10 @@ class fcc_fpg_ratio(Variable):
     label = "Federal poverty ratio per FCC"
     documentation = "SPM unit's gross income, all members included, over its federal poverty guideline."
     definition_period = YEAR
-    reference = "https://www.ecfr.gov/current/title-47/section-54.400#p-54.400(f)"
+    reference = (
+        "https://www.ecfr.gov/current/title-47/section-54.400#p-54.400(f)",
+        "https://www.ecfr.gov/current/title-47/section-54.1800#p-54.1800(m)",
+    )
     unit = "/1"
 
     def formula(spm_unit, period, parameters):

@@ -568,3 +568,32 @@
     eligible_long_term_care_premiums: 100
     itemized_medical_expenses_long_term_care_premiums: 100
     itemized_medical_expenses: 100
+
+- name: Bills that a dependent paid take off no more than the recorded bills
+  period: 2025
+  input:
+    people:
+      first_parent:
+        age: 40
+        health_insurance_premiums: 5_000
+      first_child:
+        age: 17
+        health_insurance_premiums: 0
+      second_parent:
+        age: 40
+        health_insurance_premiums: 5_000
+      second_child:
+        age: 17
+        health_insurance_premiums: 0
+        other_medical_expenses: 3_000
+    tax_units:
+      first_family:
+        members: [first_parent, first_child]
+        tax_unit_dependent_paid_other_medical_expenses: 2_000
+      second_family:
+        members: [second_parent, second_child]
+        tax_unit_dependent_paid_other_medical_expenses: 2_000
+  output:
+    # No bill is recorded in the first family, so its premiums of 5,000 stay whole.
+    # In the second, 5,000 + 3,000 - 2,000 = 6,000.
+    itemized_medical_expenses: [5_000, 6_000]

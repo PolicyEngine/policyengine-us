@@ -1,0 +1,208 @@
+# $480 less $120 for seven months in 2024. In July 2025 the copay
+# becomes 5% of $46,000 / 12, leaving $288.33 for each covered month.
+- name: An August start changes only that family, with blanks and defaults alongside.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      august_adult: {age: 35, employment_income: 46000, weekly_hours_worked_before_lsr: 40}
+      august_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        va_ccsp_kindergarten_start_month: 202408
+      blank_adult: {age: 35, employment_income: 46000, weekly_hours_worked_before_lsr: 40}
+      blank_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      defaults_adult: {age: 35, employment_income: 46000, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: NOT_STATED, is_grandparent_raising_grandchild: false}
+      defaults_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        va_ccsp_kindergarten_start_month: 0
+    tax_units:
+      august: {members: [august_adult, august_child]}
+      blank: {members: [blank_adult, blank_child]}
+      defaults: {members: [defaults_adult, defaults_child]}
+    spm_units:
+      august:
+        members: [august_adult, august_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      blank:
+        members: [blank_adult, blank_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      defaults:
+        members: [defaults_adult, defaults_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+    households:
+      august:
+        members: [august_adult, august_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      blank:
+        members: [blank_adult, blank_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      defaults:
+        members: [defaults_adult, defaults_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # august, blank, defaults
+    va_ccsp: [2520, 0, 0]
+
+- name: Calendar year and certification determine the covered months.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      august_adult: {age: 35, employment_income: 46000, weekly_hours_worked_before_lsr: 40}
+      august_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        va_ccsp_kindergarten_start_month: 202508
+      prior_adult: {age: 35, employment_income: 46000, weekly_hours_worked_before_lsr: 40}
+      prior_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        va_ccsp_kindergarten_start_month: 202408
+      future_adult: {age: 35, employment_income: 46000, weekly_hours_worked_before_lsr: 40}
+      future_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        va_ccsp_kindergarten_start_month: 202608
+      certified_adult: {age: 35, employment_income: 46000, weekly_hours_worked_before_lsr: 40}
+      certified_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+        va_ccsp_kindergarten_start_month: 202508
+    tax_units:
+      august: {members: [august_adult, august_child]}
+      prior: {members: [prior_adult, prior_child]}
+      future: {members: [future_adult, future_child]}
+      certified: {members: [certified_adult, certified_child]}
+    spm_units:
+      august:
+        members: [august_adult, august_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      prior:
+        members: [prior_adult, prior_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      future:
+        members: [future_adult, future_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      certified:
+        members: [certified_adult, certified_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+        va_ccsp_enrolled:
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+    households:
+      august:
+        members: [august_adult, august_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      prior:
+        members: [prior_adult, prior_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      future:
+        members: [future_adult, future_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      certified:
+        members: [certified_adult, certified_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # august, prior, future, certified
+    va_ccsp: [2448.33, 0, 3890, 3890]
+
+- name: School entry only matters from July 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 50_000
+      child:
+        age: 5
+        va_ccsp_kindergarten_start_month: 202206
+        is_in_k12_school: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    va_ccsp_income_eligible:
+      2022-06: true
+      2022-07: false
+
+- name: Ages, wages, county and bill alone give the same result as explicit defaults.
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income: 46_000
+      child:
+        age: 5
+      other_adult:
+        age: 35
+        employment_income: 46_000
+        va_ccsp_family_role: NOT_STATED
+        va_ccsp_kindergarten_start_month: 0
+        is_grandparent_raising_grandchild: false
+      other_child:
+        age: 5
+        va_ccsp_family_role: NOT_STATED
+        va_ccsp_kindergarten_start_month: 0
+        is_grandparent_raising_grandchild: false
+    tax_units:
+      first:
+        members: [adult, child]
+      second:
+        members: [other_adult, other_child]
+    spm_units:
+      first:
+        members: [adult, child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      second:
+        members: [other_adult, other_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+    households:
+      first:
+        members: [adult, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      second:
+        members: [other_adult, other_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    va_ccsp_income_eligible:
+      2024-01: [false, false]
+    va_ccsp: [0, 0]

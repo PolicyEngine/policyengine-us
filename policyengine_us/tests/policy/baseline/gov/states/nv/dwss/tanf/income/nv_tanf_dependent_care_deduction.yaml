@@ -1,0 +1,82 @@
+# Manual A-660.2 (PDF pages 25-26) deducts unreimbursed payments for care.
+# The Child Care and Development Program (CCDP) and other subsidies reimburse it.
+# https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=25
+
+- name: A reported yearly total of child care subsidies reduces the deductible cost
+  period: 2021-03
+  input:
+    people:
+      parent: {age: {2021: 35}, employment_income_before_lsr: {2021: 6_000}}
+      child: {age: {2021: 5}, pre_subsidy_childcare_expenses: {2021: 2_400}}
+    spm_units:
+      unit: {members: [parent, child], child_care_subsidies: {2021: 1_200}}
+    households:
+      home: {members: [parent, child], state_code: {2021: NV}}
+  output:
+    # $2,400 / 12 - $1,200 / 12 = $100 unreimbursed.
+    nv_tanf_dependent_care_deduction: 100
+    # $500 - max($90, $500 x 0.20) - $100 = $300.
+    nv_tanf_countable_income: 300
+    # $320 - $300 = $20.
+    nv_tanf: 20
+
+- name: A reported yearly Nevada child care subsidy reduces the deductible cost
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income_before_lsr: {2026: 6_000}}
+      child: {age: {2026: 5}, pre_subsidy_childcare_expenses: {2026: 2_400}}
+    spm_units:
+      unit: {members: [parent, child], nv_child_care_subsidies: {2026: 600}}
+    households:
+      home: {members: [parent, child], state_code: {2026: NV}}
+  output:
+    # $2,400 / 12 - $600 / 12 = $150 unreimbursed.
+    nv_tanf_dependent_care_deduction: 150
+    # $500 - max($90, $500 x 0.20) - $150 = $250.
+    nv_tanf_countable_income: 250
+    # $320 - $250 = $70.
+    nv_tanf: 70
+
+- name: Without a reported subsidy the estimated CCDP payment covers only the younger child
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income_before_lsr: {2026: 6_000}}
+      younger: {age: {2026: 5}, pre_subsidy_childcare_expenses: {2026: 1_200}}
+      older: {age: {2026: 14}, pre_subsidy_childcare_expenses: {2026: 1_200}}
+    spm_units:
+      unit: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: {2026: NV}}
+  output:
+    # Child Care Manual MS 210 covers children under 13. The younger child's
+    # $100 is below every provider rate in MS 633.2, and a family of three with
+    # $500 of income has no copayment (up to $2,326 in CC PT 06-25).
+    nv_ccdp: 100
+    # The TANF deduction covers children under 16: $100 of the older child's care.
+    nv_tanf_dependent_care_deduction: 100
+    # $500 - max($90, $500 x 0.20) - $100 = $300.
+    nv_tanf_countable_income: 300
+    # $386 - $300 = $86.
+    nv_tanf: 86
+
+- name: December 2020 is the last month before the State Plan's care and student rules
+  period: 2020-12
+  input:
+    people:
+      parent:
+        age: {2020: 35}
+        employment_income_before_lsr: {2020: 3_600}
+        social_security: {2020: 600}
+      child: {age: {2020: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2020: NV}}
+  output:
+    nv_tanf_gross_earned_income: [300, 0]
+    # $300 - max($90, $300 x 0.20) + $50 of Social Security = $260.
+    nv_tanf_countable_income: 260
+    # $320 - $260 = $60.
+    nv_tanf: 60

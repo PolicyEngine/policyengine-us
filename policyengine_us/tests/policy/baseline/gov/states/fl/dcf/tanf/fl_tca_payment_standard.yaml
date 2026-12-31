@@ -466,3 +466,120 @@
   output:
     # Section 414.095(10). $600.05 / 12 exceeds $50.
     fl_tca_payment_standard: {2026-04: 241}
+
+- name: January uses up one family's annual rent while another reports only annual rent.
+  period: "2026"
+  input:
+    people:
+      a: {age: 30, rent: 1_200}
+      ac: {age: 8}
+      b: {age: 30, rent: 1_200}
+      bc: {age: 8}
+    spm_units:
+      first: {members: [a, ac], fl_tca_tenant_rent: {2026-01: 1_200}}
+      second: {members: [b, bc]}
+    households:
+      home_a: {members: [a, ac], state_code: FL}
+      home_b: {members: [b, bc], state_code: FL}
+  output:
+    # DCF 2420.0342 and Appendix A-5. $241 + 11 x $158 versus 12 x $241.
+    fl_tca_payment_standard: {2026-01: [241, 241], 2026-02: [158, 241]}
+    fl_tca: [1_979, 2_892]
+
+- name: Six monthly reports exhaust annual rent for one family and leave $100 per month for another.
+  period: "2026"
+  input:
+    people:
+      a: {age: 30, rent: 600}
+      ac: {age: 8}
+      b: {age: 30, rent: 1_200}
+      bc: {age: 8}
+    spm_units:
+      first:
+        members: [a, ac]
+        fl_tca_tenant_rent: {2026-01: 100, 2026-03: 100, 2026-05: 100, 2026-07: 100, 2026-09: 100, 2026-11: 100}
+      second:
+        members: [b, bc]
+        fl_tca_tenant_rent: {2026-01: 100, 2026-03: 100, 2026-05: 100, 2026-07: 100, 2026-09: 100, 2026-11: 100}
+    households:
+      home_a: {members: [a, ac], state_code: FL}
+      home_b: {members: [b, bc], state_code: FL}
+  output:
+    # Six months each at $241 and $158 versus twelve at $241.
+    fl_tca: [2_394, 2_892]
+
+- name: Net rent left for eleven months can fall below or rise above $50.
+  period: "2026"
+  input:
+    people:
+      a: {age: 30, rent: 1_300}
+      ac: {age: 8}
+      b: {age: 30, rent: 600}
+      bc: {age: 8}
+      c: {age: 30, rent: 14_400}
+      cc: {age: 8}
+    spm_units:
+      first: {members: [a, ac], fl_tca_tenant_rent: {2026-01: 1_200}}
+      second: {members: [b, bc], fl_tca_tenant_rent: {2026-01: 0}}
+      third: {members: [c, cc], fl_tca_tenant_rent: {2026-01: 1_200}}
+    households:
+      home_a: {members: [a, ac], state_code: FL}
+      home_b: {members: [b, bc], state_code: FL}
+      home_c: {members: [c, cc], state_code: FL}
+  output:
+    # February through December use $100 / 11, $600 / 11 and $13,200 / 11.
+    fl_tca_payment_standard: {2026-02: [205, 241, 241]}
+    fl_tca: [2_496, 2_809, 2_892]
+
+- name: Three rounded reports absorb up to three cents of annual rent.
+  period: "2026"
+  input:
+    people:
+      a: {age: 30, rent: 1_000}
+      ac: {age: 8}
+      b: {age: 30, rent: 1_000.02}
+      bc: {age: 8}
+      c: {age: 30, rent: 1_000.03}
+      cc: {age: 8}
+    spm_units:
+      first:
+        members: [a, ac]
+        fl_tca_tenant_rent: {2026-01: 333.33, 2026-02: 333.33, 2026-03: 333.33}
+      second:
+        members: [b, bc]
+        fl_tca_tenant_rent: {2026-01: 333.33, 2026-02: 333.33, 2026-03: 333.33}
+      third:
+        members: [c, cc]
+        fl_tca_tenant_rent: {2026-01: 333.33, 2026-02: 333.33, 2026-03: 333.33}
+    households:
+      home_a: {members: [a, ac], state_code: FL}
+      home_b: {members: [b, bc], state_code: FL}
+      home_c: {members: [c, cc], state_code: FL}
+  output:
+    # $999.99 reported. Only four cents left gives nine months at $205.
+    fl_tca: [2_145, 2_145, 2_568]
+
+- name: Annual default tenant rent leaves annual rent intact.
+  period: "2026"
+  input:
+    people:
+      parent: {age: 30, rent: 1_200}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, child], fl_tca_tenant_rent: -1}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    fl_tca: 2_892
+
+- name: A working parent enters only ages wages and annual rent in Florida.
+  period: "2026"
+  input:
+    people:
+      parent: {age: 30, employment_income: 1_200, rent: 1_200}
+      child: {age: 8}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # Monthly earnings of $100 are fully disregarded. Rent is $100 per month.
+    fl_tca: 2_892

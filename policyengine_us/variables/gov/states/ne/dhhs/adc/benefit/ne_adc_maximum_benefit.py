@@ -25,7 +25,7 @@ class ne_adc_maximum_benefit(Variable):
         countable_earned = where(
             spm_unit("is_tanf_enrolled", period),
             spm_unit("ne_adc_countable_earned_income", period),
-            add(spm_unit, period, ["tanf_gross_earned_income"]) * (1 - p.ongoing),
+            spm_unit("ne_adc_gross_earned_income", period) * (1 - p.ongoing),
         )
         return _maximum_from_gap(spm_unit, period, countable_earned)
 

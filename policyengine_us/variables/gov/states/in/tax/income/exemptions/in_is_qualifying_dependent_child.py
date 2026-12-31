@@ -14,8 +14,10 @@ class in_is_qualifying_dependent_child(Variable):
     defined_for = StateCode.IN
 
     def formula(person, period, parameters):
-        dependent = person("is_tax_unit_dependent", period)
-        age = person("age", period)
+        dependent = person("is_tax_unit_dependent", period) & ~person(
+            "in_is_listed_separate_spouse", period
+        )
+        age = np.floor(person("age", period))
         student = person("is_full_time_student", period)
         max_ages = (
             parameters(period)
@@ -24,8 +26,13 @@ class in_is_qualifying_dependent_child(Variable):
         )
         max_age = where(student, max_ages.student, max_ages.non_student)
         age_qualifies = age <= max_age
+        # A return on which the filer (or, if joint, either spouse) can be
+        # claimed as a dependent has no dependents (IRC 152(b)(1)).
+        filer_is_dependent = person.tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
         # Only a son, daughter, stepchild, full-year foster child or ward of
         # a filer qualifies; other dependents, such as a grandchild, sibling,
         # niece or nephew, do not.
         child_or_ward = person("in_is_child_or_ward_of_filer", period)
-        return dependent & age_qualifies & child_or_ward
+        return dependent & age_qualifies & child_or_ward & ~filer_is_dependent

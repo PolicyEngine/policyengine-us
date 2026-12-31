@@ -955,3 +955,50 @@
     medicaid_person_is_required_to_file: [true, true, false, true, false, false, true, false]
     medicaid_irs_gross_income: [40_000, 16_000, 0, 40_000, 15_000, 0, 40_000, 0]
     dependent_tax_exempt_social_security: [0, 0, 0, 0, 0, 0, 0, 20_000]
+
+- name: Alaska's one-time energy relief decides whether a child must file and stays out of Medicaid income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 10
+        taxable_interest_income: 150
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AK
+  output:
+    taxable_ak_energy_relief: [200, 200]
+    # Child: $1,000 dividend + $200 of relief + $150 of interest = $1,350, the
+    # limited standard deduction for a dependent in 2026 (Rev. Proc. 2025-32).
+    # Without the relief, the child wouldn't have to file.
+    medicaid_irs_gross_income: [41_200, 1_350]
+    medicaid_person_is_required_to_file: [true, true]
+    # 42 CFR 435.603(e)(1) counts a lump sum only in the month received.
+    # $40,000 + $1,000 for the parent and $1,000 + $150 for the child.
+    medicaid_magi_person: [41_000, 1_150]
+    medicaid_magi: 42_150
+    medicaid_household_income: [42_150, 42_150]
+
+- name: Medicaid income subtracts no energy relief when a reform takes it out of gross income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend]
+    age: 40
+    employment_income: 20_000
+    state_code: AK
+  output:
+    taxable_ak_energy_relief: 200
+    # $20,000 of wages + the $1,000 dividend.
+    irs_gross_income: 21_000
+    medicaid_magi: 21_000
+    medicaid_household_income: 21_000
+    aca_magi: 21_000

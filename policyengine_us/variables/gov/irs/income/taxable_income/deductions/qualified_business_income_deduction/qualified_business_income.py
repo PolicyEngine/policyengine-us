@@ -30,15 +30,14 @@ class qualified_business_income(Variable):
         "businesses whose income supports it. The regulation shares a "
         "deduction by gross income; the model has no gross receipts, so it "
         "shares by positive net profit, as Form 7206 line 5 does. The pension "
-        "deduction reduces Schedule C income only, because the model bases "
-        "contributions on it. A deduction with no matching earnings reduces "
-        "nothing."
+        "deduction follows the profits of the covered businesses. A "
+        "deduction with no matching earnings reduces nothing."
     )
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/199A#c",
-        "https://www.law.cornell.edu/cfr/text/26/1.199A-3",  # (b)(1)(vi)
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec199A.htm",
+        "https://www.ecfr.gov/current/title-26/section-1.199A-3#p-1.199A-3(b)(1)(vi)",
         # Question 39: S corporation shareholder health insurance.
         "https://www.irs.gov/newsroom/tax-cuts-and-jobs-act-provision-11011-section-199a-qualified-business-income-deduction-faqs",
     )
@@ -99,6 +98,26 @@ def share(amount, total):
     return np.divide(amount, total, out=np.zeros_like(total), where=total > 0)
 
 
+def passive_schedule_c_tips(person, period):
+    """Identify tips attributable to a wholly passive Schedule C profit."""
+    profit = person("self_employment_income", period)
+    passive = person("self_employment_income_without_material_participation", period)
+    # Rent and S corporation distributions are separate from the tipped
+    # work. Keep the existing active allocation if a farm, partnership or
+    # active Schedule C business could also have paid the tips.
+    return (
+        (profit > 0)
+        & (profit == passive)
+        & (person("farm_operations_income", period) <= 0)
+        & (person("partnership_income", period) <= 0)
+        & (person("partnership_self_employment_net_earnings", period) <= 0)
+        & (
+            person("partnership_s_corp_income", period)
+            <= person("s_corp_income", period)
+        )
+    )
+
+
 def net_qbi(
     person, period, parameters, *, sstb=False, passive_part=False, draw_profits=0
 ):
@@ -123,7 +142,7 @@ def net_qbi(
         elif name == "self_employed_pension_contribution_ald_person":
             pension = person(name, period)
         elif name == "self_employed_health_insurance_ald_person":
-            earned = form_7206_earned_incomes(person, period, draw_profits)
+            earned = form_7206_earned_incomes(person, period, parameters, draw_profits)
             plan = form_7206_plan_index(person, period, earned)
             health = person(name, period) * (np.choose(plan, earned) > 0)
             health_c, health_f, health_partner, health_corp = (
@@ -132,14 +151,29 @@ def net_qbi(
         else:
             raise ValueError(f"No QBI allocation rule for {name}")
 
+    plan = person("self_employed_pension_plan_business", period)
+    businesses = plan.possible_values
+    all_plans = plan == businesses.ALL
+    covered_c = where(
+        all_plans | (plan == businesses.SCHEDULE_C),
+        max_(0, person("total_self_employment_income", period)),
+        0,
+    )
+    covered_f = farm * (all_plans | (plan == businesses.SCHEDULE_F))
+    covered_partner = partner * (all_plans | (plan == businesses.PARTNERSHIP))
+    covered = covered_c + covered_f + covered_partner
+    pension_c = pension * share(covered_c, covered)
+    pension_f = pension * share(covered_f, covered)
+    pension_partner = pension * share(covered_partner, covered)
+
     # Passive classifications never change these earnings or the plan choice,
     # so no part of the Schedule C SSTB amount is passive.
     def schedule_c_deductions(profit):
-        return tax * share(profit, se_total) + (pension + health_c) * share(
+        return tax * share(profit, se_total) + (pension_c + health_c) * share(
             profit, schedule_c
         )
 
-    partnership = tax * share(partner, se_total) + health_partner
+    partnership = tax * share(partner, se_total) + health_partner + pension_partner
     combined = "partnership_s_corp_income"
     if passive_part:
         overlap = person("eitc_passive_income_also_in_earned_income", period)
@@ -154,7 +188,9 @@ def net_qbi(
         deductions = {
             "self_employment_income": schedule_c_deductions(other),
             "sstb_self_employment_income": schedule_c_deductions(service),
-            "farm_operations_income": tax * share(farm, se_total) + health_f,
+            "farm_operations_income": tax * share(farm, se_total)
+            + health_f
+            + pension_f,
             combined: partnership + health_corp + tax * share(draw_profits, se_total),
         }
 
@@ -165,4 +201,12 @@ def net_qbi(
         if income:
             qualified = person(source + "_would_be_qualified", period)
             result += (person(income, period) - deductions.get(source, 0)) * qualified
+    # Use only identifiable business tips left after the return limits.
+    exclusion = person("qbi_tip_income_exclusion", period)
+    if passive_part:
+        result = result - exclusion * passive_schedule_c_tips(person, period)
+    else:
+        # The legacy business_is_sstb flag is handled later by qbid_amount.
+        service_only = service > 0
+        result = result - exclusion * (service_only == sstb)
     return result

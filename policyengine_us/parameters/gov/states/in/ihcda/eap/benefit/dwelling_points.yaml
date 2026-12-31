@@ -1,9 +1,24 @@
 description: Indiana provides these regular heating points by dwelling type under the Energy Assistance Program.
 SINGLE_FAMILY:
+  2019-10-01: 3
+  2020-10-01: 2
+  2022-10-01: 2
+  2023-10-01: 2
+  2024-10-01: 3
   2025-10-01: 3
 MOBILE_HOME:
+  2019-10-01: 2
+  2020-10-01: 2
+  2022-10-01: 2
+  2023-10-01: 2
+  2024-10-01: 2
   2025-10-01: 2
 MULTI_UNIT:
+  2019-10-01: 1
+  2020-10-01: 1
+  2022-10-01: 1
+  2023-10-01: 1
+  2024-10-01: 1
   2025-10-01: 1
 metadata:
   unit: /1
@@ -12,6 +27,14 @@ metadata:
     - in_eap_dwelling_type
   label: Indiana EAP dwelling points
   reference:
+    - title: Indiana PY2021 EAP Intake and Operations Manual, Section 8.4
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf
+    - title: Indiana PY2022 EAP Intake and Operations Manual, Section 8.4
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=61
+    - title: Indiana PY2023 EAP Intake and Operations Manual, Section 8.4
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf
+    - title: Indiana PY2024 EAP Intake and Operations Manual, Section 8.4
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf
     - title: Indiana PY2026 EAP Intake and Operations Manual, Section 8.4, page 71
       href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=71
     - title: Indiana PY2027 EAP Intake and Operations Manual, Section 8.4

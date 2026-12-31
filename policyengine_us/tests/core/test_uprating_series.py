@@ -19,6 +19,9 @@ from policyengine_us.tools.per_capita_uprating import DERIVED_FROM, per_capita_p
 EMPLOYMENT = per_capita_path("calibration.gov.irs.soi.employment_income")
 SELF_EMPLOYMENT = per_capita_path("calibration.gov.irs.soi.self_employment_income")
 CAPITAL_GAINS = per_capita_path("calibration.gov.irs.soi.long_term_capital_gains")
+SHORT_TERM_CAPITAL_GAINS = per_capita_path(
+    "calibration.gov.irs.soi.short_term_capital_gains"
+)
 ALIMONY = per_capita_path("calibration.gov.irs.soi.alimony_income")
 UNEMPLOYMENT = per_capita_path("calibration.gov.irs.soi.unemployment_compensation")
 DEFAULT = per_capita_path("calibration.gov.cbo.income_by_source.adjusted_gross_income")
@@ -61,6 +64,10 @@ EXPECTED = {
     # Components of capital gains.
     "long_term_capital_gains_on_collectibles": CAPITAL_GAINS,
     "long_term_capital_loss_carryover": CAPITAL_GAINS,
+    "own_long_term_capital_loss_carryover": CAPITAL_GAINS,
+    "estate_or_trust_long_term_capital_loss_carryover": CAPITAL_GAINS,
+    "own_short_term_capital_loss_carryover": SHORT_TERM_CAPITAL_GAINS,
+    "estate_or_trust_short_term_capital_loss_carryover": SHORT_TERM_CAPITAL_GAINS,
     "collectibles_gain_or_loss": CAPITAL_GAINS,
     "section_1202_gain": CAPITAL_GAINS,
     "unrecaptured_section_1250_gain_before_losses": CAPITAL_GAINS,

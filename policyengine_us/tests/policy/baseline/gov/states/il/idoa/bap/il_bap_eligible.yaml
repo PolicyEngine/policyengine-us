@@ -193,8 +193,8 @@
     il_bap_eligible: [true, false]
     il_cta_benefit: [900, 0]
 
-- name: The same resident's income counts without the entry
-  # $37,533 + $7,000 = $44,533, which isn't below $44,533.
+- name: The independent adult is outside the household without the entry
+  # The senior's $37,533 exceeds the one-person limit of $33,562.
   period: 2026
   input:
     people:

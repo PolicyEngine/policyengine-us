@@ -1,0 +1,261 @@
+# The program's age limits have no value before 2015 in the model.
+- name: OR, 2014, a parent who works 30 hours
+  period: 2014-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        weekly_hours_worked_before_lsr: 30
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    or_erdc_caretaker_weekly_need_hours: 30
+    or_erdc_expanded_child_welfare_eligible: false
+
+- name: OR, 2014, a child in foster care
+  period: 2014-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+      child:
+        person_id: 2
+        age: 4
+        is_in_foster_care: true
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    or_erdc_expanded_child_welfare_eligible: true
+
+- name: OR, 2014, the only foster child is outside the application
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_member: true}
+      child1: {age: 4, is_in_foster_care: true, or_erdc_filing_group_member: false}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+    households:
+      home1: {members: [adult1, child1], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: false
+
+- name: OR, 2014, the foster child is included
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_member: true}
+      child1: {age: 4, is_in_foster_care: true, or_erdc_filing_group_member: true}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+    households:
+      home1: {members: [adult1, child1], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: true
+
+- name: OR, 2014, one of two foster children is included
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_member: true}
+      child1: {age: 4, is_in_foster_care: true, or_erdc_filing_group_member: false}
+      sibling1: {age: 6, is_in_foster_care: true, or_erdc_filing_group_member: true}
+    tax_units:
+      unit1: {members: [adult1, child1, sibling1]}
+    spm_units:
+      unit1: {members: [adult1, child1, sibling1]}
+    households:
+      home1: {members: [adult1, child1, sibling1], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: true
+
+- name: OR, 2014, included, excluded and unreported applications
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_member: true}
+      child1: {age: 4, is_in_foster_care: true, or_erdc_filing_group_member: true}
+      adult2: {age: 35, or_erdc_filing_group_member: true}
+      child2: {age: 4, is_in_foster_care: true, or_erdc_filing_group_member: false}
+      adult3: {age: 35}
+      child3: {age: 4, is_in_foster_care: true}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+    households:
+      home1: {members: [adult1, child1], state_code: OR}
+      home2: {members: [adult2, child2], state_code: OR}
+      home3: {members: [adult3, child3], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: [true, false, true]
+
+- name: OR, 2014, unreported, excluded and included applications
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35}
+      child1: {age: 4, is_in_foster_care: true}
+      adult2: {age: 35, or_erdc_filing_group_member: true}
+      child2: {age: 4, is_in_foster_care: true, or_erdc_filing_group_member: false}
+      adult3: {age: 35, or_erdc_filing_group_member: true}
+      child3: {age: 4, is_in_foster_care: true, or_erdc_filing_group_member: true}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+    households:
+      home1: {members: [adult1, child1], state_code: OR}
+      home2: {members: [adult2, child2], state_code: OR}
+      home3: {members: [adult3, child3], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: [true, false, true]
+
+- name: OR, 2014, only the adult reports membership
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_member: true}
+      child1: {age: 4, is_in_foster_care: true}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+    households:
+      home1: {members: [adult1, child1], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: true
+
+- name: OR, 2014, application IDs place the foster child in another group
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_id: 1}
+      child1: {age: 4, is_in_foster_care: true, or_erdc_filing_group_id: 2}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+    households:
+      home1: {members: [adult1, child1], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: false
+
+- name: OR, 2014, application IDs place both in group one
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_id: 1}
+      child1: {age: 4, is_in_foster_care: true, or_erdc_filing_group_id: 1}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+    households:
+      home1: {members: [adult1, child1], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: true
+
+- name: OR, 2014, overrides place the foster child in another group
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_override: 1}
+      child1: {age: 4, is_in_foster_care: true, or_erdc_filing_group_override: 2}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+    households:
+      home1: {members: [adult1, child1], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: false
+
+- name: OR, 2014, overrides place both in group one
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_override: 1}
+      child1: {age: 4, is_in_foster_care: true, or_erdc_filing_group_override: 1}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+    households:
+      home1: {members: [adult1, child1], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: true
+
+- name: OR, 2014, an explicit exclusion beside annual website defaults
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_override: 1}
+      child1: {age: 4, is_in_foster_care: true, or_erdc_filing_group_override: 0}
+      adult2: {age: 35, or_erdc_filing_group_override: {2014: -1}}
+      child2: {age: 4, is_in_foster_care: true, or_erdc_filing_group_override: {2014: -1}}
+    tax_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+    spm_units:
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+    households:
+      home1: {members: [adult1, child1], state_code: OR}
+      home2: {members: [adult2, child2], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: [false, true]
+
+- name: OR, 2014, direct membership overrides IDs and zeros alone identify no application
+  period: 2014-01
+  input:
+    people:
+      adult1: {age: 35, or_erdc_filing_group_id: 1}
+      child1: {age: 4, is_in_foster_care: true, or_erdc_filing_group_id: 1, or_erdc_filing_group_member: false}
+      adult2: {age: 35, or_erdc_filing_group_id: 0}
+      child2: {age: 4, is_in_foster_care: true, or_erdc_filing_group_id: 0}
+    tax_units:
+      first: {members: [adult1, child1]}
+      second: {members: [adult2, child2]}
+    spm_units:
+      first: {members: [adult1, child1]}
+      second: {members: [adult2, child2]}
+    households:
+      first: {members: [adult1, child1], state_code: OR}
+      second: {members: [adult2, child2], state_code: OR}
+  output:
+    or_erdc_expanded_child_welfare_eligible: [false, true]

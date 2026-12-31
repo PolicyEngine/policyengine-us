@@ -1417,8 +1417,9 @@
     other_medical_expenses: 4_800
     nm_other_additions: 30_000
   output:
-    # No license input distinguishes this case. By law the deduction is
-    # $0 and tax is $455.15. The model counts 25% of $4,800 here too.
+    # By law the deduction is $0 and tax is $455.15. Entering the visits in
+    # nm_medical_expenses_not_counted gives that. This case leaves the entry
+    # blank, so the model counts 25% of $4,800 here too.
     nm_medical_care_expense_deduction: 1_200
     # $30,000 - $12,550 standard deduction - $2,500 exemption - $1,200.
     nm_taxable_income: 13_750

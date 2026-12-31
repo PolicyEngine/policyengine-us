@@ -45,6 +45,8 @@ class oh_ccap_countable_income(Variable):
             per_person = source != "oh_ccap_owf_basic_assistance"
             amount = person(source, period) if per_person else spm_unit(source, period)
             amount = amount.astype(np.float64)
+            if source == "employment_income":
+                amount = monthly_wages(person, period, p.pay_frequency_factor, amount)
             if source in p.countable_income.net_loss_sources:
                 amount = max_(amount, 0)
             if source in earned:
@@ -68,6 +70,28 @@ class oh_ccap_countable_income(Variable):
         ordinary = drop_cents(monthly - rest, max_(monthly, support_left))
         # Support payments cannot reduce countable income below zero.
         return max_(ordinary + max_(profit - support_left, 0), 0)
+
+
+def monthly_wages(person, period, factors, twelfth):
+    # (J)(3) of both rules: a paycheck received weekly, biweekly or
+    # semimonthly loses its cents, then becomes a monthly amount. The caller
+    # drops the cents again. Without an entry the wages stay a twelfth of the
+    # year.
+    year = period.this_year
+    frequency = person("oh_ccap_employment_pay_frequency", year)
+    types = frequency.possible_values
+    cents = np.round(person("employment_income", year).astype(np.float64) * 100)
+    wages = twelfth
+    for pay_type, paychecks, factor in (
+        (types.WEEKLY, WEEKS_IN_YEAR, factors.WEEKLY),
+        (types.BIWEEKLY, WEEKS_IN_YEAR / 2, factors.BIWEEKLY),
+        (types.SEMIMONTHLY, MONTHS_IN_YEAR * 2, factors.SEMIMONTHLY),
+    ):
+        paycheck = np.floor(cents / (100 * paychecks))
+        # Multiply whole numbers, so that $1,000 x 4.3 is exactly $4,300.
+        converted = paycheck * np.round(factor * 100) / 100
+        wages = where(frequency == pay_type, converted, wages)
+    return wages
 
 
 def drop_cents(amount, stored):

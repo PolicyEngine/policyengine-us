@@ -10,7 +10,9 @@ class wa_tanf_resources_eligible(Variable):
     defined_for = StateCode.WA
 
     def formula(spm_unit, period, parameters):
-        # The limit is read for the year. A change within a year counts from the next.
-        p = parameters(period.this_year).gov.states.wa.dshs.tanf
-        countable_resources = spm_unit("wa_tanf_countable_resources", period)
+        p = parameters(period).gov.states.wa.dshs.tanf
+        # Totals are stored as float32, so compare whole cents with the limit.
+        countable_resources = round_to_cents(
+            spm_unit("wa_tanf_countable_resources", period)
+        )
         return countable_resources <= p.resource_limit

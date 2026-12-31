@@ -45,3 +45,106 @@
   output:
     # Resources = 5,000 > 2,000 - ineligible
     ut_fep_resources_eligible: false
+
+- name: Available investment land counts in March 2004
+  period: 2004-03
+  input:
+    state_code: {"2004": UT}
+    ut_fep_available_real_estate_equity: 2_001
+  output:
+    # $0 cash + $2,001 available nonexempt equity > $2,000.
+    ut_fep_resources_eligible: false
+
+- name: Real estate sale exemption ends after nine months
+  period: 2024-01
+  input:
+    state_code: UT
+    ut_fep_available_real_estate_equity:
+      2024-01: 2_001
+      2024-10: 2_001
+    # The unit lists at market value, assigns a lien and agrees to repay aid.
+    ut_fep_exempt_real_estate_equity: 2_001
+  output:
+    # January: $2,001 - $2,001 = $0. October: $2,001 - $0 > $2,000.
+    ut_fep_resources_eligible:
+      2024-01: true
+      2024-10: false
+
+- name: Separate assistance units share an address but only one owns land
+  period: 2024-01
+  input:
+    people:
+      first: {age: 30}
+      second: {age: 31}
+    spm_units:
+      owner:
+        members: [first]
+        ut_fep_available_real_estate_equity: 2_001
+      renter:
+        members: [second]
+    households:
+      home:
+        members: [first, second]
+        state_code: UT
+        household_other_real_estate_equity: 2_001
+  output:
+    # The owner's $2,001 fails. The renter's $0 passes.
+    ut_fep_resources_eligible: [false, true]
+
+- name: Negative equity does not offset cash above the limit
+  period: 2024-01
+  input:
+    state_code: UT
+    ut_fep_cash_assets: 2_000.01
+    ut_fep_available_real_estate_equity: -500
+  output:
+    # $2,000.01 + max(-$500, $0) > $2,000.
+    ut_fep_resources_eligible: false
+
+- name: Cash and equity at the inclusive cap and one cent over
+  period: 2025-01
+  input:
+    state_code: UT
+    bank_account_assets: 1_157.81
+    stock_assets: 285.17
+    ut_fep_available_real_estate_equity:
+      2025-01: 557.02
+      2025-02: 557.03
+  output:
+    # $1,157.81 + $285.17 + $557.02 = $2,000.00. February adds $0.01.
+    ut_fep_resources_eligible:
+      2025-01: true
+      2025-02: false
+
+- name: Cash only at the inclusive cap and one cent over
+  period: 2025-01
+  input:
+    state_code: UT
+    bank_account_assets:
+      "2025": 1_157.81
+      "2026": 1_157.81
+    stock_assets:
+      "2025": 285.17
+      "2026": 285.17
+    bond_assets:
+      "2025": 557.02
+      "2026": 557.03
+  output:
+    # $1,157.81 + $285.17 + $557.02 = $2,000.00. The 2026 total is $2,000.01.
+    ut_fep_resources_eligible:
+      2025-01: true
+      2026-01: false
+
+- name: First-day cash balance can change from month to month
+  period: 2024-01
+  input:
+    state_code: UT
+    spm_unit_cash_assets: 2_001
+    ut_fep_cash_assets:
+      2024-01: 2_000
+      2024-02: 2_001
+  output:
+    # First-day cash of $2,000 passes in January. $2,001 fails in February.
+    ut_fep_resources_eligible:
+      2024-01: true
+      2024-02: false

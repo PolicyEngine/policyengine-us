@@ -15,3 +15,421 @@
     state_code: MN
   output:
     mn_income_tax_before_refundable_credits: 0
+
+# Whole returns for 2015 to 2020, by the state's forms: Form M1 instructions
+# (standard deduction, exemptions, rate schedules) and Schedules M1M, M1SA,
+# M1MA and M1MT for each year.
+- name: Two single homeowners in 2018, one with mortgage insurance
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      filer_a:
+        age: 40
+        employment_income: 85_000
+        real_estate_taxes: 11_200
+        deductible_mortgage_interest: 9_000
+        mortgage_insurance_premiums: 1_200
+      filer_b:
+        age: 40
+        employment_income: 85_000
+        real_estate_taxes: 11_200
+        deductible_mortgage_interest: 9_000
+    tax_units:
+      unit_a:
+        members: [filer_a]
+        filing_status: SINGLE
+      unit_b:
+        members: [filer_b]
+        filing_status: SINGLE
+    households:
+      home_a:
+        members: [filer_a]
+        state_code: MN
+      home_b:
+        members: [filer_b]
+        state_code: MN
+  output:
+    # 85,000 - 20,200 - 4,150 = 60,650, with or without premiums.
+    # 1,385.12 + 7.05% * (60,650 - 25,890) = 3,835.70.
+    mn_deductions: [20200.00, 20200.00]
+    mn_exemptions: [4150.00, 4150.00]
+    mn_income_tax_before_refundable_credits: [3835.69, 3835.69]
+
+- name: Homeowners above and at the 2018 income limits
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      filer_a:
+        age: 40
+        employment_income: 240_000
+        real_estate_taxes: 10_294
+        deductible_mortgage_interest: 16_000
+      filer_b:
+        age: 40
+        employment_income: 240_000
+        real_estate_taxes: 12_000
+        deductible_mortgage_interest: 18_000
+      spouse_b:
+        age: 40
+        employment_income: 0
+      filer_c:
+        age: 40
+        employment_income: 190_050
+        real_estate_taxes: 10_294
+        deductible_mortgage_interest: 16_000
+    tax_units:
+      unit_a:
+        members: [filer_a]
+        filing_status: SINGLE
+      unit_b:
+        members: [filer_b, spouse_b]
+        filing_status: JOINT
+      unit_c:
+        members: [filer_c]
+        filing_status: SINGLE
+    households:
+      home_a:
+        members: [filer_a]
+        state_code: MN
+      home_b:
+        members: [filer_b, spouse_b]
+        state_code: MN
+      home_c:
+        members: [filer_c]
+        state_code: MN
+  output:
+    # First: 26,294 - 3% * 49,950 = 24,795.50, 4,150 * 60% = 2,490, and
+    # 11,440.97 + 9.85% * (212,714.50 - 160,020) = 16,631.38.
+    # Second: 30,000 - 1,498.50, 2 * 4,150, and
+    # 9,958.35 + 7.85% * (203,198.50 - 150,380) = 14,104.60.
+    # Third: nothing comes off at 190,050.
+    mn_deductions: [24795.50, 28501.50, 26294.00]
+    mn_exemptions: [2490.00, 8300.00, 4150.00]
+    mn_income_tax_before_refundable_credits: [16631.37, 14104.59, 11408.46]
+
+- name: High incomes keep the 2018 standard deduction
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      filer_a:
+        age: 40
+        employment_income: 478_000
+        real_estate_taxes: 9_000
+        deductible_mortgage_interest: 6_000
+      filer_b:
+        age: 40
+        employment_income: 800_000
+        real_estate_taxes: 12_000
+        deductible_mortgage_interest: 16_000
+      spouse_b:
+        age: 40
+        employment_income: 0
+    tax_units:
+      unit_a:
+        members: [filer_a]
+        filing_status: SINGLE
+      unit_b:
+        members: [filer_b, spouse_b]
+        filing_status: JOINT
+    households:
+      home_a:
+        members: [filer_a]
+        state_code: MN
+      home_b:
+        members: [filer_b, spouse_b]
+        state_code: MN
+  output:
+    # 11,440.97 + 9.85% * (471,500 - 160,020) = 42,121.75 and
+    # 19,089.47 + 9.85% * (787,000 - 266,700) = 70,339.02.
+    mn_deductions: [6500.00, 13000.00]
+    mn_exemptions: [0.00, 0.00]
+    mn_income_tax_before_refundable_credits: [42121.74, 70339.01]
+
+- name: Renting families in 2018
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      filer_a:
+        age: 40
+        employment_income: 42_000
+      filer_b:
+        age: 40
+        employment_income: 48_000
+      spouse_b:
+        age: 40
+        employment_income: 31_000
+      child_b1:
+        age: 6
+      child_b2:
+        age: 9
+      filer_c:
+        age: 40
+        employment_income: 38_000
+      child_c1:
+        age: 6
+    tax_units:
+      unit_a:
+        members: [filer_a]
+        filing_status: SINGLE
+      unit_b:
+        members: [filer_b, spouse_b, child_b1, child_b2]
+        filing_status: JOINT
+      unit_c:
+        members: [filer_c, child_c1]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home_a:
+        members: [filer_a]
+        state_code: MN
+      home_b:
+        members: [filer_b, spouse_b, child_b1, child_b2]
+        state_code: MN
+      home_c:
+        members: [filer_c, child_c1]
+        state_code: MN
+  output:
+    # 42,000 - 6,500 - 4,150 = 31,350; 79,000 - 13,000 - 16,600 = 49,400;
+    # 38,000 - 9,550 - 8,300 = 20,150. The couple's marriage credit is
+    # 2,839.25 less the single tax on 20,350 and on 29,050.
+    mn_deductions: [6500.00, 13000.00, 9550.00]
+    mn_exemptions: [4150.00, 16600.00, 8300.00]
+    mn_income_tax_before_refundable_credits: [1770.05, 2696.62, 1078.03]
+
+- name: A 2018 filer with job expenses itemizes
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      filer_a:
+        age: 40
+        employment_income: 60_000
+        real_estate_taxes: 2_500
+        deductible_mortgage_interest: 5_000
+        unreimbursed_business_employee_expenses: 4_000
+      filer_b:
+        age: 40
+        employment_income: 60_000
+        real_estate_taxes: 2_500
+        deductible_mortgage_interest: 5_000
+    tax_units:
+      unit_a:
+        members: [filer_a]
+        filing_status: SINGLE
+      unit_b:
+        members: [filer_b]
+        filing_status: SINGLE
+    households:
+      home_a:
+        members: [filer_a]
+        state_code: MN
+      home_b:
+        members: [filer_b]
+        state_code: MN
+  output:
+    # 2,500 + 5,000 + (4,000 - 1,200) = 10,300, and 7,500 without them.
+    mn_deductions: [10300.00, 7500.00]
+    mn_exemptions: [4150.00, 4150.00]
+    mn_income_tax_before_refundable_credits: [2771.14, 2968.55]
+
+- name: A 2017 homeowner with vehicle tax above the income limit
+  period: 2017
+  absolute_error_margin: 0.03
+  input:
+    people:
+      filer_a:
+        age: 40
+        employment_income: 240_000
+        real_estate_taxes: 10_000
+        mn_personal_property_taxes: 405
+        deductible_mortgage_interest: 16_000
+    tax_units:
+      unit_a:
+        members: [filer_a]
+        filing_status: SINGLE
+    households:
+      home_a:
+        members: [filer_a]
+        state_code: MN
+  output:
+    # 26,405 - 3% * 53,650 = 24,795.50; 53,650 is 22 steps, so
+    # 4,050 * 56% = 2,268; 11,217.83 + 9.85% * (212,936.50 - 156,900).
+    mn_deductions: [24795.50]
+    mn_exemptions: [2268.00]
+    mn_income_tax_before_refundable_credits: [16737.42]
+
+- name: Families in 2015
+  period: 2015
+  absolute_error_margin: 0.03
+  input:
+    people:
+      filer_a:
+        age: 40
+        employment_income: 42_000
+      filer_b:
+        age: 40
+        employment_income: 95_000
+        real_estate_taxes: 6_000
+        deductible_mortgage_interest: 11_000
+      spouse_b:
+        age: 40
+        employment_income: 0
+      child_b1:
+        age: 6
+      child_b2:
+        age: 9
+    tax_units:
+      unit_a:
+        members: [filer_a]
+        filing_status: SINGLE
+      unit_b:
+        members: [filer_b, spouse_b, child_b1, child_b2]
+        filing_status: JOINT
+    households:
+      home_a:
+        members: [filer_a]
+        state_code: MN
+      home_b:
+        members: [filer_b, spouse_b, child_b1, child_b2]
+        state_code: MN
+  output:
+    # 42,000 - 6,300 - 4,000 and 95,000 - 17,000 - 16,000.
+    mn_deductions: [6300.00, 17000.00]
+    mn_exemptions: [4000.00, 16000.00]
+    mn_income_tax_before_refundable_credits: [1808.66, 3747.95]
+
+- name: Families in 2016
+  period: 2016
+  absolute_error_margin: 0.03
+  input:
+    people:
+      filer_a:
+        age: 40
+        employment_income: 42_000
+      filer_b:
+        age: 40
+        employment_income: 95_000
+        real_estate_taxes: 6_000
+        deductible_mortgage_interest: 11_000
+      spouse_b:
+        age: 40
+        employment_income: 0
+      child_b1:
+        age: 6
+      child_b2:
+        age: 9
+    tax_units:
+      unit_a:
+        members: [filer_a]
+        filing_status: SINGLE
+      unit_b:
+        members: [filer_b, spouse_b, child_b1, child_b2]
+        filing_status: JOINT
+    households:
+      home_a:
+        members: [filer_a]
+        state_code: MN
+      home_b:
+        members: [filer_b, spouse_b, child_b1, child_b2]
+        state_code: MN
+  output:
+    # 42,000 - 6,300 - 4,050 and 95,000 - 17,000 - 16,200.
+    mn_deductions: [6300.00, 17000.00]
+    mn_exemptions: [4050.00, 16200.00]
+    mn_income_tax_before_refundable_credits: [1803.26, 3730.96]
+
+- name: Families in 2019
+  period: 2019
+  absolute_error_margin: 0.03
+  input:
+    people:
+      filer_a:
+        age: 40
+        employment_income: 42_000
+      filer_b:
+        age: 40
+        employment_income: 95_000
+        real_estate_taxes: 6_000
+        deductible_mortgage_interest: 11_000
+      spouse_b:
+        age: 40
+        employment_income: 0
+      child_b1:
+        age: 6
+      child_b2:
+        age: 9
+      filer_c:
+        age: 40
+        employment_income: 60_000
+        real_estate_taxes: 4_000
+        deductible_mortgage_interest: 7_000
+        unreimbursed_business_employee_expenses: 4_000
+    tax_units:
+      unit_a:
+        members: [filer_a]
+        filing_status: SINGLE
+      unit_b:
+        members: [filer_b, spouse_b, child_b1, child_b2]
+        filing_status: JOINT
+      unit_c:
+        members: [filer_c]
+        filing_status: SINGLE
+    households:
+      home_a:
+        members: [filer_a]
+        state_code: MN
+      home_b:
+        members: [filer_b, spouse_b, child_b1, child_b2]
+        state_code: MN
+      home_c:
+        members: [filer_c]
+        state_code: MN
+  output:
+    # 42,000 - 12,200; 95,000 - 24,400 - 8,500; and with job expenses
+    # 4,000 + 7,000 + (4,000 - 1,200) = 13,800, above 12,200.
+    mn_deductions: [12200.00, 24400.00, 13800.00]
+    mn_exemptions: [0.00, 8500.00, 0.00]
+    mn_income_tax_before_refundable_credits: [1641.86, 3660.64, 2757.06]
+
+- name: Families in 2020
+  period: 2020
+  absolute_error_margin: 0.03
+  input:
+    people:
+      filer_a:
+        age: 40
+        employment_income: 42_000
+      filer_b:
+        age: 40
+        employment_income: 95_000
+        real_estate_taxes: 6_000
+        deductible_mortgage_interest: 11_000
+      spouse_b:
+        age: 40
+        employment_income: 0
+      child_b1:
+        age: 6
+      child_b2:
+        age: 9
+    tax_units:
+      unit_a:
+        members: [filer_a]
+        filing_status: SINGLE
+      unit_b:
+        members: [filer_b, spouse_b, child_b1, child_b2]
+        filing_status: JOINT
+    households:
+      home_a:
+        members: [filer_a]
+        state_code: MN
+      home_b:
+        members: [filer_b, spouse_b, child_b1, child_b2]
+        state_code: MN
+  output:
+    # 42,000 - 12,400 and 95,000 - 24,800 - 8,600.
+    mn_deductions: [12400.00, 24800.00]
+    mn_exemptions: [0.00, 8600.00]
+    mn_income_tax_before_refundable_credits: [1621.88, 3617.36]

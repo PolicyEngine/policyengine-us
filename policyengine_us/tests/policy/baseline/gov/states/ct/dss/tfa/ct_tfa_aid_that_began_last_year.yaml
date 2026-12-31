@@ -1,0 +1,102 @@
+# CGS § 17b-112(d)(2). A family of three may earn more than the guideline, $2,277 a month,
+# in six months in a row. The grants are $893 through June and $915 from July 2026.
+- name: Yearly pay doesn't show what a family earned after its aid began
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 35, employment_income_before_lsr: {2025: 30_000, 2026: 30_000}}
+      a1: {age: 5}
+      a2: {age: 5}
+      b0: {age: 35, employment_income_before_lsr: {2025: 30_000, 2026: 30_000}}
+      b1: {age: 5}
+      b2: {age: 5}
+      c0: {age: 35, employment_income_before_lsr: {2025: 30_000, 2026: 30_000}}
+      c1: {age: 5}
+      c2: {age: 5}
+      d0: {age: 35, employment_income_before_lsr: {2025: 30_000, 2026: 30_000}}
+      d1: {age: 5}
+      d2: {age: 5}
+      e0: {age: 35, employment_income_before_lsr: {2025: 30_000, 2026: 30_000}}
+      e1: {age: 5}
+      e2: {age: 5}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+      b: {members: [b0, b1, b2]}
+      c: {members: [c0, c1, c2]}
+      d: {members: [d0, d1, d2]}
+      e: {members: [e0, e1, e2]}
+    spm_units:
+      a:
+        members: [a0, a1, a2]
+        is_tanf_enrolled: {2025-10: true, 2025-11: true, 2025-12: true, 2026: true}
+        receives_housing_assistance: false
+      b:
+        members: [b0, b1, b2]
+        is_tanf_enrolled: {2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true, 2026: true}
+        receives_housing_assistance: false
+      c:
+        members: [c0, c1, c2]
+        is_tanf_enrolled: {2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true, 2026: true}
+        receives_housing_assistance: false
+      d:
+        members: [d0, d1, d2]
+        is_tanf_enrolled: {2025: true, 2026: true}
+        receives_housing_assistance: false
+      e:
+        members: [e0, e1, e2]
+        is_tanf_enrolled: {2026: true}
+        receives_housing_assistance: false
+    households:
+      a: {members: [a0, a1, a2], state_code: {2025: CT, 2026: CT}}
+      b: {members: [b0, b1, b2], state_code: {2025: CT, 2026: CT}}
+      c: {members: [c0, c1, c2], state_code: {2025: CT, 2026: CT}}
+      d: {members: [d0, d1, d2], state_code: {2025: CT, 2026: CT}}
+      e: {members: [e0, e1, e2], state_code: {2025: CT, 2026: CT}}
+  output:
+    # a and b: aid began in October and in July 2025. A new applicant has low pay, so
+    # the $30,000 of 2025 can be from before. Six months of 2026: 2 x $893 + 4 x $915.
+    # c and d: aid from June or longer, so July to December 2025 used up the six months.
+    # e: no aid last year.
+    ct_tfa: [5_446, 5_446, 0, 0, 5_446]
+
+- name: Pay entered by month counts for aid that began in July last year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-07: 2500
+          2025-08: 2500
+          2025-09: 2500
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      a1: {age: 5}
+      a2: {age: 5}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+    spm_units:
+      a:
+        members: [a0, a1, a2]
+        is_tanf_enrolled: {2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true, 2026: true}
+        receives_housing_assistance: false
+    households:
+      a: {members: [a0, a1, a2], state_code: {2025: CT, 2026: CT}}
+  output:
+    # The six months of 2025 used up the disregard.
+    ct_tfa: 0

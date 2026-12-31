@@ -4,7 +4,11 @@ import numpy as np
 
 
 def section_6012_gross_income_thresholds(
-    tax_unit, period, parameters, ordinary_joint_amount=False
+    tax_unit,
+    period,
+    parameters,
+    ordinary_joint_amount=False,
+    counts_as_separate=False,
 ):
     """The two gross income thresholds of section 6012, for each return.
 
@@ -18,6 +22,10 @@ def section_6012_gross_income_thresholds(
     joint basic standard deduction even when someone can claim the head or
     spouse, instead of the section 63(c)(5) limited amount. The Idaho military
     retirement employment test asks for this; the federal test doesn't.
+
+    `counts_as_separate` marks returns that take a separate return's
+    thresholds whatever their filing status. The federal test marks a filer
+    whose spouse heads another return.
 
     Returns `(standard_deduction_threshold, basic_threshold)`:
 
@@ -46,7 +54,9 @@ def section_6012_gross_income_thresholds(
     p = parameters(period).gov.irs
     exemption_amount = 0 if p.income.exemption.suspended else p.income.exemption.amount
     filing_status = tax_unit("filing_status", period)
-    separate = filing_status == filing_status.possible_values.SEPARATE
+    separate = (
+        filing_status == filing_status.possible_values.SEPARATE
+    ) | counts_as_separate
 
     basic_standard_deduction = tax_unit("basic_standard_deduction", period)
     standard_deduction = tax_unit("standard_deduction", period)

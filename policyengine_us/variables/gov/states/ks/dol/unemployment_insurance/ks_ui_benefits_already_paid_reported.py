@@ -16,9 +16,12 @@ class ks_ui_benefits_already_paid_reported(Variable):
     does not. If last year's inputs don't show it either, ks_ui says what the claim
     gets.
 
+    Enter ks_ui_weeks_already_paid_reported for this year too when the
+    paid count is known. A count alone cannot establish a partial payment.
     The amount alone shows only the fewest weeks that can have paid it. After partial
     payments, more of the claim's weeks are used up. ks_ui_weeks_already_paid says how
-    last year's inputs show the number, if that year's start day is entered.
+    last year's inputs show the number, if that year's start day is entered. To settle
+    it, enter last year's start day, weeks_unemployed and ks_ui_gross_weekly_earnings.
     """
 
     value_type = float

@@ -35,6 +35,40 @@
   output:
     tx_dart_reduced_fare_eligible: true
 
+- name: Veteran in no other group eligible in 2025, when the discount began
+  period: 2025
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    tx_dart_reduced_fare_eligible: true
+
+- name: Veteran in no other group not eligible in 2024
+  period: 2024
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    tx_dart_reduced_fare_eligible: false
+
 - name: Full-time student eligible
   period: 2025
   input:

@@ -399,3 +399,340 @@
     nm_low_income_comprehensive_tax_rebate_exemptions: 1
   output:
     nm_low_income_comprehensive_tax_rebate: 201
+
+- name: Inferred spouses filing separately use their combined SSI
+  period: 2025
+  input:
+    people:
+      first:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 400
+      student:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+      second:
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      first_return:
+        members: [first, student]
+        filing_status: SEPARATE
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+    households:
+      home:
+        members: [first, student, second]
+        state_code: NM
+  output:
+    ssi: [8_700, 0, 8_700]
+    nm_modified_gross_income: [8_700, 8_700]
+    # NMSA 7-2-14(A) gives each spouse half the joint rebate.
+    # $17,400 of SSI and 4 + 3 exemptions give $344 / 2 = $172 each.
+    nm_low_income_comprehensive_tax_rebate_exemptions: [4, 3]
+    nm_low_income_comprehensive_tax_rebate: [172, 172]
+
+- name: Explicit spouses filing separately use their combined SSI
+  period: 2025
+  input:
+    people:
+      first:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 400
+      student:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+      second:
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      first_return:
+        members: [first, student]
+        filing_status: SEPARATE
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+    marital_units:
+      couple:
+        members: [first, second]
+      student_unit:
+        members: [student]
+    households:
+      home:
+        members: [first, student, second]
+        state_code: NM
+  output:
+    ssi: [8_700, 0, 8_700]
+    nm_modified_gross_income: [8_700, 8_700]
+    # At $17,400, 4 + 3 exemptions give $344 / 2 = $172 per spouse.
+    nm_low_income_comprehensive_tax_rebate_exemptions: [4, 3]
+    nm_low_income_comprehensive_tax_rebate: [172, 172]
+
+- name: Unlinked separate filers keep their own income rows
+  period: 2025
+  input:
+    people:
+      first:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 400
+      student:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+      second:
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      first_return:
+        members: [first, student]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_700
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_700
+    marital_units:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+      student_unit:
+        members: [student]
+    households:
+      home:
+        members: [first, student, second]
+        state_code: NM
+  output:
+    # At $8,700 each, halve $551 and $431 on the two returns.
+    nm_low_income_comprehensive_tax_rebate_exemptions: [4, 3]
+    nm_low_income_comprehensive_tax_rebate: [275.50, 215.50]
+
+- name: Joint filers use the seven-exemption column once
+  period: 2025
+  input:
+    people:
+      first:
+        age: 65
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 400
+      student:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+      second:
+        age: 65
+        tax_unit_role_input: SPOUSE
+    tax_units:
+      joint:
+        members: [first, second, student]
+        filing_status: JOINT
+    households:
+      home:
+        members: [first, student, second]
+        state_code: NM
+  output:
+    ssi: [8_700, 0, 8_700]
+    nm_modified_gross_income: 17_400
+    # At $17,400, three people plus two exemptions per senior give $344.
+    nm_low_income_comprehensive_tax_rebate_exemptions: 7
+    nm_low_income_comprehensive_tax_rebate: 344
+
+- name: Two couples on opposite sides of an income boundary keep separate rebate calculations
+  period: 2025
+  input:
+    people:
+      a:
+        age: 65
+        tax_unit_role_input: HEAD
+      b:
+        age: 65
+        tax_unit_role_input: HEAD
+      c:
+        age: 65
+      d:
+        age: 65
+    tax_units:
+      first:
+        members: [a]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000.03
+        every_filer_is_dependent_elsewhere: true
+      second:
+        members: [b]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_499.97
+      third:
+        members: [c]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000.03
+      fourth:
+        members: [d]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_499.98
+    households:
+      at_limit:
+        members: [a, b]
+        state_code: NM
+      above_limit:
+        members: [c, d]
+        state_code: NM
+  output:
+    # Only the second filer qualifies, with three exemptions at $16,500
+    # and $212 / 2 = $106. At $16,500.01 the other couple has 3 + 3
+    # exemptions, so each gets $344 / 2 = $172.
+    nm_low_income_comprehensive_tax_rebate: [0, 106, 172, 172]
+
+- name: Two seniors filing separately share the six-exemption rebate
+  period: 2025
+  input:
+    people:
+      first:
+        age: 65
+        tax_unit_role_input: HEAD
+      second:
+        age: 65
+        tax_unit_role_input: HEAD
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 4_500
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 9_000
+    households:
+      home:
+        members: [first, second]
+        state_code: NM
+  output:
+    # $13,500 and 3 + 3 exemptions give $448 / 2.
+    nm_low_income_comprehensive_tax_rebate: [224, 224]
+
+- name: Separate filers without children share the two-exemption rebate
+  period: 2025
+  input:
+    people:
+      first:
+        age: 35
+        tax_unit_role_input: HEAD
+      second:
+        age: 35
+        tax_unit_role_input: HEAD
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 12_000
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 0
+    households:
+      home:
+        members: [first, second]
+        state_code: NM
+  output:
+    # $12,000 and 1 + 1 exemptions give $212 / 2.
+    nm_low_income_comprehensive_tax_rebate: [106, 106]
+
+- name: Separate filers count both children on the first return
+  period: 2025
+  input:
+    people:
+      first:
+        age: 35
+        tax_unit_role_input: HEAD
+      second:
+        age: 35
+        tax_unit_role_input: HEAD
+      child_one:
+        age: 8
+        tax_unit_role_input: DEPENDENT
+      child_two:
+        age: 6
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      first_return:
+        members: [first, child_one, child_two]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 20_000
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 0
+    households:
+      home:
+        members: [first, second, child_one, child_two]
+        state_code: NM
+  output:
+    # $20,000 and 3 + 1 exemptions give $189 / 2.
+    nm_low_income_comprehensive_tax_rebate: [94.50, 94.50]
+
+- name: Separate filers exceed the rebate limit together
+  period: 2025
+  input:
+    people:
+      first:
+        age: 35
+        tax_unit_role_input: HEAD
+      second:
+        age: 35
+        tax_unit_role_input: HEAD
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 20_000
+      second_return:
+        members: [second]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 20_000
+    households:
+      home:
+        members: [first, second]
+        state_code: NM
+  output:
+    # $40,000 exceeds the $36,000 table limit.
+    nm_low_income_comprehensive_tax_rebate: [0, 0]
+
+- name: New Mexico indexes the rebate and child credit from different September bases
+  period: 2027
+  input:
+    people:
+      first: {age: 40}
+      second: {age: 40}
+      third: {age: 40}
+    tax_units:
+      single:
+        members: [first]
+        nm_modified_gross_income: 1_000
+        nm_low_income_comprehensive_tax_rebate_exemptions: 1
+        adjusted_gross_income: 1_000
+        nm_ctc_qualifying_children: 0
+      five:
+        members: [second]
+        nm_modified_gross_income: 1_000
+        nm_low_income_comprehensive_tax_rebate_exemptions: 5
+        adjusted_gross_income: 1_000
+        nm_ctc_qualifying_children: 0
+      six:
+        members: [third]
+        nm_modified_gross_income: 8_500
+        nm_low_income_comprehensive_tax_rebate_exemptions: 6
+        adjusted_gross_income: 8_500
+        nm_ctc_qualifying_children: 4
+    households:
+      home1: {members: [first], state_code: NM}
+      home2: {members: [second], state_code: NM}
+      home3: {members: [third], state_code: NM}
+  output:
+    # Floor each of $195, $455 and $700 times 336.940 / 274.310.
+    nm_low_income_comprehensive_tax_rebate: [239, 558, 859]
+    # Four times floor($600 x 336.940 / 296.808). Total $859 + $2,724 = $3,583.
+    nm_ctc: [0, 0, 2_724]

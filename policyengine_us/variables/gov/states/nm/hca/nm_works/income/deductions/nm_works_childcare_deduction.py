@@ -25,4 +25,5 @@ class nm_works_childcare_deduction(Variable):
         childcare_max_per_child = p.amount.calc(age) * is_dependent
         total_childcare_max = spm_unit.sum(childcare_max_per_child)
 
-        return min_(childcare_expenses, total_childcare_max)
+        deduction = min_(childcare_expenses, total_childcare_max)
+        return where(spm_unit("nm_works_pregnancy_only", period), 0, deduction)

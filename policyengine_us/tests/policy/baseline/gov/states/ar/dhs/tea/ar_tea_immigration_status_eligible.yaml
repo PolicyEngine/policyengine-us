@@ -1,0 +1,213 @@
+# Pub. L. 118-42, division G, section 209(f), approved on March 9, 2024, made
+# Compact of Free Association residents qualified aliens for TANF.
+# Before that, only the citizen child is in the grant: $81.
+- name: A Compact of Free Association resident has a citizen child in February 2024
+  period: 2024-02
+  input:
+    people:
+      parent: {age: {2024: 36}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}}
+      child: {age: {2024: 7}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea_unit_member: [false, true]
+    ar_tea: 81
+
+# The status changes on March 9, so the month counts: $162 for two.
+- name: A Compact of Free Association resident has a citizen child in March 2024
+  period: 2024-03
+  input:
+    people:
+      parent: {age: {2024: 36}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}}
+      child: {age: {2024: 7}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea_unit_member: [true, true]
+    ar_tea: 162
+
+# Two members get $162.
+- name: A Compact of Free Association resident has a citizen child in December 2024
+  period: 2024-12
+  input:
+    people:
+      parent: {age: {2024: 36}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}}
+      child: {age: {2024: 7}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+
+# The child qualifies, so the family does: $162 for two.
+- name: A citizen has a child who is a Compact of Free Association resident in April 2024
+  period: 2024-04
+  input:
+    people:
+      parent: {age: {2024: 36}}
+      child: {age: {2024: 7}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+
+# Both qualify: $162 for two.
+- name: A family of Compact of Free Association residents in April 2024
+  period: 2024-04
+  input:
+    people:
+      parent: {age: {2024: 36}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}}
+      child: {age: {2024: 7}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+
+# Both qualify: $162 for two.
+- name: A Compact of Free Association resident has a citizen child in July 2024
+  period: 2024-07
+  input:
+    people:
+      parent: {age: {2024: 42}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}}
+      child: {age: {2024: 6}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+
+# Both qualify: $162 for two.
+- name: A citizen has a child who is a Compact of Free Association resident in July 2024
+  period: 2024-07
+  input:
+    people:
+      parent: {age: {2024: 32}}
+      child: {age: {2024: 11}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea: 162
+
+# Permanent residents still wait five years: $81 for the citizen child.
+- name: A permanent resident of four years has a citizen child in April 2024
+  period: 2024-04
+  input:
+    people:
+      parent: {age: {2024: 36}, immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: {2024: 4}}
+      child: {age: {2024: 7}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea: 81
+
+# An entered determination decides it: $81 for the child.
+- name: A parent is entered as neither a citizen nor a qualified noncitizen
+  period: 2024-04
+  input:
+    people:
+      parent: {age: {2024: 36}, immigration_status: {2024: COFA_RESIDENT}, years_since_us_entry: {2024: 1}, is_citizen_or_legal_immigrant: {2024: false}}
+      child: {age: {2024: 7}, is_citizen_or_legal_immigrant: {2024: true}}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: AR}}
+  output:
+    ar_tea: 81
+
+# 8 U.S.C. 1613(b)(2) exempts veterans, their spouses and their dependent children
+# from the wait.
+- name: A veteran and a child in their first year as permanent residents in January 2000
+  period: 2000-01
+  input:
+    people:
+      parent: {age: 36, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, is_veteran: true}
+      child: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_immigration_status_eligible: [true, true]
+
+# Nobody served, so both wait.
+- name: Permanent residents in their first year in January 2000
+  period: 2000-01
+  input:
+    people:
+      parent: {age: 36, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+      child: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+    tax_units:
+      t1: {members: [parent, child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    ar_tea_immigration_status_eligible: [false, false]

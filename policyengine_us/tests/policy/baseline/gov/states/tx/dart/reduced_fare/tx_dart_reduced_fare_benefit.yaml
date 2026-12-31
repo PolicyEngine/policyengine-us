@@ -4,7 +4,7 @@
     state_code: TX
     age: 68
   output:
-    tx_dart_reduced_fare_benefit: 756  # ($126 - $63) * 12 months
+    tx_dart_reduced_fare_benefit: 726  # 2 x ($96 - $48) + 10 x ($126 - $63)
 
 - name: Eligible child receives annual benefit
   period: 2025
@@ -12,7 +12,7 @@
     state_code: TX
     age: 10
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: Eligible disabled person receives benefit
   period: 2025
@@ -21,16 +21,84 @@
     age: 45
     is_disabled: true
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
-- name: Eligible veteran receives benefit
+# DART's February 10, 2025 announcement: "Starting on March 1, Veterans will
+# receive a 50% discount."
+# https://www.dart.org/about/news-and-events/newsreleases/newsrelease-detail/dart-announces-streamlined-fare-structure-effective-march-1--2025
+# "In no other group" means the case sets every other reduced-fare group to
+# false or zero.
+- name: Veteran in no other group receives benefit from March 2025
   period: 2025
   input:
     state_code: TX
     age: 35
     is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
   output:
+    # 2 x $0 + 10 x ($126 - $63).
+    tx_dart_reduced_fare_benefit: 630
+
+- name: Veteran in no other group receives nothing in 2024
+  period: 2024
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    # The discount had not started.
+    tx_dart_reduced_fare_benefit: 0
+
+- name: Veteran in no other group receives benefit all year in 2026
+  period: 2026
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    # 12 x ($126 - $63).
     tx_dart_reduced_fare_benefit: 756
+
+- name: Veteran who is also a senior receives benefit all year in 2025
+  period: 2025
+  input:
+    state_code: TX
+    age: 68
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    wic: 0
+    is_medicare_eligible: false
+  output:
+    # 2 x ($96 - $48) + 10 x ($126 - $63).
+    tx_dart_reduced_fare_benefit: 726
 
 - name: Eligible student receives benefit
   period: 2025
@@ -39,7 +107,7 @@
     age: 20
     is_full_time_student: true
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: SNAP recipient receives benefit
   period: 2025
@@ -48,7 +116,7 @@
     age: 40
     snap: 300
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: Non-eligible adult receives no benefit
   period: 2025
@@ -123,7 +191,8 @@
         members: [veteran_parent, spouse, child, senior]
         state_code: TX
   output:
-    tx_dart_reduced_fare_benefit: [756, 0, 756, 756]
+    # The veteran parent is in no other group: 10 x ($126 - $63).
+    tx_dart_reduced_fare_benefit: [630, 0, 726, 726]
 
 - name: Household on TANF all members receive benefit
   period: 2025
@@ -142,4 +211,271 @@
         members: [parent, child]
         state_code: TX
   output:
-    tx_dart_reduced_fare_benefit: [756, 756]
+    tx_dart_reduced_fare_benefit: [726, 726]
+
+- name: Veteran eligible all year through CEAP in 2024
+  period: 2024
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    receives_snap: false
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    receives_tanf: false
+    wic: 0
+    receives_wic: false
+    is_medicare_eligible: false
+    tx_ceap: 300
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: true
+    # 12 x $48.
+    tx_dart_reduced_fare_benefit: 576
+
+- name: Veteran eligible all year through CEAP in 2025
+  period: 2025
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    receives_snap: false
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    receives_tanf: false
+    wic: 0
+    receives_wic: false
+    is_medicare_eligible: false
+    tx_ceap: 300
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: true
+    # 2 x $48 + 10 x $63.
+    tx_dart_reduced_fare_benefit: 726
+
+- name: CEAP qualifies only the veteran in the receiving household
+  period: 2025
+  input:
+    people:
+      a: &veteran
+        age: 35
+        is_veteran: true
+        is_disabled: false
+        is_full_time_student: false
+        chip: 0
+        medicaid_enrolled: false
+        is_medicare_eligible: false
+        wic: 0
+        receives_wic: false
+      b: *veteran
+    spm_units:
+      first: {members: [a], snap: 0, tanf: 0, tx_ceap: 300, receives_snap: false, receives_tanf: false}
+      second: {members: [b], snap: 0, tanf: 0, tx_ceap: 0, receives_snap: false, receives_tanf: false}
+    households:
+      first: {members: [a], state_code: TX}
+      second: {members: [b], state_code: TX}
+  output:
+    tx_dart_reduced_fare_non_veteran_eligible: [true, false]
+    # Only the first veteran also saves $48 in January and February.
+    tx_dart_reduced_fare_benefit: [726, 630]
+
+- name: Entered eligibility gives a veteran the full reduced fare saving in 2024
+  period: 2024
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: true
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    receives_snap: false
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    receives_tanf: false
+    wic: 0
+    receives_wic: false
+    is_medicare_eligible: false
+    tx_ceap: 0
+    tx_dart_reduced_fare_eligible: true
+  output:
+    # 12 x ($96 - $48).
+    tx_dart_reduced_fare_benefit: 576
+
+- name: CEAP alone does not qualify before the Discount GoPass pilot in 2018
+  period: 2018
+  input:
+    state_code: TX
+    age: 35
+    is_veteran: false
+    is_disabled: false
+    is_full_time_student: false
+    snap: 0
+    receives_snap: false
+    medicaid_enrolled: false
+    chip: 0
+    tanf: 0
+    receives_tanf: false
+    wic: 0
+    receives_wic: false
+    is_medicare_eligible: false
+    tx_ceap: 300
+  output:
+    # No qualifying months before January 2020. 0 x $48 = $0.
+    tx_dart_reduced_fare_benefit: 0
+
+- name: CEAP alone for a Dallas adult in 2018
+  period: 2018
+  input:
+    state_code: TX
+    age: 35
+    is_disabled: false
+    is_full_time_student: false
+    tx_dart_reduced_fare_program_eligible: false
+    is_veteran: false
+    tx_ceap: 300
+  output:
+    # 0 qualifying months x ($96 - $48).
+    tx_dart_reduced_fare_benefit: 0
+
+- name: CEAP alone for a Dallas adult in 2019
+  period: 2019
+  input:
+    state_code: TX
+    age: 35
+    is_disabled: false
+    is_full_time_student: false
+    tx_dart_reduced_fare_program_eligible: false
+    is_veteran: false
+    tx_ceap: 300
+  output:
+    # 0 qualifying months x ($96 - $48).
+    tx_dart_reduced_fare_benefit: 0
+
+- name: CEAP alone for a Dallas adult in 2020
+  period: 2020
+  input:
+    state_code: TX
+    age: 35
+    is_disabled: false
+    is_full_time_student: false
+    tx_dart_reduced_fare_program_eligible: false
+    is_veteran: false
+    tx_ceap: 300
+  output:
+    # 12 qualifying months x ($96 - $48).
+    tx_dart_reduced_fare_benefit: 576
+
+- name: Housing voucher before the January 2020 Discount GoPass start
+  period: 2019
+  input: &voucher_veteran
+    state_code: TX
+    age: 45
+    employment_income: 30_000
+    veterans_benefits: 1_200
+    receives_housing_assistance: true
+    is_full_time_student: false
+    tx_dart_reduced_fare_program_eligible: false
+    tx_ceap: 0
+  output:
+    tx_dart_reduced_fare_benefit: 0
+
+- name: Housing voucher from January 2020
+  period: 2020
+  input: *voucher_veteran
+  output:
+    tx_dart_reduced_fare_benefit: 576  # 12 x ($96 - $48)
+
+- name: Veteran with a voucher before the veteran discount
+  period: 2024
+  input: *voucher_veteran
+  output:
+    tx_dart_reduced_fare_benefit: 576
+
+- name: Nonveteran with a voucher in 2024
+  period: 2024
+  input:
+    <<: *voucher_veteran
+    veterans_benefits: 0
+  output:
+    tx_dart_reduced_fare_benefit: 576
+
+- name: Voucher covers January and February before the veteran discount
+  period: 2025
+  input: *voucher_veteran
+  output:
+    tx_dart_reduced_fare_benefit: 726  # 2 x $48 + 10 x $63
+
+- name: Voucher and veteran discounts do not stack
+  period: 2026
+  input: *voucher_veteran
+  output:
+    tx_dart_reduced_fare_benefit: 756  # 12 x $63
+
+- name: Independent evidence of disability or veteran payments alone in 2019
+  period: 2019
+  input: &disability_evidence
+    state_code: [TX, TX, TX, TX, TX]
+    age: [45, 45, 45, 45, 45]
+    employment_income: [40_000, 40_000, 40_000, 40_000, 40_000]
+    veterans_benefits: [20_000, 20_000, 20_000, 20_000, 20_000]
+    is_service_connected_disabled_veteran: [true, false, false, false, false]
+    is_fully_disabled_service_connected_veteran: [false, true, false, false, false]
+    is_permanently_disabled_veteran: [false, false, true, false, false]
+    social_security_disability: [0, 0, 0, 1_200, 0]
+    receives_housing_assistance: [false, false, false, false, false]
+    is_full_time_student: [false, false, false, false, false]
+    tx_dart_reduced_fare_program_eligible: [false, false, false, false, false]
+    tx_ceap: [0, 0, 0, 0, 0]
+  output:
+    tx_dart_reduced_fare_benefit: [576, 576, 576, 576, 0]
+
+- name: Veteran payments alone still do not qualify in 2024
+  period: 2024
+  input: *disability_evidence
+  output:
+    tx_dart_reduced_fare_benefit: [576, 576, 576, 576, 0]
+
+- name: Only independent disability covers the first two months for these veterans
+  period: 2025
+  input:
+    <<: *disability_evidence
+    tx_dart_reduced_fare_eligible: [true, true, true, true, true]
+  output:
+    # Annual eligibility can mean just March onward, worth 10 x $63.
+    tx_dart_reduced_fare_benefit: [726, 726, 726, 726, 630]
+
+- name: A voucher qualifies only the recipient's SPM unit in 2024
+  period: 2024
+  input:
+    people:
+      recipient: &adult
+        age: 45
+        employment_income: 30_000
+        veterans_benefits: 1_200
+        is_full_time_student: false
+        tx_dart_reduced_fare_program_eligible: false
+      other: *adult
+    spm_units:
+      assisted:
+        members: [recipient]
+        receives_housing_assistance: true
+        tx_ceap: 0
+      unassisted:
+        members: [other]
+        tx_ceap: 0
+    households:
+      first:
+        members: [recipient]
+        state_code: TX
+      second:
+        members: [other]
+        state_code: TX
+  output:
+    tx_dart_reduced_fare_benefit: [576, 0]

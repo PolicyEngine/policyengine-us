@@ -81,12 +81,16 @@ values:
     - wa_rca
     - dc_gac
     - dc_power
+    # New York Safety Net Assistance is public assistance under § 159(1)(a).
+    - ny_safety_net_assistance_for_benefits
 
 metadata:
   unit: list
   period: year
   label: CBO means-tested transfers
   reference:
+    - title: New York Social Services Law § 159(1)(a)
+      href: https://www.nysenate.gov/legislation/laws/SOS/159
     - title: Congressional Budget Office, The Distribution of Household Income in 2021, Appendix D (means-tested transfers)
       href: https://www.cbo.gov/system/files/2024-09/60341-income.pdf#page=41
     - title: Congressional Budget Office, The Distribution of Household Income, 2022 (other transfers)

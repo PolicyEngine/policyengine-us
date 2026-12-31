@@ -1,0 +1,15 @@
+description: Connecticut covers tax dependents at or below this age under the Covered Connecticut Program.
+
+values:
+  # "their tax dependents not older than twenty-six years of age"
+  2021-07-01: 26
+
+metadata:
+  unit: year
+  period: year
+  label: Covered Connecticut Program maximum age for tax dependents
+  reference:
+    - title: "C.G.S. 19a-754c(b)(1)(A), 2023 revision"
+      href: https://www.cga.ct.gov/2023/pub/chap_368dd.htm#sec_19a-754c
+    - title: "C.G.S. 19a-754c(b)(1)(A), as amended by Public Act No. 26-68 (2026), Sec. 462 #page 706-707"
+      href: https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00068-R00SB-00001-PA.PDF#page=706
