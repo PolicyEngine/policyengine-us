@@ -23,6 +23,7 @@ class ct_c4k_smi(Variable):
     defined_for = StateCode.CT
     label = "Annual Connecticut Care 4 Kids state median income for the month"
     reference = (
+        "https://www.ctoec.org/forms-documents/23-24-smi-standards-updated-8-28-23.pdf/",
         # PDF pages 1-4
         "https://www.ctoec.org/forms-documents/c4k-annual-state-median-incomes-transmittal-fy-2025.pdf#page=1",
         # PDF pages 1-2
@@ -32,11 +33,16 @@ class ct_c4k_smi(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        return spm_unit("hhs_smi", period.this_year)
+        size = spm_unit("ct_c4k_family_size", period)
+        return where(
+            size == spm_unit("spm_unit_size", period.this_year),
+            spm_unit("hhs_smi", period.this_year),
+            smi(size, "CT", period.this_year, parameters),
+        )
 
-    def formula_2024_10_01(spm_unit, period, parameters):
+    def formula_2023_10_01(spm_unit, period, parameters):
         year = period.start.year
         program_year_start = year if period.start.month >= 10 else year - 1
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("ct_c4k_family_size", period)
         annual_smi = smi(size, "CT", f"{program_year_start}-10-01", parameters)
         return np.floor(np.nextafter(annual_smi, np.inf))
