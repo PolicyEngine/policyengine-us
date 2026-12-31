@@ -54,10 +54,17 @@ class mn_ccap(Variable):
         # share, reduce the other months' unused shares proportionally.
         # The annual expense also holds the cost of a sibling's care
         # elsewhere. Yearly costs entered by child show it. With only a
-        # total, a sibling with hours of care can have a part of it.
+        # total, a sibling with days or hours of care can have a part of it.
+        # Core stores 0 weekly hours once somebody else's are entered.
         costs = person("pre_subsidy_childcare_expenses", period.this_year)
         itemizes = itemizes_childcare_charges(spm_unit, period.this_year)
-        has_hours = person("childcare_hours_per_week", period.this_year) > 0
+        schedule = [
+            "childcare_hours_per_week",
+            "childcare_days_per_week",
+            "childcare_hours_per_day",
+            "childcare_attending_days_per_month",
+        ]
+        has_schedule = add(person, period.this_year, schedule) > 0
         total_charges = 0
         total_unused = 0
         unused = 0
@@ -84,7 +91,7 @@ class mn_ccap(Variable):
             pays_elsewhere = where(
                 itemizes,
                 annual_expenses - spm_unit.sum(needs_bill * costs) > 0.5,
-                spm_unit.any(eligible & outside_care & has_hours),
+                spm_unit.any(eligible & outside_care & has_schedule),
             )
             fully_billed = (
                 spm_unit.any(eligible) & ~spm_unit.any(eligible & missing_bill)
