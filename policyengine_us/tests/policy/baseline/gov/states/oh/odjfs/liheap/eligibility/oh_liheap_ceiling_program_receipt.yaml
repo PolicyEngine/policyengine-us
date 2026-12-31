@@ -1,5 +1,7 @@
 # 42 USC 8624(b)(2)(A) makes program receipt an alternative to (B).
 # Ohio E-2.2 excludes the dependent child's SSI from countable income.
+# 42 USC 8624(i)(3) leaves out a child on SSI who lives with a parent. Here the
+# parent lives elsewhere, so parent_1_id names nobody in the home.
 # 2023: floor(1.75 x (13,590 + 7 x 4,720)) = 81,602.
 # 2024: 1.75 x (14,580 + 7 x 5,140) = 88,480.
 # Franklin County propane with an elder, at the 150% row:
@@ -18,7 +20,7 @@
       c: *adult
       d: *adult
       e: *adult
-      child: &child {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 6_000}
+      child: &child {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, parent_1_id: 99, ssi: 6_000}
     spm_units:
       unit: &unit
         members: &members [elder, worker, a, b, c, d, e, child]
@@ -229,3 +231,169 @@
   output:
     oh_liheap_income_limit: [77_540, 81_602]
     oh_liheap: [0, 931]
+
+# 8624(i)(3): the child lives with a parent, so (B) applies.
+# 77,541 > max(69,945, 77,540), so pay 0.
+- name: SSI of a child who lives with a parent in 2023
+  period: 2023
+  input: &with_parent
+    <<: *base
+    people: &parent_home
+      <<: *people
+      child: &own_child {<<: *child, parent_1_id: 0}
+  output: *denied23
+
+# 50,000 + 27,540 = 77,540 is within (B), so pay 931 without any program.
+- name: A child on SSI who lives with a parent at the 2023 federal ceiling
+  period: 2023
+  input:
+    <<: *with_parent
+    people: {<<: *parent_home, worker: {<<: *worker, employment_income: 27_540}}
+  output:
+    oh_liheap_countable_income: 77_540
+    oh_liheap_income_limit: 77_540
+    oh_liheap_eligible: true
+    oh_liheap: 931
+
+# 82,887 > max(75,840, 82,886), so pay 0.
+- name: SSI of a child who lives with a parent in 2024
+  period: 2024
+  input:
+    <<: *with_parent
+    people: {<<: *parent_home, worker: *worker24}
+  output:
+    oh_liheap_income_limit: 82_886
+    oh_liheap_eligible: false
+    oh_liheap: 0
+
+# 50,000 + 21,541 + 6,000 = 77,541 <= 81,602 with the adult's SSI, so pay 931.
+- name: SSI of an adult in their own household in 2023
+  period: 2023
+  input: &adult_ssi
+    <<: *base
+    people: &adult_home
+      <<: *people
+      worker: {<<: *worker, employment_income: 21_541}
+      a: &recipient {<<: *adult, ssi: 6_000}
+      child: *no_benefit
+  output: *paid23
+
+# 8624(i)(2): the one-third reduction of 42 USC 1382a(a)(2)(A)(i) applies.
+# 77,541 > 77,540, so pay 0.
+- name: SSI of an adult reduced in another person's household in 2023
+  period: 2023
+  input:
+    <<: *adult_ssi
+    people:
+      <<: *adult_home
+      a:
+        <<: *recipient
+        ssi_federal_living_arrangement:
+          2023-01: ANOTHER_PERSONS_HOUSEHOLD
+          2023-02: ANOTHER_PERSONS_HOUSEHOLD
+          2023-03: ANOTHER_PERSONS_HOUSEHOLD
+          2023-04: ANOTHER_PERSONS_HOUSEHOLD
+          2023-05: ANOTHER_PERSONS_HOUSEHOLD
+  output: *denied23
+
+# The program ends on May 31. Income is 50,000 + 28,140 = 78,140 <= 81,602.
+# North: 931 x 1.06 = 986.86, rounded to 987.
+- name: SNAP in May opens the 2023 limit in Cuyahoga County
+  period: 2023
+  input: &may
+    <<: *none
+    people: {<<: *no_ssi, worker: {<<: *worker, employment_income: 28_140}}
+    spm_units:
+      unit:
+        <<: *unit
+        snap: {2023-01: 0, 2023-02: 0, 2023-03: 0, 2023-04: 0, 2023-05: 100, 2023-06: 0, 2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 0, 2023-12: 0}
+    households:
+      home: {<<: *home, county: CUYAHOGA_COUNTY_OH}
+  output:
+    oh_liheap_income_limit: 81_602
+    oh_liheap: 987
+
+# Nobody received SNAP by May 31. 78,140 > 77,540, so pay 0.
+- name: SNAP from June doesn't open the 2023 limit
+  period: 2023
+  input:
+    <<: *may
+    spm_units:
+      unit:
+        <<: *unit
+        snap: {2023-01: 0, 2023-02: 0, 2023-03: 0, 2023-04: 0, 2023-05: 0, 2023-06: 100, 2023-07: 100, 2023-08: 100, 2023-09: 100, 2023-10: 100, 2023-11: 100, 2023-12: 100}
+  output:
+    oh_liheap_income_limit: 77_540
+    oh_liheap: 0
+
+- name: SNAP in December only doesn't open the 2023 limit
+  period: 2023
+  input:
+    <<: *may
+    spm_units:
+      unit:
+        <<: *unit
+        snap: {2023-01: 0, 2023-02: 0, 2023-03: 0, 2023-04: 0, 2023-05: 0, 2023-06: 0, 2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 0, 2023-12: 100}
+  output:
+    # 78,140 > 77,540, so pay 0.
+    oh_liheap_income_limit: 77_540
+    oh_liheap: 0
+
+# The first home's child lives with a parent: 77,541 > 77,540, so 0. The second
+# home's adult enters a living arrangement: 77,541 <= 81,602, so 931.
+- name: A child with a parent beside a home that enters its living arrangement
+  period: 2023
+  input:
+    people:
+      <<: *parent_home
+      elder2: *elder
+      worker2: &worker_ssi {<<: *worker, employment_income: 21_541}
+      a2: &own_home
+        <<: *recipient
+        ssi_federal_living_arrangement:
+          2023-01: OWN_HOUSEHOLD
+          2023-02: OWN_HOUSEHOLD
+          2023-03: OWN_HOUSEHOLD
+          2023-04: OWN_HOUSEHOLD
+          2023-05: OWN_HOUSEHOLD
+      b2: *adult
+      c2: *adult
+      d2: *adult
+      e2: *adult
+      child2: *no_benefit
+    spm_units:
+      first: *unit
+      second: *unit2
+    households:
+      first: *home
+      second: *home2
+  output:
+    oh_liheap_income_limit: [77_540, 81_602]
+    oh_liheap: [0, 931]
+
+# The same homes in the other order: 931, then 0.
+- name: A home that enters its living arrangement beside a child with a parent
+  period: 2023
+  input:
+    people:
+      <<: *people
+      worker: *worker_ssi
+      a: *own_home
+      child: *no_benefit
+      elder2: *elder
+      worker2: *worker
+      a2: *adult
+      b2: *adult
+      c2: *adult
+      d2: *adult
+      e2: *adult
+      child2: *own_child
+    spm_units:
+      first: *unit
+      second: *unit2
+    households:
+      first: *home
+      second: *home2
+  output:
+    oh_liheap_income_limit: [81_602, 77_540]
+    oh_liheap: [931, 0]
