@@ -33,7 +33,7 @@ def own_entries(spm_unit, name, periods, *, with_overrides=False):
 
     Returns None if the situation holds no entry for these periods, as with a data
     file or an array that covers every household.
-    With overrides, also flag households with overlapping entries of different lengths.
+    With overrides, flag households with overlapping entries or a chart answer.
     """
     overrides = []
     simulation = spm_unit.simulation
@@ -44,7 +44,7 @@ def own_entries(spm_unit, name, periods, *, with_overrides=False):
         simulation, "default_input_period", None
     )
 
-    def read(record):
+    def read(record, chart=()):
         value = (record or {}).get(name)
         if not isinstance(value, dict):
             value = {default: value}
@@ -53,8 +53,12 @@ def own_entries(spm_unit, name, periods, *, with_overrides=False):
             for key, entry in value.items()
             if key is not None and entry is not None
         }
-        # An entry for the month goes before one for the year.
-        shortest_first = sorted(given, key=lambda when: when.size_in_months)
+        given.update(chart)
+        # An entry for the month goes before one for the year. For the same months the
+        # chart's answer goes first.
+        shortest_first = sorted(
+            given, key=lambda when: (when.size_in_months, when not in chart)
+        )
         if with_overrides:
             overrides.append(
                 any(
@@ -68,17 +72,49 @@ def own_entries(spm_unit, name, periods, *, with_overrides=False):
         ]
 
     situation = situation or {}
-    rows = [read(record) for record in (situation.get("spm_units") or {}).values()]
+    records = list((situation.get("spm_units") or {}).values())
+    rows = [read(record) for record in records]
     if all(entry is None for row in rows for entry in row):
         return None
     # A chart repeats all households at each point, in the same order. People whom
     # the situation puts in no SPM unit follow in units of their own.
-    points = prod(group[0]["count"] for group in situation.get("axes") or () if group)
-    unlisted = spm_unit.count // points - len(rows)
+    axes = [group for group in situation.get("axes") or () if group]
+    counts = [group[0]["count"] for group in axes]
+    points = prod(counts)
+    size = spm_unit.count // points
+    unlisted = size - len(rows)
     entries = (rows + [[None] * len(periods)] * unlisted) * points
-    if with_overrides:
-        return entries, np.array((overrides + [False] * unlisted) * points)
-    return entries
+    if not with_overrides:
+        return entries
+    flags = np.array((overrides + [False] * unlisted) * points)
+    if not any(axis["name"] == name for group in axes for axis in group):
+        return entries, flags
+
+    # Match Core's grid order. Parallel axes share a coordinate. Read the yearly point
+    # directly because Core can carry January into February. A point of -1 is no answer,
+    # so the household's own entries stand.
+    charts = {}
+    grids = np.meshgrid(*(np.arange(count) for count in counts))
+    for group, grid, count in zip(axes, grids, counts):
+        for axis in group:
+            if axis["name"] != name:
+                continue
+            when = to_period(axis.get("period") or default)
+            if when.unit == DAY:  # A date selects its month, as in Core.
+                when = when.start.period(MONTH)
+            if not any(when.contains(p) for p in periods):
+                continue
+            low = axis["min"]
+            values = [low] if count == 1 else np.linspace(low, axis["max"], count)
+            homes = range(spm_unit.count)[axis.get("index", 0) :: size]
+            for home, point in zip(homes, grid.ravel()):
+                if int(values[point]) != -1:
+                    charts.setdefault(home, {})[when] = int(values[point])
+    records += [None] * unlisted
+    for home, chart in charts.items():
+        entries[home] = read(records[home % size], chart)
+        flags[home] = True
+    return entries, flags
 
 
 def energy_assistance_answers(spm_unit, year):

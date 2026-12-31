@@ -20,8 +20,10 @@ class medicaid_applicant_expects_to_file(Variable):
         "Medicaid, CHIP or a Basic Health Program, and through that the "
         "premium tax credit and other benefits. False, the default, means that "
         "nothing was entered: the "
-        "model then treats the unit as expecting to file only if tax_unit_is_filer "
-        "is true, and a unit that would file only for the premium tax credit "
+        "model then treats the unit as expecting to file if tax_unit_is_filer "
+        "is true or the unit loses the earned income credit solely because a "
+        "state entry shows part-time attendance, and a unit that would file "
+        "only for the premium tax credit "
         "gets the non-filer rules."
     )
     reference = (

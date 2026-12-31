@@ -134,7 +134,11 @@ def meets_limits(
             person, period, parameters, state, own_resources
         )
         deemed = where(state == "VA", va_deemed, deemed)
-    assets = marital_unit.sum(own_resources + deemed)
+    # Totals are stored as float32, so round their sum to cents. The SSI
+    # parental share is an equal division with no rounding rule (SI
+    # 01330.200 B, 416.1202(b)(1)), so compare it with the remaining limit.
+    own_assets = round_to_cents(marital_unit.sum(own_resources))
+    parental_share = marital_unit.sum(deemed)
     is_joint = marital_unit.nb_persons() == 2
     income_limit = person("medicaid_medically_needy_income_limit", period)
     asset_limit = where(
@@ -142,14 +146,16 @@ def meets_limits(
         mn.limit.assets.couple[state],
         mn.limit.assets.individual[state],
     )
-    within_asset_limit = assets <= asset_limit
+    within_asset_limit = meets_limit_after_deeming(
+        own_assets, parental_share, asset_limit
+    )
     if np.any(state == "ME"):
         # 22 M.R.S. § 3174-AA(2) covers all Medicaid asset tests. As in
         # Maine's optional ABD test, modeled SSI resources are savings.
         me = parameters(period).gov.states.me.dhhs.medicaid.savings_exclusion
         exclusion = where(is_joint, me.couple, me.individual)
-        # Inputs are stored as float32, so compare whole cents with the limit.
-        remaining = max_(np.round(assets, 2) - exclusion, 0)
+        # A total at the limit fails, so compare whole cents, with the share.
+        remaining = max_(round_to_cents(own_assets + parental_share) - exclusion, 0)
         within_asset_limit = where(
             state == "ME", remaining < asset_limit, within_asset_limit
         )
@@ -239,18 +245,22 @@ def _va_parental_resources(person, period, parameters, state, own_resources):
     ).gov.hhs.medicaid.eligibility.categories.medically_needy.limit.assets
     individual = limits.individual[state]
     allowance = where(np.all(rows >= 0, axis=1), limits.couple[state], individual)
-    excess = max_(0, va_parent_total(rows, resources) - allowance)
+    excess = max_(0, round_to_cents(va_parent_total(rows, resources)) - allowance)
     # If a child fails the resource test, keep the disqualifying amount
     # and divide the excess again among the remaining children.
     marital_unit = person.marital_unit
     child_limit = where(
         marital_unit.nb_persons() == 2, limits.couple[state], individual
     )
+    own_total = round_to_cents(marital_unit.sum(own_resources))
     active = children
     for _ in range(int(np.max(person.household.nb_persons()))):
         count = va_deeming_child_count(rows, active)
-        deemed = where(active, excess / max_(1, count), deemed)
-        remaining = active & (marital_unit.sum(own_resources + deemed) <= child_limit)
+        # A binary remainder must not push a share past the exact amount.
+        deemed = where(active, float32_at_most(excess / max_(1, count)), deemed)
+        remaining = active & meets_limit_after_deeming(
+            own_total, marital_unit.sum(deemed), child_limit
+        )
         if not np.any(remaining) or np.array_equal(active, remaining):
             break
         active = remaining
