@@ -173,10 +173,12 @@
       unit: {members: [a, b], ca_tanf: 11160}
   output: {ca_ala_general_assistance: 0}
 
-- name: A pupil living alone with calculated CalWORKs
+# A pupil of 18 who lives alone has no caretaker relative and gets no CalWORKs
+# (ca_tanf_eligible), so county aid pays: 3 x $336 = $1,008.
+- name: A pupil living alone gets no CalWORKs and three months of county aid
   period: 2025
   input: &alone {<<: *single, age: 18, is_in_secondary_school: true}
-  output: {ca_ala_general_assistance: 0}
+  output: {ca_tanf: 0, ca_ala_general_assistance: 1_008}
 
 - name: A pupil living alone without take-up
   period: 2025
@@ -328,10 +330,11 @@
       b: {age: 1}
   output: {ca_ala_general_assistance: 0}
 
-- name: Exempt pupil alone with calculated aid
+# The three-month limit does not apply to somebody unable to work: 12 x $336.
+- name: Exempt pupil alone without CalWORKs is paid all year
   period: 2025
   input: {<<: *alone, ca_ala_general_assistance_unable_to_work: true}
-  output: {ca_ala_general_assistance: 0}
+  output: {ca_tanf: 0, ca_ala_general_assistance: 4_032}
 
 - name: Exempt pupil alone without take-up
   period: 2025
