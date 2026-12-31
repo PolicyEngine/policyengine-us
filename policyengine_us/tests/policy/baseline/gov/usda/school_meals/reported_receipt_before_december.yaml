@@ -527,7 +527,7 @@
   output: *income_year
 
 - <<: *oh
-  name: Ohio January through May TANF falls short of the 2024 ACP test.
+  name: Ohio January through May TANF qualifies for the 2024 broadband discount.
   input:
     <<: *ohio
     spm_units:
@@ -541,8 +541,8 @@
           2024-09: false
           2024-10: false
           2024-11: false
-  # 6 months < 11, no discount.
-  output: {school_meal_categorical_eligibility_months: 6, acp: 0}
+  # 47 U.S.C. 1752(a)(6): the child's approval in January opens 4 * $30 + $14.
+  output: {school_meal_categorical_eligibility_months: 6, acp: 134}
 
 - <<: *oh
   name: Ohio March through August TANF falls short of the 2024 ACP test.
@@ -596,3 +596,120 @@
   output:
     school_meal_categorical_eligibility_months: [4, 12, 1, 0, 6]
     school_meal_net_subsidy: [359.40, 1078.20, 89.85, 0, 539.10]
+
+- <<: *oh
+  name: Ohio January TANF with a reported approval keeps the 2024 discount.
+  input:
+    <<: *ohio
+    spm_units:
+      unit:
+        <<: *broadband
+        is_approved_for_free_or_reduced_price_school_meals: true
+        receives_tanf: &january24
+          <<: *early24
+          2024-02: false
+          2024-03: false
+          2024-04: false
+          2024-05: false
+  # January is before enrollment closed on February 8, 4 * $30 + $14.
+  output: {school_meal_categorical_eligibility_months: 6, acp: 134}
+
+- <<: *oh
+  name: Ohio February and August TANF starts before the 2024 ACP freeze.
+  input:
+    <<: *ohio
+    spm_units:
+      unit:
+        <<: *broadband
+        receives_tanf: {<<: *january24, 2024-01: false, 2024-02: true, 2024-08: true}
+  # 5 + 5 = 10 months from February, 4 * $30 + $14.
+  output: {school_meal_categorical_eligibility_months: 10, acp: 134}
+
+- <<: *oh
+  name: Ohio March TANF starts after the 2024 ACP freeze.
+  input:
+    <<: *ohio
+    spm_units:
+      unit:
+        <<: *broadband
+        receives_tanf: {<<: *january24, 2024-01: false, 2024-03: true}
+  # March through June, too late for the discount.
+  output: {school_meal_categorical_eligibility_months: 4, acp: 0}
+
+- <<: *fl
+  name: Months entered for one family leave the receipt of two others alone.
+  input:
+    people: &six_people
+      p1: *parent
+      c1: *child
+      p2: *parent
+      c2: *child
+      p3: *parent
+      c3: *child
+    spm_units:
+      u1: &e1
+        members: [p1, c1]
+        snap: *unpaid
+        tanf: 0
+        receives_snap: *december
+        school_meal_categorical_eligibility_months: 3
+      u2: &e2 {members: [p2, c2], snap: *unpaid, tanf: 0, receives_snap: *november}
+      u3: &e3 {members: [p3, c3], snap: *unpaid, tanf: 0, receives_snap: *march}
+    households: {h1: *h1, h2: *h2, h3: *h3}
+  # 3 entered months, November and December, March through June, each * 89.85.
+  output: {school_meal_net_subsidy: [269.55, 179.70, 359.40]}
+
+- <<: *fl
+  name: Months entered for the last family leave the receipt of two others alone.
+  input:
+    people: *six_people
+    spm_units: {u3: *e3, u2: *e2, u1: *e1}
+    households: {h3: *h3, h2: *h2, h1: *h1}
+  # [4, 2, 3] * 89.85.
+  output: {school_meal_net_subsidy: [359.40, 179.70, 269.55]}
+
+- <<: *ga
+  name: Months entered for one Georgia family leave another's half years alone.
+  input:
+    people:
+      p1: &ga_parent {age: 39, employment_income: 38_471}
+      c1: *child
+      p2: *ga_parent
+      c2: *child
+    spm_units:
+      u1:
+        <<: *ga_unit
+        members: [p1, c1]
+        receives_snap: *through_may
+        school_meal_categorical_eligibility_months: 3
+      u2: {<<: *ga_unit, members: [p2, c2], receives_snap: *march}
+    households:
+      h1: {members: [p1, c1], state_code: GA}
+      h2: {members: [p2, c2], state_code: GA}
+  # July through December by income, 6 * 89.85. March through June by SNAP and
+  # July through December by income, (4 + 6) * 89.85.
+  output: {school_meal_net_subsidy: [539.10, 898.50]}
+
+- <<: *oh
+  name: Months entered for one Ohio family leave two others' 2024 discounts alone.
+  input:
+    people:
+      p1: &oh_parent {age: 39, employment_income: 69_000}
+      c1: *child
+      p2: *oh_parent
+      c2: *child
+      p3: *oh_parent
+      c3: *child
+    spm_units:
+      u1: {<<: *broadband, members: [p1, c1], school_meal_categorical_eligibility_months: 3}
+      u2:
+        <<: *broadband
+        members: [p2, c2]
+        receives_tanf: {<<: *january24, 2024-01: false, 2024-11: true}
+      u3: {<<: *broadband, members: [p3, c3], receives_tanf: *january24}
+    households:
+      h1: {members: [p1, c1], state_code: OH}
+      h2: {members: [p2, c2], state_code: OH}
+      h3: {members: [p3, c3], state_code: OH}
+  # No receipt, receipt after the freeze, and January: 4 * $30 + $14.
+  output: {acp: [0, 0, 134]}

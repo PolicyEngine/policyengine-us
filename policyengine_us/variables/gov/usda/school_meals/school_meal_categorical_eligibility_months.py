@@ -1,8 +1,34 @@
 from policyengine_core.parameters import get_parameter
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.school_meals.reported_snap_or_tanf_before_december import (
+    JANUARY_TO_JUNE,
     receipt_months_before_december,
 )
+from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
+    meal_input_mask,
+)
+
+
+def covered_months(spm_unit, period, parameters):
+    """The months that the household's category covers, and the months from the
+    first of them through December.
+
+    The two differ if reported receipt ended before July. Once somebody enters
+    the months for one household, Core gives the others twelve. A household whose
+    reported receipt ended before December keeps its own count instead.
+    """
+    name = "school_meal_categorical_eligibility_months"
+    months = np.clip(spm_unit(name, period), 0, MONTHS_IN_YEAR)
+    entered = meal_input_mask(spm_unit, name, period)
+    before_july, from_july = receipt_months_before_december(spm_unit, period)
+    reported = ~entered & (before_july + from_july > 0)
+    if entered.any() and reported.any():
+        own = school_meal_categorical_eligibility_months.formula(
+            spm_unit, period, parameters
+        )
+        months = where(reported, own, months)
+    early = reported & (before_july > 0) & (months > 0)
+    return months, where(early, max_(months, before_july + JANUARY_TO_JUNE), months)
 
 
 class school_meal_categorical_eligibility_months(Variable):

@@ -3,8 +3,8 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
     meal_input_mask,
 )
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.usda.school_meals.reported_snap_or_tanf_before_december import (
-    receipt_months_before_december,
+from policyengine_us.variables.gov.usda.school_meals.school_meal_categorical_eligibility_months import (
+    covered_months,
 )
 from policyengine_us.variables.gov.usda.school_meals.is_school_meal_categorically_eligible import (
     _school_meal_child_categorical_eligibility,
@@ -144,7 +144,7 @@ def school_meal_daily_rate(
     return result
 
 
-def school_meal_household_category_share(spm_unit, period):
+def school_meal_household_category_share(spm_unit, period, parameters):
     """Return the SPM units whose household categorical eligibility covers
     part of the year, and the share of the year it covers.
 
@@ -172,11 +172,11 @@ def school_meal_household_category_share(spm_unit, period):
     category = spm_unit("meets_school_meal_categorical_eligibility", period)
     if not category.any():
         return None
-    months = spm_unit("school_meal_categorical_eligibility_months", period)
+    months, _ = covered_months(spm_unit, period, parameters)
     part_year = category & (months < MONTHS_IN_YEAR)
     if not part_year.any():
         return None
-    return part_year, np.clip(months, 0, MONTHS_IN_YEAR) / MONTHS_IN_YEAR
+    return part_year, months / MONTHS_IN_YEAR
 
 
 def _without_prior_approval(spm_unit, period):
@@ -231,15 +231,9 @@ def school_meal_last_year_limits_share(spm_unit, period, parameters):
     category = spm_unit("meets_school_meal_categorical_eligibility", period)
     before_july = np.zeros(spm_unit.count)
     if category.any():
-        name = "school_meal_categorical_eligibility_months"
-        covered = np.clip(spm_unit(name, period), 0, MONTHS_IN_YEAR)
         # Months counted through December reach January to June last.
-        before_july = max_(covered - JANUARY_TO_JUNE, 0)
-        if not has_input_for_period(simulation, name, period):
-            # Reported receipt that ended before July covers those months alone.
-            reported = receipt_months_before_december(spm_unit, period)[0]
-            before_july = max_(before_july, reported)
-        before_july = where(category, before_july, 0)
+        _, through_december = covered_months(spm_unit, period, parameters)
+        before_july = where(category, max_(through_december - JANUARY_TO_JUNE, 0), 0)
     return where(changes_in_july, JANUARY_TO_JUNE - before_july, 0) / MONTHS_IN_YEAR
 
 
@@ -254,7 +248,7 @@ def school_meal_annual_daily_rate(
     January through June.
     """
     rate = school_meal_daily_rate(spm_unit, period, parameters, net=net, tier=tier)
-    share = school_meal_household_category_share(spm_unit, period)
+    share = school_meal_household_category_share(spm_unit, period, parameters)
     last_year_share = school_meal_last_year_limits_share(spm_unit, period, parameters)
     if share is None and last_year_share is None:
         return rate
