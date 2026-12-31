@@ -459,3 +459,59 @@
     snap_dependent_care_deduction:
       2025-09: [936.8058, 1_000, 0.0000]
       2025-10: [936.8058, 335, 0.0000]
+
+- name: Another family's September entry leaves a Tennessee family's months alone.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      tn_parent: *grandparent
+      tn_child: *care
+      late_parent: *grandparent
+      late_child: *care
+    tax_units: {tn: *tn_members, second: *late_members}
+    spm_units:
+      tn: *tn_unit
+      second: {<<: *unit, members: [late_parent, late_child], tn_ccap: {2025-09: 0}}
+    households:
+      tn: *tn
+      second: {<<: *late_members, state_code: TN}
+  output:
+    # Both get no subsidy through September. $1,000, then $335 as above.
+    snap_dependent_care_deduction:
+      2025-01: [1_000, 1_000]
+      2025-09: [1_000, 1_000]
+      2025-10: [335, 335]
+    snap: [891, 891]  # 9 x $99 + 3 x $0, as in B.
+
+- name: Tennessee months without a payment that only another family entered.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      tn_parent: &tn_worker {<<: *parent, age: 32, employment_income: 10_800}
+      tn_child: *care
+      late_parent: *tn_worker
+      late_child: *care
+    tax_units: {tn: *tn_members, second: *late_members}
+    spm_units:
+      tn:
+        <<: *tn_unit
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        tn_ccap: {2025-07: 600, 2025-08: 600, 2025-09: 600, 2025-10: 600, 2025-11: 600, 2025-12: 600}
+      second:
+        <<: *unit
+        members: [late_parent, late_child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        tn_ccap: *july_aid
+    households:
+      tn: *tn
+      second: {<<: *late_members, state_code: TN}
+  output:
+    # $600 - $0 through June, $600 - $600 from July, in both homes.
+    snap_dependent_care_deduction:
+      2025-01: [600, 600]
+      2025-06: [600, 600]
+      2025-07: [0, 0]
+      2025-12: [0, 0]
+    snap: [5_535, 5_535]  # 6 x $536 + 3 x $381 + 3 x $392

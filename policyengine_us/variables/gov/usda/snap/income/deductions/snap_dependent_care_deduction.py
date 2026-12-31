@@ -69,15 +69,15 @@ def dependent_care_deduction(spm_unit, period, parameters, rounding):
             paid = max_(gross - other_subsidies - state_annual * month_share, 0)
             # Keep the yearly average if the entered payments can't be placed. A
             # payment above the level bill shows that the bill isn't level. In a
-            # month that only another family entered, the engine stores $0.
+            # month that only another family entered, the engine stores $0, and
+            # a South Carolina family keeps the average. In Tennessee the family's
+            # other months still show when the subsidy is paid.
             placed = in_state
             for month in year.get_subperiods(MONTH):
                 if has_input_for_period(simulation, monthly_aid, month):
-                    placed = (
-                        placed
-                        & reported(spm_unit, monthly_aid, month)
-                        & (spm_unit(monthly_aid, month) <= gross + 0.01)
-                    )
+                    placed = placed & (spm_unit(monthly_aid, month) <= gross + 0.01)
+                    if state == StateCode.SC:
+                        placed = placed & reported(spm_unit, monthly_aid, month)
             childcare = where(placed, paid, childcare)
     expenses = childcare + spm_unit("care_expenses", period)
     share = spm_unit("snap_expense_counted_share", period)
@@ -100,8 +100,9 @@ class snap_dependent_care_deduction(Variable):
         "is supplied, the model assumes level bills and assigns effective "
         "Tennessee and South Carolina subsidies (up to the effective aggregate "
         "subsidy) to bills in the modeled payment months, or evenly if there "
-        "is no schedule, if an entered payment is above the level monthly bill "
-        "or if only another family in the run entered a payment for a month. "
+        "is no schedule, if an entered payment is more than a cent above the "
+        "level monthly bill or, in South Carolina, if only another family in the "
+        "run entered a payment for a month. "
         "See 7 CFR 273.10(d)(1)–(3) for reimbursement, billing and averaging. "
         "The model divides a supplied annual child care deduction over the year."
     )
