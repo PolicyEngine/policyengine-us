@@ -133,13 +133,13 @@
   output:
     nh_fanf: 12984
 
-- name: Named child accounts for a grandparent's count even with an eleven-year gap
+- name: Working grandparents on SSI twelve years older than the parent stay out
   period: 2026
   input:
     people:
       parent: {age: 35, person_id: 1, parent_1_id: 3, parent_2_id: 4, employment_income_before_lsr: 6000}
       child: {age: 7, person_id: 2, parent_1_id: 1}
-      grandmother: {age: 46, person_id: 3, own_children_in_household: 1, employment_income_before_lsr: 13632}
+      grandmother: {age: 47, person_id: 3, own_children_in_household: 1, employment_income_before_lsr: 13632}
       grandfather:
         age: 65
         person_id: 4
@@ -175,9 +175,9 @@
     households:
       home: {members: [mother, child, sister, cousin, husband], state_code: NH}
   output:
-    # One modeled grant of 12 * 1934. Separate grants would pay
-    # 12 * (1082 + 1366 - 600) = 22176.
-    nh_fanf: 23208
+    # One modeled grant counts a stepparent's SSI, as before: 12 * (1934 - 600).
+    # Separate grants would pay 12 * (1082 + 1366 - 600) = 22176.
+    nh_fanf: 16008
 
 - name: Grandmother reports more children than the links explain
   period: 2026
@@ -307,3 +307,158 @@
     households: *homes
   output:
     nh_fanf: [9984, 13392]
+
+# RSA 167:79 II and He-W 654.04(c): a resident stepparent's SSI counts.
+- name: A minor parent's own baby leaves the stepfather's SSI counted
+  period: 2026
+  input:
+    people:
+      mother: {age: 38, person_id: 1}
+      sibling: {age: 9, person_id: 2, parent_1_id: 1}
+      minor_parent: {age: 17, person_id: 3, parent_1_id: 1}
+      baby: {age: 1, person_id: 4, parent_1_id: 3}
+      stepfather: {age: 42, person_id: 5, ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+    marital_units:
+      couple: {members: [mother, stepfather]}
+      s: {members: [sibling]}
+      m: {members: [minor_parent]}
+      b: {members: [baby]}
+    tax_units: &joint_group
+      family: {members: [mother, stepfather, sibling, minor_parent, baby]}
+    spm_units: *joint_group
+    households:
+      home: {members: [mother, sibling, minor_parent, baby, stepfather], state_code: NH}
+  output:
+    nh_fanf: 11280 # 12 * (1934 - 994)
+- name: A stepparent beside both resident parents keeps the SSI counted
+  period: 2026
+  input:
+    people:
+      mother: {age: 31, person_id: 1}
+      father: {age: 33, person_id: 2}
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      husband: {age: 35, person_id: 4, ssi: {2026-01: 450, 2026-02: 450, 2026-03: 450, 2026-04: 450, 2026-05: 450, 2026-06: 450, 2026-07: 450, 2026-08: 450, 2026-09: 450, 2026-10: 450, 2026-11: 450, 2026-12: 450}}
+    marital_units:
+      couple: {members: [mother, husband]}
+      f: {members: [father]}
+      c: {members: [child]}
+    tax_units:
+      couple: {members: [mother, husband, child]}
+      father: {members: [father]}
+    spm_units:
+      unit: {members: [mother, father, child, husband]}
+    households:
+      home: {members: [mother, father, child, husband], state_code: NH}
+  output:
+    nh_fanf: 14400 # 12 * (1650 - 450)
+- name: A named grown stepchild does not use up the mother's count
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, own_children_in_household: 1, ssi: {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}}
+      child: {age: 6, person_id: 2}
+      grown: {age: 22, person_id: 3, parent_1_id: 1}
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      g: {members: [grown]}
+    tax_units:
+      family: {members: [mother, child]}
+      grown: {members: [grown]}
+    spm_units:
+      unit: {members: [mother, child, grown]}
+    households:
+      home: {members: [mother, child, grown], state_code: NH}
+  output:
+    nh_fanf_ssi_counts: {2026-01: [true, false, false]}
+
+# He-W 654.14: the care limit follows the parent's own work, $87.50 a month
+# for a child of 7 below $377 of wages and $175 from there.
+- name: A working grandmother does not raise the parent's care limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, parent_1_id: 3, employment_income_before_lsr: 4200}
+      child: &seven {age: 7, person_id: 2, parent_1_id: 1}
+      grandmother: &works {age: 55, person_id: 3, own_children_in_household: 1, employment_income_before_lsr: 8916}
+    marital_units: *singles
+    tax_units: *tax
+    spm_units: &with_care
+      unit: {members: [parent, child, grandmother], childcare_expenses: 2100}
+    households: *home
+  output:
+    nh_fanf: 11928 # 350 / 2 - 87.50 = 87.50. 12 * floor(1082 - 87.50)
+- name: A parent one dollar below full-time wages keeps the lower limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, parent_1_id: 3, employment_income_before_lsr: 4512}
+      child: *seven
+      grandmother: *works
+    marital_units: *singles
+    tax_units: *tax
+    spm_units: *with_care
+    households: *home
+  output:
+    nh_fanf: 11772 # 376 / 2 - 87.50 = 100.50. 12 * floor(1082 - 100.50)
+- name: A parent with full-time wages has the higher limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, parent_1_id: 3, employment_income_before_lsr: 4524}
+      child: *seven
+      grandmother: *works
+    marital_units: *singles
+    tax_units: *tax
+    spm_units: *with_care
+    households: *home
+  output:
+    nh_fanf: 12816 # 377 / 2 - 175 = 13.50. 12 * floor(1082 - 13.50)
+
+# He-W 654.13(e): aid in any of the six months before keeps the 50% disregard.
+- name: A neighbor's enrollment entry leaves the first family's reported aid
+  period: 2026
+  input:
+    people:
+      parent: &earns {age: 30, person_id: 1, parent_1_id: 3, employment_income_before_lsr: 16800}
+      child: *seven
+      grandmother: &helps {age: 55, person_id: 3, own_children_in_household: 1, employment_income_before_lsr: 3600}
+      adult: &neighbor {age: 40, person_id: 1}
+      minor: &neighbor_child {age: 8, person_id: 2, parent_1_id: 1}
+    marital_units: &five_singles
+      p: {members: [parent]}
+      c: {members: [child]}
+      g: {members: [grandmother]}
+      a: {members: [adult]}
+      m: {members: [minor]}
+    tax_units: &three_returns
+      family: {members: [parent, child]}
+      relative: {members: [grandmother]}
+      neighbors: {members: [adult, minor]}
+    spm_units:
+      linked: &received
+        members: [parent, child, grandmother]
+        receives_tanf: {2026-01: true}
+        is_tanf_enrolled: {2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: true}
+      neighbors: &enrolled {members: [adult, minor], is_tanf_enrolled: {2026-01: true}}
+    households:
+      linked: &first_home {members: [parent, child, grandmother], state_code: NH}
+      neighbors: &second_home {members: [adult, minor], state_code: NH}
+  output:
+    # January's aid counts through July and August's through December.
+    nh_fanf: [4584, 12984] # 12 * (1082 - 1400 / 2), then 12 * 1082
+- name: The same families with the neighbor first
+  period: 2026
+  input:
+    people:
+      adult: *neighbor
+      minor: *neighbor_child
+      parent: *earns
+      child: *seven
+      grandmother: *helps
+    marital_units: *five_singles
+    tax_units: *three_returns
+    spm_units: {neighbors: *enrolled, linked: *received}
+    households: {neighbors: *second_home, linked: *first_home}
+  output:
+    nh_fanf: [12984, 4584]

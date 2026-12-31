@@ -3,7 +3,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
-    linked_child_count,
 )
 
 
@@ -53,9 +52,8 @@ class nh_fanf_ssi_counts(Variable):
                 marital_unit == marital_unit[member]
             )
 
-        # A named grown child uses up a count even below the assumed age gap.
-        grown = linked_child_count(person, year, ~child)
-        counted = (own > grown) & (own >= younger)
+        # A smaller count could refer only to a grown child in the home.
+        counted = (own >= 1) & (own >= younger)
         unknown = ~home.any(child & has_parent_ids(person, year)) & ~home.any(own > 0)
         spouse = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
             "is_couple_inferred_from_ages", year
@@ -84,8 +82,6 @@ class nh_fanf_ssi_counts(Variable):
         resident_spouse = (
             spouse
             & marriage.any(evidenced)
-            # Do not extend parent evidence across families sharing one grant.
-            & (home.sum(linked) == marriage.sum(linked))
             & (marriage.min(unit) == marriage.max(unit))
             & (marriage.min(household) == marriage.max(household))
         )
