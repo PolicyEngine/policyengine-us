@@ -18,6 +18,13 @@ def _other_parent_active(person, period, active):
     child = person("wi_shares_eligible_child", period)
     units = person.spm_unit.reference_entity.members_entity_id
     first, second = co_resident_parent_indices(person, year)
+    # Spouses in two homes can't excuse each other: the child lives with one.
+    filers = person.tax_unit.sum(filer)
+    beside &= person.tax_unit.sum(filer * units) == filers * units
+    # A dependent whom the child names is the parent, not the couple.
+    for parent in (first, second):
+        idle = child & (parent >= 0) & ~filer[parent] & ~active[parent]
+        beside &= ~person.spm_unit.any(idle)
     # Without roles on a return, a parent and a grown child can look like a couple.
     returns = person.tax_unit.reference_entity.members_entity_id
     for parent in (first, second):

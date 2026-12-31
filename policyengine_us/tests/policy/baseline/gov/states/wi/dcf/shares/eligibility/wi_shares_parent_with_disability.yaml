@@ -554,3 +554,114 @@
   output:
     # Reordering cannot transfer the working spouse to the sole parent.
     wi_shares_activity_eligible: [false, true, false]
+
+- name: Case 26, the grandparents of an idle parent's child do not excuse each other.
+  period: 2026-06
+  input: &extended
+    people: &extended_people
+      grandfather: &grandfather
+        <<: *worker
+        person_id: {2026: 21}
+        age: {2026: 57}
+        employment_income: {2026: 30_000}
+      grandmother: &excused_grandmother
+        <<: *spouse
+        person_id: {2026: 22}
+        age: {2026: 55}
+      daughter: &daughter
+        person_id: {2026: 23}
+        age: {2026: 28}
+        tax_unit_role_input: {2026: DEPENDENT}
+        parent_1_id: {2026: 21}
+        parent_2_id: {2026: 22}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      toddler: &toddler {<<: *child, person_id: {2026: 24}, parent_1_id: {2026: 23}}
+    tax_units:
+      extended: &four {members: [grandfather, grandmother, daughter, toddler]}
+    marital_units:
+      elders: &elders {members: [grandfather, grandmother]}
+      daughter: &daughter_alone {members: [daughter]}
+      toddler: &toddler_alone {members: [toddler]}
+    spm_units:
+      extended: *four
+    households:
+      extended: &home_of_four {<<: *home, members: [grandfather, grandmother, daughter, toddler]}
+  output:
+    # Handbook 4.1: the daughter and her child are the assistance group. She
+    # is its only parent and in no activity, so $0 is due.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 27, the same daughter works.
+  period: 2026-06
+  input:
+    <<: *extended
+    people:
+      <<: *extended_people
+      daughter: {<<: *daughter, weekly_hours_worked_before_lsr: {2026: 10}}
+  output:
+    # The child's only parent is in an activity.
+    wi_shares_activity_eligible: true
+
+- name: Case 28, the grandparents beside a couple.
+  period: 2026-06
+  input:
+    people:
+      grandfather: *grandfather
+      grandmother: *excused_grandmother
+      daughter: *daughter
+      toddler: *toddler
+      a1: *worker7
+      a2: *spouse8
+      a3: *child9
+    tax_units: {extended: *four, a: *a}
+    marital_units:
+      elders: *elders
+      daughter: *daughter_alone
+      toddler: *toddler_alone
+      ma: *ma
+      ma3: *ma3
+    spm_units: {extended: *four, a: *a}
+    households: {extended: *home_of_four, a: *ha}
+  output:
+    # Only the second family's excused parent is beside a working parent.
+    wi_shares_activity_eligible: [false, true]
+
+- name: Case 29, the couple beside the grandparents.
+  period: 2026-06
+  input:
+    people:
+      a1: *worker7
+      a2: *spouse8
+      a3: *child9
+      grandfather: *grandfather
+      grandmother: *excused_grandmother
+      daughter: *daughter
+      toddler: *toddler
+    tax_units: {a: *a, extended: *four}
+    marital_units:
+      ma: *ma
+      ma3: *ma3
+      elders: *elders
+      daughter: *daughter_alone
+      toddler: *toddler_alone
+    spm_units: {a: *a, extended: *four}
+    households: {a: *ha, extended: *home_of_four}
+  output:
+    wi_shares_activity_eligible: [true, false]
+
+- name: Case 30, spouses on a joint return who live apart all year.
+  period: 2026-06
+  input:
+    <<: *couple
+    spm_units:
+      away: {members: [worker]}
+      family: {members: [spouse, child]}
+    households:
+      away: {<<: *home, members: [worker]}
+      home: {<<: *home, members: [spouse, child]}
+  output:
+    # DCF 201.02(17) asks for a parent in the same household. The child's
+    # home has one parent, who is in no activity, so $0 is due.
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [0.0000, 0.0000]
