@@ -12,7 +12,8 @@ class de_tanf_due_month_couple(Variable):
     defined_for = StateCode.DE
     reference = "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=18"
 
-    def formula(spm_unit, period, parameters):
+    # The first month with a stored month of pregnancy.
+    def formula_2011_10(spm_unit, period, parameters):
         person = spm_unit.members
         father = person("de_tanf_is_unborn_child_father", period)
         pair = (spm_unit.nb_persons() == 2) & (spm_unit.sum(father) == 1)
