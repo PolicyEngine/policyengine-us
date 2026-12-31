@@ -6,8 +6,8 @@ def fip_standard(size, max_size, schedule):
     extra = max_(size - capped_size, 0)
     # Look up one amount for each size, not one by name for every home: the income
     # tests ask for a standard some 250 times a month.
-    sizes = np.arange(1, np.max(capped_size, initial=1) + 1)
-    main = schedule.main[sizes][capped_size - 1]
+    sizes, place = np.unique(capped_size, return_inverse=True)
+    main = schedule.main[sizes][place]
     return where(size > 0, main + schedule.additional * extra, 0)
 
 
