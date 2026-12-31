@@ -8,18 +8,13 @@ class is_ssi_recipient_for_medicaid(Variable):
     documentation = (
         "Qualifies for Medicaid due to receiving SSI in Section 1634 and "
         "SSI-criteria states, or due to satisfying a Section 209(b) state's "
-        "more restrictive SSI-recipient Medicaid criteria. Section 1619 "
-        "status qualifies when its months (medicaid_section_1619_months), "
-        "with any reported family Medicaid months, fill the year."
+        "more restrictive SSI-recipient Medicaid criteria. A month in which "
+        "section 1619 status keeps Medicaid also qualifies for the year."
     )
     definition_period = YEAR
     reference = (
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501715010",
         "https://www.law.cornell.edu/uscode/text/42/1396a#f",
-        "https://uscode.house.gov/us/usc/t42/s1382h/#b",
-        "https://www.ecfr.gov/current/title-42/section-435.120#p-435.120(c)",
-        "https://www.ecfr.gov/current/title-42/section-435.121#p-435.121(b)",
-        "https://secure.ssa.gov/poms.nsf/lnx/0502302010",
         "https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-more-restrictive-requirements-1902f-209bstates.pdf#page=3",
     )
 
@@ -35,14 +30,8 @@ class is_ssi_recipient_for_medicaid(Variable):
         receives_ssi = (person("ssi", period) > 0) | (
             add(person, period, ["receives_ssi"]) > 0
         )
-        # Section 1619 status covers its own months. It gives the yearly
-        # category when, with any reported family months, they fill the year.
-        # Fewer months count through medicaid_part_year_coverage_fraction.
-        section_1619_all_year = (person("medicaid_section_1619_months", period) > 0) & (
-            person("medicaid_part_year_coverage_fraction", period) == 1
-        )
         return (
             (receives_ssi & is_covered & covered_classification)
-            | section_1619_all_year
             | person("is_209b_ssi_recipient_for_medicaid", period)
+            | any_month(person, period, ["keeps_medicaid_under_section_1619"])
         )

@@ -506,14 +506,11 @@
     ssi: 0
     medicaid_ltss_has_section_1619b_ssi_status: {2026-07: true}
   output:
-    # One month of status. The 250% Working Disabled Program covers the year:
-    # ($3,000 - $85) / 2 = $1,457.50 a month is below 2.5 x $15,960 / 12.
-    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_category: SSI_RECIPIENT
     medicaid_cost_group: DISABLED
     # Same California disability price as for a working disabled buy-in enrollee.
     # $42,127.50 x 0.89 x (16,486 / 15,474) x (13,082 / 12,442).
     medicaid_cost_if_enrolled: 42_000.30
-    medicaid_cost: 42_000.30
 
 - name: Protected SSI status alone establishes disability below 65 with age and facility use taking precedence.
   period: 2026

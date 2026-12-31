@@ -5,11 +5,11 @@ class medicaid_part_year_family_coverage(Variable):
     value_type = bool
     entity = Person
     definition_period = YEAR
-    label = "Enrolled in Medicaid for part of the year only"
+    label = "Enrolled in family Medicaid for part of the year only"
     reference = "https://uscode.house.gov/us/usc/t42/s1396r-6/"
 
     def formula(person, period, parameters):
-        fraction = person("medicaid_part_year_coverage_fraction", period)
+        fraction = person("medicaid_transitional_coverage_fraction", period)
         part_year = (fraction > 0) & (fraction < 1)
         if not part_year.any():
             return part_year

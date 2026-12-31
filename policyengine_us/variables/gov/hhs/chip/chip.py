@@ -9,7 +9,7 @@ class chip(Variable):
     definition_period = YEAR
     reference = "https://www.macpac.gov/publication/chip-spending-by-state/"
     documentation = (
-        "Net CHIP benefit for months outside part-year Medicaid. This variable "
+        "Net CHIP benefit for months outside part-year family Medicaid. This variable "
         "is gated by `chip_enrolled`, so it respects both eligibility and "
         "take-up. Use `chip_gross` for the eligibility-gated gross service "
         "value concept."
@@ -19,7 +19,7 @@ class chip(Variable):
     def formula(person, period, parameters):
         fraction = where(
             person("medicaid_part_year_family_coverage", period),
-            person("medicaid_part_year_coverage_fraction", period),
+            person("medicaid_transitional_coverage_fraction", period),
             0,
         )
         return person("per_capita_chip", period) * (1 - fraction)
