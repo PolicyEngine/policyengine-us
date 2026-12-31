@@ -242,28 +242,27 @@ def round_snap_amount(amount, method, is_yearly=None):
     `is_yearly` says which amounts are one whole yearly amount: see drop_cents.
 
     Most amounts are zero, and no method changes a zero. So each method only looks
-    at the other amounts of its own households. The result is in 64 bits.
+    at the other amounts of its own households. The result is in 64 bits, in the
+    shape that the arguments have together.
     """
-    amount, method = np.broadcast_arrays(amount, method)
+    checked = [] if is_yearly is None else [is_yearly]
+    arrays = np.broadcast_arrays(amount, method, *checked)
+    shape = arrays[0].shape
+    amount, method, *checked = [np.ravel(array) for array in arrays]
     rounded = amount.astype(np.float64)
-
-    def yearly(rows):
-        if is_yearly is None:
-            return None
-        return np.broadcast_to(is_yearly, amount.shape)[rows]
-
     steps = {
         ROUND_HALF_UP: lambda rows: round_half_up(amount[rows]),
-        DROP_CENTS: lambda rows: drop_cents(amount[rows], yearly(rows)),
+        DROP_CENTS: lambda rows: drop_cents(amount[rows], *[x[rows] for x in checked]),
         DROP_STORED_CENTS: lambda rows: drop_cents(amount[rows], is_yearly=False),
         ROUND_TO_CENTS: lambda rows: round_to_cents(amount[rows]),
     }
-    is_amount = amount != 0
+    # A zero below zero, as in 0 * -1, comes back as a plain zero.
+    is_amount = (amount != 0) | np.signbit(amount)
     for step, round_amount in steps.items():
         rows = np.flatnonzero(is_amount & (method == step))
         if rows.size:
             rounded[rows] = round_amount(rows)
-    return rounded
+    return rounded.reshape(shape)
 
 
 def is_calculated(stored, calculated):

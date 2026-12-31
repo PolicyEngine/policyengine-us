@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.chhs.wdp.eligibility.ca_wdp_passed_income_tests import (
-    PASSES_250_PERCENT,
+    stored_ca_wdp_income_tests,
 )
 
 
@@ -55,5 +55,5 @@ class ca_wdp_income_eligible(Variable):
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
-        passed = person("ca_wdp_passed_income_tests", period)
-        return (passed & PASSES_250_PERCENT) > 0
+        passes_250_percent, _ = stored_ca_wdp_income_tests(person, period, parameters)
+        return passes_250_percent

@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.chhs.wdp.eligibility.ca_wdp_passed_income_tests import (
-    PASSES_SSI_SSP,
+    stored_ca_wdp_income_tests,
 )
 
 
@@ -52,4 +52,5 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
-        return person("ca_wdp_passed_income_tests", period) >= PASSES_SSI_SSP
+        _, passes_ssi_ssp = stored_ca_wdp_income_tests(person, period, parameters)
+        return passes_ssi_ssp

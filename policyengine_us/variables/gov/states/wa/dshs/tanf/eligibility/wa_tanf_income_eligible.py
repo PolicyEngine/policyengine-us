@@ -148,8 +148,14 @@ def _support_comes_off(spm_unit, period, parameters):
 
 
 def get_wa_loss_keeps_grant(spm_unit, period, parameters):
-    """wa_tanf_loss_keeps_grant, which is worked out once a month for all who ask."""
-    return spm_unit("wa_tanf_loss_keeps_grant", period)
+    """wa_tanf_loss_keeps_grant, which is worked out once a month for all who ask.
+
+    An entry for one home reads as false in all others, so entries don't count.
+    """
+    stored = "wa_tanf_loss_keeps_grant"
+    if has_input_for_period(spm_unit.simulation, stored, period):
+        return loss_keeps_grant(spm_unit, period, parameters)
+    return spm_unit(stored, period)
 
 
 def loss_keeps_grant(spm_unit, period, parameters):

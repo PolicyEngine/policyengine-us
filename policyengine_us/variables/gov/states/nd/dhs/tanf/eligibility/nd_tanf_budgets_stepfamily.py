@@ -169,7 +169,11 @@ def _can_leave_people_out_all_year(spm_unit, period, parameters):
     if not np.any(can):
         return can
     # The year's answer is the same in each of its months, so it is worked out once.
-    return can & spm_unit("nd_tanf_can_leave_people_out_all_year", period.this_year)
+    # An entry for one home reads as false in all others, so entries don't count.
+    stored = "nd_tanf_can_leave_people_out_all_year"
+    if has_input_for_period(spm_unit.simulation, stored, period.this_year):
+        return can & can_leave_people_out_each_month(spm_unit, period, parameters)
+    return can & spm_unit(stored, period.this_year)
 
 
 def can_leave_people_out_each_month(spm_unit, period, parameters):
