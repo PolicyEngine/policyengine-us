@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     gross_capital_gains,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    own_gross_income,
+)
 
 
 def _cents(amount):
@@ -29,12 +32,13 @@ def _gross_income_without_social_security(tax_unit, period, parameters):
             + tax_unit("above_the_line_deductions", period)
             - tax_unit("tax_unit_taxable_social_security", period)
         )
-    gross = tax_unit.sum(
-        _cents(
-            person("irs_gross_income", period).astype(np.float64)
-            - person("taxable_social_security", period)
-        )
-    )
+    # Taking taxable Social Security out of the stored total can lose the cent,
+    # so use the sum of its sources. An entered or reformed total, or that of
+    # someone who isn't on the return, differs from the sum by more and stays.
+    stored = person("irs_gross_income", period).astype(np.float64)
+    summed = own_gross_income(person, period, parameters)
+    own = where(np.abs(summed - stored) < 0.005, summed, stored)
+    gross = tax_unit.sum(_cents(own - person("taxable_social_security", period)))
     if has_input_for_period(tax_unit.simulation, "irs_gross_income", period):
         # An entered gross income holds all taxable benefits of the return, but
         # another home's entry can leave a zero as a person's own share.

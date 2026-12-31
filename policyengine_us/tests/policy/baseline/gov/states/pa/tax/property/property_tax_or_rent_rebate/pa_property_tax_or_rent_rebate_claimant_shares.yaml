@@ -291,3 +291,86 @@
     # is 3 x 2,400 = 7,200. If all of it falls in the assistance months, nothing
     # is left. If half does, 20% x (7,200 - 3,600) = 720 on one return.
     pa_property_tax_or_rent_rebate: [0, 0, 720, 0]
+
+- name: A claimed parent's property tax or rent counts only in the claimant's household.
+  period: 2025
+  input:
+    people:
+      a: &elder_owner {age: 67, employment_income: 4_000, real_estate_taxes: 200, ssi: 0, pa_ssp: 0}
+      b: &younger_earner {age: 61, employment_income: 39_000, ssi: 0, pa_ssp: 0}
+      c: &claimed_parent {age: 85, is_tax_unit_dependent: true, real_estate_taxes: 200, ssi: 0, pa_ssp: 0}
+      d: {<<: *elder_owner}
+      e: {<<: *younger_earner}
+      f: {<<: *claimed_parent}
+      g: &elder_renter {age: 67, employment_income: 4_000, rent: 1_000, ssi: 0, pa_ssp: 0}
+      h: {<<: *younger_earner}
+      i: &claimed_renter {age: 85, is_tax_unit_dependent: true, rent: 6_000, ssi: 0, pa_ssp: 0}
+      j: {<<: *elder_renter}
+      k: {<<: *younger_earner}
+      l: {<<: *claimed_renter}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      bc: {members: [b, c], filing_status: SEPARATE}
+      d: {members: [d], filing_status: SEPARATE}
+      ef: {members: [e, f], filing_status: SEPARATE}
+      g: {members: [g], filing_status: SEPARATE}
+      hi: {members: [h, i], filing_status: SEPARATE}
+      j: {members: [j], filing_status: SEPARATE}
+      kl: {members: [k, l], filing_status: SEPARATE}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+      gh: {members: [g, h]}
+      i: {members: [i]}
+      jk: {members: [j, k]}
+      l: {members: [l]}
+    households:
+      ab: {members: [a, b], state_code: PA}
+      c: {members: [c], state_code: PA}
+      def: {members: [d, e, f], state_code: PA}
+      gh: {members: [g, h], state_code: PA}
+      i: {members: [i], state_code: PA}
+      jkl: {members: [j, k, l], state_code: PA}
+  output:
+    # Income 4,000 + 39,000 = 43,000, maximum 380. 61 Pa. Code 401.54 counts the
+    # shares of "other members of the household" who qualify as claimants.
+    # Property tax: 200 with the parent elsewhere, min(380, 200 + 200) = 380 in
+    # one home. Rent: 20% x 1,000 = 200 with the parent elsewhere,
+    # min(380, 20% x (1,000 + 6,000)) = 380 in one home.
+    pa_property_tax_or_rent_rebate: [200, 0, 380, 0, 200, 0, 380, 0]
+
+- name: Payroll deductions beside taxable Social Security do not move income across the limit.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below: &deferring
+        age: 68
+        employment_income: 43_108.56
+        traditional_401k_contributions: 2_000.17
+        social_security_retirement: 10_002.86
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      at: {<<: *deferring, employment_income: 43_108.57}
+      above: {<<: *deferring, employment_income: 43_108.58}
+    tax_units:
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+    marital_units:
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+    households:
+      below: {members: [below], state_code: PA}
+      at: {members: [at], state_code: PA}
+      above: {members: [above], state_code: PA}
+  output:
+    # Gross wages and half the benefits, 10,002.86 / 2 = 5,001.43, count:
+    # 43,108.56 + 5,001.43 = 48,109.99, then 48,110.00, the limit of 2025, then
+    # 48,110.01. min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate_income: [48_109.99, 48_110, 48_110.01]
+    pa_property_tax_or_rent_rebate: [380, 380, 0]

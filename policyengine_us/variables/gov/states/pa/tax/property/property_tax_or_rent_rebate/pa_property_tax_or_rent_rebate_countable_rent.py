@@ -28,7 +28,11 @@ def _shared_claim(tax_unit, period, parameters):
     individual = (age >= p.age_threshold) | _personal_exception(person, period, p)
     # PA-1000 Schedule F (pp. 11 and 24) and 61 Pa. Code §401.54 exclude
     # the shares of other adults who don't themselves qualify as claimants.
-    included = person("is_tax_unit_head", period) | (age < 18) | individual
+    # The section counts only members of the claimant's household.
+    head = person("is_tax_unit_head", period)
+    home = person.household.reference_entity.members_entity_id
+    at_home = home == person.tax_unit.max(where(head, home, -1))
+    included = head | (((age < 18) | individual) & at_home)
     own_rent = tax_unit.project(tax_unit.sum(included * person("rent", period)))
     own_tax = tax_unit.project(
         tax_unit.sum(included * person("real_estate_taxes", period))
