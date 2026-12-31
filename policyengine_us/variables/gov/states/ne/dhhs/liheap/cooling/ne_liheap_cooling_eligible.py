@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
     covered_by_grant,
+    monthly_qualification,
 )
 
 
@@ -46,11 +47,17 @@ class ne_liheap_cooling_eligible(Variable):
             for month in months
         ]
         # A grant withheld under $10 counts as receipt (45 CFR
-        # 233.20(a)(3)(viii)(D)) only for children the grant covers.
+        # 233.20(a)(3)(viii)(D)) only for children the grant covers. A blank
+        # answer beside somebody else's entry counts as a no here.
         withheld_for_child = np.logical_or.reduce(
             [
-                spm_unit("ne_adc_has_unissued_grant", month) & covered
-                for month, covered in zip(months, covers_child)
+                spm_unit("ne_adc_has_unissued_grant", month)
+                & spm_unit.any(
+                    is_young_child
+                    & person("ne_adc_unit_member", month)
+                    & monthly_qualification(person, month, parameters, grant=True)
+                )
+                for month in months
             ]
         )
         # One month of coverage suffices for an annual paid grant.

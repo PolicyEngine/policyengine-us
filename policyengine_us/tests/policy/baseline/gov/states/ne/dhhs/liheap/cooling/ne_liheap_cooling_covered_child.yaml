@@ -522,3 +522,97 @@
   period: 2023
   input: *early
   output: *full
+
+# The parent and the older child are entered as meeting the immigration rules of 468 NAC
+# 2-003(B). $897 x 55% - $5,820 / 12 = $8.35 is withheld for the two. The child of 4
+# still waits and has no entry, so 476 NAC 2-003(A) gives $0.
+- name: A waiting child without an immigration entry whose parent and sibling have one
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ne_adc_immigration_status_eligible: true
+        social_security: 5_820
+        ssi: 0
+      older:
+        age: 9
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        ne_adc_immigration_status_eligible: true
+        ssi: 0
+  output:
+    ne_adc_calculated_grant: {2026-01: 8.35}
+    ne_adc_has_unissued_grant: {2026-01: true}
+    ne_liheap_cooling_eligible: false
+    ne_liheap_cooling: 0.0000
+
+# One family enters that its grant is withheld in every month, and its child of 4 waits:
+# $0, as by itself. The other enters that its child meets the immigration rules: $700.
+- name: A withheld grant and a waiting child beside another family's immigration entry
+  period: 2026
+  input:
+    people:
+      parent_withheld: *parent
+      older_withheld: *older
+      young_withheld: *waiting
+      parent_override: *parent
+      older_override: *older
+      young_override: &entered_child {<<: *waiting, ne_adc_immigration_status_eligible: true}
+    tax_units:
+      withheld: {members: [parent_withheld, older_withheld, young_withheld]}
+      override: {members: [parent_override, older_override, young_override]}
+    families:
+      withheld: {members: [parent_withheld, older_withheld, young_withheld]}
+      override: {members: [parent_override, older_override, young_override]}
+    spm_units:
+      withheld: &withheld_unit
+        <<: *unit
+        members: [parent_withheld, older_withheld, young_withheld]
+        tanf: 0
+        ne_adc_has_unissued_grant: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      override: &override_unit {<<: *unit, members: [parent_override, older_override, young_override], tanf: 7_032}
+    households:
+      withheld: {<<: *house, members: [parent_withheld, older_withheld, young_withheld]}
+      override: {<<: *house, members: [parent_override, older_override, young_override]}
+  output:
+    ne_liheap_cooling_eligible: [false, true]
+    ne_liheap_cooling: [0.0000, 700.0000]
+
+- name: The same two families in reverse order
+  period: 2026
+  input:
+    people:
+      parent_override: *parent
+      older_override: *older
+      young_override: *entered_child
+      parent_withheld: *parent
+      older_withheld: *older
+      young_withheld: *waiting
+    tax_units:
+      override: {members: [parent_override, older_override, young_override]}
+      withheld: {members: [parent_withheld, older_withheld, young_withheld]}
+    families:
+      override: {members: [parent_override, older_override, young_override]}
+      withheld: {members: [parent_withheld, older_withheld, young_withheld]}
+    spm_units:
+      override: *override_unit
+      withheld: *withheld_unit
+    households:
+      override: {<<: *house, members: [parent_override, older_override, young_override]}
+      withheld: {<<: *house, members: [parent_withheld, older_withheld, young_withheld]}
+  output:
+    ne_liheap_cooling_eligible: [true, false]
+    ne_liheap_cooling: [700.0000, 0.0000]
+
+- name: The family with the withheld grant by itself
+  period: 2026
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *withheld_unit, members: *members}
+  output: *none
