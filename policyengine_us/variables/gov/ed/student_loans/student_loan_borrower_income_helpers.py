@@ -83,7 +83,8 @@ def borrower_discretionary_income(
     dependent_borrower = is_dependent & (balance > 0)
     unit_income = person.tax_unit(tax_unit_variable, period)
     if not np.any(dependent_borrower):
-        return unit_income
+        # Match the float64 result of `where` with the dependent branch below.
+        return unit_income.astype(np.float64)
     return where(
         dependent_borrower,
         dependent_borrower_discretionary_income(
