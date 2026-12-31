@@ -11,7 +11,9 @@ class wv_ccap(Variable):
     defined_for = StateCode.WV
     documentation = (
         "When both foster and own children attend care, wv_ccap_eligible "
-        "tests the parents' own family. Each foster child qualifies separately."
+        "tests the parents' own family. Each foster child is tested alone, "
+        "also a foster sibling, whom Manual §3.2.4.3 takes for one family "
+        "with the other."
     )
     reference = (
         "https://bfa.wv.gov/media/6766/download?inline#page=29",
@@ -73,8 +75,9 @@ class wv_ccap(Variable):
         if not np.any(foster_family):
             return own_benefit
 
-        # Sibling groups are unavailable. Test each foster child's unearned
-        # income against Appendix A's rounded one-person limit.
+        # Test each foster child's unearned income alone against Appendix A's
+        # rounded one-person limit. Foster siblings, one family under §3.2.4.3,
+        # aren't grouped.
         earned = (
             "employment_income",
             "self_employment_income",
