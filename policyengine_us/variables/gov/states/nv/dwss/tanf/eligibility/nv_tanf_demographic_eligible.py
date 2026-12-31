@@ -15,6 +15,7 @@ class nv_tanf_demographic_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=5",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=6",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/tanf/TANF_State_Plan_FINAL__Effective_12.31.20.pdf#page=13",
     )
     defined_for = StateCode.NV
@@ -26,7 +27,9 @@ class nv_tanf_demographic_eligible(Variable):
         p = parameters(period).gov
         person = spm_unit.members
         year = period.this_year
-        student = person("is_in_secondary_school", year)
+        # A-323: a high school pupil of 18 is a child, by either school entry.
+        secondary = person("is_in_secondary_school", year)
+        student = secondary | person("is_in_k12_school", year)
         age_limit = p.hhs.tanf.cash.eligibility.age_limit
         child = person("age", year) < where(
             student, age_limit.student, age_limit.non_student

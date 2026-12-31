@@ -143,7 +143,8 @@
       second: {members: [late], state_code: {"2026": NV}}
       third: {members: [parent, child], state_code: {"2026": NV}}
   output:
-    # A-322 excludes zero and includes seven. C-140.1 pays $254 and $320.
+    # Without an entry the month is zero, below six. A-322 pays in month seven.
+    # C-140.1 gives $254 for one person and $320 for two.
     nv_tanf: [0, 254, 320]
 
 - name: Separate families with the missing month last
@@ -178,3 +179,86 @@
   output:
     # Outside Nevada, 12 x $0 Nevada cash.
     nv_tanf: 0
+
+- name: A pupil of 18 entered in K-12 school qualifies the family of a pregnant parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_pregnant: true}
+      pupil: {age: 18, is_in_k12_school: true, is_full_time_student: true}
+    spm_units:
+      family: {members: [parent, pupil]}
+    households:
+      family: {members: [parent, pupil], state_code: NV}
+  output:
+    # A-323 counts a full-time high school pupil of 18 as a dependent child, so
+    # aid doesn't rest on the pregnancy. C-140.1 pays 12 x $320 = $3,840.
+    nv_tanf: 3_840
+
+- name: Pupils of 18 count and those of 19 don't, whichever home enters full-time study
+  period: 2026-03
+  input:
+    people:
+      parent_a: &pregnant {age: {"2026": 40}, is_pregnant: {"2026": true}}
+      k12_18: &k12_18 {age: {"2026": 18}, is_in_k12_school: {"2026": true}}
+      parent_b: *pregnant
+      secondary_18: &secondary_18
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+      parent_c: *pregnant
+      k12_19: &k12_19 {age: {"2026": 19}, is_in_k12_school: {"2026": true}}
+      parent_d: *pregnant
+      not_in_school_18: &not_in_school_18 {age: {"2026": 18}, is_in_k12_school: {"2026": false}}
+    spm_units:
+      a: &a {members: [parent_a, k12_18]}
+      b: &b {members: [parent_b, secondary_18]}
+      c: &c {members: [parent_c, k12_19]}
+      d: &d {members: [parent_d, not_in_school_18]}
+    households:
+      a: &home_a {members: [parent_a, k12_18], state_code: {"2026": NV}}
+      b: &home_b {members: [parent_b, secondary_18], state_code: {"2026": NV}}
+      c: &home_c {members: [parent_c, k12_19], state_code: {"2026": NV}}
+      d: &home_d {members: [parent_d, not_in_school_18], state_code: {"2026": NV}}
+  output:
+    # A-323: 18 and in high school is a child, $320 for two. At 19, or at 18 out
+    # of school, only the pregnancy is left, without a month, so $0. The entry of
+    # full-time study in the second home doesn't change the first.
+    nv_tanf: [320, 320, 0, 0]
+
+- name: The same four families in the other order
+  period: 2026-03
+  input:
+    people:
+      parent_d: *pregnant
+      not_in_school_18: *not_in_school_18
+      parent_c: *pregnant
+      k12_19: *k12_19
+      parent_b: *pregnant
+      secondary_18: *secondary_18
+      parent_a: *pregnant
+      k12_18: *k12_18
+    spm_units: {d: *d, c: *c, b: *b, a: *a}
+    households: {d: *home_d, c: *home_c, b: *home_b, a: *home_a}
+  output:
+    # As above, $0 and $0 without a child, then 2 x $320.
+    nv_tanf: [0, 0, 320, 320]
+
+- name: A pregnant pupil counts as a child until 19
+  period: 2026-03
+  input:
+    people:
+      k12_18: {age: {"2026": 18}, is_pregnant: {"2026": true}, is_in_k12_school: {"2026": true}}
+      secondary_18: {age: {"2026": 18}, is_pregnant: {"2026": true}, is_in_secondary_school: {"2026": true}}
+      k12_19: {age: {"2026": 19}, is_pregnant: {"2026": true}, is_in_k12_school: {"2026": true}}
+    spm_units:
+      a: {members: [k12_18]}
+      b: {members: [secondary_18]}
+      c: {members: [k12_19]}
+    households:
+      a: {members: [k12_18], state_code: {"2026": NV}}
+      b: {members: [secondary_18], state_code: {"2026": NV}}
+      c: {members: [k12_19], state_code: {"2026": NV}}
+  output:
+    # A-323 covers a pupil of 18, by either school entry, and ends at 19.
+    nv_tanf_demographic_eligible: [true, true, false]
