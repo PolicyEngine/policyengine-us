@@ -216,6 +216,8 @@ def reaches_multiple(wage_cents, multiple, other_wage_cents):
     An infinite total reaches any finite requirement, so a formula that uses this
     must refuse infinite wages itself.
     """
+    # In single precision the product and its rounding could go above the line.
+    other_wage_cents = np.asarray(other_wage_cents, dtype=np.float64)
     return wage_cents >= np.round(multiple * other_wage_cents, 6)
 
 
