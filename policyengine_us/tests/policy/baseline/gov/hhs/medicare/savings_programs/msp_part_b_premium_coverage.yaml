@@ -77,3 +77,25 @@
     state_code: CA
   output:
     msp_part_b_premium_coverage: 0
+
+# The 2026 citizen above, holding premium-free Part A without Part B. The state
+# enrolls an MSP member in Part B and pays the premium (42 CFR 407.40(c)(1)), so
+# prior Part B enrollment is not needed. $1,500 countable is above 100% ($1,330) and
+# below 120% ($1,596) of the 2026 individual FPL, an SLMB.
+- name: MSP part B coverage pays the 2026 standard premium for a Part A-only enrollee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 40
+    medicare_part_b_enrolled: false
+    pension_income: 18_240
+    state_code: TX
+  output:
+    msp_category:
+      2026-01: SLMB
+    msp_part_b_premium_coverage: 2_434.8  # $202.90 * 12
+    msp_benefit_value:
+      2026-01: 202.90
+    # No Part B premium is charged to the person.
+    medicare_part_b_premium: 0

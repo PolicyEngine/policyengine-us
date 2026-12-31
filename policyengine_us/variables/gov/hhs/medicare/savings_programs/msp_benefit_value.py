@@ -30,9 +30,10 @@ class msp_benefit_value(Variable):
         is_slmb = category == MSPCategory.SLMB
         is_qi = category == MSPCategory.QI
 
-        # A premium is paid only for a person enrolled in Medicare, as in
-        # msp_part_a_premium_coverage and msp_part_b_premium_coverage.
-        enrolled = person("medicare_enrolled", period.this_year)
+        # A state can enroll a Part A beneficiary into Part B (42 CFR 407.40(c)).
+        enrolled = person("medicare_part_a_enrolled", period) | (
+            is_qmb & person("medicare_part_b_enrolled", period.this_year)
+        )
 
         return enrolled * (
             is_qmb * (part_a_premium + part_b_premium)

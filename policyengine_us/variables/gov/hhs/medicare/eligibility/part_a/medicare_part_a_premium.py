@@ -15,6 +15,6 @@ class medicare_part_a_premium(Variable):
     )
 
     def formula(person, period, parameters):
-        base_premium = person("base_part_a_premium", period)
+        base_premium = person("gross_medicare_part_a_premium_if_enrolled", period)
         msp_coverage = person("msp_part_a_premium_coverage", period)
         return max_(base_premium - msp_coverage, 0)

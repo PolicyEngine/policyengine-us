@@ -15,7 +15,7 @@ def covered_premium(person, period, parameters, excludes_qi=False):
 
     ``excludes_qi`` marks people whose other Medicaid closes the QI group.
     """
-    enrolled = person("medicare_enrolled", period)
+    enrolled = person("medicare_part_b_enrolled", period)
     monthly_standard_premium = person("base_part_b_premium", period) / MONTHS_IN_YEAR
     # MSP coverage is a federal Medicaid benefit, so the federal Medicaid
     # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
@@ -32,13 +32,15 @@ def covered_premium(person, period, parameters, excludes_qi=False):
             "pa_spouse_without_medicaid_as_couple", month
         )
         eligible_for_coverage = (
-            enrolled
+            (person("medicare_part_a_enrolled", month) | (enrolled & qmb))
             & person("msp_income_eligible", month)
             & asset_eligible
             & immigration_eligible
             & ~(qi_is_closed & in_qi_band)
         )
-        monthly_coverage += where(eligible_for_coverage, monthly_standard_premium, 0)
+        monthly_coverage = monthly_coverage + where(
+            eligible_for_coverage, monthly_standard_premium, 0
+        )
     return monthly_coverage
 
 
@@ -51,6 +53,8 @@ class msp_part_b_premium_coverage(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396a#a_10_E_iv",
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+        "https://www.law.cornell.edu/cfr/text/42/407.40",
+        "https://www.cms.gov/files/document/r7spmp.pdf#page=42",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1613#a",
     )
@@ -60,6 +64,9 @@ class msp_part_b_premium_coverage(Variable):
     but leaves QMB and SLMB intact, each at the state's own income limit.
     Retain QI-band premium coverage for Illinois pending clarification of
     SMIB coverage.
+
+    Part A entitlement can trigger Part B buy-in without prior Part B enrollment
+    (42 CFR 407.40(c)(1)). A QMB can also be bought into Part A.
 
     The coverage amount is capped at the standard Part B premium. Any IRMAA amount
     above the standard premium remains the enrollee's responsibility.

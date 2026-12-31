@@ -10,10 +10,13 @@ class msp_part_a_premium_coverage(Variable):
     reference = (
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
         "https://www.law.cornell.edu/uscode/text/42/1396d#p_3",
+        "https://www.law.cornell.edu/cfr/text/42/406.26",
     )
     documentation = """
     Annual Part A premium amount paid on the enrollee's behalf through
-    Qualified Medicare Beneficiary coverage.
+    Qualified Medicare Beneficiary coverage. A QMB month counts whether or not
+    Part A was reported, because the state buys the person into premium Part A
+    (gross_medicare_part_a_premium_if_enrolled).
 
     This gates on QMB rather than the broader MSP income/asset test used by
     msp_part_b_premium_coverage because only QMB pays Part A premiums under
@@ -28,14 +31,9 @@ class msp_part_a_premium_coverage(Variable):
     """
 
     def formula(person, period, parameters):
-        enrolled = person("medicare_enrolled", period)
-        monthly_part_a_premium = person("base_part_a_premium", period) / MONTHS_IN_YEAR
-        monthly_coverage = 0
+        coverage = 0
         for month in period.get_subperiods(MONTH):
+            premium = person("gross_medicare_part_a_premium_if_enrolled", month)
             qmb_eligible = person("is_qmb_eligible", month)
-            monthly_coverage += where(
-                enrolled & qmb_eligible,
-                monthly_part_a_premium,
-                0,
-            )
-        return monthly_coverage
+            coverage = coverage + premium * qmb_eligible
+        return coverage
