@@ -47,8 +47,8 @@ class wa_cascade_care_savings_member_amount(Variable):
         "qualifying asylum applicants, including those with work permits, "
         "who lose the credit because of status (amounts memo, p. 6). "
         "Refugees, asylees and others losing the credit still get $0 "
-        "through this route (issue 9553). The monthly amount is annualized by "
-        "MONTHS_IN_YEAR, assuming full-year enrollment."
+        "through this route (issue 9553). The monthly amount counts for twelve "
+        "months less the member's reported months of family Medicaid."
     )
 
     def formula(person, period, parameters):
@@ -92,4 +92,8 @@ class wa_cascade_care_savings_member_amount(Variable):
         with_subsidy_amount = p.amount.with_federal_subsidy.calc(fpl_ratio, right=True)
         with_subsidy = where(group_1, with_subsidy_amount, 0)
         without_subsidy = where(group_2 | group_3, p.amount.without_federal_subsidy, 0)
-        return MONTHS_IN_YEAR * (with_subsidy + without_subsidy)
+        # Section 4(1)(f): no aid in months with Apple Health.
+        family_medicaid = person("medicaid_part_year_family_coverage", period)
+        fraction = person("medicaid_transitional_coverage_fraction", period)
+        months = MONTHS_IN_YEAR * (1 - where(family_medicaid, fraction, 0))
+        return months * (with_subsidy + without_subsidy)

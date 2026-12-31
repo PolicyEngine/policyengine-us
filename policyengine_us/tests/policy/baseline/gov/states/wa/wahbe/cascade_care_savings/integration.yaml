@@ -1003,3 +1003,121 @@
   absolute_error_margin: 0.01
   input: {<<: *adult, has_esi: true}
   output: {wa_cascade_care_savings: 0}
+
+- name: Three months of family Medicaid leave nine months of aid.
+  # The age-40 benchmark is 12 * $357 * 1.6706 = $7,156.85. $35,000 is 1.65
+  # times $21,150, so the credit is $7,156.85 - $35,000 * 0.04913 = $5,437.30
+  # a year and $4,077.98 for nine months. first: $4,950 - $4,077.98 = $872.02
+  # exceeds 9 * $55 = $495. second: 0.75 * $7,156.85 - $4,077.98 = $1,289.66
+  # does, too. third: twelve months, $6,600 - $5,437.30 = $1,162.70 exceeds
+  # 12 * $55 = $660. The child has Apple Health and doesn't buy a plan.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &leaver {age: 40, immigration_status: CITIZEN, employment_income: 35_000, medicaid_transitional_coverage_months: 3}
+      a_child: &pupil {age: 8, immigration_status: CITIZEN}
+      b: *leaver
+      b_child: *pupil
+      c: {<<: *leaver, medicaid_transitional_coverage_months: 0}
+      c_child: *pupil
+    tax_units:
+      first: {members: [a, a_child], selected_marketplace_plan_premium_proxy: 4_950}
+      second: {members: [b, b_child]}
+      third: {members: [c, c_child], selected_marketplace_plan_premium_proxy: 6_600}
+    households:
+      first: {members: [a, a_child], state_code: WA, slcsp_age_0: 4_284}
+      second: {members: [b, b_child], state_code: WA, slcsp_age_0: 4_284}
+      third: {members: [c, c_child], state_code: WA, slcsp_age_0: 4_284}
+  output: {wa_cascade_care_savings: [495, 495, 660]}
+
+- name: Three months of family Medicaid leave nine months of aid in 2027.
+  # $35,000 is below 200% of $21,640, so 9 * $35 = $315. The plan's nine
+  # months cost $6,000 - 0.75 * $6,000 = $1,500 after the credit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *leaver
+      child: *pupil
+    tax_units:
+      unit: {members: [parent, child], slcsp: 8_000, aca_ptc: 6_000, selected_marketplace_plan_premium_proxy: 6_000}
+    households:
+      home: {members: [parent, child], state_code: WA, slcsp_age_0: 4_284}
+  output: {wa_cascade_care_savings: 315}
+
+- name: Nine months of premiums exceed nine months of credit by $300.
+  # $4,800 - 0.75 * $6,000 = $300, below 9 * $55 = $495.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &nine_months {<<: *credit, medicaid_transitional_coverage_months: 3, selected_marketplace_plan_premium_proxy: 4_800}
+  output: {wa_cascade_care_savings: 300}
+
+- name: Nine monthly premiums of $550 leave $450 after nine months of credit.
+  # 9 * ($550 - $500) = $450.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *credit
+    medicaid_transitional_coverage_months: 3
+    monthly_selected_marketplace_plan_premium_proxy: {<<: *months, 2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+  output: {wa_cascade_care_savings: 450}
+
+- name: Nine months of premiums equal nine months of credit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *nine_months, selected_marketplace_plan_premium_proxy: 4_500}
+  output: {wa_cascade_care_savings: 0}
+
+- name: Nine months of premiums exceed nine months of credit by one cent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *nine_months, selected_marketplace_plan_premium_proxy: 4_500.01}
+  output: {wa_cascade_care_savings: 0.01}
+
+- name: Nine months of premiums exceed the credit by one cent more than $495.
+  # $4,995.01 - $4,500 = $495.01, above 9 * $55 = $495.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *nine_months, selected_marketplace_plan_premium_proxy: 4_995.01}
+  output: {wa_cascade_care_savings: 495}
+
+- name: A silver plan entered as an eighth of the benchmark limits the aid.
+  # 12 * $400 * 1.5974 / 8 = $958.44.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, slcsp_age_0: 4_800, selected_marketplace_plan_benchmark_ratio: 0.125}
+  output: {wa_cascade_care_savings: 958.44}
+
+- name: A silver plan entered as an eighth of the benchmark limits the aid in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: {<<: *adult, slcsp_age_0: 4_800, selected_marketplace_plan_benchmark_ratio: 0.125}
+  output: {wa_cascade_care_savings: 958.44}
+
+- name: A silver plan entered as free leaves nothing to pay, but not in another home.
+  # c's plan costs more than the benchmark of 12 * $420 * 1.5974, which
+  # still leaves 12 * $250.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *worker
+      b: *worker
+      c: *worker
+    tax_units:
+      free: {members: [a], selected_marketplace_plan_benchmark_ratio: 0}
+      blank: {members: [b]}
+      dear: {members: [c], selected_marketplace_plan_benchmark_ratio: 1.5}
+    households:
+      first: *home
+      second: {<<: *home, members: [b]}
+      third: {<<: *home, members: [c]}
+  output: {wa_cascade_care_savings: [0, 3_000, 3_000]}
+
+- name: The benchmark ratio doesn't price a bronze plan.
+  # As in the federal plan price, the ratio is for silver plans.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: {<<: *bronze, selected_marketplace_plan_benchmark_ratio: 0.125}
+  output: {wa_cascade_care_savings: 2_220}

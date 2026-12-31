@@ -23,9 +23,10 @@ def state_premium(tax_unit, period, parameters):
         return federal
     coverage = add(person, period, parameters(period).gov.aca.ineligible_coverage)
     reprice &= ~tax_unit.any(members & (coverage > 0))
+    category = tax_unit("selected_marketplace_plan_category", period)
+    bronze = category == category.possible_values.BRONZE
     if not p.bronze_plan_qualifies:
-        category = tax_unit("selected_marketplace_plan_category", period)
-        reprice &= category != category.possible_values.BRONZE
+        reprice &= ~bronze
     if not reprice.any():
         return federal
 
@@ -33,6 +34,9 @@ def state_premium(tax_unit, period, parameters):
     annual = np.zeros_like(federal)
     for month in period.get_subperiods(MONTH):
         annual += benchmark_premium(tax_unit, month, parameters, members, members)
+    # A silver plan can be entered as a share of the benchmark price.
+    ratio = tax_unit("selected_marketplace_plan_benchmark_ratio", period)
+    annual *= where(bronze, 1, min_(ratio, 1))
     return where(reprice, annual, federal)
 
 
@@ -108,13 +112,14 @@ class wa_cascade_care_savings(Variable):
         "the return selects bronze before it qualifies, or anyone in the "
         "simulation supplies pays_aca_premium for the year. An entered annual "
         "plan price or, in its absence, twelve entered monthly prices further "
-        "limit aid. The cap subtracts aca_ptc, the credit available for twelve "
-        "months, from the lower price and floors the result at zero. "
+        "limit aid. The cap subtracts the federal credit from the lower price "
+        "and floors the result at zero. Prices, credit and aid leave out "
+        "reported months of family Medicaid. "
         "The Cascade "
         "standard-plan enrollment requirement is treated as met by any "
         "otherwise-eligible Marketplace enrollee (a takeup-style "
-        "approximation); and full-year enrollment is assumed via the "
-        "MONTHS_IN_YEAR annualization. Cascade Care Savings is excluded from "
+        "approximation), and enrollment is assumed for every other month. "
+        "Cascade Care Savings is excluded from "
         "federal gross income under the general welfare exception, so it is "
         "not routed through taxable income, and it is paid monthly to issuers "
         "rather than as a tax credit, so no reconciliation or tax-return "
@@ -126,10 +131,12 @@ class wa_cascade_care_savings(Variable):
         # per-member PMPM amount (already keyed by federal-subsidy group).
         base_annual = add(tax_unit, period, ["wa_cascade_care_savings_member_amount"])
         # Section 5(1)(d) limits both net premiums by the same available credit.
-        premium = state_premium(tax_unit, period, parameters)
+        # An entered price already leaves out months of family Medicaid.
+        share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+        premium = state_premium(tax_unit, period, parameters) * share
         plan = entered_plan_premium(tax_unit, period)
         premium = where(plan >= 0, min_(premium, plan), premium)
-        aca_ptc = tax_unit("aca_ptc", period)
+        aca_ptc = tax_unit("aca_ptc_for_marketplace_months", period)
         cap = max_(0, premium - aca_ptc)
         annual = min_(base_annual, cap)
         eligible = tax_unit("wa_cascade_care_savings_eligible", period)

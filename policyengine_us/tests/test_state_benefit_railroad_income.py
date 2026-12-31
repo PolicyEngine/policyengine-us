@@ -911,6 +911,7 @@ FEDERAL_GAPS = {
     # aca_magi reads the federal gross income sources itself for a tax family
     # without everybody on the return, so R5 finds what takes it.
     "aca_ptc": "Premium tax credit: state premium help takes ACA MAGI",
+    "aca_ptc_for_marketplace_months": "Credit for Marketplace months: WA Cascade Care",
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
@@ -919,6 +920,9 @@ FEDERAL_GAPS = {
     "aca_ptc_slcsp": "ACA benchmark premium: premium help in nine states",
     "is_aca_coverage_family_member": "ACA coverage family: NM and RI premium help",
     "is_aca_marketplace_enrollee": "Marketplace enrollment: WA Cascade Care",
+    "marketplace_share_of_year_outside_family_medicaid": (
+        "Marketplace months of an enrollee: WA Cascade Care"
+    ),
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
     # The take-up price response reads ACA MAGI and the credit, so it carries
     # the MAGI gap above.

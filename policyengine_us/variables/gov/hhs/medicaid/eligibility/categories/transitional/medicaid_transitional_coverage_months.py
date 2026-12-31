@@ -25,6 +25,7 @@ class medicaid_transitional_coverage_months(Variable):
         "the poverty line. The model omits this premium. The count stays "
         "fixed when earnings change. The premium tax credit, CHIP and the "
         "Basic Health Program pay for the other months when enrollee counts "
-        "agree. State Marketplace assistance and CHIP premiums still count "
-        "the whole year."
+        "agree. Washington's Cascade Care Savings pays for them, too. Other "
+        "state Marketplace assistance and CHIP premiums still count the whole "
+        "year."
     )
