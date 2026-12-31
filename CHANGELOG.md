@@ -1,3 +1,10 @@
+## [2.302.4] - 2026-12-31
+
+### Changed
+
+- Start Contrib alongside Baseline on ready pull requests, rebalance Contrib and microsimulation tests, and allow up to 14 Rest shards.
+
+
 ## [2.302.3] - 2026-12-31
 
 ### Fixed
