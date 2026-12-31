@@ -22,9 +22,7 @@ def income_is_in_case(person, year):
         age >= youngest + PARENT_AGE_GAP
     )
     raises_grandchild = person("is_grandparent_raising_grandchild", year)
-    receives_ssi = (person("ssi", year) > 0) | (
-        add(person, year, ["receives_ssi"]) > 0
-    )
+    receives_ssi = (person("ssi", year) > 0) | (add(person, year, ["receives_ssi"]) > 0)
     return (
         home.any(child)
         & one_return
