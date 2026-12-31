@@ -359,9 +359,10 @@ def test_wa_millionaires_standard_deduction_uses_biennial_schedule():
     )
 
 
-def test_wa_millionaires_standard_deduction_grows_from_a_later_law_value():
-    """A deduction published for 2030 is the one the October 2031
-    adjustment increases, for 2032."""
+def _wa_deduction_grown_from(law_values):
+    """Washington's millionaires tax standard deduction grown from
+    ``law_values``, under a CPI-W that rises 10% in the 12 months to
+    September 2029 and 10% in the 12 months to September 2031."""
     deduction = "gov.states.wa.tax.income.millionaires_tax.deductions.standard"
     tree = tree_from_data(
         data_at(
@@ -378,7 +379,7 @@ def test_wa_millionaires_standard_deduction_grows_from_a_later_law_value():
                     }
                 },
                 deduction: {
-                    "values": {"2028-01-01": 1_000_000, "2030-01-01": 1_200_000},
+                    "values": law_values,
                     "metadata": metadata_in_file(
                         "gov/states/wa/tax/income/millionaires_tax/deductions/standard.yaml"
                     ),
@@ -386,9 +387,27 @@ def test_wa_millionaires_standard_deduction_grows_from_a_later_law_value():
             }
         )
     )
-    grown_deduction = grown(tree).get_child(deduction)
+    return grown(tree).get_child(deduction)
+
+
+def test_wa_millionaires_standard_deduction_grows_from_a_later_law_value():
+    """A deduction published for 2030 is the one the October 2031
+    adjustment increases, for 2032."""
+    grown_deduction = _wa_deduction_grown_from(
+        {"2028-01-01": 1_000_000, "2030-01-01": 1_200_000}
+    )
     assert grown_deduction("2030-01-01") == 1_200_000
     assert grown_deduction("2031-01-01") == 1_200_000
+    # 121 / 110 = 1.1: 1,200,000 x 1.1 = 1,320,000.
+    assert grown_deduction("2032-01-01") == 1_320_000
+
+
+def test_wa_millionaires_standard_deduction_grows_from_a_law_value_dated_mid_year():
+    """A deduction in force from 1 July 2031 is the one the October 2031
+    adjustment increases, for 2032."""
+    grown_deduction = _wa_deduction_grown_from(
+        {"2028-01-01": 1_000_000, "2031-07-01": 1_200_000}
+    )
     # 121 / 110 = 1.1: 1,200,000 x 1.1 = 1,320,000.
     assert grown_deduction("2032-01-01") == 1_320_000
 

@@ -215,6 +215,25 @@ def test_ar_bound_grows_from_a_later_published_card():
     assert card("2027-01-01") == 5_800
 
 
+def test_ar_index_grows_from_a_law_value_dated_mid_year():
+    parameters = synthetic_parameters(
+        (100, 104, 106.08), index_values={"2014-01-01": 1, "2026-07-01": 1.05}
+    )
+    index = parameters.gov.states.ar.tax.income.uprating
+    # 106.08 / 104 = 2% in 2027, applied to the value dated 1 July 2026.
+    assert index("2027-01-01") == pytest.approx(1.05 * 1.02)
+
+
+def test_ar_bound_grows_from_a_law_value_dated_mid_year():
+    parameters = synthetic_parameters(
+        (100, 104, 106.08),
+        bounds={"card": {"2025-01-01": 5_600, "2026-07-01": 5_700}},
+    )
+    card = parameters.gov.states.ar.tax.income.rates.main.card
+    # 5,700 x 1.02 = 5,814, to the nearest $100.
+    assert card("2027-01-01") == 5_800
+
+
 @pytest.mark.parametrize(
     "amount, expected",
     (

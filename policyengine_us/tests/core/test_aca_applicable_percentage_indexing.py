@@ -445,6 +445,27 @@ def test_newly_published_year_takes_precedence_and_reanchors_later_years():
     assert rcp.final("2029-01-01") == [0.1100]
 
 
+def test_projection_splices_from_a_table_dated_mid_year():
+    # A last published table dated after 1 January is the anchor: 2029
+    # splices from the table in force from 1 July 2028, not the 2027 one.
+    tree = _synthetic_tree(
+        initial_values={
+            "2027-01-01": [0.0215],
+            "2028-07-01": [0.0250],
+        },
+        final_values={
+            "2027-01-01": [0.1022],
+            "2028-07-01": [0.1000],
+        },
+        phi_values={"2026-01-01": 9_000, "2027-01-01": 10_000, "2028-01-01": 11_000},
+        gdp_values={"2026-01-01": 90_000, "2027-01-01": 100_000, "2028-01-01": 100_000},
+        last_year=2029,
+    )
+    rcp = grown(tree).gov.aca.required_contribution_percentage
+    assert rcp.initial("2029-01-01") == [0.0275]
+    assert rcp.final("2029-01-01") == [0.1100]
+
+
 def test_zero_cms_value_is_rejected():
     tree = _synthetic_tree(
         initial_values={"2027-01-01": [0.0215]},

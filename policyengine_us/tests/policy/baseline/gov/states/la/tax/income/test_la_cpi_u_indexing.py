@@ -317,6 +317,16 @@ def test_extension_chains_from_published_amounts_and_doubles_the_single_amount()
     assert retirement("2040-01-01") == 13_310
 
 
+def test_extension_grows_from_a_law_value_dated_mid_year():
+    """A last law value dated after 1 January is the amount the next year
+    adjusts, as core grows from a last law value on its own date."""
+    income = synthetic_parameters({"2025-01-01": 12_500, "2026-07-01": 12_838})
+    single = income.deductions.standard.amount.SINGLE
+    assert single("2026-07-01") == 12_838
+    # 2027: 102 / 100 = 2.0%. 12,838 x 1.02 = 13,094.76.
+    assert single("2027-01-01") == 13_095
+
+
 def test_only_the_age_65_retirement_bracket_is_calculated():
     """R.S. 47:44.1(A) indexes the exemption for filers 65 and older, so
     only that bracket's amount names the calculation."""

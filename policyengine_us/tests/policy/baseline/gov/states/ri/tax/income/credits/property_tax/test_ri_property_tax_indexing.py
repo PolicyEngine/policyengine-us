@@ -25,9 +25,9 @@ def test_ri_property_tax_relief_does_not_decrease_when_september_cpi_falls():
             assert bracket.threshold("2026-01-01") == bracket.threshold("2025-01-01")
 
 
-def test_ri_property_tax_relief_grows_from_a_later_law_value():
-    """An amount published after 2022 is the one the next year increases:
-    R.I. Gen. Laws 44-33-9(2) adjusts the year before's amount."""
+def _relief_with_max_amounts(max_amounts):
+    """The relief amounts grown from ``max_amounts``, under a CPI-U that rises
+    3.4% in the 12 months to September 2025 and not before."""
     max_amount = "gov.states.ri.tax.income.credits.property_tax.max_amount"
     tree = tree_from_data(
         data_at(
@@ -44,7 +44,7 @@ def test_ri_property_tax_relief_grows_from_a_later_law_value():
                     }
                 },
                 max_amount: {
-                    "values": {"2022-01-01": 600, "2025-01-01": 700},
+                    "values": max_amounts,
                     "metadata": metadata_in_file(
                         "gov/states/ri/tax/income/credits/property_tax/max_amount.yaml"
                     ),
@@ -52,7 +52,22 @@ def test_ri_property_tax_relief_grows_from_a_later_law_value():
             }
         )
     )
-    relief = grown(tree).gov.states.ri.tax.income.credits.property_tax
+    return grown(tree).gov.states.ri.tax.income.credits.property_tax
+
+
+def test_ri_property_tax_relief_grows_from_a_later_law_value():
+    """An amount published after 2022 is the one the next year increases:
+    R.I. Gen. Laws 44-33-9(2) adjusts the year before's amount."""
+    relief = _relief_with_max_amounts({"2022-01-01": 600, "2025-01-01": 700})
     assert relief.max_amount("2025-01-01") == 700
+    # 700 x 1.034 = 723.80, rounded up to the next $5.
+    assert relief.max_amount("2026-01-01") == 725
+
+
+def test_ri_property_tax_relief_grows_from_a_law_value_dated_mid_year():
+    """A last law value dated after 1 January is the amount the next year
+    increases, as core grows from a last law value on its own date."""
+    relief = _relief_with_max_amounts({"2022-01-01": 600, "2025-07-01": 700})
+    assert relief.max_amount("2025-07-01") == 700
     # 700 x 1.034 = 723.80, rounded up to the next $5.
     assert relief.max_amount("2026-01-01") == 725
