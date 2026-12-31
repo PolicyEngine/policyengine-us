@@ -1,6 +1,3 @@
-# Estimate 2024–25 independent cash needs using the DHHS referral table.
-# https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
-
 - name: Case 1, Nebraska resident receiving SSI is eligible.
   period: 2025-01
   input:

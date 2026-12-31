@@ -1,5 +1,3 @@
-# Nebraska DHHS 477-000-044, 2026 independent standards by unit size.
-# https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
 # 469 NAC 3-006.02B3a(1)(a): spouses living independently share the
 # separately modeled independent standard ($1,187), $593.50 each with no shelter
 # costs. The third adult uses the 2026 $1,447 assisted living standard,
@@ -43,7 +41,7 @@
     ne_aabd: [0, 0, 453]
 
 # Nebraska DHHS 477-000-044, PDF p. 1 (effective January 1, 2025).
-# https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+# https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf
 - name: Nebraska AABD alternate living standards in 2025
   period: 2025-01
   absolute_error_margin: 0.01
@@ -643,7 +641,6 @@
     # Keep the existing $281 shelter cap and apply the unused pension
     # under 469 NAC 3-006.01A(1)(d) and 3-006.01A1.
     # 2019 and 2020 use the Title 477 referral amounts as estimates.
-    # https://web.archive.org/web/20201019052936id_/http://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     # Before the unused pension, ($520 + $281 - $771) x 12 = $360
     # and ($541 + $281 - $783) x 12 = $468. Subtracting $940 in
     # unused retirement income reduces every grant to zero.
@@ -761,7 +758,7 @@
       fourth: {members: [person4], state_code: *state}
       fifth: {members: [person5], state_code: *state}
   output:
-    # N-FOCUS August and November 2023 releases, both PDF page 4.
+    # N-FOCUS August and November 2023 releases.
     # LB 227 raised personal needs by $11 except for waiver participants.
     ne_aabd_standard_of_need:
       2023-08: [918, 1_046, 1_356, 914, 982]
@@ -781,7 +778,7 @@
     age: {2023: 70, 2024: 71}
     rent: {2023: 3_372, 2024: 3_372}
   output:
-    # N-FOCUS November 2023 release, p. 4. Add $281 monthly shelter.
+    # N-FOCUS November 2023 release. Add $281 monthly shelter.
     ne_aabd_standard_of_need: {2023-12: 965, 2024-01: 994}
     ssi: {2023-12: 914, 2024-01: 943}
     ne_aabd: {2023-12: 51, 2024-01: 51}
@@ -802,7 +799,7 @@
     households:
       couple: {members: [first, second], state_code: {2023: NE, 2024: NE}}
   output:
-    # N-FOCUS November 2023 release, p. 4. Each gets half of $1,067 or $1,111.
+    # N-FOCUS November 2023 release. Each gets half of $1,067 or $1,111.
     ne_aabd_standard_of_need:
       2023-12: [533.5, 533.5]
       2024-01: [555.5, 555.5]

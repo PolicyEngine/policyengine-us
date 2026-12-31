@@ -1,9 +1,3 @@
-# The archived DHHS 477-000-044 referral tables provide estimates for
-# missing AABD cash schedules in 2019–20, 2022 and 2024–25, respectively.
-# https://web.archive.org/web/20201019052936id_/http://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
-# https://web.archive.org/web/20220124114616id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
-# https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
-
 - name: Case 1, single SSI recipient living independently in Nebraska.
   period: 2025-01
   absolute_error_margin: 0.01
@@ -1822,20 +1816,18 @@
   output:
     ne_aabd: [0, 1447, 0, 0, 542, 0, 167, 0, 0, 0, 0, 0, 0, 0, 117, 0, 0, 0, 0, 0, 1447, 453, 453, 417, 367, 317, 267, 217, 167, 0, 453, 439.5, 389.5, 339.5, 289.5, 239.5, 189.5, 0, 453]
 
-- name: Nebraska assisted living and federal SSI both increase by $12 in January 2020.
-  period: 2020-01
+- name: Nebraska assisted living rises with federal SSI in 2018, which has no published table.
+  period: 2018-01
   absolute_error_margin: 0.01
   input:
-    state_code: {2019: NE, 2020: NE}
-    age: {2019: 70, 2020: 71}
-    ne_aabd_alternate_living_arrangement:
-      2019-12: ASSISTED_LIVING_FACILITY
-      2020-01: ASSISTED_LIVING_FACILITY
+    state_code: NE
+    age: 70
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
   output:
-    # The estimated grant stays at $1,213 - $771 = $1,225 - $783 = $442.
-    ne_aabd_standard_of_need: {2019-12: 1_213, 2020-01: 1_225}
-    ssi: {2019-12: 771, 2020-01: 783}
-    ne_aabd: {2019-12: 442, 2020-01: 442}
+    # $750 + $442 = $1,192.
+    ne_aabd_standard_of_need: 1_192
+    ssi: 750
+    ne_aabd: 442
 
 - name: A preceding joint return cannot dilute the applicant's mortgage
   period: 2026
