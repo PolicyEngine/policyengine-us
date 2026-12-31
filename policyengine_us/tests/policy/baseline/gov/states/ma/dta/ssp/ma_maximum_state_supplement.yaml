@@ -261,10 +261,6 @@
 # https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2026/download#page=1
 # The December 2025 amounts come from its Calendar Year 2025 table:
 # https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2025/download#page=1
-# The rest home amounts for blind people ($149.74 for an individual, $398.24
-# for each spouse) have no case. The 2026 table's footnote pays blind rest home
-# residents the higher disabled amount, but the model gives the lower blind
-# rate to those under 65 who don't also meet its disability test.
 - name: Case 11, couple both blind, FULL_COST, December 2025 and January 2026.
   period: 2026-01
   absolute_error_margin: 0.001
@@ -585,3 +581,39 @@
       disabled_couple: {members: [disabled_spouse1, disabled_spouse2], <<: *assisted_living}
   output:
     ma_maximum_state_supplement: [454.00, 340.50, 340.50, 454.00, 340.50, 340.50, 454.00, 340.50, 340.50]
+
+- name: A blind Massachusetts rest home resident receives the higher disabled rate under the 2026 chart.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: MA, 2026: MA}
+    age: {2025: 49, 2026: 50}
+    is_blind: {2025: true, 2026: true}
+    ma_state_living_arrangement: {2025-12: REST_HOME, 2026-01: REST_HOME}
+  output:
+    # CY 2026 SLA E footnote and 106 CMR 327.210. The prior chart
+    # lists $149.74 for blindness without the additional category.
+    ma_maximum_state_supplement: {2025-12: 149.74, 2026-01: 293}
+    ma_state_supplement: {2025-12: 149.74, 2026-01: 293}
+
+- name: Massachusetts blind spouses in a rest home each qualify for the higher payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 51, is_blind: true, is_tax_unit_head: true}
+      second: {age: 52, is_blind: true, is_tax_unit_spouse: true}
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      joint: {members: [first, second]}
+    households:
+      home:
+        members: [first, second]
+        state_code: MA
+        ma_state_living_arrangement: REST_HOME
+  output:
+    # CY 2026 SLA E, $1,287 total less $745.50 federal per spouse.
+    ssi: [745.5, 745.5]
+    ma_maximum_state_supplement: [541.5, 541.5]
+    ma_state_supplement: [541.5, 541.5]

@@ -1,0 +1,17 @@
+description: Massachusetts also considers blind rest home residents in the disabled category under the State Supplement Program.
+values:
+  # Earlier charts list separate rates without the 2026 SLA E footnote.
+  2002-01-01: false
+  2026-01-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Massachusetts SSP disabled category for blind rest home residents
+  reference:
+    - title: Massachusetts State Supplement Calendar Year 2025 Payment Levels, SLA E
+      href: https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2025/download#page=1
+    - title: Massachusetts State Supplement Calendar Year 2026 Payment Levels, SLA E footnote
+      href: https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2026/download#page=1
+    - title: 106 CMR 327.210, Eligibility Categories
+      href: https://www.mass.gov/doc/chapter-327-state-supplement-program-0/download#page=5
