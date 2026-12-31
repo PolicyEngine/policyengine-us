@@ -50,9 +50,10 @@ class ma_connector_care(Variable):
         "future re-expansion is a parameter change. Plan Type 3C (300-400% "
         "FPL) exists only under the ConnectorCare Expansion Pilot, which ends "
         "after PY2027, so from PY2028 the income limit is 300% FPL. "
-        "ConnectorCare pays nothing on a reported refund-only joint return "
-        "because electing the full advance credit requires reconciliation "
-        "on the return."
+        "The model pays nothing on a reported refund-only joint return. This "
+        "is an assumption: 956 CMR 12.04(3)(c) ties the lowest premium to "
+        "electing the full advance credit, which requires reconciliation on "
+        "the return, and does not say what is paid without it."
     )
 
     def formula(tax_unit, period, parameters):
