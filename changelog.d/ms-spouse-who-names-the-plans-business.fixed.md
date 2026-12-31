@@ -1,1 +1,1 @@
-Mississippi's income tax again splits a self-employed deduction that is entered for the return when the other spouse is named as the owner of the plan's business ($2,395 instead of $2,470 in 2023 for a couple with $76,000 of an S corporation's wages).
+If one spouse has business earnings and the other names the plan's business, Mississippi's income tax still gives each of them half of a self-employed deduction that is entered for the return.
