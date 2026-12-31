@@ -17,10 +17,9 @@ def payment_dependents(tax_unit, period):
 
     # A later set_input array answers for everyone. The holder records
     # these writes by branch and period, separately from the original records.
+    # A write in any branch keeps the entered answers.
     writes = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
-    if any(
-        (branch, period) in writes for branch in simulation._get_visible_branch_names()
-    ):
+    if any(written == period for _, written in writes):
         return dependent
 
     # Core fills omitted answers with false when anyone supplies an input, and
