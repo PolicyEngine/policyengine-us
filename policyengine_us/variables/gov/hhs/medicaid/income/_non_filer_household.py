@@ -4,6 +4,7 @@ import numpy as np
 
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claimed_by_absent_parent,
+    medicaid_external_claimed_sum,
     medicaid_in_current_tax_household,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
@@ -336,11 +337,20 @@ def medicaid_non_filer_member_sum(person, period, values):
     counted = (first != named_first) | (second != named_second)
     counted &= medicaid_step_parent_index(person, period) < 0
     claimed = medicaid_claimed_by_absent_parent(person, period) | counted
+    # Another home's role entries can leave this return without a filer. Its
+    # oldest member then files, as is_tax_unit_head assumes without entries.
+    filer = person("is_tax_unit_head_or_spouse", period)
+    age = person("age", period)
+    filer = filer | (~person.tax_unit.any(filer) & (age == person.tax_unit.max(age)))
+    # A child whom the return claims from another one counts as listed on it.
+    claimed_from_another = medicaid_external_claimed_sum(
+        person, period, person.tax_unit("tax_unit_id", period), unlinked_child
+    )
     has_blank_count = (
-        person("is_tax_unit_head_or_spouse", period)
+        filer
         & (person("own_children_in_household", period) == 0)
         & (linked_child_count(person, period, claimed) > 0)
-        & person.tax_unit.any(unlinked_child & person("is_tax_unit_dependent", period))
+        & (person.tax_unit.any(unlinked_child & ~filer) | (claimed_from_another > 0))
     )
     unlinked_parents = has_blank_count | (
         unlinked_parent(person, period)
