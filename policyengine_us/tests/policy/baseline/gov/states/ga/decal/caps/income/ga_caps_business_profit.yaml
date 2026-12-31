@@ -241,3 +241,109 @@
     ga_caps_income_eligible: [true, true, false]
     ga_caps_family_fee: [138.6667, 208.0000, 524.3333]
     ga_caps: [778.0000, 708.6667, 0.0000]
+
+# CAPS/00-5, 5.4: the family unit holds the parents and their children of 17
+# or younger. "grandparents shall not be counted as members of the same family
+# unit". The model's family size still counts everybody in the SPM unit.
+- name: A grandmother's practice profit is excluded.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &three_generations
+    people:
+      parent: &lower_wage {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 18_000}
+      child: *child
+      grandmother: &grandmother {age: 60, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, sstb_self_employment_income: 36_000}
+    tax_units: &two_returns
+      tax: {members: [parent, child]}
+      own: {members: [grandmother]}
+    spm_units:
+      unit: &unit_of_three {<<: *unit, members: [parent, child, grandmother]}
+    households:
+      home: &home_of_three {<<: *home, members: [parent, child, grandmother]}
+  output: &parent_alone
+    # 18,000 / 12. Floor(18,000 * 5% / 52) = 17. Aid = (11,000 - 17 * 52) / 12.
+    ga_caps_countable_income: 1500.0000
+    ga_caps_income_eligible: true
+    ga_caps_family_fee: 73.6667
+    ga_caps: 843.0000
+
+- name: A nineteen-year-old child's farm profit is excluded.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {<<: *lower_wage, age: 45, tax_unit_role_input: HEAD}
+      child: {<<: *child, tax_unit_role_input: DEPENDENT}
+      older: {age: 19, immigration_status: CITIZEN, farm_operations_income: 24_000, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax: {members: [parent, child, older]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, child, older]}
+    households:
+      home: {<<: *home, members: [parent, child, older]}
+  # 18,000 / 12, with the same fee of 17 a week.
+  output: *parent_alone
+
+- name: Practice profit of the second parent counts.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *lower_wage
+      child: *child
+      father: {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, sstb_self_employment_income: 12_000}
+    tax_units:
+      tax: {members: [parent, father, child]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, child, father]}
+    households:
+      home: {<<: *home, members: [parent, child, father]}
+  output:
+    # (18,000 + 12,000) / 12. Floor(30,000 * 7% / 52) = 40.
+    # Aid = (11,000 - 40 * 52) / 12.
+    ga_caps_countable_income: 2500.0000
+    ga_caps_family_fee: 173.3333
+    ga_caps: 743.3333
+
+- name: A three-generation home beside a parent with a practice.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &two_homes
+    people:
+      parent: *lower_wage
+      child: *child
+      grandmother: *grandmother
+      c: *practice
+      d: *child
+    tax_units:
+      <<: *two_returns
+      two: *cd
+    spm_units:
+      unit: *unit_of_three
+      two: *second
+    households:
+      home: *home_of_three
+      two: *two
+  output:
+    # Each home gets what it gets alone, 843.0000 and 708.6667.
+    ga_caps_countable_income: [1500.0000, 3000.0000]
+    ga_caps: [843.0000, 708.6667]
+
+- name: The same two homes in reverse order.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_homes
+    tax_units:
+      two: *cd
+      own: {members: [grandmother]}
+      tax: {members: [parent, child]}
+    spm_units:
+      two: *second
+      unit: *unit_of_three
+    households:
+      two: *two
+      home: *home_of_three
+  output:
+    ga_caps_countable_income: [3000.0000, 1500.0000]
+    ga_caps: [708.6667, 843.0000]

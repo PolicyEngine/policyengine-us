@@ -19,8 +19,10 @@ def monthly_countable_income(spm_unit, period, parameters):
     person = spm_unit.members
     is_adult = person("is_adult", period.this_year)
     income = add(person, period, p.sources)
+    # Section 5.4 leaves grandparents and grown children out of the family unit.
+    is_parent = person("ga_caps_is_parent", period)
     for source in p.business_sources:
-        income = income + max_(person(source, period), 0)
+        income = income + max_(person(source, period), 0) * is_parent
     return spm_unit.sum(income * is_adult)
 
 
@@ -44,6 +46,7 @@ def annual_countable_income_cents(spm_unit, period, parameters):
 
     person = spm_unit.members
     is_adult = person("is_adult", period.this_year)
+    is_parent = person("ga_caps_is_parent", period)
     person_cents = 0
     p = gov.states.ga.decal.caps.income.countable_income
     for source in [*p.sources, *p.business_sources]:
@@ -60,6 +63,6 @@ def annual_countable_income_cents(spm_unit, period, parameters):
             annual_income = monthly_income * MONTHS_IN_YEAR
         cents = np.rint(annual_income * CENTS_PER_DOLLAR)
         if source in p.business_sources:
-            cents = max_(cents, 0)
+            cents = max_(cents, 0) * is_parent
         person_cents = person_cents + cents
     return spm_unit.sum(person_cents * is_adult)
