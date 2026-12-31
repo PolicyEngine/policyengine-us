@@ -15,6 +15,7 @@ class in_withheld_income_tax(Variable):
         "income tax withheld."
     )
     reference = (
+        "https://www.in.gov/dor/files/dn01.pdf",
         "https://forms.in.gov/download.aspx?id=2464",
         "https://forms.in.gov/Download.aspx?id=17336#page=17",
         "https://forms.in.gov/Download.aspx?id=17336#page=21",
@@ -30,9 +31,11 @@ class in_withheld_income_tax(Variable):
         social_security = person("taxable_social_security", period)
         military = person("in_military_retirement_deduction_person", period)
         base = agi - personal_exemptions
-        # Employers withhold on wages, whatever lowers federal income. So taking
-        # out the untaxed amounts can't take the estimate below the wages less the
-        # exemption, or below the base itself where a loss has lowered that.
+        # Restore only the filer's IRA deduction to the wage floor. Other
+        # losses still limit it, and the taxable pension balance is unchanged.
         wages = person("irs_employment_income", period) - personal_exemptions
+        filer = person("is_tax_unit_head_or_spouse", period)
+        ira = person("traditional_ira_deduction", period) * filer
+        wage_floor = min_(base + ira, wages)
         untaxed = annuity + social_security + military
-        return p.agi_rate * max_(max_(base - untaxed, min_(base, wages)), 0)
+        return p.agi_rate * max_(max_(base - untaxed, wage_floor), 0)
