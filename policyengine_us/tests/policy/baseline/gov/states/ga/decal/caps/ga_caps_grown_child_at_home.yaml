@@ -308,3 +308,169 @@
     ga_caps_family_size: {2026-01: [3, 2, 2]}
     ga_caps_countable_income: {2026-01: [3500.0000, 2000.0000, 1500.0000]}
     ga_child_care_subsidies: [6740.0000, 9336.0000, 10116.0000]
+
+# CAPS/00-5 §5.4.3, Multi-Generational Households, C: with custody the
+# grandmother counts. The model leaves the mother in as well.
+- name: A grandmother raising the grandchild stays in the family.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &custody
+    <<: *one
+    people: &three_generations
+      parent: &custodian
+        <<: *identified
+        age: 52
+        employment_income: 60_000
+        is_grandparent_raising_grandchild: true
+      adult: &student
+        age: 23
+        person_id: 2
+        parent_1_id: 1
+        is_full_time_student: true
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      child: {<<: *linked, parent_1_id: 2}
+  output:
+    # Three, 60,000 / 12. Above even the March limit of 46,510. For two it's 37,651.
+    ga_caps_family_size: {2026-01: 3}
+    ga_caps_countable_income: {2026-01: 5000.0000}
+    ga_child_care_subsidies: 0.0000
+
+- name: Without that entry the mother and her child are the family.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *custody
+    people:
+      <<: *three_generations
+      parent: {<<: *identified, age: 52, employment_income: 60_000}
+  output:
+    # Two people without income pay no fee, so the whole 11,000.
+    ga_caps_family_size: {2026-01: 2}
+    ga_caps_countable_income: {2026-01: 0.0000}
+    ga_child_care_subsidies: 11000.0000
+
+- name: A mother names her own mother, and her child names nobody.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &unnamed
+    <<: *one
+    tax_units: *separate
+    people: &with_grandmother
+      parent: &daughter
+        <<: *parent
+        age: 30
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 1
+      adult: &grandmother
+        age: 50
+        person_id: 1
+        sstb_self_employment_income: 48_000
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      child: *child
+  # Two, 18,000 / 12 and 11,000 - 52 * 17.
+  output: *low
+
+- name: A mother who names nobody could live with the second parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *unnamed
+    people:
+      <<: *with_grandmother
+      parent: {<<: *daughter, parent_1_id: 0}
+  output:
+    # Three, (18,000 + 48,000) / 12. Above even the March limit of 46,510.
+    ga_caps_family_size: {2026-01: 3}
+    ga_caps_countable_income: {2026-01: 5500.0000}
+    ga_child_care_subsidies: 0.0000
+
+- name: Two grown children name the parent of a child without IDs.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &siblings
+    people: &sibling_people
+      parent: &of_three {<<: *identified, age: 45, own_children_in_household: 3}
+      younger:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      older: {<<: *parent, age: 20, employment_income: 32_000, person_id: 3, parent_1_id: 1}
+      child: *child
+    tax_units:
+      first: {members: [parent, younger, child]}
+      second: {members: [older]}
+    marital_units:
+      p: {members: [parent]}
+      y: {members: [younger]}
+      o: {members: [older]}
+      c: {members: [child]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, younger, older, child]}
+    households:
+      home: {<<: *home, members: [parent, younger, older, child]}
+  # Two, 18,000 / 12 and 11,000 - 52 * 17.
+  output: *low
+
+- name: A grown child who reports a child of their own could be a parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *siblings
+    people:
+      <<: *sibling_people
+      older: {<<: *parent, age: 20, employment_income: 32_000, person_id: 3, parent_1_id: 1, own_children_in_household: 1}
+  output:
+    # The parent, the older one and the child, (18,000 + 32,000) / 12. Above 46,510.
+    ga_caps_family_size: {2026-01: 3}
+    ga_caps_countable_income: {2026-01: 4166.6667}
+    ga_child_care_subsidies: 0.0000
+
+- name: One parent's ID in both entries doesn't rule out the other parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *nine
+    people:
+      <<: *couple
+      child: {<<: *linked, parent_2_id: 1}
+  # Three, 42,000 / 12 and (11,000 - 52 * 56) * 10/12.
+  output: *both
+
+- name: A parent of 18 reports the child of 4.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &young
+    <<: *nine
+    people: &young_people
+      parent: &older_one {<<: *parent, age: 22, employment_income: 24_000, own_children_in_household: 1}
+      adult: &younger_one {<<: *parent, age: 18, own_children_in_household: 1}
+      child: *child
+  # Three, (24,000 + 18,000) / 12 and (11,000 - 52 * 56) * 10/12.
+  output: *both
+
+- name: An adult of 18 who reports no child is only 14 years older.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *young
+    people:
+      <<: *young_people
+      adult: {<<: *younger_one, own_children_in_household: 0}
+  # Two, 24,000 / 12 and 11,000 - 52 * 32.
+  output: *middle
+
+- name: A parent of 24 reports the child of 10.
+  period: 2026
+  input:
+    <<: *young
+    people:
+      parent: {<<: *older_one, age: 31}
+      adult: {<<: *younger_one, age: 24}
+      child: {<<: *child, age: 10}
+  output:
+    ga_caps_family_size: {2026-01: 3}

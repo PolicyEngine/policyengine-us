@@ -12,6 +12,7 @@ from policyengine_us.model_api import (
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
+    linked_child_count,
 )
 
 
@@ -26,7 +27,8 @@ def adults_outside_family(person, period):
     """Adults whom the entries rule out as a parent in the CAPS family unit.
 
     CAPS/00-5, 5.4: parents, their spouses and children of 17 or younger make
-    up the family unit. An adult who may be a second parent stays in it.
+    up the family unit. An adult who may be a second parent stays in it, and so
+    does a grandparent with custody (5.4.3, Multi-Generational Households, C).
     """
     if period.start < (2016, 10, 1):
         return np.zeros(person.count, dtype=bool)
@@ -34,10 +36,11 @@ def adults_outside_family(person, period):
     spm_unit = person.spm_unit
     minor = person("is_child", year) & ~person("is_in_foster_care", period)
     parent = person("ga_caps_is_parent", period)
+    caretaker = parent | person("is_grandparent_raising_grandchild", year)
     other_adult = (
         person("is_adult", year)
-        & ~parent
-        & ~person.marital_unit.any(parent)
+        & ~caretaker
+        & ~person.marital_unit.any(caretaker)
         & spm_unit.any(parent)
     )
     first_id = person("parent_1_id", year)
@@ -45,18 +48,36 @@ def adults_outside_family(person, period):
     first, second = co_resident_parent_indices(person, period)
     own = np.arange(person.count)
     age = person("age", year)
+    # Reports a child whom nobody's ids name.
+    reports_child = person("own_children_in_household", year) > linked_child_count(
+        person, year
+    )
+    # The parent, or the grown child, of a parent who does so can't be the second
+    # parent of a child without ids.
+    reporting = parent & reports_child
+    kin = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(spm_unit):
+        named = (first[member] == own) | (second[member] == own)
+        names = (first == member) | (second == member)
+        kin |= (member >= 0) & reporting[member] & (named | names)
     may_be_parent = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(spm_unit):
         child = (member >= 0) & minor[member]
         named = (first[member] == own) | (second[member] == own)
-        both_ids = (first_id[member] != 0) & (second_id[member] != 0)
+        no_ids = (first_id[member] == 0) & (second_id[member] == 0)
+        both_ids = (
+            (first_id[member] != 0)
+            & (second_id[member] != 0)
+            & (first_id[member] != second_id[member])
+        )
         # A parent at home whom the child's ids name.
         known = np.maximum(first[member], second[member])
         sibling = (first == known) | (second == known)
         grandparent = (first[known] == own) | (second[known] == own)
         related = (known >= 0) & (sibling | grandparent)
         too_young = age - age[member] < PARENT_AGE_GAP
-        ruled_out = ~named & (too_young | both_ids | related)
+        unlikely = ~reports_child & (too_young | (no_ids & kin))
+        ruled_out = ~named & (both_ids | related | unlikely)
         may_be_parent |= child & ~ruled_out
     return other_adult & ~may_be_parent
 
