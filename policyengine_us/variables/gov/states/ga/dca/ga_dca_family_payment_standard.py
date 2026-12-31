@@ -24,7 +24,9 @@ class ga_dca_family_payment_standard(Variable):
     documentation = (
         "The published rate for the family's home. A family that reports housing "
         "assistance is assumed to have held its voucher contract since before any "
-        "decrease, so it keeps the higher earlier rate for the protection period."
+        "decrease, so it keeps the higher earlier rate for the protection period. "
+        "For a newer contract, enter the family's own rate here, by month or as "
+        "the year's total."
     )
     unit = USD
     defined_for = StateCode.GA

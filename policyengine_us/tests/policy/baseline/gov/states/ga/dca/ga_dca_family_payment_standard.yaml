@@ -264,7 +264,7 @@
     # of $973, against $910 from January 2025: (973 - 300) * 12.
     hud_hap: [7_200, 8_076]
 
-- name: Case 13, nor the family before it.
+- name: Case 13, a family that enters its own 2025 rate doesn't move the family before it.
   period: 2025
   absolute_error_margin: 0.01
   input:
