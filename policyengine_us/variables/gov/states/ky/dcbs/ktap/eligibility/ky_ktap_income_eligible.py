@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ktap.income.ky_ktap_attributed_income import (
+    attributed_income,
+)
 
 
 class ky_ktap_income_eligible(Variable):
@@ -21,7 +24,7 @@ class ky_ktap_income_eligible(Variable):
         gross_income = gross_earned + np.floor(gross_unearned + 0.5)
         # Section 4 counts the Section 7 surplus here. The grant also counts
         # it as unearned income under MS 2810.
-        gross_income += np.floor(spm_unit("ky_ktap_attributed_income", period) + 0.5)
+        gross_income += np.floor(attributed_income(spm_unit, period, parameters) + 0.5)
         unit_size = spm_unit("ky_ktap_benefit_group_size", period)
         capped_size = np.clip(unit_size, 1, p.benefit.max_unit_size)
         gross_income_limit = p.eligibility.gross_income_limit[capped_size]
