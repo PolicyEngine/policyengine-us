@@ -1,3 +1,18 @@
+## [2.302.11] - 2026-12-31
+
+### Fixed
+
+- D.C. TANF no longer keeps a person on SSI in the assistance unit because of unexplained savings when the listed accounts cover the family's entered total. A parent with $3,401 in the bank, a child and a grandparent on SSI with no savings now gets $0 instead of $9,636 a year because the limit for the parent and child is $3,000. The payment stays the same if any part of the total is unlisted.
+- From 2016, Kentucky K-TAP excludes a marked stepparent's earnings while they receive SSI or state supplementation, raising one two-person group's 2026 grant from $0 to $3,516. K-TAP now uses a marked stepparent's reported monthly earnings, raising the 2024 grant from $0 to $4,950 for a group whose stepparent reports all wages in January and zero in every other month. Reporting $1,208 a month without annual wages reduces the 2026 grant from $3,516 to $0.
+- From 2022 onward, the model applies the maximum rent of Los Angeles County’s General Relief housing subsidy, $575 a month for one person or $1,150 for a couple, if nobody else is in the SPM unit. A person living alone with $600 in monthly rent loses $5,700 a year in rent aid and keeps $1,200 more of the cash grant.
+- Wisconsin's school property tax credit and homestead credit count rent entered for one kind only, with or without heat, when it covers all of the person's rent. For example, entering only $5,600 of rent with heat gives a school credit of $134.40 in 2025 instead of $0.
+- Massachusetts TAFDC now uses the care payer’s reported work hours and available earnings for dependent care deductions and accepts each earner's number of months of full earnings disregard, spread evenly over the year.
+  Without reported hours the deduction keeps its earlier estimate.
+- Missouri child care subsidies now use the fee tier entered for an enrolled family to determine the state's funding share until a new tier or a reset is entered. From July 2026 a Level 3 tier no longer sets the share.
+  Missouri Supplemental Aid to the Blind now applies earned income exemptions to partnership profit reported as self-employment earnings.
+- Include the Colorado FAMLI employee share paid by an employer in federal income and deductible state income taxes from 2025 and in federal payroll wages from 2026.
+
+
 ## [2.302.10] - 2026-12-31
 
 ### Fixed
