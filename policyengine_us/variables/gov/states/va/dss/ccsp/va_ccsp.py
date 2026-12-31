@@ -3,11 +3,14 @@ from policyengine_us.variables.gov.states.va.dss.ccsp.eligibility._va_ccsp_named
     children_in_care,
     uncovered_children,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.va.dss.ccsp.va_ccsp_reimbursable_days import (
     payable_days,
 )
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
-    itemizes_childcare_charges,
+    reports_childcare_charge,
 )
 
 
@@ -44,14 +47,21 @@ def _payment(spm_unit, period, parameters, eligible_child):
     uncovered = uncovered_children(spm_unit, period, parameters)
     if np.any(uncovered):
         reimbursable_days = where(uncovered, 0, reimbursable_days)
+        # Charges entered for children in care come first, a free place
+        # included. Whoever shares_childcare_bill names, or else the children
+        # without a charge, split the rest. A parent's charge is the family's.
         year = period.this_year
-        charges = person("pre_subsidy_childcare_expenses", year)
-        count = spm_unit.sum(children_in_care(spm_unit, period))
-        excluded = where(
-            itemizes_childcare_charges(spm_unit, year),
-            spm_unit.sum(charges * uncovered) / 12,
-            expenses * spm_unit.sum(uncovered) / max_(count, 1),
-        )
+        in_care = children_in_care(spm_unit, period)
+        priced = in_care & reports_childcare_charge(person, year)
+        charges = priced * person("pre_subsidy_childcare_expenses", year) / 12
+        answered = reported(person, "shares_childcare_bill", year)
+        named = answered & person("shares_childcare_bill", year)
+        others = in_care & ~answered
+        splits = where(person.spm_unit.any(named), named, others) & ~priced
+        rest = max_(expenses - spm_unit.sum(charges), 0)
+        share = rest / max_(spm_unit.sum(splits), 1)
+        excluded = spm_unit.sum(charges * uncovered)
+        excluded += share * spm_unit.sum(splits & uncovered)
         expenses = max_(expenses - excluded, 0)
     monthly_mrr = spm_unit.sum(daily_mrr * reimbursable_days * eligible_child)
     capped_expenses = min_(expenses, monthly_mrr)

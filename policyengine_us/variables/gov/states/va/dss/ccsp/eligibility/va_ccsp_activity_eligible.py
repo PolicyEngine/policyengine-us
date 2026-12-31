@@ -16,10 +16,13 @@ class va_ccsp_activity_eligible(Variable):
     defined_for = StateCode.VA
     documentation = (
         "Parents under 18 are assumed to attend school unless their own "
-        "is_full_time_student or, if omitted, is_in_k12_school says otherwise. "
+        "is_full_time_student says otherwise. If that entry is missing, "
+        "is_in_k12_school: false means the parent left school unless "
+        "is_full_time_college_student is true. "
         "Enter is_full_time_student: false for a teenager who left school. "
         "Use parent IDs to identify their children. A child count alone "
-        "leaves the parent in the whole family's activity test."
+        "leaves the parent in the whole family's activity test. "
+        "is_in_secondary_school counts like college."
     )
     reference = (
         # 8VAC20-790-20(A)(9), need for care.

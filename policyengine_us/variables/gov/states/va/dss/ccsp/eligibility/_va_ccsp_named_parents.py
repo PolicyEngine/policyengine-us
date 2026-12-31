@@ -4,6 +4,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
     entered_by_person,
 )
+from policyengine_us.variables.gov.states.va.dss.ccsp.va_ccsp_reimbursable_days import (
+    payable_days,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     household_member_indices,
@@ -13,9 +16,10 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 def children_in_care(spm_unit, period):
     person = spm_unit.members
-    year = period.this_year
+    attended = person("childcare_attending_days_per_month", period.this_year)
+    # A child can be entered by payable days alone.
     return person("va_ccsp_child_eligible", period) & (
-        person("childcare_attending_days_per_month", year) > 0
+        (attended > 0) | (payable_days(person, period) > 0)
     )
 
 
@@ -47,8 +51,15 @@ def parent_activity(person, period, parameters):
         in_school = True
         if has_input_for_period(person.simulation, "is_in_k12_school", year):
             entered = entered_by_person(person, "is_in_k12_school", year)
-            in_school = ~entered | person("is_in_k12_school", year)
+            # A false answer on K-12 school leaves college open.
+            in_school = (
+                ~entered
+                | person("is_in_k12_school", year)
+                | person("is_full_time_college_student", year)
+            )
         student = np.where(missing, in_school, student)
+        # Training that equals high school counts too.
+        student |= missing & person("is_in_secondary_school", year)
     active = (person("weekly_hours_worked", year) >= p.min_hours_per_week) | student
     return active, active | person("is_disabled", year)
 
@@ -116,4 +127,7 @@ def additional_activity_parents(spm_unit, period, member):
         possible += available
         alternatives += available & (~in_care[child] | (units[child] != units))
     required = (remaining > alternatives) & (remaining <= possible)
-    return minor | (member & required & ~unresolved), minor
+    counted = member & required & ~unresolved
+    # The count can't say which other child is the minor's, so a counted
+    # minor stays in the whole family's test.
+    return minor | counted, minor & ~counted
