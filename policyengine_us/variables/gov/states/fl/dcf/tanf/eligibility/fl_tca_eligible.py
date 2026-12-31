@@ -18,7 +18,8 @@ def lives_with_no_relative(person, period, minor_child):
 
     is_related_to_head_or_spouse speaks of the filers of the child's own return.
     So it settles the home only if nobody else there can be the child's relative
-    or parent. Everybody whom the entries leave open keeps the child eligible.
+    or parent. Another person at home who is 18 or older, or old enough to be the
+    child's parent, keeps the child eligible.
     """
     year = period.this_year
     filer = person("is_tax_unit_head_or_spouse", year)
