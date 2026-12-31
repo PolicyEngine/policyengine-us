@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 from policyengine_us.variables.household.income.person.capital_gains._entered_cents import (
     entered_amount,
     sum_of_entered_amounts,
@@ -56,10 +59,15 @@ class az_property_tax_credit_capital_gains(Variable):
         )
         carryover = max_(0, long_term) + max_(0, short_term)
         distributions = entered_amount(person("non_sch_d_capital_gains", period))
-        # As in person_schedule_d_gains, a member's own parts count where
-        # capital_gains is zero only because another person entered it.
+        # A total that the member entered for the year counts, zero included:
+        # an earlier year's short-term or long-term gains can still project to
+        # this year. The member's own parts count where capital_gains is zero
+        # only because another person entered it.
+        enters_total = person("uses_entered_capital_gains", period) | entered_by_person(
+            person, "capital_gains", period
+        )
         gains = where(
-            person("uses_entered_capital_gains", period),
+            enters_total,
             entered_amount(person("capital_gains", period)),
             sum_of_entered_amounts(
                 person,

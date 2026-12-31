@@ -1348,9 +1348,71 @@
     # Schedule 1: 0-1,750 -> 502; 3,751 and up -> 0; 2,051-2,150 -> 412.
     az_property_tax_credit: [502, 502, 0, 412]
 
+# ITR 12-1 item (7) counts the year's gains. The 2024 gain projects to 2025
+# (6,000 grows to about 7,550), but the claimant enters a total of zero for 2025.
+- name: A total entered as zero counts although an earlier year's gain projects
+  period: 2025
+  input:
+    age: 70
+    real_estate_taxes: 800
+    short_term_capital_gains:
+      2024: 6_000
+    capital_gains:
+      2025: 0
+    state_code: AZ
+  output:
+    az_property_tax_credit_capital_gains: 0
+    az_property_tax_credit_household_income: 0
+    # Schedule 1: 0-1,750 -> 502.
+    az_property_tax_credit: 502
+
+- name: A total entered as zero counts before and after households that leave it blank
+  period: 2025
+  input:
+    people:
+      zero_first:
+        age: 70
+        real_estate_taxes: 800
+        short_term_capital_gains:
+          2024: 6_000
+        capital_gains:
+          2025: 0
+      blank:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_gains:
+          2025: 6_000
+      enters_total:
+        age: 70
+        real_estate_taxes: 800
+        capital_gains:
+          2025: 2_100
+      zero_last:
+        age: 70
+        real_estate_taxes: 800
+        short_term_capital_gains:
+          2024: 6_000
+        capital_gains:
+          2025: 0
+    tax_units:
+      zero_first: {members: [zero_first]}
+      blank: {members: [blank]}
+      enters_total: {members: [enters_total]}
+      zero_last: {members: [zero_last]}
+    households:
+      zero_first: {members: [zero_first], state_code: AZ}
+      blank: {members: [blank], state_code: AZ}
+      enters_total: {members: [enters_total], state_code: AZ}
+      zero_last: {members: [zero_last], state_code: AZ}
+  output:
+    # The blank total isn't a zero: the 6,000 gain counts.
+    az_property_tax_credit_capital_gains: [0, 6_000, 2_100, 0]
+    # Schedule 1: 0-1,750 -> 502; 3,751 and up -> 0; 2,051-2,150 -> 412.
+    az_property_tax_credit: [502, 0, 412, 502]
+
 # ARS 43-1072(A)(3)(a): the credit ends at household income of $3,751 for a
-# claimant living alone. The four enter the same $3,751.00 in different ways,
-# and the last has a cent less.
+# claimant living alone. The first seven reach exactly $3,751.00 in different
+# ways, and the last has a cent less.
 - name: Carryovers in cents reach the income limit however they are entered
   period: 2025
   input:

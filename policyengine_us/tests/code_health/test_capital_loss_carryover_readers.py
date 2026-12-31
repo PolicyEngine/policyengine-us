@@ -5,10 +5,11 @@ entered. A person's own carryover and one from a terminated estate or trust
 have inputs of their own, so a formula that reads one of the three misses the
 other two. The same holds for the two short-term inputs.
 
-The check looks for a string constant equal to an input's name in the
-package's Python files, and for a value with that name in its parameters. It
-doesn't see a name that a formula puts together, as an f-string does. It reads
-syntax trees and YAML without importing the model.
+The check finds the name, not its use. It looks for a string that is exactly an
+input's name in the package's Python files, so a label with nothing but that
+name fails too. In the parameters it looks for a value with that name, and it
+passes over keys. It doesn't see a name that a formula puts together, as an
+f-string does. It reads syntax trees and YAML without importing the model.
 """
 
 import ast

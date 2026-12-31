@@ -85,7 +85,7 @@ ignore_jobs = [
 [[rule]]
 id = "us.formulas.capital-loss-carryover-readers"
 category = "formulas"
-statement = "Formulas and income lists count total_long_term_capital_loss_carryover and total_short_term_capital_loss_carryover, not one of the inputs that they add."
+statement = "Formulas and income lists count total_long_term_capital_loss_carryover and total_short_term_capital_loss_carryover, not one of the inputs that they add. The check finds an input's name written out as a whole string, not one put together from pieces."
 rationale = "policyengine_us/tests/code_health/test_capital_loss_carryover_readers.py"
 scope = ["policyengine_us/**/*.py", "policyengine_us/parameters/**/*.yaml"]
 tier = "mechanical"
