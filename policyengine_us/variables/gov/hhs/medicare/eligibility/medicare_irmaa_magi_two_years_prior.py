@@ -60,7 +60,9 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         "single-year dataset thus supplies its own year's income to the two "
         "benefit years whose income year precedes it. Any input supplied for "
         "the year two years prior, or earlier, turns this off: the year's "
-        "inputs are then taken as given. "
+        "inputs are then taken as given. A filing status or IRMAA attestation "
+        "alone does not establish an income history. When the tax year's "
+        "income is calculated, its filing status still affects the return. "
         "When the earliest input year is the benefit year itself, as for a "
         "household entered for one year or a dataset's own year, the income "
         "two years prior is imputed from the benefit year's income, so the "
@@ -82,7 +84,14 @@ class medicare_irmaa_magi_two_years_prior(Variable):
 
     def formula(tax_unit, period, parameters):
         prior_period = period.offset(-2, "year")
-        first_input_year = earliest_input_year(tax_unit.simulation)
+        first_input_year = earliest_input_year(
+            tax_unit.simulation,
+            exclude=(
+                "filing_status",
+                "medicare_irmaa_filing_status",
+                "medicare_irmaa_lived_apart_all_tax_year",
+            ),
+        )
         if first_input_year is None or prior_period.start.year < first_input_year:
             # Inputs start after the year two years prior. Use the earliest
             # year that has them, which may be the benefit year itself.
@@ -109,6 +118,7 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         filer_amounts = parameters(
             period
         ).gov.irs.ald.filer_amounts_recorded_on_dependents
+        # Not modeled for these years: leaving out an unrelated nonfiler's income.
         dependent = tax_unit.members("is_tax_unit_dependent", period)
 
         def provided(variable, population):

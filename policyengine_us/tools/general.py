@@ -296,7 +296,7 @@ def reform_changed_variable(system, variable, period):
     )
 
 
-def earliest_input_year(simulation):
+def earliest_input_year(simulation, *, exclude=()):
     """The earliest year for which the simulation holds a supplied input.
 
     Supplied inputs are the values ``set_input`` stored, from a dataset, a
@@ -319,9 +319,10 @@ def earliest_input_year(simulation):
     ``social_security_survivors_cola_override`` and
     ``social_security_dependents_cola_override`` are excluded by exact name
     for the same reason. Legacy ``social_security_*_cola_withheld`` inputs
-    still count, preserving their existing income-history behavior. Formulas
-    that read this cache their result, so inputs set after they have run do
-    not change it.
+    still count, preserving their existing income-history behavior. The caller
+    can exclude additional inputs that do not establish income history.
+    Formulas that read this cache their result, so inputs set after they
+    have run do not change it.
     """
     visible_branches = set(simulation._get_visible_branch_names())
     variables = simulation.tax_benefit_system.variables
@@ -338,6 +339,7 @@ def earliest_input_year(simulation):
                 "social_security_survivors_cola_override",
                 "social_security_dependents_cola_override",
             )
+            and variable not in exclude
             and variable in variables
             and not variables[variable].is_neutralized
         ):
