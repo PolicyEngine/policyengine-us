@@ -21,6 +21,8 @@ class ok_itemized_deductions(Variable):
         capped_property_taxes = tax_unit("capped_property_taxes", period)
         # 68 O.S. § 2358(A)(23) removes sales or income tax, leaving both
         # kinds of property tax within the federal SALT cap.
+        # Neither the statute nor Schedule 511-D specifies an order, so we
+        # assume real estate and personal property taxes fill the cap first.
         cap_left = max_(tax_unit("salt_cap", period) - capped_property_taxes, 0)
         personal_property_taxes = min_(
             tax_unit("personal_property_tax_deduction", period), cap_left
