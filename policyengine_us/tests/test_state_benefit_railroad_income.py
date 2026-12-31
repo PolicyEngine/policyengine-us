@@ -550,6 +550,9 @@ NO_RAILROAD_INCOME = {
     "ca_marin_general_relief_work_exempt.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
+    # LAC 28:CLXV.509.A.5.a: receipt of "Social Security Administration disability
+    # benefits" excuses a parent from work and training.
+    _STATE_CODE + "la/ldoe/ccap/eligibility/la_ccap_activity_eligible.py": SIGNAL,
     # 20 CFR 416.1161(a)(24) leaves out the impairment-related work expenses of an
     # ineligible spouse or parent who "receives disability benefits under title II
     # of the Act".

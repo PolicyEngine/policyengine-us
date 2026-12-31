@@ -2,8 +2,14 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
 from policyengine_us.variables.gov.states.la.ldoe.ccap.eligibility._work_hours import (
     has_unclear_hours,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
 )
 
 
@@ -59,12 +65,109 @@ def meets_minimum(stored, entered, error, hours, weeks, wage):
     )
 
 
+def own_report(person, name, period):
+    """A monthly yes or no from the person's own last entry this year.
+
+    Core carries an entry on only until somebody else enters a later month.
+    """
+    report = person(name, period)
+    known = np.zeros(person.count, dtype=bool)
+    for back in range(period.start.month):
+        entries = entered_values(person, name, period.offset(-back, "month"))
+        if entries is None:
+            return report
+        entered = np.array([entry is not None for entry in entries])
+        own = np.array([bool(entry) for entry in entries])
+        report = where(entered & ~known, own, report)
+        known |= entered
+    return report
+
+
+def idle_claimed_parents(person, period, hours, required, estimated):
+    """Grown dependents who show too few hours for the child they are a parent of.
+
+    Every child in care must name the person. If only some do, the home may
+    hold two households, and the test of section 509 can't be split.
+    ``estimated`` says that la_ccap_minimum_wage_weekly_hours is left out.
+    """
+    year = period.this_year
+    spm_unit = person.spm_unit
+    units = spm_unit.reference_entity.members_entity_id
+    in_care = person("la_ccap_monthly_days", period) > 0
+    eligible_child = person("la_ccap_eligible_child", period)
+    child = where(spm_unit.any(in_care), in_care, eligible_child)
+    named_by = np.zeros(person.count)
+    for row in co_resident_parent_indices(person, year):
+        link = child & (row >= 0) & (units[row] == units)
+        named_by += np.bincount(row[link], minlength=person.count)
+    parent_of_all = (named_by > 0) & (named_by == spm_unit.sum(child))
+    # These entries leave open whether the parent meets or needs the test:
+    # training or study, work without usual hours, and a disability, which
+    # receipt of SSDI, SSI or a high veterans' rating establishes (509.A.5.a).
+    # Benefits for a disability on a parent's record stand under dependents or
+    # survivors. Another home's entry of a calculated amount stores zero here, so
+    # read every name.
+    unsettled = person("ssi", period) > 0
+    for name in ("is_in_work_program", "is_snap_work_program_participant"):
+        unsettled |= own_report(person, name, period)
+    unsettled |= own_report(person, "receives_ssi", period)
+    for name in (
+        "weekly_snap_work_program_hours",
+        "medicaid_community_engagement_work_program_hours",
+        "medicaid_community_engagement_less_than_half_time_education_hours",
+        "social_security_disability",
+        "social_security_disability_reported",
+        "social_security_dependents",
+        "social_security_dependents_reported",
+        "social_security_survivors",
+        "social_security_survivors_reported",
+    ):
+        unsettled |= person(name, year) > 0
+    # A total alone doesn't say what it is paid for. A retirement benefit does.
+    total = person("social_security", year)
+    unsettled |= total > person("social_security_retirement", year)
+    for name in (
+        "is_full_time_student",
+        "is_full_time_college_student",
+        "is_part_time_college_student",
+        "is_in_secondary_school",
+        "four_year_college_student",
+        "technical_institution_student",
+        "is_snap_work_incentive_student",
+        "is_snap_employment_training_student",
+        "is_snap_employment_training_or_work_incentive_student",
+        "is_disabled",
+        "is_blind",
+        "is_fully_disabled_service_connected_veteran",
+        "is_permanently_disabled_veteran",
+        "is_permanently_and_totally_disabled",
+        "is_incapable_of_self_care",
+        "meets_ssi_disability_criteria",
+    ):
+        unsettled |= person(name, year)
+    has_work = np.zeros(person.count, dtype=bool)
+    for name in (
+        "employment_income_before_lsr",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income_before_lsr",
+        "farm_operations_income",
+        "partnership_self_employment_net_earnings",
+        "hours_worked_last_week",
+        "monthly_hours_worked",
+    ):
+        has_work |= person(name, year) != 0
+    unsettled |= estimated & (hours == 0) & has_work
+    grown = ~person("is_child", year)
+    return grown & parent_of_all & (hours < required) & ~unsettled
+
+
 class la_ccap_activity_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     definition_period = MONTH
     label = "Louisiana CCAP activity eligible"
     reference = (
+        "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=4",
         "https://doe.louisiana.gov/docs/default-source/academics/bulletin-139.pdf?Status=Master&sfvrsn=f94813df_2#page=22",
         "https://doe.louisiana.gov/docs/default-source/child-care-providers/b-1110-eligibility-factor--employment-and-training.pdf#page=2",
     )
@@ -210,7 +313,22 @@ class la_ccap_activity_eligible(Variable):
             )
         meets_work_requirement = countable_hours >= required
         meets = meets_work_requirement | student | disabled
-        failing_adults = spm_unit.sum(is_head_or_spouse & ~meets)
+        failing = is_head_or_spouse & ~meets
+        # LAC 28:CLXV.103 and 509.A.5.a: a grown parent in the home is the head of
+        # household, whoever claims the parent as a dependent. The edition of
+        # April 2025 is the oldest one read for this.
+        if (period.start.year, period.start.month) >= (2025, 4):
+            estimated = verified_hours < 0
+            stated_hours = where(estimated, hours_before, verified_hours)
+            reported = spm_unit("meets_ccdf_activity_test", year)
+            failing = failing | (
+                ~is_head_or_spouse
+                & ~spm_unit.project(reported)
+                & idle_claimed_parents(
+                    person, period, stated_hours, required, estimated
+                )
+            )
+        failing_adults = spm_unit.sum(failing)
         # §509.A.5.b waives the requirement for homeless parents.
         homeless = spm_unit.household("is_homeless", year)
         return (failing_adults == 0) | homeless
