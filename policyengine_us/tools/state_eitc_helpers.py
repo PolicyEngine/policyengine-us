@@ -277,6 +277,7 @@ def eitc_filing_status_eligible(
     *,
     filing_status=None,
     living_apart_blank=False,
+    qualifying_child=None,
 ):
     """Apply IRC 32(d), optionally using a state's frozen exception switch.
 
@@ -288,6 +289,7 @@ def eitc_filing_status_eligible(
     IRC 32(c)(3)(D) limits the credit schedule, not the separated-spouse
     exception in IRC 32(d)(2)(B).
     A return marked in living_apart_blank counts as living apart.
+    qualifying_child replaces is_eitc_qualifying_child.
     """
 
     if separate_filer_eligible is None:
@@ -322,8 +324,10 @@ def eitc_filing_status_eligible(
         & person("is_separated_under_decree", period)
     )
     needs_exception = (separate | separated_head_of_household) & ~separated_under_decree
+    if qualifying_child is None:
+        qualifying_child = person("is_eitc_qualifying_child", period)
     has_resident_qualifying_child = tax_unit.any(
-        person("is_eitc_qualifying_child", period)
+        qualifying_child
         & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
     )
     meets_separation_conditions = (

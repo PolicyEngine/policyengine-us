@@ -1,8 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
     counted_child_support,
+    is_unit_member,
     own_total,
-    unearned_income_counts,
 )
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
@@ -56,7 +56,7 @@ class de_tanf_gross_unearned_income(Variable):
     def formula(person, period, parameters):
         # DSSM 4006(4) leaves out an SSI recipient's income, and the State Plan
         # uses the income "for the assistance unit".
-        counts = unearned_income_counts(person, period, parameters)
+        counts = is_unit_member(person, period, parameters)
         # Support that a parent on SSI receives for a child in the unit counts
         # (DSSM 4005.1).
         support = counted_child_support(person, period, counts)
