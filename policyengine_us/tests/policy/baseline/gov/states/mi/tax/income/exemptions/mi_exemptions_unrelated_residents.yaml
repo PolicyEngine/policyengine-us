@@ -510,3 +510,44 @@
   output:
     # The housemate is left out of both counts: 1 of 1.
     mi_home_heating_credit_eligible_rate: 1
+
+- name: Count before 2015
+  period: 2014
+  input: &four
+    people:
+      F: {<<: *filer, employment_income: 64_000, mi_disabled_exemption_eligible_person: false}
+      C: {<<: *child, age: 4, mi_disabled_exemption_eligible_person: false}
+      D: {<<: *child, age: 9, mi_disabled_exemption_eligible_person: false}
+      U: {<<: *resident, taxable_interest_income: 8_500, mi_disabled_exemption_eligible_person: false}
+    tax_units:
+      return: {members: [F, C, D, U]}
+    households:
+      home: {members: [F, C, D, U], state_code: MI}
+  output:
+    # Nobody is left out before 2015: 4 people.
+    mi_exemptions_count: 4
+
+- name: Count in 2015
+  period: 2015
+  input: *four
+  output:
+    # U's 8,500 is over the limit of 4,000 for a dependent: 4 - 1.
+    mi_exemptions_count: 3
+
+- name: Filer pays over half of the support costs entered
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people:
+      F: {<<: *filer, employment_income: 16_000}
+      U:
+        <<: *resident
+        taxable_interest_income: 5_000
+        care_and_support_payments_from_tax_filer: 7_000
+        care_and_support_costs: 12_000
+  output:
+    # 7,000 is over half of 12,000, and 5,000 is below 5,200. Two exemptions,
+    # 2 * 5,800, and (815 - 3.5% * 16,000) * 60%.
+    mi_exemptions: 11_600
+    mi_home_heating_credit: 153.0000

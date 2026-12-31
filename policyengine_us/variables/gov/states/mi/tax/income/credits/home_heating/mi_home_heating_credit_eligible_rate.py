@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
-    unclaimable_unrelated_person,
+from policyengine_us.variables.gov.states.mi.tax.income.exemptions.mi_exemptions_count import (
+    left_out_of_heating_credit,
 )
 
 
@@ -17,10 +17,7 @@ class mi_home_heating_credit_eligible_rate(Variable):
         dependent_elsewhere = person("claimed_as_dependent_on_another_return", period)
         ft_student = person("is_full_time_student", period)
 
-        # The income limit for an unrelated dependent starts in 2015 here.
-        excluded = np.zeros(person.count, dtype=bool)
-        if period.start.year >= 2015:
-            excluded = unclaimable_unrelated_person(person, period, parameters)
+        excluded = left_out_of_heating_credit(person, period, parameters)
         eligible_person = ~excluded & ~(ft_student & dependent_elsewhere)
         eligible_people = tax_unit.sum(eligible_person)
         # The heating credit is prorated based on the number of eligible people

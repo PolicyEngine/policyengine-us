@@ -1,7 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
     unclaimable_unrelated_person,
 )
+
+
+def left_out_of_heating_credit(person, period, parameters):
+    """An unrelated resident whom the filer can't claim."""
+    # The federal tests for a dependent can't be worked out before this year.
+    if period.start.year < FIRST_MODELED_YEAR:
+        return np.zeros(person.count, dtype=bool)
+    return unclaimable_unrelated_person(person, period, parameters)
 
 
 class mi_exemptions_count(Variable):
@@ -21,7 +30,7 @@ class mi_exemptions_count(Variable):
     def formula(tax_unit, period, parameters):
         # MCL 206.527a(1)(c): "the number of exemptions claimed in the return".
         person = tax_unit.members
-        excluded = unclaimable_unrelated_person(person, period, parameters)
+        excluded = left_out_of_heating_credit(person, period, parameters)
         special = person("mi_disabled_exemption_eligible_person", period) + person(
             "mi_qualified_disabled_veteran", period
         )
