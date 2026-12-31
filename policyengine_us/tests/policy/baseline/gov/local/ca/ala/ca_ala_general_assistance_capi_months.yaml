@@ -1,0 +1,159 @@
+- name: CAPI starts in the month of the 65th birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &birthday
+    people:
+      elder: &turns_65
+        age: 65
+        monthly_age: {2026-01: 64, 2026-02: 64, 2026-03: 64, 2026-04: 64, 2026-05: 64, 2026-06: 64, 2026-07: 64, 2026-08: 64, 2026-09: 64, 2026-10: 64, 2026-11: 64, 2026-12: 65}
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+    tax_units: &units {tax: {members: [elder]}}
+    marital_units: *units
+    spm_units: &unit {family: {members: [elder]}}
+    households:
+      home: &home
+        members: [elder]
+        state_code: CA
+        in_ala: true
+        living_arrangements_allow_for_food_preparation: true
+  output:
+    # Section 9-5-1.2 counts income in the month received. 11 x 336 before
+    # the birthday. December's 1,233.94 exceeds 336.
+    ca_ala_general_assistance: 3_696.0000
+
+- name: Full CAPI all year at 65 without monthly ages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *birthday
+    people:
+      elder: &immigrant_65
+        age: 65
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+  output:
+    # 1,233.94 exceeds 336 in all twelve months.
+    ca_ala_general_assistance: 0.0000
+
+- name: No CAPI at 64
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *birthday
+    people: {elder: {<<: *immigrant_65, age: 64}}
+  output:
+    # 12 x 336.
+    ca_ala_general_assistance: 4_032.0000
+
+- name: A blind immigrant can get CAPI before the 65th birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *birthday
+    people: {elder: {<<: *turns_65, is_blind: true}}
+  output:
+    # At least the federal 994 a month, above 336 in all twelve months.
+    ca_ala_general_assistance: 0.0000
+
+- name: The couple's grant also ends with the elder's birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {elder: *turns_65, spouse: {age: 40}}
+    tax_units: &pair_units {tax: {members: [elder, spouse]}}
+    marital_units: *pair_units
+    spm_units: {family: {members: [elder, spouse]}}
+    households: {home: {<<: *home, members: [elder, spouse]}}
+  output:
+    # 11 x 548. December's 1,233.94 exceeds 548.
+    ca_ala_general_assistance: 6_028.0000
+
+- name: Four entered months account for the whole family total
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &dated
+    <<: *birthday
+    people:
+      elder: &last_four
+        <<: *immigrant_65
+        age: 70
+        ca_capi_person: {2026-09: 1_233.94, 2026-10: 1_233.94, 2026-11: 1_233.94, 2026-12: 1_233.94}
+    spm_units: {family: {members: [elder], ca_capi: 4_935.76}}
+  output:
+    # 4 x 1,233.94 = 4,935.76, so nothing came in January to August. 8 x 336.
+    ca_ala_general_assistance: 2_688.0000
+
+- name: A child's four entered months beside the parent's rest
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *immigrant_65, age: 89, pension_income: 6_000}
+      child:
+        <<: *immigrant_65
+        age: 66
+        ca_capi_person: {2026-09: 30, 2026-10: 30, 2026-11: 30, 2026-12: 30}
+    tax_units: &apart {parent: {members: [parent]}, child: {members: [child]}}
+    marital_units: *apart
+    spm_units: {family: {members: [parent, child], ca_capi: 8_400}}
+    households: {home: {<<: *home, members: [parent, child]}}
+  output:
+    # Parent has 500 + (8,400 - 120) / 12 = 1,190. Child gets 8 x 336 + 4 x 306.
+    ca_ala_general_assistance: 3_912.0000
+
+- name: Entered months of two homes don't touch each other
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_homes
+    people:
+      one: *last_four
+      two: &first_eight
+        <<: *immigrant_65
+        age: 70
+        ca_capi_person: {2026-01: 1_233.94, 2026-02: 1_233.94, 2026-03: 1_233.94, 2026-04: 1_233.94, 2026-05: 1_233.94, 2026-06: 1_233.94, 2026-07: 1_233.94, 2026-08: 1_233.94}
+    tax_units: &singles {one: {members: [one]}, two: {members: [two]}}
+    marital_units: *singles
+    spm_units:
+      one: {members: [one], ca_capi: 4_935.76}
+      two: {members: [two], ca_capi: 9_871.52}
+    households:
+      one: {<<: *home, members: [one]}
+      two: {<<: *home, members: [two]}
+  output:
+    # 8 x 336 and 4 x 336, the same as each home alone.
+    ca_ala_general_assistance: [2_688.0000, 1_344.0000]
+
+- name: The same two homes in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_homes
+    people: {one: *first_eight, two: *last_four}
+    spm_units:
+      one: {members: [one], ca_capi: 9_871.52}
+      two: {members: [two], ca_capi: 4_935.76}
+  output:
+    # 4 x 336 and 8 x 336.
+    ca_ala_general_assistance: [1_344.0000, 2_688.0000]
+
+- name: One home's monthly ages leave the other home's CAPI alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_ages
+    <<: *two_homes
+    people: {one: *turns_65, two: *immigrant_65}
+    spm_units: {one: {members: [one]}, two: {members: [two]}}
+  output:
+    # 11 x 336, and full CAPI all year at 65.
+    ca_ala_general_assistance: [3_696.0000, 0.0000]
+
+- name: The same two homes with the monthly ages second
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_ages
+    people: {one: *immigrant_65, two: *turns_65}
+  output:
+    # Full CAPI all year at 65, and 11 x 336.
+    ca_ala_general_assistance: [0.0000, 3_696.0000]

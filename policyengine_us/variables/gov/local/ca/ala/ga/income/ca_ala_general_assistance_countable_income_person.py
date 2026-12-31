@@ -4,17 +4,41 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 
 
-def capi_received(person, period):
+def capi_in_month(person, month, parameters):
+    """The month's CAPI, and whether the person entered it.
+
+    CAPI's yearly age test pays all year in the year of the 65th birthday. What
+    the model works out for an earlier month doesn't count as received.
+    """
+    amount = person("ca_capi_person", month)
+    entered = reported(person, "ca_capi_person", month)
+    aged_threshold = parameters(month).gov.ssa.ssi.eligibility.aged_threshold
+    can_receive = (
+        entered
+        | (person("age_in_month", month) >= aged_threshold)
+        | person("is_blind", month.this_year)
+        | person("is_ssi_disabled", month.this_year)
+    )
+    return where(can_receive, amount, 0), entered
+
+
+def capi_received(person, period, parameters):
     """Each person's CAPI for the month, as far as the family receives it.
 
     ca_capi_person can be positive in a family that fails the resource test,
     and for a person whose status bars CAPI (WIC 18938). An entry of the
     person's or of the family's CAPI goes before what the model works out.
     The only eligible member without an entry gets the rest of the family total.
+    If the entered months add up to that total, nothing came in any other month.
     """
     year = period.this_year
     unit = person.spm_unit.reference_entity
-    computed = add(unit, year, ["ca_capi_person"])
+    months = {
+        month: capi_in_month(person, month, parameters)
+        for month in year.get_subperiods(MONTH)
+    }
+    amount, entered_now = months[period]
+    computed = unit.sum(np.sum([value for value, _ in months.values()], axis=0))
     family_entry = reported(unit, "ca_capi", year)
     total = where(
         family_entry,
@@ -25,24 +49,24 @@ def capi_received(person, period):
     paid = computed > 0
     share[paid] = total[paid] / computed[paid]
     settled = (
-        reported(person, "ca_capi_person", period)
+        entered_now
         | unit.project(family_entry)
         | person("ca_ala_general_assistance_immigration_status_eligible", period)
     )
-    amount = person("ca_capi_person", period)
     in_proportion = amount * unit.project(share)
     # Core stores zero for everybody without an entry once one person has
     # one, so the shares would put the family's whole total on that person.
     # Keep each entered amount. If just one other member can get CAPI, the
     # rest of the entered family total is theirs.
-    entered = np.zeros(person.count, dtype=bool)
-    for month in year.get_subperiods(MONTH):
-        entered = entered | reported(person, "ca_capi_person", month)
-    own = unit.sum(entered * add(person, year, ["ca_capi_person"]))
-    rest = unit("ca_capi", year) - own
+    entered = np.any([dated for _, dated in months.values()], axis=0)
+    own = unit.sum(np.sum([value * dated for value, dated in months.values()], axis=0))
+    rest = np.round(unit("ca_capi", year).astype(float) - own, 2)
     other = ~entered & person("ca_capi_eligible_person", year)
-    splits = family_entry & unit.any(entered) & (unit.sum(other) == 1) & (rest > 0)
-    by_entry = where(entered, amount, other * unit.project(rest) / MONTHS_IN_YEAR)
+    settles = (rest == 0) | ((rest > 0) & (unit.sum(other) == 1))
+    splits = family_entry & unit.any(entered) & settles
+    by_entry = where(
+        entered, amount * entered_now, other * unit.project(rest) / MONTHS_IN_YEAR
+    )
     return where(settled, where(unit.project(splits), by_entry, in_proportion), 0)
 
 
@@ -68,7 +92,7 @@ class ca_ala_general_assistance_countable_income_person(Variable):
         income = add(person, period, p.sources)
         # Remove each rental loss before combining the income of a couple.
         income = income - min_(person("rental_income", period), 0)
-        income = income + capi_received(person, period)
+        income = income + capi_received(person, period, parameters)
         receives_ssi_or_ssp = (
             (person("ssi", period) > 0)
             | person("receives_ssi", period)
