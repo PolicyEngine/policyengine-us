@@ -1,2 +1,3 @@
-North Dakota TANF now accounts for a minor caretaker's reported denial of permission to live apart and deducts the reported court-ordered portion of support paid.
-North Dakota's renter's refund now counts taxable canceled debt, taxable state and local tax refunds, and taxable Roth conversions in income.
+North Dakota TANF deducts only the court-ordered support a parent pays, in the month paid, once `nd_tanf_court_ordered_support_paid` has valid answers for all twelve months.
+A family receives no grant for months when it reports that its minor caretaker was denied permission to live apart.
+From 2025, North Dakota's renter's refund counts taxable canceled debt, taxable state and local tax refunds, and taxable Roth conversions.
