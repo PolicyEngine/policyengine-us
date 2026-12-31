@@ -123,7 +123,8 @@ def is_relative_not_parent(person, period, is_parent, counted, guardian):
         children += child
         shown += child & ~named & (shares_parent | grandparent)
     every_child = (shown > 0) & (shown == children)
-    # The husband or wife of a grandparent is no parent of the child either.
+    # The husband or wife of a grandparent isn't counted as a parent either,
+    # unless the child names that person.
     # Someone less than 12 years older than the child's parent can be the
     # child's other parent whom the return takes for a spouse.
     filer = person("is_tax_unit_head", period) | person("is_tax_unit_spouse", period)
