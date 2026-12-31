@@ -604,6 +604,9 @@ NO_RAILROAD_INCOME = {
     "nd_tanf_meets_deprivation_requirement.py": SIGNAL,
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
     _STATE_CODE + "pa/dhs/liheap/payment/pa_liheap_supplement.py": SIGNAL,
+    # DART takes Social Security disability as proof of a disability.
+    _STATE_CODE + "tx/dart/reduced_fare/eligibility/"
+    "tx_dart_reduced_fare_non_veteran_eligible.py": SIGNAL,
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
     # Looks for entries of last year's income. social_security has parts that can
     # be entered. railroad_benefits has none and is checked by its own name.
@@ -859,6 +862,10 @@ FEDERAL_GAPS = {
     # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
     # The school meal income list names social_security and no railroad amount.
     "school_meal_fpg_ratio": "School meal income ratio: TX Lifeline free lunch test",
+    "fcc_fpg_ratio": (
+        "Texas now reads Lifeline income, which omits Railroad Retirement benefits. "
+        "Repair due by January 15, 2027."
+    ),
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
     # RCW 84.36.383(7)(g) also counts railroad retirement benefits that AGI leaves
     # out. PolicyEngine/policyengine-us#10696 splits out the tax-free amounts.
@@ -872,6 +879,9 @@ FEDERAL_GAPS = {
     "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
+    "medicaid_person_is_required_to_file": (
+        "A person's filing requirement: GA PeachCare premiums"
+    ),
     # Head of household status can rest on the gross income test for a qualifying
     # relative (IRC 152(d)(1)(B)), which reads the gross income list and the
     # relative's taxable Social Security. Both omit taxable tier 1 railroad
