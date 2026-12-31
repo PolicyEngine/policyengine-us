@@ -941,7 +941,10 @@
         members: [adult]
         state_code: KS
   output:
-    is_receiving_unemployment_compensation: {2026-01: false, 2026-06: false, 2026-07: true, 2026-12: true}
+    # 7 CFR 273.7(b)(1)(v), (vii): $1,800 exceeds 30 x $7.25 x 4.3.
+    # $10,800 / 52 is below $217.50, so only UI exempts July to December.
+    is_snap_work_registration_exempt_non_age: {2026-01: true, 2026-06: true, 2026-07: true, 2026-12: true}
+    is_snap_work_registration_exempt_employed: {2026-01: true, 2026-06: true, 2026-07: false, 2026-12: false}
     # Three months at 298 - 208, then three at 306 - 205.
     snap: {2026-06: 0, 2026-07: 90, 2026-10: 101, 2026: 573}
 
@@ -1569,3 +1572,65 @@
     # tax adds 76.50. The federal credit rises from 371.79 to 378.42 and the
     # state's 17 percent of it by 1.1271: (180 + 76.50 - 6.63 - 1.1271) / 1000.
     marginal_tax_rate: 0.2487
+
+- name: Monthly work in Missouri with unemployment pay starting in July
+  period: 2026
+  input:
+    people:
+      adult: &summer_ui
+        age: 35
+        weekly_hours_worked_before_lsr: 25
+        weeks_worked: 26
+        weeks_unemployed: 26
+        employment_income: 10800
+        unemployment_compensation: 5400
+        monthly_employment_income: {2026-01: 1800, 2026-02: 1800, 2026-03: 1800, 2026-04: 1800, 2026-05: 1800, 2026-06: 1800, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 900, 2026-08: 900, 2026-09: 900, 2026-10: 900, 2026-11: 900, 2026-12: 900}
+    tax_units: &one_adult
+      single: {members: [adult]}
+    spm_units: *one_adult
+    households:
+      single: {members: [adult], state_code: MO}
+  output:
+    # Wages exceed the gross limit. UI exempts July to December under
+    # 7 CFR 273.7(b)(1)(v). Three months each at 298 - 208 and 306 - 205.
+    snap: 573
+
+- name: Monthly work in Kansas alongside a Missouri earner
+  period: 2026
+  input:
+    people:
+      adult: *summer_ui
+      earner: &mo_earner
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+        employment_income: 63600
+        monthly_employment_income: {2026-01: 5200, 2026-02: 5400, 2026-03: 5200, 2026-04: 5400, 2026-05: 5200, 2026-06: 5400, 2026-07: 5200, 2026-08: 5400, 2026-09: 5200, 2026-10: 5400, 2026-11: 5200, 2026-12: 5400}
+    tax_units: &ks_mo
+      kansas: {members: [adult]}
+      missouri: {members: [earner]}
+    spm_units: *ks_mo
+    households:
+      kansas: &ks_home {members: [adult], state_code: KS}
+      missouri: &mo_home {members: [earner], state_code: MO}
+  output:
+    # Kansas gets 3 x 90 + 3 x 101. Missouri exceeds the gross limit all year.
+    snap: [573, 0]
+
+- name: Monthly work in Missouri alongside a Kansas unemployment recipient
+  period: 2026
+  input:
+    people:
+      earner: *mo_earner
+      adult: *summer_ui
+    tax_units: &mo_ks
+      missouri: {members: [earner]}
+      kansas: {members: [adult]}
+    spm_units: *mo_ks
+    households:
+      missouri: *mo_home
+      kansas: *ks_home
+  output:
+    # Same gross limit and 3 x 90 + 3 x 101 in reverse order.
+    snap: [0, 573]

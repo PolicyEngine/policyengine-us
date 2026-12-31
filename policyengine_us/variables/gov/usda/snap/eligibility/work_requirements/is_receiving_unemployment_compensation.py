@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
-    entered_pay,
-)
 from policyengine_us.tools.unemployment_compensation_inputs import (
     START_MONTH as STORED_START_MONTH,
     validate_start_month,
@@ -96,12 +93,7 @@ class is_receiving_unemployment_compensation(Variable):
     documentation = (
         "Whether the person receives unemployment compensation in the month, "
         "for the SNAP work registration exemption of 7 CFR 273.7(b)(1)(v), "
-        "which describes a current status. When weeks_unemployed or "
-        "unemployment_compensation_months gives fewer than twelve months and "
-        "SNAP accepts the monthly unemployment pay, only months with positive "
-        "payments count. With neither entry, a recipient stays exempt all "
-        "year. Otherwise "
-        "the unemployment_compensation_months "
+        "which describes a current status. The unemployment_compensation_months "
         "of the year are placed as one contiguous block of calendar months "
         "that wraps within the year, starting in "
         "unemployment_compensation_start_month. Datasets can store that start "
@@ -139,14 +131,4 @@ class is_receiving_unemployment_compensation(Variable):
         else:
             start = situation_start_month_index(person, stored)
         position = (period.start.month - 1 - start) % MONTHS_IN_YEAR
-        allocated = position < months
-        variable = "monthly_unemployment_compensation"
-        entered = entered_pay(person, period.this_year, variable)
-        if not np.any(entered):
-            return allocated
-        accepted = (
-            (months < MONTHS_IN_YEAR)
-            & entered
-            & person.spm_unit("snap_counts_pay_by_month", period.this_year)
-        )
-        return where(accepted, person(variable, period) > 0, allocated)
+        return position < months
