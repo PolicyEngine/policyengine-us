@@ -1,12 +1,14 @@
 # A.R.S. §§ 46-101(16)-(17), 46-292(P)(2). At 130% of the 2026 guidelines,
-# two, three and four people have limits of $28,132, $35,516 and $42,900.
-# One eligible child without rent gets floor($6,810 × 36% / 12) = $204.
-- name: Only the partner is named as the other child's parent
+# two, three, four and five people have limits of $28,132, $35,516, $42,900 and
+# $50,284. One eligible child without rent gets floor($6,810 × 36% / 12) = $204.
+# The partner is left out if the result is the same with and without the other
+# people at home. Otherwise everybody counts.
+- name: The partner's wages beside the partner's child
   period: 2026-07
   input: &home
     people: &people
-      aunt: &aunt {age: {2026: 45}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 30000}}
-      partner: &partner {age: {2026: 46}, person_id: {2026: 2}, is_unmarried_partner_of_household_head: {2026: true}}
+      aunt: &aunt {age: {2026: 45}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 10000}}
+      partner: &partner {age: {2026: 46}, person_id: {2026: 2}, is_unmarried_partner_of_household_head: {2026: true}, employment_income_before_lsr: {2026: 40000}}
       niece: &niece {age: {2026: 8}, person_id: {2026: 3}, az_tanf_child_only_applicant: {2026-07: true}}
       child: &child {age: {2026: 6}, person_id: {2026: 4}, parent_1_id: {2026: 2}}
     marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}, c: {members: [child]}}
@@ -14,11 +16,36 @@
     spm_units: {unit: {members: [aunt, partner, niece, child]}}
     households: {home: {members: [aunt, partner, niece, child], state_code: {2026: AZ}}}
   output:
-    # Only the aunt and niece count. $30,000 > $28,132.
-    az_tanf_income_eligible: false
-    az_tanf: 0
+    # $10,000 < $28,132 for two and < $35,516 for three. With the partner,
+    # $50,000 > $42,900 for four.
+    az_tanf_income_eligible: true
+    az_tanf: 204
 
-- name: Aunt at the limit with the partner's child excluded
+- name: The partner's wages beside a child without parent IDs
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: &unlinked {age: {2026: 6}, person_id: {2026: 4}}
+  output:
+    # Unrelated child or cousin, $10,000 < $28,132 < $35,516.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: The partner's wages beside the couple's own child
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: &cousin {<<: *child, parent_2_id: {2026: 1}}
+  output:
+    # The cousin counts and the partner doesn't. $10,000 < $35,516.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: Aunt at the two-person limit beside the partner's wages
   period: 2026-07
   input:
     <<: *home
@@ -26,11 +53,11 @@
       <<: *people
       aunt: {<<: *aunt, employment_income_before_lsr: {2026: 28132}}
   output:
-    # $28,132 = 130% × $21,640. Equality qualifies.
+    # $28,132 = 130% × $21,640. Equality qualifies for two, and so for three.
     az_tanf_income_eligible: true
     az_tanf: 204
 
-- name: Aunt one dollar above the limit with the partner's child excluded
+- name: Aunt one dollar above the two-person limit beside the partner's wages
   period: 2026-07
   input:
     <<: *home
@@ -38,17 +65,45 @@
       <<: *people
       aunt: {<<: *aunt, employment_income_before_lsr: {2026: 28133}}
   output:
-    # $28,133 > $28,132 by $1.
+    # $28,133 fails for two and passes for three, so everybody counts:
+    # $28,133 + $40,000 > $42,900. By law $0 beside the partner's child.
     az_tanf_income_eligible: false
     az_tanf: 0
 
-- name: The couple's child is the niece's cousin
+- name: Aunt one dollar above the three-person limit
+  period: 2026-07
+  input: &no_wages
+    <<: *home
+    people: &idle
+      <<: *people
+      aunt: {<<: *aunt, employment_income_before_lsr: {2026: 35517}}
+      partner: &unwaged {<<: *partner, employment_income_before_lsr: {2026: 0}}
+  output:
+    # $35,517 > $35,516 for three and > $28,132 for two. $42,900 is for four.
+    az_tanf_income_eligible: false
+    az_tanf: 0
+
+- name: Aunt at the three-person limit
   period: 2026-07
   input:
-    <<: *home
+    <<: *no_wages
     people:
-      <<: *people
-      child: {<<: *child, parent_2_id: {2026: 1}}
+      <<: *idle
+      aunt: {<<: *aunt, employment_income_before_lsr: {2026: 35516}}
+  output:
+    # $35,516 passes for three and fails for two, so everybody counts:
+    # $35,516 < $42,900. By law $204 for a cousin and $0 for an unrelated child.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: The couple's child is the niece's cousin
+  period: 2026-07
+  input: &thirty
+    <<: *home
+    people: &thirty_people
+      <<: *idle
+      aunt: &thirty_aunt {<<: *aunt, employment_income_before_lsr: {2026: 30000}}
+      child: *cousin
   output:
     # The cousin counts. $30,000 < $35,516.
     az_tanf_income_eligible: true
@@ -59,10 +114,23 @@
   input:
     <<: *home
     people:
-      <<: *people
-      child: {age: {2026: 6}, person_id: {2026: 4}}
+      <<: *thirty_people
+      child: *unlinked
   output:
     # The child could be a cousin. $30,000 < $35,516.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: The child's only parent ID names the partner
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      <<: *thirty_people
+      child: *child
+  output:
+    # The second parent is unknown, so the child could be a cousin:
+    # $30,000 < $35,516. By law $0 if the child is the partner's alone.
     az_tanf_income_eligible: true
     az_tanf: 204
 
@@ -71,23 +139,11 @@
   input:
     <<: *home
     people:
-      <<: *people
-      aunt: {<<: *aunt, own_children_in_household: {2026: 1}}
+      <<: *thirty_people
+      aunt: {<<: *thirty_aunt, own_children_in_household: {2026: 1}}
+      child: *child
   output:
     # A possible cousin keeps the limit at $35,516 > $30,000.
-    az_tanf_income_eligible: true
-    az_tanf: 204
-
-- name: The partner's teenager earns wages
-  period: 2026-07
-  input:
-    <<: *home
-    people:
-      <<: *people
-      aunt: {<<: *aunt, employment_income_before_lsr: {2026: 25000}}
-      child: {<<: *child, age: {2026: 17}, employment_income_before_lsr: {2026: 12000}}
-  output:
-    # $37,000 - $12,000 = $25,000 < $28,132.
     az_tanf_income_eligible: true
     az_tanf: 204
 
@@ -96,7 +152,7 @@
   input:
     <<: *home
     people:
-      <<: *people
+      <<: *thirty_people
       niece: &sister {<<: *niece, parent_1_id: {2026: 9}}
       child: {<<: *child, parent_2_id: {2026: 9}}
   output:
@@ -104,12 +160,97 @@
     az_tanf_income_eligible: true
     az_tanf: 204
 
+- name: The partner's teenager earns wages
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      <<: *idle
+      aunt: {<<: *aunt, employment_income_before_lsr: {2026: 25000}}
+      child: &teenager {<<: *child, age: {2026: 17}, employment_income_before_lsr: {2026: 12000}}
+  output:
+    # $25,000 < $28,132 without the teenager and $37,000 > $35,516 with them, so
+    # everybody counts: $37,000 < $42,900. By law $204 for the aunt and niece.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: The partner and the partner's teenager both earn wages
+  period: 2026-07
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: *teenager
+  output:
+    # $10,000 + $12,000 < $28,132, and with the partner $62,000 > $42,900.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: A teenager with two known parents beside the aunt's own child
+  period: 2026-07
+  input:
+    people:
+      aunt: {<<: *aunt, employment_income_before_lsr: {2026: 26000}, own_children_in_household: {2026: 1}}
+      partner: *unwaged
+      niece: *niece
+      own: {age: {2026: 5}, person_id: {2026: 5}}
+      child: {<<: *teenager, parent_2_id: {2026: 9}, employment_income_before_lsr: {2026: 19000}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}, o: {members: [own]}, c: {members: [child]}}
+    tax_units: {a: {members: [aunt, niece, own]}, p: {members: [partner, child]}}
+    spm_units: {unit: {members: [aunt, partner, niece, own, child]}}
+    households: {home: {members: [aunt, partner, niece, own, child], state_code: {2026: AZ}}}
+  output:
+    # $26,000 < $35,516 without the teenager and $45,000 > $42,900 with them, so
+    # everybody counts: $45,000 < $50,284. By law $204, $26,000 for three.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: One of two other people would raise the income above the limit
+  period: 2026-07
+  input:
+    people:
+      aunt: {<<: *aunt, employment_income_before_lsr: {2026: 20000}}
+      partner: {<<: *partner, employment_income_before_lsr: {2026: 30000}}
+      niece: *niece
+      child: *child
+      other: {age: {2026: 63}, person_id: {2026: 6}, employment_income_before_lsr: {2026: 20000}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}, c: {members: [child]}, o: {members: [other]}}
+    tax_units: {a: {members: [aunt, niece]}, p: {members: [partner, child]}, o: {members: [other]}}
+    spm_units: {unit: {members: [aunt, partner, niece, child, other]}}
+    households: {home: {members: [aunt, partner, niece, child, other], state_code: {2026: AZ}}}
+  output:
+    # $20,000 < $28,132 for two and $40,000 < $42,900 for four, but with the
+    # working woman alone $40,000 > $35,516. So everybody counts: $70,000 > $50,284.
+    az_tanf_income_eligible: false
+    az_tanf: 0
+
+- name: The partner is the grandfather through the mother at home
+  period: 2026-07
+  input:
+    people:
+      a1: &caretaker {<<: *aunt, employment_income_before_lsr: {2026: 40000}}
+      p1: *unwaged
+      n1: {<<: *niece, parent_1_id: {2026: 4}}
+      m1: &mother {age: {2026: 27}, person_id: {2026: 4}, parent_1_id: {2026: 2}}
+      a2: *aunt
+      p2: *partner
+      n2: {<<: *niece, parent_1_id: {2026: 4}}
+      m2: *mother
+    marital_units: {a1: {members: [a1]}, p1: {members: [p1]}, n1: {members: [n1]}, m1: {members: [m1]}, a2: {members: [a2]}, p2: {members: [p2]}, n2: {members: [n2]}, m2: {members: [m2]}}
+    tax_units: {a1: {members: [a1, n1]}, p1: {members: [p1]}, m1: {members: [m1]}, a2: {members: [a2, n2]}, p2: {members: [p2]}, m2: {members: [m2]}}
+    spm_units: {u1: {members: [a1, p1, n1, m1]}, u2: {members: [a2, p2, n2, m2]}}
+    households: {h1: {members: [a1, p1, n1, m1], state_code: {2026: AZ}}, h2: {members: [a2, p2, n2, m2], state_code: {2026: AZ}}}
+  output:
+    # Parents and grandfathers count. $40,000 < $42,900 < $10,000 + $40,000.
+    az_tanf_income_eligible: [true, false]
+    az_tanf: [204, 0]
+
 - name: The partner is the niece's brother without wages
   period: 2026-07
   input: &three
     people: &siblings
-      aunt: *aunt
-      partner: &brother {<<: *partner, parent_1_id: {2026: 9}}
+      aunt: *thirty_aunt
+      partner: &brother {<<: *unwaged, parent_1_id: {2026: 9}}
       niece: *sister
     marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
     tax_units: {a: {members: [aunt, niece]}, p: {members: [partner]}}
@@ -126,179 +267,123 @@
     <<: *three
     people:
       <<: *siblings
-      aunt: &low {<<: *aunt, employment_income_before_lsr: {2026: 10000}}
-      partner: &earner {<<: *brother, employment_income_before_lsr: {2026: 40000}}
+      aunt: *aunt
+      partner: {<<: *brother, employment_income_before_lsr: {2026: 40000}}
   output:
     # $10,000 + $40,000 = $50,000 > $35,516.
     az_tanf_income_eligible: false
     az_tanf: 0
-
-- name: Different absent parents leave the unwaged partner outside
-  period: 2026-07
-  input:
-    <<: *three
-    people:
-      <<: *siblings
-      partner: {<<: *partner, parent_1_id: {2026: 8}}
-  output:
-    # $30,000 > $28,132 for two.
-    az_tanf_income_eligible: false
-    az_tanf: 0
-
-- name: Different absent parents leave the partner's wages outside
-  period: 2026-07
-  input:
-    <<: *three
-    people:
-      <<: *siblings
-      aunt: *low
-      partner: {<<: *earner, parent_1_id: {2026: 8}}
-  output:
-    # $50,000 - $40,000 = $10,000 < $28,132.
-    az_tanf_income_eligible: true
-    az_tanf: 204
 
 - name: Both children apply on separate returns
   period: 2026-07
   input:
     <<: *home
     people:
-      <<: *people
+      <<: *thirty_people
       child: {<<: *child, az_tanf_child_only_applicant: {2026-07: true}}
   output:
     # Both returns count. $30,000 < 130% × $33,000 = $42,900.
     az_tanf_income_eligible: true
 
-- name: Separate homes with a partner's child, cousin, unlinked child, earner and brother
+- name: Two homes that report a pension for different halves of the year
   period: 2026-07
   input:
     people:
-      a1: *aunt
-      p1: *partner
-      n1: *niece
-      c1: *child
-      a3: &a3 {<<: *aunt, person_id: {2026: 31}}
-      p3: &p3 {<<: *partner, person_id: {2026: 32}}
-      n3: &n3 {<<: *niece, person_id: {2026: 33}}
-      c3: &c3 {<<: *child, person_id: {2026: 34}, parent_1_id: {2026: 32}, parent_2_id: {2026: 31}}
-      a4: &a4 {<<: *aunt, person_id: {2026: 41}}
-      p4: &p4 {<<: *partner, person_id: {2026: 42}}
-      n4: &n4 {<<: *niece, person_id: {2026: 43}}
-      c4: &c4 {age: {2026: 6}, person_id: {2026: 44}}
-      a6: &a6 {<<: *aunt, person_id: {2026: 61}, employment_income_before_lsr: {2026: 25000}}
-      p6: &p6 {<<: *partner, person_id: {2026: 62}}
-      n6: &n6 {<<: *niece, person_id: {2026: 63}}
-      c6: &c6 {age: {2026: 17}, person_id: {2026: 64}, parent_1_id: {2026: 62}, employment_income_before_lsr: {2026: 12000}}
-      a8: &a8 {<<: *aunt, person_id: {2026: 81}}
-      p8: &p8 {<<: *brother, person_id: {2026: 82}}
-      n8: &n8 {<<: *sister, person_id: {2026: 83}}
-    marital_units:
-      a1: &ma1 {members: [a1]}
-      p1: &mp1 {members: [p1]}
-      n1: &mn1 {members: [n1]}
-      c1: &mc1 {members: [c1]}
-      a3: &ma3 {members: [a3]}
-      p3: &mp3 {members: [p3]}
-      n3: &mn3 {members: [n3]}
-      c3: &mc3 {members: [c3]}
-      a4: &ma4 {members: [a4]}
-      p4: &mp4 {members: [p4]}
-      n4: &mn4 {members: [n4]}
-      c4: &mc4 {members: [c4]}
-      a6: &ma6 {members: [a6]}
-      p6: &mp6 {members: [p6]}
-      n6: &mn6 {members: [n6]}
-      c6: &mc6 {members: [c6]}
-      a8: &ma8 {members: [a8]}
-      p8: &mp8 {members: [p8]}
-      n8: &mn8 {members: [n8]}
-    tax_units:
-      a1: &ta1 {members: [a1, n1]}
-      p1: &tp1 {members: [p1, c1]}
-      a3: &ta3 {members: [a3, n3]}
-      p3: &tp3 {members: [p3, c3]}
-      a4: &ta4 {members: [a4, n4]}
-      p4: &tp4 {members: [p4, c4]}
-      a6: &ta6 {members: [a6, n6]}
-      p6: &tp6 {members: [p6, c6]}
-      a8: &ta8 {members: [a8, n8]}
-      p8: &tp8 {members: [p8]}
-    spm_units:
-      u1: &u1 {members: [a1, p1, n1, c1]}
-      u3: &u3 {members: [a3, p3, n3, c3]}
-      u4: &u4 {members: [a4, p4, n4, c4]}
-      u6: &u6 {members: [a6, p6, n6, c6]}
-      u8: &u8 {members: [a8, p8, n8]}
-    households:
-      h1: &h1 {<<: *u1, state_code: {2026: AZ}}
-      h3: &h3 {<<: *u3, state_code: {2026: AZ}}
-      h4: &h4 {<<: *u4, state_code: {2026: AZ}}
-      h6: &h6 {<<: *u6, state_code: {2026: AZ}}
-      h8: &h8 {<<: *u8, state_code: {2026: AZ}}
+      a1: &first_half
+        age: {2026: 45}
+        person_id: {2026: 1}
+        employment_income_before_lsr: {2026: 25000}
+        pension_income: {2026: 4800}
+        tanf_gross_unearned_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400}
+      p1: &low_partner {<<: *partner, employment_income_before_lsr: {2026: 10000}}
+      n1: &all_year {age: {2026: 8}, person_id: {2026: 3}, az_tanf_child_only_applicant: {2026-01: true, 2026-07: true}}
+      t1: *teenager
+      a2: &second_half
+        age: {2026: 45}
+        person_id: {2026: 1}
+        employment_income_before_lsr: {2026: 25000}
+        pension_income: {2026: 4800}
+        tanf_gross_unearned_income: {2026-07: 400, 2026-08: 400, 2026-09: 400, 2026-10: 400, 2026-11: 400, 2026-12: 400}
+      p2: *low_partner
+      n2: *all_year
+      t2: *teenager
+    marital_units: &pairs {a1: {members: [a1]}, p1: {members: [p1]}, n1: {members: [n1]}, t1: {members: [t1]}, a2: {members: [a2]}, p2: {members: [p2]}, n2: {members: [n2]}, t2: {members: [t2]}}
+    tax_units: {a1: {members: [a1, n1]}, p1: {members: [p1, t1]}, a2: {members: [a2, n2]}, p2: {members: [p2, t2]}}
+    spm_units: {u1: &u1 {members: [a1, p1, n1, t1]}, u2: &u2 {members: [a2, p2, n2, t2]}}
+    households: {h1: &h1 {<<: *u1, state_code: {2026: AZ}}, h2: &h2 {<<: *u2, state_code: {2026: AZ}}}
   output:
-    # 1 fails ($30,000 > $28,132), 3, 4 and 8 pass ($30,000 < $35,516),
-    # and 6 passes after excluding wages ($25,000 < $28,132).
-    az_tanf_income_eligible: [false, true, true, true, true]
-    az_tanf: [0, 204, 204, 204, 204]
+    # $25,000 + 12 × $400 = $29,800 > $28,132 in both homes and both months. The
+    # teenager makes it $41,800 > $35,516, and with the partner it is $51,800.
+    az_tanf_income_eligible: {2026-01: [false, false], 2026-07: [false, false]}
+    az_tanf: {2026-01: [0, 0], 2026-07: [0, 0]}
 
-- name: The same five families in reverse order
+- name: The same two homes in reverse order
   period: 2026-07
   input:
     people:
-      a8: *a8
-      p8: *p8
-      n8: *n8
-      a6: *a6
-      p6: *p6
-      n6: *n6
-      c6: *c6
-      a4: *a4
-      p4: *p4
-      n4: *n4
-      c4: *c4
-      a3: *a3
-      p3: *p3
-      n3: *n3
-      c3: *c3
+      a2: *second_half
+      p2: *low_partner
+      n2: *all_year
+      t2: *teenager
+      a1: *first_half
+      p1: *low_partner
+      n1: *all_year
+      t1: *teenager
+    marital_units: *pairs
+    tax_units: {a2: {members: [a2, n2]}, p2: {members: [p2, t2]}, a1: {members: [a1, n1]}, p1: {members: [p1, t1]}}
+    spm_units: {u2: *u2, u1: *u1}
+    households: {h2: *h2, h1: *h1}
+  output:
+    # $29,800 > $28,132 in both homes, as in the first order.
+    az_tanf_income_eligible: {2026-01: [false, false], 2026-07: [false, false]}
+    az_tanf: {2026-01: [0, 0], 2026-07: [0, 0]}
+
+- name: Three homes with a partner's child in one calculation
+  period: 2026-07
+  input:
+    people:
       a1: *aunt
       p1: *partner
       n1: *niece
       c1: *child
-    marital_units:
-      a8: *ma8
-      p8: *mp8
-      n8: *mn8
-      a6: *ma6
-      p6: *mp6
-      n6: *mn6
-      c6: *mc6
-      a4: *ma4
-      p4: *mp4
-      n4: *mn4
-      c4: *mc4
-      a3: *ma3
-      p3: *mp3
-      n3: *mn3
-      c3: *mc3
-      a1: *ma1
-      p1: *mp1
-      n1: *mn1
-      c1: *mc1
-    tax_units:
-      a8: *ta8
-      p8: *tp8
-      a6: *ta6
-      p6: *tp6
-      a4: *ta4
-      p4: *tp4
-      a3: *ta3
-      p3: *tp3
-      a1: *ta1
-      p1: *tp1
-    spm_units: {u8: *u8, u6: *u6, u4: *u4, u3: *u3, u1: *u1}
-    households: {h8: *h8, h6: *h6, h4: *h4, h3: *h3, h1: *h1}
+      a2: &high_aunt {<<: *aunt, employment_income_before_lsr: {2026: 35517}}
+      p2: *unwaged
+      n2: *niece
+      c2: *unlinked
+      a3: *thirty_aunt
+      p3: *unwaged
+      n3: *niece
+      c3: *cousin
+    marital_units: &singles {a1: {members: [a1]}, p1: {members: [p1]}, n1: {members: [n1]}, c1: {members: [c1]}, a2: {members: [a2]}, p2: {members: [p2]}, n2: {members: [n2]}, c2: {members: [c2]}, a3: {members: [a3]}, p3: {members: [p3]}, n3: {members: [n3]}, c3: {members: [c3]}}
+    tax_units: {a1: {members: [a1, n1]}, p1: {members: [p1, c1]}, a2: {members: [a2, n2]}, p2: {members: [p2, c2]}, a3: {members: [a3, n3]}, p3: {members: [p3, c3]}}
+    spm_units: {s1: &s1 {members: [a1, p1, n1, c1]}, s2: &s2 {members: [a2, p2, n2, c2]}, s3: &s3 {members: [a3, p3, n3, c3]}}
+    households: {o1: &o1 {<<: *s1, state_code: {2026: AZ}}, o2: &o2 {<<: *s2, state_code: {2026: AZ}}, o3: &o3 {<<: *s3, state_code: {2026: AZ}}}
   output:
-    # 8, 4 and 3 pass at $35,516. At $28,132, 6 passes with $25,000
-    # and 1 fails with $30,000.
-    az_tanf_income_eligible: [true, true, true, true, false]
-    az_tanf: [204, 204, 204, 204, 0]
+    # $10,000 < $28,132. $35,517 > $35,516. $30,000 < $35,516.
+    az_tanf_income_eligible: [true, false, true]
+    az_tanf: [204, 0, 204]
+
+- name: The same three homes in reverse order
+  period: 2026-07
+  input:
+    people:
+      a3: *thirty_aunt
+      p3: *unwaged
+      n3: *niece
+      c3: *cousin
+      a2: *high_aunt
+      p2: *unwaged
+      n2: *niece
+      c2: *unlinked
+      a1: *aunt
+      p1: *partner
+      n1: *niece
+      c1: *child
+    marital_units: *singles
+    tax_units: {a3: {members: [a3, n3]}, p3: {members: [p3, c3]}, a2: {members: [a2, n2]}, p2: {members: [p2, c2]}, a1: {members: [a1, n1]}, p1: {members: [p1, c1]}}
+    spm_units: {s3: *s3, s2: *s2, s1: *s1}
+    households: {o3: *o3, o2: *o2, o1: *o1}
+  output:
+    # $30,000 < $35,516. $35,517 > $35,516. $10,000 < $28,132.
+    az_tanf_income_eligible: [true, false, true]
+    az_tanf: [204, 0, 204]

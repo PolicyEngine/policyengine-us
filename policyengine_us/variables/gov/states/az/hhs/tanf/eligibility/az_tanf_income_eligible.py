@@ -1,9 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
-    household_member_indices,
+    has_parent_ids,
     linked_child_count,
+    possible_parent,
 )
 
 
@@ -12,63 +15,71 @@ def annual_cents(population, name, year):
 
 
 def gross_cents(person, period, parameters, kind):
-    """Annual cents per person, using a monthly report when supplied."""
+    """Annual cents per person, using their own monthly report when supplied."""
     monthly = f"tanf_gross_{kind}_income"
-    reports = person.get_holder(monthly).get_input_periods(
-        person.simulation.branch_name
-    )
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
     names = getattr(sources, kind, ())
-    if period in reports or not names:
-        reported = person(monthly, period).astype(np.float64)
-        return np.rint(reported * 100) * MONTHS_IN_YEAR
-    return sum(annual_cents(person, name, period.this_year) for name in names)
+    annual = sum(annual_cents(person, name, period.this_year) for name in names)
+    # One person's report makes Core store zero for everybody without one.
+    own_report = reported(person, monthly, period)
+    if names and not np.any(own_report):
+        return annual
+    report = np.rint(person(monthly, period).astype(np.float64) * 100)
+    return where(own_report | (not names), report * MONTHS_IN_YEAR, annual)
 
 
 def outside_needy_family(person, period, children):
-    """People beside a nonapplying relative who aren't in the needy family.
+    """The household head's unmarried partner, and others who may be outside too.
 
-    A.R.S. § 46-101(16) and (17) count the dependent child, parents,
-    nonparent relatives and their spouses. The household head's unmarried
-    partner is left out only if every child who applies stands on the
-    return of another adult, who is then taken for the relative. A child
-    marked as unrelated to that adult keeps everybody in, because the
-    partner may be the relative. A partner who is a parent, brother or
-    sister of the applying child counts. The partner's own child goes with
-    the partner, unless the child's ids show another tie.
+    A.R.S. § 46-101(16) counts the dependent child, parents, nonparent
+    relatives and their spouses. The adult who claims a child who applies is
+    taken for the relative. A partner with a parent ID, a grandchild in their
+    care or a child at home may be a relative too, unless that child's own IDs
+    name the partner and the child is neither on the relative's return nor a
+    parent. Anybody else who isn't on the relative's return may be the
+    partner's family or the couple's own child. A kinship foster child's aid
+    doesn't depend on the family (§ 46-292(R)), so a home with one keeps
+    everybody in until the two grants are separate.
     """
     year = period.this_year
     partner = person("is_unmarried_partner_of_household_head", year)
     if not np.any(partner):
-        return partner
-    filer = person("is_tax_unit_head_or_spouse", year) & ~children
-    with_relative = person.tax_unit.any(filer & ~partner) & person(
-        "is_related_to_head_or_spouse", year
+        return partner, partner
+    filer = person("is_tax_unit_head_or_spouse", year) & ~children & ~partner
+    foster = person("az_tanf_kinship_foster_child", period)
+    with_relative = (
+        person.tax_unit.any(filer)
+        & person.tax_unit.any(children)
+        & person("is_related_to_head_or_spouse", year)
+        & ~foster
     )
-    unclear = person.spm_unit.any(children & ~with_relative)
-    first, second = co_resident_parent_indices(person, year)
-    parent = np.zeros(person.count, dtype=bool)
-    for index in (first, second):
-        parent[index[children & (index >= 0)]] = True
-    # An id of an absent parent identifies siblings too.
-    units = person.spm_unit.reference_entity.members_entity_id
-    own_ids = (person("parent_1_id", year), person("parent_2_id", year))
-    sibling = np.zeros(person.count, dtype=bool)
-    for other in household_member_indices(person):
-        applies = (other >= 0) & children[other] & (units[other] == units)
-        for mine in own_ids:
-            for theirs in own_ids:
-                sibling |= applies & (mine != 0) & (mine == theirs[other])
-    partner_out = partner & ~parent & ~sibling & ~unclear
-    # A count of own children that no id explains may stand for this child.
-    unexplained = person("own_children_in_household", year) > linked_child_count(
-        person, year
+    unclear = person.spm_unit.any((children | foster) & ~with_relative)
+    may_have_child = possible_parent(person, year)
+    parent = may_have_child | (linked_child_count(person, year) > 0)
+    possible_relative = (
+        may_have_child
+        | (linked_child_count(person, year, with_relative | parent) > 0)
+        | has_parent_ids(person, year)
+        | person("is_grandparent_raising_grandchild", year)
     )
-    settled = ~person.spm_unit.any(unexplained & ~partner_out)
-    named = (first >= 0) | (second >= 0)
-    for index in (first, second):
-        named = named & ((index < 0) | (partner_out[index] & (units[index] == units)))
-    return partner_out | (named & settled & ~children & ~sibling)
+    partner = partner & ~possible_relative & ~unclear
+    others = person.spm_unit.any(partner) & ~partner & ~with_relative
+    return partner, others
+
+
+def within_gross_limit(spm_unit, period, parameters, cents, no_income, no_place):
+    """The § 46-292(P)(2) test without some people's income or place in the family."""
+    year = period.this_year
+    family_cents = spm_unit.sum(where(no_income, 0, cents))
+    annual_fpg = spm_unit("spm_unit_fpg", year).astype(np.float64)
+    left_out = spm_unit.sum(no_place)
+    if np.any(left_out > 0):
+        size = spm_unit("spm_unit_size", year) - left_out
+        state_group = spm_unit.household("state_group_str", year)
+        smaller = fpg(size, state_group, year, parameters)
+        annual_fpg = where(left_out > 0, smaller, annual_fpg).astype(np.float64)
+    rate = parameters(period).gov.states.az.hhs.tanf.income.fpg_limit.non_parent
+    return family_cents <= np.floor(np.rint(annual_fpg * 100) * rate)
 
 
 class az_tanf_income_eligible(Variable):
@@ -97,29 +108,28 @@ class az_tanf_income_eligible(Variable):
         children = person("az_tanf_child_only_payment_member", period)
         if np.any(children):
             # § 46-292(P)(2) tests gross income before any grant deductions.
-            year = period.this_year
-            counted = np.ones(person.count, dtype=bool)
-            # A.A.C. R6-12-701(D), effective July 1, 2010.
-            if (period.start.year, period.start.month) >= (2010, 7):
-                counted = ~outside_needy_family(person, period, children)
             cents = gross_cents(person, period, parameters, "earned") + gross_cents(
                 person, period, parameters, "unearned"
             )
-            family_cents = spm_unit.sum(where(counted, cents, 0))
-            annual_fpg = spm_unit("spm_unit_fpg", year).astype(np.float64)
-            left_out = spm_unit.sum(~counted)
-            if np.any(left_out > 0):
-                size = spm_unit("spm_unit_size", year) - left_out
-                state_group = spm_unit.household("state_group_str", year)
-                smaller = fpg(size, state_group, year, parameters)
-                annual_fpg = where(left_out > 0, smaller, annual_fpg).astype(np.float64)
-            rate = parameters(period).gov.states.az.hhs.tanf.income.fpg_limit.non_parent
-            limit_cents = np.floor(np.rint(annual_fpg * 100) * rate)
+            gross_test = spm_unit, period, parameters, cents
+            nobody = np.zeros(person.count, dtype=bool)
+            within = within_gross_limit(*gross_test, nobody, nobody)
+            # A.A.C. R6-12-701(D), effective July 1, 2010.
+            if (period.start.year, period.start.month) >= (2010, 7):
+                partner, others = outside_needy_family(person, period, children)
+                if np.any(partner):
+                    # The partner is left out if the result is the same whoever
+                    # of the others belongs to the family: with their places but
+                    # not their income, and with their income but not their places.
+                    most = partner | others
+                    best = within_gross_limit(*gross_test, most, partner)
+                    worst = within_gross_limit(*gross_test, partner, most)
+                    within = where(best == worst, best, within)
             foster = person("az_tanf_kinship_foster_child", period)
             foster_only = ~spm_unit.any(children & ~foster)
             needy_family_test = where(
                 spm_unit.any(children),
-                foster_only | (family_cents <= limit_cents),
+                foster_only | within,
                 needy_family_test,
             )
 
