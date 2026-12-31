@@ -1,3 +1,14 @@
+## [2.303.1] - 2026-12-31
+
+### Changed
+
+- Update Delaware LIHEAP regular heating to the full FY2027 benefit matrix.
+
+### Fixed
+
+- SNAP again counts entered pay in the months received for a Washington worker living with a student whose refugee grant SNAP excludes. With a child under 12 at home, this needs an entry for the student in is_snap_ineligible_student for the whole year. Unemployment pay entered by month counts the same way. Pay of $1,600 a month through June and $1,000 a month from July gives $897 of SNAP for 2026 instead of $609.
+
+
 ## [2.303.0] - 2026-12-31
 
 ### Added
