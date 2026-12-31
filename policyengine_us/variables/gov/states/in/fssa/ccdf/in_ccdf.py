@@ -9,6 +9,7 @@ class in_ccdf(Variable):
     definition_period = MONTH
     defined_for = "in_ccdf_eligible"
     reference = (
+        # PDF pages 39, 44
         "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=39"
     )
 
@@ -26,4 +27,12 @@ class in_ccdf(Variable):
         )
         capped_expenses = min_(pre_subsidy_childcare_expenses, maximum_monthly_rate)
         monthly_copay = spm_unit("in_ccdf_copay", period)
-        return max_(capped_expenses - monthly_copay, 0)
+        subsidy = max_(capped_expenses - monthly_copay, 0)
+        # Manual §2.6 keeps the pooled case active only on strict excess.
+        p = parameters(period).gov.states["in"].fssa.ccdf.copay
+        minimum = p.minimum_weekly_subsidy * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        return where(
+            (capped_expenses > 0) & (monthly_copay > capped_expenses),
+            min_(minimum, capped_expenses),
+            subsidy,
+        )

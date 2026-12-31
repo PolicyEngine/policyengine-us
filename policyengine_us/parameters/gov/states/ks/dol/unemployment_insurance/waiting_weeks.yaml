@@ -1,7 +1,10 @@
 description: Kansas requires this many unpaid waiting weeks under the Unemployment Insurance program.
 
 values:
-  2021-04-01: 1
+  2015-01-01: 1
+  # K.S.A. 44-705(d)(2)(A)(ii): none for new claims filed April 5 through December 26, 2020.
+  2020-04-05: 0
+  2020-12-27: 1
 
 metadata:
   unit: week

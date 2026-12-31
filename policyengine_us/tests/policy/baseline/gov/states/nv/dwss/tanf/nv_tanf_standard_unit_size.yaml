@@ -27,16 +27,19 @@
     # With no countable income, $254 - $0 = $254.
     nv_tanf: 254
 
-- name: The ineligible parent's wages still count, less the work expense deduction
+- name: The undocumented parent's wages count without a work expense deduction
   period: 2026-01
   input:
     people:
       parent:
         age: 25
         immigration_status: UNDOCUMENTED
+        person_id: 1
         employment_income_before_lsr: {"2026": 3_600}
       child:
         age: 5
+        person_id: 2
+        parent_1_id: 1
         is_citizen_or_legal_immigrant: true
     spm_units:
       unit:
@@ -47,11 +50,10 @@
         state_code: NV
   output:
     nv_tanf_standard_unit_size: 1
-    # $300 - max($90, 20% x $300) = $210 countable. A-650.4 gives this parent no
-    # deduction, which the model doesn't know yet: by law no grant is left.
-    nv_tanf_countable_income: 210
-    # $254 - $210 = $44.
-    nv_tanf: 44
+    # A-650.4 denies the deduction. All $3,600 / 12 = $300 counts.
+    nv_tanf_countable_income: 300
+    # C-140.1 gives max($254 - $300, 0) = $0.
+    nv_tanf: 0
 
 - name: Citizen family of two keeps the standards for two
   period: 2026-01
@@ -192,7 +194,7 @@
     nv_tanf_payment_standard: 320
     nv_tanf: 320
 
-- name: False for the parent without a status reads the same as a blank
+- name: An explicit false excludes the parent even without a reported status
   period: 2026-01
   input:
     people:
@@ -210,9 +212,9 @@
         members: [parent, child]
         state_code: NV
   output:
-    # Enter immigration_status to leave the parent out.
-    nv_tanf_standard_unit_size: 2
-    nv_tanf: 320
+    # A-630.1.2 leaves only the child. C-140.1 pays $254 - $0 = $254.
+    nv_tanf_standard_unit_size: 1
+    nv_tanf: 254
 
 - name: Another family's entry doesn't change the size of a family that left it blank
   period: 2026-01
@@ -253,6 +255,8 @@
   output:
     nv_tanf_standard_unit_size: [1, 2, 2]
     nv_tanf_payment_standard: [254, 320, 320]
+    # C-140.1 less zero income. The blank citizens receive 12 x $320 = $3,840.
+    nv_tanf: [254, 320, 320]
 
 - name: A parent from a Compact of Free Association state counts from March 2024
   period: 2024-03
@@ -274,3 +278,242 @@
     # Pub. L. 118-42, div. G, section 209(f)(3), in force since March 9, 2024.
     nv_tanf_standard_unit_size: {2024-02: 1, 2024-03: 2}
     nv_tanf: {2024-02: 254, 2024-03: 320}
+
+- name: Compact residents qualify together from March and a citizen child qualifies all year
+  period: 2024-03
+  input:
+    people:
+      parent: {age: {"2024": 32}, immigration_status: {"2024": COFA_RESIDENT}}
+      child: {age: {"2024": 7}, immigration_status: {"2024": COFA_RESIDENT}}
+      other_parent: {age: {"2024": 32}, immigration_status: {"2024": COFA_RESIDENT}}
+      citizen: {age: {"2024": 7}, immigration_status: {"2024": CITIZEN}}
+    spm_units:
+      compact: {members: [parent, child]}
+      mixed: {members: [other_parent, citizen]}
+    households:
+      first: {members: [parent, child], state_code: {"2024": NV}}
+      second: {members: [other_parent, citizen], state_code: {"2024": NV}}
+  output:
+    # March 9 is included at month end. With zero earnings and assets,
+    # 10 x $320 = $3,200 and 2 x $254 + 10 x $320 = $3,708.
+    nv_tanf_standard_unit_size: {2024-02: [1, 1], 2024-03: [2, 2]}
+    nv_tanf:
+      2024-01: [0, 254]
+      2024-02: [0, 254]
+      2024-03: [320, 320]
+      2024-04: [320, 320]
+      2024-05: [320, 320]
+      2024-06: [320, 320]
+      2024-07: [320, 320]
+      2024-08: [320, 320]
+      2024-09: [320, 320]
+      2024-10: [320, 320]
+      2024-11: [320, 320]
+      2024-12: [320, 320]
+
+- name: A true immigration entry includes an otherwise undocumented parent
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status: UNDOCUMENTED
+        is_citizen_or_legal_immigrant: true
+      child: {age: 7, immigration_status: CITIZEN}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 320
+
+- name: Without a link or determination the worker keeps the deduction
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: 25
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: {"2026": 3_600}
+      child: {age: 5, is_citizen_or_legal_immigrant: true}
+    spm_units:
+      unit: {members: [worker, child]}
+    households:
+      home: {members: [worker, child], state_code: NV}
+  output:
+    # $254 - ($300 - $90) = $44 when support is unknown.
+    nv_tanf_countable_income: 210
+    nv_tanf: 44
+
+- name: Two named parents and the mother's parent identify an outside grandmother
+  period: 2026-01
+  input: &three_people
+    people:
+      mother: &mother
+        age: 32
+        person_id: 1
+        immigration_status: CITIZEN
+        nv_tanf_is_assistance_unit_member: true
+        parent_1_id: 3
+      child: &child
+        age: 5
+        person_id: 2
+        immigration_status: CITIZEN
+        nv_tanf_is_assistance_unit_member: true
+        parent_1_id: 1
+        parent_2_id: 4
+      worker: &worker
+        age: 60
+        person_id: 3
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: {"2026": 3_600}
+        nv_tanf_is_assistance_unit_member: false
+        nv_tanf_support_status: UNSPECIFIED
+    spm_units:
+      unit: {members: [mother, child, worker]}
+    households:
+      home: {members: [mother, child, worker], state_code: NV}
+  output: &outside
+    # A-630 excludes her wages. C-140.1 pays 12 x $320 = $3,840.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf_gross_earned_income: [0, 0, 0]
+    nv_tanf_countable_income: 0
+    nv_tanf: 320
+
+- name: An outside determination suffices without parent links
+  period: 2026-01
+  input:
+    <<: *three_people
+    people:
+      mother: &unlinked_mother {<<: *mother, parent_1_id: 0}
+      child: &unlinked_child {<<: *child, parent_1_id: 0, parent_2_id: 0}
+      worker: &outside_worker {<<: *worker, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+  output: *outside
+
+- name: The other named parent owes support even outside the case
+  period: 2026-01
+  input:
+    <<: *three_people
+    people:
+      mother: *unlinked_mother
+      child: &both_parents {<<: *child, parent_2_id: 3}
+      worker: *worker
+  output: &obligated
+    # A-650.4 counts $3,600 / 12 in full. 12 x ($320 - $300) = $240.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf_gross_earned_income: [0, 0, 300]
+    nv_tanf_countable_income: 300
+    nv_tanf: 20
+
+- name: A monthly support determination identifies the parent without links
+  period: 2026-01
+  input:
+    <<: *three_people
+    people:
+      mother: *unlinked_mother
+      child: *unlinked_child
+      worker: &obligated_worker {<<: *worker, nv_tanf_support_status: OBLIGATED_PARENT}
+  output: *obligated
+
+- name: Nonmembership alone leaves the worker's support duty unresolved
+  period: 2026-01
+  input:
+    <<: *three_people
+    people:
+      mother: *unlinked_mother
+      child: *unlinked_child
+      worker: *worker
+  output: &ambiguous
+    # 12 x ($320 - ($300 - $90)) = $1,320.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf_gross_earned_income: [0, 0, 300]
+    nv_tanf_countable_income: 210
+    nv_tanf: 110
+
+- name: One missing parent could still be the earner
+  period: 2026-01
+  input:
+    <<: *three_people
+    people:
+      mother: *mother
+      child: {<<: *child, parent_2_id: 0}
+      worker: *worker
+  output: *ambiguous
+
+- name: Outside wages cannot reduce the grant to the unpayable nine dollars
+  period: 2026-01
+  input:
+    <<: *three_people
+    people:
+      mother: *mother
+      child: *child
+      # Counting $401 would leave $320 - ($401 - $90) = $9, below $10.
+      worker: &higher_wages {<<: *worker, employment_income_before_lsr: {"2026": 4_812}}
+  output: *outside
+
+- name: Parent links and monthly determinations stay within their own case
+  period: 2026-01
+  input:
+    people:
+      m1: *mother
+      c1: *child
+      w1: *worker
+      m2: *unlinked_mother
+      c2: *unlinked_child
+      w2: *outside_worker
+      m3: *unlinked_mother
+      c3: *both_parents
+      w3: *worker
+      m4: *unlinked_mother
+      c4: *unlinked_child
+      w4: *obligated_worker
+      m5: *unlinked_mother
+      c5: *unlinked_child
+      w5: *worker
+      m6: *mother
+      c6: *child
+      w6: *higher_wages
+      m7: *unlinked_mother
+      c7: *both_parents
+      w7: *outside_worker
+    spm_units:
+      linked: {members: [m1, c1, w1]}
+      outside: {members: [m2, c2, w2]}
+      parent: {members: [m3, c3, w3]}
+      obligated: {members: [m4, c4, w4]}
+      unknown: {members: [m5, c5, w5]}
+      higher: {members: [m6, c6, w6]}
+      conflicting: {members: [m7, c7, w7]}
+    households:
+      h1: {members: [m1, c1, w1], state_code: NV}
+      h2: {members: [m2, c2, w2], state_code: NV}
+      h3: {members: [m3, c3, w3], state_code: NV}
+      h4: {members: [m4, c4, w4], state_code: NV}
+      h5: {members: [m5, c5, w5], state_code: NV}
+      h6: {members: [m6, c6, w6], state_code: NV}
+      h7: {members: [m7, c7, w7], state_code: NV}
+  output:
+    # In the last case an established parent link prevails over OUTSIDE_NO_DUTY.
+    nv_tanf_countable_income: [0, 0, 300, 300, 210, 0, 300]
+    nv_tanf: [320, 320, 20, 20, 110, 320, 20]
+
+- name: An explicit false in one home leaves another home's blank citizens eligible
+  period: 2026-01
+  input:
+    people:
+      parent_1: {age: 32, is_citizen_or_legal_immigrant: false}
+      child_1: {age: 7, is_citizen_or_legal_immigrant: false}
+      parent_2: {age: 32}
+      child_2: {age: 7}
+    spm_units:
+      first: {members: [parent_1, child_1]}
+      second: {members: [parent_2, child_2]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: NV}
+      home_2: {members: [parent_2, child_2], state_code: NV}
+  output:
+    # The table minimum cannot confer eligibility. Both blank citizens qualify.
+    nv_tanf_standard_unit_size: [1, 2]
+    nv_tanf_eligible: [false, true]
+    nv_tanf: [0, 320]

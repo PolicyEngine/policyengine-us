@@ -93,10 +93,8 @@
 
     # === Benefit ===
     # Max annual reimbursement = 255 * 52 = 13_260
-    # Uncapped = max(12_000 - 2_520, 0) = 9_480
-    # Annual benefit = min(9_480, 13_260) = 9_480
-    # Monthly = 9_480 / 12 = 790
-    de_poc: 790
+    # 255 x 52 / 12 - 210 = 895.
+    de_poc: 895
 
 - name: Case 2, low income family with waived copay and family home care.
   period: 2025-01
@@ -161,10 +159,8 @@
 
     # === Benefit ===
     # Max annual = (200 + 200) * 52 = 20_800
-    # Uncapped = max(18_000 - 0, 0) = 18_000
-    # Annual benefit = min(18_000, 20_800) = 18_000
-    # Monthly = 18_000 / 12 = 1_500
-    de_poc: 1_500
+    # (200 + 200) x 52 / 12 = 1,733.33.
+    de_poc: 1_733.33
 
 - name: Case 3, enrolled family between 200% and 300% FPL.
   period: 2026-01
@@ -229,10 +225,8 @@
 
     # === Benefit ===
     # Max annual = 325 * 52 = 16_900
-    # Uncapped = max(15_000 - 3_500, 0) = 11_500
-    # Annual benefit = min(11_500, 16_900) = 11_500
-    # Monthly = 11_500 / 12 = 958.33
-    de_poc: 958.33
+    # (325 x 52 - 3,500) / 12 = 1,116.67.
+    de_poc: 1_116.67
 
 - name: Case 4, disabled teenager in family home care with special needs rate.
   period: 2025-01
@@ -292,10 +286,8 @@
 
     # === Benefit ===
     # Max annual = 168 * 52 = 8_736
-    # Uncapped = max(8_000 - 0, 0) = 8_000
-    # Annual benefit = min(8_000, 8_736) = 8_000
-    # Monthly = 8_000 / 12 = 666.67
-    de_poc: 666.67
+    # 168 x 52 / 12 = 728.
+    de_poc: 728
 
 - name: Case 5, two children with different provider types and age groups.
   period: 2025-01
@@ -361,10 +353,8 @@
 
     # === Benefit ===
     # Max annual = (325 + 100) * 52 = 22_100
-    # Uncapped = max(16_000 - 0, 0) = 16_000
-    # Annual benefit = min(16_000, 22_100) = 16_000
-    # Monthly = 16_000 / 12 = 1_333.33
-    de_poc: 1_333.33
+    # (325 + 100) x 52 / 12 = 1,841.67.
+    de_poc: 1_841.67
 
 - name: Case 6, enrolled family just above 200% FPL but within 300% FPL.
   period: 2026-01
@@ -515,12 +505,12 @@
   output:
     # DSSM 11003.9.1(6)(E) excludes the student's $20,000.
     # $36,000 / 12 = $3,000 < 150% of the three-person FPG ($3,415/month).
-    # The $500 monthly expense is below the modeled $190 weekly rate cap.
+    # 190 x 52 / 12 = 823.33.
     de_poc_countable_income: 3_000
     de_poc_income_eligible: true
     de_poc_eligible: true
     de_poc_copay: 0
-    de_poc: 500
+    de_poc: 823.33
 
 - name: Case 9, an active DFS referral and a matched ordinary applicant.
   period: 2026-01
@@ -565,7 +555,7 @@
         state_code: DE
   output:
     # DSSM 11003.7.8(1)(D), 11003.9.2 and 11004.7(2)(C).
-    # Referred: $6,000 / 12 in care costs, with no countable income or fee.
+    # Referred child with no fee receives 190 x 52 / 12 = 823.33.
     # Ordinary: $72,000 / 12 = $6,000 > 200% FPG ($3,606.67/month).
     # Its ordinary fee calculation is $6,000 * 0.07 = $420.
     de_poc_eligible_child: [false, true, false, true]
@@ -574,7 +564,7 @@
     de_poc_income_eligible: [true, false]
     de_poc_eligible: [true, false]
     de_poc_copay: [0, 420]
-    de_poc: [500, 0]
+    de_poc: [823.33, 0]
 
 - name: Case 10, only the DFS referral qualifies in a mixed household over the income limit.
   period: 2026-01
@@ -608,14 +598,13 @@
         state_code: DE
   output:
     # The sibling's $6,000 monthly income test exceeds 200% FPG ($4,553.33).
-    # Split $12,000 / 12 evenly between the children. Pay $500 for the
-    # referred child, whose fee is waived, and $0 for the sibling.
+    # Only the referred child qualifies. Pay 190 x 52 / 12 = 823.33.
     de_poc_countable_income: 6_000
     de_poc_income_eligible: false
     de_poc_eligible: true
     de_poc_copay: 0
     de_poc_age_group: [NONE, SCHOOL_AGE_FULL_TIME, SCHOOL_AGE_FULL_TIME]
-    de_poc: 500
+    de_poc: 823.33
 
 - name: Case 11, the DFS family copayment waiver covers both authorized children.
   period: 2026-01
@@ -649,12 +638,12 @@
   output:
     # $48,000 / 12 = $4,000, between 150% and 200% FPG for three people.
     # DSSM 11004.7(2)(C) waives the family's copayment.
-    # Both expenses are below their caps: ($6,000 + $1,200) / 12 = $600.
+    # (190 + 190) x 52 / 12 = 1,646.67.
     de_poc_countable_income: 4_000
     de_poc_income_eligible: true
     de_poc_eligible: true
     de_poc_copay: 0
-    de_poc: 600
+    de_poc: 1_646.67
 
 - name: Case 12, the student exclusion covers both types of self-employment income.
   period: 2026-01
