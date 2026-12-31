@@ -36,15 +36,25 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             couple_computation, _ssi_couple_total(person, year, values), values
         )
 
+    separate = person("ssi_claim_is_joint", year) & ~couple_computation
+
+    def annual_cents(source):
+        amount = person(source, year)
+        if source == "ssi_earned_income":
+            # A spouse's excess business loss comes off, except in a month
+            # with separate budgets, as in ssi_marital_earned_income.
+            after_loss = person("ssi_earned_income_after_spousal_loss", year)
+            amount = where(separate, max_(amount, 0), after_loss)
+        return cents(amount)
+
     def yearly_average(source, unearned=False):
-        average = budget(cents(person(source, year))) / 100 / MONTHS_IN_YEAR
+        average = budget(annual_cents(source)) / 100 / MONTHS_IN_YEAR
         if unearned:
             average = average - person("ssi_child_support_exclusion", period)
         return average
 
     def monthly_income(name, source, unearned=False):
-        annual = cents(person(source, year))
-        total = budget(annual)
+        total = budget(annual_cents(source))
         average = yearly_average(source, unearned)
 
         # 7 AAC 40.300(c)-(d) counts wages and pensions when received.

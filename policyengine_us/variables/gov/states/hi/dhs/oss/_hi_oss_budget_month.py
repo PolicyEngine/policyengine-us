@@ -182,20 +182,19 @@ def _income_stopped(person, period, parameters):
 
 
 def _status_entered_apart(person, period):
-    """Whether a calculated status is entered for one year only, or changes.
+    """Whether a calculated status is entered and differs between the years.
 
     A yearly status entered that way does not tell the month of the change.
+    Another family's entry stores false here, so each couple has its own answer.
     """
     year = period.this_year
     years = (year.offset(-1, "year"), year)
+    apart = np.zeros(person.count, dtype=bool)
     for name in CALCULATED_STATUSES:
-        entered = [has_input_for_period(person.simulation, name, y) for y in years]
-        if not any(entered):
-            continue
-        before, now = (person(name, y) for y in years)
-        if not all(entered) or np.any(before != now):
-            return True
-    return False
+        if any(has_input_for_period(person.simulation, name, y) for y in years):
+            before, now = (person(name, y) for y in years)
+            apart |= before != now
+    return _ssi_couple_total(person, year, apart.astype(int)) > 0
 
 
 def _shelter_total_changed(person, period):
@@ -235,7 +234,7 @@ def _income_changed(person, period, parameters):
 
     def total_difference(kind):
         # The deduction for half of the self-employment tax follows the profit,
-        # which has the same amount in each month, so it opens nothing.
+        # which has the same amount in each month of a year, so it opens nothing.
         if kind == "unearned":
             return difference("ssi_unearned_income")
         before, now = (
@@ -370,8 +369,9 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
     current month's income stands in for it. ``payment`` stays where the
     entries do not settle the budget, and where the countable income of the
     month or its budget month is entered: a yearly average must not replace it.
-    It also stays where a deemed amount or a deeming flag is entered for either
-    year or for the month alone, or a status for one of the two years.
+    It also stays for a couple where a deemed amount or a deeming flag is entered
+    for either year or for the month alone, and for a person or couple whose
+    entered status differs between the two years.
     """
     budget_month = period.offset(-2, "month")
 
@@ -396,7 +396,11 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
             and not entered(f"{name}_monthly", budget_month)
         )
         for name in DEEMED_FROM_SPOUSE
-    ) or _status_entered_apart(person, period):
+    ):
+        # Nothing is deemed to a person without a spouse, whoever has an entry.
+        known = known & (_ssi_spouse_index(person, period.this_year) < 0)
+    known = known & ~_status_entered_apart(person, period)
+    if not np.any(known):
         return payment
 
     # SI 02005.010 B.2 to B.4: count a rise in the claimant's own Social

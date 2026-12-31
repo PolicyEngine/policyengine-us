@@ -565,11 +565,12 @@
         members: [applicant, spouse]
         state_code: KY
   output:
-    # The February flag overrides the annual flag and ($600 − $65) / 2
-    # leaves $267.50. The March amount supplies the whole deemed budget.
+    # The February flag overrides the annual flag. ($600 − $65) / 2 = $267.50
+    # stays below the $497 that 921 KAR 2:015 §8(3)(b) conserves for the
+    # applicant. The March amount supplies the whole deemed budget.
     ky_ssp_countable_income:
       2026-01: [0, 0]
-      2026-02: [267.50, 0]
+      2026-02: [0, 0]
       2026-03: [400, 0]
 
 - name: Kentucky applies the earned disregard once to combined earnings.

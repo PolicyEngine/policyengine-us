@@ -36,9 +36,7 @@ class id_aabd(Variable):
 
         # Couples: regulation defines combined amounts (Section 501.02)
         # Both spouses are AABD participants, each gets half
-        is_couple = la == LA.COUPLE
-        per_person_allowance = where(is_couple, basic_allowance / 2, basic_allowance)
-        per_person_max = where(is_couple, max_payment / 2, max_payment)
+        shares = where(la == LA.COUPLE, 2, 1)
 
         # AABD cash = basic allowance - countable income, capped at max
         # (Section 514). Idaho mirrors SSI disregards (Sections 540-546).
@@ -71,8 +69,9 @@ class id_aabd(Variable):
             state=StateCode.ID,
             earnings_adjustment=earnings_adjustment,
         )
-        # Section 514 rounds a positive fraction of a dollar up. Express
-        # need in cents first so storage error cannot add a dollar.
-        need = max_(0, per_person_allowance - countable_income)
+        # Section 514 rounds a positive fraction of a dollar up, once for a
+        # couple. Express need in cents first so storage error cannot add a
+        # dollar.
+        need = max_(0, basic_allowance - countable_income * shares)
         financial_need = np.ceil(np.round(need, 2))
-        return min_(financial_need, per_person_max)
+        return min_(financial_need, max_payment) / shares

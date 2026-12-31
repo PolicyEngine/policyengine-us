@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
+)
 
 
 class ky_ssp_earned_income(Variable):
@@ -37,4 +40,11 @@ class ky_ssp_earned_income(Variable):
         earned = wages
         for source in sources:
             earned = earned + max_(person(source, period), 0)
+        supplied = annual_input(person, period, "ssi_earned_income")
+        if supplied is not None:
+            # A total entered for a person without these sources stands.
+            blank = person("employment_income", period) == 0
+            for source in sources:
+                blank = blank & (person(source, period) == 0)
+            earned = where(blank, max_(supplied, 0), earned)
         return earned
