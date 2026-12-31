@@ -72,8 +72,8 @@
     people:
       <<: *with_aunt
       child: {age: 8, receives_ssi: true, survivor_benefits: 6_000, parent_1_id: 1}
-  # Unresolved with income, 300 < 338. Retain 9 * 338 + 3 * 405.
-  output: {de_tanf: 4_257}
+  # Unresolved with income, so everybody counts with the child's 500 too. 300 + 500 > 405.
+  output: {de_tanf: 0}
 
 - name: A, no IDs or adult income
   period: 2026
@@ -203,8 +203,8 @@
     marital_units: {m: {members: [parent]}, n: {members: [child]}, o: {members: [aunt]}, r: {members: [x]}, s: {members: [y]}, q: {members: [z]}}
     spm_units: {first: {members: [parent, child, aunt]}, second: {members: [x, y, z]}}
     households: {h: {members: [parent, child, aunt], state_code: DE}, i: {members: [x, y, z], state_code: DE}}
-  # Identified caretaker gets 9 * 201 + 3 * 241. No IDs retain 9 * 338 + 3 * 405.
-  output: {de_tanf: [2_532, 4_257]}
+  # Identified caretaker gets 9 * 201 + 3 * 241. No IDs count everybody, 300 + 500 > 405.
+  output: {de_tanf: [2_532, 0]}
 
 - name: A, only the second family identifies both parents
   period: 2026
@@ -219,5 +219,5 @@
       aunt: {<<: *aunt, unemployment_compensation: 3_600}
     spm_units: {first: {members: [x, y, z]}, second: {members: [parent, child, aunt]}}
     households: {i: {members: [x, y, z], state_code: DE}, h: {members: [parent, child, aunt], state_code: DE}}
-  # No IDs retain 9 * 338 + 3 * 405. Identified caretaker gets 9 * 201 + 3 * 241.
-  output: {de_tanf: [4_257, 2_532]}
+  # No IDs count everybody, 300 + 500 > 405. Identified caretaker gets 9 * 201 + 3 * 241.
+  output: {de_tanf: [0, 2_532]}

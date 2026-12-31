@@ -1,0 +1,124 @@
+- name: A claimed mother with an older child of her own shares the younger child whom only the father's ID names.
+  period: 2025
+  input:
+    people:
+      father1: {age: 40, person_id: 11, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      mother1: {age: 38, person_id: 12, tax_unit_role_input: DEPENDENT, own_children_in_household: 2, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 4, person_id: 13, parent_1_id: 11, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      grown1: {age: 18, person_id: 14, parent_1_id: 12, tax_unit_role_input: HEAD}
+      father2: {age: 40, person_id: 21, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      mother2: {age: 38, person_id: 22, tax_unit_role_input: DEPENDENT, own_children_in_household: 2, employment_income: 4_800, weekly_hours_worked_before_lsr: 10}
+      child2: {age: 4, person_id: 23, parent_1_id: 21, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      grown2: {age: 18, person_id: 24, parent_1_id: 22, tax_unit_role_input: HEAD}
+    marital_units:
+      m11: {members: [father1]}
+      m12: {members: [mother1]}
+      m13: {members: [child1]}
+      m14: {members: [grown1]}
+      m21: {members: [father2]}
+      m22: {members: [mother2]}
+      m23: {members: [child2]}
+      m24: {members: [grown2]}
+    tax_units:
+      t1: {members: [father1, mother1, child1]}
+      t1g: {members: [grown1]}
+      t2: {members: [father2, mother2, child2]}
+      t2g: {members: [grown2]}
+    spm_units:
+      s1: {members: [father1, mother1, child1, grown1]}
+      s2: {members: [father2, mother2, child2, grown2]}
+    households:
+      h1: {members: [father1, mother1, child1, grown1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h2: {members: [father2, mother2, child2, grown2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The parents share the child of 4. Without work the mother misses the five hours
+    # of 922 KAR 2:160 section 4(1): $0. With 10 hours, $22,800 / 12 = $1,900 a month
+    # for four people, the child of 18 included (MS 3570), has a $3 fee:
+    # ($41 - $3) x 240 = $9,120. But with one parent ID the child of 18, who files and
+    # doesn't work, can be the second parent, so the home gets $0. Both parent IDs
+    # settle it.
+    ky_ccap: [0, 0]
+
+- name: A housemate of 20 in a unit of their own doesn't change the result beside a claimed mother.
+  period: 2025
+  input:
+    people:
+      father1: {age: 40, person_id: 11, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      mother1: {age: 38, person_id: 12, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 4, person_id: 13, parent_1_id: 11, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      mate1: {age: 20, person_id: 14, tax_unit_role_input: HEAD, own_children_in_household: 0}
+      father2: {age: 40, person_id: 21, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      mother2: {age: 38, person_id: 22, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 4_800, weekly_hours_worked_before_lsr: 10}
+      child2: {age: 4, person_id: 23, parent_1_id: 21, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      mate2: {age: 20, person_id: 24, tax_unit_role_input: HEAD, own_children_in_household: 0}
+    marital_units:
+      m11: {members: [father1]}
+      m12: {members: [mother1]}
+      m13: {members: [child1]}
+      m14: {members: [mate1]}
+      m21: {members: [father2]}
+      m22: {members: [mother2]}
+      m23: {members: [child2]}
+      m24: {members: [mate2]}
+    tax_units:
+      t1: {members: [father1, mother1, child1]}
+      t1m: {members: [mate1]}
+      t2: {members: [father2, mother2, child2]}
+      t2m: {members: [mate2]}
+    spm_units:
+      s1: {members: [father1, mother1, child1]}
+      s1m: {members: [mate1]}
+      s2: {members: [father2, mother2, child2]}
+      s2m: {members: [mate2]}
+    households:
+      h1: {members: [father1, mother1, child1, mate1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h2: {members: [father2, mother2, child2, mate2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Section 4(1) asks for five hours from each parent: $0 for the first home. But the
+    # counts fit a claimed relative too, so the father's 30 hours decide: $1,500 a
+    # month has no fee, $41 x 240 = $9,840. Both parent IDs settle it.
+    # $1,900 a month for three people has a $4 fee: ($41 - $4) x 240 = $8,880.
+    ky_ccap: [9_840, 0, 8_880, 0]
+
+- name: A sibling of 14 moves with the parent into the unit that takes the family, whichever unit comes first.
+  period: 2025
+  input:
+    people:
+      parent1: {age: 38, person_id: 11, tax_unit_role_input: HEAD, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      other1: {age: 33, person_id: 12, tax_unit_role_input: HEAD, employment_income: 9_600, weekly_hours_worked_before_lsr: 10}
+      younger1: {age: 4, person_id: 13, parent_1_id: 11, parent_2_id: 12, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      older1: {age: 8, person_id: 14, parent_1_id: 11, parent_2_id: 12, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      teen1: {age: 14, person_id: 15, parent_1_id: 11, parent_2_id: 12, tax_unit_role_input: DEPENDENT}
+      parent2: {age: 38, person_id: 21, tax_unit_role_input: HEAD, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      other2: {age: 33, person_id: 22, tax_unit_role_input: HEAD, employment_income: 9_600, weekly_hours_worked_before_lsr: 10}
+      younger2: {age: 4, person_id: 23, parent_1_id: 21, parent_2_id: 22, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      older2: {age: 8, person_id: 24, parent_1_id: 21, parent_2_id: 22, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      teen2: {age: 14, person_id: 25, parent_1_id: 21, parent_2_id: 22, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      m11: {members: [parent1]}
+      m12: {members: [other1]}
+      m13: {members: [younger1]}
+      m14: {members: [older1]}
+      m15: {members: [teen1]}
+      m21: {members: [parent2]}
+      m22: {members: [other2]}
+      m23: {members: [younger2]}
+      m24: {members: [older2]}
+      m25: {members: [teen2]}
+    tax_units:
+      t1: {members: [parent1, younger1, older1, teen1]}
+      t1o: {members: [other1]}
+      t2: {members: [parent2, younger2, older2, teen2]}
+      t2o: {members: [other2]}
+    spm_units:
+      s1: {members: [parent1, younger1, teen1]}
+      s1o: {members: [other1, older1]}
+      s2o: {members: [other2, older2]}
+      s2: {members: [parent2, younger2, teen2]}
+    households:
+      h1: {members: [parent1, other1, younger1, older1, teen1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h2: {members: [parent2, other2, younger2, older2, teen2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # One family of five with $57,600 / 12 = $4,800 a month and an $11 fee:
+    # ($41 + $37 - $11) x 240 = $16,080, paid once.
+    ky_ccap: [0, 16_080, 0, 16_080]

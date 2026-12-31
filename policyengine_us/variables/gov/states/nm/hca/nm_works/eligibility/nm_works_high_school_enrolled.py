@@ -14,7 +14,8 @@ class nm_works_high_school_enrolled(Variable):
         "Enter true or 1 for months in which the student is enrolled in high "
         "school, including the graduation month, and false or 0 for other months. "
         "Standalone vocational or technical training outside high school does not "
-        "qualify. The default, -1, means not stated: is_in_secondary_school then "
-        "decides for the whole year."
+        "qualify. The latest nonnegative answer for this pupil applies until "
+        "changed or the calendar year ends. A -1 leaves the answer unchanged. "
+        "Without an answer this year, is_in_secondary_school applies."
     )
     reference = "https://www.srca.nm.gov/parts/title08/08.102.0420.html"
