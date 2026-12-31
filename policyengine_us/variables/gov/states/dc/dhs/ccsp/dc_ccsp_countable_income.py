@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_acti
     caregiver_matches,
     children_in_care,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -116,14 +119,13 @@ def adjusted_standards(spm_unit, period, parameters):
     size = spm_unit.sum(members)
     group = spm_unit.household("state_group_str", year)
     adjusted = fpg(size, group, year, parameters)
-    if has_input_for_period(spm_unit.simulation, "dc_ccsp_countable_income", period):
-        income = spm_unit("dc_ccsp_countable_income", period)
-        annual = np.rint(income.astype(np.float64) * 100) * 12 / 100
-    else:
-        sources = parameters(
-            period
-        ).gov.states.dc.dhs.ccsp.income.countable_income.sources
-        annual = annual_family_income(spm_unit, period, members, sources)
+    sources = parameters(period).gov.states.dc.dhs.ccsp.income.countable_income.sources
+    annual = annual_family_income(spm_unit, period, members, sources)
+    name = "dc_ccsp_countable_income"
+    if has_input_for_period(spm_unit.simulation, name, period):
+        income = spm_unit(name, period)
+        entered = np.rint(income.astype(np.float64) * 100) * 12 / 100
+        annual = where(reported(spm_unit, name, period), entered, annual)
     return changed, annual, adjusted, size
 
 

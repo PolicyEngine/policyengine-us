@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     child_rule,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     covered_children_charges,
@@ -15,7 +19,13 @@ def children_with_dc_subsidy(person, period):
     """
     spm_unit = person.spm_unit
     paid = np.zeros(person.count, dtype=bool)
-    assisted = spm_unit("child_care_subsidies", period) > 0
+    name = "child_care_subsidies"
+    assisted = spm_unit(name, period) > 0
+    if has_input_for_period(person.simulation, name, period):
+        # Core stores zero for a family without an entry once another has one.
+        # The months of the District's subsidy below decide for such a family.
+        unit = spm_unit.reference_entity
+        assisted = assisted | ~unit.project(reported(unit, name, period))
     if not assisted.any():
         return paid
     for month in period.get_subperiods(MONTH):

@@ -1,0 +1,103 @@
+# D.C. Code § 47-1806.15(d)(3). An entry of one family doesn't decide another
+# family's subsidy or credit. The subsidy ends above 3 x $21,640 = $64,920 of income.
+- name: Two families above the limit enter one month of income each
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &above
+    people:
+      p1: &worker {age: 30, employment_income: 66_000}
+      c1: &infant
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+      p2: *worker
+      c2: *infant
+    tax_units: {t1: {members: [p1, c1]}, t2: {members: [p2, c2]}}
+    spm_units:
+      s1: &january
+        members: [p1, c1]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        dc_ccsp_countable_income: {2026-01: 5_500}
+      s2: &february
+        members: [p2, c2]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        dc_ccsp_countable_income: {2026-02: 5_500}
+    households:
+      h1: &home_one {members: [p1, c1], state_code: DC}
+      h2: &home_two {members: [p2, c2], state_code: DC}
+  output:
+    # $5,500 a month exceeds $5,410 in every month, so neither family gets a subsidy.
+    # Each credit is min($14,400, $1,225), the same as for each family alone.
+    child_care_subsidies: [0.0000, 0.0000]
+    dc_kccatc: [1_225.0000, 1_225.0000]
+
+- name: The same two families in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *above
+    spm_units: {s2: *february, s1: *january}
+    households: {h2: *home_two, h1: *home_one}
+  output:
+    # As above.
+    child_care_subsidies: [0.0000, 0.0000]
+    dc_kccatc: [1_225.0000, 1_225.0000]
+
+- name: One family's entered income beside a family exactly at the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &at_limit
+    <<: *above
+    people: {p1: *worker, c1: *infant, p2: {age: 30, employment_income: 64_920}, c2: *infant}
+    spm_units:
+      s1: *january
+      s2: &blank {members: [p2, c2], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+  # $64,920 / 12 = $5,410 is within the limit, so the District pays for the second child.
+  output: {dc_kccatc: [1_225.0000, 0.0000]}
+
+- name: One family's entered income beside a family one dollar a year above the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *at_limit
+    people: {p1: *worker, c1: *infant, p2: {age: 30, employment_income: 64_921}, c2: *infant}
+  # No subsidy above the limit. min($14,400, $1,225) for each.
+  output: {dc_kccatc: [1_225.0000, 1_225.0000]}
+
+- name: A family that enters zero subsidy beside a subsidized family without an entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &zero
+    <<: *above
+    people: {p1: &low {age: 30, employment_income: 30_000}, c1: *infant, p2: *low, c2: *infant}
+    spm_units:
+      s1: {<<: *blank, members: [p1, c1], child_care_subsidies: 0}
+      s2: *blank
+  # The first family has no subsidy, so min($14,400, $1,225). The second gets
+  # 120 x $98.65 for its infant and no credit.
+  output: {dc_kccatc: [1_225.0000, 0.0000]}
+
+- name: The family that enters zero subsidy comes second
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *zero
+    spm_units:
+      s1: {<<: *blank, members: [p1, c1]}
+      s2: {<<: *blank, child_care_subsidies: 0}
+  # As above, in the other order.
+  output: {dc_kccatc: [0.0000, 1_225.0000]}
+
+- name: A family above the limit beside one that enters its subsidy
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *zero
+    people: {p1: *low, c1: *infant, p2: *worker, c2: *infant}
+    spm_units:
+      s1: {<<: *blank, members: [p1, c1], child_care_subsidies: 11_838}
+      s2: *blank
+  # The first child's care is subsidized. The second family has none.
+  output: {dc_kccatc: [0.0000, 1_225.0000]}

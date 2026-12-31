@@ -1,7 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income import (
     adjusted_standards,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 
 
@@ -14,8 +18,17 @@ class dc_ccsp_income_eligible(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.dc.dhs.ccsp.income.income_limit
-        countable_income = spm_unit("dc_ccsp_countable_income", period)
+        income = parameters(period).gov.states.dc.dhs.ccsp.income
+        p = income.income_limit
+        name = "dc_ccsp_countable_income"
+        countable_income = spm_unit(name, period)
+        if has_input_for_period(spm_unit.simulation, name, period):
+            # Core stores zero for a family without an entry once another has one.
+            countable_income = where(
+                reported(spm_unit, name, period),
+                countable_income,
+                add(spm_unit, period, income.countable_income.sources),
+            )
         fpg = spm_unit("spm_unit_fpg", period)
         median = spm_unit("hhs_smi", period)
         enrolled_in_ccsp = spm_unit("dc_ccsp_enrolled", period)
