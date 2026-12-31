@@ -37,17 +37,16 @@ class id_long_term_care_premiums_subtraction(Variable):
         filer_care = min_(
             tax_unit.sum(own_care * filer), max_(0, deduction - medical_parts)
         )
-        # An entered deduction can also take the spouse's premiums. What
-        # both filers' medical premiums leave of it is long-term care.
-        pooled_care = tax_unit(
-            "itemized_medical_expenses_excluded_long_term_care_premiums", period
-        )
-        deducted_elsewhere = max_(filer_care, pooled_care)
-
-        # Line 2 excludes premiums already deducted on line 14.
         eligible = tax_unit.sum(
             person("eligible_long_term_care_premiums", period) * counted
         )
+        # An entered deduction can also take the spouse's or a dependent's
+        # premiums after both filers' medical premiums.
+        pooled_medical = tax_unit("itemized_medical_expenses_excluded_premiums", period)
+        pooled_care = min_(eligible, max_(0, deduction - pooled_medical))
+        deducted_elsewhere = max_(filer_care, pooled_care)
+
+        # Line 2 excludes premiums already deducted on line 14.
         schedule_a_care = max_(0, eligible - deducted_elsewhere)
         # Line 12 is line 6 less line 8, the amount used for health insurance.
         medical = tax_unit("id_health_insurance_premiums_medical_deduction", period)
