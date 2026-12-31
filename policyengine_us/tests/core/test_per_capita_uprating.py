@@ -5,6 +5,7 @@ import copy
 import gc
 import importlib
 import pickle
+import re
 import sys
 import types
 from functools import lru_cache
@@ -522,6 +523,24 @@ class _StubSystem:
     def __init__(self, uprating, parameters=None):
         self.variables = {"stub": _StubVariable(uprating)}
         self.parameters = parameters
+
+
+class _StubInput(_StubVariable):
+    def is_input_variable(self):
+        return True
+
+
+def test_a_model_input_on_a_total_is_told_to_name_its_series():
+    """The model's own variables load before the parameters, so nothing points
+    them at a series: one that names a national total that has a series per
+    person fails the build, naming the series to use instead."""
+    stub = _StubSystem(None, system.parameters)
+    stub.variables = {"stub": _StubInput(SOI_EMPLOYMENT)}
+    series = per_capita_path(SOI_EMPLOYMENT)
+    with pytest.raises(
+        ValueError, match=re.escape(f"Name its series per person, {series}")
+    ):
+        check_uprating_references(stub)
 
 
 def test_unclassified_calibration_path_is_rejected():
