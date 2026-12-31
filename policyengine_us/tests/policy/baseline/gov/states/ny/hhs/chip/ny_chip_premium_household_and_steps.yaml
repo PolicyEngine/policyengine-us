@@ -456,3 +456,103 @@
       c: {<<: *blank, age: 8}
       d: {<<: *blank, age: 10}
   output: {ny_chip_premium: 720.0000}
+
+# The two linked children's own households leave out the third child.
+# Return: $100,000 / $33,000 = 303%, 12 x 3 x $45. The household of five,
+# $133,000 / $38,680 = 344%, has the same price.
+- name: One of three siblings has no parent IDs.
+  period: 2026
+  input: &one_blank
+    people: &blank_sibling
+      a: {age: 45, person_id: 1, employment_income: 100_000}
+      b: {age: 43, person_id: 2, employment_income: 33_000}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      d: {age: 10, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      e: {age: 12, person_id: 5}
+    families: *family5
+    marital_units: &apart {<<: *singles, e: *me}
+    tax_units: {acde: &acde {members: [a, c, d, e]}, b: *mb}
+    households: {all: &home5 {members: [a, b, c, d, e], state_code: NY}}
+  output: {ny_chip_premium: [1620.0000, 0.0000]}
+
+# All linked: $133,000 / $38,680 = 344%, 12 x 3 x $45.
+- name: All three siblings have parent IDs.
+  period: 2026
+  input:
+    <<: *one_blank
+    people: {<<: *blank_sibling, e: {age: 12, person_id: 5, parent_1_id: 1, parent_2_id: 2}}
+  output: {ny_chip_premium: [1620.0000, 0.0000]}
+
+# Return: $62,000 / $33,000 = 188%, below 223%. The household of five has
+# $65,500 / $38,680 = 169%. Both are free.
+- name: Only one of three siblings has parent IDs.
+  period: 2026
+  input:
+    <<: *one_blank
+    people:
+      a: {age: 45, person_id: 1, employment_income: 62_000}
+      b: {age: 43, person_id: 2, employment_income: 3_500}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      d: {age: 10, person_id: 4}
+      e: {age: 12, person_id: 5}
+  output: {ny_chip_premium: [0.0000, 0.0000]}
+
+# Return: $80,000 / $27,320 = 293%, 12 x 2 x $30. The household of four,
+# $90,000 / $33,000 = 273%, has the same price.
+- name: A sibling aged 18 without parent IDs belongs to the household.
+  period: 2026
+  input: &older
+    people: &older_people
+      a: {age: 45, person_id: 1, employment_income: 80_000}
+      b: {age: 43, person_id: 2, employment_income: 10_000}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      d: {age: 18, person_id: 4, is_tax_unit_dependent: true}
+    families: *family4
+    marital_units: *singles
+    tax_units: {acd: {members: [a, c, d]}, b: *mb}
+    households: *home4
+  output: {ny_chip_premium: [720.0000, 0.0000]}
+
+# At 19 the sibling is no child under 42 CFR 435.603(f)(3)(iv).
+# $90,000 / $27,320 = 329%, 12 x $45 for the younger child.
+- name: A sibling aged 19 without parent IDs changes nothing.
+  period: 2026
+  input:
+    <<: *older
+    people: {<<: *older_people, d: {age: 19, person_id: 4, is_tax_unit_dependent: true}}
+  output: {ny_chip_premium: [540.0000, 0.0000]}
+
+# 303% on the first family's return gives 12 x 3 x $45. The second family is
+# fully linked, $90,000 / $27,320 = 329%, 12 x $45.
+- name: A family with one blank sibling beside a fully linked family.
+  period: 2026
+  input:
+    people:
+      <<: *blank_sibling
+      p: &p {age: 40, person_id: 11, employment_income: 80_000}
+      q: &q {age: 40, person_id: 12, employment_income: 10_000}
+      r: &r {age: 9, person_id: 13, parent_1_id: 11, parent_2_id: 12}
+    families: {abcde: &abcde {members: [a, b, c, d, e]}, pqr: &pqr {members: [p, q, r]}}
+    marital_units: {<<: *apart, p: &mp {members: [p]}, q: &mq {members: [q]}, r: &mr {members: [r]}}
+    tax_units: {acde: *acde, b: *mb, pr: &pr {members: [p, r]}, q: *mq}
+    households: {abcde: *home5, pqr: &linked_home {<<: *pqr, state_code: NY}}
+  output: {ny_chip_premium: [1620.0000, 0.0000, 540.0000, 0.0000]}
+
+# The same two families in the other order.
+- name: The fully linked family comes first.
+  period: 2026
+  input:
+    people:
+      p: *p
+      q: *q
+      r: *r
+      a: {age: 45, person_id: 1, employment_income: 100_000}
+      b: {age: 43, person_id: 2, employment_income: 33_000}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      d: {age: 10, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      e: {age: 12, person_id: 5}
+    families: {pqr: *pqr, abcde: *abcde}
+    marital_units: {p: *mp, q: *mq, r: *mr, a: *ma, b: *mb, c: *mc, d: *md, e: *me}
+    tax_units: {pr: *pr, q: *mq, acde: *acde, b: *mb}
+    households: {pqr: *linked_home, abcde: *home5}
+  output: {ny_chip_premium: [540.0000, 0.0000, 1620.0000, 0.0000]}

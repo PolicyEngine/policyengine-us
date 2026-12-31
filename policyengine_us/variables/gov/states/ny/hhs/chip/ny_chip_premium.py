@@ -40,16 +40,21 @@ def premium_income_level(tax_unit, period, parameters, charged):
     entered = np.zeros(tax_unit.count, dtype=bool)
     for name in RETURN_TOTALS:
         entered |= reported(tax_unit, name, period)
+    linked = has_parent_ids(person, period)
     # Child counts alone cannot identify a second parent.
-    presumed = person(
-        "medicaid_tax_dependent_exception_living_with_both_parents", period
-    ) & ~has_parent_ids(person, period)
+    presumed = (
+        person("medicaid_tax_dependent_exception_living_with_both_parents", period)
+        & ~linked
+    )
+    # A linked child's household leaves out a sibling without parent IDs.
+    child = person("medicaid_non_filer_child_age_eligible", period)
+    partial = person.tax_unit.any(child & linked) & person.tax_unit.any(child & ~linked)
     # Keep return levels where separate caps could exceed the family maximum.
     at_home = person.household.sum(charged)
     split = (at_home > CHILDREN_IN_FAMILY_MAXIMUM) & (
         at_home > person.tax_unit.sum(charged)
     )
-    use_return = tax_unit.project(entered) | presumed | split | (level == 0)
+    use_return = tax_unit.project(entered) | presumed | partial | split | (level == 0)
     return_level = person.tax_unit("tax_unit_medicaid_income_level", period)
     return where(use_return, return_level, level)
 
@@ -64,7 +69,11 @@ class ny_chip_premium(Variable):
         "the tax unit. American Indian and Alaska Native children pay nothing. "
         "Each other enrolled child pays according to the income of "
         "the child's own Medicaid household as a fraction of the federal "
-        "poverty line. Each group includes its upper percent. Subsidized "
+        "poverty line. The return's income decides where the entries leave "
+        "that household open: with an entered return total, with parent IDs "
+        "for only some of the children, or with more than three paying "
+        "children on two returns. "
+        "Each group includes its upper percent. Subsidized "
         "premiums are capped at three children. Families above 400 "
         "percent FPL pay an uncapped statewide average full plan premium, "
         "because the actual premium varies by health plan. Defined monthly "
