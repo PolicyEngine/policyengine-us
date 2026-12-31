@@ -1,1 +1,1 @@
-Minnesota, the District of Columbia and Oklahoma, and Washington for 2022, no longer pay their earned income credits to spouses without children who file two returns.
+Minnesota, the District of Columbia and Oklahoma, and Washington for 2022, no longer pay their earned income credits to spouses in one marital unit who file two returns, on a return without a qualifying child. Spouses earning $9,000 each in Minnesota in 2026 now get $0 instead of $360 each.
