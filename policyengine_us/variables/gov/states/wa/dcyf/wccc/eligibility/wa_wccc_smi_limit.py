@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
+    outside_family,
+)
 
 
 def decimal_values(values):
@@ -12,7 +15,7 @@ def decimal_values(values):
 
 
 def family_size(spm_unit, period):
-    outside = spm_unit.members("wa_wccc_is_outside_family", period)
+    outside = outside_family(spm_unit.members, period)
     return spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(outside)
 
 

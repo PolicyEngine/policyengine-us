@@ -1,7 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
+    outside_family,
+)
 from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_smi_limit import (
     annual_smi_limit,
     decimal_values,
+)
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.income.wa_wccc_countable_income import (
+    countable_sources,
 )
 
 
@@ -29,18 +35,17 @@ def annual_income_range(spm_unit, period, parameters):
     paid_low, paid_high = annual_cents(
         person("child_support_expense", period.this_year)
     )
-    lowest, highest = -paid_high, -paid_low
-    for name in parameters(period).gov.states.wa.dcyf.wccc.sources:
+    outside = outside_family(person, period)
+    lowest = where(outside, 0, -paid_high)
+    highest = where(outside, 0, -paid_low)
+    for name, excluded in countable_sources(person, period, parameters, outside):
         monthly = person.entity.get_variable(name).definition_period == MONTH
         low, high = annual_cents(
             person(name, period if monthly else period.this_year),
             MONTHS_IN_YEAR if monthly else 1,
         )
-        lowest = lowest + low
-        highest = highest + high
-    outside = person("wa_wccc_is_outside_family", period)
-    lowest = where(outside, 0, lowest)
-    highest = where(outside, 0, highest)
+        lowest = lowest + where(excluded, 0, low)
+        highest = highest + where(excluded, 0, high)
     return spm_unit.sum(lowest) / 100, spm_unit.sum(highest) / 100
 
 

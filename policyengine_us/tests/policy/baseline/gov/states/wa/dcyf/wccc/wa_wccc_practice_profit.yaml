@@ -183,3 +183,82 @@
     households: {c: *home_c, b: *home_b, a: *king}
   output:
     wa_child_care_subsidies: [6_303.0000, 5_910.0000, 0.0000]  # 9 × 535 + 3 × 496, 9 × 510 + 3 × 440, over both limits.
+
+- name: Only the first grandmother reports being outside the family for six months
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people:
+      mother: &linked {<<: *wages, parent_1_id: 7}
+      child: *child
+      grandma: &reported
+        person_id: 7
+        age: 55
+        employment_income: 1_000
+        sstb_self_employment_income: 45_000
+        wa_wccc_is_outside_family: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+      second: &linked_b {<<: *wages, person_id: 3, parent_1_id: 8}
+      kid: *kid
+      gran: &inferred {person_id: 8, age: 55, employment_income: 1_000, sstb_self_employment_income: 45_000}
+    tax_units: {a: *return, ga: &ga {members: [grandma]}, b: *b, gb: &gb {members: [gran]}}
+    marital_units: {<<: *singles, grandma: *ga, second: *s, kid: *k, gran: *gb}
+    spm_units:
+      a: &extended_a {<<: *family, members: [mother, child, grandma]}
+      b: &extended_b {<<: *family, members: [second, kid, gran]}
+    households:
+      a: &king_a {<<: *king, members: [mother, child, grandma]}
+      b: &king_b {<<: *king, members: [second, kid, gran]}
+  output:
+    # WAC 110-15-0015(1) leaves $33,000 for two in each home. 9 × 535 + 3 × 496.
+    wa_child_care_subsidies: [6_303.0000, 6_303.0000]
+
+- name: Only the second grandmother reports being outside the family for six months
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people: {second: *linked_b, kid: *kid, gran: *inferred, mother: *linked, child: *child, grandma: *reported}
+    tax_units: {b: *b, gb: *gb, a: *return, ga: *ga}
+    marital_units: {second: *s, kid: *k, gran: *gb, mother: {members: [mother]}, child: {members: [child]}, grandma: *ga}
+    spm_units: {b: *extended_b, a: *extended_a}
+    households: {b: *king_b, a: *king_a}
+  output:
+    # Both grandmothers remain outside under WAC 110-15-0015(1). 9 × 535 + 3 × 496.
+    wa_child_care_subsidies: [6_303.0000, 6_303.0000]
+
+- name: A sixteen year old's wages stay out of the mother's practice income test
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people:
+      mother: {<<: *mother, employment_income: 54_000, sstb_self_employment_income: 11_000}
+      child: *child
+      other: {person_id: 3, parent_1_id: 1, age: 16, employment_income: 10_000}
+    tax_units: {a: {members: [mother, child, other]}}
+    marital_units: {<<: *singles, other: {members: [other]}}
+    spm_units: {family: *trio}
+    households: {home: *three}
+  output:
+    # WAC 110-15-0070(1)(k) leaves 54,000 + 11,000 for three. 9 × 435 + 3 × 375.
+    wa_child_care_subsidies: 5_040.0000
+
+- name: Earnings count at ages 18 and 19 but only interest counts at 17
+  keywords: [family_earnings]
+  period: 2026-06
+  input:
+    people:
+      mother: {age: {2026: 42}}
+      younger:
+        age: {2026: 17}
+        employment_income: {2026: 1_200}
+        self_employment_income: {2026: 1_200}
+        farm_operations_income: {2026: 1_200}
+        sstb_self_employment_income: {2026: 1_200}
+        interest_income: {2026: 120}
+      middle: {age: {2026: 18}, employment_income: {2026: 6_000}}
+      older: {age: {2026: 19}, sstb_self_employment_income: {2026: 12_000}}
+    tax_units: {a: &four {members: [mother, younger, middle, older]}}
+    spm_units: {a: *four}
+    households: {a: {<<: *four, state_code: {2026: WA}}}
+  output:
+    # WAC 110-15-0070(1)(k) excludes the minor's earnings. (120 + 6,000 + 12,000) / 12.
+    wa_wccc_countable_income: 1_510.0000
