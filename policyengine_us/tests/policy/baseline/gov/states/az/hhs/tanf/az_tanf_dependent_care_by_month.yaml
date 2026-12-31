@@ -253,3 +253,69 @@
   output:
     # min(1,200 / 12, 175), min(300, 175), min(300, 200).
     az_tanf_dependent_care_deduction: [100.0000, 175.0000, 200.0000]
+
+- name: A baby born in July keeps the limit under two before birth
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      baby: &newborn
+        age: {2026: 0}
+        monthly_age: {"2026-01": -1, "2026-02": -1, "2026-03": -1, "2026-04": -1, "2026-05": -1, "2026-06": -1, "2026-07": 0, "2026-08": 0, "2026-09": 0, "2026-10": 0, "2026-11": 0, "2026-12": 0}
+        is_tax_unit_dependent: {2026: true}
+      older: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      unit: {members: [parent, baby, older]}
+    spm_units:
+      family: {members: [parent, baby, older], childcare_expenses: {2026: 3_300}}
+    households:
+      home: {members: [parent, baby, older], state_code: {2026: AZ}}
+  output:
+    # The older child costs 12 x $175 and the baby 6 x $200, so the year has
+    # $2,100 + $1,200 = $3,300. Each month gets min(3,300 / 12, 200 + 175) = 275.
+    az_tanf_dependent_care_deduction:
+      2026-06: 275.0000
+      2026-07: 275.0000
+
+- name: An only child born in July
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      baby: *newborn
+    tax_units:
+      unit: {members: [parent, baby]}
+    spm_units:
+      family: {members: [parent, baby], childcare_expenses: {2026: 1_200}}
+    households:
+      home: {members: [parent, baby], state_code: {2026: AZ}}
+  output:
+    # Care costs 6 x $200 = $1,200 after the birth, all of it within the limit.
+    # Each month gets min(1,200 / 12, 200) = 100, which makes $1,200 a year.
+    az_tanf_dependent_care_deduction:
+      2026-06: 100.0000
+      2026-07: 100.0000
+
+- name: Explicit monthly age zero overrides yearly age two in that month only
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        age: {2026: 2}
+        monthly_age: {"2026-06": 0}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    # min(300, 200) in June. July has no entry, so age two gives min(300, 175).
+    az_tanf_dependent_care_deduction:
+      2026-06: 200.0000
+      2026-07: 175.0000

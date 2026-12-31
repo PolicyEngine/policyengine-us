@@ -20,7 +20,9 @@ class az_tanf_dependent_care_deduction(Variable):
         p = parameters(period).gov.states.az.hhs.tanf.income.deductions.care_expenses
 
         person = spm_unit.members
-        age = person("age_in_month", period)
+        # The yearly bill is spread over all months, so a month before birth,
+        # entered as -1, keeps the limit for a child under two.
+        age = max_(person("age_in_month", period), 0)
 
         # Per ARS 46-292, the disregard covers the actual amount billed for
         # the care of an adult or child dependent household member.
