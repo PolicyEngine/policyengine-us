@@ -5,8 +5,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 
 
-def _de_ssp_before_waiver(person, period, parameters, eligible):
-    """State share after countable income, before waiver and rounding."""
+def _de_ssp_before_rounding(person, period, parameters, eligible):
+    """State share after countable income, before rounding."""
     p = parameters(period).gov.states.de.dhss.ssp.amount
     joint_claim = _ssi_monthly_joint_claim(person, period)
     is_couple = joint_claim & (
@@ -61,6 +61,6 @@ class de_ssp_eligible(Variable):
             is_ssi_eligible & is_adult & federal_a & in_certified_residential_care_home
         )
         # SI 02005.001 D.2 requires excess income strictly below the
-        # state rate. A waiver does not undo financial eligibility.
-        amount = _de_ssp_before_waiver(person, period, parameters, candidate)
+        # state rate.
+        amount = _de_ssp_before_rounding(person, period, parameters, candidate)
         return candidate & (amount > 0)

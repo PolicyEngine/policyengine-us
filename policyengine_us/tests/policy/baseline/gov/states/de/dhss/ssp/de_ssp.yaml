@@ -223,24 +223,21 @@
     # POMS SI 01415.049 C.2.a, OS A total $875 less $735 federal SSI.
     de_ssp: 140
 
-- name: Case 11, an adult reaches age 18 in a certified home and later waives the supplement.
+- name: Case 11, payment begins in the month a certified home resident turns 18.
   period: 2018-03
   absolute_error_margin: 0.01
   input:
     state_code: {2018: DE}
     age: {2018: 18}
-    monthly_age: {2018-03: 17, 2018-04: 18, 2018-05: 18}
+    monthly_age: {2018-03: 17, 2018-04: 18}
     meets_ssi_disability_criteria: {2018: true}
     de_ssp_living_arrangement:
       2018-03: CERTIFIED_RESIDENTIAL_CARE_HOME
       2018-04: CERTIFIED_RESIDENTIAL_CARE_HOME
-      2018-05: CERTIFIED_RESIDENTIAL_CARE_HOME
-    de_ssp_waived: {2018-05: true}
   output:
-    # SSA Delaware scope excludes children. SI 01415.050 C.1 permits a waiver.
-    de_ssp_eligible: {2018-03: false, 2018-04: true, 2018-05: true}
-    de_ssp: {2018-03: 0, 2018-04: 140, 2018-05: 0}
-    ssi: {2018-04: 750, 2018-05: 750}
+    # SSA Delaware scope excludes children.
+    de_ssp_eligible: {2018-03: false, 2018-04: true}
+    de_ssp: {2018-03: 0, 2018-04: 140}
 
 - name: Case 12, Delaware pays only while federal living arrangement A applies.
   period: 2020-06

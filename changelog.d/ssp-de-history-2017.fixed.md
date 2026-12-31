@@ -1,1 +1,1 @@
-Apply Delaware's residential SSI eligibility, waiver and payment rules.
+Apply Delaware's residential SSI eligibility and payment rules.

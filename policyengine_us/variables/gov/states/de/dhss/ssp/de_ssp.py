@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
     federal_supplement_payment,
 )
 from policyengine_us.variables.gov.states.de.dhss.ssp.de_ssp_eligible import (
-    _de_ssp_before_waiver,
+    _de_ssp_before_rounding,
 )
 
 
@@ -24,8 +24,6 @@ class de_ssp(Variable):
 
     def formula(person, period, parameters):
         eligible = person("de_ssp_eligible", period)
-        payment = _de_ssp_before_waiver(person, period, parameters, eligible)
-        # Round only after splitting a couple's payment. Code Y is a
-        # separate waiver, including when income leaves a state-only award.
-        waived = person("de_ssp_waived", period)
-        return ~waived * federal_supplement_payment(payment, parameters, period)
+        payment = _de_ssp_before_rounding(person, period, parameters, eligible)
+        # Round only after splitting a couple's payment.
+        return federal_supplement_payment(payment, parameters, period)
