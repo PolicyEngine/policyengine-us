@@ -1727,11 +1727,22 @@
         age: {2026: 40}
         employment_income_before_lsr: {2026: 9_600}
         alimony_expense: {2026: 1_200}
-        nd_tanf_court_ordered_support_paid: 0
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
       ac: &child {age: {2026: 3}}
-      b: &mixed {<<: *agreement_payer, child_support_expense: {2026: 600}, nd_tanf_court_ordered_support_paid: 100}
+      b: &mixed
+        <<: *agreement_payer
+        child_support_expense: {2026: 600}
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100,
+           2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
       bc: *child
-      c: {<<: *mixed, nd_tanf_court_ordered_support_paid: 150}
+      c:
+        <<: *mixed
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 150, 2026-02: 150, 2026-03: 150, 2026-04: 150, 2026-05: 150, 2026-06: 150,
+           2026-07: 150, 2026-08: 150, 2026-09: 150, 2026-10: 150, 2026-11: 150, 2026-12: 150}
       cc: *child
       d: {age: {2026: 40}, employment_income_before_lsr: {2026: 9_600}, alimony_expense: {2026: 1_200}}
       dc: *child

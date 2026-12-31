@@ -6,10 +6,14 @@ class nd_tanf_court_ordered_support_paid(Variable):
     entity = Person
     label = "Court-ordered support paid for North Dakota TANF"
     documentation = (
-        "Monthly amount of child_support_expense and alimony_expense paid "
-        "under a court order. Enter zero when none was court-ordered. "
-        "Leave blank (-1) when unknown to keep the usual deduction for a "
-        "single type of payment and no household deduction for mixed payments."
+        "The part of child_support_expense and alimony_expense this person paid "
+        "under a court order this month. Enter an amount for every month of the "
+        "year, including zero for months without such payments. Until all twelve "
+        "months are answered, or if the answers exceed the year's payments by "
+        "more than 50 cents, the usual deduction applies all year: all payments "
+        "if the family pays one kind of support, none if it pays both. When "
+        "the state deems a stepparent's income, it deducts actual payments "
+        "regardless of a court order and ignores this entry."
     )
     unit = USD
     definition_period = MONTH
@@ -17,14 +21,33 @@ class nd_tanf_court_ordered_support_paid(Variable):
     defined_for = StateCode.ND
     reference = (
         "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_30_05.htm",
-        "https://www.nd.gov/dhs/policymanuals/40019/400_19_105_40_55.htm",
+        # N.D.A.C. 75-02-01.2-44(5)(a)
+        "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=33",
     )
 
     def formula(person, period, parameters):
         return person.filled_array(-1)
 
 
+# Monthly answers rounded to whole dollars can exceed the annual total slightly.
+MAX_ROUNDING_CENTS = 50
+
+
 def deductible_support(person, period, mixed=False):
-    paid = max_(add(person, period, ["child_support_expense", "alimony_expense"]), 0)
-    ordered = person("nd_tanf_court_ordered_support_paid", period)
-    return where(ordered >= 0, min_(ordered, paid), where(mixed, 0, paid))
+    year = period.this_year
+    paid = max_(
+        person("child_support_expense", year).astype(np.float64)
+        + person("alimony_expense", year).astype(np.float64),
+        0,
+    )
+    name = "nd_tanf_court_ordered_support_paid"
+    answers = np.array(
+        [person(name, month) for month in year.get_subperiods(MONTH)],
+        dtype=np.float64,
+    )
+    # Use one decision for the entire year, separately for each payer.
+    reported_cents = np.rint(answers * 100).sum(axis=0)
+    complete = np.all(answers >= 0, axis=0) & (
+        reported_cents <= np.rint(paid * 100) + MAX_ROUNDING_CENTS
+    )
+    return where(complete, person(name, period), where(mixed, 0, paid / MONTHS_IN_YEAR))
