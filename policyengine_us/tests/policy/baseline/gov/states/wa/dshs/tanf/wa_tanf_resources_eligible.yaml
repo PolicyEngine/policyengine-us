@@ -72,3 +72,28 @@
     wa_tanf_resources_eligible:
       2024-01: false
       2024-02: true
+
+# 7,021.74 + (32,053.38 - 22,096.86) / 2 = 12,000.00, at the limit. The stored
+# amounts add to a fraction of a cent more unless rounded to cents.
+- name: Cash and a second vehicle that total exactly the resource limit pass
+  period: 2025-01
+  input:
+    bank_account_assets: 7_021.74
+    household_vehicles_owned: 2
+    household_vehicles_value: 32_053.38
+    household_vehicles_debt: 22_096.86
+    state_code: WA
+  output:
+    wa_tanf_resources_eligible: true
+
+# 7,021.74 + (32,053.40 - 22,096.86) / 2 = 12,000.01, a cent over the limit.
+- name: Cash and a second vehicle a cent over the resource limit fail
+  period: 2025-01
+  input:
+    bank_account_assets: 7_021.74
+    household_vehicles_owned: 2
+    household_vehicles_value: 32_053.40
+    household_vehicles_debt: 22_096.86
+    state_code: WA
+  output:
+    wa_tanf_resources_eligible: false
