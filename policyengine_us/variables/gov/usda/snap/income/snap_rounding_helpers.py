@@ -246,20 +246,23 @@ def round_snap_amount(amount, method, is_yearly=None):
     shape that the arguments have together.
     """
     checked = [] if is_yearly is None else [is_yearly]
-    arrays = np.broadcast_arrays(amount, method, *checked)
-    shape = arrays[0].shape
-    amount, method, *checked = [np.ravel(array) for array in arrays]
-    rounded = amount.astype(np.float64)
     steps = {
         ROUND_HALF_UP: lambda rows: round_half_up(amount[rows]),
         DROP_CENTS: lambda rows: drop_cents(amount[rows], *[x[rows] for x in checked]),
         DROP_STORED_CENTS: lambda rows: drop_cents(amount[rows], is_yearly=False),
         ROUND_TO_CENTS: lambda rows: round_to_cents(amount[rows]),
     }
+    # Compare before broadcasting: a Python list isn't equal to any method.
+    is_step = [method == step for step in steps]
+    arrays = np.broadcast_arrays(amount, *is_step, *checked)
+    shape = arrays[0].shape
+    amount, *arrays = [np.ravel(array) for array in arrays]
+    is_step, checked = arrays[: len(steps)], arrays[len(steps) :]
+    rounded = amount.astype(np.float64)
     # A zero below zero, as in 0 * -1, comes back as a plain zero.
     is_amount = (amount != 0) | np.signbit(amount)
-    for step, round_amount in steps.items():
-        rows = np.flatnonzero(is_amount & (method == step))
+    for uses_step, round_amount in zip(is_step, steps.values()):
+        rows = np.flatnonzero(is_amount & uses_step)
         if rows.size:
             rounded[rows] = round_amount(rows)
     return rounded.reshape(shape)

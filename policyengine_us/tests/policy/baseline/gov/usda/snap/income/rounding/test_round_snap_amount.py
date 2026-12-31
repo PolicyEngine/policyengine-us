@@ -36,6 +36,10 @@ def test_more_than_one_dimension():
     assert round_snap_amount(amount, method).tolist() == [[2, 2], [0, -3]]
 
 
+def test_list_of_methods_changes_nothing():
+    assert round_snap_amount(np.array([1.508]), [ROUND_HALF_UP]).tolist() == [1.508]
+
+
 def test_is_yearly_can_widen_the_shape():
     # 24,587.99 a year is stored as an amount a little under 2,049 a month.
     amount = np.array([24_587.99], dtype=np.float32) / 12
