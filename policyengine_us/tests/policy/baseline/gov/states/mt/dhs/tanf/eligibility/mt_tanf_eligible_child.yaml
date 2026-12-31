@@ -614,3 +614,71 @@
       second: {members: [parent1, student1], state_code: MT}
   output:
     mt_tanf: [6_325, 6_900]
+
+- name: Case 28, single months of training beside a family that enters the whole year.
+  period: 2026
+  input:
+    people:
+      parent1: {<<: *no_income}
+      student1: &january {<<: *k12_blank, person_id: 2, parent_1_id: 1, mt_tanf_full_time_equivalent_training: {2026-01: true}}
+      parent2: {<<: *no_income}
+      other2: &second_parent {<<: *no_income, person_id: 3, age: 39}
+      student2: &january_two_parents {<<: *january, parent_2_id: 3}
+      parent3: {<<: *no_income}
+      student3: {<<: *january}
+      child3: &young_child {person_id: 3, parent_1_id: 1, age: 4, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true}
+      parent4: {<<: *no_income}
+      student4: &october_alone {<<: *january, mt_tanf_full_time_equivalent_training: {2026-10: true}}
+      parent5: {<<: *no_income}
+      student5: {<<: *all_year}
+    tax_units: &months_and_year
+      first: {members: [parent1, student1]}
+      second: {members: [parent2, other2, student2]}
+      third: {members: [parent3, student3, child3]}
+      fourth: {members: [parent4, student4]}
+      fifth: {members: [parent5, student5]}
+    spm_units: *months_and_year
+    households:
+      first: {members: [parent1, student1], state_code: MT}
+      second: {members: [parent2, other2, student2], state_code: MT}
+      third: {members: [parent3, student3, child3], state_code: MT}
+      fourth: {members: [parent4, student4], state_code: MT}
+      fifth: {members: [parent5, student5], state_code: MT}
+  output:
+    # A month without the student's own entry isn't training, whatever the
+    # fifth family enters. 1: January alone, $575. 2: January for three people,
+    # $725. 3: January for three, then the parent and the child of 4,
+    # $725 + 11 x $575 = $7,050. 4: October alone, $575. 5: 12 x $575 = $6,900.
+    mt_tanf: [575, 725, 7_050, 575, 6_900]
+
+- name: Case 29, the homes of Case 28 in the opposite order.
+  period: 2026
+  input:
+    people:
+      parent5: {<<: *no_income}
+      student5: {<<: *all_year}
+      parent4: {<<: *no_income}
+      student4: {<<: *october_alone}
+      parent3: {<<: *no_income}
+      student3: {<<: *january}
+      child3: {<<: *young_child}
+      parent2: {<<: *no_income}
+      other2: {<<: *second_parent}
+      student2: {<<: *january_two_parents}
+      parent1: {<<: *no_income}
+      student1: {<<: *january}
+    tax_units: &year_and_months
+      first: {members: [parent5, student5]}
+      second: {members: [parent4, student4]}
+      third: {members: [parent3, student3, child3]}
+      fourth: {members: [parent2, other2, student2]}
+      fifth: {members: [parent1, student1]}
+    spm_units: *year_and_months
+    households:
+      first: {members: [parent5, student5], state_code: MT}
+      second: {members: [parent4, student4], state_code: MT}
+      third: {members: [parent3, student3, child3], state_code: MT}
+      fourth: {members: [parent2, other2, student2], state_code: MT}
+      fifth: {members: [parent1, student1], state_code: MT}
+  output:
+    mt_tanf: [6_900, 575, 7_050, 725, 575]

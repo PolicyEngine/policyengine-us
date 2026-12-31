@@ -24,9 +24,27 @@ def own_college_status(person, year):
     entered = holder.get_input_periods(simulation.branch_name)
     for entry in sorted(entered, key=lambda entry: entry.start):
         if entry.start <= year.start:
-            value = holder.get_array(entry, simulation.branch_name)
+            value = person(name, entry)
             status = where(reported(person, name, entry) | value, value, status)
     return status
+
+
+def own_training(person, period):
+    """Whether the student's own entry shows equivalent training in this month.
+
+    Beside a family that enters the whole year, Core carries another student's
+    last monthly entry into later months. And in the months of such an entry it
+    puts false over the yearly entries of the others. So where a household was
+    built from entries, only a month with an own entry counts, and a yearly true
+    holds over a stored false.
+    """
+    name = "mt_tanf_full_time_equivalent_training"
+    stored = person(name, period)
+    own = entered_values(person, name, period)
+    if own is None:
+        return stored
+    by_year = entered_values(person, name, period.this_year)
+    return np.array(own, dtype=bool) & (stored | np.array(by_year, dtype=bool))
 
 
 class mt_tanf_full_time_equivalent_training(Variable):
@@ -112,12 +130,8 @@ class mt_tanf_eligible_child(Variable):
             & k12_entered
             & ~own_college_status(person, year)
         )
-        # Read the student's own entry for the month. Beside another family's entry
-        # for single months, Core puts its default over a yearly one.
         training = "mt_tanf_full_time_equivalent_training"
-        confirmed = person(training, period) | np.array(
-            entered_values(person, training, period) or False, dtype=bool
-        )
+        confirmed = own_training(person, period)
         # A false rules training out. But with K-12 and attendance blank, the
         # yearly entries still show full-time high school.
         ruled_out = reported(person, training, period) & (
