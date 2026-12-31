@@ -1201,9 +1201,10 @@ def copy_parameter_nodes(node, parent=None):
     Everything else matches a clone: each node, history, at-instant cache and
     metadata dictionary outside those lists is the copy's own, so the copy builds
     every view from its histories, and an update, interpolation or added child on
-    either tree leaves the other's numbers alone. Only a reform modifier assigns
-    an entry's value after core builds the entry, and it runs on a private tree
-    (see :class:`SharedParameterPolicy`). The 1.3 million entries are what a
+    either tree leaves the other's numbers alone. In this package only a reform
+    modifier assigns an entry's value after core builds the entry, and it runs on
+    a private tree (see :class:`SharedParameterPolicy`). Assigning one by hand
+    reaches every tree that shares the entry. The 1.3 million entries are what a
     clone spends most of its time rebuilding.
     """
     copied = object.__new__(type(node))

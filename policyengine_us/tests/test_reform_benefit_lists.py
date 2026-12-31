@@ -385,9 +385,8 @@ def test_add_to_list_parameter_appends_only_missing_names(values, names, days):
         assert parameter(instant(day)) == value_on(expected, day)
         assert node_value(parameter, day) == value_on(expected, day)
 
-    # CountryTaxBenefitSystem clears every flag below the root before it
-    # applies a reform it is given for the second time. That call adds
-    # nothing, and must mark the parameter again.
+    # A second call with the same names adds nothing, and must still mark the
+    # parameter, whose flags may have been cleared since the first.
     parameter.modified = parameter.parent.modified = False
     add_to_list_parameter(parameter, names)
     assert parameter.modified and parameter.parent.modified
