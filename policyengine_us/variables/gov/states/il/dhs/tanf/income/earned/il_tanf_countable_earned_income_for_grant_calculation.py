@@ -4,6 +4,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_assistance_unit_fpg import (
     il_tanf_monthly_fpg,
 )
+from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
+    il_tanf_receives_ssi,
+)
 from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_payment_level_for_initial_eligibility import (
     il_tanf_regional_with_adult_payment_level,
 )
@@ -58,7 +61,7 @@ def il_tanf_grant_earnings_budget(spm_unit, period, parameters):
     person = spm_unit.members
     # Under 89 Ill. Adm. Code 112.130/112.150 and PM 04-01-04 / WAG 10-04-02,
     # SSI recipients are excluded from TANF need and diversion budgeting.
-    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    receives_ssi = il_tanf_receives_ssi(person, period)
     outside = person("il_tanf_disability_excluded_parent", period)
     excluded_parent = (
         person("il_tanf_adult_in_filing_unit", period)

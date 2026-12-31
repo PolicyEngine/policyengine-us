@@ -3,6 +3,7 @@ from datetime import date
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_disability_excluded_parent import (
     il_tanf_has_unexplained_adult,
+    il_tanf_is_not_a_parent,
     il_tanf_own_disability_cents,
 )
 
@@ -52,6 +53,7 @@ class il_tanf_countable_unearned_income(Variable):
         in_case = person("il_tanf_payment_eligible_parent", period)
         in_case = in_case & person.spm_unit.any(eligible_child)
         in_case = in_case & ~il_tanf_has_unexplained_adult(person, period)
+        in_case = in_case & ~il_tanf_is_not_a_parent(person, period)
         own_payment = il_tanf_own_disability_cents(person, period) / (
             100 * MONTHS_IN_YEAR
         )

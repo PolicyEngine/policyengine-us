@@ -4,8 +4,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_assistance_unit_fpg import (
     il_tanf_monthly_fpg,
 )
+from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
+    il_tanf_receives_ssi,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    linked_child_count,
 )
 
 
@@ -21,7 +25,8 @@ class il_tanf_disability_excluded_parent(Variable):
         "between payment levels leaves the case when a child remains eligible. "
         "Only social_security_disability and railroad_disability_benefits "
         "identify the parent's own disability payments from these programs. "
-        "No input identifies a 100% veterans disability rating or Black Lung benefits."
+        "veterans_benefits does not show whether a payment rests on a 100% "
+        "disability rating, and no input identifies Black Lung benefits."
     )
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=15286",  # PM 08-01-07-c
@@ -31,8 +36,10 @@ class il_tanf_disability_excluded_parent(Variable):
     defined_for = StateCode.IL
 
     def formula_2018_10(person, period, parameters):
+        # PM 04-01-00 lets a caretaker who isn't a parent stay out of the case, so
+        # the comparison picks the larger grant for them.
         adult = person("il_tanf_adult_in_filing_unit", period)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = il_tanf_receives_ssi(person, period)
         children = person.spm_unit.sum(person("il_tanf_payment_eligible_child", period))
         # Compare the larger payment first, then the smaller payment for
         # the remaining family.
@@ -71,6 +78,16 @@ def il_tanf_has_unexplained_adult(person, period):
     tied = person.tax_unit.any(child) | named
     adult = person("il_tanf_adult_in_filing_unit", period)
     return person.spm_unit.any(adult & ~tied)
+
+
+def il_tanf_is_not_a_parent(person, period):
+    """Whether every case child names two parents and this person is neither."""
+    year = period.this_year
+    child = person("il_tanf_payment_eligible_child", period)
+    names_two = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    return ~person.spm_unit.any(child & ~names_two) & (
+        linked_child_count(person, year, child) == 0
+    )
 
 
 def il_tanf_own_disability_cents(person, period):

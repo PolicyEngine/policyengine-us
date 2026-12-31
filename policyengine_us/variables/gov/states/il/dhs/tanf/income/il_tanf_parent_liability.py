@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_as
     il_tanf_monthly_fpg,
 )
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_disability_excluded_parent import (
+    il_tanf_is_not_a_parent,
     il_tanf_whole_dollar_levels,
 )
 from policyengine_us.variables.gov.states.il.dhs.tanf.income.earned.il_tanf_countable_gross_earned_income import (
@@ -19,8 +20,9 @@ class il_tanf_parent_liability(Variable):
         "the payment level difference contribute only their remaining income "
         "after the parent liability deductions. Social Security and railroad "
         "disability payments qualify only through social_security_disability "
-        "and railroad_disability_benefits, respectively. No input identifies "
-        "a 100% veterans disability rating or Black Lung benefits."
+        "and railroad_disability_benefits, respectively. veterans_benefits "
+        "does not show whether a payment rests on a 100% disability rating, "
+        "and no input identifies Black Lung benefits."
     )
     unit = USD
     definition_period = MONTH
@@ -34,6 +36,7 @@ class il_tanf_parent_liability(Variable):
         person = spm_unit.members
         tanf = parameters(period).gov.states.il.dhs.tanf
         outside = person("il_tanf_disability_excluded_parent", period)
+        outside = outside & ~il_tanf_is_not_a_parent(person, period)
         parents = spm_unit.sum(outside)
         # Step 1 excludes the spouse and children receiving TANF.
         size = max_(parents, 1)

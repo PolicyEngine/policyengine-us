@@ -524,3 +524,147 @@
     households: {hz: *hz, hl: *hl, hu: *hu, hr: *hr, hf: *hf, hb: *hb, ha: *ha}
   # 9 × 617 + 3 × 631, then homes 35, 34, 23, 20, 3 and 1.
   output: {il_tanf: [7446, 7446, 4584, 5586, 4128, 5586, 4128]}
+
+# PM 04-01-02 and 04-01-04. The one own child whom the grandparent reports is
+# the parent whose ID names them, so the grandparent stays out of the case.
+- <<: *annual
+  name: Grandparent reports only the linked parent as an own child
+  input: &generations
+    people:
+      g: &grandparent {age: 58, immigration_status: CITIZEN, person_id: 3, own_children_in_household: 1}
+      p: &middle {<<: *disabled, age: 30, person_id: 1, parent_1_id: 3, social_security_disability: 14400}
+      c: &survivor {<<: *four, person_id: 2, parent_1_id: 1, social_security_survivors: 4080}
+    tax_units: {t: {members: [p, c]}, u: {members: [g]}}
+    spm_units: {s: {members: [g, p, c]}}
+    households: {h: {members: [g, p, c], state_code: IL}}
+  # 1200 > 275 excludes the parent. 1200 - 994 < 3 × 456 leaves no liability.
+  output: {il_tanf: 48} # 9 × (342 - 340) + 3 × (350 - 340)
+
+- <<: *annual
+  name: Grandparent reports one own child more than the links name
+  input:
+    <<: *generations
+    people: {g: {<<: *grandparent, own_children_in_household: 2}, p: *middle, c: *survivor}
+  # The second own child may be the case child, so the grandparent counts.
+  output: {il_tanf: 3366} # 9 × (617 - 340) + 3 × (631 - 340)
+
+- <<: *annual
+  name: Linked grandparent and a payment that leaves liability
+  input:
+    <<: *generations
+    people:
+      g: *grandparent
+      p: {<<: *middle, social_security_disability: 32436}
+      c: {<<: *four, person_id: 2, parent_1_id: 1}
+  output: {il_tanf: 126} # Home 15, 9 × (342 - 341) + 3 × (350 - 311)
+
+# PM 08-01-07-c disregards disability payments of a parent only.
+- <<: *annual
+  name: Caretaker of a child whose two parents live elsewhere
+  input: &kin
+    people:
+      k: &caretaker {<<: *disabled, age: 58, person_id: 1, social_security_disability: 3300}
+      c: &named {<<: *four, person_id: 2, parent_1_id: 8, parent_2_id: 9}
+    tax_units: {t: {members: [k, c]}}
+    spm_units: {s: {members: [k, c]}}
+    households: {h: {members: [k, c], state_code: IL}}
+  # 275 = 617 - 342 and 275 < 281 = 631 - 350 keep the caretaker all year.
+  output: {il_tanf: 4146} # 9 × (617 - 275) + 3 × (631 - 275)
+
+- <<: *annual
+  name: Caretaker one dollar above the January difference
+  input:
+    <<: *kin
+    people: {k: {<<: *caretaker, social_security_disability: 3312}, c: *named}
+  # Under PM 04-01-00 the caretaker may stay out, which pays more until October.
+  output: {il_tanf: 4143} # 9 × 342 + 3 × (631 - 276)
+
+- <<: *annual
+  name: Caretaker with 994 stays out of the case
+  input:
+    <<: *kin
+    people: {k: {<<: *caretaker, social_security_disability: 11928}, c: *named}
+  output: {il_tanf: 4128} # 9 × 342 + 3 × 350
+
+- <<: *annual
+  name: Caretaker outside the case has no parent liability
+  input:
+    <<: *kin
+    people: {k: {<<: *caretaker, social_security_disability: 32436}, c: *named}
+  # PM 10-04-04 budgets a parent's income only. A parent would leave 126.
+  output: {il_tanf: 4128} # 9 × 342 + 3 × 350
+
+- <<: *annual
+  name: Caretaker may be the parent whom the child leaves blank
+  input:
+    <<: *kin
+    people: {k: *caretaker, c: {<<: *four, person_id: 2, parent_1_id: 8}}
+  output: {il_tanf: 7446} # 275 < 994 is disregarded, 9 × 617 + 3 × 631
+
+# SSI is 994 - (200 - 20) = 814 and 994 - (500 - 20) = 514 a month. Each
+# parent gets it all year, so each child alone gets 9 × 342 + 3 × 350 = 4128.
+# The third family gets 7446 - 3000 = 4446 (home 27).
+- <<: *annual
+  name: Two families enter SSI for different months
+  input:
+    people:
+      a: &december
+        age: 40
+        immigration_status: CITIZEN
+        meets_ssi_disability_criteria: true
+        social_security_disability: 2400
+        ssi: {2026-12: 814}
+      ac: *child
+      b: &eleven_months
+        age: 40
+        immigration_status: CITIZEN
+        meets_ssi_disability_criteria: true
+        taxable_private_pension_income: 6000
+        ssi:
+          2026-01: 514
+          2026-02: 514
+          2026-03: 514
+          2026-04: 514
+          2026-05: 514
+          2026-06: 514
+          2026-07: 514
+          2026-08: 514
+          2026-09: 514
+          2026-10: 514
+          2026-11: 514
+      bc: *child
+      n: &pensioner {age: 40, immigration_status: CITIZEN, social_security_retirement: 3000}
+      nc: *child
+    tax_units:
+      ta: &fa {members: [a, ac]}
+      tb: &fb {members: [b, bc]}
+      tn: &fn {members: [n, nc]}
+    spm_units: {sa: *fa, sb: *fb, sn: *fn}
+    households:
+      ha: &home_a {members: [a, ac], state_code: IL}
+      hb: &home_b {members: [b, bc], state_code: IL}
+      hn: &home_n {members: [n, nc], state_code: IL}
+  output: {il_tanf: [4128, 4128, 4446]}
+
+- <<: *annual
+  name: The same families in reverse order
+  input:
+    people: {n: *pensioner, nc: *child, b: *eleven_months, bc: *child, a: *december, ac: *child}
+    tax_units: {tn: *fn, tb: *fb, ta: *fa}
+    spm_units: {sn: *fn, sb: *fb, sa: *fa}
+    households: {hn: *home_n, hb: *home_b, ha: *home_a}
+  output: {il_tanf: [4446, 4128, 4128]}
+
+- <<: *annual
+  name: Only the first family enters SSI
+  input:
+    people:
+      b: {age: 40, immigration_status: CITIZEN, taxable_private_pension_income: 6000, ssi: 6168}
+      bc: *child
+      a: {age: 40, immigration_status: CITIZEN, meets_ssi_disability_criteria: true, social_security_disability: 2400}
+      ac: *child
+    tax_units: {tb: *fb, ta: *fa}
+    spm_units: {sb: *fb, sa: *fa}
+    households: {hb: *home_b, ha: *home_a}
+  # 6168 / 12 = 514 for the first, 814 calculated for the second.
+  output: {il_tanf: [4128, 4128]}

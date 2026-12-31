@@ -55,9 +55,10 @@ class il_tanf_adult_in_filing_unit(Variable):
             age >= limits.minor_child,
         )
         linked_children = linked_child_count(person, period)
+        own_children = person("own_children_in_household", period.this_year)
         no_own_child = (
             ~person("is_pregnant", period)
-            & (person("own_children_in_household", period.this_year) == 0)
+            & (own_children == 0)
             & (linked_children == 0)
         )
         grown_sibling = (
@@ -87,7 +88,8 @@ class il_tanf_adult_in_filing_unit(Variable):
             grown_sibling &= (member < 0) | ~child[member] | shared
         # PM 04-01-02 and 04-01-04. A link from the adult caring for
         # every child does not make that adult's parent a caretaker.
-        # Keep possible caretakers if there is another child or spouse link.
+        # Keep possible caretakers if there is another child or spouse link,
+        # or if they report more own children than the links name.
         parent_of_caretaker = np.zeros(person.count, dtype=bool)
         for index in (first, second):
             linked = (
@@ -103,7 +105,7 @@ class il_tanf_adult_in_filing_unit(Variable):
             adult
             & past_child_age
             & ~person("is_pregnant", period)
-            & (person("own_children_in_household", period.this_year) == 0)
+            & (own_children <= linked_children)
             & (linked_children == 1)
             & parent_of_caretaker
             & ~person.tax_unit.any(child)
