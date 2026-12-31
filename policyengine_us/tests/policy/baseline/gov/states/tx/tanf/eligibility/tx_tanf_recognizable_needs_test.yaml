@@ -1587,3 +1587,162 @@
     tx_tanf_recognizable_needs_test:
       2026-09: [true, false, true, false, false, false]
       2026-10: [true, false, true, false, false, false]
+
+- name: A worker without the 90 percent deduction still has to pass Part B if countable earnings are entered.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # A worker who can't have the 90% deduction. $420 of wages and $5 of interest a month.
+      a_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}, tx_tanf_disregard_unavailable: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      a_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # The same worker with the deduction.
+      b_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}}
+      b_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # Without the deduction, $321 of wages a month.
+      c_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 3_852}, interest_income: {2026: 60}, tx_tanf_disregard_unavailable: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      c_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # One more cent of wages a year.
+      d_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 3_852.01}, interest_income: {2026: 60}, tx_tanf_disregard_unavailable: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      d_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      d_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    tax_units:
+      a: {members: &supplied_a [a_father, a_mother, a_child]}
+      b: {members: &supplied_b [b_father, b_mother, b_child]}
+      c: {members: &supplied_c [c_father, c_mother, c_child]}
+      d: {members: &supplied_d [d_father, d_mother, d_child]}
+    spm_units:
+      a: {members: *supplied_a, tx_tanf_countable_earned_income: {2026-01: 201, 2026-02: 201, 2026-03: 201, 2026-04: 201, 2026-05: 201, 2026-06: 201, 2026-07: 201, 2026-08: 201, 2026-09: 201, 2026-10: 201, 2026-11: 201, 2026-12: 201}}
+      b: {members: *supplied_b, tx_tanf_countable_earned_income: {2026-01: 201, 2026-02: 201, 2026-03: 201, 2026-04: 201, 2026-05: 201, 2026-06: 201, 2026-07: 201, 2026-08: 201, 2026-09: 201, 2026-10: 201, 2026-11: 201, 2026-12: 201}}
+      c: {members: *supplied_c, tx_tanf_countable_earned_income: {2026-01: 134.67, 2026-02: 134.67, 2026-03: 134.67, 2026-04: 134.67, 2026-05: 134.67, 2026-06: 134.67, 2026-07: 134.67, 2026-08: 134.67, 2026-09: 134.67, 2026-10: 134.67, 2026-11: 134.67, 2026-12: 134.67}}
+      d: {members: *supplied_d, tx_tanf_countable_earned_income: {2026-01: 134.67, 2026-02: 134.67, 2026-03: 134.67, 2026-04: 134.67, 2026-05: 134.67, 2026-06: 134.67, 2026-07: 134.67, 2026-08: 134.67, 2026-09: 134.67, 2026-10: 134.67, 2026-11: 134.67, 2026-12: 134.67}}
+    households:
+      a: {members: *supplied_a, state_code: {2026: TX}}
+      b: {members: *supplied_b, state_code: {2026: TX}}
+      c: {members: *supplied_c, state_code: {2026: TX}}
+      d: {members: *supplied_d, state_code: {2026: TX}}
+  output:
+    # The entered earnings are what the grant takes off: (420 - 120) * 0.67 = 201 and
+    # (321 - 120) * 0.67 = 134.67. A quarter of the $824 for two parents and a child is $206.
+    # a: Part A passes at 201 + 5 = 206. Part B (A-1425.3): 420 - 120 + 5 = 305 is over 206.
+    # b: no Part B. 418 - 206 = 212 until September and 425 - 206 = 219 from October.
+    # 9 * 212 + 3 * 219 = 2,565.
+    # c: Part B: 321 - 120 + 5 = 206. 134.67 + 5 = 139.67, 418 - 139.67 = 278.33 and
+    # 425 - 139.67 = 285.33. 9 * 278.33 + 3 * 285.33 = 3,360.96.
+    # d: Part B: 3,852.01 / 12 - 120 + 5 = 206.0008.
+    tx_regular_tanf:
+      2026-09: [0, 212, 278.33, 0]
+      2026-10: [0, 219, 285.33, 0]
+      2026: [0, 2_565, 3_360.96, 0]
+
+- name: Countable earnings entered for one home leave the others on their own test, entered home first.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # The only home that enters its countable earnings.
+      a_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}}
+      a_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # A worker who can't have the 90% deduction, with nothing entered.
+      b_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}, tx_tanf_disregard_unavailable: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      b_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # A worker with $5,149 a year, with nothing entered.
+      c_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_149}}
+      c_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    tax_units:
+      a: {members: &entered_first_a [a_father, a_mother, a_child]}
+      b: {members: &entered_first_b [b_father, b_mother, b_child]}
+      c: {members: &entered_first_c [c_father, c_mother, c_child]}
+    spm_units:
+      a: {members: *entered_first_a, tx_tanf_countable_earned_income: {2026-01: 201, 2026-02: 201, 2026-03: 201, 2026-04: 201, 2026-05: 201, 2026-06: 201, 2026-07: 201, 2026-08: 201, 2026-09: 201, 2026-10: 201, 2026-11: 201, 2026-12: 201}}
+      b: {members: *entered_first_b}
+      c: {members: *entered_first_c}
+    households:
+      a: {members: *entered_first_a, state_code: {2026: TX}}
+      b: {members: *entered_first_b, state_code: {2026: TX}}
+      c: {members: *entered_first_c, state_code: {2026: TX}}
+  output:
+    # a: 201 + 5 = 206 equals the limit. 418 - 206 = 212, and 2,565 for the year as above.
+    # b: Part A passes at (420 - 120) * 2/3 + 5 = 205, and Part B fails at 300 + 5 = 305.
+    # c: Part A fails at (5,149 / 12 - 120) * 2/3 = 206.0556.
+    tx_regular_tanf: {2026-09: [212, 0, 0], 2026: [2_565, 0, 0]}
+
+- name: Countable earnings entered for one home leave the others on their own test, entered home last.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # A worker who can't have the 90% deduction, with nothing entered.
+      b_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}, tx_tanf_disregard_unavailable: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      b_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # A worker with $5,149 a year, with nothing entered.
+      c_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_149}}
+      c_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      # The only home that enters its countable earnings.
+      a_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 5_040}, interest_income: {2026: 60}}
+      a_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 2}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    tax_units:
+      b: {members: &entered_last_b [b_father, b_mother, b_child]}
+      c: {members: &entered_last_c [c_father, c_mother, c_child]}
+      a: {members: &entered_last_a [a_father, a_mother, a_child]}
+    spm_units:
+      b: {members: *entered_last_b}
+      c: {members: *entered_last_c}
+      a: {members: *entered_last_a, tx_tanf_countable_earned_income: {2026-01: 201, 2026-02: 201, 2026-03: 201, 2026-04: 201, 2026-05: 201, 2026-06: 201, 2026-07: 201, 2026-08: 201, 2026-09: 201, 2026-10: 201, 2026-11: 201, 2026-12: 201}}
+    households:
+      b: {members: *entered_last_b, state_code: {2026: TX}}
+      c: {members: *entered_last_c, state_code: {2026: TX}}
+      a: {members: *entered_last_a, state_code: {2026: TX}}
+  output:
+    # a: 201 + 5 = 206 equals the limit. 418 - 206 = 212, and 2,565 for the year as above.
+    # b: Part A passes at (420 - 120) * 2/3 + 5 = 205, and Part B fails at 300 + 5 = 305.
+    # c: Part A fails at (5,149 / 12 - 120) * 2/3 = 206.0556.
+    tx_regular_tanf: {2026-09: [0, 0, 212], 2026: [0, 0, 2_565]}
+
+- name: Wages entered by the month count at the limit in a home without parent ids.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # Two parents on TANF with $1,700 of wages a month, and interest around $26 a month.
+      a_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 311.99}, tx_tanf_gross_earned_income: {2026-01: 1_700, 2026-02: 1_700, 2026-03: 1_700, 2026-04: 1_700, 2026-05: 1_700, 2026-06: 1_700, 2026-07: 1_700, 2026-08: 1_700, 2026-09: 1_700, 2026-10: 1_700, 2026-11: 1_700, 2026-12: 1_700}}
+      a_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}}
+      a_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      b_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 312}, tx_tanf_gross_earned_income: {2026-01: 1_700, 2026-02: 1_700, 2026-03: 1_700, 2026-04: 1_700, 2026-05: 1_700, 2026-06: 1_700, 2026-07: 1_700, 2026-08: 1_700, 2026-09: 1_700, 2026-10: 1_700, 2026-11: 1_700, 2026-12: 1_700}}
+      b_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}}
+      b_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      c_father: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 312.01}, tx_tanf_gross_earned_income: {2026-01: 1_700, 2026-02: 1_700, 2026-03: 1_700, 2026-04: 1_700, 2026-05: 1_700, 2026-06: 1_700, 2026-07: 1_700, 2026-08: 1_700, 2026-09: 1_700, 2026-10: 1_700, 2026-11: 1_700, 2026-12: 1_700}}
+      c_mother: {age: {2026: 34}, is_tax_unit_head_or_spouse: {2026: true}}
+      c_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      a: {members: &monthly_wages_a [a_father, a_mother, a_child]}
+      b: {members: &monthly_wages_b [b_father, b_mother, b_child]}
+      c: {members: &monthly_wages_c [c_father, c_mother, c_child]}
+    spm_units:
+      a: {members: *monthly_wages_a, is_tanf_enrolled: true}
+      b: {members: *monthly_wages_b, is_tanf_enrolled: true}
+      c: {members: *monthly_wages_c, is_tanf_enrolled: true}
+    households:
+      a: {members: *monthly_wages_a, state_code: {2026: TX}}
+      b: {members: *monthly_wages_b, state_code: {2026: TX}}
+      c: {members: *monthly_wages_c, state_code: {2026: TX}}
+  output:
+    # 1,700 - 120 - 1,400 = 180. The limit is 206, and the home keeps its earlier result there.
+    # a: 180 + 311.99 / 12 = 205.9992. 418 - 205.9992 = 212.0008 and 425 - 205.9992 = 219.0008.
+    # 9 * 212.000833 + 3 * 219.000833 = 2,565.01.
+    # b: 180 + 26 = 206, which passes from October only: 3 * (425 - 206) = 657.
+    # c: 180 + 312.01 / 12 = 206.0008.
+    tx_tanf_has_unsettled_income: {2026-09: [true, true, true]}
+    tx_regular_tanf:
+      2026-09: [212.000833, 0, 0]
+      2026-10: [219.000833, 219, 0]
+      2026: [2_565.01, 657, 0]

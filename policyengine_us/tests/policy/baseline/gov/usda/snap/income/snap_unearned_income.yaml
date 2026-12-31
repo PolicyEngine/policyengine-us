@@ -570,15 +570,51 @@
   output:
     snap_unearned_income: 0
 
-# In the next two homes, the entries leave the TANF income open in some months only. SNAP
-# then counts a twelfth of the year's grants in every month.
-- name: SNAP counts a twelfth of Texas TANF all year if a home is open only while it is on TANF
+# The entries leave the TANF income open all year in the next two homes, and in some months
+# only in the third. SNAP then counts a twelfth of the year's grants in every month.
+- name: SNAP counts a twelfth of Texas TANF beside a grandmother who is certified for a young parent's baby
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      # No parent ids, so the child of 17 on SSI may be the parent of the child of 5. Such a
-      # home is open if the grant would rise, here by the cents of a recipient's income.
+      grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 6_000}}
+      daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}}
+    tax_units:
+      tax_unit: {members: &certified_grandmother [grandmother, daughter, baby]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      daughter: {members: [daughter]}
+      baby: {members: [baby]}
+    spm_units:
+      spm_unit: {members: *certified_grandmother, is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    households:
+      household: {members: *certified_grandmother, state_code: {2026: TX}}
+  output:
+    # A-221 certifies the baby alone, with at most 130 and 132 a month. The model's grants
+    # are higher: (500 - 120) * 0.1 = 38, 331 - 38 = 293 until June and 336 - 38 = 298 in
+    # October, four months after June. For an applicant, (500 - 120) * 2/3 = 253.33 is over
+    # the limit of 162.50. 6 * 293 + 298 = 2,056, and 2,056 / 12 = 171.33.
+    tx_tanf_has_unsettled_income:
+      2026-06: true
+      2026-07: true
+    tx_tanf:
+      2026-06: 293
+      2026-07: 0
+      2026-10: 298
+      2026-11: 0
+      2026: 2_056
+    snap_unearned_income:
+      2026-06: 171.33
+      2026-07: 171.33
+      2026-11: 171.33
+
+- name: SNAP counts a twelfth of Texas TANF all year if a child may be a young parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # No parent ids, so the child of 17 on SSI may be the parent of the child of 5.
       mother: {age: {2026: 40}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}, employment_income: {2026: 6_100}}
       older: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 2}, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
       younger: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}}
@@ -598,9 +634,9 @@
     # For an applicant, (508.33 - 120) * 0.67 = 260.18 is over the limit of 162.50.
     tx_tanf_has_unsettled_income:
       2026-06: true
-      2026-07: false
+      2026-07: true
       2026-10: true
-      2026-11: false
+      2026-11: true
     tx_tanf:
       2026-06: 292.17
       2026-07: 0

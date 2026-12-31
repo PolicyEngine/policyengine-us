@@ -659,8 +659,9 @@
       b: {members: *collects_b, state_code: {2026: TX}}
   output:
     # a: 300 - 75 = 225 is over the limit of 206. By law 425 if she is the child's mother.
-    # b: 150 - 75 = 75 and 336 - 75 = 261 for the grandmother and the baby.
-    tx_tanf_has_unsettled_income: [true, false]
+    # b: 150 - 75 = 75 and 336 - 75 = 261 for the grandmother and the baby. She is certified
+    # beside a young parent outside the group, so the home is open. The amount is the same.
+    tx_tanf_has_unsettled_income: [true, true]
     tx_regular_tanf: [0, 261]
 
 - name: A father at the limit of $163 with the needs of a child on SSI depends on that child's ids.
@@ -1329,7 +1330,7 @@
       2026-10: [173.51, 198, 173.51, 186, 186, 252.66, 0, 0, 186, 311]
       2026: [2_037.12, 2_331, 2_037.12, 2_187, 2_187, 2_986.92, 0, 0, 2_187, 3_687]
 
-- name: The rules apply beside a possible young parent if an entry rules that out or no grant rises.
+- name: The rules apply beside a possible young parent if an entry rules that out.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -1447,10 +1448,10 @@
     # § 372.404(17) leaves out the income of the person on SSI.
     # a: birth statistics start at a mother's age of 10. f: the baby alone is certified.
     # h: the adult, the mother and the baby are certified.
-    # i and j: the model certifies the grandmother, but the amounts are the same as before.
-    # i: (500 - 120) * 0.1 = 38. j: the income of a new applicant keeps its cents.
+    # i and j: the model certifies the grandmother beside the young parent, so both homes
+    # are open. i: (500 - 120) * 0.1 = 38. j: a new applicant's income keeps its cents.
     tx_tanf_has_unsettled_income:
-      2026-10: [false, false, false, false, false, false, false, false, false, false]
+      2026-10: [false, false, false, false, false, false, false, false, true, true]
     tx_regular_tanf:
       2026-09: [331, 331, 331, 331, 331, 130, 331, 382, 293, 247.66]
       2026-10: [336, 336, 336, 336, 336, 132, 336, 388, 298, 252.66]
@@ -1472,3 +1473,48 @@
   output:
     tx_tanf_has_unsettled_income: [false]
     tx_regular_tanf: [0]
+
+- name: Income entered by the month beside a young parent outside the group keeps the earlier result at the limit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      # New applicants. The baby's income is entered by the month, around the $162.50.
+      a_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      a_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      a_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}, tx_tanf_gross_unearned_income: {2026-01: 162.49, 2026-02: 162.49, 2026-03: 162.49, 2026-04: 162.49, 2026-05: 162.49, 2026-06: 162.49, 2026-07: 162.49, 2026-08: 162.49, 2026-09: 162.49, 2026-10: 162.49, 2026-11: 162.49, 2026-12: 162.49}}
+      b_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      b_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      b_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}, tx_tanf_gross_unearned_income: {2026-01: 162.50, 2026-02: 162.50, 2026-03: 162.50, 2026-04: 162.50, 2026-05: 162.50, 2026-06: 162.50, 2026-07: 162.50, 2026-08: 162.50, 2026-09: 162.50, 2026-10: 162.50, 2026-11: 162.50, 2026-12: 162.50}}
+      c_grandmother: {age: {2026: 45}, is_tax_unit_head_or_spouse: {2026: true}, person_id: {2026: 1}}
+      c_daughter: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: UNDOCUMENTED}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 8}}
+      c_baby: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 9}, tx_tanf_gross_unearned_income: {2026-01: 162.51, 2026-02: 162.51, 2026-03: 162.51, 2026-04: 162.51, 2026-05: 162.51, 2026-06: 162.51, 2026-07: 162.51, 2026-08: 162.51, 2026-09: 162.51, 2026-10: 162.51, 2026-11: 162.51, 2026-12: 162.51}}
+    tax_units:
+      a: {members: &monthly_entry_a [a_grandmother, a_daughter, a_baby]}
+      b: {members: &monthly_entry_b [b_grandmother, b_daughter, b_baby]}
+      c: {members: &monthly_entry_c [c_grandmother, c_daughter, c_baby]}
+    marital_units:
+      a_grandmother: {members: [a_grandmother]}
+      a_daughter: {members: [a_daughter]}
+      a_baby: {members: [a_baby]}
+      b_grandmother: {members: [b_grandmother]}
+      b_daughter: {members: [b_daughter]}
+      b_baby: {members: [b_baby]}
+      c_grandmother: {members: [c_grandmother]}
+      c_daughter: {members: [c_daughter]}
+      c_baby: {members: [c_baby]}
+    spm_units:
+      a: {members: *monthly_entry_a}
+      b: {members: *monthly_entry_b}
+      c: {members: *monthly_entry_c}
+    households:
+      a: {members: *monthly_entry_a, state_code: {2026: TX}}
+      b: {members: *monthly_entry_b, state_code: {2026: TX}}
+      c: {members: *monthly_entry_c, state_code: {2026: TX}}
+  output:
+    # A-221 certifies the baby alone, and by law each amount is over the baby's limit of 64.
+    # The model certifies the grandmother too. A quarter of their $650 is 162.50.
+    # a: 331 - 162.49 = 168.51 and 336 - 162.49 = 173.51 as before, 2,037.12 for the year.
+    # b: exactly the limit, which did not pass before. c: a cent over it.
+    tx_tanf_has_unsettled_income: {2026-10: [true, true, true]}
+    tx_regular_tanf: {2026-09: [168.51, 0, 0], 2026-10: [173.51, 0, 0], 2026: [2_037.12, 0, 0]}

@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.period_branch import has_input
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.tx.tanf.income._stored_countable_income import (
     annual_cents,
     part_a_income,
@@ -67,13 +69,14 @@ def passes_part_a(spm_unit, period, recognizable_needs, tanf, chart_limit=None):
     $231.25. For a parent and child the quarter is $162.50 and the published
     limit is $163.
     """
-    # Honor supplied values along the countable-income calculation.
-    supplied_countable_income = any(
-        has_input(spm_unit.simulation, variable, period)
-        for variable in (
-            "tx_tanf_countable_income",
-            "tx_tanf_countable_earned_income",
-            "tx_tanf_earned_income_after_disregard_person",
+    person = spm_unit.members
+    # A value supplied along the countable-income calculation decides Part A in the home
+    # that supplied it. Part B still tests a worker who can't have the 90% deduction.
+    supplied = (
+        reported(spm_unit, "tx_tanf_countable_income", period)
+        | reported(spm_unit, "tx_tanf_countable_earned_income", period)
+        | spm_unit.any(
+            reported(person, "tx_tanf_earned_income_after_disregard_person", period)
         )
     )
     # C-111 adds $43 per extra person, not a quarter of the $173 increment.
@@ -106,11 +109,7 @@ def passes_part_a(spm_unit, period, recognizable_needs, tanf, chart_limit=None):
         )
         return within_quarter & (income <= multiple * ceiling)
 
-    if supplied_countable_income:
-        return within_limits(annual_cents(spm_unit("tx_tanf_countable_income", period)))
-
     p = tanf.income
-    person = spm_unit.members
     gross = gross_annual_cents(
         person, period, "tx_tanf_gross_earned_income", p.sources.earned
     )
@@ -122,8 +121,12 @@ def passes_part_a(spm_unit, period, recognizable_needs, tanf, chart_limit=None):
         + spm_unit.sum(cents(person("care_expenses", period.this_year))),
     )
     other = unearned_annual_cents(spm_unit, period, p)
-    # Compare in thirds of annual cents to avoid rounding the monthly share.
-    passes_a = within_limits(part_a_income(p, spm_unit.sum(net), care, other), 3)
+    passes_a = where(
+        supplied,
+        within_limits(annual_cents(spm_unit("tx_tanf_countable_income", period))),
+        # Compare in thirds of annual cents to avoid rounding the monthly share.
+        within_limits(part_a_income(p, spm_unit.sum(net), care, other), 3),
+    )
 
     # A-1425.3.
     d = p.disregards
@@ -152,6 +155,12 @@ def passes(spm_unit, period, parameters, recognizable_needs, passed_before):
     countable_income = spm_unit("tx_tanf_countable_income", period)
     at_amount = np.abs(countable_income - recognizable_needs) < 0.001
     stored_income = stored_countable_income(spm_unit, period, parameters)
+    # That has the yearly amounts only. An entered monthly amount counts as it is.
+    stored_income = where(
+        np.abs(stored_income - countable_income) < 0.001,
+        stored_income,
+        countable_income.astype(np.float32),
+    )
     earlier_result = passed_before(stored_income, recognizable_needs.astype(np.float32))
     return where(
         at_amount & spm_unit("tx_tanf_has_unsettled_income", period),
