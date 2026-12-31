@@ -171,36 +171,6 @@
     # January pays $521 - $275. Only June's return adds 7 x $146.
     oh_owf: [246, 1268, 246]
 
-- name: A child naming only an absent parent can belong to a parent identified by count
-  period: 2026
-  input:
-    people:
-      grand1: {age: 48, person_id: 1}
-      parent1: {age: 24, person_id: 2, parent_1_id: 1, own_children_in_household: 1, employment_income_before_lsr: 24000}
-      child1: {age: 3, person_id: 3, parent_1_id: 99}
-      grand2: {age: 48, person_id: 4}
-      parent2: {age: 24, person_id: 5, parent_1_id: 4, own_children_in_household: 1, employment_income_before_lsr: 10800}
-      child2: {age: 3, person_id: 6, parent_1_id: 98}
-      grand3: {age: 48, person_id: 7}
-      parent3: {age: 24, person_id: 8, parent_1_id: 7, employment_income_before_lsr: 24000}
-      child3: {age: 3, person_id: 9, parent_1_id: 97}
-      grand4: {age: 48, person_id: 10}
-      parent4: {age: 24, person_id: 11, parent_1_id: 10, employment_income_before_lsr: 10800}
-      child4: {age: 3, person_id: 12, parent_1_id: 96}
-    spm_units:
-      high: {members: [grand1, parent1, child1]}
-      low: {members: [grand2, parent2, child2]}
-      high_unknown: {members: [grand3, parent3, child3]}
-      low_unknown: {members: [grand4, parent4, child4]}
-    households:
-      a: {members: [grand1, parent1, child1], state_code: OH}
-      b: {members: [grand2, parent2, child2], state_code: OH}
-      c: {members: [grand3, parent3, child3], state_code: OH}
-      d: {members: [grand4, parent4, child4], state_code: OH}
-  output:
-    # $875 exceeds $640. At $325 countable, 12 x $315. Otherwise 12 x $521.
-    oh_owf: [0, 3780, 6252, 6252]
-
 - name: An April application leaves a January return in another home unchanged
   period: 2026
   input:
@@ -272,3 +242,110 @@
       a: {members: [april, child], state_code: OH}
   output:
     oh_owf: [1752, 4428.50]
+
+- name: In 2026 a child count alone does not add a third member
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 54, person_id: 1}
+      parent: {age: 28, person_id: 2, parent_1_id: 1, own_children_in_household: 1}
+      child: {age: 6, person_id: 3, parent_1_id: 99}
+    household: {state_code: OH}
+  output:
+    # Two members and no wages, 12 x $521.
+    oh_owf: 6252.0000
+
+- name: In 2026 a grown child on SSI can account for the worker's child count
+  period: 2026
+  input:
+    people:
+      relative: {age: 64, person_id: 1}
+      worker: {age: 43, person_id: 2, parent_1_id: 1, own_children_in_household: 1, employment_income: 21600}
+      adult: {age: 22, person_id: 3, parent_1_id: 97, receives_ssi: true}
+      child: {age: 8, person_id: 4, parent_1_id: 98, parent_2_id: 99}
+    tax_units:
+      family: {members: [relative, child]}
+      worker_unit: {members: [worker]}
+      adult_unit: {members: [adult]}
+    household: {state_code: OH}
+  output:
+    # Relative and minor only, 12 x $521.
+    oh_owf: 6252.0000
+
+- name: In 2026 only the minor remains when the caring relative also receives SSI
+  period: 2026
+  input:
+    people:
+      relative: {age: 64, person_id: 1, receives_ssi: true}
+      worker: {age: 43, person_id: 2, parent_1_id: 1, own_children_in_household: 1, employment_income: 21600}
+      adult: {age: 22, person_id: 3, parent_1_id: 97, receives_ssi: true}
+      child: {age: 8, person_id: 4, parent_1_id: 98, parent_2_id: 99}
+    tax_units:
+      family: {members: [relative, child]}
+      worker_unit: {members: [worker]}
+      adult_unit: {members: [adult]}
+    household: {state_code: OH}
+  output:
+    # Minor alone, 12 x $382.
+    oh_owf: 4584.0000
+
+- name: In 2026 a reported April exit preserves January through March before a June return
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 5400}
+      child: {age: 7}
+    spm_unit:
+      oh_owf_application_date: {2026-06: "2026-06-01"}
+      oh_owf_cessation_date: {2026-06: "2026-04-01"}
+    household: {state_code: OH}
+  output:
+    # ($450 - $250) / 2 = $100 counts. (3 + 7) x ($521 - $100).
+    oh_owf: 4210.0000
+
+- name: In 2026 a June application without an exit pays only June through December
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 5400}
+      child: {age: 7}
+    spm_unit:
+      oh_owf_application_date: {2026-06: "2026-06-01"}
+    household: {state_code: OH}
+  output:
+    # First application: 7 x ($521 - ($450 - $250) / 2) = $2,947.
+    # A returning family omitting its April 1 exit looks identical but is due
+    # 10 x $421 = $4,210, including January through March.
+    oh_owf: 2947.0000
+
+- name: In 2026 a March 1 exit preserves the continuing test through July 1
+  period: 2026
+  input:
+    people:
+      early: {age: 35, employment_income: 11520}
+      first: {age: 7}
+      timely: {age: 35, employment_income: 11520}
+      second: {age: 7}
+      late: {age: 35, employment_income: 11520}
+      third: {age: 7}
+    spm_units:
+      june:
+        members: [early, first]
+        oh_owf_application_date: {2026-01: "2026-01-01", 2026-06: "2026-06-30"}
+        oh_owf_cessation_date: {2026-01: "2025-11-01", 2026-06: "2026-03-01"}
+      july_first:
+        members: [timely, second]
+        oh_owf_application_date: {2026-01: "2026-01-01", 2026-07: "2026-07-01"}
+        oh_owf_cessation_date: {2026-01: "2025-11-01", 2026-07: "2026-03-01"}
+      july_second:
+        members: [late, third]
+        oh_owf_application_date: {2026-01: "2026-01-01", 2026-07: "2026-07-02"}
+        oh_owf_cessation_date: {2026-01: "2025-11-01", 2026-07: "2026-03-01"}
+    households:
+      a: {members: [early, first], state_code: OH}
+      b: {members: [timely, second], state_code: OH}
+      c: {members: [late, third], state_code: OH}
+  output:
+    # $521 - ($960 - $250) / 2 = $166. June 30 adds $166 / 30 to
+    # July 1's 8 x $166. On July 2, $960 exceeds the initial limit, leaving 2 x $166.
+    oh_owf: [1333.5333, 1328.0000, 332.0000]

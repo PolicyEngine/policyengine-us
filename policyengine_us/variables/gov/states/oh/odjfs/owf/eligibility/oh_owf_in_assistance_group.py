@@ -3,7 +3,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
-    linked_child_count,
 )
 
 
@@ -40,13 +39,6 @@ class oh_owf_in_assistance_group(Variable):
         # An unlinked minor might be the adult child's own child.
         unknown_parent = person.spm_unit.any(minor & ~has_parent_ids(person, year))
         parent = is_parent_of_child_in_spm_unit(person, year, minor)
-        # An absent parent's ID leaves room for a co-resident parent
-        # whose own child count exceeds the links to them.
-        unresolved = person.spm_unit.any(minor & (first < 0) & (second < 0))
-        extra_child = person("own_children_in_household", year) > linked_child_count(
-            person, year
-        )
-        parent |= unresolved & extra_child
         adult_child = (
             lives_with_parent
             & (age >= p.student)
