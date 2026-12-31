@@ -1,3 +1,13 @@
+## [2.301.19] - 2026-12-31
+
+### Fixed
+
+- For months from July 2010 onward, Arizona’s family income test for a child applying through a nonparent relative excludes the relative’s unmarried partner from income and family size if the partner is entered as such and everybody else in the family is on that relative’s return. A partner entered with a child at home, with a parent ID or as a grandparent raising a grandchild still counts, and so does a partner beside a kinship foster child. In 2026, a niece’s annual aid rises from $0 to $2,448 when her aunt earns $10,000 and the partner earns $40,000, and falls from $2,448 to $0 when her aunt earns $30,000 and the partner has no income. One person’s monthly income entry no longer sets the income of people without an entry to zero in Arizona’s child-only cases, or if a parent’s immigration status bars the parent from the aid.
+- From January through June 2015, Nebraska ADC no longer pays an adult without a child under 18 (under 19 in secondary school) for a month before pregnancy month six if that month's number or a later one shows it. A month that repeats the previous month's number counts as one without a number of its own. After the last number of its own the earlier result stands. If every month's age is entered, a child still counts in the month of the 18th birthday, or the 19th in secondary school, from February on. For a woman alone, an April start (A) reduces annual ADC from $2,973.30 to $1,188 and a July start (B) from $2,082.30 to $297, both down $1,785.30. For a married couple with an April start (E), ADC falls from $3,665.10 to $1,464, down $2,201.10. The model spreads annual ADC income over all twelve months of 2015, so the couple's food aid rises by $45 each month, from $1,788 to $2,328 for the year ($540 more).
+
+  From July the model still uses only the current month's number, so gaps can cost payments, while repeated sixes can give twelve payments. It still pays six months for a pregnancy entered without any number, can pay after a birth or early end, omits the unborn child from the grant and uses 55% of need before August 30, 2015, when the earlier ceiling was $300 a month for one child and one caretaker.
+
+
 ## [2.301.18] - 2026-12-31
 
 ### Fixed
