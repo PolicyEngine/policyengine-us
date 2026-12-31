@@ -1,3 +1,10 @@
+## [2.301.5] - 2026-12-31
+
+### Fixed
+
+- Cap the federal Marketplace credit separately for each paid month when the number of months with a positive entered premium equals the months left after part-year family Medicaid. The plan's yearly premium, and the coverage family's part of it, then leave out the months without an entry, so the net premium has no estimates for Medicaid months. If a home also enters the year's premium total, all of it belongs to the months with a positive entered premium. If a home enters `aca_ptc`, `aca_ptc_for_marketplace_months` or `aca_ptc_coverage_family_premium` for the year, the yearly cap and the estimates stay instead. California keeps its own monthly credit from 2027. Six Medicaid months alone do not identify which six months the family paid for coverage. In the 2025 Texas example, the annual credit used falls from $7,200 to $6,000 under current law and from $7,160 to $5,970 with the January 2026 CARE Act draft §5(a)(1) minimum enabled. On a shared policy, the cap uses the family's share before subtracting any minimum.
+
+
 ## [2.301.4] - 2026-12-31
 
 ### Fixed
