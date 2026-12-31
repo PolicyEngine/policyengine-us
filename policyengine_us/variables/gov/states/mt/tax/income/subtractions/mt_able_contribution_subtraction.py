@@ -33,6 +33,7 @@ class mt_able_contribution_subtraction(Variable):
         contributions = max_(
             tax_unit_non_dep_sum("able_contributions_person", tax_unit, period), 0
         )
+        # Candidate: us-mt:able-2024-spousal-split-election
         # A joint return caps the spouses' combined contributions. For 2024
         # the spouses' election to treat half of the total as made by each
         # spouse gives the same result.
