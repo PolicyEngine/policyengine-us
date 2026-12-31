@@ -1,0 +1,288 @@
+- name: 1. Protective services follow the older child into the parent's CCAP family.
+  period: 2025
+  input: &split
+    people: &protected
+      parent: &parent
+        age: 40
+        person_id: 1
+        employment_income: 72_000
+        weekly_hours_worked_before_lsr: 30
+      younger: &younger
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      older: &protected_child
+        <<: *younger
+        age: 8
+        person_id: 3
+        receives_or_needs_protective_services: true
+    tax_units:
+      t: {members: [parent, younger, older]}
+    spm_units:
+      a: {members: [parent, younger]}
+      b: {members: [older]}
+    households:
+      h: &home {members: [parent, younger, older], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Sections 5 and 8 waive income and the fee. 12 x 20 x ($41 + $37).
+    ky_ccap: [18_720.0000, 0.0000]
+    ky_ccap_copay: {2025-11: [0.0000, 0.0000]}
+
+- name: 2. Foster care in every month gives the same family exemptions.
+  period: 2025
+  input:
+    <<: *split
+    people:
+      <<: *protected
+      older:
+        <<: *younger
+        age: 8
+        person_id: 3
+        is_in_foster_care:
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+  output:
+    # No fee in any month. 12 x 20 x ($41 + $37) = $18,720.
+    ky_ccap: [18_720.0000, 0.0000]
+    ky_ccap_copay: {2025-11: [0.0000, 0.0000]}
+
+- name: 3. Without protection the family qualifies only from October.
+  period: 2025
+  input:
+    <<: *split
+    people: &unmarked
+      <<: *protected
+      older: &older {<<: *younger, age: 8, person_id: 3}
+  output:
+    # $5,210 < $6,000 <= $6,005. 3 x ($1,560 - 20 x $17) = $3,660.
+    ky_ccap: [3_660.0000, 0.0000]
+
+- name: 4a. The younger child in the parent's unit receives services.
+  period: 2025
+  input:
+    <<: *split
+    people:
+      <<: *unmarked
+      younger: {<<: *younger, receives_or_needs_protective_services: true}
+  output:
+    # Both children qualify without a fee. 12 x $1,560 = $18,720.
+    ky_ccap: [18_720.0000, 0.0000]
+
+- name: 4b. The protected older child already lives in the parent's unit.
+  period: 2025
+  input:
+    <<: *split
+    spm_units:
+      a: {members: [parent, younger, older]}
+  output:
+    # One unit receives 12 x 20 x ($41 + $37) = $18,720.
+    ky_ccap: 18_720.0000
+
+- name: 5. Protection waives the fee when income already qualifies.
+  period: 2025
+  input:
+    <<: *split
+    people:
+      <<: *protected
+      parent: {<<: *parent, employment_income: 48_000}
+  output:
+    # $4,000 < $5,210. Waiving $11 per day leaves 12 x $1,560.
+    ky_ccap: [18_720.0000, 0.0000]
+
+- name: 6a. Protection qualifies the family at 19 hours.
+  period: 2025
+  input:
+    <<: *split
+    people:
+      <<: *protected
+      parent: {<<: *parent, employment_income: 24_000, weekly_hours_worked_before_lsr: 19}
+  output:
+    # Section 5 applies below 20 hours. 12 x $1,560 = $18,720.
+    ky_ccap: [18_720.0000, 0.0000]
+
+- name: 6b. At 20 hours protection still waives the fee.
+  period: 2025
+  input:
+    <<: *split
+    people:
+      <<: *protected
+      parent: {<<: *parent, employment_income: 24_000, weekly_hours_worked_before_lsr: 20}
+  output:
+    # Waiving 20 x $4 each month leaves 12 x $1,560 = $18,720.
+    ky_ccap: [18_720.0000, 0.0000]
+
+- name: 7a. Income at the September limit qualifies.
+  period: 2025
+  input:
+    <<: *split
+    people:
+      <<: *protected
+      parent: {<<: *parent, employment_income: 62_520}
+  output:
+    # $62,520 / 12 = $5,210. No income remains in the second unit.
+    ky_ccap_income_eligible: {2025-09: [true, true]}
+
+- name: 7b. Protection exempts income one dollar above the limit.
+  period: 2025
+  input:
+    <<: *split
+    people:
+      <<: *protected
+      parent: &above {<<: *parent, employment_income: 62_532}
+  output:
+    # $62,532 / 12 = $5,211. Section 8(3) exempts the family.
+    ky_ccap_income_eligible: {2025-09: [true, true]}
+
+- name: 7c. Without protection one dollar over the limit fails.
+  period: 2025
+  input:
+    <<: *split
+    people:
+      <<: *unmarked
+      parent: *above
+  output:
+    # $5,211 > $5,210 in the first unit. The second has $0.
+    ky_ccap_income_eligible: {2025-09: [false, true]}
+
+- name: 8. In 2023 protection exempts income but the fee still applies.
+  period: 2023
+  input: *split
+  output:
+    # Before November 18, 2024, 12 x ($1,560 - 20 x $14) = $15,360.
+    ky_ccap: [15_360.0000, 0.0000]
+
+- name: 9. Without a shared parent link the units remain separate.
+  period: 2025
+  input:
+    <<: *split
+    people:
+      <<: *protected
+      older: &unlinked
+        age: 8
+        person_id: 3
+        receives_or_needs_protective_services: true
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+  output:
+    # $6,000 exceeds both two-person limits. Only 12 x 20 x $37 is paid.
+    ky_ccap: [0.0000, 8_880.0000]
+
+- name: 10. Protective services follow a parent into the child's unit.
+  period: 2025
+  input:
+    people:
+      parent: {<<: *parent, age: 30, receives_or_needs_protective_services: true}
+      younger: *younger
+      aunt:
+        age: 35
+        person_id: 3
+        ky_ccap_is_applicant_or_responsible_adult:
+          2025-01: 2
+          2025-02: 2
+          2025-03: 2
+          2025-04: 2
+          2025-05: 2
+          2025-06: 2
+          2025-07: 2
+          2025-08: 2
+          2025-09: 2
+          2025-10: 2
+          2025-11: 2
+          2025-12: 2
+    tax_units:
+      t: {members: [parent, younger, aunt]}
+    spm_units:
+      a: {members: [parent]}
+      b: {members: [younger, aunt]}
+    households:
+      h: {<<: *home, members: [parent, younger, aunt]}
+  output:
+    # Protection bypasses $4,217 and $4,862 limits. 12 x 20 x $41 = $9,840.
+    ky_ccap: [0.0000, 9_840.0000]
+
+- name: 11a. Homes 1, 3 and 9 keep separate exemptions.
+  period: 2025
+  input:
+    people:
+      <<: *protected
+      p3: {<<: *parent, person_id: 11}
+      y3: {<<: *younger, person_id: 12, parent_1_id: 11}
+      o3: {<<: *older, person_id: 13, parent_1_id: 11}
+      p9: {<<: *parent, person_id: 21}
+      y9: {<<: *younger, person_id: 22, parent_1_id: 21}
+      o9: {<<: *unlinked, person_id: 23}
+    tax_units:
+      t1: {members: [parent, younger, older]}
+      t3: {members: [p3, y3, o3]}
+      t9: {members: [p9, y9, o9]}
+    spm_units:
+      a: {members: [parent, younger]}
+      b: {members: [older]}
+      c: {members: [p3, y3]}
+      d: {members: [o3]}
+      e: {members: [p9, y9]}
+      f: {members: [o9]}
+    households:
+      h1: *home
+      h3: {<<: *home, members: [p3, y3, o3]}
+      h9: {<<: *home, members: [p9, y9, o9]}
+  output:
+    # 12 x $1,560, 3 x ($1,560 - $340), and 12 x $740 in the last unit.
+    ky_ccap: [18_720.0000, 0.0000, 3_660.0000, 0.0000, 0.0000, 8_880.0000]
+
+- name: 11b. Reversing homes 9, 3 and 1 preserves each payment.
+  period: 2025
+  input:
+    people:
+      p9: {<<: *parent, person_id: 31}
+      y9: {<<: *younger, person_id: 32, parent_1_id: 31}
+      o9: {<<: *unlinked, person_id: 33}
+      p3: {<<: *parent, person_id: 41}
+      y3: {<<: *younger, person_id: 42, parent_1_id: 41}
+      o3: {<<: *older, person_id: 43, parent_1_id: 41}
+      p1: {<<: *parent, person_id: 51}
+      y1: {<<: *younger, person_id: 52, parent_1_id: 51}
+      o1: {<<: *protected_child, person_id: 53, parent_1_id: 51}
+    tax_units:
+      t9: {members: [p9, y9, o9]}
+      t3: {members: [p3, y3, o3]}
+      t1: {members: [p1, y1, o1]}
+    spm_units:
+      e: {members: [p9, y9]}
+      f: {members: [o9]}
+      c: {members: [p3, y3]}
+      d: {members: [o3]}
+      a: {members: [p1, y1]}
+      b: {members: [o1]}
+    households:
+      h9: {<<: *home, members: [p9, y9, o9]}
+      h3: {<<: *home, members: [p3, y3, o3]}
+      h1: {<<: *home, members: [p1, y1, o1]}
+  output:
+    # 12 x $740 in the second unit, 3 x $1,220, then 12 x $1,560.
+    ky_ccap: [0.0000, 8_880.0000, 3_660.0000, 0.0000, 18_720.0000, 0.0000]
+
+- name: 12. May 2019 still checks protection within the original unit.
+  period: 2019
+  input: *split
+  output:
+    # $72,000 / 12 = $6,000 exceeds the limit. Only unit two has protection.
+    ky_ccap_income_eligible: {2019-05: [false, true]}

@@ -11,6 +11,8 @@ metadata:
     - Fee level
     - Family size
   reference:
+    - title: IAC 441-170, January 11, 2023 edition, July 2022 basic Exit chart
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-11-2023.441.170.pdf
     - title: Iowa HHS CCA Exit Program Family Fee Chart, Basic Care (effective July 1, 2024)
       href: https://hhs.iowa.gov/media/12445/download?inline=#page=2
     - title: Iowa HHS CCA Exit Program Family Fee Chart, Basic Care (effective July 1, 2025)
@@ -32,6 +34,11 @@ A:
     2025-07-01: 3967
     2026-07-01: 4059
   3:
+    # A is the default below B. Use the Plus ceiling (23,030 x 2.25 / 12)
+    # so the later chart's A floor cannot mask the July 2022 B band.
+    2015-01-01: 4842
+    2022-07-01: 4318.125
+    2023-07-01: 4842
     2024-07-01: 4842
     2025-07-01: 4997
     2026-07-01: 5123
@@ -85,6 +92,10 @@ B:
     2025-07-01: 4143
     2026-07-01: 4239
   3:
+    # Retain the model's existing backfill outside the documented band year.
+    2015-01-01: 5057
+    2022-07-01: 4512
+    2023-07-01: 5057
     2024-07-01: 5057
     2025-07-01: 5219
     2026-07-01: 5351
@@ -138,6 +149,9 @@ C:
     2025-07-01: 4319
     2026-07-01: 4420
   3:
+    2015-01-01: 5272
+    2022-07-01: 4704
+    2023-07-01: 5272
     2024-07-01: 5272
     2025-07-01: 5441
     2026-07-01: 5579

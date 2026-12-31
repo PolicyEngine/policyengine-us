@@ -867,3 +867,224 @@
     roth_401k_contributions: 0
     traditional_403b_contributions: 0
     roth_403b_contributions: 5_000
+
+- name: Unrelated own-plan Roth deferrals use shared room once.
+  period: 2026
+  input:
+    age: [55, 55]
+    employment_income: [85_000, 85_000]
+    self_employment_income: [30_000, 30_000]
+    k401_sponsor_prior_year_fica_wages: [165_000, 165_000]
+    self_employed_pension_elective_deferrals: [1_000, 24_500]
+    traditional_401k_contributions_desired: [24_500, 3_000]
+  output:
+    # $31,500 and $8,000 remain. Neither request exceeds $24,500.
+    elective_deferral_limit: [32_500, 32_500]
+    traditional_401k_contributions: [24_500, 3_000]
+    roth_401k_contributions: [0, 0]
+
+- name: Fixed pretax payments take priority with or without duplicate requests.
+  period: 2026
+  input:
+    age: [55, 55, 55]
+    employment_income: [85_000, 85_000, 85_000]
+    self_employment_income: [30_000, 30_000, 30_000]
+    k401_sponsor_prior_year_fica_wages: [165_000, 165_000, 165_000]
+    self_employed_pension_elective_deferrals: [1_000, 1_000, 0]
+    traditional_401k_contributions: [24_500, 24_500, 24_500]
+    traditional_401k_contributions_desired: [0, 24_500, 0]
+    roth_401k_contributions_desired: [8_000, 8_000, 10_000]
+  output:
+    # $32,500 less $24,500 leaves $8,000 before own-plan deferrals.
+    roth_401k_contributions: [7_000, 7_000, 8_000]
+
+- name: A fixed Roth payment replaces its request only for the person who paid.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid:
+        age: 40
+        roth_401k_contributions: 1_000
+        roth_401k_contributions_desired: 1_000
+        traditional_401k_contributions_desired: 30_000
+      other:
+        age: 40
+        roth_401k_contributions_desired: 1_000
+        traditional_401k_contributions_desired: 30_000
+    tax_units:
+      first:
+        members: [paid]
+      second:
+        members: [other]
+    households:
+      first:
+        members: [paid]
+      second:
+        members: [other]
+  output:
+    # $23,500 - $1,000 versus $23,500 × 30/31.
+    traditional_401k_contributions: [22_500, 22_741.94]
+
+- name: Only qualifying traditional 403(b) requests can use remaining service room.
+  period: 2026
+  input:
+    age: [40, 40]
+    employment_income: [85_000, 85_000]
+    self_employment_income: [30_000, 30_000]
+    self_employed_pension_elective_deferrals: [24_500, 24_500]
+    k403b_long_service_catch_up_allowance: [3_000, 3_000]
+    traditional_401k_contributions_desired: [1_000, 1_000]
+    traditional_403b_contributions_desired: [27_500, 24_499.99]
+  output:
+    # The own plan exhausted $24,500. Only the first request reaches it.
+    traditional_401k_contributions: [0, 0]
+    traditional_403b_contributions: [3_000, 0]
+
+- name: Only qualifying roth 403(b) requests can use remaining service room.
+  period: 2026
+  input:
+    age: [40, 40]
+    employment_income: [85_000, 85_000]
+    self_employment_income: [30_000, 30_000]
+    self_employed_pension_elective_deferrals: [24_500, 24_500]
+    k403b_long_service_catch_up_allowance: [3_000, 3_000]
+    roth_401k_contributions_desired: [1_000, 1_000]
+    roth_403b_contributions_desired: [27_500, 24_499.99]
+  output:
+    # The own plan exhausted $24,500. Only the first request reaches it.
+    roth_401k_contributions: [0, 0]
+    roth_403b_contributions: [3_000, 0]
+
+- name: The 401k ordinary catch-up option leaves the federal limit intact.
+  period: 2027
+  input:
+    age: 61
+    k401_standard_catch_up_only: true
+    traditional_401k_contributions_desired: 37_250
+  output:
+    # $25,500 plus $8,500 under the plan or $11,750 federally.
+    elective_deferral_limit: 37_250
+    traditional_401k_contributions: 34_000
+
+- name: The 401k offers the higher catch-up by default.
+  period: 2027
+  input:
+    age: 61
+    traditional_401k_contributions_desired: 37_250
+  output:
+    traditional_401k_contributions: 37_250
+
+- name: Unrelated 401k participants have different plan terms.
+  period: 2027
+  input:
+    people:
+      standard:
+        age: 61
+        k401_standard_catch_up_only: true
+        traditional_401k_contributions_desired: 37_250
+      enhanced:
+        age: 61
+        k401_standard_catch_up_only: false
+        traditional_401k_contributions_desired: 37_250
+    tax_units:
+      first:
+        members: [standard]
+      second:
+        members: [enhanced]
+    households:
+      first:
+        members: [standard]
+      second:
+        members: [enhanced]
+  output:
+    traditional_401k_contributions: [34_000, 37_250]
+
+- name: The 403b ordinary catch-up option leaves the federal limit intact.
+  period: 2027
+  input:
+    age: 61
+    k403b_standard_catch_up_only: true
+    traditional_403b_contributions_desired: 37_250
+  output:
+    # $25,500 plus $8,500 under the plan or $11,750 federally.
+    elective_deferral_limit: 37_250
+    traditional_403b_contributions: 34_000
+
+- name: The 403b offers the higher catch-up by default.
+  period: 2027
+  input:
+    age: 61
+    traditional_403b_contributions_desired: 37_250
+  output:
+    traditional_403b_contributions: 37_250
+
+- name: Unrelated 403b participants have different plan terms.
+  period: 2027
+  input:
+    people:
+      standard:
+        age: 61
+        k403b_standard_catch_up_only: true
+        traditional_403b_contributions_desired: 37_250
+      enhanced:
+        age: 61
+        k403b_standard_catch_up_only: false
+        traditional_403b_contributions_desired: 37_250
+    tax_units:
+      first:
+        members: [standard]
+      second:
+        members: [enhanced]
+    households:
+      first:
+        members: [standard]
+      second:
+        members: [enhanced]
+  output:
+    traditional_403b_contributions: [34_000, 37_250]
+
+- name: Restored Roth requests respect each plan's combined ordinary ceiling.
+  period: 2027
+  input:
+    age: [61, 61]
+    retirement_plan_sponsor_prior_year_fica_wages: [200_000, 200_000]
+    k401_standard_catch_up_only: [true, false]
+    k403b_standard_catch_up_only: [false, true]
+    traditional_401k_contributions_desired: [40_000, 0]
+    roth_401k_contributions_desired: [10_000, 0]
+    traditional_403b_contributions_desired: [0, 40_000]
+    roth_403b_contributions_desired: [0, 10_000]
+  output:
+    # $34,000 × 40/50 exceeds the $25,500 pretax cap. Restore up to $8,500.
+    traditional_401k_contributions: [25_500, 0]
+    roth_401k_contributions: [8_500, 0]
+    traditional_403b_contributions: [0, 25_500]
+    roth_403b_contributions: [0, 8_500]
+
+- name: A fixed 403(b) payment replaces its duplicate in the service test.
+  period: 2026
+  input:
+    age: [40, 40]
+    k403b_long_service_catch_up_allowance: [3_000, 3_000]
+    traditional_403b_contributions: [20_000, 20_000]
+    traditional_403b_contributions_desired: [1_000, 27_500]
+    roth_403b_contributions_desired: [7_500, 4_499.99]
+  output:
+    # $20,000 + $7,500 qualifies, but $20,000 + $4,499.99 falls short.
+    k403b_usable_long_service_catch_up_allowance: [3_000, 0]
+    roth_403b_contributions: [7_500, 4_499.99]
+
+- name: A lower 401(k) ceiling leaves the enhanced balance to the 403(b).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 61
+    k401_standard_catch_up_only: true
+    roth_401k_contributions: 1_000
+    traditional_401k_contributions_desired: 40_000
+    roth_403b_contributions_desired: 3_250
+  output:
+    # $34,000 - $1,000 fixed, then $37,250 - $34,000 in the other plan.
+    traditional_401k_contributions: 33_000
+    roth_403b_contributions: 3_250
