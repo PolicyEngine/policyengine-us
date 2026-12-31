@@ -44,8 +44,18 @@ class ok_tanf_eligible(Variable):
         # OAC 340:10-3-56(a): an outside adult cannot qualify the case,
         # but a child receiving SSI can still qualify a parent.
         outside_adult = person("ok_tanf_adult_outside_case", period) & ~member
+        # Under (a)(2)(C)(i) a child can qualify independently of pregnancy.
+        child = (age < age_limit.non_student) | (
+            (age < age_limit.student)
+            & person("is_in_secondary_school", year)
+            & person("is_full_time_student", year)
+        )
+        pregnancy_only = person("is_pregnant", year) & ~child
         has_qualification = spm_unit.any(
-            person_demographic_eligible & ~cannot_qualify & ~outside_adult
+            person_demographic_eligible
+            & ~cannot_qualify
+            & ~outside_adult
+            & (member | ~pregnancy_only)
         )
         # Preserve a unit input when no person qualifies under the federal test.
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period) & (
