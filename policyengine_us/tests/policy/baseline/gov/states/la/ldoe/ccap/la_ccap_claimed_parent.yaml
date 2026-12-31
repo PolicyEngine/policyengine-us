@@ -856,3 +856,134 @@
       f2: {<<: *retired2, state_code: {2026: LA}}
   output:
     la_ccap: [0.0000, 693.0000]
+
+# Bulletin 139 §§103, 509.A.5.a and 515. The claimed parent receives
+# disability benefits on a parent's record. ($24,000 + $6,000) / 12 =
+# $2,500, still in the zero-fee band. Each child gets 22 x $31.50 = $693.
+- name: Case 52, reported benefit on a deceased parent's record alone.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &survivor_report
+        <<: *parent
+        social_security_survivors_reported: {2026: 6_000}
+  output: *paid
+
+- name: Case 53, reported benefit on a living parent's record alone.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &dependent_report
+        <<: *parent
+        social_security_dependents_reported: {2026: 6_000}
+  output: *paid
+
+- name: Case 54, reported benefit for a survivor beside a direct amount.
+  period: 2026-06
+  input: &survivor_pair
+    people:
+      <<: *family
+      parent: *survivor_report
+      g2: *g2
+      p2: &direct_survivor
+        <<: &second_parent
+          <<: *parent
+          person_id: {2026: 5}
+          parent_1_id: {2026: 4}
+        social_security_survivors: {2026: 6_000}
+      c2: *c2
+    tax_units: &pair_units {a: *three, b: *b}
+    spm_units: *pair_units
+    households: {a: *ha, b: *hb}
+  output: &both_paid
+    la_ccap_activity_eligible: [true, true]
+    la_ccap: [693.0000, 693.0000]
+
+- name: Case 55, reported benefit for a survivor after a direct amount.
+  period: 2026-06
+  input: &reverse_survivor_pair
+    people:
+      g2: *g2
+      p2: *direct_survivor
+      c2: *c2
+      grandparent: *grandparent
+      parent: *survivor_report
+      child: *child
+    tax_units: &reverse_pair_units {b: *b, a: *three}
+    spm_units: *reverse_pair_units
+    households: {b: *hb, a: *ha}
+  output: *both_paid
+
+- name: Case 56, reported benefit for a dependent beside a direct amount.
+  period: 2026-06
+  input:
+    <<: *survivor_pair
+    people:
+      <<: *family
+      parent: *dependent_report
+      g2: *g2
+      p2: &direct_dependent
+        <<: *second_parent
+        social_security_dependents: {2026: 6_000}
+      c2: *c2
+  output: *both_paid
+
+- name: Case 57, reported benefit for a dependent after a direct amount.
+  period: 2026-06
+  input:
+    <<: *reverse_survivor_pair
+    people:
+      g2: *g2
+      p2: *direct_dependent
+      c2: *c2
+      grandparent: *grandparent
+      parent: *dependent_report
+      child: *child
+  output: *both_paid
+
+- name: Case 58, reported benefit and direct benefit for survivors without a disability who file as heads.
+  # §509.A.5.a. Neither head works the required 20 hours. An ordinary
+  # survivor benefit does not excuse either head, so both receive $0.
+  period: 2026-06
+  input:
+    people:
+      parent: &reported_head
+        <<: *survivor_report
+        parent_1_id: {2026: 0}
+        tax_unit_role_input: {2026: HEAD}
+        is_disabled: {2026: false}
+      child: *child
+      p2: &direct_head
+        <<: *direct_survivor
+        parent_1_id: {2026: 0}
+        tax_unit_role_input: {2026: HEAD}
+        is_disabled: {2026: false}
+      c2: *c2
+    tax_units: &heads
+      a: &first_head {members: [parent, child]}
+      b: &second_head {members: [p2, c2]}
+    spm_units: *heads
+    households:
+      a: &head_a {<<: *first_head, state_code: {2026: LA}}
+      b: &head_b {<<: *second_head, state_code: {2026: LA}}
+  output: &heads_denied
+    la_ccap_activity_eligible: [false, false]
+    la_ccap: [0.0000, 0.0000]
+
+- name: Case 59, reported benefit for a survivor without a disability after a direct amount.
+  # Both heads still have 0 < 20 hours, so $0 each.
+  period: 2026-06
+  input:
+    people:
+      p2: *direct_head
+      c2: *c2
+      parent: *reported_head
+      child: *child
+    tax_units: &reverse_heads {b: *second_head, a: *first_head}
+    spm_units: *reverse_heads
+    households: {b: *head_b, a: *head_a}
+  output: *heads_denied

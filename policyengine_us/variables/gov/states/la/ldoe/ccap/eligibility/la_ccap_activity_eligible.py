@@ -118,7 +118,9 @@ def idle_claimed_parents(person, period, hours, required, estimated):
         "social_security_disability",
         "social_security_disability_reported",
         "social_security_dependents",
+        "social_security_dependents_reported",
         "social_security_survivors",
+        "social_security_survivors_reported",
     ):
         unsettled |= person(name, year) > 0
     # A total alone doesn't say what it is paid for. A retirement benefit does.
