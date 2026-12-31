@@ -53,17 +53,25 @@
       child: *child
   output: *full
 
-- name: Zero bills for all children in care leave the family total available.
+- name: A free place for the child in care doesn't take a sibling's bill.
   period: 2026
   absolute_error_margin: 0.01
-  input:
-    <<: *application
+  input: &siblings
     people:
       parent: *worker
       child: &free
         <<: *child
         pre_subsidy_childcare_expenses: 0
-  output: *full
+      older: &older {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: &trio [parent, child, older]}
+    spm_units:
+      family: &sibling_bill {<<: *bill, members: *trio}
+    households:
+      home: {<<: *home, members: *trio}
+  output:
+    # As on main, zero means free care. The $12,000 bill is the older child's.
+    sc_ccap: {2026-11: 0, 2026: 0}
 
 - name: Website zeros and false flags leave the parent's family bill intact.
   period: 2026
@@ -76,7 +84,7 @@
         childcare_hours_per_week: 0
         is_tax_unit_dependent: false
       child:
-        <<: *free
+        <<: *child
         employment_income: 0
         weekly_hours_worked: 0
     spm_units:

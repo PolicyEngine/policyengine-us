@@ -32,17 +32,11 @@ class sc_ccap(Variable):
 
         # A payer may have repeated the itemized bills or the family total.
         family_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        # Zeros for everyone in care leave the total unallocated. Beside a
-        # blank or a positive bill, a zero still identifies free care.
-        all_zero = (family_expenses > 0) & ~spm_unit.any(
-            in_care & (~reported | (expenses > 0))
-        )
         family_expenses = where(
             (family_expenses == 0) & ~spm_unit.any(reported),
             payer_bill / MONTHS_IN_YEAR,
             family_expenses,
         )
-        reported = reported & ~(in_care & spm_unit.project(all_zero))
         child_expenses = where(reported, expenses / MONTHS_IN_YEAR, 0)
         covered_child_expenses = spm_unit.sum(min_(child_expenses, monthly_cap))
 
