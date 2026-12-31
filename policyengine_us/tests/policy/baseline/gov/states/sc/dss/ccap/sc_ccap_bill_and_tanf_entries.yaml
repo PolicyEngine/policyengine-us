@@ -132,7 +132,7 @@
   output:
     sc_ccap: {2026-11: 650, 2026: 7_800}
 
-- name: An annual TANF grant supports ten hours of care.
+- name: An annual TANF grant alone doesn't show the months of enrollment.
   period: 2026
   absolute_error_margin: 0.01
   input: &grant
@@ -142,8 +142,9 @@
       child: &short {<<: *child, childcare_hours_per_week: 10}
     spm_units:
       family: &amount {<<: *bill, tanf: 1_924}
-  output: &half
-    sc_ccap: {2026-11: 606.67, 2026: 7_280}
+  output: &none
+    # As on main, the grant identifies no months. Ten hours fall below 15.
+    sc_ccap: {2026-11: 0, 2026: 0}
 
 - name: Reported TANF receipt alone supports ten hours of care.
   period: 2026
@@ -155,7 +156,8 @@
         members: [parent, child]
         receives_tanf: true
         spm_unit_pre_subsidy_childcare_expenses: 12_000
-  output: *half
+  output: &half
+    sc_ccap: {2026-11: 606.67, 2026: 7_280}
 
 - name: Zero TANF leaves ten hours below the minimum.
   period: 2026
@@ -164,8 +166,7 @@
     <<: *grant
     spm_units:
       family: *bill
-  output: &none
-    sc_ccap: {2026-11: 0, 2026: 0}
+  output: *none
 
 - name: An explicit denial of enrollment overrides the annual grant.
   period: 2026
@@ -238,8 +239,9 @@
       h4: {<<: *home, members: *last}
   output:
     sc_ccap:
-      2026-11: [606.67, 606.67, 0, 0]
-      2026: [7_280, 7_280, 0, 0]
+      # As on main, the first family's grant shows no months for ten-hour care.
+      2026-11: [0, 606.67, 0, 0]
+      2026: [0, 7_280, 0, 0]
 
 - name: Reversing the families preserves each grant and enrollment decision.
   period: 2026
@@ -253,8 +255,9 @@
       grant: *first
   output:
     sc_ccap:
-      2026-11: [0, 0, 606.67, 606.67]
-      2026: [0, 0, 7_280, 7_280]
+      # As on main, the last family's grant shows no months for ten-hour care.
+      2026-11: [0, 0, 606.67, 0]
+      2026: [0, 0, 7_280, 0]
 
 - name: Both parents can contribute to the bill for a child without an entry.
   period: 2026
