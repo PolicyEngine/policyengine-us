@@ -38,10 +38,28 @@ def _entered(spm_unit, name, period):
         )
 
     entries = [supplied(row.get(name)) for row in rows.values()]
+    for group in situation.get("axes") or ():
+        for axis in group:
+            covered = to_period(axis.get("period") or period).contains(period)
+            if axis["name"] == name and covered:
+                entries[axis.get("index") or 0] = True
     if not any(entries):
         # A direct input array covers every unit.
         return np.ones(spm_unit.count, dtype=bool)
     return np.resize(entries, spm_unit.count)
+
+
+def income_by_unit(spm_unit, period, parameters):
+    """Return each unit's monthly income and whether the unit entered it.
+
+    A unit without an entry keeps its calculated income beside one that enters it.
+    """
+    income = spm_unit("va_ccsp_countable_income", period)
+    entered = _entered(spm_unit, "va_ccsp_countable_income", period)
+    if entered.any() and not entered.all():
+        computed = monthly_income(spm_unit, period, parameters)
+        income = where(entered, income, computed.astype(np.float32))
+    return income, entered
 
 
 class va_ccsp_income_eligible(Variable):
@@ -62,14 +80,8 @@ class va_ccsp_income_eligible(Variable):
         gov = parameters(period).gov
         p = gov.states.va.dss.ccsp.income
         p_loc = gov.states.va.dss.ccsp.localities
-        countable_income = spm_unit("va_ccsp_countable_income", period)
+        countable_income, income_entered = income_by_unit(spm_unit, period, parameters)
         fpg = spm_unit("va_ccsp_fpg", period)
-        income_entered = _entered(spm_unit, "va_ccsp_countable_income", period)
-        if income_entered.any() and not income_entered.all():
-            computed = monthly_income(spm_unit, period, parameters)
-            countable_income = where(
-                income_entered, countable_income, computed.astype(np.float32)
-            )
         smi_entered = _entered(spm_unit, "va_ccsp_smi", period)
         annual_smi = annual_smi_for_month(spm_unit, period, parameters)
         if smi_entered.any():
