@@ -1,6 +1,9 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
+)
 
 
 class il_tanf_childcare_deduction(Variable):
@@ -42,9 +45,12 @@ class il_tanf_childcare_deduction(Variable):
         no_entry = spm_unit.sum(qualifying) == 0
         # An unassigned bill usually covers the younger child's direct
         # payment, so it should not use an older dependent's allowance.
-        family_care = (
-            no_entry & ~il_tanf_family_bill_paid_directly(spm_unit, period)
-        ) * min_(max_(childcare_expenses, 0), room)
+        family_bill = where(
+            il_tanf_family_bill_paid_directly(spm_unit, period),
+            il_tanf_older_dependents_bill(spm_unit, period, childcare_expenses),
+            childcare_expenses,
+        )
+        family_care = no_entry * min_(max_(family_bill, 0), room)
         deduction = spm_unit.sum(person_deduction) + family_care
 
         return where(
@@ -73,6 +79,23 @@ def il_tanf_family_bill_paid_directly(spm_unit, period):
         & spm_unit.any(dependent & (age < 13))
         & ~spm_unit.any(dependent & (age >= 13) & special_need)
     )
+
+
+def il_tanf_older_dependents_bill(spm_unit, period, bill):
+    """The part of the bill that charges entered by recipient show is for
+    older dependents. A parent's charge is the family's, a teen parent's too."""
+    person = spm_unit.members
+    year = period.this_year
+    charge = max_(
+        person("pre_subsidy_childcare_expenses", year), 0
+    ) * reports_childcare_charge(person, year)
+    older_dependent = (
+        person("is_tax_unit_dependent", period)
+        & (person("age_in_month", period) >= 13)
+        & ~person("is_parent", year)
+    )
+    total = spm_unit.sum(charge)
+    return bill * spm_unit.sum(charge * older_dependent) / where(total > 0, total, 1)
 
 
 def il_tanf_intake_care(spm_unit, period, parameters):
