@@ -1,0 +1,1 @@
+The help for New York's Paid Family Leave exclusion now says that an answer holds for later years until another replaces it, that a run with several workers needs an answer for every worker and year, and where to enter covered wages for mixed jobs.
