@@ -11,8 +11,8 @@ class ca_tanf_receives_capi(Variable):
     entity = Person
     label = "California CAPI recipient for the full CalWORKs year"
     documentation = (
-        "CalWORKs determines membership annually, so only full-year CAPI "
-        "receipt excludes a person. Reported personal payments take priority "
+        "This model determines CalWORKs membership annually, so only full-year "
+        "CAPI receipt excludes a person. Reported personal payments take priority "
         "over the family total and calculated payments, and once they add up to "
         "the family total, the other months count as unpaid. Enter ca_capi of "
         "zero for a family that does not receive CAPI."
