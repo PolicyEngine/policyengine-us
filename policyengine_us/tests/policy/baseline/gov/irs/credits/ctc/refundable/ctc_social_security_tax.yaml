@@ -309,19 +309,3 @@
     # $10,918.20 Social Security + $3,045 Medicare + $267.815 half of regular
     # SE tax + $90 wage surtax + ($100 - $90) / 2 = $14,326.015.
     ctc_social_security_tax: 14_326.015
-
-- name: Unreported tips exhaust the Social Security cap before self-employment income.
-  period: 2025
-  absolute_error_margin: 0.005
-  input:
-    age: 40
-    employment_income: 170_000
-    self_employment_income: 20_000
-    additional_medicare_tax_wages: 190_000
-    unreported_payroll_tax: 668.20
-    schedule_se_additional_social_security_wages: 20_000
-  output:
-    # $170,000 + $20,000 exceeds $176,100. Only Medicare applies to net SE.
-    # $10,540 + $2,465 + $668.20 + $267.815 + $38.115 = $13,979.13.
-    social_security_taxable_self_employment_income: 0
-    ctc_social_security_tax: 13_979.13

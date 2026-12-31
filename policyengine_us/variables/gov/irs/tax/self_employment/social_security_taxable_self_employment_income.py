@@ -15,9 +15,7 @@ class social_security_taxable_self_employment_income(Variable):
         # leave negative room for self-employment earnings.
         cap_minus_earnings = max_(
             0,
-            p.cap
-            - person("taxable_earnings_for_social_security", period)
-            - max_(0, person("schedule_se_additional_social_security_wages", period)),
+            p.cap - person("taxable_earnings_for_social_security", period),
         )
         # Deduct SS payroll taxable wages and salaries.
         return min_(

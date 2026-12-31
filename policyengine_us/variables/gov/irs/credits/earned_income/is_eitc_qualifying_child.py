@@ -37,10 +37,9 @@ class is_eitc_qualifying_child(Variable):
         )
         if not compare_age.any():
             return eligible
-        status = person.tax_unit("filing_status", period)
-        joint = status == status.possible_values.JOINT
-        filer = person("is_tax_unit_head", period) | (
-            joint & person("is_tax_unit_spouse", period)
-        )
+        # Section 152(c)(3)(A) lets the spouse's age count on a joint return.
+        # A spouse in the same tax unit files jointly here, and a spouse with
+        # a separate return has a tax unit of their own.
+        filer = person("is_tax_unit_head_or_spouse", period)
         oldest = person.tax_unit.max(where(filer, age, -1))
         return eligible & (~compare_age | (oldest < 0) | (age < oldest))

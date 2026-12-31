@@ -46,20 +46,16 @@
     social_security_taxable_self_employment_income: 0
     self_employment_social_security_tax: 0
 
-- name: Schedule SE additional wages exhaust each spouse's cap independently.
+- name: Unreported tips in employment income use up the Social Security cap once.
   period: 2025
+  absolute_error_margin: 0.005
   input:
-    people:
-      head: {age: 40, employment_income: 170_000, taxable_self_employment_income: 18_470, schedule_se_additional_social_security_wages: 6_099}
-      spouse: {age: 40, employment_income: 170_000, taxable_self_employment_income: 18_470, schedule_se_additional_social_security_wages: 6_100}
-      above: {age: 45, employment_income: 170_000, taxable_self_employment_income: 18_470, schedule_se_additional_social_security_wages: 6_101}
-      capped: {age: 50, employment_income: 180_000, taxable_self_employment_income: 18_470, schedule_se_additional_social_security_wages: 1}
-      other: {age: 35, employment_income: 170_000, taxable_self_employment_income: 18_470}
-    tax_units:
-      joint: {members: [head, spouse], filing_status: JOINT}
-      second: {members: [above]}
-      third: {members: [capped]}
-      fourth: {members: [other]}
+    age: 43
+    employment_income: 167_335
+    self_employment_income: 20_000
   output:
-    # Schedule SE lines 8-10 leave max(0, $176,100 - wages - additional wages).
-    social_security_taxable_self_employment_income: [1, 0, 0, 0, 6_100]
+    # The wages include $7,949 of tips that the employer didn't report.
+    # Schedule SE lines 7 to 10 count them once: $176,100 - $167,335 = $8,765.
+    # $8,765 x 12.4% = $1,086.86.
+    social_security_taxable_self_employment_income: 8_765
+    self_employment_social_security_tax: 1_086.86

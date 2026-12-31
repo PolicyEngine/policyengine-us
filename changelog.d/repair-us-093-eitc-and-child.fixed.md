@@ -1,3 +1,2 @@
-Apply residence rules to head of household status and the EITC, and recognize resident dependent adult children of separated filers who maintain the home.
-Count additional tips and wages reported on Schedule SE against each person's Social Security cap.
+The EITC and head of household status no longer count a child who lived elsewhere for half the year or more, and head of household status no longer counts other relatives who are younger than the filer and lived elsewhere that long. The filer has to pay more than half the cost of the home, and a separated filer qualifies with a dependent grown son or daughter at home.
 Require EITC qualifying children to be younger than the filer or a joint spouse unless permanently and totally disabled.

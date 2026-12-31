@@ -166,3 +166,55 @@
     # Section 152(c)(3)(A) requires both 23 < 21 and 24 < 24 in the
     # respective cases. Neither comparison holds.
     is_eitc_qualifying_child: [false, false, false, false, false]
+
+- name: A student of 18 is a qualifying child of a filer of 21 in 2012.
+  period: 2012
+  input:
+    people:
+      filer: {age: 21, is_tax_unit_head: true, employment_income: 20_000}
+      student: {age: 18, is_tax_unit_dependent: true, is_full_time_college_student: true}
+    tax_units:
+      unit: {members: [filer, student]}
+  output:
+    # Section 152(c)(3)(A): 18 is younger than 21 and under 24.
+    is_eitc_qualifying_child: [false, true]
+    eitc_child_count: 1
+
+- name: A student of 18 is a qualifying child of a filer of 21 in 2013.
+  period: 2013
+  input:
+    people:
+      filer: {age: 21, is_tax_unit_head: true, employment_income: 20_000}
+      student: {age: 18, is_tax_unit_dependent: true, is_full_time_college_student: true}
+    tax_units:
+      unit: {members: [filer, student]}
+  output:
+    # Section 152(c)(3)(A): 18 is younger than 21 and under 24.
+    is_eitc_qualifying_child: [false, true]
+    eitc_child_count: 1
+
+- name: A student of 18 is a qualifying child of a filer of 21 in 2014.
+  period: 2014
+  input:
+    people:
+      filer: {age: 21, is_tax_unit_head: true, employment_income: 20_000}
+      student: {age: 18, is_tax_unit_dependent: true, is_full_time_college_student: true}
+    tax_units:
+      unit: {members: [filer, student]}
+  output:
+    # Section 152(c)(3)(A): 18 is younger than 21 and under 24.
+    is_eitc_qualifying_child: [false, true]
+    eitc_child_count: 1
+
+- name: A student of 23 is not a qualifying child of a filer of 21 in 2014.
+  period: 2014
+  input:
+    people:
+      filer: {age: 21, is_tax_unit_head: true, employment_income: 20_000}
+      student: {age: 23, is_tax_unit_dependent: true, is_full_time_college_student: true}
+    tax_units:
+      unit: {members: [filer, student]}
+  output:
+    # Section 152(c)(3)(A): 23 is under 24 but not younger than 21.
+    is_eitc_qualifying_child: [false, false]
+    eitc_child_count: 0

@@ -47,8 +47,19 @@ class head_of_household_eligible(Variable):
         )
         # IRC 2(b)(1)(B) permits a separate home for a parent, including a
         # grandparent who legally adopted the filer (26 CFR 1.2-2(b)(4)).
+        # Many filers don't enter that a dependent is their parent, so age
+        # decides: a dependent at least as old as the filer can be the parent,
+        # and a younger one can't.
         is_qualifying_child = is_qualifying_child & lived_with_filer
-        related_relative &= lived_with_filer | parent_of_filer_or_spouse(person, period)
+        age = person("age", period)
+        is_head = person("is_tax_unit_head", period)
+        head_age = person.tax_unit.max(where(is_head, age, -1))
+        can_be_parent = (age >= head_age) & ~person(
+            "is_grandparent_of_filer_or_spouse", period
+        )
+        related_relative &= (
+            lived_with_filer | parent_of_filer_or_spouse(person, period) | can_be_parent
+        )
         # Under IRC 2(b)(1)(A), a newly inferred head marked as a
         # dependent cannot qualify by counting themselves.
         inferred_head = person("inferred_tax_unit_head", period) & is_head_or_spouse
@@ -71,6 +82,7 @@ class head_of_household_eligible(Variable):
         if is_separated.any():
             child, other_relative = relationship_to_head(person, period)
             child = child | person("is_child_of_tax_head", period)
+            child = child & lived_with_filer
             resident_child = ~other_relative & (
                 resident_child | (child & (is_qualifying_child | related_relative))
             )

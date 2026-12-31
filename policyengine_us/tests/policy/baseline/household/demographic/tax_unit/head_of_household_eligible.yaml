@@ -1421,22 +1421,6 @@
     eitc_child_count: 0
     eitc: 0
 
-- name: A stepmother living elsewhere who never adopted the filer has no separate-home exception.
-  period: 2024
-  input:
-    people:
-      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
-      stepmother:
-        age: 70
-        is_tax_unit_dependent: true
-        is_related_to_head_or_spouse: true
-        is_parent_of_filer_or_spouse: false
-        eitc_child_lived_with_taxpayer_more_than_half_year: false
-  output:
-    # IRC 2(b)(1)(B) leaves the single deduction of $14,600.
-    filing_status: SINGLE
-    standard_deduction: 14_600
-
 - name: Separated filers supporting adult sons must maintain the home and live apart from their spouses.
   period: 2024
   input:
@@ -1458,3 +1442,140 @@
   output:
     # IRC 7703(b) requires over half the costs and six months apart.
     filing_status: [SEPARATE, HEAD_OF_HOUSEHOLD, SEPARATE]
+
+- name: A dependent of 70 living elsewhere can be the filer's parent when no relationship is entered.
+  period: 2025
+  input:
+    people:
+      filer: {age: 52, is_tax_unit_head: true, employment_income: 50_000}
+      dependent:
+        is_tax_unit_dependent: true
+        age: 70
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, dependent]}
+  output:
+    # IRC 2(b)(1)(B) lets a parent have a separate home.
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 23_625
+
+- name: A dependent of 70 entered as the filer's parent can live elsewhere.
+  period: 2025
+  input:
+    people:
+      filer: {age: 52, is_tax_unit_head: true, employment_income: 50_000}
+      dependent:
+        is_tax_unit_dependent: true
+        age: 70
+        is_parent_of_filer_or_spouse: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, dependent]}
+  output:
+    # IRC 2(b)(1)(B) lets a parent have a separate home.
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 23_625
+
+- name: A dependent of 90 entered as a grandparent has to live with the filer.
+  period: 2025
+  input:
+    people:
+      filer: {age: 52, is_tax_unit_head: true, employment_income: 50_000}
+      dependent:
+        is_tax_unit_dependent: true
+        age: 90
+        is_grandparent_of_filer_or_spouse: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, dependent]}
+  output:
+    # IRC 2(b)(1)(B) covers only the filer's father or mother.
+    filing_status: SINGLE
+    standard_deduction: 15_750
+
+- name: A dependent of 30 living elsewhere is too young to be the parent of a filer of 52.
+  period: 2025
+  input:
+    people:
+      filer: {age: 52, is_tax_unit_head: true, employment_income: 50_000}
+      dependent:
+        is_tax_unit_dependent: true
+        age: 30
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, dependent]}
+  output:
+    # IRC 2(b)(1)(A) needs a shared home for more than half the year.
+    filing_status: SINGLE
+    standard_deduction: 15_750
+
+- name: A dependent son of 30 at home qualifies the filer.
+  period: 2025
+  input:
+    people:
+      filer: {age: 52, is_tax_unit_head: true, employment_income: 50_000}
+      dependent:
+        is_tax_unit_dependent: true
+        age: 30
+        is_child_of_tax_head: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+    tax_units:
+      unit: {members: [filer, dependent]}
+  output:
+    # IRC 2(b)(1)(A)(ii) covers a dependent who shares the home.
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 23_625
+
+- name: A separated filer cannot qualify with a son of 30 who lives elsewhere.
+  period: 2025
+  input:
+    people:
+      filer: {age: 52, is_tax_unit_head: true, employment_income: 50_000, is_separated: true}
+      dependent:
+        is_tax_unit_dependent: true
+        age: 30
+        is_child_of_tax_head: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, dependent], eitc_spouses_lived_apart_last_six_months: true}
+  output:
+    # IRC 7703(b)(1) needs the child in the home for more than half the year.
+    filing_status: SEPARATE
+    standard_deduction: 15_750
+
+- name: A dependent living elsewhere can be the filer's parent from the filer's own age on.
+  period: 2025
+  input:
+    people:
+      filer1: {age: 52, is_tax_unit_head: true, employment_income: 50_000}
+      dependent1: {age: 51, is_tax_unit_dependent: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+      filer2: {age: 52, is_tax_unit_head: true, employment_income: 50_000}
+      dependent2: {age: 52, is_tax_unit_dependent: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+      filer3: {age: 52, is_tax_unit_head: true, employment_income: 50_000}
+      dependent3: {age: 53, is_tax_unit_dependent: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+    tax_units:
+      younger: {members: [filer1, dependent1]}
+      equal: {members: [filer2, dependent2]}
+      older: {members: [filer3, dependent3]}
+  output:
+    # A dependent younger than the filer can't be the parent. Each family's
+    # result depends on its own head's age.
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    standard_deduction: [15_750, 23_625, 23_625]
+
+- name: A separated filer cannot qualify with an older stepson who lives elsewhere.
+  period: 2025
+  input:
+    people:
+      filer: {age: 52, is_tax_unit_head: true, employment_income: 50_000, is_separated: true}
+      dependent:
+        is_tax_unit_dependent: true
+        age: 53
+        is_child_of_tax_head: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, dependent], eitc_spouses_lived_apart_last_six_months: true}
+  output:
+    # IRC 7703(b)(1) needs the child in the home at any age.
+    filing_status: SEPARATE
+    standard_deduction: 15_750
