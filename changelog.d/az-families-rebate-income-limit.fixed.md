@@ -1,1 +1,1 @@
-Families whose income fully phases out the Arizona dependent tax credit no longer receive the Arizona Families Tax Rebate above $419,000 on joint returns or $219,000 on other returns for 2021. A couple earning $450,000 with three children under 17 now receives $0 instead of $750.
+Families whose income fully phases out the Arizona dependent tax credit no longer receive the Arizona Families Tax Rebate for 2021. It ends at $419,001 of income on joint returns and $219,001 on other returns. A couple earning $450,000 with three children under 17 now receives $0 instead of $750.
